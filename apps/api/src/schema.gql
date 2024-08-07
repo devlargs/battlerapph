@@ -1,0 +1,41 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+input CreateEmceeInput {
+  alias: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Emcee {
+  _id: String!
+
+  """Emcee Alias - e.g. Loonie"""
+  alias: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+input ListEmceeInput {
+  _id: String
+  alias: String!
+}
+
+type Mutation {
+  createEmcee(input: CreateEmceeInput!): Emcee!
+  deleteEmcee(id: String!): Boolean!
+  updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
+}
+
+type Query {
+  Emcee(_id: String!): Emcee!
+  Emcees(filters: ListEmceeInput): [Emcee!]!
+}
+
+input UpdateEmceeInput {
+  alias: String
+}
