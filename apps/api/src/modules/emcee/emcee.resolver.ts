@@ -14,14 +14,14 @@ export class EmceeResolver {
   constructor(private EmceeService: EmceeService) {}
 
   @Query(() => Emcee)
-  async Emcee(
+  async emcee(
     @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
     return this.EmceeService.getById(_id);
   }
 
   @Query(() => [Emcee])
-  async Emcees(@Args('filters', { nullable: true }) filters?: ListEmceeInput) {
+  async emcees(@Args('filters', { nullable: true }) filters?: ListEmceeInput) {
     return this.EmceeService.list(filters);
   }
 

@@ -1,8 +1,14 @@
 import { Module } from '@nestjs/common';
-import { BattleResolver } from './battle.resolver';
+import { MongooseModule } from '@nestjs/mongoose';
+
+import { Battle, BattleSchema } from './battle.model';
 import { BattleService } from './battle.service';
+import { BattleResolver } from './battle.resolver';
 
 @Module({
-  providers: [BattleResolver, BattleService],
+  imports: [
+    MongooseModule.forFeature([{ name: Battle.name, schema: BattleSchema }]),
+  ],
+  providers: [BattleService, BattleResolver],
 })
 export class BattleModule {}

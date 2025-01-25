@@ -2,6 +2,17 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Battle {
+  _id: String!
+  createdAt: DateTime!
+  title: String!
+  updatedAt: DateTime!
+}
+
+input CreateBattleInput {
+  title: String!
+}
+
 input CreateEmceeInput {
   alias: String!
 }
@@ -20,20 +31,34 @@ type Emcee {
   updatedAt: DateTime!
 }
 
+input ListBattleInput {
+  _id: String
+  title: String!
+}
+
 input ListEmceeInput {
   _id: String
   alias: String!
 }
 
 type Mutation {
+  createBattle(input: CreateBattleInput!): Battle!
   createEmcee(input: CreateEmceeInput!): Emcee!
+  deleteBattle(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
+  updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
 }
 
 type Query {
-  Emcee(_id: String!): Emcee!
-  Emcees(filters: ListEmceeInput): [Emcee!]!
+  battle(_id: String!): Battle!
+  battles(filters: ListBattleInput): [Battle!]!
+  emcee(_id: String!): Emcee!
+  emcees(filters: ListEmceeInput): [Emcee!]!
+}
+
+input UpdateBattleInput {
+  title: String
 }
 
 input UpdateEmceeInput {
