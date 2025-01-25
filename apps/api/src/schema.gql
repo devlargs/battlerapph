@@ -14,7 +14,16 @@ input CreateBattleInput {
 }
 
 input CreateEmceeInput {
+  accolades: [String!]! = []
   alias: String!
+  avatar: String
+  avatar_blur_hash: String
+  avatar_source_url: String
+  first_name: String
+  last_name: String
+  long_description: String
+  other_aliases: [String!]! = []
+  short_description: String
 }
 
 """
@@ -24,10 +33,19 @@ scalar DateTime
 
 type Emcee {
   _id: String!
+  accolades: [String!]!
 
   """Emcee Alias - e.g. Loonie"""
   alias: String!
+  avatar: String!
+  avatar_hashblur: String!
+  avatar_source_url: String!
   createdAt: DateTime!
+  first_name: String!
+  last_name: String!
+  long_description: String!
+  other_aliases: [String!]!
+  short_description: String!
   updatedAt: DateTime!
 }
 
@@ -38,7 +56,16 @@ input ListBattleInput {
 
 input ListEmceeInput {
   _id: String
+  accolades: [String!]! = []
   alias: String!
+  avatar: String
+  avatar_blur_hash: String
+  avatar_source_url: String
+  first_name: String
+  last_name: String
+  long_description: String
+  other_aliases: [String!]! = []
+  short_description: String
 }
 
 type Mutation {
@@ -62,5 +89,14 @@ input UpdateBattleInput {
 }
 
 input UpdateEmceeInput {
-  alias: String
+  accolades: [String!]! = []
+  alias: String!
+  avatar: String
+  avatar_blur_hash: String
+  avatar_source_url: String
+  first_name: String
+  last_name: String
+  long_description: String
+  other_aliases: [String!]! = []
+  short_description: String
 }
