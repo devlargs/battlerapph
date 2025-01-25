@@ -26,6 +26,14 @@ input CreateEmceeInput {
   short_description: String
 }
 
+input CreateLocationInput {
+  image: String
+  image_blur_hash: String
+  latitude: Float
+  longitude: Float
+  name: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -68,13 +76,36 @@ input ListEmceeInput {
   short_description: String
 }
 
+input ListLocationInput {
+  _id: String
+  image: String
+  image_blur_hash: String
+  latitude: Float
+  longitude: Float
+  name: String!
+}
+
+type Location {
+  _id: String!
+  createdAt: DateTime!
+  image: String!
+  image_blur_hash: String!
+  latitude: Float!
+  longitude: Float!
+  name: String!
+  updatedAt: DateTime!
+}
+
 type Mutation {
   createBattle(input: CreateBattleInput!): Battle!
   createEmcee(input: CreateEmceeInput!): Emcee!
+  createLocation(input: CreateLocationInput!): Location!
   deleteBattle(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
+  deleteLocation(id: String!): Boolean!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
+  updateLocation(id: String!, input: UpdateLocationInput!): Location!
 }
 
 type Query {
@@ -82,6 +113,8 @@ type Query {
   battles(filters: ListBattleInput): [Battle!]!
   emcee(_id: String!): Emcee!
   emcees(filters: ListEmceeInput): [Emcee!]!
+  location(_id: String!): Location!
+  locations(filters: ListLocationInput): [Location!]!
 }
 
 input UpdateBattleInput {
@@ -99,4 +132,12 @@ input UpdateEmceeInput {
   long_description: String
   other_aliases: [String!]! = []
   short_description: String
+}
+
+input UpdateLocationInput {
+  image: String
+  image_blur_hash: String
+  latitude: Float
+  longitude: Float
+  name: String!
 }
