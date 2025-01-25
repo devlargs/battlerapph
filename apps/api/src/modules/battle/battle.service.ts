@@ -20,8 +20,6 @@ export class BattleService {
       alias: { $regex: input.title, $options: 'i' },
     });
 
-    console.log(input);
-
     if (!isExisting.length) {
       const response = new this.BattleModel(input);
       return response.save();

@@ -25,13 +25,7 @@ export class Emcee {
   avatar_source_url?: string;
 
   @Field(() => String, { description: 'Emcee Alias - e.g. Loonie' })
-  @Prop({
-    required: true,
-    unique: true,
-    index: {
-      unique: true,
-    },
-  })
+  @Prop({ required: true, unique: true, index: true })
   alias: string;
 
   @Field(() => Date)

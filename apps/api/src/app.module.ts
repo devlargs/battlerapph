@@ -7,8 +7,7 @@ import { ConfigModule } from '@nestjs/config';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { join } from 'path';
 import { BattleModule } from './modules/battle/battle.module';
-
-console.log(process.env);
+import { LocationModule } from './modules/location/location.module';
 
 @Module({
   imports: [
@@ -28,6 +27,7 @@ console.log(process.env);
     }),
     EmceeModule,
     BattleModule,
+    LocationModule,
   ],
   controllers: [],
   providers: [],
