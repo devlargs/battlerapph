@@ -9,6 +9,7 @@ import { EmceeModule } from './modules/emcee/emcee.module';
 import { BattleModule } from './modules/battle/battle.module';
 import { LocationModule } from './modules/location/location.module';
 import { LeagueModule } from './modules/league/league.module';
+import { EventModule } from './modules/event/event.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { LeagueModule } from './modules/league/league.module';
     }),
     BattleModule,
     EmceeModule,
+    EventModule,
     LeagueModule,
     LocationModule,
   ],
