@@ -3,9 +3,9 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
+import { join } from 'path';
 
 import { EmceeModule } from './modules/emcee/emcee.module';
-import { join } from 'path';
 import { BattleModule } from './modules/battle/battle.module';
 import { LocationModule } from './modules/location/location.module';
 

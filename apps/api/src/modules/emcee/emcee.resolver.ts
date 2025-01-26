@@ -11,30 +11,30 @@ import {
 
 @Resolver(() => Emcee)
 export class EmceeResolver {
-  constructor(private EmceeService: EmceeService) {}
+  constructor(private emceeService: EmceeService) {}
 
   @Query(() => Emcee)
   async emcee(
     @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
-    return this.EmceeService.getById(_id);
+    return this.emceeService.getById(_id);
   }
 
   @Query(() => [Emcee])
   async emcees(@Args('filters', { nullable: true }) filters?: ListEmceeInput) {
-    return this.EmceeService.list(filters);
+    return this.emceeService.list(filters);
   }
 
   @Mutation(() => Emcee)
   async createEmcee(@Args('input') input: CreateEmceeInput) {
-    return this.EmceeService.create(input);
+    return this.emceeService.create(input);
   }
 
   @Mutation(() => Boolean)
   async deleteEmcee(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
-    this.EmceeService.delete(_id);
+    this.emceeService.delete(_id);
     return true;
   }
 
@@ -43,6 +43,6 @@ export class EmceeResolver {
     @Args('input') input: UpdateEmceeInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
   ) {
-    return this.EmceeService.update(input, id);
+    return this.emceeService.update(input, id);
   }
 }
