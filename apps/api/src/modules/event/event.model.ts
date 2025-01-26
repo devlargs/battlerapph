@@ -1,6 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Document, Schema as MongooseSchema } from 'mongoose';
+import { Location } from '../location/location.model';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -17,6 +18,10 @@ export class Event {
 
   @Field(() => Date)
   updatedAt: MongooseSchema.Types.Date;
+
+  @Field(() => Location, { nullable: true })
+  @Prop({ type: [MongooseSchema.Types.ObjectId], ref: Location.name })
+  location?: Location;
 }
 
 export type EventDocument = Event & Document;

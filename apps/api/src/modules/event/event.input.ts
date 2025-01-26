@@ -5,6 +5,9 @@ import { Schema as MongooseSchema } from 'mongoose';
 export class CreateEventInput {
   @Field(() => String)
   name: string;
+
+  @Field(() => [String], { nullable: true })
+  location?: MongooseSchema.Types.ObjectId;
 }
 
 @InputType()

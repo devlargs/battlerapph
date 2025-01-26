@@ -1,13 +1,21 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
-import { Event } from './event.model';
+import { Event, EventDocument } from './event.model';
 import { EventService } from './event.service';
 import {
   CreateEventInput,
   ListEventInput,
   UpdateEventInput,
 } from './event.input';
+import { Location } from '../location/location.model';
 
 @Resolver(() => Event)
 export class EventResolver {
@@ -44,5 +52,16 @@ export class EventResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
   ) {
     return this.eventService.update(input, id);
+  }
+
+  @ResolveField(() => Location)
+  async location(@Parent() event: EventDocument) {
+    await event.populate({ path: 'location', model: Location.name });
+
+    if (event.location) {
+      return event.location[0];
+    } else {
+      return [];
+    }
   }
 }
