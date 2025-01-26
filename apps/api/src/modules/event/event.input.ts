@@ -8,12 +8,21 @@ export class CreateEventInput {
 
   @Field(() => [String], { nullable: true })
   location?: MongooseSchema.Types.ObjectId;
+
+  @Field(() => [String], { nullable: true })
+  league?: MongooseSchema.Types.ObjectId;
 }
 
 @InputType()
 export class UpdateEventInput {
   @Field(() => String)
   name: string;
+
+  @Field(() => [String], { nullable: true })
+  location?: MongooseSchema.Types.ObjectId;
+
+  @Field(() => [String], { nullable: true })
+  league?: MongooseSchema.Types.ObjectId;
 }
 
 @InputType()
