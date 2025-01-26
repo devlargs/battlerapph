@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
@@ -8,28 +8,7 @@ import {
   ListEventInput,
   UpdateEventInput,
 } from './event.input';
-
-const createUniqueDocument = async <T, U>(
-  model: Model<T>,
-  input: U,
-  key: string,
-) => {
-  const normalizedName = input[key].trim().toLowerCase();
-
-  const isExisting = await model.findOne({
-    // TODO - implement a search via key (not specific to "name")
-    name: { $regex: `^${normalizedName}$`, $options: 'i' },
-  });
-
-  if (isExisting) {
-    throw new HttpException(
-      `${input[key]} is already existing`,
-      HttpStatus.EXPECTATION_FAILED,
-    );
-  }
-  const response = new model(input);
-  return response.save();
-};
+import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 
 @Injectable()
 export class EventService {
@@ -38,11 +17,7 @@ export class EventService {
   ) {}
 
   async create(input: CreateEventInput) {
-    return createUniqueDocument<EventDocument, CreateEventInput>(
-      this.eventModel,
-      input,
-      'name',
-    );
+    return createUniqueDocument(this.eventModel, input, 'name');
   }
 
   getById(_id: MongooseSchema.Types.ObjectId) {

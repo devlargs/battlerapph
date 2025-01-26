@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
@@ -8,43 +8,32 @@ import {
   ListBattleInput,
   UpdateBattleInput,
 } from './battle.input';
+import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 
 @Injectable()
 export class BattleService {
   constructor(
-    @InjectModel(Battle.name) private BattleModel: Model<BattleDocument>,
+    @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
   ) {}
 
   async create(input: CreateBattleInput) {
-    const isExisting = await this.BattleModel.find({
-      name: { $regex: input.name, $options: 'i' },
-    });
-
-    if (!isExisting.length) {
-      const response = new this.BattleModel(input);
-      return response.save();
-    }
-
-    throw new HttpException(
-      `${input.name} is already existing`,
-      HttpStatus.EXPECTATION_FAILED,
-    );
+    return createUniqueDocument(this.battleModel, input, 'name');
   }
 
   getById(_id: MongooseSchema.Types.ObjectId) {
-    return this.BattleModel.findById(_id).exec();
+    return this.battleModel.findById(_id).exec();
   }
 
   delete(_id: MongooseSchema.Types.ObjectId) {
-    return this.BattleModel.deleteOne({ _id });
+    return this.battleModel.deleteOne({ _id });
   }
 
   list(filters: ListBattleInput) {
-    return this.BattleModel.find({ ...filters }).sort({ name: 'ascending' });
+    return this.battleModel.find({ ...filters }).sort({ name: 'ascending' });
   }
 
   update(input: UpdateBattleInput, _id: MongooseSchema.Types.ObjectId) {
-    return this.BattleModel.findOneAndUpdate(
+    return this.battleModel.findOneAndUpdate(
       { _id },
       { ...input },
       { new: true },

@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
@@ -8,6 +8,7 @@ import {
   ListEmceeInput,
   UpdateEmceeInput,
 } from './emcee.input';
+import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 
 @Injectable()
 export class EmceeService {
@@ -16,19 +17,7 @@ export class EmceeService {
   ) {}
 
   async create(input: CreateEmceeInput) {
-    const isExisting = await this.emceeModel.find({
-      alias: { $regex: input.alias, $options: 'i' },
-    });
-
-    if (!isExisting.length) {
-      const response = new this.emceeModel(input);
-      return response.save();
-    }
-
-    throw new HttpException(
-      `${input.alias} is already existing`,
-      HttpStatus.EXPECTATION_FAILED,
-    );
+    return createUniqueDocument(this.emceeModel, input, 'alias');
   }
 
   getById(_id: MongooseSchema.Types.ObjectId) {
