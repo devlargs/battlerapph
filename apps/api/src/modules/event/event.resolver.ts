@@ -1,6 +1,9 @@
 import {
   Args,
+  Field,
+  Int,
   Mutation,
+  ObjectType,
   Parent,
   Query,
   ResolveField,
@@ -8,15 +11,27 @@ import {
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
+import { FilterInput } from 'src/types/filter.type';
+import { League } from '../league/league.model';
+import { Location } from '../location/location.model';
+import { CreateEventInput, UpdateEventInput } from './event.input';
 import { Event, EventDocument } from './event.model';
 import { EventService } from './event.service';
-import {
-  CreateEventInput,
-  ListEventInput,
-  UpdateEventInput,
-} from './event.input';
-import { Location } from '../location/location.model';
-import { League } from '../league/league.model';
+
+@ObjectType()
+class Events {
+  @Field(() => [Event])
+  data: Event[];
+
+  @Field(() => Int)
+  totalCount: number;
+
+  @Field(() => Int)
+  totalPages: number;
+
+  @Field(() => Int)
+  currentPage: number;
+}
 
 @Resolver(() => Event)
 export class EventResolver {
@@ -29,9 +44,9 @@ export class EventResolver {
     return this.eventService.getById(_id);
   }
 
-  @Query(() => [Event])
-  async events(@Args('filters', { nullable: true }) filters?: ListEventInput) {
-    return this.eventService.list(filters);
+  @Query(() => Events)
+  async events(@Args('filters', { nullable: true }) filters?: FilterInput) {
+    return await this.eventService.list(filters);
   }
 
   @Mutation(() => Event)

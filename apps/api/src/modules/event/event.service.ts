@@ -2,13 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
-import { Event, EventDocument } from './event.model';
-import {
-  CreateEventInput,
-  ListEventInput,
-  UpdateEventInput,
-} from './event.input';
+import { FilterInput } from 'src/types/filter.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { CreateEventInput, UpdateEventInput } from './event.input';
+import { Event, EventDocument } from './event.model';
 
 @Injectable()
 export class EventService {
@@ -28,8 +25,24 @@ export class EventService {
     return this.eventModel.deleteOne({ _id });
   }
 
-  list(filters: ListEventInput) {
-    return this.eventModel.find({ ...filters }).sort({ name: 'ascending' });
+  async list(filters: FilterInput) {
+    const query = {};
+    const skip = filters?.limit * (filters?.page - 1);
+    const limit = filters?.limit;
+
+    if (filters?.searchText && filters?.queryField) {
+      query[filters.queryField] = { $regex: filters.searchText, $options: 'i' };
+    }
+
+    const data = await this.eventModel.find(query).skip(skip).limit(limit);
+    const count = await this.eventModel.countDocuments(query);
+
+    return {
+      data,
+      totalCount: count,
+      totalPages: Math.ceil(count / limit),
+      currentPage: filters?.page,
+    };
   }
 
   update(input: UpdateEventInput, _id: MongooseSchema.Types.ObjectId) {

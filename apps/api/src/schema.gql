@@ -84,6 +84,20 @@ type Event {
   updatedAt: DateTime!
 }
 
+type Events {
+  currentPage: Int!
+  data: [Event!]!
+  totalCount: Int!
+  totalPages: Int!
+}
+
+input FilterInput {
+  limit: Int! = 10
+  page: Int! = 1
+  queryField: String
+  searchText: String
+}
+
 type League {
   _id: String!
   cover: String
@@ -102,10 +116,6 @@ input ListBattleInput {
 }
 
 input ListEmceeInput {
-  _id: String
-}
-
-input ListEventInput {
   _id: String
 }
 
@@ -159,7 +169,7 @@ type Query {
   emcee(_id: String!): Emcee!
   emcees(filters: ListEmceeInput): [Emcee!]!
   event(_id: String!): Event!
-  events(filters: ListEventInput): [Event!]!
+  events(filters: FilterInput): Events!
   league(_id: String!): League!
   leagues(filters: ListLeagueInput): [League!]!
   location(_id: String!): Location!
