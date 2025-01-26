@@ -5,12 +5,12 @@
 type Battle {
   _id: String!
   createdAt: DateTime!
-  title: String!
+  name: String!
   updatedAt: DateTime!
 }
 
 input CreateBattleInput {
-  title: String!
+  name: String!
 }
 
 input CreateEmceeInput {
@@ -95,7 +95,6 @@ type League {
 
 input ListBattleInput {
   _id: String
-  title: String!
 }
 
 input ListEmceeInput {
@@ -179,7 +178,7 @@ type Query {
 }
 
 input UpdateBattleInput {
-  title: String
+  name: String
 }
 
 input UpdateEmceeInput {

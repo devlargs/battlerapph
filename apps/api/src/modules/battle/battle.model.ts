@@ -1,4 +1,4 @@
-import { Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 
@@ -9,7 +9,8 @@ export class Battle {
   _id: MongooseSchema.Types.ObjectId;
 
   @Field(() => String)
-  title: string;
+  @Prop({ required: true, unique: true, index: true })
+  name: string;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
