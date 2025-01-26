@@ -28,10 +28,6 @@ export class Emcee {
   @Prop({ required: true, unique: true, index: true })
   alias: string;
 
-  @Field(() => Date)
-  @Prop()
-  createdAt: MongooseSchema.Types.Date;
-
   @Field(() => String)
   @Prop()
   first_name?: string;
@@ -57,7 +53,9 @@ export class Emcee {
   short_description?: string;
 
   @Field(() => Date)
-  @Prop()
+  createdAt: MongooseSchema.Types.Date;
+
+  @Field(() => Date)
   updatedAt: MongooseSchema.Types.Date;
 }
 

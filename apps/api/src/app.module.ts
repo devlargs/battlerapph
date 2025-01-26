@@ -3,11 +3,12 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ConfigModule } from '@nestjs/config';
+import { join } from 'path';
 
 import { EmceeModule } from './modules/emcee/emcee.module';
-import { join } from 'path';
 import { BattleModule } from './modules/battle/battle.module';
 import { LocationModule } from './modules/location/location.module';
+import { LeagueModule } from './modules/league/league.module';
 
 @Module({
   imports: [
@@ -25,8 +26,9 @@ import { LocationModule } from './modules/location/location.module';
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI, {
       autoIndex: true,
     }),
-    EmceeModule,
     BattleModule,
+    EmceeModule,
+    LeagueModule,
     LocationModule,
   ],
   controllers: [],
