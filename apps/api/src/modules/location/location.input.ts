@@ -7,10 +7,10 @@ export class CreateLocationInput {
   name: string;
 
   // Optional
-  @Field(() => Float, { nullable: true })
+  @Field(() => Float)
   latitude: number;
 
-  @Field(() => Float, { nullable: true })
+  @Field(() => Float)
   longitude: number;
 
   @Field(() => String, { nullable: true })
@@ -26,10 +26,10 @@ export class UpdateLocationInput {
   name: string;
 
   // Optional
-  @Field(() => Float, { nullable: true })
+  @Field(() => Float)
   latitude?: number;
 
-  @Field(() => Float, { nullable: true })
+  @Field(() => Float)
   longitude?: number;
 
   @Field(() => String, { nullable: true })
@@ -43,20 +43,4 @@ export class UpdateLocationInput {
 export class ListLocationInput {
   @Field(() => String, { nullable: true })
   _id?: MongooseSchema.Types.ObjectId;
-
-  @Field(() => String)
-  name: string;
-
-  // Optional
-  @Field(() => Float, { nullable: true })
-  latitude?: number;
-
-  @Field(() => Float, { nullable: true })
-  longitude?: number;
-
-  @Field(() => String, { nullable: true })
-  image?: string;
-
-  @Field(() => String, { nullable: true })
-  image_blur_hash?: string;
 }

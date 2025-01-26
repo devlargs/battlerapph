@@ -1,13 +1,14 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
-import { League, LeagueDocument } from './league.model';
+import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import {
   CreateLeagueInput,
   ListLeagueInput,
   UpdateLeagueInput,
 } from './league.input';
+import { League, LeagueDocument } from './league.model';
 
 @Injectable()
 export class LeagueService {
@@ -16,19 +17,7 @@ export class LeagueService {
   ) {}
 
   async create(input: CreateLeagueInput) {
-    const isExisting = await this.leagueModel.find({
-      name: { $regex: input.name, $options: 'i' },
-    });
-
-    if (!isExisting.length) {
-      const response = new this.leagueModel(input);
-      return response.save();
-    }
-
-    throw new HttpException(
-      `${input.name} is already existing`,
-      HttpStatus.EXPECTATION_FAILED,
-    );
+    return createUniqueDocument(this.leagueModel, input, 'name');
   }
 
   getById(_id: MongooseSchema.Types.ObjectId) {

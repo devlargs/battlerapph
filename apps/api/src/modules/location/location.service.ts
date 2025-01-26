@@ -1,13 +1,14 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
-import { Location, LocationDocument } from './location.model';
+import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import {
   CreateLocationInput,
   ListLocationInput,
   UpdateLocationInput,
 } from './location.input';
+import { Location, LocationDocument } from './location.model';
 
 @Injectable()
 export class LocationService {
@@ -16,19 +17,7 @@ export class LocationService {
   ) {}
 
   async create(input: CreateLocationInput) {
-    const isExisting = await this.locationModel.find({
-      name: { $regex: input.name, $options: 'i' },
-    });
-
-    if (!isExisting.length) {
-      const response = new this.locationModel(input);
-      return response.save();
-    }
-
-    throw new HttpException(
-      `${input.name} is already existing`,
-      HttpStatus.EXPECTATION_FAILED,
-    );
+    return createUniqueDocument(this.locationModel, input, 'name');
   }
 
   getById(_id: MongooseSchema.Types.ObjectId) {

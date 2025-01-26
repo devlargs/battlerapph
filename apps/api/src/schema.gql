@@ -28,8 +28,8 @@ input CreateEmceeInput {
 
 input CreateEventInput {
   date: [DateTime!]!
-  league: [String!]
-  location: [String!]
+  league: [String!]!
+  location: [String!]!
   name: String!
 }
 
@@ -46,8 +46,8 @@ input CreateLeagueInput {
 input CreateLocationInput {
   image: String
   image_blur_hash: String
-  latitude: Float
-  longitude: Float
+  latitude: Float!
+  longitude: Float!
   name: String!
 }
 
@@ -103,16 +103,6 @@ input ListBattleInput {
 
 input ListEmceeInput {
   _id: String
-  accolades: [String!]! = []
-  alias: String!
-  avatar: String
-  avatar_blur_hash: String
-  avatar_source_url: String
-  first_name: String
-  last_name: String
-  long_description: String
-  other_aliases: [String!]! = []
-  short_description: String
 }
 
 input ListEventInput {
@@ -132,11 +122,6 @@ input ListLeagueInput {
 
 input ListLocationInput {
   _id: String
-  image: String
-  image_blur_hash: String
-  latitude: Float
-  longitude: Float
-  name: String!
 }
 
 type Location {
@@ -218,7 +203,7 @@ input UpdateLeagueInput {
 input UpdateLocationInput {
   image: String
   image_blur_hash: String
-  latitude: Float
-  longitude: Float
+  latitude: Float!
+  longitude: Float!
   name: String!
 }

@@ -6,10 +6,10 @@ export class CreateEventInput {
   @Field(() => String)
   name: string;
 
-  @Field(() => [String], { nullable: true })
+  @Field(() => [String])
   location: MongooseSchema.Types.ObjectId;
 
-  @Field(() => [String], { nullable: true })
+  @Field(() => [String])
   league: MongooseSchema.Types.ObjectId;
 
   @Field(() => [Date])
