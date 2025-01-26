@@ -28,8 +28,8 @@ input CreateEmceeInput {
 
 input CreateEventInput {
   date: [DateTime!]!
-  league: [String!]
-  location: [String!]
+  league: [String!]!
+  location: [String!]!
   name: String!
 }
 

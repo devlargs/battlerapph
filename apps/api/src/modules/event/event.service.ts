@@ -16,19 +16,21 @@ export class EventService {
   ) {}
 
   async create(input: CreateEventInput) {
-    const isExisting = await this.eventModel.find({
-      name: { $regex: input.name, $options: 'i' },
+    const normalizedName = input.name.trim().toLowerCase();
+
+    const isExisting = await this.eventModel.findOne({
+      name: { $regex: `^${normalizedName}$`, $options: 'i' },
     });
 
-    if (!isExisting.length) {
-      const response = new this.eventModel(input);
-      return response.save();
+    if (isExisting) {
+      throw new HttpException(
+        `${input.name} is already existing`,
+        HttpStatus.EXPECTATION_FAILED,
+      );
     }
 
-    throw new HttpException(
-      `${input.name} is already existing`,
-      HttpStatus.EXPECTATION_FAILED,
-    );
+    const response = new this.eventModel(input);
+    return response.save();
   }
 
   getById(_id: MongooseSchema.Types.ObjectId) {
