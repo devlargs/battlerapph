@@ -4,8 +4,10 @@ import { Model, Schema as MongooseSchema } from 'mongoose';
 
 import { FilterInput } from 'src/types/filter.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { paginateList } from 'src/utils/paginateList';
 import { CreateEventInput, UpdateEventInput } from './event.input';
 import { Event, EventDocument } from './event.model';
+import { Events } from './event.resolver';
 
 @Injectable()
 export class EventService {
@@ -25,24 +27,8 @@ export class EventService {
     return this.eventModel.deleteOne({ _id });
   }
 
-  async list(filters: FilterInput) {
-    const query = {};
-    const skip = filters?.limit * (filters?.page - 1);
-    const limit = filters?.limit;
-
-    if (filters?.searchText && filters?.queryField) {
-      query[filters.queryField] = { $regex: filters.searchText, $options: 'i' };
-    }
-
-    const data = await this.eventModel.find(query).skip(skip).limit(limit);
-    const count = await this.eventModel.countDocuments(query);
-
-    return {
-      data,
-      totalCount: count,
-      totalPages: Math.ceil(count / limit),
-      currentPage: filters?.page,
-    };
+  async list(filters: FilterInput): Promise<Events> {
+    return paginateList(filters, this.eventModel);
   }
 
   update(input: UpdateEventInput, _id: MongooseSchema.Types.ObjectId) {

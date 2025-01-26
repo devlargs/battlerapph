@@ -1,7 +1,6 @@
 import {
   Args,
   Field,
-  Int,
   Mutation,
   ObjectType,
   Parent,
@@ -12,6 +11,7 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { FilterInput } from 'src/types/filter.type';
+import { Meta } from 'src/types/meta.type';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
 import { CreateEventInput, UpdateEventInput } from './event.input';
@@ -19,18 +19,12 @@ import { Event, EventDocument } from './event.model';
 import { EventService } from './event.service';
 
 @ObjectType()
-class Events {
+export class Events {
   @Field(() => [Event])
   data: Event[];
 
-  @Field(() => Int)
-  totalCount: number;
-
-  @Field(() => Int)
-  totalPages: number;
-
-  @Field(() => Int)
-  currentPage: number;
+  @Field(() => Meta)
+  meta: Meta;
 }
 
 @Resolver(() => Event)

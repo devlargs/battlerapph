@@ -85,10 +85,8 @@ type Event {
 }
 
 type Events {
-  currentPage: Int!
   data: [Event!]!
-  totalCount: Int!
-  totalPages: Int!
+  meta: Meta!
 }
 
 input FilterInput {
@@ -143,6 +141,12 @@ type Location {
   longitude: Float!
   name: String!
   updatedAt: DateTime!
+}
+
+type Meta {
+  currentPage: Int!
+  totalCount: Int!
+  totalPages: Int!
 }
 
 type Mutation {
