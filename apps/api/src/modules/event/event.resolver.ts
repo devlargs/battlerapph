@@ -16,6 +16,7 @@ import {
   UpdateEventInput,
 } from './event.input';
 import { Location } from '../location/location.model';
+import { League } from '../league/league.model';
 
 @Resolver(() => Event)
 export class EventResolver {
@@ -60,6 +61,17 @@ export class EventResolver {
 
     if (event.location) {
       return event.location[0];
+    } else {
+      return [];
+    }
+  }
+
+  @ResolveField(() => League)
+  async league(@Parent() event: EventDocument) {
+    await event.populate({ path: 'league', model: League.name });
+
+    if (event.league) {
+      return event.league[0];
     } else {
       return [];
     }

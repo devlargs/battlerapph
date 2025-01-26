@@ -17,7 +17,7 @@ export class BattleService {
 
   async create(input: CreateBattleInput) {
     const isExisting = await this.BattleModel.find({
-      alias: { $regex: input.title, $options: 'i' },
+      name: { $regex: input.name, $options: 'i' },
     });
 
     if (!isExisting.length) {
@@ -26,7 +26,7 @@ export class BattleService {
     }
 
     throw new HttpException(
-      `${input.title} is already existing`,
+      `${input.name} is already existing`,
       HttpStatus.EXPECTATION_FAILED,
     );
   }

@@ -4,20 +4,17 @@ import { Schema as MongooseSchema } from 'mongoose';
 @InputType()
 export class CreateBattleInput {
   @Field(() => String)
-  title: string;
+  name: string;
 }
 
 @InputType()
 export class UpdateBattleInput {
   @Field({ nullable: true })
-  title: string;
+  name: string;
 }
 
 @InputType()
 export class ListBattleInput {
   @Field(() => String, { nullable: true })
   _id?: MongooseSchema.Types.ObjectId;
-
-  @Field(() => String)
-  title?: string;
 }
