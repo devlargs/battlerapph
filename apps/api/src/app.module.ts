@@ -8,6 +8,7 @@ import { join } from 'path';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { BattleModule } from './modules/battle/battle.module';
 import { LocationModule } from './modules/location/location.module';
+import { LeagueModule } from './modules/league/league.module';
 
 @Module({
   imports: [
@@ -25,8 +26,9 @@ import { LocationModule } from './modules/location/location.module';
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI, {
       autoIndex: true,
     }),
-    EmceeModule,
     BattleModule,
+    EmceeModule,
+    LeagueModule,
     LocationModule,
   ],
   controllers: [],

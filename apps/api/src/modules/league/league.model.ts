@@ -1,0 +1,49 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Field, ObjectType } from '@nestjs/graphql';
+import { Document, Schema as MongooseSchema } from 'mongoose';
+
+@ObjectType()
+@Schema({ timestamps: true })
+export class League {
+  @Field(() => String)
+  _id: MongooseSchema.Types.ObjectId;
+
+  @Field(() => String)
+  @Prop({ required: true, unique: true, index: true })
+  name: string;
+
+  // Optional Fields
+  @Field(() => String, { nullable: true })
+  @Prop()
+  facebook?: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  cover?: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  cover_blur_hash?: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  instagram?: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  twitter?: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  website?: string;
+
+  @Field(() => Date)
+  createdAt: MongooseSchema.Types.Date;
+
+  @Field(() => Date)
+  updatedAt: MongooseSchema.Types.Date;
+}
+
+export type LeagueDocument = League & Document;
+
+export const LeagueSchema = SchemaFactory.createForClass(League);

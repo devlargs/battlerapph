@@ -29,11 +29,9 @@ export class Location {
   name: string;
 
   @Field(() => Date)
-  @Prop()
   createdAt: MongooseSchema.Types.Date;
 
   @Field(() => Date)
-  @Prop()
   updatedAt: MongooseSchema.Types.Date;
 }
 

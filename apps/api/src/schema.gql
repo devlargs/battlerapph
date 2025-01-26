@@ -26,6 +26,16 @@ input CreateEmceeInput {
   short_description: String
 }
 
+input CreateLeagueInput {
+  cover: String
+  cover_blur_hash: String
+  facebook: String
+  instagram: String
+  name: String!
+  twitter: String
+  website: String
+}
+
 input CreateLocationInput {
   image: String
   image_blur_hash: String
@@ -57,6 +67,19 @@ type Emcee {
   updatedAt: DateTime!
 }
 
+type League {
+  _id: String!
+  cover: String
+  cover_blur_hash: String
+  createdAt: DateTime!
+  facebook: String
+  instagram: String
+  name: String!
+  twitter: String
+  updatedAt: DateTime!
+  website: String
+}
+
 input ListBattleInput {
   _id: String
   title: String!
@@ -74,6 +97,17 @@ input ListEmceeInput {
   long_description: String
   other_aliases: [String!]! = []
   short_description: String
+}
+
+input ListLeagueInput {
+  _id: String
+  cover: String
+  cover_blur_hash: String
+  facebook: String
+  instagram: String
+  name: String!
+  twitter: String
+  website: String
 }
 
 input ListLocationInput {
@@ -99,12 +133,15 @@ type Location {
 type Mutation {
   createBattle(input: CreateBattleInput!): Battle!
   createEmcee(input: CreateEmceeInput!): Emcee!
+  createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
   deleteBattle(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
+  deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
+  updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
 }
 
@@ -113,6 +150,8 @@ type Query {
   battles(filters: ListBattleInput): [Battle!]!
   emcee(_id: String!): Emcee!
   emcees(filters: ListEmceeInput): [Emcee!]!
+  league(_id: String!): League!
+  leagues(filters: ListLeagueInput): [League!]!
   location(_id: String!): Location!
   locations(filters: ListLocationInput): [Location!]!
 }
@@ -132,6 +171,16 @@ input UpdateEmceeInput {
   long_description: String
   other_aliases: [String!]! = []
   short_description: String
+}
+
+input UpdateLeagueInput {
+  cover: String
+  cover_blur_hash: String
+  facebook: String
+  instagram: String
+  name: String!
+  twitter: String
+  website: String
 }
 
 input UpdateLocationInput {
