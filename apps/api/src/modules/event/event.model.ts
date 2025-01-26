@@ -20,13 +20,32 @@ export class Event {
   @Field(() => Date)
   updatedAt: MongooseSchema.Types.Date;
 
-  @Field(() => Location, { nullable: true })
-  @Prop({ type: [MongooseSchema.Types.ObjectId], ref: Location.name })
-  location?: Location;
+  @Field(() => Location)
+  @Prop({
+    required: true,
+    type: [MongooseSchema.Types.ObjectId],
+    ref: Location.name,
+  })
+  location: Location;
 
-  @Field(() => League, { nullable: true })
-  @Prop({ type: [MongooseSchema.Types.ObjectId], ref: League.name })
-  league?: League;
+  @Field(() => League)
+  @Prop({
+    type: [MongooseSchema.Types.ObjectId],
+    ref: League.name,
+    required: true,
+  })
+  league: League;
+
+  @Field(() => [Date])
+  @Prop({
+    type: [Date],
+    required: true,
+    validate: {
+      validator: (value: MongooseSchema.Types.Date[]) => value.length > 0,
+      message: 'The date field must contain at least one date.',
+    },
+  })
+  date: MongooseSchema.Types.Date[];
 }
 
 export type EventDocument = Event & Document;

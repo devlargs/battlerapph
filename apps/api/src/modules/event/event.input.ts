@@ -7,10 +7,13 @@ export class CreateEventInput {
   name: string;
 
   @Field(() => [String], { nullable: true })
-  location?: MongooseSchema.Types.ObjectId;
+  location: MongooseSchema.Types.ObjectId;
 
   @Field(() => [String], { nullable: true })
-  league?: MongooseSchema.Types.ObjectId;
+  league: MongooseSchema.Types.ObjectId;
+
+  @Field(() => [Date])
+  date: [MongooseSchema.Types.Date];
 }
 
 @InputType()
@@ -18,11 +21,14 @@ export class UpdateEventInput {
   @Field(() => String)
   name: string;
 
-  @Field(() => [String], { nullable: true })
-  location?: MongooseSchema.Types.ObjectId;
+  @Field(() => [String])
+  location: MongooseSchema.Types.ObjectId;
 
-  @Field(() => [String], { nullable: true })
-  league?: MongooseSchema.Types.ObjectId;
+  @Field(() => [String])
+  league: MongooseSchema.Types.ObjectId;
+
+  @Field(() => [Date])
+  date: [MongooseSchema.Types.Date];
 }
 
 @InputType()

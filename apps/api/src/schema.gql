@@ -27,6 +27,7 @@ input CreateEmceeInput {
 }
 
 input CreateEventInput {
+  date: [DateTime!]!
   league: [String!]
   location: [String!]
   name: String!
@@ -76,8 +77,9 @@ type Emcee {
 type Event {
   _id: String!
   createdAt: DateTime!
-  league: League
-  location: Location
+  date: [DateTime!]!
+  league: League!
+  location: Location!
   name: String!
   updatedAt: DateTime!
 }
@@ -197,8 +199,9 @@ input UpdateEmceeInput {
 }
 
 input UpdateEventInput {
-  league: [String!]
-  location: [String!]
+  date: [DateTime!]!
+  league: [String!]!
+  location: [String!]!
   name: String!
 }
 
