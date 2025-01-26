@@ -2,13 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
-import { Event, EventDocument } from './event.model';
-import {
-  CreateEventInput,
-  ListEventInput,
-  UpdateEventInput,
-} from './event.input';
+import { FilterInput } from 'src/types/filter.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { paginateList } from 'src/utils/paginateList';
+import { CreateEventInput, UpdateEventInput } from './event.input';
+import { Event, EventDocument } from './event.model';
+import { Events } from './event.resolver';
 
 @Injectable()
 export class EventService {
@@ -28,8 +27,8 @@ export class EventService {
     return this.eventModel.deleteOne({ _id });
   }
 
-  list(filters: ListEventInput) {
-    return this.eventModel.find({ ...filters }).sort({ name: 'ascending' });
+  async list(filters: FilterInput): Promise<Events> {
+    return paginateList(filters, this.eventModel);
   }
 
   update(input: UpdateEventInput, _id: MongooseSchema.Types.ObjectId) {

@@ -30,9 +30,3 @@ export class UpdateEventInput {
   @Field(() => [Date])
   date: [MongooseSchema.Types.Date];
 }
-
-@InputType()
-export class ListEventInput {
-  @Field(() => String, { nullable: true })
-  _id?: MongooseSchema.Types.ObjectId;
-}
