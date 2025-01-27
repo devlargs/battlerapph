@@ -84,14 +84,20 @@ type Event {
   updatedAt: DateTime!
 }
 
-type Events {
-  data: [Event!]!
-  meta: Meta!
+type EventConnection {
+  edges: [EventEdge!]!
+  pageInfo: PageInfo!
+}
+
+type EventEdge {
+  node: Event!
 }
 
 input FilterInput {
-  limit: Int! = 10
-  page: Int! = 1
+  after: String
+  before: String
+  first: Int
+  last: Int
   queryField: String
   searchText: String
 }
@@ -143,12 +149,6 @@ type Location {
   updatedAt: DateTime!
 }
 
-type Meta {
-  currentPage: Int!
-  totalCount: Int!
-  totalPages: Int!
-}
-
 type Mutation {
   createBattle(input: CreateBattleInput!): Battle!
   createEmcee(input: CreateEmceeInput!): Emcee!
@@ -167,13 +167,20 @@ type Mutation {
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
 }
 
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+}
+
 type Query {
   battle(_id: String!): Battle!
   battles(filters: ListBattleInput): [Battle!]!
   emcee(_id: String!): Emcee!
   emcees(filters: ListEmceeInput): [Emcee!]!
   event(_id: String!): Event!
-  events(filters: FilterInput): Events!
+  events(filters: FilterInput): EventConnection!
   league(_id: String!): League!
   leagues(filters: ListLeagueInput): [League!]!
   location(_id: String!): Location!

@@ -5,25 +5,44 @@ export const paginateList = async <T>(
   filters: FilterInput,
   model: Model<T>,
 ) => {
-  const query = {};
+  const query: any = {};
 
-  const hasLimitAndPageFilter = filters?.limit && filters?.page;
-  const skip = hasLimitAndPageFilter ? filters?.limit * (filters?.page - 1) : 1;
-  const limit = filters?.limit ?? 10;
+  const cursorQuery: any = {};
+  if (filters?.after) {
+    cursorQuery._id = { $gt: filters.after };
+  } else if (filters?.before) {
+    cursorQuery._id = { $lt: filters.before };
+  }
 
   if (filters?.searchText && filters?.queryField) {
     query[filters.queryField] = { $regex: filters.searchText, $options: 'i' };
   }
 
-  const data = await model.find(query).skip(skip).limit(limit);
-  const count = await model.countDocuments(query);
+  const limit = filters?.first ?? filters?.last ?? 10;
+  const isForwardPagination = !!filters?.first;
+
+  const data = await model
+    .find({ ...query, ...cursorQuery })
+    .sort({ _id: isForwardPagination ? 1 : -1 })
+    .limit(limit + 1);
+
+  const hasNextPage = data.length > limit;
+  const hasPreviousPage = filters?.before ? data.length > 0 : false;
+
+  const edges = data.slice(0, limit).map((item) => ({
+    node: item,
+  }));
+
+  const pageInfo = {
+    hasNextPage,
+    hasPreviousPage,
+    startCursor: edges.length > 0 ? edges[0].node._id.toString() : null,
+    endCursor:
+      edges.length > 0 ? edges[edges.length - 1].node._id.toString() : null,
+  };
 
   return {
-    data,
-    meta: {
-      totalCount: count,
-      totalPages: Math.ceil(count / limit) ?? 0,
-      currentPage: filters?.page ?? 1,
-    },
+    edges,
+    pageInfo,
   };
 };
