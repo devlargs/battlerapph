@@ -1,16 +1,6 @@
 import { LuMoon, LuSun } from 'react-icons/lu';
-import { createBrowserRouter, Outlet } from 'react-router-dom';
-import {
-  ActionIcon,
-  AppShell,
-  Box,
-  Burger,
-  Button,
-  Flex,
-  MantineProvider,
-  Text,
-  useMantineColorScheme,
-} from '@mantine/core';
+import { Outlet } from 'react-router-dom';
+import { ActionIcon, AppShell, Burger, Flex, Text, useMantineColorScheme } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Navbar } from '../NavBar/NavBar';
 
@@ -22,15 +12,12 @@ export function Layout() {
     <AppShell
       header={{ height: 60 }}
       navbar={{
-        width: 300,
+        width: 260,
         breakpoint: 'sm',
         collapsed: { mobile: !opened },
       }}
       padding="md"
     >
-      {/* <Button onClick={() => setColorScheme('light')}>Light</Button>
-      <Button onClick={() => setColorScheme('dark')}>Dark</Button> */}
-
       <AppShell.Header>
         <Flex align="center" style={{ height: 60, padding: 16 }} gap={16} justify="space-between">
           <Flex gap={10} align="center">
