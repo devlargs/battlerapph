@@ -1,10 +1,22 @@
+import { LuMoon, LuSun } from 'react-icons/lu';
 import { createBrowserRouter, Outlet } from 'react-router-dom';
-import { AppShell, Box, Burger, Flex, MantineProvider, Text } from '@mantine/core';
+import {
+  ActionIcon,
+  AppShell,
+  Box,
+  Burger,
+  Button,
+  Flex,
+  MantineProvider,
+  Text,
+  useMantineColorScheme,
+} from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Navbar } from '../NavBar/NavBar';
 
 export function Layout() {
   const [opened, { toggle }] = useDisclosure();
+  const { setColorScheme, colorScheme } = useMantineColorScheme();
 
   return (
     <AppShell
@@ -16,10 +28,23 @@ export function Layout() {
       }}
       padding="md"
     >
+      {/* <Button onClick={() => setColorScheme('light')}>Light</Button>
+      <Button onClick={() => setColorScheme('dark')}>Dark</Button> */}
+
       <AppShell.Header>
-        <Flex align="center" style={{ height: 60, padding: 16 }} gap={16}>
-          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
-          <Text>Battle Rap PH Admin</Text>
+        <Flex align="center" style={{ height: 60, padding: 16 }} gap={16} justify="space-between">
+          <Flex gap={10} align="center">
+            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Text>Battle Rap PH</Text>
+          </Flex>
+          <ActionIcon
+            variant="subtle"
+            color="blue"
+            aria-label="Settings"
+            onClick={() => setColorScheme(colorScheme === 'light' ? 'dark' : 'light')}
+          >
+            {colorScheme === 'light' ? <LuMoon /> : <LuSun />}
+          </ActionIcon>
         </Flex>
       </AppShell.Header>
 
