@@ -1,7 +1,7 @@
 import { Field, InputType } from '@nestjs/graphql';
 
 @InputType()
-export class AuthInput {
+export class LoginUserInput {
   @Field()
   emailAddress: string;
 

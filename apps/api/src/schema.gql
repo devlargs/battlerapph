@@ -2,11 +2,6 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-input AuthInput {
-  emailAddress: String!
-  password: String!
-}
-
 type AuthResponse {
   token: String!
 }
@@ -169,6 +164,11 @@ type Location {
   updatedAt: DateTime!
 }
 
+input LoginUserInput {
+  emailAddress: String!
+  password: String!
+}
+
 type Mutation {
   createBattle(input: CreateBattleInput!): Battle!
   createEmcee(input: CreateEmceeInput!): Emcee!
@@ -182,7 +182,7 @@ type Mutation {
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
-  loginUser(input: AuthInput!): AuthResponse!
+  loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
