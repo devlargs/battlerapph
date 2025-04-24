@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { Layout } from './components/Layout/Layout';
+import { Auth } from './pages/Auth';
 import { Battles } from './pages/Battles';
 import { Emcees } from './pages/Emcees';
 import { Events } from './pages/Events';
@@ -9,16 +10,20 @@ import { Verses } from './pages/Verses';
 
 export const router = createBrowserRouter([
   {
-    path: '/',
+    path: '/admin',
     element: <Layout />,
-    errorElement: <div>Pukingina, pikon na ko sayo boy</div>,
+    errorElement: <div>Error</div>,
     children: [
-      { path: '/', element: <Emcees /> },
-      { path: '/leagues', element: <Leagues /> },
-      { path: '/locations', element: <Locations /> },
-      { path: '/verses', element: <Verses /> },
-      { path: '/events', element: <Events /> },
-      { path: '/battles', element: <Battles /> },
+      { path: '/admin', element: <Emcees /> },
+      { path: '/admin/leagues', element: <Leagues /> },
+      { path: '/admin/locations', element: <Locations /> },
+      { path: '/admin/verses', element: <Verses /> },
+      { path: '/admin/events', element: <Events /> },
+      { path: '/admin/battles', element: <Battles /> },
     ],
+  },
+  {
+    path: '/',
+    element: <Auth />,
   },
 ]);

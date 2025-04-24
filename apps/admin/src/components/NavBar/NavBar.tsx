@@ -4,16 +4,18 @@ import { BsMusicNoteBeamed } from 'react-icons/bs';
 import { FaMicrophoneAlt } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { MdLocationOn } from 'react-icons/md';
+import { TbLogout2 } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
 
 const data = [
-  { icon: FaMicrophoneAlt, label: 'Emcees', href: '/' },
-  { icon: GiLaurelCrown, label: 'Leagues', href: '/leagues' },
-  { icon: MdLocationOn, label: 'Locations', href: '/locations' },
-  { icon: BsMusicNoteBeamed, label: 'Verses', href: '/verses' },
-  { icon: BiCalendarEvent, label: 'Events', href: '/events' },
-  { icon: GiCrossedSwords, label: 'Battles', href: '/battles' },
+  { icon: FaMicrophoneAlt, label: 'Emcees', href: '/admin' },
+  { icon: GiLaurelCrown, label: 'Leagues', href: '/admin/leagues' },
+  { icon: MdLocationOn, label: 'Locations', href: '/admin/locations' },
+  { icon: BsMusicNoteBeamed, label: 'Verses', href: '/admin/verses' },
+  { icon: BiCalendarEvent, label: 'Events', href: '/admin/events' },
+  { icon: GiCrossedSwords, label: 'Battles', href: '/admin/battles' },
+  { icon: TbLogout2, label: 'Logout', href: '/' },
 ];
 
 export function Navbar() {
