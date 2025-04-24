@@ -2,6 +2,15 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input AuthInput {
+  emailAddress: String!
+  password: String!
+}
+
+type AuthResponse {
+  token: String!
+}
+
 type Battle {
   _id: String!
   createdAt: DateTime!
@@ -173,6 +182,7 @@ type Mutation {
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
+  loginUser(input: AuthInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
@@ -250,7 +260,6 @@ input UpdateUserInput {
   firstName: String
   image: String
   lastName: String
-  password: String
   username: String
 }
 
@@ -261,6 +270,7 @@ type User {
   firstName: String
   image: String
   lastName: String
+  password: String!
   role: String!
   updatedAt: DateTime!
   username: String

@@ -33,9 +33,6 @@ export class UpdateUserInput {
   emailAddress: string;
 
   @Field(() => String, { nullable: true })
-  password: string;
-
-  @Field(() => String, { nullable: true })
   username: string;
 
   @Field(() => String, { nullable: true })

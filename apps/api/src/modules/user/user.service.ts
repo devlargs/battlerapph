@@ -47,6 +47,10 @@ export class UserService {
     return this.userModel.findById(_id).exec();
   }
 
+  getByEmail(emailAddress: string) {
+    return this.userModel.findOne({ emailAddress }).exec();
+  }
+
   delete(_id: MongooseSchema.Types.ObjectId) {
     return this.userModel.deleteOne({ _id });
   }

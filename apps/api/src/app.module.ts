@@ -5,6 +5,7 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { MongooseModule } from '@nestjs/mongoose';
 import { join } from 'path';
 
+import { AuthModule } from './modules/auth/auth.module';
 import { BattleModule } from './modules/battle/battle.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
@@ -30,6 +31,7 @@ import { UserModule } from './modules/user/user.module';
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI, {
       // autoIndex: true,
     }),
+    AuthModule,
     BattleModule,
     EmceeModule,
     EventModule,

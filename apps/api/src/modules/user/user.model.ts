@@ -17,6 +17,10 @@ export class User {
   @Prop({ type: String, enum: UserRole, default: 'user' })
   role: UserRole;
 
+  @Field(() => String)
+  @Prop({ required: true, unique: true, index: true })
+  password: string;
+
   @Field(() => String, { nullable: true })
   @Prop()
   firstName?: string;
