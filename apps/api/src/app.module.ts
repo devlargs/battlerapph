@@ -28,9 +28,7 @@ import { UserModule } from './modules/user/user.module';
         numberScalarMode: 'integer',
       },
     }),
-    MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI, {
-      // autoIndex: true,
-    }),
+    MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI),
     AuthModule,
     BattleModule,
     EmceeModule,
