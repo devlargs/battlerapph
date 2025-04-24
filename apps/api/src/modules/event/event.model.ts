@@ -1,6 +1,8 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
+import { PREFIXES } from 'src/constants/prefixes';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
 import { User } from '../user/user.model';
@@ -9,7 +11,11 @@ import { User } from '../user/user.model';
 @Schema({ timestamps: true })
 export class Event {
   @Field(() => String)
-  _id: MongooseSchema.Types.ObjectId;
+  @Prop({
+    type: String,
+    default: generatePrefixedId(PREFIXES.event),
+  })
+  _id: string;
 
   @Field(() => String)
   @Prop({ required: true, unique: true, index: true })
@@ -24,14 +30,14 @@ export class Event {
   @Field(() => Location)
   @Prop({
     required: true,
-    type: MongooseSchema.Types.ObjectId,
+    type: String,
     ref: Location.name,
   })
   location: Location;
 
   @Field(() => League)
   @Prop({
-    type: MongooseSchema.Types.ObjectId,
+    type: String,
     ref: League.name,
     required: true,
   })
@@ -51,14 +57,14 @@ export class Event {
   @Field(() => User)
   @Prop({
     required: true,
-    type: MongooseSchema.Types.ObjectId,
+    type: String,
     ref: User.name,
   })
   createdBy: User;
 
   @Field(() => User)
   @Prop({
-    type: MongooseSchema.Types.ObjectId,
+    type: String,
     ref: User.name,
   })
   updatedBy: User;

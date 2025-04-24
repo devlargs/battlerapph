@@ -1,13 +1,19 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
+import { PREFIXES } from 'src/constants/prefixes';
 import { UserRole } from 'src/types/user-roles.type';
 
 @ObjectType()
 @Schema({ timestamps: true })
 export class User {
   @Field(() => String)
-  _id: MongooseSchema.Types.ObjectId;
+  @Prop({
+    type: String,
+    default: generatePrefixedId(PREFIXES.user),
+  })
+  _id: string;
 
   @Field(() => String)
   @Prop({ required: true, unique: true, index: true })

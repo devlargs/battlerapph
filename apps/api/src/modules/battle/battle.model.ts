@@ -1,12 +1,18 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Field, ObjectType } from '@nestjs/graphql';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
+import { PREFIXES } from 'src/constants/prefixes';
 
 @ObjectType()
 @Schema({ timestamps: true })
 export class Battle {
   @Field(() => String)
-  _id: MongooseSchema.Types.ObjectId;
+  @Prop({
+    type: String,
+    default: generatePrefixedId(PREFIXES.battle),
+  })
+  _id: string;
 
   @Field(() => String)
   @Prop({ required: true, unique: true, index: true })

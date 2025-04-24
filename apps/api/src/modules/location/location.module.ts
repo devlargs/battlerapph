@@ -1,9 +1,8 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-
 import { Location, LocationSchema } from './location.model';
-import { LocationService } from './location.service';
 import { LocationResolver } from './location.resolver';
+import { LocationService } from './location.service';
 
 @Module({
   imports: [
