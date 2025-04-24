@@ -1,40 +1,34 @@
-import {
-  Anchor,
-  Button,
-  Checkbox,
-  Container,
-  Group,
-  Paper,
-  PasswordInput,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core';
+import { useNavigate } from 'react-router-dom';
+import { Anchor, Box, Button, Paper, PasswordInput, Text, TextInput, Title } from '@mantine/core';
 
 export function Auth() {
-  return (
-    <Container size={420} my={40}>
-      <Title ta="center">Welcome back!</Title>
-      <Text c="dimmed" size="sm" ta="center" mt={5}>
-        Do not have an account yet?{' '}
-        <Anchor size="sm" component="button">
-          Create account
-        </Anchor>
-      </Text>
+  const navigate = useNavigate();
 
-      <Paper withBorder shadow="md" p={30} mt={30} radius="md">
-        <TextInput label="Email" placeholder="you@mantine.dev" required />
-        <PasswordInput label="Password" placeholder="Your password" required mt="md" />
-        <Group justify="space-between" mt="lg">
-          <Checkbox label="Remember me" />
-          <Anchor component="button" size="sm">
-            Forgot password?
+  return (
+    <Box size={420} h="100vh" display="grid" style={{ placeItems: 'center' }}>
+      <Box>
+        <Title ta="center">Battle Rap PH Admin</Title>
+        <Text c="dimmed" size="sm" ta="center" mt={5}>
+          Do not have an account yet?{' '}
+          <Anchor size="sm" component="button">
+            Create account
           </Anchor>
-        </Group>
-        <Button fullWidth mt="xl">
-          Sign in
-        </Button>
-      </Paper>
-    </Container>
+        </Text>
+
+        <Paper withBorder shadow="md" p={30} mt={30} radius="md">
+          <TextInput label="Email" placeholder="user@battlerapph.com" required />
+          <PasswordInput label="Password" placeholder="Your password" required mt="md" />
+          {/* <Group justify="space-between" mt="lg">
+            <Checkbox label="Remember me" />
+            <Anchor component="button" size="sm">
+              Forgot password?
+            </Anchor>
+          </Group> */}
+          <Button fullWidth mt="xl" onClick={() => navigate('/admin')}>
+            Sign in
+          </Button>
+        </Paper>
+      </Box>
+    </Box>
   );
 }
