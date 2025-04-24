@@ -1,6 +1,7 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Schema as MongooseSchema } from 'mongoose';
+import { UserRole } from 'src/types/user-roles.type';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -13,8 +14,12 @@ export class User {
   emailAddress: string;
 
   @Field(() => String)
-  @Prop({ required: true, unique: true, index: true })
+  @Prop({ required: true })
   password: string;
+
+  @Field(() => String)
+  @Prop({ type: String, enum: UserRole, default: 'user' })
+  role: UserRole;
 
   @Field(() => String, { nullable: true })
   @Prop()

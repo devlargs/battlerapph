@@ -19,6 +19,9 @@ export class CreateUserInput {
 
   @Field(() => String, { nullable: true })
   image?: string;
+
+  @Field(() => String, { defaultValue: 'user' })
+  role: string;
 }
 
 @InputType()

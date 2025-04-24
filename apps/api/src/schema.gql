@@ -57,6 +57,7 @@ input CreateUserInput {
   image: String
   lastName: String
   password: String!
+  role: String! = "user"
   username: String
 }
 
@@ -260,6 +261,7 @@ type User {
   image: String
   lastName: String
   password: String!
+  role: String!
   updatedAt: DateTime!
   username: String
 }
