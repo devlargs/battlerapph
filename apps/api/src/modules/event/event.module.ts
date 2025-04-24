@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
 import { Event, EventSchema } from './event.model';
-import { EventService } from './event.service';
 import { EventResolver } from './event.resolver';
+import { EventService } from './event.service';
 
 @Module({
   imports: [

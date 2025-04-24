@@ -14,7 +14,7 @@ export const createUniqueDocument = async <T, U>(
 
   if (isExisting) {
     throw new HttpException(
-      `${input[key]} is already existing`,
+      `${key}:${input[key]} is already existing`,
       HttpStatus.EXPECTATION_FAILED,
     );
   }

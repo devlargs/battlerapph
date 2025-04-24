@@ -1,15 +1,16 @@
-import { Module } from '@nestjs/common';
-import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { MongooseModule } from '@nestjs/mongoose';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { GraphQLModule } from '@nestjs/graphql';
+import { MongooseModule } from '@nestjs/mongoose';
 import { join } from 'path';
 
-import { EmceeModule } from './modules/emcee/emcee.module';
 import { BattleModule } from './modules/battle/battle.module';
-import { LocationModule } from './modules/location/location.module';
-import { LeagueModule } from './modules/league/league.module';
+import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
+import { LeagueModule } from './modules/league/league.module';
+import { LocationModule } from './modules/location/location.module';
+import { UserModule } from './modules/user/user.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { EventModule } from './modules/event/event.module';
     EventModule,
     LeagueModule,
     LocationModule,
+    UserModule,
   ],
   controllers: [],
   providers: [],

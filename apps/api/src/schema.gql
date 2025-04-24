@@ -51,6 +51,15 @@ input CreateLocationInput {
   name: String!
 }
 
+input CreateUserInput {
+  emailAddress: String!
+  firstName: String
+  image: String
+  lastName: String
+  password: String!
+  username: String
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -155,16 +164,19 @@ type Mutation {
   createEvent(input: CreateEventInput!): Event!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
+  createUser(input: CreateUserInput!): User!
   deleteBattle(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
+  deleteUser(id: String!): Boolean!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
+  updateUser(id: String!, input: UpdateUserInput!): User!
 }
 
 type PageInfo {
@@ -185,6 +197,8 @@ type Query {
   leagues(filters: ListLeagueInput): [League!]!
   location(_id: String!): Location!
   locations(filters: ListLocationInput): [Location!]!
+  user(_id: String!): User!
+  users(filters: FilterInput): UserConnection!
 }
 
 input UpdateBattleInput {
@@ -227,4 +241,34 @@ input UpdateLocationInput {
   latitude: Float!
   longitude: Float!
   name: String!
+}
+
+input UpdateUserInput {
+  emailAddress: String
+  firstName: String
+  image: String
+  lastName: String
+  password: String
+  username: String
+}
+
+type User {
+  _id: String!
+  createdAt: DateTime!
+  emailAddress: String!
+  firstName: String
+  image: String
+  lastName: String
+  password: String!
+  updatedAt: DateTime!
+  username: String
+}
+
+type UserConnection {
+  edges: [UserEdge!]!
+  pageInfo: PageInfo!
+}
+
+type UserEdge {
+  node: User!
 }

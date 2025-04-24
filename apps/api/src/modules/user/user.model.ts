@@ -1,0 +1,44 @@
+import { Field, ObjectType } from '@nestjs/graphql';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document, Schema as MongooseSchema } from 'mongoose';
+
+@ObjectType()
+@Schema({ timestamps: true })
+export class User {
+  @Field(() => String)
+  _id: MongooseSchema.Types.ObjectId;
+
+  @Field(() => String)
+  @Prop({ required: true, unique: true, index: true })
+  emailAddress: string;
+
+  @Field(() => String)
+  @Prop({ required: true, unique: true, index: true })
+  password: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  firstName?: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  lastName?: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image?: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  username: string;
+
+  @Field(() => Date)
+  createdAt: MongooseSchema.Types.Date;
+
+  @Field(() => Date)
+  updatedAt: MongooseSchema.Types.Date;
+}
+
+export type UserDocument = User & Document;
+
+export const UserSchema = SchemaFactory.createForClass(User);
