@@ -14,10 +14,6 @@ export class User {
   emailAddress: string;
 
   @Field(() => String)
-  @Prop({ required: true })
-  password: string;
-
-  @Field(() => String)
   @Prop({ type: String, enum: UserRole, default: 'user' })
   role: UserRole;
 

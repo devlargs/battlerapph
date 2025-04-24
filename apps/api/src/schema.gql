@@ -52,6 +52,7 @@ input CreateLocationInput {
 }
 
 input CreateUserInput {
+  confirmPassword: String!
   emailAddress: String!
   firstName: String
   image: String
@@ -260,7 +261,6 @@ type User {
   firstName: String
   image: String
   lastName: String
-  password: String!
   role: String!
   updatedAt: DateTime!
   username: String

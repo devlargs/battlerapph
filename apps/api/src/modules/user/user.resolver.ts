@@ -55,8 +55,12 @@ export class UserResolver {
   async deleteUser(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
-    this.userService.delete(_id);
-    return true;
+    try {
+      const { deletedCount } = await this.userService.delete(_id);
+      return Boolean(deletedCount);
+    } catch (ex) {
+      return false;
+    }
   }
 
   @Mutation(() => User)

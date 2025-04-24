@@ -8,6 +8,9 @@ export class CreateUserInput {
   @Field(() => String)
   password: string;
 
+  @Field(() => String)
+  confirmPassword: string;
+
   @Field(() => String, { nullable: true })
   firstName: string;
 

@@ -14,7 +14,9 @@ import { UserModule } from './modules/user/user.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot(),
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       introspection: JSON.parse(process.env.INTROSPECTION),
       driver: ApolloDriver,
@@ -26,7 +28,7 @@ import { UserModule } from './modules/user/user.module';
       },
     }),
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI, {
-      autoIndex: true,
+      // autoIndex: true,
     }),
     BattleModule,
     EmceeModule,
