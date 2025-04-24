@@ -10,7 +10,9 @@ import { Schema as MongooseSchema } from 'mongoose';
 
 import { FilterInput } from 'src/types/filter.type';
 
+import { UseGuards } from '@nestjs/common';
 import { PageInfo } from 'src/types/page-info.type';
+import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User } from './user.model';
 import { UserService } from './user.service';
@@ -41,11 +43,13 @@ export class UserResolver {
     return this.userService.getById(_id);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Query(() => UserConnection)
   async users(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return await this.userService.list(filters);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => User)
   async createUser(@Args('input') input: CreateUserInput) {
     return this.userService.create(input);

@@ -1,8 +1,9 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Field, ObjectType } from '@nestjs/graphql';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Schema as MongooseSchema } from 'mongoose';
-import { Location } from '../location/location.model';
 import { League } from '../league/league.model';
+import { Location } from '../location/location.model';
+import { User } from '../user/user.model';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -23,14 +24,14 @@ export class Event {
   @Field(() => Location)
   @Prop({
     required: true,
-    type: [MongooseSchema.Types.ObjectId],
+    type: MongooseSchema.Types.ObjectId,
     ref: Location.name,
   })
   location: Location;
 
   @Field(() => League)
   @Prop({
-    type: [MongooseSchema.Types.ObjectId],
+    type: MongooseSchema.Types.ObjectId,
     ref: League.name,
     required: true,
   })
@@ -46,6 +47,21 @@ export class Event {
     },
   })
   date: MongooseSchema.Types.Date[];
+
+  @Field(() => User)
+  @Prop({
+    required: true,
+    type: MongooseSchema.Types.ObjectId,
+    ref: User.name,
+  })
+  createdBy: User;
+
+  @Field(() => User)
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: User.name,
+  })
+  updatedBy: User;
 }
 
 export type EventDocument = Event & Document;
