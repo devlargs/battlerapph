@@ -499,6 +499,36 @@ export type GetAllEmceesQuery = {
   };
 };
 
+export type GetAllLeaguesQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
+
+export type GetAllLeaguesQuery = {
+  __typename?: 'Query';
+  leagues: {
+    __typename?: 'LeagueConnection';
+    edges: Array<{
+      __typename?: 'LeagueEdge';
+      node: {
+        __typename?: 'League';
+        name: string;
+        _id: string;
+        cover?: string | null;
+        facebook?: string | null;
+        instagram?: string | null;
+        website?: string | null;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+    };
+  };
+};
+
 export const LoginUserDocument = `
     mutation loginUser($input: LoginUserInput!) {
   loginUser(input: $input) {
@@ -568,6 +598,45 @@ export const useGetAllEmceesQuery = <TData = GetAllEmceesQuery, TError = unknown
     queryKey: variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables],
     queryFn: fetchGraphQL<GetAllEmceesQuery, GetAllEmceesQueryVariables>(
       GetAllEmceesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+export const GetAllLeaguesDocument = `
+    query getAllLeagues($filterInput: FilterInput) {
+  leagues(filters: $filterInput) {
+    edges {
+      node {
+        name
+        _id
+        cover
+        facebook
+        instagram
+        website
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+    }
+  }
+}
+    `;
+
+export const useGetAllLeaguesQuery = <TData = GetAllLeaguesQuery, TError = unknown>(
+  variables?: GetAllLeaguesQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllLeaguesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllLeaguesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllLeaguesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllLeagues'] : ['getAllLeagues', variables],
+    queryFn: fetchGraphQL<GetAllLeaguesQuery, GetAllLeaguesQueryVariables>(
+      GetAllLeaguesDocument,
       variables
     ),
     ...options,

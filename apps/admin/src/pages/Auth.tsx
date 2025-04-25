@@ -32,10 +32,14 @@ export function Auth() {
 
         if (!isExpired) {
           navigate('/admin');
+        } else {
+          setIsAuthenticated(false);
         }
       } catch {
         setIsAuthenticated(false);
       }
+    } else {
+      setIsAuthenticated(false);
     }
   }, []);
 
