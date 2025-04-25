@@ -133,23 +133,21 @@ type League {
   website: String
 }
 
+type LeagueConnection {
+  edges: [LeagueEdge!]!
+  pageInfo: PageInfo!
+}
+
+type LeagueEdge {
+  node: League!
+}
+
 input ListBattleInput {
   _id: String
 }
 
 input ListEmceeInput {
   _id: String
-}
-
-input ListLeagueInput {
-  _id: String
-  cover: String
-  cover_blur_hash: String
-  facebook: String
-  instagram: String
-  name: String!
-  twitter: String
-  website: String
 }
 
 type Location {
@@ -214,7 +212,7 @@ type Query {
   event(_id: String!): Event!
   events(filters: FilterInput): EventConnection!
   league(_id: String!): League!
-  leagues(filters: ListLeagueInput): [League!]!
+  leagues(filters: FilterInput): LeagueConnection!
   location(_id: String!): Location!
   locations(filters: FilterInput): LocationConnection!
   user(_id: String!): User!

@@ -2,13 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
+import { FilterInput } from 'src/types';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import {
-  CreateLeagueInput,
-  ListLeagueInput,
-  UpdateLeagueInput,
-} from './league.input';
+import { paginateList } from 'src/utils/paginateList';
+import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
 import { League, LeagueDocument } from './league.model';
+import { LeagueConnection } from './league.resolver';
 
 @Injectable()
 export class LeagueService {
@@ -28,8 +27,8 @@ export class LeagueService {
     return this.leagueModel.deleteOne({ _id });
   }
 
-  list(filters: ListLeagueInput) {
-    return this.leagueModel.find({ ...filters }).sort({ name: 'ascending' });
+  list(filters: FilterInput): Promise<LeagueConnection> {
+    return paginateList(filters, this.leagueModel);
   }
 
   update(input: UpdateLeagueInput, _id: MongooseSchema.Types.ObjectId) {

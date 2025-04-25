@@ -1,13 +1,16 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
+import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
 import { League } from './league.model';
 import { LeagueService } from './league.service';
-import {
-  CreateLeagueInput,
-  ListLeagueInput,
-  UpdateLeagueInput,
-} from './league.input';
+
+@ObjectType()
+export class LeagueEdge extends EdgeType(League) {}
+
+@ObjectType()
+export class LeagueConnection extends ConnectionType(LeagueEdge) {}
 
 @Resolver(() => League)
 export class LeagueResolver {
@@ -20,10 +23,8 @@ export class LeagueResolver {
     return this.leagueService.getById(_id);
   }
 
-  @Query(() => [League])
-  async leagues(
-    @Args('filters', { nullable: true }) filters?: ListLeagueInput,
-  ) {
+  @Query(() => LeagueConnection)
+  async leagues(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.leagueService.list(filters);
   }
 
