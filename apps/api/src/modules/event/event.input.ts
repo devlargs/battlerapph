@@ -21,15 +21,18 @@ export class CreateEventInput {
 
 @InputType()
 export class UpdateEventInput {
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   name: string;
 
-  @Field(() => [String])
+  @Field(() => String, { nullable: true })
   location: string;
 
-  @Field(() => [String])
+  @Field(() => String, { nullable: true })
   league: string;
 
-  @Field(() => [Date])
+  @Field(() => [Date], { nullable: true })
   date: [MongooseSchema.Types.Date];
+
+  @Field(() => String, { nullable: true })
+  updatedBy: string;
 }

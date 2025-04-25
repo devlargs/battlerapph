@@ -58,12 +58,17 @@ export class EventResolver {
     return true;
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Event)
   async updateEvent(
     @Args('input') input: UpdateEventInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Context() context,
   ) {
-    return this.eventService.update(input, id);
+    return this.eventService.update(
+      { ...input, updatedBy: context.req.user },
+      id,
+    );
   }
 
   @ResolveField(() => Location)
@@ -82,5 +87,11 @@ export class EventResolver {
   async createdBy(@Parent() event: EventDocument) {
     await event.populate({ path: 'createdBy', model: User.name });
     return event.createdBy ?? null;
+  }
+
+  @ResolveField(() => User)
+  async updatedBy(@Parent() event: EventDocument) {
+    await event.populate({ path: 'updatedBy', model: User.name });
+    return event.updatedBy ?? null;
   }
 }

@@ -2,13 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
-import { Emcee, EmceeDocument } from './emcee.model';
-import {
-  CreateEmceeInput,
-  ListEmceeInput,
-  UpdateEmceeInput,
-} from './emcee.input';
+import { FilterInput } from 'src/types';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { paginateList } from 'src/utils/paginateList';
+import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
+import { Emcee, EmceeDocument } from './emcee.model';
+import { EmceeConnection } from './emcee.resolver';
 
 @Injectable()
 export class EmceeService {
@@ -28,8 +27,8 @@ export class EmceeService {
     return this.emceeModel.deleteOne({ _id });
   }
 
-  list(filters: ListEmceeInput) {
-    return this.emceeModel.find({ ...filters }).sort({ name: 'ascending' });
+  list(filters: FilterInput): Promise<EmceeConnection> {
+    return paginateList(filters, this.emceeModel);
   }
 
   update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {

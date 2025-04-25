@@ -1,13 +1,18 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
+import { UseGuards } from '@nestjs/common';
+import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee } from './emcee.model';
 import { EmceeService } from './emcee.service';
-import {
-  CreateEmceeInput,
-  ListEmceeInput,
-  UpdateEmceeInput,
-} from './emcee.input';
+
+@ObjectType()
+export class EmceeEdge extends EdgeType(Emcee) {}
+
+@ObjectType()
+export class EmceeConnection extends ConnectionType(EmceeEdge) {}
 
 @Resolver(() => Emcee)
 export class EmceeResolver {
@@ -20,16 +25,18 @@ export class EmceeResolver {
     return this.emceeService.getById(_id);
   }
 
-  @Query(() => [Emcee])
-  async emcees(@Args('filters', { nullable: true }) filters?: ListEmceeInput) {
+  @Query(() => EmceeConnection)
+  async emcees(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.emceeService.list(filters);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Emcee)
   async createEmcee(@Args('input') input: CreateEmceeInput) {
     return this.emceeService.create(input);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteEmcee(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
@@ -38,6 +45,7 @@ export class EmceeResolver {
     return true;
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Emcee)
   async updateEmcee(
     @Args('input') input: UpdateEmceeInput,

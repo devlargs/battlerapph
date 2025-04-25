@@ -1,5 +1,4 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { Schema as MongooseSchema } from 'mongoose';
 
 @InputType()
 export class CreateEmceeInput {
@@ -65,10 +64,4 @@ export class UpdateEmceeInput {
 
   @Field(() => String, { nullable: true })
   short_description?: string;
-}
-
-@InputType()
-export class ListEmceeInput {
-  @Field(() => String, { nullable: true })
-  _id?: MongooseSchema.Types.ObjectId;
 }

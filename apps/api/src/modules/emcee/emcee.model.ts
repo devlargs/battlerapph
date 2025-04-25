@@ -16,47 +16,47 @@ export class Emcee {
 
   @Field(() => [String])
   @Prop()
-  accolades?: string[];
+  accolades: string[];
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @Prop()
-  avatar?: string;
+  avatar: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @Prop()
-  avatar_hashblur?: string;
+  avatar_hashblur: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @Prop()
-  avatar_source_url?: string;
+  avatar_source_url: string;
 
   @Field(() => String, { description: 'Emcee Alias - e.g. Loonie' })
   @Prop({ required: true, unique: true, index: true })
   alias: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @Prop()
-  first_name?: string;
+  first_name: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @Prop()
-  last_name?: string;
+  last_name: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @Prop()
-  long_description?: string;
+  long_description: string;
 
-  @Field(() => [String])
+  @Field(() => [String], { nullable: true })
   @Prop()
-  other_aliases?: string[];
+  other_aliases: string[];
 
   // TODO - Create a new collection for rep groups
   // @Field(() => [String])
   // reppin?: [string];
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @Prop()
-  short_description?: string;
+  short_description: string;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

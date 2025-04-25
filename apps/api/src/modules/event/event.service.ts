@@ -32,6 +32,10 @@ export class EventService {
   }
 
   update(input: UpdateEventInput, _id: MongooseSchema.Types.ObjectId) {
+    // TODO - Check if the event exists
+    // TODO - Check if location id is passed. if passed, check if it exists
+    // TODO - Check if league id is passed. if passed, check if it exists
+
     return this.eventModel.findOneAndUpdate(
       { _id },
       { ...input },

@@ -78,16 +78,25 @@ type Emcee {
 
   """Emcee Alias - e.g. Loonie"""
   alias: String!
-  avatar: String!
-  avatar_hashblur: String!
-  avatar_source_url: String!
+  avatar: String
+  avatar_hashblur: String
+  avatar_source_url: String
   createdAt: DateTime!
-  first_name: String!
-  last_name: String!
-  long_description: String!
-  other_aliases: [String!]!
-  short_description: String!
+  first_name: String
+  last_name: String
+  long_description: String
+  other_aliases: [String!]
+  short_description: String
   updatedAt: DateTime!
+}
+
+type EmceeConnection {
+  edges: [EmceeEdge!]!
+  pageInfo: PageInfo!
+}
+
+type EmceeEdge {
+  node: Emcee!
 }
 
 type Event {
@@ -143,10 +152,6 @@ type LeagueEdge {
 }
 
 input ListBattleInput {
-  _id: String
-}
-
-input ListEmceeInput {
   _id: String
 }
 
@@ -208,7 +213,7 @@ type Query {
   battle(_id: String!): Battle!
   battles(filters: ListBattleInput): [Battle!]!
   emcee(_id: String!): Emcee!
-  emcees(filters: ListEmceeInput): [Emcee!]!
+  emcees(filters: FilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: FilterInput): EventConnection!
   league(_id: String!): League!
@@ -237,10 +242,11 @@ input UpdateEmceeInput {
 }
 
 input UpdateEventInput {
-  date: [DateTime!]!
-  league: [String!]!
-  location: [String!]!
-  name: String!
+  date: [DateTime!]
+  league: String
+  location: String
+  name: String
+  updatedBy: String
 }
 
 input UpdateLeagueInput {
