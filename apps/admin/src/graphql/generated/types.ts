@@ -1,4 +1,4 @@
-import { useQuery, UseQueryOptions } from '@tanstack/react-query';
+import { useMutation, UseMutationOptions, useQuery, UseQueryOptions } from '@tanstack/react-query';
 import { fetchGraphQL } from '@/utils/graphqlRequestClient';
 
 export type Maybe<T> = T | null;
@@ -468,6 +468,15 @@ export type UserEdge = {
   node: User;
 };
 
+export type LoginUserMutationVariables = Exact<{
+  input: LoginUserInput;
+}>;
+
+export type LoginUserMutation = {
+  __typename?: 'Mutation';
+  loginUser: { __typename?: 'AuthResponse'; token: string };
+};
+
 export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
 
 export type GetAllBattlesQuery = {
@@ -478,7 +487,9 @@ export type GetAllBattlesQuery = {
   };
 };
 
-export type GetAllEmceesQueryVariables = Exact<{ [key: string]: never }>;
+export type GetAllEmceesQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
 
 export type GetAllEmceesQuery = {
   __typename?: 'Query';
@@ -486,6 +497,25 @@ export type GetAllEmceesQuery = {
     __typename?: 'EmceeConnection';
     edges: Array<{ __typename?: 'EmceeEdge'; node: { __typename?: 'Emcee'; alias: string } }>;
   };
+};
+
+export const LoginUserDocument = `
+    mutation loginUser($input: LoginUserInput!) {
+  loginUser(input: $input) {
+    token
+  }
+}
+    `;
+
+export const useLoginUserMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<LoginUserMutation, TError, LoginUserMutationVariables, TContext>
+) => {
+  return useMutation<LoginUserMutation, TError, LoginUserMutationVariables, TContext>({
+    mutationKey: ['loginUser'],
+    mutationFn: (variables?: LoginUserMutationVariables) =>
+      fetchGraphQL<LoginUserMutation, LoginUserMutationVariables>(LoginUserDocument, variables)(),
+    ...options,
+  });
 };
 
 export const GetAllBattlesDocument = `
@@ -517,8 +547,8 @@ export const useGetAllBattlesQuery = <TData = GetAllBattlesQuery, TError = unkno
 };
 
 export const GetAllEmceesDocument = `
-    query getAllEmcees {
-  emcees {
+    query getAllEmcees($filterInput: FilterInput) {
+  emcees(filters: $filterInput) {
     edges {
       node {
         alias

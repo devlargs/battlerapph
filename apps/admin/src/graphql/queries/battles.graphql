@@ -7,13 +7,3 @@ query getAllBattles {
     }
   }
 }
-
-query getAllEmcees {
-  emcees {
-    edges {
-      node {
-        alias
-      }
-    }
-  }
-}

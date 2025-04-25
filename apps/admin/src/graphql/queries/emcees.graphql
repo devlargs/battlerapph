@@ -1,0 +1,9 @@
+query getAllEmcees($filterInput: FilterInput) {
+  emcees(filters: $filterInput) {
+    edges {
+      node {
+        alias
+      }
+    }
+  }
+}
