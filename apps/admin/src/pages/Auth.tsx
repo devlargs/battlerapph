@@ -1,6 +1,34 @@
+import { useForm } from '@tanstack/react-form';
+import { useNavigate } from 'react-router-dom';
 import { Anchor, Box, Button, Paper, PasswordInput, Text, TextInput, Title } from '@mantine/core';
+import { STORAGE } from '@/constants/storage';
+import { useLoginUserMutation } from '@/graphql/generated/types';
+import { handleGraphQLError } from '@/utils/handleGraphqlError';
+import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function Auth() {
+  const { mutateAsync, isPending } = useLoginUserMutation();
+  const navigate = useNavigate();
+
+  const form = useForm({
+    defaultValues: {
+      emailAddress: '',
+      password: '',
+    },
+    onSubmit: async ({ value }) => {
+      try {
+        const data = await mutateAsync({
+          input: value,
+        });
+        localStorage.setItem(STORAGE.accessToken, data.loginUser.token);
+        showSuccessToast('Login Successful');
+        navigate('/admin');
+      } catch (error) {
+        handleGraphQLError(error);
+      }
+    },
+  });
+
   return (
     <Box size={420} h="100vh" display="grid" style={{ placeItems: 'center' }}>
       <Box>
@@ -13,17 +41,61 @@ export function Auth() {
         </Text>
 
         <Paper withBorder shadow="md" p={30} mt={30} radius="md">
-          <TextInput label="Email" placeholder="user@battlerapph.com" required />
-          <PasswordInput label="Password" placeholder="Your password" required mt="md" />
-          {/* <Group justify="space-between" mt="lg">
-            <Checkbox label="Remember me" />
-            <Anchor component="button" size="sm">
-              Forgot password?
-            </Anchor>
-          </Group> */}
-          <Button fullWidth mt="xl" onClick={() => {}}>
-            Sign in
-          </Button>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              form.handleSubmit();
+            }}
+          >
+            <form.Field
+              name="emailAddress"
+              children={(field) => (
+                <TextInput
+                  label="Email"
+                  placeholder="user@battlerapph.com"
+                  required
+                  id={field.name}
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
+
+            <form.Field
+              name="password"
+              children={(field) => (
+                <PasswordInput
+                  label="Password"
+                  placeholder="Your password"
+                  required
+                  mt="md"
+                  id={field.name}
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                />
+              )}
+            />
+
+            <form.Subscribe
+              selector={(state) => [state.canSubmit, state.isSubmitting]}
+              children={([canSubmit, isSubmitting]) => (
+                <Button
+                  type="submit"
+                  fullWidth
+                  data-disabled={isPending || !canSubmit}
+                  mt="xl"
+                  loading={isPending}
+                >
+                  {isSubmitting ? 'Checking Credentials' : 'Sign in'}
+                </Button>
+              )}
+            />
+          </form>
         </Paper>
       </Box>
     </Box>
