@@ -2,13 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
-import { Battle, BattleDocument } from './battle.model';
-import {
-  CreateBattleInput,
-  ListBattleInput,
-  UpdateBattleInput,
-} from './battle.input';
+import { FilterInput } from 'src/types';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { paginateList } from 'src/utils/paginateList';
+import { CreateBattleInput, UpdateBattleInput } from './battle.input';
+import { Battle, BattleDocument } from './battle.model';
+import { BattleConnection } from './battle.resolver';
 
 @Injectable()
 export class BattleService {
@@ -28,8 +27,8 @@ export class BattleService {
     return this.battleModel.deleteOne({ _id });
   }
 
-  list(filters: ListBattleInput) {
-    return this.battleModel.find({ ...filters }).sort({ name: 'ascending' });
+  list(filters: FilterInput): Promise<BattleConnection> {
+    return paginateList(filters, this.battleModel);
   }
 
   update(input: UpdateBattleInput, _id: MongooseSchema.Types.ObjectId) {

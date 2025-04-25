@@ -13,6 +13,15 @@ type Battle {
   updatedAt: DateTime!
 }
 
+type BattleConnection {
+  edges: [BattleEdge!]!
+  pageInfo: PageInfo!
+}
+
+type BattleEdge {
+  node: Battle!
+}
+
 input CreateBattleInput {
   name: String!
 }
@@ -151,10 +160,6 @@ type LeagueEdge {
   node: League!
 }
 
-input ListBattleInput {
-  _id: String
-}
-
 type Location {
   _id: String!
   createdAt: DateTime!
@@ -211,7 +216,7 @@ type PageInfo {
 
 type Query {
   battle(_id: String!): Battle!
-  battles(filters: ListBattleInput): [Battle!]!
+  battles(filters: FilterInput): BattleConnection!
   emcee(_id: String!): Emcee!
   emcees(filters: FilterInput): EmceeConnection!
   event(_id: String!): Event!

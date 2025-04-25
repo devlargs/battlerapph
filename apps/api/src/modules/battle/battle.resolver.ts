@@ -1,50 +1,56 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
+import { UseGuards } from '@nestjs/common';
+import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { Battle } from './battle.model';
 import { BattleService } from './battle.service';
-import {
-  CreateBattleInput,
-  ListBattleInput,
-  UpdateBattleInput,
-} from './battle.input';
+
+@ObjectType()
+export class BattleEdge extends EdgeType(Battle) {}
+
+@ObjectType()
+export class BattleConnection extends ConnectionType(BattleEdge) {}
 
 @Resolver(() => Battle)
 export class BattleResolver {
-  constructor(private BattleService: BattleService) {}
+  constructor(private battleService: BattleService) {}
 
   @Query(() => Battle)
   async battle(
     @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
-    return this.BattleService.getById(_id);
+    return this.battleService.getById(_id);
   }
 
-  @Query(() => [Battle])
-  async battles(
-    @Args('filters', { nullable: true }) filters?: ListBattleInput,
-  ) {
-    return this.BattleService.list(filters);
+  @Query(() => BattleConnection)
+  async battles(@Args('filters', { nullable: true }) filters?: FilterInput) {
+    return this.battleService.list(filters);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Battle)
   async createBattle(@Args('input') input: CreateBattleInput) {
-    return this.BattleService.create(input);
+    return this.battleService.create(input);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteBattle(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
-    this.BattleService.delete(_id);
+    this.battleService.delete(_id);
     return true;
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Battle)
   async updateBattle(
     @Args('input') input: UpdateBattleInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
   ) {
-    return this.BattleService.update(input, id);
+    return this.battleService.update(input, id);
   }
 }
