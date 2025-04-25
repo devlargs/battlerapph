@@ -1,6 +1,18 @@
+import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
+import { jwtDecode } from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
-import { Anchor, Box, Button, Paper, PasswordInput, Text, TextInput, Title } from '@mantine/core';
+import {
+  Anchor,
+  Box,
+  Button,
+  Loader,
+  Paper,
+  PasswordInput,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { STORAGE } from '@/constants/storage';
 import { useLoginUserMutation } from '@/graphql/generated/types';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
@@ -9,6 +21,23 @@ import { showSuccessToast } from '@/utils/showSuccessToast';
 export function Auth() {
   const { mutateAsync, isPending } = useLoginUserMutation();
   const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem(STORAGE.accessToken);
+    if (token) {
+      try {
+        const decoded: { exp: number } = jwtDecode(token);
+        const isExpired = decoded.exp * 1000 < Date.now();
+
+        if (!isExpired) {
+          navigate('/admin');
+        }
+      } catch {
+        setIsAuthenticated(false);
+      }
+    }
+  }, []);
 
   const form = useForm({
     defaultValues: {
@@ -28,6 +57,14 @@ export function Auth() {
       }
     },
   });
+
+  if (isAuthenticated) {
+    return (
+      <Box display="grid" style={{ placeContent: 'center' }} w="100%" h="100vh">
+        <Loader color="blue" />
+      </Box>
+    );
+  }
 
   return (
     <Box size={420} h="100vh" display="grid" style={{ placeItems: 'center' }}>

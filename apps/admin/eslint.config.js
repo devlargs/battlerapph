@@ -7,6 +7,7 @@ export default tseslint.config(
   {
     rules: {
       'react/no-children-prop': 'off',
+      'no-empty': 'off',
     },
   }
 );
