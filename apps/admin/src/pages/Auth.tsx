@@ -1,9 +1,6 @@
-import { useNavigate } from 'react-router-dom';
 import { Anchor, Box, Button, Paper, PasswordInput, Text, TextInput, Title } from '@mantine/core';
 
 export function Auth() {
-  const navigate = useNavigate();
-
   return (
     <Box size={420} h="100vh" display="grid" style={{ placeItems: 'center' }}>
       <Box>
@@ -24,7 +21,7 @@ export function Auth() {
               Forgot password?
             </Anchor>
           </Group> */}
-          <Button fullWidth mt="xl" onClick={() => navigate('/admin')}>
+          <Button fullWidth mt="xl" onClick={() => {}}>
             Sign in
           </Button>
         </Paper>

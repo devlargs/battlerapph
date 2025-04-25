@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom';
+import { AuthGuard } from './components/AuthGuard/AuthGuard';
 import { Layout } from './components/Layout/Layout';
 import { Auth } from './pages/Auth';
 import { Battles } from './pages/Battles';
@@ -11,7 +12,11 @@ import { Verses } from './pages/Verses';
 export const router = createBrowserRouter([
   {
     path: '/admin',
-    element: <Layout />,
+    element: (
+      <AuthGuard>
+        <Layout />
+      </AuthGuard>
+    ),
     errorElement: <div>Error</div>,
     children: [
       { path: '/admin', element: <Emcees /> },
