@@ -1,4 +1,4 @@
-import { useGetAllBattlesQuery } from '@/graphql/types';
+import { useGetAllBattlesQuery } from '@/graphql/generated/types';
 
 export function Battles() {
   const { data } = useGetAllBattlesQuery();
