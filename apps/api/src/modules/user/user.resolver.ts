@@ -8,8 +8,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
-import { FilterInput } from 'src/types/filter.type';
-import { PageInfo } from 'src/types/page-info.type';
+import { FilterInput, PageInfo } from 'src/types';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User } from './user.model';

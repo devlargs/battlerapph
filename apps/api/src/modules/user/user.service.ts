@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
 import { Model, Schema as MongooseSchema } from 'mongoose';
-import { FilterInput } from 'src/types/filter.type';
+import { FilterInput } from 'src/types';
 import { isDocumentUnique } from 'src/utils/isDocumentUnique';
 import { paginateList } from 'src/utils/paginateList';
 import { CreateUserInput, UpdateUserInput } from './user.input';

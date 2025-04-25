@@ -1,7 +1,7 @@
+import { UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
-  Field,
   Mutation,
   ObjectType,
   Parent,
@@ -10,11 +10,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
-
-import { FilterInput } from 'src/types/filter.type';
-
-import { UseGuards } from '@nestjs/common';
-import { PageInfo } from 'src/types/page-info.type';
+import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
@@ -24,19 +20,10 @@ import { Event, EventDocument } from './event.model';
 import { EventService } from './event.service';
 
 @ObjectType()
-export class EventEdge {
-  @Field(() => Event)
-  node: Event;
-}
+export class EventEdge extends EdgeType(Event) {}
 
 @ObjectType()
-export class EventConnection {
-  @Field(() => [EventEdge])
-  edges: EventEdge[];
-
-  @Field(() => PageInfo)
-  pageInfo: PageInfo;
-}
+export class EventConnection extends ConnectionType(EventEdge) {}
 
 @Resolver(() => Event)
 export class EventResolver {

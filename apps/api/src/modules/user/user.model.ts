@@ -3,7 +3,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
-import { UserRole } from 'src/types/user-roles.type';
+import { UserRole } from 'src/types';
 
 @ObjectType()
 @Schema({ timestamps: true })

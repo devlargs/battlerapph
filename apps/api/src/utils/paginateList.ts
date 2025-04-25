@@ -1,5 +1,5 @@
 import { Model } from 'mongoose';
-import { FilterInput } from 'src/types/filter.type';
+import { FilterInput } from 'src/types';
 
 export const paginateList = async <T>(
   filters: FilterInput,
