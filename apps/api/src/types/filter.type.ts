@@ -5,12 +5,18 @@ export class FilterInput {
   @Field(() => String, { nullable: true })
   searchText?: string;
 
-  @Field(() => Int, { defaultValue: 1 })
-  page: number;
+  @Field(() => Int, { nullable: true })
+  first?: number;
 
-  @Field(() => Int, { defaultValue: 10 })
-  limit: number;
+  @Field(() => Int, { nullable: true })
+  last?: number;
 
   @Field(() => String, { nullable: true })
   queryField?: string;
+
+  @Field(() => String, { nullable: true })
+  after?: string;
+
+  @Field(() => String, { nullable: true })
+  before?: string;
 }

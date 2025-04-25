@@ -7,7 +7,7 @@ import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
 import { CreateEventInput, UpdateEventInput } from './event.input';
 import { Event, EventDocument } from './event.model';
-import { Events } from './event.resolver';
+import { EventConnection } from './event.resolver';
 
 @Injectable()
 export class EventService {
@@ -27,7 +27,7 @@ export class EventService {
     return this.eventModel.deleteOne({ _id });
   }
 
-  async list(filters: FilterInput): Promise<Events> {
+  async list(filters: FilterInput): Promise<EventConnection> {
     return paginateList(filters, this.eventModel);
   }
 

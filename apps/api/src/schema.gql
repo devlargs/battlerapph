@@ -2,6 +2,10 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AuthResponse {
+  token: String!
+}
+
 type Battle {
   _id: String!
   createdAt: DateTime!
@@ -27,9 +31,10 @@ input CreateEmceeInput {
 }
 
 input CreateEventInput {
+  createdBy: String
   date: [DateTime!]!
-  league: [String!]!
-  location: [String!]!
+  league: String!
+  location: String!
   name: String!
 }
 
@@ -49,6 +54,17 @@ input CreateLocationInput {
   latitude: Float!
   longitude: Float!
   name: String!
+}
+
+input CreateUserInput {
+  confirmPassword: String!
+  emailAddress: String!
+  firstName: String
+  image: String
+  lastName: String
+  password: String!
+  role: String! = "user"
+  username: String
 }
 
 """
@@ -77,21 +93,29 @@ type Emcee {
 type Event {
   _id: String!
   createdAt: DateTime!
+  createdBy: User!
   date: [DateTime!]!
   league: League!
   location: Location!
   name: String!
   updatedAt: DateTime!
+  updatedBy: User!
 }
 
-type Events {
-  data: [Event!]!
-  meta: Meta!
+type EventConnection {
+  edges: [EventEdge!]!
+  pageInfo: PageInfo!
+}
+
+type EventEdge {
+  node: Event!
 }
 
 input FilterInput {
-  limit: Int! = 10
-  page: Int! = 1
+  after: String
+  before: String
+  first: Int
+  last: Int
   queryField: String
   searchText: String
 }
@@ -143,10 +167,9 @@ type Location {
   updatedAt: DateTime!
 }
 
-type Meta {
-  currentPage: Int!
-  totalCount: Int!
-  totalPages: Int!
+input LoginUserInput {
+  emailAddress: String!
+  password: String!
 }
 
 type Mutation {
@@ -155,16 +178,27 @@ type Mutation {
   createEvent(input: CreateEventInput!): Event!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
+  createUser(input: CreateUserInput!): User!
   deleteBattle(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
+  deleteUser(id: String!): Boolean!
+  loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
+  updateUser(id: String!, input: UpdateUserInput!): User!
+}
+
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
 }
 
 type Query {
@@ -173,11 +207,13 @@ type Query {
   emcee(_id: String!): Emcee!
   emcees(filters: ListEmceeInput): [Emcee!]!
   event(_id: String!): Event!
-  events(filters: FilterInput): Events!
+  events(filters: FilterInput): EventConnection!
   league(_id: String!): League!
   leagues(filters: ListLeagueInput): [League!]!
   location(_id: String!): Location!
   locations(filters: ListLocationInput): [Location!]!
+  user(_id: String!): User!
+  users(filters: FilterInput): UserConnection!
 }
 
 input UpdateBattleInput {
@@ -220,4 +256,34 @@ input UpdateLocationInput {
   latitude: Float!
   longitude: Float!
   name: String!
+}
+
+input UpdateUserInput {
+  emailAddress: String
+  firstName: String
+  image: String
+  lastName: String
+  username: String
+}
+
+type User {
+  _id: String!
+  createdAt: DateTime!
+  emailAddress: String!
+  firstName: String
+  image: String
+  lastName: String
+  password: String!
+  role: String!
+  updatedAt: DateTime!
+  username: String
+}
+
+type UserConnection {
+  edges: [UserEdge!]!
+  pageInfo: PageInfo!
+}
+
+type UserEdge {
+  node: User!
 }

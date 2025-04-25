@@ -1,5 +1,6 @@
 import {
   Args,
+  Context,
   Field,
   Mutation,
   ObjectType,
@@ -11,20 +12,30 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { FilterInput } from 'src/types/filter.type';
-import { Meta } from 'src/types/meta.type';
+
+import { UseGuards } from '@nestjs/common';
+import { PageInfo } from 'src/types/page-info.type';
+import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
+import { User } from '../user/user.model';
 import { CreateEventInput, UpdateEventInput } from './event.input';
 import { Event, EventDocument } from './event.model';
 import { EventService } from './event.service';
 
 @ObjectType()
-export class Events {
-  @Field(() => [Event])
-  data: Event[];
+export class EventEdge {
+  @Field(() => Event)
+  node: Event;
+}
 
-  @Field(() => Meta)
-  meta: Meta;
+@ObjectType()
+export class EventConnection {
+  @Field(() => [EventEdge])
+  edges: EventEdge[];
+
+  @Field(() => PageInfo)
+  pageInfo: PageInfo;
 }
 
 @Resolver(() => Event)
@@ -38,14 +49,18 @@ export class EventResolver {
     return this.eventService.getById(_id);
   }
 
-  @Query(() => Events)
+  @Query(() => EventConnection)
   async events(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return await this.eventService.list(filters);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Event)
-  async createEvent(@Args('input') input: CreateEventInput) {
-    return this.eventService.create(input);
+  async createEvent(
+    @Args('input') input: CreateEventInput,
+    @Context() context,
+  ) {
+    return this.eventService.create({ ...input, createdBy: context.req.user });
   }
 
   @Mutation(() => Boolean)
@@ -67,22 +82,18 @@ export class EventResolver {
   @ResolveField(() => Location)
   async location(@Parent() event: EventDocument) {
     await event.populate({ path: 'location', model: Location.name });
-
-    if (event.location) {
-      return event.location[0];
-    } else {
-      return [];
-    }
+    return event.location ?? null;
   }
 
   @ResolveField(() => League)
   async league(@Parent() event: EventDocument) {
     await event.populate({ path: 'league', model: League.name });
+    return event.league ?? null;
+  }
 
-    if (event.league) {
-      return event.league[0];
-    } else {
-      return [];
-    }
+  @ResolveField(() => User)
+  async createdBy(@Parent() event: EventDocument) {
+    await event.populate({ path: 'createdBy', model: User.name });
+    return event.createdBy ?? null;
   }
 }

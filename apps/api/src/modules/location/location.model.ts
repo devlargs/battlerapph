@@ -1,12 +1,18 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Field, Float, ObjectType } from '@nestjs/graphql';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
+import { PREFIXES } from 'src/constants/prefixes';
 
 @ObjectType()
 @Schema({ timestamps: true })
 export class Location {
   @Field(() => String)
-  _id: MongooseSchema.Types.ObjectId;
+  @Prop({
+    type: String,
+    default: generatePrefixedId(PREFIXES.location),
+  })
+  _id: string;
 
   @Field(() => String)
   @Prop({ default: '' })
