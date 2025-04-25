@@ -1,33 +1,17 @@
 import { UseGuards } from '@nestjs/common';
-import {
-  Args,
-  Field,
-  Mutation,
-  ObjectType,
-  Query,
-  Resolver,
-} from '@nestjs/graphql';
+import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
-import { FilterInput, PageInfo } from 'src/types';
+import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User } from './user.model';
 import { UserService } from './user.service';
 
 @ObjectType()
-export class UserEdge {
-  @Field(() => User)
-  node: User;
-}
+export class UserEdge extends EdgeType(User) {}
 
 @ObjectType()
-export class UserConnection {
-  @Field(() => [UserEdge])
-  edges: UserEdge[];
-
-  @Field(() => PageInfo)
-  pageInfo: PageInfo;
-}
+export class UserConnection extends ConnectionType(UserEdge) {}
 
 @Resolver(() => User)
 export class UserResolver {
@@ -53,6 +37,7 @@ export class UserResolver {
     return this.userService.create(input);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteUser(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,

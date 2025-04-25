@@ -14,6 +14,15 @@ export const paginateList = async <T>(
     cursorQuery._id = { $lt: filters.before };
   }
 
+  if (
+    (filters?.searchText && !filters?.queryField) ||
+    (filters?.queryField && !filters?.searchText)
+  ) {
+    throw new Error(
+      'Both `searchText` and `queryField` must be provided together.',
+    );
+  }
+
   if (filters?.searchText && filters?.queryField) {
     query[filters.queryField] = { $regex: filters.searchText, $options: 'i' };
   }

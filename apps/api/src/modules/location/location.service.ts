@@ -2,13 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
+import { FilterInput } from 'src/types';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import {
-  CreateLocationInput,
-  ListLocationInput,
-  UpdateLocationInput,
-} from './location.input';
+import { paginateList } from 'src/utils/paginateList';
+import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location, LocationDocument } from './location.model';
+import { LocationConnection } from './location.resolver';
 
 @Injectable()
 export class LocationService {
@@ -28,8 +27,8 @@ export class LocationService {
     return this.locationModel.deleteOne({ _id });
   }
 
-  list(filters: ListLocationInput) {
-    return this.locationModel.find({ ...filters }).sort({ name: 'ascending' });
+  list(filters: FilterInput): Promise<LocationConnection> {
+    return paginateList(filters, this.locationModel);
   }
 
   update(input: UpdateLocationInput, _id: MongooseSchema.Types.ObjectId) {

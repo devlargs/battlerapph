@@ -152,10 +152,6 @@ input ListLeagueInput {
   website: String
 }
 
-input ListLocationInput {
-  _id: String
-}
-
 type Location {
   _id: String!
   createdAt: DateTime!
@@ -165,6 +161,15 @@ type Location {
   longitude: Float!
   name: String!
   updatedAt: DateTime!
+}
+
+type LocationConnection {
+  edges: [LocationEdge!]!
+  pageInfo: PageInfo!
+}
+
+type LocationEdge {
+  node: Location!
 }
 
 input LoginUserInput {
@@ -211,7 +216,7 @@ type Query {
   league(_id: String!): League!
   leagues(filters: ListLeagueInput): [League!]!
   location(_id: String!): Location!
-  locations(filters: ListLocationInput): [Location!]!
+  locations(filters: FilterInput): LocationConnection!
   user(_id: String!): User!
   users(filters: FilterInput): UserConnection!
 }

@@ -1,13 +1,18 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
+import { UseGuards } from '@nestjs/common';
+import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location } from './location.model';
 import { LocationService } from './location.service';
-import {
-  CreateLocationInput,
-  ListLocationInput,
-  UpdateLocationInput,
-} from './location.input';
+
+@ObjectType()
+export class LocationEdge extends EdgeType(Location) {}
+
+@ObjectType()
+export class LocationConnection extends ConnectionType(LocationEdge) {}
 
 @Resolver(() => Location)
 export class LocationResolver {
@@ -20,18 +25,18 @@ export class LocationResolver {
     return this.locationService.getById(_id);
   }
 
-  @Query(() => [Location])
-  async locations(
-    @Args('filters', { nullable: true }) filters?: ListLocationInput,
-  ) {
+  @Query(() => LocationConnection)
+  async locations(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.locationService.list(filters);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Location)
   async createLocation(@Args('input') input: CreateLocationInput) {
     return this.locationService.create(input);
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteLocation(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
@@ -40,6 +45,7 @@ export class LocationResolver {
     return true;
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Location)
   async updateLocation(
     @Args('input') input: UpdateLocationInput,
