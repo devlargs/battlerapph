@@ -1,0 +1,19 @@
+query getAllBattles {
+  battles {
+    edges {
+      node {
+        name
+      }
+    }
+  }
+}
+
+query getAllEmcees {
+  emcees {
+    edges {
+      node {
+        alias
+      }
+    }
+  }
+}
