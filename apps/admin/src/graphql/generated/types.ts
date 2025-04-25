@@ -1,20 +1,25 @@
 import { useQuery, UseQueryOptions } from '@tanstack/react-query';
 import { fetchGraphQL } from '@/utils/graphqlRequestClient';
+
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
-export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  | T
+  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-  DateTime: { input: any; output: any; }
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+  DateTime: { input: any; output: any };
 };
 
 export type AuthResponse = {
@@ -233,101 +238,82 @@ export type Mutation = {
   updateUser: User;
 };
 
-
 export type MutationCreateBattleArgs = {
   input: CreateBattleInput;
 };
-
 
 export type MutationCreateEmceeArgs = {
   input: CreateEmceeInput;
 };
 
-
 export type MutationCreateEventArgs = {
   input: CreateEventInput;
 };
-
 
 export type MutationCreateLeagueArgs = {
   input: CreateLeagueInput;
 };
 
-
 export type MutationCreateLocationArgs = {
   input: CreateLocationInput;
 };
-
 
 export type MutationCreateUserArgs = {
   input: CreateUserInput;
 };
 
-
 export type MutationDeleteBattleArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type MutationDeleteEmceeArgs = {
   id: Scalars['String']['input'];
 };
 
-
 export type MutationDeleteEventArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type MutationDeleteLeagueArgs = {
   id: Scalars['String']['input'];
 };
 
-
 export type MutationDeleteLocationArgs = {
   id: Scalars['String']['input'];
 };
-
 
 export type MutationDeleteUserArgs = {
   id: Scalars['String']['input'];
 };
 
-
 export type MutationLoginUserArgs = {
   input: LoginUserInput;
 };
-
 
 export type MutationUpdateBattleArgs = {
   id: Scalars['String']['input'];
   input: UpdateBattleInput;
 };
 
-
 export type MutationUpdateEmceeArgs = {
   id: Scalars['String']['input'];
   input: UpdateEmceeInput;
 };
-
 
 export type MutationUpdateEventArgs = {
   id: Scalars['String']['input'];
   input: UpdateEventInput;
 };
 
-
 export type MutationUpdateLeagueArgs = {
   id: Scalars['String']['input'];
   input: UpdateLeagueInput;
 };
 
-
 export type MutationUpdateLocationArgs = {
   id: Scalars['String']['input'];
   input: UpdateLocationInput;
 };
-
 
 export type MutationUpdateUserArgs = {
   id: Scalars['String']['input'];
@@ -358,61 +344,49 @@ export type Query = {
   users: UserConnection;
 };
 
-
 export type QueryBattleArgs = {
   _id: Scalars['String']['input'];
 };
-
 
 export type QueryBattlesArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
-
 export type QueryEmceeArgs = {
   _id: Scalars['String']['input'];
 };
-
 
 export type QueryEmceesArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
-
 export type QueryEventArgs = {
   _id: Scalars['String']['input'];
 };
-
 
 export type QueryEventsArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
-
 export type QueryLeagueArgs = {
   _id: Scalars['String']['input'];
 };
-
 
 export type QueryLeaguesArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
-
 export type QueryLocationArgs = {
   _id: Scalars['String']['input'];
 };
-
 
 export type QueryLocationsArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
-
 export type QueryUserArgs = {
   _id: Scalars['String']['input'];
 };
-
 
 export type QueryUsersArgs = {
   filters?: InputMaybe<FilterInput>;
@@ -494,17 +468,25 @@ export type UserEdge = {
   node: User;
 };
 
-export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never; }>;
+export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
 
+export type GetAllBattlesQuery = {
+  __typename?: 'Query';
+  battles: {
+    __typename?: 'BattleConnection';
+    edges: Array<{ __typename?: 'BattleEdge'; node: { __typename?: 'Battle'; name: string } }>;
+  };
+};
 
-export type GetAllBattlesQuery = { __typename?: 'Query', battles: { __typename?: 'BattleConnection', edges: Array<{ __typename?: 'BattleEdge', node: { __typename?: 'Battle', name: string } }> } };
+export type GetAllEmceesQueryVariables = Exact<{ [key: string]: never }>;
 
-export type GetAllEmceesQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type GetAllEmceesQuery = { __typename?: 'Query', emcees: { __typename?: 'EmceeConnection', edges: Array<{ __typename?: 'EmceeEdge', node: { __typename?: 'Emcee', alias: string } }> } };
-
-
+export type GetAllEmceesQuery = {
+  __typename?: 'Query';
+  emcees: {
+    __typename?: 'EmceeConnection';
+    edges: Array<{ __typename?: 'EmceeEdge'; node: { __typename?: 'Emcee'; alias: string } }>;
+  };
+};
 
 export const GetAllBattlesDocument = `
     query getAllBattles {
@@ -518,21 +500,21 @@ export const GetAllBattlesDocument = `
 }
     `;
 
-export const useGetAllBattlesQuery = <
-      TData = GetAllBattlesQuery,
-      TError = unknown
-    >(
-      variables?: GetAllBattlesQueryVariables,
-      options?: Omit<UseQueryOptions<GetAllBattlesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetAllBattlesQuery, TError, TData>['queryKey'] }
-    ) => {
-    
-    return useQuery<GetAllBattlesQuery, TError, TData>(
-      {
-    queryKey: variables === undefined ? ['getAllBattles'] : ['getAllBattles', variables],
-    queryFn: fetchGraphQL<GetAllBattlesQuery, GetAllBattlesQueryVariables>(GetAllBattlesDocument, variables),
-    ...options
+export const useGetAllBattlesQuery = <TData = GetAllBattlesQuery, TError = unknown>(
+  variables?: GetAllBattlesQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllBattlesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllBattlesQuery, TError, TData>['queryKey'];
   }
-    )};
+) => {
+  return useQuery<GetAllBattlesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllBattles'] : ['getAllBattles', variables],
+    queryFn: fetchGraphQL<GetAllBattlesQuery, GetAllBattlesQueryVariables>(
+      GetAllBattlesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
 
 export const GetAllEmceesDocument = `
     query getAllEmcees {
@@ -546,18 +528,18 @@ export const GetAllEmceesDocument = `
 }
     `;
 
-export const useGetAllEmceesQuery = <
-      TData = GetAllEmceesQuery,
-      TError = unknown
-    >(
-      variables?: GetAllEmceesQueryVariables,
-      options?: Omit<UseQueryOptions<GetAllEmceesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetAllEmceesQuery, TError, TData>['queryKey'] }
-    ) => {
-    
-    return useQuery<GetAllEmceesQuery, TError, TData>(
-      {
-    queryKey: variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables],
-    queryFn: fetchGraphQL<GetAllEmceesQuery, GetAllEmceesQueryVariables>(GetAllEmceesDocument, variables),
-    ...options
+export const useGetAllEmceesQuery = <TData = GetAllEmceesQuery, TError = unknown>(
+  variables?: GetAllEmceesQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllEmceesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllEmceesQuery, TError, TData>['queryKey'];
   }
-    )};
+) => {
+  return useQuery<GetAllEmceesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables],
+    queryFn: fetchGraphQL<GetAllEmceesQuery, GetAllEmceesQueryVariables>(
+      GetAllEmceesDocument,
+      variables
+    ),
+    ...options,
+  });
+};

@@ -18,7 +18,8 @@
     "test": "npm run typecheck && npm run prettier && npm run lint && npm run vitest && npm run build",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
-    "generate": "npx graphql-codegen --config codegen.ts > codegen-logs.txt 2>&1"
+    "generate": "npx graphql-codegen --config codegen.ts",
+    "generate:debug": "npx graphql-codegen --config codegen.ts > codegen-logs.txt 2>&1"
   },
   "dependencies": {
     "@graphql-codegen/typescript-react-query": "^6.1.0",
