@@ -7,6 +7,7 @@ import { MdLocationOn } from 'react-icons/md';
 import { TbLogout2 } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
+import { STORAGE } from '@/constants/storage';
 
 const data = [
   { icon: FaMicrophoneAlt, label: 'Emcees', href: '/admin' },
@@ -29,6 +30,11 @@ export function Navbar() {
       label={item.label}
       leftSection={<item.icon size={16} />}
       onClick={() => {
+        if (item.label === 'Logout') {
+          // TODO - create a dialog to confirm logout
+          localStorage.removeItem(STORAGE.accessToken);
+        }
+
         setActive(index);
         navigate(item.href);
       }}

@@ -1,0 +1,22 @@
+query getAllLeagues($filterInput: FilterInput) {
+  leagues(filters: $filterInput) {
+    edges {
+      node {
+        name
+        _id
+        cover
+        facebook
+        instagram
+        website
+        twitter
+        cover
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+    }
+  }
+}

@@ -1,0 +1,768 @@
+import { useMutation, UseMutationOptions, useQuery, UseQueryOptions } from '@tanstack/react-query';
+import { fetchGraphQL } from '@/utils/graphqlRequestClient';
+
+export type Maybe<T> = T | null;
+export type InputMaybe<T> = Maybe<T>;
+export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
+export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
+  [_ in K]?: never;
+};
+export type Incremental<T> =
+  | T
+  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+/** All built-in and custom scalars, mapped to their actual values */
+export type Scalars = {
+  ID: { input: string; output: string };
+  String: { input: string; output: string };
+  Boolean: { input: boolean; output: boolean };
+  Int: { input: number; output: number };
+  Float: { input: number; output: number };
+  DateTime: { input: any; output: any };
+};
+
+export type AuthResponse = {
+  __typename?: 'AuthResponse';
+  token: Scalars['String']['output'];
+};
+
+export type Battle = {
+  __typename?: 'Battle';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  name: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type BattleConnection = {
+  __typename?: 'BattleConnection';
+  edges: Array<BattleEdge>;
+  pageInfo: PageInfo;
+};
+
+export type BattleEdge = {
+  __typename?: 'BattleEdge';
+  node: Battle;
+};
+
+export type CreateBattleInput = {
+  name: Scalars['String']['input'];
+};
+
+export type CreateEmceeInput = {
+  accolades?: Array<Scalars['String']['input']>;
+  alias: Scalars['String']['input'];
+  avatar?: InputMaybe<Scalars['String']['input']>;
+  avatar_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  avatar_source_url?: InputMaybe<Scalars['String']['input']>;
+  first_name?: InputMaybe<Scalars['String']['input']>;
+  last_name?: InputMaybe<Scalars['String']['input']>;
+  long_description?: InputMaybe<Scalars['String']['input']>;
+  other_aliases?: Array<Scalars['String']['input']>;
+  short_description?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CreateEventInput = {
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  date: Array<Scalars['DateTime']['input']>;
+  league: Scalars['String']['input'];
+  location: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+};
+
+export type CreateLeagueInput = {
+  cover?: InputMaybe<Scalars['String']['input']>;
+  cover_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  facebook?: InputMaybe<Scalars['String']['input']>;
+  instagram?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  twitter?: InputMaybe<Scalars['String']['input']>;
+  website?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CreateLocationInput = {
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  latitude: Scalars['Float']['input'];
+  longitude: Scalars['Float']['input'];
+  name: Scalars['String']['input'];
+};
+
+export type CreateUserInput = {
+  confirmPassword: Scalars['String']['input'];
+  emailAddress: Scalars['String']['input'];
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  password: Scalars['String']['input'];
+  role?: Scalars['String']['input'];
+  username?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Emcee = {
+  __typename?: 'Emcee';
+  _id: Scalars['String']['output'];
+  accolades: Array<Scalars['String']['output']>;
+  /** Emcee Alias - e.g. Loonie */
+  alias: Scalars['String']['output'];
+  avatar?: Maybe<Scalars['String']['output']>;
+  avatar_hashblur?: Maybe<Scalars['String']['output']>;
+  avatar_source_url?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  first_name?: Maybe<Scalars['String']['output']>;
+  last_name?: Maybe<Scalars['String']['output']>;
+  long_description?: Maybe<Scalars['String']['output']>;
+  other_aliases?: Maybe<Array<Scalars['String']['output']>>;
+  short_description?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type EmceeConnection = {
+  __typename?: 'EmceeConnection';
+  edges: Array<EmceeEdge>;
+  pageInfo: PageInfo;
+};
+
+export type EmceeEdge = {
+  __typename?: 'EmceeEdge';
+  node: Emcee;
+};
+
+export type Event = {
+  __typename?: 'Event';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
+  date: Array<Scalars['DateTime']['output']>;
+  league: League;
+  location: Location;
+  name: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy: User;
+};
+
+export type EventConnection = {
+  __typename?: 'EventConnection';
+  edges: Array<EventEdge>;
+  pageInfo: PageInfo;
+};
+
+export type EventEdge = {
+  __typename?: 'EventEdge';
+  node: Event;
+};
+
+export type FilterInput = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  before?: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  last?: InputMaybe<Scalars['Int']['input']>;
+  queryField?: InputMaybe<Scalars['String']['input']>;
+  searchText?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type League = {
+  __typename?: 'League';
+  _id: Scalars['String']['output'];
+  cover?: Maybe<Scalars['String']['output']>;
+  cover_blur_hash?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  facebook?: Maybe<Scalars['String']['output']>;
+  instagram?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  twitter?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+  website?: Maybe<Scalars['String']['output']>;
+};
+
+export type LeagueConnection = {
+  __typename?: 'LeagueConnection';
+  edges: Array<LeagueEdge>;
+  pageInfo: PageInfo;
+};
+
+export type LeagueEdge = {
+  __typename?: 'LeagueEdge';
+  node: League;
+};
+
+export type Location = {
+  __typename?: 'Location';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  image: Scalars['String']['output'];
+  image_blur_hash: Scalars['String']['output'];
+  latitude: Scalars['Float']['output'];
+  longitude: Scalars['Float']['output'];
+  name: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type LocationConnection = {
+  __typename?: 'LocationConnection';
+  edges: Array<LocationEdge>;
+  pageInfo: PageInfo;
+};
+
+export type LocationEdge = {
+  __typename?: 'LocationEdge';
+  node: Location;
+};
+
+export type LoginUserInput = {
+  emailAddress: Scalars['String']['input'];
+  password: Scalars['String']['input'];
+};
+
+export type Mutation = {
+  __typename?: 'Mutation';
+  createBattle: Battle;
+  createEmcee: Emcee;
+  createEvent: Event;
+  createLeague: League;
+  createLocation: Location;
+  createUser: User;
+  deleteBattle: Scalars['Boolean']['output'];
+  deleteEmcee: Scalars['Boolean']['output'];
+  deleteEvent: Scalars['Boolean']['output'];
+  deleteLeague: Scalars['Boolean']['output'];
+  deleteLocation: Scalars['Boolean']['output'];
+  deleteUser: Scalars['Boolean']['output'];
+  loginUser: AuthResponse;
+  updateBattle: Battle;
+  updateEmcee: Emcee;
+  updateEvent: Event;
+  updateLeague: League;
+  updateLocation: Location;
+  updateUser: User;
+};
+
+export type MutationCreateBattleArgs = {
+  input: CreateBattleInput;
+};
+
+export type MutationCreateEmceeArgs = {
+  input: CreateEmceeInput;
+};
+
+export type MutationCreateEventArgs = {
+  input: CreateEventInput;
+};
+
+export type MutationCreateLeagueArgs = {
+  input: CreateLeagueInput;
+};
+
+export type MutationCreateLocationArgs = {
+  input: CreateLocationInput;
+};
+
+export type MutationCreateUserArgs = {
+  input: CreateUserInput;
+};
+
+export type MutationDeleteBattleArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteEmceeArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteEventArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteLeagueArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteLocationArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteUserArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationLoginUserArgs = {
+  input: LoginUserInput;
+};
+
+export type MutationUpdateBattleArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateBattleInput;
+};
+
+export type MutationUpdateEmceeArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateEmceeInput;
+};
+
+export type MutationUpdateEventArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateEventInput;
+};
+
+export type MutationUpdateLeagueArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateLeagueInput;
+};
+
+export type MutationUpdateLocationArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateLocationInput;
+};
+
+export type MutationUpdateUserArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateUserInput;
+};
+
+export type PageInfo = {
+  __typename?: 'PageInfo';
+  endCursor?: Maybe<Scalars['String']['output']>;
+  hasNextPage: Scalars['Boolean']['output'];
+  hasPreviousPage: Scalars['Boolean']['output'];
+  startCursor?: Maybe<Scalars['String']['output']>;
+};
+
+export type Query = {
+  __typename?: 'Query';
+  battle: Battle;
+  battles: BattleConnection;
+  emcee: Emcee;
+  emcees: EmceeConnection;
+  event: Event;
+  events: EventConnection;
+  league: League;
+  leagues: LeagueConnection;
+  location: Location;
+  locations: LocationConnection;
+  user: User;
+  users: UserConnection;
+};
+
+export type QueryBattleArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryBattlesArgs = {
+  filters?: InputMaybe<FilterInput>;
+};
+
+export type QueryEmceeArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryEmceesArgs = {
+  filters?: InputMaybe<FilterInput>;
+};
+
+export type QueryEventArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryEventsArgs = {
+  filters?: InputMaybe<FilterInput>;
+};
+
+export type QueryLeagueArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryLeaguesArgs = {
+  filters?: InputMaybe<FilterInput>;
+};
+
+export type QueryLocationArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryLocationsArgs = {
+  filters?: InputMaybe<FilterInput>;
+};
+
+export type QueryUserArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryUsersArgs = {
+  filters?: InputMaybe<FilterInput>;
+};
+
+export type UpdateBattleInput = {
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateEmceeInput = {
+  accolades?: Array<Scalars['String']['input']>;
+  alias: Scalars['String']['input'];
+  avatar?: InputMaybe<Scalars['String']['input']>;
+  avatar_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  avatar_source_url?: InputMaybe<Scalars['String']['input']>;
+  first_name?: InputMaybe<Scalars['String']['input']>;
+  last_name?: InputMaybe<Scalars['String']['input']>;
+  long_description?: InputMaybe<Scalars['String']['input']>;
+  other_aliases?: Array<Scalars['String']['input']>;
+  short_description?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateEventInput = {
+  date?: InputMaybe<Array<Scalars['DateTime']['input']>>;
+  league?: InputMaybe<Scalars['String']['input']>;
+  location?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateLeagueInput = {
+  cover?: InputMaybe<Scalars['String']['input']>;
+  cover_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  facebook?: InputMaybe<Scalars['String']['input']>;
+  instagram?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  twitter?: InputMaybe<Scalars['String']['input']>;
+  website?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateLocationInput = {
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  latitude: Scalars['Float']['input'];
+  longitude: Scalars['Float']['input'];
+  name: Scalars['String']['input'];
+};
+
+export type UpdateUserInput = {
+  emailAddress?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  username?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type User = {
+  __typename?: 'User';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  emailAddress: Scalars['String']['output'];
+  firstName?: Maybe<Scalars['String']['output']>;
+  image?: Maybe<Scalars['String']['output']>;
+  lastName?: Maybe<Scalars['String']['output']>;
+  password: Scalars['String']['output'];
+  role: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  username?: Maybe<Scalars['String']['output']>;
+};
+
+export type UserConnection = {
+  __typename?: 'UserConnection';
+  edges: Array<UserEdge>;
+  pageInfo: PageInfo;
+};
+
+export type UserEdge = {
+  __typename?: 'UserEdge';
+  node: User;
+};
+
+export type LoginUserMutationVariables = Exact<{
+  input: LoginUserInput;
+}>;
+
+export type LoginUserMutation = {
+  __typename?: 'Mutation';
+  loginUser: { __typename?: 'AuthResponse'; token: string };
+};
+
+export type CreateLeagueMutationVariables = Exact<{
+  input: CreateLeagueInput;
+}>;
+
+export type CreateLeagueMutation = {
+  __typename?: 'Mutation';
+  createLeague: { __typename?: 'League'; _id: string };
+};
+
+export type DeleteLeagueMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteLeagueMutation = { __typename?: 'Mutation'; deleteLeague: boolean };
+
+export type UpdateLeagueMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateLeagueInput;
+}>;
+
+export type UpdateLeagueMutation = {
+  __typename?: 'Mutation';
+  updateLeague: { __typename?: 'League'; _id: string };
+};
+
+export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetAllBattlesQuery = {
+  __typename?: 'Query';
+  battles: {
+    __typename?: 'BattleConnection';
+    edges: Array<{ __typename?: 'BattleEdge'; node: { __typename?: 'Battle'; name: string } }>;
+  };
+};
+
+export type GetAllEmceesQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
+
+export type GetAllEmceesQuery = {
+  __typename?: 'Query';
+  emcees: {
+    __typename?: 'EmceeConnection';
+    edges: Array<{ __typename?: 'EmceeEdge'; node: { __typename?: 'Emcee'; alias: string } }>;
+  };
+};
+
+export type GetAllLeaguesQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
+
+export type GetAllLeaguesQuery = {
+  __typename?: 'Query';
+  leagues: {
+    __typename?: 'LeagueConnection';
+    edges: Array<{
+      __typename?: 'LeagueEdge';
+      node: {
+        __typename?: 'League';
+        name: string;
+        _id: string;
+        cover?: string | null;
+        facebook?: string | null;
+        instagram?: string | null;
+        website?: string | null;
+        twitter?: string | null;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+    };
+  };
+};
+
+export const LoginUserDocument = `
+    mutation loginUser($input: LoginUserInput!) {
+  loginUser(input: $input) {
+    token
+  }
+}
+    `;
+
+export const useLoginUserMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<LoginUserMutation, TError, LoginUserMutationVariables, TContext>
+) => {
+  return useMutation<LoginUserMutation, TError, LoginUserMutationVariables, TContext>({
+    mutationKey: ['loginUser'],
+    mutationFn: (variables?: LoginUserMutationVariables) =>
+      fetchGraphQL<LoginUserMutation, LoginUserMutationVariables>(LoginUserDocument, variables)(),
+    ...options,
+  });
+};
+
+useLoginUserMutation.getKey = () => ['loginUser'];
+
+export const CreateLeagueDocument = `
+    mutation createLeague($input: CreateLeagueInput!) {
+  createLeague(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateLeagueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    CreateLeagueMutation,
+    TError,
+    CreateLeagueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<CreateLeagueMutation, TError, CreateLeagueMutationVariables, TContext>({
+    mutationKey: ['createLeague'],
+    mutationFn: (variables?: CreateLeagueMutationVariables) =>
+      fetchGraphQL<CreateLeagueMutation, CreateLeagueMutationVariables>(
+        CreateLeagueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateLeagueMutation.getKey = () => ['createLeague'];
+
+export const DeleteLeagueDocument = `
+    mutation deleteLeague($id: String!) {
+  deleteLeague(id: $id)
+}
+    `;
+
+export const useDeleteLeagueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteLeagueMutation,
+    TError,
+    DeleteLeagueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<DeleteLeagueMutation, TError, DeleteLeagueMutationVariables, TContext>({
+    mutationKey: ['deleteLeague'],
+    mutationFn: (variables?: DeleteLeagueMutationVariables) =>
+      fetchGraphQL<DeleteLeagueMutation, DeleteLeagueMutationVariables>(
+        DeleteLeagueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteLeagueMutation.getKey = () => ['deleteLeague'];
+
+export const UpdateLeagueDocument = `
+    mutation updateLeague($id: String!, $input: UpdateLeagueInput!) {
+  updateLeague(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateLeagueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateLeagueMutation,
+    TError,
+    UpdateLeagueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<UpdateLeagueMutation, TError, UpdateLeagueMutationVariables, TContext>({
+    mutationKey: ['updateLeague'],
+    mutationFn: (variables?: UpdateLeagueMutationVariables) =>
+      fetchGraphQL<UpdateLeagueMutation, UpdateLeagueMutationVariables>(
+        UpdateLeagueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateLeagueMutation.getKey = () => ['updateLeague'];
+
+export const GetAllBattlesDocument = `
+    query getAllBattles {
+  battles {
+    edges {
+      node {
+        name
+      }
+    }
+  }
+}
+    `;
+
+export const useGetAllBattlesQuery = <TData = GetAllBattlesQuery, TError = unknown>(
+  variables?: GetAllBattlesQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllBattlesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllBattlesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllBattlesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllBattles'] : ['getAllBattles', variables],
+    queryFn: fetchGraphQL<GetAllBattlesQuery, GetAllBattlesQueryVariables>(
+      GetAllBattlesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllBattlesQuery.getKey = (variables?: GetAllBattlesQueryVariables) =>
+  variables === undefined ? ['getAllBattles'] : ['getAllBattles', variables];
+
+export const GetAllEmceesDocument = `
+    query getAllEmcees($filterInput: FilterInput) {
+  emcees(filters: $filterInput) {
+    edges {
+      node {
+        alias
+      }
+    }
+  }
+}
+    `;
+
+export const useGetAllEmceesQuery = <TData = GetAllEmceesQuery, TError = unknown>(
+  variables?: GetAllEmceesQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllEmceesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllEmceesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllEmceesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables],
+    queryFn: fetchGraphQL<GetAllEmceesQuery, GetAllEmceesQueryVariables>(
+      GetAllEmceesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllEmceesQuery.getKey = (variables?: GetAllEmceesQueryVariables) =>
+  variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables];
+
+export const GetAllLeaguesDocument = `
+    query getAllLeagues($filterInput: FilterInput) {
+  leagues(filters: $filterInput) {
+    edges {
+      node {
+        name
+        _id
+        cover
+        facebook
+        instagram
+        website
+        twitter
+        cover
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+    }
+  }
+}
+    `;
+
+export const useGetAllLeaguesQuery = <TData = GetAllLeaguesQuery, TError = unknown>(
+  variables?: GetAllLeaguesQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllLeaguesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllLeaguesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllLeaguesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllLeagues'] : ['getAllLeagues', variables],
+    queryFn: fetchGraphQL<GetAllLeaguesQuery, GetAllLeaguesQueryVariables>(
+      GetAllLeaguesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllLeaguesQuery.getKey = (variables?: GetAllLeaguesQueryVariables) =>
+  variables === undefined ? ['getAllLeagues'] : ['getAllLeagues', variables];

@@ -1,0 +1,9 @@
+query getAllBattles {
+  battles {
+    edges {
+      node {
+        name
+      }
+    }
+  }
+}

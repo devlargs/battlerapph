@@ -133,3 +133,6 @@ dist
 
 # Lock files
 package-lock.json
+
+# Codegen log files
+codegen-logs.txt
