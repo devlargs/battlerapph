@@ -10,12 +10,12 @@ export class League {
   @Field(() => String)
   @Prop({
     type: String,
-    default: generatePrefixedId(PREFIXES.league),
+    default: () => generatePrefixedId(PREFIXES.league),
   })
   _id: string;
 
   @Field(() => String)
-  @Prop({ required: true, unique: true, index: true })
+  @Prop({ required: true, unique: true })
   name: string;
 
   // Optional Fields

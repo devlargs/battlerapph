@@ -10,7 +10,7 @@ export class Emcee {
   @Field(() => String)
   @Prop({
     type: String,
-    default: generatePrefixedId(PREFIXES.emcee),
+    default: () => generatePrefixedId(PREFIXES.emcee),
   })
   _id: string;
 

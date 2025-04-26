@@ -11,7 +11,7 @@ export class User {
   @Field(() => String)
   @Prop({
     type: String,
-    default: generatePrefixedId(PREFIXES.user),
+    default: () => generatePrefixedId(PREFIXES.user),
   })
   _id: string;
 

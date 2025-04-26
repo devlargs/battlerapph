@@ -10,7 +10,7 @@ export class Location {
   @Field(() => String)
   @Prop({
     type: String,
-    default: generatePrefixedId(PREFIXES.location),
+    default: () => generatePrefixedId(PREFIXES.location),
   })
   _id: string;
 

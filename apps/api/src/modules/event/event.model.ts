@@ -13,7 +13,7 @@ export class Event {
   @Field(() => String)
   @Prop({
     type: String,
-    default: generatePrefixedId(PREFIXES.event),
+    default: () => generatePrefixedId(PREFIXES.event),
   })
   _id: string;
 

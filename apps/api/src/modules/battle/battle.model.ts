@@ -10,7 +10,7 @@ export class Battle {
   @Field(() => String)
   @Prop({
     type: String,
-    default: generatePrefixedId(PREFIXES.battle),
+    default: () => generatePrefixedId(PREFIXES.battle),
   })
   _id: string;
 
