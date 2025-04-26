@@ -50,9 +50,11 @@ export const paginateList = async <T>(
   const hasNextPage = isForwardPagination ? hasMore : !!filters?.before;
   const hasPreviousPage = isForwardPagination ? !!filters?.after : hasMore;
 
-  const edges = data.map((item) => ({
+  const tempEdges = data.map((item) => ({
     node: item,
   }));
+
+  const edges = !isForwardPagination ? tempEdges.reverse() : tempEdges;
 
   const pageInfo = {
     hasNextPage,
