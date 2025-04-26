@@ -2,11 +2,18 @@ import { FiInfo } from 'react-icons/fi';
 import { Alert, Box, Button, Flex, Pagination, ScrollArea, Table, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { useDeleteLeagueMutation, useGetAllLeaguesQuery } from '@/graphql/generated/types';
+import { UpdateLeagueFormInput, useLeague } from '@/store/useLeague';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function LeaguesTable() {
+  // Stores
+  const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
+  const setDrawerType = useLeague((e) => e.setDrawerType);
+  const setUpdateLeagueFormValues = useLeague((e) => e.setUpdateLeagueFormValues);
+
+  // Queries / Mutations
   const queryKey = useGetAllLeaguesQuery.getKey();
   const { data } = useGetAllLeaguesQuery({
     filterInput: {
@@ -43,6 +50,12 @@ export function LeaguesTable() {
         }
       },
     });
+  };
+
+  const onUpdate = (league: UpdateLeagueFormInput) => {
+    setOpenDrawer(true);
+    setDrawerType('update');
+    setUpdateLeagueFormValues(league);
   };
 
   const rows = leagues.map((league) => {
@@ -100,7 +113,7 @@ export function LeaguesTable() {
           <Button size="compact-xs" color="red" onClick={() => openDeleteLeagueModal(league._id)}>
             Delete
           </Button>
-          <Button size="compact-xs" color="yellow">
+          <Button size="compact-xs" color="yellow" onClick={() => onUpdate(league)}>
             Update
           </Button>
         </Table.Td>

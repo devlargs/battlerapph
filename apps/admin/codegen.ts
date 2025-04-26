@@ -9,6 +9,7 @@ const config: CodegenConfig = {
     './src/graphql/generated/types.ts': {
       plugins: ['typescript', 'typescript-operations', 'typescript-react-query'],
       config: {
+        skipTypeName: true,
         reactQueryVersion: 5,
         fetcher: {
           func: '@/utils/graphqlRequestClient#fetchGraphQL',

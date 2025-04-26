@@ -7,3 +7,9 @@ mutation createLeague($input: CreateLeagueInput!) {
 mutation deleteLeague($id: String!) {
   deleteLeague(id: $id)
 }
+
+mutation updateLeague($id: String!, $input: UpdateLeagueInput!) {
+  updateLeague(id: $id, input: $input) {
+    _id
+  }
+}

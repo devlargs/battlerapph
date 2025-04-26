@@ -492,6 +492,16 @@ export type DeleteLeagueMutationVariables = Exact<{
 
 export type DeleteLeagueMutation = { __typename?: 'Mutation'; deleteLeague: boolean };
 
+export type UpdateLeagueMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateLeagueInput;
+}>;
+
+export type UpdateLeagueMutation = {
+  __typename?: 'Mutation';
+  updateLeague: { __typename?: 'League'; _id: string };
+};
+
 export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
 
 export type GetAllBattlesQuery = {
@@ -621,6 +631,35 @@ export const useDeleteLeagueMutation = <TError = unknown, TContext = unknown>(
 };
 
 useDeleteLeagueMutation.getKey = () => ['deleteLeague'];
+
+export const UpdateLeagueDocument = `
+    mutation updateLeague($id: String!, $input: UpdateLeagueInput!) {
+  updateLeague(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateLeagueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateLeagueMutation,
+    TError,
+    UpdateLeagueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<UpdateLeagueMutation, TError, UpdateLeagueMutationVariables, TContext>({
+    mutationKey: ['updateLeague'],
+    mutationFn: (variables?: UpdateLeagueMutationVariables) =>
+      fetchGraphQL<UpdateLeagueMutation, UpdateLeagueMutationVariables>(
+        UpdateLeagueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateLeagueMutation.getKey = () => ['updateLeague'];
 
 export const GetAllBattlesDocument = `
     query getAllBattles {

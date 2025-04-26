@@ -2,8 +2,10 @@ import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
 import {
   CreateLeagueInput,
+  UpdateLeagueInput,
   useCreateLeagueMutation,
   useGetAllLeaguesQuery,
+  useUpdateLeagueMutation,
 } from '@/graphql/generated/types';
 import { useLeague } from '@/store/useLeague';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
@@ -11,13 +13,17 @@ import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function LeagueForm() {
-  const { mutateAsync } = useCreateLeagueMutation();
+  const { mutateAsync: createLeagueAsync } = useCreateLeagueMutation();
+  const { mutateAsync: updateLeagueAsync } = useUpdateLeagueMutation();
+
   const queryKey = useGetAllLeaguesQuery.getKey();
+  // TODO - use zustand/shallow
   const opened = useLeague((e) => e.openDrawer);
   const drawerType = useLeague((e) => e.drawerType);
-  const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
+  const reset = useLeague((e) => e.resetLeagueStore);
+  const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
 
-  const values: CreateLeagueInput = {
+  const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
     name: '',
     facebook: '',
     twitter: '',
@@ -27,7 +33,7 @@ export function LeagueForm() {
 
   const createLeague = async (input: CreateLeagueInput) => {
     try {
-      const data = await mutateAsync({ input });
+      const data = await createLeagueAsync({ input });
 
       if (data.createLeague._id) {
         queryClient.invalidateQueries({ queryKey });
@@ -39,19 +45,34 @@ export function LeagueForm() {
     }
   };
 
+  const updateLeague = async (input: UpdateLeagueInput) => {
+    try {
+      const data = await updateLeagueAsync({
+        input,
+        id: updateLeagueFormValues._id,
+      });
+
+      if (data.updateLeague._id === updateLeagueFormValues._id) {
+        queryClient.invalidateQueries({ queryKey });
+        showSuccessToast('League updated successfully');
+        onDrawerClose();
+      }
+    } catch (ex) {
+      handleGraphQLError(ex);
+    }
+  };
+
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      console.log(values);
-
-      drawerType === 'create' ? createLeague(values.value) : console.log('Hehe');
+      const value = { ...values.value };
+      delete (value as any)._id;
+      drawerType === 'create' ? createLeague(values.value) : updateLeague(value);
     },
   });
 
-  console.log(form);
-
   const onDrawerClose = () => {
-    setOpenDrawer(false);
+    reset();
     form.reset();
   };
 
