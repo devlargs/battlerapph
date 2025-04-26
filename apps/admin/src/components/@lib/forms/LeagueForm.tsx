@@ -1,4 +1,5 @@
 import { useForm } from '@tanstack/react-form';
+import { isValidHttpUrl } from 'largs-utils';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
 import {
   CreateLeagueInput,
@@ -13,8 +14,10 @@ import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function LeagueForm() {
-  const { mutateAsync: createLeagueAsync } = useCreateLeagueMutation();
-  const { mutateAsync: updateLeagueAsync } = useUpdateLeagueMutation();
+  const { mutateAsync: createLeagueAsync, isPending: createLeagueLoading } =
+    useCreateLeagueMutation();
+  const { mutateAsync: updateLeagueAsync, isPending: updateLeagueLoading } =
+    useUpdateLeagueMutation();
 
   const queryKey = useGetAllLeaguesQuery.getKey();
   // TODO - use zustand/shallow
@@ -67,7 +70,7 @@ export function LeagueForm() {
     onSubmit: (values) => {
       const value = { ...values.value };
       delete (value as any)._id;
-      drawerType === 'create' ? createLeague(values.value) : updateLeague(value);
+      drawerType === 'create' ? createLeague(value) : updateLeague(value);
     },
   });
 
@@ -76,9 +79,9 @@ export function LeagueForm() {
     form.reset();
   };
 
-  // const validateUrl = (value: string | undefined | null) => {
-  //   return !value ? undefined : isValidHttpUrl(value) ? '' : 'Invalid URL';
-  // };
+  const validateUrl = (value: string | undefined | null) => {
+    return !value ? undefined : isValidHttpUrl(value) ? '' : 'Invalid URL';
+  };
 
   return (
     <Drawer opened={opened} onClose={onDrawerClose} title="Create League" position="right">
@@ -108,77 +111,81 @@ export function LeagueForm() {
 
           <form.Field
             name="facebook"
-            // validators={{
-            //   onChange: ({ value }) => validateUrl(value),
-            // }}
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
             children={(field) => (
               <TextInput
                 label="Facebook"
                 description=""
                 id={field.name}
                 name={field.name}
-                value={`${field.state.value}`}
-                onBlur={field.handleBlur}
+                value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
 
           <form.Field
             name="twitter"
-            // validators={{
-            //   onChange: ({ value }) => validateUrl(value),
-            // }}
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
             children={(field) => (
               <TextInput
                 label="Twitter"
                 description=""
                 id={field.name}
-                name={field.name}
-                value={`${field.state.value}`}
-                onBlur={field.handleBlur}
+                value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
 
           <form.Field
             name="instagram"
-            // validators={{
-            //   onChange: ({ value }) => validateUrl(value),
-            // }}
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
             children={(field) => (
               <TextInput
                 label="Instagram"
                 description=""
                 id={field.name}
                 name={field.name}
-                value={`${field.state.value}`}
-                onBlur={field.handleBlur}
+                value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
 
           <form.Field
             name="website"
-            // validators={{
-            //   onChange: ({ value }) => validateUrl(value),
-            // }}
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
             children={(field) => (
               <TextInput
                 label="Website"
                 description=""
                 id={field.name}
                 name={field.name}
-                value={`${field.state.value}`}
-                onBlur={field.handleBlur}
+                value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
 
-          <Button type="submit">
+          <Button
+            type="submit"
+            data-disabled={createLeagueLoading || updateLeagueLoading}
+            loading={createLeagueLoading || updateLeagueLoading}
+            disabled={createLeagueLoading || updateLeagueLoading}
+          >
             {drawerType === 'create' ? 'Create League' : 'Update League'}
           </Button>
         </Flex>

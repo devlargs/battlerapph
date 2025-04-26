@@ -326,6 +326,8 @@ export type PageInfo = {
   hasNextPage: Scalars['Boolean']['output'];
   hasPreviousPage: Scalars['Boolean']['output'];
   startCursor?: Maybe<Scalars['String']['output']>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+  totalPages?: Maybe<Scalars['Int']['output']>;
 };
 
 export type Query = {
@@ -551,6 +553,8 @@ export type GetAllLeaguesQuery = {
       startCursor?: string | null;
       hasNextPage: boolean;
       hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
     };
   };
 };
@@ -743,6 +747,8 @@ export const GetAllLeaguesDocument = `
       startCursor
       hasNextPage
       hasPreviousPage
+      totalPages
+      totalCount
     }
   }
 }

@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { FiInfo } from 'react-icons/fi';
-import { Alert, Box, Button, Flex, Pagination, ScrollArea, Table, Text } from '@mantine/core';
+import { Alert, Box, Button, Loader, ScrollArea, Table, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
+import { Pagination } from '@/components/Pagination/Pagination';
 import { useDeleteLeagueMutation, useGetAllLeaguesQuery } from '@/graphql/generated/types';
 import { UpdateLeagueFormInput, useLeague } from '@/store/useLeague';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
@@ -12,18 +14,39 @@ export function LeaguesTable() {
   const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
   const setDrawerType = useLeague((e) => e.setDrawerType);
   const setUpdateLeagueFormValues = useLeague((e) => e.setUpdateLeagueFormValues);
+  const [limit, setLimit] = useState(10);
+  const [afterCursor, setAfterCursor] = useState<string | null>(null);
+  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
 
   // Queries / Mutations
   const queryKey = useGetAllLeaguesQuery.getKey();
-  const { data } = useGetAllLeaguesQuery({
-    filterInput: {
-      first: 10,
-    },
+
+  const paginationParams = beforeCursor
+    ? { last: limit, before: beforeCursor }
+    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+
+  const { data, isLoading } = useGetAllLeaguesQuery({
+    filterInput: paginationParams,
   });
+
+  const onNextPage = () => {
+    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
+      setBeforeCursor(null);
+      setAfterCursor(pageInfo.endCursor);
+    }
+  };
+
+  const onPrevPage = () => {
+    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
+      setAfterCursor(null);
+      setBeforeCursor(pageInfo.startCursor);
+    }
+  };
 
   const { mutateAsync } = useDeleteLeagueMutation();
 
   const leagues = data?.leagues ? data?.leagues.edges.map((q) => q.node) : [];
+  const pageInfo = data?.leagues.pageInfo;
 
   const openDeleteLeagueModal = (id: string) => {
     modals.openConfirmModal({
@@ -121,6 +144,10 @@ export function LeaguesTable() {
     );
   });
 
+  if (isLoading) {
+    return <Loader mt="md" size="sm" />;
+  }
+
   return !rows.length ? (
     <Alert
       variant="light"
@@ -150,9 +177,20 @@ export function LeaguesTable() {
         </Table>
       </ScrollArea>
 
-      <Flex justify="center" mt="xl">
-        <Pagination total={10} />
-      </Flex>
+      <Pagination
+        hasNextPage={Boolean(pageInfo?.hasNextPage)}
+        hasPreviousPage={Boolean(pageInfo?.hasPreviousPage)}
+        onPrevPage={onPrevPage}
+        onNextPage={onNextPage}
+        rowsPerPage={limit}
+        onRowsPerPageChange={(e) => {
+          if (e) {
+            setAfterCursor(null);
+            setBeforeCursor(null);
+            setLimit(+e);
+          }
+        }}
+      />
     </Box>
   );
 }
