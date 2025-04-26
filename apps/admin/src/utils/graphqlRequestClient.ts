@@ -1,7 +1,8 @@
 import { GraphQLClient } from 'graphql-request';
+import { STORAGE } from '@/constants/storage';
 
 export const getGraphQLClient = () => {
-  const token = localStorage.getItem('access_token');
+  const token = localStorage.getItem(STORAGE.accessToken);
 
   return new GraphQLClient(import.meta.env.VITE_API_URL, {
     headers: {

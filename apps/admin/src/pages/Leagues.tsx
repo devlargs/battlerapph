@@ -1,19 +1,24 @@
 import { Button, Flex, Title } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
-import { CreateLeagueForm } from '@/components/@lib/forms/CreateLeagueForm';
+import { LeagueForm } from '@/components/@lib/forms/LeagueForm';
 import { LeaguesTable } from '@/components/@lib/tables/LeaguesTable';
-import { useGetAllLeaguesQuery } from '@/graphql/generated/types';
+import { useLeague } from '@/store/useLeague';
 
 export function Leagues() {
-  const { data } = useGetAllLeaguesQuery();
-  const [opened, { open, close }] = useDisclosure(false);
+  const open = useLeague((e) => e.openDrawer);
+  const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
+  const setDrawerType = useLeague((e) => e.setDrawerType);
+
+  const onAdd = () => {
+    setOpenDrawer(true);
+    setDrawerType('create');
+  };
 
   return (
     <>
-      <CreateLeagueForm opened={opened} close={close} />
+      <LeagueForm opened={open} close={() => setOpenDrawer(false)} />
       <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
         <Title order={3}>Leagues</Title>
-        <Button onClick={open}>Add</Button>
+        <Button onClick={onAdd}>Add</Button>
       </Flex>
 
       <LeaguesTable />

@@ -1,0 +1,9 @@
+mutation createLeague($input: CreateLeagueInput!) {
+  createLeague(input: $input) {
+    _id
+  }
+}
+
+mutation deleteLeague($id: String!) {
+  deleteLeague(id: $id)
+}

@@ -477,6 +477,21 @@ export type LoginUserMutation = {
   loginUser: { __typename?: 'AuthResponse'; token: string };
 };
 
+export type CreateLeagueMutationVariables = Exact<{
+  input: CreateLeagueInput;
+}>;
+
+export type CreateLeagueMutation = {
+  __typename?: 'Mutation';
+  createLeague: { __typename?: 'League'; _id: string };
+};
+
+export type DeleteLeagueMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteLeagueMutation = { __typename?: 'Mutation'; deleteLeague: boolean };
+
 export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
 
 export type GetAllBattlesQuery = {
@@ -517,6 +532,7 @@ export type GetAllLeaguesQuery = {
         facebook?: string | null;
         instagram?: string | null;
         website?: string | null;
+        twitter?: string | null;
       };
     }>;
     pageInfo: {
@@ -548,6 +564,64 @@ export const useLoginUserMutation = <TError = unknown, TContext = unknown>(
   });
 };
 
+useLoginUserMutation.getKey = () => ['loginUser'];
+
+export const CreateLeagueDocument = `
+    mutation createLeague($input: CreateLeagueInput!) {
+  createLeague(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateLeagueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    CreateLeagueMutation,
+    TError,
+    CreateLeagueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<CreateLeagueMutation, TError, CreateLeagueMutationVariables, TContext>({
+    mutationKey: ['createLeague'],
+    mutationFn: (variables?: CreateLeagueMutationVariables) =>
+      fetchGraphQL<CreateLeagueMutation, CreateLeagueMutationVariables>(
+        CreateLeagueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateLeagueMutation.getKey = () => ['createLeague'];
+
+export const DeleteLeagueDocument = `
+    mutation deleteLeague($id: String!) {
+  deleteLeague(id: $id)
+}
+    `;
+
+export const useDeleteLeagueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteLeagueMutation,
+    TError,
+    DeleteLeagueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<DeleteLeagueMutation, TError, DeleteLeagueMutationVariables, TContext>({
+    mutationKey: ['deleteLeague'],
+    mutationFn: (variables?: DeleteLeagueMutationVariables) =>
+      fetchGraphQL<DeleteLeagueMutation, DeleteLeagueMutationVariables>(
+        DeleteLeagueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteLeagueMutation.getKey = () => ['deleteLeague'];
+
 export const GetAllBattlesDocument = `
     query getAllBattles {
   battles {
@@ -575,6 +649,9 @@ export const useGetAllBattlesQuery = <TData = GetAllBattlesQuery, TError = unkno
     ...options,
   });
 };
+
+useGetAllBattlesQuery.getKey = (variables?: GetAllBattlesQueryVariables) =>
+  variables === undefined ? ['getAllBattles'] : ['getAllBattles', variables];
 
 export const GetAllEmceesDocument = `
     query getAllEmcees($filterInput: FilterInput) {
@@ -604,6 +681,9 @@ export const useGetAllEmceesQuery = <TData = GetAllEmceesQuery, TError = unknown
   });
 };
 
+useGetAllEmceesQuery.getKey = (variables?: GetAllEmceesQueryVariables) =>
+  variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables];
+
 export const GetAllLeaguesDocument = `
     query getAllLeagues($filterInput: FilterInput) {
   leagues(filters: $filterInput) {
@@ -615,6 +695,8 @@ export const GetAllLeaguesDocument = `
         facebook
         instagram
         website
+        twitter
+        cover
       }
     }
     pageInfo {
@@ -642,3 +724,6 @@ export const useGetAllLeaguesQuery = <TData = GetAllLeaguesQuery, TError = unkno
     ...options,
   });
 };
+
+useGetAllLeaguesQuery.getKey = (variables?: GetAllLeaguesQueryVariables) =>
+  variables === undefined ? ['getAllLeagues'] : ['getAllLeagues', variables];

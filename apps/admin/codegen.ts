@@ -16,14 +16,14 @@ const config: CodegenConfig = {
           importFrom: '@/utils/graphqlRequestClient',
         },
         useTypeImports: false,
+        exposeQueryKeys: true,
+        exposeMutationKeys: true,
+        reactQueryOptions: {
+          staleTime: 10000,
+          refetchOnWindowFocus: false,
+        },
       },
     },
-    // './src/graphql/schema.graphql': {
-    //   plugins: ['schema-ast'],
-    //   config: {
-    //     includeDirectives: true,
-    //   },
-    // },
   },
 };
 

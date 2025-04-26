@@ -8,6 +8,8 @@ query getAllLeagues($filterInput: FilterInput) {
         facebook
         instagram
         website
+        twitter
+        cover
       }
     }
     pageInfo {
