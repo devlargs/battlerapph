@@ -34,6 +34,10 @@ export class Location {
   @Prop({ required: true, unique: true, index: true })
   name: string;
 
+  @Field(() => String)
+  @Prop({ required: true })
+  address: string;
+
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 

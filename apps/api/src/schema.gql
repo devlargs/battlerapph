@@ -58,6 +58,7 @@ input CreateLeagueInput {
 }
 
 input CreateLocationInput {
+  address: String!
   image: String
   image_blur_hash: String
   latitude: Float!
@@ -162,6 +163,7 @@ type LeagueEdge {
 
 type Location {
   _id: String!
+  address: String!
   createdAt: DateTime!
   image: String!
   image_blur_hash: String!
@@ -267,11 +269,12 @@ input UpdateLeagueInput {
 }
 
 input UpdateLocationInput {
+  address: String
   image: String
   image_blur_hash: String
-  latitude: Float!
-  longitude: Float!
-  name: String!
+  latitude: Float
+  longitude: Float
+  name: String
 }
 
 input UpdateUserInput {

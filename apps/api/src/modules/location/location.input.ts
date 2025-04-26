@@ -12,6 +12,9 @@ export class CreateLocationInput {
   @Field(() => Float)
   longitude: number;
 
+  @Field(() => String)
+  address: string;
+
   @Field(() => String, { nullable: true })
   image?: string;
 
@@ -21,14 +24,16 @@ export class CreateLocationInput {
 
 @InputType()
 export class UpdateLocationInput {
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   name: string;
 
-  // Optional
-  @Field(() => Float)
+  @Field(() => String, { nullable: true })
+  address?: string;
+
+  @Field(() => Float, { nullable: true })
   latitude?: number;
 
-  @Field(() => Float)
+  @Field(() => Float, { nullable: true })
   longitude?: number;
 
   @Field(() => String, { nullable: true })
