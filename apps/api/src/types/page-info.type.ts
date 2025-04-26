@@ -13,4 +13,10 @@ export class PageInfo {
 
   @Field({ nullable: true })
   endCursor?: string;
+
+  @Field({ nullable: true })
+  totalPages?: number;
+
+  @Field({ nullable: true })
+  totalCount?: number;
 }

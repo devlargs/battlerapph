@@ -8,6 +8,7 @@ export const paginateList = async <T>(
   const query: any = {};
 
   const cursorQuery: any = {};
+
   if (filters?.after) {
     cursorQuery._id = { $gt: filters.after };
   } else if (filters?.before) {
@@ -35,6 +36,9 @@ export const paginateList = async <T>(
     .sort({ _id: isForwardPagination ? 1 : -1 })
     .limit(limit + 1);
 
+  const totalCount = await model.countDocuments(query);
+  const totalPages = Math.ceil(totalCount / limit);
+
   const hasNextPage = data.length > limit;
   const hasPreviousPage = filters?.before ? data.length > 0 : false;
 
@@ -48,6 +52,8 @@ export const paginateList = async <T>(
     startCursor: edges.length > 0 ? edges[0].node._id.toString() : null,
     endCursor:
       edges.length > 0 ? edges[edges.length - 1].node._id.toString() : null,
+    totalPages,
+    totalCount,
   };
 
   return {

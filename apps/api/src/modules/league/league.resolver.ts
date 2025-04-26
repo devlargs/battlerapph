@@ -41,6 +41,8 @@ export class LeagueResolver {
   async deleteLeague(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
+    // TODO - Implement Soft Delete only
+    // if dev, delete, if prod, soft delete
     const data = await this.leagueService.delete(_id);
     return Boolean(data.deletedCount);
   }

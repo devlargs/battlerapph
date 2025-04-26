@@ -212,6 +212,8 @@ type PageInfo {
   hasNextPage: Boolean!
   hasPreviousPage: Boolean!
   startCursor: String
+  totalCount: Int
+  totalPages: Int
 }
 
 type Query {
