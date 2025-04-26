@@ -6,13 +6,19 @@ export const paginateList = async <T>(
   model: Model<T>,
 ) => {
   const query: any = {};
-
   const cursorQuery: any = {};
+  const isForwardPagination = !filters?.before;
 
   if (filters?.after) {
-    cursorQuery._id = { $gt: filters.after };
+    const afterDoc: any = await model.findOne({ _id: filters.after });
+    if (afterDoc) {
+      cursorQuery.createdAt = { $lt: afterDoc.createdAt };
+    }
   } else if (filters?.before) {
-    cursorQuery._id = { $lt: filters.before };
+    const beforeDoc: any = await model.findOne({ _id: filters.before });
+    if (beforeDoc) {
+      cursorQuery.createdAt = { $gt: beforeDoc.createdAt };
+    }
   }
 
   if (
@@ -29,20 +35,22 @@ export const paginateList = async <T>(
   }
 
   const limit = filters?.first ?? filters?.last ?? 10;
-  const isForwardPagination = !!filters?.first;
 
-  const data = await model
+  let data = await model
     .find({ ...query, ...cursorQuery })
-    .sort({ _id: isForwardPagination ? 1 : -1 })
+    .sort({ createdAt: isForwardPagination ? -1 : 1 }) // Sort by createdAt
     .limit(limit + 1);
 
   const totalCount = await model.countDocuments(query);
   const totalPages = Math.ceil(totalCount / limit);
 
-  const hasNextPage = data.length > limit;
-  const hasPreviousPage = filters?.before ? data.length > 0 : false;
+  const hasMore = data.length > limit;
+  data = data.slice(0, limit);
 
-  const edges = data.slice(0, limit).map((item) => ({
+  const hasNextPage = isForwardPagination ? hasMore : !!filters?.before;
+  const hasPreviousPage = isForwardPagination ? !!filters?.after : hasMore;
+
+  const edges = data.map((item) => ({
     node: item,
   }));
 
