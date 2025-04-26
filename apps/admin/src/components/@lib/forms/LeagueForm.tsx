@@ -1,52 +1,167 @@
+import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
-import { useCreateLeagueMutation, useGetAllLeaguesQuery } from '@/graphql/generated/types';
+import {
+  CreateLeagueInput,
+  useCreateLeagueMutation,
+  useGetAllLeaguesQuery,
+} from '@/graphql/generated/types';
+import { useLeague } from '@/store/useLeague';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
-type CreateLeagueFormProps = {
-  opened: boolean;
-  close: () => void;
-};
-
-export function LeagueForm({ opened, close }: CreateLeagueFormProps) {
+export function LeagueForm() {
   const { mutateAsync } = useCreateLeagueMutation();
   const queryKey = useGetAllLeaguesQuery.getKey();
+  const opened = useLeague((e) => e.openDrawer);
+  const drawerType = useLeague((e) => e.drawerType);
+  const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
 
-  const createLeague = async () => {
+  const values: CreateLeagueInput = {
+    name: '',
+    facebook: '',
+    twitter: '',
+    instagram: '',
+    website: '',
+  };
+
+  const createLeague = async (input: CreateLeagueInput) => {
     try {
-      // TODO: add tanstack form
-      const data = await mutateAsync({
-        input: {
-          name: `Fliptop ${new Date().getMilliseconds()}`,
-          facebook: 'https://facebook.com',
-          twitter: 'https://twitter.com',
-          instagram: 'https://instagram.com',
-          website: 'https://website.com',
-        },
-      });
+      const data = await mutateAsync({ input });
 
       if (data.createLeague._id) {
         queryClient.invalidateQueries({ queryKey });
         showSuccessToast('League created successfully');
-        close();
+        onDrawerClose();
       }
     } catch (ex) {
       handleGraphQLError(ex);
     }
   };
 
-  return (
-    <Drawer opened={opened} onClose={close} title="Create League" position="right">
-      <Flex direction="column" gap="md">
-        <TextInput label="Name" required description="" />
-        <TextInput label="Facebook" description="" />
-        <TextInput label="Twitter" description="" />
-        <TextInput label="Instagram" description="" />
-        <TextInput label="Website" description="" />
+  const form = useForm({
+    defaultValues: values,
+    onSubmit: (values) => {
+      console.log(values);
 
-        <Button onClick={createLeague}>Add</Button>
-      </Flex>
+      drawerType === 'create' ? createLeague(values.value) : console.log('Hehe');
+    },
+  });
+
+  console.log(form);
+
+  const onDrawerClose = () => {
+    setOpenDrawer(false);
+    form.reset();
+  };
+
+  // const validateUrl = (value: string | undefined | null) => {
+  //   return !value ? undefined : isValidHttpUrl(value) ? '' : 'Invalid URL';
+  // };
+
+  return (
+    <Drawer opened={opened} onClose={onDrawerClose} title="Create League" position="right">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          form.handleSubmit();
+        }}
+      >
+        <Flex direction="column" gap="md">
+          <form.Field
+            name="name"
+            children={(field) => (
+              <TextInput
+                label="Name"
+                required
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="facebook"
+            // validators={{
+            //   onChange: ({ value }) => validateUrl(value),
+            // }}
+            children={(field) => (
+              <TextInput
+                label="Facebook"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={`${field.state.value}`}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="twitter"
+            // validators={{
+            //   onChange: ({ value }) => validateUrl(value),
+            // }}
+            children={(field) => (
+              <TextInput
+                label="Twitter"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={`${field.state.value}`}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="instagram"
+            // validators={{
+            //   onChange: ({ value }) => validateUrl(value),
+            // }}
+            children={(field) => (
+              <TextInput
+                label="Instagram"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={`${field.state.value}`}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="website"
+            // validators={{
+            //   onChange: ({ value }) => validateUrl(value),
+            // }}
+            children={(field) => (
+              <TextInput
+                label="Website"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={`${field.state.value}`}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <Button type="submit">
+            {drawerType === 'create' ? 'Create League' : 'Update League'}
+          </Button>
+        </Flex>
+      </form>
     </Drawer>
   );
 }

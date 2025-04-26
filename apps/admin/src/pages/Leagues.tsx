@@ -4,7 +4,6 @@ import { LeaguesTable } from '@/components/@lib/tables/LeaguesTable';
 import { useLeague } from '@/store/useLeague';
 
 export function Leagues() {
-  const open = useLeague((e) => e.openDrawer);
   const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
   const setDrawerType = useLeague((e) => e.setDrawerType);
 
@@ -15,7 +14,7 @@ export function Leagues() {
 
   return (
     <>
-      <LeagueForm opened={open} close={() => setOpenDrawer(false)} />
+      <LeagueForm />
       <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
         <Title order={3}>Leagues</Title>
         <Button onClick={onAdd}>Add</Button>

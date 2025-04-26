@@ -45,23 +45,68 @@ export function LeaguesTable() {
     });
   };
 
-  const rows = leagues.map((league) => (
-    <Table.Tr key={league._id}>
-      <Table.Td>{league.name}</Table.Td>
-      <Table.Td>{league.facebook ?? '-'}</Table.Td>
-      <Table.Td>{league.twitter ?? '-'}</Table.Td>
-      <Table.Td>{league.instagram ?? '-'}</Table.Td>
-      <Table.Td>{league.website ?? '-'}</Table.Td>
-      <Table.Td style={{ gap: '0.5rem' }} display="flex">
-        <Button size="compact-xs" color="red" onClick={() => openDeleteLeagueModal(league._id)}>
-          Delete
-        </Button>
-        <Button size="compact-xs" color="yellow">
-          Update
-        </Button>
-      </Table.Td>
-    </Table.Tr>
-  ));
+  const rows = leagues.map((league) => {
+    return (
+      <Table.Tr key={league._id}>
+        <Table.Td>{league.name}</Table.Td>
+        <Table.Td>
+          {league.facebook && (
+            <Button size="compact-xs" component="a" href={league.facebook} target="_blank">
+              Visit Facebook
+            </Button>
+          )}
+        </Table.Td>
+        <Table.Td>
+          {league.twitter && (
+            <Button
+              size="compact-xs"
+              component="a"
+              color="black"
+              href={league.twitter}
+              target="_blank"
+            >
+              Visit X
+            </Button>
+          )}
+        </Table.Td>
+        <Table.Td>
+          {league.instagram && (
+            <Button
+              variant="gradient"
+              gradient={{ from: 'pink', to: 'red', deg: 90 }}
+              size="compact-xs"
+              component="a"
+              href={league.instagram}
+              target="_blank"
+            >
+              Visit Instagram
+            </Button>
+          )}
+        </Table.Td>
+        <Table.Td>
+          {league.website && (
+            <Button
+              color="green"
+              size="compact-xs"
+              component="a"
+              href={league.website}
+              target="_blank"
+            >
+              Visit Website
+            </Button>
+          )}
+        </Table.Td>
+        <Table.Td style={{ gap: '0.5rem' }} display="flex">
+          <Button size="compact-xs" color="red" onClick={() => openDeleteLeagueModal(league._id)}>
+            Delete
+          </Button>
+          <Button size="compact-xs" color="yellow">
+            Update
+          </Button>
+        </Table.Td>
+      </Table.Tr>
+    );
+  });
 
   return !rows.length ? (
     <Alert

@@ -14,7 +14,7 @@ import {
   Title,
 } from '@mantine/core';
 import { STORAGE } from '@/constants/storage';
-import { useLoginUserMutation } from '@/graphql/generated/types';
+import { LoginUserInput, useLoginUserMutation } from '@/graphql/generated/types';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
@@ -22,6 +22,11 @@ export function Auth() {
   const { mutateAsync, isPending } = useLoginUserMutation();
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(true);
+
+  const loginUserInput: LoginUserInput = {
+    emailAddress: '',
+    password: '',
+  };
 
   useEffect(() => {
     const token = localStorage.getItem(STORAGE.accessToken);
@@ -44,10 +49,7 @@ export function Auth() {
   }, []);
 
   const form = useForm({
-    defaultValues: {
-      emailAddress: '',
-      password: '',
-    },
+    defaultValues: loginUserInput,
     onSubmit: async ({ value }) => {
       try {
         const data = await mutateAsync({

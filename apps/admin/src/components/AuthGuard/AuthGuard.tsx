@@ -15,6 +15,10 @@ const isAuthenticated = () => {
   try {
     const decoded: { exp: number } = jwtDecode(token);
     const isExpired = decoded.exp * 1000 < Date.now();
+    if (isExpired) {
+      localStorage.removeItem(STORAGE.accessToken);
+    }
+
     return !isExpired;
   } catch {
     localStorage.removeItem(STORAGE.accessToken);
