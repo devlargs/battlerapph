@@ -7,6 +7,7 @@ import { Emcees } from './pages/Emcees';
 import { Events } from './pages/Events';
 import { Leagues } from './pages/Leagues';
 import { Locations } from './pages/Locations';
+import { Users } from './pages/Users';
 import { Verses } from './pages/Verses';
 
 export const router = createBrowserRouter([
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: '/admin/verses', element: <Verses /> },
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },
+      {path: '/admin/users', element: <Users />},
     ],
   },
   {

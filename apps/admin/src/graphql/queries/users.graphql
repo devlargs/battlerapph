@@ -1,0 +1,26 @@
+query getAllUsers($filterInput: FilterInput) {
+  users(filters: $filterInput) {
+    edges {
+      node {
+        _id
+        firstName
+        lastName
+        emailAddress
+        username
+        password
+        role
+        image
+        createdAt
+        updatedAt
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalCount
+      totalPages
+    }
+  }
+}

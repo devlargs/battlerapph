@@ -1,0 +1,7 @@
+
+mutation createUser ($input: CreateUserInput!) {
+  createUser (input: $input) {
+    createdAt
+		_id
+  }
+}

@@ -564,6 +564,15 @@ export type UpdateLocationMutation = {
   updateLocation: { __typename?: 'Location'; _id: string };
 };
 
+export type CreateUserMutationVariables = Exact<{
+  input: CreateUserInput;
+}>;
+
+export type CreateUserMutation = {
+  __typename?: 'Mutation';
+  createUser: { __typename?: 'User'; createdAt: any; _id: string };
+};
+
 export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
 
 export type GetAllBattlesQuery = {
@@ -652,6 +661,42 @@ export type GetAllLocationsQuery = {
       hasPreviousPage: boolean;
       totalPages?: number | null;
       totalCount?: number | null;
+    };
+  };
+};
+
+export type GetAllUsersQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
+
+export type GetAllUsersQuery = {
+  __typename?: 'Query';
+  users: {
+    __typename?: 'UserConnection';
+    edges: Array<{
+      __typename?: 'UserEdge';
+      node: {
+        __typename?: 'User';
+        _id: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        emailAddress: string;
+        username?: string | null;
+        password: string;
+        role: string;
+        image?: string | null;
+        createdAt: any;
+        updatedAt: any;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalCount?: number | null;
+      totalPages?: number | null;
     };
   };
 };
@@ -847,6 +892,31 @@ export const useUpdateLocationMutation = <TError = unknown, TContext = unknown>(
 
 useUpdateLocationMutation.getKey = () => ['updateLocation'];
 
+export const CreateUserDocument = `
+    mutation createUser($input: CreateUserInput!) {
+  createUser(input: $input) {
+    createdAt
+    _id
+  }
+}
+    `;
+
+export const useCreateUserMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<CreateUserMutation, TError, CreateUserMutationVariables, TContext>
+) => {
+  return useMutation<CreateUserMutation, TError, CreateUserMutationVariables, TContext>({
+    mutationKey: ['createUser'],
+    mutationFn: (variables?: CreateUserMutationVariables) =>
+      fetchGraphQL<CreateUserMutation, CreateUserMutationVariables>(
+        CreateUserDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateUserMutation.getKey = () => ['createUser'];
+
 export const GetAllBattlesDocument = `
     query getAllBattles {
   battles {
@@ -1008,3 +1078,51 @@ export const useGetAllLocationsQuery = <TData = GetAllLocationsQuery, TError = u
 
 useGetAllLocationsQuery.getKey = (variables?: GetAllLocationsQueryVariables) =>
   variables === undefined ? ['getAllLocations'] : ['getAllLocations', variables];
+
+export const GetAllUsersDocument = `
+    query getAllUsers($filterInput: FilterInput) {
+  users(filters: $filterInput) {
+    edges {
+      node {
+        _id
+        firstName
+        lastName
+        emailAddress
+        username
+        password
+        role
+        image
+        createdAt
+        updatedAt
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalCount
+      totalPages
+    }
+  }
+}
+    `;
+
+export const useGetAllUsersQuery = <TData = GetAllUsersQuery, TError = unknown>(
+  variables?: GetAllUsersQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllUsersQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllUsersQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllUsersQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllUsers'] : ['getAllUsers', variables],
+    queryFn: fetchGraphQL<GetAllUsersQuery, GetAllUsersQueryVariables>(
+      GetAllUsersDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllUsersQuery.getKey = (variables?: GetAllUsersQueryVariables) =>
+  variables === undefined ? ['getAllUsers'] : ['getAllUsers', variables];

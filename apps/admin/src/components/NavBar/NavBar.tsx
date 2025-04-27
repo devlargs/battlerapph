@@ -4,6 +4,7 @@ import { BsMusicNoteBeamed } from 'react-icons/bs';
 import { FaMicrophoneAlt } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { MdLocationOn } from 'react-icons/md';
+import { PiUsersThreeFill } from 'react-icons/pi';
 import { TbLogout2 } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
@@ -18,6 +19,7 @@ const data = [
   { icon: BsMusicNoteBeamed, label: 'Verses', href: '/admin/verses' },
   { icon: BiCalendarEvent, label: 'Events', href: '/admin/events' },
   { icon: GiCrossedSwords, label: 'Battles', href: '/admin/battles' },
+  { icon: PiUsersThreeFill, label: 'Users', href: '/admin/users' },
   { icon: TbLogout2, label: 'Logout', href: '/' },
 ];
 
