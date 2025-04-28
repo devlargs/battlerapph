@@ -1,15 +1,9 @@
 import { Field } from '@nestjs/graphql';
 import { Prop } from '@nestjs/mongoose';
-import { Schema as MongooseSchema } from 'mongoose';
+import { Schema } from 'mongoose';
 import { User } from 'src/modules/user/user.model';
 
 export class BaseSchema {
-  @Field(() => Date)
-  createdAt: MongooseSchema.Types.Date;
-
-  @Field(() => Date)
-  updatedAt: MongooseSchema.Types.Date;
-
   @Field(() => User)
   @Prop({
     required: true,
@@ -24,4 +18,13 @@ export class BaseSchema {
     ref: User.name,
   })
   updatedBy: User | null;
+
+  // TODO - This fields can't be rendered in the GraphQL schema
+  @Field(() => Date)
+  @Prop({ type: Date, default: Date.now })
+  createdAt: Schema.Types.Date;
+
+  @Field(() => Date)
+  @Prop({ type: Date, default: Date.now })
+  updatedAt: Schema.Types.Date;
 }

@@ -3,10 +3,11 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
+import { BaseSchema } from 'src/types/base-schema.type';
 
 @ObjectType()
 @Schema({ timestamps: true })
-export class Emcee {
+export class Emcee extends BaseSchema {
   @Field(() => String)
   @Prop({
     type: String,

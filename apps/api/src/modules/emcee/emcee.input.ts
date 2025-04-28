@@ -31,6 +31,9 @@ export class CreateEmceeInput {
 
   @Field(() => String, { nullable: true })
   short_description?: string;
+
+  @Field(() => String, { nullable: true })
+  createdBy?: string;
 }
 
 @InputType()
@@ -64,4 +67,7 @@ export class UpdateEmceeInput {
 
   @Field(() => String, { nullable: true })
   short_description?: string;
+
+  @Field(() => String, { nullable: true })
+  updatedBy?: string;
 }

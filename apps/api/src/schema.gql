@@ -33,6 +33,7 @@ input CreateEmceeInput {
   avatar: String
   avatar_blur_hash: String
   avatar_source_url: String
+  createdBy: String
   first_name: String
   last_name: String
   long_description: String
@@ -51,6 +52,7 @@ input CreateEventInput {
 input CreateLeagueInput {
   cover: String
   cover_blur_hash: String
+  createdBy: String
   facebook: String
   instagram: String
   name: String!
@@ -60,6 +62,7 @@ input CreateLeagueInput {
 
 input CreateLocationInput {
   address: String!
+  createdBy: String
   image: String
   image_blur_hash: String
   latitude: Float!
@@ -93,12 +96,14 @@ type Emcee {
   avatar_hashblur: String
   avatar_source_url: String
   createdAt: DateTime!
+  createdBy: User!
   first_name: String
   last_name: String
   long_description: String
   other_aliases: [String!]
   short_description: String
   updatedAt: DateTime!
+  updatedBy: User
 }
 
 type EmceeConnection {
@@ -142,12 +147,12 @@ type League {
   _id: String!
   cover: String
   cover_blur_hash: String
-  createdAt: DateTime!
+  createdBy: User!
   facebook: String
   instagram: String
   name: String!
   twitter: String
-  updatedAt: DateTime!
+  updatedBy: User
   website: String
 }
 
@@ -163,11 +168,13 @@ type LeagueEdge {
 type Location {
   _id: String!
   address: String!
+  createdBy: User!
   image: String!
   image_blur_hash: String!
   latitude: Float!
   longitude: Float!
   name: String!
+  updatedBy: User
 }
 
 type LocationConnection {
@@ -246,6 +253,7 @@ input UpdateEmceeInput {
   long_description: String
   other_aliases: [String!]! = []
   short_description: String
+  updatedBy: String
 }
 
 input UpdateEventInput {
@@ -263,6 +271,7 @@ input UpdateLeagueInput {
   instagram: String
   name: String!
   twitter: String
+  updatedBy: String
   website: String
 }
 
@@ -273,6 +282,7 @@ input UpdateLocationInput {
   latitude: Float
   longitude: Float
   name: String
+  updatedBy: String
 }
 
 input UpdateUserInput {
