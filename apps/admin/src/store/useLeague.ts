@@ -7,7 +7,7 @@ export type UpdateLeagueFormInput = UpdateLeagueInput & { _id: string };
 type UseLeagueStoreProps = {
   openDrawer: boolean;
   setOpenDrawer: (open: boolean) => void;
-  drawerType: string;
+  drawerType: DrawerType;
   setDrawerType: (type: DrawerType) => void;
   updateLeagueFormValues: UpdateLeagueFormInput;
   setUpdateLeagueFormValues: (values: UpdateLeagueFormInput) => void;

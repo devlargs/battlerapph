@@ -23,8 +23,7 @@ export function Pagination({
       <Flex direction="row" gap="md" align="center">
         <Text size="sm">Rows per page</Text>
         <Select
-          placeholder="Pick value"
-          data={['1', '5', '10', '25', '50', '100']}
+          data={['5', '10', '25', '50', '100']}
           size="xs"
           value={rowsPerPage.toString()}
           onChange={(e) => onRowsPerPageChange(e)}

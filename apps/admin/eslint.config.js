@@ -6,6 +6,7 @@ export default tseslint.config(
   { ignores: ['**/*.{mjs,cjs,js,d.ts,d.mts}', './.storybook/main.ts'] },
   {
     rules: {
+      curly: 'off',
       'no-empty': 'off',
       'react/button-has-type': 'off',
       'react/no-children-prop': 'off',

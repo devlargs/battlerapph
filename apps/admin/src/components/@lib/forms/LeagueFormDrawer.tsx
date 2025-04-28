@@ -13,7 +13,7 @@ import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
-export function LeagueForm() {
+export function LeagueFormDrawer() {
   const { mutateAsync: createLeagueAsync, isPending: createLeagueLoading } =
     useCreateLeagueMutation();
   const { mutateAsync: updateLeagueAsync, isPending: updateLeagueLoading } =
@@ -25,6 +25,8 @@ export function LeagueForm() {
   const drawerType = useLeague((e) => e.drawerType);
   const reset = useLeague((e) => e.resetLeagueStore);
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
+
+  const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
 
   const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
     name: '',
@@ -84,7 +86,7 @@ export function LeagueForm() {
   };
 
   return (
-    <Drawer opened={opened} onClose={onDrawerClose} title="Create League" position="right">
+    <Drawer opened={opened} onClose={onDrawerClose} title={drawerTitle} position="right">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -186,7 +188,7 @@ export function LeagueForm() {
             loading={createLeagueLoading || updateLeagueLoading}
             disabled={createLeagueLoading || updateLeagueLoading}
           >
-            {drawerType === 'create' ? 'Create League' : 'Update League'}
+            {drawerTitle}
           </Button>
         </Flex>
       </form>

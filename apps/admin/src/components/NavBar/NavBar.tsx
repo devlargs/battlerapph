@@ -42,5 +42,5 @@ export function Navbar() {
     />
   ));
 
-  return <Box w={220}>{items}</Box>;
+  return <Box w={170}>{items}</Box>;
 }
