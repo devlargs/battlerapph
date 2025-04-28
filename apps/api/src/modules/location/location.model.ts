@@ -1,12 +1,13 @@
 import { Field, Float, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId } from 'largs-utils';
-import { Document, Schema as MongooseSchema } from 'mongoose';
+import { Document } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
+import { BaseSchema } from 'src/types/base-schema.type';
 
 @ObjectType()
 @Schema({ timestamps: true })
-export class Location {
+export class Location extends BaseSchema {
   @Field(() => String)
   @Prop({
     type: String,
@@ -37,12 +38,6 @@ export class Location {
   @Field(() => String)
   @Prop({ required: true })
   address: string;
-
-  @Field(() => Date)
-  createdAt: MongooseSchema.Types.Date;
-
-  @Field(() => Date)
-  updatedAt: MongooseSchema.Types.Date;
 }
 
 export type LocationDocument = Location & Document;

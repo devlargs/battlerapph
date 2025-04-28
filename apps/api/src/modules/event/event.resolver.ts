@@ -11,6 +11,7 @@ import {
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
@@ -45,7 +46,7 @@ export class EventResolver {
   @Mutation(() => Event)
   async createEvent(
     @Args('input') input: CreateEventInput,
-    @Context() context,
+    @Context() context: GraphQLContext,
   ) {
     return this.eventService.create({ ...input, createdBy: context.req.user });
   }
@@ -63,7 +64,7 @@ export class EventResolver {
   async updateEvent(
     @Args('input') input: UpdateEventInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
-    @Context() context,
+    @Context() context: GraphQLContext,
   ) {
     return this.eventService.update(
       { ...input, updatedBy: context.req.user },
@@ -89,7 +90,7 @@ export class EventResolver {
     return event.createdBy ?? null;
   }
 
-  @ResolveField(() => User)
+  @ResolveField(() => User, { nullable: true })
   async updatedBy(@Parent() event: EventDocument) {
     await event.populate({ path: 'updatedBy', model: User.name });
     return event.updatedBy ?? null;

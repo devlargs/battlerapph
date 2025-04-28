@@ -8,9 +8,9 @@ type AuthResponse {
 
 type Battle {
   _id: String!
-  createdAt: DateTime!
+  createdBy: User!
   name: String!
-  updatedAt: DateTime!
+  updatedBy: User
 }
 
 type BattleConnection {
@@ -23,6 +23,7 @@ type BattleEdge {
 }
 
 input CreateBattleInput {
+  createdBy: String
   name: String!
 }
 
@@ -111,14 +112,12 @@ type EmceeEdge {
 
 type Event {
   _id: String!
-  createdAt: DateTime!
   createdBy: User!
   date: [DateTime!]!
   league: League!
   location: Location!
   name: String!
-  updatedAt: DateTime!
-  updatedBy: User!
+  updatedBy: User
 }
 
 type EventConnection {
@@ -164,13 +163,11 @@ type LeagueEdge {
 type Location {
   _id: String!
   address: String!
-  createdAt: DateTime!
   image: String!
   image_blur_hash: String!
   latitude: Float!
   longitude: Float!
   name: String!
-  updatedAt: DateTime!
 }
 
 type LocationConnection {
@@ -235,6 +232,7 @@ type Query {
 
 input UpdateBattleInput {
   name: String
+  updatedBy: String
 }
 
 input UpdateEmceeInput {

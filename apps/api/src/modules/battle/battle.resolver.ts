@@ -1,11 +1,22 @@
-import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Mutation,
+  ObjectType,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { User } from '../user/user.model';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
-import { Battle } from './battle.model';
+import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
 
 @ObjectType()
@@ -32,8 +43,11 @@ export class BattleResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Battle)
-  async createBattle(@Args('input') input: CreateBattleInput) {
-    return this.battleService.create(input);
+  async createBattle(
+    @Args('input') input: CreateBattleInput,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.battleService.create({ ...input, createdBy: ctx.req.user });
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -50,7 +64,20 @@ export class BattleResolver {
   async updateBattle(
     @Args('input') input: UpdateBattleInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    return this.battleService.update(input, id);
+    return this.battleService.update({ ...input, updatedBy: ctx.req.user }, id);
+  }
+
+  @ResolveField(() => User)
+  async createdBy(@Parent() battle: BattleDocument) {
+    await battle.populate({ path: 'createdBy', model: User.name });
+    return battle.createdBy ?? null;
+  }
+
+  @ResolveField(() => User, { nullable: true })
+  async updatedBy(@Parent() battle: BattleDocument) {
+    await battle.populate({ path: 'updatedBy', model: User.name });
+    return battle.updatedBy ?? null;
   }
 }
