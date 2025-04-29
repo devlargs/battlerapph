@@ -1,5 +1,6 @@
 import {
   CreateBucketCommand,
+  DeleteObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -7,7 +8,9 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Headers,
+  Param,
   Post,
   UploadedFile,
   UseGuards,
@@ -184,6 +187,36 @@ export class FileUploadController {
         throw new BadRequestException('Failed to create S3 bucket');
       }
       throw new BadRequestException('Failed to process and upload image');
+    }
+  }
+
+  @Delete(':folder/:filename')
+  async deleteFile(
+    @Param('folder') folder: string,
+    @Param('filename') filename: string,
+  ) {
+    if (!folder || !VALID_FOLDERS.includes(folder as FolderType)) {
+      throw new BadRequestException(
+        `Folder must be one of: ${VALID_FOLDERS.join(', ')}`,
+      );
+    }
+
+    try {
+      const key = `${this.configService.get('ENVIRONMENT')}/${folder}/${filename}`;
+
+      await this.s3Client.send(
+        new DeleteObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+        }),
+      );
+
+      return {
+        success: true,
+        message: 'File deleted successfully',
+      };
+    } catch (error) {
+      throw new BadRequestException('Failed to delete file');
     }
   }
 }
