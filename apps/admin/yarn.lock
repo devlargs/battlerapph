@@ -3560,7 +3560,7 @@ __metadata:
     identity-obj-proxy: "npm:^3.0.0"
     jsdom: "npm:^26.0.0"
     jwt-decode: "npm:^4.0.0"
-    largs-utils: "npm:^0.7.0"
+    largs-utils: "npm:^0.8.2"
     postcss: "npm:^8.5.1"
     postcss-preset-mantine: "npm:1.17.0"
     postcss-simple-vars: "npm:^7.0.1"
@@ -6507,12 +6507,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"largs-utils@npm:^0.7.0":
-  version: 0.7.0
-  resolution: "largs-utils@npm:0.7.0"
+"largs-utils@npm:^0.8.2":
+  version: 0.8.2
+  resolution: "largs-utils@npm:0.8.2"
   dependencies:
     uuid: "npm:^11.1.0"
-  checksum: 10c0/4234e516588aa4dec8f23467f5eb4374ad0ae154e23fa554636b953b9581ccb68a7a6976410f49520a3c1573f22111312106030d526953c92122890acda55159
+  checksum: 10c0/270e2ae1b07bdf571c8f318c675129cb54890ef25e24ded0e448e785b74ce67357c67fa3581b12e19f81fa920f1beb387abf0cc7a7559c6968731a7cb125756b
   languageName: node
   linkType: hard
 

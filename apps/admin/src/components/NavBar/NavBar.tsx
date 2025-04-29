@@ -7,6 +7,7 @@ import { MdLocationOn } from 'react-icons/md';
 import { TbLogout2 } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import { STORAGE } from '@/constants/storage';
 
 const data = [
@@ -29,18 +30,31 @@ export function Navbar() {
       active={index === active}
       label={item.label}
       leftSection={<item.icon size={16} />}
+      style={{
+        transition: '0.25s ease-in-out',
+      }}
       onClick={() => {
         if (item.label === 'Logout') {
-          // TODO - create a dialog to confirm logout
-          localStorage.removeItem(STORAGE.accessToken);
+          modals.openConfirmModal({
+            title: 'Confirm Logout',
+            centered: true,
+            children: <Box>Are you sure you want to logout?</Box>,
+            confirmProps: { color: 'red' },
+            labels: { confirm: 'Yes', cancel: 'No' },
+            onConfirm: () => {
+              localStorage.removeItem(STORAGE.accessToken);
+              navigate('/');
+            },
+            withCloseButton: false,
+          });
+        } else {
+          setActive(index);
+          navigate(item.href);
         }
-
-        setActive(index);
-        navigate(item.href);
       }}
       variant="filled"
     />
   ));
 
-  return <Box w={220}>{items}</Box>;
+  return <Box>{items}</Box>;
 }

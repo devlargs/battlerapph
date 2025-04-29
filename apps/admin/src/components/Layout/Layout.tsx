@@ -12,7 +12,7 @@ export function Layout() {
     <AppShell
       header={{ height: 60 }}
       navbar={{
-        width: 260,
+        width: 200,
         breakpoint: 'sm',
         collapsed: { mobile: !opened },
       }}

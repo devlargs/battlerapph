@@ -30,9 +30,9 @@ export type AuthResponse = {
 export type Battle = {
   __typename?: 'Battle';
   _id: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
   name: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
 };
 
 export type BattleConnection = {
@@ -47,6 +47,7 @@ export type BattleEdge = {
 };
 
 export type CreateBattleInput = {
+  createdBy?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
 };
 
@@ -56,6 +57,7 @@ export type CreateEmceeInput = {
   avatar?: InputMaybe<Scalars['String']['input']>;
   avatar_blur_hash?: InputMaybe<Scalars['String']['input']>;
   avatar_source_url?: InputMaybe<Scalars['String']['input']>;
+  createdBy?: InputMaybe<Scalars['String']['input']>;
   first_name?: InputMaybe<Scalars['String']['input']>;
   last_name?: InputMaybe<Scalars['String']['input']>;
   long_description?: InputMaybe<Scalars['String']['input']>;
@@ -74,6 +76,7 @@ export type CreateEventInput = {
 export type CreateLeagueInput = {
   cover?: InputMaybe<Scalars['String']['input']>;
   cover_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  createdBy?: InputMaybe<Scalars['String']['input']>;
   facebook?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
@@ -82,6 +85,8 @@ export type CreateLeagueInput = {
 };
 
 export type CreateLocationInput = {
+  address: Scalars['String']['input'];
+  createdBy?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   latitude: Scalars['Float']['input'];
@@ -91,6 +96,7 @@ export type CreateLocationInput = {
 
 export type CreateUserInput = {
   confirmPassword: Scalars['String']['input'];
+  createdBy?: InputMaybe<Scalars['String']['input']>;
   emailAddress: Scalars['String']['input'];
   firstName?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
@@ -109,13 +115,13 @@ export type Emcee = {
   avatar?: Maybe<Scalars['String']['output']>;
   avatar_hashblur?: Maybe<Scalars['String']['output']>;
   avatar_source_url?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
   first_name?: Maybe<Scalars['String']['output']>;
   last_name?: Maybe<Scalars['String']['output']>;
   long_description?: Maybe<Scalars['String']['output']>;
   other_aliases?: Maybe<Array<Scalars['String']['output']>>;
   short_description?: Maybe<Scalars['String']['output']>;
-  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
 };
 
 export type EmceeConnection = {
@@ -132,14 +138,12 @@ export type EmceeEdge = {
 export type Event = {
   __typename?: 'Event';
   _id: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
   createdBy: User;
   date: Array<Scalars['DateTime']['output']>;
   league: League;
   location: Location;
   name: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
-  updatedBy: User;
+  updatedBy?: Maybe<User>;
 };
 
 export type EventConnection = {
@@ -167,12 +171,12 @@ export type League = {
   _id: Scalars['String']['output'];
   cover?: Maybe<Scalars['String']['output']>;
   cover_blur_hash?: Maybe<Scalars['String']['output']>;
-  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
   facebook?: Maybe<Scalars['String']['output']>;
   instagram?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   twitter?: Maybe<Scalars['String']['output']>;
-  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
   website?: Maybe<Scalars['String']['output']>;
 };
 
@@ -190,13 +194,14 @@ export type LeagueEdge = {
 export type Location = {
   __typename?: 'Location';
   _id: Scalars['String']['output'];
-  createdAt: Scalars['DateTime']['output'];
+  address: Scalars['String']['output'];
+  createdBy: User;
   image: Scalars['String']['output'];
   image_blur_hash: Scalars['String']['output'];
   latitude: Scalars['Float']['output'];
   longitude: Scalars['Float']['output'];
   name: Scalars['String']['output'];
-  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
 };
 
 export type LocationConnection = {
@@ -326,6 +331,8 @@ export type PageInfo = {
   hasNextPage: Scalars['Boolean']['output'];
   hasPreviousPage: Scalars['Boolean']['output'];
   startCursor?: Maybe<Scalars['String']['output']>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+  totalPages?: Maybe<Scalars['Int']['output']>;
 };
 
 export type Query = {
@@ -394,6 +401,7 @@ export type QueryUsersArgs = {
 
 export type UpdateBattleInput = {
   name?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateEmceeInput = {
@@ -407,6 +415,7 @@ export type UpdateEmceeInput = {
   long_description?: InputMaybe<Scalars['String']['input']>;
   other_aliases?: Array<Scalars['String']['input']>;
   short_description?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateEventInput = {
@@ -424,15 +433,18 @@ export type UpdateLeagueInput = {
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   twitter?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
   website?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateLocationInput = {
+  address?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
-  latitude: Scalars['Float']['input'];
-  longitude: Scalars['Float']['input'];
-  name: Scalars['String']['input'];
+  latitude?: InputMaybe<Scalars['Float']['input']>;
+  longitude?: InputMaybe<Scalars['Float']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateUserInput = {
@@ -440,6 +452,7 @@ export type UpdateUserInput = {
   firstName?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
   username?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -447,6 +460,7 @@ export type User = {
   __typename?: 'User';
   _id: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
+  createdBy?: Maybe<User>;
   emailAddress: Scalars['String']['output'];
   firstName?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
@@ -454,6 +468,7 @@ export type User = {
   password: Scalars['String']['output'];
   role: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
   username?: Maybe<Scalars['String']['output']>;
 };
 
@@ -500,6 +515,31 @@ export type UpdateLeagueMutationVariables = Exact<{
 export type UpdateLeagueMutation = {
   __typename?: 'Mutation';
   updateLeague: { __typename?: 'League'; _id: string };
+};
+
+export type CreateLocationMutationVariables = Exact<{
+  input: CreateLocationInput;
+}>;
+
+export type CreateLocationMutation = {
+  __typename?: 'Mutation';
+  createLocation: { __typename?: 'Location'; _id: string };
+};
+
+export type DeleteLocationMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteLocationMutation = { __typename?: 'Mutation'; deleteLocation: boolean };
+
+export type UpdateLocationMutationVariables = Exact<{
+  input: UpdateLocationInput;
+  id: Scalars['String']['input'];
+}>;
+
+export type UpdateLocationMutation = {
+  __typename?: 'Mutation';
+  updateLocation: { __typename?: 'Location'; _id: string };
 };
 
 export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
@@ -551,6 +591,41 @@ export type GetAllLeaguesQuery = {
       startCursor?: string | null;
       hasNextPage: boolean;
       hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
+    };
+  };
+};
+
+export type GetAllLocationsQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
+
+export type GetAllLocationsQuery = {
+  __typename?: 'Query';
+  locations: {
+    __typename?: 'LocationConnection';
+    edges: Array<{
+      __typename?: 'LocationEdge';
+      node: {
+        __typename?: 'Location';
+        name: string;
+        _id: string;
+        address: string;
+        longitude: number;
+        latitude: number;
+        createdBy: { __typename?: 'User'; emailAddress: string; username?: string | null };
+        updatedBy?: { __typename?: 'User'; emailAddress: string; username?: string | null } | null;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
     };
   };
 };
@@ -661,6 +736,91 @@ export const useUpdateLeagueMutation = <TError = unknown, TContext = unknown>(
 
 useUpdateLeagueMutation.getKey = () => ['updateLeague'];
 
+export const CreateLocationDocument = `
+    mutation createLocation($input: CreateLocationInput!) {
+  createLocation(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateLocationMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    CreateLocationMutation,
+    TError,
+    CreateLocationMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<CreateLocationMutation, TError, CreateLocationMutationVariables, TContext>({
+    mutationKey: ['createLocation'],
+    mutationFn: (variables?: CreateLocationMutationVariables) =>
+      fetchGraphQL<CreateLocationMutation, CreateLocationMutationVariables>(
+        CreateLocationDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateLocationMutation.getKey = () => ['createLocation'];
+
+export const DeleteLocationDocument = `
+    mutation deleteLocation($id: String!) {
+  deleteLocation(id: $id)
+}
+    `;
+
+export const useDeleteLocationMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteLocationMutation,
+    TError,
+    DeleteLocationMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<DeleteLocationMutation, TError, DeleteLocationMutationVariables, TContext>({
+    mutationKey: ['deleteLocation'],
+    mutationFn: (variables?: DeleteLocationMutationVariables) =>
+      fetchGraphQL<DeleteLocationMutation, DeleteLocationMutationVariables>(
+        DeleteLocationDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteLocationMutation.getKey = () => ['deleteLocation'];
+
+export const UpdateLocationDocument = `
+    mutation updateLocation($input: UpdateLocationInput!, $id: String!) {
+  updateLocation(input: $input, id: $id) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateLocationMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateLocationMutation,
+    TError,
+    UpdateLocationMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<UpdateLocationMutation, TError, UpdateLocationMutationVariables, TContext>({
+    mutationKey: ['updateLocation'],
+    mutationFn: (variables?: UpdateLocationMutationVariables) =>
+      fetchGraphQL<UpdateLocationMutation, UpdateLocationMutationVariables>(
+        UpdateLocationDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateLocationMutation.getKey = () => ['updateLocation'];
+
 export const GetAllBattlesDocument = `
     query getAllBattles {
   battles {
@@ -743,6 +903,8 @@ export const GetAllLeaguesDocument = `
       startCursor
       hasNextPage
       hasPreviousPage
+      totalPages
+      totalCount
     }
   }
 }
@@ -766,3 +928,54 @@ export const useGetAllLeaguesQuery = <TData = GetAllLeaguesQuery, TError = unkno
 
 useGetAllLeaguesQuery.getKey = (variables?: GetAllLeaguesQueryVariables) =>
   variables === undefined ? ['getAllLeagues'] : ['getAllLeagues', variables];
+
+export const GetAllLocationsDocument = `
+    query getAllLocations($filterInput: FilterInput) {
+  locations(filters: $filterInput) {
+    edges {
+      node {
+        name
+        _id
+        address
+        longitude
+        latitude
+        createdBy {
+          emailAddress
+          username
+        }
+        updatedBy {
+          emailAddress
+          username
+        }
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetAllLocationsQuery = <TData = GetAllLocationsQuery, TError = unknown>(
+  variables?: GetAllLocationsQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllLocationsQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllLocationsQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllLocationsQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllLocations'] : ['getAllLocations', variables],
+    queryFn: fetchGraphQL<GetAllLocationsQuery, GetAllLocationsQueryVariables>(
+      GetAllLocationsDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllLocationsQuery.getKey = (variables?: GetAllLocationsQueryVariables) =>
+  variables === undefined ? ['getAllLocations'] : ['getAllLocations', variables];

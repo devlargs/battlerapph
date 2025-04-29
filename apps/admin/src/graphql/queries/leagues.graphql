@@ -17,6 +17,8 @@ query getAllLeagues($filterInput: FilterInput) {
       startCursor
       hasNextPage
       hasPreviousPage
+      totalPages
+      totalCount
     }
   }
 }

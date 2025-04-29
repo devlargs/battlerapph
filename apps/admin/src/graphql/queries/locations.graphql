@@ -1,0 +1,29 @@
+query getAllLocations($filterInput: FilterInput) {
+  locations(filters: $filterInput) {
+    edges {
+      node {
+        name
+        _id
+        address
+        longitude
+        latitude
+        createdBy {
+          emailAddress
+          username
+        }
+        updatedBy {
+          emailAddress
+          username
+        }
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
