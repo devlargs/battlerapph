@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
-
 import { FilterInput } from 'src/types';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';

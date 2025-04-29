@@ -1,11 +1,22 @@
-import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Mutation,
+  ObjectType,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
-import { League } from './league.model';
+import { League, LeagueDocument } from './league.model';
 import { LeagueService } from './league.service';
 
 @ObjectType()
@@ -32,8 +43,11 @@ export class LeagueResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => League)
-  async createLeague(@Args('input') input: CreateLeagueInput) {
-    return this.leagueService.create(input);
+  async createLeague(
+    @Args('input') input: CreateLeagueInput,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.leagueService.create({ ...input, createdBy: ctx.req.user });
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -54,5 +68,17 @@ export class LeagueResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
   ) {
     return this.leagueService.update(input, id);
+  }
+
+  @ResolveField(() => User)
+  async createdBy(@Parent() league: LeagueDocument) {
+    await league.populate({ path: 'createdBy', model: User.name });
+    return league.createdBy ?? null;
+  }
+
+  @ResolveField(() => User, { nullable: true })
+  async updatedBy(@Parent() league: LeagueDocument) {
+    await league.populate({ path: 'updatedBy', model: User.name });
+    return league.updatedBy ?? null;
   }
 }

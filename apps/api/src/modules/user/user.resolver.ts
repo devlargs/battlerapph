@@ -1,10 +1,20 @@
 import { UseGuards } from '@nestjs/common';
-import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Mutation,
+  ObjectType,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { CreateUserInput, UpdateUserInput } from './user.input';
-import { User } from './user.model';
+import { User, UserDocument } from './user.model';
 import { UserService } from './user.service';
 
 @ObjectType()
@@ -16,6 +26,8 @@ export class UserConnection extends ConnectionType(UserEdge) {}
 @Resolver(() => User)
 export class UserResolver {
   constructor(private userService: UserService) {}
+
+  // TODO - create superadmin
 
   @UseGuards(GraphQLAuthGuard)
   @Query(() => User)
@@ -33,8 +45,14 @@ export class UserResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => User)
-  async createUser(@Args('input') input: CreateUserInput) {
-    return this.userService.create(input);
+  async createUser(
+    @Args('input') input: CreateUserInput,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.userService.create({
+      ...input,
+      createdBy: ctx.req.user,
+    });
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -55,7 +73,20 @@ export class UserResolver {
   async updateUser(
     @Args('input') input: UpdateUserInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    return this.userService.update(input, id);
+    return this.userService.update({ ...input, updatedBy: ctx.req.user }, id);
+  }
+
+  @ResolveField(() => User)
+  async createdBy(@Parent() user: UserDocument) {
+    await user.populate({ path: 'createdBy', model: User.name });
+    return user.createdBy ?? null;
+  }
+
+  @ResolveField(() => User, { nullable: true })
+  async updatedBy(@Parent() user: UserDocument) {
+    await user.populate({ path: 'updatedBy', model: User.name });
+    return user.updatedBy ?? null;
   }
 }

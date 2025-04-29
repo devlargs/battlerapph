@@ -1,11 +1,22 @@
-import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Mutation,
+  ObjectType,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { User } from '../user/user.model';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
-import { Location } from './location.model';
+import { Location, LocationDocument } from './location.model';
 import { LocationService } from './location.service';
 
 @ObjectType()
@@ -32,8 +43,14 @@ export class LocationResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Location)
-  async createLocation(@Args('input') input: CreateLocationInput) {
-    return this.locationService.create(input);
+  async createLocation(
+    @Args('input') input: CreateLocationInput,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.locationService.create({
+      ...input,
+      createdBy: ctx.req.user,
+    });
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -50,7 +67,23 @@ export class LocationResolver {
   async updateLocation(
     @Args('input') input: UpdateLocationInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    return this.locationService.update(input, id);
+    return this.locationService.update(
+      { ...input, updatedBy: ctx.req.user },
+      id,
+    );
+  }
+
+  @ResolveField(() => User)
+  async createdBy(@Parent() location: LocationDocument) {
+    await location.populate({ path: 'createdBy', model: User.name });
+    return location.createdBy ?? null;
+  }
+
+  @ResolveField(() => User, { nullable: true })
+  async updatedBy(@Parent() location: LocationDocument) {
+    await location.populate({ path: 'updatedBy', model: User.name });
+    return location.updatedBy ?? null;
   }
 }

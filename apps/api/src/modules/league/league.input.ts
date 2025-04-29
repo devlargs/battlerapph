@@ -23,6 +23,9 @@ export class CreateLeagueInput {
 
   @Field(() => String, { nullable: true })
   website?: string;
+
+  @Field(() => String, { nullable: true })
+  createdBy: string;
 }
 
 @InputType()
@@ -48,4 +51,7 @@ export class UpdateLeagueInput {
 
   @Field(() => String, { nullable: true })
   website?: string;
+
+  @Field(() => String, { nullable: true })
+  updatedBy: string;
 }

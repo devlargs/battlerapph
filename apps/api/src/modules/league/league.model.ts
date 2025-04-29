@@ -1,12 +1,13 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId } from 'largs-utils';
-import { Document, Schema as MongooseSchema } from 'mongoose';
+import { Document } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
+import { BaseSchema } from 'src/types/base-schema.type';
 
 @ObjectType()
 @Schema({ timestamps: true })
-export class League {
+export class League extends BaseSchema {
   @Field(() => String)
   @Prop({
     type: String,
@@ -42,12 +43,6 @@ export class League {
   @Field(() => String, { nullable: true })
   @Prop()
   website?: string;
-
-  @Field(() => Date)
-  createdAt: MongooseSchema.Types.Date;
-
-  @Field(() => Date)
-  updatedAt: MongooseSchema.Types.Date;
 }
 
 export type LeagueDocument = League & Document;

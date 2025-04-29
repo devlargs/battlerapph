@@ -48,6 +48,21 @@ export class User {
 
   @Field(() => Date)
   updatedAt: MongooseSchema.Types.Date;
+
+  @Field(() => User, { nullable: true })
+  @Prop({
+    required: true,
+    type: String,
+    ref: User.name,
+  })
+  createdBy: User;
+
+  @Field(() => User, { nullable: true })
+  @Prop({
+    type: String,
+    ref: User.name,
+  })
+  updatedBy: User | null;
 }
 
 export type UserDocument = User & Document;

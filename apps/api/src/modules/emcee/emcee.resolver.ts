@@ -1,11 +1,22 @@
-import { Args, Mutation, ObjectType, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Context,
+  Mutation,
+  ObjectType,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { User } from '../user/user.model';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
-import { Emcee } from './emcee.model';
+import { Emcee, EmceeDocument } from './emcee.model';
 import { EmceeService } from './emcee.service';
 
 @ObjectType()
@@ -32,8 +43,14 @@ export class EmceeResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Emcee)
-  async createEmcee(@Args('input') input: CreateEmceeInput) {
-    return this.emceeService.create(input);
+  async createEmcee(
+    @Args('input') input: CreateEmceeInput,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.emceeService.create({
+      ...input,
+      createdBy: ctx.req.user,
+    });
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -50,7 +67,26 @@ export class EmceeResolver {
   async updateEmcee(
     @Args('input') input: UpdateEmceeInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    return this.emceeService.update(input, id);
+    return this.emceeService.update(
+      {
+        ...input,
+        updatedBy: ctx.req.user,
+      },
+      id,
+    );
+  }
+
+  @ResolveField(() => User)
+  async createdBy(@Parent() emcee: EmceeDocument) {
+    await emcee.populate({ path: 'createdBy', model: User.name });
+    return emcee.createdBy ?? null;
+  }
+
+  @ResolveField(() => User, { nullable: true })
+  async updatedBy(@Parent() emcee: EmceeDocument) {
+    await emcee.populate({ path: 'updatedBy', model: User.name });
+    return emcee.updatedBy ?? null;
   }
 }

@@ -25,6 +25,9 @@ export class CreateUserInput {
 
   @Field(() => String, { defaultValue: 'user' })
   role: string;
+
+  @Field(() => String, { nullable: true })
+  createdBy: string;
 }
 
 @InputType()
@@ -43,4 +46,7 @@ export class UpdateUserInput {
 
   @Field(() => String, { nullable: true })
   image: string;
+
+  @Field(() => String, { nullable: true })
+  updatedBy?: string;
 }
