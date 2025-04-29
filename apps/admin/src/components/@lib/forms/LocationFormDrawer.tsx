@@ -1,8 +1,15 @@
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
-import { UpdateLocationInput, useCreateLocationMutation } from '@/graphql/generated/types';
+import {
+  CreateLocationInput,
+  useCreateLocationMutation,
+  useGetAllLocationsQuery,
+} from '@/graphql/generated/types';
 import { useLocation } from '@/store/useLocation';
-import { validateFloat } from '@/utils/validateFloat';
+import { handleGraphQLError } from '@/utils/handleGraphqlError';
+import { isDecimal } from '@/utils/isDecimal';
+import { queryClient } from '@/utils/queryClient';
+import { showSuccessToast } from '@/utils/showSuccessToast';
 
 // export const isValidGoogleMapsUrl = (url: string): boolean => {
 //   try {
@@ -24,12 +31,12 @@ import { validateFloat } from '@/utils/validateFloat';
 // };
 
 export function LocationFormDrawer() {
-  // const { mutateAsync: createLocationAsync, isPending: createLocationLoading } =
-  useCreateLocationMutation();
+  const { mutateAsync: createLocationAsync, isPending: createLocationLoading } =
+    useCreateLocationMutation();
   // const { mutateAsync: updateLocationAsync, isPending: updateLocationLoading } =
   //   useUpdateLocationMutation();
 
-  // const queryKey = useGetAllLocationsQuery.getKey();
+  const queryKey = useGetAllLocationsQuery.getKey();
   const opened = useLocation((e) => e.openDrawer);
   const drawerType = useLocation((e) => e.drawerType);
   const reset = useLocation((e) => e.resetLocationStore);
@@ -37,25 +44,25 @@ export function LocationFormDrawer() {
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Location`;
 
-  const values: UpdateLocationInput = {
+  const values = {
     name: '',
     address: '',
-    longitude: 0,
-    latitude: 0,
+    longitude: '',
+    latitude: '',
   };
 
-  // const createLocation = async (input: CreateLocationInput) => {
-  //   try {
-  //     const data = await createLocationAsync({ input });
-  //     if (data.createLocation._id) {
-  //       queryClient.invalidateQueries({ queryKey });
-  //       showSuccessToast('Location created successfully');
-  //       onDrawerClose();
-  //     }
-  //   } catch (ex) {
-  //     handleGraphQLError(ex);
-  //   }
-  // };
+  const createLocation = async (input: CreateLocationInput) => {
+    try {
+      const data = await createLocationAsync({ input });
+      if (data.createLocation._id) {
+        queryClient.invalidateQueries({ queryKey });
+        showSuccessToast('Location created successfully');
+        onDrawerClose();
+      }
+    } catch (ex) {
+      handleGraphQLError(ex);
+    }
+  };
 
   // const updateLocation = async (input: UpdateLocationInput) => {
   //   try {
@@ -75,14 +82,16 @@ export function LocationFormDrawer() {
 
   const form = useForm({
     defaultValues: values,
-    onSubmit: () => {
-      // const { latitude, longitude } = values.value;
-      // console.log(values.value);
-      // createLocation({
-      //   ...values.value,
-      //   latitude: parseFloat(latitude),
-      //   longitude: parseFloat(longitude),
-      // });
+    onSubmit: (values) => {
+      const { latitude, longitude } = values.value;
+
+      drawerType === 'create'
+        ? createLocation({
+            ...values.value,
+            latitude: parseFloat(latitude),
+            longitude: parseFloat(longitude),
+          })
+        : null;
     },
   });
 
@@ -135,7 +144,6 @@ export function LocationFormDrawer() {
 
           <form.Field
             name="latitude"
-            validators={{ onChange: ({ value }) => validateFloat(value) }}
             children={(field) => {
               return (
                 <TextInput
@@ -144,10 +152,9 @@ export function LocationFormDrawer() {
                   description=""
                   id={field.name}
                   name={field.name}
-                  value={field.state.value ?? 0}
+                  value={field.state.value ?? ''}
                   onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(+e.target.value)}
-                  error={field.state.meta.errors?.[0]}
+                  onChange={(e) => isDecimal(e.target.value) && field.handleChange(e.target.value)}
                 />
               );
             }}
@@ -155,7 +162,6 @@ export function LocationFormDrawer() {
 
           <form.Field
             name="longitude"
-            validators={{ onChange: ({ value }) => validateFloat(value) }}
             children={(field) => (
               <TextInput
                 label="Longitude"
@@ -163,19 +169,18 @@ export function LocationFormDrawer() {
                 description=""
                 id={field.name}
                 name={field.name}
-                value={+(field.state.value ?? 0)}
+                value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(+e.target.value)}
-                error={field.state.meta.errors?.[0]}
+                onChange={(e) => isDecimal(e.target.value) && field.handleChange(e.target.value)}
               />
             )}
           />
 
           <Button
             type="submit"
-            // data-disabled={createLeagueLoading || updateLeagueLoading}
-            // loading={createLeagueLoading || updateLeagueLoading}
-            // disabled={createLeagueLoading || updateLeagueLoading}
+            data-disabled={createLocationLoading}
+            loading={createLocationLoading}
+            disabled={createLocationLoading}
           >
             {drawerTitle}
           </Button>

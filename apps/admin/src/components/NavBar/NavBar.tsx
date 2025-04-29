@@ -30,6 +30,9 @@ export function Navbar() {
       active={index === active}
       label={item.label}
       leftSection={<item.icon size={16} />}
+      style={{
+        transition: '0.25s ease-in-out',
+      }}
       onClick={() => {
         if (item.label === 'Logout') {
           modals.openConfirmModal({
@@ -53,5 +56,5 @@ export function Navbar() {
     />
   ));
 
-  return <Box w={170}>{items}</Box>;
+  return <Box>{items}</Box>;
 }
