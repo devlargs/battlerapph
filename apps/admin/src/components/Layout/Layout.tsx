@@ -32,7 +32,13 @@ export function Layout() {
       <AppShell.Header>
         <Flex align="center" style={{ height: 60, padding: 16 }} gap={16} justify="space-between">
           <Flex gap={10} align="center">
-            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              data-testid="burger-button"
+            />
             <Text>Battle Rap PH</Text>
             <Box onClick={() => setMenuCollapsed(!menuCollapsed)} mt="6" visibleFrom="sm">
               {menuCollapsed ? <LuPanelLeftOpen size={20} /> : <LuPanelLeftClose size={20} />}
