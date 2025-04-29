@@ -1,6 +1,18 @@
+import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { isValidHttpUrl } from 'largs-utils';
-import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import { FiX } from 'react-icons/fi';
+import {
+  ActionIcon,
+  Button,
+  Drawer,
+  Flex,
+  Image,
+  SimpleGrid,
+  Text,
+  TextInput,
+} from '@mantine/core';
+import { Dropzone, FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone';
 import {
   CreateLeagueInput,
   UpdateLeagueInput,
@@ -18,6 +30,32 @@ export function LeagueFormDrawer() {
     useCreateLeagueMutation();
   const { mutateAsync: updateLeagueAsync, isPending: updateLeagueLoading } =
     useUpdateLeagueMutation();
+
+  const [files, setFiles] = useState<FileWithPath[]>([]);
+
+  const previews = files.map((file, index) => {
+    const imageUrl = URL.createObjectURL(file);
+    return (
+      <div key={index} style={{ position: 'relative' }}>
+        <Image src={imageUrl} onLoad={() => URL.revokeObjectURL(imageUrl)} />
+        <ActionIcon
+          variant="filled"
+          color="red"
+          size="sm"
+          style={{
+            position: 'absolute',
+            top: 5,
+            right: 5,
+          }}
+          onClick={() => {
+            setFiles(files.filter((_, i) => i !== index));
+          }}
+        >
+          <FiX size={14} />
+        </ActionIcon>
+      </div>
+    );
+  });
 
   const queryKey = useGetAllLeaguesQuery.getKey();
   // TODO - use zustand/shallow
@@ -181,6 +219,12 @@ export function LeagueFormDrawer() {
               />
             )}
           />
+
+          <Dropzone accept={IMAGE_MIME_TYPE} onDrop={setFiles} mt="md">
+            <Text ta="center">Drop Image Cover Here</Text>
+          </Dropzone>
+
+          <SimpleGrid cols={{ base: 1, sm: 4 }}>{previews}</SimpleGrid>
 
           <Button
             type="submit"

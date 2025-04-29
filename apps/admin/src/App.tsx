@@ -5,6 +5,7 @@ import { ModalsProvider } from '@mantine/modals';
 import { Notifications } from '@mantine/notifications';
 import { queryClient } from '@/utils/queryClient';
 
+import '@mantine/dropzone/styles.css';
 import '@mantine/notifications/styles.css';
 
 import { QueryClientProvider } from '@tanstack/react-query';
