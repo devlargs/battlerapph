@@ -72,6 +72,7 @@ input CreateLocationInput {
 
 input CreateUserInput {
   confirmPassword: String!
+  createdBy: String
   emailAddress: String!
   firstName: String
   image: String
@@ -290,12 +291,14 @@ input UpdateUserInput {
   firstName: String
   image: String
   lastName: String
+  updatedBy: String
   username: String
 }
 
 type User {
   _id: String!
   createdAt: DateTime!
+  createdBy: User
   emailAddress: String!
   firstName: String
   image: String
@@ -303,6 +306,7 @@ type User {
   password: String!
   role: String!
   updatedAt: DateTime!
+  updatedBy: User
   username: String
 }
 

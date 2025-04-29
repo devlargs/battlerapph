@@ -19,7 +19,7 @@ export class BaseSchema {
   })
   updatedBy: User | null;
 
-  // TODO - This fields can't be rendered in the GraphQL schema
+  // INFO - Add this fields to a single schema if needed
   @Field(() => Date)
   @Prop({ type: Date, default: Date.now })
   createdAt: Schema.Types.Date;
