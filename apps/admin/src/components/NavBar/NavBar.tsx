@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { STORAGE } from '@/constants/storage';
+import { useSiteSettings } from '@/store/useSiteSettings';
 
 const data = [
   { icon: FaMicrophoneAlt, label: 'Emcees', href: '/admin' },
@@ -23,12 +24,13 @@ const data = [
 export function Navbar() {
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
+  const menuCollapsed = useSiteSettings((e) => e.menuCollapsed);
 
   const items = data.map((item, index) => (
     <NavLink
       key={`${item.label}-${index}`}
       active={index === active}
-      label={item.label}
+      label={!menuCollapsed ? item.label : ''}
       leftSection={<item.icon size={16} />}
       style={{
         transition: '0.25s ease-in-out',

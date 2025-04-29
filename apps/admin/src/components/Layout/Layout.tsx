@@ -1,18 +1,29 @@
-import { LuMoon, LuSun } from 'react-icons/lu';
+import { LuMoon, LuPanelLeftClose, LuPanelLeftOpen, LuSun } from 'react-icons/lu';
 import { Outlet } from 'react-router-dom';
-import { ActionIcon, AppShell, Burger, Flex, Text, useMantineColorScheme } from '@mantine/core';
+import {
+  ActionIcon,
+  AppShell,
+  Box,
+  Burger,
+  Flex,
+  Text,
+  useMantineColorScheme,
+} from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { useSiteSettings } from '@/store/useSiteSettings';
 import { Navbar } from '../NavBar/NavBar';
 
 export function Layout() {
   const [opened, { toggle }] = useDisclosure();
   const { setColorScheme, colorScheme } = useMantineColorScheme();
+  const menuCollapsed = useSiteSettings((state) => state.menuCollapsed);
+  const setMenuCollapsed = useSiteSettings((state) => state.setMenuCollapsed);
 
   return (
     <AppShell
       header={{ height: 60 }}
       navbar={{
-        width: 200,
+        width: menuCollapsed ? 75 : 200,
         breakpoint: 'sm',
         collapsed: { mobile: !opened },
       }}
@@ -21,8 +32,17 @@ export function Layout() {
       <AppShell.Header>
         <Flex align="center" style={{ height: 60, padding: 16 }} gap={16} justify="space-between">
           <Flex gap={10} align="center">
-            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              data-testid="burger-button"
+            />
             <Text>Battle Rap PH</Text>
+            <Box onClick={() => setMenuCollapsed(!menuCollapsed)} mt="6" visibleFrom="sm">
+              {menuCollapsed ? <LuPanelLeftOpen size={20} /> : <LuPanelLeftClose size={20} />}
+            </Box>
           </Flex>
           <ActionIcon
             variant="subtle"
