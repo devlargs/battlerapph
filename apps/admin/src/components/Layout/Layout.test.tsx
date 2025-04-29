@@ -1,4 +1,4 @@
-import { fireEvent, mockSiteSettings, render, screen } from '@/test-utils/test-utils';
+import { fireEvent, mockSiteSettings, render, screen } from '@/test-utils';
 import { Layout } from './Layout';
 
 describe('Layout', () => {

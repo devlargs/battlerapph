@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { modals } from '@mantine/modals';
 import { STORAGE } from '@/constants/storage';
-import { fireEvent, mockSiteSettings, render, screen } from '@/test-utils/test-utils';
+import { fireEvent, mockSiteSettings, render, screen } from '@/test-utils';
 import { Navbar } from './NavBar';
 
 vi.mock('@mantine/modals', () => ({
