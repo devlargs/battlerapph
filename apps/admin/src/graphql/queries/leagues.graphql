@@ -4,12 +4,12 @@ query getAllLeagues($filterInput: FilterInput) {
       node {
         name
         _id
-        cover
+        image
+        image_blur_hash
         facebook
         instagram
         website
         twitter
-        cover
       }
     }
     pageInfo {

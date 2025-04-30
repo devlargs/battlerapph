@@ -13,6 +13,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { Dropzone, FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone';
+import { STORAGE } from '@/constants/storage';
 import {
   CreateLeagueInput,
   UpdateLeagueInput,
@@ -32,6 +33,7 @@ export function LeagueFormDrawer() {
     useUpdateLeagueMutation();
 
   const [files, setFiles] = useState<FileWithPath[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   const previews = files.map((file, index) => {
     const imageUrl = URL.createObjectURL(file);
@@ -58,7 +60,6 @@ export function LeagueFormDrawer() {
   });
 
   const queryKey = useGetAllLeaguesQuery.getKey();
-  // TODO - use zustand/shallow
   const opened = useLeague((e) => e.openDrawer);
   const drawerType = useLeague((e) => e.drawerType);
   const reset = useLeague((e) => e.resetLeagueStore);
@@ -74,8 +75,40 @@ export function LeagueFormDrawer() {
     website: '',
   };
 
+  const uploadFile = async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('folder', 'league');
+
+    try {
+      const response = await fetch(import.meta.env.VITE_UPLOAD_API_URL, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem(STORAGE.accessToken)}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Upload failed');
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error('Upload error:', error);
+      throw error;
+    }
+  };
+
   const createLeague = async (input: CreateLeagueInput) => {
     try {
+      if (files.length > 0) {
+        setIsUploading(true);
+        const uploadResult = await uploadFile(files[0]);
+        input.image = uploadResult.image;
+        input.image_blur_hash = uploadResult.image_blur_hash;
+      }
+
       const data = await createLeagueAsync({ input });
 
       if (data.createLeague._id) {
@@ -85,11 +118,20 @@ export function LeagueFormDrawer() {
       }
     } catch (ex) {
       handleGraphQLError(ex);
+    } finally {
+      setIsUploading(false);
     }
   };
 
   const updateLeague = async (input: UpdateLeagueInput) => {
     try {
+      if (files.length > 0) {
+        setIsUploading(true);
+        const uploadResult = await uploadFile(files[0]);
+        input.image = uploadResult.image;
+        input.image_blur_hash = uploadResult.image_blur_hash;
+      }
+
       const data = await updateLeagueAsync({
         input,
         id: updateLeagueFormValues._id,
@@ -102,6 +144,8 @@ export function LeagueFormDrawer() {
       }
     } catch (ex) {
       handleGraphQLError(ex);
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -117,6 +161,7 @@ export function LeagueFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset();
+    setFiles([]);
   };
 
   const validateUrl = (value: string | undefined | null) => {
@@ -128,23 +173,25 @@ export function LeagueFormDrawer() {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          e.stopPropagation();
           form.handleSubmit();
         }}
       >
         <Flex direction="column" gap="md">
           <form.Field
             name="name"
+            validators={{
+              onChange: ({ value }) => (!value ? 'Name is required' : ''),
+            }}
             children={(field) => (
               <TextInput
                 label="Name"
-                required
                 description=""
+                required
                 id={field.name}
                 name={field.name}
-                value={field.state.value}
-                onBlur={field.handleBlur}
+                value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
@@ -177,6 +224,7 @@ export function LeagueFormDrawer() {
                 label="Twitter"
                 description=""
                 id={field.name}
+                name={field.name}
                 value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
                 error={field.state.meta.errors?.[0]}
@@ -221,16 +269,16 @@ export function LeagueFormDrawer() {
           />
 
           <Dropzone accept={IMAGE_MIME_TYPE} onDrop={setFiles} mt="md">
-            <Text ta="center">Drop Image Cover Here</Text>
+            <Text ta="center">Drop League Image Here</Text>
           </Dropzone>
 
           <SimpleGrid cols={{ base: 1, sm: 4 }}>{previews}</SimpleGrid>
 
           <Button
             type="submit"
-            data-disabled={createLeagueLoading || updateLeagueLoading}
-            loading={createLeagueLoading || updateLeagueLoading}
-            disabled={createLeagueLoading || updateLeagueLoading}
+            data-disabled={createLeagueLoading || updateLeagueLoading || isUploading}
+            loading={createLeagueLoading || updateLeagueLoading || isUploading}
+            disabled={createLeagueLoading || updateLeagueLoading || isUploading}
           >
             {drawerTitle}
           </Button>
