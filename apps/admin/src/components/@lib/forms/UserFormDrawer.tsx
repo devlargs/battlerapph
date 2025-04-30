@@ -1,0 +1,302 @@
+import { useEffect, useState } from 'react';
+import { useForm } from '@tanstack/react-form';
+import { Button, Drawer, Flex, PasswordInput, Select, TextInput } from '@mantine/core';
+import { FileWithPath } from '@mantine/dropzone';
+import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
+import {
+  CreateUserInput,
+  UpdateUserInput,
+  useCreateUserMutation,
+  useGetAllUsersQuery,
+  useUpdateUserMutation,
+} from '@/graphql/generated/types';
+import { useFileUpload } from '@/hooks/useFileUpload';
+import { useUser } from '@/store/useUser';
+import { handleGraphQLError } from '@/utils/handleGraphqlError';
+import { queryClient } from '@/utils/queryClient';
+import { showSuccessToast } from '@/utils/showSuccessToast';
+
+export function UserFormDrawer() {
+  const { mutateAsync: createUserAsync, isPending: createUserLoading } = useCreateUserMutation();
+  const { mutateAsync: updateUserAsync, isPending: updateUserLoading } = useUpdateUserMutation();
+  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
+
+  const queryKey = useGetAllUsersQuery.getKey();
+  const opened = useUser((e) => e.openDrawer);
+  const drawerType = useUser((e) => e.drawerType);
+  const reset = useUser((e) => e.resetUserStore);
+  const updateUserFormValues = useUser((e) => e.updateUserFormValues);
+
+  const [files, setFiles] = useState<FileWithPath[]>([]);
+  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (updateUserFormValues?.image) {
+      setExistingImage(updateUserFormValues.image);
+    }
+  }, [updateUserFormValues]);
+
+  const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} User`;
+
+  const getInitialValues = () => {
+    if (drawerType === 'create') {
+      return {
+        username: '',
+        firstName: '',
+        lastName: '',
+        role: '',
+        emailAddress: '',
+        password: '',
+        confirmPassword: '',
+      };
+    }
+    return {
+      username: updateUserFormValues?.username ?? '',
+      firstName: updateUserFormValues?.firstName ?? '',
+      lastName: updateUserFormValues?.lastName ?? '',
+      role: updateUserFormValues?.role ?? '',
+      emailAddress: updateUserFormValues?.emailAddress ?? '',
+      password: '',
+      confirmPassword: '',
+    };
+  };
+
+  const createUser = async (input: CreateUserInput) => {
+    try {
+      if (files.length > 0) {
+        const uploadResult = await uploadFileAsync({
+          file: files[0],
+          options: { folder: 'user' },
+        });
+        input.image = uploadResult.image;
+        input.image_blur_hash = uploadResult.image_blur_hash;
+      }
+
+      const data = await createUserAsync({ input });
+
+      if (data.createUser._id) {
+        queryClient.invalidateQueries({ queryKey });
+        showSuccessToast('User created successfully');
+        onDrawerClose();
+      }
+    } catch (ex) {
+      handleGraphQLError(ex);
+    }
+  };
+
+  const updateUser = async (input: UpdateUserInput) => {
+    try {
+      if (files.length > 0) {
+        const uploadResult = await uploadFileAsync({
+          file: files[0],
+          options: { folder: 'user' },
+        });
+        input.image = uploadResult.image;
+        input.image_blur_hash = uploadResult.image_blur_hash;
+      } else if (!existingImage) {
+        input.image = null;
+        input.image_blur_hash = null;
+      }
+
+      const data = await updateUserAsync({
+        input,
+        id: updateUserFormValues._id,
+      });
+
+      if (data.updateUser._id === updateUserFormValues._id) {
+        queryClient.invalidateQueries({ queryKey });
+        showSuccessToast('User updated successfully');
+        onDrawerClose();
+      }
+    } catch (ex) {
+      handleGraphQLError(ex);
+    }
+  };
+
+  const form = useForm({
+    defaultValues: getInitialValues(),
+    onSubmit: (values) => {
+      const { username, firstName, lastName, role, emailAddress, password, confirmPassword } =
+        values.value;
+
+      if (drawerType === 'create') {
+        createUser({
+          username,
+          firstName,
+          lastName,
+          role,
+          emailAddress,
+          password,
+          confirmPassword,
+        });
+      } else {
+        updateUser({
+          username,
+          firstName,
+          lastName,
+          role,
+          emailAddress,
+        });
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (opened) {
+      form.reset(getInitialValues());
+    }
+  }, [opened, drawerType, updateUserFormValues]);
+
+  const onDrawerClose = () => {
+    reset();
+    form.reset(getInitialValues());
+    setFiles([]);
+    setExistingImage(undefined);
+  };
+
+  return (
+    <Drawer opened={opened} onClose={onDrawerClose} title={drawerTitle} position="right">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          form.handleSubmit();
+        }}
+      >
+        <Flex direction="column" gap="md">
+          <form.Field
+            name="emailAddress"
+            children={(field) => (
+              <TextInput
+                label="Email Address"
+                required
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="username"
+            children={(field) => (
+              <TextInput
+                label="Username"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="firstName"
+            children={(field) => (
+              <TextInput
+                label="First Name"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="lastName"
+            children={(field) => (
+              <TextInput
+                label="Last Name"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="role"
+            children={(field) => (
+              <Select
+                label="Role"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(value) => field.handleChange(value ?? '')}
+                data={[
+                  { value: 'admin', label: 'Admin' },
+                  { value: 'user', label: 'User' },
+                ]}
+              />
+            )}
+          />
+
+          {drawerType === 'create' && (
+            <>
+              <form.Field
+                name="password"
+                children={(field) => (
+                  <PasswordInput
+                    label="Password"
+                    required
+                    description=""
+                    id={field.name}
+                    name={field.name}
+                    value={field.state.value ?? ''}
+                    onBlur={field.handleBlur}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                )}
+              />
+
+              <form.Field
+                name="confirmPassword"
+                children={(field) => (
+                  <PasswordInput
+                    label="Confirm Password"
+                    required
+                    description=""
+                    id={field.name}
+                    name={field.name}
+                    value={field.state.value ?? ''}
+                    onBlur={field.handleBlur}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                  />
+                )}
+              />
+            </>
+          )}
+
+          <ImageUpload
+            onFilesChange={setFiles}
+            onExistingImageChange={setExistingImage}
+            existingImage={existingImage}
+            label="Drop User Image Here"
+          />
+
+          <Button
+            type="submit"
+            data-disabled={createUserLoading || updateUserLoading || isUploading}
+            loading={createUserLoading || updateUserLoading || isUploading}
+            disabled={createUserLoading || updateUserLoading || isUploading}
+          >
+            {drawerTitle}
+          </Button>
+        </Flex>
+      </form>
+    </Drawer>
+  );
+}
