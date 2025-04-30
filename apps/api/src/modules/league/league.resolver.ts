@@ -60,7 +60,6 @@ export class LeagueResolver {
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    console.log(ctx.req.user.role);
     if (ctx.req.user.role === 'superadmin') {
       const league = await this.leagueService.getById(_id);
 

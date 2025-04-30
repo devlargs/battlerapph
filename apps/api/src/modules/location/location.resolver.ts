@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location, LocationDocument } from './location.model';
@@ -27,7 +28,10 @@ export class LocationConnection extends ConnectionType(LocationEdge) {}
 
 @Resolver(() => Location)
 export class LocationResolver {
-  constructor(private locationService: LocationService) {}
+  constructor(
+    private readonly locationService: LocationService,
+    private readonly fileUploadService: FileUploadService,
+  ) {}
 
   @Query(() => Location)
   async location(
@@ -57,9 +61,29 @@ export class LocationResolver {
   @Mutation(() => Boolean)
   async deleteLocation(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    this.locationService.delete(_id);
-    return true;
+    if (ctx.req.user.role === 'superadmin') {
+      const location = await this.locationService.getById(_id);
+
+      if (location?.image) {
+        const imageUrl = location.image;
+        const filename = imageUrl.split('/').pop();
+
+        if (filename) {
+          try {
+            await this.fileUploadService.deleteFile('location', filename);
+          } catch (error) {
+            throw new Error(`Failed to delete image from S3: ${error.message}`);
+          }
+        }
+      }
+
+      const data = await this.locationService.delete(_id);
+      return Boolean(data.deletedCount);
+    }
+
+    throw new Error('You do not have permission to delete this location');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -69,6 +93,26 @@ export class LocationResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
+    const currentLocation = await this.locationService.getById(id);
+
+    if (
+      currentLocation?.image &&
+      (input.image === null || input.image !== currentLocation.image)
+    ) {
+      const imageUrl = currentLocation.image;
+      const filename = imageUrl.split('/').pop();
+
+      if (filename) {
+        try {
+          await this.fileUploadService.deleteFile('location', filename);
+        } catch (error) {
+          throw new Error(
+            `Failed to delete old image from S3: ${error.message}`,
+          );
+        }
+      }
+    }
+
     return this.locationService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,
