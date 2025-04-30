@@ -15,6 +15,7 @@ type League = {
   twitter?: string | null;
   instagram?: string | null;
   website?: string | null;
+  image?: string | null;
 };
 
 export function LeaguesTable() {
@@ -141,16 +142,17 @@ export function LeaguesTable() {
     {
       title: 'Image',
       accessor: 'image',
-      render: (row) => (
-        <HoverCard width={280} shadow="md">
-          <HoverCard.Target>
-            <Image src={row} style={{ cursor: 'pointer', width: '20px' }} h="20px" />
-          </HoverCard.Target>
-          <HoverCard.Dropdown>
-            <Image src={row} />
-          </HoverCard.Dropdown>
-        </HoverCard>
-      ),
+      render: (row) =>
+        row.image ? (
+          <HoverCard width={280} shadow="md">
+            <HoverCard.Target>
+              <Image src={row.image} style={{ cursor: 'pointer', width: '20px' }} h="20px" />
+            </HoverCard.Target>
+            <HoverCard.Dropdown>
+              <Image src={row.image} />
+            </HoverCard.Dropdown>
+          </HoverCard>
+        ) : null,
     },
     {
       title: 'Actions',
