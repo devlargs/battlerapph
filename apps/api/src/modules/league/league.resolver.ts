@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
 import { League, LeagueDocument } from './league.model';
@@ -27,7 +28,10 @@ export class LeagueConnection extends ConnectionType(LeagueEdge) {}
 
 @Resolver(() => League)
 export class LeagueResolver {
-  constructor(private leagueService: LeagueService) {}
+  constructor(
+    private readonly leagueService: LeagueService,
+    private readonly fileUploadService: FileUploadService,
+  ) {}
 
   @Query(() => League)
   async league(
@@ -68,6 +72,26 @@ export class LeagueResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
+    const currentLeague = await this.leagueService.getById(id);
+
+    if (
+      currentLeague?.image &&
+      (input.image === null || input.image !== currentLeague.image)
+    ) {
+      const imageUrl = currentLeague.image;
+      const filename = imageUrl.split('/').pop();
+
+      if (filename) {
+        try {
+          await this.fileUploadService.deleteFile('league', filename);
+        } catch (error) {
+          throw new Error(
+            `Failed to delete old image from S3: ${error.message}`,
+          );
+        }
+      }
+    }
+
     return this.leagueService.update({ ...input, updatedBy: ctx.req.user }, id);
   }
 
