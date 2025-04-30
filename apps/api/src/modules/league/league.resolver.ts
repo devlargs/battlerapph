@@ -66,8 +66,9 @@ export class LeagueResolver {
   async updateLeague(
     @Args('input') input: UpdateLeagueInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    return this.leagueService.update(input, id);
+    return this.leagueService.update({ ...input, updatedBy: ctx.req.user }, id);
   }
 
   @ResolveField(() => User)
