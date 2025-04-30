@@ -1,17 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { isValidHttpUrl } from 'largs-utils';
-import { FiX } from 'react-icons/fi';
-import {
-  ActionIcon,
-  Button,
-  Drawer,
-  Flex,
-  Image,
-  SimpleGrid,
-  Text,
-  TextInput,
-} from '@mantine/core';
+import { Button, Drawer, Flex, Text, TextInput } from '@mantine/core';
 import { Dropzone, FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone';
 import {
   CreateLeagueInput,
@@ -25,6 +15,7 @@ import { useLeague } from '@/store/useLeague';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { ImagePreview } from './ImagePreview';
 
 export function LeagueFormDrawer() {
   const { mutateAsync: createLeagueAsync, isPending: createLeagueLoading } =
@@ -35,37 +26,23 @@ export function LeagueFormDrawer() {
 
   const [files, setFiles] = useState<FileWithPath[]>([]);
 
-  const previews = files.map((file, index) => {
-    const imageUrl = URL.createObjectURL(file);
-    return (
-      <div key={index} style={{ position: 'relative' }}>
-        <Image src={imageUrl} onLoad={() => URL.revokeObjectURL(imageUrl)} />
-        <ActionIcon
-          variant="filled"
-          color="red"
-          size="sm"
-          style={{
-            position: 'absolute',
-            top: 5,
-            right: 5,
-          }}
-          onClick={() => {
-            setFiles(files.filter((_, i) => i !== index));
-          }}
-        >
-          <FiX size={14} />
-        </ActionIcon>
-      </div>
-    );
-  });
-
   const queryKey = useGetAllLeaguesQuery.getKey();
   const opened = useLeague((e) => e.openDrawer);
   const drawerType = useLeague((e) => e.drawerType);
   const reset = useLeague((e) => e.resetLeagueStore);
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
 
+  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (updateLeagueFormValues?.image) {
+      setExistingImage(updateLeagueFormValues.image);
+    }
+  }, [updateLeagueFormValues]);
+
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
+
+  console.log(existingImage, updateLeagueFormValues.image);
 
   const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
     name: '',
@@ -80,7 +57,7 @@ export function LeagueFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'test' },
+          options: { folder: 'league' },
         });
         input.image = uploadResult.image;
         input.image_blur_hash = uploadResult.image_blur_hash;
@@ -107,6 +84,9 @@ export function LeagueFormDrawer() {
         });
         input.image = uploadResult.image;
         input.image_blur_hash = uploadResult.image_blur_hash;
+      } else if (!existingImage) {
+        input.image = null;
+        input.image_blur_hash = null;
       }
 
       const data = await updateLeagueAsync({
@@ -137,6 +117,7 @@ export function LeagueFormDrawer() {
     reset();
     form.reset();
     setFiles([]);
+    setExistingImage(undefined);
   };
 
   const validateUrl = (value: string | undefined | null) => {
@@ -247,7 +228,12 @@ export function LeagueFormDrawer() {
             <Text ta="center">Drop League Image Here</Text>
           </Dropzone>
 
-          <SimpleGrid cols={{ base: 1, sm: 4 }}>{previews}</SimpleGrid>
+          <ImagePreview
+            files={files}
+            existingImage={existingImage}
+            onRemove={(index) => setFiles(files.filter((_, i) => i !== index))}
+            onRemoveExisting={() => setExistingImage(undefined)}
+          />
 
           <Button
             type="submit"
