@@ -50,10 +50,7 @@ export function ImagePreview({
     <div style={{ position: 'relative' }}>
       <Image
         src={existingImage}
-        onError={(e) => {
-          console.error('Error loading existing image:', e);
-          setError(`Failed to load image: ${existingImage}`);
-        }}
+        onError={() => setError(`Failed to load image: ${existingImage}`)}
       />
       {onRemoveExisting && (
         <ActionIcon

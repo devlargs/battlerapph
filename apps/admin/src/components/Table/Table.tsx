@@ -1,16 +1,12 @@
 import { FiInfo } from 'react-icons/fi';
 import { Alert, Box, Loader, ScrollArea, Table } from '@mantine/core';
 import { Pagination } from '@/components/Pagination/Pagination';
+import { PageInfo } from '@/graphql/generated/types';
 
 export interface Column<T> {
   title: string;
   accessor: keyof T | string;
   render?: (row: T) => React.ReactNode;
-}
-
-export interface PageInfo {
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
 }
 
 interface PaginatedTableProps<T> {
@@ -25,7 +21,7 @@ interface PaginatedTableProps<T> {
   emptyMessage?: string;
 }
 
-export function PaginatedTable<T extends { _id?: string | number }>({
+export function PaginatedTable<T>({
   columns,
   data,
   pageInfo,
@@ -37,7 +33,7 @@ export function PaginatedTable<T extends { _id?: string | number }>({
   emptyMessage = 'No data found.',
 }: PaginatedTableProps<T>) {
   const rows = data.map((row, index) => (
-    <Table.Tr key={row._id || index}>
+    <Table.Tr key={(row as { _id: string })._id || index}>
       {columns.map((col) => (
         <Table.Td key={col.accessor as string}>
           {col.render ? col.render(row) : (row[col.accessor as keyof T] as React.ReactNode)}

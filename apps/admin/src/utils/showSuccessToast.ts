@@ -5,5 +5,6 @@ export const showSuccessToast = (title: string) => {
     title,
     message: '',
     color: 'green',
+    position: 'top-right',
   });
 };

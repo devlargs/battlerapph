@@ -2,21 +2,17 @@ import { useState } from 'react';
 import { Box, Button, HoverCard, Image, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { Column, PaginatedTable } from '@/components/Table/Table';
-import { useDeleteLeagueMutation, useGetAllLeaguesQuery } from '@/graphql/generated/types';
+import {
+  GetAllLeaguesQuery,
+  useDeleteLeagueMutation,
+  useGetAllLeaguesQuery,
+} from '@/graphql/generated/types';
 import { UpdateLeagueFormInput, useLeague } from '@/store/useLeague';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
-type League = {
-  _id: string;
-  name: string;
-  facebook?: string | null;
-  twitter?: string | null;
-  instagram?: string | null;
-  website?: string | null;
-  image?: string | null;
-};
+type LeagueNode = NonNullable<NonNullable<GetAllLeaguesQuery['leagues']>['edges'][number]['node']>;
 
 export function LeaguesTable() {
   const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
@@ -90,7 +86,7 @@ export function LeaguesTable() {
     setUpdateLeagueFormValues(league);
   };
 
-  const columns: Column<League>[] = [
+  const columns: Column<LeagueNode>[] = [
     { title: 'Name', accessor: 'name' },
     {
       title: 'Facebook',
