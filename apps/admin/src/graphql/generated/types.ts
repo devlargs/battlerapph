@@ -473,6 +473,7 @@ export type UpdateUserInput = {
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
+  role?: Scalars['String']['input'];
   updatedBy?: InputMaybe<Scalars['String']['input']>;
   username?: InputMaybe<Scalars['String']['input']>;
 };
@@ -570,7 +571,23 @@ export type CreateUserMutationVariables = Exact<{
 
 export type CreateUserMutation = {
   __typename?: 'Mutation';
-  createUser: { __typename?: 'User'; createdAt: any; _id: string };
+  createUser: { __typename?: 'User'; _id: string };
+};
+
+export type DeleteUserMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteUserMutation = { __typename?: 'Mutation'; deleteUser: boolean };
+
+export type UpdateUserMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateUserInput;
+}>;
+
+export type UpdateUserMutation = {
+  __typename?: 'Mutation';
+  updateUser: { __typename?: 'User'; _id: string };
 };
 
 export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
@@ -678,15 +695,12 @@ export type GetAllUsersQuery = {
       node: {
         __typename?: 'User';
         _id: string;
-        firstName?: string | null;
-        lastName?: string | null;
-        emailAddress: string;
         username?: string | null;
-        password: string;
-        role: string;
+        lastName?: string | null;
+        firstName?: string | null;
         image?: string | null;
-        createdAt: any;
-        updatedAt: any;
+        role: string;
+        emailAddress: string;
       };
     }>;
     pageInfo: {
@@ -695,8 +709,8 @@ export type GetAllUsersQuery = {
       startCursor?: string | null;
       hasNextPage: boolean;
       hasPreviousPage: boolean;
-      totalCount?: number | null;
       totalPages?: number | null;
+      totalCount?: number | null;
     };
   };
 };
@@ -895,7 +909,6 @@ useUpdateLocationMutation.getKey = () => ['updateLocation'];
 export const CreateUserDocument = `
     mutation createUser($input: CreateUserInput!) {
   createUser(input: $input) {
-    createdAt
     _id
   }
 }
@@ -916,6 +929,52 @@ export const useCreateUserMutation = <TError = unknown, TContext = unknown>(
 };
 
 useCreateUserMutation.getKey = () => ['createUser'];
+
+export const DeleteUserDocument = `
+    mutation deleteUser($id: String!) {
+  deleteUser(id: $id)
+}
+    `;
+
+export const useDeleteUserMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<DeleteUserMutation, TError, DeleteUserMutationVariables, TContext>
+) => {
+  return useMutation<DeleteUserMutation, TError, DeleteUserMutationVariables, TContext>({
+    mutationKey: ['deleteUser'],
+    mutationFn: (variables?: DeleteUserMutationVariables) =>
+      fetchGraphQL<DeleteUserMutation, DeleteUserMutationVariables>(
+        DeleteUserDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteUserMutation.getKey = () => ['deleteUser'];
+
+export const UpdateUserDocument = `
+    mutation updateUser($id: String!, $input: UpdateUserInput!) {
+  updateUser(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateUserMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<UpdateUserMutation, TError, UpdateUserMutationVariables, TContext>
+) => {
+  return useMutation<UpdateUserMutation, TError, UpdateUserMutationVariables, TContext>({
+    mutationKey: ['updateUser'],
+    mutationFn: (variables?: UpdateUserMutationVariables) =>
+      fetchGraphQL<UpdateUserMutation, UpdateUserMutationVariables>(
+        UpdateUserDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateUserMutation.getKey = () => ['updateUser'];
 
 export const GetAllBattlesDocument = `
     query getAllBattles {
@@ -1085,15 +1144,12 @@ export const GetAllUsersDocument = `
     edges {
       node {
         _id
-        firstName
-        lastName
-        emailAddress
         username
-        password
-        role
+        lastName
+        firstName
         image
-        createdAt
-        updatedAt
+        role
+        emailAddress
       }
     }
     pageInfo {
@@ -1101,8 +1157,8 @@ export const GetAllUsersDocument = `
       startCursor
       hasNextPage
       hasPreviousPage
-      totalCount
       totalPages
+      totalCount
     }
   }
 }

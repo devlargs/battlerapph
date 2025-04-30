@@ -3,15 +3,12 @@ query getAllUsers($filterInput: FilterInput) {
     edges {
       node {
         _id
-        firstName
-        lastName
-        emailAddress
         username
-        password
-        role
+        lastName
+        firstName
         image
-        createdAt
-        updatedAt
+        role
+        emailAddress
       }
     }
     pageInfo {
@@ -19,8 +16,8 @@ query getAllUsers($filterInput: FilterInput) {
       startCursor
       hasNextPage
       hasPreviousPage
-      totalCount
       totalPages
+      totalCount
     }
   }
 }

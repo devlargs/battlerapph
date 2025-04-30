@@ -1,7 +1,15 @@
+mutation createUser($input: CreateUserInput!) {
+  createUser(input: $input) {
+    _id
+  }
+}
 
-mutation createUser ($input: CreateUserInput!) {
-  createUser (input: $input) {
-    createdAt
-		_id
+mutation deleteUser($id: String!) {
+  deleteUser(id: $id)
+}
+
+mutation updateUser($id: String!, $input: UpdateUserInput!) {
+  updateUser(id: $id, input: $input) {
+    _id
   }
 }
