@@ -13,7 +13,6 @@ import {
   TextInput,
 } from '@mantine/core';
 import { Dropzone, FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone';
-import { STORAGE } from '@/constants/storage';
 import {
   CreateLeagueInput,
   UpdateLeagueInput,
@@ -21,6 +20,7 @@ import {
   useGetAllLeaguesQuery,
   useUpdateLeagueMutation,
 } from '@/graphql/generated/types';
+import { useFileUpload } from '@/hooks/useFileUpload';
 import { useLeague } from '@/store/useLeague';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -31,9 +31,9 @@ export function LeagueFormDrawer() {
     useCreateLeagueMutation();
   const { mutateAsync: updateLeagueAsync, isPending: updateLeagueLoading } =
     useUpdateLeagueMutation();
+  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [isUploading, setIsUploading] = useState(false);
 
   const previews = files.map((file, index) => {
     const imageUrl = URL.createObjectURL(file);
@@ -75,36 +75,13 @@ export function LeagueFormDrawer() {
     website: '',
   };
 
-  const uploadFile = async (file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    formData.append('folder', 'league');
-
-    try {
-      const response = await fetch(import.meta.env.VITE_UPLOAD_API_URL, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem(STORAGE.accessToken)}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      return await response.json();
-    } catch (error) {
-      console.error('Upload error:', error);
-      throw error;
-    }
-  };
-
   const createLeague = async (input: CreateLeagueInput) => {
     try {
       if (files.length > 0) {
-        setIsUploading(true);
-        const uploadResult = await uploadFile(files[0]);
+        const uploadResult = await uploadFileAsync({
+          file: files[0],
+          options: { folder: 'test' },
+        });
         input.image = uploadResult.image;
         input.image_blur_hash = uploadResult.image_blur_hash;
       }
@@ -118,16 +95,16 @@ export function LeagueFormDrawer() {
       }
     } catch (ex) {
       handleGraphQLError(ex);
-    } finally {
-      setIsUploading(false);
     }
   };
 
   const updateLeague = async (input: UpdateLeagueInput) => {
     try {
       if (files.length > 0) {
-        setIsUploading(true);
-        const uploadResult = await uploadFile(files[0]);
+        const uploadResult = await uploadFileAsync({
+          file: files[0],
+          options: { folder: 'league' },
+        });
         input.image = uploadResult.image;
         input.image_blur_hash = uploadResult.image_blur_hash;
       }
@@ -144,8 +121,6 @@ export function LeagueFormDrawer() {
       }
     } catch (ex) {
       handleGraphQLError(ex);
-    } finally {
-      setIsUploading(false);
     }
   };
 
