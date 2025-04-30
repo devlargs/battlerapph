@@ -46,9 +46,12 @@ export class EventResolver {
   @Mutation(() => Event)
   async createEvent(
     @Args('input') input: CreateEventInput,
-    @Context() context: GraphQLContext,
+    @Context() ctx: GraphQLContext,
   ) {
-    return this.eventService.create({ ...input, createdBy: context.req.user });
+    return this.eventService.create({
+      ...input,
+      createdBy: ctx.req.user.id,
+    });
   }
 
   @Mutation(() => Boolean)
@@ -64,10 +67,10 @@ export class EventResolver {
   async updateEvent(
     @Args('input') input: UpdateEventInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
-    @Context() context: GraphQLContext,
+    @Context() ctx: GraphQLContext,
   ) {
     return this.eventService.update(
-      { ...input, updatedBy: context.req.user },
+      { ...input, updatedBy: ctx.req.user.id },
       id,
     );
   }

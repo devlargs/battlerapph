@@ -49,7 +49,7 @@ export class LocationResolver {
   ) {
     return this.locationService.create({
       ...input,
-      createdBy: ctx.req.user,
+      createdBy: ctx.req.user.id,
     });
   }
 
@@ -70,7 +70,7 @@ export class LocationResolver {
     @Context() ctx: GraphQLContext,
   ) {
     return this.locationService.update(
-      { ...input, updatedBy: ctx.req.user },
+      { ...input, updatedBy: ctx.req.user.id },
       id,
     );
   }

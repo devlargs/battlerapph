@@ -4,6 +4,12 @@ import bcrypt from 'bcrypt';
 import { User } from '../user/user.model';
 import { UserService } from '../user/user.service';
 
+export type JwtPayload = {
+  email: string;
+  id: string;
+  role: string;
+};
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -22,7 +28,12 @@ export class AuthService {
   }
 
   async login(user: User) {
-    const payload = { email: user.emailAddress, id: user._id };
+    const payload: JwtPayload = {
+      email: user.emailAddress,
+      id: user._id,
+      role: user.role,
+    };
+
     return {
       token: this.jwtService.sign(payload),
     };

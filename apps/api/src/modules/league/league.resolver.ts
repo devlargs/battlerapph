@@ -51,18 +51,37 @@ export class LeagueResolver {
     @Args('input') input: CreateLeagueInput,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.leagueService.create({ ...input, createdBy: ctx.req.user });
+    return this.leagueService.create({ ...input, createdBy: ctx.req.user.id });
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteLeague(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    // TODO - Implement Soft Delete only
-    // if dev, delete, if prod, soft delete
-    const data = await this.leagueService.delete(_id);
-    return Boolean(data.deletedCount);
+    console.log(ctx.req.user.role);
+    if (ctx.req.user.role === 'superadmin') {
+      const league = await this.leagueService.getById(_id);
+
+      if (league?.image) {
+        const imageUrl = league.image;
+        const filename = imageUrl.split('/').pop();
+
+        if (filename) {
+          try {
+            await this.fileUploadService.deleteFile('league', filename);
+          } catch (error) {
+            throw new Error(`Failed to delete image from S3: ${error.message}`);
+          }
+        }
+      }
+
+      const data = await this.leagueService.delete(_id);
+      return Boolean(data.deletedCount);
+    }
+
+    throw new Error('You do not have permission to delete this league');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -92,7 +111,10 @@ export class LeagueResolver {
       }
     }
 
-    return this.leagueService.update({ ...input, updatedBy: ctx.req.user }, id);
+    return this.leagueService.update(
+      { ...input, updatedBy: ctx.req.user.id },
+      id,
+    );
   }
 
   @ResolveField(() => User)

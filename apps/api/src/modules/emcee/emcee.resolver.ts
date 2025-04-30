@@ -49,7 +49,7 @@ export class EmceeResolver {
   ) {
     return this.emceeService.create({
       ...input,
-      createdBy: ctx.req.user,
+      createdBy: ctx.req.user.id,
     });
   }
 
@@ -72,7 +72,7 @@ export class EmceeResolver {
     return this.emceeService.update(
       {
         ...input,
-        updatedBy: ctx.req.user,
+        updatedBy: ctx.req.user.id,
       },
       id,
     );
