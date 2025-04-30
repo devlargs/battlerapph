@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Loader, Text } from '@mantine/core';
+import { Badge, Box, Button, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
@@ -9,6 +9,7 @@ import {
   useGetAllUsersQuery,
 } from '@/graphql/generated/types';
 import { UpdateUserFormInput, useUser } from '@/store/useUser';
+import { getRoleColor, Roles } from '@/utils/getRoleColor';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
@@ -93,7 +94,15 @@ export function UsersTable() {
     { title: 'Username', accessor: 'username' },
     { title: 'First Name', accessor: 'firstName' },
     { title: 'Last Name', accessor: 'lastName' },
-    { title: 'Role', accessor: 'role' },
+    {
+      title: 'Role',
+      accessor: 'role',
+      render: (row) => (
+        <Badge size="sm" color={getRoleColor(row.role as Roles)}>
+          {row.role}
+        </Badge>
+      ),
+    },
     {
       title: 'Image',
       accessor: 'image',

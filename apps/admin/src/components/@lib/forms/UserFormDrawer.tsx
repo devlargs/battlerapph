@@ -185,7 +185,6 @@ export function UserFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Username"
-                required
                 description=""
                 id={field.name}
                 name={field.name}
@@ -201,7 +200,6 @@ export function UserFormDrawer() {
             children={(field) => (
               <TextInput
                 label="First Name"
-                required
                 description=""
                 id={field.name}
                 name={field.name}
@@ -217,7 +215,6 @@ export function UserFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Last Name"
-                required
                 description=""
                 id={field.name}
                 name={field.name}
@@ -233,7 +230,6 @@ export function UserFormDrawer() {
             children={(field) => (
               <Select
                 label="Role"
-                required
                 description=""
                 id={field.name}
                 name={field.name}

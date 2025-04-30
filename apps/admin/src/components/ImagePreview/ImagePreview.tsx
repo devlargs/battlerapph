@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FiX } from 'react-icons/fi';
-import { ActionIcon, Image, SimpleGrid, Text } from '@mantine/core';
+import { ActionIcon, Image, Text } from '@mantine/core';
 import { FileWithPath } from '@mantine/dropzone';
 
 interface ImagePreviewProps {
@@ -17,14 +17,17 @@ export function ImagePreview({
   onRemoveExisting,
 }: ImagePreviewProps) {
   const [error, setError] = useState<string | null>(null);
+  const [hasUploaded, setHasUploaded] = useState(false);
 
-  const previews = files.map((file, index) => {
-    const imageUrl = URL.createObjectURL(file);
-    return (
-      <div key={index} style={{ position: 'relative' }}>
+  const preview =
+    files.length > 0 ? (
+      <div style={{ position: 'relative' }}>
         <Image
-          src={imageUrl}
-          onLoad={() => URL.revokeObjectURL(imageUrl)}
+          src={URL.createObjectURL(files[0])}
+          onLoad={() => {
+            URL.revokeObjectURL(URL.createObjectURL(files[0]));
+            setHasUploaded(true);
+          }}
           onError={() => {
             setError('Failed to load uploaded image');
           }}
@@ -38,37 +41,37 @@ export function ImagePreview({
             top: 5,
             right: 5,
           }}
-          onClick={() => onRemove(index)}
+          onClick={() => onRemove(0)}
         >
           <FiX size={14} />
         </ActionIcon>
       </div>
-    );
-  });
+    ) : null;
 
-  const existingImagePreview = existingImage ? (
-    <div style={{ position: 'relative' }}>
-      <Image
-        src={existingImage}
-        onError={() => setError(`Failed to load image: ${existingImage}`)}
-      />
-      {onRemoveExisting && (
-        <ActionIcon
-          variant="filled"
-          color="red"
-          size="sm"
-          style={{
-            position: 'absolute',
-            top: 5,
-            right: 5,
-          }}
-          onClick={onRemoveExisting}
-        >
-          <FiX size={14} />
-        </ActionIcon>
-      )}
-    </div>
-  ) : null;
+  const existingImagePreview =
+    !files.length && existingImage && !hasUploaded ? (
+      <div style={{ position: 'relative' }}>
+        <Image
+          src={existingImage}
+          onError={() => setError(`Failed to load image: ${existingImage}`)}
+        />
+        {onRemoveExisting && (
+          <ActionIcon
+            variant="filled"
+            color="red"
+            size="sm"
+            style={{
+              position: 'absolute',
+              top: 5,
+              right: 5,
+            }}
+            onClick={onRemoveExisting}
+          >
+            <FiX size={14} />
+          </ActionIcon>
+        )}
+      </div>
+    ) : null;
 
   if (error) {
     return (
@@ -83,10 +86,5 @@ export function ImagePreview({
     );
   }
 
-  return (
-    <SimpleGrid cols={{ base: 1, sm: 4 }}>
-      {existingImagePreview}
-      {previews}
-    </SimpleGrid>
-  );
+  return <div>{preview || existingImagePreview}</div>;
 }

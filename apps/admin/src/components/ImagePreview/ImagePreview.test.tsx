@@ -1,110 +1,180 @@
-import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@/test-utils';
+import { FileWithPath } from '@mantine/dropzone';
+import { fireEvent, render, screen, waitFor } from '@/test-utils';
 import { ImagePreview } from './ImagePreview';
 
 vi.mock('react-icons/fi', () => ({
   FiX: () => <div data-testid="remove-icon">X</div>,
 }));
 
-const mockCreateObjectURL = vi.fn(() => 'mock-url');
-const mockRevokeObjectURL = vi.fn();
-
-Object.defineProperty(URL, 'createObjectURL', {
-  value: mockCreateObjectURL,
-  writable: true,
-});
-
-Object.defineProperty(URL, 'revokeObjectURL', {
-  value: mockRevokeObjectURL,
-  writable: true,
-});
-
 describe('ImagePreview', () => {
-  const defaultProps = {
-    files: [],
-    onRemove: vi.fn(),
-  };
+  const mockFile = new File(['test'], 'test.png', { type: 'image/png' });
+  const mockFileWithPath = Object.assign(mockFile, { path: 'test.png' }) as FileWithPath;
+  const mockExistingImage = 'https://example.com/existing-image.jpg';
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockCreateObjectURL.mockClear();
-    mockRevokeObjectURL.mockClear();
+    global.URL.createObjectURL = vi.fn(() => 'mock-url');
+    global.URL.revokeObjectURL = vi.fn();
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
   });
 
   it('renders without crashing', () => {
-    render(<ImagePreview {...defaultProps} />);
+    render(<ImagePreview files={[]} onRemove={vi.fn()} />);
     expect(screen.queryByTestId('remove-icon')).not.toBeInTheDocument();
   });
 
-  it('displays error message when image fails to load', () => {
-    const file = new File(['test'], 'test.jpg', { type: 'image/jpeg' });
-    render(<ImagePreview {...defaultProps} files={[file]} />);
-
-    const image = screen.getByRole('img');
-    fireEvent.error(image);
-
-    expect(screen.getByText('Failed to load uploaded image')).toBeInTheDocument();
-    expect(
-      screen.getByText('Please check the browser console for more details.')
-    ).toBeInTheDocument();
+  it('renders nothing when no files or existing image are provided', () => {
+    render(<ImagePreview files={[]} onRemove={vi.fn()} />);
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
-  it('displays existing image when provided', () => {
-    const existingImage = 'https://example.com/image.jpg';
-    render(<ImagePreview {...defaultProps} existingImage={existingImage} />);
-
-    const image = screen.getByRole('img');
-    expect(image).toHaveAttribute('src', existingImage);
-  });
-
-  it('calls onRemove when clicking remove button on uploaded file', async () => {
-    const file = new File(['test'], 'test.jpg', { type: 'image/jpeg' });
-    render(<ImagePreview {...defaultProps} files={[file]} />);
-
-    const removeButton = screen.getByTestId('remove-icon');
-    await userEvent.click(removeButton);
-
-    expect(defaultProps.onRemove).toHaveBeenCalledWith(0);
-  });
-
-  it('calls onRemoveExisting when clicking remove button on existing image', async () => {
-    const onRemoveExisting = vi.fn();
-    const existingImage = 'https://example.com/image.jpg';
+  it('renders existing image when provided and no files are uploaded', () => {
     render(
       <ImagePreview
-        {...defaultProps}
-        existingImage={existingImage}
+        files={[]}
+        existingImage={mockExistingImage}
+        onRemove={vi.fn()}
+        onRemoveExisting={vi.fn()}
+      />
+    );
+
+    const image = screen.getByRole('img');
+    expect(image).toHaveAttribute('src', mockExistingImage);
+  });
+
+  it('shows new file preview when file is uploaded', async () => {
+    render(
+      <ImagePreview
+        files={[mockFileWithPath]}
+        existingImage={mockExistingImage}
+        onRemove={vi.fn()}
+        onRemoveExisting={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      const image = screen.getByRole('img');
+      expect(image).toHaveAttribute('src', 'mock-url');
+    });
+  });
+
+  it('calls onRemove when remove button is clicked on new file', async () => {
+    const onRemove = vi.fn();
+    render(
+      <ImagePreview
+        files={[mockFileWithPath]}
+        existingImage={mockExistingImage}
+        onRemove={onRemove}
+        onRemoveExisting={vi.fn()}
+      />
+    );
+
+    await waitFor(() => {
+      const removeButton = screen.getByRole('button');
+      fireEvent.click(removeButton);
+      expect(onRemove).toHaveBeenCalledWith(0);
+    });
+  });
+
+  it('calls onRemoveExisting when remove button is clicked on existing image', () => {
+    const onRemoveExisting = vi.fn();
+    render(
+      <ImagePreview
+        files={[]}
+        existingImage={mockExistingImage}
+        onRemove={vi.fn()}
         onRemoveExisting={onRemoveExisting}
       />
     );
 
-    const removeButton = screen.getByTestId('remove-icon');
-    await userEvent.click(removeButton);
-
+    const removeButton = screen.getByRole('button');
+    fireEvent.click(removeButton);
     expect(onRemoveExisting).toHaveBeenCalled();
   });
 
-  it('displays multiple images in a grid', () => {
-    const files = [
-      new File(['test1'], 'test1.jpg', { type: 'image/jpeg' }),
-      new File(['test2'], 'test2.jpg', { type: 'image/jpeg' }),
-    ];
-    render(<ImagePreview {...defaultProps} files={files} />);
+  it('does not show existing image after new file is uploaded and removed', async () => {
+    const { rerender } = render(
+      <ImagePreview
+        files={[mockFileWithPath]}
+        existingImage={mockExistingImage}
+        onRemove={vi.fn()}
+        onRemoveExisting={vi.fn()}
+      />
+    );
 
-    const images = screen.getAllByRole('img');
-    expect(images).toHaveLength(2);
-  });
+    // First render with new file
+    await waitFor(() => {
+      const image = screen.getByRole('img');
+      expect(image).toHaveAttribute('src', 'mock-url');
+    });
 
-  it('creates and revokes object URLs for uploaded files', () => {
-    const file = new File(['test'], 'test.jpg', { type: 'image/jpeg' });
-    render(<ImagePreview {...defaultProps} files={[file]} />);
-
-    expect(mockCreateObjectURL).toHaveBeenCalledWith(file);
-
+    // Simulate image load to trigger hasUploaded state
     const image = screen.getByRole('img');
     fireEvent.load(image);
 
-    expect(mockRevokeObjectURL).toHaveBeenCalledWith('mock-url');
+    // Re-render with no files (simulating file removal)
+    rerender(
+      <ImagePreview
+        files={[]}
+        existingImage={mockExistingImage}
+        onRemove={vi.fn()}
+        onRemoveExisting={vi.fn()}
+      />
+    );
+
+    // Should not show any image
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('shows error message when image fails to load', async () => {
+    render(
+      <ImagePreview
+        files={[mockFileWithPath]}
+        existingImage={mockExistingImage}
+        onRemove={vi.fn()}
+        onRemoveExisting={vi.fn()}
+      />
+    );
+
+    // Simulate image error
+    const image = screen.getByRole('img');
+    fireEvent.error(image);
+
+    await waitFor(() => {
+      expect(screen.getByText('Failed to load uploaded image')).toBeInTheDocument();
+      expect(
+        screen.getByText('Please check the browser console for more details.')
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('displays existing image when provided', () => {
+    render(<ImagePreview files={[]} existingImage={mockExistingImage} onRemove={vi.fn()} />);
+
+    const image = screen.getByRole('img');
+    expect(image).toHaveAttribute('src', mockExistingImage);
+  });
+
+  it('creates and revokes object URLs for uploaded files', async () => {
+    render(
+      <ImagePreview
+        files={[mockFileWithPath]}
+        existingImage={mockExistingImage}
+        onRemove={vi.fn()}
+        onRemoveExisting={vi.fn()}
+      />
+    );
+
+    expect(global.URL.createObjectURL).toHaveBeenCalledWith(mockFileWithPath);
+
+    await waitFor(() => {
+      const image = screen.getByRole('img');
+      fireEvent.load(image);
+      expect(global.URL.revokeObjectURL).toHaveBeenCalledWith('mock-url');
+    });
   });
 });
