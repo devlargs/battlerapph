@@ -33,8 +33,6 @@ export function UsersTable() {
     filterInput: paginationParams,
   });
 
-  console.log(data);
-
   const onNextPage = () => {
     if (pageInfo?.hasNextPage && pageInfo.endCursor) {
       setBeforeCursor(null);

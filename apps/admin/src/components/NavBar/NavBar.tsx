@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BiCalendarEvent } from 'react-icons/bi';
 import { BsMusicNoteBeamed } from 'react-icons/bs';
 import { FaMicrophoneAlt } from 'react-icons/fa';
@@ -6,7 +6,7 @@ import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { MdLocationOn } from 'react-icons/md';
 import { PiUsersThreeFill } from 'react-icons/pi';
 import { TbLogout2 } from 'react-icons/tb';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { STORAGE } from '@/constants/storage';
@@ -26,7 +26,21 @@ const data = [
 export function Navbar() {
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
+  const location = useLocation();
   const menuCollapsed = useSiteSettings((e) => e.menuCollapsed);
+
+  useEffect(() => {
+    const currentPath = location.pathname;
+    const activeIndex = data.findIndex((item) => {
+      if (item.href === '/admin') {
+        return currentPath === '/admin';
+      }
+      return currentPath.startsWith(item.href);
+    });
+    if (activeIndex !== -1) {
+      setActive(activeIndex);
+    }
+  }, [location.pathname]);
 
   const items = data.map((item, index) => (
     <NavLink
