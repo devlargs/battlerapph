@@ -8,7 +8,6 @@ interface ImageUploadProps {
   onExistingImageChange?: (image: string | undefined) => void;
   existingImage?: string;
   label?: string;
-  maxFiles?: number;
 }
 
 export function ImageUpload({
@@ -16,24 +15,18 @@ export function ImageUpload({
   onExistingImageChange,
   existingImage,
   label = 'Drop Image Here',
-  maxFiles = 1,
 }: ImageUploadProps) {
   const [files, setFiles] = useState<FileWithPath[]>([]);
 
   const handleFilesChange = (newFiles: FileWithPath[]) => {
-    if (maxFiles === 1) {
-      setFiles(newFiles.slice(0, 1));
-      onFilesChange(newFiles.slice(0, 1));
-    } else {
-      setFiles(newFiles);
-      onFilesChange(newFiles);
-    }
+    const file = newFiles[0];
+    setFiles(file ? [file] : []);
+    onFilesChange(file ? [file] : []);
   };
 
-  const handleRemoveFile = (index: number) => {
-    const newFiles = files.filter((_, i) => i !== index);
-    setFiles(newFiles);
-    onFilesChange(newFiles);
+  const handleRemoveFile = () => {
+    setFiles([]);
+    onFilesChange([]);
   };
 
   const handleRemoveExisting = () => {
@@ -44,7 +37,7 @@ export function ImageUpload({
 
   return (
     <>
-      <Dropzone accept={IMAGE_MIME_TYPE} onDrop={handleFilesChange} maxFiles={maxFiles} mt="md">
+      <Dropzone accept={IMAGE_MIME_TYPE} onDrop={handleFilesChange} maxFiles={1} mt="md">
         <Text ta="center">{label}</Text>
       </Dropzone>
 
