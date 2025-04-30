@@ -13,6 +13,7 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { FileUploadService } from '../file-upload/file-upload.service';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User, UserDocument } from './user.model';
 import { UserService } from './user.service';
@@ -25,9 +26,10 @@ export class UserConnection extends ConnectionType(UserEdge) {}
 
 @Resolver(() => User)
 export class UserResolver {
-  constructor(private userService: UserService) {}
-
-  // TODO - create superadmin
+  constructor(
+    private readonly userService: UserService,
+    private readonly fileUploadService: FileUploadService,
+  ) {}
 
   @UseGuards(GraphQLAuthGuard)
   @Query(() => User)
@@ -59,13 +61,33 @@ export class UserResolver {
   @Mutation(() => Boolean)
   async deleteUser(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    try {
+    if (_id.toString() === ctx.req.user.id) {
+      throw new Error('You cannot delete your own account');
+    }
+
+    if (ctx.req.user.role === 'superadmin') {
+      const user = await this.userService.getById(_id);
+
+      if (user?.image) {
+        const imageUrl = user.image;
+        const filename = imageUrl.split('/').pop();
+
+        if (filename) {
+          try {
+            await this.fileUploadService.deleteFile('user', filename);
+          } catch (error) {
+            throw new Error(`Failed to delete image from S3: ${error.message}`);
+          }
+        }
+      }
+
       const { deletedCount } = await this.userService.delete(_id);
       return Boolean(deletedCount);
-    } catch (ex) {
-      return false;
     }
+
+    throw new Error('You do not have permission to delete this user');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -75,6 +97,26 @@ export class UserResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
+    const currentUser = await this.userService.getById(id);
+
+    if (
+      currentUser?.image &&
+      (input.image === null || input.image !== currentUser.image)
+    ) {
+      const imageUrl = currentUser.image;
+      const filename = imageUrl.split('/').pop();
+
+      if (filename) {
+        try {
+          await this.fileUploadService.deleteFile('user', filename);
+        } catch (error) {
+          throw new Error(
+            `Failed to delete old image from S3: ${error.message}`,
+          );
+        }
+      }
+    }
+
     return this.userService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,

@@ -55,4 +55,7 @@ export class UpdateUserInput {
 
   @Field(() => String, { nullable: true })
   updatedBy?: string;
+
+  @Field(() => String, { defaultValue: 'user' })
+  role: string;
 }

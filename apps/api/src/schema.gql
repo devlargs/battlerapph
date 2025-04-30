@@ -310,6 +310,7 @@ input UpdateUserInput {
   image: String
   image_blur_hash: String
   lastName: String
+  role: String! = "user"
   updatedBy: String
   username: String
 }
