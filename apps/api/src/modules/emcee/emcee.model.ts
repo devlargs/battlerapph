@@ -21,15 +21,11 @@ export class Emcee extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  avatar: string;
+  image: string;
 
   @Field(() => String, { nullable: true })
   @Prop()
-  avatar_hashblur: string;
-
-  @Field(() => String, { nullable: true })
-  @Prop()
-  avatar_source_url: string;
+  image_blur_hash: string;
 
   @Field(() => String, { description: 'Emcee Alias - e.g. Loonie' })
   @Prop({ required: true, unique: true, index: true })

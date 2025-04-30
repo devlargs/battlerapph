@@ -29,15 +29,19 @@ export class User {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  firstName?: string;
+  firstName: string;
 
   @Field(() => String, { nullable: true })
   @Prop()
-  lastName?: string;
+  lastName: string;
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image?: string;
+  image: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image_blur_hash: string;
 
   @Field(() => String, { nullable: true })
   @Prop()

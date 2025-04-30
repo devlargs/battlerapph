@@ -47,6 +47,20 @@ export class Event extends BaseSchema {
     },
   })
   date: MongooseSchema.Types.Date[];
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image_blur_hash: string;
+
+  @Field(() => Date)
+  createdAt: MongooseSchema.Types.Date;
+
+  @Field(() => Date)
+  updatedAt: MongooseSchema.Types.Date;
 }
 
 export type EventDocument = Event & Document;
