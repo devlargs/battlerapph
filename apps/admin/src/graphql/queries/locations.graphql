@@ -17,6 +17,7 @@ query getAllLocations($filterInput: FilterInput) {
           emailAddress
           username
         }
+        image
       }
     }
     pageInfo {

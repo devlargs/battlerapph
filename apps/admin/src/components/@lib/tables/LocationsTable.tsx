@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, Button, Loader, Text, Tooltip } from '@mantine/core';
 import { modals } from '@mantine/modals';
+import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
   GetAllLocationsQuery,
@@ -114,6 +115,11 @@ export function LocationsTable() {
       title: 'Updated By',
       accessor: 'updatedBy',
       render: (row) => row.updatedBy?.emailAddress,
+    },
+    {
+      title: 'Image',
+      accessor: 'image',
+      render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
     },
     {
       title: 'Actions',

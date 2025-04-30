@@ -24,14 +24,13 @@ export function LeagueFormDrawer() {
     useUpdateLeagueMutation();
   const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-
   const queryKey = useGetAllLeaguesQuery.getKey();
   const opened = useLeague((e) => e.openDrawer);
   const drawerType = useLeague((e) => e.drawerType);
   const reset = useLeague((e) => e.resetLeagueStore);
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
 
+  const [files, setFiles] = useState<FileWithPath[]>([]);
   const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
 
   useEffect(() => {
@@ -41,8 +40,6 @@ export function LeagueFormDrawer() {
   }, [updateLeagueFormValues]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
-
-  console.log(existingImage, updateLeagueFormValues.image);
 
   const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
     name: '',

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Box, Button, HoverCard, Image, Loader, Text } from '@mantine/core';
+import { Box, Button, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
+import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
   GetAllLeaguesQuery,
@@ -138,17 +139,7 @@ export function LeaguesTable() {
     {
       title: 'Image',
       accessor: 'image',
-      render: (row) =>
-        row.image ? (
-          <HoverCard width={280} shadow="md">
-            <HoverCard.Target>
-              <Image src={row.image} style={{ cursor: 'pointer', width: '20px' }} h="20px" />
-            </HoverCard.Target>
-            <HoverCard.Dropdown>
-              <Image src={row.image} />
-            </HoverCard.Dropdown>
-          </HoverCard>
-        ) : null,
+      render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
     },
     {
       title: 'Actions',
