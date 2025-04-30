@@ -10,10 +10,10 @@ export class CreateLeagueInput {
   facebook?: string;
 
   @Field(() => String, { nullable: true })
-  cover?: string;
+  image?: string;
 
   @Field(() => String, { nullable: true })
-  cover_blur_hash?: string;
+  image_blur_hash?: string;
 
   @Field(() => String, { nullable: true })
   instagram?: string;
@@ -38,10 +38,10 @@ export class UpdateLeagueInput {
   facebook?: string;
 
   @Field(() => String, { nullable: true })
-  cover?: string;
+  image?: string;
 
   @Field(() => String, { nullable: true })
-  cover_blur_hash?: string;
+  image_blur_hash?: string;
 
   @Field(() => String, { nullable: true })
   instagram?: string;

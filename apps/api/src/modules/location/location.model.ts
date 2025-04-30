@@ -1,7 +1,7 @@
 import { Field, Float, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId } from 'largs-utils';
-import { Document } from 'mongoose';
+import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
 
@@ -15,13 +15,13 @@ export class Location extends BaseSchema {
   })
   _id: string;
 
-  @Field(() => String)
-  @Prop({ default: '' })
-  image?: string;
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image: string;
 
-  @Field(() => String)
-  @Prop({ default: '' })
-  image_blur_hash?: string;
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image_blur_hash: string;
 
   @Field(() => Float)
   @Prop({ required: true })
@@ -38,6 +38,12 @@ export class Location extends BaseSchema {
   @Field(() => String)
   @Prop({ required: true })
   address: string;
+
+  @Field(() => Date)
+  createdAt: MongooseSchema.Types.Date;
+
+  @Field(() => Date)
+  updatedAt: MongooseSchema.Types.Date;
 }
 
 export type LocationDocument = Location & Document;

@@ -47,7 +47,7 @@ export class BattleResolver {
     @Args('input') input: CreateBattleInput,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.battleService.create({ ...input, createdBy: ctx.req.user });
+    return this.battleService.create({ ...input, createdBy: ctx.req.user.id });
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -66,7 +66,10 @@ export class BattleResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.battleService.update({ ...input, updatedBy: ctx.req.user }, id);
+    return this.battleService.update(
+      { ...input, updatedBy: ctx.req.user.id },
+      id,
+    );
   }
 
   @ResolveField(() => User)

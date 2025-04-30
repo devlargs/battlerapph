@@ -8,8 +8,12 @@ type AuthResponse {
 
 type Battle {
   _id: String!
+  createdAt: DateTime!
   createdBy: User!
+  image: String
+  image_blur_hash: String
   name: String!
+  updatedAt: DateTime!
   updatedBy: User
 }
 
@@ -24,17 +28,18 @@ type BattleEdge {
 
 input CreateBattleInput {
   createdBy: String
+  image: String
+  image_blur_hash: String
   name: String!
 }
 
 input CreateEmceeInput {
   accolades: [String!]! = []
   alias: String!
-  avatar: String
-  avatar_blur_hash: String
-  avatar_source_url: String
   createdBy: String
   first_name: String
+  image: String
+  image_blur_hash: String
   last_name: String
   long_description: String
   other_aliases: [String!]! = []
@@ -44,16 +49,18 @@ input CreateEmceeInput {
 input CreateEventInput {
   createdBy: String
   date: [DateTime!]!
+  image: String
+  image_blur_hash: String
   league: String!
   location: String!
   name: String!
 }
 
 input CreateLeagueInput {
-  cover: String
-  cover_blur_hash: String
   createdBy: String
   facebook: String
+  image: String
+  image_blur_hash: String
   instagram: String
   name: String!
   twitter: String
@@ -76,6 +83,7 @@ input CreateUserInput {
   emailAddress: String!
   firstName: String
   image: String
+  image_blur_hash: String
   lastName: String
   password: String!
   role: String! = "user"
@@ -93,12 +101,11 @@ type Emcee {
 
   """Emcee Alias - e.g. Loonie"""
   alias: String!
-  avatar: String
-  avatar_hashblur: String
-  avatar_source_url: String
   createdAt: DateTime!
   createdBy: User!
   first_name: String
+  image: String
+  image_blur_hash: String
   last_name: String
   long_description: String
   other_aliases: [String!]
@@ -118,11 +125,15 @@ type EmceeEdge {
 
 type Event {
   _id: String!
+  createdAt: DateTime!
   createdBy: User!
   date: [DateTime!]!
+  image: String
+  image_blur_hash: String
   league: League!
   location: Location!
   name: String!
+  updatedAt: DateTime!
   updatedBy: User
 }
 
@@ -146,13 +157,15 @@ input FilterInput {
 
 type League {
   _id: String!
-  cover: String
-  cover_blur_hash: String
+  createdAt: DateTime!
   createdBy: User!
   facebook: String
+  image: String
+  image_blur_hash: String
   instagram: String
   name: String!
   twitter: String
+  updatedAt: DateTime!
   updatedBy: User
   website: String
 }
@@ -169,12 +182,14 @@ type LeagueEdge {
 type Location {
   _id: String!
   address: String!
+  createdAt: DateTime!
   createdBy: User!
-  image: String!
-  image_blur_hash: String!
+  image: String
+  image_blur_hash: String
   latitude: Float!
   longitude: Float!
   name: String!
+  updatedAt: DateTime!
   updatedBy: User
 }
 
@@ -239,26 +254,29 @@ type Query {
 }
 
 input UpdateBattleInput {
+  image: String
+  image_blur_hash: String
   name: String
   updatedBy: String
 }
 
 input UpdateEmceeInput {
   accolades: [String!]! = []
-  alias: String!
-  avatar: String
-  avatar_blur_hash: String
-  avatar_source_url: String
+  alias: String
   first_name: String
+  image: String
+  image_blur_hash: String
   last_name: String
   long_description: String
-  other_aliases: [String!]! = []
+  other_aliases: [String!]
   short_description: String
   updatedBy: String
 }
 
 input UpdateEventInput {
   date: [DateTime!]
+  image: String
+  image_blur_hash: String
   league: String
   location: String
   name: String
@@ -266,9 +284,9 @@ input UpdateEventInput {
 }
 
 input UpdateLeagueInput {
-  cover: String
-  cover_blur_hash: String
   facebook: String
+  image: String
+  image_blur_hash: String
   instagram: String
   name: String!
   twitter: String
@@ -290,6 +308,7 @@ input UpdateUserInput {
   emailAddress: String
   firstName: String
   image: String
+  image_blur_hash: String
   lastName: String
   updatedBy: String
   username: String
@@ -302,6 +321,7 @@ type User {
   emailAddress: String!
   firstName: String
   image: String
+  image_blur_hash: String
   lastName: String
   password: String!
   role: String!

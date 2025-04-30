@@ -51,7 +51,7 @@ export class UserResolver {
   ) {
     return this.userService.create({
       ...input,
-      createdBy: ctx.req.user,
+      createdBy: ctx.req.user.id,
     });
   }
 
@@ -75,7 +75,10 @@ export class UserResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.userService.update({ ...input, updatedBy: ctx.req.user }, id);
+    return this.userService.update(
+      { ...input, updatedBy: ctx.req.user.id },
+      id,
+    );
   }
 
   @ResolveField(() => User)

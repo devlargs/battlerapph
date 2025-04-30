@@ -7,6 +7,12 @@ export class CreateBattleInput {
 
   @Field(() => String, { nullable: true })
   createdBy: string;
+
+  @Field(() => String, { nullable: true })
+  image: string;
+
+  @Field(() => String, { nullable: true })
+  image_blur_hash: string;
 }
 
 @InputType()
@@ -16,4 +22,10 @@ export class UpdateBattleInput {
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
+
+  @Field(() => String, { nullable: true })
+  image: string;
+
+  @Field(() => String, { nullable: true })
+  image_blur_hash: string;
 }

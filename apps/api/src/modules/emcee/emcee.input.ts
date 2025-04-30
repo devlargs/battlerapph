@@ -3,31 +3,28 @@ import { Field, InputType } from '@nestjs/graphql';
 @InputType()
 export class CreateEmceeInput {
   @Field(() => [String], { defaultValue: [] })
-  accolades?: string[];
+  accolades: string[];
 
   @Field(() => String)
   alias: string;
 
   @Field(() => String, { nullable: true })
-  avatar?: string;
+  image: string;
 
   @Field(() => String, { nullable: true })
-  avatar_blur_hash?: string;
+  image_blur_hash: string;
 
   @Field(() => String, { nullable: true })
-  avatar_source_url?: string;
+  first_name: string;
 
   @Field(() => String, { nullable: true })
-  first_name?: string;
+  last_name: string;
 
   @Field(() => String, { nullable: true })
-  last_name?: string;
-
-  @Field(() => String, { nullable: true })
-  long_description?: string;
+  long_description: string;
 
   @Field(() => [String], { defaultValue: [] })
-  other_aliases?: string[];
+  other_aliases: string[];
 
   @Field(() => String, { nullable: true })
   short_description?: string;
@@ -41,33 +38,30 @@ export class UpdateEmceeInput {
   @Field(() => [String], { defaultValue: [] })
   accolades?: string[];
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   alias: string;
 
   @Field(() => String, { nullable: true })
-  avatar?: string;
+  image: string;
 
   @Field(() => String, { nullable: true })
-  avatar_blur_hash?: string;
+  image_blur_hash: string;
 
   @Field(() => String, { nullable: true })
-  avatar_source_url?: string;
+  first_name: string;
 
   @Field(() => String, { nullable: true })
-  first_name?: string;
+  last_name: string;
 
   @Field(() => String, { nullable: true })
-  last_name?: string;
+  long_description: string;
+
+  @Field(() => [String], { nullable: true })
+  other_aliases: string[];
 
   @Field(() => String, { nullable: true })
-  long_description?: string;
-
-  @Field(() => [String], { defaultValue: [] })
-  other_aliases?: string[];
+  short_description: string;
 
   @Field(() => String, { nullable: true })
-  short_description?: string;
-
-  @Field(() => String, { nullable: true })
-  updatedBy?: string;
+  updatedBy: string;
 }

@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
 import { League, LeagueDocument } from './league.model';
@@ -27,7 +28,10 @@ export class LeagueConnection extends ConnectionType(LeagueEdge) {}
 
 @Resolver(() => League)
 export class LeagueResolver {
-  constructor(private leagueService: LeagueService) {}
+  constructor(
+    private readonly leagueService: LeagueService,
+    private readonly fileUploadService: FileUploadService,
+  ) {}
 
   @Query(() => League)
   async league(
@@ -47,18 +51,37 @@ export class LeagueResolver {
     @Args('input') input: CreateLeagueInput,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.leagueService.create({ ...input, createdBy: ctx.req.user });
+    return this.leagueService.create({ ...input, createdBy: ctx.req.user.id });
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteLeague(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    // TODO - Implement Soft Delete only
-    // if dev, delete, if prod, soft delete
-    const data = await this.leagueService.delete(_id);
-    return Boolean(data.deletedCount);
+    console.log(ctx.req.user.role);
+    if (ctx.req.user.role === 'superadmin') {
+      const league = await this.leagueService.getById(_id);
+
+      if (league?.image) {
+        const imageUrl = league.image;
+        const filename = imageUrl.split('/').pop();
+
+        if (filename) {
+          try {
+            await this.fileUploadService.deleteFile('league', filename);
+          } catch (error) {
+            throw new Error(`Failed to delete image from S3: ${error.message}`);
+          }
+        }
+      }
+
+      const data = await this.leagueService.delete(_id);
+      return Boolean(data.deletedCount);
+    }
+
+    throw new Error('You do not have permission to delete this league');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -66,8 +89,32 @@ export class LeagueResolver {
   async updateLeague(
     @Args('input') input: UpdateLeagueInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    return this.leagueService.update(input, id);
+    const currentLeague = await this.leagueService.getById(id);
+
+    if (
+      currentLeague?.image &&
+      (input.image === null || input.image !== currentLeague.image)
+    ) {
+      const imageUrl = currentLeague.image;
+      const filename = imageUrl.split('/').pop();
+
+      if (filename) {
+        try {
+          await this.fileUploadService.deleteFile('league', filename);
+        } catch (error) {
+          throw new Error(
+            `Failed to delete old image from S3: ${error.message}`,
+          );
+        }
+      }
+    }
+
+    return this.leagueService.update(
+      { ...input, updatedBy: ctx.req.user.id },
+      id,
+    );
   }
 
   @ResolveField(() => User)
