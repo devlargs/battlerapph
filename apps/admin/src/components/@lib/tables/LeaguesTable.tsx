@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { FiInfo } from 'react-icons/fi';
-import { Alert, Box, Button, Loader, ScrollArea, Table, Text } from '@mantine/core';
+import {
+  Alert,
+  Box,
+  Button,
+  HoverCard,
+  Image,
+  Loader,
+  ScrollArea,
+  Table,
+  Text,
+} from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { Pagination } from '@/components/Pagination/Pagination';
 import { useDeleteLeagueMutation, useGetAllLeaguesQuery } from '@/graphql/generated/types';
@@ -59,6 +69,7 @@ export function LeaguesTable() {
       ),
       labels: { confirm: 'Confirm', cancel: 'Discard' },
       confirmProps: { color: 'red' },
+      closeOnConfirm: false,
       onConfirm: async () => {
         try {
           const data = await mutateAsync({
@@ -67,6 +78,7 @@ export function LeaguesTable() {
           if (data.deleteLeague) {
             queryClient.invalidateQueries({ queryKey });
             showSuccessToast('League deleted successfully');
+            modals.closeAll();
           }
         } catch (ex) {
           handleGraphQLError(ex);
@@ -132,6 +144,18 @@ export function LeaguesTable() {
             </Button>
           )}
         </Table.Td>
+        <Table.Td>
+          {league.image && (
+            <HoverCard width={280} shadow="md">
+              <HoverCard.Target>
+                <Image src={league.image} style={{ cursor: 'pointer', width: '20px' }} h="20px" />
+              </HoverCard.Target>
+              <HoverCard.Dropdown>
+                <Image src={league.image} />
+              </HoverCard.Dropdown>
+            </HoverCard>
+          )}
+        </Table.Td>
         <Table.Td style={{ gap: '0.5rem' }} display="flex">
           <Button size="compact-xs" color="red" onClick={() => openDeleteLeagueModal(league._id)}>
             Delete
@@ -170,6 +194,7 @@ export function LeaguesTable() {
               <Table.Th>Twitter</Table.Th>
               <Table.Th>Instagram</Table.Th>
               <Table.Th>Website</Table.Th>
+              <Table.Th>Image</Table.Th>
               <Table.Th>Actions</Table.Th>
             </Table.Tr>
           </Table.Thead>

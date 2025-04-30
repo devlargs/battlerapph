@@ -30,8 +30,12 @@ export type AuthResponse = {
 export type Battle = {
   __typename?: 'Battle';
   _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
   createdBy: User;
+  image?: Maybe<Scalars['String']['output']>;
+  image_blur_hash?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
 };
 
@@ -48,17 +52,18 @@ export type BattleEdge = {
 
 export type CreateBattleInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
 };
 
 export type CreateEmceeInput = {
   accolades?: Array<Scalars['String']['input']>;
   alias: Scalars['String']['input'];
-  avatar?: InputMaybe<Scalars['String']['input']>;
-  avatar_blur_hash?: InputMaybe<Scalars['String']['input']>;
-  avatar_source_url?: InputMaybe<Scalars['String']['input']>;
   createdBy?: InputMaybe<Scalars['String']['input']>;
   first_name?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   last_name?: InputMaybe<Scalars['String']['input']>;
   long_description?: InputMaybe<Scalars['String']['input']>;
   other_aliases?: Array<Scalars['String']['input']>;
@@ -68,16 +73,18 @@ export type CreateEmceeInput = {
 export type CreateEventInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
   date: Array<Scalars['DateTime']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   league: Scalars['String']['input'];
   location: Scalars['String']['input'];
   name: Scalars['String']['input'];
 };
 
 export type CreateLeagueInput = {
-  cover?: InputMaybe<Scalars['String']['input']>;
-  cover_blur_hash?: InputMaybe<Scalars['String']['input']>;
   createdBy?: InputMaybe<Scalars['String']['input']>;
   facebook?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   twitter?: InputMaybe<Scalars['String']['input']>;
@@ -100,6 +107,7 @@ export type CreateUserInput = {
   emailAddress: Scalars['String']['input'];
   firstName?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   password: Scalars['String']['input'];
   role?: Scalars['String']['input'];
@@ -112,15 +120,16 @@ export type Emcee = {
   accolades: Array<Scalars['String']['output']>;
   /** Emcee Alias - e.g. Loonie */
   alias: Scalars['String']['output'];
-  avatar?: Maybe<Scalars['String']['output']>;
-  avatar_hashblur?: Maybe<Scalars['String']['output']>;
-  avatar_source_url?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
   createdBy: User;
   first_name?: Maybe<Scalars['String']['output']>;
+  image?: Maybe<Scalars['String']['output']>;
+  image_blur_hash?: Maybe<Scalars['String']['output']>;
   last_name?: Maybe<Scalars['String']['output']>;
   long_description?: Maybe<Scalars['String']['output']>;
   other_aliases?: Maybe<Array<Scalars['String']['output']>>;
   short_description?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
 };
 
@@ -138,11 +147,15 @@ export type EmceeEdge = {
 export type Event = {
   __typename?: 'Event';
   _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
   createdBy: User;
   date: Array<Scalars['DateTime']['output']>;
+  image?: Maybe<Scalars['String']['output']>;
+  image_blur_hash?: Maybe<Scalars['String']['output']>;
   league: League;
   location: Location;
   name: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
 };
 
@@ -169,13 +182,15 @@ export type FilterInput = {
 export type League = {
   __typename?: 'League';
   _id: Scalars['String']['output'];
-  cover?: Maybe<Scalars['String']['output']>;
-  cover_blur_hash?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
   createdBy: User;
   facebook?: Maybe<Scalars['String']['output']>;
+  image?: Maybe<Scalars['String']['output']>;
+  image_blur_hash?: Maybe<Scalars['String']['output']>;
   instagram?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   twitter?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
   website?: Maybe<Scalars['String']['output']>;
 };
@@ -195,12 +210,14 @@ export type Location = {
   __typename?: 'Location';
   _id: Scalars['String']['output'];
   address: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
   createdBy: User;
-  image: Scalars['String']['output'];
-  image_blur_hash: Scalars['String']['output'];
+  image?: Maybe<Scalars['String']['output']>;
+  image_blur_hash?: Maybe<Scalars['String']['output']>;
   latitude: Scalars['Float']['output'];
   longitude: Scalars['Float']['output'];
   name: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
 };
 
@@ -400,26 +417,29 @@ export type QueryUsersArgs = {
 };
 
 export type UpdateBattleInput = {
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateEmceeInput = {
   accolades?: Array<Scalars['String']['input']>;
-  alias: Scalars['String']['input'];
-  avatar?: InputMaybe<Scalars['String']['input']>;
-  avatar_blur_hash?: InputMaybe<Scalars['String']['input']>;
-  avatar_source_url?: InputMaybe<Scalars['String']['input']>;
+  alias?: InputMaybe<Scalars['String']['input']>;
   first_name?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   last_name?: InputMaybe<Scalars['String']['input']>;
   long_description?: InputMaybe<Scalars['String']['input']>;
-  other_aliases?: Array<Scalars['String']['input']>;
+  other_aliases?: InputMaybe<Array<Scalars['String']['input']>>;
   short_description?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateEventInput = {
   date?: InputMaybe<Array<Scalars['DateTime']['input']>>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   league?: InputMaybe<Scalars['String']['input']>;
   location?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -427,9 +447,9 @@ export type UpdateEventInput = {
 };
 
 export type UpdateLeagueInput = {
-  cover?: InputMaybe<Scalars['String']['input']>;
-  cover_blur_hash?: InputMaybe<Scalars['String']['input']>;
   facebook?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   twitter?: InputMaybe<Scalars['String']['input']>;
@@ -451,6 +471,7 @@ export type UpdateUserInput = {
   emailAddress?: InputMaybe<Scalars['String']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
+  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
   username?: InputMaybe<Scalars['String']['input']>;
@@ -464,6 +485,7 @@ export type User = {
   emailAddress: Scalars['String']['output'];
   firstName?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
+  image_blur_hash?: Maybe<Scalars['String']['output']>;
   lastName?: Maybe<Scalars['String']['output']>;
   password: Scalars['String']['output'];
   role: Scalars['String']['output'];
@@ -578,7 +600,8 @@ export type GetAllLeaguesQuery = {
         __typename?: 'League';
         name: string;
         _id: string;
-        cover?: string | null;
+        image?: string | null;
+        image_blur_hash?: string | null;
         facebook?: string | null;
         instagram?: string | null;
         website?: string | null;
@@ -890,12 +913,12 @@ export const GetAllLeaguesDocument = `
       node {
         name
         _id
-        cover
+        image
+        image_blur_hash
         facebook
         instagram
         website
         twitter
-        cover
       }
     }
     pageInfo {
