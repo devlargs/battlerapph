@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { isValidHttpUrl } from 'largs-utils';
-import { Button, Drawer, Flex, Text, TextInput } from '@mantine/core';
-import { Dropzone, FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone';
+import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import { FileWithPath } from '@mantine/dropzone';
+import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
   CreateLeagueInput,
   UpdateLeagueInput,
@@ -15,7 +16,6 @@ import { useLeague } from '@/store/useLeague';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { ImagePreview } from './ImagePreview';
 
 export function LeagueFormDrawer() {
   const { mutateAsync: createLeagueAsync, isPending: createLeagueLoading } =
@@ -24,14 +24,13 @@ export function LeagueFormDrawer() {
     useUpdateLeagueMutation();
   const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-
   const queryKey = useGetAllLeaguesQuery.getKey();
   const opened = useLeague((e) => e.openDrawer);
   const drawerType = useLeague((e) => e.drawerType);
   const reset = useLeague((e) => e.resetLeagueStore);
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
 
+  const [files, setFiles] = useState<FileWithPath[]>([]);
   const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
 
   useEffect(() => {
@@ -41,8 +40,6 @@ export function LeagueFormDrawer() {
   }, [updateLeagueFormValues]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
-
-  console.log(existingImage, updateLeagueFormValues.image);
 
   const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
     name: '',
@@ -224,15 +221,11 @@ export function LeagueFormDrawer() {
             )}
           />
 
-          <Dropzone accept={IMAGE_MIME_TYPE} onDrop={setFiles} mt="md">
-            <Text ta="center">Drop League Image Here</Text>
-          </Dropzone>
-
-          <ImagePreview
-            files={files}
+          <ImageUpload
+            onFilesChange={setFiles}
+            onExistingImageChange={setExistingImage}
             existingImage={existingImage}
-            onRemove={(index) => setFiles(files.filter((_, i) => i !== index))}
-            onRemoveExisting={() => setExistingImage(undefined)}
+            label="Drop League Image Here"
           />
 
           <Button

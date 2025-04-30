@@ -7,6 +7,8 @@ query getAllLocations($filterInput: FilterInput) {
         address
         longitude
         latitude
+        createdAt
+        updatedAt
         createdBy {
           emailAddress
           username
@@ -15,6 +17,7 @@ query getAllLocations($filterInput: FilterInput) {
           emailAddress
           username
         }
+        image
       }
     }
     pageInfo {

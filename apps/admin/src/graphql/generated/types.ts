@@ -637,6 +637,9 @@ export type GetAllLocationsQuery = {
         address: string;
         longitude: number;
         latitude: number;
+        createdAt: any;
+        updatedAt: any;
+        image?: string | null;
         createdBy: { __typename?: 'User'; emailAddress: string; username?: string | null };
         updatedBy?: { __typename?: 'User'; emailAddress: string; username?: string | null } | null;
       };
@@ -962,6 +965,8 @@ export const GetAllLocationsDocument = `
         address
         longitude
         latitude
+        createdAt
+        updatedAt
         createdBy {
           emailAddress
           username
@@ -970,6 +975,7 @@ export const GetAllLocationsDocument = `
           emailAddress
           username
         }
+        image
       }
     }
     pageInfo {
