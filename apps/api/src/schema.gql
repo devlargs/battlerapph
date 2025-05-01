@@ -10,11 +10,15 @@ type Battle {
   _id: String!
   createdAt: DateTime!
   createdBy: User!
+  emcees: [Emcee!]!
   image: String
   image_blur_hash: String
+  isPromo: Boolean!
   name: String!
+  type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
+  winners: [Emcee!]
 }
 
 type BattleConnection {
@@ -26,11 +30,30 @@ type BattleEdge {
   node: Battle!
 }
 
+type BattleStats {
+  losses: Int!
+  total: Int!
+  winRate: Int!
+  wins: Int!
+}
+
+"""The type of battle"""
+enum BattleType {
+  FIVE_VS_FIVE
+  ONE_VS_ONE
+  ROYAL_RUMBLE
+  TWO_VS_TWO
+}
+
 input CreateBattleInput {
   createdBy: String
+  emcees: [String!]!
   image: String
   image_blur_hash: String
+  isPromo: Boolean!
   name: String!
+  type: BattleType!
+  winners: [String!]
 }
 
 input CreateEmceeInput {
@@ -123,6 +146,22 @@ type EmceeEdge {
   node: Emcee!
 }
 
+type EmceeLeagueStats {
+  byType: TypeStats!
+  overall: BattleStats!
+}
+
+type EmceeStats {
+  byLeague: [LeagueStats!]!
+  byType: TypeStats!
+  overall: BattleStats!
+}
+
+type EmceeTypeStats {
+  byLeague: [LeagueStats!]!
+  overall: BattleStats!
+}
+
 type Event {
   _id: String!
   createdAt: DateTime!
@@ -177,6 +216,19 @@ type LeagueConnection {
 
 type LeagueEdge {
   node: League!
+}
+
+type LeagueStats {
+  leagueId: String!
+  leagueName: String!
+  stats: LeagueTypeStats!
+}
+
+type LeagueTypeStats {
+  FIVE_VS_FIVE: BattleStats!
+  ONE_VS_ONE: BattleStats!
+  ROYAL_RUMBLE: BattleStats!
+  TWO_VS_TWO: BattleStats!
 }
 
 type Location {
@@ -242,6 +294,9 @@ type Query {
   battle(_id: String!): Battle!
   battles(filters: FilterInput): BattleConnection!
   emcee(_id: String!): Emcee!
+  emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
+  emceeStats(participantId: String!): EmceeStats!
+  emceeTypeStats(participantId: String!, type: BattleType!): EmceeTypeStats!
   emcees(filters: FilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: FilterInput): EventConnection!
@@ -253,11 +308,23 @@ type Query {
   users(filters: FilterInput): UserConnection!
 }
 
+type TypeStats {
+  FIVE_VS_FIVE: BattleStats!
+  ONE_VS_ONE: BattleStats!
+  ROYAL_RUMBLE: BattleStats!
+  TWO_VS_TWO: BattleStats!
+}
+
 input UpdateBattleInput {
+  emcees: [String!]
   image: String
   image_blur_hash: String
+  isPromo: Boolean
   name: String
+  type: BattleType
   updatedBy: String
+  winnerIds: [String!]
+  winners: [String!]
 }
 
 input UpdateEmceeInput {

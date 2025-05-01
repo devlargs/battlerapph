@@ -1,5 +1,6 @@
 export const PREFIXES = {
   battle: 'btl',
+  battleRecord: 'brc',
   emcee: 'emc',
   event: 'evt',
   league: 'leg',

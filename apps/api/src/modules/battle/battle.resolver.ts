@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { Emcee } from '../emcee/emcee.model';
 import { User } from '../user/user.model';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
@@ -82,5 +83,17 @@ export class BattleResolver {
   async updatedBy(@Parent() battle: BattleDocument) {
     await battle.populate({ path: 'updatedBy', model: User.name });
     return battle.updatedBy ?? null;
+  }
+
+  @ResolveField(() => [Emcee])
+  async emcees(@Parent() battle: BattleDocument) {
+    await battle.populate({ path: 'emcees', model: Emcee.name });
+    return battle.emcees;
+  }
+
+  @ResolveField(() => [Emcee], { nullable: true })
+  async winners(@Parent() battle: BattleDocument) {
+    await battle.populate({ path: 'emcees', model: Emcee.name });
+    return battle.emcees;
   }
 }

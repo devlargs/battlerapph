@@ -4,6 +4,8 @@ import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
+import { Emcee } from '../emcee/emcee.model';
+import { BattleType } from './battle.enum';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -26,6 +28,25 @@ export class Battle extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop()
   image_blur_hash: string;
+
+  @Field(() => BattleType)
+  @Prop({ type: String, enum: BattleType, required: true })
+  type: BattleType;
+
+  @Field(() => Boolean)
+  @Prop({ type: Boolean, required: true, default: false })
+  isPromo: boolean;
+
+  @Field(() => [Emcee])
+  @Prop({
+    type: [{ type: MongooseSchema.Types.ObjectId, ref: 'Emcee' }],
+    required: true,
+  })
+  emcees: Emcee[];
+
+  @Field(() => [Emcee], { nullable: true })
+  @Prop({ type: [{ type: MongooseSchema.Types.ObjectId, ref: 'Emcee' }] })
+  winners: Emcee[];
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

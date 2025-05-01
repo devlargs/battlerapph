@@ -1,4 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
+import { BattleType } from './battle.enum';
 
 @InputType()
 export class CreateBattleInput {
@@ -13,6 +14,18 @@ export class CreateBattleInput {
 
   @Field(() => String, { nullable: true })
   image_blur_hash: string;
+
+  @Field(() => BattleType)
+  type: BattleType;
+
+  @Field(() => Boolean)
+  isPromo: boolean;
+
+  @Field(() => [String])
+  emcees: string[];
+
+  @Field(() => [String], { nullable: true })
+  winners: string[];
 }
 
 @InputType()
@@ -28,4 +41,19 @@ export class UpdateBattleInput {
 
   @Field(() => String, { nullable: true })
   image_blur_hash: string;
+
+  @Field(() => BattleType, { nullable: true })
+  type: BattleType;
+
+  @Field(() => Boolean, { nullable: true })
+  isPromo: boolean;
+
+  @Field(() => [String], { nullable: true })
+  emcees: string[];
+
+  @Field(() => [String], { nullable: true })
+  winners: string[];
+
+  @Field(() => [String], { nullable: true })
+  winnerIds: string[];
 }
