@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
@@ -27,7 +28,10 @@ export class EmceeConnection extends ConnectionType(EmceeEdge) {}
 
 @Resolver(() => Emcee)
 export class EmceeResolver {
-  constructor(private emceeService: EmceeService) {}
+  constructor(
+    private readonly emceeService: EmceeService,
+    private readonly fileUploadService: FileUploadService,
+  ) {}
 
   @Query(() => Emcee)
   async emcee(
@@ -57,9 +61,29 @@ export class EmceeResolver {
   @Mutation(() => Boolean)
   async deleteEmcee(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    this.emceeService.delete(_id);
-    return true;
+    if (ctx.req.user.role === 'superadmin') {
+      const emcee = await this.emceeService.getById(_id);
+
+      if (emcee?.image) {
+        const imageUrl = emcee.image;
+        const filename = imageUrl.split('/').pop();
+
+        if (filename) {
+          try {
+            await this.fileUploadService.deleteFile('emcee', filename);
+          } catch (error) {
+            throw new Error(`Failed to delete image from S3: ${error.message}`);
+          }
+        }
+      }
+
+      const data = await this.emceeService.delete(_id);
+      return Boolean(data.deletedCount);
+    }
+
+    throw new Error('You do not have permission to delete this emcee');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -69,11 +93,28 @@ export class EmceeResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
+    const currentEmcee = await this.emceeService.getById(id);
+
+    if (
+      currentEmcee?.image &&
+      (input.image === null || input.image !== currentEmcee.image)
+    ) {
+      const imageUrl = currentEmcee.image;
+      const filename = imageUrl.split('/').pop();
+
+      if (filename) {
+        try {
+          await this.fileUploadService.deleteFile('emcee', filename);
+        } catch (error) {
+          throw new Error(
+            `Failed to delete old image from S3: ${error.message}`,
+          );
+        }
+      }
+    }
+
     return this.emceeService.update(
-      {
-        ...input,
-        updatedBy: ctx.req.user.id,
-      },
+      { ...input, updatedBy: ctx.req.user.id },
       id,
     );
   }
