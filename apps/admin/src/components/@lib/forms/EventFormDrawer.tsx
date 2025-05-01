@@ -1,13 +1,18 @@
+import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, Select, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Input, Select, TextInput } from '@mantine/core';
+import { DatePicker } from '@mantine/dates';
 import { FileWithPath } from '@mantine/dropzone';
 import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
+import { DATE_FORMAT } from '@/constants/formats';
 import {
   CreateEventInput,
   UpdateEventInput,
   useCreateEventMutation,
   useGetAllEventsQuery,
+  useGetAllLeaguesQuery,
+  useGetAllLocationsQuery,
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
 import { useFileUpload } from '@/hooks/useFileUpload';
@@ -29,6 +34,21 @@ export function EventFormDrawer() {
 
   const [files, setFiles] = useState<FileWithPath[]>([]);
   const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
+
+  const { data: leaguesData } = useGetAllLeaguesQuery();
+  const { data: locationsData } = useGetAllLocationsQuery();
+
+  const leagueOptions =
+    leaguesData?.leagues.edges.map((edge) => ({
+      value: edge.node._id,
+      label: edge.node.name,
+    })) || [];
+
+  const locationOptions =
+    locationsData?.locations.edges.map((edge) => ({
+      value: edge.node._id,
+      label: edge.node.name,
+    })) || [];
 
   useEffect(() => {
     if (updateEventFormValues?.image) {
@@ -155,6 +175,9 @@ export function EventFormDrawer() {
         <Flex direction="column" gap="md">
           <form.Field
             name="name"
+            validators={{
+              onChange: ({ value }) => (!value ? 'Name is required' : ''),
+            }}
             children={(field) => (
               <TextInput
                 label="Name"
@@ -165,35 +188,39 @@ export function EventFormDrawer() {
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
 
           <form.Field
             name="league"
+            validators={{
+              onChange: ({ value }) => (!value ? 'League is required' : ''),
+            }}
             children={(field) => (
               <Select
                 label="League"
-                required
-                description=""
-                id={field.name}
-                name={field.name}
+                placeholder="Select a league"
+                data={leagueOptions}
                 value={field.state.value ?? ''}
-                onBlur={field.handleBlur}
                 onChange={(value) => field.handleChange(value ?? '')}
-                data={[
-                  { value: 'league1', label: 'League 1' },
-                  { value: 'league2', label: 'League 2' },
-                ]}
+                onBlur={field.handleBlur}
+                error={field.state.meta.errors?.[0]}
+                required
               />
             )}
           />
 
           <form.Field
             name="location"
+            validators={{
+              onChange: ({ value }) => (!value ? 'Location is required' : ''),
+            }}
             children={(field) => (
               <Select
                 label="Location"
+                placeholder="Select a location"
                 required
                 description=""
                 id={field.name}
@@ -201,11 +228,41 @@ export function EventFormDrawer() {
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
                 onChange={(value) => field.handleChange(value ?? '')}
-                data={[
-                  { value: 'location1', label: 'Location 1' },
-                  { value: 'location2', label: 'Location 2' },
-                ]}
+                data={locationOptions}
+                error={field.state.meta.errors?.[0]}
               />
+            )}
+          />
+
+          <form.Field
+            name="date"
+            validators={{
+              onChange: ({ value }) =>
+                !value || value.length === 0 ? 'At least one date is required' : '',
+            }}
+            children={(field) => (
+              <Input.Wrapper label="Event Dates" required error={field.state.meta.errors?.[0]}>
+                <div className="flex items-center gap-2">
+                  <DatePicker
+                    type="multiple"
+                    value={field.state.value ?? []}
+                    onChange={(value: Date[]) => field.handleChange(value)}
+                    onBlur={field.handleBlur}
+                    style={{ justifyContent: 'center' }}
+                  />
+                  {field.state.value && field.state.value.length > 0 && (
+                    // TODO - remove inline style
+                    <div style={{ fontSize: '14px', marginTop: '10px' }}>
+                      <span style={{ fontWeight: 'bold' }}>Selected Date(s):</span>{' '}
+                      <span>
+                        {field.state.value
+                          .map((date: Date) => dayjs(date).format(DATE_FORMAT))
+                          .join(', ')}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </Input.Wrapper>
             )}
           />
 

@@ -1,8 +1,10 @@
+import dayjs from 'dayjs';
 import { useState } from 'react';
 import { Box, Button, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
+import { DATE_FORMAT } from '@/constants/formats';
 import {
   GetAllEventsQuery,
   useDeleteEventMutation,
@@ -110,10 +112,7 @@ export function EventsTable() {
     {
       title: 'Date',
       accessor: 'date',
-      render: (row) => {
-        const dates = row.date.map((date) => new Date(date).toLocaleDateString());
-        return dates.join(', ');
-      },
+      render: (row) => row.date.map((date) => dayjs(date).format(DATE_FORMAT)).join(', '),
     },
     {
       title: 'Image',

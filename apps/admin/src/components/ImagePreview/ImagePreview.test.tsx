@@ -106,17 +106,14 @@ describe('ImagePreview', () => {
       />
     );
 
-    // First render with new file
     await waitFor(() => {
       const image = screen.getByRole('img');
       expect(image).toHaveAttribute('src', 'mock-url');
     });
 
-    // Simulate image load to trigger hasUploaded state
     const image = screen.getByRole('img');
     fireEvent.load(image);
 
-    // Re-render with no files (simulating file removal)
     rerender(
       <ImagePreview
         files={[]}
@@ -126,7 +123,6 @@ describe('ImagePreview', () => {
       />
     );
 
-    // Should not show any image
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
@@ -140,7 +136,6 @@ describe('ImagePreview', () => {
       />
     );
 
-    // Simulate image error
     const image = screen.getByRole('img');
     fireEvent.error(image);
 
