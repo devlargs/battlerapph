@@ -1,6 +1,6 @@
-import { Button, Flex, Title } from '@mantine/core';
 import { LeagueFormDrawer } from '@/components/@lib/forms/LeagueFormDrawer';
 import { LeaguesTable } from '@/components/@lib/tables/LeaguesTable';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { useLeague } from '@/store/useLeague';
 
 export function Leagues() {
@@ -15,12 +15,7 @@ export function Leagues() {
   return (
     <>
       <LeagueFormDrawer />
-
-      <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
-        <Title order={3}>Leagues</Title>
-        <Button onClick={onAdd}>Add</Button>
-      </Flex>
-
+      <PageHeader onAdd={onAdd} title="Leagues" />
       <LeaguesTable />
     </>
   );

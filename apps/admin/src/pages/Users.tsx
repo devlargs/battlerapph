@@ -1,6 +1,6 @@
-import { Button, Flex, Title } from '@mantine/core';
 import { UserFormDrawer } from '@/components/@lib/forms/UserFormDrawer';
 import { UsersTable } from '@/components/@lib/tables/UsersTable';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { useUser } from '@/store/useUser';
 
 export function Users() {
@@ -15,12 +15,7 @@ export function Users() {
   return (
     <>
       <UserFormDrawer />
-
-      <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
-        <Title order={3}>Users</Title>
-        <Button onClick={onAdd}>Add</Button>
-      </Flex>
-
+      <PageHeader onAdd={onAdd} title="Users" />
       <UsersTable />
     </>
   );

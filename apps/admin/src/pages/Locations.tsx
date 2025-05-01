@@ -1,6 +1,6 @@
-import { Button, Flex, Title } from '@mantine/core';
 import { LocationFormDrawer } from '@/components/@lib/forms/LocationFormDrawer';
 import { LocationsTable } from '@/components/@lib/tables/LocationsTable';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { useLocation } from '@/store/useLocation';
 
 export function Locations() {
@@ -15,12 +15,7 @@ export function Locations() {
   return (
     <>
       <LocationFormDrawer />
-
-      <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
-        <Title order={3}>Locations</Title>
-        <Button onClick={onAdd}>Add</Button>
-      </Flex>
-
+      <PageHeader onAdd={onAdd} title="Locations" />
       <LocationsTable />
     </>
   );

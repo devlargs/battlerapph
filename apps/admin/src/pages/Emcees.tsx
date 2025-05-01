@@ -1,6 +1,6 @@
-import { Button, Flex, Title } from '@mantine/core';
 import { EmceeFormDrawer } from '@/components/@lib/forms/EmceeFormDrawer';
 import { EmceesTable } from '@/components/@lib/tables/EmceesTable';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { useEmcee } from '@/store/useEmcee';
 
 export function Emcees() {
@@ -15,12 +15,7 @@ export function Emcees() {
   return (
     <>
       <EmceeFormDrawer />
-
-      <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
-        <Title order={3}>Emcees</Title>
-        <Button onClick={onAdd}>Add</Button>
-      </Flex>
-
+      <PageHeader onAdd={onAdd} title="Emcees" />
       <EmceesTable />
     </>
   );

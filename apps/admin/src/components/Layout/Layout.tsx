@@ -27,6 +27,9 @@ export function Layout() {
         breakpoint: 'sm',
         collapsed: { mobile: !opened },
       }}
+      styles={{
+        main: { transition: 'padding-left 0.5s ease' },
+      }}
       padding="md"
     >
       <AppShell.Header>

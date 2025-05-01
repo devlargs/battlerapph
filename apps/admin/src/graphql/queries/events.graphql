@@ -1,0 +1,28 @@
+query getAllEvents($filterInput: FilterInput) {
+  events(filters: $filterInput) {
+    edges {
+      node {
+        _id
+        image
+        league {
+          name
+          _id
+        }
+        location {
+          name
+          _id
+        }
+        name
+        date
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
