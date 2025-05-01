@@ -130,8 +130,8 @@ type Event {
   date: [DateTime!]!
   image: String
   image_blur_hash: String
-  league: League!
-  location: Location!
+  league: League
+  location: Location
   name: String!
   updatedAt: DateTime!
   updatedBy: User

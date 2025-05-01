@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { EventService } from '../event/event.service';
 import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
@@ -31,6 +32,7 @@ export class LocationResolver {
   constructor(
     private readonly locationService: LocationService,
     private readonly fileUploadService: FileUploadService,
+    private readonly eventService: EventService,
   ) {}
 
   @Query(() => Location)
@@ -65,6 +67,16 @@ export class LocationResolver {
   ) {
     if (ctx.req.user.role === 'superadmin') {
       const location = await this.locationService.getById(_id);
+
+      const events = await this.eventService.list({
+        queryField: 'location',
+        searchText: _id.toString(),
+      });
+      if (events.edges.length > 0) {
+        throw new Error(
+          'Cannot delete location as it is being referenced by one or more events',
+        );
+      }
 
       if (location?.image) {
         const imageUrl = location.image;

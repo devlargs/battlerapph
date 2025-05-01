@@ -10,5 +10,6 @@ import { EventService } from './event.service';
     MongooseModule.forFeature([{ name: Event.name, schema: EventSchema }]),
   ],
   providers: [EventService, EventResolver],
+  exports: [EventService],
 })
 export class EventModule {}

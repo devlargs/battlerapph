@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { EventService } from '../event/event.service';
 import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
@@ -31,6 +32,7 @@ export class LeagueResolver {
   constructor(
     private readonly leagueService: LeagueService,
     private readonly fileUploadService: FileUploadService,
+    private readonly eventService: EventService,
   ) {}
 
   @Query(() => League)
@@ -62,6 +64,16 @@ export class LeagueResolver {
   ) {
     if (ctx.req.user.role === 'superadmin') {
       const league = await this.leagueService.getById(_id);
+
+      const events = await this.eventService.list({
+        queryField: 'league',
+        searchText: _id.toString(),
+      });
+      if (events.edges.length > 0) {
+        throw new Error(
+          'Cannot delete league as it is being referenced by one or more events',
+        );
+      }
 
       if (league?.image) {
         const imageUrl = league.image;

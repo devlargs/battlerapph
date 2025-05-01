@@ -21,7 +21,7 @@ export class Event extends BaseSchema {
   @Prop({ required: true, unique: true, index: true })
   name: string;
 
-  @Field(() => Location)
+  @Field(() => Location, { nullable: true })
   @Prop({
     required: true,
     type: String,
@@ -29,7 +29,7 @@ export class Event extends BaseSchema {
   })
   location: Location;
 
-  @Field(() => League)
+  @Field(() => League, { nullable: true })
   @Prop({
     type: String,
     ref: League.name,
