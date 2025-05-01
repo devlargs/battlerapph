@@ -10,6 +10,7 @@ query getAllEmcees($filterInput: FilterInput) {
         last_name
         long_description
         short_description
+        other_aliases
       }
     }
     pageInfo {

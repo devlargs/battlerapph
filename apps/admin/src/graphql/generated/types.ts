@@ -645,6 +645,7 @@ export type GetAllEmceesQuery = {
         last_name?: string | null;
         long_description?: string | null;
         short_description?: string | null;
+        other_aliases?: Array<string> | null;
       };
     }>;
     pageInfo: {
@@ -1136,6 +1137,7 @@ export const GetAllEmceesDocument = `
         last_name
         long_description
         short_description
+        other_aliases
       }
     }
     pageInfo {

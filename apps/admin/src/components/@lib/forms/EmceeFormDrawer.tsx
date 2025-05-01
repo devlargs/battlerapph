@@ -1,82 +1,82 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, PasswordInput, Select, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
 import { FileWithPath } from '@mantine/dropzone';
 import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
-  CreateUserInput,
-  UpdateUserInput,
-  useCreateUserMutation,
-  useGetAllUsersQuery,
-  useUpdateUserMutation,
+  CreateEmceeInput,
+  UpdateEmceeInput,
+  useCreateEmceeMutation,
+  useGetAllEmceesQuery,
+  useUpdateEmceeMutation,
 } from '@/graphql/generated/types';
 import { useFileUpload } from '@/hooks/useFileUpload';
-import { useUser } from '@/store/useUser';
+import { useEmcee } from '@/store/useEmcee';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function EmceeFormDrawer() {
-  const { mutateAsync: createUserAsync, isPending: createUserLoading } = useCreateUserMutation();
-  const { mutateAsync: updateUserAsync, isPending: updateUserLoading } = useUpdateUserMutation();
+  const { mutateAsync: createEmceeAsync, isPending: createEmceeLoading } = useCreateEmceeMutation();
+  const { mutateAsync: updateEmceeAsync, isPending: updateEmceeLoading } = useUpdateEmceeMutation();
   const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
-  const queryKey = useGetAllUsersQuery.getKey();
-  const opened = useUser((e) => e.openDrawer);
-  const drawerType = useUser((e) => e.drawerType);
-  const reset = useUser((e) => e.resetUserStore);
-  const updateUserFormValues = useUser((e) => e.updateUserFormValues);
+  const queryKey = useGetAllEmceesQuery.getKey();
+  const opened = useEmcee((e) => e.openDrawer);
+  const drawerType = useEmcee((e) => e.drawerType);
+  const reset = useEmcee((e) => e.resetEmceeStore);
+  const updateEmceeFormValues = useEmcee((e) => e.updateEmceeFormValues);
 
   const [files, setFiles] = useState<FileWithPath[]>([]);
   const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    if (updateUserFormValues?.image) {
-      setExistingImage(updateUserFormValues.image);
+    if (updateEmceeFormValues?.image) {
+      setExistingImage(updateEmceeFormValues.image);
     }
-  }, [updateUserFormValues]);
+  }, [updateEmceeFormValues]);
 
-  const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} User`;
+  const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Emcee`;
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
       return {
-        username: '',
-        firstName: '',
-        lastName: '',
-        role: '',
-        emailAddress: '',
-        password: '',
-        confirmPassword: '',
+        alias: '',
+        first_name: '',
+        last_name: '',
+        short_description: '',
+        long_description: '',
+        accolades: [],
+        other_aliases: [],
       };
     }
     return {
-      username: updateUserFormValues?.username ?? '',
-      firstName: updateUserFormValues?.firstName ?? '',
-      lastName: updateUserFormValues?.lastName ?? '',
-      role: updateUserFormValues?.role ?? '',
-      emailAddress: updateUserFormValues?.emailAddress ?? '',
-      password: '',
-      confirmPassword: '',
+      alias: updateEmceeFormValues?.alias ?? '',
+      first_name: updateEmceeFormValues?.first_name ?? '',
+      last_name: updateEmceeFormValues?.last_name ?? '',
+      short_description: updateEmceeFormValues?.short_description ?? '',
+      long_description: updateEmceeFormValues?.long_description ?? '',
+      accolades: updateEmceeFormValues?.accolades ?? [],
+      other_aliases: updateEmceeFormValues?.other_aliases ?? [],
     };
   };
 
-  const createUser = async (input: CreateUserInput) => {
+  const createEmcee = async (input: CreateEmceeInput) => {
     try {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'user' },
+          options: { folder: 'emcee' },
         });
         input.image = uploadResult.image;
         input.image_blur_hash = uploadResult.image_blur_hash;
       }
 
-      const data = await createUserAsync({ input });
+      const data = await createEmceeAsync({ input });
 
-      if (data.createUser._id) {
+      if (data.createEmcee._id) {
         queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('User created successfully');
+        showSuccessToast('Emcee created successfully');
         onDrawerClose();
       }
     } catch (ex) {
@@ -84,12 +84,12 @@ export function EmceeFormDrawer() {
     }
   };
 
-  const updateUser = async (input: UpdateUserInput) => {
+  const updateEmcee = async (input: UpdateEmceeInput) => {
     try {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'user' },
+          options: { folder: 'emcee' },
         });
         input.image = uploadResult.image;
         input.image_blur_hash = uploadResult.image_blur_hash;
@@ -98,14 +98,14 @@ export function EmceeFormDrawer() {
         input.image_blur_hash = null;
       }
 
-      const data = await updateUserAsync({
+      const data = await updateEmceeAsync({
         input,
-        id: updateUserFormValues._id,
+        id: updateEmceeFormValues._id,
       });
 
-      if (data.updateUser._id === updateUserFormValues._id) {
+      if (data.updateEmcee._id === updateEmceeFormValues._id) {
         queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('User updated successfully');
+        showSuccessToast('Emcee updated successfully');
         onDrawerClose();
       }
     } catch (ex) {
@@ -116,26 +116,35 @@ export function EmceeFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { username, firstName, lastName, role, emailAddress, password, confirmPassword } =
-        values.value;
+      const {
+        alias,
+        first_name,
+        last_name,
+        short_description,
+        long_description,
+        accolades,
+        other_aliases,
+      } = values.value;
 
       if (drawerType === 'create') {
-        createUser({
-          username,
-          firstName,
-          lastName,
-          role,
-          emailAddress,
-          password,
-          confirmPassword,
+        createEmcee({
+          alias,
+          first_name,
+          last_name,
+          short_description,
+          long_description,
+          accolades,
+          other_aliases,
         });
       } else {
-        updateUser({
-          username,
-          firstName,
-          lastName,
-          role,
-          emailAddress,
+        updateEmcee({
+          alias,
+          first_name,
+          last_name,
+          short_description,
+          long_description,
+          accolades,
+          other_aliases,
         });
       }
     },
@@ -145,7 +154,7 @@ export function EmceeFormDrawer() {
     if (opened) {
       form.reset(getInitialValues());
     }
-  }, [opened, drawerType, updateUserFormValues]);
+  }, [opened, drawerType, updateEmceeFormValues]);
 
   const onDrawerClose = () => {
     reset();
@@ -165,12 +174,12 @@ export function EmceeFormDrawer() {
       >
         <Flex direction="column" gap="md">
           <form.Field
-            name="emailAddress"
+            name="alias"
             children={(field) => (
               <TextInput
-                label="Email Address"
+                label="Alias"
                 required
-                description=""
+                description="The emcee's stage name"
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}
@@ -181,26 +190,10 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="username"
-            children={(field) => (
-              <TextInput
-                label="Username"
-                description=""
-                id={field.name}
-                name={field.name}
-                value={field.state.value ?? ''}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value)}
-              />
-            )}
-          />
-
-          <form.Field
-            name="firstName"
+            name="first_name"
             children={(field) => (
               <TextInput
                 label="First Name"
-                description=""
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}
@@ -211,11 +204,10 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="lastName"
+            name="last_name"
             children={(field) => (
               <TextInput
                 label="Last Name"
-                description=""
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}
@@ -226,72 +218,73 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="role"
+            name="short_description"
             children={(field) => (
-              <Select
-                label="Role"
-                description=""
+              <Textarea
+                label="Short Description"
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
-                onChange={(value) => field.handleChange(value ?? '')}
-                data={[
-                  { value: 'admin', label: 'Admin' },
-                  { value: 'user', label: 'User' },
-                ]}
+                onChange={(e) => field.handleChange(e.target.value)}
               />
             )}
           />
 
-          {drawerType === 'create' && (
-            <>
-              <form.Field
-                name="password"
-                children={(field) => (
-                  <PasswordInput
-                    label="Password"
-                    required
-                    description=""
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value ?? ''}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
+          <form.Field
+            name="long_description"
+            children={(field) => (
+              <Textarea
+                label="Long Description"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
               />
+            )}
+          />
 
-              <form.Field
-                name="confirmPassword"
-                children={(field) => (
-                  <PasswordInput
-                    label="Confirm Password"
-                    required
-                    description=""
-                    id={field.name}
-                    name={field.name}
-                    value={field.state.value ?? ''}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                  />
-                )}
+          <form.Field
+            name="accolades"
+            children={(field) => (
+              <TextInput
+                label="Accolades"
+                id={field.name}
+                name={field.name}
+                value={field.state.value?.join(', ') ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value.split(',').map((s) => s.trim()))}
               />
-            </>
-          )}
+            )}
+          />
+
+          <form.Field
+            name="other_aliases"
+            children={(field) => (
+              <TextInput
+                label="Other Aliases"
+                id={field.name}
+                name={field.name}
+                value={field.state.value?.join(', ') ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value.split(',').map((s) => s.trim()))}
+              />
+            )}
+          />
 
           <ImageUpload
             onFilesChange={setFiles}
             onExistingImageChange={setExistingImage}
             existingImage={existingImage}
-            label="Drop User Image Here"
+            label="Drop Emcee Image Here"
           />
 
           <Button
             type="submit"
-            data-disabled={createUserLoading || updateUserLoading || isUploading}
-            loading={createUserLoading || updateUserLoading || isUploading}
-            disabled={createUserLoading || updateUserLoading || isUploading}
+            data-disabled={createEmceeLoading || updateEmceeLoading || isUploading}
+            loading={createEmceeLoading || updateEmceeLoading || isUploading}
+            disabled={createEmceeLoading || updateEmceeLoading || isUploading}
           >
             {drawerTitle}
           </Button>
