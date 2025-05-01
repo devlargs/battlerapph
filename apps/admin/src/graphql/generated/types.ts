@@ -515,6 +515,31 @@ export type LoginUserMutation = {
   loginUser: { __typename?: 'AuthResponse'; token: string };
 };
 
+export type CreateEmceeMutationVariables = Exact<{
+  input: CreateEmceeInput;
+}>;
+
+export type CreateEmceeMutation = {
+  __typename?: 'Mutation';
+  createEmcee: { __typename?: 'Emcee'; _id: string };
+};
+
+export type DeleteEmceeMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteEmceeMutation = { __typename?: 'Mutation'; deleteEmcee: boolean };
+
+export type UpdateEmceeMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateEmceeInput;
+}>;
+
+export type UpdateEmceeMutation = {
+  __typename?: 'Mutation';
+  updateEmcee: { __typename?: 'Emcee'; _id: string };
+};
+
 export type CreateLeagueMutationVariables = Exact<{
   input: CreateLeagueInput;
 }>;
@@ -608,7 +633,29 @@ export type GetAllEmceesQuery = {
   __typename?: 'Query';
   emcees: {
     __typename?: 'EmceeConnection';
-    edges: Array<{ __typename?: 'EmceeEdge'; node: { __typename?: 'Emcee'; alias: string } }>;
+    edges: Array<{
+      __typename?: 'EmceeEdge';
+      node: {
+        __typename?: 'Emcee';
+        _id: string;
+        accolades: Array<string>;
+        alias: string;
+        first_name?: string | null;
+        image?: string | null;
+        last_name?: string | null;
+        long_description?: string | null;
+        short_description?: string | null;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
+    };
   };
 };
 
@@ -627,7 +674,6 @@ export type GetAllLeaguesQuery = {
         name: string;
         _id: string;
         image?: string | null;
-        image_blur_hash?: string | null;
         facebook?: string | null;
         instagram?: string | null;
         website?: string | null;
@@ -735,6 +781,76 @@ export const useLoginUserMutation = <TError = unknown, TContext = unknown>(
 };
 
 useLoginUserMutation.getKey = () => ['loginUser'];
+
+export const CreateEmceeDocument = `
+    mutation createEmcee($input: CreateEmceeInput!) {
+  createEmcee(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateEmceeMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<CreateEmceeMutation, TError, CreateEmceeMutationVariables, TContext>
+) => {
+  return useMutation<CreateEmceeMutation, TError, CreateEmceeMutationVariables, TContext>({
+    mutationKey: ['createEmcee'],
+    mutationFn: (variables?: CreateEmceeMutationVariables) =>
+      fetchGraphQL<CreateEmceeMutation, CreateEmceeMutationVariables>(
+        CreateEmceeDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateEmceeMutation.getKey = () => ['createEmcee'];
+
+export const DeleteEmceeDocument = `
+    mutation deleteEmcee($id: String!) {
+  deleteEmcee(id: $id)
+}
+    `;
+
+export const useDeleteEmceeMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<DeleteEmceeMutation, TError, DeleteEmceeMutationVariables, TContext>
+) => {
+  return useMutation<DeleteEmceeMutation, TError, DeleteEmceeMutationVariables, TContext>({
+    mutationKey: ['deleteEmcee'],
+    mutationFn: (variables?: DeleteEmceeMutationVariables) =>
+      fetchGraphQL<DeleteEmceeMutation, DeleteEmceeMutationVariables>(
+        DeleteEmceeDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteEmceeMutation.getKey = () => ['deleteEmcee'];
+
+export const UpdateEmceeDocument = `
+    mutation updateEmcee($id: String!, $input: UpdateEmceeInput!) {
+  updateEmcee(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateEmceeMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<UpdateEmceeMutation, TError, UpdateEmceeMutationVariables, TContext>
+) => {
+  return useMutation<UpdateEmceeMutation, TError, UpdateEmceeMutationVariables, TContext>({
+    mutationKey: ['updateEmcee'],
+    mutationFn: (variables?: UpdateEmceeMutationVariables) =>
+      fetchGraphQL<UpdateEmceeMutation, UpdateEmceeMutationVariables>(
+        UpdateEmceeDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateEmceeMutation.getKey = () => ['updateEmcee'];
 
 export const CreateLeagueDocument = `
     mutation createLeague($input: CreateLeagueInput!) {
@@ -1012,8 +1128,23 @@ export const GetAllEmceesDocument = `
   emcees(filters: $filterInput) {
     edges {
       node {
+        _id
+        accolades
         alias
+        first_name
+        image
+        last_name
+        long_description
+        short_description
       }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
     }
   }
 }
@@ -1046,7 +1177,6 @@ export const GetAllLeaguesDocument = `
         name
         _id
         image
-        image_blur_hash
         facebook
         instagram
         website

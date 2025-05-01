@@ -2,8 +2,23 @@ query getAllEmcees($filterInput: FilterInput) {
   emcees(filters: $filterInput) {
     edges {
       node {
+        _id
+        accolades
         alias
+        first_name
+        image
+        last_name
+        long_description
+        short_description
       }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
     }
   }
 }
