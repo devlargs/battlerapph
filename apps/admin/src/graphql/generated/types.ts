@@ -152,8 +152,8 @@ export type Event = {
   date: Array<Scalars['DateTime']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   image_blur_hash?: Maybe<Scalars['String']['output']>;
-  league: League;
-  location: Location;
+  league?: Maybe<League>;
+  location?: Maybe<Location>;
   name: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
@@ -540,6 +540,31 @@ export type UpdateEmceeMutation = {
   updateEmcee: { __typename?: 'Emcee'; _id: string };
 };
 
+export type CreateEventMutationVariables = Exact<{
+  input: CreateEventInput;
+}>;
+
+export type CreateEventMutation = {
+  __typename?: 'Mutation';
+  createEvent: { __typename?: 'Event'; _id: string };
+};
+
+export type DeleteEventMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteEventMutation = { __typename?: 'Mutation'; deleteEvent: boolean };
+
+export type UpdateEventMutationVariables = Exact<{
+  input: UpdateEventInput;
+  id: Scalars['String']['input'];
+}>;
+
+export type UpdateEventMutation = {
+  __typename?: 'Mutation';
+  updateEvent: { __typename?: 'Event'; _id: string };
+};
+
 export type CreateLeagueMutationVariables = Exact<{
   input: CreateLeagueInput;
 }>;
@@ -646,6 +671,38 @@ export type GetAllEmceesQuery = {
         long_description?: string | null;
         short_description?: string | null;
         other_aliases?: Array<string> | null;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
+    };
+  };
+};
+
+export type GetAllEventsQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
+
+export type GetAllEventsQuery = {
+  __typename?: 'Query';
+  events: {
+    __typename?: 'EventConnection';
+    edges: Array<{
+      __typename?: 'EventEdge';
+      node: {
+        __typename?: 'Event';
+        _id: string;
+        image?: string | null;
+        name: string;
+        date: Array<any>;
+        league?: { __typename?: 'League'; name: string; _id: string } | null;
+        location?: { __typename?: 'Location'; name: string; _id: string } | null;
       };
     }>;
     pageInfo: {
@@ -852,6 +909,76 @@ export const useUpdateEmceeMutation = <TError = unknown, TContext = unknown>(
 };
 
 useUpdateEmceeMutation.getKey = () => ['updateEmcee'];
+
+export const CreateEventDocument = `
+    mutation createEvent($input: CreateEventInput!) {
+  createEvent(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateEventMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<CreateEventMutation, TError, CreateEventMutationVariables, TContext>
+) => {
+  return useMutation<CreateEventMutation, TError, CreateEventMutationVariables, TContext>({
+    mutationKey: ['createEvent'],
+    mutationFn: (variables?: CreateEventMutationVariables) =>
+      fetchGraphQL<CreateEventMutation, CreateEventMutationVariables>(
+        CreateEventDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateEventMutation.getKey = () => ['createEvent'];
+
+export const DeleteEventDocument = `
+    mutation deleteEvent($id: String!) {
+  deleteEvent(id: $id)
+}
+    `;
+
+export const useDeleteEventMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<DeleteEventMutation, TError, DeleteEventMutationVariables, TContext>
+) => {
+  return useMutation<DeleteEventMutation, TError, DeleteEventMutationVariables, TContext>({
+    mutationKey: ['deleteEvent'],
+    mutationFn: (variables?: DeleteEventMutationVariables) =>
+      fetchGraphQL<DeleteEventMutation, DeleteEventMutationVariables>(
+        DeleteEventDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteEventMutation.getKey = () => ['deleteEvent'];
+
+export const UpdateEventDocument = `
+    mutation updateEvent($input: UpdateEventInput!, $id: String!) {
+  updateEvent(input: $input, id: $id) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateEventMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<UpdateEventMutation, TError, UpdateEventMutationVariables, TContext>
+) => {
+  return useMutation<UpdateEventMutation, TError, UpdateEventMutationVariables, TContext>({
+    mutationKey: ['updateEvent'],
+    mutationFn: (variables?: UpdateEventMutationVariables) =>
+      fetchGraphQL<UpdateEventMutation, UpdateEventMutationVariables>(
+        UpdateEventDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateEventMutation.getKey = () => ['updateEvent'];
 
 export const CreateLeagueDocument = `
     mutation createLeague($input: CreateLeagueInput!) {
@@ -1170,6 +1297,56 @@ export const useGetAllEmceesQuery = <TData = GetAllEmceesQuery, TError = unknown
 
 useGetAllEmceesQuery.getKey = (variables?: GetAllEmceesQueryVariables) =>
   variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables];
+
+export const GetAllEventsDocument = `
+    query getAllEvents($filterInput: FilterInput) {
+  events(filters: $filterInput) {
+    edges {
+      node {
+        _id
+        image
+        league {
+          name
+          _id
+        }
+        location {
+          name
+          _id
+        }
+        name
+        date
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetAllEventsQuery = <TData = GetAllEventsQuery, TError = unknown>(
+  variables?: GetAllEventsQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllEventsQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllEventsQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllEventsQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllEvents'] : ['getAllEvents', variables],
+    queryFn: fetchGraphQL<GetAllEventsQuery, GetAllEventsQueryVariables>(
+      GetAllEventsDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllEventsQuery.getKey = (variables?: GetAllEventsQueryVariables) =>
+  variables === undefined ? ['getAllEvents'] : ['getAllEvents', variables];
 
 export const GetAllLeaguesDocument = `
     query getAllLeagues($filterInput: FilterInput) {
