@@ -13,6 +13,8 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { BattleService } from '../battle/battle.service';
+import { FileUploadService } from '../file-upload/file-upload.service';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
 import { User } from '../user/user.model';
@@ -28,7 +30,11 @@ export class EventConnection extends ConnectionType(EventEdge) {}
 
 @Resolver(() => Event)
 export class EventResolver {
-  constructor(private eventService: EventService) {}
+  constructor(
+    private eventService: EventService,
+    private fileUploadService: FileUploadService,
+    private battleService: BattleService,
+  ) {}
 
   @Query(() => Event)
   async event(
@@ -54,12 +60,30 @@ export class EventResolver {
     });
   }
 
+  @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteEvent(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    this.eventService.delete(_id);
-    return true;
+    if (ctx.req.user.role === 'superadmin') {
+      const event = await this.eventService.getById(_id);
+
+      if (event?.image) {
+        const imageUrl = event.image;
+        const filename = imageUrl.split('/').pop();
+        if (filename) {
+          try {
+            await this.fileUploadService.deleteFile('event', filename);
+          } catch (error) {
+            throw new Error(`Failed to delete image from S3: ${error.message}`);
+          }
+        }
+      }
+      const data = await this.eventService.delete(_id);
+      return Boolean(data.deletedCount);
+    }
+    throw new Error('You do not have permission to delete this event');
   }
 
   @UseGuards(GraphQLAuthGuard)

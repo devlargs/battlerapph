@@ -12,5 +12,6 @@ import { BattleService } from './battle.service';
     BattleRecordModule,
   ],
   providers: [BattleService, BattleResolver],
+  exports: [BattleService],
 })
 export class BattleModule {}

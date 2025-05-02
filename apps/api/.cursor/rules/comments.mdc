@@ -1,0 +1,12 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+---
+description: Comments
+globs: 
+alwaysApply: true
+---
+
+- do not include comments

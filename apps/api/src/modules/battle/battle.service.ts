@@ -52,23 +52,6 @@ export class BattleService {
         break;
     }
 
-    if (input.emcees && input.emcees.length > 0) {
-      const invalidEmcee = input.emcees.find(
-        (emceeId) => !emceeId.startsWith(PREFIXES.emcee),
-      );
-      if (invalidEmcee) {
-        throw new Error(
-          `Invalid emcee ID: ${invalidEmcee}. Emcee IDs must start with '${PREFIXES.emcee}'`,
-        );
-      }
-    }
-
-    if (input.league && !input.league.startsWith(PREFIXES.league)) {
-      throw new Error(
-        `Invalid league ID: ${input.league}. League IDs must start with '${PREFIXES.league}'`,
-      );
-    }
-
     if (!input.isPromo && input.winners) {
       switch (input.type) {
         case BattleType.ONE_VS_ONE:
@@ -110,6 +93,29 @@ export class BattleService {
           )}. All winners must be included in the emcees array`,
         );
       }
+    }
+
+    if (input.event && !input.event.startsWith(PREFIXES.event)) {
+      throw new Error(
+        `Invalid event ID: ${input.event}. Event IDs must start with '${PREFIXES.event}'`,
+      );
+    }
+
+    if (input.emcees && input.emcees.length > 0) {
+      const invalidEmcee = input.emcees.find(
+        (emceeId) => !emceeId.startsWith(PREFIXES.emcee),
+      );
+      if (invalidEmcee) {
+        throw new Error(
+          `Invalid emcee ID: ${invalidEmcee}. Emcee IDs must start with '${PREFIXES.emcee}'`,
+        );
+      }
+    }
+
+    if (input.league && !input.league.startsWith(PREFIXES.league)) {
+      throw new Error(
+        `Invalid league ID: ${input.league}. League IDs must start with '${PREFIXES.league}'`,
+      );
     }
   }
 

@@ -24,11 +24,17 @@ export class CreateBattleInput {
   @Field(() => String)
   league: string;
 
+  @Field(() => String)
+  event: string;
+
   @Field(() => [String])
   emcees: string[];
 
   @Field(() => [String], { nullable: true })
   winners: string[];
+
+  @Field(() => [String])
+  youtubeVideoUrls: string[];
 }
 
 @InputType()
@@ -54,9 +60,15 @@ export class UpdateBattleInput {
   @Field(() => String, { nullable: true })
   league: string;
 
+  @Field(() => String, { nullable: true })
+  event: string;
+
   @Field(() => [String], { nullable: true })
   emcees: string[];
 
   @Field(() => [String], { nullable: true })
   winners: string[];
+
+  @Field(() => [String], { nullable: true })
+  youtubeVideoUrls: string[];
 }

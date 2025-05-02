@@ -5,6 +5,7 @@ import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
 import { Emcee } from '../emcee/emcee.model';
+import { Event } from '../event/event.model';
 import { League } from '../league/league.model';
 import { BattleType } from './battle.enum';
 
@@ -46,6 +47,13 @@ export class Battle extends BaseSchema {
   })
   league: League;
 
+  @Field(() => Event)
+  @Prop({
+    type: String,
+    ref: Event.name,
+  })
+  event: Event;
+
   @Field(() => [Emcee])
   @Prop({
     type: [{ type: String, ref: 'Emcee' }],
@@ -62,6 +70,10 @@ export class Battle extends BaseSchema {
 
   @Field(() => Date)
   updatedAt: MongooseSchema.Types.Date;
+
+  @Field(() => [String])
+  @Prop()
+  youtubeVideoUrls: string[];
 }
 
 export type BattleDocument = Battle & Document;

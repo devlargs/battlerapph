@@ -11,6 +11,7 @@ type Battle {
   createdAt: DateTime!
   createdBy: User!
   emcees: [Emcee!]!
+  event: Event!
   image: String
   image_blur_hash: String
   isPromo: Boolean!
@@ -20,6 +21,7 @@ type Battle {
   updatedAt: DateTime!
   updatedBy: User
   winners: [Emcee!]
+  youtubeVideoUrls: [String!]!
 }
 
 type BattleConnection {
@@ -50,6 +52,7 @@ enum BattleType {
 input CreateBattleInput {
   createdBy: String
   emcees: [String!]!
+  event: String!
   image: String
   image_blur_hash: String
   isPromo: Boolean
@@ -57,6 +60,7 @@ input CreateBattleInput {
   name: String!
   type: BattleType!
   winners: [String!]
+  youtubeVideoUrls: [String!]!
 }
 
 input CreateEmceeInput {
@@ -320,6 +324,7 @@ type TypeStats {
 
 input UpdateBattleInput {
   emcees: [String!]
+  event: String
   image: String
   image_blur_hash: String
   isPromo: Boolean
@@ -328,6 +333,7 @@ input UpdateBattleInput {
   type: BattleType
   updatedBy: String
   winners: [String!]
+  youtubeVideoUrls: [String!]
 }
 
 input UpdateEmceeInput {

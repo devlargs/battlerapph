@@ -103,4 +103,10 @@ export class BattleResolver {
     await battle.populate({ path: 'league', model: League.name });
     return battle.league;
   }
+
+  @ResolveField(() => Event)
+  async event(@Parent() battle: BattleDocument) {
+    await battle.populate({ path: 'event', model: Event.name });
+    return battle.event;
+  }
 }
