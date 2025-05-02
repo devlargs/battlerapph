@@ -37,16 +37,9 @@ export class Event extends BaseSchema {
   })
   league: League;
 
-  @Field(() => [Date])
-  @Prop({
-    type: [Date],
-    required: true,
-    validate: {
-      validator: (value: MongooseSchema.Types.Date[]) => value.length > 0,
-      message: 'The date field must contain at least one date.',
-    },
-  })
-  date: MongooseSchema.Types.Date[];
+  @Field(() => Date)
+  @Prop()
+  date: MongooseSchema.Types.Date;
 
   @Field(() => String, { nullable: true })
   @Prop()

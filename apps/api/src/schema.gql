@@ -78,7 +78,7 @@ input CreateEmceeInput {
 
 input CreateEventInput {
   createdBy: String
-  date: [DateTime!]!
+  date: DateTime!
   image: String
   image_blur_hash: String
   league: String!
@@ -173,7 +173,7 @@ type Event {
   _id: String!
   createdAt: DateTime!
   createdBy: User!
-  date: [DateTime!]!
+  date: DateTime!
   image: String
   image_blur_hash: String
   league: League
@@ -350,7 +350,7 @@ input UpdateEmceeInput {
 }
 
 input UpdateEventInput {
-  date: [DateTime!]
+  date: DateTime
   image: String
   image_blur_hash: String
   league: String

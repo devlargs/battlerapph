@@ -12,6 +12,9 @@ import { BattleService } from './battle.service';
     BattleRecordModule,
   ],
   providers: [BattleService, BattleResolver],
-  exports: [BattleService],
+  exports: [
+    BattleService,
+    MongooseModule.forFeature([{ name: Battle.name, schema: BattleSchema }]),
+  ],
 })
 export class BattleModule {}
