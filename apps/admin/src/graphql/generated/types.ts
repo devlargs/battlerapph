@@ -36,9 +36,10 @@ export type Battle = {
   event: Event;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  isPromo: Scalars['Boolean']['output'];
   league?: Maybe<League>;
   name: Scalars['String']['output'];
+  promo: Scalars['Boolean']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
   type: BattleType;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
@@ -80,9 +81,9 @@ export type CreateBattleInput = {
   event: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  isPromo?: InputMaybe<Scalars['Boolean']['input']>;
   league: Scalars['String']['input'];
   name: Scalars['String']['input'];
+  promo?: InputMaybe<Scalars['Boolean']['input']>;
   type: BattleType;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
   youtubeVideoUrls: Array<Scalars['String']['input']>;
@@ -160,6 +161,7 @@ export type Emcee = {
   long_description?: Maybe<Scalars['String']['output']>;
   other_aliases?: Maybe<Array<Scalars['String']['output']>>;
   short_description?: Maybe<Scalars['String']['output']>;
+  slug?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
 };
@@ -205,6 +207,7 @@ export type Event = {
   league?: Maybe<League>;
   location?: Maybe<Location>;
   name: Scalars['String']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
 };
@@ -239,6 +242,7 @@ export type League = {
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   instagram?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
   twitter?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
@@ -282,6 +286,7 @@ export type Location = {
   latitude: Scalars['Float']['output'];
   longitude: Scalars['Float']['output'];
   name: Scalars['String']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
 };
@@ -511,9 +516,9 @@ export type UpdateBattleInput = {
   event?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  isPromo?: InputMaybe<Scalars['Boolean']['input']>;
   league?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  promo?: InputMaybe<Scalars['Boolean']['input']>;
   type?: InputMaybe<BattleType>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -610,6 +615,31 @@ export type LoginUserMutationVariables = Exact<{
 export type LoginUserMutation = {
   __typename?: 'Mutation';
   loginUser: { __typename?: 'AuthResponse'; token: string };
+};
+
+export type CreateBattleMutationVariables = Exact<{
+  input: CreateBattleInput;
+}>;
+
+export type CreateBattleMutation = {
+  __typename?: 'Mutation';
+  createBattle: { __typename?: 'Battle'; _id: string };
+};
+
+export type DeleteBattleMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteBattleMutation = { __typename?: 'Mutation'; deleteBattle: boolean };
+
+export type UpdateBattleMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateBattleInput;
+}>;
+
+export type UpdateBattleMutation = {
+  __typename?: 'Mutation';
+  updateBattle: { __typename?: 'Battle'; _id: string };
 };
 
 export type CreateEmceeMutationVariables = Exact<{
@@ -737,13 +767,40 @@ export type UpdateUserMutation = {
   updateUser: { __typename?: 'User'; _id: string };
 };
 
-export type GetAllBattlesQueryVariables = Exact<{ [key: string]: never }>;
+export type GetBattlesQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
 
-export type GetAllBattlesQuery = {
+export type GetBattlesQuery = {
   __typename?: 'Query';
   battles: {
     __typename?: 'BattleConnection';
-    edges: Array<{ __typename?: 'BattleEdge'; node: { __typename?: 'Battle'; name: string } }>;
+    edges: Array<{
+      __typename?: 'BattleEdge';
+      node: {
+        __typename?: 'Battle';
+        _id: string;
+        name: string;
+        image?: string | null;
+        imageBlurHash?: string | null;
+        promo: boolean;
+        type: BattleType;
+        youtubeVideoUrls: Array<string>;
+        emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
+        event: { __typename?: 'Event'; _id: string; name: string };
+        league?: { __typename?: 'League'; _id: string; name: string } | null;
+        winners?: Array<{ __typename?: 'Emcee'; _id: string; alias: string }> | null;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
+    };
   };
 };
 
@@ -936,6 +993,91 @@ export const useLoginUserMutation = <TError = unknown, TContext = unknown>(
 };
 
 useLoginUserMutation.getKey = () => ['loginUser'];
+
+export const CreateBattleDocument = `
+    mutation createBattle($input: CreateBattleInput!) {
+  createBattle(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateBattleMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    CreateBattleMutation,
+    TError,
+    CreateBattleMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<CreateBattleMutation, TError, CreateBattleMutationVariables, TContext>({
+    mutationKey: ['createBattle'],
+    mutationFn: (variables?: CreateBattleMutationVariables) =>
+      fetchGraphQL<CreateBattleMutation, CreateBattleMutationVariables>(
+        CreateBattleDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateBattleMutation.getKey = () => ['createBattle'];
+
+export const DeleteBattleDocument = `
+    mutation deleteBattle($id: String!) {
+  deleteBattle(id: $id)
+}
+    `;
+
+export const useDeleteBattleMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteBattleMutation,
+    TError,
+    DeleteBattleMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<DeleteBattleMutation, TError, DeleteBattleMutationVariables, TContext>({
+    mutationKey: ['deleteBattle'],
+    mutationFn: (variables?: DeleteBattleMutationVariables) =>
+      fetchGraphQL<DeleteBattleMutation, DeleteBattleMutationVariables>(
+        DeleteBattleDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteBattleMutation.getKey = () => ['deleteBattle'];
+
+export const UpdateBattleDocument = `
+    mutation updateBattle($id: String!, $input: UpdateBattleInput!) {
+  updateBattle(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateBattleMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateBattleMutation,
+    TError,
+    UpdateBattleMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<UpdateBattleMutation, TError, UpdateBattleMutationVariables, TContext>({
+    mutationKey: ['updateBattle'],
+    mutationFn: (variables?: UpdateBattleMutationVariables) =>
+      fetchGraphQL<UpdateBattleMutation, UpdateBattleMutationVariables>(
+        UpdateBattleDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateBattleMutation.getKey = () => ['updateBattle'];
 
 export const CreateEmceeDocument = `
     mutation createEmcee($input: CreateEmceeInput!) {
@@ -1317,36 +1459,63 @@ export const useUpdateUserMutation = <TError = unknown, TContext = unknown>(
 
 useUpdateUserMutation.getKey = () => ['updateUser'];
 
-export const GetAllBattlesDocument = `
-    query getAllBattles {
-  battles {
+export const GetBattlesDocument = `
+    query getBattles($filterInput: FilterInput) {
+  battles(filters: $filterInput) {
     edges {
       node {
+        _id
         name
+        emcees {
+          _id
+          alias
+        }
+        event {
+          _id
+          name
+        }
+        image
+        imageBlurHash
+        league {
+          _id
+          name
+        }
+        promo
+        type
+        winners {
+          _id
+          alias
+        }
+        youtubeVideoUrls
       }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
     }
   }
 }
     `;
 
-export const useGetAllBattlesQuery = <TData = GetAllBattlesQuery, TError = unknown>(
-  variables?: GetAllBattlesQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllBattlesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllBattlesQuery, TError, TData>['queryKey'];
+export const useGetBattlesQuery = <TData = GetBattlesQuery, TError = unknown>(
+  variables?: GetBattlesQueryVariables,
+  options?: Omit<UseQueryOptions<GetBattlesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetBattlesQuery, TError, TData>['queryKey'];
   }
 ) => {
-  return useQuery<GetAllBattlesQuery, TError, TData>({
-    queryKey: variables === undefined ? ['getAllBattles'] : ['getAllBattles', variables],
-    queryFn: fetchGraphQL<GetAllBattlesQuery, GetAllBattlesQueryVariables>(
-      GetAllBattlesDocument,
-      variables
-    ),
+  return useQuery<GetBattlesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getBattles'] : ['getBattles', variables],
+    queryFn: fetchGraphQL<GetBattlesQuery, GetBattlesQueryVariables>(GetBattlesDocument, variables),
     ...options,
   });
 };
 
-useGetAllBattlesQuery.getKey = (variables?: GetAllBattlesQueryVariables) =>
-  variables === undefined ? ['getAllBattles'] : ['getAllBattles', variables];
+useGetBattlesQuery.getKey = (variables?: GetBattlesQueryVariables) =>
+  variables === undefined ? ['getBattles'] : ['getBattles', variables];
 
 export const GetAllEmceesDocument = `
     query getAllEmcees($filterInput: FilterInput) {

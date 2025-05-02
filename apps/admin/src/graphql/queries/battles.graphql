@@ -1,9 +1,39 @@
-query getAllBattles {
-  battles {
+query getBattles($filterInput: FilterInput) {
+  battles(filters: $filterInput) {
     edges {
       node {
+        _id
         name
+        emcees {
+          _id
+          alias
+        }
+        event {
+          _id
+          name
+        }
+        image
+        imageBlurHash
+        league {
+          _id
+          name
+        }
+        promo
+        type
+        winners {
+          _id
+          alias
+        }
+        youtubeVideoUrls
       }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
     }
   }
 }
