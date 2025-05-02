@@ -34,7 +34,7 @@ export class BattleRecord extends BaseSchema {
 
   @Field(() => Boolean)
   @Prop({ type: Boolean, required: true })
-  isWinner: boolean;
+  winner: boolean;
 
   @Field(() => Boolean)
   @Prop({ type: Boolean, required: true })

@@ -130,7 +130,7 @@ export class BattleRecordService {
   }
 
   private calculateStats(records: BattleRecord[]): BattleStats {
-    const wins = records.filter((r) => r.isWinner).length;
+    const wins = records.filter((r) => r.winner).length;
     const total = records.length;
     const losses = total - wins;
     const winRate = total > 0 ? (wins / total) * 100 : 0;
