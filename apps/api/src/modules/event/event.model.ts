@@ -1,6 +1,6 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { generatePrefixedId } from 'largs-utils';
+import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
@@ -63,3 +63,8 @@ export class Event extends BaseSchema {
 export type EventDocument = Event & Document;
 
 export const EventSchema = SchemaFactory.createForClass(Event);
+
+EventSchema.pre('findOneAndUpdate', function (next) {
+  this.set('slug', generateSlug(this.get('name')));
+  next();
+});

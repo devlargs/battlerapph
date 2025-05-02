@@ -1,6 +1,6 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { generatePrefixedId } from 'largs-utils';
+import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
@@ -58,3 +58,8 @@ export class League extends BaseSchema {
 export type LeagueDocument = League & Document;
 
 export const LeagueSchema = SchemaFactory.createForClass(League);
+
+LeagueSchema.pre('findOneAndUpdate', function (next) {
+  this.set('slug', generateSlug(this.get('name')));
+  next();
+});
