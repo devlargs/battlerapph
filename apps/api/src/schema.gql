@@ -13,7 +13,7 @@ type Battle {
   emcees: [Emcee!]!
   event: Event!
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   isPromo: Boolean!
   league: League
   name: String!
@@ -54,7 +54,7 @@ input CreateBattleInput {
   emcees: [String!]!
   event: String!
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   isPromo: Boolean
   league: String!
   name: String!
@@ -69,7 +69,7 @@ input CreateEmceeInput {
   createdBy: String
   first_name: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   last_name: String
   long_description: String
   other_aliases: [String!]! = []
@@ -80,7 +80,7 @@ input CreateEventInput {
   createdBy: String
   date: DateTime!
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   league: String!
   location: String!
   name: String!
@@ -90,7 +90,7 @@ input CreateLeagueInput {
   createdBy: String
   facebook: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   instagram: String
   name: String!
   twitter: String
@@ -101,7 +101,7 @@ input CreateLocationInput {
   address: String!
   createdBy: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   latitude: Float!
   longitude: Float!
   name: String!
@@ -113,7 +113,7 @@ input CreateUserInput {
   emailAddress: String!
   firstName: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   lastName: String
   password: String!
   role: String! = "user"
@@ -135,7 +135,7 @@ type Emcee {
   createdBy: User!
   first_name: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   last_name: String
   long_description: String
   other_aliases: [String!]
@@ -175,7 +175,7 @@ type Event {
   createdBy: User!
   date: DateTime!
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   league: League
   location: Location
   name: String!
@@ -207,7 +207,7 @@ type League {
   createdBy: User!
   facebook: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   instagram: String
   name: String!
   twitter: String
@@ -244,7 +244,7 @@ type Location {
   createdAt: DateTime!
   createdBy: User!
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   latitude: Float!
   longitude: Float!
   name: String!
@@ -326,7 +326,7 @@ input UpdateBattleInput {
   emcees: [String!]
   event: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   isPromo: Boolean
   league: String
   name: String
@@ -341,7 +341,7 @@ input UpdateEmceeInput {
   alias: String
   first_name: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   last_name: String
   long_description: String
   other_aliases: [String!]
@@ -352,7 +352,7 @@ input UpdateEmceeInput {
 input UpdateEventInput {
   date: DateTime
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   league: String
   location: String
   name: String
@@ -362,7 +362,7 @@ input UpdateEventInput {
 input UpdateLeagueInput {
   facebook: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   instagram: String
   name: String!
   twitter: String
@@ -373,7 +373,7 @@ input UpdateLeagueInput {
 input UpdateLocationInput {
   address: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   latitude: Float
   longitude: Float
   name: String
@@ -384,7 +384,7 @@ input UpdateUserInput {
   emailAddress: String
   firstName: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   lastName: String
   role: String! = "user"
   updatedBy: String
@@ -398,7 +398,7 @@ type User {
   emailAddress: String!
   firstName: String
   image: String
-  image_blur_hash: String
+  imageBlurHash: String
   lastName: String
   password: String!
   role: String!

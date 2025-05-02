@@ -24,7 +24,7 @@ export class CreateUserInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { defaultValue: 'user' })
   role: string;
@@ -51,7 +51,7 @@ export class UpdateUserInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   updatedBy?: string;
