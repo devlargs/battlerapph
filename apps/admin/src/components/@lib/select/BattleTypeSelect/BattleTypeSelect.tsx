@@ -25,7 +25,7 @@ export const BattleTypeSelect: FC<CustomSelectProps> = ({ name, value, onBlur, o
     <Select
       label="Battle Type"
       required
-      description=""
+      placeholder="Select Battle Type"
       id={name}
       name={name}
       value={value}

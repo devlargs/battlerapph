@@ -48,8 +48,6 @@ export function BattleFormDrawer() {
     emceeIds.includes(emcee._id)
   );
 
-  console.log(emceesData, selectedEmcees);
-
   useEffect(() => {
     if (updateBattleFormValues?.image) {
       setExistingImage(updateBattleFormValues.image);
@@ -277,6 +275,7 @@ export function BattleFormDrawer() {
             name="youtubeVideoUrls"
             children={(field) => (
               <Textarea
+                required
                 label="YouTube Video URLs"
                 description="Enter one URL per line"
                 id={field.name}
