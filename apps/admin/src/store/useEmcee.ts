@@ -12,8 +12,6 @@ type UseEmceeStoreProps = {
   updateEmceeFormValues: UpdateEmceeFormInput;
   setUpdateEmceeFormValues: (values: UpdateEmceeFormInput) => void;
   resetEmceeStore: () => void;
-  selectedEmceeIds: string[];
-  setSelectedEmceeIds: (ids: string[]) => void;
 };
 
 const initialValues: UpdateEmceeFormInput = {
@@ -48,6 +46,5 @@ export const useEmcee = create<UseEmceeStoreProps>((set) => {
       });
     },
     selectedEmceeIds: [],
-    setSelectedEmceeIds: (selectedEmceeIds: string[]) => set({ selectedEmceeIds }),
   };
 });

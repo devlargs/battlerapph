@@ -8,8 +8,10 @@ import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
   BattleType,
   CreateBattleInput,
+  GetAllEmceesQuery,
   UpdateBattleInput,
   useCreateBattleMutation,
+  useGetAllEmceesQuery,
   useGetBattlesQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
@@ -29,6 +31,7 @@ export function BattleFormDrawer() {
   const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetBattlesQuery.getKey();
+  const emceesQueryKey = useGetAllEmceesQuery.getKey();
   const opened = useBattle((e) => e.openDrawer);
   const drawerType = useBattle((e) => e.drawerType);
   const reset = useBattle((e) => e.resetBattleStore);
@@ -36,6 +39,16 @@ export function BattleFormDrawer() {
 
   const [files, setFiles] = useState<FileWithPath[]>([]);
   const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
+  const [emceeIds, setEmceeIds] = useState<string[]>([]);
+
+  const cachedData = queryClient.getQueryData<GetAllEmceesQuery>(emceesQueryKey);
+  const emceesData = cachedData?.emcees?.edges?.map((edge) => edge.node).flat() ?? [];
+
+  const selectedEmcees = emceesData.filter((emcee: { _id: string; alias: string }) =>
+    emceeIds.includes(emcee._id)
+  );
+
+  console.log(emceesData, selectedEmcees);
 
   useEffect(() => {
     if (updateBattleFormValues?.image) {
@@ -125,30 +138,10 @@ export function BattleFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { name, type, event, league, emcees, winners, youtubeVideoUrls, promo } = values.value;
-
       if (drawerType === 'create') {
-        createBattle({
-          name,
-          type,
-          event,
-          league,
-          emcees,
-          winners,
-          youtubeVideoUrls,
-          promo,
-        });
+        createBattle(values.value);
       } else {
-        updateBattle({
-          name,
-          type,
-          event,
-          league,
-          emcees,
-          winners,
-          youtubeVideoUrls,
-          promo,
-        });
+        updateBattle(values.value);
       }
     },
   });
@@ -164,6 +157,7 @@ export function BattleFormDrawer() {
     form.reset(getInitialValues());
     setFiles([]);
     setExistingImage(undefined);
+    setEmceeIds([]);
   };
 
   return (
@@ -246,7 +240,10 @@ export function BattleFormDrawer() {
               <EmceeSelect
                 name={field.name}
                 value={field.state.value ?? []}
-                onChange={(value) => field.handleChange(value)}
+                onChange={(value) => {
+                  field.handleChange(value);
+                  setEmceeIds(value);
+                }}
                 onBlur={field.handleBlur}
                 required
                 error={field.state.meta.errors?.[0]}
@@ -266,14 +263,11 @@ export function BattleFormDrawer() {
                   value={field.state.value ?? []}
                   onBlur={field.handleBlur}
                   onChange={(value) => field.handleChange(value)}
-                  // TODO: Replace with actual emcee name if available
-                  // data={
-                  //   form.getFieldValue('emcees')?.map((emceeId: string) => ({
-                  //     value: emceeId,
-                  //     label: emceeId,
-                  //   })) ?? []
-                  // }
-                  // disabled={!form.getFieldValue('emcees')?.length}
+                  data={selectedEmcees.map((emcee: { _id: string; alias: string }) => ({
+                    value: emcee._id,
+                    label: emcee.alias,
+                  }))}
+                  disabled={!emceeIds.length}
                 />
               );
             }}
