@@ -1,7 +1,7 @@
 ---
 description: 
 globs: 
-alwaysApply: false
+alwaysApply: true
 ---
 ---
 description: Comments
@@ -9,4 +9,4 @@ globs:
 alwaysApply: true
 ---
 
-- do not include comments
+- do not include comments on generated code
