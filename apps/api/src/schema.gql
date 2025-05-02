@@ -17,6 +17,7 @@ type Battle {
   league: League
   name: String!
   promo: Boolean!
+  slug: String
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
@@ -140,6 +141,7 @@ type Emcee {
   long_description: String
   other_aliases: [String!]
   short_description: String
+  slug: String
   updatedAt: DateTime!
   updatedBy: User
 }
@@ -179,6 +181,7 @@ type Event {
   league: League
   location: Location
   name: String!
+  slug: String
   updatedAt: DateTime!
   updatedBy: User
 }
@@ -210,6 +213,7 @@ type League {
   imageBlurHash: String
   instagram: String
   name: String!
+  slug: String
   twitter: String
   updatedAt: DateTime!
   updatedBy: User
@@ -248,6 +252,7 @@ type Location {
   latitude: Float!
   longitude: Float!
   name: String!
+  slug: String
   updatedAt: DateTime!
   updatedBy: User
 }

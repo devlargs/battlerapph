@@ -60,6 +60,10 @@ export class Emcee extends BaseSchema {
 
   @Field(() => Date)
   updatedAt: MongooseSchema.Types.Date;
+
+  @Field(() => String, { nullable: true })
+  @Prop({ unique: true })
+  slug: string;
 }
 
 export type EmceeDocument = Emcee & Document;

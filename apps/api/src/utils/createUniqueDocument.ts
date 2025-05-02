@@ -1,4 +1,5 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
+import { generateSlug } from 'largs-utils';
 import { Model } from 'mongoose';
 
 export const createUniqueDocument = async <T, U>(
@@ -18,7 +19,11 @@ export const createUniqueDocument = async <T, U>(
       HttpStatus.EXPECTATION_FAILED,
     );
   }
-  const response = new model(input);
+
+  const response = new model({
+    ...input,
+    slug: generateSlug(input[key]),
+  });
 
   return response.save();
 };

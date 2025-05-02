@@ -74,6 +74,10 @@ export class Battle extends BaseSchema {
   @Field(() => [String])
   @Prop()
   youtubeVideoUrls: string[];
+
+  @Field(() => String, { nullable: true })
+  @Prop({ unique: true })
+  slug: string;
 }
 
 export type BattleDocument = Battle & Document;

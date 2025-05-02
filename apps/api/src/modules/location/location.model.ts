@@ -44,6 +44,10 @@ export class Location extends BaseSchema {
 
   @Field(() => Date)
   updatedAt: MongooseSchema.Types.Date;
+
+  @Field(() => String, { nullable: true })
+  @Prop({ unique: true })
+  slug: string;
 }
 
 export type LocationDocument = Location & Document;
