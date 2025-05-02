@@ -14,9 +14,9 @@ type Battle {
   event: Event!
   image: String
   imageBlurHash: String
-  isPromo: Boolean!
   league: League
   name: String!
+  promo: Boolean!
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
@@ -55,9 +55,9 @@ input CreateBattleInput {
   event: String!
   image: String
   imageBlurHash: String
-  isPromo: Boolean
   league: String!
   name: String!
+  promo: Boolean
   type: BattleType!
   winners: [String!]
   youtubeVideoUrls: [String!]!
@@ -327,9 +327,9 @@ input UpdateBattleInput {
   event: String
   image: String
   imageBlurHash: String
-  isPromo: Boolean
   league: String
   name: String
+  promo: Boolean
   type: BattleType
   updatedBy: String
   winners: [String!]

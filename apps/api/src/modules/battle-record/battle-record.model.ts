@@ -38,7 +38,7 @@ export class BattleRecord extends BaseSchema {
 
   @Field(() => Boolean)
   @Prop({ type: Boolean, required: true })
-  isPromo: boolean;
+  promo: boolean;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

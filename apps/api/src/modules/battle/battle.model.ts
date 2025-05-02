@@ -37,7 +37,7 @@ export class Battle extends BaseSchema {
 
   @Field(() => Boolean)
   @Prop({ type: Boolean, required: true, default: false })
-  isPromo: boolean;
+  promo: boolean;
 
   @Field(() => League, { nullable: true })
   @Prop({

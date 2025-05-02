@@ -20,8 +20,8 @@ export class BattleService {
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
-    if (!input.isPromo && (!input.winners || input.winners.length === 0)) {
-      throw new Error('Winners must be provided when isPromo is not true');
+    if (!input.promo && (!input.winners || input.winners.length === 0)) {
+      throw new Error('Winners must be provided when promo is not true');
     }
 
     switch (input.type) {
@@ -52,7 +52,7 @@ export class BattleService {
         break;
     }
 
-    if (!input.isPromo && input.winners) {
+    if (!input.promo && input.winners) {
       switch (input.type) {
         case BattleType.ONE_VS_ONE:
           if (input.winners.length !== 1) {

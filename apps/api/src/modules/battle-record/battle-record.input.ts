@@ -19,7 +19,7 @@ export class CreateBattleRecordInput {
   isWinner: boolean;
 
   @Field(() => Boolean)
-  isPromo: boolean;
+  promo: boolean;
 }
 
 @InputType()
@@ -40,5 +40,5 @@ export class UpdateBattleRecordInput {
   isWinner: boolean;
 
   @Field(() => Boolean, { nullable: true })
-  isPromo: boolean;
+  promo: boolean;
 }
