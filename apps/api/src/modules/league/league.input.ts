@@ -5,7 +5,6 @@ export class CreateLeagueInput {
   @Field(() => String)
   name: string;
 
-  // Optional
   @Field(() => String, { nullable: true })
   facebook?: string;
 
@@ -33,7 +32,6 @@ export class UpdateLeagueInput {
   @Field(() => String)
   name: string;
 
-  // Optional
   @Field(() => String, { nullable: true })
   facebook?: string;
 

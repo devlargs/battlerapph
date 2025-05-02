@@ -5,7 +5,6 @@ export class CreateLocationInput {
   @Field(() => String)
   name: string;
 
-  // Optional
   @Field(() => Float)
   latitude: number;
 

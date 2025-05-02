@@ -18,8 +18,11 @@ export class CreateBattleInput {
   @Field(() => BattleType)
   type: BattleType;
 
-  @Field(() => Boolean)
+  @Field(() => Boolean, { nullable: true })
   isPromo: boolean;
+
+  @Field(() => String)
+  league: string;
 
   @Field(() => [String])
   emcees: string[];
@@ -48,12 +51,12 @@ export class UpdateBattleInput {
   @Field(() => Boolean, { nullable: true })
   isPromo: boolean;
 
+  @Field(() => String, { nullable: true })
+  league: string;
+
   @Field(() => [String], { nullable: true })
   emcees: string[];
 
   @Field(() => [String], { nullable: true })
   winners: string[];
-
-  @Field(() => [String], { nullable: true })
-  winnerIds: string[];
 }

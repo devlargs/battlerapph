@@ -14,6 +14,7 @@ type Battle {
   image: String
   image_blur_hash: String
   isPromo: Boolean!
+  league: League
   name: String!
   type: BattleType!
   updatedAt: DateTime!
@@ -42,6 +43,7 @@ enum BattleType {
   FIVE_VS_FIVE
   ONE_VS_ONE
   ROYAL_RUMBLE
+  THREE_VS_THREE
   TWO_VS_TWO
 }
 
@@ -50,7 +52,8 @@ input CreateBattleInput {
   emcees: [String!]!
   image: String
   image_blur_hash: String
-  isPromo: Boolean!
+  isPromo: Boolean
+  league: String!
   name: String!
   type: BattleType!
   winners: [String!]
@@ -320,10 +323,10 @@ input UpdateBattleInput {
   image: String
   image_blur_hash: String
   isPromo: Boolean
+  league: String
   name: String
   type: BattleType
   updatedBy: String
-  winnerIds: [String!]
   winners: [String!]
 }
 

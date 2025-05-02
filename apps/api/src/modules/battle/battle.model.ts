@@ -5,6 +5,7 @@ import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
 import { Emcee } from '../emcee/emcee.model';
+import { League } from '../league/league.model';
 import { BattleType } from './battle.enum';
 
 @ObjectType()
@@ -37,15 +38,23 @@ export class Battle extends BaseSchema {
   @Prop({ type: Boolean, required: true, default: false })
   isPromo: boolean;
 
+  @Field(() => League, { nullable: true })
+  @Prop({
+    type: String,
+    ref: League.name,
+    required: true,
+  })
+  league: League;
+
   @Field(() => [Emcee])
   @Prop({
-    type: [{ type: MongooseSchema.Types.ObjectId, ref: 'Emcee' }],
+    type: [{ type: String, ref: 'Emcee' }],
     required: true,
   })
   emcees: Emcee[];
 
   @Field(() => [Emcee], { nullable: true })
-  @Prop({ type: [{ type: MongooseSchema.Types.ObjectId, ref: 'Emcee' }] })
+  @Prop({ type: [{ type: String, ref: 'Emcee' }] })
   winners: Emcee[];
 
   @Field(() => Date)

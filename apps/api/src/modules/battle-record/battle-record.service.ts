@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { BattleType } from '../battle/battle.enum';
 import { League, LeagueDocument } from '../league/league.model';
+import { CreateBattleRecordInput } from './battle-record.input';
 import { BattleRecord, BattleRecordDocument } from './battle-record.model';
 import {
   BattleStats,
@@ -20,6 +21,10 @@ export class BattleRecordService {
     @InjectModel(League.name)
     private leagueModel: Model<LeagueDocument>,
   ) {}
+
+  async create(input: CreateBattleRecordInput): Promise<BattleRecord> {
+    return this.battleRecordModel.create(input);
+  }
 
   async emceeStats(participantId: string): Promise<EmceeStats> {
     const records = await this.battleRecordModel.find({ participantId });
