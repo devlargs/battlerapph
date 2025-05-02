@@ -62,7 +62,7 @@ export function EventFormDrawer() {
     if (drawerType === 'create') {
       return {
         name: '',
-        date: [],
+        date: '',
         league: '',
         location: '',
       };
@@ -244,20 +244,16 @@ export function EventFormDrawer() {
               <Input.Wrapper label="Event Dates" required error={field.state.meta.errors?.[0]}>
                 <div className="flex items-center gap-2">
                   <DatePicker
-                    type="multiple"
-                    value={field.state.value ?? []}
-                    onChange={(value: Date[]) => field.handleChange(value)}
+                    value={field.state.value ?? ''}
+                    onChange={(value: Date | null) => field.handleChange(value)}
                     onBlur={field.handleBlur}
-                    style={{ justifyContent: 'center' }}
                   />
-                  {field.state.value && field.state.value.length > 0 && (
+                  {field.state.value && (
                     // TODO - remove inline style
                     <div style={{ fontSize: '14px', marginTop: '10px' }}>
-                      <span style={{ fontWeight: 'bold' }}>Selected Date(s):</span>{' '}
+                      <span style={{ fontWeight: 'bold' }}>Selected Date:</span>{' '}
                       <span>
-                        {field.state.value
-                          .map((date: Date) => dayjs(date).format(DATE_FORMAT))
-                          .join(', ')}
+                        {field.state.value && dayjs(field.state.value).format(DATE_FORMAT)}
                       </span>
                     </div>
                   )}

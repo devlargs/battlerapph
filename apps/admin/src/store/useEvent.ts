@@ -17,7 +17,7 @@ type UseEventStoreProps = {
 const initialValues: UpdateEventFormInput = {
   _id: '',
   name: '',
-  date: [],
+  date: '',
   image: '',
   league: '',
   location: '',

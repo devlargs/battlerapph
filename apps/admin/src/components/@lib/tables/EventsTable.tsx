@@ -112,7 +112,7 @@ export function EventsTable() {
     {
       title: 'Date',
       accessor: 'date',
-      render: (row) => row.date.map((date) => dayjs(date).format(DATE_FORMAT)).join(', '),
+      render: (row) => dayjs(row.date).format(DATE_FORMAT),
     },
     {
       title: 'Image',

@@ -32,11 +32,18 @@ export type Battle = {
   _id: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
+  emcees: Array<Emcee>;
+  event: Event;
   image?: Maybe<Scalars['String']['output']>;
   image_blur_hash?: Maybe<Scalars['String']['output']>;
+  isPromo: Scalars['Boolean']['output'];
+  league?: Maybe<League>;
   name: Scalars['String']['output'];
+  type: BattleType;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
+  winners?: Maybe<Array<Emcee>>;
+  youtubeVideoUrls: Array<Scalars['String']['output']>;
 };
 
 export type BattleConnection = {
@@ -50,11 +57,35 @@ export type BattleEdge = {
   node: Battle;
 };
 
+export type BattleStats = {
+  __typename?: 'BattleStats';
+  losses: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
+  winRate: Scalars['Int']['output'];
+  wins: Scalars['Int']['output'];
+};
+
+/** The type of battle */
+export enum BattleType {
+  FiveVsFive = 'FIVE_VS_FIVE',
+  OneVsOne = 'ONE_VS_ONE',
+  RoyalRumble = 'ROYAL_RUMBLE',
+  ThreeVsThree = 'THREE_VS_THREE',
+  TwoVsTwo = 'TWO_VS_TWO',
+}
+
 export type CreateBattleInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
+  emcees: Array<Scalars['String']['input']>;
+  event: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  isPromo?: InputMaybe<Scalars['Boolean']['input']>;
+  league: Scalars['String']['input'];
   name: Scalars['String']['input'];
+  type: BattleType;
+  winners?: InputMaybe<Array<Scalars['String']['input']>>;
+  youtubeVideoUrls: Array<Scalars['String']['input']>;
 };
 
 export type CreateEmceeInput = {
@@ -72,7 +103,7 @@ export type CreateEmceeInput = {
 
 export type CreateEventInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
-  date: Array<Scalars['DateTime']['input']>;
+  date: Scalars['DateTime']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   league: Scalars['String']['input'];
@@ -144,12 +175,31 @@ export type EmceeEdge = {
   node: Emcee;
 };
 
+export type EmceeLeagueStats = {
+  __typename?: 'EmceeLeagueStats';
+  byType: TypeStats;
+  overall: BattleStats;
+};
+
+export type EmceeStats = {
+  __typename?: 'EmceeStats';
+  byLeague: Array<LeagueStats>;
+  byType: TypeStats;
+  overall: BattleStats;
+};
+
+export type EmceeTypeStats = {
+  __typename?: 'EmceeTypeStats';
+  byLeague: Array<LeagueStats>;
+  overall: BattleStats;
+};
+
 export type Event = {
   __typename?: 'Event';
   _id: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
-  date: Array<Scalars['DateTime']['output']>;
+  date: Scalars['DateTime']['output'];
   image?: Maybe<Scalars['String']['output']>;
   image_blur_hash?: Maybe<Scalars['String']['output']>;
   league?: Maybe<League>;
@@ -204,6 +254,21 @@ export type LeagueConnection = {
 export type LeagueEdge = {
   __typename?: 'LeagueEdge';
   node: League;
+};
+
+export type LeagueStats = {
+  __typename?: 'LeagueStats';
+  leagueId: Scalars['String']['output'];
+  leagueName: Scalars['String']['output'];
+  stats: LeagueTypeStats;
+};
+
+export type LeagueTypeStats = {
+  __typename?: 'LeagueTypeStats';
+  FIVE_VS_FIVE: BattleStats;
+  ONE_VS_ONE: BattleStats;
+  ROYAL_RUMBLE: BattleStats;
+  TWO_VS_TWO: BattleStats;
 };
 
 export type Location = {
@@ -357,6 +422,9 @@ export type Query = {
   battle: Battle;
   battles: BattleConnection;
   emcee: Emcee;
+  emceeLeagueStats: EmceeLeagueStats;
+  emceeStats: EmceeStats;
+  emceeTypeStats: EmceeTypeStats;
   emcees: EmceeConnection;
   event: Event;
   events: EventConnection;
@@ -378,6 +446,20 @@ export type QueryBattlesArgs = {
 
 export type QueryEmceeArgs = {
   _id: Scalars['String']['input'];
+};
+
+export type QueryEmceeLeagueStatsArgs = {
+  leagueId: Scalars['String']['input'];
+  participantId: Scalars['String']['input'];
+};
+
+export type QueryEmceeStatsArgs = {
+  participantId: Scalars['String']['input'];
+};
+
+export type QueryEmceeTypeStatsArgs = {
+  participantId: Scalars['String']['input'];
+  type: BattleType;
 };
 
 export type QueryEmceesArgs = {
@@ -416,11 +498,26 @@ export type QueryUsersArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
+export type TypeStats = {
+  __typename?: 'TypeStats';
+  FIVE_VS_FIVE: BattleStats;
+  ONE_VS_ONE: BattleStats;
+  ROYAL_RUMBLE: BattleStats;
+  TWO_VS_TWO: BattleStats;
+};
+
 export type UpdateBattleInput = {
+  emcees?: InputMaybe<Array<Scalars['String']['input']>>;
+  event?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  isPromo?: InputMaybe<Scalars['Boolean']['input']>;
+  league?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  type?: InputMaybe<BattleType>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
+  winners?: InputMaybe<Array<Scalars['String']['input']>>;
+  youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type UpdateEmceeInput = {
@@ -437,7 +534,7 @@ export type UpdateEmceeInput = {
 };
 
 export type UpdateEventInput = {
-  date?: InputMaybe<Array<Scalars['DateTime']['input']>>;
+  date?: InputMaybe<Scalars['DateTime']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   league?: InputMaybe<Scalars['String']['input']>;
@@ -700,7 +797,7 @@ export type GetAllEventsQuery = {
         _id: string;
         image?: string | null;
         name: string;
-        date: Array<any>;
+        date: any;
         league?: { __typename?: 'League'; name: string; _id: string } | null;
         location?: { __typename?: 'Location'; name: string; _id: string } | null;
       };
