@@ -57,7 +57,7 @@ export function LeagueFormDrawer() {
           options: { folder: 'league' },
         });
         input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
+        input.imageBlurHash = uploadResult.imageBlurHash;
       }
 
       const data = await createLeagueAsync({ input });
@@ -80,10 +80,10 @@ export function LeagueFormDrawer() {
           options: { folder: 'league' },
         });
         input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
+        input.imageBlurHash = uploadResult.imageBlurHash;
       } else if (!existingImage) {
         input.image = null;
-        input.image_blur_hash = null;
+        input.imageBlurHash = null;
       }
 
       const data = await updateLeagueAsync({

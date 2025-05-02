@@ -69,7 +69,7 @@ export function EmceeFormDrawer() {
           options: { folder: 'emcee' },
         });
         input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
+        input.imageBlurHash = uploadResult.imageBlurHash;
       }
 
       const data = await createEmceeAsync({ input });
@@ -92,10 +92,10 @@ export function EmceeFormDrawer() {
           options: { folder: 'emcee' },
         });
         input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
+        input.imageBlurHash = uploadResult.imageBlurHash;
       } else if (!existingImage) {
         input.image = null;
-        input.image_blur_hash = null;
+        input.imageBlurHash = null;
       }
 
       const data = await updateEmceeAsync({

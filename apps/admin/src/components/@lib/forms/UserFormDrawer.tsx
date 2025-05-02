@@ -69,7 +69,7 @@ export function UserFormDrawer() {
           options: { folder: 'user' },
         });
         input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
+        input.imageBlurHash = uploadResult.imageBlurHash;
       }
 
       const data = await createUserAsync({ input });
@@ -92,10 +92,10 @@ export function UserFormDrawer() {
           options: { folder: 'user' },
         });
         input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
+        input.imageBlurHash = uploadResult.imageBlurHash;
       } else if (!existingImage) {
         input.image = null;
-        input.image_blur_hash = null;
+        input.imageBlurHash = null;
       }
 
       const data = await updateUserAsync({
