@@ -72,7 +72,7 @@ export class Battle extends BaseSchema {
   updatedAt: MongooseSchema.Types.Date;
 
   @Field(() => [String])
-  @Prop()
+  @Prop({ required: true })
   youtubeVideoUrls: string[];
 
   @Field(() => String, { nullable: true })
