@@ -13,7 +13,9 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
+import { ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { BattleService } from '../battle/battle.service';
 import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
@@ -31,6 +33,7 @@ export class EmceeResolver {
   constructor(
     private readonly emceeService: EmceeService,
     private readonly fileUploadService: FileUploadService,
+    private readonly battleService: BattleService,
   ) {}
 
   @Query(() => Emcee)
@@ -64,6 +67,15 @@ export class EmceeResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
+      const battle = await this.battleService.list({
+        queryField: 'emcees',
+        searchText: `${_id}`,
+      });
+
+      if (battle.edges.length > 0) {
+        throw new ResourceInUseError('Emcee is associated with a battle');
+      }
+
       const emcee = await this.emceeService.getById(_id);
 
       if (emcee?.image) {
