@@ -19,6 +19,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor } from '@nestjs/platform-express';
 
+import { generateSlug } from 'largs-utils';
 import { extname } from 'path';
 import {
   FolderType,
@@ -74,6 +75,7 @@ export class FileUploadController {
     @UploadedFile() file: Express.Multer.File,
     @Headers('content-type') contentType: string,
     @Body('folder') folder: string,
+    @Body('filename') filename: string,
   ) {
     if (!contentType || !contentType.includes('multipart/form-data')) {
       throw new BadRequestException('Content-Type must be multipart/form-data');
@@ -92,11 +94,12 @@ export class FileUploadController {
         folder as FolderType,
       );
 
-      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+      const uniqueSuffix =
+        generateSlug(filename) + '-' + Math.round(Math.random() * 1e4);
       const ext = extname(file.originalname);
-      const filename = `${uniqueSuffix}&w=${imageData.width}&h=${imageData.height}${ext}`;
+      const s3FileName = `${uniqueSuffix}&w=${imageData.width}&h=${imageData.height}${ext}`;
 
-      const key = `${this.configService.get('ENVIRONMENT')}/${folder}/${filename}`;
+      const key = `${this.configService.get('ENVIRONMENT')}/${folder}/${s3FileName}`;
 
       await this.s3Client.send(
         new PutObjectCommand({
@@ -122,7 +125,7 @@ export class FileUploadController {
 
   @Delete(':folder/:filename')
   async deleteFile(
-    @Param('folder') folder: string,
+    @Param('folder') folder: FolderType,
     @Param('filename') filename: string,
   ) {
     if (!folder || !VALID_FOLDERS.includes(folder as FolderType)) {

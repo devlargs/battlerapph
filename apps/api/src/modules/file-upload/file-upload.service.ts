@@ -2,6 +2,7 @@ import { DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FileOperationError } from 'src/types/errors';
+import { FolderType } from 'src/utils/generateHashBlur';
 
 @Injectable()
 export class FileUploadService {
@@ -19,7 +20,7 @@ export class FileUploadService {
     this.bucket = this.configService.get('AWS_S3_BUCKET');
   }
 
-  async deleteFile(folder: string, filename: string) {
+  async deleteFile(folder: FolderType, filename: string) {
     const key = `${this.configService.get('ENVIRONMENT')}/${folder}/${filename}`;
 
     try {
