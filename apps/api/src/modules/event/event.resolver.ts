@@ -12,6 +12,11 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
+import {
+  FileOperationError,
+  ForbiddenError,
+  ResourceInUseError,
+} from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleService } from '../battle/battle.service';
 import { FileUploadService } from '../file-upload/file-upload.service';
@@ -67,6 +72,15 @@ export class EventResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
+      const battle = await this.battleService.list({
+        queryField: 'event',
+        searchText: `${_id}`,
+      });
+
+      if (battle.edges.length > 0) {
+        throw new ResourceInUseError('Event is associated with a battle');
+      }
+
       const event = await this.eventService.getById(_id);
 
       if (event?.image) {
@@ -76,14 +90,16 @@ export class EventResolver {
           try {
             await this.fileUploadService.deleteFile('event', filename);
           } catch (error) {
-            throw new Error(`Failed to delete image from S3: ${error.message}`);
+            throw new FileOperationError(
+              `Failed to delete image from S3: ${error.message}`,
+            );
           }
         }
       }
       const data = await this.eventService.delete(_id);
       return Boolean(data.deletedCount);
     }
-    throw new Error('You do not have permission to delete this event');
+    throw new ForbiddenError('You do not have permission to delete this event');
   }
 
   @UseGuards(GraphQLAuthGuard)
