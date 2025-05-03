@@ -11,6 +11,7 @@ export interface UploadResponse {
 
 export interface UploadFileOptions {
   folder: FolderType;
+  filename: string;
 }
 
 export const useFileUpload = () => {
@@ -26,6 +27,7 @@ export const useFileUpload = () => {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('folder', options.folder);
+      formData.append('filename', options.filename);
 
       const response = await fetch(import.meta.env.VITE_UPLOAD_API_URL, {
         method: 'POST',

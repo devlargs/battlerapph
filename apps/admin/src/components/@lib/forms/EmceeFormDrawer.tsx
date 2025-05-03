@@ -66,7 +66,7 @@ export function EmceeFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'emcee' },
+          options: { folder: 'emcee', filename: input.alias },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;
@@ -89,7 +89,7 @@ export function EmceeFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'emcee' },
+          options: { folder: 'emcee', filename: input.alias! },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;
