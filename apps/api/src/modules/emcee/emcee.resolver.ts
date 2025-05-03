@@ -13,7 +13,11 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { ResourceInUseError } from 'src/types/errors';
+import {
+  FileOperationError,
+  ForbiddenError,
+  ResourceInUseError,
+} from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleService } from '../battle/battle.service';
 import { FileUploadService } from '../file-upload/file-upload.service';
@@ -86,7 +90,9 @@ export class EmceeResolver {
           try {
             await this.fileUploadService.deleteFile('emcee', filename);
           } catch (error) {
-            throw new Error(`Failed to delete image from S3: ${error.message}`);
+            throw new FileOperationError(
+              `Failed to delete image from S3: ${error.message}`,
+            );
           }
         }
       }
@@ -95,7 +101,7 @@ export class EmceeResolver {
       return Boolean(data.deletedCount);
     }
 
-    throw new Error('You do not have permission to delete this emcee');
+    throw new ForbiddenError('You do not have permission to delete this emcee');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -118,7 +124,7 @@ export class EmceeResolver {
         try {
           await this.fileUploadService.deleteFile('emcee', filename);
         } catch (error) {
-          throw new Error(
+          throw new FileOperationError(
             `Failed to delete old image from S3: ${error.message}`,
           );
         }

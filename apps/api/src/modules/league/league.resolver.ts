@@ -13,6 +13,11 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
+import {
+  FileOperationError,
+  ForbiddenError,
+  ResourceInUseError,
+} from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
 import { FileUploadService } from '../file-upload/file-upload.service';
@@ -70,7 +75,7 @@ export class LeagueResolver {
         searchText: _id.toString(),
       });
       if (events.edges.length > 0) {
-        throw new Error(
+        throw new ResourceInUseError(
           'Cannot delete league as it is being referenced by one or more events',
         );
       }
@@ -83,7 +88,9 @@ export class LeagueResolver {
           try {
             await this.fileUploadService.deleteFile('league', filename);
           } catch (error) {
-            throw new Error(`Failed to delete image from S3: ${error.message}`);
+            throw new FileOperationError(
+              `Failed to delete image from S3: ${error.message}`,
+            );
           }
         }
       }
@@ -92,7 +99,9 @@ export class LeagueResolver {
       return Boolean(data.deletedCount);
     }
 
-    throw new Error('You do not have permission to delete this league');
+    throw new ForbiddenError(
+      'You do not have permission to delete this league',
+    );
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -115,7 +124,7 @@ export class LeagueResolver {
         try {
           await this.fileUploadService.deleteFile('league', filename);
         } catch (error) {
-          throw new Error(
+          throw new FileOperationError(
             `Failed to delete old image from S3: ${error.message}`,
           );
         }

@@ -12,6 +12,11 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
+import {
+  FileOperationError,
+  ForbiddenError,
+  ValidationError,
+} from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { FileUploadService } from '../file-upload/file-upload.service';
 import { CreateUserInput, UpdateUserInput } from './user.input';
@@ -64,7 +69,7 @@ export class UserResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (_id.toString() === ctx.req.user.id) {
-      throw new Error('You cannot delete your own account');
+      throw new ValidationError('You cannot delete your own account');
     }
 
     if (ctx.req.user.role === 'superadmin') {
@@ -78,7 +83,9 @@ export class UserResolver {
           try {
             await this.fileUploadService.deleteFile('user', filename);
           } catch (error) {
-            throw new Error(`Failed to delete image from S3: ${error.message}`);
+            throw new FileOperationError(
+              `Failed to delete image from S3: ${error.message}`,
+            );
           }
         }
       }
@@ -87,7 +94,7 @@ export class UserResolver {
       return Boolean(deletedCount);
     }
 
-    throw new Error('You do not have permission to delete this user');
+    throw new ForbiddenError('You do not have permission to delete this user');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -110,7 +117,7 @@ export class UserResolver {
         try {
           await this.fileUploadService.deleteFile('user', filename);
         } catch (error) {
-          throw new Error(
+          throw new FileOperationError(
             `Failed to delete old image from S3: ${error.message}`,
           );
         }

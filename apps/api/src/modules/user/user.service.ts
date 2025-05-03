@@ -4,7 +4,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 import { FilterInput } from 'src/types';
-import { isDocumentUnique } from 'src/utils/isDocumentUnique';
+import { ValidationError } from 'src/types/errors';
 import { paginateList } from 'src/utils/paginateList';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User, UserDocument } from './user.model';
@@ -18,29 +18,25 @@ export class UserService {
   ) {}
 
   async create(input: CreateUserInput) {
+    const existingUser = await this.userModel.findOne({
+      emailAddress: input.emailAddress,
+    });
+    if (existingUser) {
+      throw new ValidationError('Email address already exists');
+    }
+
+    if (input.password !== input.confirmPassword) {
+      throw new ValidationError('Password and confirm password do not match');
+    }
+
     const salt = parseInt(this.configService.get('BCRYPT_SALT_ROUNDS'));
+    const password = await bcrypt.hash(input.confirmPassword, salt);
 
-    const isUnique = await isDocumentUnique(
-      this.userModel,
-      input,
-      'emailAddress',
-    );
-
-    if (isUnique) {
-      throw new Error('Email address already exists');
-    }
-
-    if (input.confirmPassword !== input.password) {
-      throw new Error('Password and confirm password do not match');
-    } else {
-      const password = await bcrypt.hash(input.confirmPassword, salt);
-
-      const response = new this.userModel({
-        ...input,
-        password,
-      });
-      return response.save();
-    }
+    const response = new this.userModel({
+      ...input,
+      password,
+    });
+    return response.save();
   }
 
   getById(_id: MongooseSchema.Types.ObjectId) {

@@ -1,6 +1,7 @@
 import { DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { FileOperationError } from 'src/types/errors';
 
 @Injectable()
 export class FileUploadService {
@@ -34,7 +35,7 @@ export class FileUploadService {
         message: 'File deleted successfully',
       };
     } catch (error) {
-      throw new Error('Failed to delete file');
+      throw new FileOperationError('Failed to delete file');
     }
   }
 }

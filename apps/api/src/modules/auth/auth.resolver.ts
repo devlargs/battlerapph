@@ -1,4 +1,5 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { ValidationError } from 'src/types/errors';
 import { AuthResponse } from './auth.dto';
 import { LoginUserInput } from './auth.input';
 import { AuthService } from './auth.service';
@@ -14,7 +15,7 @@ export class AuthResolver {
       input.password,
     );
     if (!user) {
-      throw new Error('Invalid credentials');
+      throw new ValidationError('Invalid credentials');
     }
     return this.authService.login(user);
   }

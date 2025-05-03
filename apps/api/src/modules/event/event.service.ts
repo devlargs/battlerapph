@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
-
 import { FilterInput } from 'src/types';
+import { ResourceInUseError } from 'src/types/errors';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
 import { Battle } from '../battle/battle.model';
@@ -28,7 +28,7 @@ export class EventService {
   async delete(_id: MongooseSchema.Types.ObjectId) {
     const battleCount = await this.battleModel.countDocuments({ event: _id });
     if (battleCount > 0) {
-      throw new Error(
+      throw new ResourceInUseError(
         'Cannot delete event as it is referenced by one or more battles',
       );
     }

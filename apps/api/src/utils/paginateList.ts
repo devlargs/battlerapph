@@ -1,5 +1,6 @@
 import { Model } from 'mongoose';
 import { FilterInput } from 'src/types';
+import { ValidationError } from 'src/types/errors';
 
 export const paginateList = async <T>(
   filters: FilterInput,
@@ -25,7 +26,7 @@ export const paginateList = async <T>(
     (filters?.searchText && !filters?.queryField) ||
     (filters?.queryField && !filters?.searchText)
   ) {
-    throw new Error(
+    throw new ValidationError(
       'Both `searchText` and `queryField` must be provided together.',
     );
   }

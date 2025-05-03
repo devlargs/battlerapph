@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
+import { ValidationError } from 'src/types/errors';
 
 import { PREFIXES } from 'src/constants/prefixes';
 import { FilterInput } from 'src/types';
@@ -21,33 +22,37 @@ export class BattleService {
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
     if (!input.promo && (!input.winners || input.winners.length === 0)) {
-      throw new Error('Winners must be provided when promo is not true');
+      throw new ValidationError(
+        'Winners must be provided when promo is not true',
+      );
     }
 
     switch (input.type) {
       case BattleType.ONE_VS_ONE:
         if (input.emcees.length !== 2) {
-          throw new Error('ONE_VS_ONE battle must have exactly 2 emcees');
+          throw new ValidationError('1 on 1 battle must have exactly 2 emcees');
         }
         break;
       case BattleType.TWO_VS_TWO:
         if (input.emcees.length !== 4) {
-          throw new Error('TWO_VS_TWO battle must have exactly 4 emcees');
+          throw new ValidationError('2 on 2 battle must have exactly 4 emcees');
         }
         break;
       case BattleType.THREE_VS_THREE:
         if (input.emcees.length !== 6) {
-          throw new Error('THREE_VS_THREE battle must have exactly 6 emcees');
+          throw new ValidationError('3 on 3 battle must have exactly 6 emcees');
         }
         break;
       case BattleType.FIVE_VS_FIVE:
         if (input.emcees.length !== 10) {
-          throw new Error('FIVE_VS_FIVE battle must have exactly 10 emcees');
+          throw new ValidationError(
+            '5 on 5 battle must have exactly 10 emcees',
+          );
         }
         break;
       case BattleType.ROYAL_RUMBLE:
         if (input.emcees.length !== 5) {
-          throw new Error('ROYAL_RUMBLE battle must have exactly 5 emcees');
+          throw new ValidationError('Royal Rumble must have exactly 5 emcees');
         }
         break;
     }
@@ -56,29 +61,37 @@ export class BattleService {
       switch (input.type) {
         case BattleType.ONE_VS_ONE:
           if (input.winners.length !== 1) {
-            throw new Error('ONE_VS_ONE battle must have exactly 1 winner');
+            throw new ValidationError(
+              '1 on 1 battle must have exactly 1 winner',
+            );
           }
           break;
         case BattleType.TWO_VS_TWO:
           if (input.winners.length !== 2) {
-            throw new Error('TWO_VS_TWO battle must have exactly 2 winners');
+            throw new ValidationError(
+              '2 on 2 battle must have exactly 2 winners',
+            );
           }
           break;
         case BattleType.THREE_VS_THREE:
           if (input.winners.length !== 3) {
-            throw new Error(
-              'THREE_VS_THREE battle must have exactly 3 winners',
+            throw new ValidationError(
+              '3 on 3 battle must have exactly 3 winners',
             );
           }
           break;
         case BattleType.FIVE_VS_FIVE:
           if (input.winners.length !== 5) {
-            throw new Error('FIVE_VS_FIVE battle must have exactly 5 winners');
+            throw new ValidationError(
+              '5 on 5 battle must have exactly 5 winners',
+            );
           }
           break;
         case BattleType.ROYAL_RUMBLE:
           if (input.winners.length !== 1) {
-            throw new Error('ROYAL_RUMBLE battle must have exactly 1 winner');
+            throw new ValidationError(
+              'Royal Rumble must have exactly 1 winner',
+            );
           }
           break;
       }
@@ -87,7 +100,7 @@ export class BattleService {
         (winnerId) => !input.emcees.includes(winnerId),
       );
       if (invalidWinners.length > 0) {
-        throw new Error(
+        throw new ValidationError(
           `Invalid winners: ${invalidWinners.join(
             ', ',
           )}. All winners must be included in the emcees array`,
@@ -96,7 +109,7 @@ export class BattleService {
     }
 
     if (input.event && !input.event.startsWith(PREFIXES.event)) {
-      throw new Error(
+      throw new ValidationError(
         `Invalid event ID: ${input.event}. Event IDs must start with '${PREFIXES.event}'`,
       );
     }
@@ -106,14 +119,14 @@ export class BattleService {
         (emceeId) => !emceeId.startsWith(PREFIXES.emcee),
       );
       if (invalidEmcee) {
-        throw new Error(
+        throw new ValidationError(
           `Invalid emcee ID: ${invalidEmcee}. Emcee IDs must start with '${PREFIXES.emcee}'`,
         );
       }
     }
 
     if (input.league && !input.league.startsWith(PREFIXES.league)) {
-      throw new Error(
+      throw new ValidationError(
         `Invalid league ID: ${input.league}. League IDs must start with '${PREFIXES.league}'`,
       );
     }
