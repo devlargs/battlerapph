@@ -1,9 +1,11 @@
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, Input, Select, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Input, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { FileWithPath } from '@mantine/dropzone';
+import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
+import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
 import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
@@ -11,8 +13,6 @@ import {
   UpdateEventInput,
   useCreateEventMutation,
   useGetAllEventsQuery,
-  useGetAllLeaguesQuery,
-  useGetAllLocationsQuery,
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
 import { useFileUpload } from '@/hooks/useFileUpload';
@@ -34,21 +34,6 @@ export function EventFormDrawer() {
 
   const [files, setFiles] = useState<FileWithPath[]>([]);
   const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
-
-  const { data: leaguesData } = useGetAllLeaguesQuery();
-  const { data: locationsData } = useGetAllLocationsQuery();
-
-  const leagueOptions =
-    leaguesData?.leagues.edges.map((edge) => ({
-      value: edge.node._id,
-      label: edge.node.name,
-    })) || [];
-
-  const locationOptions =
-    locationsData?.locations.edges.map((edge) => ({
-      value: edge.node._id,
-      label: edge.node.name,
-    })) || [];
 
   useEffect(() => {
     if (updateEventFormValues?.image) {
@@ -199,15 +184,13 @@ export function EventFormDrawer() {
               onChange: ({ value }) => (!value ? 'League is required' : ''),
             }}
             children={(field) => (
-              <Select
-                label="League"
-                placeholder="Select a league"
-                data={leagueOptions}
+              <LeagueSelect
+                name={field.name}
+                required
+                error={field.state.meta.errors?.[0]}
                 value={field.state.value ?? ''}
                 onChange={(value) => field.handleChange(value ?? '')}
                 onBlur={field.handleBlur}
-                error={field.state.meta.errors?.[0]}
-                required
               />
             )}
           />
@@ -218,18 +201,13 @@ export function EventFormDrawer() {
               onChange: ({ value }) => (!value ? 'Location is required' : ''),
             }}
             children={(field) => (
-              <Select
-                label="Location"
-                placeholder="Select a location"
-                required
-                description=""
-                id={field.name}
+              <LocationSelect
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
                 onChange={(value) => field.handleChange(value ?? '')}
-                data={locationOptions}
                 error={field.state.meta.errors?.[0]}
+                required
               />
             )}
           />

@@ -1,0 +1,15 @@
+mutation createBattle($input: CreateBattleInput!) {
+  createBattle(input: $input) {
+    _id
+  }
+}
+
+mutation deleteBattle($id: String!) {
+  deleteBattle(id: $id)
+}
+
+mutation updateBattle($id: String!, $input: UpdateBattleInput!) {
+  updateBattle(id: $id, input: $input) {
+    _id
+  }
+}

@@ -57,7 +57,9 @@ export function PaginatedTable<T>({
           <Table.Thead>
             <Table.Tr>
               {columns.map((col) => (
-                <Table.Th key={col.accessor as string}>{col.title}</Table.Th>
+                <Table.Th key={col.accessor as string} style={{ whiteSpace: 'nowrap' }}>
+                  {col.title}
+                </Table.Th>
               ))}
             </Table.Tr>
           </Table.Thead>

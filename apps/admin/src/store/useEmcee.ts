@@ -45,5 +45,6 @@ export const useEmcee = create<UseEmceeStoreProps>((set) => {
         updateEmceeFormValues: initialValues,
       });
     },
+    selectedEmceeIds: [],
   };
 });
