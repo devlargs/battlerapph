@@ -67,6 +67,15 @@ export class EventResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
+      const battle = await this.battleService.list({
+        queryField: 'event',
+        searchText: `${_id}`,
+      });
+
+      if (battle.edges.length > 0) {
+        throw new Error('Event is associated with a battle');
+      }
+
       const event = await this.eventService.getById(_id);
 
       if (event?.image) {
