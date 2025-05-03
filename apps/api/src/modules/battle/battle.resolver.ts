@@ -97,7 +97,7 @@ export class BattleResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
-      const battle = await this.battleService.getById(_id);
+      const battle = await this.battleService.getById(_id, ['image']);
 
       if (battle?.image) {
         const imageUrl = battle.image;
@@ -129,6 +129,49 @@ export class BattleResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
+    const existingBattle = await this.battleService.getById(id, [
+      'image',
+      'youtubeVideoUrls',
+    ]);
+
+    if (input.youtubeVideoUrls && input.youtubeVideoUrls.length > 0) {
+      input.youtubeVideoUrls.forEach((url) => {
+        if (!url.startsWith('https://www.youtube.com/watch?v=')) {
+          throw new ValidationError('Invalid YouTube video URL');
+        }
+      });
+
+      const firstYoutubeVideo = input.youtubeVideoUrls[0];
+      const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
+      const thumbnail = getYoutubeThumbnail(youtubeVideoId);
+      const file = await getYoutubeThumbnailFile(thumbnail);
+
+      if (existingBattle?.image) {
+        const imageUrl = existingBattle.image;
+        const filename = imageUrl.split('/').pop();
+
+        if (filename) {
+          try {
+            await this.fileUploadService.deleteFile('battle', filename);
+          } catch (error) {
+            throw new FileOperationError(
+              `Failed to delete old image from S3: ${error.message}`,
+            );
+          }
+        }
+      }
+
+      const uploadResult = await this.fileUploadController.uploadFile(
+        file,
+        'multipart/form-data',
+        'battle',
+        input.name || existingBattle.name,
+      );
+
+      input.image = uploadResult.image;
+      input.imageBlurHash = uploadResult.imageBlurHash;
+    }
+
     return this.battleService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,

@@ -143,7 +143,11 @@ export class BattleService {
     return battle;
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId) {
+  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+    if (select) {
+      return this.battleModel.findById(_id).select(select).exec();
+    }
+
     return this.battleModel.findById(_id).exec();
   }
 
