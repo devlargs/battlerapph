@@ -13,6 +13,7 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
+import { ForbiddenError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { Emcee } from '../emcee/emcee.model';
 import { League } from '../league/league.model';
@@ -56,9 +57,15 @@ export class BattleResolver {
   @Mutation(() => Boolean)
   async deleteBattle(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Context() ctx: GraphQLContext,
   ) {
-    this.battleService.delete(_id);
-    return true;
+    if (ctx.req.user.role === 'superadmin') {
+      const data = await this.battleService.delete(_id);
+      return Boolean(data.deletedCount);
+    }
+    throw new ForbiddenError(
+      'You do not have permission to delete this battle',
+    );
   }
 
   @UseGuards(GraphQLAuthGuard)
