@@ -1,6 +1,6 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { generatePrefixedId } from 'largs-utils';
+import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
@@ -37,16 +37,9 @@ export class Event extends BaseSchema {
   })
   league: League;
 
-  @Field(() => [Date])
-  @Prop({
-    type: [Date],
-    required: true,
-    validate: {
-      validator: (value: MongooseSchema.Types.Date[]) => value.length > 0,
-      message: 'The date field must contain at least one date.',
-    },
-  })
-  date: MongooseSchema.Types.Date[];
+  @Field(() => Date)
+  @Prop()
+  date: MongooseSchema.Types.Date;
 
   @Field(() => String, { nullable: true })
   @Prop()
@@ -54,15 +47,24 @@ export class Event extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 
   @Field(() => Date)
   updatedAt: MongooseSchema.Types.Date;
+
+  @Field(() => String, { nullable: true })
+  @Prop({ unique: true })
+  slug: string;
 }
 
 export type EventDocument = Event & Document;
 
 export const EventSchema = SchemaFactory.createForClass(Event);
+
+EventSchema.pre('findOneAndUpdate', function (next) {
+  this.set('slug', generateSlug(this.get('name')));
+  next();
+});

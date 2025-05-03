@@ -110,7 +110,7 @@ export class FileUploadController {
 
       return {
         image: `https://${this.bucket}.s3.amazonaws.com/${key}`,
-        image_blur_hash: imageData.blurDataURL,
+        imageBlurHash: imageData.blurDataURL,
       };
     } catch (error) {
       if (error.name === 'NoSuchBucket') {

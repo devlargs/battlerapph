@@ -6,6 +6,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { join } from 'path';
 
 import { AuthModule } from './modules/auth/auth.module';
+import { BattleRecordModule } from './modules/battle-record/battle-record.module';
 import { BattleModule } from './modules/battle/battle.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
@@ -38,6 +39,7 @@ import { UserModule } from './modules/user/user.module';
     LeagueModule,
     LocationModule,
     UserModule,
+    BattleRecordModule,
   ],
   controllers: [],
   providers: [],

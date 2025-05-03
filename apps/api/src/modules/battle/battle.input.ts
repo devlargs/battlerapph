@@ -1,4 +1,5 @@
 import { Field, InputType } from '@nestjs/graphql';
+import { BattleType } from './battle.enum';
 
 @InputType()
 export class CreateBattleInput {
@@ -12,7 +13,28 @@ export class CreateBattleInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
+
+  @Field(() => BattleType)
+  type: BattleType;
+
+  @Field(() => Boolean, { nullable: true })
+  promo: boolean;
+
+  @Field(() => String)
+  league: string;
+
+  @Field(() => String)
+  event: string;
+
+  @Field(() => [String])
+  emcees: string[];
+
+  @Field(() => [String], { nullable: true })
+  winners: string[];
+
+  @Field(() => [String])
+  youtubeVideoUrls: string[];
 }
 
 @InputType()
@@ -27,5 +49,26 @@ export class UpdateBattleInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
+
+  @Field(() => BattleType, { nullable: true })
+  type: BattleType;
+
+  @Field(() => Boolean, { nullable: true })
+  promo: boolean;
+
+  @Field(() => String, { nullable: true })
+  league: string;
+
+  @Field(() => String, { nullable: true })
+  event: string;
+
+  @Field(() => [String], { nullable: true })
+  emcees: string[];
+
+  @Field(() => [String], { nullable: true })
+  winners: string[];
+
+  @Field(() => [String], { nullable: true })
+  youtubeVideoUrls: string[];
 }

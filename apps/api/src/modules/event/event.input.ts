@@ -12,8 +12,8 @@ export class CreateEventInput {
   @Field(() => String)
   league: string;
 
-  @Field(() => [Date])
-  date: [MongooseSchema.Types.Date];
+  @Field(() => Date)
+  date: MongooseSchema.Types.Date;
 
   @Field(() => String, { nullable: true })
   createdBy: string;
@@ -22,7 +22,7 @@ export class CreateEventInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 }
 
 @InputType()
@@ -36,8 +36,8 @@ export class UpdateEventInput {
   @Field(() => String, { nullable: true })
   league: string;
 
-  @Field(() => [Date], { nullable: true })
-  date: [MongooseSchema.Types.Date];
+  @Field(() => Date, { nullable: true })
+  date: MongooseSchema.Types.Date;
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
@@ -46,5 +46,5 @@ export class UpdateEventInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 }

@@ -5,7 +5,6 @@ export class CreateLocationInput {
   @Field(() => String)
   name: string;
 
-  // Optional
   @Field(() => Float)
   latitude: number;
 
@@ -19,7 +18,7 @@ export class CreateLocationInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   createdBy: string;
@@ -43,7 +42,7 @@ export class UpdateLocationInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
