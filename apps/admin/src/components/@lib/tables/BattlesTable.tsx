@@ -9,6 +9,7 @@ import {
   useGetBattlesQuery,
 } from '@/graphql/generated/types';
 import { UpdateBattleFormInput, useBattle } from '@/store/useBattle';
+import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
@@ -108,8 +109,8 @@ export function BattlesTable() {
       title: 'Type',
       accessor: 'type',
       render: (row) => (
-        <Badge size="xs" color="blue">
-          {row.type}
+        <Badge size="sm" bg={getBattleTypeColor(row.type)}>
+          {getBattleTypeLabel(row.type)}
         </Badge>
       ),
     },
@@ -137,7 +138,7 @@ export function BattlesTable() {
       ),
     },
     {
-      title: 'Winners',
+      title: 'Winner(s)',
       accessor: 'winners',
       render: (row) =>
         row.winners ? (
