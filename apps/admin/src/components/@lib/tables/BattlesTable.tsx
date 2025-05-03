@@ -108,7 +108,7 @@ export function BattlesTable() {
       title: 'Type',
       accessor: 'type',
       render: (row) => (
-        <Badge size="sm" color="blue">
+        <Badge size="xs" color="blue">
           {row.type}
         </Badge>
       ),

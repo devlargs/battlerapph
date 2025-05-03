@@ -49,6 +49,12 @@ export function BattleFormDrawer() {
   );
 
   useEffect(() => {
+    if (updateBattleFormValues?.emcees) {
+      setEmceeIds(updateBattleFormValues.emcees);
+    }
+  }, [updateBattleFormValues]);
+
+  useEffect(() => {
     if (updateBattleFormValues?.image) {
       setExistingImage(updateBattleFormValues.image);
     }
