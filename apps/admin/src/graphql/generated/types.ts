@@ -36,7 +36,6 @@ export type Battle = {
   event: Event;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  league?: Maybe<League>;
   name: Scalars['String']['output'];
   promo: Scalars['Boolean']['output'];
   slug?: Maybe<Scalars['String']['output']>;
@@ -81,7 +80,6 @@ export type CreateBattleInput = {
   event: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  league: Scalars['String']['input'];
   name: Scalars['String']['input'];
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type: BattleType;
@@ -516,7 +514,6 @@ export type UpdateBattleInput = {
   event?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  league?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type?: InputMaybe<BattleType>;
@@ -787,8 +784,12 @@ export type GetBattlesQuery = {
         type: BattleType;
         youtubeVideoUrls: Array<string>;
         emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
-        event: { __typename?: 'Event'; _id: string; name: string };
-        league?: { __typename?: 'League'; _id: string; name: string } | null;
+        event: {
+          __typename?: 'Event';
+          _id: string;
+          name: string;
+          league?: { __typename?: 'League'; _id: string; name: string } | null;
+        };
         winners?: Array<{ __typename?: 'Emcee'; _id: string; alias: string }> | null;
       };
     }>;
@@ -1473,13 +1474,13 @@ export const GetBattlesDocument = `
         event {
           _id
           name
+          league {
+            _id
+            name
+          }
         }
         image
         imageBlurHash
-        league {
-          _id
-          name
-        }
         promo
         type
         winners {
