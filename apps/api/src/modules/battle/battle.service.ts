@@ -174,4 +174,11 @@ export class BattleService {
       .countDocuments();
     return Boolean(isInBattle);
   }
+
+  isBattleInEvent(eventId: MongooseSchema.Types.ObjectId) {
+    const isInBattle = this.battleModel
+      .find({ event: eventId })
+      .countDocuments();
+    return Boolean(isInBattle);
+  }
 }

@@ -21,8 +21,11 @@ export class EventService {
     return createUniqueDocument(this.eventModel, input, 'name');
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId) {
-    return this.eventModel.findById(_id).exec();
+  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+    return this.eventModel
+      .findById(_id)
+      .select(select || '')
+      .exec();
   }
 
   async delete(_id: MongooseSchema.Types.ObjectId) {

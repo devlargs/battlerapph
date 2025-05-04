@@ -72,16 +72,13 @@ export class EventResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
-      const battle = await this.battleService.list({
-        queryField: 'event',
-        searchText: `${_id}`,
-      });
+      const isBattleInEvent = await this.battleService.isBattleInEvent(_id);
 
-      if (battle.edges.length > 0) {
+      if (isBattleInEvent) {
         throw new ResourceInUseError('Event is associated with a battle');
       }
 
-      const event = await this.eventService.getById(_id);
+      const event = await this.eventService.getById(_id, ['image']);
 
       if (event?.image) {
         const imageUrl = event.image;
@@ -98,8 +95,11 @@ export class EventResolver {
       }
       const data = await this.eventService.delete(_id);
       return Boolean(data.deletedCount);
+    } else {
+      throw new ForbiddenError(
+        'You do not have permission to delete this event',
+      );
     }
-    throw new ForbiddenError('You do not have permission to delete this event');
   }
 
   @UseGuards(GraphQLAuthGuard)
