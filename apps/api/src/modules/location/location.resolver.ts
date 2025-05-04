@@ -110,7 +110,7 @@ export class LocationResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentLocation = await this.locationService.getById(id);
+    const currentLocation = await this.locationService.getById(id, ['image']);
 
     if (
       currentLocation?.image &&

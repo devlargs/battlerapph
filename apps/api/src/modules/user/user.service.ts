@@ -39,8 +39,11 @@ export class UserService {
     return response.save();
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId) {
-    return this.userModel.findById(_id).exec();
+  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+    return this.userModel
+      .findById(_id)
+      .select(select || '')
+      .exec();
   }
 
   getByEmail(emailAddress: string) {

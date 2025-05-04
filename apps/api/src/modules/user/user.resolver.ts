@@ -73,7 +73,7 @@ export class UserResolver {
     }
 
     if (ctx.req.user.role === 'superadmin') {
-      const user = await this.userService.getById(_id);
+      const user = await this.userService.getById(_id, ['image']);
 
       if (user?.image) {
         const imageUrl = user.image;
@@ -104,7 +104,7 @@ export class UserResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentUser = await this.userService.getById(id);
+    const currentUser = await this.userService.getById(id, ['image']);
 
     if (
       currentUser?.image &&

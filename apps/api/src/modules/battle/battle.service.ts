@@ -160,17 +160,13 @@ export class BattleService {
     );
   }
 
-  async emceeHasBattle(emceeId: MongooseSchema.Types.ObjectId) {
-    const hasBattle = await this.battleModel
-      .find({ emcees: emceeId })
-      .countDocuments();
+  async emceeHasBattle(emcees: MongooseSchema.Types.ObjectId) {
+    const hasBattle = await this.battleModel.find({ emcees }).countDocuments();
     return Boolean(hasBattle);
   }
 
-  async eventHasBattle(eventId: MongooseSchema.Types.ObjectId) {
-    const isInBattle = await this.battleModel
-      .find({ event: eventId })
-      .countDocuments();
+  async eventHasBattle(event: MongooseSchema.Types.ObjectId) {
+    const isInBattle = await this.battleModel.find({ event }).countDocuments();
     return Boolean(isInBattle);
   }
 }

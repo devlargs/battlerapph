@@ -48,10 +48,13 @@ export class EventService {
     );
   }
 
-  async locationHasEvent(locationId: MongooseSchema.Types.ObjectId) {
-    const hasEvent = await this.eventModel.countDocuments({
-      location: locationId,
-    });
+  async locationHasEvent(location: MongooseSchema.Types.ObjectId) {
+    const hasEvent = await this.eventModel.countDocuments({ location });
+    return Boolean(hasEvent);
+  }
+
+  async leagueHasEvent(league: MongooseSchema.Types.ObjectId) {
+    const hasEvent = await this.eventModel.countDocuments({ league });
     return Boolean(hasEvent);
   }
 }
