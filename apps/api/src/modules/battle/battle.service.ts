@@ -144,11 +144,10 @@ export class BattleService {
   }
 
   getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
-    if (select) {
-      return this.battleModel.findById(_id).select(select).exec();
-    }
-
-    return this.battleModel.findById(_id).exec();
+    return this.battleModel
+      .findById(_id)
+      .select(select || '')
+      .exec();
   }
 
   delete(_id: MongooseSchema.Types.ObjectId) {
@@ -167,5 +166,12 @@ export class BattleService {
       { ...input },
       { new: true },
     );
+  }
+
+  isEmceeInBattle(emceeId: MongooseSchema.Types.ObjectId) {
+    const isInBattle = this.battleModel
+      .find({ emcees: emceeId })
+      .countDocuments();
+    return Boolean(isInBattle);
   }
 }

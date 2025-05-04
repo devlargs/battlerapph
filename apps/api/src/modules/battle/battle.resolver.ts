@@ -131,7 +131,7 @@ export class BattleResolver {
   ) {
     const existingBattle = await this.battleService.getById(id, [
       'image',
-      'youtubeVideoUrls',
+      'name',
     ]);
 
     if (input.youtubeVideoUrls && input.youtubeVideoUrls.length > 0) {

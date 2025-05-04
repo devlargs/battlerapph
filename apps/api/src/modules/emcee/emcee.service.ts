@@ -19,8 +19,11 @@ export class EmceeService {
     return createUniqueDocument(this.emceeModel, input, 'alias');
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId) {
-    return this.emceeModel.findById(_id).exec();
+  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+    return this.emceeModel
+      .findById(_id)
+      .select(select || '')
+      .exec();
   }
 
   delete(_id: MongooseSchema.Types.ObjectId) {

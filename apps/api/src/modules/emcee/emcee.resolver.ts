@@ -71,18 +71,15 @@ export class EmceeResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
-      const battle = await this.battleService.list({
-        queryField: 'emcees',
-        searchText: `${_id}`,
-      });
+      const isEmceeInBattle = this.battleService.isEmceeInBattle(_id);
 
-      if (battle.edges.length > 0) {
+      if (isEmceeInBattle) {
         throw new ResourceInUseError('Emcee is associated with a battle');
       }
 
-      const emcee = await this.emceeService.getById(_id);
+      const emcee = await this.emceeService.getById(_id, ['image']);
 
-      if (emcee?.image) {
+      if (emcee.image) {
         const imageUrl = emcee.image;
         const filename = imageUrl.split('/').pop();
 
@@ -99,9 +96,11 @@ export class EmceeResolver {
 
       const data = await this.emceeService.delete(_id);
       return Boolean(data.deletedCount);
+    } else {
+      throw new ForbiddenError(
+        'You do not have permission to delete this emcee',
+      );
     }
-
-    throw new ForbiddenError('You do not have permission to delete this emcee');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -111,7 +110,7 @@ export class EmceeResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentEmcee = await this.emceeService.getById(id);
+    const currentEmcee = await this.emceeService.getById(id, ['image']);
 
     if (
       currentEmcee?.image &&
