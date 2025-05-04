@@ -31,9 +31,7 @@ export class EventService {
   async delete(_id: MongooseSchema.Types.ObjectId) {
     const battleCount = await this.battleModel.countDocuments({ event: _id });
     if (battleCount > 0) {
-      throw new ResourceInUseError(
-        'Cannot delete event as it is referenced by one or more battles',
-      );
+      throw new ResourceInUseError('Event is associated with a battle');
     }
     return this.eventModel.deleteOne({ _id });
   }
@@ -48,5 +46,12 @@ export class EventService {
       { ...input },
       { new: true },
     );
+  }
+
+  async locationHasEvent(locationId: MongooseSchema.Types.ObjectId) {
+    const hasEvent = await this.eventModel.countDocuments({
+      location: locationId,
+    });
+    return Boolean(hasEvent);
   }
 }

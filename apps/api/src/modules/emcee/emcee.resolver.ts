@@ -71,9 +71,9 @@ export class EmceeResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
-      const isEmceeInBattle = this.battleService.isEmceeInBattle(_id);
+      const emceeHasBattle = await this.battleService.emceeHasBattle(_id);
 
-      if (isEmceeInBattle) {
+      if (emceeHasBattle) {
         throw new ResourceInUseError('Emcee is associated with a battle');
       }
 

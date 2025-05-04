@@ -7,7 +7,6 @@ import { PREFIXES } from 'src/constants/prefixes';
 import { FilterInput } from 'src/types';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
-import { BattleRecordService } from '../battle-record/battle-record.service';
 import { BattleType } from './battle.enum';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
@@ -17,7 +16,6 @@ import { BattleConnection } from './battle.resolver';
 export class BattleService {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
-    private battleRecordService: BattleRecordService,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -162,15 +160,15 @@ export class BattleService {
     );
   }
 
-  isEmceeInBattle(emceeId: MongooseSchema.Types.ObjectId) {
-    const isInBattle = this.battleModel
+  async emceeHasBattle(emceeId: MongooseSchema.Types.ObjectId) {
+    const hasBattle = await this.battleModel
       .find({ emcees: emceeId })
       .countDocuments();
-    return Boolean(isInBattle);
+    return Boolean(hasBattle);
   }
 
-  isBattleInEvent(eventId: MongooseSchema.Types.ObjectId) {
-    const isInBattle = this.battleModel
+  async eventHasBattle(eventId: MongooseSchema.Types.ObjectId) {
+    const isInBattle = await this.battleModel
       .find({ event: eventId })
       .countDocuments();
     return Boolean(isInBattle);

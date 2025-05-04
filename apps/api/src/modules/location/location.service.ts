@@ -18,8 +18,11 @@ export class LocationService {
     return createUniqueDocument(this.locationModel, input, 'name');
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId) {
-    return this.locationModel.findById(_id).exec();
+  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+    return this.locationModel
+      .findById(_id)
+      .select(select || '')
+      .exec();
   }
 
   delete(_id: MongooseSchema.Types.ObjectId) {

@@ -75,9 +75,7 @@ export class LeagueResolver {
         searchText: _id.toString(),
       });
       if (events.edges.length > 0) {
-        throw new ResourceInUseError(
-          'Cannot delete league as it is being referenced by one or more events',
-        );
+        throw new ResourceInUseError('League is associated with an event');
       }
 
       if (league?.image) {

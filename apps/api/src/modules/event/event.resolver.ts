@@ -72,9 +72,9 @@ export class EventResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
-      const isBattleInEvent = await this.battleService.isBattleInEvent(_id);
+      const eventHasBattle = await this.battleService.eventHasBattle(_id);
 
-      if (isBattleInEvent) {
+      if (eventHasBattle) {
         throw new ResourceInUseError('Event is associated with a battle');
       }
 
@@ -109,6 +109,22 @@ export class EventResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
+    const event = await this.eventService.getById(id, ['image']);
+
+    if (event?.image) {
+      const imageUrl = event.image;
+      const filename = imageUrl.split('/').pop();
+      if (filename) {
+        try {
+          await this.fileUploadService.deleteFile('event', filename);
+        } catch (error) {
+          throw new FileOperationError(
+            `Failed to delete image from S3: ${error.message}`,
+          );
+        }
+      }
+    }
+
     return this.eventService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,
