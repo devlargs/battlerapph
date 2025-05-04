@@ -24,7 +24,6 @@ import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { Emcee } from '../emcee/emcee.model';
 import { FileUploadController } from '../file-upload/file-upload.controller';
 import { FileUploadService } from '../file-upload/file-upload.service';
-import { League } from '../league/league.model';
 import { User } from '../user/user.model';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
@@ -200,12 +199,6 @@ export class BattleResolver {
   async winners(@Parent() battle: BattleDocument) {
     await battle.populate({ path: 'winners', model: Emcee.name });
     return battle.winners;
-  }
-
-  @ResolveField(() => League)
-  async league(@Parent() battle: BattleDocument) {
-    await battle.populate({ path: 'league', model: League.name });
-    return battle.league;
   }
 
   @ResolveField(() => Event)

@@ -124,12 +124,6 @@ export class BattleService {
         );
       }
     }
-
-    if (input.league && !input.league.startsWith(PREFIXES.league)) {
-      throw new ValidationError(
-        `Invalid league ID: ${input.league}. League IDs must start with '${PREFIXES.league}'`,
-      );
-    }
   }
 
   async create(input: CreateBattleInput) {

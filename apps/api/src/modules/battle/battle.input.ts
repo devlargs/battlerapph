@@ -22,9 +22,6 @@ export class CreateBattleInput {
   promo: boolean;
 
   @Field(() => String)
-  league: string;
-
-  @Field(() => String)
   event: string;
 
   @Field(() => [String])
@@ -56,9 +53,6 @@ export class UpdateBattleInput {
 
   @Field(() => Boolean, { nullable: true })
   promo: boolean;
-
-  @Field(() => String, { nullable: true })
-  league: string;
 
   @Field(() => String, { nullable: true })
   event: string;

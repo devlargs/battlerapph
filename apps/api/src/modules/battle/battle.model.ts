@@ -6,7 +6,6 @@ import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
-import { League } from '../league/league.model';
 import { BattleType } from './battle.enum';
 
 @ObjectType()
@@ -38,14 +37,6 @@ export class Battle extends BaseSchema {
   @Field(() => Boolean)
   @Prop({ type: Boolean, required: true, default: false })
   promo: boolean;
-
-  @Field(() => League, { nullable: true })
-  @Prop({
-    type: String,
-    ref: League.name,
-    required: true,
-  })
-  league: League;
 
   @Field(() => Event)
   @Prop({

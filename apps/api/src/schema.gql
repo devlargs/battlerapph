@@ -14,7 +14,6 @@ type Battle {
   event: Event!
   image: String
   imageBlurHash: String
-  league: League
   name: String!
   promo: Boolean!
   slug: String
@@ -56,7 +55,6 @@ input CreateBattleInput {
   event: String!
   image: String
   imageBlurHash: String
-  league: String!
   name: String!
   promo: Boolean
   type: BattleType!
@@ -332,7 +330,6 @@ input UpdateBattleInput {
   event: String
   image: String
   imageBlurHash: String
-  league: String
   name: String
   promo: Boolean
   type: BattleType
