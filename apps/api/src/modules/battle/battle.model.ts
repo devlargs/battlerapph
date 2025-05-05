@@ -69,6 +69,10 @@ export class Battle extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })
   slug: string;
+
+  @Field(() => [String], { nullable: true })
+  @Prop()
+  hashtags: string[];
 }
 
 export type BattleDocument = Battle & Document;

@@ -32,6 +32,9 @@ export class CreateBattleInput {
 
   @Field(() => [String])
   youtubeVideoUrls: string[];
+
+  @Field(() => [String], { nullable: true })
+  hashtags: string[];
 }
 
 @InputType()
@@ -65,4 +68,7 @@ export class UpdateBattleInput {
 
   @Field(() => [String], { nullable: true })
   youtubeVideoUrls: string[];
+
+  @Field(() => [String], { nullable: true })
+  hashtags: string[];
 }

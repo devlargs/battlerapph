@@ -12,6 +12,7 @@ type Battle {
   createdBy: User!
   emcees: [Emcee!]!
   event: Event!
+  hashtags: [String!]
   image: String
   imageBlurHash: String
   name: String!
@@ -53,6 +54,7 @@ input CreateBattleInput {
   createdBy: String
   emcees: [String!]!
   event: String!
+  hashtags: [String!]
   image: String
   imageBlurHash: String
   name: String!
@@ -332,6 +334,7 @@ type TypeStats {
 input UpdateBattleInput {
   emcees: [String!]
   event: String
+  hashtags: [String!]
   image: String
   imageBlurHash: String
   name: String
