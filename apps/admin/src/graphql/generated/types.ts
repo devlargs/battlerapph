@@ -34,6 +34,7 @@ export type Battle = {
   createdBy: User;
   emcees: Array<Emcee>;
   event: Event;
+  hashtags?: Maybe<Array<Scalars['String']['output']>>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
@@ -78,6 +79,7 @@ export type CreateBattleInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
   emcees: Array<Scalars['String']['input']>;
   event: Scalars['String']['input'];
+  hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
@@ -124,11 +126,13 @@ export type CreateLeagueInput = {
 export type CreateLocationInput = {
   address: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
+  email?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   latitude: Scalars['Float']['input'];
   longitude: Scalars['Float']['input'];
   name: Scalars['String']['input'];
+  phone?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateUserInput = {
@@ -279,11 +283,13 @@ export type Location = {
   address: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
+  email?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   latitude: Scalars['Float']['output'];
   longitude: Scalars['Float']['output'];
   name: Scalars['String']['output'];
+  phone?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
@@ -512,6 +518,7 @@ export type TypeStats = {
 export type UpdateBattleInput = {
   emcees?: InputMaybe<Array<Scalars['String']['input']>>;
   event?: InputMaybe<Scalars['String']['input']>;
+  hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -558,11 +565,13 @@ export type UpdateLeagueInput = {
 
 export type UpdateLocationInput = {
   address?: InputMaybe<Scalars['String']['input']>;
+  email?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   latitude?: InputMaybe<Scalars['Float']['input']>;
   longitude?: InputMaybe<Scalars['Float']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  phone?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
