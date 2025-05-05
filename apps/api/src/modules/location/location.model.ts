@@ -48,6 +48,14 @@ export class Location extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })
   slug: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop({ unique: true })
+  email: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop({ unique: true })
+  phone: string;
 }
 
 export type LocationDocument = Location & Document;

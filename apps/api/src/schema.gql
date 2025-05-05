@@ -99,11 +99,13 @@ input CreateLeagueInput {
 input CreateLocationInput {
   address: String!
   createdBy: String
+  email: String
   image: String
   imageBlurHash: String
   latitude: Float!
   longitude: Float!
   name: String!
+  phone: String
 }
 
 input CreateUserInput {
@@ -245,11 +247,13 @@ type Location {
   address: String!
   createdAt: DateTime!
   createdBy: User!
+  email: String
   image: String
   imageBlurHash: String
   latitude: Float!
   longitude: Float!
   name: String!
+  phone: String
   slug: String
   updatedAt: DateTime!
   updatedBy: User
@@ -374,11 +378,13 @@ input UpdateLeagueInput {
 
 input UpdateLocationInput {
   address: String
+  email: String
   image: String
   imageBlurHash: String
   latitude: Float
   longitude: Float
   name: String
+  phone: String
   updatedBy: String
 }
 
