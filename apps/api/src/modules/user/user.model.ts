@@ -27,11 +27,11 @@ export class User {
   @Prop({ required: true, unique: true, index: true })
   password: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   @Prop()
   firstName: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   @Prop()
   lastName: string;
 

@@ -114,10 +114,10 @@ input CreateUserInput {
   confirmPassword: String!
   createdBy: String
   emailAddress: String!
-  firstName: String
+  firstName: String!
   image: String
   imageBlurHash: String
-  lastName: String
+  lastName: String!
   password: String!
   role: String! = "user"
   username: String
@@ -407,10 +407,10 @@ type User {
   createdAt: DateTime!
   createdBy: User
   emailAddress: String!
-  firstName: String
+  firstName: String!
   image: String
   imageBlurHash: String
-  lastName: String
+  lastName: String!
   password: String!
   role: String!
   updatedAt: DateTime!

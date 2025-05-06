@@ -8,6 +8,8 @@ export type JwtPayload = {
   email: string;
   id: string;
   role: string;
+  username: string;
+  name: string;
 };
 
 @Injectable()
@@ -32,6 +34,8 @@ export class AuthService {
       email: user.emailAddress,
       id: user._id,
       role: user.role,
+      username: user.username,
+      name: `${user.firstName} ${user.lastName}`,
     };
 
     return {
