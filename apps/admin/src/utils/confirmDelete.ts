@@ -25,7 +25,7 @@ export const confirmDelete = ({ name, id, deleteMutation, queryKey }: ConfirmDel
     withCloseButton: false,
     innerProps: {
       loading: false,
-      description: `Are you sure you want to delete ${name}? This action is destructive and irreversible.`,
+      description: `Are you sure you want to delete this ${name}? This action is destructive and irreversible.`,
       onConfirm: async () => {
         modals.updateContextModal({
           modalId,
