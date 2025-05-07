@@ -5,11 +5,8 @@ import { FaMicrophoneAlt } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { MdLocationOn } from 'react-icons/md';
 import { PiUsersThreeFill } from 'react-icons/pi';
-import { TbLogout2 } from 'react-icons/tb';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
-import { modals } from '@mantine/modals';
-import { STORAGE } from '@/constants/storage';
 import { useSiteSettings } from '@/store/useSiteSettings';
 
 const data = [
@@ -20,7 +17,6 @@ const data = [
   { icon: GiCrossedSwords, label: 'Battles', href: '/admin/battles' },
   { icon: BsMusicNoteBeamed, label: 'Verses', href: '/admin/verses' },
   { icon: PiUsersThreeFill, label: 'Users', href: '/admin/users' },
-  { icon: TbLogout2, label: 'Logout', href: '/' },
 ];
 
 export function Navbar() {
@@ -52,23 +48,8 @@ export function Navbar() {
         transition: '0.25s ease-in-out',
       }}
       onClick={() => {
-        if (item.label === 'Logout') {
-          modals.openConfirmModal({
-            title: 'Confirm Logout',
-            centered: true,
-            children: <Box>Are you sure you want to logout?</Box>,
-            confirmProps: { color: 'red' },
-            labels: { confirm: 'Yes', cancel: 'No' },
-            onConfirm: () => {
-              localStorage.removeItem(STORAGE.accessToken);
-              navigate('/');
-            },
-            withCloseButton: false,
-          });
-        } else {
-          setActive(index);
-          navigate(item.href);
-        }
+        setActive(index);
+        navigate(item.href);
       }}
       variant="filled"
     />
