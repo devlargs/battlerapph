@@ -10,6 +10,7 @@ import {
   useMantineColorScheme,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { UserDropdown } from '@/components/UserDropdown/UserDropdown';
 import { useSiteSettings } from '@/store/useSiteSettings';
 import { Navbar } from '../NavBar/NavBar';
 
@@ -47,14 +48,18 @@ export function Layout() {
               {menuCollapsed ? <LuPanelLeftOpen size={20} /> : <LuPanelLeftClose size={20} />}
             </Box>
           </Flex>
-          <ActionIcon
-            variant="subtle"
-            color="blue"
-            aria-label="Settings"
-            onClick={() => setColorScheme(colorScheme === 'light' ? 'dark' : 'light')}
-          >
-            {colorScheme === 'light' ? <LuMoon /> : <LuSun />}
-          </ActionIcon>
+          <Flex gap={10} align="center">
+            <ActionIcon
+              variant="subtle"
+              color="blue"
+              aria-label="Settings"
+              onClick={() => setColorScheme(colorScheme === 'light' ? 'dark' : 'light')}
+            >
+              {colorScheme === 'light' ? <LuMoon /> : <LuSun />}
+            </ActionIcon>
+
+            <UserDropdown />
+          </Flex>
         </Flex>
       </AppShell.Header>
 

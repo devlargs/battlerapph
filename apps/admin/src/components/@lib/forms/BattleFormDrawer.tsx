@@ -21,7 +21,6 @@ import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { EmceeSelect } from '../select/EmceeSelect/EmceeSelect';
-import { LeagueSelect } from '../select/LeagueSelect/LeagueSelect';
 
 export function BattleFormDrawer() {
   const { mutateAsync: createBattleAsync, isPending: createBattleLoading } =
@@ -68,7 +67,6 @@ export function BattleFormDrawer() {
         name: '',
         type: BattleType.OneVsOne,
         event: '',
-        league: '',
         emcees: [],
         winners: [],
         youtubeVideoUrls: [],
@@ -79,7 +77,6 @@ export function BattleFormDrawer() {
       name: updateBattleFormValues?.name ?? '',
       type: updateBattleFormValues?.type ?? BattleType.OneVsOne,
       event: updateBattleFormValues?.event ?? '',
-      league: updateBattleFormValues?.league ?? '',
       emcees: updateBattleFormValues?.emcees ?? [],
       winners: updateBattleFormValues?.winners ?? [],
       youtubeVideoUrls: updateBattleFormValues?.youtubeVideoUrls ?? [],
@@ -92,7 +89,7 @@ export function BattleFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'battle' },
+          options: { folder: 'battle', filename: input.name },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;
@@ -115,7 +112,7 @@ export function BattleFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'battle' },
+          options: { folder: 'battle', filename: input.name! },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;
@@ -211,23 +208,6 @@ export function BattleFormDrawer() {
             }}
             children={(field) => (
               <EventSelect
-                name={field.name}
-                value={field.state.value ?? ''}
-                onChange={(value) => field.handleChange(value ?? '')}
-                onBlur={field.handleBlur}
-                required
-                error={field.state.meta.errors?.[0]}
-              />
-            )}
-          />
-
-          <form.Field
-            name="league"
-            validators={{
-              onChange: ({ value }) => (!value ? 'League is required' : ''),
-            }}
-            children={(field) => (
-              <LeagueSelect
                 name={field.name}
                 value={field.state.value ?? ''}
                 onChange={(value) => field.handleChange(value ?? '')}

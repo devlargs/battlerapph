@@ -65,7 +65,7 @@ export function EventFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'event' },
+          options: { folder: 'event', filename: input.name },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;
@@ -88,7 +88,7 @@ export function EventFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'event' },
+          options: { folder: 'event', filename: input.name! },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;

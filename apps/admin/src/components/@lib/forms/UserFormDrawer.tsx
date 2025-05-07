@@ -66,7 +66,7 @@ export function UserFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'user' },
+          options: { folder: 'user', filename: input.emailAddress },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;
@@ -89,7 +89,7 @@ export function UserFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'user' },
+          options: { folder: 'user', filename: input.emailAddress! },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;
@@ -199,6 +199,7 @@ export function UserFormDrawer() {
             name="firstName"
             children={(field) => (
               <TextInput
+                required
                 label="First Name"
                 description=""
                 id={field.name}
@@ -214,6 +215,7 @@ export function UserFormDrawer() {
             name="lastName"
             children={(field) => (
               <TextInput
+                required
                 label="Last Name"
                 description=""
                 id={field.name}
@@ -229,6 +231,7 @@ export function UserFormDrawer() {
             name="role"
             children={(field) => (
               <Select
+                required
                 label="Role"
                 description=""
                 id={field.name}

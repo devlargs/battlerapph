@@ -18,7 +18,6 @@ const initialValues: UpdateBattleFormInput = {
   _id: '',
   emcees: [],
   event: '',
-  league: '',
   promo: false,
   winners: [],
   youtubeVideoUrls: [],

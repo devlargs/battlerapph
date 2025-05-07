@@ -15,6 +15,8 @@ import {
 } from '@mantine/core';
 import { STORAGE } from '@/constants/storage';
 import { LoginUserInput, useLoginUserMutation } from '@/graphql/generated/types';
+import { useLoginStore } from '@/store/useLogin';
+import { DecodedToken } from '@/types/token';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
@@ -22,6 +24,7 @@ export function Auth() {
   const { mutateAsync, isPending } = useLoginUserMutation();
   const navigate = useNavigate();
   const [isAuthenticated, setIsAuthenticated] = useState(true);
+  const setCurrentUser = useLoginStore((state) => state.setCurrentUser);
 
   const loginUserInput: LoginUserInput = {
     emailAddress: '',
@@ -32,10 +35,15 @@ export function Auth() {
     const token = localStorage.getItem(STORAGE.accessToken);
     if (token) {
       try {
-        const decoded: { exp: number } = jwtDecode(token);
+        const decoded: DecodedToken = jwtDecode(token);
         const isExpired = decoded.exp * 1000 < Date.now();
 
         if (!isExpired) {
+          setCurrentUser({
+            name: decoded.name,
+            email: decoded.email,
+            role: decoded.role,
+          });
           navigate('/admin');
         } else {
           setIsAuthenticated(false);
@@ -55,7 +63,11 @@ export function Auth() {
         const data = await mutateAsync({
           input: value,
         });
-        localStorage.setItem(STORAGE.accessToken, data.loginUser.token);
+        const token = data.loginUser.token;
+        const { name, email, role } = jwtDecode<DecodedToken>(token);
+
+        setCurrentUser({ name, email, role });
+        localStorage.setItem(STORAGE.accessToken, token);
         showSuccessToast('Login Successful');
         navigate('/admin');
       } catch (error) {

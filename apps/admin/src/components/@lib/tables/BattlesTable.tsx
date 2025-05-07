@@ -89,7 +89,6 @@ export function BattlesTable() {
       name: battle.name,
       type: battle.type,
       event: battle.event._id,
-      league: battle.league?._id || '',
       emcees: battle.emcees.map((emcee) => emcee._id),
       winners: battle.winners?.map((winner) => winner._id) || [],
       promo: battle.promo,
@@ -122,7 +121,7 @@ export function BattlesTable() {
     {
       title: 'League',
       accessor: 'league',
-      render: (row) => row.league?.name || 'N/A',
+      render: (row) => row.event.league?.name || 'N/A',
     },
     {
       title: 'Emcees',

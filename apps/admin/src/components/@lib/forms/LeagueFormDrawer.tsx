@@ -54,7 +54,7 @@ export function LeagueFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'league' },
+          options: { folder: 'league', filename: input.name },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;
@@ -77,7 +77,7 @@ export function LeagueFormDrawer() {
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
-          options: { folder: 'league' },
+          options: { folder: 'league', filename: input.name! },
         });
         input.image = uploadResult.image;
         input.imageBlurHash = uploadResult.imageBlurHash;

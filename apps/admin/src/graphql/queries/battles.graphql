@@ -11,13 +11,13 @@ query getBattles($filterInput: FilterInput) {
         event {
           _id
           name
+          league {
+            _id
+            name
+          }
         }
         image
         imageBlurHash
-        league {
-          _id
-          name
-        }
         promo
         type
         winners {

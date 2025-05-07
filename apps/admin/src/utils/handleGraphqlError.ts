@@ -9,6 +9,7 @@ export function handleGraphQLError(error: unknown, fallbackMessage = 'Something 
     title,
     message: '',
     color: 'red',
+    position: 'top-right',
   });
 
   if (title === 'Unauthorized') {

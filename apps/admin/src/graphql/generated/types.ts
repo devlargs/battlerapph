@@ -34,9 +34,9 @@ export type Battle = {
   createdBy: User;
   emcees: Array<Emcee>;
   event: Event;
+  hashtags?: Maybe<Array<Scalars['String']['output']>>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  league?: Maybe<League>;
   name: Scalars['String']['output'];
   promo: Scalars['Boolean']['output'];
   slug?: Maybe<Scalars['String']['output']>;
@@ -79,9 +79,9 @@ export type CreateBattleInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
   emcees: Array<Scalars['String']['input']>;
   event: Scalars['String']['input'];
+  hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  league: Scalars['String']['input'];
   name: Scalars['String']['input'];
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type: BattleType;
@@ -126,21 +126,23 @@ export type CreateLeagueInput = {
 export type CreateLocationInput = {
   address: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
+  email?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   latitude: Scalars['Float']['input'];
   longitude: Scalars['Float']['input'];
   name: Scalars['String']['input'];
+  phone?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateUserInput = {
   confirmPassword: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
   emailAddress: Scalars['String']['input'];
-  firstName?: InputMaybe<Scalars['String']['input']>;
+  firstName: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  lastName?: InputMaybe<Scalars['String']['input']>;
+  lastName: Scalars['String']['input'];
   password: Scalars['String']['input'];
   role?: Scalars['String']['input'];
   username?: InputMaybe<Scalars['String']['input']>;
@@ -281,11 +283,13 @@ export type Location = {
   address: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
+  email?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   latitude: Scalars['Float']['output'];
   longitude: Scalars['Float']['output'];
   name: Scalars['String']['output'];
+  phone?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
@@ -514,9 +518,9 @@ export type TypeStats = {
 export type UpdateBattleInput = {
   emcees?: InputMaybe<Array<Scalars['String']['input']>>;
   event?: InputMaybe<Scalars['String']['input']>;
+  hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  league?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type?: InputMaybe<BattleType>;
@@ -561,11 +565,13 @@ export type UpdateLeagueInput = {
 
 export type UpdateLocationInput = {
   address?: InputMaybe<Scalars['String']['input']>;
+  email?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   latitude?: InputMaybe<Scalars['Float']['input']>;
   longitude?: InputMaybe<Scalars['Float']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  phone?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -586,10 +592,10 @@ export type User = {
   createdAt: Scalars['DateTime']['output'];
   createdBy?: Maybe<User>;
   emailAddress: Scalars['String']['output'];
-  firstName?: Maybe<Scalars['String']['output']>;
+  firstName: Scalars['String']['output'];
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  lastName?: Maybe<Scalars['String']['output']>;
+  lastName: Scalars['String']['output'];
   password: Scalars['String']['output'];
   role: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
@@ -787,8 +793,12 @@ export type GetBattlesQuery = {
         type: BattleType;
         youtubeVideoUrls: Array<string>;
         emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
-        event: { __typename?: 'Event'; _id: string; name: string };
-        league?: { __typename?: 'League'; _id: string; name: string } | null;
+        event: {
+          __typename?: 'Event';
+          _id: string;
+          name: string;
+          league?: { __typename?: 'League'; _id: string; name: string } | null;
+        };
         winners?: Array<{ __typename?: 'Emcee'; _id: string; alias: string }> | null;
       };
     }>;
@@ -954,8 +964,8 @@ export type GetAllUsersQuery = {
         __typename?: 'User';
         _id: string;
         username?: string | null;
-        lastName?: string | null;
-        firstName?: string | null;
+        lastName: string;
+        firstName: string;
         image?: string | null;
         role: string;
         emailAddress: string;
@@ -1473,13 +1483,13 @@ export const GetBattlesDocument = `
         event {
           _id
           name
+          league {
+            _id
+            name
+          }
         }
         image
         imageBlurHash
-        league {
-          _id
-          name
-        }
         promo
         type
         winners {
