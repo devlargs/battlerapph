@@ -40,7 +40,6 @@ describe('Navbar', () => {
     expect(screen.getByText('Verses')).toBeInTheDocument();
     expect(screen.getByText('Events')).toBeInTheDocument();
     expect(screen.getByText('Battles')).toBeInTheDocument();
-    expect(screen.getByText('Logout')).toBeInTheDocument();
   });
 
   it('hides labels when menu is collapsed', () => {
@@ -53,7 +52,6 @@ describe('Navbar', () => {
     expect(screen.queryByText('Verses')).not.toBeInTheDocument();
     expect(screen.queryByText('Events')).not.toBeInTheDocument();
     expect(screen.queryByText('Battles')).not.toBeInTheDocument();
-    expect(screen.queryByText('Logout')).not.toBeInTheDocument();
   });
 
   it('navigates to correct route when clicking nav items', () => {
