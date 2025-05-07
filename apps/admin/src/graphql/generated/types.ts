@@ -139,10 +139,10 @@ export type CreateUserInput = {
   confirmPassword: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
   emailAddress: Scalars['String']['input'];
-  firstName?: InputMaybe<Scalars['String']['input']>;
+  firstName: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  lastName?: InputMaybe<Scalars['String']['input']>;
+  lastName: Scalars['String']['input'];
   password: Scalars['String']['input'];
   role?: Scalars['String']['input'];
   username?: InputMaybe<Scalars['String']['input']>;
@@ -592,10 +592,10 @@ export type User = {
   createdAt: Scalars['DateTime']['output'];
   createdBy?: Maybe<User>;
   emailAddress: Scalars['String']['output'];
-  firstName?: Maybe<Scalars['String']['output']>;
+  firstName: Scalars['String']['output'];
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  lastName?: Maybe<Scalars['String']['output']>;
+  lastName: Scalars['String']['output'];
   password: Scalars['String']['output'];
   role: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
@@ -964,8 +964,8 @@ export type GetAllUsersQuery = {
         __typename?: 'User';
         _id: string;
         username?: string | null;
-        lastName?: string | null;
-        firstName?: string | null;
+        lastName: string;
+        firstName: string;
         image?: string | null;
         role: string;
         emailAddress: string;
