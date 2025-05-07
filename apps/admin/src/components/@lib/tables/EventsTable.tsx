@@ -1,7 +1,6 @@
 import dayjs from 'dayjs';
 import { useState } from 'react';
-import { Box, Button, Loader, Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
@@ -11,9 +10,7 @@ import {
   useGetAllEventsQuery,
 } from '@/graphql/generated/types';
 import { useEvent } from '@/store/useEvent';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
-import { showSuccessToast } from '@/utils/showSuccessToast';
+import { confirmDelete } from '@/utils/confirmDelete';
 
 type EventNode = NonNullable<NonNullable<GetAllEventsQuery['events']>['edges'][number]['node']>;
 
@@ -49,40 +46,10 @@ export function EventsTable() {
     }
   };
 
-  const { mutateAsync } = useDeleteEventMutation();
+  const { mutateAsync: deleteMutation } = useDeleteEventMutation();
 
   const events = data?.events ? data?.events.edges.map((q) => q.node) : [];
   const pageInfo = data?.events.pageInfo;
-
-  const openDeleteEventModal = (id: string) => {
-    modals.openConfirmModal({
-      title: 'Delete Event',
-      centered: true,
-      children: (
-        <Text size="sm">
-          Are you sure you want to delete this event? This action is destructive and irreversible.
-        </Text>
-      ),
-      labels: { confirm: 'Confirm', cancel: 'Discard' },
-      confirmProps: { color: 'red' },
-      closeOnConfirm: false,
-      onConfirm: async () => {
-        try {
-          const data = await mutateAsync({
-            id,
-          });
-
-          if (data.deleteEvent) {
-            queryClient.invalidateQueries({ queryKey });
-            showSuccessToast('Event deleted successfully');
-            modals.closeAll();
-          }
-        } catch (ex) {
-          handleGraphQLError(ex);
-        }
-      },
-    });
-  };
 
   const onUpdate = (event: EventNode) => {
     setOpenDrawer(true);
@@ -124,7 +91,11 @@ export function EventsTable() {
       accessor: 'actions',
       render: (row) => (
         <Box display="flex" style={{ gap: '0.5rem' }}>
-          <Button size="compact-xs" color="red" onClick={() => openDeleteEventModal(row._id)}>
+          <Button
+            size="compact-xs"
+            color="red"
+            onClick={() => confirmDelete({ name: 'Event', id: row._id, deleteMutation, queryKey })}
+          >
             Delete
           </Button>
           <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>

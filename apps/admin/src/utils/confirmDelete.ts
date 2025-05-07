@@ -1,0 +1,53 @@
+import { modals } from '@mantine/modals';
+import { Exact, FilterInput, InputMaybe } from '@/graphql/generated/types';
+import { handleGraphQLError } from './handleGraphqlError';
+import { queryClient } from './queryClient';
+import { showSuccessToast } from './showSuccessToast';
+
+interface ConfirmDeleteProps {
+  name: 'Emcee' | 'League' | 'Location' | 'User' | 'Event' | 'Battle';
+  id: string;
+  deleteMutation: any;
+  queryKey: (
+    | string
+    | Exact<{
+        filterInput?: InputMaybe<FilterInput>;
+      }>
+  )[];
+}
+
+export const confirmDelete = ({ name, id, deleteMutation, queryKey }: ConfirmDeleteProps) => {
+  const modalId = modals.openContextModal({
+    modal: 'confirmDeleteModal',
+    title: `Delete ${name} Confirmation`,
+    closeOnEscape: true,
+    closeOnClickOutside: true,
+    withCloseButton: false,
+    innerProps: {
+      loading: false,
+      description: `Are you sure you want to delete ${name}? This action is destructive and irreversible.`,
+      onConfirm: async () => {
+        modals.updateContextModal({
+          modalId,
+          closeOnEscape: false,
+          closeOnClickOutside: false,
+          innerProps: {
+            loading: true,
+          },
+        });
+
+        try {
+          const data = await deleteMutation({ id });
+          if (data[`delete${name}`]) {
+            queryClient.invalidateQueries({ queryKey });
+            showSuccessToast(`${name} deleted successfully`);
+          }
+        } catch (ex) {
+          handleGraphQLError(ex);
+        } finally {
+          modals.closeAll();
+        }
+      },
+    },
+  });
+};

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Loader, Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -9,9 +8,7 @@ import {
   useGetAllLeaguesQuery,
 } from '@/graphql/generated/types';
 import { UpdateLeagueFormInput, useLeague } from '@/store/useLeague';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
-import { showSuccessToast } from '@/utils/showSuccessToast';
+import { confirmDelete } from '@/utils/confirmDelete';
 
 type LeagueNode = NonNullable<NonNullable<GetAllLeaguesQuery['leagues']>['edges'][number]['node']>;
 
@@ -47,39 +44,10 @@ export function LeaguesTable() {
     }
   };
 
-  const { mutateAsync } = useDeleteLeagueMutation();
+  const { mutateAsync: deleteMutation } = useDeleteLeagueMutation();
 
   const leagues = data?.leagues ? data?.leagues.edges.map((q) => q.node) : [];
   const pageInfo = data?.leagues.pageInfo;
-
-  const openDeleteLeagueModal = (id: string) => {
-    modals.openConfirmModal({
-      title: 'Delete League',
-      centered: true,
-      children: (
-        <Text size="sm">
-          Are you sure you want to delete this league? This action is destructive and irreversible.
-        </Text>
-      ),
-      labels: { confirm: 'Confirm', cancel: 'Discard' },
-      confirmProps: { color: 'red' },
-      closeOnConfirm: false,
-      onConfirm: async () => {
-        try {
-          const data = await mutateAsync({
-            id,
-          });
-          if (data.deleteLeague) {
-            queryClient.invalidateQueries({ queryKey });
-            showSuccessToast('League deleted successfully');
-            modals.closeAll();
-          }
-        } catch (ex) {
-          handleGraphQLError(ex);
-        }
-      },
-    });
-  };
 
   const onUpdate = (league: UpdateLeagueFormInput) => {
     setOpenDrawer(true);
@@ -146,7 +114,11 @@ export function LeaguesTable() {
       accessor: 'actions',
       render: (row) => (
         <Box display="flex" style={{ gap: '0.5rem' }}>
-          <Button size="compact-xs" color="red" onClick={() => openDeleteLeagueModal(row._id)}>
+          <Button
+            size="compact-xs"
+            color="red"
+            onClick={() => confirmDelete({ name: 'League', id: row._id, deleteMutation, queryKey })}
+          >
             Delete
           </Button>
           <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>

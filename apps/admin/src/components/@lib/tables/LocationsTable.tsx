@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Box, Button, Loader, Text, Tooltip } from '@mantine/core';
-import { modals } from '@mantine/modals';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -9,9 +8,7 @@ import {
   useGetAllLocationsQuery,
 } from '@/graphql/generated/types';
 import { UpdateLocationFormInput, useLocation } from '@/store/useLocation';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
-import { showSuccessToast } from '@/utils/showSuccessToast';
+import { confirmDelete } from '@/utils/confirmDelete';
 
 type LocationNode = NonNullable<
   NonNullable<GetAllLocationsQuery['locations']>['edges'][number]['node']
@@ -49,41 +46,10 @@ export function LocationsTable() {
     }
   };
 
-  const { mutateAsync } = useDeleteLocationMutation();
+  const { mutateAsync: deleteMutation } = useDeleteLocationMutation();
 
   const locations = data?.locations ? data?.locations.edges.map((q) => q.node) : [];
   const pageInfo = data?.locations.pageInfo;
-
-  const openDeleteLocationModal = (id: string) => {
-    modals.openConfirmModal({
-      title: 'Delete Location',
-      centered: true,
-      children: (
-        <Text size="sm">
-          Are you sure you want to delete this location? This action is destructive and
-          irreversible.
-        </Text>
-      ),
-      labels: { confirm: 'Confirm', cancel: 'Discard' },
-      confirmProps: { color: 'red' },
-      closeOnConfirm: false,
-      onConfirm: async () => {
-        try {
-          const data = await mutateAsync({
-            id,
-          });
-
-          if (data.deleteLocation) {
-            queryClient.invalidateQueries({ queryKey });
-            showSuccessToast('Location deleted successfully');
-            modals.closeAll();
-          }
-        } catch (ex) {
-          handleGraphQLError(ex);
-        }
-      },
-    });
-  };
 
   const onUpdate = (loc: Omit<UpdateLocationFormInput, 'updatedBy'>) => {
     setOpenDrawer(true);
@@ -126,7 +92,13 @@ export function LocationsTable() {
       accessor: 'actions',
       render: (row) => (
         <Box display="flex" style={{ gap: '0.5rem' }}>
-          <Button size="compact-xs" color="red" onClick={() => openDeleteLocationModal(row._id)}>
+          <Button
+            size="compact-xs"
+            color="red"
+            onClick={() =>
+              confirmDelete({ name: 'Location', id: row._id, deleteMutation, queryKey })
+            }
+          >
             Delete
           </Button>
           <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>

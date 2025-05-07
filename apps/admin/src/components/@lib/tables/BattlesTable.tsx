@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Loader, Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -9,10 +8,8 @@ import {
   useGetBattlesQuery,
 } from '@/graphql/generated/types';
 import { UpdateBattleFormInput, useBattle } from '@/store/useBattle';
+import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
-import { showSuccessToast } from '@/utils/showSuccessToast';
 
 type BattleNode = NonNullable<NonNullable<GetBattlesQuery['battles']>['edges'][number]['node']>;
 
@@ -48,40 +45,10 @@ export function BattlesTable() {
     }
   };
 
-  const { mutateAsync } = useDeleteBattleMutation();
+  const { mutateAsync: deleteMutation } = useDeleteBattleMutation();
 
   const battles = data?.battles ? data?.battles.edges.map((q: { node: BattleNode }) => q.node) : [];
   const pageInfo = data?.battles.pageInfo;
-
-  const openDeleteBattleModal = (id: string) => {
-    modals.openConfirmModal({
-      title: 'Delete Battle',
-      centered: true,
-      children: (
-        <Text size="sm">
-          Are you sure you want to delete this battle? This action is destructive and irreversible.
-        </Text>
-      ),
-      labels: { confirm: 'Confirm', cancel: 'Discard' },
-      confirmProps: { color: 'red' },
-      closeOnConfirm: false,
-      onConfirm: async () => {
-        try {
-          const data = await mutateAsync({
-            id,
-          });
-
-          if (data.deleteBattle) {
-            queryClient.invalidateQueries({ queryKey });
-            showSuccessToast('Battle deleted successfully');
-            modals.closeAll();
-          }
-        } catch (ex) {
-          handleGraphQLError(ex);
-        }
-      },
-    });
-  };
 
   const onUpdate = (battle: BattleNode) => {
     const updateBattleFormInput: Omit<UpdateBattleFormInput, 'updatedBy'> = {
@@ -171,7 +138,11 @@ export function BattlesTable() {
       accessor: 'actions',
       render: (row) => (
         <Box display="flex" style={{ gap: '0.5rem' }}>
-          <Button size="compact-xs" color="red" onClick={() => openDeleteBattleModal(row._id)}>
+          <Button
+            size="compact-xs"
+            color="red"
+            onClick={() => confirmDelete({ name: 'Battle', id: row._id, deleteMutation, queryKey })}
+          >
             Delete
           </Button>
           <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
