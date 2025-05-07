@@ -63,7 +63,11 @@ export function Auth() {
         const data = await mutateAsync({
           input: value,
         });
-        localStorage.setItem(STORAGE.accessToken, data.loginUser.token);
+        const token = data.loginUser.token;
+        const { name, email, role } = jwtDecode<DecodedToken>(token);
+
+        setCurrentUser({ name, email, role });
+        localStorage.setItem(STORAGE.accessToken, token);
         showSuccessToast('Login Successful');
         navigate('/admin');
       } catch (error) {

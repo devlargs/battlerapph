@@ -8,6 +8,7 @@ import { getUserInitials } from '@/utils/getUserInitials';
 
 export const UserDropdown = () => {
   const currentUser = useLoginStore((state) => state.currentUser);
+  const setCurrentUser = useLoginStore((state) => state.setCurrentUser);
   const navigate = useNavigate();
 
   return (
@@ -33,6 +34,7 @@ export const UserDropdown = () => {
               labels: { confirm: 'Yes', cancel: 'No' },
               onConfirm: () => {
                 localStorage.removeItem(STORAGE.accessToken);
+                setCurrentUser(null);
                 navigate('/');
               },
               withCloseButton: false,
