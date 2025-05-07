@@ -50,6 +50,10 @@ enum BattleType {
   TWO_VS_TWO
 }
 
+type CollectionStats {
+  imagesCount: ImageCount!
+}
+
 input CreateBattleInput {
   createdBy: String
   emcees: [String!]!
@@ -128,6 +132,15 @@ A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date
 """
 scalar DateTime
 
+type DevStats {
+  battles: CollectionStats!
+  emcees: CollectionStats!
+  events: CollectionStats!
+  leagues: CollectionStats!
+  locations: CollectionStats!
+  users: CollectionStats!
+}
+
 type Emcee {
   _id: String!
   accolades: [String!]!
@@ -204,6 +217,12 @@ input FilterInput {
   last: Int
   queryField: String
   searchText: String
+}
+
+type ImageCount {
+  mongodb: Int!
+  s3: Int!
+  tally: Boolean!
 }
 
 type League {
@@ -309,6 +328,7 @@ type PageInfo {
 type Query {
   battle(_id: String!): Battle!
   battles(filters: FilterInput): BattleConnection!
+  devStats: DevStats!
   emcee(_id: String!): Emcee!
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
   emceeStats(participantId: String!): EmceeStats!
