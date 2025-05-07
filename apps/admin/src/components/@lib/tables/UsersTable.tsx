@@ -8,6 +8,7 @@ import {
   useDeleteUserMutation,
   useGetAllUsersQuery,
 } from '@/graphql/generated/types';
+import { useLoginStore } from '@/store/useLogin';
 import { UpdateUserFormInput, useUser } from '@/store/useUser';
 import { getRoleColor, Roles } from '@/utils/getRoleColor';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
@@ -23,6 +24,7 @@ export function UsersTable() {
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const currentUser = useLoginStore((e) => e.currentUser);
 
   const queryKey = useGetAllUsersQuery.getKey();
 
@@ -111,16 +113,22 @@ export function UsersTable() {
     {
       title: 'Actions',
       accessor: 'actions',
-      render: (row) => (
-        <Box display="flex" style={{ gap: '0.5rem' }}>
-          <Button size="compact-xs" color="red" onClick={() => openDeleteUserModal(row._id)}>
-            Delete
-          </Button>
-          <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
-            Update
-          </Button>
-        </Box>
-      ),
+      render: (row) => {
+        if (row.role === 'superadmin' && currentUser?.role !== 'superadmin') {
+          return null;
+        }
+
+        return (
+          <Box display="flex" style={{ gap: '0.5rem' }}>
+            <Button size="compact-xs" color="red" onClick={() => openDeleteUserModal(row._id)}>
+              Delete
+            </Button>
+            <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
+              Update
+            </Button>
+          </Box>
+        );
+      },
     },
   ];
 

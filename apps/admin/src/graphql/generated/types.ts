@@ -75,6 +75,11 @@ export enum BattleType {
   TwoVsTwo = 'TWO_VS_TWO',
 }
 
+export type CollectionStats = {
+  __typename?: 'CollectionStats';
+  imagesCount: ImageCount;
+};
+
 export type CreateBattleInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
   emcees: Array<Scalars['String']['input']>;
@@ -146,6 +151,16 @@ export type CreateUserInput = {
   password: Scalars['String']['input'];
   role?: Scalars['String']['input'];
   username?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type DevStats = {
+  __typename?: 'DevStats';
+  battles: CollectionStats;
+  emcees: CollectionStats;
+  events: CollectionStats;
+  leagues: CollectionStats;
+  locations: CollectionStats;
+  users: CollectionStats;
 };
 
 export type Emcee = {
@@ -232,6 +247,13 @@ export type FilterInput = {
   last?: InputMaybe<Scalars['Int']['input']>;
   queryField?: InputMaybe<Scalars['String']['input']>;
   searchText?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type ImageCount = {
+  __typename?: 'ImageCount';
+  mongodb: Scalars['Int']['output'];
+  s3: Scalars['Int']['output'];
+  tally: Scalars['Boolean']['output'];
 };
 
 export type League = {
@@ -430,6 +452,7 @@ export type Query = {
   __typename?: 'Query';
   battle: Battle;
   battles: BattleConnection;
+  devStats: DevStats;
   emcee: Emcee;
   emceeLeagueStats: EmceeLeagueStats;
   emceeStats: EmceeStats;
@@ -810,6 +833,39 @@ export type GetBattlesQuery = {
       hasPreviousPage: boolean;
       totalPages?: number | null;
       totalCount?: number | null;
+    };
+  };
+};
+
+export type GetDevStatsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetDevStatsQuery = {
+  __typename?: 'Query';
+  devStats: {
+    __typename?: 'DevStats';
+    emcees: {
+      __typename?: 'CollectionStats';
+      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
+    };
+    events: {
+      __typename?: 'CollectionStats';
+      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
+    };
+    locations: {
+      __typename?: 'CollectionStats';
+      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
+    };
+    users: {
+      __typename?: 'CollectionStats';
+      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
+    };
+    leagues: {
+      __typename?: 'CollectionStats';
+      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
+    };
+    battles: {
+      __typename?: 'CollectionStats';
+      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
     };
   };
 };
@@ -1526,6 +1582,74 @@ export const useGetBattlesQuery = <TData = GetBattlesQuery, TError = unknown>(
 
 useGetBattlesQuery.getKey = (variables?: GetBattlesQueryVariables) =>
   variables === undefined ? ['getBattles'] : ['getBattles', variables];
+
+export const GetDevStatsDocument = `
+    query getDevStats {
+  devStats {
+    emcees {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    events {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    locations {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    users {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    leagues {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    battles {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+  }
+}
+    `;
+
+export const useGetDevStatsQuery = <TData = GetDevStatsQuery, TError = unknown>(
+  variables?: GetDevStatsQueryVariables,
+  options?: Omit<UseQueryOptions<GetDevStatsQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetDevStatsQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetDevStatsQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getDevStats'] : ['getDevStats', variables],
+    queryFn: fetchGraphQL<GetDevStatsQuery, GetDevStatsQueryVariables>(
+      GetDevStatsDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetDevStatsQuery.getKey = (variables?: GetDevStatsQueryVariables) =>
+  variables === undefined ? ['getDevStats'] : ['getDevStats', variables];
 
 export const GetAllEmceesDocument = `
     query getAllEmcees($filterInput: FilterInput) {
