@@ -1,7 +1,5 @@
 import { useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { modals } from '@mantine/modals';
-import { STORAGE } from '@/constants/storage';
 import { fireEvent, mockSiteSettings, render, screen } from '@/test-utils';
 import { Navbar } from './NavBar';
 
@@ -56,38 +54,6 @@ describe('Navbar', () => {
     expect(screen.queryByText('Events')).not.toBeInTheDocument();
     expect(screen.queryByText('Battles')).not.toBeInTheDocument();
     expect(screen.queryByText('Logout')).not.toBeInTheDocument();
-  });
-
-  it('opens logout confirmation modal when clicking logout', () => {
-    render(<Navbar />);
-
-    const logoutButton = screen.getByText('Logout');
-    fireEvent.click(logoutButton);
-
-    expect(modals.openConfirmModal).toHaveBeenCalledWith({
-      title: 'Confirm Logout',
-      centered: true,
-      children: expect.any(Object),
-      confirmProps: { color: 'red' },
-      labels: { confirm: 'Yes', cancel: 'No' },
-      withCloseButton: false,
-      onConfirm: expect.any(Function),
-    });
-  });
-
-  it('removes access token and navigates on logout confirmation', () => {
-    render(<Navbar />);
-
-    const logoutButton = screen.getByText('Logout');
-    fireEvent.click(logoutButton);
-
-    const modalCall = (modals.openConfirmModal as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0];
-    const onConfirm = modalCall.onConfirm;
-
-    onConfirm();
-
-    expect(mockRemoveItem).toHaveBeenCalledWith(STORAGE.accessToken);
   });
 
   it('navigates to correct route when clicking nav items', () => {

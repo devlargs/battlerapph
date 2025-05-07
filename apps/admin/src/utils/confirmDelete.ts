@@ -7,7 +7,7 @@ import { showSuccessToast } from './showSuccessToast';
 interface ConfirmDeleteProps {
   name: 'Emcee' | 'League' | 'Location' | 'User' | 'Event' | 'Battle';
   id: string;
-  deleteMutation: any;
+  deleteMutation: any; // TODO - Typecheck this one better. The delete mutateAsync function
   queryKey: (
     | string
     | Exact<{
