@@ -6,7 +6,7 @@ import { CollectionStats, GetDevStatsQuery, useGetDevStatsQuery } from '@/graphq
 import { useLoginStore } from '@/store/useLogin';
 
 export function DevStats() {
-  const { data, isLoading } = useGetDevStatsQuery();
+  const { data, isLoading, isFetching } = useGetDevStatsQuery();
   const currentUser = useLoginStore((e) => e.currentUser);
   const navigate = useNavigate();
   const transformDevStatsToChartData = (devStats: NonNullable<GetDevStatsQuery['devStats']>) => {
@@ -29,7 +29,7 @@ export function DevStats() {
     }
   }, [currentUser]);
 
-  if (isLoading) {
+  if (isLoading || isFetching) {
     return <Loader />;
   }
 
@@ -43,8 +43,8 @@ export function DevStats() {
         data={data?.devStats ? transformDevStatsToChartData(data.devStats) : []}
         dataKey="name"
         series={[
-          { name: 'MongoDB', color: 'violet.6' },
-          { name: 'S3', color: 'blue.6' },
+          { name: 'MongoDB', color: 'blue.6' },
+          { name: 'S3', color: 'green.6' },
         ]}
         tickLine="y"
       />
