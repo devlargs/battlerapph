@@ -48,8 +48,6 @@ export class DevStatsService {
   private async getCollectionStats(
     collection: string,
   ): Promise<CollectionStats> {
-    console.log(collection.slice(0, -1));
-
     const [s3Count, mongoCount] = await Promise.all([
       this.s3Service.getImageCount(collection.slice(0, -1)),
       this.getMongoImageCount(collection),
