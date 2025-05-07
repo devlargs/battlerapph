@@ -3,13 +3,16 @@ import { BiCalendarEvent } from 'react-icons/bi';
 import { BsMusicNoteBeamed } from 'react-icons/bs';
 import { FaMicrophoneAlt } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
+import { ImStatsBars } from 'react-icons/im';
 import { MdLocationOn } from 'react-icons/md';
 import { PiUsersThreeFill } from 'react-icons/pi';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
+import { useLoginStore } from '@/store/useLogin';
 import { useSiteSettings } from '@/store/useSiteSettings';
 
 const data = [
+  { icon: ImStatsBars, label: 'Dev Stats', href: '/admin/dev-stats' },
   { icon: FaMicrophoneAlt, label: 'Emcees', href: '/admin' },
   { icon: GiLaurelCrown, label: 'Leagues', href: '/admin/leagues' },
   { icon: MdLocationOn, label: 'Locations', href: '/admin/locations' },
@@ -24,6 +27,7 @@ export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const menuCollapsed = useSiteSettings((e) => e.menuCollapsed);
+  const currentUser = useLoginStore((e) => e.currentUser);
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -38,22 +42,28 @@ export function Navbar() {
     }
   }, [location.pathname]);
 
-  const items = data.map((item, index) => (
-    <NavLink
-      key={`${item.label}-${index}`}
-      active={index === active}
-      label={!menuCollapsed ? item.label : ''}
-      leftSection={<item.icon size={16} />}
-      style={{
-        transition: '0.25s ease-in-out',
-      }}
-      onClick={() => {
-        setActive(index);
-        navigate(item.href);
-      }}
-      variant="filled"
-    />
-  ));
+  const items = data.map((item, index) => {
+    if (item.label === 'Dev Stats' && currentUser?.role !== 'superadmin') {
+      return null;
+    }
+
+    return (
+      <NavLink
+        key={`${item.label}-${index}`}
+        active={index === active}
+        label={!menuCollapsed ? item.label : ''}
+        leftSection={<item.icon size={16} />}
+        style={{
+          transition: '0.25s ease-in-out',
+        }}
+        onClick={() => {
+          setActive(index);
+          navigate(item.href);
+        }}
+        variant="filled"
+      />
+    );
+  });
 
   return <Box>{items}</Box>;
 }

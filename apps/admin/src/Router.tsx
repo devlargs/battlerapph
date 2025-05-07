@@ -3,6 +3,7 @@ import { AuthGuard } from './components/AuthGuard/AuthGuard';
 import { Layout } from './components/Layout/Layout';
 import { Auth } from './pages/Auth';
 import { Battles } from './pages/Battles';
+import { DevStats } from './pages/DevStats';
 import { Emcees } from './pages/Emcees';
 import { Events } from './pages/Events';
 import { Leagues } from './pages/Leagues';
@@ -26,7 +27,8 @@ export const router = createBrowserRouter([
       { path: '/admin/verses', element: <Verses /> },
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },
-      {path: '/admin/users', element: <Users />},
+      { path: '/admin/users', element: <Users /> },
+      { path: '/admin/dev-stats', element: <DevStats /> },
     ],
   },
   {
