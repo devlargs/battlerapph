@@ -47,7 +47,17 @@ export class UserService {
   }
 
   getByEmail(emailAddress: string) {
-    return this.userModel.findOne({ emailAddress }).exec();
+    return this.userModel
+      .findOne({ emailAddress })
+      .select([
+        'password',
+        'emailAddress',
+        'role',
+        'username',
+        'firstName',
+        'lastName',
+      ])
+      .exec();
   }
 
   delete(_id: MongooseSchema.Types.ObjectId) {
