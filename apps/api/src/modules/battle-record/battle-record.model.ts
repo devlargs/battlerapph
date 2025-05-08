@@ -3,12 +3,11 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
-import { BaseSchema } from 'src/types/base-schema.type';
 import { BattleType } from '../battle/battle.enum';
 
 @ObjectType()
 @Schema({ timestamps: true })
-export class BattleRecord extends BaseSchema {
+export class BattleRecord {
   @Field(() => String)
   @Prop({
     type: String,

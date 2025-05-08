@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { MongooseModule } from '@nestjs/mongoose';
+import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
 
 import { BattleRecordModule } from '../battle-record/battle-record.module';
 import { FileUploadController } from '../file-upload/file-upload.controller';
@@ -14,7 +14,16 @@ import { BattleService } from './battle.service';
     BattleRecordModule,
     FileUploadModule,
   ],
-  providers: [BattleService, BattleResolver, FileUploadController],
+  providers: [
+    BattleService,
+    BattleResolver,
+    FileUploadController,
+    {
+      provide: 'DATABASE_CONNECTION',
+      useFactory: (connection) => connection,
+      inject: [getConnectionToken()],
+    },
+  ],
   exports: [
     BattleService,
     MongooseModule.forFeature([{ name: Battle.name, schema: BattleSchema }]),

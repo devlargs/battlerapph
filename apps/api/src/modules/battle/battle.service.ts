@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Schema as MongooseSchema } from 'mongoose';
+import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
 import { ValidationError } from 'src/types/errors';
 
 import { PREFIXES } from 'src/constants/prefixes';
@@ -124,39 +124,48 @@ export class BattleService {
     }
   }
 
-  async create(input: CreateBattleInput) {
+  async create(input: CreateBattleInput, session?: ClientSession) {
     this.validateInput(input);
 
     const battle = await createUniqueDocument<
       BattleDocument,
       CreateBattleInput
-    >(this.battleModel, input, 'name');
+    >(this.battleModel, input, 'name', session);
 
     return battle;
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+  getById(
+    _id: MongooseSchema.Types.ObjectId,
+    select?: string[],
+    session?: ClientSession,
+  ) {
     return this.battleModel
       .findById(_id)
       .select(select || '')
+      .session(session)
       .exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId) {
-    return this.battleModel.deleteOne({ _id });
+  delete(_id: MongooseSchema.Types.ObjectId, session?: ClientSession) {
+    return this.battleModel.deleteOne({ _id }).session(session);
   }
 
   list(filters: FilterInput): Promise<BattleConnection> {
     return paginateList(filters, this.battleModel);
   }
 
-  update(input: UpdateBattleInput, _id: MongooseSchema.Types.ObjectId) {
+  update(
+    input: UpdateBattleInput,
+    _id: MongooseSchema.Types.ObjectId,
+    session?: ClientSession,
+  ) {
     this.validateInput(input);
 
     return this.battleModel.findOneAndUpdate(
       { _id },
       { ...input },
-      { new: true },
+      { new: true, session },
     );
   }
 

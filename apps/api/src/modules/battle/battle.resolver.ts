@@ -21,6 +21,8 @@ import {
 import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
 import { getYoutubeThumbnailFile } from 'src/utils/getYoutubeThumbnailFile';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
+import { BattleRecordService } from '../battle-record/battle-record.service';
 import { Emcee } from '../emcee/emcee.model';
 import { FileUploadController } from '../file-upload/file-upload.controller';
 import { FileUploadService } from '../file-upload/file-upload.service';
@@ -41,6 +43,7 @@ export class BattleResolver {
     private battleService: BattleService,
     private fileUploadController: FileUploadController,
     private fileUploadService: FileUploadService,
+    private battleRecordService: BattleRecordService,
   ) {}
 
   @Query(() => Battle)
@@ -74,19 +77,53 @@ export class BattleResolver {
     const thumbnail = getYoutubeThumbnail(youtubeVideoId);
     const file = await getYoutubeThumbnailFile(thumbnail);
 
-    const uploadResult = await this.fileUploadController.uploadFile(
-      file,
-      'multipart/form-data',
-      'battle',
-      input.name,
-    );
+    let uploadResult;
+    try {
+      uploadResult = await this.fileUploadController.uploadFile(
+        file,
+        'multipart/form-data',
+        'battle',
+        input.name,
+      );
+    } catch (error) {
+      throw new FileOperationError(
+        `Failed to upload battle thumbnail: ${error.message}`,
+      );
+    }
 
-    return this.battleService.create({
-      ...input,
-      createdBy: ctx.req.user.id,
-      image: uploadResult.image,
-      imageBlurHash: uploadResult.imageBlurHash,
-    });
+    try {
+      // TODO: In production, this should use MongoDB transactions
+      // Transactions require a MongoDB replica set or sharded cluster
+      const battle = await this.battleService.create({
+        ...input,
+        createdBy: ctx.req.user.id,
+        image: uploadResult.image,
+        imageBlurHash: uploadResult.imageBlurHash,
+      });
+
+      // Create battle records for each emcee
+      if (!input.promo && input.winners) {
+        const battleRecords: CreateBattleRecordInput[] = input.emcees.map(
+          (emceeId) => ({
+            participantId: emceeId,
+            battleId: battle._id.toString(),
+            leagueId: input.event,
+            battleType: input.type,
+            winner: input.winners.includes(emceeId),
+            promo: input.promo,
+          }),
+        );
+
+        await this.battleRecordService.createMany(battleRecords);
+      }
+
+      return battle;
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new ValidationError(`Failed to create battle: ${error.message}`);
+    }
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -95,10 +132,21 @@ export class BattleResolver {
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role === 'superadmin') {
-      const battle = await this.battleService.getById(_id, ['image']);
+    if (ctx.req.user.role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this battle',
+      );
+    }
 
-      if (battle?.image) {
+    try {
+      // TODO: In production, this should use MongoDB transactions
+      // Transactions require a MongoDB replica set or sharded cluster
+      const battle = await this.battleService.getById(_id, ['image']);
+      if (!battle) {
+        throw new ValidationError('Battle not found');
+      }
+
+      if (battle.image) {
         const imageUrl = battle.image;
         const filename = imageUrl.split('/').pop();
 
@@ -113,12 +161,24 @@ export class BattleResolver {
         }
       }
 
+      // Delete associated battle records
+      await this.battleRecordService.deleteByBattleId(_id.toString());
+
       const data = await this.battleService.delete(_id);
-      return Boolean(data.deletedCount);
+      if (!data.deletedCount) {
+        throw new ValidationError('Failed to delete battle');
+      }
+
+      return true;
+    } catch (error) {
+      if (
+        error instanceof ValidationError ||
+        error instanceof FileOperationError
+      ) {
+        throw error;
+      }
+      throw new ValidationError(`Failed to delete battle: ${error.message}`);
     }
-    throw new ForbiddenError(
-      'You do not have permission to delete this battle',
-    );
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -128,53 +188,114 @@ export class BattleResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const existingBattle = await this.battleService.getById(id, [
-      'image',
-      'name',
-    ]);
+    try {
+      // TODO: In production, this should use MongoDB transactions
+      // Transactions require a MongoDB replica set or sharded cluster
+      const existingBattle = await this.battleService.getById(id, [
+        'image',
+        'name',
+        'emcees',
+        'winners',
+        'type',
+        'promo',
+        'event',
+      ]);
 
-    if (input.youtubeVideoUrls && input.youtubeVideoUrls.length > 0) {
-      input.youtubeVideoUrls.forEach((url) => {
-        if (!url.startsWith('https://www.youtube.com/watch?v=')) {
-          throw new ValidationError('Invalid YouTube video URL');
-        }
-      });
-
-      const firstYoutubeVideo = input.youtubeVideoUrls[0];
-      const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
-      const thumbnail = getYoutubeThumbnail(youtubeVideoId);
-      const file = await getYoutubeThumbnailFile(thumbnail);
-
-      if (existingBattle?.image) {
-        const imageUrl = existingBattle.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.fileUploadService.deleteFile('battle', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete old image from S3: ${error.message}`,
-            );
-          }
-        }
+      if (!existingBattle) {
+        throw new ValidationError('Battle not found');
       }
 
-      const uploadResult = await this.fileUploadController.uploadFile(
-        file,
-        'multipart/form-data',
-        'battle',
-        input.name || existingBattle.name,
+      if (input.youtubeVideoUrls && input.youtubeVideoUrls.length > 0) {
+        input.youtubeVideoUrls.forEach((url) => {
+          if (!url.startsWith('https://www.youtube.com/watch?v=')) {
+            throw new ValidationError('Invalid YouTube video URL');
+          }
+        });
+
+        const firstYoutubeVideo = input.youtubeVideoUrls[0];
+        const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
+        const thumbnail = getYoutubeThumbnail(youtubeVideoId);
+        const file = await getYoutubeThumbnailFile(thumbnail);
+
+        if (existingBattle.image) {
+          const imageUrl = existingBattle.image;
+          const filename = imageUrl.split('/').pop();
+
+          if (filename) {
+            try {
+              await this.fileUploadService.deleteFile('battle', filename);
+            } catch (error) {
+              throw new FileOperationError(
+                `Failed to delete old image from S3: ${error.message}`,
+              );
+            }
+          }
+        }
+
+        let uploadResult;
+        try {
+          uploadResult = await this.fileUploadController.uploadFile(
+            file,
+            'multipart/form-data',
+            'battle',
+            input.name || existingBattle.name,
+          );
+        } catch (error) {
+          throw new FileOperationError(
+            `Failed to upload new battle thumbnail: ${error.message}`,
+          );
+        }
+
+        input.image = uploadResult.image;
+        input.imageBlurHash = uploadResult.imageBlurHash;
+      }
+
+      const updatedBattle = await this.battleService.update(
+        { ...input, updatedBy: ctx.req.user.id },
+        id,
       );
 
-      input.image = uploadResult.image;
-      input.imageBlurHash = uploadResult.imageBlurHash;
-    }
+      if (!updatedBattle) {
+        throw new ValidationError('Failed to update battle');
+      }
 
-    return this.battleService.update(
-      { ...input, updatedBy: ctx.req.user.id },
-      id,
-    );
+      // Update battle records if winners or emcees changed
+      if (
+        !input.promo &&
+        (input.winners || input.emcees) &&
+        (JSON.stringify(input.winners) !==
+          JSON.stringify(existingBattle.winners) ||
+          JSON.stringify(input.emcees) !==
+            JSON.stringify(existingBattle.emcees))
+      ) {
+        // Delete existing battle records
+        await this.battleRecordService.deleteByBattleId(id.toString());
+
+        // Create new battle records
+        const battleRecords: CreateBattleRecordInput[] = (
+          input.emcees || existingBattle.emcees
+        ).map((emceeId) => ({
+          participantId: emceeId,
+          battleId: id.toString(),
+          leagueId: input.event || existingBattle.event.toString(),
+          battleType: input.type || existingBattle.type,
+          winner: (input.winners || existingBattle.winners).includes(emceeId),
+          promo: input.promo || existingBattle.promo,
+        }));
+
+        await this.battleRecordService.createMany(battleRecords);
+      }
+
+      return updatedBattle;
+    } catch (error) {
+      if (
+        error instanceof ValidationError ||
+        error instanceof FileOperationError
+      ) {
+        throw error;
+      }
+      throw new ValidationError(`Failed to update battle: ${error.message}`);
+    }
   }
 
   @ResolveField(() => User)
