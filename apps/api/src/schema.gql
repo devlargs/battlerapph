@@ -127,6 +127,12 @@ input CreateUserInput {
   username: String
 }
 
+input CreateVerseInput {
+  battle: String!
+  createdBy: String
+  verse: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
@@ -302,12 +308,14 @@ type Mutation {
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
   createUser(input: CreateUserInput!): User!
+  createVerse(input: CreateVerseInput!): Verse!
   deleteBattle(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
+  deleteVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
@@ -315,6 +323,7 @@ type Mutation {
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
   updateUser(id: String!, input: UpdateUserInput!): User!
+  updateVerse(id: String!, input: UpdateVerseInput!): Verse!
 }
 
 type PageInfo {
@@ -343,6 +352,8 @@ type Query {
   locations(filters: FilterInput): LocationConnection!
   user(_id: String!): User!
   users(filters: FilterInput): UserConnection!
+  verse(_id: String!): Verse!
+  verses(filters: FilterInput): VerseConnection!
 }
 
 type TypeStats {
@@ -424,6 +435,11 @@ input UpdateUserInput {
   username: String
 }
 
+input UpdateVerseInput {
+  updatedBy: String
+  verse: String!
+}
+
 type User {
   _id: String!
   createdAt: DateTime!
@@ -447,4 +463,21 @@ type UserConnection {
 
 type UserEdge {
   node: User!
+}
+
+type Verse {
+  _id: String!
+  battle: Battle!
+  createdBy: User!
+  updatedBy: User
+  verse: String!
+}
+
+type VerseConnection {
+  edges: [VerseEdge!]!
+  pageInfo: PageInfo!
+}
+
+type VerseEdge {
+  node: Verse!
 }

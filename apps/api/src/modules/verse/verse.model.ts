@@ -1,0 +1,34 @@
+import { Field, ObjectType } from '@nestjs/graphql';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { generatePrefixedId } from 'largs-utils';
+import { Document } from 'mongoose';
+import { PREFIXES } from 'src/constants/prefixes';
+import { BaseSchema } from 'src/types/base-schema.type';
+import { Battle } from '../battle/battle.model';
+
+@ObjectType()
+@Schema({ timestamps: true })
+export class Verse extends BaseSchema {
+  @Field(() => String)
+  @Prop({
+    type: String,
+    default: () => generatePrefixedId(PREFIXES.verse),
+  })
+  _id: string;
+
+  @Field(() => Battle)
+  @Prop({
+    required: true,
+    type: String,
+    ref: Battle.name,
+  })
+  battle: Battle;
+
+  @Field(() => String)
+  @Prop({ required: true })
+  verse: string;
+}
+
+export type VerseDocument = Verse & Document;
+
+export const VerseSchema = SchemaFactory.createForClass(Verse);
