@@ -59,7 +59,7 @@ export class VerseResolver {
   async deleteVerse(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
-    const data = await this.verseService.delete(_id);
+    const data = await this.verseService.delete(_id.toString());
     return Boolean(data.deletedCount);
   }
 
