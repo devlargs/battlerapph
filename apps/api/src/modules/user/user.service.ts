@@ -39,12 +39,25 @@ export class UserService {
     return response.save();
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId) {
-    return this.userModel.findById(_id).exec();
+  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+    return this.userModel
+      .findById(_id)
+      .select(select || '')
+      .exec();
   }
 
   getByEmail(emailAddress: string) {
-    return this.userModel.findOne({ emailAddress }).exec();
+    return this.userModel
+      .findOne({ emailAddress })
+      .select([
+        'password',
+        'emailAddress',
+        'role',
+        'username',
+        'firstName',
+        'lastName',
+      ])
+      .exec();
   }
 
   delete(_id: MongooseSchema.Types.ObjectId) {

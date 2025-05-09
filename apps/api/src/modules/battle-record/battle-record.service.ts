@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { ClientSession, Model } from 'mongoose';
 import { BattleType } from '../battle/battle.enum';
 import { League, LeagueDocument } from '../league/league.model';
 import { CreateBattleRecordInput } from './battle-record.input';
@@ -22,8 +22,25 @@ export class BattleRecordService {
     private leagueModel: Model<LeagueDocument>,
   ) {}
 
-  async create(input: CreateBattleRecordInput): Promise<BattleRecord> {
-    return this.battleRecordModel.create(input);
+  async create(
+    input: CreateBattleRecordInput,
+    session?: ClientSession,
+  ): Promise<BattleRecord> {
+    return this.battleRecordModel.create([input], { session })[0];
+  }
+
+  async createMany(
+    inputs: CreateBattleRecordInput[],
+    session?: ClientSession,
+  ): Promise<BattleRecord[]> {
+    return this.battleRecordModel.create(inputs, { session, ordered: true });
+  }
+
+  async deleteByBattleId(
+    battleId: string,
+    session?: ClientSession,
+  ): Promise<void> {
+    await this.battleRecordModel.deleteMany({ battleId }).session(session);
   }
 
   async emceeStats(participantId: string): Promise<EmceeStats> {

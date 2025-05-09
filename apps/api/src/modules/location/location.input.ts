@@ -22,6 +22,12 @@ export class CreateLocationInput {
 
   @Field(() => String, { nullable: true })
   createdBy: string;
+
+  @Field(() => String, { nullable: true })
+  email: string;
+
+  @Field(() => String, { nullable: true })
+  phone: string;
 }
 
 @InputType()
@@ -46,4 +52,10 @@ export class UpdateLocationInput {
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
+
+  @Field(() => String, { nullable: true })
+  email: string;
+
+  @Field(() => String, { nullable: true })
+  phone: string;
 }

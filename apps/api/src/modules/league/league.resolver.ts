@@ -68,17 +68,13 @@ export class LeagueResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
-      const league = await this.leagueService.getById(_id);
+      const hasEvent = await this.eventService.leagueHasEvent(_id);
 
-      const events = await this.eventService.list({
-        queryField: 'league',
-        searchText: _id.toString(),
-      });
-      if (events.edges.length > 0) {
-        throw new ResourceInUseError(
-          'Cannot delete league as it is being referenced by one or more events',
-        );
+      if (hasEvent) {
+        throw new ResourceInUseError('League is associated with an event');
       }
+
+      const league = await this.leagueService.getById(_id);
 
       if (league?.image) {
         const imageUrl = league.image;

@@ -6,7 +6,6 @@ import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
-import { League } from '../league/league.model';
 import { BattleType } from './battle.enum';
 
 @ObjectType()
@@ -39,14 +38,6 @@ export class Battle extends BaseSchema {
   @Prop({ type: Boolean, required: true, default: false })
   promo: boolean;
 
-  @Field(() => League, { nullable: true })
-  @Prop({
-    type: String,
-    ref: League.name,
-    required: true,
-  })
-  league: League;
-
   @Field(() => Event)
   @Prop({
     type: String,
@@ -65,6 +56,13 @@ export class Battle extends BaseSchema {
   @Prop({ type: [{ type: String, ref: 'Emcee' }] })
   winners: Emcee[];
 
+  @Field(() => String, { nullable: true })
+  @Prop({
+    type: String,
+    ref: 'Verse',
+  })
+  verse: string;
+
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 
@@ -78,6 +76,10 @@ export class Battle extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })
   slug: string;
+
+  @Field(() => [String], { nullable: true })
+  @Prop()
+  hashtags: string[];
 }
 
 export type BattleDocument = Battle & Document;

@@ -8,12 +8,15 @@ import { join } from 'path';
 import { AuthModule } from './modules/auth/auth.module';
 import { BattleRecordModule } from './modules/battle-record/battle-record.module';
 import { BattleModule } from './modules/battle/battle.module';
+import { DevStatsModule } from './modules/dev-stats/dev-stats.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
 import { FileUploadModule } from './modules/file-upload/file-upload.module';
 import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
+import { S3Module } from './modules/s3/s3.module';
 import { UserModule } from './modules/user/user.module';
+import { VerseModule } from './modules/verse/verse.module';
 
 @Module({
   imports: [
@@ -33,13 +36,16 @@ import { UserModule } from './modules/user/user.module';
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI),
     AuthModule,
     BattleModule,
+    DevStatsModule,
     EmceeModule,
     EventModule,
     FileUploadModule,
     LeagueModule,
     LocationModule,
+    S3Module,
     UserModule,
     BattleRecordModule,
+    VerseModule,
   ],
   controllers: [],
   providers: [],

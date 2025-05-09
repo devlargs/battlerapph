@@ -71,16 +71,12 @@ export class LocationResolver {
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
-      const location = await this.locationService.getById(_id);
+      const location = await this.locationService.getById(_id, ['image']);
 
-      const events = await this.eventService.list({
-        queryField: 'location',
-        searchText: _id.toString(),
-      });
-      if (events.edges.length > 0) {
-        throw new ResourceInUseError(
-          'Cannot delete location as it is being referenced by one or more events',
-        );
+      const locationHasEvent = await this.eventService.locationHasEvent(_id);
+
+      if (locationHasEvent) {
+        throw new ResourceInUseError('Location is associated with an event');
       }
 
       if (location?.image) {
@@ -114,7 +110,7 @@ export class LocationResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentLocation = await this.locationService.getById(id);
+    const currentLocation = await this.locationService.getById(id, ['image']);
 
     if (
       currentLocation?.image &&

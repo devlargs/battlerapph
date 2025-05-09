@@ -1,4 +1,4 @@
-import { UseGuards } from '@nestjs/common';
+import { Inject, UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
@@ -9,7 +9,8 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { Schema as MongooseSchema } from 'mongoose';
+import { getConnectionToken } from '@nestjs/mongoose';
+import { Connection, Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import {
@@ -39,13 +40,14 @@ export class EventResolver {
     private eventService: EventService,
     private fileUploadService: FileUploadService,
     private battleService: BattleService,
+    @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
   @Query(() => Event)
   async event(
     @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
-    return this.eventService.getById(_id);
+    return this.eventService.getById(_id.toString());
   }
 
   @Query(() => EventConnection)
@@ -59,10 +61,26 @@ export class EventResolver {
     @Args('input') input: CreateEventInput,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.eventService.create({
-      ...input,
-      createdBy: ctx.req.user.id,
-    });
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    try {
+      const event = await this.eventService.create(
+        {
+          ...input,
+          createdBy: ctx.req.user.id,
+        },
+        session,
+      );
+
+      await session.commitTransaction();
+      return event;
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -71,17 +89,27 @@ export class EventResolver {
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role === 'superadmin') {
-      const battle = await this.battleService.list({
-        queryField: 'event',
-        searchText: `${_id}`,
-      });
+    if (ctx.req.user.role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this event',
+      );
+    }
 
-      if (battle.edges.length > 0) {
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    try {
+      const eventHasBattle = await this.battleService.eventHasBattle(_id);
+
+      if (eventHasBattle) {
         throw new ResourceInUseError('Event is associated with a battle');
       }
 
-      const event = await this.eventService.getById(_id);
+      const event = await this.eventService.getById(
+        _id.toString(),
+        ['image'],
+        session,
+      );
 
       if (event?.image) {
         const imageUrl = event.image;
@@ -96,10 +124,16 @@ export class EventResolver {
           }
         }
       }
-      const data = await this.eventService.delete(_id);
+
+      const data = await this.eventService.delete(_id, session);
+      await session.commitTransaction();
       return Boolean(data.deletedCount);
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
     }
-    throw new ForbiddenError('You do not have permission to delete this event');
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -109,10 +143,44 @@ export class EventResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.eventService.update(
-      { ...input, updatedBy: ctx.req.user.id },
-      id,
-    );
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    try {
+      const event = await this.eventService.getById(
+        id.toString(),
+        ['image'],
+        session,
+      );
+
+      if (event?.image) {
+        const imageUrl = event.image;
+        const filename = imageUrl.split('/').pop();
+        if (filename) {
+          try {
+            await this.fileUploadService.deleteFile('event', filename);
+          } catch (error) {
+            throw new FileOperationError(
+              `Failed to delete image from S3: ${error.message}`,
+            );
+          }
+        }
+      }
+
+      const updatedEvent = await this.eventService.update(
+        { ...input, updatedBy: ctx.req.user.id },
+        id,
+        session,
+      );
+
+      await session.commitTransaction();
+      return updatedEvent;
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
   }
 
   @ResolveField(() => Location)

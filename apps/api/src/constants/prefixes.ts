@@ -6,4 +6,5 @@ export const PREFIXES = {
   league: 'leg',
   location: 'loc',
   user: 'usr',
+  verse: 'vrs',
 };

@@ -12,15 +12,16 @@ type Battle {
   createdBy: User!
   emcees: [Emcee!]!
   event: Event!
+  hashtags: [String!]
   image: String
   imageBlurHash: String
-  league: League
   name: String!
   promo: Boolean!
   slug: String
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
+  verse: String
   winners: [Emcee!]
   youtubeVideoUrls: [String!]!
 }
@@ -37,7 +38,7 @@ type BattleEdge {
 type BattleStats {
   losses: Int!
   total: Int!
-  winRate: Int!
+  winRate: Float!
   wins: Int!
 }
 
@@ -50,16 +51,21 @@ enum BattleType {
   TWO_VS_TWO
 }
 
+type CollectionStats {
+  imagesCount: ImageCount!
+}
+
 input CreateBattleInput {
   createdBy: String
   emcees: [String!]!
   event: String!
+  hashtags: [String!]
   image: String
   imageBlurHash: String
-  league: String!
   name: String!
   promo: Boolean
   type: BattleType!
+  verse: String
   winners: [String!]
   youtubeVideoUrls: [String!]!
 }
@@ -101,30 +107,48 @@ input CreateLeagueInput {
 input CreateLocationInput {
   address: String!
   createdBy: String
+  email: String
   image: String
   imageBlurHash: String
   latitude: Float!
   longitude: Float!
   name: String!
+  phone: String
 }
 
 input CreateUserInput {
   confirmPassword: String!
   createdBy: String
   emailAddress: String!
-  firstName: String
+  firstName: String!
   image: String
   imageBlurHash: String
-  lastName: String
+  lastName: String!
   password: String!
   role: String! = "user"
   username: String
+}
+
+input CreateVerseInput {
+  _id: String!
+  battle: String!
+  createdBy: String
+  verse: String
 }
 
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+type DevStats {
+  battles: CollectionStats!
+  emcees: CollectionStats!
+  events: CollectionStats!
+  leagues: CollectionStats!
+  locations: CollectionStats!
+  users: CollectionStats!
+}
 
 type Emcee {
   _id: String!
@@ -204,6 +228,12 @@ input FilterInput {
   searchText: String
 }
 
+type ImageCount {
+  mongodb: Int!
+  s3: Int!
+  tally: Boolean!
+}
+
 type League {
   _id: String!
   createdAt: DateTime!
@@ -239,6 +269,7 @@ type LeagueTypeStats {
   FIVE_VS_FIVE: BattleStats!
   ONE_VS_ONE: BattleStats!
   ROYAL_RUMBLE: BattleStats!
+  THREE_VS_THREE: BattleStats!
   TWO_VS_TWO: BattleStats!
 }
 
@@ -247,11 +278,13 @@ type Location {
   address: String!
   createdAt: DateTime!
   createdBy: User!
+  email: String
   image: String
   imageBlurHash: String
   latitude: Float!
   longitude: Float!
   name: String!
+  phone: String
   slug: String
   updatedAt: DateTime!
   updatedBy: User
@@ -278,12 +311,14 @@ type Mutation {
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
   createUser(input: CreateUserInput!): User!
+  createVerse(input: CreateVerseInput!): Verse!
   deleteBattle(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
+  deleteVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
@@ -291,6 +326,7 @@ type Mutation {
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
   updateUser(id: String!, input: UpdateUserInput!): User!
+  updateVerse(id: String!, input: UpdateVerseInput!): Verse!
 }
 
 type PageInfo {
@@ -305,6 +341,7 @@ type PageInfo {
 type Query {
   battle(_id: String!): Battle!
   battles(filters: FilterInput): BattleConnection!
+  devStats: DevStats!
   emcee(_id: String!): Emcee!
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
   emceeStats(participantId: String!): EmceeStats!
@@ -318,21 +355,24 @@ type Query {
   locations(filters: FilterInput): LocationConnection!
   user(_id: String!): User!
   users(filters: FilterInput): UserConnection!
+  verse(_id: String!): Verse!
+  verses(filters: FilterInput): VerseConnection!
 }
 
 type TypeStats {
   FIVE_VS_FIVE: BattleStats!
   ONE_VS_ONE: BattleStats!
   ROYAL_RUMBLE: BattleStats!
+  THREE_VS_THREE: BattleStats!
   TWO_VS_TWO: BattleStats!
 }
 
 input UpdateBattleInput {
   emcees: [String!]
   event: String
+  hashtags: [String!]
   image: String
   imageBlurHash: String
-  league: String
   name: String
   promo: Boolean
   type: BattleType
@@ -377,11 +417,13 @@ input UpdateLeagueInput {
 
 input UpdateLocationInput {
   address: String
+  email: String
   image: String
   imageBlurHash: String
   latitude: Float
   longitude: Float
   name: String
+  phone: String
   updatedBy: String
 }
 
@@ -396,15 +438,20 @@ input UpdateUserInput {
   username: String
 }
 
+input UpdateVerseInput {
+  updatedBy: String
+  verse: String!
+}
+
 type User {
   _id: String!
   createdAt: DateTime!
   createdBy: User
   emailAddress: String!
-  firstName: String
+  firstName: String!
   image: String
   imageBlurHash: String
-  lastName: String
+  lastName: String!
   password: String!
   role: String!
   updatedAt: DateTime!
@@ -419,4 +466,21 @@ type UserConnection {
 
 type UserEdge {
   node: User!
+}
+
+type Verse {
+  _id: String!
+  battle: Battle!
+  createdBy: User!
+  updatedBy: User
+  verse: String
+}
+
+type VerseConnection {
+  edges: [VerseEdge!]!
+  pageInfo: PageInfo!
+}
+
+type VerseEdge {
+  node: Verse!
 }

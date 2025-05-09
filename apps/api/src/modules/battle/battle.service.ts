@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Schema as MongooseSchema } from 'mongoose';
+import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
 import { ValidationError } from 'src/types/errors';
 
 import { PREFIXES } from 'src/constants/prefixes';
 import { FilterInput } from 'src/types';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
-import { BattleRecordService } from '../battle-record/battle-record.service';
 import { BattleType } from './battle.enum';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
@@ -17,7 +16,6 @@ import { BattleConnection } from './battle.resolver';
 export class BattleService {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
-    private battleRecordService: BattleRecordService,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -124,44 +122,70 @@ export class BattleService {
         );
       }
     }
-
-    if (input.league && !input.league.startsWith(PREFIXES.league)) {
-      throw new ValidationError(
-        `Invalid league ID: ${input.league}. League IDs must start with '${PREFIXES.league}'`,
-      );
-    }
   }
 
-  async create(input: CreateBattleInput) {
+  async create(input: CreateBattleInput, session?: ClientSession) {
     this.validateInput(input);
 
     const battle = await createUniqueDocument<
       BattleDocument,
       CreateBattleInput
-    >(this.battleModel, input, 'name');
+    >(this.battleModel, input, 'name', session);
 
     return battle;
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId) {
-    return this.battleModel.findById(_id).exec();
+  getById(
+    _id: MongooseSchema.Types.ObjectId,
+    select?: string[],
+    session?: ClientSession,
+  ) {
+    return this.battleModel
+      .findById(_id)
+      .select(select || '')
+      .session(session)
+      .exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId) {
-    return this.battleModel.deleteOne({ _id });
+  delete(_id: MongooseSchema.Types.ObjectId, session?: ClientSession) {
+    return this.battleModel.deleteOne({ _id }).session(session);
   }
 
   list(filters: FilterInput): Promise<BattleConnection> {
     return paginateList(filters, this.battleModel);
   }
 
-  update(input: UpdateBattleInput, _id: MongooseSchema.Types.ObjectId) {
+  update(
+    input: UpdateBattleInput,
+    _id: MongooseSchema.Types.ObjectId,
+    session?: ClientSession,
+  ) {
     this.validateInput(input);
 
     return this.battleModel.findOneAndUpdate(
       { _id },
       { ...input },
-      { new: true },
+      { new: true, session },
     );
+  }
+
+  updateVerse(
+    verse: string,
+    _id: MongooseSchema.Types.ObjectId,
+    session?: ClientSession,
+  ) {
+    return this.battleModel
+      .findOneAndUpdate({ _id }, { verse }, { new: true, session })
+      .exec();
+  }
+
+  async emceeHasBattle(emcees: MongooseSchema.Types.ObjectId) {
+    const hasBattle = await this.battleModel.find({ emcees }).countDocuments();
+    return Boolean(hasBattle);
+  }
+
+  async eventHasBattle(event: MongooseSchema.Types.ObjectId) {
+    const isInBattle = await this.battleModel.find({ event }).countDocuments();
+    return Boolean(isInBattle);
   }
 }

@@ -11,10 +11,10 @@ export class CreateUserInput {
   @Field(() => String)
   confirmPassword: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   firstName: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   lastName: string;
 
   @Field(() => String, { nullable: true })
