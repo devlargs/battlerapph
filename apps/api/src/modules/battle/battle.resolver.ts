@@ -179,7 +179,11 @@ export class BattleResolver {
     session.startTransaction();
 
     try {
-      const battle = await this.battleService.getById(_id, ['image'], session);
+      const battle = await this.battleService.getById(
+        _id,
+        ['image', 'verse'],
+        session,
+      );
       if (!battle) {
         throw new ValidationError('Battle not found');
       }
@@ -197,6 +201,11 @@ export class BattleResolver {
             );
           }
         }
+      }
+
+      // Delete associated verse
+      if (battle.verse) {
+        await this.verseService.delete(battle.verse, session);
       }
 
       // Delete associated battle records
