@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Loader, Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -10,10 +9,8 @@ import {
 } from '@/graphql/generated/types';
 import { useLoginStore } from '@/store/useLogin';
 import { UpdateUserFormInput, useUser } from '@/store/useUser';
+import { confirmDelete } from '@/utils/confirmDelete';
 import { getRoleColor, Roles } from '@/utils/getRoleColor';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
-import { showSuccessToast } from '@/utils/showSuccessToast';
 
 type UserNode = NonNullable<NonNullable<GetAllUsersQuery['users']>['edges'][number]['node']>;
 
@@ -50,40 +47,10 @@ export function UsersTable() {
     }
   };
 
-  const { mutateAsync } = useDeleteUserMutation();
+  const { mutateAsync: deleteMutation } = useDeleteUserMutation();
 
   const users = data?.users ? data?.users.edges.map((q) => q.node) : [];
   const pageInfo = data?.users.pageInfo;
-
-  const openDeleteUserModal = (id: string) => {
-    modals.openConfirmModal({
-      title: 'Delete User',
-      centered: true,
-      children: (
-        <Text size="sm">
-          Are you sure you want to delete this user? This action is destructive and irreversible.
-        </Text>
-      ),
-      labels: { confirm: 'Confirm', cancel: 'Discard' },
-      confirmProps: { color: 'red' },
-      closeOnConfirm: false,
-      onConfirm: async () => {
-        try {
-          const data = await mutateAsync({
-            id,
-          });
-
-          if (data.deleteUser) {
-            queryClient.invalidateQueries({ queryKey });
-            showSuccessToast('User deleted successfully');
-            modals.closeAll();
-          }
-        } catch (ex) {
-          handleGraphQLError(ex);
-        }
-      },
-    });
-  };
 
   const onUpdate = (user: Omit<UpdateUserFormInput, 'updatedBy'>) => {
     setOpenDrawer(true);
@@ -120,7 +87,11 @@ export function UsersTable() {
 
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>
-            <Button size="compact-xs" color="red" onClick={() => openDeleteUserModal(row._id)}>
+            <Button
+              size="compact-xs"
+              color="red"
+              onClick={() => confirmDelete({ name: 'User', id: row._id, deleteMutation, queryKey })}
+            >
               Delete
             </Button>
             <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>

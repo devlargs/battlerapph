@@ -1,0 +1,21 @@
+query getAllVerses($filterInput: FilterInput) {
+  verses(filters: $filterInput) {
+    edges {
+      node {
+        _id
+        battle {
+          name
+        }
+        verse
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}

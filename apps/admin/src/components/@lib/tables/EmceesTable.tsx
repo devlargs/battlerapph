@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Loader, Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
+import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -9,9 +8,7 @@ import {
   useGetAllEmceesQuery,
 } from '@/graphql/generated/types';
 import { UpdateEmceeFormInput, useEmcee } from '@/store/useEmcee';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
-import { showSuccessToast } from '@/utils/showSuccessToast';
+import { confirmDelete } from '@/utils/confirmDelete';
 
 type EmceeNode = NonNullable<NonNullable<GetAllEmceesQuery['emcees']>['edges'][number]['node']>;
 
@@ -47,40 +44,10 @@ export function EmceesTable() {
     }
   };
 
-  const { mutateAsync } = useDeleteEmceeMutation();
+  const { mutateAsync: deleteMutation } = useDeleteEmceeMutation();
 
   const emcees = data?.emcees ? data?.emcees.edges.map((q) => q.node) : [];
   const pageInfo = data?.emcees.pageInfo;
-
-  const openDeleteEmceeModal = (id: string) => {
-    modals.openConfirmModal({
-      title: 'Delete Emcee',
-      centered: true,
-      children: (
-        <Text size="sm">
-          Are you sure you want to delete this emcee? This action is destructive and irreversible.
-        </Text>
-      ),
-      labels: { confirm: 'Confirm', cancel: 'Discard' },
-      confirmProps: { color: 'red' },
-      closeOnConfirm: false,
-      onConfirm: async () => {
-        try {
-          const data = await mutateAsync({
-            id,
-          });
-
-          if (data.deleteEmcee) {
-            queryClient.invalidateQueries({ queryKey });
-            showSuccessToast('Emcee deleted successfully');
-            modals.closeAll();
-          }
-        } catch (ex) {
-          handleGraphQLError(ex);
-        }
-      },
-    });
-  };
 
   const onUpdate = (emcee: Omit<UpdateEmceeFormInput, 'updatedBy'>) => {
     setOpenDrawer(true);
@@ -122,7 +89,11 @@ export function EmceesTable() {
       accessor: 'actions',
       render: (row) => (
         <Box display="flex" style={{ gap: '0.5rem' }}>
-          <Button size="compact-xs" color="red" onClick={() => openDeleteEmceeModal(row._id)}>
+          <Button
+            size="compact-xs"
+            color="red"
+            onClick={() => confirmDelete({ name: 'Emcee', id: row._id, deleteMutation, queryKey })}
+          >
             Delete
           </Button>
           <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>

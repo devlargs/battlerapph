@@ -5,6 +5,7 @@ export function handleGraphQLError(error: unknown, fallbackMessage = 'Something 
   const errors = (error as any)?.response?.errors;
   const title = errors?.[0]?.message ?? fallbackMessage;
 
+  notifications.clean();
   notifications.show({
     title,
     message: '',
