@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, Flex, Loader } from '@mantine/core';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import { GetAllVersesQuery, useGetAllVersesQuery } from '@/graphql/generated/types';
+import { useVerse } from '@/store/useVerse';
 
 type VerseNode = NonNullable<NonNullable<GetAllVersesQuery['verses']>['edges'][number]['node']>;
 
@@ -9,6 +10,8 @@ export function VersesTable() {
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const setOpenModal = useVerse((e) => e.setOpenModal);
+  const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
 
   const paginationParams = beforeCursor
     ? { last: limit, before: beforeCursor }
@@ -35,6 +38,14 @@ export function VersesTable() {
   const verses = data?.verses ? data?.verses.edges.map((q) => q.node) : [];
   const pageInfo = data?.verses.pageInfo;
 
+  const handleUpdate = (verse: VerseNode) => {
+    setOpenModal(true);
+    setUpdateVerseFormValues({
+      _id: verse._id,
+      verse: verse.verse || '',
+    });
+  };
+
   const columns: Column<VerseNode>[] = [
     {
       title: 'Battle',
@@ -44,14 +55,11 @@ export function VersesTable() {
     {
       title: 'Verse',
       accessor: 'verse',
-      render: () => {
+      render: (row) => {
         return (
           <Flex gap="md">
-            <Button size="compact-xs" color="yellow">
+            <Button size="compact-xs" color="yellow" onClick={() => handleUpdate(row)}>
               Update
-            </Button>
-            <Button size="compact-xs" color="blue">
-              View
             </Button>
           </Flex>
         );

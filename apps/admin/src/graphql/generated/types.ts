@@ -585,7 +585,6 @@ export type UpdateBattleInput = {
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type?: InputMaybe<BattleType>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
-  verse?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
   youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
 };
