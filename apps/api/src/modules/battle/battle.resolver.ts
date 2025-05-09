@@ -24,6 +24,8 @@ import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { Emcee } from '../emcee/emcee.model';
+import { Event } from '../event/event.model';
+import { EventService } from '../event/event.service';
 import { FileUploadController } from '../file-upload/file-upload.controller';
 import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
@@ -44,6 +46,7 @@ export class BattleResolver {
     private fileUploadController: FileUploadController,
     private fileUploadService: FileUploadService,
     private battleRecordService: BattleRecordService,
+    private eventService: EventService,
   ) {}
 
   @Query(() => Battle)
@@ -103,11 +106,21 @@ export class BattleResolver {
 
       // Create battle records for each emcee
       if (!input.promo && input.winners) {
+        console.log(input.event);
+        const event = await this.eventService.getById(
+          new MongooseSchema.Types.ObjectId(input.event),
+        );
+        console.log(event);
+
+        if (!event) {
+          throw new ValidationError('Event not found');
+        }
+
         const battleRecords: CreateBattleRecordInput[] = input.emcees.map(
           (emceeId) => ({
             participantId: emceeId,
             battleId: battle._id.toString(),
-            leagueId: input.event,
+            leagueId: event.league.toString(),
             battleType: input.type,
             winner: input.winners.includes(emceeId),
             promo: input.promo,
@@ -271,13 +284,23 @@ export class BattleResolver {
         // Delete existing battle records
         await this.battleRecordService.deleteByBattleId(id.toString());
 
+        // Get the event to get the league ID
+        const event = await this.eventService.getById(
+          new MongooseSchema.Types.ObjectId(
+            input.event || existingBattle.event.toString(),
+          ),
+        );
+        if (!event) {
+          throw new ValidationError('Event not found');
+        }
+
         // Create new battle records
         const battleRecords: CreateBattleRecordInput[] = (
           input.emcees || existingBattle.emcees
         ).map((emceeId) => ({
           participantId: emceeId,
           battleId: id.toString(),
-          leagueId: input.event || existingBattle.event.toString(),
+          leagueId: event.league.toString(),
           battleType: input.type || existingBattle.type,
           winner: (input.winners || existingBattle.winners).includes(emceeId),
           promo: input.promo || existingBattle.promo,
