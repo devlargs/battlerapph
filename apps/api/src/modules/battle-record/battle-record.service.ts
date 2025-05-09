@@ -33,7 +33,7 @@ export class BattleRecordService {
     inputs: CreateBattleRecordInput[],
     session?: ClientSession,
   ): Promise<BattleRecord[]> {
-    return this.battleRecordModel.create(inputs, { session });
+    return this.battleRecordModel.create(inputs, { session, ordered: true });
   }
 
   async deleteByBattleId(

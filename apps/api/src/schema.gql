@@ -37,7 +37,7 @@ type BattleEdge {
 type BattleStats {
   losses: Int!
   total: Int!
-  winRate: Int!
+  winRate: Float!
   wins: Int!
 }
 
@@ -260,6 +260,7 @@ type LeagueTypeStats {
   FIVE_VS_FIVE: BattleStats!
   ONE_VS_ONE: BattleStats!
   ROYAL_RUMBLE: BattleStats!
+  THREE_VS_THREE: BattleStats!
   TWO_VS_TWO: BattleStats!
 }
 
@@ -348,6 +349,7 @@ type TypeStats {
   FIVE_VS_FIVE: BattleStats!
   ONE_VS_ONE: BattleStats!
   ROYAL_RUMBLE: BattleStats!
+  THREE_VS_THREE: BattleStats!
   TWO_VS_TWO: BattleStats!
 }
 

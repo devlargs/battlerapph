@@ -1,4 +1,4 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ObjectType } from '@nestjs/graphql';
 import { BattleType } from '../battle/battle.enum';
 
 @ObjectType()
@@ -12,7 +12,7 @@ export class BattleStats {
   @Field(() => Number)
   total: number;
 
-  @Field(() => Number)
+  @Field(() => Float)
   winRate: number;
 }
 
@@ -23,6 +23,9 @@ export class LeagueTypeStats {
 
   @Field(() => BattleStats)
   [BattleType.TWO_VS_TWO]: BattleStats;
+
+  @Field(() => BattleStats)
+  [BattleType.THREE_VS_THREE]: BattleStats;
 
   @Field(() => BattleStats)
   [BattleType.FIVE_VS_FIVE]: BattleStats;
@@ -50,6 +53,9 @@ export class TypeStats {
 
   @Field(() => BattleStats)
   [BattleType.TWO_VS_TWO]: BattleStats;
+
+  @Field(() => BattleStats)
+  [BattleType.THREE_VS_THREE]: BattleStats;
 
   @Field(() => BattleStats)
   [BattleType.FIVE_VS_FIVE]: BattleStats;

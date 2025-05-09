@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Schema as MongooseSchema } from 'mongoose';
+import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
 import { FilterInput } from 'src/types';
 import { ResourceInUseError } from 'src/types/errors';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
@@ -17,35 +17,40 @@ export class EventService {
     @InjectModel(Battle.name) private battleModel: Model<Battle>,
   ) {}
 
-  async create(input: CreateEventInput) {
-    return createUniqueDocument(this.eventModel, input, 'name');
+  async create(input: CreateEventInput, session?: ClientSession) {
+    return createUniqueDocument(this.eventModel, input, 'name', session);
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+  getById(_id: string, select?: string[], session?: ClientSession) {
     return this.eventModel
       .findById(_id)
       .select(select || '')
+      .session(session)
       .exec();
   }
 
-  async delete(_id: MongooseSchema.Types.ObjectId) {
-    const battleCount = await this.battleModel.countDocuments({ event: _id });
+  async delete(_id: MongooseSchema.Types.ObjectId, session?: ClientSession) {
+    const battleCount = await this.battleModel
+      .countDocuments({ event: _id })
+      .session(session);
     if (battleCount > 0) {
       throw new ResourceInUseError('Event is associated with a battle');
     }
-    return this.eventModel.deleteOne({ _id });
+    return this.eventModel.deleteOne({ _id }).session(session);
   }
 
   async list(filters: FilterInput): Promise<EventConnection> {
     return paginateList(filters, this.eventModel);
   }
 
-  update(input: UpdateEventInput, _id: MongooseSchema.Types.ObjectId) {
-    return this.eventModel.findOneAndUpdate(
-      { _id },
-      { ...input },
-      { new: true },
-    );
+  update(
+    input: UpdateEventInput,
+    _id: MongooseSchema.Types.ObjectId,
+    session?: ClientSession,
+  ) {
+    return this.eventModel
+      .findOneAndUpdate({ _id }, { ...input }, { new: true })
+      .session(session);
   }
 
   async locationHasEvent(location: MongooseSchema.Types.ObjectId) {

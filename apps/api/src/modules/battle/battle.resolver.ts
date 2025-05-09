@@ -10,7 +10,9 @@ import {
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
-import { UseGuards } from '@nestjs/common';
+import { Inject, UseGuards } from '@nestjs/common';
+import { getConnectionToken } from '@nestjs/mongoose';
+import { Connection } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import {
@@ -47,6 +49,7 @@ export class BattleResolver {
     private fileUploadService: FileUploadService,
     private battleRecordService: BattleRecordService,
     private eventService: EventService,
+    @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
   @Query(() => Battle)
@@ -94,22 +97,24 @@ export class BattleResolver {
       );
     }
 
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
     try {
-      // TODO: In production, this should use MongoDB transactions
-      // Transactions require a MongoDB replica set or sharded cluster
-      const battle = await this.battleService.create({
-        ...input,
-        createdBy: ctx.req.user.id,
-        image: uploadResult.image,
-        imageBlurHash: uploadResult.imageBlurHash,
-      });
+      const battle = await this.battleService.create(
+        {
+          ...input,
+          createdBy: ctx.req.user.id,
+          image: uploadResult.image,
+          imageBlurHash: uploadResult.imageBlurHash,
+        },
+        session,
+      );
 
       // Create battle records for each emcee
       if (!input.promo && input.winners) {
-        console.log(input.event);
-        const event = await this.eventService.getById(
-          new MongooseSchema.Types.ObjectId(input.event),
-        );
+        const event = await this.eventService.getById(input.event, ['league']);
+
         console.log(event);
 
         if (!event) {
@@ -127,15 +132,19 @@ export class BattleResolver {
           }),
         );
 
-        await this.battleRecordService.createMany(battleRecords);
+        await this.battleRecordService.createMany(battleRecords, session);
       }
 
+      await session.commitTransaction();
       return battle;
     } catch (error) {
+      await session.abortTransaction();
       if (error instanceof ValidationError) {
         throw error;
       }
       throw new ValidationError(`Failed to create battle: ${error.message}`);
+    } finally {
+      session.endSession();
     }
   }
 
@@ -151,10 +160,11 @@ export class BattleResolver {
       );
     }
 
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
     try {
-      // TODO: In production, this should use MongoDB transactions
-      // Transactions require a MongoDB replica set or sharded cluster
-      const battle = await this.battleService.getById(_id, ['image']);
+      const battle = await this.battleService.getById(_id, ['image'], session);
       if (!battle) {
         throw new ValidationError('Battle not found');
       }
@@ -175,15 +185,17 @@ export class BattleResolver {
       }
 
       // Delete associated battle records
-      await this.battleRecordService.deleteByBattleId(_id.toString());
+      await this.battleRecordService.deleteByBattleId(_id.toString(), session);
 
-      const data = await this.battleService.delete(_id);
+      const data = await this.battleService.delete(_id, session);
       if (!data.deletedCount) {
         throw new ValidationError('Failed to delete battle');
       }
 
+      await session.commitTransaction();
       return true;
     } catch (error) {
+      await session.abortTransaction();
       if (
         error instanceof ValidationError ||
         error instanceof FileOperationError
@@ -191,6 +203,8 @@ export class BattleResolver {
         throw error;
       }
       throw new ValidationError(`Failed to delete battle: ${error.message}`);
+    } finally {
+      session.endSession();
     }
   }
 
@@ -201,18 +215,15 @@ export class BattleResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
     try {
-      // TODO: In production, this should use MongoDB transactions
-      // Transactions require a MongoDB replica set or sharded cluster
-      const existingBattle = await this.battleService.getById(id, [
-        'image',
-        'name',
-        'emcees',
-        'winners',
-        'type',
-        'promo',
-        'event',
-      ]);
+      const existingBattle = await this.battleService.getById(
+        id,
+        ['image', 'name', 'emcees', 'winners', 'type', 'promo', 'event'],
+        session,
+      );
 
       if (!existingBattle) {
         throw new ValidationError('Battle not found');
@@ -266,6 +277,7 @@ export class BattleResolver {
       const updatedBattle = await this.battleService.update(
         { ...input, updatedBy: ctx.req.user.id },
         id,
+        session,
       );
 
       if (!updatedBattle) {
@@ -282,13 +294,11 @@ export class BattleResolver {
             JSON.stringify(existingBattle.emcees))
       ) {
         // Delete existing battle records
-        await this.battleRecordService.deleteByBattleId(id.toString());
+        await this.battleRecordService.deleteByBattleId(id.toString(), session);
 
         // Get the event to get the league ID
         const event = await this.eventService.getById(
-          new MongooseSchema.Types.ObjectId(
-            input.event || existingBattle.event.toString(),
-          ),
+          input.event || existingBattle.event.toString(),
         );
         if (!event) {
           throw new ValidationError('Event not found');
@@ -306,11 +316,13 @@ export class BattleResolver {
           promo: input.promo || existingBattle.promo,
         }));
 
-        await this.battleRecordService.createMany(battleRecords);
+        await this.battleRecordService.createMany(battleRecords, session);
       }
 
+      await session.commitTransaction();
       return updatedBattle;
     } catch (error) {
+      await session.abortTransaction();
       if (
         error instanceof ValidationError ||
         error instanceof FileOperationError
@@ -318,6 +330,8 @@ export class BattleResolver {
         throw error;
       }
       throw new ValidationError(`Failed to update battle: ${error.message}`);
+    } finally {
+      session.endSession();
     }
   }
 
