@@ -43,6 +43,7 @@ export type Battle = {
   type: BattleType;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
+  verse?: Maybe<Scalars['String']['output']>;
   winners?: Maybe<Array<Emcee>>;
   youtubeVideoUrls: Array<Scalars['String']['output']>;
 };
@@ -62,7 +63,7 @@ export type BattleStats = {
   __typename?: 'BattleStats';
   losses: Scalars['Int']['output'];
   total: Scalars['Int']['output'];
-  winRate: Scalars['Int']['output'];
+  winRate: Scalars['Float']['output'];
   wins: Scalars['Int']['output'];
 };
 
@@ -90,6 +91,7 @@ export type CreateBattleInput = {
   name: Scalars['String']['input'];
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type: BattleType;
+  verse?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
   youtubeVideoUrls: Array<Scalars['String']['input']>;
 };
@@ -151,6 +153,13 @@ export type CreateUserInput = {
   password: Scalars['String']['input'];
   role?: Scalars['String']['input'];
   username?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type CreateVerseInput = {
+  _id: Scalars['String']['input'];
+  battle: Scalars['String']['input'];
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  verse?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type DevStats = {
@@ -296,6 +305,7 @@ export type LeagueTypeStats = {
   FIVE_VS_FIVE: BattleStats;
   ONE_VS_ONE: BattleStats;
   ROYAL_RUMBLE: BattleStats;
+  THREE_VS_THREE: BattleStats;
   TWO_VS_TWO: BattleStats;
 };
 
@@ -341,12 +351,14 @@ export type Mutation = {
   createLeague: League;
   createLocation: Location;
   createUser: User;
+  createVerse: Verse;
   deleteBattle: Scalars['Boolean']['output'];
   deleteEmcee: Scalars['Boolean']['output'];
   deleteEvent: Scalars['Boolean']['output'];
   deleteLeague: Scalars['Boolean']['output'];
   deleteLocation: Scalars['Boolean']['output'];
   deleteUser: Scalars['Boolean']['output'];
+  deleteVerse: Scalars['Boolean']['output'];
   loginUser: AuthResponse;
   updateBattle: Battle;
   updateEmcee: Emcee;
@@ -354,6 +366,7 @@ export type Mutation = {
   updateLeague: League;
   updateLocation: Location;
   updateUser: User;
+  updateVerse: Verse;
 };
 
 export type MutationCreateBattleArgs = {
@@ -380,6 +393,10 @@ export type MutationCreateUserArgs = {
   input: CreateUserInput;
 };
 
+export type MutationCreateVerseArgs = {
+  input: CreateVerseInput;
+};
+
 export type MutationDeleteBattleArgs = {
   id: Scalars['String']['input'];
 };
@@ -401,6 +418,10 @@ export type MutationDeleteLocationArgs = {
 };
 
 export type MutationDeleteUserArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteVerseArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -438,6 +459,11 @@ export type MutationUpdateUserArgs = {
   input: UpdateUserInput;
 };
 
+export type MutationUpdateVerseArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateVerseInput;
+};
+
 export type PageInfo = {
   __typename?: 'PageInfo';
   endCursor?: Maybe<Scalars['String']['output']>;
@@ -466,6 +492,8 @@ export type Query = {
   locations: LocationConnection;
   user: User;
   users: UserConnection;
+  verse: Verse;
+  verses: VerseConnection;
 };
 
 export type QueryBattleArgs = {
@@ -530,11 +558,20 @@ export type QueryUsersArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
+export type QueryVerseArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryVersesArgs = {
+  filters?: InputMaybe<FilterInput>;
+};
+
 export type TypeStats = {
   __typename?: 'TypeStats';
   FIVE_VS_FIVE: BattleStats;
   ONE_VS_ONE: BattleStats;
   ROYAL_RUMBLE: BattleStats;
+  THREE_VS_THREE: BattleStats;
   TWO_VS_TWO: BattleStats;
 };
 
@@ -548,6 +585,7 @@ export type UpdateBattleInput = {
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type?: InputMaybe<BattleType>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
+  verse?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
   youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
 };
@@ -609,6 +647,11 @@ export type UpdateUserInput = {
   username?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type UpdateVerseInput = {
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+  verse: Scalars['String']['input'];
+};
+
 export type User = {
   __typename?: 'User';
   _id: Scalars['String']['output'];
@@ -635,6 +678,26 @@ export type UserConnection = {
 export type UserEdge = {
   __typename?: 'UserEdge';
   node: User;
+};
+
+export type Verse = {
+  __typename?: 'Verse';
+  _id: Scalars['String']['output'];
+  battle: Battle;
+  createdBy: User;
+  updatedBy?: Maybe<User>;
+  verse?: Maybe<Scalars['String']['output']>;
+};
+
+export type VerseConnection = {
+  __typename?: 'VerseConnection';
+  edges: Array<VerseEdge>;
+  pageInfo: PageInfo;
+};
+
+export type VerseEdge = {
+  __typename?: 'VerseEdge';
+  node: Verse;
 };
 
 export type LoginUserMutationVariables = Exact<{
@@ -794,6 +857,16 @@ export type UpdateUserMutationVariables = Exact<{
 export type UpdateUserMutation = {
   __typename?: 'Mutation';
   updateUser: { __typename?: 'User'; _id: string };
+};
+
+export type UpdateVerseMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateVerseInput;
+}>;
+
+export type UpdateVerseMutation = {
+  __typename?: 'Mutation';
+  updateVerse: { __typename?: 'Verse'; _id: string };
 };
 
 export type GetBattlesQueryVariables = Exact<{
@@ -1025,6 +1098,35 @@ export type GetAllUsersQuery = {
         image?: string | null;
         role: string;
         emailAddress: string;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
+    };
+  };
+};
+
+export type GetAllVersesQueryVariables = Exact<{
+  filterInput?: InputMaybe<FilterInput>;
+}>;
+
+export type GetAllVersesQuery = {
+  __typename?: 'Query';
+  verses: {
+    __typename?: 'VerseConnection';
+    edges: Array<{
+      __typename?: 'VerseEdge';
+      node: {
+        __typename?: 'Verse';
+        _id: string;
+        verse?: string | null;
+        battle: { __typename?: 'Battle'; name: string };
       };
     }>;
     pageInfo: {
@@ -1525,6 +1627,30 @@ export const useUpdateUserMutation = <TError = unknown, TContext = unknown>(
 
 useUpdateUserMutation.getKey = () => ['updateUser'];
 
+export const UpdateVerseDocument = `
+    mutation updateVerse($id: String!, $input: UpdateVerseInput!) {
+  updateVerse(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateVerseMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<UpdateVerseMutation, TError, UpdateVerseMutationVariables, TContext>
+) => {
+  return useMutation<UpdateVerseMutation, TError, UpdateVerseMutationVariables, TContext>({
+    mutationKey: ['updateVerse'],
+    mutationFn: (variables?: UpdateVerseMutationVariables) =>
+      fetchGraphQL<UpdateVerseMutation, UpdateVerseMutationVariables>(
+        UpdateVerseDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateVerseMutation.getKey = () => ['updateVerse'];
+
 export const GetBattlesDocument = `
     query getBattles($filterInput: FilterInput) {
   battles(filters: $filterInput) {
@@ -1891,3 +2017,46 @@ export const useGetAllUsersQuery = <TData = GetAllUsersQuery, TError = unknown>(
 
 useGetAllUsersQuery.getKey = (variables?: GetAllUsersQueryVariables) =>
   variables === undefined ? ['getAllUsers'] : ['getAllUsers', variables];
+
+export const GetAllVersesDocument = `
+    query getAllVerses($filterInput: FilterInput) {
+  verses(filters: $filterInput) {
+    edges {
+      node {
+        _id
+        battle {
+          name
+        }
+        verse
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetAllVersesQuery = <TData = GetAllVersesQuery, TError = unknown>(
+  variables?: GetAllVersesQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllVersesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllVersesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllVersesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllVerses'] : ['getAllVerses', variables],
+    queryFn: fetchGraphQL<GetAllVersesQuery, GetAllVersesQueryVariables>(
+      GetAllVersesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllVersesQuery.getKey = (variables?: GetAllVersesQueryVariables) =>
+  variables === undefined ? ['getAllVerses'] : ['getAllVerses', variables];

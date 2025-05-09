@@ -1,0 +1,5 @@
+mutation updateVerse($id: String!, $input: UpdateVerseInput!) {
+  updateVerse(id: $id, input: $input) {
+    _id
+  }
+}
