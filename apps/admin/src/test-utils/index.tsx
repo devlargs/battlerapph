@@ -34,15 +34,20 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
 const customRender = (ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) =>
   render(ui, { wrapper: Providers, ...options });
 
-const mockSiteSettings = (state: any = {}) => {
-  const defaultState = {
+type SiteSettingsState = {
+  menuCollapsed: boolean;
+  setMenuCollapsed: (collapsed: boolean) => void;
+};
+
+const mockSiteSettings = (state: Partial<SiteSettingsState> = {}) => {
+  const defaultState: SiteSettingsState = {
     menuCollapsed: false,
     setMenuCollapsed: vi.fn(),
     ...state,
   };
 
   (useSiteSettings as unknown as ReturnType<typeof vi.fn>).mockImplementation(
-    (selector: (state: any) => any) => selector(defaultState)
+    (selector: (state: SiteSettingsState) => any) => selector(defaultState)
   );
 
   return defaultState;
