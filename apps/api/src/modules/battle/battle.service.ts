@@ -169,6 +169,16 @@ export class BattleService {
     );
   }
 
+  updateVerse(
+    verse: string,
+    _id: MongooseSchema.Types.ObjectId,
+    session?: ClientSession,
+  ) {
+    return this.battleModel
+      .findOneAndUpdate({ _id }, { verse }, { new: true, session })
+      .exec();
+  }
+
   async emceeHasBattle(emcees: MongooseSchema.Types.ObjectId) {
     const hasBattle = await this.battleModel.find({ emcees }).countDocuments();
     return Boolean(hasBattle);

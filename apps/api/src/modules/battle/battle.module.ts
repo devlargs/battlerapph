@@ -5,6 +5,7 @@ import { BattleRecordModule } from '../battle-record/battle-record.module';
 import { EventModule } from '../event/event.module';
 import { FileUploadController } from '../file-upload/file-upload.controller';
 import { FileUploadModule } from '../file-upload/file-upload.module';
+import { VerseModule } from '../verse/verse.module';
 import { Battle, BattleSchema } from './battle.model';
 import { BattleResolver } from './battle.resolver';
 import { BattleService } from './battle.service';
@@ -15,6 +16,7 @@ import { BattleService } from './battle.service';
     BattleRecordModule,
     FileUploadModule,
     forwardRef(() => EventModule),
+    forwardRef(() => VerseModule),
   ],
   providers: [
     BattleService,

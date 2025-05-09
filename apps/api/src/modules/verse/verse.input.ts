@@ -3,9 +3,12 @@ import { Field, InputType } from '@nestjs/graphql';
 @InputType()
 export class CreateVerseInput {
   @Field(() => String)
-  battle: string;
+  _id: string;
 
   @Field(() => String)
+  battle: string;
+
+  @Field(() => String, { nullable: true })
   verse: string;
 
   @Field(() => String, { nullable: true })

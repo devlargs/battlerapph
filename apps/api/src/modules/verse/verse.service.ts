@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Schema as MongooseSchema } from 'mongoose';
+import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
 import { FilterInput } from 'src/types';
-import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
 import { CreateVerseInput, UpdateVerseInput } from './verse.input';
 import { Verse, VerseDocument } from './verse.model';
@@ -14,8 +13,9 @@ export class VerseService {
     @InjectModel(Verse.name) private verseModel: Model<VerseDocument>,
   ) {}
 
-  async create(input: CreateVerseInput) {
-    return createUniqueDocument(this.verseModel, input, 'name');
+  async create(input: CreateVerseInput, session?: ClientSession) {
+    const response = new this.verseModel({ ...input });
+    return response.save({ session });
   }
 
   getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {

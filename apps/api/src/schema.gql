@@ -21,6 +21,7 @@ type Battle {
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
+  verse: String
   winners: [Emcee!]
   youtubeVideoUrls: [String!]!
 }
@@ -64,6 +65,7 @@ input CreateBattleInput {
   name: String!
   promo: Boolean
   type: BattleType!
+  verse: String
   winners: [String!]
   youtubeVideoUrls: [String!]!
 }
@@ -128,9 +130,10 @@ input CreateUserInput {
 }
 
 input CreateVerseInput {
+  _id: String!
   battle: String!
   createdBy: String
-  verse: String!
+  verse: String
 }
 
 """
@@ -470,7 +473,7 @@ type Verse {
   battle: Battle!
   createdBy: User!
   updatedBy: User
-  verse: String!
+  verse: String
 }
 
 type VerseConnection {

@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { Battle } from '../battle/battle.model';
 import { User } from '../user/user.model';
 import { CreateVerseInput, UpdateVerseInput } from './verse.input';
 import { Verse, VerseDocument } from './verse.model';
@@ -85,5 +86,11 @@ export class VerseResolver {
   async updatedBy(@Parent() verse: VerseDocument) {
     await verse.populate({ path: 'updatedBy', model: User.name });
     return verse.updatedBy ?? null;
+  }
+
+  @ResolveField(() => Battle)
+  async battle(@Parent() verse: VerseDocument) {
+    await verse.populate({ path: 'battle', model: Battle.name });
+    return verse.battle ?? null;
   }
 }

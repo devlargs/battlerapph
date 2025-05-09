@@ -1,6 +1,7 @@
 import { ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { FileOperationError } from 'src/types/errors';
 
 @Injectable()
 export class S3Service {
@@ -29,8 +30,9 @@ export class S3Service {
       const response = await this.s3Client.send(command);
       return response.Contents?.length || 0;
     } catch (error) {
-      console.error(`Error getting image count for ${collection}:`, error);
-      return 0;
+      throw new FileOperationError(
+        `Error getting image count for ${collection}: ${error.message}`,
+      );
     }
   }
 }

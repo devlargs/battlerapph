@@ -12,7 +12,9 @@ import { Schema as MongooseSchema } from 'mongoose';
 
 import { Inject, UseGuards } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
+import { generatePrefixedId } from 'largs-utils';
 import { Connection } from 'mongoose';
+import { PREFIXES } from 'src/constants/prefixes';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import {
@@ -31,6 +33,7 @@ import { EventService } from '../event/event.service';
 import { FileUploadController } from '../file-upload/file-upload.controller';
 import { FileUploadService } from '../file-upload/file-upload.service';
 import { User } from '../user/user.model';
+import { VerseService } from '../verse/verse.service';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
@@ -49,6 +52,7 @@ export class BattleResolver {
     private fileUploadService: FileUploadService,
     private battleRecordService: BattleRecordService,
     private eventService: EventService,
+    private verseService: VerseService,
     @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
@@ -101,12 +105,25 @@ export class BattleResolver {
     session.startTransaction();
 
     try {
+      const verseId = generatePrefixedId(PREFIXES.verse);
+
       const battle = await this.battleService.create(
         {
           ...input,
           createdBy: ctx.req.user.id,
           image: uploadResult.image,
           imageBlurHash: uploadResult.imageBlurHash,
+          verse: verseId,
+        },
+        session,
+      );
+
+      await this.verseService.create(
+        {
+          _id: verseId,
+          verse: null,
+          createdBy: ctx.req.user.id,
+          battle: battle._id as string,
         },
         session,
       );
@@ -114,8 +131,6 @@ export class BattleResolver {
       // Create battle records for each emcee
       if (!input.promo && input.winners) {
         const event = await this.eventService.getById(input.event, ['league']);
-
-        console.log(event);
 
         if (!event) {
           throw new ValidationError('Event not found');

@@ -35,6 +35,9 @@ export class CreateBattleInput {
 
   @Field(() => [String], { nullable: true })
   hashtags: string[];
+
+  @Field(() => String, { nullable: true })
+  verse: string;
 }
 
 @InputType()

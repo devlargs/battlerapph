@@ -22,10 +22,10 @@ export class Verse extends BaseSchema {
     type: String,
     ref: Battle.name,
   })
-  battle: Battle;
+  battle: string;
 
-  @Field(() => String)
-  @Prop({ required: true })
+  @Field(() => String, { nullable: true })
+  @Prop()
   verse: string;
 }
 
