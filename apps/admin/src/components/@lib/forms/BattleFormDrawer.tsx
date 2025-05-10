@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, MultiSelect, Switch, Textarea, TextInput } from '@mantine/core';
-import { FileWithPath } from '@mantine/dropzone';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
   BattleType,
   CreateBattleInput,
@@ -15,7 +13,6 @@ import {
   useGetBattlesQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
 import { useBattle } from '@/store/useBattle';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -27,7 +24,6 @@ export function BattleFormDrawer() {
     useCreateBattleMutation();
   const { mutateAsync: updateBattleAsync, isPending: updateBattleLoading } =
     useUpdateBattleMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetBattlesQuery.getKey();
   const emceesQueryKey = useGetAllEmceesQuery.getKey();
@@ -36,8 +32,6 @@ export function BattleFormDrawer() {
   const reset = useBattle((e) => e.resetBattleStore);
   const updateBattleFormValues = useBattle((e) => e.updateBattleFormValues);
 
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
 
   const cachedData = queryClient.getQueryData<GetAllEmceesQuery>(emceesQueryKey);
@@ -50,12 +44,6 @@ export function BattleFormDrawer() {
   useEffect(() => {
     if (updateBattleFormValues?.emcees) {
       setEmceeIds(updateBattleFormValues.emcees);
-    }
-  }, [updateBattleFormValues]);
-
-  useEffect(() => {
-    if (updateBattleFormValues?.image) {
-      setExistingImage(updateBattleFormValues.image);
     }
   }, [updateBattleFormValues]);
 
@@ -86,15 +74,6 @@ export function BattleFormDrawer() {
 
   const createBattle = async (input: CreateBattleInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'battle', filename: input.name },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      }
-
       const data = await createBattleAsync({ input });
 
       if (data.createBattle._id) {
@@ -109,18 +88,6 @@ export function BattleFormDrawer() {
 
   const updateBattle = async (input: UpdateBattleInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'battle', filename: input.name! },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      } else if (!existingImage) {
-        input.image = null;
-        input.imageBlurHash = null;
-      }
-
       const data = await updateBattleAsync({
         input,
         id: updateBattleFormValues._id,
@@ -156,8 +123,6 @@ export function BattleFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset(getInitialValues());
-    setFiles([]);
-    setExistingImage(undefined);
     setEmceeIds([]);
   };
 
@@ -288,18 +253,11 @@ export function BattleFormDrawer() {
             )}
           />
 
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop Battle Image Here"
-          />
-
           <Button
             type="submit"
-            data-disabled={createBattleLoading || updateBattleLoading || isUploading}
-            loading={createBattleLoading || updateBattleLoading || isUploading}
-            disabled={createBattleLoading || updateBattleLoading || isUploading}
+            data-disabled={createBattleLoading || updateBattleLoading}
+            loading={createBattleLoading || updateBattleLoading}
+            disabled={createBattleLoading || updateBattleLoading}
           >
             {drawerTitle}
           </Button>
