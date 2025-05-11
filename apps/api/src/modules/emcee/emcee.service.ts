@@ -8,8 +8,6 @@ import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { getImageFile } from 'src/utils/getImageFile';
 import { paginateList } from 'src/utils/paginateList';
-import { FileUploadController } from '../file-upload/file-upload.controller';
-import { FileUploadService } from '../file-upload/file-upload.service';
 import { S3Service } from '../s3/s3.service';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
@@ -18,8 +16,6 @@ import { EmceeConnection } from './emcee.resolver';
 export class EmceeService {
   constructor(
     @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
-    private fileUploadController: FileUploadController,
-    private fileUploadService: FileUploadService,
     private s3Service: S3Service,
   ) {}
 
@@ -30,9 +26,8 @@ export class EmceeService {
         const file = await getImageFile(input.image_source);
 
         try {
-          uploadResult = await this.fileUploadController.uploadFile(
+          uploadResult = await this.s3Service.uploadFile(
             file,
-            'multipart/form-data',
             'emcee',
             input.alias,
           );
@@ -86,7 +81,7 @@ export class EmceeService {
 
           if (filename) {
             try {
-              await this.fileUploadService.deleteFile('emcee', filename);
+              await this.s3Service.deleteFile('emcee', filename);
             } catch (error) {
               throw new FileOperationError(
                 `Failed to delete old image from S3: ${error.message}`,
@@ -97,9 +92,8 @@ export class EmceeService {
 
         const file = await getImageFile(input.image_source);
         try {
-          uploadResult = await this.fileUploadController.uploadFile(
+          uploadResult = await this.s3Service.uploadFile(
             file,
-            'multipart/form-data',
             'emcee',
             input.alias || currentEmcee.alias,
           );

@@ -1,12 +1,20 @@
 import {
+  CreateBucketCommand,
   DeleteObjectCommand,
   ListObjectsV2Command,
+  PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { generateSlug } from 'largs-utils';
+import { extname } from 'path';
 import { FileOperationError } from 'src/types/errors';
-import { FolderType } from 'src/utils/generateHashBlur';
+import {
+  FolderType,
+  generateHashBlur,
+  VALID_FOLDERS,
+} from 'src/utils/generateHashBlur';
 
 @Injectable()
 export class S3Service {
@@ -23,6 +31,18 @@ export class S3Service {
     });
     this.bucketName = this.configService.get('AWS_S3_BUCKET');
     this.environment = this.configService.get('ENVIRONMENT');
+  }
+
+  private async ensureBucketExists() {
+    try {
+      await this.s3Client.send(
+        new CreateBucketCommand({
+          Bucket: this.bucketName,
+        }),
+      );
+    } catch (error) {
+      throw error;
+    }
   }
 
   async getImageCount(collection: string): Promise<number> {
@@ -58,6 +78,53 @@ export class S3Service {
       };
     } catch (error) {
       throw new FileOperationError('Failed to delete file');
+    }
+  }
+
+  async uploadFile(
+    file: Express.Multer.File,
+    folder: string,
+    filename: string,
+  ) {
+    if (!folder || !VALID_FOLDERS.includes(folder as FolderType)) {
+      throw new BadRequestException(
+        `Folder must be one of: ${VALID_FOLDERS.join(', ')}`,
+      );
+    }
+
+    try {
+      await this.ensureBucketExists();
+      const imageData = await generateHashBlur(
+        file.buffer,
+        folder as FolderType,
+      );
+
+      const uniqueSuffix =
+        generateSlug(filename) + '-' + Math.round(Math.random() * 1e4);
+      const ext = extname(file.originalname);
+      const s3FileName = `${uniqueSuffix}&w=${imageData.width}&h=${imageData.height}${ext}`;
+
+      const key = `${this.configService.get('ENVIRONMENT')}/${folder}/${s3FileName}`;
+
+      await this.s3Client.send(
+        new PutObjectCommand({
+          Bucket: this.bucketName,
+          Key: key,
+          Body: imageData.processedBuffer,
+          ContentType: 'image/jpeg',
+          CacheControl: 'public, max-age=31536000',
+        }),
+      );
+
+      return {
+        image: `https://${this.bucketName}.s3.amazonaws.com/${key}`,
+        image_blur_hash: imageData.blurDataURL,
+      };
+    } catch (error) {
+      if (error.name === 'NoSuchBucket') {
+        throw new BadRequestException('Failed to create S3 bucket');
+      }
+      throw new BadRequestException('Failed to process and upload image');
     }
   }
 }
