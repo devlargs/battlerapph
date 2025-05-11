@@ -11,6 +11,7 @@ query getAllEmcees($filterInput: FilterInput) {
         long_description
         short_description
         other_aliases
+        image_source
       }
     }
     pageInfo {

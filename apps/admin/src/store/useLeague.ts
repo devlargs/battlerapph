@@ -14,16 +14,23 @@ type UseLeagueStoreProps = {
   resetLeagueStore: () => void;
 };
 
+const values = {
+  _id: '',
+  name: '',
+  facebook: '',
+  twitter: '',
+  instagram: '',
+  website: '',
+  image_source: '',
+};
+
 export const useLeague = create<UseLeagueStoreProps>((set) => {
   return {
     openDrawer: false,
     setOpenDrawer: (openDrawer: boolean) => set({ openDrawer }),
     drawerType: 'create',
     setDrawerType: (type: DrawerType) => set({ drawerType: type }),
-    updateLeagueFormValues: {
-      _id: '',
-      name: '',
-    },
+    updateLeagueFormValues: values,
     setUpdateLeagueFormValues: (values: UpdateLeagueFormInput) => {
       set({ updateLeagueFormValues: values });
     },
@@ -31,14 +38,7 @@ export const useLeague = create<UseLeagueStoreProps>((set) => {
       set({
         openDrawer: false,
         drawerType: 'create',
-        updateLeagueFormValues: {
-          _id: '',
-          name: '',
-          facebook: '',
-          twitter: '',
-          instagram: '',
-          website: '',
-        },
+        updateLeagueFormValues: values,
       });
     },
   };

@@ -125,6 +125,7 @@ export type CreateLeagueInput = {
   facebook?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  image_source?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   twitter?: InputMaybe<Scalars['String']['input']>;
@@ -275,6 +276,7 @@ export type League = {
   facebook?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   image_blur_hash?: Maybe<Scalars['String']['output']>;
+  image_source?: Maybe<Scalars['String']['output']>;
   instagram?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   slug?: Maybe<Scalars['String']['output']>;
@@ -619,6 +621,7 @@ export type UpdateLeagueInput = {
   facebook?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  image_source?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   twitter?: InputMaybe<Scalars['String']['input']>;
@@ -966,6 +969,7 @@ export type GetAllEmceesQuery = {
         long_description?: string | null;
         short_description?: string | null;
         other_aliases?: Array<string> | null;
+        image_source?: string | null;
       };
     }>;
     pageInfo: {
@@ -1031,6 +1035,7 @@ export type GetAllLeaguesQuery = {
         instagram?: string | null;
         website?: string | null;
         twitter?: string | null;
+        image_source?: string | null;
       };
     }>;
     pageInfo: {
@@ -1793,6 +1798,7 @@ export const GetAllEmceesDocument = `
         long_description
         short_description
         other_aliases
+        image_source
       }
     }
     pageInfo {
@@ -1888,6 +1894,7 @@ export const GetAllLeaguesDocument = `
         instagram
         website
         twitter
+        image_source
       }
     }
     pageInfo {
