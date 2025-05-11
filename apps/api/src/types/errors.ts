@@ -30,6 +30,26 @@ export class ResourceInUseError extends GraphQLError {
   }
 }
 
+export class ResourceCreationError extends GraphQLError {
+  constructor(message: string) {
+    super(message, {
+      extensions: {
+        code: 'RESOURCE_CREATION_ERROR',
+      },
+    });
+  }
+}
+
+export class ResourceUpdateError extends GraphQLError {
+  constructor(message: string) {
+    super(message, {
+      extensions: {
+        code: 'RESOURCE_UPDATE_ERROR',
+      },
+    });
+  }
+}
+
 export class FileOperationError extends GraphQLError {
   constructor(message: string) {
     super(message, {

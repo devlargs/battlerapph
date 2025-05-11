@@ -85,20 +85,11 @@ export class LeagueResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => League)
-  async updateLeague(
+  updateLeague(
     @Args('input') input: UpdateLeagueInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentLeague = await this.leagueService.getById(id);
-
-    if (
-      currentLeague?.image &&
-      (input.image === null || input.image !== currentLeague.image)
-    ) {
-      await this.s3Service.deleteFile('league', currentLeague.image);
-    }
-
     return this.leagueService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,

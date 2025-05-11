@@ -72,8 +72,8 @@ export class EmceeResolver {
       if (emceeHasBattle) {
         throw new ResourceInUseError('Emcee is associated with a battle');
       }
-      const emcee = await this.emceeService.getById(_id, ['image']);
       const data = await this.emceeService.delete(_id);
+      const emcee = await this.emceeService.getById(_id, ['image']);
       await this.s3Service.deleteFile('emcee', emcee.image);
       return Boolean(data.deletedCount);
     } else {
@@ -85,7 +85,7 @@ export class EmceeResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Emcee)
-  async updateEmcee(
+  updateEmcee(
     @Args('input') input: UpdateEmceeInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
