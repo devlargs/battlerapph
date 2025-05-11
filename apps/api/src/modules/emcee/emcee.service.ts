@@ -3,10 +3,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
 import { FilterInput } from 'src/types';
-import { FileOperationError, ValidationError } from 'src/types/errors';
+import { ValidationError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import { getImageFile } from 'src/utils/getImageFile';
 import { paginateList } from 'src/utils/paginateList';
 import { S3Service } from '../s3/s3.service';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
@@ -23,19 +22,11 @@ export class EmceeService {
     let uploadResult: UploadResult | null;
     try {
       if (input.image_source) {
-        const file = await getImageFile(input.image_source);
-
-        try {
-          uploadResult = await this.s3Service.uploadFile(
-            file,
-            'emcee',
-            input.alias,
-          );
-        } catch (error) {
-          throw new FileOperationError(
-            `Failed to upload battle thumbnail: ${error.message}`,
-          );
-        }
+        uploadResult = await this.s3Service.uploadFileFromUrl(
+          input.image_source,
+          'emcee',
+          input.alias,
+        );
       }
 
       return createUniqueDocument(
@@ -68,51 +59,19 @@ export class EmceeService {
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
     const currentEmcee = await this.getById(_id, ['image', 'image_source']);
-    let uploadResult: UploadResult | null = null;
+    const updatedData =
+      await this.s3Service.transformUpdateInput<UpdateEmceeInput>(
+        input,
+        currentEmcee.image,
+        'emcee',
+        input.alias || currentEmcee.alias,
+      );
 
     try {
-      if (
-        input.image_source &&
-        input.image_source !== currentEmcee?.image_source
-      ) {
-        if (currentEmcee?.image) {
-          const imageUrl = currentEmcee.image;
-          const filename = imageUrl.split('/').pop();
-
-          if (filename) {
-            try {
-              await this.s3Service.deleteFile('emcee', filename);
-            } catch (error) {
-              throw new FileOperationError(
-                `Failed to delete old image from S3: ${error.message}`,
-              );
-            }
-          }
-        }
-
-        const file = await getImageFile(input.image_source);
-        try {
-          uploadResult = await this.s3Service.uploadFile(
-            file,
-            'emcee',
-            input.alias || currentEmcee.alias,
-          );
-        } catch (error) {
-          throw new FileOperationError(
-            `Failed to upload new image: ${error.message}`,
-          );
-        }
-      }
-
-      const updateData = {
-        ...input,
-        ...(uploadResult ? uploadResult : {}),
-      };
-
-      return this.emceeModel.findByIdAndUpdate(_id, updateData, { new: true });
+      return this.emceeModel.findByIdAndUpdate(_id, updatedData, { new: true });
     } catch (error) {
-      if (uploadResult) {
-        await this.s3Service.deleteFile('emcee', uploadResult.image);
+      if (updatedData) {
+        await this.s3Service.deleteFile('emcee', updatedData.image);
       }
       throw error;
     }

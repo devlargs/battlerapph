@@ -13,11 +13,7 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ResourceInUseError,
-} from 'src/types/errors';
+import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
@@ -76,20 +72,7 @@ export class LeagueResolver {
 
       const league = await this.leagueService.getById(_id);
 
-      if (league?.image) {
-        const imageUrl = league.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.s3Service.deleteFile('league', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
+      await this.s3Service.deleteFile('league', league.image);
 
       const data = await this.leagueService.delete(_id);
       return Boolean(data.deletedCount);
@@ -113,18 +96,7 @@ export class LeagueResolver {
       currentLeague?.image &&
       (input.image === null || input.image !== currentLeague.image)
     ) {
-      const imageUrl = currentLeague.image;
-      const filename = imageUrl.split('/').pop();
-
-      if (filename) {
-        try {
-          await this.s3Service.deleteFile('league', filename);
-        } catch (error) {
-          throw new FileOperationError(
-            `Failed to delete old image from S3: ${error.message}`,
-          );
-        }
-      }
+      await this.s3Service.deleteFile('league', currentLeague.image);
     }
 
     return this.leagueService.update(

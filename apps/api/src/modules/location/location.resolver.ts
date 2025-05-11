@@ -13,11 +13,7 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ResourceInUseError,
-} from 'src/types/errors';
+import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
@@ -72,29 +68,14 @@ export class LocationResolver {
   ) {
     if (ctx.req.user.role === 'superadmin') {
       const location = await this.locationService.getById(_id, ['image']);
-
       const locationHasEvent = await this.eventService.locationHasEvent(_id);
 
       if (locationHasEvent) {
         throw new ResourceInUseError('Location is associated with an event');
       }
 
-      if (location?.image) {
-        const imageUrl = location.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.s3Service.deleteFile('location', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
-
       const data = await this.locationService.delete(_id);
+      await this.s3Service.deleteFile('location', location.image);
       return Boolean(data.deletedCount);
     }
 
@@ -116,18 +97,7 @@ export class LocationResolver {
       currentLocation?.image &&
       (input.image === null || input.image !== currentLocation.image)
     ) {
-      const imageUrl = currentLocation.image;
-      const filename = imageUrl.split('/').pop();
-
-      if (filename) {
-        try {
-          await this.s3Service.deleteFile('location', filename);
-        } catch (error) {
-          throw new FileOperationError(
-            `Failed to delete old image from S3: ${error.message}`,
-          );
-        }
-      }
+      await this.s3Service.deleteFile('location', currentLocation.image);
     }
 
     return this.locationService.update(

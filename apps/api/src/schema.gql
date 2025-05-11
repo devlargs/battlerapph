@@ -99,6 +99,7 @@ input CreateLeagueInput {
   facebook: String
   image: String
   image_blur_hash: String
+  image_source: String
   instagram: String
   name: String!
   twitter: String
@@ -243,6 +244,7 @@ type League {
   facebook: String
   image: String
   image_blur_hash: String
+  image_source: String
   instagram: String
   name: String!
   slug: String
@@ -411,6 +413,7 @@ input UpdateLeagueInput {
   facebook: String
   image: String
   image_blur_hash: String
+  image_source: String
   instagram: String
   name: String!
   twitter: String

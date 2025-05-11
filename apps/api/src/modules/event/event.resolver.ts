@@ -13,11 +13,7 @@ import { getConnectionToken } from '@nestjs/mongoose';
 import { Connection, Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ResourceInUseError,
-} from 'src/types/errors';
+import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleService } from '../battle/battle.service';
 import { League } from '../league/league.model';
@@ -111,21 +107,8 @@ export class EventResolver {
         session,
       );
 
-      if (event?.image) {
-        const imageUrl = event.image;
-        const filename = imageUrl.split('/').pop();
-        if (filename) {
-          try {
-            await this.s3Service.deleteFile('event', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
-
       const data = await this.eventService.delete(_id, session);
+      await this.s3Service.deleteFile('event', event.image);
       await session.commitTransaction();
       return Boolean(data.deletedCount);
     } catch (error) {
@@ -153,19 +136,7 @@ export class EventResolver {
         session,
       );
 
-      if (event?.image) {
-        const imageUrl = event.image;
-        const filename = imageUrl.split('/').pop();
-        if (filename) {
-          try {
-            await this.s3Service.deleteFile('event', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
+      await this.s3Service.deleteFile('event', event.image);
 
       const updatedEvent = await this.eventService.update(
         { ...input, updatedBy: ctx.req.user.id },

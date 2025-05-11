@@ -44,6 +44,10 @@ export class League extends BaseSchema {
   @Prop()
   image_blur_hash: string;
 
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image_source: string;
+
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 

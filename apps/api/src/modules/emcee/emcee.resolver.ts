@@ -13,11 +13,7 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ResourceInUseError,
-} from 'src/types/errors';
+import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleService } from '../battle/battle.service';
 import { S3Service } from '../s3/s3.service';
@@ -76,25 +72,9 @@ export class EmceeResolver {
       if (emceeHasBattle) {
         throw new ResourceInUseError('Emcee is associated with a battle');
       }
-
       const emcee = await this.emceeService.getById(_id, ['image']);
-
-      if (emcee.image) {
-        const imageUrl = emcee.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.s3Service.deleteFile('emcee', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
-
       const data = await this.emceeService.delete(_id);
+      await this.s3Service.deleteFile('emcee', emcee.image);
       return Boolean(data.deletedCount);
     } else {
       throw new ForbiddenError(

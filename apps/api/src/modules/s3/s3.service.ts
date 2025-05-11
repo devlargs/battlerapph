@@ -10,11 +10,18 @@ import { ConfigService } from '@nestjs/config';
 import { generateSlug } from 'largs-utils';
 import { extname } from 'path';
 import { FileOperationError } from 'src/types/errors';
+import { UploadResult } from 'src/types/upload.type';
 import {
   FolderType,
   generateHashBlur,
   VALID_FOLDERS,
 } from 'src/utils/generateHashBlur';
+import { getImageFile } from 'src/utils/getImageFile';
+
+interface ProcessUpdateFileInput {
+  image_source?: string;
+  [key: string]: any;
+}
 
 @Injectable()
 export class S3Service {
@@ -61,7 +68,12 @@ export class S3Service {
     }
   }
 
-  async deleteFile(folder: FolderType, filename: string) {
+  async deleteFile(folder: FolderType, imageUrl: string | null) {
+    if (!imageUrl) {
+      return;
+    }
+
+    const filename = imageUrl.split('/').pop();
     const key = `${this.environment}/${folder}/${filename}`;
 
     try {
@@ -126,5 +138,62 @@ export class S3Service {
       }
       throw new BadRequestException('Failed to process and upload image');
     }
+  }
+
+  async uploadFileFromUrl(url: string, folder: string, filename: string) {
+    const file = await getImageFile(url);
+
+    try {
+      const uploadResult = await this.uploadFile(file, folder, filename);
+      return uploadResult;
+    } catch (error) {
+      throw new FileOperationError(
+        `Failed to upload image from url: ${error.message}`,
+      );
+    }
+  }
+
+  async transformUpdateInput<T extends ProcessUpdateFileInput>(
+    input: T,
+    currentImageSource: string | null,
+    folder: FolderType,
+    filename: string,
+  ) {
+    let uploadResult: UploadResult | null;
+    if (
+      (input.image_source && input.image_source !== currentImageSource) ||
+      (!input.image_source && currentImageSource)
+    ) {
+      if (currentImageSource) {
+        const imageUrl = currentImageSource;
+        const currentFileName = imageUrl.split('/').pop();
+
+        if (currentFileName) {
+          try {
+            await this.deleteFile(folder, currentFileName);
+          } catch (error) {
+            throw new FileOperationError(
+              `Failed to delete old image from S3: ${error.message}`,
+            );
+          }
+        }
+      }
+
+      if (input.image_source) {
+        uploadResult = await this.uploadFileFromUrl(
+          input.image_source,
+          folder,
+          filename,
+        );
+      }
+    }
+
+    const updatedData = {
+      ...input,
+      ...(uploadResult ? uploadResult : {}),
+      ...(!input.image_source && { image_blur_hash: null, image: null }),
+    };
+
+    return updatedData;
   }
 }

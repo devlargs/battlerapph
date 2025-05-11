@@ -23,6 +23,6 @@ export const getImageFile = async (source: string) => {
 
     return file;
   } catch (ex) {
-    throw new FileOperationError(`Failed to download thumbnail: ${ex.message}`);
+    throw new FileOperationError(`Failed to download image: ${ex.message}`);
   }
 };

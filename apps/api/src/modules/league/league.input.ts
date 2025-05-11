@@ -15,6 +15,9 @@ export class CreateLeagueInput {
   image_blur_hash?: string;
 
   @Field(() => String, { nullable: true })
+  image_source?: string;
+
+  @Field(() => String, { nullable: true })
   instagram?: string;
 
   @Field(() => String, { nullable: true })
@@ -40,6 +43,9 @@ export class UpdateLeagueInput {
 
   @Field(() => String, { nullable: true })
   image_blur_hash?: string;
+
+  @Field(() => String, { nullable: true })
+  image_source?: string;
 
   @Field(() => String, { nullable: true })
   instagram?: string;

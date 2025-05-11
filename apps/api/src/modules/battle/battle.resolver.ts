@@ -186,21 +186,6 @@ export class BattleResolver {
         throw new ValidationError('Battle not found');
       }
 
-      if (battle.image) {
-        const imageUrl = battle.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.s3Service.deleteFile('battle', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
-
       // Delete associated verse
       if (battle.verse) {
         await this.verseService.delete(battle.verse, session);
@@ -213,6 +198,8 @@ export class BattleResolver {
       if (!data.deletedCount) {
         throw new ValidationError('Failed to delete battle');
       }
+
+      await this.s3Service.deleteFile('battle', battle.image);
 
       await session.commitTransaction();
       return true;
@@ -263,20 +250,7 @@ export class BattleResolver {
         const thumbnail = getYoutubeThumbnail(youtubeVideoId);
         const file = await getImageFile(thumbnail);
 
-        if (existingBattle.image) {
-          const imageUrl = existingBattle.image;
-          const filename = imageUrl.split('/').pop();
-
-          if (filename) {
-            try {
-              await this.s3Service.deleteFile('battle', filename);
-            } catch (error) {
-              throw new FileOperationError(
-                `Failed to delete old image from S3: ${error.message}`,
-              );
-            }
-          }
-        }
+        await this.s3Service.deleteFile('battle', existingBattle.image);
 
         let uploadResult: UploadResult | null;
         try {
