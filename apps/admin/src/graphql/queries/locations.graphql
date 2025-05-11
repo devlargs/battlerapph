@@ -18,6 +18,7 @@ query getAllLocations($filterInput: FilterInput) {
           username
         }
         image
+        image_source
       }
     }
     pageInfo {

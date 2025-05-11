@@ -138,6 +138,7 @@ export type CreateLocationInput = {
   email?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  image_source?: InputMaybe<Scalars['String']['input']>;
   latitude: Scalars['Float']['input'];
   longitude: Scalars['Float']['input'];
   name: Scalars['String']['input'];
@@ -322,6 +323,7 @@ export type Location = {
   email?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   image_blur_hash?: Maybe<Scalars['String']['output']>;
+  image_source?: Maybe<Scalars['String']['output']>;
   latitude: Scalars['Float']['output'];
   longitude: Scalars['Float']['output'];
   name: Scalars['String']['output'];
@@ -634,6 +636,7 @@ export type UpdateLocationInput = {
   email?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  image_source?: InputMaybe<Scalars['String']['input']>;
   latitude?: InputMaybe<Scalars['Float']['input']>;
   longitude?: InputMaybe<Scalars['Float']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -1070,6 +1073,7 @@ export type GetAllLocationsQuery = {
         createdAt: any;
         updatedAt: any;
         image?: string | null;
+        image_source?: string | null;
         createdBy: { __typename?: 'User'; emailAddress: string; username?: string | null };
         updatedBy?: { __typename?: 'User'; emailAddress: string; username?: string | null } | null;
       };
@@ -1949,6 +1953,7 @@ export const GetAllLocationsDocument = `
           username
         }
         image
+        image_source
       }
     }
     pageInfo {

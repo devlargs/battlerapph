@@ -1,8 +1,5 @@
-import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
-import { FileWithPath } from '@mantine/dropzone';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
   CreateLocationInput,
   UpdateLocationInput,
@@ -10,34 +7,24 @@ import {
   useGetAllLocationsQuery,
   useUpdateLocationMutation,
 } from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
 import { useLocation } from '@/store/useLocation';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { isDecimal } from '@/utils/isDecimal';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { validateUrl } from '@/utils/validateUrl';
 
 export function LocationFormDrawer() {
   const { mutateAsync: createLocationAsync, isPending: createLocationLoading } =
     useCreateLocationMutation();
   const { mutateAsync: updateLocationAsync, isPending: updateLocationLoading } =
     useUpdateLocationMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetAllLocationsQuery.getKey();
   const opened = useLocation((e) => e.openDrawer);
   const drawerType = useLocation((e) => e.drawerType);
   const reset = useLocation((e) => e.resetLocationStore);
   const updateLocationFormValues = useLocation((e) => e.updateLocationFormValues);
-
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (updateLocationFormValues?.image) {
-      setExistingImage(updateLocationFormValues.image);
-    }
-  }, [updateLocationFormValues]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Location`;
 
@@ -46,19 +33,11 @@ export function LocationFormDrawer() {
     address: updateLocationFormValues?.address ?? '',
     longitude: updateLocationFormValues?.longitude?.toString() ?? '',
     latitude: updateLocationFormValues?.latitude?.toString() ?? '',
+    image_source: updateLocationFormValues?.image_source ?? '',
   };
 
   const createLocation = async (input: CreateLocationInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'location', filename: input.name },
-        });
-        input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
-      }
-
       const data = await createLocationAsync({ input });
 
       if (data.createLocation._id) {
@@ -73,18 +52,6 @@ export function LocationFormDrawer() {
 
   const updateLocation = async (input: UpdateLocationInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'location', filename: input.name! },
-        });
-        input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
-      } else if (!existingImage) {
-        input.image = null;
-        input.image_blur_hash = null;
-      }
-
       const data = await updateLocationAsync({
         input,
         id: updateLocationFormValues._id,
@@ -103,13 +70,14 @@ export function LocationFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const { latitude, longitude, address, name } = values.value;
+      const { latitude, longitude, address, name, image_source } = values.value;
 
       (drawerType === 'create' ? createLocation : updateLocation)({
         name,
         address,
         latitude: +latitude,
         longitude: +longitude,
+        image_source,
       });
     },
   });
@@ -117,8 +85,6 @@ export function LocationFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset();
-    setFiles([]);
-    setExistingImage(undefined);
   };
 
   return (
@@ -197,18 +163,28 @@ export function LocationFormDrawer() {
             )}
           />
 
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop Location Image Here"
+          <form.Field
+            name="image_source"
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
+            children={(field) => (
+              <TextInput
+                label="Image Source"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
           />
 
           <Button
             type="submit"
-            data-disabled={createLocationLoading || updateLocationLoading || isUploading}
-            loading={createLocationLoading || updateLocationLoading || isUploading}
-            disabled={createLocationLoading || updateLocationLoading || isUploading}
+            data-disabled={createLocationLoading || updateLocationLoading}
+            loading={createLocationLoading || updateLocationLoading}
+            disabled={createLocationLoading || updateLocationLoading}
           >
             {drawerTitle}
           </Button>
