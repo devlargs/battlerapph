@@ -8,6 +8,7 @@ query getAllEvents($filterInput: FilterInput) {
           name
           _id
         }
+        image_source
         location {
           name
           _id

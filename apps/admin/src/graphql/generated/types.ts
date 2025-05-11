@@ -115,6 +115,7 @@ export type CreateEventInput = {
   date: Scalars['DateTime']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  image_source?: InputMaybe<Scalars['String']['input']>;
   league: Scalars['String']['input'];
   location: Scalars['String']['input'];
   name: Scalars['String']['input'];
@@ -234,6 +235,7 @@ export type Event = {
   date: Scalars['DateTime']['output'];
   image?: Maybe<Scalars['String']['output']>;
   image_blur_hash?: Maybe<Scalars['String']['output']>;
+  image_source?: Maybe<Scalars['String']['output']>;
   league?: Maybe<League>;
   location?: Maybe<Location>;
   name: Scalars['String']['output'];
@@ -613,6 +615,7 @@ export type UpdateEventInput = {
   date?: InputMaybe<Scalars['DateTime']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  image_source?: InputMaybe<Scalars['String']['input']>;
   league?: InputMaybe<Scalars['String']['input']>;
   location?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -1001,6 +1004,7 @@ export type GetAllEventsQuery = {
         __typename?: 'Event';
         _id: string;
         image?: string | null;
+        image_source?: string | null;
         name: string;
         date: any;
         league?: { __typename?: 'League'; name: string; _id: string } | null;
@@ -1847,6 +1851,7 @@ export const GetAllEventsDocument = `
           name
           _id
         }
+        image_source
         location {
           name
           _id

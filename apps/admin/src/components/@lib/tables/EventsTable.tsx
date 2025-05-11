@@ -60,7 +60,7 @@ export function EventsTable() {
       date: event.date,
       league: event.league?._id || '',
       location: event.location?._id || '',
-      image: event.image || '',
+      image_source: event.image_source || '',
     });
   };
 

@@ -1,12 +1,10 @@
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, Input, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
-import { FileWithPath } from '@mantine/dropzone';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
   CreateEventInput,
@@ -15,31 +13,21 @@ import {
   useGetAllEventsQuery,
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
 import { useEvent } from '@/store/useEvent';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { validateUrl } from '@/utils/validateUrl';
 
 export function EventFormDrawer() {
   const { mutateAsync: createEventAsync, isPending: createEventLoading } = useCreateEventMutation();
   const { mutateAsync: updateEventAsync, isPending: updateEventLoading } = useUpdateEventMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetAllEventsQuery.getKey();
   const opened = useEvent((e) => e.openDrawer);
   const drawerType = useEvent((e) => e.drawerType);
   const reset = useEvent((e) => e.resetEventStore);
   const updateEventFormValues = useEvent((e) => e.updateEventFormValues);
-
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (updateEventFormValues?.image) {
-      setExistingImage(updateEventFormValues.image);
-    }
-  }, [updateEventFormValues]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Event`;
 
@@ -50,6 +38,7 @@ export function EventFormDrawer() {
         date: '',
         league: '',
         location: '',
+        image_source: '',
       };
     }
     return {
@@ -57,20 +46,12 @@ export function EventFormDrawer() {
       date: updateEventFormValues?.date ?? [],
       league: updateEventFormValues?.league ?? '',
       location: updateEventFormValues?.location ?? '',
+      image_source: updateEventFormValues?.image_source ?? '',
     };
   };
 
   const createEvent = async (input: CreateEventInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'event', filename: input.name },
-        });
-        input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
-      }
-
       const data = await createEventAsync({ input });
 
       if (data.createEvent._id) {
@@ -85,18 +66,6 @@ export function EventFormDrawer() {
 
   const updateEvent = async (input: UpdateEventInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'event', filename: input.name! },
-        });
-        input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
-      } else if (!existingImage) {
-        input.image = null;
-        input.image_blur_hash = null;
-      }
-
       const data = await updateEventAsync({
         input,
         id: updateEventFormValues._id,
@@ -115,23 +84,15 @@ export function EventFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { name, date, league, location } = values.value;
+      const { name, date, league, location, image_source } = values.value;
 
-      if (drawerType === 'create') {
-        createEvent({
-          name,
-          date,
-          league,
-          location,
-        });
-      } else {
-        updateEvent({
-          name,
-          date,
-          league,
-          location,
-        });
-      }
+      (drawerType === 'create' ? createEvent : updateEvent)({
+        name,
+        date,
+        league,
+        location,
+        image_source,
+      });
     },
   });
 
@@ -144,8 +105,6 @@ export function EventFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset(getInitialValues());
-    setFiles([]);
-    setExistingImage(undefined);
   };
 
   return (
@@ -240,18 +199,29 @@ export function EventFormDrawer() {
             )}
           />
 
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop Event Image Here"
+          <form.Field
+            name="image_source"
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
+            children={(field) => (
+              <TextInput
+                label="Image Source"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
           />
 
           <Button
             type="submit"
-            data-disabled={createEventLoading || updateEventLoading || isUploading}
-            loading={createEventLoading || updateEventLoading || isUploading}
-            disabled={createEventLoading || updateEventLoading || isUploading}
+            data-disabled={createEventLoading || updateEventLoading}
+            loading={createEventLoading || updateEventLoading}
+            disabled={createEventLoading || updateEventLoading}
           >
             {drawerTitle}
           </Button>
