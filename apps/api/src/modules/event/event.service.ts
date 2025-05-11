@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
 import { FilterInput } from 'src/types';
-import { ResourceCreationError, ResourceInUseError } from 'src/types/errors';
+import {
+  ResourceCreationError,
+  ResourceInUseError,
+  ResourceUpdateError,
+} from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
@@ -67,14 +71,29 @@ export class EventService {
     return paginateList(filters, this.eventModel);
   }
 
-  update(
-    input: UpdateEventInput,
-    _id: MongooseSchema.Types.ObjectId,
-    session?: ClientSession,
-  ) {
-    return this.eventModel
-      .findOneAndUpdate({ _id }, { ...input }, { new: true })
-      .session(session);
+  async update(input: UpdateEventInput, _id: MongooseSchema.Types.ObjectId) {
+    const event = await this.getById(_id.toString(), ['image']);
+
+    const updatedData =
+      await this.s3Service.transformUpdateInput<UpdateEventInput>(
+        input,
+        event.image,
+        'event',
+        input.name,
+      );
+
+    try {
+      return this.eventModel.findOneAndUpdate(
+        { _id },
+        { ...updatedData },
+        { new: true },
+      );
+    } catch (ex) {
+      if (updatedData) {
+        await this.s3Service.deleteFile('event', updatedData.image);
+      }
+      throw new ResourceUpdateError('Failed to update event');
+    }
   }
 
   async locationHasEvent(location: MongooseSchema.Types.ObjectId) {

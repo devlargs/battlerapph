@@ -147,9 +147,7 @@ export class S3Service {
       const uploadResult = await this.uploadFile(file, folder, filename);
       return uploadResult;
     } catch (error) {
-      throw new FileOperationError(
-        `Failed to upload image from url: ${error.message}`,
-      );
+      throw new FileOperationError(error.message);
     }
   }
 

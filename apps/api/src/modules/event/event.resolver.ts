@@ -110,32 +110,10 @@ export class EventResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const session = await this.connection.startSession();
-    session.startTransaction();
-
-    try {
-      const event = await this.eventService.getById(
-        id.toString(),
-        ['image'],
-        session,
-      );
-
-      await this.s3Service.deleteFile('event', event.image);
-
-      const updatedEvent = await this.eventService.update(
-        { ...input, updatedBy: ctx.req.user.id },
-        id,
-        session,
-      );
-
-      await session.commitTransaction();
-      return updatedEvent;
-    } catch (error) {
-      await session.abortTransaction();
-      throw error;
-    } finally {
-      session.endSession();
-    }
+    return this.eventService.update(
+      { ...input, updatedBy: ctx.req.user.id },
+      id,
+    );
   }
 
   @ResolveField(() => Location)
