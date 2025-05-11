@@ -86,20 +86,11 @@ export class LocationResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Location)
-  async updateLocation(
+  updateLocation(
     @Args('input') input: UpdateLocationInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentLocation = await this.locationService.getById(id, ['image']);
-
-    if (
-      currentLocation?.image &&
-      (input.image === null || input.image !== currentLocation.image)
-    ) {
-      await this.s3Service.deleteFile('location', currentLocation.image);
-    }
-
     return this.locationService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,

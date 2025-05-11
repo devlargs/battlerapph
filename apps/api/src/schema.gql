@@ -112,6 +112,7 @@ input CreateLocationInput {
   email: String
   image: String
   image_blur_hash: String
+  image_source: String
   latitude: Float!
   longitude: Float!
   name: String!
@@ -285,6 +286,7 @@ type Location {
   email: String
   image: String
   image_blur_hash: String
+  image_source: String
   latitude: Float!
   longitude: Float!
   name: String!
@@ -426,6 +428,7 @@ input UpdateLocationInput {
   email: String
   image: String
   image_blur_hash: String
+  image_source: String
   latitude: Float
   longitude: Float
   name: String

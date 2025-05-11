@@ -23,6 +23,10 @@ export class Location extends BaseSchema {
   @Prop()
   image_blur_hash: string;
 
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image_source: string;
+
   @Field(() => Float)
   @Prop({ required: true })
   latitude: number;
