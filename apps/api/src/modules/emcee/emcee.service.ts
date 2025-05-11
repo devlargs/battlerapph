@@ -9,6 +9,7 @@ import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { getImageFile } from 'src/utils/getImageFile';
 import { paginateList } from 'src/utils/paginateList';
 import { FileUploadController } from '../file-upload/file-upload.controller';
+import { FileUploadService } from '../file-upload/file-upload.service';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
 import { EmceeConnection } from './emcee.resolver';
@@ -18,6 +19,7 @@ export class EmceeService {
   constructor(
     @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
     private fileUploadController: FileUploadController,
+    private fileUploadService: FileUploadService,
   ) {}
 
   async create(input: CreateEmceeInput) {
@@ -68,11 +70,56 @@ export class EmceeService {
     return paginateList(filters, this.emceeModel);
   }
 
-  update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
-    return this.emceeModel.findOneAndUpdate(
-      { _id },
-      { ...input },
-      { new: true },
-    );
+  async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
+    const currentEmcee = await this.getById(_id, ['image', 'image_source']);
+    let uploadResult: UploadResult | null = null;
+
+    try {
+      if (
+        input.image_source &&
+        input.image_source !== currentEmcee?.image_source
+      ) {
+        if (currentEmcee?.image) {
+          const imageUrl = currentEmcee.image;
+          const filename = imageUrl.split('/').pop();
+
+          if (filename) {
+            try {
+              await this.fileUploadService.deleteFile('emcee', filename);
+            } catch (error) {
+              throw new FileOperationError(
+                `Failed to delete old image from S3: ${error.message}`,
+              );
+            }
+          }
+        }
+
+        const file = await getImageFile(input.image_source);
+        try {
+          uploadResult = await this.fileUploadController.uploadFile(
+            file,
+            'multipart/form-data',
+            'emcee',
+            input.alias || currentEmcee.alias,
+          );
+        } catch (error) {
+          throw new FileOperationError(
+            `Failed to upload new image: ${error.message}`,
+          );
+        }
+      }
+
+      const updateData = {
+        ...input,
+        ...(uploadResult ? uploadResult : {}),
+      };
+
+      return this.emceeModel.findByIdAndUpdate(_id, updateData, { new: true });
+    } catch (error) {
+      if (uploadResult) {
+        await this.fileUploadController.deleteFile('emcee', uploadResult.image);
+      }
+      throw error;
+    }
   }
 }

@@ -110,26 +110,6 @@ export class EmceeResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentEmcee = await this.emceeService.getById(id, ['image']);
-
-    if (
-      currentEmcee?.image &&
-      (input.image === null || input.image !== currentEmcee.image)
-    ) {
-      const imageUrl = currentEmcee.image;
-      const filename = imageUrl.split('/').pop();
-
-      if (filename) {
-        try {
-          await this.fileUploadService.deleteFile('emcee', filename);
-        } catch (error) {
-          throw new FileOperationError(
-            `Failed to delete old image from S3: ${error.message}`,
-          );
-        }
-      }
-    }
-
     return this.emceeService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,
