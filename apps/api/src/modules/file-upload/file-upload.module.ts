@@ -4,7 +4,7 @@ import { FileUploadService } from './file-upload.service';
 
 @Module({
   controllers: [FileUploadController],
-  providers: [FileUploadService],
-  exports: [FileUploadService],
+  providers: [FileUploadService, FileUploadController],
+  exports: [FileUploadService, FileUploadController],
 })
 export class FileUploadModule {}

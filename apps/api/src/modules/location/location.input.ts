@@ -18,7 +18,7 @@ export class CreateLocationInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  imageBlurHash: string;
+  image_blur_hash: string;
 
   @Field(() => String, { nullable: true })
   createdBy: string;
@@ -48,7 +48,7 @@ export class UpdateLocationInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  imageBlurHash: string;
+  image_blur_hash: string;
 
   @Field(() => String, { nullable: true })
   updatedBy: string;

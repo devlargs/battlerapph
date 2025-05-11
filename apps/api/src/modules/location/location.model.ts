@@ -21,7 +21,7 @@ export class Location extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  imageBlurHash: string;
+  image_blur_hash: string;
 
   @Field(() => Float)
   @Prop({ required: true })

@@ -1,9 +1,9 @@
 import axios from 'axios';
 import { FileOperationError } from 'src/types/errors';
 
-export const getYoutubeThumbnailFile = async (thumbnail: string) => {
+export const getImageFile = async (source: string) => {
   try {
-    const response = await axios.get(thumbnail, {
+    const response = await axios.get(source, {
       responseType: 'arraybuffer',
     });
     const imageBuffer = Buffer.from(response.data, 'binary');

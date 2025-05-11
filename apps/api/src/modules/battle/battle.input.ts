@@ -13,7 +13,7 @@ export class CreateBattleInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  imageBlurHash: string;
+  image_blur_hash: string;
 
   @Field(() => BattleType)
   type: BattleType;
@@ -52,7 +52,7 @@ export class UpdateBattleInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  imageBlurHash: string;
+  image_blur_hash: string;
 
   @Field(() => BattleType, { nullable: true })
   type: BattleType;

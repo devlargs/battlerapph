@@ -22,8 +22,8 @@ import {
   ForbiddenError,
   ValidationError,
 } from 'src/types/errors';
+import { getImageFile } from 'src/utils/getImageFile';
 import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
-import { getYoutubeThumbnailFile } from 'src/utils/getYoutubeThumbnailFile';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
@@ -85,7 +85,7 @@ export class BattleResolver {
     const firstYoutubeVideo = input.youtubeVideoUrls[0];
     const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
     const thumbnail = getYoutubeThumbnail(youtubeVideoId);
-    const file = await getYoutubeThumbnailFile(thumbnail);
+    const file = await getImageFile(thumbnail);
 
     let uploadResult;
     try {
@@ -112,7 +112,7 @@ export class BattleResolver {
           ...input,
           createdBy: ctx.req.user.id,
           image: uploadResult.image,
-          imageBlurHash: uploadResult.imageBlurHash,
+          image_blur_hash: uploadResult.image_blur_hash,
           verse: verseId,
         },
         session,
@@ -263,7 +263,7 @@ export class BattleResolver {
         const firstYoutubeVideo = input.youtubeVideoUrls[0];
         const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
         const thumbnail = getYoutubeThumbnail(youtubeVideoId);
-        const file = await getYoutubeThumbnailFile(thumbnail);
+        const file = await getImageFile(thumbnail);
 
         if (existingBattle.image) {
           const imageUrl = existingBattle.image;
@@ -295,7 +295,7 @@ export class BattleResolver {
         }
 
         input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
+        input.image_blur_hash = uploadResult.image_blur_hash;
       }
 
       const updatedBattle = await this.battleService.update(

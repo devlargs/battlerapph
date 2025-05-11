@@ -42,7 +42,7 @@ export class League extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  imageBlurHash: string;
+  image_blur_hash: string;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

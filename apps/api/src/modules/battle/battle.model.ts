@@ -28,7 +28,7 @@ export class Battle extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  imageBlurHash: string;
+  image_blur_hash: string;
 
   @Field(() => BattleType)
   @Prop({ type: String, enum: BattleType, required: true })
