@@ -359,4 +359,19 @@ export class BattleResolver {
     await battle.populate({ path: 'event', model: Event.name });
     return battle.event;
   }
+
+  // CUSTOM QUERIES
+  @Query(() => [Battle])
+  async getEmceeBattles(
+    @Args('emceeId', { type: () => String }) emceeId: string,
+  ) {
+    return this.battleService.getBattlesByEmcee(emceeId);
+  }
+
+  @Query(() => [Battle])
+  async getEventBattles(
+    @Args('eventId', { type: () => String }) eventId: string,
+  ) {
+    return this.battleService.getBattlesByEvent(eventId);
+  }
 }

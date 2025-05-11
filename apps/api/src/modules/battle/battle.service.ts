@@ -188,4 +188,12 @@ export class BattleService {
     const isInBattle = await this.battleModel.find({ event }).countDocuments();
     return Boolean(isInBattle);
   }
+
+  async getBattlesByEmcee(emcees: string) {
+    return this.battleModel.find({ emcees });
+  }
+
+  async getBattlesByEvent(event: string) {
+    return this.battleModel.find({ event });
+  }
 }

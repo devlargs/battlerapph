@@ -357,6 +357,8 @@ type Query {
   emcees(filters: FilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: FilterInput): EventConnection!
+  getEmceeBattles(emceeId: String!): [Battle!]!
+  getEventBattles(eventId: String!): [Battle!]!
   league(_id: String!): League!
   leagues(filters: FilterInput): LeagueConnection!
   location(_id: String!): Location!
