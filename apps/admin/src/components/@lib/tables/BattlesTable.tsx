@@ -61,7 +61,7 @@ export function BattlesTable() {
       promo: battle.promo,
       youtubeVideoUrls: battle.youtubeVideoUrls,
       image: battle.image || '',
-      imageBlurHash: battle.imageBlurHash || '',
+      image_blur_hash: battle.image_blur_hash || '',
     };
 
     setOpenDrawer(true);

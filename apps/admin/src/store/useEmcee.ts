@@ -23,6 +23,7 @@ const initialValues: UpdateEmceeFormInput = {
   short_description: '',
   long_description: '',
   accolades: [],
+  image_source: '',
 };
 
 export const useEmcee = create<UseEmceeStoreProps>((set) => {

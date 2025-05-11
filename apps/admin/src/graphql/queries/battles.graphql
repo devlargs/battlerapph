@@ -17,7 +17,7 @@ query getBattles($filterInput: FilterInput) {
           }
         }
         image
-        imageBlurHash
+        image_blur_hash
         promo
         type
         winners {

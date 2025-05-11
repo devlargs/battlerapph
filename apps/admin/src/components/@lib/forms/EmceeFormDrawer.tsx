@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
 import { FileWithPath } from '@mantine/dropzone';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
   CreateEmceeInput,
   UpdateEmceeInput,
@@ -48,6 +47,7 @@ export function EmceeFormDrawer() {
         long_description: '',
         accolades: [],
         other_aliases: [],
+        image_source: '',
       };
     }
     return {
@@ -58,6 +58,7 @@ export function EmceeFormDrawer() {
       long_description: updateEmceeFormValues?.long_description ?? '',
       accolades: updateEmceeFormValues?.accolades ?? [],
       other_aliases: updateEmceeFormValues?.other_aliases ?? [],
+      image_source: updateEmceeFormValues?.image_source ?? '',
     };
   };
 
@@ -69,7 +70,7 @@ export function EmceeFormDrawer() {
           options: { folder: 'emcee', filename: input.alias },
         });
         input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
+        input.image_blur_hash = uploadResult.image_blur_hash;
       }
 
       const data = await createEmceeAsync({ input });
@@ -92,10 +93,10 @@ export function EmceeFormDrawer() {
           options: { folder: 'emcee', filename: input.alias! },
         });
         input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
+        input.image_blur_hash = uploadResult.image_blur_hash;
       } else if (!existingImage) {
         input.image = null;
-        input.imageBlurHash = null;
+        input.image_blur_hash = null;
       }
 
       const data = await updateEmceeAsync({
@@ -124,6 +125,7 @@ export function EmceeFormDrawer() {
         long_description,
         accolades,
         other_aliases,
+        image_source,
       } = values.value;
 
       if (drawerType === 'create') {
@@ -135,6 +137,7 @@ export function EmceeFormDrawer() {
           long_description,
           accolades,
           other_aliases,
+          image_source,
         });
       } else {
         updateEmcee({
@@ -145,6 +148,7 @@ export function EmceeFormDrawer() {
           long_description,
           accolades,
           other_aliases,
+          image_source,
         });
       }
     },
@@ -273,11 +277,18 @@ export function EmceeFormDrawer() {
             )}
           />
 
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop Emcee Image Here"
+          <form.Field
+            name="image_source"
+            children={(field) => (
+              <TextInput
+                label="Image Source"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
           />
 
           <Button

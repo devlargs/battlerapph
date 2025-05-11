@@ -68,7 +68,7 @@ export function EventFormDrawer() {
           options: { folder: 'event', filename: input.name },
         });
         input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
+        input.image_blur_hash = uploadResult.image_blur_hash;
       }
 
       const data = await createEventAsync({ input });
@@ -91,10 +91,10 @@ export function EventFormDrawer() {
           options: { folder: 'event', filename: input.name! },
         });
         input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
+        input.image_blur_hash = uploadResult.image_blur_hash;
       } else if (!existingImage) {
         input.image = null;
-        input.imageBlurHash = null;
+        input.image_blur_hash = null;
       }
 
       const data = await updateEventAsync({

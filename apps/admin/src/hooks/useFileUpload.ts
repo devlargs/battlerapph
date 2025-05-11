@@ -6,7 +6,7 @@ type FolderType = 'emcee' | 'location' | 'event' | 'user' | 'battle' | 'league' 
 
 export interface UploadResponse {
   image: string;
-  imageBlurHash: string;
+  image_blur_hash: string;
 }
 
 export interface UploadFileOptions {
