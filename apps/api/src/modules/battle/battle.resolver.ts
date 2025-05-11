@@ -22,6 +22,7 @@ import {
   ForbiddenError,
   ValidationError,
 } from 'src/types/errors';
+import { UploadResult } from 'src/types/upload.type';
 import { getImageFile } from 'src/utils/getImageFile';
 import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -30,8 +31,7 @@ import { BattleRecordService } from '../battle-record/battle-record.service';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
 import { EventService } from '../event/event.service';
-import { FileUploadController } from '../file-upload/file-upload.controller';
-import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { VerseService } from '../verse/verse.service';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
@@ -48,11 +48,10 @@ export class BattleConnection extends ConnectionType(BattleEdge) {}
 export class BattleResolver {
   constructor(
     private battleService: BattleService,
-    private fileUploadController: FileUploadController,
-    private fileUploadService: FileUploadService,
     private battleRecordService: BattleRecordService,
     private eventService: EventService,
     private verseService: VerseService,
+    private s3Service: S3Service,
     @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
@@ -87,11 +86,10 @@ export class BattleResolver {
     const thumbnail = getYoutubeThumbnail(youtubeVideoId);
     const file = await getImageFile(thumbnail);
 
-    let uploadResult;
+    let uploadResult: UploadResult | null;
     try {
-      uploadResult = await this.fileUploadController.uploadFile(
+      uploadResult = await this.s3Service.uploadFile(
         file,
-        'multipart/form-data',
         'battle',
         input.name,
       );
@@ -194,7 +192,7 @@ export class BattleResolver {
 
         if (filename) {
           try {
-            await this.fileUploadService.deleteFile('battle', filename);
+            await this.s3Service.deleteFile('battle', filename);
           } catch (error) {
             throw new FileOperationError(
               `Failed to delete image from S3: ${error.message}`,
@@ -271,7 +269,7 @@ export class BattleResolver {
 
           if (filename) {
             try {
-              await this.fileUploadService.deleteFile('battle', filename);
+              await this.s3Service.deleteFile('battle', filename);
             } catch (error) {
               throw new FileOperationError(
                 `Failed to delete old image from S3: ${error.message}`,
@@ -280,11 +278,10 @@ export class BattleResolver {
           }
         }
 
-        let uploadResult;
+        let uploadResult: UploadResult | null;
         try {
-          uploadResult = await this.fileUploadController.uploadFile(
+          uploadResult = await this.s3Service.uploadFile(
             file,
-            'multipart/form-data',
             'battle',
             input.name || existingBattle.name,
           );

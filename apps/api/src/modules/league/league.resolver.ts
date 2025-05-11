@@ -20,7 +20,7 @@ import {
 } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
-import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
 import { League, LeagueDocument } from './league.model';
@@ -36,8 +36,8 @@ export class LeagueConnection extends ConnectionType(LeagueEdge) {}
 export class LeagueResolver {
   constructor(
     private readonly leagueService: LeagueService,
-    private readonly fileUploadService: FileUploadService,
     private readonly eventService: EventService,
+    private readonly s3Service: S3Service,
   ) {}
 
   @Query(() => League)
@@ -82,7 +82,7 @@ export class LeagueResolver {
 
         if (filename) {
           try {
-            await this.fileUploadService.deleteFile('league', filename);
+            await this.s3Service.deleteFile('league', filename);
           } catch (error) {
             throw new FileOperationError(
               `Failed to delete image from S3: ${error.message}`,
@@ -118,7 +118,7 @@ export class LeagueResolver {
 
       if (filename) {
         try {
-          await this.fileUploadService.deleteFile('league', filename);
+          await this.s3Service.deleteFile('league', filename);
         } catch (error) {
           throw new FileOperationError(
             `Failed to delete old image from S3: ${error.message}`,

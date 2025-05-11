@@ -20,7 +20,7 @@ import {
 } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
-import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location, LocationDocument } from './location.model';
@@ -36,8 +36,8 @@ export class LocationConnection extends ConnectionType(LocationEdge) {}
 export class LocationResolver {
   constructor(
     private readonly locationService: LocationService,
-    private readonly fileUploadService: FileUploadService,
     private readonly eventService: EventService,
+    private readonly s3Service: S3Service,
   ) {}
 
   @Query(() => Location)
@@ -85,7 +85,7 @@ export class LocationResolver {
 
         if (filename) {
           try {
-            await this.fileUploadService.deleteFile('location', filename);
+            await this.s3Service.deleteFile('location', filename);
           } catch (error) {
             throw new FileOperationError(
               `Failed to delete image from S3: ${error.message}`,
@@ -121,7 +121,7 @@ export class LocationResolver {
 
       if (filename) {
         try {
-          await this.fileUploadService.deleteFile('location', filename);
+          await this.s3Service.deleteFile('location', filename);
         } catch (error) {
           throw new FileOperationError(
             `Failed to delete old image from S3: ${error.message}`,

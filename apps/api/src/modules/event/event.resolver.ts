@@ -20,9 +20,9 @@ import {
 } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleService } from '../battle/battle.service';
-import { FileUploadService } from '../file-upload/file-upload.service';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateEventInput, UpdateEventInput } from './event.input';
 import { Event, EventDocument } from './event.model';
@@ -38,8 +38,8 @@ export class EventConnection extends ConnectionType(EventEdge) {}
 export class EventResolver {
   constructor(
     private eventService: EventService,
-    private fileUploadService: FileUploadService,
     private battleService: BattleService,
+    private s3Service: S3Service,
     @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
@@ -116,7 +116,7 @@ export class EventResolver {
         const filename = imageUrl.split('/').pop();
         if (filename) {
           try {
-            await this.fileUploadService.deleteFile('event', filename);
+            await this.s3Service.deleteFile('event', filename);
           } catch (error) {
             throw new FileOperationError(
               `Failed to delete image from S3: ${error.message}`,
@@ -158,7 +158,7 @@ export class EventResolver {
         const filename = imageUrl.split('/').pop();
         if (filename) {
           try {
-            await this.fileUploadService.deleteFile('event', filename);
+            await this.s3Service.deleteFile('event', filename);
           } catch (error) {
             throw new FileOperationError(
               `Failed to delete image from S3: ${error.message}`,
