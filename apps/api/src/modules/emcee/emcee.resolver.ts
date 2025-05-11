@@ -50,7 +50,7 @@ export class EmceeResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Emcee)
-  async createEmcee(
+  createEmcee(
     @Args('input') input: CreateEmceeInput,
     @Context() ctx: GraphQLContext,
   ) {

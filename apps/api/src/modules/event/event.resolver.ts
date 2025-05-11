@@ -53,30 +53,14 @@ export class EventResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Event)
-  async createEvent(
+  createEvent(
     @Args('input') input: CreateEventInput,
     @Context() ctx: GraphQLContext,
   ) {
-    const session = await this.connection.startSession();
-    session.startTransaction();
-
-    try {
-      const event = await this.eventService.create(
-        {
-          ...input,
-          createdBy: ctx.req.user.id,
-        },
-        session,
-      );
-
-      await session.commitTransaction();
-      return event;
-    } catch (error) {
-      await session.abortTransaction();
-      throw error;
-    } finally {
-      session.endSession();
-    }
+    return this.eventService.create({
+      ...input,
+      createdBy: ctx.req.user.id,
+    });
   }
 
   @UseGuards(GraphQLAuthGuard)

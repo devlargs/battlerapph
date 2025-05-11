@@ -89,6 +89,7 @@ input CreateEventInput {
   date: DateTime!
   image: String
   image_blur_hash: String
+  image_source: String
   league: String!
   location: String!
   name: String!
@@ -206,6 +207,7 @@ type Event {
   date: DateTime!
   image: String
   image_blur_hash: String
+  image_source: String
   league: League
   location: Location
   name: String!
@@ -405,6 +407,7 @@ input UpdateEventInput {
   date: DateTime
   image: String
   image_blur_hash: String
+  image_source: String
   league: String
   location: String
   name: String
