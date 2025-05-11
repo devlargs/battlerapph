@@ -20,7 +20,7 @@ import {
 } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleService } from '../battle/battle.service';
-import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
@@ -36,8 +36,8 @@ export class EmceeConnection extends ConnectionType(EmceeEdge) {}
 export class EmceeResolver {
   constructor(
     private readonly emceeService: EmceeService,
-    private readonly fileUploadService: FileUploadService,
     private readonly battleService: BattleService,
+    private readonly s3Service: S3Service,
   ) {}
 
   @Query(() => Emcee)
@@ -85,7 +85,7 @@ export class EmceeResolver {
 
         if (filename) {
           try {
-            await this.fileUploadService.deleteFile('emcee', filename);
+            await this.s3Service.deleteFile('emcee', filename);
           } catch (error) {
             throw new FileOperationError(
               `Failed to delete image from S3: ${error.message}`,

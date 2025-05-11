@@ -10,16 +10,17 @@ import { getImageFile } from 'src/utils/getImageFile';
 import { paginateList } from 'src/utils/paginateList';
 import { FileUploadController } from '../file-upload/file-upload.controller';
 import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
 import { EmceeConnection } from './emcee.resolver';
-
 @Injectable()
 export class EmceeService {
   constructor(
     @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
     private fileUploadController: FileUploadController,
     private fileUploadService: FileUploadService,
+    private s3Service: S3Service,
   ) {}
 
   async create(input: CreateEmceeInput) {
@@ -49,7 +50,7 @@ export class EmceeService {
       );
     } catch (error) {
       if (uploadResult) {
-        await this.fileUploadController.deleteFile('emcee', uploadResult.image);
+        await this.s3Service.deleteFile('emcee', uploadResult.image);
       }
       throw new ValidationError('Failed to create emcee');
     }
@@ -117,7 +118,7 @@ export class EmceeService {
       return this.emceeModel.findByIdAndUpdate(_id, updateData, { new: true });
     } catch (error) {
       if (uploadResult) {
-        await this.fileUploadController.deleteFile('emcee', uploadResult.image);
+        await this.s3Service.deleteFile('emcee', uploadResult.image);
       }
       throw error;
     }
