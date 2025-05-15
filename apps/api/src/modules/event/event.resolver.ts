@@ -13,19 +13,15 @@ import { getConnectionToken } from '@nestjs/mongoose';
 import { Connection, Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ResourceInUseError,
-} from 'src/types/errors';
+import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleService } from '../battle/battle.service';
-import { FileUploadService } from '../file-upload/file-upload.service';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateEventInput, UpdateEventInput } from './event.input';
-import { Event, EventDocument } from './event.model';
+import { Event, EventDocument, EventSelect } from './event.model';
 import { EventService } from './event.service';
 
 @ObjectType()
@@ -38,8 +34,8 @@ export class EventConnection extends ConnectionType(EventEdge) {}
 export class EventResolver {
   constructor(
     private eventService: EventService,
-    private fileUploadService: FileUploadService,
     private battleService: BattleService,
+    private s3Service: S3Service,
     @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
@@ -55,32 +51,21 @@ export class EventResolver {
     return await this.eventService.list(filters);
   }
 
+  @Query(() => [EventSelect])
+  async getAllEvents() {
+    return this.eventService.getAllEvents();
+  }
+
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Event)
-  async createEvent(
+  createEvent(
     @Args('input') input: CreateEventInput,
     @Context() ctx: GraphQLContext,
   ) {
-    const session = await this.connection.startSession();
-    session.startTransaction();
-
-    try {
-      const event = await this.eventService.create(
-        {
-          ...input,
-          createdBy: ctx.req.user.id,
-        },
-        session,
-      );
-
-      await session.commitTransaction();
-      return event;
-    } catch (error) {
-      await session.abortTransaction();
-      throw error;
-    } finally {
-      session.endSession();
-    }
+    return this.eventService.create({
+      ...input,
+      createdBy: ctx.req.user.id,
+    });
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -111,21 +96,8 @@ export class EventResolver {
         session,
       );
 
-      if (event?.image) {
-        const imageUrl = event.image;
-        const filename = imageUrl.split('/').pop();
-        if (filename) {
-          try {
-            await this.fileUploadService.deleteFile('event', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
-
       const data = await this.eventService.delete(_id, session);
+      await this.s3Service.deleteFile('event', event.image);
       await session.commitTransaction();
       return Boolean(data.deletedCount);
     } catch (error) {
@@ -143,44 +115,10 @@ export class EventResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const session = await this.connection.startSession();
-    session.startTransaction();
-
-    try {
-      const event = await this.eventService.getById(
-        id.toString(),
-        ['image'],
-        session,
-      );
-
-      if (event?.image) {
-        const imageUrl = event.image;
-        const filename = imageUrl.split('/').pop();
-        if (filename) {
-          try {
-            await this.fileUploadService.deleteFile('event', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
-
-      const updatedEvent = await this.eventService.update(
-        { ...input, updatedBy: ctx.req.user.id },
-        id,
-        session,
-      );
-
-      await session.commitTransaction();
-      return updatedEvent;
-    } catch (error) {
-      await session.abortTransaction();
-      throw error;
-    } finally {
-      session.endSession();
-    }
+    return this.eventService.update(
+      { ...input, updatedBy: ctx.req.user.id },
+      id,
+    );
   }
 
   @ResolveField(() => Location)

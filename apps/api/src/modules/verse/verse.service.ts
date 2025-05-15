@@ -25,8 +25,8 @@ export class VerseService {
       .exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId) {
-    return this.verseModel.deleteOne({ _id });
+  delete(_id: string, session?: ClientSession) {
+    return this.verseModel.deleteOne({ _id }).session(session);
   }
 
   list(filters: FilterInput): Promise<VerseConnection> {

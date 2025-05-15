@@ -13,14 +13,10 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ResourceInUseError,
-} from 'src/types/errors';
+import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleService } from '../battle/battle.service';
-import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
@@ -36,8 +32,8 @@ export class EmceeConnection extends ConnectionType(EmceeEdge) {}
 export class EmceeResolver {
   constructor(
     private readonly emceeService: EmceeService,
-    private readonly fileUploadService: FileUploadService,
     private readonly battleService: BattleService,
+    private readonly s3Service: S3Service,
   ) {}
 
   @Query(() => Emcee)
@@ -54,7 +50,7 @@ export class EmceeResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Emcee)
-  async createEmcee(
+  createEmcee(
     @Args('input') input: CreateEmceeInput,
     @Context() ctx: GraphQLContext,
   ) {
@@ -76,25 +72,9 @@ export class EmceeResolver {
       if (emceeHasBattle) {
         throw new ResourceInUseError('Emcee is associated with a battle');
       }
-
-      const emcee = await this.emceeService.getById(_id, ['image']);
-
-      if (emcee.image) {
-        const imageUrl = emcee.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.fileUploadService.deleteFile('emcee', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
-
       const data = await this.emceeService.delete(_id);
+      const emcee = await this.emceeService.getById(_id, ['image']);
+      await this.s3Service.deleteFile('emcee', emcee.image);
       return Boolean(data.deletedCount);
     } else {
       throw new ForbiddenError(
@@ -105,31 +85,11 @@ export class EmceeResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Emcee)
-  async updateEmcee(
+  updateEmcee(
     @Args('input') input: UpdateEmceeInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentEmcee = await this.emceeService.getById(id, ['image']);
-
-    if (
-      currentEmcee?.image &&
-      (input.image === null || input.image !== currentEmcee.image)
-    ) {
-      const imageUrl = currentEmcee.image;
-      const filename = imageUrl.split('/').pop();
-
-      if (filename) {
-        try {
-          await this.fileUploadService.deleteFile('emcee', filename);
-        } catch (error) {
-          throw new FileOperationError(
-            `Failed to delete old image from S3: ${error.message}`,
-          );
-        }
-      }
-    }
-
     return this.emceeService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,

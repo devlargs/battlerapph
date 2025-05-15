@@ -22,16 +22,16 @@ import {
   ForbiddenError,
   ValidationError,
 } from 'src/types/errors';
+import { UploadResult } from 'src/types/upload.type';
+import { getImageFile } from 'src/utils/getImageFile';
 import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
-import { getYoutubeThumbnailFile } from 'src/utils/getYoutubeThumbnailFile';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
 import { EventService } from '../event/event.service';
-import { FileUploadController } from '../file-upload/file-upload.controller';
-import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { VerseService } from '../verse/verse.service';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
@@ -48,11 +48,10 @@ export class BattleConnection extends ConnectionType(BattleEdge) {}
 export class BattleResolver {
   constructor(
     private battleService: BattleService,
-    private fileUploadController: FileUploadController,
-    private fileUploadService: FileUploadService,
     private battleRecordService: BattleRecordService,
     private eventService: EventService,
     private verseService: VerseService,
+    private s3Service: S3Service,
     @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
@@ -85,13 +84,12 @@ export class BattleResolver {
     const firstYoutubeVideo = input.youtubeVideoUrls[0];
     const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
     const thumbnail = getYoutubeThumbnail(youtubeVideoId);
-    const file = await getYoutubeThumbnailFile(thumbnail);
+    const file = await getImageFile(thumbnail);
 
-    let uploadResult;
+    let uploadResult: UploadResult | null;
     try {
-      uploadResult = await this.fileUploadController.uploadFile(
+      uploadResult = await this.s3Service.uploadFile(
         file,
-        'multipart/form-data',
         'battle',
         input.name,
       );
@@ -112,7 +110,7 @@ export class BattleResolver {
           ...input,
           createdBy: ctx.req.user.id,
           image: uploadResult.image,
-          imageBlurHash: uploadResult.imageBlurHash,
+          image_blur_hash: uploadResult.image_blur_hash,
           verse: verseId,
         },
         session,
@@ -179,24 +177,18 @@ export class BattleResolver {
     session.startTransaction();
 
     try {
-      const battle = await this.battleService.getById(_id, ['image'], session);
+      const battle = await this.battleService.getById(
+        _id,
+        ['image', 'verse'],
+        session,
+      );
       if (!battle) {
         throw new ValidationError('Battle not found');
       }
 
-      if (battle.image) {
-        const imageUrl = battle.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.fileUploadService.deleteFile('battle', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
+      // Delete associated verse
+      if (battle.verse) {
+        await this.verseService.delete(battle.verse, session);
       }
 
       // Delete associated battle records
@@ -206,6 +198,8 @@ export class BattleResolver {
       if (!data.deletedCount) {
         throw new ValidationError('Failed to delete battle');
       }
+
+      await this.s3Service.deleteFile('battle', battle.image);
 
       await session.commitTransaction();
       return true;
@@ -254,28 +248,14 @@ export class BattleResolver {
         const firstYoutubeVideo = input.youtubeVideoUrls[0];
         const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
         const thumbnail = getYoutubeThumbnail(youtubeVideoId);
-        const file = await getYoutubeThumbnailFile(thumbnail);
+        const file = await getImageFile(thumbnail);
 
-        if (existingBattle.image) {
-          const imageUrl = existingBattle.image;
-          const filename = imageUrl.split('/').pop();
+        await this.s3Service.deleteFile('battle', existingBattle.image);
 
-          if (filename) {
-            try {
-              await this.fileUploadService.deleteFile('battle', filename);
-            } catch (error) {
-              throw new FileOperationError(
-                `Failed to delete old image from S3: ${error.message}`,
-              );
-            }
-          }
-        }
-
-        let uploadResult;
+        let uploadResult: UploadResult | null;
         try {
-          uploadResult = await this.fileUploadController.uploadFile(
+          uploadResult = await this.s3Service.uploadFile(
             file,
-            'multipart/form-data',
             'battle',
             input.name || existingBattle.name,
           );
@@ -286,7 +266,7 @@ export class BattleResolver {
         }
 
         input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
+        input.image_blur_hash = uploadResult.image_blur_hash;
       }
 
       const updatedBattle = await this.battleService.update(
@@ -378,5 +358,20 @@ export class BattleResolver {
   async event(@Parent() battle: BattleDocument) {
     await battle.populate({ path: 'event', model: Event.name });
     return battle.event;
+  }
+
+  // CUSTOM QUERIES
+  @Query(() => [Battle])
+  async getEmceeBattles(
+    @Args('emceeId', { type: () => String }) emceeId: string,
+  ) {
+    return this.battleService.getBattlesByEmcee(emceeId);
+  }
+
+  @Query(() => [Battle])
+  async getEventBattles(
+    @Args('eventId', { type: () => String }) eventId: string,
+  ) {
+    return this.battleService.getBattlesByEvent(eventId);
   }
 }

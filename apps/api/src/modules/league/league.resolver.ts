@@ -13,14 +13,10 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ResourceInUseError,
-} from 'src/types/errors';
+import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
-import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
 import { League, LeagueDocument } from './league.model';
@@ -36,8 +32,8 @@ export class LeagueConnection extends ConnectionType(LeagueEdge) {}
 export class LeagueResolver {
   constructor(
     private readonly leagueService: LeagueService,
-    private readonly fileUploadService: FileUploadService,
     private readonly eventService: EventService,
+    private readonly s3Service: S3Service,
   ) {}
 
   @Query(() => League)
@@ -76,20 +72,7 @@ export class LeagueResolver {
 
       const league = await this.leagueService.getById(_id);
 
-      if (league?.image) {
-        const imageUrl = league.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.fileUploadService.deleteFile('league', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
+      await this.s3Service.deleteFile('league', league.image);
 
       const data = await this.leagueService.delete(_id);
       return Boolean(data.deletedCount);
@@ -102,31 +85,11 @@ export class LeagueResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => League)
-  async updateLeague(
+  updateLeague(
     @Args('input') input: UpdateLeagueInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentLeague = await this.leagueService.getById(id);
-
-    if (
-      currentLeague?.image &&
-      (input.image === null || input.image !== currentLeague.image)
-    ) {
-      const imageUrl = currentLeague.image;
-      const filename = imageUrl.split('/').pop();
-
-      if (filename) {
-        try {
-          await this.fileUploadService.deleteFile('league', filename);
-        } catch (error) {
-          throw new FileOperationError(
-            `Failed to delete old image from S3: ${error.message}`,
-          );
-        }
-      }
-    }
-
     return this.leagueService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,

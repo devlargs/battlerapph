@@ -97,7 +97,7 @@ export class FileUploadController {
       const uniqueSuffix =
         generateSlug(filename) + '-' + Math.round(Math.random() * 1e4);
       const ext = extname(file.originalname);
-      const s3FileName = `${uniqueSuffix}&w=${imageData.width}&h=${imageData.height}${ext}`;
+      const s3FileName = `${uniqueSuffix}--w=${imageData.width}--h=${imageData.height}${ext}`;
 
       const key = `${this.configService.get('ENVIRONMENT')}/${folder}/${s3FileName}`;
 
@@ -113,7 +113,7 @@ export class FileUploadController {
 
       return {
         image: `https://${this.bucket}.s3.amazonaws.com/${key}`,
-        imageBlurHash: imageData.blurDataURL,
+        image_blur_hash: imageData.blurDataURL,
       };
     } catch (error) {
       if (error.name === 'NoSuchBucket') {

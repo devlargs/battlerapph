@@ -1,9 +1,9 @@
 import axios from 'axios';
 import { FileOperationError } from 'src/types/errors';
 
-export const getYoutubeThumbnailFile = async (thumbnail: string) => {
+export const getImageFile = async (source: string) => {
   try {
-    const response = await axios.get(thumbnail, {
+    const response = await axios.get(source, {
       responseType: 'arraybuffer',
     });
     const imageBuffer = Buffer.from(response.data, 'binary');
@@ -23,6 +23,6 @@ export const getYoutubeThumbnailFile = async (thumbnail: string) => {
 
     return file;
   } catch (ex) {
-    throw new FileOperationError(`Failed to download thumbnail: ${ex.message}`);
+    throw new FileOperationError(`Failed to download image: ${ex.message}`);
   }
 };

@@ -2,10 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
 import { FilterInput } from 'src/types';
-import { ResourceInUseError } from 'src/types/errors';
+import {
+  ResourceCreationError,
+  ResourceInUseError,
+  ResourceUpdateError,
+} from 'src/types/errors';
+import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
 import { Battle } from '../battle/battle.model';
+import { S3Service } from '../s3/s3.service';
 import { CreateEventInput, UpdateEventInput } from './event.input';
 import { Event, EventDocument } from './event.model';
 import { EventConnection } from './event.resolver';
@@ -15,10 +21,32 @@ export class EventService {
   constructor(
     @InjectModel(Event.name) private eventModel: Model<EventDocument>,
     @InjectModel(Battle.name) private battleModel: Model<Battle>,
+    private s3Service: S3Service,
   ) {}
 
-  async create(input: CreateEventInput, session?: ClientSession) {
-    return createUniqueDocument(this.eventModel, input, 'name', session);
+  async create(input: CreateEventInput) {
+    let uploadResult: UploadResult | null;
+
+    if (input.image_source) {
+      uploadResult = await this.s3Service.uploadFileFromUrl(
+        input.image_source,
+        'event',
+        input.name,
+      );
+    }
+
+    try {
+      return createUniqueDocument(
+        this.eventModel,
+        { ...input, ...(uploadResult ? uploadResult : {}) },
+        'name',
+      );
+    } catch (ex) {
+      if (uploadResult) {
+        await this.s3Service.deleteFile('event', uploadResult.image);
+      }
+      throw new ResourceCreationError('Failed to create event');
+    }
   }
 
   getById(_id: string, select?: string[], session?: ClientSession) {
@@ -43,14 +71,29 @@ export class EventService {
     return paginateList(filters, this.eventModel);
   }
 
-  update(
-    input: UpdateEventInput,
-    _id: MongooseSchema.Types.ObjectId,
-    session?: ClientSession,
-  ) {
-    return this.eventModel
-      .findOneAndUpdate({ _id }, { ...input }, { new: true })
-      .session(session);
+  async update(input: UpdateEventInput, _id: MongooseSchema.Types.ObjectId) {
+    const event = await this.getById(_id.toString(), ['image']);
+
+    const updatedData =
+      await this.s3Service.transformUpdateInput<UpdateEventInput>(
+        input,
+        event.image,
+        'event',
+        input.name,
+      );
+
+    try {
+      return this.eventModel.findOneAndUpdate(
+        { _id },
+        { ...updatedData },
+        { new: true },
+      );
+    } catch (ex) {
+      if (updatedData) {
+        await this.s3Service.deleteFile('event', updatedData.image);
+      }
+      throw new ResourceUpdateError('Failed to update event');
+    }
   }
 
   async locationHasEvent(location: MongooseSchema.Types.ObjectId) {
@@ -61,5 +104,15 @@ export class EventService {
   async leagueHasEvent(league: MongooseSchema.Types.ObjectId) {
     const hasEvent = await this.eventModel.countDocuments({ league });
     return Boolean(hasEvent);
+  }
+
+  async getAllEvents() {
+    const events = await this.eventModel
+      .find()
+      .select(['name'])
+      .collation({ locale: 'en', strength: 1 })
+      .sort({ name: 1 })
+      .exec();
+    return events;
   }
 }

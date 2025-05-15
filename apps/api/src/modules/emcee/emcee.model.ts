@@ -25,7 +25,11 @@ export class Emcee extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  imageBlurHash: string;
+  image_blur_hash: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  image_source: string;
 
   @Field(() => String, { description: 'Emcee Alias - e.g. Loonie' })
   @Prop({ required: true, unique: true, index: true })

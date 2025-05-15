@@ -13,14 +13,10 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ResourceInUseError,
-} from 'src/types/errors';
+import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
-import { FileUploadService } from '../file-upload/file-upload.service';
+import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location, LocationDocument } from './location.model';
@@ -36,8 +32,8 @@ export class LocationConnection extends ConnectionType(LocationEdge) {}
 export class LocationResolver {
   constructor(
     private readonly locationService: LocationService,
-    private readonly fileUploadService: FileUploadService,
     private readonly eventService: EventService,
+    private readonly s3Service: S3Service,
   ) {}
 
   @Query(() => Location)
@@ -45,6 +41,11 @@ export class LocationResolver {
     @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
     return this.locationService.getById(_id);
+  }
+
+  @Query(() => Location)
+  async locationBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.locationService.getBySlug(slug);
   }
 
   @Query(() => LocationConnection)
@@ -72,29 +73,14 @@ export class LocationResolver {
   ) {
     if (ctx.req.user.role === 'superadmin') {
       const location = await this.locationService.getById(_id, ['image']);
-
       const locationHasEvent = await this.eventService.locationHasEvent(_id);
 
       if (locationHasEvent) {
         throw new ResourceInUseError('Location is associated with an event');
       }
 
-      if (location?.image) {
-        const imageUrl = location.image;
-        const filename = imageUrl.split('/').pop();
-
-        if (filename) {
-          try {
-            await this.fileUploadService.deleteFile('location', filename);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete image from S3: ${error.message}`,
-            );
-          }
-        }
-      }
-
       const data = await this.locationService.delete(_id);
+      await this.s3Service.deleteFile('location', location.image);
       return Boolean(data.deletedCount);
     }
 
@@ -105,31 +91,11 @@ export class LocationResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Location)
-  async updateLocation(
+  updateLocation(
     @Args('input') input: UpdateLocationInput,
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const currentLocation = await this.locationService.getById(id, ['image']);
-
-    if (
-      currentLocation?.image &&
-      (input.image === null || input.image !== currentLocation.image)
-    ) {
-      const imageUrl = currentLocation.image;
-      const filename = imageUrl.split('/').pop();
-
-      if (filename) {
-        try {
-          await this.fileUploadService.deleteFile('location', filename);
-        } catch (error) {
-          throw new FileOperationError(
-            `Failed to delete old image from S3: ${error.message}`,
-          );
-        }
-      }
-    }
-
     return this.locationService.update(
       { ...input, updatedBy: ctx.req.user.id },
       id,
