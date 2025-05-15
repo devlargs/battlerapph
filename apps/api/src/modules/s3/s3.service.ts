@@ -114,7 +114,7 @@ export class S3Service {
       const uniqueSuffix =
         generateSlug(filename) + '-' + Math.round(Math.random() * 1e4);
       const ext = extname(file.originalname);
-      const s3FileName = `${uniqueSuffix}&w=${imageData.width}&h=${imageData.height}${ext}`;
+      const s3FileName = `${uniqueSuffix}--w=${imageData.width}--h=${imageData.height}${ext}`;
 
       const key = `${this.configService.get('ENVIRONMENT')}/${folder}/${s3FileName}`;
 

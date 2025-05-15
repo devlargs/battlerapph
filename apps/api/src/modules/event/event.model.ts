@@ -64,6 +64,15 @@ export class Event extends BaseSchema {
   slug: string;
 }
 
+@ObjectType()
+export class EventSelect {
+  @Field(() => String)
+  _id: string;
+
+  @Field(() => String)
+  name: string;
+}
+
 export type EventDocument = Event & Document;
 
 export const EventSchema = SchemaFactory.createForClass(Event);

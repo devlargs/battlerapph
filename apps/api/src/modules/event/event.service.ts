@@ -105,4 +105,14 @@ export class EventService {
     const hasEvent = await this.eventModel.countDocuments({ league });
     return Boolean(hasEvent);
   }
+
+  async getAllEvents() {
+    const events = await this.eventModel
+      .find()
+      .select(['name'])
+      .collation({ locale: 'en', strength: 1 })
+      .sort({ name: 1 })
+      .exec();
+    return events;
+  }
 }

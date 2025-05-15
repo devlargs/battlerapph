@@ -43,6 +43,11 @@ export class LocationResolver {
     return this.locationService.getById(_id);
   }
 
+  @Query(() => Location)
+  async locationBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.locationService.getBySlug(slug);
+  }
+
   @Query(() => LocationConnection)
   async locations(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.locationService.list(filters);

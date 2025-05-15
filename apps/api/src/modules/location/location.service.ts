@@ -53,6 +53,13 @@ export class LocationService {
       .exec();
   }
 
+  getBySlug(slug: string) {
+    return this.locationModel
+      .findOne({ slug })
+      .select(['address', 'name', 'email', 'phone'])
+      .exec();
+  }
+
   delete(_id: MongooseSchema.Types.ObjectId) {
     return this.locationModel.deleteOne({ _id });
   }

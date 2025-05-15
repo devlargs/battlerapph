@@ -225,6 +225,11 @@ type EventEdge {
   node: Event!
 }
 
+type EventSelect {
+  _id: String!
+  name: String!
+}
+
 input FilterInput {
   after: String
   before: String
@@ -357,11 +362,13 @@ type Query {
   emcees(filters: FilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: FilterInput): EventConnection!
+  getAllEvents: [EventSelect!]!
   getEmceeBattles(emceeId: String!): [Battle!]!
   getEventBattles(eventId: String!): [Battle!]!
   league(_id: String!): League!
   leagues(filters: FilterInput): LeagueConnection!
   location(_id: String!): Location!
+  locationBySlug(slug: String!): Location!
   locations(filters: FilterInput): LocationConnection!
   user(_id: String!): User!
   users(filters: FilterInput): UserConnection!

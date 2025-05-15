@@ -21,7 +21,7 @@ import { Location } from '../location/location.model';
 import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateEventInput, UpdateEventInput } from './event.input';
-import { Event, EventDocument } from './event.model';
+import { Event, EventDocument, EventSelect } from './event.model';
 import { EventService } from './event.service';
 
 @ObjectType()
@@ -49,6 +49,11 @@ export class EventResolver {
   @Query(() => EventConnection)
   async events(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return await this.eventService.list(filters);
+  }
+
+  @Query(() => [EventSelect])
+  async getAllEvents() {
+    return this.eventService.getAllEvents();
   }
 
   @UseGuards(GraphQLAuthGuard)
