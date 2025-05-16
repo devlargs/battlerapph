@@ -137,11 +137,10 @@ export type CreateLocationInput = {
   address: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
+  google_embed_url: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
-  latitude: Scalars['Float']['input'];
-  longitude: Scalars['Float']['input'];
   name: Scalars['String']['input'];
   phone?: InputMaybe<Scalars['String']['input']>;
 };
@@ -255,6 +254,12 @@ export type EventEdge = {
   node: Event;
 };
 
+export type EventSelect = {
+  __typename?: 'EventSelect';
+  _id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+};
+
 export type FilterInput = {
   after?: InputMaybe<Scalars['String']['input']>;
   before?: InputMaybe<Scalars['String']['input']>;
@@ -300,6 +305,12 @@ export type LeagueEdge = {
   node: League;
 };
 
+export type LeagueSelect = {
+  __typename?: 'LeagueSelect';
+  _id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+};
+
 export type LeagueStats = {
   __typename?: 'LeagueStats';
   leagueId: Scalars['String']['output'];
@@ -323,11 +334,10 @@ export type Location = {
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
   email?: Maybe<Scalars['String']['output']>;
+  google_embed_url?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   image_blur_hash?: Maybe<Scalars['String']['output']>;
   image_source?: Maybe<Scalars['String']['output']>;
-  latitude: Scalars['Float']['output'];
-  longitude: Scalars['Float']['output'];
   name: Scalars['String']['output'];
   phone?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
@@ -494,9 +504,14 @@ export type Query = {
   emcees: EmceeConnection;
   event: Event;
   events: EventConnection;
+  getAllEvents: Array<EventSelect>;
+  getAllLeagues: Array<LeagueSelect>;
+  getEmceeBattles: Array<Battle>;
+  getEventBattles: Array<Battle>;
   league: League;
   leagues: LeagueConnection;
   location: Location;
+  locationBySlug: Location;
   locations: LocationConnection;
   user: User;
   users: UserConnection;
@@ -542,6 +557,14 @@ export type QueryEventsArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
+export type QueryGetEmceeBattlesArgs = {
+  emceeId: Scalars['String']['input'];
+};
+
+export type QueryGetEventBattlesArgs = {
+  eventId: Scalars['String']['input'];
+};
+
 export type QueryLeagueArgs = {
   _id: Scalars['String']['input'];
 };
@@ -552,6 +575,10 @@ export type QueryLeaguesArgs = {
 
 export type QueryLocationArgs = {
   _id: Scalars['String']['input'];
+};
+
+export type QueryLocationBySlugArgs = {
+  slug: Scalars['String']['input'];
 };
 
 export type QueryLocationsArgs = {
@@ -637,11 +664,10 @@ export type UpdateLeagueInput = {
 export type UpdateLocationInput = {
   address?: InputMaybe<Scalars['String']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
+  google_embed_url?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
-  latitude?: InputMaybe<Scalars['Float']['input']>;
-  longitude?: InputMaybe<Scalars['Float']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
@@ -1072,8 +1098,9 @@ export type GetAllLocationsQuery = {
         name: string;
         _id: string;
         address: string;
-        longitude: number;
-        latitude: number;
+        email?: string | null;
+        phone?: string | null;
+        google_embed_url?: string | null;
         createdAt: any;
         updatedAt: any;
         image?: string | null;
@@ -1945,8 +1972,9 @@ export const GetAllLocationsDocument = `
         name
         _id
         address
-        longitude
-        latitude
+        email
+        phone
+        google_embed_url
         createdAt
         updatedAt
         createdBy {

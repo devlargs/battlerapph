@@ -9,7 +9,6 @@ import {
 } from '@/graphql/generated/types';
 import { useLocation } from '@/store/useLocation';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { isDecimal } from '@/utils/isDecimal';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
@@ -31,9 +30,10 @@ export function LocationFormDrawer() {
   const values = {
     name: updateLocationFormValues?.name ?? '',
     address: updateLocationFormValues?.address ?? '',
-    longitude: updateLocationFormValues?.longitude?.toString() ?? '',
-    latitude: updateLocationFormValues?.latitude?.toString() ?? '',
     image_source: updateLocationFormValues?.image_source ?? '',
+    phone: updateLocationFormValues?.phone ?? '',
+    email: updateLocationFormValues?.email ?? '',
+    google_embed_url: updateLocationFormValues?.google_embed_url ?? '',
   };
 
   const createLocation = async (input: CreateLocationInput) => {
@@ -70,14 +70,15 @@ export function LocationFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const { latitude, longitude, address, name, image_source } = values.value;
+      const { address, name, image_source, phone, email, google_embed_url } = values.value;
 
       (drawerType === 'create' ? createLocation : updateLocation)({
         name,
         address,
-        latitude: +latitude,
-        longitude: +longitude,
         image_source,
+        phone,
+        email,
+        google_embed_url,
       });
     },
   });
@@ -130,35 +131,49 @@ export function LocationFormDrawer() {
           />
 
           <form.Field
-            name="latitude"
-            children={(field) => {
-              return (
-                <TextInput
-                  label="Latitude"
-                  required
-                  description=""
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value ?? ''}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => isDecimal(e.target.value) && field.handleChange(e.target.value)}
-                />
-              );
-            }}
-          />
-
-          <form.Field
-            name="longitude"
+            name="google_embed_url"
             children={(field) => (
               <TextInput
-                label="Longitude"
+                label="Google Embed URL"
                 required
                 description=""
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
-                onChange={(e) => isDecimal(e.target.value) && field.handleChange(e.target.value)}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="phone"
+            children={(field) => (
+              <TextInput
+                label="Phone"
+                required
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="email"
+            children={(field) => (
+              <TextInput
+                label="Email"
+                required
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
               />
             )}
           />

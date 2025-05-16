@@ -5,8 +5,9 @@ query getAllLocations($filterInput: FilterInput) {
         name
         _id
         address
-        longitude
-        latitude
+        email
+        phone
+        google_embed_url
         createdAt
         updatedAt
         createdBy {

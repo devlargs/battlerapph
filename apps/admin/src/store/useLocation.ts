@@ -18,9 +18,10 @@ const initialValues = {
   _id: '',
   name: '',
   address: '',
-  latitude: 0,
-  longitude: 0,
   image_source: '',
+  phone: '',
+  email: '',
+  google_embed_url: '',
 };
 
 export const useLocation = create<UseLocationStoreProps>((set) => {

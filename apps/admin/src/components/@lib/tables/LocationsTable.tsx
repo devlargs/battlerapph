@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Loader, Text, Tooltip } from '@mantine/core';
+import { Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -70,8 +70,9 @@ export function LocationsTable() {
         </Tooltip>
       ),
     },
-    { title: 'Latitude', accessor: 'latitude' },
-    { title: 'Longitude', accessor: 'longitude' },
+    { title: 'Phone', accessor: 'phone' },
+    { title: 'Email', accessor: 'email' },
+
     {
       title: 'Created By',
       accessor: 'createdBy',
@@ -86,6 +87,25 @@ export function LocationsTable() {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
+    },
+    {
+      title: 'Google Embed URL',
+      accessor: 'google_embed_url',
+      render: (row) => (
+        <Popover width={200} withArrow shadow="md">
+          <Popover.Target>
+            <Button size="compact-xs">View Map</Button>
+          </Popover.Target>
+          <Popover.Dropdown style={{ width: 'auto' }}>
+            <iframe
+              src={row.google_embed_url!}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title={row._id}
+            />
+          </Popover.Dropdown>
+        </Popover>
+      ),
     },
     {
       title: 'Actions',
