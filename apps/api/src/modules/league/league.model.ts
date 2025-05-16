@@ -59,6 +59,15 @@ export class League extends BaseSchema {
   slug: string;
 }
 
+@ObjectType()
+export class LeagueSelect {
+  @Field(() => String)
+  _id: string;
+
+  @Field(() => String)
+  name: string;
+}
+
 export type LeagueDocument = League & Document;
 
 export const LeagueSchema = SchemaFactory.createForClass(League);

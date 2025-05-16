@@ -19,7 +19,7 @@ import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
-import { League, LeagueDocument } from './league.model';
+import { League, LeagueDocument, LeagueSelect } from './league.model';
 import { LeagueService } from './league.service';
 
 @ObjectType()
@@ -106,5 +106,11 @@ export class LeagueResolver {
   async updatedBy(@Parent() league: LeagueDocument) {
     await league.populate({ path: 'updatedBy', model: User.name });
     return league.updatedBy ?? null;
+  }
+
+  @Query(() => [LeagueSelect])
+  getAllLeagues() {
+    const leagues = this.leagueService.getAllLeagues();
+    return leagues;
   }
 }

@@ -271,6 +271,11 @@ type LeagueEdge {
   node: League!
 }
 
+type LeagueSelect {
+  _id: String!
+  name: String!
+}
+
 type LeagueStats {
   leagueId: String!
   leagueName: String!
@@ -363,6 +368,7 @@ type Query {
   event(_id: String!): Event!
   events(filters: FilterInput): EventConnection!
   getAllEvents: [EventSelect!]!
+  getAllLeagues: [LeagueSelect!]!
   getEmceeBattles(emceeId: String!): [Battle!]!
   getEventBattles(eventId: String!): [Battle!]!
   league(_id: String!): League!

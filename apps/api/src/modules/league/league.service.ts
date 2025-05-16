@@ -51,6 +51,16 @@ export class LeagueService {
       .exec();
   }
 
+  async getAllLeagues() {
+    const leagues = await this.leagueModel
+      .find()
+      .select(['name'])
+      .collation({ locale: 'en', strength: 1 })
+      .sort({ name: 1 })
+      .exec();
+    return leagues;
+  }
+
   delete(_id: MongooseSchema.Types.ObjectId) {
     return this.leagueModel.deleteOne({ _id });
   }
