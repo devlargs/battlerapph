@@ -58,7 +58,15 @@ export function LocationsTable() {
   };
 
   const columns: Column<LocationNode>[] = [
-    { title: 'Name', accessor: 'name' },
+    {
+      title: 'Name',
+      accessor: 'name',
+      render: (row) => (
+        <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
+          {row.name}
+        </Text>
+      ),
+    },
     {
       title: 'Address',
       accessor: 'address',
@@ -70,7 +78,15 @@ export function LocationsTable() {
         </Tooltip>
       ),
     },
-    { title: 'Phone', accessor: 'phone' },
+    {
+      title: 'Phone',
+      accessor: 'phone',
+      render: (row) => (
+        <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
+          {row.phone}
+        </Text>
+      ),
+    },
     { title: 'Email', accessor: 'email' },
 
     {
