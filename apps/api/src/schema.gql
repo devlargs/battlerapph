@@ -114,9 +114,10 @@ input CreateLocationInput {
   google_embed_url: String!
   image: String
   image_blur_hash: String
-  image_source: String
+  image_source: String!
   name: String!
   phone: String
+  province: String!
 }
 
 input CreateUserInput {
@@ -301,6 +302,8 @@ type Location {
   image_source: String
   name: String!
   phone: String
+  province: String!
+  region: String!
   slug: String
   updatedAt: DateTime!
   updatedBy: User
@@ -354,6 +357,12 @@ type PageInfo {
   totalPages: Int
 }
 
+type Province {
+  id: String!
+  name: String!
+  region: String!
+}
+
 type Query {
   battle(_id: String!): Battle!
   battles(filters: FilterInput): BattleConnection!
@@ -374,10 +383,18 @@ type Query {
   location(_id: String!): Location!
   locationBySlug(slug: String!): Location!
   locations(filters: FilterInput): LocationConnection!
+  provinces: [Province!]!
+  regions: [Region!]!
   user(_id: String!): User!
   users(filters: FilterInput): UserConnection!
   verse(_id: String!): Verse!
   verses(filters: FilterInput): VerseConnection!
+}
+
+type Region {
+  id: String!
+  label: String!
+  name: String!
 }
 
 type TypeStats {
@@ -448,6 +465,8 @@ input UpdateLocationInput {
   image_source: String
   name: String
   phone: String
+  province: String
+  region: String
   updatedBy: String
 }
 

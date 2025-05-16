@@ -14,7 +14,7 @@ export class CreateLocationInput {
   @Field(() => String, { nullable: true })
   image_blur_hash: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String)
   image_source: string;
 
   @Field(() => String, { nullable: true })
@@ -28,6 +28,9 @@ export class CreateLocationInput {
 
   @Field(() => String)
   google_embed_url: string;
+
+  @Field(() => String)
+  province: string;
 }
 
 @InputType()
@@ -58,4 +61,10 @@ export class UpdateLocationInput {
 
   @Field(() => String, { nullable: true })
   google_embed_url: string;
+
+  @Field(() => String, { nullable: true })
+  province: string;
+
+  @Field(() => String, { nullable: true })
+  region: string;
 }

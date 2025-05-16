@@ -11,6 +11,8 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
+import { PROVINCES } from 'src/constants/province';
+import { REGIONS } from 'src/constants/regions';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
@@ -19,7 +21,7 @@ import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
-import { Location, LocationDocument } from './location.model';
+import { Location, LocationDocument, Province, Region } from './location.model';
 import { LocationService } from './location.service';
 
 @ObjectType()
@@ -112,5 +114,17 @@ export class LocationResolver {
   async updatedBy(@Parent() location: LocationDocument) {
     await location.populate({ path: 'updatedBy', model: User.name });
     return location.updatedBy ?? null;
+  }
+
+  @Query(() => [Province])
+  async provinces() {
+    return Object.values(PROVINCES).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+  }
+
+  @Query(() => [Region])
+  async regions() {
+    return Object.values(REGIONS).sort((a, b) => a.name.localeCompare(b.name));
   }
 }

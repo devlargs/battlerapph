@@ -56,6 +56,38 @@ export class Location extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop()
   google_embed_url: string;
+
+  @Field(() => String)
+  @Prop()
+  province: string;
+
+  @Field(() => String)
+  @Prop()
+  region: string;
+}
+
+@ObjectType()
+export class Province {
+  @Field()
+  id: string;
+
+  @Field()
+  name: string;
+
+  @Field()
+  region: string;
+}
+
+@ObjectType()
+export class Region {
+  @Field()
+  id: string;
+
+  @Field()
+  name: string;
+
+  @Field()
+  label: string;
 }
 
 export type LocationDocument = Location & Document;
