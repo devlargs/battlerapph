@@ -111,11 +111,10 @@ input CreateLocationInput {
   address: String!
   createdBy: String
   email: String
+  google_embed_url: String!
   image: String
   image_blur_hash: String
   image_source: String
-  latitude: Float!
-  longitude: Float!
   name: String!
   phone: String
 }
@@ -296,11 +295,10 @@ type Location {
   createdAt: DateTime!
   createdBy: User!
   email: String
+  google_embed_url: String
   image: String
   image_blur_hash: String
   image_source: String
-  latitude: Float!
-  longitude: Float!
   name: String!
   phone: String
   slug: String
@@ -444,11 +442,10 @@ input UpdateLeagueInput {
 input UpdateLocationInput {
   address: String
   email: String
+  google_embed_url: String
   image: String
   image_blur_hash: String
   image_source: String
-  latitude: Float
-  longitude: Float
   name: String
   phone: String
   updatedBy: String

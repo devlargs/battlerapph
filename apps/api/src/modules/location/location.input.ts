@@ -1,15 +1,9 @@
-import { Field, Float, InputType } from '@nestjs/graphql';
+import { Field, InputType } from '@nestjs/graphql';
 
 @InputType()
 export class CreateLocationInput {
   @Field(() => String)
   name: string;
-
-  @Field(() => Float)
-  latitude: number;
-
-  @Field(() => Float)
-  longitude: number;
 
   @Field(() => String)
   address: string;
@@ -31,6 +25,9 @@ export class CreateLocationInput {
 
   @Field(() => String, { nullable: true })
   phone: string;
+
+  @Field(() => String)
+  google_embed_url: string;
 }
 
 @InputType()
@@ -40,12 +37,6 @@ export class UpdateLocationInput {
 
   @Field(() => String, { nullable: true })
   address: string;
-
-  @Field(() => Float, { nullable: true })
-  latitude: number;
-
-  @Field(() => Float, { nullable: true })
-  longitude: number;
 
   @Field(() => String, { nullable: true })
   image: string;
@@ -64,4 +55,7 @@ export class UpdateLocationInput {
 
   @Field(() => String, { nullable: true })
   phone: string;
+
+  @Field(() => String, { nullable: true })
+  google_embed_url: string;
 }

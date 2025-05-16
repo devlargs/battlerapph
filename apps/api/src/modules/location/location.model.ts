@@ -1,4 +1,4 @@
-import { Field, Float, ObjectType } from '@nestjs/graphql';
+import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
@@ -27,14 +27,6 @@ export class Location extends BaseSchema {
   @Prop()
   image_source: string;
 
-  @Field(() => Float)
-  @Prop({ required: true })
-  latitude: number;
-
-  @Field(() => Float)
-  @Prop({ required: true })
-  longitude: number;
-
   @Field(() => String)
   @Prop({ required: true, unique: true, index: true })
   name: string;
@@ -60,6 +52,10 @@ export class Location extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })
   phone: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  google_embed_url: string;
 }
 
 export type LocationDocument = Location & Document;
