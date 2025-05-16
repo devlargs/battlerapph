@@ -12,6 +12,7 @@ import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
+import { ProvinceSelect } from '../select/ProvinceSelect/ProvinceSelect';
 
 export function LocationFormDrawer() {
   const { mutateAsync: createLocationAsync, isPending: createLocationLoading } =
@@ -34,6 +35,7 @@ export function LocationFormDrawer() {
     phone: updateLocationFormValues?.phone ?? '',
     email: updateLocationFormValues?.email ?? '',
     google_embed_url: updateLocationFormValues?.google_embed_url ?? '',
+    province: updateLocationFormValues?.province ?? '',
   };
 
   const createLocation = async (input: CreateLocationInput) => {
@@ -70,7 +72,8 @@ export function LocationFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const { address, name, image_source, phone, email, google_embed_url } = values.value;
+      const { address, name, image_source, phone, email, google_embed_url, province } =
+        values.value;
 
       (drawerType === 'create' ? createLocation : updateLocation)({
         name,
@@ -79,6 +82,7 @@ export function LocationFormDrawer() {
         phone,
         email,
         google_embed_url,
+        province,
       });
     },
   });
@@ -190,6 +194,20 @@ export function LocationFormDrawer() {
                 name={field.name}
                 value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
+
+          <form.Field
+            name="province"
+            children={(field) => (
+              <ProvinceSelect
+                name={field.name}
+                value={field.state.value ?? []}
+                onChange={(value) => field.handleChange(value!)}
+                onBlur={field.handleBlur}
+                required
                 error={field.state.meta.errors?.[0]}
               />
             )}

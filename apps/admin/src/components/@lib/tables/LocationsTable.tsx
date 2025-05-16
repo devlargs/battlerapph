@@ -88,7 +88,24 @@ export function LocationsTable() {
       ),
     },
     { title: 'Email', accessor: 'email' },
-
+    {
+      title: 'Province',
+      accessor: 'province',
+      render: (row) => (
+        <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
+          {row.province}
+        </Text>
+      ),
+    },
+    {
+      title: 'Region',
+      accessor: 'region',
+      render: (row) => (
+        <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
+          {row.region}
+        </Text>
+      ),
+    },
     {
       title: 'Created By',
       accessor: 'createdBy',

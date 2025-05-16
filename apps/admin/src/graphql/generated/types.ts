@@ -140,9 +140,10 @@ export type CreateLocationInput = {
   google_embed_url: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   image_blur_hash?: InputMaybe<Scalars['String']['input']>;
-  image_source?: InputMaybe<Scalars['String']['input']>;
+  image_source: Scalars['String']['input'];
   name: Scalars['String']['input'];
   phone?: InputMaybe<Scalars['String']['input']>;
+  province: Scalars['String']['input'];
 };
 
 export type CreateUserInput = {
@@ -340,6 +341,8 @@ export type Location = {
   image_source?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   phone?: Maybe<Scalars['String']['output']>;
+  province: Scalars['String']['output'];
+  region: Scalars['String']['output'];
   slug?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
@@ -492,6 +495,13 @@ export type PageInfo = {
   totalPages?: Maybe<Scalars['Int']['output']>;
 };
 
+export type Province = {
+  __typename?: 'Province';
+  id: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+  region: Scalars['String']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
   battle: Battle;
@@ -513,6 +523,8 @@ export type Query = {
   location: Location;
   locationBySlug: Location;
   locations: LocationConnection;
+  provinces: Array<Province>;
+  regions: Array<Region>;
   user: User;
   users: UserConnection;
   verse: Verse;
@@ -601,6 +613,13 @@ export type QueryVersesArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
+export type Region = {
+  __typename?: 'Region';
+  id: Scalars['String']['output'];
+  label: Scalars['String']['output'];
+  name: Scalars['String']['output'];
+};
+
 export type TypeStats = {
   __typename?: 'TypeStats';
   FIVE_VS_FIVE: BattleStats;
@@ -670,6 +689,8 @@ export type UpdateLocationInput = {
   image_source?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
+  province?: InputMaybe<Scalars['String']['input']>;
+  region?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -1103,6 +1124,8 @@ export type GetAllLocationsQuery = {
         google_embed_url?: string | null;
         createdAt: any;
         updatedAt: any;
+        region: string;
+        province: string;
         image?: string | null;
         image_source?: string | null;
         createdBy: { __typename?: 'User'; emailAddress: string; username?: string | null };
@@ -1119,6 +1142,13 @@ export type GetAllLocationsQuery = {
       totalCount?: number | null;
     };
   };
+};
+
+export type GetAllProvincesQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetAllProvincesQuery = {
+  __typename?: 'Query';
+  provinces: Array<{ __typename?: 'Province'; name: string; region: string; id: string }>;
 };
 
 export type GetAllUsersQueryVariables = Exact<{
@@ -1981,6 +2011,8 @@ export const GetAllLocationsDocument = `
           emailAddress
           username
         }
+        region
+        province
         updatedBy {
           emailAddress
           username
@@ -2019,6 +2051,35 @@ export const useGetAllLocationsQuery = <TData = GetAllLocationsQuery, TError = u
 
 useGetAllLocationsQuery.getKey = (variables?: GetAllLocationsQueryVariables) =>
   variables === undefined ? ['getAllLocations'] : ['getAllLocations', variables];
+
+export const GetAllProvincesDocument = `
+    query getAllProvinces {
+  provinces {
+    name
+    region
+    id
+  }
+}
+    `;
+
+export const useGetAllProvincesQuery = <TData = GetAllProvincesQuery, TError = unknown>(
+  variables?: GetAllProvincesQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllProvincesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllProvincesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllProvincesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getAllProvinces'] : ['getAllProvinces', variables],
+    queryFn: fetchGraphQL<GetAllProvincesQuery, GetAllProvincesQueryVariables>(
+      GetAllProvincesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllProvincesQuery.getKey = (variables?: GetAllProvincesQueryVariables) =>
+  variables === undefined ? ['getAllProvinces'] : ['getAllProvinces', variables];
 
 export const GetAllUsersDocument = `
     query getAllUsers($filterInput: FilterInput) {

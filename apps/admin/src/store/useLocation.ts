@@ -22,6 +22,7 @@ const initialValues = {
   phone: '',
   email: '',
   google_embed_url: '',
+  province: '',
 };
 
 export const useLocation = create<UseLocationStoreProps>((set) => {
