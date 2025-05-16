@@ -7,6 +7,6 @@ async function bootstrap() {
     origin: ['http://localhost:5173', 'http://localhost:3000'],
     credentials: true,
   });
-  await app.listen(process.env.PORT);
+  await app.listen(process.env.PORT || 4000);
 }
 bootstrap();
