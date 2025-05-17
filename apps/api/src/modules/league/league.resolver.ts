@@ -36,18 +36,18 @@ export class LeagueResolver {
   ) {}
 
   @Query(() => League)
-  async league(@Args('_id', { type: () => String }) _id: string) {
+  league(@Args('_id', { type: () => String }) _id: string) {
     return this.leagueService.getById(_id);
   }
 
   @Query(() => LeagueConnection)
-  async leagues(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  leagues(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.leagueService.list(filters);
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => League)
-  async createLeague(
+  createLeague(
     @Args('input') input: CreateLeagueInput,
     @Context() ctx: GraphQLContext,
   ) {

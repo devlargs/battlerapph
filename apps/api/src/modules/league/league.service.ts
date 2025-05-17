@@ -7,6 +7,12 @@ import { ResourceUpdateError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
+import {
+  validateFacebookUrl,
+  validateInstagramUrl,
+  validateWebsiteUrl,
+  validateXUrl,
+} from 'src/validators';
 import { S3Service } from '../s3/s3.service';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
 import { League, LeagueDocument } from './league.model';
@@ -17,10 +23,16 @@ export class LeagueService {
   constructor(
     @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
     private readonly s3Service: S3Service,
+    private readonly eventService: EventService,
   ) {}
 
   async create(input: CreateLeagueInput) {
     let uploadResult: UploadResult | null;
+
+    input.facebook && validateFacebookUrl(input.facebook);
+    input.instagram && validateInstagramUrl(input.instagram);
+    input.twitter && validateXUrl(input.twitter);
+    input.website && validateWebsiteUrl(input.website);
 
     if (input.image_source) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
