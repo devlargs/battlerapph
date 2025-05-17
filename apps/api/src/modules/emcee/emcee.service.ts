@@ -3,7 +3,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
 import { FilterInput } from 'src/types';
-import { ValidationError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
@@ -20,26 +19,24 @@ export class EmceeService {
 
   async create(input: CreateEmceeInput) {
     let uploadResult: UploadResult | null;
-    try {
-      if (input.image_source) {
-        uploadResult = await this.s3Service.uploadFileFromUrl(
-          input.image_source,
-          'emcee',
-          input.alias,
-        );
-      }
-
-      return createUniqueDocument(
-        this.emceeModel,
-        { ...input, ...(uploadResult ? uploadResult : {}) },
-        'alias',
+    if (input.image_source) {
+      uploadResult = await this.s3Service.uploadFileFromUrl(
+        input.image_source,
+        'emcee',
+        input.alias,
       );
-    } catch (error) {
-      if (uploadResult) {
-        await this.s3Service.deleteFile('emcee', uploadResult.image);
-      }
-      throw new ValidationError('Failed to create emcee');
     }
+
+    return createUniqueDocument(
+      this.emceeModel,
+      { ...input, ...(uploadResult ? uploadResult : {}) },
+      'alias',
+      async () => {
+        if (uploadResult.image) {
+          await this.s3Service.deleteFile('emcee', uploadResult.image);
+        }
+      },
+    );
   }
 
   getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {

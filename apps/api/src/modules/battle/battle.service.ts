@@ -130,7 +130,15 @@ export class BattleService {
     const battle = await createUniqueDocument<
       BattleDocument,
       CreateBattleInput
-    >(this.battleModel, input, 'name', session);
+    >(
+      this.battleModel,
+      input,
+      'name',
+      async () => {
+        console.error('Battle creation issue');
+      },
+      session,
+    );
 
     return battle;
   }

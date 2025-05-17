@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
 import { FilterInput } from 'src/types';
-import { ResourceCreationError, ResourceUpdateError } from 'src/types/errors';
+import { ResourceUpdateError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
@@ -22,26 +22,24 @@ export class LeagueService {
   async create(input: CreateLeagueInput) {
     let uploadResult: UploadResult | null;
 
-    try {
-      if (input.image_source) {
-        uploadResult = await this.s3Service.uploadFileFromUrl(
-          input.image_source,
-          'league',
-          input.name,
-        );
-      }
-
-      return createUniqueDocument(
-        this.leagueModel,
-        { ...input, ...(uploadResult ? uploadResult : {}) },
-        'name',
+    if (input.image_source) {
+      uploadResult = await this.s3Service.uploadFileFromUrl(
+        input.image_source,
+        'league',
+        input.name,
       );
-    } catch (ex) {
-      if (uploadResult) {
-        await this.s3Service.deleteFile('league', uploadResult.image);
-      }
-      throw new ResourceCreationError('Failed to create league');
     }
+
+    return createUniqueDocument(
+      this.leagueModel,
+      { ...input, ...(uploadResult ? uploadResult : {}) },
+      'name',
+      async () => {
+        if (uploadResult.image) {
+          await this.s3Service.deleteFile('league', uploadResult.image);
+        }
+      },
+    );
   }
 
   getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {

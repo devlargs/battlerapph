@@ -2,11 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
 import { FilterInput } from 'src/types';
-import {
-  ResourceCreationError,
-  ResourceInUseError,
-  ResourceUpdateError,
-} from 'src/types/errors';
+import { ResourceInUseError, ResourceUpdateError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
@@ -35,18 +31,16 @@ export class EventService {
       );
     }
 
-    try {
-      return createUniqueDocument(
-        this.eventModel,
-        { ...input, ...(uploadResult ? uploadResult : {}) },
-        'name',
-      );
-    } catch (ex) {
-      if (uploadResult) {
-        await this.s3Service.deleteFile('event', uploadResult.image);
-      }
-      throw new ResourceCreationError('Failed to create event');
-    }
+    return createUniqueDocument(
+      this.eventModel,
+      { ...input, ...(uploadResult ? uploadResult : {}) },
+      'name',
+      async () => {
+        if (uploadResult.image) {
+          await this.s3Service.deleteFile('event', uploadResult.image);
+        }
+      },
+    );
   }
 
   getById(_id: string, select?: string[], session?: ClientSession) {

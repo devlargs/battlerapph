@@ -4,7 +4,7 @@ import { Model, Schema as MongooseSchema } from 'mongoose';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
 import { FilterInput } from 'src/types';
-import { ResourceCreationError, ResourceUpdateError } from 'src/types/errors';
+import { ResourceUpdateError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
@@ -23,32 +23,30 @@ export class LocationService {
   async create(input: CreateLocationInput) {
     let uploadResult: UploadResult | null;
 
-    try {
-      if (input.image_source) {
-        uploadResult = await this.s3Service.uploadFileFromUrl(
-          input.image_source,
-          'location',
-          input.name,
-        );
-      }
-
-      const regionId = PROVINCES[input.province].region;
-
-      return createUniqueDocument(
-        this.locationModel,
-        {
-          ...input,
-          ...(uploadResult ? uploadResult : {}),
-          region: REGIONS[regionId].label,
-        },
-        'name',
+    if (input.image_source) {
+      uploadResult = await this.s3Service.uploadFileFromUrl(
+        input.image_source,
+        'location',
+        input.name,
       );
-    } catch (ex) {
-      if (uploadResult) {
-        await this.s3Service.deleteFile('location', uploadResult.image);
-      }
-      throw new ResourceCreationError('Failed to create location');
     }
+
+    const regionId = PROVINCES[input.province].region;
+
+    return createUniqueDocument(
+      this.locationModel,
+      {
+        ...input,
+        ...(uploadResult ? uploadResult : {}),
+        region: REGIONS[regionId].label,
+      },
+      'name',
+      async () => {
+        if (uploadResult.image) {
+          await this.s3Service.deleteFile('location', uploadResult.image);
+        }
+      },
+    );
   }
 
   getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
