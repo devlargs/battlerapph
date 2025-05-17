@@ -159,38 +159,41 @@ export class S3Service {
     filename: string,
   ) {
     let uploadResult: UploadResult | null;
-    if (
-      (input.image_source && input.image_source !== currentImageSource) ||
-      (!input.image_source && currentImageSource)
-    ) {
-      if (currentImageSource) {
-        const imageUrl = currentImageSource;
-        const currentFileName = imageUrl.split('/').pop();
+    // Only process image changes if image_source is explicitly provided in the input
+    if (input.image_source !== undefined) {
+      if (input.image_source !== currentImageSource) {
+        if (currentImageSource) {
+          const imageUrl = currentImageSource;
+          const currentFileName = imageUrl.split('/').pop();
 
-        if (currentFileName) {
-          try {
-            await this.deleteFile(folder, currentFileName);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete old image from S3: ${error.message}`,
-            );
+          if (currentFileName) {
+            try {
+              await this.deleteFile(folder, currentFileName);
+            } catch (error) {
+              throw new FileOperationError(
+                `Failed to delete old image from S3: ${error.message}`,
+              );
+            }
           }
         }
-      }
 
-      if (input.image_source) {
-        uploadResult = await this.uploadFileFromUrl(
-          input.image_source,
-          folder,
-          filename,
-        );
+        if (input.image_source && input.image_source !== '') {
+          uploadResult = await this.uploadFileFromUrl(
+            input.image_source,
+            folder,
+            filename,
+          );
+        }
       }
     }
 
     const updatedData = {
       ...input,
       ...(uploadResult ? uploadResult : {}),
-      ...(!input.image_source && { image_blur_hash: null, image: null }),
+      ...((input.image_source === null || input.image_source === '') && {
+        image_blur_hash: null,
+        image: null,
+      }),
     };
 
     return updatedData;

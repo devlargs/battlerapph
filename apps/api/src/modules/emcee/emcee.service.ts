@@ -4,7 +4,7 @@ import { Model, Schema as MongooseSchema } from 'mongoose';
 
 import { ForbiddenError } from '@nestjs/apollo';
 import { FilterInput } from 'src/types';
-import { ResourceInUseError } from 'src/types/errors';
+import { ResourceInUseError, ResourceNotFoundError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
@@ -51,6 +51,12 @@ export class EmceeService {
   }
 
   async delete(_id: MongooseSchema.Types.ObjectId, role: string) {
+    const emcee = await this.getById(_id, ['image']);
+
+    if (!emcee) {
+      throw new ResourceNotFoundError('Emcee not found');
+    }
+
     if (role === 'superadmin') {
       const emceeHasBattle = await this.battleService.emceeHasBattle(_id);
 
@@ -58,7 +64,6 @@ export class EmceeService {
         throw new ResourceInUseError('Emcee is associated with a battle');
       }
 
-      const emcee = await this.getById(_id, ['image']);
       await this.s3Service.deleteFile('emcee', emcee.image);
       const data = await this.emceeModel.deleteOne({ _id });
       return Boolean(data.deletedCount);
@@ -75,6 +80,11 @@ export class EmceeService {
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
     const currentEmcee = await this.getById(_id, ['image', 'image_source']);
+
+    if (!currentEmcee) {
+      throw new ResourceNotFoundError('Emcee not found');
+    }
+
     const updatedData =
       await this.s3Service.transformUpdateInput<UpdateEmceeInput>(
         input,
