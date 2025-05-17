@@ -2,10 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
+import { ForbiddenError } from '@nestjs/apollo';
 import { FilterInput } from 'src/types';
+import { ResourceInUseError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
+import { BattleService } from '../battle/battle.service';
 import { S3Service } from '../s3/s3.service';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
@@ -15,6 +18,7 @@ export class EmceeService {
   constructor(
     @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
     private s3Service: S3Service,
+    private battleService: BattleService,
   ) {}
 
   async create(input: CreateEmceeInput) {
@@ -46,8 +50,23 @@ export class EmceeService {
       .exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId) {
-    return this.emceeModel.deleteOne({ _id });
+  async delete(_id: MongooseSchema.Types.ObjectId, role: string) {
+    if (role === 'superadmin') {
+      const emceeHasBattle = await this.battleService.emceeHasBattle(_id);
+
+      if (emceeHasBattle) {
+        throw new ResourceInUseError('Emcee is associated with a battle');
+      }
+
+      const emcee = await this.getById(_id, ['image']);
+      await this.s3Service.deleteFile('emcee', emcee.image);
+      const data = await this.emceeModel.deleteOne({ _id });
+      return Boolean(data.deletedCount);
+    } else {
+      throw new ForbiddenError(
+        'You do not have permission to delete this emcee',
+      );
+    }
   }
 
   list(filters: FilterInput): Promise<EmceeConnection> {

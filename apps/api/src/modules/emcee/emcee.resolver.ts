@@ -13,10 +13,7 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
-import { BattleService } from '../battle/battle.service';
-import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
@@ -30,11 +27,7 @@ export class EmceeConnection extends ConnectionType(EmceeEdge) {}
 
 @Resolver(() => Emcee)
 export class EmceeResolver {
-  constructor(
-    private readonly emceeService: EmceeService,
-    private readonly battleService: BattleService,
-    private readonly s3Service: S3Service,
-  ) {}
+  constructor(private readonly emceeService: EmceeService) {}
 
   @Query(() => Emcee)
   async emcee(
@@ -54,33 +47,17 @@ export class EmceeResolver {
     @Args('input') input: CreateEmceeInput,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.emceeService.create({
-      ...input,
-      createdBy: ctx.req.user.id,
-    });
+    const createdBy = ctx.req.user.id;
+    return this.emceeService.create({ ...input, createdBy });
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
-  async deleteEmcee(
+  deleteEmcee(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role === 'superadmin') {
-      const emceeHasBattle = await this.battleService.emceeHasBattle(_id);
-
-      if (emceeHasBattle) {
-        throw new ResourceInUseError('Emcee is associated with a battle');
-      }
-      const data = await this.emceeService.delete(_id);
-      const emcee = await this.emceeService.getById(_id, ['image']);
-      await this.s3Service.deleteFile('emcee', emcee.image);
-      return Boolean(data.deletedCount);
-    } else {
-      throw new ForbiddenError(
-        'You do not have permission to delete this emcee',
-      );
-    }
+    return this.emceeService.delete(_id, ctx.req.user.role);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -90,10 +67,8 @@ export class EmceeResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.emceeService.update(
-      { ...input, updatedBy: ctx.req.user.id },
-      id,
-    );
+    const updatedBy = ctx.req.user.id;
+    return this.emceeService.update({ ...input, updatedBy }, id);
   }
 
   @ResolveField(() => User)
