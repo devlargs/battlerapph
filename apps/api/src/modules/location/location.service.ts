@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Schema as MongooseSchema } from 'mongoose';
+import { Model } from 'mongoose';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
 import { FilterInput } from 'src/types';
@@ -49,7 +49,7 @@ export class LocationService {
     );
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+  getById(_id: string, select?: string[]) {
     return this.locationModel
       .findById(_id)
       .select(select || '')
@@ -63,7 +63,7 @@ export class LocationService {
       .exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId) {
+  delete(_id: string) {
     return this.locationModel.deleteOne({ _id });
   }
 
@@ -71,7 +71,7 @@ export class LocationService {
     return paginateList(filters, this.locationModel);
   }
 
-  async update(input: UpdateLocationInput, _id: MongooseSchema.Types.ObjectId) {
+  async update(input: UpdateLocationInput, _id: string) {
     const currentLocation = await this.getById(_id, ['image']);
 
     const regionId = PROVINCES[input.province].region;

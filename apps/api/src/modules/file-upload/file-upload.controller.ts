@@ -119,7 +119,7 @@ export class FileUploadController {
       if (error.name === 'NoSuchBucket') {
         throw new BadRequestException('Failed to create S3 bucket');
       }
-      throw new BadRequestException('Failed to process and upload image');
+      throw new BadRequestException(error.message);
     }
   }
 

@@ -8,7 +8,6 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
@@ -37,9 +36,7 @@ export class LeagueResolver {
   ) {}
 
   @Query(() => League)
-  async league(
-    @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
-  ) {
+  async league(@Args('_id', { type: () => String }) _id: string) {
     return this.leagueService.getById(_id);
   }
 
@@ -60,7 +57,7 @@ export class LeagueResolver {
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteLeague(
-    @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
@@ -87,7 +84,7 @@ export class LeagueResolver {
   @Mutation(() => League)
   updateLeague(
     @Args('input') input: UpdateLeagueInput,
-    @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
     return this.leagueService.update(

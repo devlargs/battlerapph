@@ -136,7 +136,7 @@ export class S3Service {
       if (error.name === 'NoSuchBucket') {
         throw new BadRequestException('Failed to create S3 bucket');
       }
-      throw new BadRequestException('Failed to process and upload image');
+      throw new BadRequestException(error.message);
     }
   }
 
@@ -147,6 +147,7 @@ export class S3Service {
       const uploadResult = await this.uploadFile(file, folder, filename);
       return uploadResult;
     } catch (error) {
+      // TODO - examine this one, sometimes, its not working on postman, but working on the frontend
       throw new FileOperationError(error.message);
     }
   }

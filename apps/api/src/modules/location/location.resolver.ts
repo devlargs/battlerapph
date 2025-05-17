@@ -8,7 +8,6 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
 import { PROVINCES } from 'src/constants/province';
@@ -39,9 +38,7 @@ export class LocationResolver {
   ) {}
 
   @Query(() => Location)
-  async location(
-    @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
-  ) {
+  async location(@Args('_id', { type: () => String }) _id: string) {
     return this.locationService.getById(_id);
   }
 
@@ -70,7 +67,7 @@ export class LocationResolver {
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   async deleteLocation(
-    @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
     if (ctx.req.user.role === 'superadmin') {
@@ -95,7 +92,7 @@ export class LocationResolver {
   @Mutation(() => Location)
   updateLocation(
     @Args('input') input: UpdateLocationInput,
-    @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
     return this.locationService.update(

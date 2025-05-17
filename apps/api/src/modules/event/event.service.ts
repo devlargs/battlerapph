@@ -1,12 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
+import { ClientSession, Model } from 'mongoose';
 import { FilterInput } from 'src/types';
-import { ResourceInUseError, ResourceUpdateError } from 'src/types/errors';
+import {
+  ForbiddenError,
+  ResourceDeletionError,
+  ResourceNotFoundError,
+  ResourceUpdateError,
+} from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
-import { Battle } from '../battle/battle.model';
+import { BattleService } from '../battle/battle.service';
+import { LeagueService } from '../league/league.service';
+import { LocationService } from '../location/location.service';
 import { S3Service } from '../s3/s3.service';
 import { CreateEventInput, UpdateEventInput } from './event.input';
 import { Event, EventDocument } from './event.model';
@@ -16,13 +23,27 @@ import { EventConnection } from './event.resolver';
 export class EventService {
   constructor(
     @InjectModel(Event.name) private eventModel: Model<EventDocument>,
-    @InjectModel(Battle.name) private battleModel: Model<Battle>,
     private s3Service: S3Service,
+    private leagueService: LeagueService,
+    private locationService: LocationService,
+    private battleService: BattleService,
   ) {}
 
   async create(input: CreateEventInput) {
-    let uploadResult: UploadResult | null;
+    const league = await this.leagueService.getById(input.league, ['_id']);
+    const location = await this.locationService.getById(input.location, [
+      '_id',
+    ]);
 
+    if (!league) {
+      throw new ResourceNotFoundError('League not found');
+    }
+
+    if (!location) {
+      throw new ResourceNotFoundError('Location not found');
+    }
+
+    let uploadResult: UploadResult | null;
     if (input.image_source) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
         input.image_source,
@@ -30,7 +51,6 @@ export class EventService {
         input.name,
       );
     }
-
     return createUniqueDocument(
       this.eventModel,
       { ...input, ...(uploadResult ? uploadResult : {}) },
@@ -51,22 +71,44 @@ export class EventService {
       .exec();
   }
 
-  async delete(_id: MongooseSchema.Types.ObjectId, session?: ClientSession) {
-    const battleCount = await this.battleModel
-      .countDocuments({ event: _id })
-      .session(session);
-    if (battleCount > 0) {
-      throw new ResourceInUseError('Event is associated with a battle');
+  async delete(_id: string, role: string) {
+    const event = await this.getById(_id, ['image']);
+
+    if (!event) {
+      throw new ResourceNotFoundError('Event not found');
     }
-    return this.eventModel.deleteOne({ _id }).session(session);
+
+    if (role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this event',
+      );
+    }
+
+    try {
+      const eventHasBattle = await this.battleService.eventHasBattle(_id);
+
+      if (eventHasBattle) {
+        throw new Error('Event is associated with a battle');
+      }
+
+      const data = await this.eventModel.deleteOne({ _id });
+      await this.s3Service.deleteFile('event', event.image);
+      return Boolean(data.deletedCount);
+    } catch (error) {
+      throw new ResourceDeletionError(error.message);
+    }
   }
 
   async list(filters: FilterInput): Promise<EventConnection> {
     return paginateList(filters, this.eventModel);
   }
 
-  async update(input: UpdateEventInput, _id: MongooseSchema.Types.ObjectId) {
-    const event = await this.getById(_id.toString(), ['image']);
+  async update(input: UpdateEventInput, _id: string) {
+    const event = await this.getById(_id, ['image']);
+
+    if (!event) {
+      throw new ResourceNotFoundError('Event not found');
+    }
 
     const updatedData =
       await this.s3Service.transformUpdateInput<UpdateEventInput>(
@@ -90,12 +132,12 @@ export class EventService {
     }
   }
 
-  async locationHasEvent(location: MongooseSchema.Types.ObjectId) {
+  async locationHasEvent(location: string) {
     const hasEvent = await this.eventModel.countDocuments({ location });
     return Boolean(hasEvent);
   }
 
-  async leagueHasEvent(league: MongooseSchema.Types.ObjectId) {
+  async leagueHasEvent(league: string) {
     const hasEvent = await this.eventModel.countDocuments({ league });
     return Boolean(hasEvent);
   }

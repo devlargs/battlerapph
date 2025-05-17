@@ -40,11 +40,31 @@ export class ResourceCreationError extends GraphQLError {
   }
 }
 
+export class ResourceDeletionError extends GraphQLError {
+  constructor(message: string) {
+    super(message, {
+      extensions: {
+        code: 'RESOURCE_DELETION_ERROR',
+      },
+    });
+  }
+}
+
 export class ResourceUpdateError extends GraphQLError {
   constructor(message: string) {
     super(message, {
       extensions: {
         code: 'RESOURCE_UPDATE_ERROR',
+      },
+    });
+  }
+}
+
+export class ResourceNotFoundError extends GraphQLError {
+  constructor(message: string) {
+    super(message, {
+      extensions: {
+        code: 'RESOURCE_NOT_FOUND_ERROR',
       },
     });
   }

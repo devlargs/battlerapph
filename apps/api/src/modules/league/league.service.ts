@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Schema as MongooseSchema } from 'mongoose';
+import { Model } from 'mongoose';
 
 import { FilterInput } from 'src/types';
 import { ResourceUpdateError } from 'src/types/errors';
@@ -42,7 +42,7 @@ export class LeagueService {
     );
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+  getById(_id: string, select?: string[]) {
     return this.leagueModel
       .findById(_id)
       .select(select || '')
@@ -59,7 +59,7 @@ export class LeagueService {
     return leagues;
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId) {
+  delete(_id: string) {
     return this.leagueModel.deleteOne({ _id });
   }
 
@@ -67,7 +67,7 @@ export class LeagueService {
     return paginateList(filters, this.leagueModel);
   }
 
-  async update(input: UpdateLeagueInput, _id: MongooseSchema.Types.ObjectId) {
+  async update(input: UpdateLeagueInput, _id: string) {
     const currentLeague = await this.getById(_id, ['image']);
 
     const updatedData =

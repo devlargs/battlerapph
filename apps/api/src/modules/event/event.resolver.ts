@@ -1,4 +1,4 @@
-import { Inject, UseGuards } from '@nestjs/common';
+import { UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
@@ -9,16 +9,12 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { getConnectionToken } from '@nestjs/mongoose';
-import { Connection, Schema as MongooseSchema } from 'mongoose';
+import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
-import { BattleService } from '../battle/battle.service';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
-import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateEventInput, UpdateEventInput } from './event.input';
 import { Event, EventDocument, EventSelect } from './event.model';
@@ -32,27 +28,22 @@ export class EventConnection extends ConnectionType(EventEdge) {}
 
 @Resolver(() => Event)
 export class EventResolver {
-  constructor(
-    private eventService: EventService,
-    private battleService: BattleService,
-    private s3Service: S3Service,
-    @Inject(getConnectionToken()) private connection: Connection,
-  ) {}
+  constructor(private eventService: EventService) {}
 
   @Query(() => Event)
-  async event(
+  event(
     @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
     return this.eventService.getById(_id.toString());
   }
 
   @Query(() => EventConnection)
-  async events(@Args('filters', { nullable: true }) filters?: FilterInput) {
-    return await this.eventService.list(filters);
+  events(@Args('filters', { nullable: true }) filters?: FilterInput) {
+    return this.eventService.list(filters);
   }
 
   @Query(() => [EventSelect])
-  async getAllEvents() {
+  getAllEvents() {
     return this.eventService.getAllEvents();
   }
 
@@ -62,63 +53,28 @@ export class EventResolver {
     @Args('input') input: CreateEventInput,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.eventService.create({
-      ...input,
-      createdBy: ctx.req.user.id,
-    });
+    const createdBy = ctx.req.user.id;
+    return this.eventService.create({ ...input, createdBy });
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
-  async deleteEvent(
-    @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+  deleteEvent(
+    @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role !== 'superadmin') {
-      throw new ForbiddenError(
-        'You do not have permission to delete this event',
-      );
-    }
-
-    const session = await this.connection.startSession();
-    session.startTransaction();
-
-    try {
-      const eventHasBattle = await this.battleService.eventHasBattle(_id);
-
-      if (eventHasBattle) {
-        throw new ResourceInUseError('Event is associated with a battle');
-      }
-
-      const event = await this.eventService.getById(
-        _id.toString(),
-        ['image'],
-        session,
-      );
-
-      const data = await this.eventService.delete(_id, session);
-      await this.s3Service.deleteFile('event', event.image);
-      await session.commitTransaction();
-      return Boolean(data.deletedCount);
-    } catch (error) {
-      await session.abortTransaction();
-      throw error;
-    } finally {
-      session.endSession();
-    }
+    return this.eventService.delete(_id, ctx.req.user.role);
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Event)
-  async updateEvent(
+  updateEvent(
     @Args('input') input: UpdateEventInput,
-    @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.eventService.update(
-      { ...input, updatedBy: ctx.req.user.id },
-      id,
-    );
+    const updatedBy = ctx.req.user.id;
+    return this.eventService.update({ ...input, updatedBy }, id);
   }
 
   @ResolveField(() => Location)

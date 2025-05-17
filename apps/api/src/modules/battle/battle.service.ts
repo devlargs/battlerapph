@@ -192,7 +192,7 @@ export class BattleService {
     return Boolean(hasBattle);
   }
 
-  async eventHasBattle(event: MongooseSchema.Types.ObjectId) {
+  async eventHasBattle(event: string) {
     const isInBattle = await this.battleModel.find({ event }).countDocuments();
     return Boolean(isInBattle);
   }
