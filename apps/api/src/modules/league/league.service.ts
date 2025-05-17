@@ -23,7 +23,6 @@ export class LeagueService {
   constructor(
     @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
     private readonly s3Service: S3Service,
-    private readonly eventService: EventService,
   ) {}
 
   async create(input: CreateLeagueInput) {
