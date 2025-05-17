@@ -4,7 +4,7 @@ import { Model } from 'mongoose';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
 import { FilterInput } from 'src/types';
-import { ResourceUpdateError } from 'src/types/errors';
+import { ResourceNotFoundError, ResourceUpdateError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
@@ -57,10 +57,7 @@ export class LocationService {
   }
 
   getBySlug(slug: string) {
-    return this.locationModel
-      .findOne({ slug })
-      .select(['address', 'name', 'email', 'phone'])
-      .exec();
+    return this.locationModel.findOne({ slug }).exec();
   }
 
   delete(_id: string) {
@@ -72,9 +69,17 @@ export class LocationService {
   }
 
   async update(input: UpdateLocationInput, _id: string) {
-    const location = await this.getById(_id, ['image', 'image_source']);
+    const location = await this.getById(_id, [
+      'image',
+      'image_source',
+      'province',
+    ]);
 
-    const regionId = PROVINCES[input.province].region;
+    if (!location) {
+      throw new ResourceNotFoundError('Location not found');
+    }
+
+    const regionId = PROVINCES[input.province || location.province].region;
 
     const updatedData =
       await this.s3Service.transformUpdateInput<UpdateLocationInput>(

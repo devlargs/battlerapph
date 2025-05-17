@@ -38,30 +38,28 @@ export class LocationResolver {
   ) {}
 
   @Query(() => Location)
-  async location(@Args('_id', { type: () => String }) _id: string) {
+  location(@Args('_id', { type: () => String }) _id: string) {
     return this.locationService.getById(_id);
   }
 
   @Query(() => Location)
-  async locationBySlug(@Args('slug', { type: () => String }) slug: string) {
+  locationBySlug(@Args('slug', { type: () => String }) slug: string) {
     return this.locationService.getBySlug(slug);
   }
 
   @Query(() => LocationConnection)
-  async locations(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  locations(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.locationService.list(filters);
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Location)
-  async createLocation(
+  createLocation(
     @Args('input') input: CreateLocationInput,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.locationService.create({
-      ...input,
-      createdBy: ctx.req.user.id,
-    });
+    const createdBy = ctx.req.user.id;
+    return this.locationService.create({ ...input, createdBy });
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -70,22 +68,22 @@ export class LocationResolver {
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role === 'superadmin') {
-      const location = await this.locationService.getById(_id, ['image']);
-      const locationHasEvent = await this.eventService.locationHasEvent(_id);
-
-      if (locationHasEvent) {
-        throw new ResourceInUseError('Location is associated with an event');
-      }
-
-      const data = await this.locationService.delete(_id);
-      await this.s3Service.deleteFile('location', location.image);
-      return Boolean(data.deletedCount);
+    if (ctx.req.user.role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this location',
+      );
     }
 
-    throw new ForbiddenError(
-      'You do not have permission to delete this location',
-    );
+    const location = await this.locationService.getById(_id, ['image']);
+    const locationHasEvent = await this.eventService.locationHasEvent(_id);
+
+    if (locationHasEvent) {
+      throw new ResourceInUseError('Location is associated with an event');
+    }
+
+    const data = await this.locationService.delete(_id);
+    await this.s3Service.deleteFile('location', location.image);
+    return Boolean(data.deletedCount);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -95,10 +93,8 @@ export class LocationResolver {
     @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.locationService.update(
-      { ...input, updatedBy: ctx.req.user.id },
-      id,
-    );
+    const updatedBy = ctx.req.user.id;
+    return this.locationService.update({ ...input, updatedBy }, id);
   }
 
   @ResolveField(() => User)
