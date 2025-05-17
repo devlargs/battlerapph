@@ -60,24 +60,24 @@ export class LeagueResolver {
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role === 'superadmin') {
-      const hasEvent = await this.eventService.leagueHasEvent(_id);
-
-      if (hasEvent) {
-        throw new ResourceInUseError('League is associated with an event');
-      }
-
-      const league = await this.leagueService.getById(_id);
-
-      await this.s3Service.deleteFile('league', league.image);
-
-      const data = await this.leagueService.delete(_id);
-      return Boolean(data.deletedCount);
+    if (ctx.req.user.role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this league',
+      );
     }
 
-    throw new ForbiddenError(
-      'You do not have permission to delete this league',
-    );
+    const hasEvent = await this.eventService.leagueHasEvent(_id);
+
+    if (hasEvent) {
+      throw new ResourceInUseError('League is associated with an event');
+    }
+
+    const league = await this.leagueService.getById(_id);
+
+    await this.s3Service.deleteFile('league', league.image);
+
+    const data = await this.leagueService.delete(_id);
+    return Boolean(data.deletedCount);
   }
 
   @UseGuards(GraphQLAuthGuard)
