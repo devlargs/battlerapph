@@ -17,7 +17,14 @@ import { EventService } from './event.service';
     forwardRef(() => LeagueModule),
     forwardRef(() => LocationModule),
   ],
-  providers: [EventService, EventResolver],
-  exports: [EventService],
+  providers: [
+    {
+      provide: 'EventService',
+      useClass: EventService,
+    },
+    EventService,
+    EventResolver,
+  ],
+  exports: [EventService, 'EventService'],
 })
 export class EventModule {}

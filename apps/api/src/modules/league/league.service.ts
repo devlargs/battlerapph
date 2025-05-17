@@ -1,9 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 import { FilterInput } from 'src/types';
-import { ResourceUpdateError } from 'src/types/errors';
+import {
+  ForbiddenError,
+  ResourceDeletionError,
+  ResourceInUseError,
+  ResourceNotFoundError,
+  ResourceUpdateError,
+} from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
@@ -13,16 +19,20 @@ import {
   validateWebsiteUrl,
   validateXUrl,
 } from 'src/validators';
+import { IEventService } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
+import { ILeagueService } from './league.interface';
 import { League, LeagueDocument } from './league.model';
 import { LeagueConnection } from './league.resolver';
 
 @Injectable()
-export class LeagueService {
+export class LeagueService implements ILeagueService {
   constructor(
     @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
     private readonly s3Service: S3Service,
+    @Inject(forwardRef(() => 'EventService'))
+    private readonly eventService: IEventService,
   ) {}
 
   async create(input: CreateLeagueInput) {
@@ -70,8 +80,35 @@ export class LeagueService {
     return leagues;
   }
 
-  delete(_id: string) {
-    return this.leagueModel.deleteOne({ _id });
+  async delete(_id: string, role: string) {
+    const league = await this.getById(_id, ['image']);
+
+    if (role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this league',
+      );
+    }
+
+    if (!league) {
+      throw new ResourceNotFoundError('League not found');
+    }
+
+    const hasEvent = await this.eventService.leagueHasEvent(_id);
+
+    if (hasEvent) {
+      throw new ResourceInUseError('League is associated with an event');
+    }
+
+    if (league.image) {
+      await this.s3Service.deleteFile('league', league.image);
+    }
+
+    try {
+      const data = await this.leagueModel.deleteOne({ _id });
+      return Boolean(data.deletedCount);
+    } catch (error) {
+      throw new ResourceDeletionError('Failed to delete league');
+    }
   }
 
   list(filters: FilterInput): Promise<LeagueConnection> {
@@ -79,14 +116,24 @@ export class LeagueService {
   }
 
   async update(input: UpdateLeagueInput, _id: string) {
-    const currentLeague = await this.getById(_id, ['image']);
+    const league = await this.getById(_id, ['image', 'image_source']);
+
+    if (!league) {
+      throw new ResourceNotFoundError('League not found');
+    }
+
+    input.facebook && validateFacebookUrl(input.facebook);
+    input.instagram && validateInstagramUrl(input.instagram);
+    input.twitter && validateXUrl(input.twitter);
+    input.website && validateWebsiteUrl(input.website);
 
     const updatedData =
       await this.s3Service.transformUpdateInput<UpdateLeagueInput>(
         input,
-        currentLeague.image,
+        league.image,
         'league',
         input.name,
+        league.image_source,
       );
 
     try {

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model } from 'mongoose';
 import { FilterInput } from 'src/types';
@@ -12,19 +12,21 @@ import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
 import { BattleService } from '../battle/battle.service';
-import { LeagueService } from '../league/league.service';
+import { ILeagueService } from '../league/league.interface';
 import { LocationService } from '../location/location.service';
 import { S3Service } from '../s3/s3.service';
 import { CreateEventInput, UpdateEventInput } from './event.input';
+import { IEventService } from './event.interface';
 import { Event, EventDocument } from './event.model';
 import { EventConnection } from './event.resolver';
 
 @Injectable()
-export class EventService {
+export class EventService implements IEventService {
   constructor(
     @InjectModel(Event.name) private eventModel: Model<EventDocument>,
     private s3Service: S3Service,
-    private leagueService: LeagueService,
+    @Inject(forwardRef(() => 'LeagueService'))
+    private leagueService: ILeagueService,
     private locationService: LocationService,
     private battleService: BattleService,
   ) {}
@@ -104,7 +106,7 @@ export class EventService {
   }
 
   async update(input: UpdateEventInput, _id: string) {
-    const event = await this.getById(_id, ['image']);
+    const event = await this.getById(_id, ['image', 'image_source']);
 
     if (!event) {
       throw new ResourceNotFoundError('Event not found');
@@ -116,6 +118,7 @@ export class EventService {
         event.image,
         'event',
         input.name,
+        event.image_source,
       );
 
     try {

@@ -154,16 +154,17 @@ export class S3Service {
 
   async transformUpdateInput<T extends ProcessUpdateFileInput>(
     input: T,
-    currentImageSource: string | null,
+    s3ImageSource: string | null,
     folder: FolderType,
     filename: string,
+    currentImageSource: string | null,
   ) {
     let uploadResult: UploadResult | null;
     // Only process image changes if image_source is explicitly provided in the input
     if (input.image_source !== undefined) {
       if (input.image_source !== currentImageSource) {
-        if (currentImageSource) {
-          const imageUrl = currentImageSource;
+        if (s3ImageSource) {
+          const imageUrl = s3ImageSource;
           const currentFileName = imageUrl.split('/').pop();
 
           if (currentFileName) {

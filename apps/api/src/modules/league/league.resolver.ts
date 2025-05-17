@@ -12,7 +12,6 @@ import {
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
@@ -56,28 +55,11 @@ export class LeagueResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
-  async deleteLeague(
+  deleteLeague(
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role !== 'superadmin') {
-      throw new ForbiddenError(
-        'You do not have permission to delete this league',
-      );
-    }
-
-    const hasEvent = await this.eventService.leagueHasEvent(_id);
-
-    if (hasEvent) {
-      throw new ResourceInUseError('League is associated with an event');
-    }
-
-    const league = await this.leagueService.getById(_id);
-
-    await this.s3Service.deleteFile('league', league.image);
-
-    const data = await this.leagueService.delete(_id);
-    return Boolean(data.deletedCount);
+    return this.leagueService.delete(_id, ctx.req.user.role);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -87,10 +69,8 @@ export class LeagueResolver {
     @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.leagueService.update(
-      { ...input, updatedBy: ctx.req.user.id },
-      id,
-    );
+    const updatedBy = ctx.req.user.id;
+    return this.leagueService.update({ ...input, updatedBy }, id);
   }
 
   @ResolveField(() => User)

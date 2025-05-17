@@ -12,7 +12,14 @@ import { LeagueService } from './league.service';
     forwardRef(() => EventModule),
     S3Module,
   ],
-  providers: [LeagueService, LeagueResolver],
-  exports: [LeagueService],
+  providers: [
+    {
+      provide: 'LeagueService',
+      useClass: LeagueService,
+    },
+    LeagueService,
+    LeagueResolver,
+  ],
+  exports: [LeagueService, 'LeagueService'],
 })
 export class LeagueModule {}

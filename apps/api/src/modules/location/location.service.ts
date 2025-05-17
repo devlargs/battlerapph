@@ -72,7 +72,7 @@ export class LocationService {
   }
 
   async update(input: UpdateLocationInput, _id: string) {
-    const currentLocation = await this.getById(_id, ['image']);
+    const location = await this.getById(_id, ['image', 'image_source']);
 
     const regionId = PROVINCES[input.province].region;
 
@@ -82,9 +82,10 @@ export class LocationService {
           ...input,
           region: REGIONS[regionId].label,
         },
-        currentLocation.image,
+        location.image,
         'location',
         input.name,
+        location.image_source,
       );
 
     try {
