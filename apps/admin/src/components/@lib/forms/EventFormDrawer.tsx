@@ -1,9 +1,9 @@
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, Input, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Input, Text, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
-import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
+import { modals } from '@mantine/modals';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
@@ -18,6 +18,7 @@ import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
+import { LeagueSelect } from '../select/LeagueSelect/LeagueSelect';
 
 export function EventFormDrawer() {
   const { mutateAsync: createEventAsync, isPending: createEventLoading } = useCreateEventMutation();
@@ -44,7 +45,6 @@ export function EventFormDrawer() {
     return {
       name: updateEventFormValues?.name ?? '',
       date: updateEventFormValues?.date ?? [],
-      league: updateEventFormValues?.league ?? '',
       location: updateEventFormValues?.location ?? '',
       image_source: updateEventFormValues?.image_source ?? '',
     };
@@ -86,13 +86,37 @@ export function EventFormDrawer() {
     onSubmit: (values) => {
       const { name, date, league, location, image_source } = values.value;
 
-      (drawerType === 'create' ? createEvent : updateEvent)({
-        name,
-        date,
-        league,
-        location,
-        image_source,
-      });
+      if (drawerType === 'create') {
+        modals.openConfirmModal({
+          title: 'Confirm',
+          children: (
+            <Text>
+              Once you create this event, you will not be able to change its league. Are you sure
+              you want to proceed?
+            </Text>
+          ),
+          labels: {
+            confirm: 'Yes, proceed.',
+            cancel: 'Cancel',
+          },
+          onConfirm: () => {
+            createEvent({
+              name,
+              date,
+              location,
+              image_source,
+              league: league!,
+            });
+          },
+        });
+      } else {
+        updateEvent({
+          name,
+          date,
+          location,
+          image_source,
+        });
+      }
     },
   });
 
@@ -137,22 +161,24 @@ export function EventFormDrawer() {
             )}
           />
 
-          <form.Field
-            name="league"
-            validators={{
-              onChange: ({ value }) => (!value ? 'League is required' : ''),
-            }}
-            children={(field) => (
-              <LeagueSelect
-                name={field.name}
-                required
-                error={field.state.meta.errors?.[0]}
-                value={field.state.value ?? ''}
-                onChange={(value) => field.handleChange(value ?? '')}
-                onBlur={field.handleBlur}
-              />
-            )}
-          />
+          {drawerType === 'create' && (
+            <form.Field
+              name="league"
+              validators={{
+                onChange: ({ value }) => (!value ? 'League is required' : ''),
+              }}
+              children={(field) => (
+                <LeagueSelect
+                  name={field.name}
+                  required
+                  error={field.state.meta.errors?.[0]}
+                  value={field.state.value ?? ''}
+                  onChange={(value) => field.handleChange(value ?? '')}
+                  onBlur={field.handleBlur}
+                />
+              )}
+            />
+          )}
 
           <form.Field
             name="location"
