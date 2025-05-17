@@ -438,7 +438,6 @@ input UpdateEventInput {
   image: String
   image_blur_hash: String
   image_source: String
-  league: String
   location: String
   name: String
   updatedBy: String

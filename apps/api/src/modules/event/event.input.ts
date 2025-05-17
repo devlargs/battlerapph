@@ -36,9 +36,6 @@ export class UpdateEventInput {
   @Field(() => String, { nullable: true })
   location: string;
 
-  @Field(() => String, { nullable: true })
-  league: string;
-
   @Field(() => Date, { nullable: true })
   date: MongooseSchema.Types.Date;
 
