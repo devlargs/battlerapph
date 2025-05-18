@@ -5,8 +5,11 @@ import { ValidationError } from 'src/types/errors';
 
 import { PREFIXES } from 'src/constants/prefixes';
 import { FilterInput } from 'src/types';
+import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
 import { paginateList } from 'src/utils/paginateList';
+import { S3Service } from '../s3/s3.service';
 import { BattleType } from './battle.enum';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
@@ -16,6 +19,7 @@ import { BattleConnection } from './battle.resolver';
 export class BattleService {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
+    private s3Service: S3Service,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -106,6 +110,10 @@ export class BattleService {
       }
     }
 
+    if (input.promo && input.winners.length > 0) {
+      throw new ValidationError('Promo battles cannot have winners');
+    }
+
     if (input.event && !input.event.startsWith(PREFIXES.event)) {
       throw new ValidationError(
         `Invalid event ID: ${input.event}. Event IDs must start with '${PREFIXES.event}'`,
@@ -122,20 +130,37 @@ export class BattleService {
         );
       }
     }
+
+    if (input.youtubeVideoUrls.length > 0) {
+      input.youtubeVideoUrls.forEach((url) => {
+        if (!url.startsWith('https://www.youtube.com/watch?v=')) {
+          throw new ValidationError('Invalid YouTube video URL');
+        }
+      });
+    }
   }
 
   async create(input: CreateBattleInput, session?: ClientSession) {
     this.validateInput(input);
+
+    const firstYoutubeVideo = input.youtubeVideoUrls[0];
+    const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
+    const thumbnail = getYoutubeThumbnail(youtubeVideoId);
+
+    const uploadResult: UploadResult | null =
+      await this.s3Service.uploadFileFromUrl(thumbnail, 'battle', input.name);
 
     const battle = await createUniqueDocument<
       BattleDocument,
       CreateBattleInput
     >(
       this.battleModel,
-      input,
+      { ...input, ...uploadResult },
       'name',
       async () => {
-        console.error('Battle creation issue');
+        if (uploadResult.image) {
+          await this.s3Service.deleteFile('battle', uploadResult.image);
+        }
       },
       session,
     );

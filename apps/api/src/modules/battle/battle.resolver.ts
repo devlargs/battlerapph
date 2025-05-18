@@ -73,32 +73,6 @@ export class BattleResolver {
     @Args('input') input: CreateBattleInput,
     @Context() ctx: GraphQLContext,
   ) {
-    if (input.youtubeVideoUrls.length > 0) {
-      input.youtubeVideoUrls.forEach((url) => {
-        if (!url.startsWith('https://www.youtube.com/watch?v=')) {
-          throw new ValidationError('Invalid YouTube video URL');
-        }
-      });
-    }
-
-    const firstYoutubeVideo = input.youtubeVideoUrls[0];
-    const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
-    const thumbnail = getYoutubeThumbnail(youtubeVideoId);
-    const file = await getImageFile(thumbnail);
-
-    let uploadResult: UploadResult | null;
-    try {
-      uploadResult = await this.s3Service.uploadFile(
-        file,
-        'battle',
-        input.name,
-      );
-    } catch (error) {
-      throw new FileOperationError(
-        `Failed to upload battle thumbnail: ${error.message}`,
-      );
-    }
-
     const session = await this.connection.startSession();
     session.startTransaction();
 
@@ -109,8 +83,6 @@ export class BattleResolver {
         {
           ...input,
           createdBy: ctx.req.user.id,
-          image: uploadResult.image,
-          image_blur_hash: uploadResult.image_blur_hash,
           verse: verseId,
         },
         session,
@@ -141,7 +113,6 @@ export class BattleResolver {
             leagueId: event.league.toString(),
             battleType: input.type,
             winner: input.winners.includes(emceeId),
-            promo: input.promo,
           }),
         );
 
