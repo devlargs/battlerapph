@@ -46,11 +46,11 @@ export class Location extends BaseSchema {
   slug: string;
 
   @Field(() => String, { nullable: true })
-  @Prop({ unique: true })
+  @Prop()
   email: string;
 
   @Field(() => String, { nullable: true })
-  @Prop({ unique: true })
+  @Prop()
   phone: string;
 
   @Field(() => String, { nullable: true })

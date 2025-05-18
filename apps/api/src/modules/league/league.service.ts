@@ -19,20 +19,20 @@ import {
   validateWebsiteUrl,
   validateXUrl,
 } from 'src/validators';
-import { IEventService } from '../event/event.interface';
+import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
-import { ILeagueService } from './league.interface';
+import { ILeagueServiceHelpers } from './league.interface';
 import { League, LeagueDocument } from './league.model';
 import { LeagueConnection } from './league.resolver';
 
 @Injectable()
-export class LeagueService implements ILeagueService {
+export class LeagueService implements ILeagueServiceHelpers {
   constructor(
     @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
     private readonly s3Service: S3Service,
-    @Inject(forwardRef(() => 'EventService'))
-    private readonly eventService: IEventService,
+    @Inject(forwardRef(() => 'EventServiceHelpers'))
+    private readonly eventServiceHelpers: IEventServiceHelpers,
   ) {}
 
   async create(input: CreateLeagueInput) {
@@ -93,7 +93,7 @@ export class LeagueService implements ILeagueService {
       throw new ResourceNotFoundError('League not found');
     }
 
-    const hasEvent = await this.eventService.leagueHasEvent(_id);
+    const hasEvent = await this.eventServiceHelpers.leagueHasEvent(_id);
 
     if (hasEvent) {
       throw new ResourceInUseError('League is associated with an event');

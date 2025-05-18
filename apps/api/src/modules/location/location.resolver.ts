@@ -14,7 +14,6 @@ import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
@@ -67,23 +66,8 @@ export class LocationResolver {
   async deleteLocation(
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
-  ) {
-    if (ctx.req.user.role !== 'superadmin') {
-      throw new ForbiddenError(
-        'You do not have permission to delete this location',
-      );
-    }
-
-    const location = await this.locationService.getById(_id, ['image']);
-    const locationHasEvent = await this.eventService.locationHasEvent(_id);
-
-    if (locationHasEvent) {
-      throw new ResourceInUseError('Location is associated with an event');
-    }
-
-    const data = await this.locationService.delete(_id);
-    await this.s3Service.deleteFile('location', location.image);
-    return Boolean(data.deletedCount);
+  ): Promise<boolean> {
+    return this.locationService.delete(_id, ctx.req.user.role);
   }
 
   @UseGuards(GraphQLAuthGuard)

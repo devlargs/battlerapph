@@ -1,13 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
 import { FilterInput } from 'src/types';
-import { ResourceNotFoundError, ResourceUpdateError } from 'src/types/errors';
+import {
+  ForbiddenError,
+  ResourceInUseError,
+  ResourceNotFoundError,
+  ResourceUpdateError,
+} from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
+import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location, LocationDocument } from './location.model';
@@ -18,6 +24,8 @@ export class LocationService {
   constructor(
     @InjectModel(Location.name) private locationModel: Model<LocationDocument>,
     private readonly s3Service: S3Service,
+    @Inject(forwardRef(() => 'EventServiceHelpers'))
+    private eventServiceHelpers: IEventServiceHelpers,
   ) {}
 
   async create(input: CreateLocationInput) {
@@ -60,8 +68,29 @@ export class LocationService {
     return this.locationModel.findOne({ slug }).exec();
   }
 
-  delete(_id: string) {
-    return this.locationModel.deleteOne({ _id });
+  async delete(_id: string, role: string) {
+    if (role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this location',
+      );
+    }
+
+    const location = await this.getById(_id, ['image']);
+
+    if (!location) {
+      throw new ResourceNotFoundError('Location not found');
+    }
+
+    const locationHasEvent =
+      await this.eventServiceHelpers.locationHasEvent(_id);
+
+    if (locationHasEvent) {
+      throw new ResourceInUseError('Location is associated with an event');
+    }
+
+    const data = await this.locationModel.deleteOne({ _id });
+    await this.s3Service.deleteFile('location', location.image);
+    return Boolean(data.deletedCount);
   }
 
   list(filters: FilterInput): Promise<LocationConnection> {

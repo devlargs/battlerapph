@@ -13,8 +13,6 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
-import { EventService } from '../event/event.service';
-import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
 import { League, LeagueDocument, LeagueSelect } from './league.model';
@@ -28,11 +26,7 @@ export class LeagueConnection extends ConnectionType(LeagueEdge) {}
 
 @Resolver(() => League)
 export class LeagueResolver {
-  constructor(
-    private readonly leagueService: LeagueService,
-    private readonly eventService: EventService,
-    private readonly s3Service: S3Service,
-  ) {}
+  constructor(private readonly leagueService: LeagueService) {}
 
   @Query(() => League)
   league(@Args('_id', { type: () => String }) _id: string) {

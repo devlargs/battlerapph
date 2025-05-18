@@ -14,12 +14,12 @@ import { LeagueService } from './league.service';
   ],
   providers: [
     {
-      provide: 'LeagueService',
+      provide: 'LeagueServiceHelpers',
       useClass: LeagueService,
     },
     LeagueService,
     LeagueResolver,
   ],
-  exports: [LeagueService, 'LeagueService'],
+  exports: [LeagueService, 'LeagueServiceHelpers'],
 })
 export class LeagueModule {}

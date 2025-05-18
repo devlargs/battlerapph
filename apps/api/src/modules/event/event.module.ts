@@ -19,12 +19,12 @@ import { EventService } from './event.service';
   ],
   providers: [
     {
-      provide: 'EventService',
+      provide: 'EventServiceHelpers',
       useClass: EventService,
     },
     EventService,
     EventResolver,
   ],
-  exports: [EventService, 'EventService'],
+  exports: [EventService, 'EventServiceHelpers'],
 })
 export class EventModule {}
