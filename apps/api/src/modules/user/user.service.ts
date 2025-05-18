@@ -4,8 +4,14 @@ import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 import { FilterInput } from 'src/types';
-import { ValidationError } from 'src/types/errors';
+import {
+  FileOperationError,
+  ForbiddenError,
+  ResourceNotFoundError,
+  ValidationError,
+} from 'src/types/errors';
 import { paginateList } from 'src/utils/paginateList';
+import { S3Service } from '../s3/s3.service';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User, UserDocument } from './user.model';
 import { UserConnection } from './user.resolver';
@@ -15,6 +21,7 @@ export class UserService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     private configService: ConfigService,
+    private s3Service: S3Service,
   ) {}
 
   async create(input: CreateUserInput) {
@@ -60,15 +67,71 @@ export class UserService {
       .exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId) {
-    return this.userModel.deleteOne({ _id });
+  async delete(
+    _id: MongooseSchema.Types.ObjectId,
+    role: string,
+    userId: string,
+  ) {
+    if (_id.toString() === userId) {
+      throw new ValidationError('You cannot delete your own account');
+    }
+
+    if (role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this user',
+      );
+    }
+
+    const user = await this.getById(_id, ['image']);
+
+    if (user?.image) {
+      const imageUrl = user.image;
+      const filename = imageUrl.split('/').pop();
+
+      if (filename) {
+        try {
+          await this.s3Service.deleteFile('user', filename);
+        } catch (error) {
+          throw new FileOperationError(
+            `Failed to delete image from S3: ${error.message}`,
+          );
+        }
+      }
+    }
+
+    const { deletedCount } = await this.userModel.deleteOne({ _id });
+    return Boolean(deletedCount);
   }
 
   async list(filters: FilterInput): Promise<UserConnection> {
     return paginateList(filters, this.userModel);
   }
 
-  update(input: UpdateUserInput, _id: MongooseSchema.Types.ObjectId) {
+  async update(input: UpdateUserInput, _id: MongooseSchema.Types.ObjectId) {
+    const currentUser = await this.getById(_id, ['image']);
+
+    if (!currentUser) {
+      throw new ResourceNotFoundError('User not found');
+    }
+
+    if (
+      currentUser?.image &&
+      (input.image === null || input.image !== currentUser.image)
+    ) {
+      const imageUrl = currentUser.image;
+      const filename = imageUrl.split('/').pop();
+
+      if (filename) {
+        try {
+          await this.s3Service.deleteFile('user', filename);
+        } catch (error) {
+          throw new FileOperationError(
+            `Failed to delete old image from S3: ${error.message}`,
+          );
+        }
+      }
+    }
+
     return this.userModel.findOneAndUpdate(
       { _id },
       { ...input },
