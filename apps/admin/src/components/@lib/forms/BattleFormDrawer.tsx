@@ -48,6 +48,7 @@ export function BattleFormDrawer() {
   }, [updateBattleFormValues]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Battle`;
+  const isSubmitting = createBattleLoading || updateBattleLoading;
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -140,6 +141,7 @@ export function BattleFormDrawer() {
             name="name"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Battle Name"
                 required
                 description=""
@@ -156,6 +158,7 @@ export function BattleFormDrawer() {
             name="type"
             children={(field) => (
               <BattleTypeSelect
+                disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value}
                 onBlur={field.handleBlur}
@@ -173,6 +176,7 @@ export function BattleFormDrawer() {
             }}
             children={(field) => (
               <EventSelect
+                disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value ?? ''}
                 onChange={(value) => field.handleChange(value ?? '')}
@@ -187,6 +191,7 @@ export function BattleFormDrawer() {
             name="emcees"
             children={(field) => (
               <EmceeSelect
+                disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value ?? []}
                 onChange={(value) => {
@@ -216,7 +221,7 @@ export function BattleFormDrawer() {
                     value: emcee._id,
                     label: emcee.alias,
                   }))}
-                  disabled={!emceeIds.length}
+                  disabled={!emceeIds.length || isSubmitting}
                 />
               );
             }}
@@ -226,6 +231,7 @@ export function BattleFormDrawer() {
             name="youtubeVideoUrls"
             children={(field) => (
               <Textarea
+                disabled={isSubmitting}
                 required
                 label="YouTube Video URLs"
                 description="Enter one URL per line"
@@ -242,6 +248,7 @@ export function BattleFormDrawer() {
             name="promo"
             children={(field) => (
               <Switch
+                disabled={isSubmitting}
                 label="Promo"
                 description=""
                 id={field.name}
@@ -255,9 +262,9 @@ export function BattleFormDrawer() {
 
           <Button
             type="submit"
-            data-disabled={createBattleLoading || updateBattleLoading}
-            loading={createBattleLoading || updateBattleLoading}
-            disabled={createBattleLoading || updateBattleLoading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

@@ -5,4 +5,5 @@ export interface CustomSelectProps {
   onBlur: () => void;
   name: string;
   error: string | undefined;
+  disabled?: boolean;
 }

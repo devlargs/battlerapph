@@ -27,6 +27,7 @@ export function LocationFormDrawer() {
   const updateLocationFormValues = useLocation((e) => e.updateLocationFormValues);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Location`;
+  const isSubmitting = createLocationLoading || updateLocationLoading;
 
   const values = {
     name: updateLocationFormValues?.name ?? '',
@@ -106,6 +107,7 @@ export function LocationFormDrawer() {
             name="name"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Name"
                 required
                 description=""
@@ -122,6 +124,7 @@ export function LocationFormDrawer() {
             name="address"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Address"
                 required
                 description=""
@@ -138,6 +141,7 @@ export function LocationFormDrawer() {
             name="google_embed_url"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Google Embed URL"
                 required
                 description=""
@@ -154,6 +158,7 @@ export function LocationFormDrawer() {
             name="phone"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Phone"
                 required
                 description=""
@@ -170,6 +175,7 @@ export function LocationFormDrawer() {
             name="email"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Email"
                 required
                 description=""
@@ -189,6 +195,7 @@ export function LocationFormDrawer() {
             }}
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Image Source"
                 id={field.name}
                 name={field.name}
@@ -203,6 +210,7 @@ export function LocationFormDrawer() {
             name="province"
             children={(field) => (
               <ProvinceSelect
+                disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value ?? []}
                 onChange={(value) => field.handleChange(value!)}
@@ -215,9 +223,9 @@ export function LocationFormDrawer() {
 
           <Button
             type="submit"
-            data-disabled={createLocationLoading || updateLocationLoading}
-            loading={createLocationLoading || updateLocationLoading}
-            disabled={createLocationLoading || updateLocationLoading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

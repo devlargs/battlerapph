@@ -10,6 +10,7 @@ export const ProvinceSelect: FC<CustomSelectProps> = ({
   onChange,
   onBlur,
   name,
+  disabled,
 }) => {
   const { data } = useGetAllProvincesQuery();
 
@@ -31,6 +32,7 @@ export const ProvinceSelect: FC<CustomSelectProps> = ({
       onBlur={onBlur}
       error={error}
       required={required}
+      disabled={disabled}
     />
   );
 };

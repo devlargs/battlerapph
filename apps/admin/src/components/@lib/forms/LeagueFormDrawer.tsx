@@ -26,6 +26,7 @@ export function LeagueFormDrawer() {
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
+  const isSubmitting = createLeagueLoading || updateLeagueLoading;
 
   const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
     name: '',
@@ -100,6 +101,7 @@ export function LeagueFormDrawer() {
             }}
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Name"
                 description=""
                 required
@@ -119,6 +121,7 @@ export function LeagueFormDrawer() {
             }}
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Facebook"
                 description=""
                 id={field.name}
@@ -138,6 +141,7 @@ export function LeagueFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Twitter"
+                disabled={isSubmitting}
                 description=""
                 id={field.name}
                 name={field.name}
@@ -156,6 +160,7 @@ export function LeagueFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Instagram"
+                disabled={isSubmitting}
                 description=""
                 id={field.name}
                 name={field.name}
@@ -174,6 +179,7 @@ export function LeagueFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Website"
+                disabled={isSubmitting}
                 description=""
                 id={field.name}
                 name={field.name}
@@ -192,6 +198,7 @@ export function LeagueFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Image Source"
+                disabled={isSubmitting}
                 description=""
                 id={field.name}
                 name={field.name}
@@ -204,9 +211,9 @@ export function LeagueFormDrawer() {
 
           <Button
             type="submit"
-            data-disabled={createLeagueLoading || updateLeagueLoading}
-            loading={createLeagueLoading || updateLeagueLoading}
-            disabled={createLeagueLoading || updateLeagueLoading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

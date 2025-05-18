@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
-import { FileWithPath } from '@mantine/dropzone';
 import {
   CreateEmceeInput,
   UpdateEmceeInput,
@@ -9,7 +8,6 @@ import {
   useGetAllEmceesQuery,
   useUpdateEmceeMutation,
 } from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
 import { useEmcee } from '@/store/useEmcee';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -18,7 +16,6 @@ import { showSuccessToast } from '@/utils/showSuccessToast';
 export function EmceeFormDrawer() {
   const { mutateAsync: createEmceeAsync, isPending: createEmceeLoading } = useCreateEmceeMutation();
   const { mutateAsync: updateEmceeAsync, isPending: updateEmceeLoading } = useUpdateEmceeMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetAllEmceesQuery.getKey();
   const opened = useEmcee((e) => e.openDrawer);
@@ -26,16 +23,8 @@ export function EmceeFormDrawer() {
   const reset = useEmcee((e) => e.resetEmceeStore);
   const updateEmceeFormValues = useEmcee((e) => e.updateEmceeFormValues);
 
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (updateEmceeFormValues?.image) {
-      setExistingImage(updateEmceeFormValues.image);
-    }
-  }, [updateEmceeFormValues]);
-
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Emcee`;
+  const isSubmitting = createEmceeLoading || updateEmceeLoading;
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -64,15 +53,6 @@ export function EmceeFormDrawer() {
 
   const createEmcee = async (input: CreateEmceeInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'emcee', filename: input.alias },
-        });
-        input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
-      }
-
       const data = await createEmceeAsync({ input });
 
       if (data.createEmcee._id) {
@@ -87,18 +67,6 @@ export function EmceeFormDrawer() {
 
   const updateEmcee = async (input: UpdateEmceeInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'emcee', filename: input.alias! },
-        });
-        input.image = uploadResult.image;
-        input.image_blur_hash = uploadResult.image_blur_hash;
-      } else if (!existingImage) {
-        input.image = null;
-        input.image_blur_hash = null;
-      }
-
       const data = await updateEmceeAsync({
         input,
         id: updateEmceeFormValues._id,
@@ -163,8 +131,6 @@ export function EmceeFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset(getInitialValues());
-    setFiles([]);
-    setExistingImage(undefined);
   };
 
   return (
@@ -181,6 +147,7 @@ export function EmceeFormDrawer() {
             name="alias"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Alias"
                 required
                 description="The emcee's stage name"
@@ -197,6 +164,7 @@ export function EmceeFormDrawer() {
             name="first_name"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="First Name"
                 id={field.name}
                 name={field.name}
@@ -211,6 +179,7 @@ export function EmceeFormDrawer() {
             name="last_name"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Last Name"
                 id={field.name}
                 name={field.name}
@@ -225,6 +194,7 @@ export function EmceeFormDrawer() {
             name="short_description"
             children={(field) => (
               <Textarea
+                disabled={isSubmitting}
                 label="Short Description"
                 id={field.name}
                 name={field.name}
@@ -239,6 +209,7 @@ export function EmceeFormDrawer() {
             name="long_description"
             children={(field) => (
               <Textarea
+                disabled={isSubmitting}
                 label="Long Description"
                 id={field.name}
                 name={field.name}
@@ -253,6 +224,7 @@ export function EmceeFormDrawer() {
             name="accolades"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Accolades"
                 id={field.name}
                 name={field.name}
@@ -267,6 +239,7 @@ export function EmceeFormDrawer() {
             name="other_aliases"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Other Aliases"
                 id={field.name}
                 name={field.name}
@@ -281,6 +254,7 @@ export function EmceeFormDrawer() {
             name="image_source"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Image Source"
                 id={field.name}
                 name={field.name}
@@ -293,9 +267,9 @@ export function EmceeFormDrawer() {
 
           <Button
             type="submit"
-            data-disabled={createEmceeLoading || updateEmceeLoading || isUploading}
-            loading={createEmceeLoading || updateEmceeLoading || isUploading}
-            disabled={createEmceeLoading || updateEmceeLoading || isUploading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

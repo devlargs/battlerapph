@@ -31,6 +31,7 @@ export function EventFormDrawer() {
   const updateEventFormValues = useEvent((e) => e.updateEventFormValues);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Event`;
+  const isSubmitting = createEventLoading || updateEventLoading;
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -148,6 +149,7 @@ export function EventFormDrawer() {
             }}
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Name"
                 required
                 description=""
@@ -169,6 +171,7 @@ export function EventFormDrawer() {
               }}
               children={(field) => (
                 <LeagueSelect
+                  disabled={isSubmitting}
                   name={field.name}
                   required
                   error={field.state.meta.errors?.[0]}
@@ -187,6 +190,7 @@ export function EventFormDrawer() {
             }}
             children={(field) => (
               <LocationSelect
+                disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
@@ -208,7 +212,11 @@ export function EventFormDrawer() {
                 <div className="flex items-center gap-2">
                   <DatePicker
                     value={field.state.value ?? ''}
-                    onChange={(value: Date | null) => field.handleChange(value)}
+                    onChange={(value: Date | null) => {
+                      if (!isSubmitting) {
+                        field.handleChange(value);
+                      }
+                    }}
                     onBlur={field.handleBlur}
                   />
                   {field.state.value && (
@@ -232,6 +240,7 @@ export function EventFormDrawer() {
             }}
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Image Source"
                 description=""
                 id={field.name}
@@ -245,9 +254,9 @@ export function EventFormDrawer() {
 
           <Button
             type="submit"
-            data-disabled={createEventLoading || updateEventLoading}
-            loading={createEventLoading || updateEventLoading}
-            disabled={createEventLoading || updateEventLoading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

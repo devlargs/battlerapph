@@ -5,13 +5,14 @@ import { Button, Flex, Modal } from '@mantine/core';
 import { RichTextEditor } from '@mantine/tiptap';
 import { useGetAllVersesQuery, useUpdateVerseMutation } from '@/graphql/generated/types';
 import { useVerse } from '@/store/useVerse';
+import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 
 export function VerseModal() {
   const opened = useVerse((e) => e.openModal);
   const updateVerseFormValues = useVerse((e) => e.updateVerseFormValues);
   const reset = useVerse((e) => e.resetVerseStore);
-  const { mutateAsync } = useUpdateVerseMutation();
+  const { mutateAsync, isPending } = useUpdateVerseMutation();
 
   const queryKey = useGetAllVersesQuery.getKey();
 
@@ -21,24 +22,34 @@ export function VerseModal() {
   });
 
   const handleSave = async () => {
-    if (editor?.getHTML()) {
-      const data = await mutateAsync({
-        id: updateVerseFormValues._id,
-        input: {
-          verse: editor.getHTML(),
-        },
-      });
+    try {
+      if (editor?.getHTML()) {
+        const data = await mutateAsync({
+          id: updateVerseFormValues._id,
+          input: {
+            verse: editor.getHTML(),
+          },
+        });
 
-      if (data?.updateVerse) {
-        reset();
-        queryClient.invalidateQueries({ queryKey });
+        if (data?.updateVerse) {
+          reset();
+          queryClient.invalidateQueries({ queryKey });
+        }
       }
+    } catch (ex) {
+      handleGraphQLError(ex);
     }
   };
 
   useEffect(() => {
     editor?.commands.setContent(updateVerseFormValues.verse || '');
   }, [editor, updateVerseFormValues]);
+
+  useEffect(() => {
+    if (editor) {
+      editor.setEditable(!isPending);
+    }
+  }, [editor, isPending]);
 
   return (
     <Modal
@@ -55,7 +66,7 @@ export function VerseModal() {
             <RichTextEditor.ControlsGroup style={{ alignItems: 'center', width: '100%' }}>
               <RichTextEditor.H2 />
             </RichTextEditor.ControlsGroup>
-            <Button size="xs" onClick={handleSave}>
+            <Button size="xs" onClick={handleSave} disabled={isPending}>
               Save&nbsp;
             </Button>
           </Flex>

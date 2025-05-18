@@ -10,6 +10,7 @@ export const LeagueSelect: FC<CustomSelectProps> = ({
   onChange,
   onBlur,
   name,
+  disabled,
 }) => {
   const { data } = useGetAllLeaguesQuery();
 
@@ -31,6 +32,7 @@ export const LeagueSelect: FC<CustomSelectProps> = ({
       onBlur={onBlur}
       error={error}
       required={required}
+      disabled={disabled}
     />
   );
 };
