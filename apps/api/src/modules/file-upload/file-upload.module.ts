@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
+import { S3Module } from '../s3/s3.module';
 import { FileUploadController } from './file-upload.controller';
-import { FileUploadService } from './file-upload.service';
 
 @Module({
   controllers: [FileUploadController],
-  providers: [FileUploadService, FileUploadController],
-  exports: [FileUploadService, FileUploadController],
+  providers: [FileUploadController],
+  exports: [FileUploadController],
+  imports: [S3Module],
 })
 export class FileUploadModule {}

@@ -28,6 +28,7 @@ export class S3Service {
   private readonly s3Client: S3Client;
   private readonly bucketName: string;
   private readonly environment: string;
+
   constructor(private readonly configService: ConfigService) {
     this.s3Client = new S3Client({
       credentials: {
@@ -40,7 +41,7 @@ export class S3Service {
     this.environment = this.configService.get('ENVIRONMENT');
   }
 
-  private async ensureBucketExists() {
+  async ensureBucketExists() {
     try {
       await this.s3Client.send(
         new CreateBucketCommand({

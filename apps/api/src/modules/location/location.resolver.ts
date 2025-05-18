@@ -15,8 +15,6 @@ import { REGIONS } from 'src/constants/regions';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
-import { EventService } from '../event/event.service';
-import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location, LocationDocument, Province, Region } from './location.model';
@@ -30,11 +28,7 @@ export class LocationConnection extends ConnectionType(LocationEdge) {}
 
 @Resolver(() => Location)
 export class LocationResolver {
-  constructor(
-    private readonly locationService: LocationService,
-    private readonly eventService: EventService,
-    private readonly s3Service: S3Service,
-  ) {}
+  constructor(private readonly locationService: LocationService) {}
 
   @Query(() => Location)
   location(@Args('_id', { type: () => String }) _id: string) {
