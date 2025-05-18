@@ -7,7 +7,7 @@ export const createUniqueDocument = async <T, U extends { [key: string]: any }>(
   model: Model<T>,
   input: U,
   key: string,
-  cleanupCallback: () => Promise<void>,
+  cleanupCallback?: () => Promise<void>,
   session?: ClientSession,
 ) => {
   try {

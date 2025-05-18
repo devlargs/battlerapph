@@ -12,9 +12,7 @@ import { Schema as MongooseSchema } from 'mongoose';
 
 import { Inject, UseGuards } from '@nestjs/common';
 import { getConnectionToken } from '@nestjs/mongoose';
-import { generatePrefixedId } from 'largs-utils';
 import { Connection } from 'mongoose';
-import { PREFIXES } from 'src/constants/prefixes';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import {
@@ -73,63 +71,7 @@ export class BattleResolver {
     @Args('input') input: CreateBattleInput,
     @Context() ctx: GraphQLContext,
   ) {
-    const session = await this.connection.startSession();
-    session.startTransaction();
-
-    try {
-      const verseId = generatePrefixedId(PREFIXES.verse);
-
-      const battle = await this.battleService.create(
-        {
-          ...input,
-          createdBy: ctx.req.user.id,
-          verse: verseId,
-        },
-        session,
-      );
-
-      await this.verseService.create(
-        {
-          _id: verseId,
-          verse: null,
-          createdBy: ctx.req.user.id,
-          battle: battle._id as string,
-        },
-        session,
-      );
-
-      // Create battle records for each emcee
-      if (!input.promo && input.winners) {
-        const event = await this.eventService.getById(input.event, ['league']);
-
-        if (!event) {
-          throw new ValidationError('Event not found');
-        }
-
-        const battleRecords: CreateBattleRecordInput[] = input.emcees.map(
-          (emceeId) => ({
-            participantId: emceeId,
-            battleId: battle._id.toString(),
-            leagueId: event.league.toString(),
-            battleType: input.type,
-            winner: input.winners.includes(emceeId),
-          }),
-        );
-
-        await this.battleRecordService.createMany(battleRecords, session);
-      }
-
-      await session.commitTransaction();
-      return battle;
-    } catch (error) {
-      await session.abortTransaction();
-      if (error instanceof ValidationError) {
-        throw error;
-      }
-      throw new ValidationError(`Failed to create battle: ${error.message}`);
-    } finally {
-      session.endSession();
-    }
+    return this.battleService.create(input, ctx.req.user.id);
   }
 
   @UseGuards(GraphQLAuthGuard)

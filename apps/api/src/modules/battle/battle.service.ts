@@ -1,25 +1,41 @@
-import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { getConnectionToken, InjectModel } from '@nestjs/mongoose';
+import {
+  ClientSession,
+  Connection,
+  Model,
+  Schema as MongooseSchema,
+} from 'mongoose';
 import { ValidationError } from 'src/types/errors';
 
+import { generatePrefixedId } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { FilterInput } from 'src/types';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
 import { paginateList } from 'src/utils/paginateList';
+import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
+import { BattleRecordService } from '../battle-record/battle-record.service';
+import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
+import { VerseService } from '../verse/verse.service';
 import { BattleType } from './battle.enum';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
+import { IBattleServiceHelpers } from './battle.interface';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleConnection } from './battle.resolver';
 
 @Injectable()
-export class BattleService {
+export class BattleService implements IBattleServiceHelpers {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
     private s3Service: S3Service,
+    private verseService: VerseService,
+    private battleRecordService: BattleRecordService,
+    @Inject(forwardRef(() => EventService))
+    private eventService: EventService,
+    @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -140,32 +156,86 @@ export class BattleService {
     }
   }
 
-  async create(input: CreateBattleInput, session?: ClientSession) {
+  async create(input: CreateBattleInput, createdBy: string) {
     this.validateInput(input);
+    let uploadResult: UploadResult | null;
 
-    const firstYoutubeVideo = input.youtubeVideoUrls[0];
-    const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
-    const thumbnail = getYoutubeThumbnail(youtubeVideoId);
+    const session = await this.connection.startSession();
+    session.startTransaction();
 
-    const uploadResult: UploadResult | null =
-      await this.s3Service.uploadFileFromUrl(thumbnail, 'battle', input.name);
+    try {
+      const verseId = generatePrefixedId(PREFIXES.verse);
+      const firstYoutubeVideo = input.youtubeVideoUrls[0];
+      const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
+      const thumbnail = getYoutubeThumbnail(youtubeVideoId);
 
-    const battle = await createUniqueDocument<
-      BattleDocument,
-      CreateBattleInput
-    >(
-      this.battleModel,
-      { ...input, ...uploadResult },
-      'name',
-      async () => {
-        if (uploadResult.image) {
-          await this.s3Service.deleteFile('battle', uploadResult.image);
+      // Generate thumbnail and upload to S3
+      uploadResult = await this.s3Service.uploadFileFromUrl(
+        thumbnail,
+        'battle',
+        input.name,
+      );
+
+      // Create Battle
+      const battle = await createUniqueDocument<
+        BattleDocument,
+        CreateBattleInput
+      >(
+        this.battleModel,
+        { ...input, ...uploadResult, createdBy },
+        'name',
+        null,
+        session,
+      );
+
+      // Create Verse
+      await this.verseService.create(
+        {
+          _id: verseId,
+          verse: null,
+          createdBy,
+          battle: battle._id as string,
+        },
+        session,
+      );
+
+      // Create Battle Records
+      if (!input.promo && input.winners) {
+        const event = await this.eventService.getById(input.event, ['league']);
+
+        if (!event) {
+          throw new ValidationError('Event not found');
         }
-      },
-      session,
-    );
 
-    return battle;
+        const battleRecords: CreateBattleRecordInput[] = input.emcees.map(
+          (emceeId) => ({
+            participantId: emceeId,
+            battleId: battle._id.toString(),
+            leagueId: event.league.toString(),
+            battleType: input.type,
+            winner: input.winners.includes(emceeId),
+          }),
+        );
+
+        await this.battleRecordService.createMany(battleRecords, session);
+      }
+
+      await session.commitTransaction();
+
+      return battle;
+    } catch (error) {
+      if (uploadResult.image) {
+        await this.s3Service.deleteFile('battle', uploadResult.image);
+      }
+
+      await session.abortTransaction();
+      if (error instanceof ValidationError) {
+        throw error;
+      }
+      throw new ValidationError(`Failed to create battle: ${error.message}`);
+    } finally {
+      session.endSession();
+    }
   }
 
   getById(

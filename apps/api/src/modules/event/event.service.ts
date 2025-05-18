@@ -11,7 +11,7 @@ import {
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
-import { BattleService } from '../battle/battle.service';
+import { IBattleServiceHelpers } from '../battle/battle.interface';
 import { ILeagueServiceHelpers } from '../league/league.interface';
 import { LocationService } from '../location/location.service';
 import { S3Service } from '../s3/s3.service';
@@ -28,7 +28,8 @@ export class EventService implements IEventServiceHelpers {
     @Inject(forwardRef(() => 'LeagueServiceHelpers'))
     private leagueService: ILeagueServiceHelpers,
     private locationService: LocationService,
-    private battleService: BattleService,
+    @Inject(forwardRef(() => 'BattleServiceHelpers'))
+    private battleService: IBattleServiceHelpers,
   ) {}
 
   async create(input: CreateEventInput) {
