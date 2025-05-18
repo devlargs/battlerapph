@@ -15,11 +15,7 @@ import { getConnectionToken } from '@nestjs/mongoose';
 import { Connection } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import {
-  FileOperationError,
-  ForbiddenError,
-  ValidationError,
-} from 'src/types/errors';
+import { FileOperationError, ValidationError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { getImageFile } from 'src/utils/getImageFile';
 import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
@@ -67,7 +63,7 @@ export class BattleResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Battle)
-  async createBattle(
+  createBattle(
     @Args('input') input: CreateBattleInput,
     @Context() ctx: GraphQLContext,
   ) {
@@ -76,58 +72,11 @@ export class BattleResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
-  async deleteBattle(
+  deleteBattle(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role !== 'superadmin') {
-      throw new ForbiddenError(
-        'You do not have permission to delete this battle',
-      );
-    }
-
-    const session = await this.connection.startSession();
-    session.startTransaction();
-
-    try {
-      const battle = await this.battleService.getById(
-        _id,
-        ['image', 'verse'],
-        session,
-      );
-      if (!battle) {
-        throw new ValidationError('Battle not found');
-      }
-
-      // Delete associated verse
-      if (battle.verse) {
-        await this.verseService.delete(battle.verse, session);
-      }
-
-      // Delete associated battle records
-      await this.battleRecordService.deleteByBattleId(_id.toString(), session);
-
-      const data = await this.battleService.delete(_id, session);
-      if (!data.deletedCount) {
-        throw new ValidationError('Failed to delete battle');
-      }
-
-      await this.s3Service.deleteFile('battle', battle.image);
-
-      await session.commitTransaction();
-      return true;
-    } catch (error) {
-      await session.abortTransaction();
-      if (
-        error instanceof ValidationError ||
-        error instanceof FileOperationError
-      ) {
-        throw error;
-      }
-      throw new ValidationError(`Failed to delete battle: ${error.message}`);
-    } finally {
-      session.endSession();
-    }
+    return this.battleService.delete(_id, ctx.req.user.role);
   }
 
   @UseGuards(GraphQLAuthGuard)

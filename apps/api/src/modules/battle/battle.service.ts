@@ -6,7 +6,11 @@ import {
   Model,
   Schema as MongooseSchema,
 } from 'mongoose';
-import { ValidationError } from 'src/types/errors';
+import {
+  FileOperationError,
+  ForbiddenError,
+  ValidationError,
+} from 'src/types/errors';
 
 import { generatePrefixedId } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
@@ -250,8 +254,48 @@ export class BattleService implements IBattleServiceHelpers {
       .exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId, session?: ClientSession) {
-    return this.battleModel.deleteOne({ _id }).session(session);
+  async delete(_id: MongooseSchema.Types.ObjectId, role: string) {
+    if (role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this battle',
+      );
+    }
+
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    try {
+      const battle = await this.getById(_id, ['image', 'verse'], session);
+      if (!battle) {
+        throw new ValidationError('Battle not found');
+      }
+
+      // Delete associated verse
+      if (battle.verse) {
+        await this.verseService.delete(battle.verse, session);
+      }
+
+      // Delete associated battle records
+      await this.battleRecordService.deleteByBattleId(_id.toString(), session);
+
+      const data = await this.battleModel.deleteOne({ _id }).session(session);
+
+      await this.s3Service.deleteFile('battle', battle.image);
+
+      await session.commitTransaction();
+      return Boolean(data.deletedCount);
+    } catch (error) {
+      await session.abortTransaction();
+      if (
+        error instanceof ValidationError ||
+        error instanceof FileOperationError
+      ) {
+        throw error;
+      }
+      throw new ValidationError(`Failed to delete battle: ${error.message}`);
+    } finally {
+      session.endSession();
+    }
   }
 
   list(filters: FilterInput): Promise<BattleConnection> {
