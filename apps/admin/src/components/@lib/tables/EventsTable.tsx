@@ -58,7 +58,6 @@ export function EventsTable() {
       _id: event._id,
       name: event.name,
       date: event.date,
-      league: event.league?._id || '',
       location: event.location?._id || '',
       image_source: event.image_source || '',
     });

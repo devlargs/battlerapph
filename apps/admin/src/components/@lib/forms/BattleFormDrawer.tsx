@@ -158,7 +158,7 @@ export function BattleFormDrawer() {
             name="type"
             children={(field) => (
               <BattleTypeSelect
-                disabled={isSubmitting}
+                disabled={isSubmitting || drawerType === 'update'}
                 name={field.name}
                 value={field.state.value}
                 onBlur={field.handleBlur}
@@ -248,7 +248,7 @@ export function BattleFormDrawer() {
             name="promo"
             children={(field) => (
               <Switch
-                disabled={isSubmitting}
+                disabled={isSubmitting || drawerType === 'update'}
                 label="Promo"
                 description=""
                 id={field.name}

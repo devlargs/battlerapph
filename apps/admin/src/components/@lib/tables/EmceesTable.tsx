@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Loader } from '@mantine/core';
+import { Badge, Box, Button, Flex, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -83,6 +83,25 @@ export function EmceesTable() {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
+    },
+    {
+      title: 'Record',
+      accessor: 'record',
+      render: (row) => {
+        return (
+          <Flex align="center" gap="0.5rem">
+            <Badge color="green" radius={0}>
+              {row.wins} W
+            </Badge>
+            <Badge color="red" radius={0}>
+              {row.losses} L
+            </Badge>
+            <Badge color="blue" radius={0}>
+              {row.win_rate} WR%
+            </Badge>
+          </Flex>
+        );
+      },
     },
     {
       title: 'Actions',

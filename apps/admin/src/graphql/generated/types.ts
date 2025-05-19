@@ -190,11 +190,14 @@ export type Emcee = {
   image_source?: Maybe<Scalars['String']['output']>;
   last_name?: Maybe<Scalars['String']['output']>;
   long_description?: Maybe<Scalars['String']['output']>;
+  losses: Scalars['Int']['output'];
   other_aliases?: Maybe<Array<Scalars['String']['output']>>;
   short_description?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
+  win_rate: Scalars['Int']['output'];
+  wins: Scalars['Int']['output'];
 };
 
 export type EmceeConnection = {
@@ -1022,6 +1025,9 @@ export type GetAllEmceesQuery = {
         short_description?: string | null;
         other_aliases?: Array<string> | null;
         image_source?: string | null;
+        wins: number;
+        losses: number;
+        win_rate: number;
       };
     }>;
     pageInfo: {
@@ -1863,6 +1869,9 @@ export const GetAllEmceesDocument = `
         short_description
         other_aliases
         image_source
+        wins
+        losses
+        win_rate
       }
     }
     pageInfo {
