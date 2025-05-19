@@ -45,7 +45,7 @@ export type Battle = {
   updatedBy?: Maybe<User>;
   verse?: Maybe<Scalars['String']['output']>;
   winners?: Maybe<Array<Emcee>>;
-  youtubeVideoUrls: Array<Scalars['String']['output']>;
+  youtube_video_urls: Array<Scalars['String']['output']>;
 };
 
 export type BattleConnection = {
@@ -93,7 +93,7 @@ export type CreateBattleInput = {
   type: BattleType;
   verse?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
-  youtubeVideoUrls: Array<Scalars['String']['input']>;
+  youtube_video_urls: Array<Scalars['String']['input']>;
 };
 
 export type CreateEmceeInput = {
@@ -640,7 +640,7 @@ export type UpdateBattleInput = {
   type?: InputMaybe<BattleType>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
-  youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
+  youtube_video_urls?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type UpdateEmceeInput = {
@@ -944,7 +944,7 @@ export type GetBattlesQuery = {
         image_blur_hash?: string | null;
         promo: boolean;
         type: BattleType;
-        youtubeVideoUrls: Array<string>;
+        youtube_video_urls: Array<string>;
         emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
         event: {
           __typename?: 'Event';
@@ -1749,7 +1749,7 @@ export const GetBattlesDocument = `
           _id
           alias
         }
-        youtubeVideoUrls
+        youtube_video_urls
       }
     }
     pageInfo {

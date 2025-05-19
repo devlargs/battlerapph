@@ -58,7 +58,7 @@ export function BattleFormDrawer() {
         event: '',
         emcees: [],
         winners: [],
-        youtubeVideoUrls: [],
+        youtube_video_urls: [],
         promo: false,
       };
     }
@@ -68,7 +68,7 @@ export function BattleFormDrawer() {
       event: updateBattleFormValues?.event ?? '',
       emcees: updateBattleFormValues?.emcees ?? [],
       winners: updateBattleFormValues?.winners ?? [],
-      youtubeVideoUrls: updateBattleFormValues?.youtubeVideoUrls ?? [],
+      youtube_video_urls: updateBattleFormValues?.youtube_video_urls ?? [],
       promo: updateBattleFormValues?.promo ?? false,
     };
   };
@@ -228,7 +228,7 @@ export function BattleFormDrawer() {
           />
 
           <form.Field
-            name="youtubeVideoUrls"
+            name="youtube_video_urls"
             children={(field) => (
               <Textarea
                 disabled={isSubmitting}

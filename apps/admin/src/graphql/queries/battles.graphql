@@ -24,7 +24,7 @@ query getBattles($filterInput: FilterInput) {
           _id
           alias
         }
-        youtubeVideoUrls
+        youtube_video_urls
       }
     }
     pageInfo {

@@ -59,7 +59,7 @@ export function BattlesTable() {
       emcees: battle.emcees.map((emcee) => emcee._id),
       winners: battle.winners?.map((winner) => winner._id) || [],
       promo: battle.promo,
-      youtubeVideoUrls: battle.youtubeVideoUrls,
+      youtube_video_urls: battle.youtube_video_urls,
       image: battle.image || '',
       image_blur_hash: battle.image_blur_hash || '',
     };
