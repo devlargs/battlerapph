@@ -27,7 +27,7 @@ export class CreateLocationInput {
   phone: string;
 
   @Field(() => String)
-  google_embed_url: string;
+  googleEmbedUrl: string;
 
   @Field(() => String)
   province: string;
@@ -60,7 +60,7 @@ export class UpdateLocationInput {
   phone: string;
 
   @Field(() => String, { nullable: true })
-  google_embed_url: string;
+  googleEmbedUrl: string;
 
   @Field(() => String, { nullable: true })
   province: string;

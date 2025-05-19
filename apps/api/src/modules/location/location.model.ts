@@ -55,7 +55,7 @@ export class Location extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  google_embed_url: string;
+  googleEmbedUrl: string;
 
   @Field(() => String)
   @Prop()

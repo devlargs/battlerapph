@@ -111,7 +111,7 @@ input CreateLocationInput {
   address: String!
   createdBy: String
   email: String
-  google_embed_url: String!
+  googleEmbedUrl: String!
   image: String
   imageBlurHash: String
   imageSource: String!
@@ -299,7 +299,7 @@ type Location {
   createdAt: DateTime!
   createdBy: User!
   email: String
-  google_embed_url: String
+  googleEmbedUrl: String
   image: String
   imageBlurHash: String
   imageSource: String
@@ -461,7 +461,7 @@ input UpdateLeagueInput {
 input UpdateLocationInput {
   address: String
   email: String
-  google_embed_url: String
+  googleEmbedUrl: String
   image: String
   imageBlurHash: String
   imageSource: String
