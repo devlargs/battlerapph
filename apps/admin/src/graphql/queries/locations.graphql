@@ -7,7 +7,7 @@ query getAllLocations($filterInput: FilterInput) {
         address
         email
         phone
-        google_embed_url
+        googleEmbedUrl
         createdAt
         updatedAt
         createdBy {

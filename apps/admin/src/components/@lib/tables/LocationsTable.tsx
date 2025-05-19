@@ -123,7 +123,7 @@ export function LocationsTable() {
     },
     {
       title: 'Google Embed URL',
-      accessor: 'google_embed_url',
+      accessor: 'googleEmbedUrl',
       render: (row) => (
         <Popover width={200} withArrow shadow="md">
           <Popover.Target>
@@ -131,7 +131,7 @@ export function LocationsTable() {
           </Popover.Target>
           <Popover.Dropdown style={{ width: 'auto' }}>
             <iframe
-              src={row.google_embed_url!}
+              src={row.googleEmbedUrl!}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
               title={row._id}

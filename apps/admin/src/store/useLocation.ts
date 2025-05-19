@@ -21,7 +21,7 @@ const initialValues = {
   imageSource: '',
   phone: '',
   email: '',
-  google_embed_url: '',
+  googleEmbedUrl: '',
   province: '',
 };
 

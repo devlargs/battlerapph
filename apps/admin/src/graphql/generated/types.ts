@@ -137,7 +137,7 @@ export type CreateLocationInput = {
   address: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
-  google_embed_url: Scalars['String']['input'];
+  googleEmbedUrl: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource: Scalars['String']['input'];
@@ -338,7 +338,7 @@ export type Location = {
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
   email?: Maybe<Scalars['String']['output']>;
-  google_embed_url?: Maybe<Scalars['String']['output']>;
+  googleEmbedUrl?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   imageSource?: Maybe<Scalars['String']['output']>;
@@ -685,7 +685,7 @@ export type UpdateLeagueInput = {
 export type UpdateLocationInput = {
   address?: InputMaybe<Scalars['String']['input']>;
   email?: InputMaybe<Scalars['String']['input']>;
-  google_embed_url?: InputMaybe<Scalars['String']['input']>;
+  googleEmbedUrl?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
@@ -1126,7 +1126,7 @@ export type GetAllLocationsQuery = {
         address: string;
         email?: string | null;
         phone?: string | null;
-        google_embed_url?: string | null;
+        googleEmbedUrl?: string | null;
         createdAt: any;
         updatedAt: any;
         region: string;
@@ -2012,7 +2012,7 @@ export const GetAllLocationsDocument = `
         address
         email
         phone
-        google_embed_url
+        googleEmbedUrl
         createdAt
         updatedAt
         createdBy {

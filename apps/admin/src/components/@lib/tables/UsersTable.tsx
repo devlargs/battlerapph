@@ -87,13 +87,17 @@ export function UsersTable() {
 
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>
-            <Button
-              size="compact-xs"
-              color="red"
-              onClick={() => confirmDelete({ name: 'User', id: row._id, deleteMutation, queryKey })}
-            >
-              Delete
-            </Button>
+            {currentUser?.id !== row._id && (
+              <Button
+                size="compact-xs"
+                color="red"
+                onClick={() =>
+                  confirmDelete({ name: 'User', id: row._id, deleteMutation, queryKey })
+                }
+              >
+                Delete
+              </Button>
+            )}
             <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
               Update
             </Button>

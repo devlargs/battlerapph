@@ -33,6 +33,7 @@ const isAuthenticated = () => {
         name: decoded.name,
         email: decoded.email,
         role: decoded.role,
+        id: decoded.id,
       });
     }
 

@@ -35,7 +35,7 @@ export function LocationFormDrawer() {
     imageSource: updateLocationFormValues?.imageSource ?? '',
     phone: updateLocationFormValues?.phone ?? '',
     email: updateLocationFormValues?.email ?? '',
-    google_embed_url: updateLocationFormValues?.google_embed_url ?? '',
+    googleEmbedUrl: updateLocationFormValues?.googleEmbedUrl ?? '',
     province: updateLocationFormValues?.province ?? '',
   };
 
@@ -73,7 +73,7 @@ export function LocationFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const { address, name, imageSource, phone, email, google_embed_url, province } = values.value;
+      const { address, name, imageSource, phone, email, googleEmbedUrl, province } = values.value;
 
       (drawerType === 'create' ? createLocation : updateLocation)({
         name,
@@ -81,7 +81,7 @@ export function LocationFormDrawer() {
         imageSource,
         phone,
         email,
-        google_embed_url,
+        googleEmbedUrl,
         province,
       });
     },
@@ -137,7 +137,7 @@ export function LocationFormDrawer() {
           />
 
           <form.Field
-            name="google_embed_url"
+            name="googleEmbedUrl"
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
