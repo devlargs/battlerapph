@@ -14,6 +14,7 @@ import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { BattleRecordService } from '../battle-record/battle-record.service';
 import { User } from '../user/user.model';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
@@ -27,7 +28,10 @@ export class EmceeConnection extends ConnectionType(EmceeEdge) {}
 
 @Resolver(() => Emcee)
 export class EmceeResolver {
-  constructor(private readonly emceeService: EmceeService) {}
+  constructor(
+    private readonly emceeService: EmceeService,
+    private readonly battleRecordService: BattleRecordService,
+  ) {}
 
   @Query(() => Emcee)
   emcee(
@@ -81,5 +85,23 @@ export class EmceeResolver {
   async updatedBy(@Parent() emcee: EmceeDocument) {
     await emcee.populate({ path: 'updatedBy', model: User.name });
     return emcee.updatedBy ?? null;
+  }
+
+  @ResolveField(() => Number)
+  async wins(@Parent() emcee: EmceeDocument) {
+    const stats = await this.battleRecordService.emceeStats(emcee._id);
+    return stats.overall.wins;
+  }
+
+  @ResolveField(() => Number)
+  async losses(@Parent() emcee: EmceeDocument) {
+    const stats = await this.battleRecordService.emceeStats(emcee._id);
+    return stats.overall.losses;
+  }
+
+  @ResolveField(() => Number)
+  async win_rate(@Parent() emcee: EmceeDocument) {
+    const stats = await this.battleRecordService.emceeStats(emcee._id);
+    return stats.overall.winRate;
   }
 }

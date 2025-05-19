@@ -168,11 +168,14 @@ type Emcee {
   image_source: String
   last_name: String
   long_description: String
+  losses: Int!
   other_aliases: [String!]
   short_description: String
   slug: String
   updatedAt: DateTime!
   updatedBy: User
+  win_rate: Int!
+  wins: Int!
 }
 
 type EmceeConnection {

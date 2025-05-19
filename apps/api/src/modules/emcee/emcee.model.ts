@@ -68,6 +68,15 @@ export class Emcee extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })
   slug: string;
+
+  @Field(() => Number)
+  wins: number;
+
+  @Field(() => Number)
+  losses: number;
+
+  @Field(() => Number)
+  win_rate: number;
 }
 
 export type EmceeDocument = Emcee & Document;
