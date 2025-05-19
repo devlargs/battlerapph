@@ -28,7 +28,7 @@ export class Battle extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => BattleType)
   @Prop({ type: String, enum: BattleType, required: true })
@@ -71,7 +71,7 @@ export class Battle extends BaseSchema {
 
   @Field(() => [String])
   @Prop({ required: true })
-  youtube_video_urls: string[];
+  youtubeVideoUrls: string[];
 
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })

@@ -13,7 +13,7 @@ export class CreateBattleInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => BattleType)
   type: BattleType;
@@ -31,7 +31,7 @@ export class CreateBattleInput {
   winners: string[];
 
   @Field(() => [String])
-  youtube_video_urls: string[];
+  youtubeVideoUrls: string[];
 
   @Field(() => [String], { nullable: true })
   hashtags: string[];
@@ -52,7 +52,7 @@ export class UpdateBattleInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => BattleType, { nullable: true })
   type: BattleType;
@@ -70,7 +70,7 @@ export class UpdateBattleInput {
   winners: string[];
 
   @Field(() => [String], { nullable: true })
-  youtube_video_urls: string[];
+  youtubeVideoUrls: string[];
 
   @Field(() => [String], { nullable: true })
   hashtags: string[];

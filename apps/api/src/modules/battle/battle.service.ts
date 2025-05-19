@@ -152,8 +152,8 @@ export class BattleService implements IBattleServiceHelpers {
       }
     }
 
-    if (input.youtube_video_urls && input.youtube_video_urls.length > 0) {
-      input.youtube_video_urls.forEach((url) => {
+    if (input.youtubeVideoUrls && input.youtubeVideoUrls.length > 0) {
+      input.youtubeVideoUrls.forEach((url) => {
         if (!url.startsWith('https://www.youtube.com/watch?v=')) {
           throw new ValidationError('Invalid YouTube video URL');
         }
@@ -180,7 +180,7 @@ export class BattleService implements IBattleServiceHelpers {
     }
 
     try {
-      const firstYoutubeVideo = input.youtube_video_urls[0];
+      const firstYoutubeVideo = input.youtubeVideoUrls[0];
       const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
       const thumbnail = getYoutubeThumbnail(youtubeVideoId);
 
@@ -307,8 +307,8 @@ export class BattleService implements IBattleServiceHelpers {
   }
 
   private validateUpdateInput(input: UpdateBattleInput) {
-    if (input.youtube_video_urls && input.youtube_video_urls.length > 0) {
-      input.youtube_video_urls.forEach((url) => {
+    if (input.youtubeVideoUrls && input.youtubeVideoUrls.length > 0) {
+      input.youtubeVideoUrls.forEach((url) => {
         if (!url.startsWith('https://www.youtube.com/watch?v=')) {
           throw new ValidationError('Invalid YouTube video URL');
         }
@@ -333,7 +333,7 @@ export class BattleService implements IBattleServiceHelpers {
         'type',
         'promo',
         'event',
-        'youtube_video_urls',
+        'youtubeVideoUrls',
       ],
       session,
     );
@@ -343,8 +343,8 @@ export class BattleService implements IBattleServiceHelpers {
     }
 
     try {
-      const [newYoutubeUrl] = input.youtube_video_urls || [];
-      const [existingYoutubeUrl] = existingBattle.youtube_video_urls || [];
+      const [newYoutubeUrl] = input.youtubeVideoUrls || [];
+      const [existingYoutubeUrl] = existingBattle.youtubeVideoUrls || [];
 
       const hasNewYoutubeUrls = !!newYoutubeUrl;
 
@@ -370,7 +370,7 @@ export class BattleService implements IBattleServiceHelpers {
           }
 
           input.image = uploadResult.image;
-          input.image_blur_hash = uploadResult.image_blur_hash;
+          input.imageBlurHash = uploadResult.imageBlurHash;
         }
       }
 

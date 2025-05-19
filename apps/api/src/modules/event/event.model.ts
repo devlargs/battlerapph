@@ -47,7 +47,7 @@ export class Event extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   @Prop()

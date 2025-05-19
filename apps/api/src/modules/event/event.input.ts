@@ -22,7 +22,7 @@ export class CreateEventInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   image_source: string;
@@ -46,7 +46,7 @@ export class UpdateEventInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   image_source: string;

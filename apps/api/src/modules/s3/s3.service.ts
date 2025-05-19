@@ -131,7 +131,7 @@ export class S3Service {
 
       return {
         image: `https://${this.bucketName}.s3.amazonaws.com/${key}`,
-        image_blur_hash: imageData.blurDataURL,
+        imageBlurHash: imageData.blurDataURL,
       };
     } catch (error) {
       if (error.name === 'NoSuchBucket') {
@@ -193,7 +193,7 @@ export class S3Service {
       ...input,
       ...(uploadResult ? uploadResult : {}),
       ...((input.image_source === null || input.image_source === '') && {
-        image_blur_hash: null,
+        imageBlurHash: null,
         image: null,
       }),
     };

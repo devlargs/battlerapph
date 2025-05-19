@@ -12,7 +12,7 @@ export class CreateEmceeInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   first_name: string;
@@ -48,7 +48,7 @@ export class UpdateEmceeInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   image_source: string;
