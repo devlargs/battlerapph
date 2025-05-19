@@ -36,7 +36,7 @@ export type Battle = {
   event: Event;
   hashtags?: Maybe<Array<Scalars['String']['output']>>;
   image?: Maybe<Scalars['String']['output']>;
-  image_blur_hash?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   promo: Scalars['Boolean']['output'];
   slug?: Maybe<Scalars['String']['output']>;
@@ -45,7 +45,7 @@ export type Battle = {
   updatedBy?: Maybe<User>;
   verse?: Maybe<Scalars['String']['output']>;
   winners?: Maybe<Array<Emcee>>;
-  youtube_video_urls: Array<Scalars['String']['output']>;
+  youtubeVideoUrls: Array<Scalars['String']['output']>;
 };
 
 export type BattleConnection = {
@@ -87,13 +87,13 @@ export type CreateBattleInput = {
   event: Scalars['String']['input'];
   hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type: BattleType;
   verse?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
-  youtube_video_urls: Array<Scalars['String']['input']>;
+  youtubeVideoUrls: Array<Scalars['String']['input']>;
 };
 
 export type CreateEmceeInput = {
@@ -102,7 +102,7 @@ export type CreateEmceeInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
   first_name?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
   last_name?: InputMaybe<Scalars['String']['input']>;
   long_description?: InputMaybe<Scalars['String']['input']>;
@@ -114,7 +114,7 @@ export type CreateEventInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
   date: Scalars['DateTime']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
   league: Scalars['String']['input'];
   location: Scalars['String']['input'];
@@ -125,7 +125,7 @@ export type CreateLeagueInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
   facebook?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
@@ -139,7 +139,7 @@ export type CreateLocationInput = {
   email?: InputMaybe<Scalars['String']['input']>;
   google_embed_url: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   image_source: Scalars['String']['input'];
   name: Scalars['String']['input'];
   phone?: InputMaybe<Scalars['String']['input']>;
@@ -152,7 +152,7 @@ export type CreateUserInput = {
   emailAddress: Scalars['String']['input'];
   firstName: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   lastName: Scalars['String']['input'];
   password: Scalars['String']['input'];
   role?: Scalars['String']['input'];
@@ -186,7 +186,7 @@ export type Emcee = {
   createdBy: User;
   first_name?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
-  image_blur_hash?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
   image_source?: Maybe<Scalars['String']['output']>;
   last_name?: Maybe<Scalars['String']['output']>;
   long_description?: Maybe<Scalars['String']['output']>;
@@ -237,7 +237,7 @@ export type Event = {
   createdBy: User;
   date: Scalars['DateTime']['output'];
   image?: Maybe<Scalars['String']['output']>;
-  image_blur_hash?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
   image_source?: Maybe<Scalars['String']['output']>;
   league?: Maybe<League>;
   location?: Maybe<Location>;
@@ -287,7 +287,7 @@ export type League = {
   createdBy: User;
   facebook?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
-  image_blur_hash?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
   image_source?: Maybe<Scalars['String']['output']>;
   instagram?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
@@ -340,7 +340,7 @@ export type Location = {
   email?: Maybe<Scalars['String']['output']>;
   google_embed_url?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
-  image_blur_hash?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
   image_source?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   phone?: Maybe<Scalars['String']['output']>;
@@ -637,13 +637,13 @@ export type UpdateBattleInput = {
   event?: InputMaybe<Scalars['String']['input']>;
   hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type?: InputMaybe<BattleType>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
-  youtube_video_urls?: InputMaybe<Array<Scalars['String']['input']>>;
+  youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type UpdateEmceeInput = {
@@ -651,7 +651,7 @@ export type UpdateEmceeInput = {
   alias?: InputMaybe<Scalars['String']['input']>;
   first_name?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
   last_name?: InputMaybe<Scalars['String']['input']>;
   long_description?: InputMaybe<Scalars['String']['input']>;
@@ -663,7 +663,7 @@ export type UpdateEmceeInput = {
 export type UpdateEventInput = {
   date?: InputMaybe<Scalars['DateTime']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
   location?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
@@ -673,7 +673,7 @@ export type UpdateEventInput = {
 export type UpdateLeagueInput = {
   facebook?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
@@ -687,7 +687,7 @@ export type UpdateLocationInput = {
   email?: InputMaybe<Scalars['String']['input']>;
   google_embed_url?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   image_source?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
@@ -700,7 +700,7 @@ export type UpdateUserInput = {
   emailAddress?: InputMaybe<Scalars['String']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
-  image_blur_hash?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   role?: Scalars['String']['input'];
   updatedBy?: InputMaybe<Scalars['String']['input']>;
@@ -720,7 +720,7 @@ export type User = {
   emailAddress: Scalars['String']['output'];
   firstName: Scalars['String']['output'];
   image?: Maybe<Scalars['String']['output']>;
-  image_blur_hash?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
   lastName: Scalars['String']['output'];
   password: Scalars['String']['output'];
   role: Scalars['String']['output'];
@@ -944,10 +944,10 @@ export type GetBattlesQuery = {
         _id: string;
         name: string;
         image?: string | null;
-        image_blur_hash?: string | null;
+        imageBlurHash?: string | null;
         promo: boolean;
         type: BattleType;
-        youtube_video_urls: Array<string>;
+        youtubeVideoUrls: Array<string>;
         emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
         event: {
           __typename?: 'Event';
@@ -1748,14 +1748,14 @@ export const GetBattlesDocument = `
           }
         }
         image
-        image_blur_hash
+        imageBlurHash
         promo
         type
         winners {
           _id
           alias
         }
-        youtube_video_urls
+        youtubeVideoUrls
       }
     }
     pageInfo {

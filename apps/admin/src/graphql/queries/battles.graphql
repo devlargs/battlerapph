@@ -17,14 +17,14 @@ query getBattles($filterInput: FilterInput) {
           }
         }
         image
-        image_blur_hash
+        imageBlurHash
         promo
         type
         winners {
           _id
           alias
         }
-        youtube_video_urls
+        youtubeVideoUrls
       }
     }
     pageInfo {

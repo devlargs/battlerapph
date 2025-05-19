@@ -59,9 +59,9 @@ export function BattlesTable() {
       emcees: battle.emcees.map((emcee) => emcee._id),
       winners: battle.winners?.map((winner) => winner._id) || [],
       promo: battle.promo,
-      youtube_video_urls: battle.youtube_video_urls,
+      youtubeVideoUrls: battle.youtubeVideoUrls,
       image: battle.image || '',
-      image_blur_hash: battle.image_blur_hash || '',
+      imageBlurHash: battle.imageBlurHash || '',
     };
 
     setOpenDrawer(true);

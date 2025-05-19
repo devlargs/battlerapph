@@ -20,7 +20,7 @@ const initialValues: UpdateBattleFormInput = {
   event: '',
   promo: false,
   winners: [],
-  youtube_video_urls: [],
+  youtubeVideoUrls: [],
 };
 
 export const useBattle = create<UseBattleStoreProps>((set) => {
