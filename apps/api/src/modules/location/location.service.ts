@@ -31,9 +31,9 @@ export class LocationService {
   async create(input: CreateLocationInput) {
     let uploadResult: UploadResult | null;
 
-    if (input.image_source) {
+    if (input.imageSource) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
-        input.image_source,
+        input.imageSource,
         'location',
         input.name,
       );
@@ -100,7 +100,7 @@ export class LocationService {
   async update(input: UpdateLocationInput, _id: string) {
     const location = await this.getById(_id, [
       'image',
-      'image_source',
+      'imageSource',
       'province',
     ]);
 
@@ -119,7 +119,7 @@ export class LocationService {
         location.image,
         'location',
         input.name,
-        location.image_source,
+        location.imageSource,
       );
 
     try {

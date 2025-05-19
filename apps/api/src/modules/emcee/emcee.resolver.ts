@@ -100,7 +100,7 @@ export class EmceeResolver {
   }
 
   @ResolveField(() => Number)
-  async win_rate(@Parent() emcee: EmceeDocument) {
+  async winRate(@Parent() emcee: EmceeDocument) {
     const stats = await this.battleRecordService.emceeStats(emcee._id);
     return stats.overall.winRate;
   }

@@ -15,7 +15,7 @@ export class CreateLeagueInput {
   imageBlurHash?: string;
 
   @Field(() => String, { nullable: true })
-  image_source?: string;
+  imageSource?: string;
 
   @Field(() => String, { nullable: true })
   instagram?: string;
@@ -45,7 +45,7 @@ export class UpdateLeagueInput {
   imageBlurHash?: string;
 
   @Field(() => String, { nullable: true })
-  image_source?: string;
+  imageSource?: string;
 
   @Field(() => String, { nullable: true })
   instagram?: string;

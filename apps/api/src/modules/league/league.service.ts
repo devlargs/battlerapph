@@ -43,9 +43,9 @@ export class LeagueService implements ILeagueServiceHelpers {
     input.twitter && validateXUrl(input.twitter);
     input.website && validateWebsiteUrl(input.website);
 
-    if (input.image_source) {
+    if (input.imageSource) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
-        input.image_source,
+        input.imageSource,
         'league',
         input.name,
       );
@@ -116,7 +116,7 @@ export class LeagueService implements ILeagueServiceHelpers {
   }
 
   async update(input: UpdateLeagueInput, _id: string) {
-    const league = await this.getById(_id, ['image', 'image_source']);
+    const league = await this.getById(_id, ['image', 'imageSource']);
 
     if (!league) {
       throw new ResourceNotFoundError('League not found');
@@ -133,7 +133,7 @@ export class LeagueService implements ILeagueServiceHelpers {
         league.image,
         'league',
         input.name,
-        league.image_source,
+        league.imageSource,
       );
 
     try {

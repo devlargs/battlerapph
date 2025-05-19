@@ -46,7 +46,7 @@ export class League extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_source: string;
+  imageSource: string;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

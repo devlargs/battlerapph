@@ -23,9 +23,9 @@ export class EmceeService {
 
   async create(input: CreateEmceeInput) {
     let uploadResult: UploadResult | null;
-    if (input.image_source) {
+    if (input.imageSource) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
-        input.image_source,
+        input.imageSource,
         'emcee',
         input.alias,
       );
@@ -79,7 +79,7 @@ export class EmceeService {
   }
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
-    const emcee = await this.getById(_id, ['image', 'image_source']);
+    const emcee = await this.getById(_id, ['image', 'imageSource']);
 
     if (!emcee) {
       throw new ResourceNotFoundError('Emcee not found');
@@ -91,7 +91,7 @@ export class EmceeService {
         emcee.image,
         'emcee',
         input.alias || emcee.alias,
-        emcee.image_source,
+        emcee.imageSource,
       );
 
     try {

@@ -74,14 +74,14 @@ input CreateEmceeInput {
   accolades: [String!]! = []
   alias: String!
   createdBy: String
-  first_name: String
+  firstName: String
   image: String
   imageBlurHash: String
-  image_source: String
-  last_name: String
-  long_description: String
-  other_aliases: [String!]! = []
-  short_description: String
+  imageSource: String
+  lastName: String
+  longDescription: String
+  otherAliases: [String!]! = []
+  shortDescription: String
 }
 
 input CreateEventInput {
@@ -89,7 +89,7 @@ input CreateEventInput {
   date: DateTime!
   image: String
   imageBlurHash: String
-  image_source: String
+  imageSource: String
   league: String!
   location: String!
   name: String!
@@ -100,7 +100,7 @@ input CreateLeagueInput {
   facebook: String
   image: String
   imageBlurHash: String
-  image_source: String
+  imageSource: String
   instagram: String
   name: String!
   twitter: String
@@ -114,7 +114,7 @@ input CreateLocationInput {
   google_embed_url: String!
   image: String
   imageBlurHash: String
-  image_source: String!
+  imageSource: String!
   name: String!
   phone: String
   province: String!
@@ -162,19 +162,19 @@ type Emcee {
   alias: String!
   createdAt: DateTime!
   createdBy: User!
-  first_name: String
+  firstName: String
   image: String
   imageBlurHash: String
-  image_source: String
-  last_name: String
-  long_description: String
+  imageSource: String
+  lastName: String
+  longDescription: String
   losses: Int!
-  other_aliases: [String!]
-  short_description: String
+  otherAliases: [String!]
+  shortDescription: String
   slug: String
   updatedAt: DateTime!
   updatedBy: User
-  win_rate: Int!
+  winRate: Int!
   wins: Int!
 }
 
@@ -210,7 +210,7 @@ type Event {
   date: DateTime!
   image: String
   imageBlurHash: String
-  image_source: String
+  imageSource: String
   league: League
   location: Location
   name: String!
@@ -255,7 +255,7 @@ type League {
   facebook: String
   image: String
   imageBlurHash: String
-  image_source: String
+  imageSource: String
   instagram: String
   name: String!
   slug: String
@@ -302,7 +302,7 @@ type Location {
   google_embed_url: String
   image: String
   imageBlurHash: String
-  image_source: String
+  imageSource: String
   name: String!
   phone: String
   province: String!
@@ -425,14 +425,14 @@ input UpdateBattleInput {
 input UpdateEmceeInput {
   accolades: [String!]! = []
   alias: String
-  first_name: String
+  firstName: String
   image: String
   imageBlurHash: String
-  image_source: String
-  last_name: String
-  long_description: String
-  other_aliases: [String!]
-  short_description: String
+  imageSource: String
+  lastName: String
+  longDescription: String
+  otherAliases: [String!]
+  shortDescription: String
   updatedBy: String
 }
 
@@ -440,7 +440,7 @@ input UpdateEventInput {
   date: DateTime
   image: String
   imageBlurHash: String
-  image_source: String
+  imageSource: String
   location: String
   name: String
   updatedBy: String
@@ -450,7 +450,7 @@ input UpdateLeagueInput {
   facebook: String
   image: String
   imageBlurHash: String
-  image_source: String
+  imageSource: String
   instagram: String
   name: String!
   twitter: String
@@ -464,7 +464,7 @@ input UpdateLocationInput {
   google_embed_url: String
   image: String
   imageBlurHash: String
-  image_source: String
+  imageSource: String
   name: String
   phone: String
   province: String

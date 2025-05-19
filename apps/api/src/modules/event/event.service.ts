@@ -47,9 +47,9 @@ export class EventService implements IEventServiceHelpers {
     }
 
     let uploadResult: UploadResult | null;
-    if (input.image_source) {
+    if (input.imageSource) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
-        input.image_source,
+        input.imageSource,
         'event',
         input.name,
       );
@@ -107,7 +107,7 @@ export class EventService implements IEventServiceHelpers {
   }
 
   async update(input: UpdateEventInput, _id: string) {
-    const event = await this.getById(_id, ['image', 'image_source']);
+    const event = await this.getById(_id, ['image', 'imageSource']);
 
     if (!event) {
       throw new ResourceNotFoundError('Event not found');
@@ -119,7 +119,7 @@ export class EventService implements IEventServiceHelpers {
         event.image,
         'event',
         input.name,
-        event.image_source,
+        event.imageSource,
       );
 
     try {

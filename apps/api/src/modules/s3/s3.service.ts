@@ -19,7 +19,7 @@ import {
 import { getImageFile } from 'src/utils/getImageFile';
 
 interface ProcessUpdateFileInput {
-  image_source?: string;
+  imageSource?: string;
   [key: string]: any;
 }
 
@@ -161,9 +161,9 @@ export class S3Service {
     currentImageSource: string | null,
   ) {
     let uploadResult: UploadResult | null;
-    // Only process image changes if image_source is explicitly provided in the input
-    if (input.image_source !== undefined) {
-      if (input.image_source !== currentImageSource) {
+    // Only process image changes if imageSource is explicitly provided in the input
+    if (input.imageSource !== undefined) {
+      if (input.imageSource !== currentImageSource) {
         if (s3ImageSource) {
           const imageUrl = s3ImageSource;
           const currentFileName = imageUrl.split('/').pop();
@@ -179,9 +179,9 @@ export class S3Service {
           }
         }
 
-        if (input.image_source && input.image_source !== '') {
+        if (input.imageSource && input.imageSource !== '') {
           uploadResult = await this.uploadFileFromUrl(
-            input.image_source,
+            input.imageSource,
             folder,
             filename,
           );
@@ -192,7 +192,7 @@ export class S3Service {
     const updatedData = {
       ...input,
       ...(uploadResult ? uploadResult : {}),
-      ...((input.image_source === null || input.image_source === '') && {
+      ...((input.imageSource === null || input.imageSource === '') && {
         imageBlurHash: null,
         image: null,
       }),

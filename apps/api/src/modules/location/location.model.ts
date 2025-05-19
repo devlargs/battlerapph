@@ -25,7 +25,7 @@ export class Location extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_source: string;
+  imageSource: string;
 
   @Field(() => String)
   @Prop({ required: true, unique: true, index: true })
