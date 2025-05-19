@@ -30,24 +30,24 @@ export function EmceeFormDrawer() {
     if (drawerType === 'create') {
       return {
         alias: '',
-        first_name: '',
-        last_name: '',
-        short_description: '',
-        long_description: '',
+        firstName: '',
+        lastName: '',
+        shortDescription: '',
+        longDescription: '',
         accolades: [],
-        other_aliases: [],
-        image_source: '',
+        otherAliases: [],
+        imageSource: '',
       };
     }
     return {
       alias: updateEmceeFormValues?.alias ?? '',
-      first_name: updateEmceeFormValues?.first_name ?? '',
-      last_name: updateEmceeFormValues?.last_name ?? '',
-      short_description: updateEmceeFormValues?.short_description ?? '',
-      long_description: updateEmceeFormValues?.long_description ?? '',
+      firstName: updateEmceeFormValues?.firstName ?? '',
+      lastName: updateEmceeFormValues?.lastName ?? '',
+      shortDescription: updateEmceeFormValues?.shortDescription ?? '',
+      longDescription: updateEmceeFormValues?.longDescription ?? '',
       accolades: updateEmceeFormValues?.accolades ?? [],
-      other_aliases: updateEmceeFormValues?.other_aliases ?? [],
-      image_source: updateEmceeFormValues?.image_source ?? '',
+      otherAliases: updateEmceeFormValues?.otherAliases ?? [],
+      imageSource: updateEmceeFormValues?.imageSource ?? '',
     };
   };
 
@@ -87,36 +87,36 @@ export function EmceeFormDrawer() {
     onSubmit: (values) => {
       const {
         alias,
-        first_name,
-        last_name,
-        short_description,
-        long_description,
+        firstName,
+        lastName,
+        shortDescription,
+        longDescription,
         accolades,
-        other_aliases,
-        image_source,
+        otherAliases,
+        imageSource,
       } = values.value;
 
       if (drawerType === 'create') {
         createEmcee({
           alias,
-          first_name,
-          last_name,
-          short_description,
-          long_description,
+          firstName,
+          lastName,
+          shortDescription,
+          longDescription,
           accolades,
-          other_aliases,
-          image_source,
+          otherAliases,
+          imageSource,
         });
       } else {
         updateEmcee({
           alias,
-          first_name,
-          last_name,
-          short_description,
-          long_description,
+          firstName,
+          lastName,
+          shortDescription,
+          longDescription,
           accolades,
-          other_aliases,
-          image_source,
+          otherAliases,
+          imageSource,
         });
       }
     },
@@ -161,7 +161,7 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="first_name"
+            name="firstName"
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
@@ -176,7 +176,7 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="last_name"
+            name="lastName"
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
@@ -191,7 +191,7 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="short_description"
+            name="shortDescription"
             children={(field) => (
               <Textarea
                 disabled={isSubmitting}
@@ -206,7 +206,7 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="long_description"
+            name="longDescription"
             children={(field) => (
               <Textarea
                 disabled={isSubmitting}
@@ -236,7 +236,7 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="other_aliases"
+            name="otherAliases"
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
@@ -251,7 +251,7 @@ export function EmceeFormDrawer() {
           />
 
           <form.Field
-            name="image_source"
+            name="imageSource"
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}

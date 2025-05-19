@@ -18,7 +18,7 @@ const initialValues = {
   _id: '',
   name: '',
   address: '',
-  image_source: '',
+  imageSource: '',
   phone: '',
   email: '',
   google_embed_url: '',

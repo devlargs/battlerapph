@@ -21,7 +21,7 @@ const values = {
   twitter: '',
   instagram: '',
   website: '',
-  image_source: '',
+  imageSource: '',
 };
 
 export const useLeague = create<UseLeagueStoreProps>((set) => {

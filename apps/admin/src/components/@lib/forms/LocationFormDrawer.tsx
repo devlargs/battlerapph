@@ -32,7 +32,7 @@ export function LocationFormDrawer() {
   const values = {
     name: updateLocationFormValues?.name ?? '',
     address: updateLocationFormValues?.address ?? '',
-    image_source: updateLocationFormValues?.image_source ?? '',
+    imageSource: updateLocationFormValues?.imageSource ?? '',
     phone: updateLocationFormValues?.phone ?? '',
     email: updateLocationFormValues?.email ?? '',
     google_embed_url: updateLocationFormValues?.google_embed_url ?? '',
@@ -73,13 +73,12 @@ export function LocationFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const { address, name, image_source, phone, email, google_embed_url, province } =
-        values.value;
+      const { address, name, imageSource, phone, email, google_embed_url, province } = values.value;
 
       (drawerType === 'create' ? createLocation : updateLocation)({
         name,
         address,
-        image_source,
+        imageSource,
         phone,
         email,
         google_embed_url,
@@ -189,7 +188,7 @@ export function LocationFormDrawer() {
           />
 
           <form.Field
-            name="image_source"
+            name="imageSource"
             validators={{
               onChange: ({ value }) => validateUrl(value),
             }}

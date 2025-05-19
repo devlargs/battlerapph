@@ -191,7 +191,7 @@ export function LeagueFormDrawer() {
           />
 
           <form.Field
-            name="image_source"
+            name="imageSource"
             validators={{
               onChange: ({ value }) => validateUrl(value),
             }}

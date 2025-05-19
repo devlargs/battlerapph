@@ -21,7 +21,7 @@ const initialValues: UpdateEventFormInput = {
   league: '',
   location: '',
   updatedBy: '',
-  image_source: '',
+  imageSource: '',
 };
 
 export const useEvent = create<UseEventStoreProps>((set) => {

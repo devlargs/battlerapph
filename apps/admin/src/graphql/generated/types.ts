@@ -100,14 +100,14 @@ export type CreateEmceeInput = {
   accolades?: Array<Scalars['String']['input']>;
   alias: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
-  first_name?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  image_source?: InputMaybe<Scalars['String']['input']>;
-  last_name?: InputMaybe<Scalars['String']['input']>;
-  long_description?: InputMaybe<Scalars['String']['input']>;
-  other_aliases?: Array<Scalars['String']['input']>;
-  short_description?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  longDescription?: InputMaybe<Scalars['String']['input']>;
+  otherAliases?: Array<Scalars['String']['input']>;
+  shortDescription?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateEventInput = {
@@ -115,7 +115,7 @@ export type CreateEventInput = {
   date: Scalars['DateTime']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  image_source?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
   league: Scalars['String']['input'];
   location: Scalars['String']['input'];
   name: Scalars['String']['input'];
@@ -126,7 +126,7 @@ export type CreateLeagueInput = {
   facebook?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  image_source?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   twitter?: InputMaybe<Scalars['String']['input']>;
@@ -140,7 +140,7 @@ export type CreateLocationInput = {
   google_embed_url: Scalars['String']['input'];
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  image_source: Scalars['String']['input'];
+  imageSource: Scalars['String']['input'];
   name: Scalars['String']['input'];
   phone?: InputMaybe<Scalars['String']['input']>;
   province: Scalars['String']['input'];
@@ -184,19 +184,19 @@ export type Emcee = {
   alias: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
-  first_name?: Maybe<Scalars['String']['output']>;
+  firstName?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  image_source?: Maybe<Scalars['String']['output']>;
-  last_name?: Maybe<Scalars['String']['output']>;
-  long_description?: Maybe<Scalars['String']['output']>;
+  imageSource?: Maybe<Scalars['String']['output']>;
+  lastName?: Maybe<Scalars['String']['output']>;
+  longDescription?: Maybe<Scalars['String']['output']>;
   losses: Scalars['Int']['output'];
-  other_aliases?: Maybe<Array<Scalars['String']['output']>>;
-  short_description?: Maybe<Scalars['String']['output']>;
+  otherAliases?: Maybe<Array<Scalars['String']['output']>>;
+  shortDescription?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
-  win_rate: Scalars['Int']['output'];
+  winRate: Scalars['Int']['output'];
   wins: Scalars['Int']['output'];
 };
 
@@ -238,7 +238,7 @@ export type Event = {
   date: Scalars['DateTime']['output'];
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  image_source?: Maybe<Scalars['String']['output']>;
+  imageSource?: Maybe<Scalars['String']['output']>;
   league?: Maybe<League>;
   location?: Maybe<Location>;
   name: Scalars['String']['output'];
@@ -288,7 +288,7 @@ export type League = {
   facebook?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  image_source?: Maybe<Scalars['String']['output']>;
+  imageSource?: Maybe<Scalars['String']['output']>;
   instagram?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   slug?: Maybe<Scalars['String']['output']>;
@@ -341,7 +341,7 @@ export type Location = {
   google_embed_url?: Maybe<Scalars['String']['output']>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
-  image_source?: Maybe<Scalars['String']['output']>;
+  imageSource?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   phone?: Maybe<Scalars['String']['output']>;
   province: Scalars['String']['output'];
@@ -649,14 +649,14 @@ export type UpdateBattleInput = {
 export type UpdateEmceeInput = {
   accolades?: Array<Scalars['String']['input']>;
   alias?: InputMaybe<Scalars['String']['input']>;
-  first_name?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  image_source?: InputMaybe<Scalars['String']['input']>;
-  last_name?: InputMaybe<Scalars['String']['input']>;
-  long_description?: InputMaybe<Scalars['String']['input']>;
-  other_aliases?: InputMaybe<Array<Scalars['String']['input']>>;
-  short_description?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  longDescription?: InputMaybe<Scalars['String']['input']>;
+  otherAliases?: InputMaybe<Array<Scalars['String']['input']>>;
+  shortDescription?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -664,7 +664,7 @@ export type UpdateEventInput = {
   date?: InputMaybe<Scalars['DateTime']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  image_source?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
   location?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
@@ -674,7 +674,7 @@ export type UpdateLeagueInput = {
   facebook?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  image_source?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
   name: Scalars['String']['input'];
   twitter?: InputMaybe<Scalars['String']['input']>;
@@ -688,7 +688,7 @@ export type UpdateLocationInput = {
   google_embed_url?: InputMaybe<Scalars['String']['input']>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
-  image_source?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
   province?: InputMaybe<Scalars['String']['input']>;
@@ -1018,16 +1018,16 @@ export type GetAllEmceesQuery = {
         _id: string;
         accolades: Array<string>;
         alias: string;
-        first_name?: string | null;
+        firstName?: string | null;
         image?: string | null;
-        last_name?: string | null;
-        long_description?: string | null;
-        short_description?: string | null;
-        other_aliases?: Array<string> | null;
-        image_source?: string | null;
+        lastName?: string | null;
+        longDescription?: string | null;
+        shortDescription?: string | null;
+        otherAliases?: Array<string> | null;
+        imageSource?: string | null;
         wins: number;
         losses: number;
-        win_rate: number;
+        winRate: number;
       };
     }>;
     pageInfo: {
@@ -1056,7 +1056,7 @@ export type GetAllEventsQuery = {
         __typename?: 'Event';
         _id: string;
         image?: string | null;
-        image_source?: string | null;
+        imageSource?: string | null;
         name: string;
         date: any;
         league?: { __typename?: 'League'; name: string; _id: string } | null;
@@ -1094,7 +1094,7 @@ export type GetAllLeaguesQuery = {
         instagram?: string | null;
         website?: string | null;
         twitter?: string | null;
-        image_source?: string | null;
+        imageSource?: string | null;
       };
     }>;
     pageInfo: {
@@ -1132,7 +1132,7 @@ export type GetAllLocationsQuery = {
         region: string;
         province: string;
         image?: string | null;
-        image_source?: string | null;
+        imageSource?: string | null;
         createdBy: { __typename?: 'User'; emailAddress: string; username?: string | null };
         updatedBy?: { __typename?: 'User'; emailAddress: string; username?: string | null } | null;
       };
@@ -1862,16 +1862,16 @@ export const GetAllEmceesDocument = `
         _id
         accolades
         alias
-        first_name
+        firstName
         image
-        last_name
-        long_description
-        short_description
-        other_aliases
-        image_source
+        lastName
+        longDescription
+        shortDescription
+        otherAliases
+        imageSource
         wins
         losses
-        win_rate
+        winRate
       }
     }
     pageInfo {
@@ -1916,7 +1916,7 @@ export const GetAllEventsDocument = `
           name
           _id
         }
-        image_source
+        imageSource
         location {
           name
           _id
@@ -1968,7 +1968,7 @@ export const GetAllLeaguesDocument = `
         instagram
         website
         twitter
-        image_source
+        imageSource
       }
     }
     pageInfo {
@@ -2026,7 +2026,7 @@ export const GetAllLocationsDocument = `
           username
         }
         image
-        image_source
+        imageSource
       }
     }
     pageInfo {

@@ -40,14 +40,14 @@ export function EventFormDrawer() {
         date: '',
         league: '',
         location: '',
-        image_source: '',
+        imageSource: '',
       };
     }
     return {
       name: updateEventFormValues?.name ?? '',
       date: updateEventFormValues?.date ?? [],
       location: updateEventFormValues?.location ?? '',
-      image_source: updateEventFormValues?.image_source ?? '',
+      imageSource: updateEventFormValues?.imageSource ?? '',
     };
   };
 
@@ -85,7 +85,7 @@ export function EventFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { name, date, league, location, image_source } = values.value;
+      const { name, date, league, location, imageSource } = values.value;
 
       if (drawerType === 'create') {
         modals.openConfirmModal({
@@ -105,7 +105,7 @@ export function EventFormDrawer() {
               name,
               date,
               location,
-              image_source,
+              imageSource,
               league: league!,
             });
           },
@@ -115,7 +115,7 @@ export function EventFormDrawer() {
           name,
           date,
           location,
-          image_source,
+          imageSource,
         });
       }
     },
@@ -234,7 +234,7 @@ export function EventFormDrawer() {
           />
 
           <form.Field
-            name="image_source"
+            name="imageSource"
             validators={{
               onChange: ({ value }) => validateUrl(value),
             }}

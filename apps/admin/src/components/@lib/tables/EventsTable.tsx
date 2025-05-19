@@ -59,7 +59,7 @@ export function EventsTable() {
       name: event.name,
       date: event.date,
       location: event.location?._id || '',
-      image_source: event.image_source || '',
+      imageSource: event.imageSource || '',
     });
   };
 
