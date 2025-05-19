@@ -31,7 +31,7 @@ export class CreateBattleInput {
   winners: string[];
 
   @Field(() => [String])
-  youtubeVideoUrls: string[];
+  youtube_video_urls: string[];
 
   @Field(() => [String], { nullable: true })
   hashtags: string[];
@@ -70,7 +70,7 @@ export class UpdateBattleInput {
   winners: string[];
 
   @Field(() => [String], { nullable: true })
-  youtubeVideoUrls: string[];
+  youtube_video_urls: string[];
 
   @Field(() => [String], { nullable: true })
   hashtags: string[];

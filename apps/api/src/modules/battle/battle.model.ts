@@ -71,7 +71,7 @@ export class Battle extends BaseSchema {
 
   @Field(() => [String])
   @Prop({ required: true })
-  youtubeVideoUrls: string[];
+  youtube_video_urls: string[];
 
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })
@@ -85,6 +85,11 @@ export class Battle extends BaseSchema {
 export type BattleDocument = Battle & Document;
 
 export const BattleSchema = SchemaFactory.createForClass(Battle);
+
+BattleSchema.pre('save', function (next) {
+  this.set('slug', generateSlug(this.get('name')));
+  next();
+});
 
 BattleSchema.pre('findOneAndUpdate', function (next) {
   this.set('slug', generateSlug(this.get('name')));

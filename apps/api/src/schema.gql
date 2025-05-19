@@ -23,7 +23,7 @@ type Battle {
   updatedBy: User
   verse: String
   winners: [Emcee!]
-  youtubeVideoUrls: [String!]!
+  youtube_video_urls: [String!]!
 }
 
 type BattleConnection {
@@ -67,7 +67,7 @@ input CreateBattleInput {
   type: BattleType!
   verse: String
   winners: [String!]
-  youtubeVideoUrls: [String!]!
+  youtube_video_urls: [String!]!
 }
 
 input CreateEmceeInput {
@@ -416,7 +416,7 @@ input UpdateBattleInput {
   type: BattleType
   updatedBy: String
   winners: [String!]
-  youtubeVideoUrls: [String!]
+  youtube_video_urls: [String!]
 }
 
 input UpdateEmceeInput {
