@@ -154,6 +154,13 @@ type DevStats {
   users: CollectionStats!
 }
 
+"""The status of the document"""
+enum DocumentStatus {
+  EMPTY
+  IN_PROGRESS
+  PUBLISHED
+}
+
 type Emcee {
   _id: String!
   accolades: [String!]!
@@ -484,8 +491,9 @@ input UpdateUserInput {
 }
 
 input UpdateVerseInput {
+  status: DocumentStatus
   updatedBy: String
-  verse: String!
+  verse: String
 }
 
 type User {
@@ -517,6 +525,7 @@ type Verse {
   _id: String!
   battle: Battle!
   createdBy: User!
+  status: String!
   updatedBy: User
   verse: String
 }
