@@ -348,7 +348,6 @@ export class BattleService implements IBattleServiceHelpers {
 
       const hasNewYoutubeUrls = !!newYoutubeUrl;
 
-      console.log('check');
       if (hasNewYoutubeUrls) {
         const isSameVideo = newYoutubeUrl === existingYoutubeUrl;
         if (!isSameVideo) {
@@ -420,8 +419,6 @@ export class BattleService implements IBattleServiceHelpers {
       await session.commitTransaction();
       return updatedBattle;
     } catch (error) {
-      console.log(error.message);
-
       if (uploadResult?.image) {
         await this.s3Service.deleteFile('battle', uploadResult.image);
       }

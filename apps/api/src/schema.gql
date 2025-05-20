@@ -14,7 +14,7 @@ type Battle {
   event: Event!
   hashtags: [String!]
   image: String
-  imageBlurHash: String
+  image_blur_hash: String
   name: String!
   promo: Boolean!
   slug: String
