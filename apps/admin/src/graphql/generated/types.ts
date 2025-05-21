@@ -78,6 +78,7 @@ export enum BattleType {
 
 export type CollectionStats = {
   __typename?: 'CollectionStats';
+  collectionCount: Scalars['Int']['output'];
   imagesCount: ImageCount;
 };
 
@@ -548,6 +549,10 @@ export type QueryBattleArgs = {
 
 export type QueryBattlesArgs = {
   filters?: InputMaybe<FilterInput>;
+};
+
+export type QueryDevStatsArgs = {
+  collections?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
 export type QueryEmceeArgs = {
