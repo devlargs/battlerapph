@@ -133,4 +133,10 @@ export class LocationService {
       throw new ResourceUpdateError('Failed to update location');
     }
   }
+
+  async countDocuments(withImage?: boolean) {
+    return this.locationModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
 }

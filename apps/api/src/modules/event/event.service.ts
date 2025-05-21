@@ -141,6 +141,13 @@ export class EventService implements IEventServiceHelpers {
     return Boolean(hasEvent);
   }
 
+  async countDocuments(withImage?: boolean) {
+    return this.eventModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
+
+  // CUSTOM QUERIES
   async leagueHasEvent(league: string) {
     const hasEvent = await this.eventModel.countDocuments({ league });
     return Boolean(hasEvent);

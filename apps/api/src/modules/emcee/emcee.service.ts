@@ -103,4 +103,10 @@ export class EmceeService {
       throw error;
     }
   }
+
+  async countDocuments(withImage?: boolean) {
+    return this.emceeModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
 }

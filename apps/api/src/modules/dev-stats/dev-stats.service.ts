@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
   CollectionStats,
   DevStats,
@@ -11,9 +11,28 @@ import { LeagueService } from '../league/league.service';
 import { LocationService } from '../location/location.service';
 import { S3Service } from '../s3/s3.service';
 import { UserService } from '../user/user.service';
+import { VerseService } from '../verse/verse.service';
+
+export type CollectionType =
+  | 'emcees'
+  | 'locations'
+  | 'events'
+  | 'users'
+  | 'leagues'
+  | 'battles'
+  | 'verses';
+type ServiceMap = {
+  [K in CollectionType]: {
+    service: any;
+    singular: string;
+  };
+};
 
 @Injectable()
 export class DevStatsService {
+  private readonly logger = new Logger(DevStatsService.name);
+  private readonly serviceMap: ServiceMap;
+
   constructor(
     private readonly s3Service: S3Service,
     private readonly emceeService: EmceeService,
@@ -22,74 +41,71 @@ export class DevStatsService {
     private readonly userService: UserService,
     private readonly leagueService: LeagueService,
     private readonly battleService: BattleService,
-  ) {}
-
-  async getDevStats(): Promise<DevStats> {
-    const [emcees, locations, events, users, leagues, battles] =
-      await Promise.all([
-        this.getCollectionStats('emcees'),
-        this.getCollectionStats('locations'),
-        this.getCollectionStats('events'),
-        this.getCollectionStats('users'),
-        this.getCollectionStats('leagues'),
-        this.getCollectionStats('battles'),
-      ]);
-
-    return {
-      emcees,
-      locations,
-      events,
-      users,
-      leagues,
-      battles,
+    private readonly verseService: VerseService,
+  ) {
+    this.serviceMap = {
+      emcees: { service: this.emceeService, singular: 'emcee' },
+      locations: { service: this.locationService, singular: 'location' },
+      events: { service: this.eventService, singular: 'event' },
+      users: { service: this.userService, singular: 'user' },
+      leagues: { service: this.leagueService, singular: 'league' },
+      battles: { service: this.battleService, singular: 'battle' },
+      verses: { service: this.verseService, singular: 'verse' },
     };
+  }
+
+  async getDevStats(
+    requestedCollections?: CollectionType[],
+  ): Promise<Partial<DevStats>> {
+    try {
+      const collections: CollectionType[] = requestedCollections || [
+        'emcees',
+        'locations',
+        'events',
+        'users',
+        'leagues',
+        'battles',
+        'verses',
+      ];
+
+      const stats = await Promise.all(
+        collections.map((collection) => this.getCollectionStats(collection)),
+      );
+
+      const result: Partial<DevStats> = {};
+      collections.forEach((collection, index) => {
+        result[collection] = stats[index];
+      });
+
+      return result;
+    } catch (error) {
+      this.logger.error('Failed to get dev stats', error);
+      throw error;
+    }
   }
 
   private async getCollectionStats(
-    collection: string,
+    collection: CollectionType,
   ): Promise<CollectionStats> {
-    const [s3Count, mongoCount] = await Promise.all([
-      this.s3Service.getImageCount(collection.slice(0, -1)),
-      this.getMongoImageCount(collection),
-    ]);
+    try {
+      const { service, singular } = this.serviceMap[collection];
 
-    const imagesCount: ImageCount = {
-      s3: s3Count,
-      mongodb: mongoCount,
-      tally: s3Count === mongoCount,
-    };
+      const [s3Count, mongoCount, collectionCount] = await Promise.all([
+        this.s3Service.getImageCount(singular),
+        service.countDocuments(true),
+        service.countDocuments(),
+      ]);
 
-    return { imagesCount };
-  }
+      const imagesCount: ImageCount = {
+        s3: s3Count,
+        mongodb: mongoCount,
+        tally: s3Count === mongoCount,
+      };
 
-  private async getMongoImageCount(collection: string): Promise<number> {
-    switch (collection) {
-      case 'emcees': {
-        const { edges } = await this.emceeService.list({});
-        return edges.filter((e) => e.node.image).length;
-      }
-      case 'events': {
-        const { edges } = await this.eventService.list({});
-        return edges.filter((e) => e.node.image).length;
-      }
-      case 'locations': {
-        const { edges } = await this.locationService.list({});
-        return edges.filter((l) => l.node.image).length;
-      }
-      case 'users': {
-        const { edges } = await this.userService.list({});
-        return edges.filter((u) => u.node.image).length;
-      }
-      case 'leagues': {
-        const { edges } = await this.leagueService.list({});
-        return edges.filter((l) => l.node.image).length;
-      }
-      case 'battles': {
-        const { edges } = await this.battleService.list({});
-        return edges.filter((b) => b.node.image).length;
-      }
-      default:
-        return 0;
+      return { imagesCount, collectionCount };
+    } catch (error) {
+      this.logger.error(`Failed to get stats for ${collection}`, error);
+      throw error;
     }
   }
 }

@@ -446,6 +446,13 @@ export class BattleService implements IBattleServiceHelpers {
       .exec();
   }
 
+  async countDocuments(withImage?: boolean) {
+    return this.battleModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
+
+  // CUSTOM QUERIES
   async emceeHasBattle(emcees: MongooseSchema.Types.ObjectId) {
     const hasBattle = await this.battleModel.find({ emcees }).countDocuments();
     return Boolean(hasBattle);

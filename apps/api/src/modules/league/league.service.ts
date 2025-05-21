@@ -147,4 +147,10 @@ export class LeagueService implements ILeagueServiceHelpers {
       throw new ResourceUpdateError('Failed to update league');
     }
   }
+
+  async countDocuments(withImage?: boolean) {
+    return this.leagueModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
 }

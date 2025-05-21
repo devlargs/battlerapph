@@ -16,6 +16,9 @@ export class ImageCount {
 export class CollectionStats {
   @Field(() => ImageCount)
   imagesCount: ImageCount;
+
+  @Field(() => Int)
+  collectionCount: number;
 }
 
 @ObjectType()
@@ -37,4 +40,7 @@ export class DevStats {
 
   @Field(() => CollectionStats)
   battles: CollectionStats;
+
+  @Field(() => CollectionStats)
+  verses: CollectionStats;
 }

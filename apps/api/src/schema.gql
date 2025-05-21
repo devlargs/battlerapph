@@ -52,6 +52,7 @@ enum BattleType {
 }
 
 type CollectionStats {
+  collectionCount: Int!
   imagesCount: ImageCount!
 }
 
@@ -152,6 +153,7 @@ type DevStats {
   leagues: CollectionStats!
   locations: CollectionStats!
   users: CollectionStats!
+  verses: CollectionStats!
 }
 
 """The status of the document"""
@@ -376,7 +378,7 @@ type Province {
 type Query {
   battle(_id: String!): Battle!
   battles(filters: FilterInput): BattleConnection!
-  devStats: DevStats!
+  devStats(collections: [String!]): DevStats!
   emcee(_id: String!): Emcee!
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
   emceeStats(participantId: String!): EmceeStats!

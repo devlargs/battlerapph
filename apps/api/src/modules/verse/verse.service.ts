@@ -41,4 +41,10 @@ export class VerseService {
       { new: true },
     );
   }
+
+  async countDocuments(withImage?: boolean) {
+    return this.verseModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
 }

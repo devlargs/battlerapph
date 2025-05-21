@@ -138,4 +138,10 @@ export class UserService {
       { new: true },
     );
   }
+
+  async countDocuments(withImage?: boolean) {
+    return this.userModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
 }
