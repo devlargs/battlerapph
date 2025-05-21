@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
+import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
 import {
   CreateEmceeInput,
   UpdateEmceeInput,
@@ -223,14 +224,16 @@ export function EmceeFormDrawer() {
           <form.Field
             name="accolades"
             children={(field) => (
-              <TextInput
+              <CreatableMultiSelect
                 disabled={isSubmitting}
                 label="Accolades"
-                id={field.name}
                 name={field.name}
-                value={field.state.value?.join(', ') ?? ''}
+                value={field.state.value ?? []}
                 onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value.split(',').map((s) => s.trim()))}
+                onChange={(value) => field.handleChange(value)}
+                required={false}
+                error={field.state.meta.errors?.[0]}
+                disableDropdown
               />
             )}
           />
@@ -238,14 +241,16 @@ export function EmceeFormDrawer() {
           <form.Field
             name="otherAliases"
             children={(field) => (
-              <TextInput
+              <CreatableMultiSelect
                 disabled={isSubmitting}
                 label="Other Aliases"
-                id={field.name}
                 name={field.name}
-                value={field.state.value?.join(', ') ?? ''}
+                value={field.state.value ?? []}
                 onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value.split(',').map((s) => s.trim()))}
+                onChange={(value) => field.handleChange(value)}
+                required={false}
+                error={field.state.meta.errors?.[0]}
+                disableDropdown
               />
             )}
           />

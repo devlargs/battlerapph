@@ -1,8 +1,15 @@
 import { useState } from 'react';
-import { Button, Flex, Loader } from '@mantine/core';
+import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import { Column, PaginatedTable } from '@/components/Table/Table';
-import { GetAllVersesQuery, useGetAllVersesQuery } from '@/graphql/generated/types';
+import {
+  DocumentStatus,
+  GetAllVersesQuery,
+  useGetAllVersesQuery,
+  useUpdateVerseMutation,
+} from '@/graphql/generated/types';
 import { useVerse } from '@/store/useVerse';
+import { queryClient } from '@/utils/queryClient';
 
 type VerseNode = NonNullable<NonNullable<GetAllVersesQuery['verses']>['edges'][number]['node']>;
 
@@ -12,6 +19,8 @@ export function VersesTable() {
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
   const setOpenModal = useVerse((e) => e.setOpenModal);
   const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
+  const { mutateAsync } = useUpdateVerseMutation();
+  const queryKey = useGetAllVersesQuery.getKey();
 
   const paginationParams = beforeCursor
     ? { last: limit, before: beforeCursor }
@@ -46,6 +55,28 @@ export function VersesTable() {
     });
   };
 
+  const handlePublish = (publish: boolean, id: string) => {
+    const status = !publish ? DocumentStatus.Published : DocumentStatus.InProgress;
+
+    modals.openConfirmModal({
+      title: 'Confirm',
+      children: (
+        <Text>Are you sure you want to {!publish ? 'publish' : 'unpublish'} this verse?</Text>
+      ),
+      labels: {
+        confirm: !publish ? 'Publish' : 'Unpublish',
+        cancel: 'Cancel',
+      },
+      confirmProps: { color: !publish ? 'green' : 'blue' },
+      onConfirm: async () => {
+        const data = await mutateAsync({ id, input: { status } });
+        if (data?.updateVerse) {
+          queryClient.invalidateQueries({ queryKey });
+        }
+      },
+    });
+  };
+
   const columns: Column<VerseNode>[] = [
     {
       title: 'Battle',
@@ -53,14 +84,39 @@ export function VersesTable() {
       render: (row) => row.battle.name,
     },
     {
+      title: 'Status',
+      accessor: 'status',
+      render: (row) => {
+        switch (row.status) {
+          case DocumentStatus.Empty:
+            return <Badge color="gray">Empty</Badge>;
+          case DocumentStatus.InProgress:
+            return <Badge color="blue">In Progress</Badge>;
+          default:
+            return <Badge color="green">Published</Badge>;
+        }
+      },
+    },
+    {
       title: 'Verse',
       accessor: 'verse',
       render: (row) => {
+        const isPublished = row.status === DocumentStatus.Published;
+
         return (
           <Flex gap="md">
             <Button size="compact-xs" color="yellow" onClick={() => handleUpdate(row)}>
               Update
             </Button>
+            {row.status !== DocumentStatus.Empty ? (
+              <Button
+                size="compact-xs"
+                color={isPublished ? 'blue' : 'green'}
+                onClick={() => handlePublish(isPublished, row._id)}
+              >
+                {isPublished ? 'Unpublish' : 'Publish'}
+              </Button>
+            ) : null}
           </Flex>
         );
       },

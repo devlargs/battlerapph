@@ -174,7 +174,15 @@ export type DevStats = {
   leagues: CollectionStats;
   locations: CollectionStats;
   users: CollectionStats;
+  verses: CollectionStats;
 };
+
+/** The status of the document */
+export enum DocumentStatus {
+  Empty = 'EMPTY',
+  InProgress = 'IN_PROGRESS',
+  Published = 'PUBLISHED',
+}
 
 export type Emcee = {
   __typename?: 'Emcee';
@@ -708,8 +716,9 @@ export type UpdateUserInput = {
 };
 
 export type UpdateVerseInput = {
+  status?: InputMaybe<DocumentStatus>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
-  verse: Scalars['String']['input'];
+  verse?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type User = {
@@ -745,6 +754,7 @@ export type Verse = {
   _id: Scalars['String']['output'];
   battle: Battle;
   createdBy: User;
+  status: Scalars['String']['output'];
   updatedBy?: Maybe<User>;
   verse?: Maybe<Scalars['String']['output']>;
 };
@@ -1203,6 +1213,7 @@ export type GetAllVersesQuery = {
         __typename?: 'Verse';
         _id: string;
         verse?: string | null;
+        status: string;
         battle: { __typename?: 'Battle'; name: string };
       };
     }>;
@@ -2144,6 +2155,7 @@ export const GetAllVersesDocument = `
           name
         }
         verse
+        status
       }
     }
     pageInfo {
