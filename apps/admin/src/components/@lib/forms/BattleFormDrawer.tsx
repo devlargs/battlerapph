@@ -14,8 +14,10 @@ import {
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
 import { useBattle } from '@/store/useBattle';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { EmceeSelect } from '../select/EmceeSelect/EmceeSelect';
 
@@ -89,8 +91,16 @@ export function BattleFormDrawer() {
 
   const updateBattle = async (input: UpdateBattleInput) => {
     try {
+      const initialValues = getInitialValues();
+      const changedFields = getChangedFields(input, initialValues);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
+      }
+
       const data = await updateBattleAsync({
-        input,
+        input: changedFields,
         id: updateBattleFormValues._id,
       });
 
@@ -153,39 +163,42 @@ export function BattleFormDrawer() {
               />
             )}
           />
-
-          <form.Field
-            name="type"
-            children={(field) => (
-              <BattleTypeSelect
-                disabled={isSubmitting || drawerType === 'update'}
-                name={field.name}
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(value) => field.handleChange(value as BattleType)}
-                required
-                error={field.state.meta.errors?.[0]}
+          {drawerType === 'create' && (
+            <>
+              <form.Field
+                name="type"
+                children={(field) => (
+                  <BattleTypeSelect
+                    disabled={isSubmitting}
+                    name={field.name}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(value) => field.handleChange(value as BattleType)}
+                    required
+                    error={field.state.meta.errors?.[0]}
+                  />
+                )}
               />
-            )}
-          />
 
-          <form.Field
-            name="event"
-            validators={{
-              onChange: ({ value }) => (!value ? 'Event is required' : ''),
-            }}
-            children={(field) => (
-              <EventSelect
-                disabled={isSubmitting}
-                name={field.name}
-                value={field.state.value ?? ''}
-                onChange={(value) => field.handleChange(value ?? '')}
-                onBlur={field.handleBlur}
-                required
-                error={field.state.meta.errors?.[0]}
+              <form.Field
+                name="event"
+                validators={{
+                  onChange: ({ value }) => (!value ? 'Event is required' : ''),
+                }}
+                children={(field) => (
+                  <EventSelect
+                    disabled={isSubmitting}
+                    name={field.name}
+                    value={field.state.value ?? ''}
+                    onChange={(value) => field.handleChange(value ?? '')}
+                    onBlur={field.handleBlur}
+                    required
+                    error={field.state.meta.errors?.[0]}
+                  />
+                )}
               />
-            )}
-          />
+            </>
+          )}
 
           <form.Field
             name="emcees"
@@ -244,21 +257,23 @@ export function BattleFormDrawer() {
             )}
           />
 
-          <form.Field
-            name="promo"
-            children={(field) => (
-              <Switch
-                disabled={isSubmitting || drawerType === 'update'}
-                label="Promo"
-                description=""
-                id={field.name}
-                name={field.name}
-                checked={field.state.value ?? false}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.currentTarget.checked)}
-              />
-            )}
-          />
+          {drawerType === 'create' && (
+            <form.Field
+              name="promo"
+              children={(field) => (
+                <Switch
+                  disabled={isSubmitting}
+                  label="Promo"
+                  description=""
+                  id={field.name}
+                  name={field.name}
+                  checked={field.state.value ?? false}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.currentTarget.checked)}
+                />
+              )}
+            />
+          )}
 
           <Button
             type="submit"
