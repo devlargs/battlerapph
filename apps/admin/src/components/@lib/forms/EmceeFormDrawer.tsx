@@ -10,8 +10,10 @@ import {
   useUpdateEmceeMutation,
 } from '@/graphql/generated/types';
 import { useEmcee } from '@/store/useEmcee';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function EmceeFormDrawer() {
@@ -68,8 +70,16 @@ export function EmceeFormDrawer() {
 
   const updateEmcee = async (input: UpdateEmceeInput) => {
     try {
+      const initialValues = getInitialValues();
+      const changedFields = getChangedFields(input, initialValues);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
+      }
+
       const data = await updateEmceeAsync({
-        input,
+        input: changedFields,
         id: updateEmceeFormValues._id,
       });
 
