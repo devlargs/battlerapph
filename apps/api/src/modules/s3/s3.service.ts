@@ -112,6 +112,8 @@ export class S3Service {
         folder as FolderType,
       );
 
+      console.log(filename);
+
       const uniqueSuffix =
         generateSlug(filename) + '-' + Math.round(Math.random() * 1e4);
       const ext = extname(file.originalname);

@@ -84,6 +84,8 @@ export type EmceeDocument = Emcee & Document;
 export const EmceeSchema = SchemaFactory.createForClass(Emcee);
 
 EmceeSchema.pre('findOneAndUpdate', function (next) {
-  this.set('slug', generateSlug(this.get('alias')));
+  if (this.get('alias')) {
+    this.set('slug', generateSlug(this.get('alias')));
+  }
   next();
 });

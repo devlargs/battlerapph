@@ -79,11 +79,13 @@ export class EmceeService {
   }
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
-    const emcee = await this.getById(_id, ['image', 'imageSource']);
+    const emcee = await this.getById(_id, ['image', 'imageSource', 'alias']);
 
     if (!emcee) {
       throw new ResourceNotFoundError('Emcee not found');
     }
+
+    console.log(emcee.alias);
 
     const updatedData =
       await this.s3Service.transformUpdateInput<UpdateEmceeInput>(

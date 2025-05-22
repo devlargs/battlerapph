@@ -461,7 +461,7 @@ input UpdateLeagueInput {
   imageBlurHash: String
   imageSource: String
   instagram: String
-  name: String!
+  name: String
   twitter: String
   updatedBy: String
   website: String

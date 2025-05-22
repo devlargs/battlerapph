@@ -6,25 +6,25 @@ export class CreateLeagueInput {
   name: string;
 
   @Field(() => String, { nullable: true })
-  facebook?: string;
+  facebook: string;
 
   @Field(() => String, { nullable: true })
-  image?: string;
+  image: string;
 
   @Field(() => String, { nullable: true })
-  imageBlurHash?: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
-  imageSource?: string;
+  imageSource: string;
 
   @Field(() => String, { nullable: true })
-  instagram?: string;
+  instagram: string;
 
   @Field(() => String, { nullable: true })
-  twitter?: string;
+  twitter: string;
 
   @Field(() => String, { nullable: true })
-  website?: string;
+  website: string;
 
   @Field(() => String, { nullable: true })
   createdBy: string;
@@ -32,7 +32,7 @@ export class CreateLeagueInput {
 
 @InputType()
 export class UpdateLeagueInput {
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   name: string;
 
   @Field(() => String, { nullable: true })
