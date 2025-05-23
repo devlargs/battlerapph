@@ -78,6 +78,8 @@ export type EventDocument = Event & Document;
 export const EventSchema = SchemaFactory.createForClass(Event);
 
 EventSchema.pre('findOneAndUpdate', function (next) {
-  this.set('slug', generateSlug(this.get('name')));
+  if (this.get('name')) {
+    this.set('slug', generateSlug(this.get('name')));
+  }
   next();
 });

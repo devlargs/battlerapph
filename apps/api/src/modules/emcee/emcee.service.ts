@@ -85,8 +85,6 @@ export class EmceeService {
       throw new ResourceNotFoundError('Emcee not found');
     }
 
-    console.log(emcee.alias);
-
     const updatedData =
       await this.s3Service.transformUpdateInput<UpdateEmceeInput>(
         input,

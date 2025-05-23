@@ -95,6 +95,8 @@ export type LocationDocument = Location & Document;
 export const LocationSchema = SchemaFactory.createForClass(Location);
 
 LocationSchema.pre('findOneAndUpdate', function (next) {
-  this.set('slug', generateSlug(this.get('name')));
+  if (this.get('name')) {
+    this.set('slug', generateSlug(this.get('name')));
+  }
   next();
 });

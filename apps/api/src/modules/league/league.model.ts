@@ -73,6 +73,8 @@ export type LeagueDocument = League & Document;
 export const LeagueSchema = SchemaFactory.createForClass(League);
 
 LeagueSchema.pre('findOneAndUpdate', function (next) {
-  this.set('slug', generateSlug(this.get('name')));
+  if (this.get('name')) {
+    this.set('slug', generateSlug(this.get('name')));
+  }
   next();
 });
