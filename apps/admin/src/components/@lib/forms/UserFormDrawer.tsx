@@ -12,8 +12,10 @@ import {
 } from '@/graphql/generated/types';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { useUser } from '@/store/useUser';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function UserFormDrawer() {
@@ -87,20 +89,28 @@ export function UserFormDrawer() {
 
   const updateUser = async (input: UpdateUserInput) => {
     try {
+      const initialValues = getInitialValues();
+      const changedFields = getChangedFields(input, initialValues);
+
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
           options: { folder: 'user', filename: input.emailAddress! },
         });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
+        changedFields.image = uploadResult.image;
+        changedFields.imageBlurHash = uploadResult.imageBlurHash;
       } else if (!existingImage) {
-        input.image = null;
-        input.imageBlurHash = null;
+        changedFields.image = null;
+        changedFields.imageBlurHash = null;
+      }
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
       }
 
       const data = await updateUserAsync({
-        input,
+        input: changedFields,
         id: updateUserFormValues._id,
       });
 

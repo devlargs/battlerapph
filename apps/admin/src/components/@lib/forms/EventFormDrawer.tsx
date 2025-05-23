@@ -14,8 +14,10 @@ import {
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
 import { useEvent } from '@/store/useEvent';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
 import { LeagueSelect } from '../select/LeagueSelect/LeagueSelect';
@@ -67,8 +69,16 @@ export function EventFormDrawer() {
 
   const updateEvent = async (input: UpdateEventInput) => {
     try {
+      const initialValues = getInitialValues();
+      const changedFields = getChangedFields(input, initialValues);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
+      }
+
       const data = await updateEventAsync({
-        input,
+        input: changedFields,
         id: updateEventFormValues._id,
       });
 

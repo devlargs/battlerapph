@@ -8,8 +8,10 @@ import {
   useUpdateLocationMutation,
 } from '@/graphql/generated/types';
 import { useLocation } from '@/store/useLocation';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
 import { ProvinceSelect } from '../select/ProvinceSelect/ProvinceSelect';
@@ -55,8 +57,16 @@ export function LocationFormDrawer() {
 
   const updateLocation = async (input: UpdateLocationInput) => {
     try {
+      const initialValues = values;
+      const changedFields = getChangedFields(input, initialValues);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
+      }
+
       const data = await updateLocationAsync({
-        input,
+        input: changedFields,
         id: updateLocationFormValues._id,
       });
 

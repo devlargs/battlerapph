@@ -9,8 +9,10 @@ import {
   useUpdateLeagueMutation,
 } from '@/graphql/generated/types';
 import { useLeague } from '@/store/useLeague';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function LeagueFormDrawer() {
@@ -52,8 +54,15 @@ export function LeagueFormDrawer() {
 
   const updateLeague = async (input: UpdateLeagueInput) => {
     try {
+      const changedFields = getChangedFields(input, values);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
+      }
+
       const data = await updateLeagueAsync({
-        input,
+        input: changedFields,
         id: updateLeagueFormValues._id,
       });
 
