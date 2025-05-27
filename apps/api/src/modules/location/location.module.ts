@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { EventModule } from '../event/event.module';
 import { S3Module } from '../s3/s3.module';
@@ -11,7 +11,7 @@ import { LocationService } from './location.service';
     MongooseModule.forFeature([
       { name: Location.name, schema: LocationSchema },
     ]),
-    EventModule,
+    forwardRef(() => EventModule),
     S3Module,
   ],
   providers: [LocationService, LocationResolver],

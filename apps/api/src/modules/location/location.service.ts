@@ -1,11 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Schema as MongooseSchema } from 'mongoose';
+import { Model } from 'mongoose';
+import { PROVINCES } from 'src/constants/province';
+import { REGIONS } from 'src/constants/regions';
 import { FilterInput } from 'src/types';
-import { ResourceCreationError, ResourceUpdateError } from 'src/types/errors';
+import {
+  ForbiddenError,
+  ResourceInUseError,
+  ResourceNotFoundError,
+  ResourceUpdateError,
+} from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateList } from 'src/utils/paginateList';
+import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
 import { CreateLocationInput, UpdateLocationInput } from './location.input';
 import { Location, LocationDocument } from './location.model';
@@ -16,37 +24,40 @@ export class LocationService {
   constructor(
     @InjectModel(Location.name) private locationModel: Model<LocationDocument>,
     private readonly s3Service: S3Service,
+    @Inject(forwardRef(() => 'EventServiceHelpers'))
+    private eventServiceHelpers: IEventServiceHelpers,
   ) {}
 
   async create(input: CreateLocationInput) {
     let uploadResult: UploadResult | null;
 
-    try {
-      if (input.image_source) {
-        uploadResult = await this.s3Service.uploadFileFromUrl(
-          input.image_source,
-          'location',
-          input.name,
-        );
-      }
-
-      return createUniqueDocument(
-        this.locationModel,
-        {
-          ...input,
-          ...(uploadResult ? uploadResult : {}),
-        },
-        'name',
+    if (input.imageSource) {
+      uploadResult = await this.s3Service.uploadFileFromUrl(
+        input.imageSource,
+        'location',
+        input.name,
       );
-    } catch (ex) {
-      if (uploadResult) {
-        await this.s3Service.deleteFile('location', uploadResult.image);
-      }
-      throw new ResourceCreationError('Failed to create location');
     }
+
+    const regionId = PROVINCES[input.province].region;
+
+    return createUniqueDocument(
+      this.locationModel,
+      {
+        ...input,
+        ...(uploadResult ? uploadResult : {}),
+        region: REGIONS[regionId].label,
+      },
+      'name',
+      async () => {
+        if (uploadResult.image) {
+          await this.s3Service.deleteFile('location', uploadResult.image);
+        }
+      },
+    );
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+  getById(_id: string, select?: string[]) {
     return this.locationModel
       .findById(_id)
       .select(select || '')
@@ -54,29 +65,61 @@ export class LocationService {
   }
 
   getBySlug(slug: string) {
-    return this.locationModel
-      .findOne({ slug })
-      .select(['address', 'name', 'email', 'phone'])
-      .exec();
+    return this.locationModel.findOne({ slug }).exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId) {
-    return this.locationModel.deleteOne({ _id });
+  async delete(_id: string, role: string) {
+    if (role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this location',
+      );
+    }
+
+    const location = await this.getById(_id, ['image']);
+
+    if (!location) {
+      throw new ResourceNotFoundError('Location not found');
+    }
+
+    const locationHasEvent =
+      await this.eventServiceHelpers.locationHasEvent(_id);
+
+    if (locationHasEvent) {
+      throw new ResourceInUseError('Location is associated with an event');
+    }
+
+    const data = await this.locationModel.deleteOne({ _id });
+    await this.s3Service.deleteFile('location', location.image);
+    return Boolean(data.deletedCount);
   }
 
   list(filters: FilterInput): Promise<LocationConnection> {
     return paginateList(filters, this.locationModel);
   }
 
-  async update(input: UpdateLocationInput, _id: MongooseSchema.Types.ObjectId) {
-    const currentLocation = await this.getById(_id, ['image']);
+  async update(input: UpdateLocationInput, _id: string) {
+    const location = await this.getById(_id, [
+      'image',
+      'imageSource',
+      'province',
+    ]);
+
+    if (!location) {
+      throw new ResourceNotFoundError('Location not found');
+    }
+
+    const regionId = PROVINCES[input.province || location.province].region;
 
     const updatedData =
       await this.s3Service.transformUpdateInput<UpdateLocationInput>(
-        input,
-        currentLocation.image,
+        {
+          ...input,
+          region: REGIONS[regionId].label,
+        },
+        location.image,
         'location',
         input.name,
+        location.imageSource,
       );
 
     try {
@@ -89,5 +132,11 @@ export class LocationService {
       }
       throw new ResourceUpdateError('Failed to update location');
     }
+  }
+
+  async countDocuments(withImage?: boolean) {
+    return this.locationModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
   }
 }

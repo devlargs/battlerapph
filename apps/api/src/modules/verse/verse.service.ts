@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
 import { FilterInput } from 'src/types';
+import { DocumentStatus } from 'src/types/document-status.enum.type';
 import { paginateList } from 'src/utils/paginateList';
 import { CreateVerseInput, UpdateVerseInput } from './verse.input';
 import { Verse, VerseDocument } from './verse.model';
@@ -36,8 +37,14 @@ export class VerseService {
   update(input: UpdateVerseInput, _id: MongooseSchema.Types.ObjectId) {
     return this.verseModel.findOneAndUpdate(
       { _id },
-      { ...input },
+      { status: DocumentStatus.IN_PROGRESS, ...input },
       { new: true },
     );
+  }
+
+  async countDocuments(withImage?: boolean) {
+    return this.verseModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
   }
 }

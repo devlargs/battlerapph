@@ -13,10 +13,8 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
-import { BattleService } from '../battle/battle.service';
-import { S3Service } from '../s3/s3.service';
+import { BattleRecordService } from '../battle-record/battle-record.service';
 import { User } from '../user/user.model';
 import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
@@ -32,19 +30,18 @@ export class EmceeConnection extends ConnectionType(EmceeEdge) {}
 export class EmceeResolver {
   constructor(
     private readonly emceeService: EmceeService,
-    private readonly battleService: BattleService,
-    private readonly s3Service: S3Service,
+    private readonly battleRecordService: BattleRecordService,
   ) {}
 
   @Query(() => Emcee)
-  async emcee(
+  emcee(
     @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
   ) {
     return this.emceeService.getById(_id);
   }
 
   @Query(() => EmceeConnection)
-  async emcees(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  emcees(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.emceeService.list(filters);
   }
 
@@ -54,33 +51,17 @@ export class EmceeResolver {
     @Args('input') input: CreateEmceeInput,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.emceeService.create({
-      ...input,
-      createdBy: ctx.req.user.id,
-    });
+    const createdBy = ctx.req.user.id;
+    return this.emceeService.create({ ...input, createdBy });
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
-  async deleteEmcee(
+  deleteEmcee(
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role === 'superadmin') {
-      const emceeHasBattle = await this.battleService.emceeHasBattle(_id);
-
-      if (emceeHasBattle) {
-        throw new ResourceInUseError('Emcee is associated with a battle');
-      }
-      const data = await this.emceeService.delete(_id);
-      const emcee = await this.emceeService.getById(_id, ['image']);
-      await this.s3Service.deleteFile('emcee', emcee.image);
-      return Boolean(data.deletedCount);
-    } else {
-      throw new ForbiddenError(
-        'You do not have permission to delete this emcee',
-      );
-    }
+    return this.emceeService.delete(_id, ctx.req.user.role);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -90,10 +71,8 @@ export class EmceeResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.emceeService.update(
-      { ...input, updatedBy: ctx.req.user.id },
-      id,
-    );
+    const updatedBy = ctx.req.user.id;
+    return this.emceeService.update({ ...input, updatedBy }, id);
   }
 
   @ResolveField(() => User)
@@ -106,5 +85,23 @@ export class EmceeResolver {
   async updatedBy(@Parent() emcee: EmceeDocument) {
     await emcee.populate({ path: 'updatedBy', model: User.name });
     return emcee.updatedBy ?? null;
+  }
+
+  @ResolveField(() => Number)
+  async wins(@Parent() emcee: EmceeDocument) {
+    const stats = await this.battleRecordService.emceeStats(emcee._id);
+    return stats.overall.wins;
+  }
+
+  @ResolveField(() => Number)
+  async losses(@Parent() emcee: EmceeDocument) {
+    const stats = await this.battleRecordService.emceeStats(emcee._id);
+    return stats.overall.losses;
+  }
+
+  @ResolveField(() => Number)
+  async winRate(@Parent() emcee: EmceeDocument) {
+    const stats = await this.battleRecordService.emceeStats(emcee._id);
+    return stats.overall.winRate;
   }
 }

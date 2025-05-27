@@ -8,18 +8,14 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { ForbiddenError, ResourceInUseError } from 'src/types/errors';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
-import { EventService } from '../event/event.service';
-import { S3Service } from '../s3/s3.service';
 import { User } from '../user/user.model';
 import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
-import { League, LeagueDocument } from './league.model';
+import { League, LeagueDocument, LeagueSelect } from './league.model';
 import { LeagueService } from './league.service';
 
 @ObjectType()
@@ -30,27 +26,21 @@ export class LeagueConnection extends ConnectionType(LeagueEdge) {}
 
 @Resolver(() => League)
 export class LeagueResolver {
-  constructor(
-    private readonly leagueService: LeagueService,
-    private readonly eventService: EventService,
-    private readonly s3Service: S3Service,
-  ) {}
+  constructor(private readonly leagueService: LeagueService) {}
 
   @Query(() => League)
-  async league(
-    @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
-  ) {
+  league(@Args('_id', { type: () => String }) _id: string) {
     return this.leagueService.getById(_id);
   }
 
   @Query(() => LeagueConnection)
-  async leagues(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  leagues(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.leagueService.list(filters);
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => League)
-  async createLeague(
+  createLeague(
     @Args('input') input: CreateLeagueInput,
     @Context() ctx: GraphQLContext,
   ) {
@@ -59,41 +49,22 @@ export class LeagueResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
-  async deleteLeague(
-    @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+  deleteLeague(
+    @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    if (ctx.req.user.role === 'superadmin') {
-      const hasEvent = await this.eventService.leagueHasEvent(_id);
-
-      if (hasEvent) {
-        throw new ResourceInUseError('League is associated with an event');
-      }
-
-      const league = await this.leagueService.getById(_id);
-
-      await this.s3Service.deleteFile('league', league.image);
-
-      const data = await this.leagueService.delete(_id);
-      return Boolean(data.deletedCount);
-    }
-
-    throw new ForbiddenError(
-      'You do not have permission to delete this league',
-    );
+    return this.leagueService.delete(_id, ctx.req.user.role);
   }
 
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => League)
   updateLeague(
     @Args('input') input: UpdateLeagueInput,
-    @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.leagueService.update(
-      { ...input, updatedBy: ctx.req.user.id },
-      id,
-    );
+    const updatedBy = ctx.req.user.id;
+    return this.leagueService.update({ ...input, updatedBy }, id);
   }
 
   @ResolveField(() => User)
@@ -106,5 +77,11 @@ export class LeagueResolver {
   async updatedBy(@Parent() league: LeagueDocument) {
     await league.populate({ path: 'updatedBy', model: User.name });
     return league.updatedBy ?? null;
+  }
+
+  @Query(() => [LeagueSelect])
+  getAllLeagues() {
+    const leagues = this.leagueService.getAllLeagues();
+    return leagues;
   }
 }

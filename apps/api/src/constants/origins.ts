@@ -1,0 +1,7 @@
+export const CORS_ORIGINS = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'https://battlerapph.com',
+  'https://www.battlerapph.com',
+  'https://staging.battlerapph.com',
+];

@@ -1,4 +1,4 @@
-import { Field, Float, ObjectType } from '@nestjs/graphql';
+import { Field, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
@@ -21,19 +21,11 @@ export class Location extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_source: string;
-
-  @Field(() => Float)
-  @Prop({ required: true })
-  latitude: number;
-
-  @Field(() => Float)
-  @Prop({ required: true })
-  longitude: number;
+  imageSource: string;
 
   @Field(() => String)
   @Prop({ required: true, unique: true, index: true })
@@ -54,12 +46,48 @@ export class Location extends BaseSchema {
   slug: string;
 
   @Field(() => String, { nullable: true })
-  @Prop({ unique: true })
+  @Prop()
   email: string;
 
   @Field(() => String, { nullable: true })
-  @Prop({ unique: true })
+  @Prop()
   phone: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  googleEmbedUrl: string;
+
+  @Field(() => String)
+  @Prop()
+  province: string;
+
+  @Field(() => String)
+  @Prop()
+  region: string;
+}
+
+@ObjectType()
+export class Province {
+  @Field()
+  id: string;
+
+  @Field()
+  name: string;
+
+  @Field()
+  region: string;
+}
+
+@ObjectType()
+export class Region {
+  @Field()
+  id: string;
+
+  @Field()
+  name: string;
+
+  @Field()
+  label: string;
 }
 
 export type LocationDocument = Location & Document;
@@ -67,6 +95,8 @@ export type LocationDocument = Location & Document;
 export const LocationSchema = SchemaFactory.createForClass(Location);
 
 LocationSchema.pre('findOneAndUpdate', function (next) {
-  this.set('slug', generateSlug(this.get('name')));
+  if (this.get('name')) {
+    this.set('slug', generateSlug(this.get('name')));
+  }
   next();
 });

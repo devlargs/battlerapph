@@ -1,21 +1,46 @@
-import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
-import { ClientSession, Model, Schema as MongooseSchema } from 'mongoose';
-import { ValidationError } from 'src/types/errors';
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { getConnectionToken, InjectModel } from '@nestjs/mongoose';
+import {
+  ClientSession,
+  Connection,
+  Model,
+  Schema as MongooseSchema,
+} from 'mongoose';
+import {
+  FileOperationError,
+  ForbiddenError,
+  ResourceCreationError,
+  ResourceUpdateError,
+  ValidationError,
+} from 'src/types/errors';
 
+import { generatePrefixedId } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { FilterInput } from 'src/types';
-import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { UploadResult } from 'src/types/upload.type';
+import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
 import { paginateList } from 'src/utils/paginateList';
+import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
+import { BattleRecordService } from '../battle-record/battle-record.service';
+import { EventService } from '../event/event.service';
+import { S3Service } from '../s3/s3.service';
+import { VerseService } from '../verse/verse.service';
 import { BattleType } from './battle.enum';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
+import { IBattleServiceHelpers } from './battle.interface';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleConnection } from './battle.resolver';
 
 @Injectable()
-export class BattleService {
+export class BattleService implements IBattleServiceHelpers {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
+    private s3Service: S3Service,
+    private verseService: VerseService,
+    private battleRecordService: BattleRecordService,
+    @Inject(forwardRef(() => EventService))
+    private eventService: EventService,
+    @Inject(getConnectionToken()) private connection: Connection,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -106,6 +131,10 @@ export class BattleService {
       }
     }
 
+    if (input.promo && input.winners.length > 0) {
+      throw new ValidationError('Promo battles cannot have winners');
+    }
+
     if (input.event && !input.event.startsWith(PREFIXES.event)) {
       throw new ValidationError(
         `Invalid event ID: ${input.event}. Event IDs must start with '${PREFIXES.event}'`,
@@ -122,24 +151,106 @@ export class BattleService {
         );
       }
     }
+
+    if (input.youtubeVideoUrls && input.youtubeVideoUrls.length > 0) {
+      input.youtubeVideoUrls.forEach((url) => {
+        if (!url.startsWith('https://www.youtube.com/watch?v=')) {
+          throw new ValidationError('Invalid YouTube video URL');
+        }
+      });
+    }
   }
 
-  async create(input: CreateBattleInput, session?: ClientSession) {
+  async create(input: CreateBattleInput, createdBy: string) {
     this.validateInput(input);
+    let uploadResult: UploadResult | null;
 
-    const battle = await createUniqueDocument<
-      BattleDocument,
-      CreateBattleInput
-    >(this.battleModel, input, 'name', session);
+    const verse = generatePrefixedId(PREFIXES.verse);
+    const session = await this.connection.startSession();
+    session.startTransaction();
 
-    return battle;
+    const isExisting = await this.battleModel
+      .findOne({
+        name: { $regex: input.name.trim().toLowerCase(), $options: 'i' },
+      })
+      .session(session);
+
+    if (isExisting) {
+      throw new ValidationError(`${input.name} is already existing`);
+    }
+
+    try {
+      const firstYoutubeVideo = input.youtubeVideoUrls[0];
+      const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
+      const thumbnail = getYoutubeThumbnail(youtubeVideoId);
+
+      // Generate thumbnail and upload to S3
+      uploadResult = await this.s3Service.uploadFileFromUrl(
+        thumbnail,
+        'battle',
+        input.name,
+      );
+
+      const battle = new this.battleModel({
+        ...input,
+        ...uploadResult,
+        createdBy,
+        verse,
+      });
+
+      battle.save({ session });
+
+      // Create Verse
+      await this.verseService.create(
+        {
+          _id: verse,
+          verse: null,
+          createdBy,
+          battle: battle._id as string,
+        },
+        session,
+      );
+
+      // Create Battle Records
+      if (!input.promo && input.winners) {
+        const event = await this.eventService.getById(input.event, ['league']);
+
+        if (!event) {
+          throw new ValidationError('Event not found');
+        }
+
+        const battleRecords: CreateBattleRecordInput[] = input.emcees.map(
+          (emceeId) => ({
+            participantId: emceeId,
+            battleId: battle._id.toString(),
+            leagueId: event.league.toString(),
+            battleType: input.type,
+            winner: input.winners.includes(emceeId),
+          }),
+        );
+
+        await this.battleRecordService.createMany(battleRecords, session);
+      }
+
+      await session.commitTransaction();
+
+      return battle;
+    } catch (error) {
+      if (uploadResult?.image) {
+        await this.s3Service.deleteFile('battle', uploadResult.image);
+      }
+
+      await session.abortTransaction();
+
+      throw new ResourceCreationError(
+        `Failed to create battle: ${error.message}`,
+      );
+    } finally {
+      session.endSession();
+    }
   }
 
-  getById(
-    _id: MongooseSchema.Types.ObjectId,
-    select?: string[],
-    session?: ClientSession,
-  ) {
+  getById(_id: string, select?: string[], session?: ClientSession) {
     return this.battleModel
       .findById(_id)
       .select(select || '')
@@ -147,26 +258,182 @@ export class BattleService {
       .exec();
   }
 
-  delete(_id: MongooseSchema.Types.ObjectId, session?: ClientSession) {
-    return this.battleModel.deleteOne({ _id }).session(session);
+  async delete(_id: string, role: string) {
+    if (role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to delete this battle',
+      );
+    }
+
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    try {
+      const battle = await this.getById(_id, ['image', 'verse'], session);
+      if (!battle) {
+        throw new ValidationError('Battle not found');
+      }
+
+      // Delete associated verse
+      if (battle.verse) {
+        await this.verseService.delete(battle.verse, session);
+      }
+
+      // Delete associated battle records
+      await this.battleRecordService.deleteByBattleId(_id.toString(), session);
+
+      const data = await this.battleModel.deleteOne({ _id }).session(session);
+
+      await this.s3Service.deleteFile('battle', battle.image);
+
+      await session.commitTransaction();
+      return Boolean(data.deletedCount);
+    } catch (error) {
+      await session.abortTransaction();
+      if (
+        error instanceof ValidationError ||
+        error instanceof FileOperationError
+      ) {
+        throw error;
+      }
+      throw new ValidationError(`Failed to delete battle: ${error.message}`);
+    } finally {
+      session.endSession();
+    }
   }
 
   list(filters: FilterInput): Promise<BattleConnection> {
     return paginateList(filters, this.battleModel);
   }
 
-  update(
-    input: UpdateBattleInput,
-    _id: MongooseSchema.Types.ObjectId,
-    session?: ClientSession,
-  ) {
-    this.validateInput(input);
+  private validateUpdateInput(input: UpdateBattleInput) {
+    if (input.youtubeVideoUrls && input.youtubeVideoUrls.length > 0) {
+      input.youtubeVideoUrls.forEach((url) => {
+        if (!url.startsWith('https://www.youtube.com/watch?v=')) {
+          throw new ValidationError('Invalid YouTube video URL');
+        }
+      });
+    }
+  }
 
-    return this.battleModel.findOneAndUpdate(
-      { _id },
-      { ...input },
-      { new: true, session },
+  async update(input: UpdateBattleInput, _id: string, updatedBy: string) {
+    this.validateUpdateInput(input);
+    let uploadResult: UploadResult | null;
+
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    const existingBattle = await this.getById(
+      _id,
+      [
+        'image',
+        'name',
+        'emcees',
+        'winners',
+        'type',
+        'promo',
+        'event',
+        'youtubeVideoUrls',
+      ],
+      session,
     );
+
+    if (!existingBattle) {
+      throw new ValidationError('Battle not found');
+    }
+
+    try {
+      const [newYoutubeUrl] = input.youtubeVideoUrls || [];
+      const [existingYoutubeUrl] = existingBattle.youtubeVideoUrls || [];
+
+      const hasNewYoutubeUrls = !!newYoutubeUrl;
+
+      if (hasNewYoutubeUrls) {
+        const isSameVideo = newYoutubeUrl === existingYoutubeUrl;
+        if (!isSameVideo) {
+          const youtubeVideoId = newYoutubeUrl.split('v=')[1];
+          const thumbnail = getYoutubeThumbnail(youtubeVideoId);
+
+          await this.s3Service.deleteFile('battle', existingBattle.image);
+
+          try {
+            uploadResult = await this.s3Service.uploadFileFromUrl(
+              thumbnail,
+              'battle',
+              input.name || existingBattle.name,
+            );
+          } catch (error) {
+            throw new FileOperationError(
+              `Failed to upload new battle thumbnail: ${error.message}`,
+            );
+          }
+
+          input.image = uploadResult.image;
+          input.imageBlurHash = uploadResult.imageBlurHash;
+        }
+      }
+
+      const updatedBattle = await this.battleModel.findOneAndUpdate(
+        { _id },
+        {
+          ...input,
+          name: input.name || existingBattle.name,
+          ...uploadResult,
+          updatedBy,
+        },
+        { new: true, session },
+      );
+
+      if (
+        (input.winners || input.emcees) &&
+        (JSON.stringify(input.winners) !==
+          JSON.stringify(existingBattle.winners) ||
+          JSON.stringify(input.emcees) !==
+            JSON.stringify(existingBattle.emcees))
+      ) {
+        // Delete existing battle records
+        await this.battleRecordService.deleteByBattleId(_id, session);
+
+        // Get the event to get the league ID
+        const event = await this.eventService.getById(
+          input.event || existingBattle.event.toString(),
+        );
+        if (!event) {
+          throw new ValidationError('Event not found');
+        }
+
+        // Create new battle records
+        const battleRecords: CreateBattleRecordInput[] = (
+          input.emcees || existingBattle.emcees
+        ).map((emceeId) => ({
+          participantId: emceeId,
+          battleId: _id,
+          leagueId: event.league.toString(),
+          battleType: input.type || existingBattle.type,
+          winner: (input.winners || existingBattle.winners).includes(emceeId),
+        }));
+
+        await this.battleRecordService.createMany(battleRecords, session);
+      }
+
+      await session.commitTransaction();
+      return updatedBattle;
+    } catch (error) {
+      if (uploadResult?.image) {
+        await this.s3Service.deleteFile('battle', uploadResult.image);
+      }
+
+      if (error.message.includes('E11000 duplicate key error collection')) {
+        throw new ResourceUpdateError(`${input.name} is already existing`);
+      }
+
+      await session.abortTransaction();
+      throw new ResourceUpdateError(
+        `Failed to update battle: ${error.message}`,
+      );
+    } finally {
+      session.endSession();
+    }
   }
 
   updateVerse(
@@ -179,12 +446,19 @@ export class BattleService {
       .exec();
   }
 
+  async countDocuments(withImage?: boolean) {
+    return this.battleModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
+
+  // CUSTOM QUERIES
   async emceeHasBattle(emcees: MongooseSchema.Types.ObjectId) {
     const hasBattle = await this.battleModel.find({ emcees }).countDocuments();
     return Boolean(hasBattle);
   }
 
-  async eventHasBattle(event: MongooseSchema.Types.ObjectId) {
+  async eventHasBattle(event: string) {
     const isInBattle = await this.battleModel.find({ event }).countDocuments();
     return Boolean(isInBattle);
   }

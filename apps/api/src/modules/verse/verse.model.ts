@@ -4,6 +4,7 @@ import { generatePrefixedId } from 'largs-utils';
 import { Document } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
+import { DocumentStatus } from 'src/types/document-status.enum.type';
 import { Battle } from '../battle/battle.model';
 
 @ObjectType()
@@ -23,6 +24,14 @@ export class Verse extends BaseSchema {
     ref: Battle.name,
   })
   battle: string;
+
+  @Field(() => String)
+  @Prop({
+    type: String,
+    enum: DocumentStatus,
+    default: DocumentStatus.EMPTY,
+  })
+  status: DocumentStatus;
 
   @Field(() => String, { nullable: true })
   @Prop()

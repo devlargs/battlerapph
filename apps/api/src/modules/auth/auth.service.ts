@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
 import { User } from '../user/user.model';
@@ -17,6 +18,7 @@ export class AuthService {
   constructor(
     private usersService: UserService,
     private jwtService: JwtService,
+    private configService: ConfigService,
   ) {}
   async validateUser(emailAddress: string, password: string) {
     const user = await this.usersService.getByEmail(emailAddress);
@@ -39,7 +41,10 @@ export class AuthService {
     };
 
     return {
-      token: this.jwtService.sign(payload),
+      token: this.jwtService.sign(payload, {
+        expiresIn:
+          this.configService.get('ENVIRONMENT') === 'development' ? '1d' : '1h',
+      }),
     };
   }
 }

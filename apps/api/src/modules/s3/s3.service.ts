@@ -19,7 +19,7 @@ import {
 import { getImageFile } from 'src/utils/getImageFile';
 
 interface ProcessUpdateFileInput {
-  image_source?: string;
+  imageSource?: string;
   [key: string]: any;
 }
 
@@ -28,6 +28,7 @@ export class S3Service {
   private readonly s3Client: S3Client;
   private readonly bucketName: string;
   private readonly environment: string;
+
   constructor(private readonly configService: ConfigService) {
     this.s3Client = new S3Client({
       credentials: {
@@ -40,7 +41,7 @@ export class S3Service {
     this.environment = this.configService.get('ENVIRONMENT');
   }
 
-  private async ensureBucketExists() {
+  async ensureBucketExists() {
     try {
       await this.s3Client.send(
         new CreateBucketCommand({
@@ -130,13 +131,13 @@ export class S3Service {
 
       return {
         image: `https://${this.bucketName}.s3.amazonaws.com/${key}`,
-        image_blur_hash: imageData.blurDataURL,
+        imageBlurHash: imageData.blurDataURL,
       };
     } catch (error) {
       if (error.name === 'NoSuchBucket') {
         throw new BadRequestException('Failed to create S3 bucket');
       }
-      throw new BadRequestException('Failed to process and upload image');
+      throw new BadRequestException(error.message);
     }
   }
 
@@ -147,49 +148,54 @@ export class S3Service {
       const uploadResult = await this.uploadFile(file, folder, filename);
       return uploadResult;
     } catch (error) {
+      // TODO - examine this one, sometimes, its not working on postman, but working on the frontend
       throw new FileOperationError(error.message);
     }
   }
 
   async transformUpdateInput<T extends ProcessUpdateFileInput>(
     input: T,
-    currentImageSource: string | null,
+    s3ImageSource: string | null,
     folder: FolderType,
     filename: string,
+    currentImageSource: string | null,
   ) {
     let uploadResult: UploadResult | null;
-    if (
-      (input.image_source && input.image_source !== currentImageSource) ||
-      (!input.image_source && currentImageSource)
-    ) {
-      if (currentImageSource) {
-        const imageUrl = currentImageSource;
-        const currentFileName = imageUrl.split('/').pop();
+    // Only process image changes if imageSource is explicitly provided in the input
+    if (input.imageSource !== undefined) {
+      if (input.imageSource !== currentImageSource) {
+        if (s3ImageSource) {
+          const imageUrl = s3ImageSource;
+          const currentFileName = imageUrl.split('/').pop();
 
-        if (currentFileName) {
-          try {
-            await this.deleteFile(folder, currentFileName);
-          } catch (error) {
-            throw new FileOperationError(
-              `Failed to delete old image from S3: ${error.message}`,
-            );
+          if (currentFileName) {
+            try {
+              await this.deleteFile(folder, currentFileName);
+            } catch (error) {
+              throw new FileOperationError(
+                `Failed to delete old image from S3: ${error.message}`,
+              );
+            }
           }
         }
-      }
 
-      if (input.image_source) {
-        uploadResult = await this.uploadFileFromUrl(
-          input.image_source,
-          folder,
-          filename,
-        );
+        if (input.imageSource && input.imageSource !== '') {
+          uploadResult = await this.uploadFileFromUrl(
+            input.imageSource,
+            folder,
+            filename,
+          );
+        }
       }
     }
 
     const updatedData = {
       ...input,
       ...(uploadResult ? uploadResult : {}),
-      ...(!input.image_source && { image_blur_hash: null, image: null }),
+      ...((input.imageSource === null || input.imageSource === '') && {
+        imageBlurHash: null,
+        image: null,
+      }),
     };
 
     return updatedData;

@@ -28,7 +28,7 @@ export class Battle extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => BattleType)
   @Prop({ type: String, enum: BattleType, required: true })
@@ -86,7 +86,14 @@ export type BattleDocument = Battle & Document;
 
 export const BattleSchema = SchemaFactory.createForClass(Battle);
 
-BattleSchema.pre('findOneAndUpdate', function (next) {
+BattleSchema.pre('save', function (next) {
   this.set('slug', generateSlug(this.get('name')));
+  next();
+});
+
+BattleSchema.pre('findOneAndUpdate', function (next) {
+  if (this.get('name')) {
+    this.set('slug', generateSlug(this.get('name')));
+  }
   next();
 });

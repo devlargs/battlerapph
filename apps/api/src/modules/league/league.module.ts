@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { EventModule } from '../event/event.module';
 import { S3Module } from '../s3/s3.module';
@@ -9,10 +9,17 @@ import { LeagueService } from './league.service';
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: League.name, schema: LeagueSchema }]),
-    EventModule,
+    forwardRef(() => EventModule),
     S3Module,
   ],
-  providers: [LeagueService, LeagueResolver],
-  exports: [LeagueService],
+  providers: [
+    {
+      provide: 'LeagueServiceHelpers',
+      useClass: LeagueService,
+    },
+    LeagueService,
+    LeagueResolver,
+  ],
+  exports: [LeagueService, 'LeagueServiceHelpers'],
 })
 export class LeagueModule {}

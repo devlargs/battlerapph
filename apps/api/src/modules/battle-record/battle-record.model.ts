@@ -35,10 +35,6 @@ export class BattleRecord {
   @Prop({ type: Boolean, required: true })
   winner: boolean;
 
-  @Field(() => Boolean)
-  @Prop({ type: Boolean, required: true })
-  promo: boolean;
-
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 

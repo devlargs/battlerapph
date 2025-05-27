@@ -47,11 +47,11 @@ export class Event extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_source: string;
+  imageSource: string;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
@@ -78,6 +78,8 @@ export type EventDocument = Event & Document;
 export const EventSchema = SchemaFactory.createForClass(Event);
 
 EventSchema.pre('findOneAndUpdate', function (next) {
-  this.set('slug', generateSlug(this.get('name')));
+  if (this.get('name')) {
+    this.set('slug', generateSlug(this.get('name')));
+  }
   next();
 });

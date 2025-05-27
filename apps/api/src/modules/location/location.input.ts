@@ -1,15 +1,9 @@
-import { Field, Float, InputType } from '@nestjs/graphql';
+import { Field, InputType } from '@nestjs/graphql';
 
 @InputType()
 export class CreateLocationInput {
   @Field(() => String)
   name: string;
-
-  @Field(() => Float)
-  latitude: number;
-
-  @Field(() => Float)
-  longitude: number;
 
   @Field(() => String)
   address: string;
@@ -18,10 +12,10 @@ export class CreateLocationInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
-  @Field(() => String, { nullable: true })
-  image_source: string;
+  @Field(() => String)
+  imageSource: string;
 
   @Field(() => String, { nullable: true })
   createdBy: string;
@@ -31,6 +25,12 @@ export class CreateLocationInput {
 
   @Field(() => String, { nullable: true })
   phone: string;
+
+  @Field(() => String)
+  googleEmbedUrl: string;
+
+  @Field(() => String)
+  province: string;
 }
 
 @InputType()
@@ -41,20 +41,14 @@ export class UpdateLocationInput {
   @Field(() => String, { nullable: true })
   address: string;
 
-  @Field(() => Float, { nullable: true })
-  latitude: number;
-
-  @Field(() => Float, { nullable: true })
-  longitude: number;
-
   @Field(() => String, { nullable: true })
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
-  image_source: string;
+  imageSource: string;
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
@@ -64,4 +58,13 @@ export class UpdateLocationInput {
 
   @Field(() => String, { nullable: true })
   phone: string;
+
+  @Field(() => String, { nullable: true })
+  googleEmbedUrl: string;
+
+  @Field(() => String, { nullable: true })
+  province: string;
+
+  @Field(() => String, { nullable: true })
+  region: string;
 }

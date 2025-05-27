@@ -42,11 +42,11 @@ export class League extends BaseSchema {
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
   @Prop()
-  image_source: string;
+  imageSource: string;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
@@ -59,11 +59,22 @@ export class League extends BaseSchema {
   slug: string;
 }
 
+@ObjectType()
+export class LeagueSelect {
+  @Field(() => String)
+  _id: string;
+
+  @Field(() => String)
+  name: string;
+}
+
 export type LeagueDocument = League & Document;
 
 export const LeagueSchema = SchemaFactory.createForClass(League);
 
 LeagueSchema.pre('findOneAndUpdate', function (next) {
-  this.set('slug', generateSlug(this.get('name')));
+  if (this.get('name')) {
+    this.set('slug', generateSlug(this.get('name')));
+  }
   next();
 });

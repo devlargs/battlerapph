@@ -25,9 +25,14 @@ import { BattleService } from './battle.service';
       useFactory: (connection) => connection,
       inject: [getConnectionToken()],
     },
+    {
+      provide: 'BattleServiceHelpers',
+      useClass: BattleService,
+    },
   ],
   exports: [
     BattleService,
+    'BattleServiceHelpers',
     MongooseModule.forFeature([{ name: Battle.name, schema: BattleSchema }]),
   ],
 })

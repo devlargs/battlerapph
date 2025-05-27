@@ -22,10 +22,10 @@ export class CreateEventInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
-  image_source: string;
+  imageSource: string;
 }
 
 @InputType()
@@ -35,9 +35,6 @@ export class UpdateEventInput {
 
   @Field(() => String, { nullable: true })
   location: string;
-
-  @Field(() => String, { nullable: true })
-  league: string;
 
   @Field(() => Date, { nullable: true })
   date: MongooseSchema.Types.Date;
@@ -49,8 +46,8 @@ export class UpdateEventInput {
   image: string;
 
   @Field(() => String, { nullable: true })
-  image_blur_hash: string;
+  imageBlurHash: string;
 
   @Field(() => String, { nullable: true })
-  image_source: string;
+  imageSource: string;
 }
