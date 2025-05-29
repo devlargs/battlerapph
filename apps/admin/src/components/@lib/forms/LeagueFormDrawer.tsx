@@ -79,9 +79,30 @@ export function LeagueFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const value = { ...values.value };
-      delete (value as any)._id;
-      drawerType === 'create' ? createLeague(value) : updateLeague(value);
+      const formValue = { ...values.value };
+
+      const inputWithoutId =
+        '_id' in formValue
+          ? (() => {
+              const { _id, ...rest } = formValue;
+              return rest;
+            })()
+          : formValue;
+
+      if (!inputWithoutId.name) {
+        return;
+      }
+
+      const input = {
+        name: inputWithoutId.name,
+        facebook: inputWithoutId.facebook ?? '',
+        twitter: inputWithoutId.twitter ?? '',
+        instagram: inputWithoutId.instagram ?? '',
+        website: inputWithoutId.website ?? '',
+        imageSource: inputWithoutId.imageSource ?? '',
+      };
+
+      drawerType === 'create' ? createLeague(input) : updateLeague(input);
     },
   });
 
