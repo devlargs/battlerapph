@@ -10,6 +10,7 @@ export const EventSelect: FC<CustomSelectProps> = ({
   onBlur,
   name,
   error,
+  disabled,
 }) => {
   const { data } = useGetAllEventsQuery();
 
@@ -32,6 +33,7 @@ export const EventSelect: FC<CustomSelectProps> = ({
       onChange={onChange}
       onBlur={onBlur}
       error={error}
+      disabled={disabled}
     />
   );
 };

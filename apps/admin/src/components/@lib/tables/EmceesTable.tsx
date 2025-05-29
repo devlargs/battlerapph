@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Loader } from '@mantine/core';
+import { Badge, Box, Button, Flex, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -57,8 +57,8 @@ export function EmceesTable() {
 
   const columns: Column<EmceeNode>[] = [
     { title: 'Alias', accessor: 'alias' },
-    { title: 'First Name', accessor: 'first_name' },
-    { title: 'Last Name', accessor: 'last_name' },
+    { title: 'First Name', accessor: 'firstName' },
+    { title: 'Last Name', accessor: 'lastName' },
     {
       title: 'Accolades',
       accessor: 'accolades',
@@ -72,17 +72,36 @@ export function EmceesTable() {
         </Box>
       ),
     },
-    { title: 'Short Description', accessor: 'short_description' },
-    { title: 'Long Description', accessor: 'long_description' },
+    { title: 'Short Description', accessor: 'shortDescription' },
+    { title: 'Long Description', accessor: 'longDescription' },
     {
       title: 'Other Aliases',
-      accessor: 'other_aliases',
-      render: (row) => row.other_aliases?.join(', ') || 'N/A',
+      accessor: 'otherAliases',
+      render: (row) => row.otherAliases?.join(', ') || 'N/A',
     },
     {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
+    },
+    {
+      title: 'Record',
+      accessor: 'record',
+      render: (row) => {
+        return (
+          <Flex align="center" gap="0.5rem">
+            <Badge color="green" radius={0}>
+              {row.wins} W
+            </Badge>
+            <Badge color="red" radius={0}>
+              {row.losses} L
+            </Badge>
+            <Badge color="blue" radius={0}>
+              {row.winRate} WR%
+            </Badge>
+          </Flex>
+        );
+      },
     },
     {
       title: 'Actions',

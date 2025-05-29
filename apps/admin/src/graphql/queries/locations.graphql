@@ -5,19 +5,23 @@ query getAllLocations($filterInput: FilterInput) {
         name
         _id
         address
-        longitude
-        latitude
+        email
+        phone
+        googleEmbedUrl
         createdAt
         updatedAt
         createdBy {
           emailAddress
           username
         }
+        region
+        province
         updatedBy {
           emailAddress
           username
         }
         image
+        imageSource
       }
     }
     pageInfo {

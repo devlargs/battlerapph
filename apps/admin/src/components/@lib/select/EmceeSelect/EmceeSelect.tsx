@@ -15,6 +15,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
   value,
   onChange,
   onBlur,
+  disabled,
 }) => {
   const { data } = useGetAllEmceesQuery();
 
@@ -34,6 +35,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
       value={value}
       onChange={onChange}
       onBlur={onBlur}
+      disabled={disabled}
     />
   );
 };

@@ -1,12 +1,10 @@
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, Input, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Input, Text, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
-import { FileWithPath } from '@mantine/dropzone';
-import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
+import { modals } from '@mantine/modals';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
   CreateEventInput,
@@ -15,16 +13,18 @@ import {
   useGetAllEventsQuery,
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
 import { useEvent } from '@/store/useEvent';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { validateUrl } from '@/utils/validateUrl';
+import { LeagueSelect } from '../select/LeagueSelect/LeagueSelect';
 
 export function EventFormDrawer() {
   const { mutateAsync: createEventAsync, isPending: createEventLoading } = useCreateEventMutation();
   const { mutateAsync: updateEventAsync, isPending: updateEventLoading } = useUpdateEventMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetAllEventsQuery.getKey();
   const opened = useEvent((e) => e.openDrawer);
@@ -32,16 +32,8 @@ export function EventFormDrawer() {
   const reset = useEvent((e) => e.resetEventStore);
   const updateEventFormValues = useEvent((e) => e.updateEventFormValues);
 
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (updateEventFormValues?.image) {
-      setExistingImage(updateEventFormValues.image);
-    }
-  }, [updateEventFormValues]);
-
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Event`;
+  const isSubmitting = createEventLoading || updateEventLoading;
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -50,27 +42,19 @@ export function EventFormDrawer() {
         date: '',
         league: '',
         location: '',
+        imageSource: '',
       };
     }
     return {
       name: updateEventFormValues?.name ?? '',
       date: updateEventFormValues?.date ?? [],
-      league: updateEventFormValues?.league ?? '',
       location: updateEventFormValues?.location ?? '',
+      imageSource: updateEventFormValues?.imageSource ?? '',
     };
   };
 
   const createEvent = async (input: CreateEventInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'event', filename: input.name },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      }
-
       const data = await createEventAsync({ input });
 
       if (data.createEvent._id) {
@@ -85,20 +69,16 @@ export function EventFormDrawer() {
 
   const updateEvent = async (input: UpdateEventInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'event', filename: input.name! },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      } else if (!existingImage) {
-        input.image = null;
-        input.imageBlurHash = null;
+      const initialValues = getInitialValues();
+      const changedFields = getChangedFields(input, initialValues);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
       }
 
       const data = await updateEventAsync({
-        input,
+        input: changedFields,
         id: updateEventFormValues._id,
       });
 
@@ -115,21 +95,37 @@ export function EventFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { name, date, league, location } = values.value;
+      const { name, date, league, location, imageSource } = values.value;
 
       if (drawerType === 'create') {
-        createEvent({
-          name,
-          date,
-          league,
-          location,
+        modals.openConfirmModal({
+          title: 'Confirm',
+          children: (
+            <Text>
+              Once you create this event, you will not be able to change its league. Are you sure
+              you want to proceed?
+            </Text>
+          ),
+          labels: {
+            confirm: 'Yes, proceed.',
+            cancel: 'Cancel',
+          },
+          onConfirm: () => {
+            createEvent({
+              name,
+              date,
+              location,
+              imageSource,
+              league: league!,
+            });
+          },
         });
       } else {
         updateEvent({
           name,
           date,
-          league,
           location,
+          imageSource,
         });
       }
     },
@@ -144,8 +140,6 @@ export function EventFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset(getInitialValues());
-    setFiles([]);
-    setExistingImage(undefined);
   };
 
   return (
@@ -165,6 +159,7 @@ export function EventFormDrawer() {
             }}
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Name"
                 required
                 description=""
@@ -178,22 +173,25 @@ export function EventFormDrawer() {
             )}
           />
 
-          <form.Field
-            name="league"
-            validators={{
-              onChange: ({ value }) => (!value ? 'League is required' : ''),
-            }}
-            children={(field) => (
-              <LeagueSelect
-                name={field.name}
-                required
-                error={field.state.meta.errors?.[0]}
-                value={field.state.value ?? ''}
-                onChange={(value) => field.handleChange(value ?? '')}
-                onBlur={field.handleBlur}
-              />
-            )}
-          />
+          {drawerType === 'create' && (
+            <form.Field
+              name="league"
+              validators={{
+                onChange: ({ value }) => (!value ? 'League is required' : ''),
+              }}
+              children={(field) => (
+                <LeagueSelect
+                  disabled={isSubmitting}
+                  name={field.name}
+                  required
+                  error={field.state.meta.errors?.[0]}
+                  value={field.state.value ?? ''}
+                  onChange={(value) => field.handleChange(value ?? '')}
+                  onBlur={field.handleBlur}
+                />
+              )}
+            />
+          )}
 
           <form.Field
             name="location"
@@ -202,6 +200,7 @@ export function EventFormDrawer() {
             }}
             children={(field) => (
               <LocationSelect
+                disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
@@ -223,7 +222,11 @@ export function EventFormDrawer() {
                 <div className="flex items-center gap-2">
                   <DatePicker
                     value={field.state.value ?? ''}
-                    onChange={(value: Date | null) => field.handleChange(value)}
+                    onChange={(value: Date | null) => {
+                      if (!isSubmitting) {
+                        field.handleChange(value);
+                      }
+                    }}
                     onBlur={field.handleBlur}
                   />
                   {field.state.value && (
@@ -240,18 +243,30 @@ export function EventFormDrawer() {
             )}
           />
 
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop Event Image Here"
+          <form.Field
+            name="imageSource"
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Image Source"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
           />
 
           <Button
             type="submit"
-            data-disabled={createEventLoading || updateEventLoading || isUploading}
-            loading={createEventLoading || updateEventLoading || isUploading}
-            disabled={createEventLoading || updateEventLoading || isUploading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

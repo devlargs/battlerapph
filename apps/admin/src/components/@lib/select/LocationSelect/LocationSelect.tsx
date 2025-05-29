@@ -10,6 +10,7 @@ export const LocationSelect: FC<CustomSelectProps> = ({
   onChange,
   error,
   required,
+  disabled,
 }) => {
   const { data } = useGetAllLocationsQuery();
 
@@ -31,6 +32,7 @@ export const LocationSelect: FC<CustomSelectProps> = ({
       onChange={onChange}
       data={options}
       error={error}
+      disabled={disabled}
     />
   );
 };

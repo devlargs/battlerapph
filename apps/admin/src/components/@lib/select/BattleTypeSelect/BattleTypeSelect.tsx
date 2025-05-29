@@ -20,7 +20,13 @@ const getLabel = (value: BattleType) => {
   }
 };
 
-export const BattleTypeSelect: FC<CustomSelectProps> = ({ name, value, onBlur, onChange }) => {
+export const BattleTypeSelect: FC<CustomSelectProps> = ({
+  name,
+  value,
+  onBlur,
+  onChange,
+  disabled,
+}) => {
   return (
     <Select
       label="Battle Type"
@@ -35,6 +41,7 @@ export const BattleTypeSelect: FC<CustomSelectProps> = ({ name, value, onBlur, o
         value: q,
         label: getLabel(q as BattleType),
       }))}
+      disabled={disabled}
     />
   );
 };

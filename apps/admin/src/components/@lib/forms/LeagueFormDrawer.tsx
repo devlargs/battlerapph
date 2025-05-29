@@ -1,9 +1,6 @@
-import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { isValidHttpUrl } from 'largs-utils';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
-import { FileWithPath } from '@mantine/dropzone';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
   CreateLeagueInput,
   UpdateLeagueInput,
@@ -11,10 +8,11 @@ import {
   useGetAllLeaguesQuery,
   useUpdateLeagueMutation,
 } from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
 import { useLeague } from '@/store/useLeague';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function LeagueFormDrawer() {
@@ -22,7 +20,6 @@ export function LeagueFormDrawer() {
     useCreateLeagueMutation();
   const { mutateAsync: updateLeagueAsync, isPending: updateLeagueLoading } =
     useUpdateLeagueMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetAllLeaguesQuery.getKey();
   const opened = useLeague((e) => e.openDrawer);
@@ -30,16 +27,8 @@ export function LeagueFormDrawer() {
   const reset = useLeague((e) => e.resetLeagueStore);
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
 
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (updateLeagueFormValues?.image) {
-      setExistingImage(updateLeagueFormValues.image);
-    }
-  }, [updateLeagueFormValues]);
-
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
+  const isSubmitting = createLeagueLoading || updateLeagueLoading;
 
   const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
     name: '',
@@ -51,15 +40,6 @@ export function LeagueFormDrawer() {
 
   const createLeague = async (input: CreateLeagueInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'league', filename: input.name },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      }
-
       const data = await createLeagueAsync({ input });
 
       if (data.createLeague._id) {
@@ -74,20 +54,15 @@ export function LeagueFormDrawer() {
 
   const updateLeague = async (input: UpdateLeagueInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'league', filename: input.name! },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      } else if (!existingImage) {
-        input.image = null;
-        input.imageBlurHash = null;
+      const changedFields = getChangedFields(input, values);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
       }
 
       const data = await updateLeagueAsync({
-        input,
+        input: changedFields,
         id: updateLeagueFormValues._id,
       });
 
@@ -113,8 +88,6 @@ export function LeagueFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset();
-    setFiles([]);
-    setExistingImage(undefined);
   };
 
   const validateUrl = (value: string | undefined | null) => {
@@ -137,6 +110,7 @@ export function LeagueFormDrawer() {
             }}
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Name"
                 description=""
                 required
@@ -156,6 +130,7 @@ export function LeagueFormDrawer() {
             }}
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Facebook"
                 description=""
                 id={field.name}
@@ -175,6 +150,7 @@ export function LeagueFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Twitter"
+                disabled={isSubmitting}
                 description=""
                 id={field.name}
                 name={field.name}
@@ -193,6 +169,7 @@ export function LeagueFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Instagram"
+                disabled={isSubmitting}
                 description=""
                 id={field.name}
                 name={field.name}
@@ -211,6 +188,7 @@ export function LeagueFormDrawer() {
             children={(field) => (
               <TextInput
                 label="Website"
+                disabled={isSubmitting}
                 description=""
                 id={field.name}
                 name={field.name}
@@ -221,18 +199,30 @@ export function LeagueFormDrawer() {
             )}
           />
 
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop League Image Here"
+          <form.Field
+            name="imageSource"
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
+            children={(field) => (
+              <TextInput
+                label="Image Source"
+                disabled={isSubmitting}
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
           />
 
           <Button
             type="submit"
-            data-disabled={createLeagueLoading || updateLeagueLoading || isUploading}
-            loading={createLeagueLoading || updateLeagueLoading || isUploading}
-            disabled={createLeagueLoading || updateLeagueLoading || isUploading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

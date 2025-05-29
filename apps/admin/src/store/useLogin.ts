@@ -1,12 +1,15 @@
 import { create } from 'zustand';
 
+interface CurrentUser {
+  name: string;
+  email: string;
+  role: string;
+  id: string;
+}
+
 interface LoginStore {
-  currentUser: {
-    name: string;
-    email: string;
-    role: string;
-  } | null;
-  setCurrentUser: (user: LoginStore['currentUser']) => void;
+  currentUser: CurrentUser | null;
+  setCurrentUser: (user: CurrentUser | null) => void;
 }
 
 export const useLoginStore = create<LoginStore>((set) => ({

@@ -8,6 +8,7 @@ interface ImageUploadProps {
   onExistingImageChange?: (image: string | undefined) => void;
   existingImage?: string;
   label?: string;
+  disabled?: boolean;
 }
 
 export function ImageUpload({
@@ -15,6 +16,7 @@ export function ImageUpload({
   onExistingImageChange,
   existingImage,
   label = 'Drop Image Here',
+  disabled,
 }: ImageUploadProps) {
   const [files, setFiles] = useState<FileWithPath[]>([]);
 
@@ -37,7 +39,13 @@ export function ImageUpload({
 
   return (
     <>
-      <Dropzone accept={IMAGE_MIME_TYPE} onDrop={handleFilesChange} maxFiles={1} mt="md">
+      <Dropzone
+        accept={IMAGE_MIME_TYPE}
+        onDrop={handleFilesChange}
+        maxFiles={1}
+        mt="md"
+        disabled={disabled}
+      >
         <Text ta="center">{label}</Text>
       </Dropzone>
 

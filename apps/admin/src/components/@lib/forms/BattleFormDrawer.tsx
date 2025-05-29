@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, MultiSelect, Switch, Textarea, TextInput } from '@mantine/core';
-import { FileWithPath } from '@mantine/dropzone';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
   BattleType,
   CreateBattleInput,
@@ -15,10 +13,11 @@ import {
   useGetBattlesQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
 import { useBattle } from '@/store/useBattle';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { EmceeSelect } from '../select/EmceeSelect/EmceeSelect';
 
@@ -27,7 +26,6 @@ export function BattleFormDrawer() {
     useCreateBattleMutation();
   const { mutateAsync: updateBattleAsync, isPending: updateBattleLoading } =
     useUpdateBattleMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetBattlesQuery.getKey();
   const emceesQueryKey = useGetAllEmceesQuery.getKey();
@@ -36,8 +34,6 @@ export function BattleFormDrawer() {
   const reset = useBattle((e) => e.resetBattleStore);
   const updateBattleFormValues = useBattle((e) => e.updateBattleFormValues);
 
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
 
   const cachedData = queryClient.getQueryData<GetAllEmceesQuery>(emceesQueryKey);
@@ -53,13 +49,8 @@ export function BattleFormDrawer() {
     }
   }, [updateBattleFormValues]);
 
-  useEffect(() => {
-    if (updateBattleFormValues?.image) {
-      setExistingImage(updateBattleFormValues.image);
-    }
-  }, [updateBattleFormValues]);
-
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Battle`;
+  const isSubmitting = createBattleLoading || updateBattleLoading;
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -86,15 +77,6 @@ export function BattleFormDrawer() {
 
   const createBattle = async (input: CreateBattleInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'battle', filename: input.name },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      }
-
       const data = await createBattleAsync({ input });
 
       if (data.createBattle._id) {
@@ -109,20 +91,16 @@ export function BattleFormDrawer() {
 
   const updateBattle = async (input: UpdateBattleInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'battle', filename: input.name! },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      } else if (!existingImage) {
-        input.image = null;
-        input.imageBlurHash = null;
+      const initialValues = getInitialValues();
+      const changedFields = getChangedFields(input, initialValues);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
       }
 
       const data = await updateBattleAsync({
-        input,
+        input: changedFields,
         id: updateBattleFormValues._id,
       });
 
@@ -156,8 +134,6 @@ export function BattleFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset(getInitialValues());
-    setFiles([]);
-    setExistingImage(undefined);
     setEmceeIds([]);
   };
 
@@ -175,6 +151,7 @@ export function BattleFormDrawer() {
             name="name"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Battle Name"
                 required
                 description=""
@@ -186,42 +163,48 @@ export function BattleFormDrawer() {
               />
             )}
           />
-
-          <form.Field
-            name="type"
-            children={(field) => (
-              <BattleTypeSelect
-                name={field.name}
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(value) => field.handleChange(value as BattleType)}
-                required
-                error={field.state.meta.errors?.[0]}
+          {drawerType === 'create' && (
+            <>
+              <form.Field
+                name="type"
+                children={(field) => (
+                  <BattleTypeSelect
+                    disabled={isSubmitting}
+                    name={field.name}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(value) => field.handleChange(value as BattleType)}
+                    required
+                    error={field.state.meta.errors?.[0]}
+                  />
+                )}
               />
-            )}
-          />
 
-          <form.Field
-            name="event"
-            validators={{
-              onChange: ({ value }) => (!value ? 'Event is required' : ''),
-            }}
-            children={(field) => (
-              <EventSelect
-                name={field.name}
-                value={field.state.value ?? ''}
-                onChange={(value) => field.handleChange(value ?? '')}
-                onBlur={field.handleBlur}
-                required
-                error={field.state.meta.errors?.[0]}
+              <form.Field
+                name="event"
+                validators={{
+                  onChange: ({ value }) => (!value ? 'Event is required' : ''),
+                }}
+                children={(field) => (
+                  <EventSelect
+                    disabled={isSubmitting}
+                    name={field.name}
+                    value={field.state.value ?? ''}
+                    onChange={(value) => field.handleChange(value ?? '')}
+                    onBlur={field.handleBlur}
+                    required
+                    error={field.state.meta.errors?.[0]}
+                  />
+                )}
               />
-            )}
-          />
+            </>
+          )}
 
           <form.Field
             name="emcees"
             children={(field) => (
               <EmceeSelect
+                disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value ?? []}
                 onChange={(value) => {
@@ -251,7 +234,7 @@ export function BattleFormDrawer() {
                     value: emcee._id,
                     label: emcee.alias,
                   }))}
-                  disabled={!emceeIds.length}
+                  disabled={!emceeIds.length || isSubmitting}
                 />
               );
             }}
@@ -261,6 +244,7 @@ export function BattleFormDrawer() {
             name="youtubeVideoUrls"
             children={(field) => (
               <Textarea
+                disabled={isSubmitting}
                 required
                 label="YouTube Video URLs"
                 description="Enter one URL per line"
@@ -273,33 +257,29 @@ export function BattleFormDrawer() {
             )}
           />
 
-          <form.Field
-            name="promo"
-            children={(field) => (
-              <Switch
-                label="Promo"
-                description=""
-                id={field.name}
-                name={field.name}
-                checked={field.state.value ?? false}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.currentTarget.checked)}
-              />
-            )}
-          />
-
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop Battle Image Here"
-          />
+          {drawerType === 'create' && (
+            <form.Field
+              name="promo"
+              children={(field) => (
+                <Switch
+                  disabled={isSubmitting}
+                  label="Promo"
+                  description=""
+                  id={field.name}
+                  name={field.name}
+                  checked={field.state.value ?? false}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.currentTarget.checked)}
+                />
+              )}
+            />
+          )}
 
           <Button
             type="submit"
-            data-disabled={createBattleLoading || updateBattleLoading || isUploading}
-            loading={createBattleLoading || updateBattleLoading || isUploading}
-            disabled={createBattleLoading || updateBattleLoading || isUploading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

@@ -14,19 +14,24 @@ type UseLocationStoreProps = {
   resetLocationStore: () => void;
 };
 
+const initialValues = {
+  _id: '',
+  name: '',
+  address: '',
+  imageSource: '',
+  phone: '',
+  email: '',
+  googleEmbedUrl: '',
+  province: '',
+};
+
 export const useLocation = create<UseLocationStoreProps>((set) => {
   return {
     openDrawer: false,
     setOpenDrawer: (openDrawer: boolean) => set({ openDrawer }),
     drawerType: 'create',
     setDrawerType: (type: DrawerType) => set({ drawerType: type }),
-    updateLocationFormValues: {
-      _id: '',
-      name: '',
-      address: '',
-      latitude: 0,
-      longitude: 0,
-    },
+    updateLocationFormValues: initialValues,
     setUpdateLocationFormValues: (values: UpdateLocationFormInput) => {
       const newValues = { ...values };
       delete newValues?.updatedBy;
@@ -37,13 +42,7 @@ export const useLocation = create<UseLocationStoreProps>((set) => {
       set({
         openDrawer: false,
         drawerType: 'create',
-        updateLocationFormValues: {
-          _id: '',
-          name: '',
-          address: '',
-          latitude: 0,
-          longitude: 0,
-        },
+        updateLocationFormValues: initialValues,
       });
     },
   };

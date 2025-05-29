@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BarChart } from '@mantine/charts';
-import { Loader, Title } from '@mantine/core';
+import { Box, Flex, Loader, Title } from '@mantine/core';
 import { CollectionStats, GetDevStatsQuery, useGetDevStatsQuery } from '@/graphql/generated/types';
 import { useLoginStore } from '@/store/useLogin';
 
@@ -9,8 +9,12 @@ export function DevStats() {
   const { data, isLoading, isFetching } = useGetDevStatsQuery();
   const currentUser = useLoginStore((e) => e.currentUser);
   const navigate = useNavigate();
-  const transformDevStatsToChartData = (devStats: NonNullable<GetDevStatsQuery['devStats']>) => {
-    return (Object.entries(devStats) as [keyof typeof devStats, CollectionStats][]).map(
+
+  const transformDevStatsToChartData = (
+    devStats: NonNullable<GetDevStatsQuery['devStats']>,
+    tallying: boolean
+  ) => {
+    const data = (Object.entries(devStats) as [keyof typeof devStats, CollectionStats][]).map(
       ([key, value]) => {
         const images = value.imagesCount;
         return {
@@ -21,6 +25,8 @@ export function DevStats() {
         };
       }
     );
+
+    return data.filter((item) => item.tally === tallying);
   };
 
   useEffect(() => {
@@ -33,21 +39,46 @@ export function DevStats() {
     return <Loader />;
   }
 
+  const tallyingChartData = data?.devStats ? transformDevStatsToChartData(data.devStats, true) : [];
+  const notTallyingChartData = data?.devStats
+    ? transformDevStatsToChartData(data.devStats, false)
+    : [];
+
   return (
     <div>
       <Title order={3} mb="xl">
         Dev Stats
       </Title>
-      <BarChart
-        h={300}
-        data={data?.devStats ? transformDevStatsToChartData(data.devStats) : []}
-        dataKey="name"
-        series={[
-          { name: 'MongoDB', color: 'blue.6' },
-          { name: 'S3', color: 'green.6' },
-        ]}
-        tickLine="y"
-      />
+
+      <Flex gap="xl" wrap="wrap">
+        <Box flex="1">
+          <h3>Mismatch S3 and MongoDB Images</h3>
+          <BarChart
+            h={300}
+            data={notTallyingChartData}
+            dataKey="name"
+            series={[
+              { name: 'MongoDB', color: 'red.2' },
+              { name: 'S3', color: 'red.8' },
+            ]}
+            tickLine="y"
+          />
+        </Box>
+
+        <Box flex="1">
+          <h3>Tallying Collections</h3>
+          <BarChart
+            h={300}
+            data={tallyingChartData}
+            dataKey="name"
+            series={[
+              { name: 'MongoDB', color: 'green.2' },
+              { name: 'S3', color: 'green.8' },
+            ]}
+            tickLine="y"
+          />
+        </Box>
+      </Flex>
     </div>
   );
 }

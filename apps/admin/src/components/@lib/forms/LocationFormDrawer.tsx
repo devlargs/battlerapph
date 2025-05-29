@@ -1,8 +1,5 @@
-import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
-import { FileWithPath } from '@mantine/dropzone';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
 import {
   CreateLocationInput,
   UpdateLocationInput,
@@ -10,19 +7,20 @@ import {
   useGetAllLocationsQuery,
   useUpdateLocationMutation,
 } from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
 import { useLocation } from '@/store/useLocation';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { isDecimal } from '@/utils/isDecimal';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { validateUrl } from '@/utils/validateUrl';
+import { ProvinceSelect } from '../select/ProvinceSelect/ProvinceSelect';
 
 export function LocationFormDrawer() {
   const { mutateAsync: createLocationAsync, isPending: createLocationLoading } =
     useCreateLocationMutation();
   const { mutateAsync: updateLocationAsync, isPending: updateLocationLoading } =
     useUpdateLocationMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
 
   const queryKey = useGetAllLocationsQuery.getKey();
   const opened = useLocation((e) => e.openDrawer);
@@ -30,35 +28,21 @@ export function LocationFormDrawer() {
   const reset = useLocation((e) => e.resetLocationStore);
   const updateLocationFormValues = useLocation((e) => e.updateLocationFormValues);
 
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (updateLocationFormValues?.image) {
-      setExistingImage(updateLocationFormValues.image);
-    }
-  }, [updateLocationFormValues]);
-
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Location`;
+  const isSubmitting = createLocationLoading || updateLocationLoading;
 
   const values = {
     name: updateLocationFormValues?.name ?? '',
     address: updateLocationFormValues?.address ?? '',
-    longitude: updateLocationFormValues?.longitude?.toString() ?? '',
-    latitude: updateLocationFormValues?.latitude?.toString() ?? '',
+    imageSource: updateLocationFormValues?.imageSource ?? '',
+    phone: updateLocationFormValues?.phone ?? '',
+    email: updateLocationFormValues?.email ?? '',
+    googleEmbedUrl: updateLocationFormValues?.googleEmbedUrl ?? '',
+    province: updateLocationFormValues?.province ?? '',
   };
 
   const createLocation = async (input: CreateLocationInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'location', filename: input.name },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      }
-
       const data = await createLocationAsync({ input });
 
       if (data.createLocation._id) {
@@ -73,20 +57,16 @@ export function LocationFormDrawer() {
 
   const updateLocation = async (input: UpdateLocationInput) => {
     try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'location', filename: input.name! },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      } else if (!existingImage) {
-        input.image = null;
-        input.imageBlurHash = null;
+      const initialValues = values;
+      const changedFields = getChangedFields(input, initialValues);
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
       }
 
       const data = await updateLocationAsync({
-        input,
+        input: changedFields,
         id: updateLocationFormValues._id,
       });
 
@@ -103,13 +83,16 @@ export function LocationFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const { latitude, longitude, address, name } = values.value;
+      const { address, name, imageSource, phone, email, googleEmbedUrl, province } = values.value;
 
       (drawerType === 'create' ? createLocation : updateLocation)({
         name,
         address,
-        latitude: +latitude,
-        longitude: +longitude,
+        imageSource,
+        phone,
+        email,
+        googleEmbedUrl,
+        province,
       });
     },
   });
@@ -117,8 +100,6 @@ export function LocationFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset();
-    setFiles([]);
-    setExistingImage(undefined);
   };
 
   return (
@@ -135,6 +116,7 @@ export function LocationFormDrawer() {
             name="name"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Name"
                 required
                 description=""
@@ -151,6 +133,7 @@ export function LocationFormDrawer() {
             name="address"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Address"
                 required
                 description=""
@@ -164,51 +147,94 @@ export function LocationFormDrawer() {
           />
 
           <form.Field
-            name="latitude"
-            children={(field) => {
-              return (
-                <TextInput
-                  label="Latitude"
-                  required
-                  description=""
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value ?? ''}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => isDecimal(e.target.value) && field.handleChange(e.target.value)}
-                />
-              );
-            }}
-          />
-
-          <form.Field
-            name="longitude"
+            name="googleEmbedUrl"
             children={(field) => (
               <TextInput
-                label="Longitude"
+                disabled={isSubmitting}
+                label="Google Embed URL"
                 required
                 description=""
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
-                onChange={(e) => isDecimal(e.target.value) && field.handleChange(e.target.value)}
+                onChange={(e) => field.handleChange(e.target.value)}
               />
             )}
           />
 
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop Location Image Here"
+          <form.Field
+            name="phone"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Phone"
+                required
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="email"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Email"
+                required
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="imageSource"
+            validators={{
+              onChange: ({ value }) => validateUrl(value),
+            }}
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Image Source"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
+
+          <form.Field
+            name="province"
+            children={(field) => (
+              <ProvinceSelect
+                disabled={isSubmitting}
+                name={field.name}
+                value={field.state.value ?? []}
+                onChange={(value) => field.handleChange(value!)}
+                onBlur={field.handleBlur}
+                required
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
           />
 
           <Button
             type="submit"
-            data-disabled={createLocationLoading || updateLocationLoading || isUploading}
-            loading={createLocationLoading || updateLocationLoading || isUploading}
-            disabled={createLocationLoading || updateLocationLoading || isUploading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>

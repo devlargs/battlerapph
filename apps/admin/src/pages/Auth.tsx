@@ -43,6 +43,7 @@ export function Auth() {
             name: decoded.name,
             email: decoded.email,
             role: decoded.role,
+            id: decoded.id,
           });
           navigate('/admin');
         } else {
@@ -64,9 +65,9 @@ export function Auth() {
           input: value,
         });
         const token = data.loginUser.token;
-        const { name, email, role } = jwtDecode<DecodedToken>(token);
+        const { name, email, role, id } = jwtDecode<DecodedToken>(token);
 
-        setCurrentUser({ name, email, role });
+        setCurrentUser({ name, email, role, id });
         localStorage.setItem(STORAGE.accessToken, token);
         showSuccessToast('Login Successful');
         navigate('/admin');

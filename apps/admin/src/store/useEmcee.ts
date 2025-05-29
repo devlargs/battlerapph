@@ -16,13 +16,14 @@ type UseEmceeStoreProps = {
 
 const initialValues: UpdateEmceeFormInput = {
   _id: '',
-  first_name: '',
-  last_name: '',
+  firstName: '',
+  lastName: '',
   alias: '',
   image: '',
-  short_description: '',
-  long_description: '',
+  shortDescription: '',
+  longDescription: '',
   accolades: [],
+  imageSource: '',
 };
 
 export const useEmcee = create<UseEmceeStoreProps>((set) => {

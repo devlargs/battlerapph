@@ -9,6 +9,7 @@ query getAllLeagues($filterInput: FilterInput) {
         instagram
         website
         twitter
+        imageSource
       }
     }
     pageInfo {

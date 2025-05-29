@@ -12,8 +12,10 @@ import {
 } from '@/graphql/generated/types';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { useUser } from '@/store/useUser';
+import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function UserFormDrawer() {
@@ -37,6 +39,7 @@ export function UserFormDrawer() {
   }, [updateUserFormValues]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} User`;
+  const isSubmitting = createUserLoading || updateUserLoading || isUploading;
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -86,20 +89,28 @@ export function UserFormDrawer() {
 
   const updateUser = async (input: UpdateUserInput) => {
     try {
+      const initialValues = getInitialValues();
+      const changedFields = getChangedFields(input, initialValues);
+
       if (files.length > 0) {
         const uploadResult = await uploadFileAsync({
           file: files[0],
           options: { folder: 'user', filename: input.emailAddress! },
         });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
+        changedFields.image = uploadResult.image;
+        changedFields.imageBlurHash = uploadResult.imageBlurHash;
       } else if (!existingImage) {
-        input.image = null;
-        input.imageBlurHash = null;
+        changedFields.image = null;
+        changedFields.imageBlurHash = null;
+      }
+
+      if (Object.keys(changedFields).length === 0) {
+        showInfoToast('No changes detected');
+        return;
       }
 
       const data = await updateUserAsync({
-        input,
+        input: changedFields,
         id: updateUserFormValues._id,
       });
 
@@ -168,6 +179,7 @@ export function UserFormDrawer() {
             name="emailAddress"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Email Address"
                 required
                 description=""
@@ -184,6 +196,7 @@ export function UserFormDrawer() {
             name="username"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 label="Username"
                 description=""
                 id={field.name}
@@ -199,6 +212,7 @@ export function UserFormDrawer() {
             name="firstName"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 required
                 label="First Name"
                 description=""
@@ -215,6 +229,7 @@ export function UserFormDrawer() {
             name="lastName"
             children={(field) => (
               <TextInput
+                disabled={isSubmitting}
                 required
                 label="Last Name"
                 description=""
@@ -231,6 +246,7 @@ export function UserFormDrawer() {
             name="role"
             children={(field) => (
               <Select
+                disabled={isSubmitting}
                 required
                 label="Role"
                 description=""
@@ -253,6 +269,7 @@ export function UserFormDrawer() {
                 name="password"
                 children={(field) => (
                   <PasswordInput
+                    disabled={isSubmitting}
                     label="Password"
                     required
                     description=""
@@ -269,6 +286,7 @@ export function UserFormDrawer() {
                 name="confirmPassword"
                 children={(field) => (
                   <PasswordInput
+                    disabled={isSubmitting}
                     label="Confirm Password"
                     required
                     description=""
@@ -288,13 +306,14 @@ export function UserFormDrawer() {
             onExistingImageChange={setExistingImage}
             existingImage={existingImage}
             label="Drop User Image Here"
+            disabled={isSubmitting}
           />
 
           <Button
             type="submit"
-            data-disabled={createUserLoading || updateUserLoading || isUploading}
-            loading={createUserLoading || updateUserLoading || isUploading}
-            disabled={createUserLoading || updateUserLoading || isUploading}
+            data-disabled={isSubmitting}
+            loading={isSubmitting}
+            disabled={isSubmitting}
           >
             {drawerTitle}
           </Button>
