@@ -18,9 +18,11 @@ type Battle {
   name: String!
   promo: Boolean!
   slug: String
+  status: VerseStatus!
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
+  verse: String
   winners: [Emcee!]
   youtubeVideoUrls: [String!]!
 }
@@ -493,4 +495,11 @@ type UserConnection {
 
 type UserEdge {
   node: User!
+}
+
+"""The status of the battle"""
+enum VerseStatus {
+  EMPTY
+  IN_PROGRESS
+  PUBLISHED
 }

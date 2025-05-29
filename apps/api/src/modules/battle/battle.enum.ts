@@ -8,7 +8,18 @@ export enum BattleType {
   ROYAL_RUMBLE = 'ROYAL_RUMBLE',
 }
 
+export enum VerseStatus {
+  EMPTY = 'EMPTY',
+  IN_PROGRESS = 'IN_PROGRESS',
+  PUBLISHED = 'PUBLISHED',
+}
+
 registerEnumType(BattleType, {
   name: 'BattleType',
   description: 'The type of battle',
+});
+
+registerEnumType(VerseStatus, {
+  name: 'VerseStatus',
+  description: 'The status of the battle',
 });
