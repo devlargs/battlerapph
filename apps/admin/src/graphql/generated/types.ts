@@ -33,6 +33,7 @@ export type BaseBattleFilterInput = {
   emcees?: InputMaybe<Array<Scalars['String']['input']>>;
   event?: InputMaybe<Scalars['String']['input']>;
   hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
+  isPublished?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   slug?: InputMaybe<Scalars['String']['input']>;
@@ -55,7 +56,7 @@ export type Battle = {
   type: BattleType;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
-  verse?: Maybe<Scalars['String']['output']>;
+  verse?: Maybe<Verse>;
   winners?: Maybe<Array<Emcee>>;
   youtubeVideoUrls: Array<Scalars['String']['output']>;
 };
@@ -80,6 +81,7 @@ export type BattleFilterInput = {
   event?: InputMaybe<Scalars['String']['input']>;
   first?: InputMaybe<Scalars['Int']['input']>;
   hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
+  isPublished?: InputMaybe<Scalars['Boolean']['input']>;
   last?: InputMaybe<Scalars['Int']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   promo?: InputMaybe<Scalars['Boolean']['input']>;
