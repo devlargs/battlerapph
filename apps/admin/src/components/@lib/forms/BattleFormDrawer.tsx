@@ -80,7 +80,7 @@ export function BattleFormDrawer() {
       const data = await createBattleAsync({ input });
 
       if (data.createBattle._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('Battle created successfully');
         onDrawerClose();
       }
@@ -105,7 +105,7 @@ export function BattleFormDrawer() {
       });
 
       if (data.updateBattle._id === updateBattleFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('Battle updated successfully');
         onDrawerClose();
       }

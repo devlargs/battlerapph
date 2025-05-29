@@ -58,6 +58,7 @@ export function VersesTable() {
   const handlePublish = (publish: boolean, id: string) => {
     const status = !publish ? DocumentStatus.Published : DocumentStatus.InProgress;
 
+    // TODO - create a confirm prompt util
     modals.openConfirmModal({
       title: 'Confirm',
       children: (
@@ -71,7 +72,7 @@ export function VersesTable() {
       onConfirm: async () => {
         const data = await mutateAsync({ id, input: { status } });
         if (data?.updateVerse) {
-          queryClient.invalidateQueries({ queryKey });
+          await queryClient.invalidateQueries({ queryKey });
         }
       },
     });

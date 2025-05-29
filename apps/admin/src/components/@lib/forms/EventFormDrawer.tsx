@@ -58,7 +58,7 @@ export function EventFormDrawer() {
       const data = await createEventAsync({ input });
 
       if (data.createEvent._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('Event created successfully');
         onDrawerClose();
       }
@@ -83,7 +83,7 @@ export function EventFormDrawer() {
       });
 
       if (data.updateEvent._id === updateEventFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('Event updated successfully');
         onDrawerClose();
       }

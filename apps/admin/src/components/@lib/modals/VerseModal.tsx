@@ -32,8 +32,8 @@ export function VerseModal() {
         });
 
         if (data?.updateVerse) {
+          await queryClient.invalidateQueries({ queryKey });
           reset();
-          queryClient.invalidateQueries({ queryKey });
         }
       }
     } catch (ex) {

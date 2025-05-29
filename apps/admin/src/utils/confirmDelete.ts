@@ -39,7 +39,7 @@ export const confirmDelete = ({ name, id, deleteMutation, queryKey }: ConfirmDel
         try {
           const data = await deleteMutation({ id });
           if (data[`delete${name}`]) {
-            queryClient.invalidateQueries({ queryKey });
+            await queryClient.invalidateQueries({ queryKey });
             showSuccessToast(`${name} deleted successfully`);
           }
         } catch (ex) {

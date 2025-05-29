@@ -59,7 +59,7 @@ export function EmceeFormDrawer() {
       const data = await createEmceeAsync({ input });
 
       if (data.createEmcee._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('Emcee created successfully');
         onDrawerClose();
       }
@@ -84,7 +84,7 @@ export function EmceeFormDrawer() {
       });
 
       if (data.updateEmcee._id === updateEmceeFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('Emcee updated successfully');
         onDrawerClose();
       }

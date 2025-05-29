@@ -43,7 +43,7 @@ export function LeagueFormDrawer() {
       const data = await createLeagueAsync({ input });
 
       if (data.createLeague._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('League created successfully');
         onDrawerClose();
       }
@@ -67,7 +67,7 @@ export function LeagueFormDrawer() {
       });
 
       if (data.updateLeague._id === updateLeagueFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('League updated successfully');
         onDrawerClose();
       }

@@ -60,7 +60,6 @@ export function Auth() {
   const form = useForm({
     defaultValues: loginUserInput,
     onSubmit: async ({ value }) => {
-      console.log(value, import.meta.env.VITE_API_URL, import.meta.env.VITE_UPLOAD_API_URL);
       try {
         const data = await mutateAsync({
           input: value,
@@ -73,7 +72,6 @@ export function Auth() {
         showSuccessToast('Login Successful');
         navigate('/admin');
       } catch (error) {
-        console.log(error);
         handleGraphQLError(error);
       }
     },

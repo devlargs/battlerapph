@@ -78,7 +78,7 @@ export function UserFormDrawer() {
       const data = await createUserAsync({ input });
 
       if (data.createUser._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('User created successfully');
         onDrawerClose();
       }
@@ -115,7 +115,7 @@ export function UserFormDrawer() {
       });
 
       if (data.updateUser._id === updateUserFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('User updated successfully');
         onDrawerClose();
       }

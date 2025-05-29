@@ -46,7 +46,7 @@ export function LocationFormDrawer() {
       const data = await createLocationAsync({ input });
 
       if (data.createLocation._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('Location created successfully');
         onDrawerClose();
       }
@@ -71,7 +71,7 @@ export function LocationFormDrawer() {
       });
 
       if (data.updateLocation._id === updateLocationFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
+        await queryClient.invalidateQueries({ queryKey });
         showSuccessToast('Location updated successfully');
         onDrawerClose();
       }
