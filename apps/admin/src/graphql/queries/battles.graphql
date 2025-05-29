@@ -1,4 +1,4 @@
-query getBattles($filterInput: FilterInput) {
+query getBattles($filterInput: BattleFilterInput) {
   battles(filters: $filterInput) {
     edges {
       node {
