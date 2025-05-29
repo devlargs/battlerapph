@@ -14,7 +14,6 @@ import {
   ValidationError,
 } from 'src/types/errors';
 
-import { generatePrefixedId } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { FilterInput } from 'src/types';
 import { UploadResult } from 'src/types/upload.type';
@@ -24,7 +23,6 @@ import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
-import { VerseService } from '../verse/verse.service';
 import { BattleType } from './battle.enum';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
@@ -36,7 +34,6 @@ export class BattleService implements IBattleServiceHelpers {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
     private s3Service: S3Service,
-    private verseService: VerseService,
     private battleRecordService: BattleRecordService,
     @Inject(forwardRef(() => EventService))
     private eventService: EventService,
@@ -165,7 +162,6 @@ export class BattleService implements IBattleServiceHelpers {
     this.validateInput(input);
     let uploadResult: UploadResult | null;
 
-    const verse = generatePrefixedId(PREFIXES.verse);
     const session = await this.connection.startSession();
     session.startTransaction();
 
@@ -195,21 +191,9 @@ export class BattleService implements IBattleServiceHelpers {
         ...input,
         ...uploadResult,
         createdBy,
-        verse,
       });
 
       battle.save({ session });
-
-      // Create Verse
-      await this.verseService.create(
-        {
-          _id: verse,
-          verse: null,
-          createdBy,
-          battle: battle._id as string,
-        },
-        session,
-      );
 
       // Create Battle Records
       if (!input.promo && input.winners) {
@@ -269,14 +253,9 @@ export class BattleService implements IBattleServiceHelpers {
     session.startTransaction();
 
     try {
-      const battle = await this.getById(_id, ['image', 'verse'], session);
+      const battle = await this.getById(_id, ['image'], session);
       if (!battle) {
         throw new ValidationError('Battle not found');
-      }
-
-      // Delete associated verse
-      if (battle.verse) {
-        await this.verseService.delete(battle.verse, session);
       }
 
       // Delete associated battle records
@@ -434,16 +413,6 @@ export class BattleService implements IBattleServiceHelpers {
     } finally {
       session.endSession();
     }
-  }
-
-  updateVerse(
-    verse: string,
-    _id: MongooseSchema.Types.ObjectId,
-    session?: ClientSession,
-  ) {
-    return this.battleModel
-      .findOneAndUpdate({ _id }, { verse }, { new: true, session })
-      .exec();
   }
 
   async countDocuments(withImage?: boolean) {

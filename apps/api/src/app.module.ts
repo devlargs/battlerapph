@@ -16,7 +16,6 @@ import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
 import { S3Module } from './modules/s3/s3.module';
 import { UserModule } from './modules/user/user.module';
-import { VerseModule } from './modules/verse/verse.module';
 
 @Module({
   imports: [
@@ -45,7 +44,6 @@ import { VerseModule } from './modules/verse/verse.module';
     S3Module,
     UserModule,
     BattleRecordModule,
-    VerseModule,
   ],
   controllers: [],
   providers: [],

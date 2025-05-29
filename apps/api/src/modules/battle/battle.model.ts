@@ -56,13 +56,6 @@ export class Battle extends BaseSchema {
   @Prop({ type: [{ type: String, ref: 'Emcee' }] })
   winners: Emcee[];
 
-  @Field(() => String, { nullable: true })
-  @Prop({
-    type: String,
-    ref: 'Verse',
-  })
-  verse: string;
-
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 
