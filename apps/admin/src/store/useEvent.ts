@@ -18,7 +18,6 @@ const initialValues: UpdateEventFormInput = {
   _id: '',
   name: '',
   date: '',
-  league: '',
   location: '',
   updatedBy: '',
   imageSource: '',
