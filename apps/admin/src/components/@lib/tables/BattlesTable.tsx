@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Loader } from '@mantine/core';
+import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -96,28 +96,22 @@ export function BattlesTable() {
       render: (row) => (
         <Box style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           {row.emcees.map((emcee: { _id: string; alias: string }) => (
-            <Badge key={emcee._id} size="sm">
-              {emcee.alias}
-            </Badge>
+            <Tooltip
+              key={emcee._id}
+              label={row.winners?.some((winner) => winner._id === emcee._id) ? 'Winner' : 'Loser'}
+              transitionProps={{ transition: 'scale-x', duration: 300 }}
+            >
+              <Badge
+                key={emcee._id}
+                size="sm"
+                color={row.winners?.some((winner) => winner._id === emcee._id) ? 'green' : 'red'}
+              >
+                {emcee.alias}
+              </Badge>
+            </Tooltip>
           ))}
         </Box>
       ),
-    },
-    {
-      title: 'Winner(s)',
-      accessor: 'winners',
-      render: (row) =>
-        row.winners ? (
-          <Box style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            {row.winners.map((winner: { _id: string; alias: string }) => (
-              <Badge key={winner._id} size="sm" color="green">
-                {winner.alias}
-              </Badge>
-            ))}
-          </Box>
-        ) : (
-          'N/A'
-        ),
     },
     {
       title: 'Promo',
