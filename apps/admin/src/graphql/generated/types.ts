@@ -27,6 +27,18 @@ export type AuthResponse = {
   token: Scalars['String']['output'];
 };
 
+export type BaseBattleFilterInput = {
+  _id?: InputMaybe<Scalars['String']['input']>;
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  emcees?: InputMaybe<Array<Scalars['String']['input']>>;
+  event?: InputMaybe<Scalars['String']['input']>;
+  hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  promo?: InputMaybe<Scalars['Boolean']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type Battle = {
   __typename?: 'Battle';
   _id: Scalars['String']['output'];
@@ -57,6 +69,24 @@ export type BattleConnection = {
 export type BattleEdge = {
   __typename?: 'BattleEdge';
   node: Battle;
+};
+
+export type BattleFilterInput = {
+  _id?: InputMaybe<Scalars['String']['input']>;
+  after?: InputMaybe<Scalars['String']['input']>;
+  before?: InputMaybe<Scalars['String']['input']>;
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  emcees?: InputMaybe<Array<Scalars['String']['input']>>;
+  event?: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+  hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
+  last?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  promo?: InputMaybe<Scalars['Boolean']['input']>;
+  queryField?: InputMaybe<Scalars['String']['input']>;
+  searchText?: InputMaybe<Scalars['String']['input']>;
+  slug?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type BattleStats = {
@@ -544,11 +574,11 @@ export type Query = {
 };
 
 export type QueryBattleArgs = {
-  _id: Scalars['String']['input'];
+  filters: BaseBattleFilterInput;
 };
 
 export type QueryBattlesArgs = {
-  filters?: InputMaybe<FilterInput>;
+  filters?: InputMaybe<BattleFilterInput>;
 };
 
 export type QueryDevStatsArgs = {
@@ -945,7 +975,7 @@ export type UpdateVerseMutation = {
 };
 
 export type GetBattlesQueryVariables = Exact<{
-  filterInput?: InputMaybe<FilterInput>;
+  filterInput?: InputMaybe<BattleFilterInput>;
 }>;
 
 export type GetBattlesQuery = {
@@ -1745,7 +1775,7 @@ export const useUpdateVerseMutation = <TError = unknown, TContext = unknown>(
 useUpdateVerseMutation.getKey = () => ['updateVerse'];
 
 export const GetBattlesDocument = `
-    query getBattles($filterInput: FilterInput) {
+    query getBattles($filterInput: BattleFilterInput) {
   battles(filters: $filterInput) {
     edges {
       node {
