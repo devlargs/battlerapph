@@ -14,7 +14,7 @@ export const UserDropdown = () => {
   return (
     <Menu width={200} shadow="md">
       <Menu.Target>
-        <Avatar color="cyan" radius="xl" style={{ cursor: 'pointer' }}>
+        <Avatar data-testid="user-avatar" radius="xl" color="cyan" style={{ cursor: 'pointer' }}>
           {getUserInitials(currentUser?.name || '')}
         </Avatar>
       </Menu.Target>
