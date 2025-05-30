@@ -1,17 +1,19 @@
+import dayjs from 'dayjs';
 import { useState } from 'react';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { Column, PaginatedTable } from '@/components/Table/Table';
+import { DATE_FORMAT } from '@/constants/formats';
 import {
-  DocumentStatus,
   GetAllVersesQuery,
   useGetAllVersesQuery,
-  useUpdateVerseMutation,
+  useUpdateBattleStatusMutation,
+  VerseStatus,
 } from '@/graphql/generated/types';
 import { useVerse } from '@/store/useVerse';
 import { queryClient } from '@/utils/queryClient';
 
-type VerseNode = NonNullable<NonNullable<GetAllVersesQuery['verses']>['edges'][number]['node']>;
+type VerseNode = NonNullable<NonNullable<GetAllVersesQuery['battles']>['edges'][number]['node']>;
 
 export function VersesTable() {
   const [limit, setLimit] = useState(10);
@@ -19,7 +21,7 @@ export function VersesTable() {
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
   const setOpenModal = useVerse((e) => e.setOpenModal);
   const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
-  const { mutateAsync } = useUpdateVerseMutation();
+  const { mutateAsync } = useUpdateBattleStatusMutation();
   const queryKey = useGetAllVersesQuery.getKey();
 
   const paginationParams = beforeCursor
@@ -44,8 +46,8 @@ export function VersesTable() {
     }
   };
 
-  const verses = data?.verses ? data?.verses.edges.map((q) => q.node) : [];
-  const pageInfo = data?.verses.pageInfo;
+  const verses = data?.battles ? data?.battles.edges.map((q) => q.node) : [];
+  const pageInfo = data?.battles.pageInfo;
 
   const handleUpdate = (verse: VerseNode) => {
     setOpenModal(true);
@@ -56,7 +58,7 @@ export function VersesTable() {
   };
 
   const handlePublish = (publish: boolean, id: string) => {
-    const status = !publish ? DocumentStatus.Published : DocumentStatus.InProgress;
+    const status = !publish ? VerseStatus.Published : VerseStatus.InProgress;
 
     // TODO - create a confirm prompt util
     modals.openConfirmModal({
@@ -70,8 +72,8 @@ export function VersesTable() {
       },
       confirmProps: { color: !publish ? 'green' : 'blue' },
       onConfirm: async () => {
-        const data = await mutateAsync({ id, input: { status } });
-        if (data?.updateVerse) {
+        const data = await mutateAsync({ id, status });
+        if (data?.updateBattleStatus) {
           await queryClient.invalidateQueries({ queryKey });
         }
       },
@@ -82,16 +84,16 @@ export function VersesTable() {
     {
       title: 'Battle',
       accessor: 'battle',
-      render: (row) => row.battle.name,
+      render: (row) => row.name,
     },
     {
       title: 'Status',
       accessor: 'status',
       render: (row) => {
         switch (row.status) {
-          case DocumentStatus.Empty:
+          case VerseStatus.Empty:
             return <Badge color="gray">Empty</Badge>;
-          case DocumentStatus.InProgress:
+          case VerseStatus.InProgress:
             return <Badge color="blue">In Progress</Badge>;
           default:
             return <Badge color="green">Published</Badge>;
@@ -99,17 +101,39 @@ export function VersesTable() {
       },
     },
     {
+      title: 'Created By',
+      accessor: 'createdBy',
+      render: (row) => row.createdBy?.emailAddress,
+    },
+    {
+      title: 'Created At',
+      accessor: 'createdAt',
+      render: (row) => dayjs(row.createdAt).format(`${DATE_FORMAT} hh:mm`),
+    },
+    {
+      title: 'Updated By',
+      accessor: 'updatedBy',
+      render: (row) => row.updatedBy?.emailAddress,
+    },
+    {
+      title: 'Updated At',
+      accessor: 'updatedAt',
+      render: (row) => dayjs(row.updatedAt).format(`${DATE_FORMAT} hh:mm`),
+    },
+    {
       title: 'Verse',
       accessor: 'verse',
       render: (row) => {
-        const isPublished = row.status === DocumentStatus.Published;
+        const isPublished = row.status === VerseStatus.Published;
 
         return (
           <Flex gap="md">
-            <Button size="compact-xs" color="yellow" onClick={() => handleUpdate(row)}>
-              Update
-            </Button>
-            {row.status !== DocumentStatus.Empty ? (
+            {row.status !== VerseStatus.Published && (
+              <Button size="compact-xs" color="yellow" onClick={() => handleUpdate(row)}>
+                Update
+              </Button>
+            )}
+            {row.status !== VerseStatus.Empty ? (
               <Button
                 size="compact-xs"
                 color={isPublished ? 'blue' : 'green'}

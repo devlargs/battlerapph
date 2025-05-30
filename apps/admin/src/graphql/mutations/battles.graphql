@@ -13,3 +13,11 @@ mutation updateBattle($id: String!, $input: UpdateBattleInput!) {
     _id
   }
 }
+
+mutation updateBattleStatus($id: String!, $status: VerseStatus!) {
+  updateBattleStatus(id: $id, status: $status)
+}
+
+mutation updateBattleVerse($id: String!, $verse: String!) {
+  updateBattleVerse(id: $id, verse: $verse)
+}

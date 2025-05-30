@@ -1,4 +1,4 @@
-query getBattles($filterInput: BattleFilterInput) {
+query getBattles($filterInput: FilterInput) {
   battles(filters: $filterInput) {
     edges {
       node {
@@ -25,6 +25,37 @@ query getBattles($filterInput: BattleFilterInput) {
           alias
         }
         youtubeVideoUrls
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
+
+query getAllVerses($filterInput: FilterInput) {
+  battles(filters: $filterInput) {
+    edges {
+      node {
+        _id
+        status
+        verse
+        name
+        updatedBy {
+          _id
+          emailAddress
+        }
+        updatedAt
+        createdBy {
+          _id
+          emailAddress
+        }
+        createdAt
       }
     }
     pageInfo {
