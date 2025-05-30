@@ -23,7 +23,7 @@ import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
-import { BattleType } from './battle.enum';
+import { BattleType, VerseStatus } from './battle.enum';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
 import { Battle, BattleDocument } from './battle.model';
@@ -438,5 +438,62 @@ export class BattleService implements IBattleServiceHelpers {
 
   async getBattlesByEvent(event: string) {
     return this.battleModel.find({ event });
+  }
+
+  async updateStatus(id: string, status: VerseStatus, updatedBy: string) {
+    const existing = await this.battleModel.findById(id);
+    if (!existing) {
+      throw new Error('Document not found');
+    }
+
+    const isChanged = existing.status !== status;
+
+    if (isChanged) {
+      try {
+        await this.battleModel.findByIdAndUpdate(
+          id,
+          { status, updatedBy },
+          { new: true },
+        );
+        return true;
+      } catch (error) {
+        throw new ResourceUpdateError(
+          `Failed to update battle status: ${error.message}`,
+        );
+      }
+    } else {
+      return false;
+    }
+  }
+
+  async updateVerse(id: string, verse: string, updatedBy: string) {
+    const existing = await this.battleModel.findById(id);
+    if (!existing) {
+      throw new Error('Document not found');
+    }
+
+    const isChanged = existing.verse !== verse;
+
+    if (isChanged) {
+      try {
+        await this.battleModel.findByIdAndUpdate(
+          id,
+          {
+            verse,
+            updatedBy,
+            status: verse ? VerseStatus.IN_PROGRESS : VerseStatus.EMPTY,
+          },
+          { new: true },
+        );
+
+        return true;
+      } catch (error) {
+        throw new ResourceUpdateError(
+          `Failed to update battle verse: ${error.message}`,
+        );
+      }
+    } else {
+      return false;
+    }
   }
 }

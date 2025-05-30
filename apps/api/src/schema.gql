@@ -335,6 +335,8 @@ type Mutation {
   deleteUser(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
+  updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
+  updateBattleVerse(id: String!, verse: String!): Boolean!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
