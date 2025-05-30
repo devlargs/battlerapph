@@ -18,9 +18,11 @@ type Battle {
   name: String!
   promo: Boolean!
   slug: String
+  status: VerseStatus!
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
+  verse: String
   winners: [Emcee!]
   youtubeVideoUrls: [String!]!
 }
@@ -333,6 +335,8 @@ type Mutation {
   deleteUser(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
+  updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
+  updateBattleVerse(id: String!, verse: String!): Boolean!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
@@ -493,4 +497,11 @@ type UserConnection {
 
 type UserEdge {
   node: User!
+}
+
+"""The status of the battle"""
+enum VerseStatus {
+  EMPTY
+  IN_PROGRESS
+  PUBLISHED
 }

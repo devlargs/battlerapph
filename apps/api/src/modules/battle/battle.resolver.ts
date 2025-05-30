@@ -16,6 +16,7 @@ import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
 import { User } from '../user/user.model';
+import { VerseStatus } from './battle.enum';
 import { CreateBattleInput, UpdateBattleInput } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
@@ -66,6 +67,26 @@ export class BattleResolver {
     @Context() ctx: GraphQLContext,
   ) {
     return this.battleService.update(input, id, ctx.req.user.id);
+  }
+
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Boolean)
+  updateBattleStatus(
+    @Args('id', { type: () => String }) id: string,
+    @Args('status', { type: () => VerseStatus }) status: VerseStatus,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.battleService.updateStatus(id, status, ctx.req.user.id);
+  }
+
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Boolean)
+  updateBattleVerse(
+    @Args('id', { type: () => String }) id: string,
+    @Args('verse', { type: () => String }) verse: string,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.battleService.updateVerse(id, verse, ctx.req.user.id);
   }
 
   @ResolveField(() => User)
