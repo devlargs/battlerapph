@@ -77,6 +77,11 @@ export class EventResolver {
     return this.eventService.update({ ...input, updatedBy }, id);
   }
 
+  @Query(() => Event)
+  getEventBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.eventService.getEventBySlug(slug);
+  }
+
   @ResolveField(() => Location)
   async location(@Parent() event: EventDocument) {
     await event.populate({ path: 'location', model: Location.name });

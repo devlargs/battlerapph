@@ -147,6 +147,10 @@ export class EventService implements IEventServiceHelpers {
     });
   }
 
+  async getEventBySlug(slug: string) {
+    return this.eventModel.findOne({ slug }).exec();
+  }
+
   // CUSTOM QUERIES
   async leagueHasEvent(league: string) {
     const hasEvent = await this.eventModel.countDocuments({ league });
