@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, MultiSelect, Switch, Textarea, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, MultiSelect, Switch, TextInput } from '@mantine/core';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
 import {
@@ -19,6 +19,7 @@ import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { CreatableMultiSelect } from '../select/CreatableMultiSelect/CreatableMultiSelect';
 import { EmceeSelect } from '../select/EmceeSelect/EmceeSelect';
 
 export function BattleFormDrawer() {
@@ -243,16 +244,16 @@ export function BattleFormDrawer() {
           <form.Field
             name="youtubeVideoUrls"
             children={(field) => (
-              <Textarea
+              <CreatableMultiSelect
                 disabled={isSubmitting}
-                required
-                label="YouTube Video URLs"
-                description="Enter one URL per line"
-                id={field.name}
+                label="Youtube Video URLs"
                 name={field.name}
-                value={field.state.value?.join('\n') ?? ''}
+                value={field.state.value ?? []}
                 onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value.split('\n').filter(Boolean))}
+                onChange={(value) => field.handleChange(value)}
+                required={false}
+                error={field.state.meta.errors?.[0]}
+                disableDropdown
               />
             )}
           />
