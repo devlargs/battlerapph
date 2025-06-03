@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
@@ -18,6 +18,8 @@ export function LocationsTable() {
   const setOpenDrawer = useLocation((e) => e.setOpenDrawer);
   const setDrawerType = useLocation((e) => e.setDrawerType);
   const setUpdateLocationFormValues = useLocation((e) => e.setUpdateLocationFormValues);
+  const searchText = useLocation((e) => e.searchValue);
+
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
@@ -26,9 +28,13 @@ export function LocationsTable() {
 
   const paginationParams = beforeCursor
     ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+    : {
+        first: limit,
+        ...(afterCursor ? { after: afterCursor } : {}),
+        ...(searchText ? { queryField: 'name', searchText } : {}),
+      };
 
-  const { data, isLoading } = useGetAllLocationsQuery({
+  const { data, isLoading, isFetching } = useGetAllLocationsQuery({
     filterInput: paginationParams,
   });
 
@@ -162,7 +168,12 @@ export function LocationsTable() {
     },
   ];
 
-  if (isLoading) {
+  useEffect(() => {
+    setAfterCursor(null);
+    setBeforeCursor(null);
+  }, [searchText]);
+
+  if (isLoading || (searchText && isFetching)) {
     return <Loader mt="md" size="sm" />;
   }
 

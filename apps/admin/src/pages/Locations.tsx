@@ -6,6 +6,7 @@ import { useLocation } from '@/store/useLocation';
 export function Locations() {
   const setOpenDrawer = useLocation((e) => e.setOpenDrawer);
   const setDrawerType = useLocation((e) => e.setDrawerType);
+  const setSearchValue = useLocation((e) => e.setSearchValue);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -15,7 +16,12 @@ export function Locations() {
   return (
     <>
       <LocationFormDrawer />
-      <PageHeader onAdd={onAdd} title="Locations" />
+      <PageHeader
+        onAdd={onAdd}
+        title="Locations"
+        onSearch={setSearchValue}
+        searchPlaceholder="Search by name"
+      />
       <LocationsTable />
     </>
   );
