@@ -372,6 +372,7 @@ type Query {
   events(filters: FilterInput): EventConnection!
   getAllEvents: [EventSelect!]!
   getAllLeagues: [LeagueSelect!]!
+  getBattleBySlug(slug: String!): Battle!
   getEmceeBattles(emceeId: String!): [Battle!]!
   getEventBattles(eventId: String!): [Battle!]!
   getEventBySlug(slug: String!): Event!

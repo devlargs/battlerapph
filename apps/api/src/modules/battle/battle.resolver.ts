@@ -119,6 +119,11 @@ export class BattleResolver {
     return battle.event;
   }
 
+  @Query(() => Battle)
+  async getBattleBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.battleService.getBattleBySlug(slug);
+  }
+
   // CUSTOM QUERIES
   @Query(() => [Battle])
   async getEmceeBattles(

@@ -440,6 +440,10 @@ export class BattleService implements IBattleServiceHelpers {
     return this.battleModel.find({ event });
   }
 
+  async getBattleBySlug(slug: string) {
+    return this.battleModel.findOne({ slug });
+  }
+
   async updateStatus(id: string, status: VerseStatus, updatedBy: string) {
     const existing = await this.battleModel.findById(id);
     if (!existing) {
