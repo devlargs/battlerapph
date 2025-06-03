@@ -97,7 +97,12 @@ export function EmceesTable() {
     {
       title: 'Record',
       accessor: 'record',
-      render: (row) => `${row.wins}W / ${row.losses}L`,
+      render: (row) => (
+        <>
+          <span style={{ color: '#2F9E44' }}>{row.wins}W</span> /{' '}
+          <span style={{ color: '#E03131' }}>{row.losses}L</span>
+        </>
+      ),
     },
     {
       title: 'Actions',
