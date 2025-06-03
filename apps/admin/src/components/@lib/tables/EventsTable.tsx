@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
@@ -18,6 +18,8 @@ export function EventsTable() {
   const setOpenDrawer = useEvent((e) => e.setOpenDrawer);
   const setDrawerType = useEvent((e) => e.setDrawerType);
   const setUpdateEventFormValues = useEvent((e) => e.setUpdateEventFormValues);
+  const searchText = useEvent((e) => e.searchValue);
+
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
@@ -26,9 +28,13 @@ export function EventsTable() {
 
   const paginationParams = beforeCursor
     ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+    : {
+        first: limit,
+        ...(afterCursor ? { after: afterCursor } : {}),
+        ...(searchText ? { queryField: 'name', searchText } : {}),
+      };
 
-  const { data, isLoading } = useGetAllEventsQuery({
+  const { data, isLoading, isFetching } = useGetAllEventsQuery({
     filterInput: paginationParams,
   });
 
@@ -105,7 +111,12 @@ export function EventsTable() {
     },
   ];
 
-  if (isLoading) {
+  useEffect(() => {
+    setAfterCursor(null);
+    setBeforeCursor(null);
+  }, [searchText]);
+
+  if (isLoading || (searchText && isFetching)) {
     return <Loader mt="md" size="sm" />;
   }
 

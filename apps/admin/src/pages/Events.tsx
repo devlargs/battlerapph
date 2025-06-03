@@ -6,6 +6,7 @@ import { useEvent } from '@/store/useEvent';
 export function Events() {
   const setOpenDrawer = useEvent((e) => e.setOpenDrawer);
   const setDrawerType = useEvent((e) => e.setDrawerType);
+  const setSearchValue = useEvent((e) => e.setSearchValue);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -15,7 +16,12 @@ export function Events() {
   return (
     <>
       <EventFormDrawer />
-      <PageHeader onAdd={onAdd} title="Events" />
+      <PageHeader
+        onAdd={onAdd}
+        title="Events"
+        onSearch={setSearchValue}
+        searchPlaceholder="Search by name"
+      />
       <EventsTable />
     </>
   );
