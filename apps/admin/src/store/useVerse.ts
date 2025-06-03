@@ -1,7 +1,9 @@
 import { create } from 'zustand';
-import { UpdateVerseInput } from '@/graphql/generated/types';
 
-export type UpdateVerseFormInput = UpdateVerseInput & { _id: string };
+export type UpdateVerseFormInput = {
+  _id: string;
+  verse: string;
+};
 
 type UseVerseStoreProps = {
   openModal: boolean;
@@ -22,8 +24,6 @@ export const useVerse = create<UseVerseStoreProps>((set) => {
     setOpenModal: (open: boolean) => set({ openModal: open }),
     updateVerseFormValues: initialValues,
     setUpdateVerseFormValues: (values: UpdateVerseFormInput) => {
-      const newValues = { ...values };
-      delete newValues?.updatedBy;
       set({ updateVerseFormValues: values });
     },
     resetVerseStore: () => {
