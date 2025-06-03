@@ -108,7 +108,7 @@ export function VersesTable() {
     {
       title: 'Created At',
       accessor: 'createdAt',
-      render: (row) => dayjs(row.createdAt).format(`${DATE_FORMAT} hh:mm`),
+      render: (row) => dayjs(row.createdAt).format(`${DATE_FORMAT} HH:mm`),
     },
     {
       title: 'Updated By',
@@ -118,7 +118,7 @@ export function VersesTable() {
     {
       title: 'Updated At',
       accessor: 'updatedAt',
-      render: (row) => dayjs(row.updatedAt).format(`${DATE_FORMAT} hh:mm`),
+      render: (row) => dayjs(row.updatedAt).format(`${DATE_FORMAT} HH:mm`),
     },
     {
       title: 'Verse',

@@ -12,6 +12,8 @@ type UseEventStoreProps = {
   updateEventFormValues: UpdateEventFormInput;
   setUpdateEventFormValues: (values: UpdateEventFormInput) => void;
   resetEventStore: () => void;
+  searchValue: string;
+  setSearchValue: (value: string) => void;
 };
 
 const initialValues: UpdateEventFormInput = {
@@ -40,7 +42,10 @@ export const useEvent = create<UseEventStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateEventFormValues: { ...initialValues },
+        searchValue: '',
       });
     },
+    searchValue: '',
+    setSearchValue: (value: string) => set({ searchValue: value }),
   };
 });

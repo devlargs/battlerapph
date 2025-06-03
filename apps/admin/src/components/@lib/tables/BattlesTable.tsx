@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
@@ -20,12 +20,22 @@ export function BattlesTable() {
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const searchValue = useBattle((e) => e.searchValue);
 
   const queryKey = useGetBattlesQuery.getKey();
 
   const paginationParams = beforeCursor
     ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+    : {
+        first: limit,
+        ...(afterCursor ? { after: afterCursor } : {}),
+        ...(searchValue
+          ? {
+              queryField: 'name',
+              searchText: searchValue,
+            }
+          : {}),
+      };
 
   const { data, isLoading } = useGetBattlesQuery({
     filterInput: paginationParams,
@@ -146,6 +156,11 @@ export function BattlesTable() {
       ),
     },
   ];
+
+  useEffect(() => {
+    setAfterCursor(null);
+    setBeforeCursor(null);
+  }, [searchValue]);
 
   if (isLoading) {
     return <Loader mt="md" size="sm" />;

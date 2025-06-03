@@ -12,6 +12,8 @@ type UseBattleStoreProps = {
   updateBattleFormValues: UpdateBattleFormInput;
   setUpdateBattleFormValues: (values: UpdateBattleFormInput) => void;
   resetBattleStore: () => void;
+  searchValue: string;
+  setSearchValue: (value: string) => void;
 };
 
 const initialValues: UpdateBattleFormInput = {
@@ -41,7 +43,10 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateBattleFormValues: initialValues,
+        searchValue: '',
       });
     },
+    searchValue: '',
+    setSearchValue: (value: string) => set({ searchValue: value }),
   };
 });

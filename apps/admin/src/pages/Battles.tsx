@@ -6,6 +6,7 @@ import { useBattle } from '@/store/useBattle';
 export function Battles() {
   const setOpenDrawer = useBattle((e) => e.setOpenDrawer);
   const setDrawerType = useBattle((e) => e.setDrawerType);
+  const setSearchValue = useBattle((e) => e.setSearchValue);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -15,7 +16,12 @@ export function Battles() {
   return (
     <>
       <BattleFormDrawer />
-      <PageHeader onAdd={onAdd} title="Battles" />
+      <PageHeader
+        onAdd={onAdd}
+        title="Battles"
+        onSearch={setSearchValue}
+        searchPlaceholder="Search by name"
+      />
       <BattlesTable />
     </>
   );

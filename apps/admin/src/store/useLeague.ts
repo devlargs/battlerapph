@@ -12,6 +12,8 @@ type UseLeagueStoreProps = {
   updateLeagueFormValues: UpdateLeagueFormInput;
   setUpdateLeagueFormValues: (values: UpdateLeagueFormInput) => void;
   resetLeagueStore: () => void;
+  searchValue: string;
+  setSearchValue: (value: string) => void;
 };
 
 const values = {
@@ -39,7 +41,10 @@ export const useLeague = create<UseLeagueStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateLeagueFormValues: values,
+        searchValue: '',
       });
     },
+    searchValue: '',
+    setSearchValue: (value: string) => set({ searchValue: value }),
   };
 });

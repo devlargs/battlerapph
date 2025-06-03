@@ -12,6 +12,8 @@ type UseLocationStoreProps = {
   updateLocationFormValues: UpdateLocationFormInput;
   setUpdateLocationFormValues: (values: UpdateLocationFormInput) => void;
   resetLocationStore: () => void;
+  searchValue: string;
+  setSearchValue: (value: string) => void;
 };
 
 const initialValues = {
@@ -43,7 +45,10 @@ export const useLocation = create<UseLocationStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateLocationFormValues: initialValues,
+        searchValue: '',
       });
     },
+    searchValue: '',
+    setSearchValue: (value: string) => set({ searchValue: value }),
   };
 });
