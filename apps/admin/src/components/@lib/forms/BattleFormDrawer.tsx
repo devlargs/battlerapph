@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, MultiSelect, Switch, TextInput } from '@mantine/core';
+import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
+import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
+import { YOUTUBE_VIDEO_URL_FORMAT } from '@/constants/youtube';
 import {
   BattleType,
   CreateBattleInput,
@@ -244,17 +246,31 @@ export function BattleFormDrawer() {
           <form.Field
             name="youtubeVideoUrls"
             children={(field) => (
-              <CreatableMultiSelect
-                disabled={isSubmitting}
-                label="Youtube Video URLs"
-                name={field.name}
-                value={field.state.value ?? []}
-                onBlur={field.handleBlur}
-                onChange={(value) => field.handleChange(value)}
-                required={false}
-                error={field.state.meta.errors?.[0]}
-                disableDropdown
-              />
+              <>
+                <CreatableMultiSelect
+                  disabled={isSubmitting}
+                  label="Youtube Video URLs"
+                  name={field.name}
+                  value={field.state.value ?? []}
+                  onBlur={field.handleBlur}
+                  onChange={(value) => {
+                    const newValue = value
+                      .map((url) => YOUTUBE_VIDEO_URL_FORMAT + extractYouTubeVideoID(url))
+                      .filter((url) => !url.includes('null'));
+                    field.handleChange(newValue);
+                  }}
+                  required={false}
+                  error={field.state.meta.errors?.[0]}
+                  disableDropdown
+                />
+                {field.state.value.length
+                  ? field.state.value.map((url) => {
+                      const videoId = extractYouTubeVideoID(url);
+                      const thumbnailUrl = getYoutubeThumbnail(videoId!);
+                      return <Image src={thumbnailUrl} key={url} alt={url} />;
+                    })
+                  : null}
+              </>
             )}
           />
 
