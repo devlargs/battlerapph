@@ -16,7 +16,8 @@ export function EmceesTable() {
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
   const setUpdateEmceeFormValues = useEmcee((e) => e.setUpdateEmceeFormValues);
-  const searchValue = useEmcee((e) => e.searchValue);
+  const searchText = useEmcee((e) => e.searchValue);
+
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
@@ -28,12 +29,7 @@ export function EmceesTable() {
     : {
         first: limit,
         ...(afterCursor ? { after: afterCursor } : {}),
-        ...(searchValue
-          ? {
-              queryField: 'alias',
-              searchText: searchValue,
-            }
-          : {}),
+        ...(searchText ? { queryField: 'alias', searchText } : {}),
       };
 
   const { data, isLoading, isFetching } = useGetAllEmceesQuery({
@@ -127,9 +123,9 @@ export function EmceesTable() {
   useEffect(() => {
     setAfterCursor(null);
     setBeforeCursor(null);
-  }, [searchValue]);
+  }, [searchText]);
 
-  if (isLoading || (searchValue && isFetching)) {
+  if (isLoading || (searchText && isFetching)) {
     return <Loader mt="md" size="sm" />;
   }
 

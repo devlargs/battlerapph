@@ -20,7 +20,7 @@ export function BattlesTable() {
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
-  const searchValue = useBattle((e) => e.searchValue);
+  const searchText = useBattle((e) => e.searchValue);
 
   const queryKey = useGetBattlesQuery.getKey();
 
@@ -29,15 +29,10 @@ export function BattlesTable() {
     : {
         first: limit,
         ...(afterCursor ? { after: afterCursor } : {}),
-        ...(searchValue
-          ? {
-              queryField: 'name',
-              searchText: searchValue,
-            }
-          : {}),
+        ...(searchText ? { queryField: 'name', searchText } : {}),
       };
 
-  const { data, isLoading } = useGetBattlesQuery({
+  const { data, isLoading, isFetching } = useGetBattlesQuery({
     filterInput: paginationParams,
   });
 
@@ -160,9 +155,9 @@ export function BattlesTable() {
   useEffect(() => {
     setAfterCursor(null);
     setBeforeCursor(null);
-  }, [searchValue]);
+  }, [searchText]);
 
-  if (isLoading) {
+  if (isLoading || (searchText && isFetching)) {
     return <Loader mt="md" size="sm" />;
   }
 

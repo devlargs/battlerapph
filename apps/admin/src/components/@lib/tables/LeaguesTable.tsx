@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
@@ -19,14 +19,19 @@ export function LeaguesTable() {
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const searchText = useLeague((e) => e.searchValue);
 
   const queryKey = useGetAllLeaguesQuery.getKey();
 
   const paginationParams = beforeCursor
     ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+    : {
+        first: limit,
+        ...(afterCursor ? { after: afterCursor } : {}),
+        ...(searchText ? { queryField: 'name', searchText } : {}),
+      };
 
-  const { data, isLoading } = useGetAllLeaguesQuery({
+  const { data, isLoading, isFetching } = useGetAllLeaguesQuery({
     filterInput: paginationParams,
   });
 
@@ -129,7 +134,12 @@ export function LeaguesTable() {
     },
   ];
 
-  if (isLoading) {
+  useEffect(() => {
+    setAfterCursor(null);
+    setBeforeCursor(null);
+  }, [searchText]);
+
+  if (isLoading || (searchText && isFetching)) {
     return <Loader mt="md" size="sm" />;
   }
 
