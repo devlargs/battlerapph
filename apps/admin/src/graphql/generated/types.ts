@@ -509,8 +509,10 @@ export type Query = {
   events: EventConnection;
   getAllEvents: Array<EventSelect>;
   getAllLeagues: Array<LeagueSelect>;
+  getBattleBySlug: Battle;
   getEmceeBattles: Array<Battle>;
   getEventBattles: Array<Battle>;
+  getEventBySlug: Event;
   league: League;
   leagues: LeagueConnection;
   location: Location;
@@ -564,12 +566,20 @@ export type QueryEventsArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
+export type QueryGetBattleBySlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
 export type QueryGetEmceeBattlesArgs = {
   emceeId: Scalars['String']['input'];
 };
 
 export type QueryGetEventBattlesArgs = {
   eventId: Scalars['String']['input'];
+};
+
+export type QueryGetEventBySlugArgs = {
+  slug: Scalars['String']['input'];
 };
 
 export type QueryLeagueArgs = {
