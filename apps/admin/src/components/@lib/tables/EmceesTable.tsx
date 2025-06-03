@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
@@ -118,6 +118,11 @@ export function EmceesTable() {
       ),
     },
   ];
+
+  useEffect(() => {
+    setAfterCursor(null);
+    setBeforeCursor(null);
+  }, [searchValue]);
 
   if (isLoading || (searchValue && isFetching)) {
     return <Loader mt="md" size="sm" />;
