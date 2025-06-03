@@ -12,6 +12,8 @@ type UseEmceeStoreProps = {
   updateEmceeFormValues: UpdateEmceeFormInput;
   setUpdateEmceeFormValues: (values: UpdateEmceeFormInput) => void;
   resetEmceeStore: () => void;
+  searchValue: string;
+  setSearchValue: (value: string) => void;
 };
 
 const initialValues: UpdateEmceeFormInput = {
@@ -44,8 +46,11 @@ export const useEmcee = create<UseEmceeStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateEmceeFormValues: initialValues,
+        searchValue: '',
       });
     },
     selectedEmceeIds: [],
+    searchValue: '',
+    setSearchValue: (value: string) => set({ searchValue: value }),
   };
 });

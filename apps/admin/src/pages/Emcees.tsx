@@ -6,6 +6,7 @@ import { useEmcee } from '@/store/useEmcee';
 export function Emcees() {
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
+  const setSearchValue = useEmcee((e) => e.setSearchValue);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -15,7 +16,12 @@ export function Emcees() {
   return (
     <>
       <EmceeFormDrawer />
-      <PageHeader onAdd={onAdd} title="Emcees" />
+      <PageHeader
+        onAdd={onAdd}
+        title="Emcees"
+        onSearch={setSearchValue}
+        searchPlaceholder="Search by Alias"
+      />
       <EmceesTable />
     </>
   );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Flex, Loader } from '@mantine/core';
+import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import {
@@ -16,6 +16,7 @@ export function EmceesTable() {
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
   const setUpdateEmceeFormValues = useEmcee((e) => e.setUpdateEmceeFormValues);
+  const searchValue = useEmcee((e) => e.searchValue);
   const [limit, setLimit] = useState(10);
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
@@ -24,9 +25,18 @@ export function EmceesTable() {
 
   const paginationParams = beforeCursor
     ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+    : {
+        first: limit,
+        ...(afterCursor ? { after: afterCursor } : {}),
+        ...(searchValue
+          ? {
+              queryField: 'alias',
+              searchText: searchValue,
+            }
+          : {}),
+      };
 
-  const { data, isLoading } = useGetAllEmceesQuery({
+  const { data, isLoading, isFetching } = useGetAllEmceesQuery({
     filterInput: paginationParams,
   });
 
@@ -87,21 +97,7 @@ export function EmceesTable() {
     {
       title: 'Record',
       accessor: 'record',
-      render: (row) => {
-        return (
-          <Flex align="center" gap="0.5rem">
-            <Badge color="green" radius={0}>
-              {row.wins} W
-            </Badge>
-            <Badge color="red" radius={0}>
-              {row.losses} L
-            </Badge>
-            <Badge color="blue" radius={0}>
-              {row.winRate} WR%
-            </Badge>
-          </Flex>
-        );
-      },
+      render: (row) => `${row.wins}W / ${row.losses}L`,
     },
     {
       title: 'Actions',
@@ -123,7 +119,7 @@ export function EmceesTable() {
     },
   ];
 
-  if (isLoading) {
+  if (isLoading || (searchValue && isFetching)) {
     return <Loader mt="md" size="sm" />;
   }
 
