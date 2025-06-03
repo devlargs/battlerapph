@@ -14,10 +14,10 @@ import {
   ValidationError,
 } from 'src/types/errors';
 
+import { getYoutubeThumbnail } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { FilterInput } from 'src/types';
 import { UploadResult } from 'src/types/upload.type';
-import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
 import { paginateList } from 'src/utils/paginateList';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
