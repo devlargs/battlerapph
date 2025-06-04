@@ -75,6 +75,11 @@ export class EmceeResolver {
     return this.emceeService.update({ ...input, updatedBy }, id);
   }
 
+  @Query(() => Emcee)
+  getEmceeBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.emceeService.getBySlug(slug);
+  }
+
   @ResolveField(() => User)
   async createdBy(@Parent() emcee: EmceeDocument) {
     await emcee.populate({ path: 'createdBy', model: User.name });

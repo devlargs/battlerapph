@@ -109,4 +109,8 @@ export class EmceeService {
       ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
     });
   }
+
+  async getBySlug(slug: string) {
+    return this.emceeModel.findOne({ slug });
+  }
 }

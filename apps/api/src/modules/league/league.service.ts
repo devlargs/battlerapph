@@ -153,4 +153,8 @@ export class LeagueService implements ILeagueServiceHelpers {
       ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
     });
   }
+
+  async getBySlug(slug: string) {
+    return this.leagueModel.findOne({ slug });
+  }
 }

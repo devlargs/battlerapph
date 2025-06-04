@@ -84,4 +84,9 @@ export class LeagueResolver {
     const leagues = this.leagueService.getAllLeagues();
     return leagues;
   }
+
+  @Query(() => League)
+  getLeagueBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.leagueService.getBySlug(slug);
+  }
 }
