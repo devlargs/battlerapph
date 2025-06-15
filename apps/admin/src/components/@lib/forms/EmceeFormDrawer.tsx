@@ -20,14 +20,25 @@ export function EmceeFormDrawer() {
   const { mutateAsync: createEmceeAsync, isPending: createEmceeLoading } = useCreateEmceeMutation();
   const { mutateAsync: updateEmceeAsync, isPending: updateEmceeLoading } = useUpdateEmceeMutation();
 
-  const queryKey = useGetEmceesQuery.getKey();
   const opened = useEmcee((e) => e.openDrawer);
   const drawerType = useEmcee((e) => e.drawerType);
   const reset = useEmcee((e) => e.resetEmceeStore);
   const updateEmceeFormValues = useEmcee((e) => e.updateEmceeFormValues);
+  const setPage = useEmcee((e) => e.setPage);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Emcee`;
   const isSubmitting = createEmceeLoading || updateEmceeLoading;
+
+  const invalidateEmceeQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetEmceesQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -55,17 +66,19 @@ export function EmceeFormDrawer() {
   };
 
   const createEmcee = async (input: CreateEmceeInput) => {
-    try {
-      const data = await createEmceeAsync({ input });
-
-      if (data.createEmcee._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Emcee created successfully');
-        onDrawerClose();
+    await createEmceeAsync(
+      { input },
+      {
+        onSuccess: () => {
+          invalidateEmceeQuery();
+          showSuccessToast('Emcee created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => {
+          handleGraphQLError(error);
+        },
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateEmcee = async (input: UpdateEmceeInput) => {
@@ -84,7 +97,7 @@ export function EmceeFormDrawer() {
       });
 
       if (data.updateEmcee._id === updateEmceeFormValues._id) {
-        await queryClient.invalidateQueries({ queryKey });
+        invalidateEmceeQuery();
         showSuccessToast('Emcee updated successfully');
         onDrawerClose();
       }

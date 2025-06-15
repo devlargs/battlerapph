@@ -1,5 +1,6 @@
 import { FC, useEffect } from 'react';
-import { Button, Flex, Input, Select, Title } from '@mantine/core';
+import { FaFilterCircleXmark } from 'react-icons/fa6';
+import { Button, Flex, Input, Select, Title, Tooltip, UnstyledButton } from '@mantine/core';
 import { useDebouncedState } from '@mantine/hooks';
 
 interface BasePageHeaderProps {
@@ -15,11 +16,21 @@ type RowsPerPageConfig =
       rowsPerPage: number;
     }
   | {
-      onRowsPerPageChange?: undefined;
-      rowsPerPage?: undefined;
+      onRowsPerPageChange?: never;
+      rowsPerPage?: never;
     };
 
-type PageHeaderProps = BasePageHeaderProps & RowsPerPageConfig;
+type ShowFilterConfig =
+  | {
+      clearFilters: () => void;
+      hasFilters: boolean;
+    }
+  | {
+      clearFilters?: never;
+      hasFilters?: never;
+    };
+
+type PageHeaderProps = BasePageHeaderProps & RowsPerPageConfig & ShowFilterConfig;
 
 export const PageHeader: FC<PageHeaderProps> = ({
   title,
@@ -28,6 +39,8 @@ export const PageHeader: FC<PageHeaderProps> = ({
   searchPlaceholder,
   onRowsPerPageChange,
   rowsPerPage,
+  clearFilters,
+  hasFilters,
 }) => {
   const [searchText, setSearchText] = useDebouncedState('', 500);
 
@@ -40,6 +53,14 @@ export const PageHeader: FC<PageHeaderProps> = ({
       <Title order={3}>{title}</Title>
 
       <Flex gap="md">
+        {hasFilters && (
+          <Tooltip label="Clear Filters" withArrow>
+            <UnstyledButton onClick={clearFilters}>
+              <FaFilterCircleXmark />
+            </UnstyledButton>
+          </Tooltip>
+        )}
+
         {onRowsPerPageChange && (
           <Select
             data={['5', '10', '25', '50', '100']}

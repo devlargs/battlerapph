@@ -4,6 +4,8 @@ import { UpdateEmceeInput } from '@/graphql/generated/types';
 type DrawerType = 'create' | 'update';
 export type UpdateEmceeFormInput = UpdateEmceeInput & { _id: string };
 
+export type EmceeSortBy = 'createdAt' | 'alias' | 'firstName' | 'lastName';
+
 type UseEmceeStoreProps = {
   openDrawer: boolean;
   setOpenDrawer: (open: boolean) => void;
@@ -14,8 +16,14 @@ type UseEmceeStoreProps = {
   resetEmceeStore: () => void;
   searchValue: string;
   setSearchValue: (value: string) => void;
-  rowsPerPage: number;
-  setRowsPerPage: (value: number) => void;
+  limit: number;
+  setLimit: (value: number) => void;
+  page: number;
+  setPage: (page: number) => void;
+  sortBy?: EmceeSortBy;
+  setSortBy: (value?: EmceeSortBy) => void;
+  sortOrder?: 'asc' | 'desc';
+  setSortOrder: (value?: 'asc' | 'desc') => void;
 };
 
 const initialValues: UpdateEmceeFormInput = {
@@ -49,13 +57,18 @@ export const useEmcee = create<UseEmceeStoreProps>((set) => {
         drawerType: 'create',
         updateEmceeFormValues: initialValues,
         searchValue: '',
-        rowsPerPage: 10,
       });
     },
     selectedEmceeIds: [],
     searchValue: '',
     setSearchValue: (value: string) => set({ searchValue: value }),
-    rowsPerPage: 10,
-    setRowsPerPage: (value: number) => set({ rowsPerPage: value }),
+    limit: 10,
+    setLimit: (limit: number) => set({ limit }),
+    page: 1,
+    setPage: (page: number) => set({ page }),
+    sortBy: undefined,
+    setSortBy: (sortBy?: EmceeSortBy) => set({ sortBy }),
+    sortOrder: undefined,
+    setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
   };
 });

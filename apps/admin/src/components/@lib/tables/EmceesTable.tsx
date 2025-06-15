@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Badge, Box, Button, Flex, Group, Loader, Pagination } from '@mantine/core';
+import { useEffect, useMemo } from 'react';
+import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
+import PaginationControls from '@/components/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
   GetEmceesQuery,
   useDeleteEmceeMutation,
   useGetEmceesQuery,
 } from '@/graphql/generated/types';
-import { UpdateEmceeFormInput, useEmcee } from '@/store/useEmcee';
+import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '@/store/useEmcee';
 import { confirmDelete } from '@/utils/confirmDelete';
 
 type EmceeNode = NonNullable<NonNullable<GetEmceesQuery['emcees']>['edges'][number]['node']>;
@@ -17,21 +18,31 @@ export function EmceesTable() {
   const setDrawerType = useEmcee((e) => e.setDrawerType);
   const setUpdateEmceeFormValues = useEmcee((e) => e.setUpdateEmceeFormValues);
   const searchText = useEmcee((e) => e.searchValue);
-  const limit = useEmcee((e) => e.rowsPerPage);
-  const [page, setPage] = useState(1);
+  const limit = useEmcee((e) => e.limit);
+  const page = useEmcee((e) => e.page);
+  const setPage = useEmcee((e) => e.setPage);
+
+  const sortBy = useEmcee((e) => e.sortBy);
+  const sortOrder = useEmcee((e) => e.sortOrder);
+  const setSortBy = useEmcee((e) => e.setSortBy);
+  const setSortOrder = useEmcee((e) => e.setSortOrder);
 
   const queryKey = useGetEmceesQuery.getKey();
 
+  const filters = {
+    limit,
+    page,
+    ...(searchText && {
+      alias: {
+        contains: searchText,
+      },
+    }),
+    sortBy,
+    sortOrder,
+  };
+
   const { data, isLoading, isFetching } = useGetEmceesQuery({
-    filters: {
-      limit,
-      page,
-      ...(searchText && {
-        alias: {
-          contains: searchText,
-        },
-      }),
-    },
+    filters,
   });
 
   const { mutateAsync: deleteMutation } = useDeleteEmceeMutation();
@@ -46,9 +57,9 @@ export function EmceesTable() {
   };
 
   const columns: Column<EmceeNode>[] = [
-    { title: 'Alias', accessor: 'alias' },
-    { title: 'First Name', accessor: 'firstName' },
-    { title: 'Last Name', accessor: 'lastName' },
+    { title: 'Alias', accessor: 'alias', sortable: true },
+    { title: 'First Name', accessor: 'firstName', sortable: true },
+    { title: 'Last Name', accessor: 'lastName', sortable: true },
     {
       title: 'Accolades',
       accessor: 'accolades',
@@ -106,6 +117,8 @@ export function EmceesTable() {
 
   useEffect(() => setPage(1), [searchText]);
 
+  const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
+
   return (
     <>
       {isLoading || (searchText && isFetching) ? (
@@ -118,20 +131,17 @@ export function EmceesTable() {
           isLoading={isLoading}
           limit={limit}
           emptyMessage="No emcees found."
+          sortKey={sortBy}
+          sortDirection={sortOrder}
+          onSort={(key) => {
+            setPage(1);
+            setSortBy(key as EmceeSortBy);
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+          }}
         />
       )}
 
-      <Flex justify="center" mt="md">
-        <Pagination.Root total={pageInfo?.totalPages || 0} value={page} onChange={setPage}>
-          <Group gap={5} justify="center">
-            <Pagination.First />
-            <Pagination.Previous />
-            <Pagination.Items />
-            <Pagination.Next />
-            <Pagination.Last />
-          </Group>
-        </Pagination.Root>
-      </Flex>
+      <PaginationControls total={totalPages} value={page} onChange={setPage} />
     </>
   );
 }

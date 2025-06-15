@@ -209,6 +209,8 @@ export type EmceeFilterInput = {
   alias?: InputMaybe<StringFilterInput>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type EmceeLeagueStats = {
