@@ -78,13 +78,12 @@ export class EmceeService {
   }
 
   async list(filters: EmceeFilterInput): Promise<EmceeConnection> {
-    const query = buildStringFieldQuery(filters);
-
-    const page = filters.page || 1;
-    const limit = filters.limit || 10;
+    const query = filters ? buildStringFieldQuery(filters) : {};
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 10;
     const skip = (page - 1) * limit;
 
-    const sort: Record<string, 1 | -1> = filters.sortBy
+    const sort: Record<string, 1 | -1> = filters?.sortBy
       ? {
           [filters.sortBy]: filters.sortOrder
             ? filters.sortOrder === 'asc'

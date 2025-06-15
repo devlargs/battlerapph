@@ -10,11 +10,15 @@ import {
 } from '@nestjs/graphql';
 
 import { UseGuards } from '@nestjs/common';
-import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { User } from '../user/user.model';
-import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
+import {
+  CreateLeagueInput,
+  LeagueFilterInput,
+  UpdateLeagueInput,
+} from './league.input';
 import { League, LeagueDocument, LeagueSelect } from './league.model';
 import { LeagueService } from './league.service';
 
@@ -34,7 +38,7 @@ export class LeagueResolver {
   }
 
   @Query(() => LeagueConnection)
-  leagues(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  leagues(@Args('filters', { nullable: true }) filters?: LeagueFilterInput) {
     return this.leagueService.list(filters);
   }
 

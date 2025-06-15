@@ -276,6 +276,14 @@ type LeagueEdge {
   node: League!
 }
 
+input LeagueFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
 type LeagueSelect {
   _id: String!
   name: String!
@@ -388,7 +396,7 @@ type Query {
   getEventBySlug(slug: String!): Event!
   getLeagueBySlug(slug: String!): League!
   league(_id: String!): League!
-  leagues(filters: FilterInput): LeagueConnection!
+  leagues(filters: LeagueFilterInput): LeagueConnection!
   location(_id: String!): Location!
   locationBySlug(slug: String!): Location!
   locations(filters: FilterInput): LocationConnection!

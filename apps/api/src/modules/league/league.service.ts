@@ -2,7 +2,6 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { FilterInput } from 'src/types';
 import {
   ForbiddenError,
   ResourceDeletionError,
@@ -11,8 +10,8 @@ import {
   ResourceUpdateError,
 } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
+import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import { paginateList } from 'src/utils/paginateList';
 import {
   validateFacebookUrl,
   validateInstagramUrl,
@@ -21,7 +20,11 @@ import {
 } from 'src/validators';
 import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
-import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
+import {
+  CreateLeagueInput,
+  LeagueFilterInput,
+  UpdateLeagueInput,
+} from './league.input';
 import { ILeagueServiceHelpers } from './league.interface';
 import { League, LeagueDocument } from './league.model';
 import { LeagueConnection } from './league.resolver';
@@ -111,8 +114,46 @@ export class LeagueService implements ILeagueServiceHelpers {
     }
   }
 
-  list(filters: FilterInput): Promise<LeagueConnection> {
-    return paginateList(filters, this.leagueModel);
+  async list(filters: LeagueFilterInput): Promise<LeagueConnection> {
+    const query = filters ? buildStringFieldQuery(filters) : {};
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const sort: Record<string, 1 | -1> = filters?.sortBy
+      ? {
+          [filters.sortBy]: filters.sortOrder
+            ? filters.sortOrder === 'asc'
+              ? 1
+              : -1
+            : 1,
+        }
+      : query.name
+        ? { name: 1 }
+        : { createdAt: -1 };
+
+    const leagues = await this.leagueModel
+      .find(query)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .collation({ locale: 'en', strength: 2 })
+      .exec();
+
+    const totalCount = await this.leagueModel.countDocuments(query);
+    const totalPages = Math.ceil(totalCount / limit);
+
+    const edges = leagues.map((node) => ({ node }));
+
+    const pageInfo = {
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+      totalPages,
+      totalCount,
+      currentPage: page,
+    };
+
+    return { edges, pageInfo };
   }
 
   async update(input: UpdateLeagueInput, _id: string) {
