@@ -1,29 +1,17 @@
 import { create } from 'zustand';
 import { UpdateEmceeInput } from '@/graphql/generated/types';
+import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-type DrawerType = 'create' | 'update';
 export type UpdateEmceeFormInput = UpdateEmceeInput & { _id: string };
-
 export type EmceeSortBy = 'createdAt' | 'alias' | 'firstName' | 'lastName';
 
-type UseEmceeStoreProps = {
-  openDrawer: boolean;
-  setOpenDrawer: (open: boolean) => void;
-  drawerType: string;
-  setDrawerType: (type: DrawerType) => void;
+type UseEmceeStoreProps = CommonPaginationStoreProps & {
+  // emcee specific
   updateEmceeFormValues: UpdateEmceeFormInput;
   setUpdateEmceeFormValues: (values: UpdateEmceeFormInput) => void;
   resetEmceeStore: () => void;
-  searchValue: string;
-  setSearchValue: (value: string) => void;
-  limit: number;
-  setLimit: (value: number) => void;
-  page: number;
-  setPage: (page: number) => void;
   sortBy?: EmceeSortBy;
   setSortBy: (value?: EmceeSortBy) => void;
-  sortOrder?: 'asc' | 'desc';
-  setSortOrder: (value?: 'asc' | 'desc') => void;
 };
 
 const initialValues: UpdateEmceeFormInput = {
