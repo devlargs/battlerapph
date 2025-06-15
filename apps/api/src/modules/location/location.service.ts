@@ -3,7 +3,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
-import { FilterInput } from 'src/types';
 import {
   ForbiddenError,
   ResourceInUseError,
@@ -11,11 +10,15 @@ import {
   ResourceUpdateError,
 } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
+import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import { paginateList } from 'src/utils/paginateList';
 import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
-import { CreateLocationInput, UpdateLocationInput } from './location.input';
+import {
+  CreateLocationInput,
+  LocationFilterInput,
+  UpdateLocationInput,
+} from './location.input';
 import { Location, LocationDocument } from './location.model';
 import { LocationConnection } from './location.resolver';
 
@@ -93,8 +96,46 @@ export class LocationService {
     return Boolean(data.deletedCount);
   }
 
-  list(filters: FilterInput): Promise<LocationConnection> {
-    return paginateList(filters, this.locationModel);
+  async list(filters: LocationFilterInput): Promise<LocationConnection> {
+    const query = filters ? buildStringFieldQuery(filters) : {};
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const sort: Record<string, 1 | -1> = filters?.sortBy
+      ? {
+          [filters.sortBy]: filters.sortOrder
+            ? filters.sortOrder === 'asc'
+              ? 1
+              : -1
+            : 1,
+        }
+      : query.name
+        ? { name: 1 }
+        : { createdAt: -1 };
+
+    const locations = await this.locationModel
+      .find(query)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .collation({ locale: 'en', strength: 2 })
+      .exec();
+
+    const totalCount = await this.locationModel.countDocuments(query);
+    const totalPages = Math.ceil(totalCount / limit);
+
+    const edges = locations.map((node) => ({ node }));
+
+    const pageInfo = {
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+      totalPages,
+      totalCount,
+      currentPage: page,
+    };
+
+    return { edges, pageInfo };
   }
 
   async update(input: UpdateLocationInput, _id: string) {

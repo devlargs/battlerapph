@@ -331,6 +331,14 @@ type LocationEdge {
   node: Location!
 }
 
+input LocationFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
 input LoginUserInput {
   emailAddress: String!
   password: String!
@@ -399,7 +407,7 @@ type Query {
   leagues(filters: LeagueFilterInput): LeagueConnection!
   location(_id: String!): Location!
   locationBySlug(slug: String!): Location!
-  locations(filters: FilterInput): LocationConnection!
+  locations(filters: LocationFilterInput): LocationConnection!
   provinces: [Province!]!
   regions: [Region!]!
   user(_id: String!): User!
