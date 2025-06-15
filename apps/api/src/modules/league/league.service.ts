@@ -10,8 +10,8 @@ import {
   ResourceUpdateError,
 } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
-import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import {
   validateFacebookUrl,
   validateInstagramUrl,
@@ -115,45 +115,7 @@ export class LeagueService implements ILeagueServiceHelpers {
   }
 
   async list(filters: LeagueFilterInput): Promise<LeagueConnection> {
-    const query = filters ? buildStringFieldQuery(filters) : {};
-    const page = filters?.page || 1;
-    const limit = filters?.limit || 10;
-    const skip = (page - 1) * limit;
-
-    const sort: Record<string, 1 | -1> = filters?.sortBy
-      ? {
-          [filters.sortBy]: filters.sortOrder
-            ? filters.sortOrder === 'asc'
-              ? 1
-              : -1
-            : 1,
-        }
-      : query.name
-        ? { name: 1 }
-        : { createdAt: -1 };
-
-    const leagues = await this.leagueModel
-      .find(query)
-      .sort(sort)
-      .skip(skip)
-      .limit(limit)
-      .collation({ locale: 'en', strength: 2 })
-      .exec();
-
-    const totalCount = await this.leagueModel.countDocuments(query);
-    const totalPages = Math.ceil(totalCount / limit);
-
-    const edges = leagues.map((node) => ({ node }));
-
-    const pageInfo = {
-      hasNextPage: page < totalPages,
-      hasPreviousPage: page > 1,
-      totalPages,
-      totalCount,
-      currentPage: page,
-    };
-
-    return { edges, pageInfo };
+    return paginateWithFilters(this.leagueModel, filters);
   }
 
   async update(input: UpdateLeagueInput, _id: string) {

@@ -5,8 +5,8 @@ import { Model, Schema as MongooseSchema } from 'mongoose';
 import { ForbiddenError } from '@nestjs/apollo';
 import { ResourceInUseError, ResourceNotFoundError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
-import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { BattleService } from '../battle/battle.service';
 import { S3Service } from '../s3/s3.service';
 import {
@@ -78,45 +78,7 @@ export class EmceeService {
   }
 
   async list(filters: EmceeFilterInput): Promise<EmceeConnection> {
-    const query = filters ? buildStringFieldQuery(filters) : {};
-    const page = filters?.page || 1;
-    const limit = filters?.limit || 10;
-    const skip = (page - 1) * limit;
-
-    const sort: Record<string, 1 | -1> = filters?.sortBy
-      ? {
-          [filters.sortBy]: filters.sortOrder
-            ? filters.sortOrder === 'asc'
-              ? 1
-              : -1
-            : 1,
-        }
-      : query.alias
-        ? { alias: 1 }
-        : { createdAt: -1 };
-
-    const emcees = await this.emceeModel
-      .find(query)
-      .sort(sort)
-      .skip(skip)
-      .limit(limit)
-      .collation({ locale: 'en', strength: 2 })
-      .exec();
-
-    const totalCount = await this.emceeModel.countDocuments(query);
-    const totalPages = Math.ceil(totalCount / limit);
-
-    const edges = emcees.map((node) => ({ node }));
-
-    const pageInfo = {
-      hasNextPage: page < totalPages,
-      hasPreviousPage: page > 1,
-      totalPages,
-      totalCount,
-      currentPage: page,
-    };
-
-    return { edges, pageInfo };
+    return paginateWithFilters(this.emceeModel, filters);
   }
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {

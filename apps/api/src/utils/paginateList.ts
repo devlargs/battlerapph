@@ -2,6 +2,8 @@ import { Model } from 'mongoose';
 import { FilterInput } from 'src/types';
 import { ValidationError } from 'src/types/errors';
 
+// @deprecated
+// Legacy function that supports cursor based pagination
 export const paginateList = async <T>(
   filters: FilterInput,
   model: Model<T>,
