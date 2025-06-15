@@ -6,7 +6,7 @@ import {
   CreateEmceeInput,
   UpdateEmceeInput,
   useCreateEmceeMutation,
-  useGetAllEmceesQuery,
+  useGetEmceesQuery,
   useUpdateEmceeMutation,
 } from '@/graphql/generated/types';
 import { useEmcee } from '@/store/useEmcee';
@@ -20,7 +20,7 @@ export function EmceeFormDrawer() {
   const { mutateAsync: createEmceeAsync, isPending: createEmceeLoading } = useCreateEmceeMutation();
   const { mutateAsync: updateEmceeAsync, isPending: updateEmceeLoading } = useUpdateEmceeMutation();
 
-  const queryKey = useGetAllEmceesQuery.getKey();
+  const queryKey = useGetEmceesQuery.getKey();
   const opened = useEmcee((e) => e.openDrawer);
   const drawerType = useEmcee((e) => e.drawerType);
   const reset = useEmcee((e) => e.resetEmceeStore);

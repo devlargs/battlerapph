@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { MultiSelect } from '@mantine/core';
-import { useGetAllEmceesQuery } from '@/graphql/generated/types';
+import { useGetEmceesQuery } from '@/graphql/generated/types';
 import { CustomSelectProps } from '@/types/select';
 
 interface EmceeSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'> {
@@ -17,7 +17,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
   onBlur,
   disabled,
 }) => {
-  const { data } = useGetAllEmceesQuery();
+  const { data } = useGetEmceesQuery();
 
   const emcees = data?.emcees.edges.map((edge) => edge.node);
 

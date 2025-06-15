@@ -205,6 +205,12 @@ export type EmceeEdge = {
   node: Emcee;
 };
 
+export type EmceeFilterInput = {
+  alias?: InputMaybe<StringFilterInput>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+};
+
 export type EmceeLeagueStats = {
   __typename?: 'EmceeLeagueStats';
   byType: TypeStats;
@@ -480,6 +486,7 @@ export type MutationUpdateUserArgs = {
 
 export type PageInfo = {
   __typename?: 'PageInfo';
+  currentPage?: Maybe<Scalars['Int']['output']>;
   endCursor?: Maybe<Scalars['String']['output']>;
   hasNextPage: Scalars['Boolean']['output'];
   hasPreviousPage: Scalars['Boolean']['output'];
@@ -511,8 +518,10 @@ export type Query = {
   getAllLeagues: Array<LeagueSelect>;
   getBattleBySlug: Battle;
   getEmceeBattles: Array<Battle>;
+  getEmceeBySlug: Emcee;
   getEventBattles: Array<Battle>;
   getEventBySlug: Event;
+  getLeagueBySlug: League;
   league: League;
   leagues: LeagueConnection;
   location: Location;
@@ -555,7 +564,7 @@ export type QueryEmceeTypeStatsArgs = {
 };
 
 export type QueryEmceesArgs = {
-  filters?: InputMaybe<FilterInput>;
+  filters?: InputMaybe<EmceeFilterInput>;
 };
 
 export type QueryEventArgs = {
@@ -574,11 +583,19 @@ export type QueryGetEmceeBattlesArgs = {
   emceeId: Scalars['String']['input'];
 };
 
+export type QueryGetEmceeBySlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
 export type QueryGetEventBattlesArgs = {
   eventId: Scalars['String']['input'];
 };
 
 export type QueryGetEventBySlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
+export type QueryGetLeagueBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
@@ -615,6 +632,14 @@ export type Region = {
   id: Scalars['String']['output'];
   label: Scalars['String']['output'];
   name: Scalars['String']['output'];
+};
+
+export type StringFilterInput = {
+  contains: Scalars['String']['input'];
+  endsWith?: InputMaybe<Scalars['String']['input']>;
+  equals?: InputMaybe<Scalars['String']['input']>;
+  notContains?: InputMaybe<Scalars['String']['input']>;
+  startsWith?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type TypeStats = {
@@ -1017,11 +1042,11 @@ export type GetDevStatsQuery = {
   };
 };
 
-export type GetAllEmceesQueryVariables = Exact<{
-  filterInput?: InputMaybe<FilterInput>;
+export type GetEmceesQueryVariables = Exact<{
+  filters?: InputMaybe<EmceeFilterInput>;
 }>;
 
-export type GetAllEmceesQuery = {
+export type GetEmceesQuery = {
   __typename?: 'Query';
   emcees: {
     __typename?: 'EmceeConnection';
@@ -1042,16 +1067,16 @@ export type GetAllEmceesQuery = {
         wins: number;
         losses: number;
         winRate: number;
+        createdAt: any;
       };
     }>;
     pageInfo: {
       __typename?: 'PageInfo';
-      endCursor?: string | null;
-      startCursor?: string | null;
+      totalCount?: number | null;
+      totalPages?: number | null;
       hasNextPage: boolean;
       hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
+      currentPage?: number | null;
     };
   };
 };
@@ -1931,9 +1956,9 @@ export const useGetDevStatsQuery = <TData = GetDevStatsQuery, TError = unknown>(
 useGetDevStatsQuery.getKey = (variables?: GetDevStatsQueryVariables) =>
   variables === undefined ? ['getDevStats'] : ['getDevStats', variables];
 
-export const GetAllEmceesDocument = `
-    query getAllEmcees($filterInput: FilterInput) {
-  emcees(filters: $filterInput) {
+export const GetEmceesDocument = `
+    query getEmcees($filters: EmceeFilterInput) {
+  emcees(filters: $filters) {
     edges {
       node {
         _id
@@ -1949,38 +1974,35 @@ export const GetAllEmceesDocument = `
         wins
         losses
         winRate
+        createdAt
       }
     }
     pageInfo {
-      endCursor
-      startCursor
+      totalCount
+      totalPages
       hasNextPage
       hasPreviousPage
-      totalPages
-      totalCount
+      currentPage
     }
   }
 }
     `;
 
-export const useGetAllEmceesQuery = <TData = GetAllEmceesQuery, TError = unknown>(
-  variables?: GetAllEmceesQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllEmceesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllEmceesQuery, TError, TData>['queryKey'];
+export const useGetEmceesQuery = <TData = GetEmceesQuery, TError = unknown>(
+  variables?: GetEmceesQueryVariables,
+  options?: Omit<UseQueryOptions<GetEmceesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetEmceesQuery, TError, TData>['queryKey'];
   }
 ) => {
-  return useQuery<GetAllEmceesQuery, TError, TData>({
-    queryKey: variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables],
-    queryFn: fetchGraphQL<GetAllEmceesQuery, GetAllEmceesQueryVariables>(
-      GetAllEmceesDocument,
-      variables
-    ),
+  return useQuery<GetEmceesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getEmcees'] : ['getEmcees', variables],
+    queryFn: fetchGraphQL<GetEmceesQuery, GetEmceesQueryVariables>(GetEmceesDocument, variables),
     ...options,
   });
 };
 
-useGetAllEmceesQuery.getKey = (variables?: GetAllEmceesQueryVariables) =>
-  variables === undefined ? ['getAllEmcees'] : ['getAllEmcees', variables];
+useGetEmceesQuery.getKey = (variables?: GetEmceesQueryVariables) =>
+  variables === undefined ? ['getEmcees'] : ['getEmcees', variables];
 
 export const GetAllEventsDocument = `
     query getAllEvents($filterInput: FilterInput) {

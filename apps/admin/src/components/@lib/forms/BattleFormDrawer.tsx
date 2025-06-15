@@ -8,11 +8,11 @@ import { YOUTUBE_VIDEO_URL_FORMAT } from '@/constants/youtube';
 import {
   BattleType,
   CreateBattleInput,
-  GetAllEmceesQuery,
+  GetEmceesQuery,
   UpdateBattleInput,
   useCreateBattleMutation,
-  useGetAllEmceesQuery,
   useGetBattlesQuery,
+  useGetEmceesQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
 import { useBattle } from '@/store/useBattle';
@@ -31,7 +31,7 @@ export function BattleFormDrawer() {
     useUpdateBattleMutation();
 
   const queryKey = useGetBattlesQuery.getKey();
-  const emceesQueryKey = useGetAllEmceesQuery.getKey();
+  const emceesQueryKey = useGetEmceesQuery.getKey();
   const opened = useBattle((e) => e.openDrawer);
   const drawerType = useBattle((e) => e.drawerType);
   const reset = useBattle((e) => e.resetBattleStore);
@@ -39,7 +39,7 @@ export function BattleFormDrawer() {
 
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
 
-  const cachedData = queryClient.getQueryData<GetAllEmceesQuery>(emceesQueryKey);
+  const cachedData = queryClient.getQueryData<GetEmceesQuery>(emceesQueryKey);
   const emceesData = cachedData?.emcees?.edges?.map((edge) => edge.node).flat() ?? [];
 
   const selectedEmcees = emceesData.filter((emcee: { _id: string; alias: string }) =>
