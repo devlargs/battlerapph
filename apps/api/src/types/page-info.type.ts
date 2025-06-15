@@ -19,4 +19,7 @@ export class PageInfo {
 
   @Field({ nullable: true })
   totalCount?: number;
+
+  @Field({ nullable: true })
+  currentPage?: number;
 }

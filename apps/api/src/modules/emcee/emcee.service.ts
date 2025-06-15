@@ -3,14 +3,17 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
 import { ForbiddenError } from '@nestjs/apollo';
-import { FilterInput } from 'src/types';
 import { ResourceInUseError, ResourceNotFoundError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
+import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import { paginateList } from 'src/utils/paginateList';
 import { BattleService } from '../battle/battle.service';
 import { S3Service } from '../s3/s3.service';
-import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
+import {
+  CreateEmceeInput,
+  EmceeFilterInput,
+  UpdateEmceeInput,
+} from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
 import { EmceeConnection } from './emcee.resolver';
 @Injectable()
@@ -74,8 +77,40 @@ export class EmceeService {
     }
   }
 
-  list(filters: FilterInput): Promise<EmceeConnection> {
-    return paginateList(filters, this.emceeModel);
+  async list(filters: EmceeFilterInput): Promise<EmceeConnection> {
+    const query = buildStringFieldQuery(filters);
+
+    const page = filters.page || 1;
+    const limit = filters.limit || 10;
+    const skip = (page - 1) * limit;
+    const sort: Record<string, 1 | -1> = query.alias
+      ? { alias: 1 }
+      : { createdAt: -1 };
+
+    const emcees = await this.emceeModel
+      .find(query)
+      .sort(sort)
+      .skip(skip)
+      .limit(limit)
+      .exec();
+
+    const totalCount = await this.emceeModel.countDocuments(query);
+    const totalPages = Math.ceil(totalCount / limit);
+
+    const edges = emcees.map((node) => ({ node }));
+
+    const pageInfo = {
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+      totalPages,
+      totalCount,
+      currentPage: page,
+    };
+
+    return {
+      edges,
+      pageInfo,
+    };
   }
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {

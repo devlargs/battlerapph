@@ -181,6 +181,12 @@ type EmceeEdge {
   node: Emcee!
 }
 
+input EmceeFilterInput {
+  alias: StringFilterInput
+  limit: Int
+  page: Int
+}
+
 type EmceeLeagueStats {
   byType: TypeStats!
   overall: BattleStats!
@@ -345,6 +351,7 @@ type Mutation {
 }
 
 type PageInfo {
+  currentPage: Int
   endCursor: String
   hasNextPage: Boolean!
   hasPreviousPage: Boolean!
@@ -367,7 +374,7 @@ type Query {
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
   emceeStats(participantId: String!): EmceeStats!
   emceeTypeStats(participantId: String!, type: BattleType!): EmceeTypeStats!
-  emcees(filters: FilterInput): EmceeConnection!
+  emcees(filters: EmceeFilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: FilterInput): EventConnection!
   getAllEvents: [EventSelect!]!
@@ -393,6 +400,14 @@ type Region {
   id: String!
   label: String!
   name: String!
+}
+
+input StringFilterInput {
+  contains: String!
+  endsWith: String
+  equals: String
+  notContains: String
+  startsWith: String
 }
 
 type TypeStats {

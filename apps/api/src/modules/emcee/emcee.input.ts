@@ -1,4 +1,5 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, InputType, Int } from '@nestjs/graphql';
+import { StringFilterInput } from 'src/types';
 
 @InputType()
 export class CreateEmceeInput {
@@ -70,4 +71,16 @@ export class UpdateEmceeInput {
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
+}
+
+@InputType()
+export class EmceeFilterInput {
+  @Field(() => Int, { nullable: true })
+  page?: number;
+
+  @Field(() => Int, { nullable: true })
+  limit?: number;
+
+  @Field(() => StringFilterInput, { nullable: true })
+  alias?: StringFilterInput;
 }
