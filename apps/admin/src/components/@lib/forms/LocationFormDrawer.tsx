@@ -4,7 +4,7 @@ import {
   CreateLocationInput,
   UpdateLocationInput,
   useCreateLocationMutation,
-  useGetAllLocationsQuery,
+  useGetLocationsQuery,
   useUpdateLocationMutation,
 } from '@/graphql/generated/types';
 import { useLocation } from '@/store/useLocation';
@@ -22,11 +22,11 @@ export function LocationFormDrawer() {
   const { mutateAsync: updateLocationAsync, isPending: updateLocationLoading } =
     useUpdateLocationMutation();
 
-  const queryKey = useGetAllLocationsQuery.getKey();
   const opened = useLocation((e) => e.openDrawer);
   const drawerType = useLocation((e) => e.drawerType);
   const reset = useLocation((e) => e.resetLocationStore);
   const updateLocationFormValues = useLocation((e) => e.updateLocationFormValues);
+  const setPage = useLocation((e) => e.setPage);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Location`;
   const isSubmitting = createLocationLoading || updateLocationLoading;
@@ -41,12 +41,23 @@ export function LocationFormDrawer() {
     province: updateLocationFormValues?.province ?? '',
   };
 
+  const invalidateLocationQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetLocationsQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
+
   const createLocation = async (input: CreateLocationInput) => {
     await createLocationAsync(
       { input },
       {
-        onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey });
+        onSuccess: () => {
+          invalidateLocationQuery();
           showSuccessToast('Location created successfully');
           onDrawerClose();
         },
@@ -71,7 +82,7 @@ export function LocationFormDrawer() {
       },
       {
         onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey });
+          invalidateLocationQuery();
           showSuccessToast('Location updated successfully');
           onDrawerClose();
         },

@@ -1,19 +1,15 @@
 import { create } from 'zustand';
 import { UpdateLocationInput } from '@/graphql/generated/types';
+import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-type DrawerType = 'create' | 'update';
 export type UpdateLocationFormInput = UpdateLocationInput & { _id: string };
 
-type UseLocationStoreProps = {
-  openDrawer: boolean;
-  setOpenDrawer: (open: boolean) => void;
-  drawerType: string;
-  setDrawerType: (type: DrawerType) => void;
+type UseLocationStoreProps = CommonPaginationStoreProps & {
   updateLocationFormValues: UpdateLocationFormInput;
   setUpdateLocationFormValues: (values: UpdateLocationFormInput) => void;
   resetLocationStore: () => void;
-  searchValue: string;
-  setSearchValue: (value: string) => void;
+  sortBy?: string;
+  setSortBy: (value?: string) => void;
 };
 
 const initialValues = {
@@ -50,5 +46,13 @@ export const useLocation = create<UseLocationStoreProps>((set) => {
     },
     searchValue: '',
     setSearchValue: (value: string) => set({ searchValue: value }),
+    limit: 10,
+    setLimit: (limit: number) => set({ limit }),
+    page: 1,
+    setPage: (page: number) => set({ page }),
+    sortOrder: undefined,
+    setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
+    sortBy: undefined,
+    setSortBy: (sortBy?: string) => set({ sortBy }),
   };
 });

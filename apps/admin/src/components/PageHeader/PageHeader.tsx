@@ -42,7 +42,6 @@ export const PageHeader: FC<PageHeaderProps> = ({
   clearFilters,
   hasFilters,
 }) => {
-  // const [searchText, setSearchText] = useDebouncedState('', 500);
   const [searchText, setSearchText] = useState('');
   const [debounced] = useDebouncedValue(searchText, 200);
 

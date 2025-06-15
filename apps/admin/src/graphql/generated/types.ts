@@ -372,6 +372,14 @@ export type LocationEdge = {
   node: Location;
 };
 
+export type LocationFilterInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<StringFilterInput>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type LoginUserInput = {
   emailAddress: Scalars['String']['input'];
   password: Scalars['String']['input'];
@@ -626,7 +634,7 @@ export type QueryLocationBySlugArgs = {
 };
 
 export type QueryLocationsArgs = {
-  filters?: InputMaybe<FilterInput>;
+  filters?: InputMaybe<LocationFilterInput>;
 };
 
 export type QueryUserArgs = {
@@ -1158,11 +1166,11 @@ export type GetLeaguesQuery = {
   };
 };
 
-export type GetAllLocationsQueryVariables = Exact<{
-  filterInput?: InputMaybe<FilterInput>;
+export type GetLocationsQueryVariables = Exact<{
+  filters?: InputMaybe<LocationFilterInput>;
 }>;
 
-export type GetAllLocationsQuery = {
+export type GetLocationsQuery = {
   __typename?: 'Query';
   locations: {
     __typename?: 'LocationConnection';
@@ -2108,9 +2116,9 @@ export const useGetLeaguesQuery = <TData = GetLeaguesQuery, TError = unknown>(
 useGetLeaguesQuery.getKey = (variables?: GetLeaguesQueryVariables) =>
   variables === undefined ? ['getLeagues'] : ['getLeagues', variables];
 
-export const GetAllLocationsDocument = `
-    query getAllLocations($filterInput: FilterInput) {
-  locations(filters: $filterInput) {
+export const GetLocationsDocument = `
+    query getLocations($filters: LocationFilterInput) {
+  locations(filters: $filters) {
     edges {
       node {
         name
@@ -2147,24 +2155,24 @@ export const GetAllLocationsDocument = `
 }
     `;
 
-export const useGetAllLocationsQuery = <TData = GetAllLocationsQuery, TError = unknown>(
-  variables?: GetAllLocationsQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllLocationsQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllLocationsQuery, TError, TData>['queryKey'];
+export const useGetLocationsQuery = <TData = GetLocationsQuery, TError = unknown>(
+  variables?: GetLocationsQueryVariables,
+  options?: Omit<UseQueryOptions<GetLocationsQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetLocationsQuery, TError, TData>['queryKey'];
   }
 ) => {
-  return useQuery<GetAllLocationsQuery, TError, TData>({
-    queryKey: variables === undefined ? ['getAllLocations'] : ['getAllLocations', variables],
-    queryFn: fetchGraphQL<GetAllLocationsQuery, GetAllLocationsQueryVariables>(
-      GetAllLocationsDocument,
+  return useQuery<GetLocationsQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getLocations'] : ['getLocations', variables],
+    queryFn: fetchGraphQL<GetLocationsQuery, GetLocationsQueryVariables>(
+      GetLocationsDocument,
       variables
     ),
     ...options,
   });
 };
 
-useGetAllLocationsQuery.getKey = (variables?: GetAllLocationsQueryVariables) =>
-  variables === undefined ? ['getAllLocations'] : ['getAllLocations', variables];
+useGetLocationsQuery.getKey = (variables?: GetLocationsQueryVariables) =>
+  variables === undefined ? ['getLocations'] : ['getLocations', variables];
 
 export const GetAllProvincesDocument = `
     query getAllProvinces {
