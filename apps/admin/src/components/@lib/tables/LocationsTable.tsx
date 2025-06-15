@@ -194,6 +194,7 @@ export function LocationsTable() {
       onNextPage={onNextPage}
       onPrevPage={onPrevPage}
       emptyMessage="Create your first location to get started."
+      useLegacyPagination
     />
   );
 }

@@ -169,6 +169,7 @@ export function VersesTable() {
       onNextPage={onNextPage}
       onPrevPage={onPrevPage}
       emptyMessage="No verses found."
+      useLegacyPagination
     />
   );
 }

@@ -7,6 +7,8 @@ export function Emcees() {
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
   const setSearchValue = useEmcee((e) => e.setSearchValue);
+  const setRowsPerPage = useEmcee((e) => e.setRowsPerPage);
+  const rowsPerPage = useEmcee((e) => e.rowsPerPage);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -21,6 +23,8 @@ export function Emcees() {
         title="Emcees"
         onSearch={setSearchValue}
         searchPlaceholder="Search by Alias"
+        onRowsPerPageChange={setRowsPerPage}
+        rowsPerPage={rowsPerPage}
       />
       <EmceesTable />
     </>

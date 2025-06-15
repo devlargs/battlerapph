@@ -178,6 +178,7 @@ export function BattlesTable() {
       onNextPage={onNextPage}
       onPrevPage={onPrevPage}
       emptyMessage="No battles found."
+      useLegacyPagination
     />
   );
 }

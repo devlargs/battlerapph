@@ -1,5 +1,4 @@
 import { modals } from '@mantine/modals';
-import { Exact, FilterInput, InputMaybe } from '@/graphql/generated/types';
 import { handleGraphQLError } from './handleGraphqlError';
 import { queryClient } from './queryClient';
 import { showSuccessToast } from './showSuccessToast';
@@ -8,12 +7,14 @@ interface ConfirmDeleteProps {
   name: 'Emcee' | 'League' | 'Location' | 'User' | 'Event' | 'Battle' | 'Verse';
   id: string;
   deleteMutation: any; // TODO - Typecheck this one better. The delete mutateAsync function
-  queryKey: (
-    | string
-    | Exact<{
-        filterInput?: InputMaybe<FilterInput>;
-      }>
-  )[];
+  // queryKey: (
+  //   | string
+  //   | Exact<{
+  //       filterInput?: InputMaybe<FilterInput>;
+  //     }>
+  // )[];
+  // TODO - Typecheck this one better. The queryKey is a string[]
+  queryKey: any;
 }
 
 export const confirmDelete = ({ name, id, deleteMutation, queryKey }: ConfirmDeleteProps) => {

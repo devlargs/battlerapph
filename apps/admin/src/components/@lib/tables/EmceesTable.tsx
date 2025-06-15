@@ -1,54 +1,38 @@
 import { useEffect, useState } from 'react';
-import { Badge, Box, Button, Loader } from '@mantine/core';
+import { Badge, Box, Button, Flex, Group, Loader, Pagination } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
-import { Column, PaginatedTable } from '@/components/Table/Table';
+import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
-  GetAllEmceesQuery,
+  GetEmceesQuery,
   useDeleteEmceeMutation,
-  useGetAllEmceesQuery,
+  useGetEmceesQuery,
 } from '@/graphql/generated/types';
 import { UpdateEmceeFormInput, useEmcee } from '@/store/useEmcee';
 import { confirmDelete } from '@/utils/confirmDelete';
 
-type EmceeNode = NonNullable<NonNullable<GetAllEmceesQuery['emcees']>['edges'][number]['node']>;
+type EmceeNode = NonNullable<NonNullable<GetEmceesQuery['emcees']>['edges'][number]['node']>;
 
 export function EmceesTable() {
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
   const setUpdateEmceeFormValues = useEmcee((e) => e.setUpdateEmceeFormValues);
   const searchText = useEmcee((e) => e.searchValue);
+  const limit = useEmcee((e) => e.rowsPerPage);
+  const [page, setPage] = useState(1);
 
-  const [limit, setLimit] = useState(10);
-  const [afterCursor, setAfterCursor] = useState<string | null>(null);
-  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const queryKey = useGetEmceesQuery.getKey();
 
-  const queryKey = useGetAllEmceesQuery.getKey();
-
-  const paginationParams = beforeCursor
-    ? { last: limit, before: beforeCursor }
-    : {
-        first: limit,
-        ...(afterCursor ? { after: afterCursor } : {}),
-        ...(searchText ? { queryField: 'alias', searchText } : {}),
-      };
-
-  const { data, isLoading, isFetching } = useGetAllEmceesQuery({
-    filterInput: paginationParams,
+  const { data, isLoading, isFetching } = useGetEmceesQuery({
+    filters: {
+      limit,
+      page,
+      ...(searchText && {
+        alias: {
+          contains: searchText,
+        },
+      }),
+    },
   });
-
-  const onNextPage = () => {
-    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
-      setBeforeCursor(null);
-      setAfterCursor(pageInfo.endCursor);
-    }
-  };
-
-  const onPrevPage = () => {
-    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
-      setAfterCursor(null);
-      setBeforeCursor(pageInfo.startCursor);
-    }
-  };
 
   const { mutateAsync: deleteMutation } = useDeleteEmceeMutation();
 
@@ -120,32 +104,34 @@ export function EmceesTable() {
     },
   ];
 
-  useEffect(() => {
-    setAfterCursor(null);
-    setBeforeCursor(null);
-  }, [searchText]);
-
-  if (isLoading || (searchText && isFetching)) {
-    return <Loader mt="md" size="sm" />;
-  }
+  useEffect(() => setPage(1), [searchText]);
 
   return (
-    <PaginatedTable
-      columns={columns}
-      data={emcees}
-      pageInfo={pageInfo}
-      isLoading={isLoading}
-      limit={limit}
-      onRowsPerPageChange={(e) => {
-        if (e) {
-          setAfterCursor(null);
-          setBeforeCursor(null);
-          setLimit(+e);
-        }
-      }}
-      onNextPage={onNextPage}
-      onPrevPage={onPrevPage}
-      emptyMessage="No emcees found."
-    />
+    <>
+      {isLoading || (searchText && isFetching) ? (
+        <Loader mt="md" size="sm" />
+      ) : (
+        <Table
+          columns={columns}
+          data={emcees}
+          pageInfo={pageInfo}
+          isLoading={isLoading}
+          limit={limit}
+          emptyMessage="No emcees found."
+        />
+      )}
+
+      <Flex justify="center" mt="md">
+        <Pagination.Root total={pageInfo?.totalPages || 0} value={page} onChange={setPage}>
+          <Group gap={5} justify="center">
+            <Pagination.First />
+            <Pagination.Previous />
+            <Pagination.Items />
+            <Pagination.Next />
+            <Pagination.Last />
+          </Group>
+        </Pagination.Root>
+      </Flex>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import { FiInfo } from 'react-icons/fi';
 import { Alert, Box, Loader, ScrollArea, Table } from '@mantine/core';
-import { Pagination } from '@/components/Pagination/Pagination';
+import { LegacyPagination } from '@/components/LegacyPagination/LegacyPagination';
 import { PageInfo } from '@/graphql/generated/types';
 
 export interface Column<T> {
@@ -9,17 +9,31 @@ export interface Column<T> {
   render?: (row: T) => React.ReactNode;
 }
 
-interface PaginatedTableProps<T> {
+interface BasePaginatedTableProps<T> {
   columns: Column<T>[];
   data: T[];
   pageInfo?: PageInfo;
   isLoading?: boolean;
   limit: number;
+  emptyMessage?: string;
+}
+
+interface LegacyPaginationProps {
+  useLegacyPagination: true;
   onRowsPerPageChange: (value: string | null) => void;
   onNextPage: () => void;
   onPrevPage: () => void;
-  emptyMessage?: string;
 }
+
+interface ModernPaginationProps {
+  useLegacyPagination?: false;
+  onRowsPerPageChange?: never;
+  onNextPage?: never;
+  onPrevPage?: never;
+}
+
+type PaginatedTableProps<T> = BasePaginatedTableProps<T> &
+  (LegacyPaginationProps | ModernPaginationProps);
 
 export function PaginatedTable<T>({
   columns,
@@ -31,6 +45,7 @@ export function PaginatedTable<T>({
   onNextPage,
   onPrevPage,
   emptyMessage = 'No data found.',
+  useLegacyPagination,
 }: PaginatedTableProps<T>) {
   const rows = data.map((row, index) => (
     <Table.Tr key={(row as { _id: string })._id || index}>
@@ -67,14 +82,16 @@ export function PaginatedTable<T>({
         </Table>
       </ScrollArea>
 
-      <Pagination
-        hasNextPage={Boolean(pageInfo?.hasNextPage)}
-        hasPreviousPage={Boolean(pageInfo?.hasPreviousPage)}
-        onPrevPage={onPrevPage}
-        onNextPage={onNextPage}
-        rowsPerPage={limit}
-        onRowsPerPageChange={onRowsPerPageChange}
-      />
+      {useLegacyPagination && (
+        <LegacyPagination
+          hasNextPage={Boolean(pageInfo?.hasNextPage)}
+          hasPreviousPage={Boolean(pageInfo?.hasPreviousPage)}
+          onPrevPage={onPrevPage}
+          onNextPage={onNextPage}
+          rowsPerPage={limit}
+          onRowsPerPageChange={onRowsPerPageChange}
+        />
+      )}
     </Box>
   );
 }

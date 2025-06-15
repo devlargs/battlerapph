@@ -1,15 +1,34 @@
 import { FC, useEffect } from 'react';
-import { Button, Flex, Input, Title } from '@mantine/core';
+import { Button, Flex, Input, Select, Title } from '@mantine/core';
 import { useDebouncedState } from '@mantine/hooks';
 
-interface PageHeaderProps {
+interface BasePageHeaderProps {
   title: string;
   onAdd?: () => void;
   onSearch?: (value: string) => void;
   searchPlaceholder?: string;
 }
 
-export const PageHeader: FC<PageHeaderProps> = ({ title, onAdd, onSearch, searchPlaceholder }) => {
+type RowsPerPageConfig =
+  | {
+      onRowsPerPageChange: (value: number) => void;
+      rowsPerPage: number;
+    }
+  | {
+      onRowsPerPageChange?: undefined;
+      rowsPerPage?: undefined;
+    };
+
+type PageHeaderProps = BasePageHeaderProps & RowsPerPageConfig;
+
+export const PageHeader: FC<PageHeaderProps> = ({
+  title,
+  onAdd,
+  onSearch,
+  searchPlaceholder,
+  onRowsPerPageChange,
+  rowsPerPage,
+}) => {
   const [searchText, setSearchText] = useDebouncedState('', 500);
 
   useEffect(() => {
@@ -21,12 +40,23 @@ export const PageHeader: FC<PageHeaderProps> = ({ title, onAdd, onSearch, search
       <Title order={3}>{title}</Title>
 
       <Flex gap="md">
+        {onRowsPerPageChange && (
+          <Select
+            data={['5', '10', '25', '50', '100']}
+            size="sm"
+            style={{ width: '70px' }}
+            value={rowsPerPage?.toString()}
+            onChange={(e) => onRowsPerPageChange(+e!)}
+          />
+        )}
+
         {onSearch && (
           <Input
             placeholder={searchPlaceholder || 'Search'}
             onChange={(e) => setSearchText(e.target.value)}
           />
         )}
+
         {onAdd && <Button onClick={onAdd}>Add</Button>}
       </Flex>
     </Flex>

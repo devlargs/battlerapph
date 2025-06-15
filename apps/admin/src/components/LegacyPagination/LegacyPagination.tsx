@@ -1,7 +1,7 @@
 import { GrNext, GrPrevious } from 'react-icons/gr';
 import { Button, Flex, Select, Text } from '@mantine/core';
 
-type PaginationProps = {
+type LegacyPaginationProps = {
   hasNextPage: boolean;
   hasPreviousPage: boolean;
   onPrevPage: () => void;
@@ -10,14 +10,14 @@ type PaginationProps = {
   onRowsPerPageChange: (value: string | null) => void;
 };
 
-export function Pagination({
+export function LegacyPagination({
   hasNextPage,
   hasPreviousPage,
   onPrevPage,
   onNextPage,
   onRowsPerPageChange,
   rowsPerPage,
-}: PaginationProps) {
+}: LegacyPaginationProps) {
   return (
     <Flex justify="flex-end" mt="xl">
       <Flex direction="row" gap="md" align="center">

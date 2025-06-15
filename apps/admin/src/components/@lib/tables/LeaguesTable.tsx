@@ -160,6 +160,7 @@ export function LeaguesTable() {
       onNextPage={onNextPage}
       onPrevPage={onPrevPage}
       emptyMessage="Create your first league to get started."
+      useLegacyPagination
     />
   );
 }

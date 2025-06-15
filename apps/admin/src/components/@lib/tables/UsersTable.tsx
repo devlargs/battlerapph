@@ -128,6 +128,7 @@ export function UsersTable() {
       onNextPage={onNextPage}
       onPrevPage={onPrevPage}
       emptyMessage="No users found."
+      useLegacyPagination
     />
   );
 }

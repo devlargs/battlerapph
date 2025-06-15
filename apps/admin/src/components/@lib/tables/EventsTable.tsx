@@ -137,6 +137,7 @@ export function EventsTable() {
       onNextPage={onNextPage}
       onPrevPage={onPrevPage}
       emptyMessage="Create your first event to get started."
+      useLegacyPagination
     />
   );
 }

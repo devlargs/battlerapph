@@ -14,6 +14,8 @@ type UseEmceeStoreProps = {
   resetEmceeStore: () => void;
   searchValue: string;
   setSearchValue: (value: string) => void;
+  rowsPerPage: number;
+  setRowsPerPage: (value: number) => void;
 };
 
 const initialValues: UpdateEmceeFormInput = {
@@ -47,10 +49,13 @@ export const useEmcee = create<UseEmceeStoreProps>((set) => {
         drawerType: 'create',
         updateEmceeFormValues: initialValues,
         searchValue: '',
+        rowsPerPage: 10,
       });
     },
     selectedEmceeIds: [],
     searchValue: '',
     setSearchValue: (value: string) => set({ searchValue: value }),
+    rowsPerPage: 10,
+    setRowsPerPage: (value: number) => set({ rowsPerPage: value }),
   };
 });
