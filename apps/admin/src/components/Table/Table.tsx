@@ -88,35 +88,37 @@ export function PaginatedTable<T>({
       <ScrollArea h="calc(100vh - 250px)">
         <Table stickyHeader highlightOnHover striped withColumnBorders>
           <Table.Thead>
-            {columns.map((col) => {
-              const Icon =
-                sortKey === col.accessor
-                  ? sortDirection === 'asc'
-                    ? FaChevronUp
-                    : FaChevronDown
-                  : FaSort;
+            <Table.Tr>
+              {columns.map((col) => {
+                const Icon =
+                  sortKey === col.accessor
+                    ? sortDirection === 'asc'
+                      ? FaChevronUp
+                      : FaChevronDown
+                    : FaSort;
 
-              return (
-                <Table.Th key={col.accessor as string}>
-                  {col.sortable ? (
-                    <UnstyledButton onClick={() => onSort?.(col.accessor as string)}>
-                      <Group justify="space-between" style={{ flexWrap: 'nowrap' }}>
-                        <Text fw={500} fz="sm">
-                          {col.title}
-                        </Text>
-                        <Center>
-                          <Icon size={12} />
-                        </Center>
-                      </Group>
-                    </UnstyledButton>
-                  ) : (
-                    <Text fw={500} fz="sm">
-                      {col.title}
-                    </Text>
-                  )}
-                </Table.Th>
-              );
-            })}
+                return (
+                  <Table.Th key={col.accessor as string}>
+                    {col.sortable ? (
+                      <UnstyledButton onClick={() => onSort?.(col.accessor as string)}>
+                        <Group justify="space-between" style={{ flexWrap: 'nowrap' }}>
+                          <Text fw={500} fz="sm">
+                            {col.title}
+                          </Text>
+                          <Center>
+                            <Icon size={12} />
+                          </Center>
+                        </Group>
+                      </UnstyledButton>
+                    ) : (
+                      <Text fw={500} fz="sm">
+                        {col.title}
+                      </Text>
+                    )}
+                  </Table.Th>
+                );
+              })}
+            </Table.Tr>
           </Table.Thead>
           <Table.Tbody>{rows}</Table.Tbody>
         </Table>
