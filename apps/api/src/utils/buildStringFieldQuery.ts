@@ -1,8 +1,11 @@
-export const buildStringFieldQuery = <T>(filters: T): Record<string, any> => {
+export const buildStringFieldQuery = <T extends Record<string, any>>(
+  filters: T,
+): Record<string, any> => {
   const query: Record<string, any> = {};
 
   for (const [field, filter] of Object.entries(filters)) {
-    if (!filter) continue;
+    if (field === 'sortBy' || !filter) continue;
+    if (field === 'sortOrder' || !filter) continue;
 
     const conditions: Record<string, any> = {};
 

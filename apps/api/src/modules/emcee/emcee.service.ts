@@ -83,15 +83,25 @@ export class EmceeService {
     const page = filters.page || 1;
     const limit = filters.limit || 10;
     const skip = (page - 1) * limit;
-    const sort: Record<string, 1 | -1> = query.alias
-      ? { alias: 1 }
-      : { createdAt: -1 };
+
+    const sort: Record<string, 1 | -1> = filters.sortBy
+      ? {
+          [filters.sortBy]: filters.sortOrder
+            ? filters.sortOrder === 'asc'
+              ? 1
+              : -1
+            : 1,
+        }
+      : query.alias
+        ? { alias: 1 }
+        : { createdAt: -1 };
 
     const emcees = await this.emceeModel
       .find(query)
       .sort(sort)
       .skip(skip)
       .limit(limit)
+      .collation({ locale: 'en', strength: 2 })
       .exec();
 
     const totalCount = await this.emceeModel.countDocuments(query);
@@ -107,10 +117,7 @@ export class EmceeService {
       currentPage: page,
     };
 
-    return {
-      edges,
-      pageInfo,
-    };
+    return { edges, pageInfo };
   }
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
