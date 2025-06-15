@@ -79,42 +79,42 @@ export function BattleFormDrawer() {
   };
 
   const createBattle = async (input: CreateBattleInput) => {
-    try {
-      const data = await createBattleAsync({ input });
-
-      if (data.createBattle._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Battle created successfully');
-        onDrawerClose();
+    await createBattleAsync(
+      { input },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey });
+          showSuccessToast('Battle created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateBattle = async (input: UpdateBattleInput) => {
-    try {
-      const initialValues = getInitialValues();
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = getInitialValues();
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateBattleAsync({
+    await updateBattleAsync(
+      {
         input: changedFields,
         id: updateBattleFormValues._id,
-      });
-
-      if (data.updateBattle._id === updateBattleFormValues._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Battle updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey });
+          showSuccessToast('Battle updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({

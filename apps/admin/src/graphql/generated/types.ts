@@ -311,6 +311,14 @@ export type LeagueEdge = {
   node: League;
 };
 
+export type LeagueFilterInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<StringFilterInput>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type LeagueSelect = {
   __typename?: 'LeagueSelect';
   _id: Scalars['String']['output'];
@@ -606,7 +614,7 @@ export type QueryLeagueArgs = {
 };
 
 export type QueryLeaguesArgs = {
-  filters?: InputMaybe<FilterInput>;
+  filters?: InputMaybe<LeagueFilterInput>;
 };
 
 export type QueryLocationArgs = {
@@ -1116,11 +1124,11 @@ export type GetAllEventsQuery = {
   };
 };
 
-export type GetAllLeaguesQueryVariables = Exact<{
-  filterInput?: InputMaybe<FilterInput>;
+export type GetLeaguesQueryVariables = Exact<{
+  filters?: InputMaybe<LeagueFilterInput>;
 }>;
 
-export type GetAllLeaguesQuery = {
+export type GetLeaguesQuery = {
   __typename?: 'Query';
   leagues: {
     __typename?: 'LeagueConnection';
@@ -2057,9 +2065,9 @@ export const useGetAllEventsQuery = <TData = GetAllEventsQuery, TError = unknown
 useGetAllEventsQuery.getKey = (variables?: GetAllEventsQueryVariables) =>
   variables === undefined ? ['getAllEvents'] : ['getAllEvents', variables];
 
-export const GetAllLeaguesDocument = `
-    query getAllLeagues($filterInput: FilterInput) {
-  leagues(filters: $filterInput) {
+export const GetLeaguesDocument = `
+    query getLeagues($filters: LeagueFilterInput) {
+  leagues(filters: $filters) {
     edges {
       node {
         name
@@ -2084,24 +2092,21 @@ export const GetAllLeaguesDocument = `
 }
     `;
 
-export const useGetAllLeaguesQuery = <TData = GetAllLeaguesQuery, TError = unknown>(
-  variables?: GetAllLeaguesQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllLeaguesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllLeaguesQuery, TError, TData>['queryKey'];
+export const useGetLeaguesQuery = <TData = GetLeaguesQuery, TError = unknown>(
+  variables?: GetLeaguesQueryVariables,
+  options?: Omit<UseQueryOptions<GetLeaguesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetLeaguesQuery, TError, TData>['queryKey'];
   }
 ) => {
-  return useQuery<GetAllLeaguesQuery, TError, TData>({
-    queryKey: variables === undefined ? ['getAllLeagues'] : ['getAllLeagues', variables],
-    queryFn: fetchGraphQL<GetAllLeaguesQuery, GetAllLeaguesQueryVariables>(
-      GetAllLeaguesDocument,
-      variables
-    ),
+  return useQuery<GetLeaguesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getLeagues'] : ['getLeagues', variables],
+    queryFn: fetchGraphQL<GetLeaguesQuery, GetLeaguesQueryVariables>(GetLeaguesDocument, variables),
     ...options,
   });
 };
 
-useGetAllLeaguesQuery.getKey = (variables?: GetAllLeaguesQueryVariables) =>
-  variables === undefined ? ['getAllLeagues'] : ['getAllLeagues', variables];
+useGetLeaguesQuery.getKey = (variables?: GetLeaguesQueryVariables) =>
+  variables === undefined ? ['getLeagues'] : ['getLeagues', variables];
 
 export const GetAllLocationsDocument = `
     query getAllLocations($filterInput: FilterInput) {

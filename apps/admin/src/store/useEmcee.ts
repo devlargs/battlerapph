@@ -6,7 +6,6 @@ export type UpdateEmceeFormInput = UpdateEmceeInput & { _id: string };
 export type EmceeSortBy = 'createdAt' | 'alias' | 'firstName' | 'lastName';
 
 type UseEmceeStoreProps = CommonPaginationStoreProps & {
-  // emcee specific
   updateEmceeFormValues: UpdateEmceeFormInput;
   setUpdateEmceeFormValues: (values: UpdateEmceeFormInput) => void;
   resetEmceeStore: () => void;

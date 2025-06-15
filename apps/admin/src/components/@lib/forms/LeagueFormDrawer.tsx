@@ -5,7 +5,7 @@ import {
   CreateLeagueInput,
   UpdateLeagueInput,
   useCreateLeagueMutation,
-  useGetAllLeaguesQuery,
+  useGetLeaguesQuery,
   useUpdateLeagueMutation,
 } from '@/graphql/generated/types';
 import { useLeague } from '@/store/useLeague';
@@ -21,11 +21,11 @@ export function LeagueFormDrawer() {
   const { mutateAsync: updateLeagueAsync, isPending: updateLeagueLoading } =
     useUpdateLeagueMutation();
 
-  const queryKey = useGetAllLeaguesQuery.getKey();
   const opened = useLeague((e) => e.openDrawer);
   const drawerType = useLeague((e) => e.drawerType);
   const reset = useLeague((e) => e.resetLeagueStore);
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
+  const setPage = useLeague((e) => e.setPage);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
   const isSubmitting = createLeagueLoading || updateLeagueLoading;
@@ -38,42 +38,53 @@ export function LeagueFormDrawer() {
     website: '',
   };
 
-  const createLeague = async (input: CreateLeagueInput) => {
-    try {
-      const data = await createLeagueAsync({ input });
+  const invalidateEmceeQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetLeaguesQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
 
-      if (data.createLeague._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('League created successfully');
-        onDrawerClose();
+  const createLeague = async (input: CreateLeagueInput) => {
+    await createLeagueAsync(
+      { input },
+      {
+        onSuccess: () => {
+          invalidateEmceeQuery();
+          showSuccessToast('League created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateLeague = async (input: UpdateLeagueInput) => {
-    try {
-      const changedFields = getChangedFields(input, values);
+    const changedFields = getChangedFields(input, values);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateLeagueAsync({
+    await updateLeagueAsync(
+      {
         input: changedFields,
         id: updateLeagueFormValues._id,
-      });
-
-      if (data.updateLeague._id === updateLeagueFormValues._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('League updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: async () => {
+          invalidateEmceeQuery();
+          showSuccessToast('League updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({

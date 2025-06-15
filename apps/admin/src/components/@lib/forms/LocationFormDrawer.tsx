@@ -42,42 +42,42 @@ export function LocationFormDrawer() {
   };
 
   const createLocation = async (input: CreateLocationInput) => {
-    try {
-      const data = await createLocationAsync({ input });
-
-      if (data.createLocation._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Location created successfully');
-        onDrawerClose();
+    await createLocationAsync(
+      { input },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey });
+          showSuccessToast('Location created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateLocation = async (input: UpdateLocationInput) => {
-    try {
-      const initialValues = values;
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = values;
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateLocationAsync({
+    await updateLocationAsync(
+      {
         input: changedFields,
         id: updateLocationFormValues._id,
-      });
-
-      if (data.updateLocation._id === updateLocationFormValues._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Location updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey });
+          showSuccessToast('Location updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({

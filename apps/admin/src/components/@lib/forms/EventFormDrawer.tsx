@@ -54,42 +54,42 @@ export function EventFormDrawer() {
   };
 
   const createEvent = async (input: CreateEventInput) => {
-    try {
-      const data = await createEventAsync({ input });
-
-      if (data.createEvent._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Event created successfully');
-        onDrawerClose();
+    await createEventAsync(
+      { input },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey });
+          showSuccessToast('Event created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateEvent = async (input: UpdateEventInput) => {
-    try {
-      const initialValues = getInitialValues();
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = getInitialValues();
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateEventAsync({
+    await updateEventAsync(
+      {
         input: changedFields,
         id: updateEventFormValues._id,
-      });
-
-      if (data.updateEvent._id === updateEventFormValues._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Event updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey });
+          showSuccessToast('Event updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({

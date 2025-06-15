@@ -1,7 +1,7 @@
-import { FC, useEffect } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { FaFilterCircleXmark } from 'react-icons/fa6';
 import { Button, Flex, Input, Select, Title, Tooltip, UnstyledButton } from '@mantine/core';
-import { useDebouncedState } from '@mantine/hooks';
+import { useDebouncedValue } from '@mantine/hooks';
 
 interface BasePageHeaderProps {
   title: string;
@@ -42,11 +42,13 @@ export const PageHeader: FC<PageHeaderProps> = ({
   clearFilters,
   hasFilters,
 }) => {
-  const [searchText, setSearchText] = useDebouncedState('', 500);
+  // const [searchText, setSearchText] = useDebouncedState('', 500);
+  const [searchText, setSearchText] = useState('');
+  const [debounced] = useDebouncedValue(searchText, 200);
 
   useEffect(() => {
-    onSearch?.(searchText);
-  }, [searchText]);
+    onSearch?.(debounced);
+  }, [debounced]);
 
   return (
     <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
@@ -55,7 +57,13 @@ export const PageHeader: FC<PageHeaderProps> = ({
       <Flex gap="md">
         {hasFilters && (
           <Tooltip label="Clear Filters" withArrow>
-            <UnstyledButton onClick={clearFilters}>
+            <UnstyledButton
+              onClick={() => {
+                clearFilters();
+                setSearchText('');
+                onSearch?.('');
+              }}
+            >
               <FaFilterCircleXmark />
             </UnstyledButton>
           </Tooltip>
@@ -75,6 +83,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
           <Input
             placeholder={searchPlaceholder || 'Search'}
             onChange={(e) => setSearchText(e.target.value)}
+            value={searchText}
           />
         )}
 

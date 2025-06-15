@@ -1,5 +1,5 @@
-query getAllLeagues($filterInput: FilterInput) {
-  leagues(filters: $filterInput) {
+query getLeagues($filters: LeagueFilterInput) {
+  leagues(filters: $filters) {
     edges {
       node {
         name

@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Select } from '@mantine/core';
-import { useGetAllLeaguesQuery } from '@/graphql/generated/types';
+import { useGetLeaguesQuery } from '@/graphql/generated/types';
 import { CustomSelectProps } from '@/types/select';
 
 export const LeagueSelect: FC<CustomSelectProps> = ({
@@ -12,7 +12,7 @@ export const LeagueSelect: FC<CustomSelectProps> = ({
   name,
   disabled,
 }) => {
-  const { data } = useGetAllLeaguesQuery();
+  const { data } = useGetLeaguesQuery();
 
   const options =
     data?.leagues.edges.map((edge) => ({

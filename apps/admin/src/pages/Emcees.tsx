@@ -22,17 +22,16 @@ export function Emcees() {
     setDrawerType('create');
   };
 
+  const onRowsPerPageChange = (value: number) => {
+    setLimit(value);
+    setPage(1);
+  };
+
   const clearFilters = () => {
-    setSearchValue('');
     setLimit(10);
     setPage(1);
     setSortBy(undefined);
     setSortOrder(undefined);
-  };
-
-  const onRowsPerPageChange = (value: number) => {
-    setLimit(value);
-    setPage(1);
   };
 
   const hasFilters = Boolean(sortBy || searchValue || sortOrder);

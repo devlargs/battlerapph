@@ -74,36 +74,34 @@ export function EmceeFormDrawer() {
           showSuccessToast('Emcee created successfully');
           onDrawerClose();
         },
-        onError: (error) => {
-          handleGraphQLError(error);
-        },
+        onError: (error) => handleGraphQLError(error),
       }
     );
   };
 
   const updateEmcee = async (input: UpdateEmceeInput) => {
-    try {
-      const initialValues = getInitialValues();
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = getInitialValues();
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateEmceeAsync({
+    await updateEmceeAsync(
+      {
         input: changedFields,
         id: updateEmceeFormValues._id,
-      });
-
-      if (data.updateEmcee._id === updateEmceeFormValues._id) {
-        invalidateEmceeQuery();
-        showSuccessToast('Emcee updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: () => {
+          invalidateEmceeQuery();
+          showSuccessToast('Emcee updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({

@@ -65,63 +65,63 @@ export function UserFormDrawer() {
   };
 
   const createUser = async (input: CreateUserInput) => {
-    try {
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'user', filename: input.emailAddress },
-        });
-        input.image = uploadResult.image;
-        input.imageBlurHash = uploadResult.imageBlurHash;
-      }
-
-      const data = await createUserAsync({ input });
-
-      if (data.createUser._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('User created successfully');
-        onDrawerClose();
-      }
-    } catch (ex) {
-      handleGraphQLError(ex);
+    if (files.length > 0) {
+      const uploadResult = await uploadFileAsync({
+        file: files[0],
+        options: { folder: 'user', filename: input.emailAddress },
+      });
+      input.image = uploadResult.image;
+      input.imageBlurHash = uploadResult.imageBlurHash;
     }
+
+    await createUserAsync(
+      { input },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey });
+          showSuccessToast('User created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
+      }
+    );
   };
 
   const updateUser = async (input: UpdateUserInput) => {
-    try {
-      const initialValues = getInitialValues();
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = getInitialValues();
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (files.length > 0) {
-        const uploadResult = await uploadFileAsync({
-          file: files[0],
-          options: { folder: 'user', filename: input.emailAddress! },
-        });
-        changedFields.image = uploadResult.image;
-        changedFields.imageBlurHash = uploadResult.imageBlurHash;
-      } else if (!existingImage) {
-        changedFields.image = null;
-        changedFields.imageBlurHash = null;
-      }
+    if (files.length > 0) {
+      const uploadResult = await uploadFileAsync({
+        file: files[0],
+        options: { folder: 'user', filename: input.emailAddress! },
+      });
+      changedFields.image = uploadResult.image;
+      changedFields.imageBlurHash = uploadResult.imageBlurHash;
+    } else if (!existingImage) {
+      changedFields.image = null;
+      changedFields.imageBlurHash = null;
+    }
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateUserAsync({
+    await updateUserAsync(
+      {
         input: changedFields,
         id: updateUserFormValues._id,
-      });
-
-      if (data.updateUser._id === updateUserFormValues._id) {
-        await queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('User updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: async () => {
+          await queryClient.invalidateQueries({ queryKey });
+          showSuccessToast('User updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({
