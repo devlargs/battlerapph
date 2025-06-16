@@ -18,23 +18,13 @@ export function BattlesTable() {
   const setDrawerType = useBattle((e) => e.setDrawerType);
   const setUpdateBattleFormValues = useBattle((e) => e.setUpdateBattleFormValues);
   const [limit, setLimit] = useState(10);
-  const [afterCursor, setAfterCursor] = useState<string | null>(null);
-  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const [, setAfterCursor] = useState<string | null>(null);
+  const [, setBeforeCursor] = useState<string | null>(null);
   const searchText = useBattle((e) => e.searchValue);
 
   const queryKey = useGetBattlesQuery.getKey();
 
-  const paginationParams = beforeCursor
-    ? { last: limit, before: beforeCursor }
-    : {
-        first: limit,
-        ...(afterCursor ? { after: afterCursor } : {}),
-        ...(searchText ? { queryField: 'name', searchText } : {}),
-      };
-
-  const { data, isLoading, isFetching } = useGetBattlesQuery({
-    filterInput: paginationParams,
-  });
+  const { data, isLoading, isFetching } = useGetBattlesQuery();
 
   const onNextPage = () => {
     if (pageInfo?.hasNextPage && pageInfo.endCursor) {
@@ -66,7 +56,6 @@ export function BattlesTable() {
       promo: battle.promo,
       youtubeVideoUrls: battle.youtubeVideoUrls,
       image: battle.image || '',
-      imageBlurHash: battle.imageBlurHash || '',
     };
 
     setOpenDrawer(true);

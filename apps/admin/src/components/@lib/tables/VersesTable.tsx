@@ -5,32 +5,26 @@ import { modals } from '@mantine/modals';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
-  GetAllVersesQuery,
-  useGetAllVersesQuery,
+  GetVersesQuery,
+  useGetVersesQuery,
   useUpdateBattleStatusMutation,
   VerseStatus,
 } from '@/graphql/generated/types';
 import { useVerse } from '@/store/useVerse';
 import { queryClient } from '@/utils/queryClient';
 
-type VerseNode = NonNullable<NonNullable<GetAllVersesQuery['battles']>['edges'][number]['node']>;
+type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][number]['node']>;
 
 export function VersesTable() {
   const [limit, setLimit] = useState(10);
-  const [afterCursor, setAfterCursor] = useState<string | null>(null);
-  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const [, setAfterCursor] = useState<string | null>(null);
+  const [, setBeforeCursor] = useState<string | null>(null);
   const setOpenModal = useVerse((e) => e.setOpenModal);
   const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
   const { mutateAsync } = useUpdateBattleStatusMutation();
-  const queryKey = useGetAllVersesQuery.getKey();
+  const queryKey = useGetVersesQuery.getKey();
 
-  const paginationParams = beforeCursor
-    ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
-
-  const { data, isLoading } = useGetAllVersesQuery({
-    filterInput: paginationParams,
-  });
+  const { data, isLoading } = useGetVersesQuery();
 
   const onNextPage = () => {
     if (pageInfo?.hasNextPage && pageInfo.endCursor) {

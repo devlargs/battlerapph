@@ -60,6 +60,14 @@ export type BattleEdge = {
   node: Battle;
 };
 
+export type BattleFilterInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<StringFilterInput>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type BattleStats = {
   __typename?: 'BattleStats';
   losses: Scalars['Int']['output'];
@@ -564,7 +572,7 @@ export type QueryBattleArgs = {
 };
 
 export type QueryBattlesArgs = {
-  filters?: InputMaybe<FilterInput>;
+  filters?: InputMaybe<BattleFilterInput>;
 };
 
 export type QueryDevStatsArgs = {
@@ -961,7 +969,7 @@ export type UpdateUserMutation = {
 };
 
 export type GetBattlesQueryVariables = Exact<{
-  filterInput?: InputMaybe<FilterInput>;
+  filters?: InputMaybe<BattleFilterInput>;
 }>;
 
 export type GetBattlesQuery = {
@@ -975,7 +983,6 @@ export type GetBattlesQuery = {
         _id: string;
         name: string;
         image?: string | null;
-        imageBlurHash?: string | null;
         promo: boolean;
         type: BattleType;
         youtubeVideoUrls: Array<string>;
@@ -1001,11 +1008,11 @@ export type GetBattlesQuery = {
   };
 };
 
-export type GetAllVersesQueryVariables = Exact<{
-  filterInput?: InputMaybe<FilterInput>;
+export type GetVersesQueryVariables = Exact<{
+  filters?: InputMaybe<BattleFilterInput>;
 }>;
 
-export type GetAllVersesQuery = {
+export type GetVersesQuery = {
   __typename?: 'Query';
   battles: {
     __typename?: 'BattleConnection';
@@ -1800,8 +1807,8 @@ export const useUpdateUserMutation = <TError = unknown, TContext = unknown>(
 useUpdateUserMutation.getKey = () => ['updateUser'];
 
 export const GetBattlesDocument = `
-    query getBattles($filterInput: FilterInput) {
-  battles(filters: $filterInput) {
+    query getBattles($filters: BattleFilterInput) {
+  battles(filters: $filters) {
     edges {
       node {
         _id
@@ -1819,7 +1826,6 @@ export const GetBattlesDocument = `
           }
         }
         image
-        imageBlurHash
         promo
         type
         winners {
@@ -1857,9 +1863,9 @@ export const useGetBattlesQuery = <TData = GetBattlesQuery, TError = unknown>(
 useGetBattlesQuery.getKey = (variables?: GetBattlesQueryVariables) =>
   variables === undefined ? ['getBattles'] : ['getBattles', variables];
 
-export const GetAllVersesDocument = `
-    query getAllVerses($filterInput: FilterInput) {
-  battles(filters: $filterInput) {
+export const GetVersesDocument = `
+    query getVerses($filters: BattleFilterInput) {
+  battles(filters: $filters) {
     edges {
       node {
         _id
@@ -1890,24 +1896,21 @@ export const GetAllVersesDocument = `
 }
     `;
 
-export const useGetAllVersesQuery = <TData = GetAllVersesQuery, TError = unknown>(
-  variables?: GetAllVersesQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllVersesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllVersesQuery, TError, TData>['queryKey'];
+export const useGetVersesQuery = <TData = GetVersesQuery, TError = unknown>(
+  variables?: GetVersesQueryVariables,
+  options?: Omit<UseQueryOptions<GetVersesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetVersesQuery, TError, TData>['queryKey'];
   }
 ) => {
-  return useQuery<GetAllVersesQuery, TError, TData>({
-    queryKey: variables === undefined ? ['getAllVerses'] : ['getAllVerses', variables],
-    queryFn: fetchGraphQL<GetAllVersesQuery, GetAllVersesQueryVariables>(
-      GetAllVersesDocument,
-      variables
-    ),
+  return useQuery<GetVersesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getVerses'] : ['getVerses', variables],
+    queryFn: fetchGraphQL<GetVersesQuery, GetVersesQueryVariables>(GetVersesDocument, variables),
     ...options,
   });
 };
 
-useGetAllVersesQuery.getKey = (variables?: GetAllVersesQueryVariables) =>
-  variables === undefined ? ['getAllVerses'] : ['getAllVerses', variables];
+useGetVersesQuery.getKey = (variables?: GetVersesQueryVariables) =>
+  variables === undefined ? ['getVerses'] : ['getVerses', variables];
 
 export const GetDevStatsDocument = `
     query getDevStats {

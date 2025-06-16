@@ -3,7 +3,7 @@ import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Button, Flex, Modal } from '@mantine/core';
 import { RichTextEditor } from '@mantine/tiptap';
-import { useGetAllVersesQuery, useUpdateBattleVerseMutation } from '@/graphql/generated/types';
+import { useGetVersesQuery, useUpdateBattleVerseMutation } from '@/graphql/generated/types';
 import { useVerse } from '@/store/useVerse';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -14,7 +14,7 @@ export function VerseModal() {
   const reset = useVerse((e) => e.resetVerseStore);
   const { mutateAsync, isPending } = useUpdateBattleVerseMutation();
 
-  const queryKey = useGetAllVersesQuery.getKey();
+  const queryKey = useGetVersesQuery.getKey();
 
   const editor = useEditor({
     extensions: [StarterKit],

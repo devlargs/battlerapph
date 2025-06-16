@@ -1,5 +1,5 @@
-query getBattles($filterInput: FilterInput) {
-  battles(filters: $filterInput) {
+query getBattles($filters: BattleFilterInput) {
+  battles(filters: $filters) {
     edges {
       node {
         _id
@@ -17,7 +17,6 @@ query getBattles($filterInput: FilterInput) {
           }
         }
         image
-        imageBlurHash
         promo
         type
         winners {
@@ -38,8 +37,8 @@ query getBattles($filterInput: FilterInput) {
   }
 }
 
-query getAllVerses($filterInput: FilterInput) {
-  battles(filters: $filterInput) {
+query getVerses($filters: BattleFilterInput) {
+  battles(filters: $filters) {
     edges {
       node {
         _id
