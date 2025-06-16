@@ -1,5 +1,6 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, InputType, Int } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
+import { StringFilterInput } from 'src/types/filter.type';
 
 @InputType()
 export class CreateEventInput {
@@ -50,4 +51,22 @@ export class UpdateEventInput {
 
   @Field(() => String, { nullable: true })
   imageSource: string;
+}
+
+@InputType()
+export class EventFilterInput {
+  @Field(() => Int, { nullable: true })
+  page?: number;
+
+  @Field(() => Int, { nullable: true })
+  limit?: number;
+
+  @Field(() => StringFilterInput, { nullable: true })
+  name?: StringFilterInput;
+
+  @Field(() => String, { nullable: true })
+  sortBy?: 'name' | 'createdAt';
+
+  @Field(() => String, { nullable: true })
+  sortOrder?: 'asc' | 'desc';
 }

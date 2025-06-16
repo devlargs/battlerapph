@@ -10,13 +10,17 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
-import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
 import { User } from '../user/user.model';
-import { CreateEventInput, UpdateEventInput } from './event.input';
+import {
+  CreateEventInput,
+  EventFilterInput,
+  UpdateEventInput,
+} from './event.input';
 import { Event, EventDocument, EventSelect } from './event.model';
 import { EventService } from './event.service';
 
@@ -38,7 +42,7 @@ export class EventResolver {
   }
 
   @Query(() => EventConnection)
-  events(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  events(@Args('filters', { nullable: true }) filters?: EventFilterInput) {
     return this.eventService.list(filters);
   }
 

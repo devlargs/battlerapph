@@ -230,6 +230,14 @@ type EventEdge {
   node: Event!
 }
 
+input EventFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
 type EventSelect {
   _id: String!
   name: String!
@@ -394,7 +402,7 @@ type Query {
   emceeTypeStats(participantId: String!, type: BattleType!): EmceeTypeStats!
   emcees(filters: EmceeFilterInput): EmceeConnection!
   event(_id: String!): Event!
-  events(filters: FilterInput): EventConnection!
+  events(filters: EventFilterInput): EventConnection!
   getAllEvents: [EventSelect!]!
   getAllLeagues: [LeagueSelect!]!
   getBattleBySlug(slug: String!): Battle!
