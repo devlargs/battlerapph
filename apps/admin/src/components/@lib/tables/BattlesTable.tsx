@@ -33,7 +33,7 @@ export function BattlesTable() {
     limit,
     page,
     ...(searchText && {
-      alias: {
+      name: {
         contains: searchText,
       },
     }),
@@ -69,7 +69,7 @@ export function BattlesTable() {
   };
 
   const columns: Column<BattleNode>[] = [
-    { title: 'Name', accessor: 'name' },
+    { title: 'Name', accessor: 'name', sortable: true },
     {
       title: 'Type',
       accessor: 'type',

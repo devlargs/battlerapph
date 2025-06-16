@@ -30,12 +30,13 @@ export function BattleFormDrawer() {
   const { mutateAsync: updateBattleAsync, isPending: updateBattleLoading } =
     useUpdateBattleMutation();
 
-  const queryKey = useGetBattlesQuery.getKey();
   const emceesQueryKey = useGetEmceesQuery.getKey();
   const opened = useBattle((e) => e.openDrawer);
   const drawerType = useBattle((e) => e.drawerType);
   const reset = useBattle((e) => e.resetBattleStore);
   const updateBattleFormValues = useBattle((e) => e.updateBattleFormValues);
+
+  const setPage = useBattle((e) => e.setPage);
 
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
 
@@ -78,12 +79,23 @@ export function BattleFormDrawer() {
     };
   };
 
+  const invalidateBattleQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetBattlesQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
+
   const createBattle = async (input: CreateBattleInput) => {
     await createBattleAsync(
       { input },
       {
         onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey });
+          invalidateBattleQuery();
           showSuccessToast('Battle created successfully');
           onDrawerClose();
         },
@@ -108,7 +120,7 @@ export function BattleFormDrawer() {
       },
       {
         onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey });
+          invalidateBattleQuery();
           showSuccessToast('Battle updated successfully');
           onDrawerClose();
         },
@@ -259,7 +271,7 @@ export function BattleFormDrawer() {
                       .filter((url) => !url.includes('null'));
                     field.handleChange(newValue);
                   }}
-                  required={false}
+                  required
                   error={field.state.meta.errors?.[0]}
                   disableDropdown
                 />
