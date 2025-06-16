@@ -16,15 +16,18 @@ import {
 
 import { getYoutubeThumbnail } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
-import { FilterInput } from 'src/types';
 import { UploadResult } from 'src/types/upload.type';
-import { paginateList } from 'src/utils/paginateList';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
 import { BattleType, VerseStatus } from './battle.enum';
-import { CreateBattleInput, UpdateBattleInput } from './battle.input';
+import {
+  BattleFilterInput,
+  CreateBattleInput,
+  UpdateBattleInput,
+} from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleConnection } from './battle.resolver';
@@ -159,6 +162,10 @@ export class BattleService implements IBattleServiceHelpers {
   }
 
   async create(input: CreateBattleInput, createdBy: string) {
+    if (!input.youtubeVideoUrls.length) {
+      throw new ValidationError('YouTube video URLs are required');
+    }
+
     this.validateInput(input);
     let uploadResult: UploadResult | null;
 
@@ -281,8 +288,8 @@ export class BattleService implements IBattleServiceHelpers {
     }
   }
 
-  list(filters: FilterInput): Promise<BattleConnection> {
-    return paginateList(filters, this.battleModel);
+  list(filters: BattleFilterInput): Promise<BattleConnection> {
+    return paginateWithFilters(this.battleModel, filters);
   }
 
   private validateUpdateInput(input: UpdateBattleInput) {

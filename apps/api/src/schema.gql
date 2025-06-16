@@ -36,6 +36,14 @@ type BattleEdge {
   node: Battle!
 }
 
+input BattleFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
 type BattleStats {
   losses: Int!
   total: Int!
@@ -394,7 +402,7 @@ type Province {
 
 type Query {
   battle(_id: String!): Battle!
-  battles(filters: FilterInput): BattleConnection!
+  battles(filters: BattleFilterInput): BattleConnection!
   devStats(collections: [String!]): DevStats!
   emcee(_id: String!): Emcee!
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!

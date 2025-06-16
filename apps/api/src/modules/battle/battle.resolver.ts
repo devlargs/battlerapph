@@ -10,14 +10,18 @@ import {
 } from '@nestjs/graphql';
 
 import { UseGuards } from '@nestjs/common';
-import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
 import { User } from '../user/user.model';
 import { VerseStatus } from './battle.enum';
-import { CreateBattleInput, UpdateBattleInput } from './battle.input';
+import {
+  BattleFilterInput,
+  CreateBattleInput,
+  UpdateBattleInput,
+} from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
 
@@ -37,7 +41,7 @@ export class BattleResolver {
   }
 
   @Query(() => BattleConnection)
-  battles(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  battles(@Args('filters', { nullable: true }) filters?: BattleFilterInput) {
     return this.battleService.list(filters);
   }
 
