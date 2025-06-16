@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
-import { Column, PaginatedTable } from '@/components/Table/Table';
+import PaginationControls from '@/components/PaginationControls/PaginationControls';
+import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
   GetBattlesQuery,
   useDeleteBattleMutation,
   useGetBattlesQuery,
 } from '@/graphql/generated/types';
-import { UpdateBattleFormInput, useBattle } from '@/store/useBattle';
+import { BattleSortBy, UpdateBattleFormInput, useBattle } from '@/store/useBattle';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
 
@@ -17,28 +18,32 @@ export function BattlesTable() {
   const setOpenDrawer = useBattle((e) => e.setOpenDrawer);
   const setDrawerType = useBattle((e) => e.setDrawerType);
   const setUpdateBattleFormValues = useBattle((e) => e.setUpdateBattleFormValues);
-  const [limit, setLimit] = useState(10);
-  const [, setAfterCursor] = useState<string | null>(null);
-  const [, setBeforeCursor] = useState<string | null>(null);
   const searchText = useBattle((e) => e.searchValue);
+  const limit = useBattle((e) => e.limit);
+  const page = useBattle((e) => e.page);
+  const setPage = useBattle((e) => e.setPage);
+  const sortBy = useBattle((e) => e.sortBy);
+  const sortOrder = useBattle((e) => e.sortOrder);
+  const setSortBy = useBattle((e) => e.setSortBy);
+  const setSortOrder = useBattle((e) => e.setSortOrder);
 
   const queryKey = useGetBattlesQuery.getKey();
 
-  const { data, isLoading, isFetching } = useGetBattlesQuery();
-
-  const onNextPage = () => {
-    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
-      setBeforeCursor(null);
-      setAfterCursor(pageInfo.endCursor);
-    }
+  const filters = {
+    limit,
+    page,
+    ...(searchText && {
+      alias: {
+        contains: searchText,
+      },
+    }),
+    sortBy,
+    sortOrder,
   };
 
-  const onPrevPage = () => {
-    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
-      setAfterCursor(null);
-      setBeforeCursor(pageInfo.startCursor);
-    }
-  };
+  const { data, isLoading, isFetching } = useGetBattlesQuery({
+    filters,
+  });
 
   const { mutateAsync: deleteMutation } = useDeleteBattleMutation();
 
@@ -141,33 +146,37 @@ export function BattlesTable() {
     },
   ];
 
-  useEffect(() => {
-    setAfterCursor(null);
-    setBeforeCursor(null);
-  }, [searchText]);
+  useEffect(() => setPage(1), [searchText]);
+
+  const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
   if (isLoading || (searchText && isFetching)) {
     return <Loader mt="md" size="sm" />;
   }
 
   return (
-    <PaginatedTable
-      columns={columns}
-      data={battles}
-      pageInfo={pageInfo}
-      isLoading={isLoading}
-      limit={limit}
-      onRowsPerPageChange={(e) => {
-        if (e) {
-          setAfterCursor(null);
-          setBeforeCursor(null);
-          setLimit(+e);
-        }
-      }}
-      onNextPage={onNextPage}
-      onPrevPage={onPrevPage}
-      emptyMessage="No battles found."
-      useLegacyPagination
-    />
+    <>
+      {isLoading || (searchText && isFetching) ? (
+        <Loader mt="md" size="sm" />
+      ) : (
+        <Table
+          columns={columns}
+          data={battles}
+          pageInfo={pageInfo}
+          isLoading={isLoading}
+          limit={limit}
+          emptyMessage="No battles found."
+          sortKey={sortBy as keyof BattleNode}
+          sortDirection={sortOrder}
+          onSort={(key) => {
+            setPage(1);
+            setSortBy(key as BattleSortBy);
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+          }}
+        />
+      )}
+
+      <PaginationControls total={totalPages} value={page} onChange={setPage} />
+    </>
   );
 }
