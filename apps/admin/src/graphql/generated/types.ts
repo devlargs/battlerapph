@@ -260,6 +260,14 @@ export type EventEdge = {
   node: Event;
 };
 
+export type EventFilterInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<StringFilterInput>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type EventSelect = {
   __typename?: 'EventSelect';
   _id: Scalars['String']['output'];
@@ -590,7 +598,7 @@ export type QueryEventArgs = {
 };
 
 export type QueryEventsArgs = {
-  filters?: InputMaybe<FilterInput>;
+  filters?: InputMaybe<EventFilterInput>;
 };
 
 export type QueryGetBattleBySlugArgs = {
@@ -1094,16 +1102,15 @@ export type GetEmceesQuery = {
       totalPages?: number | null;
       hasNextPage: boolean;
       hasPreviousPage: boolean;
-      currentPage?: number | null;
     };
   };
 };
 
-export type GetAllEventsQueryVariables = Exact<{
-  filterInput?: InputMaybe<FilterInput>;
+export type GetEventsQueryVariables = Exact<{
+  filters?: InputMaybe<EventFilterInput>;
 }>;
 
-export type GetAllEventsQuery = {
+export type GetEventsQuery = {
   __typename?: 'Query';
   events: {
     __typename?: 'EventConnection';
@@ -1122,8 +1129,6 @@ export type GetAllEventsQuery = {
     }>;
     pageInfo: {
       __typename?: 'PageInfo';
-      endCursor?: string | null;
-      startCursor?: string | null;
       hasNextPage: boolean;
       hasPreviousPage: boolean;
       totalPages?: number | null;
@@ -1156,8 +1161,6 @@ export type GetLeaguesQuery = {
     }>;
     pageInfo: {
       __typename?: 'PageInfo';
-      endCursor?: string | null;
-      startCursor?: string | null;
       hasNextPage: boolean;
       hasPreviousPage: boolean;
       totalPages?: number | null;
@@ -2000,7 +2003,6 @@ export const GetEmceesDocument = `
       totalPages
       hasNextPage
       hasPreviousPage
-      currentPage
     }
   }
 }
@@ -2022,9 +2024,9 @@ export const useGetEmceesQuery = <TData = GetEmceesQuery, TError = unknown>(
 useGetEmceesQuery.getKey = (variables?: GetEmceesQueryVariables) =>
   variables === undefined ? ['getEmcees'] : ['getEmcees', variables];
 
-export const GetAllEventsDocument = `
-    query getAllEvents($filterInput: FilterInput) {
-  events(filters: $filterInput) {
+export const GetEventsDocument = `
+    query getEvents($filters: EventFilterInput) {
+  events(filters: $filters) {
     edges {
       node {
         _id
@@ -2043,8 +2045,6 @@ export const GetAllEventsDocument = `
       }
     }
     pageInfo {
-      endCursor
-      startCursor
       hasNextPage
       hasPreviousPage
       totalPages
@@ -2054,24 +2054,21 @@ export const GetAllEventsDocument = `
 }
     `;
 
-export const useGetAllEventsQuery = <TData = GetAllEventsQuery, TError = unknown>(
-  variables?: GetAllEventsQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllEventsQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllEventsQuery, TError, TData>['queryKey'];
+export const useGetEventsQuery = <TData = GetEventsQuery, TError = unknown>(
+  variables?: GetEventsQueryVariables,
+  options?: Omit<UseQueryOptions<GetEventsQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetEventsQuery, TError, TData>['queryKey'];
   }
 ) => {
-  return useQuery<GetAllEventsQuery, TError, TData>({
-    queryKey: variables === undefined ? ['getAllEvents'] : ['getAllEvents', variables],
-    queryFn: fetchGraphQL<GetAllEventsQuery, GetAllEventsQueryVariables>(
-      GetAllEventsDocument,
-      variables
-    ),
+  return useQuery<GetEventsQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getEvents'] : ['getEvents', variables],
+    queryFn: fetchGraphQL<GetEventsQuery, GetEventsQueryVariables>(GetEventsDocument, variables),
     ...options,
   });
 };
 
-useGetAllEventsQuery.getKey = (variables?: GetAllEventsQueryVariables) =>
-  variables === undefined ? ['getAllEvents'] : ['getAllEvents', variables];
+useGetEventsQuery.getKey = (variables?: GetEventsQueryVariables) =>
+  variables === undefined ? ['getEvents'] : ['getEvents', variables];
 
 export const GetLeaguesDocument = `
     query getLeagues($filters: LeagueFilterInput) {
@@ -2089,8 +2086,6 @@ export const GetLeaguesDocument = `
       }
     }
     pageInfo {
-      endCursor
-      startCursor
       hasNextPage
       hasPreviousPage
       totalPages

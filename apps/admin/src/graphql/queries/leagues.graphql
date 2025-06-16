@@ -13,8 +13,6 @@ query getLeagues($filters: LeagueFilterInput) {
       }
     }
     pageInfo {
-      endCursor
-      startCursor
       hasNextPage
       hasPreviousPage
       totalPages

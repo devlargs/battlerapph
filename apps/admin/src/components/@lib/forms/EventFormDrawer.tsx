@@ -10,7 +10,7 @@ import {
   CreateEventInput,
   UpdateEventInput,
   useCreateEventMutation,
-  useGetAllEventsQuery,
+  useGetEventsQuery,
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
 import { useEvent } from '@/store/useEvent';
@@ -26,11 +26,11 @@ export function EventFormDrawer() {
   const { mutateAsync: createEventAsync, isPending: createEventLoading } = useCreateEventMutation();
   const { mutateAsync: updateEventAsync, isPending: updateEventLoading } = useUpdateEventMutation();
 
-  const queryKey = useGetAllEventsQuery.getKey();
   const opened = useEvent((e) => e.openDrawer);
   const drawerType = useEvent((e) => e.drawerType);
   const reset = useEvent((e) => e.resetEventStore);
   const updateEventFormValues = useEvent((e) => e.updateEventFormValues);
+  const setPage = useEvent((e) => e.setPage);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Event`;
   const isSubmitting = createEventLoading || updateEventLoading;
@@ -53,12 +53,23 @@ export function EventFormDrawer() {
     };
   };
 
+  const invalidateEventsQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetEventsQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
+
   const createEvent = async (input: CreateEventInput) => {
     await createEventAsync(
       { input },
       {
         onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey });
+          invalidateEventsQuery();
           showSuccessToast('Event created successfully');
           onDrawerClose();
         },
@@ -83,7 +94,7 @@ export function EventFormDrawer() {
       },
       {
         onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey });
+          invalidateEventsQuery();
           showSuccessToast('Event updated successfully');
           onDrawerClose();
         },
@@ -222,7 +233,7 @@ export function EventFormDrawer() {
                 <div className="flex items-center gap-2">
                   <DatePicker
                     value={field.state.value ?? ''}
-                    onChange={(value: Date | null) => {
+                    onChange={(value) => {
                       if (!isSubmitting) {
                         field.handleChange(value);
                       }

@@ -84,6 +84,7 @@ export function EmceesTable() {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
+      sortable: true,
     },
     {
       title: 'Record',

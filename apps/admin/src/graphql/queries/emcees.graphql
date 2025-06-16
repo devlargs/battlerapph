@@ -23,7 +23,6 @@ query getEmcees($filters: EmceeFilterInput) {
       totalPages
       hasNextPage
       hasPreviousPage
-      currentPage
     }
   }
 }

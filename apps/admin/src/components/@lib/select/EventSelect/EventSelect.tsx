@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Select } from '@mantine/core';
-import { useGetAllEventsQuery } from '@/graphql/generated/types';
+import { useGetEventsQuery } from '@/graphql/generated/types';
 import { CustomSelectProps } from '@/types/select';
 
 export const EventSelect: FC<CustomSelectProps> = ({
@@ -12,7 +12,7 @@ export const EventSelect: FC<CustomSelectProps> = ({
   error,
   disabled,
 }) => {
-  const { data } = useGetAllEventsQuery();
+  const { data } = useGetEventsQuery();
 
   const options =
     data?.events.edges.map((edge) => ({

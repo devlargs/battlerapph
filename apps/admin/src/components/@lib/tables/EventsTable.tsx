@@ -1,56 +1,50 @@
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
-import { Column, PaginatedTable } from '@/components/Table/Table';
+import PaginationControls from '@/components/PaginationControls/PaginationControls';
+import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
-  GetAllEventsQuery,
+  GetEventsQuery,
   useDeleteEventMutation,
-  useGetAllEventsQuery,
+  useGetEventsQuery,
 } from '@/graphql/generated/types';
-import { useEvent } from '@/store/useEvent';
+import { EventSortBy, useEvent } from '@/store/useEvent';
 import { confirmDelete } from '@/utils/confirmDelete';
 
-type EventNode = NonNullable<NonNullable<GetAllEventsQuery['events']>['edges'][number]['node']>;
+type EventNode = NonNullable<NonNullable<GetEventsQuery['events']>['edges'][number]['node']>;
 
 export function EventsTable() {
   const setOpenDrawer = useEvent((e) => e.setOpenDrawer);
   const setDrawerType = useEvent((e) => e.setDrawerType);
   const setUpdateEventFormValues = useEvent((e) => e.setUpdateEventFormValues);
   const searchText = useEvent((e) => e.searchValue);
+  const limit = useEvent((e) => e.limit);
+  const page = useEvent((e) => e.page);
+  const sortBy = useEvent((e) => e.sortBy);
+  const sortOrder = useEvent((e) => e.sortOrder);
+  const setPage = useEvent((e) => e.setPage);
+  const setSortBy = useEvent((e) => e.setSortBy);
+  const setSortOrder = useEvent((e) => e.setSortOrder);
 
-  const [limit, setLimit] = useState(10);
-  const [afterCursor, setAfterCursor] = useState<string | null>(null);
-  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const queryKey = useGetEventsQuery.getKey();
 
-  const queryKey = useGetAllEventsQuery.getKey();
+  const filters = {
+    limit,
+    page,
+    ...(searchText && {
+      name: {
+        contains: searchText,
+      },
+    }),
+    sortBy,
+    sortOrder,
+  };
 
-  const paginationParams = beforeCursor
-    ? { last: limit, before: beforeCursor }
-    : {
-        first: limit,
-        ...(afterCursor ? { after: afterCursor } : {}),
-        ...(searchText ? { queryField: 'name', searchText } : {}),
-      };
-
-  const { data, isLoading, isFetching } = useGetAllEventsQuery({
-    filterInput: paginationParams,
+  const { data, isLoading, isFetching } = useGetEventsQuery({
+    filters,
   });
-
-  const onNextPage = () => {
-    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
-      setBeforeCursor(null);
-      setAfterCursor(pageInfo.endCursor);
-    }
-  };
-
-  const onPrevPage = () => {
-    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
-      setAfterCursor(null);
-      setBeforeCursor(pageInfo.startCursor);
-    }
-  };
 
   const { mutateAsync: deleteMutation } = useDeleteEventMutation();
 
@@ -70,7 +64,11 @@ export function EventsTable() {
   };
 
   const columns: Column<EventNode>[] = [
-    { title: 'Name', accessor: 'name' },
+    {
+      title: 'Name',
+      accessor: 'name',
+      sortable: true,
+    },
     {
       title: 'League',
       accessor: 'league',
@@ -84,6 +82,7 @@ export function EventsTable() {
     {
       title: 'Date',
       accessor: 'date',
+      sortable: true,
       render: (row) => dayjs(row.date).format(DATE_FORMAT),
     },
     {
@@ -111,33 +110,35 @@ export function EventsTable() {
     },
   ];
 
-  useEffect(() => {
-    setAfterCursor(null);
-    setBeforeCursor(null);
-  }, [searchText]);
+  useEffect(() => setPage(1), [searchText]);
 
-  if (isLoading || (searchText && isFetching)) {
-    return <Loader mt="md" size="sm" />;
-  }
+  const totalPages = pageInfo?.totalPages || 0;
 
   return (
-    <PaginatedTable
-      columns={columns}
-      data={events}
-      pageInfo={pageInfo}
-      isLoading={isLoading}
-      limit={limit}
-      onRowsPerPageChange={(e) => {
-        if (e) {
-          setAfterCursor(null);
-          setBeforeCursor(null);
-          setLimit(+e);
-        }
-      }}
-      onNextPage={onNextPage}
-      onPrevPage={onPrevPage}
-      emptyMessage="Create your first event to get started."
-      useLegacyPagination
-    />
+    <>
+      {isLoading || (searchText && isFetching) ? (
+        <Loader mt="md" size="sm" />
+      ) : (
+        <Table
+          columns={columns}
+          data={events}
+          pageInfo={pageInfo}
+          isLoading={isLoading}
+          limit={limit}
+          emptyMessage="Create your first event to get started."
+          sortKey={sortBy as keyof EventNode}
+          sortDirection={sortOrder}
+          onSort={(key) => {
+            setPage(1);
+            setSortBy(key as EventSortBy);
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+          }}
+        />
+      )}
+
+      {events.length ? (
+        <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      ) : null}
+    </>
   );
 }
