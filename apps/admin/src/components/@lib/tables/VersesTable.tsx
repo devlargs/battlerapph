@@ -1,8 +1,9 @@
 import dayjs from 'dayjs';
-import { useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { Column, PaginatedTable } from '@/components/Table/Table';
+import PaginationControls from '@/components/PaginationControls/PaginationControls';
+import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
   GetVersesQuery,
@@ -10,35 +11,41 @@ import {
   useUpdateBattleStatusMutation,
   VerseStatus,
 } from '@/graphql/generated/types';
-import { useVerse } from '@/store/useVerse';
+import { useVerse, VerseSortBy } from '@/store/useVerse';
 import { queryClient } from '@/utils/queryClient';
 
 type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][number]['node']>;
 
 export function VersesTable() {
-  const [limit, setLimit] = useState(10);
-  const [, setAfterCursor] = useState<string | null>(null);
-  const [, setBeforeCursor] = useState<string | null>(null);
   const setOpenModal = useVerse((e) => e.setOpenModal);
   const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
   const { mutateAsync } = useUpdateBattleStatusMutation();
   const queryKey = useGetVersesQuery.getKey();
 
-  const { data, isLoading } = useGetVersesQuery();
+  const searchText = useVerse((e) => e.searchValue);
+  const limit = useVerse((e) => e.limit);
+  const page = useVerse((e) => e.page);
+  const setPage = useVerse((e) => e.setPage);
+  const sortBy = useVerse((e) => e.sortBy);
+  const sortOrder = useVerse((e) => e.sortOrder);
+  const setSortBy = useVerse((e) => e.setSortBy);
+  const setSortOrder = useVerse((e) => e.setSortOrder);
 
-  const onNextPage = () => {
-    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
-      setBeforeCursor(null);
-      setAfterCursor(pageInfo.endCursor);
-    }
+  const filters = {
+    limit,
+    page,
+    ...(searchText && {
+      name: {
+        contains: searchText,
+      },
+    }),
+    sortBy,
+    sortOrder,
   };
 
-  const onPrevPage = () => {
-    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
-      setAfterCursor(null);
-      setBeforeCursor(pageInfo.startCursor);
-    }
-  };
+  const { data, isLoading, isFetching } = useGetVersesQuery({
+    filters,
+  });
 
   const verses = data?.battles ? data?.battles.edges.map((q) => q.node) : [];
   const pageInfo = data?.battles.pageInfo;
@@ -77,8 +84,9 @@ export function VersesTable() {
   const columns: Column<VerseNode>[] = [
     {
       title: 'Battle',
-      accessor: 'battle',
+      accessor: 'name',
       render: (row) => row.name,
+      sortable: true,
     },
     {
       title: 'Status',
@@ -93,6 +101,7 @@ export function VersesTable() {
             return <Badge color="green">Published</Badge>;
         }
       },
+      sortable: true,
     },
     {
       title: 'Created By',
@@ -142,28 +151,33 @@ export function VersesTable() {
     },
   ];
 
-  if (isLoading) {
-    return <Loader mt="md" size="sm" />;
-  }
+  useEffect(() => setPage(1), [searchText]);
+
+  const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
   return (
-    <PaginatedTable
-      columns={columns}
-      data={verses}
-      pageInfo={pageInfo}
-      isLoading={isLoading}
-      limit={limit}
-      onRowsPerPageChange={(e) => {
-        if (e) {
-          setAfterCursor(null);
-          setBeforeCursor(null);
-          setLimit(+e);
-        }
-      }}
-      onNextPage={onNextPage}
-      onPrevPage={onPrevPage}
-      emptyMessage="No verses found."
-      useLegacyPagination
-    />
+    <>
+      {isLoading || (searchText && isFetching) ? (
+        <Loader mt="md" size="sm" />
+      ) : (
+        <Table
+          columns={columns}
+          data={verses}
+          pageInfo={pageInfo}
+          isLoading={isLoading}
+          limit={limit}
+          emptyMessage="No verses found."
+          sortKey={sortBy as keyof VerseNode}
+          sortDirection={sortOrder}
+          onSort={(key) => {
+            setPage(1);
+            setSortBy(key as VerseSortBy);
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+          }}
+        />
+      )}
+
+      <PaginationControls total={totalPages} value={page} onChange={setPage} />
+    </>
   );
 }
