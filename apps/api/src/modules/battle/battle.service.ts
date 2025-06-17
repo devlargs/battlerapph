@@ -444,7 +444,7 @@ export class BattleService implements IBattleServiceHelpers {
   }
 
   async getBattlesByEvent(event: string) {
-    return this.battleModel.find({ event });
+    return this.battleModel.find({ event }).sort({ name: 1 });
   }
 
   async getBattleBySlug(slug: string) {
