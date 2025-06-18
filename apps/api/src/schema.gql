@@ -417,6 +417,7 @@ type Query {
   getEmceeBattles(emceeId: String!): [Battle!]!
   getEmceeBySlug(slug: String!): Emcee!
   getEventBattles(eventId: String!): [Battle!]!
+  getEventByLeague(leagueId: String!): [Event!]!
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
   getLeagueBySlug(slug: String!): League!
