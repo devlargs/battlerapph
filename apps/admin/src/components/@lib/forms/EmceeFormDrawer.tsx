@@ -216,6 +216,7 @@ export function EmceeFormDrawer() {
             name="shortDescription"
             children={(field) => (
               <Textarea
+                autosize
                 disabled={isSubmitting}
                 label="Short Description"
                 id={field.name}
@@ -231,6 +232,9 @@ export function EmceeFormDrawer() {
             name="longDescription"
             children={(field) => (
               <Textarea
+                autosize
+                minRows={10}
+                maxRows={10}
                 disabled={isSubmitting}
                 label="Long Description"
                 id={field.name}

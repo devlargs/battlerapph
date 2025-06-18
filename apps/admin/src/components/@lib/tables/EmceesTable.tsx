@@ -73,8 +73,18 @@ export function EmceesTable() {
         </Box>
       ),
     },
-    { title: 'Short Description', accessor: 'shortDescription' },
-    { title: 'Long Description', accessor: 'longDescription' },
+    {
+      title: 'Short Description',
+      accessor: 'shortDescription',
+      render: (row) => (
+        <>{row.shortDescription ? `${row.shortDescription?.slice(0, 30)}...` : ''}</>
+      ),
+    },
+    {
+      title: 'Long Description',
+      accessor: 'longDescription',
+      render: (row) => <>{row.longDescription ? `${row.longDescription?.slice(0, 30)}...` : ''}</>,
+    },
     {
       title: 'Other Aliases',
       accessor: 'otherAliases',
