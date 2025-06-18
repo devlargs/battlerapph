@@ -118,8 +118,11 @@ export class EventResolver {
     return this.eventService.getEventByLocation(locationId);
   }
 
-  @Query(() => [Event])
-  getEventByLeague(@Args('leagueId', { type: () => String }) leagueId: string) {
-    return this.eventService.getEventByLeague(leagueId);
+  @Query(() => EventConnection)
+  getEventByLeague(
+    @Args('leagueId', { type: () => String }) leagueId: string,
+    @Args('filters', { nullable: true }) filters?: EventFilterInput,
+  ) {
+    return this.eventService.getEventByLeague(leagueId, filters);
   }
 }

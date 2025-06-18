@@ -179,12 +179,40 @@ export class EventService implements IEventServiceHelpers {
     return events;
   }
 
-  async getEventByLeague(league: string) {
-    const events = await this.eventModel
-      .find({ league })
-      .collation({ locale: 'en', strength: 1 })
-      .sort({ name: 1 })
-      .exec();
-    return events;
+  async getEventByLeague(league: string, filters: EventFilterInput) {
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const sortField = filters?.sortBy || 'createdAt';
+    const sortDirection: 1 | -1 = filters?.sortOrder === 'desc' ? -1 : 1;
+
+    const sort: Record<string, 1 | -1> = sortField
+      ? { [sortField]: sortDirection }
+      : { createdAt: -1 };
+
+    const [docs, totalCount] = await Promise.all([
+      this.eventModel
+        .find({ league })
+        .sort(sort)
+        .skip(skip)
+        .limit(limit)
+        .collation({ locale: 'en', strength: 2 })
+        .exec(),
+      this.eventModel.countDocuments({ league }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      edges: docs.map((node) => ({ node })),
+      pageInfo: {
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+        totalPages,
+        totalCount,
+        currentPage: page,
+      },
+    };
   }
 }
