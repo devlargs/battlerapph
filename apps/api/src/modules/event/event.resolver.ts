@@ -109,4 +109,12 @@ export class EventResolver {
     await event.populate({ path: 'updatedBy', model: User.name });
     return event.updatedBy ?? null;
   }
+
+  // CUSTOM QUERIES
+  @Query(() => [Event])
+  getEventByLocation(
+    @Args('locationId', { type: () => String }) locationId: string,
+  ) {
+    return this.eventService.getEventByLocation(locationId);
+  }
 }

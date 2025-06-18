@@ -169,4 +169,13 @@ export class EventService implements IEventServiceHelpers {
       .exec();
     return events;
   }
+
+  async getEventByLocation(location: string) {
+    const events = await this.eventModel
+      .find({ location })
+      .collation({ locale: 'en', strength: 1 })
+      .sort({ name: 1 })
+      .exec();
+    return events;
+  }
 }
