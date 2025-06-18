@@ -440,6 +440,7 @@ export class BattleService implements IBattleServiceHelpers {
   }
 
   async getBattlesByEmcee(emcees: string) {
+    // TODO - sort by event.date
     return this.battleModel.find({ emcees });
   }
 
