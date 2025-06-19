@@ -403,7 +403,7 @@ type Province {
 
 type Query {
   battle(_id: String!): Battle!
-  battles(filters: BattleFilterInput, leagueId: String): BattleConnection!
+  battles(filters: BattleFilterInput): BattleConnection!
   devStats(collections: [String!]): DevStats!
   emcee(_id: String!): Emcee!
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
