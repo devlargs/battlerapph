@@ -230,7 +230,7 @@ export function EventFormDrawer() {
             }}
             children={(field) => (
               <Input.Wrapper label="Event Dates" required error={field.state.meta.errors?.[0]}>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 datepicker-container">
                   <DatePicker
                     value={field.state.value ?? ''}
                     onChange={(value) => {
@@ -239,6 +239,17 @@ export function EventFormDrawer() {
                       }
                     }}
                     onBlur={field.handleBlur}
+                    styles={{
+                      levelsGroup: {
+                        width: "100%"
+                      },
+                      calendarHeader: {
+                        width: "100%"
+                      },
+                      month: {
+                        width: "100%"            
+                      }
+                    }}
                   />
                   {field.state.value && (
                     // TODO - remove inline style
