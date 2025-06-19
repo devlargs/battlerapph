@@ -66,6 +66,9 @@ export class LeagueSelect {
 
   @Field(() => String)
   name: string;
+
+  @Field(() => String)
+  slug: string;
 }
 
 export type LeagueDocument = League & Document;

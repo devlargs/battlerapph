@@ -303,6 +303,7 @@ input LeagueFilterInput {
 type LeagueSelect {
   _id: String!
   name: String!
+  slug: String!
 }
 
 type LeagueStats {
@@ -402,7 +403,7 @@ type Province {
 
 type Query {
   battle(_id: String!): Battle!
-  battles(filters: BattleFilterInput): BattleConnection!
+  battles(filters: BattleFilterInput, leagueId: String): BattleConnection!
   devStats(collections: [String!]): DevStats!
   emcee(_id: String!): Emcee!
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!

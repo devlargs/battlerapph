@@ -76,7 +76,7 @@ export class LeagueService implements ILeagueServiceHelpers {
   async getAllLeagues() {
     const leagues = await this.leagueModel
       .find()
-      .select(['name'])
+      .select(['name', 'slug'])
       .collation({ locale: 'en', strength: 1 })
       .sort({ name: 1 })
       .exec();
