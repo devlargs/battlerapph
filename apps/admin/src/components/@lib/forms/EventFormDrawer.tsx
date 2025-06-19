@@ -21,6 +21,7 @@ import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
 import { LeagueSelect } from '../select/LeagueSelect/LeagueSelect';
+import styles from '../../../styles/DatePicker.module.css';
 
 export function EventFormDrawer() {
   const { mutateAsync: createEventAsync, isPending: createEventLoading } = useCreateEventMutation();
@@ -230,27 +231,29 @@ export function EventFormDrawer() {
             }}
             children={(field) => (
               <Input.Wrapper label="Event Dates" required error={field.state.meta.errors?.[0]}>
-                <div className="flex items-center gap-2 datepicker-container">
-                  <DatePicker
-                    value={field.state.value ?? ''}
-                    onChange={(value) => {
-                      if (!isSubmitting) {
-                        field.handleChange(value);
-                      }
-                    }}
-                    onBlur={field.handleBlur}
-                    styles={{
-                      levelsGroup: {
-                        width: "100%"
-                      },
-                      calendarHeader: {
-                        width: "100%"
-                      },
-                      month: {
-                        width: "100%"            
-                      }
-                    }}
-                  />
+                <div className="flex items-center gap-2">
+                  <div className={styles.wrapper}>
+                    <DatePicker
+                      value={field.state.value ?? ''}
+                      onChange={(value) => {
+                        if (!isSubmitting) {
+                          field.handleChange(value);
+                        }
+                      }}
+                      onBlur={field.handleBlur}
+                      styles={{
+                        levelsGroup: {
+                          width: '100%',
+                        },
+                        calendarHeader: {
+                          width: '100%',
+                        },
+                        month: {
+                          width: '100%',
+                        },
+                      }}
+                    />
+                  </div>
                   {field.state.value && (
                     // TODO - remove inline style
                     <div style={{ fontSize: '14px', marginTop: '10px' }}>
@@ -261,6 +264,17 @@ export function EventFormDrawer() {
                     </div>
                   )}
                 </div>
+                {/*  <style>
+                  {`
+                    .datepicker-container div[data-month-level="true"] {
+                      display: flex;
+                      flex-direction: column;
+                      width: 100%;
+                      justify-content: center;
+                      align-items: center;
+                    }
+                  `}
+                </style> */}
               </Input.Wrapper>
             )}
           />
