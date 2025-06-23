@@ -257,6 +257,14 @@ export function BattleFormDrawer() {
 
           <form.Field
             name="youtubeVideoUrls"
+            validators={{
+              onChange: ({ value }) => {
+                if (!Array.isArray(value) || value.length === 0) {
+                  return 'At least one Youtube Video URL is required';
+                }
+                return '';
+              },
+            }}
             children={(field) => (
               <>
                 <CreatableMultiSelect
