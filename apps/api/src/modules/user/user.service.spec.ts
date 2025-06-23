@@ -8,12 +8,17 @@ import {
   ResourceNotFoundError,
   ValidationError,
 } from 'src/types/errors';
+import {
+  MockUserModel,
+  mockConfigService,
+  mockS3Service,
+  mockUser,
+} from '../../mocks';
 import { S3Service } from '../s3/s3.service';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User } from './user.model';
 import { UserService } from './user.service';
 
-// Mock bcrypt
 jest.mock('bcrypt', () => ({
   __esModule: true,
   default: {
@@ -23,39 +28,6 @@ jest.mock('bcrypt', () => ({
 
 describe('UserService', () => {
   let service: UserService;
-
-  // Mock constructor function with static methods
-  const MockUserModel = jest.fn().mockImplementation(() => ({
-    save: jest.fn().mockResolvedValue(mockUser),
-  })) as any;
-
-  // Attach static methods to the constructor
-  MockUserModel.findOne = jest.fn();
-  MockUserModel.findById = jest.fn();
-  MockUserModel.deleteOne = jest.fn();
-  MockUserModel.findOneAndUpdate = jest.fn();
-  MockUserModel.countDocuments = jest.fn();
-
-  const mockConfigService = {
-    get: jest.fn(),
-  };
-
-  const mockS3Service = {
-    deleteFile: jest.fn(),
-  };
-
-  const mockUser = {
-    _id: 'user_123',
-    emailAddress: 'test@example.com',
-    password: 'hashedPassword',
-    firstName: 'John',
-    lastName: 'Doe',
-    role: 'user',
-    username: 'johndoe',
-    image: 'https://example.com/image.jpg',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -78,12 +50,7 @@ describe('UserService', () => {
 
     service = module.get<UserService>(UserService);
 
-    // Reset all mocks
     jest.clearAllMocks();
-    // Default findById mock for all tests
-    MockUserModel.findById.mockImplementation(() => ({
-      select: () => ({ exec: async () => mockUser }),
-    }));
   });
 
   describe('create', () => {
@@ -348,6 +315,7 @@ describe('UserService', () => {
 
     it('should count documents with image when withImage is true', async () => {
       MockUserModel.countDocuments.mockResolvedValue(5);
+
       const result = await service.countDocuments(true);
 
       expect(MockUserModel.countDocuments).toHaveBeenCalledWith({
