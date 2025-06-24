@@ -1,0 +1,101 @@
+export const MOCK_URLS = {
+  S3_BUCKET_BASE: 'https://test-bucket.s3.amazonaws.com',
+  EXAMPLE_BASE: 'https://example.com',
+  GOOGLE_MAPS_BASE: 'https://maps.google.com/embed',
+} as const;
+
+export const MOCK_IMAGE_URLS = {
+  S3_TEST_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/test-image.jpg`,
+  S3_UPDATED_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/updated-image.jpg`,
+  S3_USER_OLD_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/test/user/old-image.jpg`,
+  EXAMPLE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/image.jpg`,
+  EXAMPLE_OLD_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/old.jpg`,
+  EXAMPLE_NEW_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/new.jpg`,
+  EXAMPLE_LOCATION_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/location-image.jpg`,
+  EXAMPLE_UPDATED_LOCATION_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/updated-location-image.jpg`,
+  EXAMPLE_SOURCE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/source-image.jpg`,
+  EXAMPLE_UPDATED_SOURCE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/updated-source.jpg`,
+} as const;
+
+export const MOCK_BLUR_HASHES = {
+  TEST_BLUR_HASH: 'data:image/jpeg;base64,test-blur-hash',
+  UPDATED_BLUR_HASH: 'data:image/jpeg;base64,updated-blur-hash',
+} as const;
+
+export const MOCK_IDS = {
+  USER_ID: 'user_123',
+  USER_ID_2: 'user_456',
+  LOCATION_ID: 'location_123',
+} as const;
+
+export const MOCK_EMAILS = {
+  TEST_USER: 'test@example.com',
+  NEW_USER: 'new@example.com',
+  UPDATED_USER: 'updated@example.com',
+  JANE_USER: 'jane@example.com',
+  TEST_LOCATION: 'test@location.com',
+  NEW_LOCATION: 'new@location.com',
+  UPDATED_LOCATION: 'updated@location.com',
+} as const;
+
+export const MOCK_PHONES = {
+  TEST_LOCATION: '+1234567890',
+  UPDATED_LOCATION: '+0987654321',
+  NEW_LOCATION: '+1111111111',
+  UPDATED_LOCATION_2: '+2222222222',
+} as const;
+
+export const MOCK_GOOGLE_EMBED_URLS = {
+  TEST: `${MOCK_URLS.GOOGLE_MAPS_BASE}?test`,
+  UPDATED: `${MOCK_URLS.GOOGLE_MAPS_BASE}?updated`,
+  NEW: `${MOCK_URLS.GOOGLE_MAPS_BASE}?new`,
+} as const;
+
+export const MOCK_PROVINCES = {
+  ONTARIO: 'Ontario',
+  QUEBEC: 'Quebec',
+  METRO_MANILA: 'Metro Manila',
+  CEBU: 'Cebu',
+} as const;
+
+export const MOCK_REGIONS = {
+  CENTRAL: 'Central',
+  EASTERN: 'Eastern',
+} as const;
+
+export const MOCK_NAMES = {
+  JOHN: 'John',
+  JANE: 'Jane',
+  DOE: 'Doe',
+  SMITH: 'Smith',
+  UPDATED: 'Updated',
+  TEST_LOCATION: 'Test Location',
+  UPDATED_TEST_LOCATION: 'Updated Test Location',
+  NEW_TEST_LOCATION: 'New Test Location',
+} as const;
+
+export const MOCK_ADDRESSES = {
+  TEST_STREET: '123 Test Street',
+  UPDATED_STREET: '456 Updated Street',
+  NEW_STREET: '789 New Street',
+} as const;
+
+export const MOCK_USERNAMES = {
+  JOHN_DOE: 'johndoe',
+  JANE_SMITH: 'janesmith',
+  UPDATED_USER: 'updateduser',
+} as const;
+
+export const MOCK_SLUGS = {
+  TEST_LOCATION: 'test-location',
+  UPDATED_TEST_LOCATION: 'updated-test-location',
+} as const;
+
+export const MOCK_PASSWORDS = {
+  HASHED: 'hashedPassword',
+  PLAIN: 'password123',
+} as const;
+
+export const MOCK_ROLES = {
+  USER: 'user',
+} as const;

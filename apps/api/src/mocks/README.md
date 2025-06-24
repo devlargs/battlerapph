@@ -7,10 +7,14 @@ This folder contains centralized mock objects and functions for testing purposes
 ```
 src/mocks/
 ├── index.ts                    # Main export file
+├── constants.mock.ts           # Centralized mock constants
 ├── README.md                   # This file
 ├── common/                     # Common utilities and shared mocks
 │   ├── bcrypt.mock.ts          # Bcrypt library mocks
-│   └── context.mock.ts         # GraphQL context mocks
+│   ├── context.mock.ts         # GraphQL context mocks
+│   ├── image.mock.ts           # Image-related mocks
+│   ├── test-files.mock.ts      # File upload mocks
+│   └── test-inputs.mock.ts     # Input validation mocks
 ├── services/                   # Service layer mocks
 │   ├── config.service.mock.ts  # ConfigService mocks
 │   ├── s3.service.mock.ts      # S3Service mocks
@@ -36,10 +40,34 @@ import {
   MOCK_USER_SERVICE,
   MOCK_LOCATION_SERVICE,
   MOCK_CONTEXT,
+  MOCK_IMAGE_URLS,
+  MOCK_EMAILS,
+  MOCK_IDS,
 } from '../../mocks';
 ```
 
 ### Available Mocks
+
+#### Constants (`constants.mock.ts`)
+
+- **Purpose**: Centralized mock constants for reusability
+- **Exports**:
+  - `MOCK_URLS` - Base URL constants
+  - `MOCK_IMAGE_URLS` - Image URL constants
+  - `MOCK_BLUR_HASHES` - Blur hash constants
+  - `MOCK_IDS` - ID constants
+  - `MOCK_EMAILS` - Email constants
+  - `MOCK_PHONES` - Phone number constants
+  - `MOCK_GOOGLE_EMBED_URLS` - Google Maps embed URL constants
+  - `MOCK_PROVINCES` - Province constants
+  - `MOCK_REGIONS` - Region constants
+  - `MOCK_NAMES` - Name constants
+  - `MOCK_ADDRESSES` - Address constants
+  - `MOCK_USERNAMES` - Username constants
+  - `MOCK_SLUGS` - Slug constants
+  - `MOCK_PASSWORDS` - Password constants
+  - `MOCK_ROLES` - Role constants
+- **Usage**: Reusable constants across all mock files
 
 #### Common Mocks (`common/`)
 
@@ -54,6 +82,24 @@ import {
 - **Purpose**: GraphQL context mock
 - **Exports**: `MOCK_CONTEXT`
 - **Usage**: Authentication context in resolver tests
+
+##### `image.mock.ts`
+
+- **Purpose**: Image-related mock data
+- **Exports**: `MOCK_IMAGE`
+- **Usage**: Image data in tests
+
+##### `test-files.mock.ts`
+
+- **Purpose**: File upload mock data
+- **Exports**: `MOCK_UPLOAD_FILE`, `MOCK_IMAGE_URL`, `MOCK_S3_IMAGE_URL`, `MOCK_OLD_IMAGE_URL`, `MOCK_NEW_IMAGE_URL`, `MOCK_LOCATION_IMAGE_URL`
+- **Usage**: File upload testing
+
+##### `test-inputs.mock.ts`
+
+- **Purpose**: Input validation mock data
+- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`
+- **Usage**: Input validation testing
 
 #### Service Mocks (`services/`)
 
@@ -119,8 +165,57 @@ All mock variables use **MACRO_CASE** for consistency:
 7. **Documentation**: Keep this README updated when adding new mocks
 8. **Comprehensive Coverage**: Include all service methods in service mocks
 9. **DRY Principle**: Extract common data into reusable constants
+10. **Use Constants**: Import and use constants from `constants.mock.ts` instead of hardcoding values
+11. **Consistent Data**: Use the same constant values across related tests for consistency
+
+## Using Constants
+
+### Importing Constants
+
+```typescript
+import {
+  MOCK_IMAGE_URLS,
+  MOCK_EMAILS,
+  MOCK_IDS,
+  MOCK_NAMES,
+  MOCK_ADDRESSES,
+} from '../../mocks';
+```
+
+### Example Usage
+
+```typescript
+// Instead of hardcoding values
+const MOCK_USER = {
+  _id: 'user_123',
+  emailAddress: 'test@example.com',
+  image: 'https://example.com/image.jpg',
+};
+
+// Use constants
+const MOCK_USER = {
+  _id: MOCK_IDS.USER_ID,
+  emailAddress: MOCK_EMAILS.TEST_USER,
+  image: MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
+};
+```
+
+### Benefits
+
+- **Consistency**: Same values used across all tests
+- **Maintainability**: Change values in one place
+- **Readability**: Clear, descriptive constant names
+- **Type Safety**: Constants are properly typed with `as const`
 
 ## Adding New Mocks
+
+### For Constants
+
+1. Add new constant groups to `src/mocks/constants.mock.ts`
+2. Use MACRO_CASE naming for all constants
+3. Group related constants together
+4. Use `as const` for type safety
+5. Update this README with new constant groups
 
 ### For Common Utilities
 
