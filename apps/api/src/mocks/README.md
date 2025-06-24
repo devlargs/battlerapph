@@ -14,9 +14,11 @@ src/mocks/
 ├── services/                   # Service layer mocks
 │   ├── config.service.mock.ts  # ConfigService mocks
 │   ├── s3.service.mock.ts      # S3Service mocks
-│   └── user.service.mock.ts    # UserService mocks
+│   ├── user.service.mock.ts    # UserService mocks
+│   └── location.service.mock.ts # LocationService mocks
 └── models/                     # Data model mocks
-    └── user.model.mock.ts      # User model and related mocks
+    ├── user.model.mock.ts      # User model and related mocks
+    └── location.model.mock.ts  # Location model and related mocks
 ```
 
 ## Usage
@@ -27,9 +29,12 @@ src/mocks/
 import {
   MockUserModel,
   mockUser,
+  MockLocationModel,
+  mockLocation,
   mockConfigService,
   mockS3Service,
   mockUserService,
+  mockLocationService,
   mockContext,
 } from '../../mocks';
 ```
@@ -60,8 +65,9 @@ import {
 
 ##### `s3.service.mock.ts`
 
-- **Purpose**: S3Service mock
+- **Purpose**: S3Service mock with comprehensive methods
 - **Exports**: `mockS3Service`
+- **Methods**: `ensureBucketExists`, `getImageCount`, `deleteFile`, `uploadFile`, `uploadFileFromUrl`, `transformUpdateInput`
 - **Usage**: File operations in service tests
 
 ##### `user.service.mock.ts`
@@ -70,13 +76,26 @@ import {
 - **Exports**: `mockUserService`
 - **Usage**: Service layer testing in resolver tests
 
+##### `location.service.mock.ts`
+
+- **Purpose**: LocationService mock
+- **Exports**: `mockLocationService`
+- **Methods**: `create`, `getById`, `getBySlug`, `list`, `update`, `delete`, `countDocuments`
+- **Usage**: Service layer testing in location resolver tests
+
 #### Model Mocks (`models/`)
 
 ##### `user.model.mock.ts`
 
 - **Purpose**: User model and Mongoose operations
 - **Exports**: `mockUser`, `MockUserModel`
-- **Usage**: Database operations in service tests
+- **Usage**: Database operations in user service tests
+
+##### `location.model.mock.ts`
+
+- **Purpose**: Location model and Mongoose operations
+- **Exports**: `mockLocation`, `MockLocationModel`
+- **Usage**: Database operations in location service tests
 
 ## Best Practices
 
@@ -86,6 +105,7 @@ import {
 4. **Reset Mocks**: Always reset mocks in `beforeEach` hooks
 5. **Type Safety**: Use proper TypeScript types for all mocks
 6. **Documentation**: Keep this README updated when adding new mocks
+7. **Comprehensive Coverage**: Include all service methods in service mocks
 
 ## Adding New Mocks
 
@@ -99,7 +119,7 @@ import {
 ### For Services
 
 1. Create file: `src/mocks/services/new-service.mock.ts`
-2. Export the mock object/function
+2. Export the mock object/function with all service methods
 3. Add export to `src/mocks/index.ts`
 4. Update this README
 
