@@ -13,11 +13,11 @@ import {
   mockConfigService,
   mockS3Service,
   mockUser,
-} from '../../mocks';
-import { S3Service } from '../s3/s3.service';
-import { CreateUserInput, UpdateUserInput } from './user.input';
-import { User } from './user.model';
-import { UserService } from './user.service';
+} from '../../../mocks';
+import { S3Service } from '../../s3/s3.service';
+import { CreateUserInput, UpdateUserInput } from '../user.input';
+import { User } from '../user.model';
+import { UserService } from '../user.service';
 
 jest.mock('bcrypt', () => ({
   __esModule: true,

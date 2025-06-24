@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { mockContext, mockUser, mockUserService } from '../../mocks';
-import { CreateUserInput, UpdateUserInput } from './user.input';
-import { UserResolver } from './user.resolver';
-import { UserService } from './user.service';
+import { mockContext, mockUser, mockUserService } from '../../../mocks';
+import { CreateUserInput, UpdateUserInput } from '../user.input';
+import { UserResolver } from '../user.resolver';
+import { UserService } from '../user.service';
 
 describe('UserResolver', () => {
   let resolver: UserResolver;
