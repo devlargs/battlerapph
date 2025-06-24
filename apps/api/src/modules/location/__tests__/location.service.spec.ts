@@ -5,7 +5,11 @@ import {
   ResourceInUseError,
   ResourceNotFoundError,
 } from 'src/types/errors';
-import { MockLocationModel, mockLocation, mockS3Service } from '../../../mocks';
+import {
+  MOCK_LOCATION,
+  MOCK_LOCATION_MODEL,
+  MOCK_S3_SERVICE,
+} from '../../../mocks';
 import { S3Service } from '../../s3/s3.service';
 import {
   CreateLocationInput,
@@ -51,7 +55,7 @@ jest.mock('src/utils/createUniqueDocument', () => ({
 
 jest.mock('src/utils/paginateWithFilters', () => ({
   paginateWithFilters: jest.fn().mockResolvedValue({
-    edges: [{ node: mockLocation }],
+    edges: [{ node: MOCK_LOCATION }],
     pageInfo: { hasNextPage: false, hasPreviousPage: false },
     totalCount: 1,
   }),
@@ -71,11 +75,11 @@ describe('LocationService', () => {
         LocationService,
         {
           provide: getModelToken(Location.name),
-          useValue: MockLocationModel,
+          useValue: MOCK_LOCATION_MODEL,
         },
         {
           provide: S3Service,
-          useValue: mockS3Service,
+          useValue: MOCK_S3_SERVICE,
         },
         {
           provide: 'EventServiceHelpers',
@@ -104,54 +108,54 @@ describe('LocationService', () => {
     };
 
     it('should create a new location successfully with image', async () => {
-      const mockSave = jest.fn().mockResolvedValue(mockLocation);
-      MockLocationModel.mockReturnValue({ save: mockSave });
+      const mockSave = jest.fn().mockResolvedValue(MOCK_LOCATION);
+      MOCK_LOCATION_MODEL.mockReturnValue({ save: mockSave });
 
       const result = await service.create(createLocationInput);
 
-      expect(mockS3Service.uploadFileFromUrl).toHaveBeenCalledWith(
+      expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalledWith(
         'https://example.com/source-image.jpg',
         'location',
         'New Test Location',
       );
-      expect(MockLocationModel).toHaveBeenCalledWith({
+      expect(MOCK_LOCATION_MODEL).toHaveBeenCalledWith({
         ...createLocationInput,
         image: 'https://test-bucket.s3.amazonaws.com/test-image.jpg',
         imageBlurHash: 'data:image/jpeg;base64,test-blur-hash',
         region: 'National Capital Region',
       });
       expect(mockSave).toHaveBeenCalled();
-      expect(result).toEqual(mockLocation);
+      expect(result).toEqual(MOCK_LOCATION);
     });
 
     it('should create a new location successfully without image', async () => {
       const inputWithoutImage = { ...createLocationInput, imageSource: null };
-      const mockSave = jest.fn().mockResolvedValue(mockLocation);
-      MockLocationModel.mockReturnValue({ save: mockSave });
+      const mockSave = jest.fn().mockResolvedValue(MOCK_LOCATION);
+      MOCK_LOCATION_MODEL.mockReturnValue({ save: mockSave });
 
       const result = await service.create(inputWithoutImage);
 
-      expect(mockS3Service.uploadFileFromUrl).not.toHaveBeenCalled();
-      expect(MockLocationModel).toHaveBeenCalledWith({
+      expect(MOCK_S3_SERVICE.uploadFileFromUrl).not.toHaveBeenCalled();
+      expect(MOCK_LOCATION_MODEL).toHaveBeenCalledWith({
         ...inputWithoutImage,
         region: 'National Capital Region',
       });
       expect(mockSave).toHaveBeenCalled();
-      expect(result).toEqual(mockLocation);
+      expect(result).toEqual(MOCK_LOCATION);
     });
 
     it('should handle duplicate name error and cleanup uploaded image', async () => {
       const mockSave = jest
         .fn()
         .mockRejectedValue(new Error('Duplicate key error'));
-      MockLocationModel.mockReturnValue({ save: mockSave });
+      MOCK_LOCATION_MODEL.mockReturnValue({ save: mockSave });
 
       await expect(service.create(createLocationInput)).rejects.toThrow(
         'Duplicate key error',
       );
 
-      expect(mockS3Service.uploadFileFromUrl).toHaveBeenCalled();
-      expect(mockS3Service.deleteFile).toHaveBeenCalledWith(
+      expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalled();
+      expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
         'location',
         'https://test-bucket.s3.amazonaws.com/test-image.jpg',
       );
@@ -160,21 +164,21 @@ describe('LocationService', () => {
 
   describe('getById', () => {
     it('should return location by id', async () => {
-      const mockExec = jest.fn().mockResolvedValue(mockLocation);
-      MockLocationModel.findById.mockImplementation(() => ({
+      const mockExec = jest.fn().mockResolvedValue(MOCK_LOCATION);
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: mockExec }),
       }));
 
       const result = await service.getById('location_123' as any);
 
-      expect(MockLocationModel.findById).toHaveBeenCalledWith('location_123');
-      expect(result).toEqual(mockLocation);
+      expect(MOCK_LOCATION_MODEL.findById).toHaveBeenCalledWith('location_123');
+      expect(result).toEqual(MOCK_LOCATION);
     });
 
     it('should return location by id with specific fields', async () => {
-      const mockExec = jest.fn().mockResolvedValue(mockLocation);
+      const mockExec = jest.fn().mockResolvedValue(MOCK_LOCATION);
       const mockSelect = jest.fn().mockReturnValue({ exec: mockExec });
-      MockLocationModel.findById.mockImplementation(() => ({
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
         select: mockSelect,
       }));
 
@@ -184,47 +188,47 @@ describe('LocationService', () => {
       ]);
 
       expect(mockSelect).toHaveBeenCalledWith(['name', 'address']);
-      expect(result).toEqual(mockLocation);
+      expect(result).toEqual(MOCK_LOCATION);
     });
   });
 
   describe('getBySlug', () => {
     it('should return location by slug', async () => {
-      const mockExec = jest.fn().mockResolvedValue(mockLocation);
-      MockLocationModel.findOne.mockReturnValue({
+      const mockExec = jest.fn().mockResolvedValue(MOCK_LOCATION);
+      MOCK_LOCATION_MODEL.findOne.mockReturnValue({
         exec: mockExec,
       });
 
       const result = await service.getBySlug('test-location');
 
-      expect(MockLocationModel.findOne).toHaveBeenCalledWith({
+      expect(MOCK_LOCATION_MODEL.findOne).toHaveBeenCalledWith({
         slug: 'test-location',
       });
-      expect(result).toEqual(mockLocation);
+      expect(result).toEqual(MOCK_LOCATION);
     });
   });
 
   describe('delete', () => {
     it('should delete location successfully for superadmin', async () => {
       const locationId = 'location_123';
-      MockLocationModel.findById.mockImplementation(() => ({
-        select: () => ({ exec: async () => mockLocation }),
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => MOCK_LOCATION }),
       }));
-      MockLocationModel.deleteOne.mockResolvedValue({ deletedCount: 1 });
+      MOCK_LOCATION_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
       mockEventServiceHelpers.locationHasEvent.mockResolvedValue(false);
 
       const result = await service.delete(locationId, 'superadmin');
 
-      expect(MockLocationModel.findById).toHaveBeenCalledWith(locationId);
+      expect(MOCK_LOCATION_MODEL.findById).toHaveBeenCalledWith(locationId);
       expect(mockEventServiceHelpers.locationHasEvent).toHaveBeenCalledWith(
         locationId,
       );
-      expect(MockLocationModel.deleteOne).toHaveBeenCalledWith({
+      expect(MOCK_LOCATION_MODEL.deleteOne).toHaveBeenCalledWith({
         _id: locationId,
       });
-      expect(mockS3Service.deleteFile).toHaveBeenCalledWith(
+      expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
         'location',
-        mockLocation.image,
+        MOCK_LOCATION.image,
       );
       expect(result).toBe(true);
     });
@@ -241,7 +245,7 @@ describe('LocationService', () => {
 
     it('should throw ResourceNotFoundError when location not found', async () => {
       const locationId = 'location_456';
-      MockLocationModel.findById.mockImplementation(() => ({
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => null }),
       }));
 
@@ -252,8 +256,8 @@ describe('LocationService', () => {
 
     it('should throw ResourceInUseError when location has associated events', async () => {
       const locationId = 'location_123';
-      MockLocationModel.findById.mockImplementation(() => ({
-        select: () => ({ exec: async () => mockLocation }),
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => MOCK_LOCATION }),
       }));
       mockEventServiceHelpers.locationHasEvent.mockResolvedValue(true);
 
@@ -265,18 +269,18 @@ describe('LocationService', () => {
     it('should delete location image from S3 when location has image', async () => {
       const locationId = 'location_123';
       const locationWithImage = {
-        ...mockLocation,
+        ...MOCK_LOCATION,
         image: 'https://example.com/location-image.jpg',
       };
-      MockLocationModel.findById.mockImplementation(() => ({
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => locationWithImage }),
       }));
-      MockLocationModel.deleteOne.mockResolvedValue({ deletedCount: 1 });
+      MOCK_LOCATION_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
       mockEventServiceHelpers.locationHasEvent.mockResolvedValue(false);
 
       const result = await service.delete(locationId, 'superadmin');
 
-      expect(mockS3Service.deleteFile).toHaveBeenCalledWith(
+      expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
         'location',
         'https://example.com/location-image.jpg',
       );
@@ -288,7 +292,7 @@ describe('LocationService', () => {
     it('should return locations list with filters', async () => {
       const filters: LocationFilterInput = { page: 1, limit: 10 };
       const mockConnection = {
-        edges: [{ node: mockLocation }],
+        edges: [{ node: MOCK_LOCATION }],
         pageInfo: { hasNextPage: false, hasPreviousPage: false },
         totalCount: 1,
       };
@@ -316,26 +320,26 @@ describe('LocationService', () => {
 
     it('should update location successfully', async () => {
       const locationId = 'location_123';
-      const updatedLocation = { ...mockLocation, ...updateLocationInput };
-      MockLocationModel.findById.mockImplementation(() => ({
-        select: () => ({ exec: async () => mockLocation }),
+      const updatedLocation = { ...MOCK_LOCATION, ...updateLocationInput };
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => MOCK_LOCATION }),
       }));
-      MockLocationModel.findOneAndUpdate.mockResolvedValue(updatedLocation);
+      MOCK_LOCATION_MODEL.findOneAndUpdate.mockResolvedValue(updatedLocation);
 
       const result = await service.update(updateLocationInput, locationId);
 
-      expect(MockLocationModel.findById).toHaveBeenCalledWith(locationId);
-      expect(mockS3Service.transformUpdateInput).toHaveBeenCalledWith(
+      expect(MOCK_LOCATION_MODEL.findById).toHaveBeenCalledWith(locationId);
+      expect(MOCK_S3_SERVICE.transformUpdateInput).toHaveBeenCalledWith(
         {
           ...updateLocationInput,
           region: 'Central Visayas',
         },
-        mockLocation.image,
+        MOCK_LOCATION.image,
         'location',
         updateLocationInput.name,
-        mockLocation.imageSource,
+        MOCK_LOCATION.imageSource,
       );
-      expect(MockLocationModel.findOneAndUpdate).toHaveBeenCalledWith(
+      expect(MOCK_LOCATION_MODEL.findOneAndUpdate).toHaveBeenCalledWith(
         { _id: locationId },
         {
           name: 'Updated Location',
@@ -351,7 +355,7 @@ describe('LocationService', () => {
 
     it('should throw ResourceNotFoundError when location not found', async () => {
       const locationId = 'location_456';
-      MockLocationModel.findById.mockImplementation(() => ({
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => null }),
       }));
 
@@ -362,10 +366,10 @@ describe('LocationService', () => {
 
     it('should handle update error and cleanup uploaded image', async () => {
       const locationId = 'location_123';
-      MockLocationModel.findById.mockImplementation(() => ({
-        select: () => ({ exec: async () => mockLocation }),
+      MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => MOCK_LOCATION }),
       }));
-      MockLocationModel.findOneAndUpdate.mockImplementation(() => {
+      MOCK_LOCATION_MODEL.findOneAndUpdate.mockImplementation(() => {
         throw new Error('Update failed');
       });
 
@@ -373,7 +377,7 @@ describe('LocationService', () => {
         service.update(updateLocationInput, locationId),
       ).rejects.toThrow('Failed to update location');
 
-      expect(mockS3Service.deleteFile).toHaveBeenCalledWith(
+      expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
         'location',
         'https://test-bucket.s3.amazonaws.com/updated-image.jpg',
       );
@@ -382,20 +386,20 @@ describe('LocationService', () => {
 
   describe('countDocuments', () => {
     it('should return total count of locations', async () => {
-      MockLocationModel.countDocuments.mockResolvedValue(25);
+      MOCK_LOCATION_MODEL.countDocuments.mockResolvedValue(25);
 
       const result = await service.countDocuments();
 
-      expect(MockLocationModel.countDocuments).toHaveBeenCalledWith({});
+      expect(MOCK_LOCATION_MODEL.countDocuments).toHaveBeenCalledWith({});
       expect(result).toBe(25);
     });
 
     it('should return count of locations with images', async () => {
-      MockLocationModel.countDocuments.mockResolvedValue(15);
+      MOCK_LOCATION_MODEL.countDocuments.mockResolvedValue(15);
 
       const result = await service.countDocuments(true);
 
-      expect(MockLocationModel.countDocuments).toHaveBeenCalledWith({
+      expect(MOCK_LOCATION_MODEL.countDocuments).toHaveBeenCalledWith({
         image: { $exists: true, $nin: [null, ''] },
       });
       expect(result).toBe(15);

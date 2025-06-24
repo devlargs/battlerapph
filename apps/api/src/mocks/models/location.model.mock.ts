@@ -1,4 +1,4 @@
-export const mockLocation = {
+export const MOCK_LOCATION = {
   _id: 'location_123',
   name: 'Test Location',
   address: '123 Test Street',
@@ -17,26 +17,26 @@ export const mockLocation = {
   updatedBy: null,
 };
 
-export const MockLocationModel = jest.fn().mockImplementation(() => ({
-  save: jest.fn().mockResolvedValue(mockLocation),
+export const MOCK_LOCATION_MODEL = jest.fn().mockImplementation(() => ({
+  save: jest.fn().mockResolvedValue(MOCK_LOCATION),
 })) as any;
 
-MockLocationModel.findOne = jest.fn();
-MockLocationModel.findById = jest.fn();
-MockLocationModel.deleteOne = jest.fn();
-MockLocationModel.findOneAndUpdate = jest.fn();
-MockLocationModel.countDocuments = jest.fn();
+// Setup static methods
+MOCK_LOCATION_MODEL.findOne = jest.fn();
+MOCK_LOCATION_MODEL.findById = jest.fn();
+MOCK_LOCATION_MODEL.deleteOne = jest.fn();
+MOCK_LOCATION_MODEL.findOneAndUpdate = jest.fn();
+MOCK_LOCATION_MODEL.countDocuments = jest.fn();
 
-MockLocationModel.findById.mockImplementation(() => ({
-  select: () => ({ exec: async () => mockLocation }),
+// Default implementations
+MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
+  select: () => ({ exec: async () => MOCK_LOCATION }),
 }));
 
-MockLocationModel.findOne.mockImplementation(() => ({
-  select: () => ({ exec: async () => mockLocation }),
+MOCK_LOCATION_MODEL.findOne.mockImplementation(() => ({
+  select: () => ({ exec: async () => MOCK_LOCATION }),
 }));
 
-MockLocationModel.deleteOne.mockResolvedValue({ deletedCount: 1 });
-
-MockLocationModel.findOneAndUpdate.mockResolvedValue(mockLocation);
-
-MockLocationModel.countDocuments.mockResolvedValue(10);
+MOCK_LOCATION_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
+MOCK_LOCATION_MODEL.findOneAndUpdate.mockResolvedValue(MOCK_LOCATION);
+MOCK_LOCATION_MODEL.countDocuments.mockResolvedValue(10);

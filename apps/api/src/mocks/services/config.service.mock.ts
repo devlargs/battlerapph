@@ -1,3 +1,3 @@
-export const mockConfigService = {
-  get: jest.fn().mockReturnValue('10'),
+export const MOCK_CONFIG_SERVICE = {
+  get: jest.fn().mockReturnValue('test-value'),
 };

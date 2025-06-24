@@ -27,15 +27,15 @@ src/mocks/
 
 ```typescript
 import {
-  MockUserModel,
-  mockUser,
-  MockLocationModel,
-  mockLocation,
-  mockConfigService,
-  mockS3Service,
-  mockUserService,
-  mockLocationService,
-  mockContext,
+  MOCK_USER_MODEL,
+  MOCK_USER,
+  MOCK_LOCATION_MODEL,
+  MOCK_LOCATION,
+  MOCK_CONFIG_SERVICE,
+  MOCK_S3_SERVICE,
+  MOCK_USER_SERVICE,
+  MOCK_LOCATION_SERVICE,
+  MOCK_CONTEXT,
 } from '../../mocks';
 ```
 
@@ -46,13 +46,13 @@ import {
 ##### `bcrypt.mock.ts`
 
 - **Purpose**: Mock for bcrypt library
-- **Exports**: `mockBcrypt`
+- **Exports**: `MOCK_BCRYPT`
 - **Usage**: Password hashing in user creation
 
 ##### `context.mock.ts`
 
 - **Purpose**: GraphQL context mock
-- **Exports**: `mockContext`
+- **Exports**: `MOCK_CONTEXT`
 - **Usage**: Authentication context in resolver tests
 
 #### Service Mocks (`services/`)
@@ -60,26 +60,26 @@ import {
 ##### `config.service.mock.ts`
 
 - **Purpose**: ConfigService mock
-- **Exports**: `mockConfigService`
+- **Exports**: `MOCK_CONFIG_SERVICE`
 - **Usage**: Configuration values in service tests
 
 ##### `s3.service.mock.ts`
 
 - **Purpose**: S3Service mock with comprehensive methods
-- **Exports**: `mockS3Service`
+- **Exports**: `MOCK_S3_SERVICE`
 - **Methods**: `ensureBucketExists`, `getImageCount`, `deleteFile`, `uploadFile`, `uploadFileFromUrl`, `transformUpdateInput`
 - **Usage**: File operations in service tests
 
 ##### `user.service.mock.ts`
 
 - **Purpose**: UserService mock
-- **Exports**: `mockUserService`
+- **Exports**: `MOCK_USER_SERVICE`
 - **Usage**: Service layer testing in resolver tests
 
 ##### `location.service.mock.ts`
 
 - **Purpose**: LocationService mock
-- **Exports**: `mockLocationService`
+- **Exports**: `MOCK_LOCATION_SERVICE`
 - **Methods**: `create`, `getById`, `getBySlug`, `list`, `update`, `delete`, `countDocuments`
 - **Usage**: Service layer testing in location resolver tests
 
@@ -88,44 +88,57 @@ import {
 ##### `user.model.mock.ts`
 
 - **Purpose**: User model and Mongoose operations
-- **Exports**: `mockUser`, `MockUserModel`
+- **Exports**: `MOCK_USER`, `MOCK_USER_MODEL`
 - **Usage**: Database operations in user service tests
 
 ##### `location.model.mock.ts`
 
 - **Purpose**: Location model and Mongoose operations
-- **Exports**: `mockLocation`, `MockLocationModel`
+- **Exports**: `MOCK_LOCATION`, `MOCK_LOCATION_MODEL`
 - **Usage**: Database operations in location service tests
+
+## Naming Convention
+
+All mock variables use **MACRO_CASE** for consistency:
+
+- `MOCK_USER` - Mock user data
+- `MOCK_USER_MODEL` - Mock user model
+- `MOCK_USER_SERVICE` - Mock user service
+- `MOCK_S3_SERVICE` - Mock S3 service
+- `MOCK_CONFIG_SERVICE` - Mock config service
+- `MOCK_CONTEXT` - Mock GraphQL context
 
 ## Best Practices
 
 1. **Organized Structure**: Mocks are organized by type (common, services, models)
 2. **Centralized Location**: All mocks reside in `/src/mocks` for consistency
-3. **Default Values**: Provide sensible default return values
-4. **Reset Mocks**: Always reset mocks in `beforeEach` hooks
-5. **Type Safety**: Use proper TypeScript types for all mocks
-6. **Documentation**: Keep this README updated when adding new mocks
-7. **Comprehensive Coverage**: Include all service methods in service mocks
+3. **MACRO_CASE Naming**: All variables use MACRO_CASE convention
+4. **Default Values**: Provide sensible default return values
+5. **Reset Mocks**: Always reset mocks in `beforeEach` hooks
+6. **Type Safety**: Use proper TypeScript types for all mocks
+7. **Documentation**: Keep this README updated when adding new mocks
+8. **Comprehensive Coverage**: Include all service methods in service mocks
+9. **DRY Principle**: Extract common data into reusable constants
 
 ## Adding New Mocks
 
 ### For Common Utilities
 
 1. Create file: `src/mocks/common/new-utility.mock.ts`
-2. Export the mock object/function
+2. Export the mock object/function using MACRO_CASE
 3. Add export to `src/mocks/index.ts`
 4. Update this README
 
 ### For Services
 
 1. Create file: `src/mocks/services/new-service.mock.ts`
-2. Export the mock object/function with all service methods
+2. Export the mock object/function with all service methods using MACRO_CASE
 3. Add export to `src/mocks/index.ts`
 4. Update this README
 
 ### For Models
 
 1. Create file: `src/mocks/models/new-model.mock.ts`
-2. Export the mock object/function
+2. Export the mock object/function using MACRO_CASE
 3. Add export to `src/mocks/index.ts`
 4. Update this README

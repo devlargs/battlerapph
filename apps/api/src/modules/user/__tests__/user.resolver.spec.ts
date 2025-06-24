@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { mockContext, mockUser, mockUserService } from '../../../mocks';
+import { MOCK_CONTEXT, MOCK_USER, MOCK_USER_SERVICE } from '../../../mocks';
 import { CreateUserInput, UpdateUserInput } from '../user.input';
 import { UserResolver } from '../user.resolver';
 import { UserService } from '../user.service';
@@ -13,7 +13,7 @@ describe('UserResolver', () => {
         UserResolver,
         {
           provide: UserService,
-          useValue: mockUserService,
+          useValue: MOCK_USER_SERVICE,
         },
       ],
     }).compile();
@@ -27,21 +27,21 @@ describe('UserResolver', () => {
   describe('user', () => {
     it('should return a user by id', async () => {
       const userId = 'user_123';
-      mockUserService.getById.mockResolvedValue(mockUser);
+      MOCK_USER_SERVICE.getById.mockResolvedValue(MOCK_USER);
 
       const result = await resolver.user(userId as any);
 
-      expect(mockUserService.getById).toHaveBeenCalledWith(userId);
-      expect(result).toEqual(mockUser);
+      expect(MOCK_USER_SERVICE.getById).toHaveBeenCalledWith(userId);
+      expect(result).toEqual(MOCK_USER);
     });
 
     it('should return null when user not found', async () => {
       const userId = 'user_456';
-      mockUserService.getById.mockResolvedValue(null);
+      MOCK_USER_SERVICE.getById.mockResolvedValue(null);
 
       const result = await resolver.user(userId as any);
 
-      expect(mockUserService.getById).toHaveBeenCalledWith(userId);
+      expect(MOCK_USER_SERVICE.getById).toHaveBeenCalledWith(userId);
       expect(result).toBeNull();
     });
   });
@@ -50,54 +50,57 @@ describe('UserResolver', () => {
     it('should return users list with filters', async () => {
       const filters = { first: 10, after: 'cursor123' };
       const mockConnection = {
-        edges: [{ node: mockUser }],
+        edges: [{ node: MOCK_USER }],
         pageInfo: { hasNextPage: false, hasPreviousPage: false },
         totalCount: 1,
       };
-      mockUserService.list.mockResolvedValue(mockConnection);
+      MOCK_USER_SERVICE.list.mockResolvedValue(mockConnection);
 
       const result = await resolver.users(filters);
 
-      expect(mockUserService.list).toHaveBeenCalledWith(filters);
+      expect(MOCK_USER_SERVICE.list).toHaveBeenCalledWith(filters);
       expect(result).toEqual(mockConnection);
     });
 
     it('should return users list without filters', async () => {
       const mockConnection = {
-        edges: [{ node: mockUser }],
+        edges: [{ node: MOCK_USER }],
         pageInfo: { hasNextPage: false, hasPreviousPage: false },
         totalCount: 1,
       };
-      mockUserService.list.mockResolvedValue(mockConnection);
+      MOCK_USER_SERVICE.list.mockResolvedValue(mockConnection);
 
       const result = await resolver.users();
 
-      expect(mockUserService.list).toHaveBeenCalledWith(undefined);
+      expect(MOCK_USER_SERVICE.list).toHaveBeenCalledWith(undefined);
       expect(result).toEqual(mockConnection);
     });
   });
 
   describe('createUser', () => {
     const createUserInput: CreateUserInput = {
-      emailAddress: 'test@example.com',
+      emailAddress: 'new@example.com',
       password: 'password123',
       confirmPassword: 'password123',
-      firstName: 'John',
-      lastName: 'Doe',
-      username: 'johndoe',
+      firstName: 'Jane',
+      lastName: 'Smith',
       role: 'user',
+      username: 'janesmith',
       image: null,
       imageBlurHash: null,
       createdBy: null,
     };
 
     it('should create a new user', async () => {
-      const createdUser = { ...mockUser, ...createUserInput };
-      mockUserService.create.mockResolvedValue(createdUser);
+      const createdUser = { ...MOCK_USER, ...createUserInput };
+      MOCK_USER_SERVICE.create.mockResolvedValue(createdUser);
 
-      const result = await resolver.createUser(createUserInput, mockContext);
+      const result = await resolver.createUser(
+        createUserInput,
+        MOCK_CONTEXT as any,
+      );
 
-      expect(mockUserService.create).toHaveBeenCalledWith({
+      expect(MOCK_USER_SERVICE.create).toHaveBeenCalledWith({
         ...createUserInput,
         createdBy: 'user_123',
       });
@@ -108,11 +111,11 @@ describe('UserResolver', () => {
   describe('deleteUser', () => {
     it('should delete a user successfully', async () => {
       const userId = 'user_456';
-      mockUserService.delete.mockResolvedValue(true);
+      MOCK_USER_SERVICE.delete.mockResolvedValue(true);
 
-      const result = await resolver.deleteUser(userId as any, mockContext);
+      const result = await resolver.deleteUser(userId as any, MOCK_CONTEXT);
 
-      expect(mockUserService.delete).toHaveBeenCalledWith(
+      expect(MOCK_USER_SERVICE.delete).toHaveBeenCalledWith(
         userId,
         'user',
         'user_123',
@@ -122,11 +125,11 @@ describe('UserResolver', () => {
 
     it('should return false when user deletion fails', async () => {
       const userId = 'user_456';
-      mockUserService.delete.mockResolvedValue(false);
+      MOCK_USER_SERVICE.delete.mockResolvedValue(false);
 
-      const result = await resolver.deleteUser(userId as any, mockContext);
+      const result = await resolver.deleteUser(userId as any, MOCK_CONTEXT);
 
-      expect(mockUserService.delete).toHaveBeenCalledWith(
+      expect(MOCK_USER_SERVICE.delete).toHaveBeenCalledWith(
         userId,
         'user',
         'user_123',
@@ -137,27 +140,28 @@ describe('UserResolver', () => {
 
   describe('updateUser', () => {
     const updateUserInput: UpdateUserInput = {
-      firstName: 'Jane',
-      lastName: 'Smith',
-      emailAddress: 'jane@example.com',
-      username: null,
+      firstName: 'Updated',
+      lastName: 'Name',
+      emailAddress: 'updated@example.com',
+      username: 'updateduser',
       image: null,
       imageBlurHash: null,
+      updatedBy: null,
       role: 'user',
     };
 
     it('should update a user successfully', async () => {
       const userId = 'user_123';
-      const updatedUser = { ...mockUser, ...updateUserInput };
-      mockUserService.update.mockResolvedValue(updatedUser);
+      const updatedUser = { ...MOCK_USER, ...updateUserInput };
+      MOCK_USER_SERVICE.update.mockResolvedValue(updatedUser);
 
       const result = await resolver.updateUser(
         updateUserInput,
         userId as any,
-        mockContext,
+        MOCK_CONTEXT as any,
       );
 
-      expect(mockUserService.update).toHaveBeenCalledWith(
+      expect(MOCK_USER_SERVICE.update).toHaveBeenCalledWith(
         { ...updateUserInput, updatedBy: 'user_123' },
         userId,
       );
@@ -169,7 +173,7 @@ describe('UserResolver', () => {
     it('should populate and return createdBy user', async () => {
       const creator = { _id: 'creator_123', firstName: 'Creator' };
       const userDocument = {
-        ...mockUser,
+        ...MOCK_USER,
         populate: jest.fn().mockImplementation(function () {
           this.createdBy = creator;
           return Promise.resolve(this);
@@ -187,7 +191,7 @@ describe('UserResolver', () => {
 
     it('should return null when createdBy is null', async () => {
       const userDocument = {
-        ...mockUser,
+        ...MOCK_USER,
         populate: jest.fn().mockImplementation(function () {
           this.createdBy = null;
           return Promise.resolve(this);
@@ -208,7 +212,7 @@ describe('UserResolver', () => {
     it('should populate and return updatedBy user', async () => {
       const updater = { _id: 'updater_123', firstName: 'Updater' };
       const userDocument = {
-        ...mockUser,
+        ...MOCK_USER,
         populate: jest.fn().mockImplementation(function () {
           this.updatedBy = updater;
           return Promise.resolve(this);
@@ -226,7 +230,7 @@ describe('UserResolver', () => {
 
     it('should return null when updatedBy is null', async () => {
       const userDocument = {
-        ...mockUser,
+        ...MOCK_USER,
         populate: jest.fn().mockImplementation(function () {
           this.updatedBy = null;
           return Promise.resolve(this);

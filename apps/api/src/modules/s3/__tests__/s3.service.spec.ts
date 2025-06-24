@@ -2,10 +2,9 @@ import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { FileOperationError } from 'src/types/errors';
-import { mockConfigService } from '../../../mocks';
+import { MOCK_CONFIG_SERVICE } from '../../../mocks';
 import { S3Service } from '../s3.service';
 
-// Mock AWS SDK
 jest.mock('@aws-sdk/client-s3', () => ({
   S3Client: jest.fn().mockImplementation(() => ({
     send: jest.fn(),
@@ -16,7 +15,6 @@ jest.mock('@aws-sdk/client-s3', () => ({
   PutObjectCommand: jest.fn(),
 }));
 
-// Mock utility functions
 jest.mock('src/utils/generateHashBlur', () => ({
   generateHashBlur: jest.fn().mockResolvedValue({
     processedBuffer: Buffer.from('test-image-data'),
@@ -48,7 +46,7 @@ describe('S3Service', () => {
         S3Service,
         {
           provide: ConfigService,
-          useValue: mockConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
         },
       ],
     }).compile();
@@ -80,7 +78,7 @@ describe('S3Service', () => {
 
   describe('getImageCount', () => {
     it('should return image count for collection', async () => {
-      mockConfigService.get.mockReturnValue('test-bucket');
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('test-bucket');
       mockS3Client.send.mockResolvedValue({
         Contents: [
           { Key: 'test/user/image1.jpg' },
@@ -95,7 +93,7 @@ describe('S3Service', () => {
     });
 
     it('should return 0 when no images found', async () => {
-      mockConfigService.get.mockReturnValue('test-bucket');
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('test-bucket');
       mockS3Client.send.mockResolvedValue({ Contents: undefined });
 
       const result = await service.getImageCount('user');
@@ -104,7 +102,7 @@ describe('S3Service', () => {
     });
 
     it('should throw FileOperationError when S3 operation fails', async () => {
-      mockConfigService.get.mockReturnValue('test-bucket');
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('test-bucket');
       const error = new Error('S3 operation failed');
       mockS3Client.send.mockRejectedValue(error);
 
@@ -118,7 +116,7 @@ describe('S3Service', () => {
 
   describe('deleteFile', () => {
     it('should delete file successfully', async () => {
-      mockConfigService.get.mockReturnValue('test-bucket');
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('test-bucket');
       mockS3Client.send.mockResolvedValue({});
 
       const result = await service.deleteFile(
@@ -141,7 +139,7 @@ describe('S3Service', () => {
     });
 
     it('should throw FileOperationError when deletion fails', async () => {
-      mockConfigService.get.mockReturnValue('test-bucket');
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('test-bucket');
       const error = new Error('Deletion failed');
       mockS3Client.send.mockRejectedValue(error);
 
@@ -169,7 +167,7 @@ describe('S3Service', () => {
     };
 
     it('should upload file successfully', async () => {
-      mockConfigService.get.mockReturnValue('test-bucket');
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('test-bucket');
       mockS3Client.send.mockResolvedValue({});
 
       const result = await service.uploadFile(mockFile, 'user', 'test-image');

@@ -1,4 +1,4 @@
-export const mockUser = {
+export const MOCK_USER = {
   _id: 'user_123',
   emailAddress: 'test@example.com',
   password: 'hashedPassword',
@@ -13,26 +13,24 @@ export const mockUser = {
   updatedBy: null,
 };
 
-export const MockUserModel = jest.fn().mockImplementation(() => ({
-  save: jest.fn().mockResolvedValue(mockUser),
+export const MOCK_USER_MODEL = jest.fn().mockImplementation(() => ({
+  save: jest.fn().mockResolvedValue(MOCK_USER),
 })) as any;
 
-MockUserModel.findOne = jest.fn();
-MockUserModel.findById = jest.fn();
-MockUserModel.deleteOne = jest.fn();
-MockUserModel.findOneAndUpdate = jest.fn();
-MockUserModel.countDocuments = jest.fn();
+MOCK_USER_MODEL.findOne = jest.fn();
+MOCK_USER_MODEL.findById = jest.fn();
+MOCK_USER_MODEL.deleteOne = jest.fn();
+MOCK_USER_MODEL.findOneAndUpdate = jest.fn();
+MOCK_USER_MODEL.countDocuments = jest.fn();
 
-MockUserModel.findById.mockImplementation(() => ({
-  select: () => ({ exec: async () => mockUser }),
+MOCK_USER_MODEL.findById.mockImplementation(() => ({
+  select: () => ({ exec: async () => MOCK_USER }),
 }));
 
-MockUserModel.findOne.mockImplementation(() => ({
-  select: () => ({ exec: async () => mockUser }),
+MOCK_USER_MODEL.findOne.mockImplementation(() => ({
+  select: () => ({ exec: async () => MOCK_USER }),
 }));
 
-MockUserModel.deleteOne.mockResolvedValue({ deletedCount: 1 });
-
-MockUserModel.findOneAndUpdate.mockResolvedValue(mockUser);
-
-MockUserModel.countDocuments.mockResolvedValue(10);
+MOCK_USER_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
+MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue(MOCK_USER);
+MOCK_USER_MODEL.countDocuments.mockResolvedValue(10);

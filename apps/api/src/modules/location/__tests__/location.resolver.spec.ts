@@ -1,5 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { mockContext, mockLocation, mockLocationService } from '../../../mocks';
+import {
+  MOCK_CONTEXT,
+  MOCK_LOCATION,
+  MOCK_LOCATION_SERVICE,
+} from '../../../mocks';
 import {
   CreateLocationInput,
   LocationFilterInput,
@@ -17,7 +21,7 @@ describe('LocationResolver', () => {
         LocationResolver,
         {
           provide: LocationService,
-          useValue: mockLocationService,
+          useValue: MOCK_LOCATION_SERVICE,
         },
       ],
     }).compile();
@@ -31,21 +35,21 @@ describe('LocationResolver', () => {
   describe('location', () => {
     it('should return a location by id', async () => {
       const locationId = 'location_123';
-      mockLocationService.getById.mockResolvedValue(mockLocation);
+      MOCK_LOCATION_SERVICE.getById.mockResolvedValue(MOCK_LOCATION);
 
       const result = await resolver.location(locationId);
 
-      expect(mockLocationService.getById).toHaveBeenCalledWith(locationId);
-      expect(result).toEqual(mockLocation);
+      expect(MOCK_LOCATION_SERVICE.getById).toHaveBeenCalledWith(locationId);
+      expect(result).toEqual(MOCK_LOCATION);
     });
 
     it('should return null when location not found', async () => {
       const locationId = 'location_456';
-      mockLocationService.getById.mockResolvedValue(null);
+      MOCK_LOCATION_SERVICE.getById.mockResolvedValue(null);
 
       const result = await resolver.location(locationId);
 
-      expect(mockLocationService.getById).toHaveBeenCalledWith(locationId);
+      expect(MOCK_LOCATION_SERVICE.getById).toHaveBeenCalledWith(locationId);
       expect(result).toBeNull();
     });
   });
@@ -53,21 +57,21 @@ describe('LocationResolver', () => {
   describe('locationBySlug', () => {
     it('should return a location by slug', async () => {
       const slug = 'test-location';
-      mockLocationService.getBySlug.mockResolvedValue(mockLocation);
+      MOCK_LOCATION_SERVICE.getBySlug.mockResolvedValue(MOCK_LOCATION);
 
       const result = await resolver.locationBySlug(slug);
 
-      expect(mockLocationService.getBySlug).toHaveBeenCalledWith(slug);
-      expect(result).toEqual(mockLocation);
+      expect(MOCK_LOCATION_SERVICE.getBySlug).toHaveBeenCalledWith(slug);
+      expect(result).toEqual(MOCK_LOCATION);
     });
 
     it('should return null when location not found by slug', async () => {
       const slug = 'non-existent-location';
-      mockLocationService.getBySlug.mockResolvedValue(null);
+      MOCK_LOCATION_SERVICE.getBySlug.mockResolvedValue(null);
 
       const result = await resolver.locationBySlug(slug);
 
-      expect(mockLocationService.getBySlug).toHaveBeenCalledWith(slug);
+      expect(MOCK_LOCATION_SERVICE.getBySlug).toHaveBeenCalledWith(slug);
       expect(result).toBeNull();
     });
   });
@@ -76,29 +80,29 @@ describe('LocationResolver', () => {
     it('should return locations list with filters', async () => {
       const filters: LocationFilterInput = { page: 1, limit: 10 };
       const mockConnection = {
-        edges: [{ node: mockLocation }],
+        edges: [{ node: MOCK_LOCATION }],
         pageInfo: { hasNextPage: false, hasPreviousPage: false },
         totalCount: 1,
       };
-      mockLocationService.list.mockResolvedValue(mockConnection);
+      MOCK_LOCATION_SERVICE.list.mockResolvedValue(mockConnection);
 
       const result = await resolver.locations(filters);
 
-      expect(mockLocationService.list).toHaveBeenCalledWith(filters);
+      expect(MOCK_LOCATION_SERVICE.list).toHaveBeenCalledWith(filters);
       expect(result).toEqual(mockConnection);
     });
 
     it('should return locations list without filters', async () => {
       const mockConnection = {
-        edges: [{ node: mockLocation }],
+        edges: [{ node: MOCK_LOCATION }],
         pageInfo: { hasNextPage: false, hasPreviousPage: false },
         totalCount: 1,
       };
-      mockLocationService.list.mockResolvedValue(mockConnection);
+      MOCK_LOCATION_SERVICE.list.mockResolvedValue(mockConnection);
 
       const result = await resolver.locations();
 
-      expect(mockLocationService.list).toHaveBeenCalledWith(undefined);
+      expect(MOCK_LOCATION_SERVICE.list).toHaveBeenCalledWith(undefined);
       expect(result).toEqual(mockConnection);
     });
   });
@@ -118,15 +122,15 @@ describe('LocationResolver', () => {
     };
 
     it('should create a new location', async () => {
-      const createdLocation = { ...mockLocation, ...createLocationInput };
-      mockLocationService.create.mockResolvedValue(createdLocation);
+      const createdLocation = { ...MOCK_LOCATION, ...createLocationInput };
+      MOCK_LOCATION_SERVICE.create.mockResolvedValue(createdLocation);
 
       const result = await resolver.createLocation(
         createLocationInput,
-        mockContext,
+        MOCK_CONTEXT,
       );
 
-      expect(mockLocationService.create).toHaveBeenCalledWith({
+      expect(MOCK_LOCATION_SERVICE.create).toHaveBeenCalledWith({
         ...createLocationInput,
         createdBy: 'user_123',
       });
@@ -137,11 +141,11 @@ describe('LocationResolver', () => {
   describe('deleteLocation', () => {
     it('should delete a location successfully', async () => {
       const locationId = 'location_456';
-      mockLocationService.delete.mockResolvedValue(true);
+      MOCK_LOCATION_SERVICE.delete.mockResolvedValue(true);
 
-      const result = await resolver.deleteLocation(locationId, mockContext);
+      const result = await resolver.deleteLocation(locationId, MOCK_CONTEXT);
 
-      expect(mockLocationService.delete).toHaveBeenCalledWith(
+      expect(MOCK_LOCATION_SERVICE.delete).toHaveBeenCalledWith(
         locationId,
         'user',
       );
@@ -150,11 +154,11 @@ describe('LocationResolver', () => {
 
     it('should return false when location deletion fails', async () => {
       const locationId = 'location_456';
-      mockLocationService.delete.mockResolvedValue(false);
+      MOCK_LOCATION_SERVICE.delete.mockResolvedValue(false);
 
-      const result = await resolver.deleteLocation(locationId, mockContext);
+      const result = await resolver.deleteLocation(locationId, MOCK_CONTEXT);
 
-      expect(mockLocationService.delete).toHaveBeenCalledWith(
+      expect(MOCK_LOCATION_SERVICE.delete).toHaveBeenCalledWith(
         locationId,
         'user',
       );
@@ -179,16 +183,16 @@ describe('LocationResolver', () => {
 
     it('should update a location successfully', async () => {
       const locationId = 'location_123';
-      const updatedLocation = { ...mockLocation, ...updateLocationInput };
-      mockLocationService.update.mockResolvedValue(updatedLocation);
+      const updatedLocation = { ...MOCK_LOCATION, ...updateLocationInput };
+      MOCK_LOCATION_SERVICE.update.mockResolvedValue(updatedLocation);
 
       const result = await resolver.updateLocation(
         updateLocationInput,
         locationId,
-        mockContext,
+        MOCK_CONTEXT,
       );
 
-      expect(mockLocationService.update).toHaveBeenCalledWith(
+      expect(MOCK_LOCATION_SERVICE.update).toHaveBeenCalledWith(
         { ...updateLocationInput, updatedBy: 'user_123' },
         locationId,
       );
@@ -200,7 +204,7 @@ describe('LocationResolver', () => {
     it('should populate and return createdBy user', async () => {
       const creator = { _id: 'creator_123', firstName: 'Creator' };
       const locationDocument = {
-        ...mockLocation,
+        ...MOCK_LOCATION,
         populate: jest.fn().mockImplementation(function () {
           this.createdBy = creator;
           return Promise.resolve(this);
@@ -218,7 +222,7 @@ describe('LocationResolver', () => {
 
     it('should return null when createdBy is null', async () => {
       const locationDocument = {
-        ...mockLocation,
+        ...MOCK_LOCATION,
         populate: jest.fn().mockImplementation(function () {
           this.createdBy = null;
           return Promise.resolve(this);
@@ -239,7 +243,7 @@ describe('LocationResolver', () => {
     it('should populate and return updatedBy user', async () => {
       const updater = { _id: 'updater_123', firstName: 'Updater' };
       const locationDocument = {
-        ...mockLocation,
+        ...MOCK_LOCATION,
         populate: jest.fn().mockImplementation(function () {
           this.updatedBy = updater;
           return Promise.resolve(this);
@@ -257,7 +261,7 @@ describe('LocationResolver', () => {
 
     it('should return null when updatedBy is null', async () => {
       const locationDocument = {
-        ...mockLocation,
+        ...MOCK_LOCATION,
         populate: jest.fn().mockImplementation(function () {
           this.updatedBy = null;
           return Promise.resolve(this);

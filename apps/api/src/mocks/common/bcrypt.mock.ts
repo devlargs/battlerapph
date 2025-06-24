@@ -5,6 +5,7 @@ jest.mock('bcrypt', () => ({
   },
 }));
 
-export const mockBcrypt = {
+export const MOCK_BCRYPT = {
   hash: jest.fn().mockResolvedValue('hashedPassword'),
+  compare: jest.fn().mockResolvedValue(true),
 };
