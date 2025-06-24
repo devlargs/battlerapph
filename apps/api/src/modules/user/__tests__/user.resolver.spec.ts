@@ -1,6 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MOCK_CONTEXT, MOCK_USER, MOCK_USER_SERVICE } from '../../../mocks';
-import { CreateUserInput, UpdateUserInput } from '../user.input';
+import {
+  MOCK_CONTEXT,
+  MOCK_CREATE_USER_INPUT,
+  MOCK_UPDATE_USER_INPUT,
+  MOCK_USER,
+  MOCK_USER_SERVICE,
+} from '../../../mocks';
 import { UserResolver } from '../user.resolver';
 import { UserService } from '../user.service';
 
@@ -20,7 +25,6 @@ describe('UserResolver', () => {
 
     resolver = module.get<UserResolver>(UserResolver);
 
-    // Reset all mocks
     jest.clearAllMocks();
   });
 
@@ -78,30 +82,17 @@ describe('UserResolver', () => {
   });
 
   describe('createUser', () => {
-    const createUserInput: CreateUserInput = {
-      emailAddress: 'new@example.com',
-      password: 'password123',
-      confirmPassword: 'password123',
-      firstName: 'Jane',
-      lastName: 'Smith',
-      role: 'user',
-      username: 'janesmith',
-      image: null,
-      imageBlurHash: null,
-      createdBy: null,
-    };
-
     it('should create a new user', async () => {
-      const createdUser = { ...MOCK_USER, ...createUserInput };
+      const createdUser = { ...MOCK_USER, ...MOCK_CREATE_USER_INPUT };
       MOCK_USER_SERVICE.create.mockResolvedValue(createdUser);
 
       const result = await resolver.createUser(
-        createUserInput,
-        MOCK_CONTEXT as any,
+        MOCK_CREATE_USER_INPUT,
+        MOCK_CONTEXT,
       );
 
       expect(MOCK_USER_SERVICE.create).toHaveBeenCalledWith({
-        ...createUserInput,
+        ...MOCK_CREATE_USER_INPUT,
         createdBy: 'user_123',
       });
       expect(result).toEqual(createdUser);
@@ -139,30 +130,19 @@ describe('UserResolver', () => {
   });
 
   describe('updateUser', () => {
-    const updateUserInput: UpdateUserInput = {
-      firstName: 'Updated',
-      lastName: 'Name',
-      emailAddress: 'updated@example.com',
-      username: 'updateduser',
-      image: null,
-      imageBlurHash: null,
-      updatedBy: null,
-      role: 'user',
-    };
-
     it('should update a user successfully', async () => {
       const userId = 'user_123';
-      const updatedUser = { ...MOCK_USER, ...updateUserInput };
+      const updatedUser = { ...MOCK_USER, ...MOCK_UPDATE_USER_INPUT };
       MOCK_USER_SERVICE.update.mockResolvedValue(updatedUser);
 
       const result = await resolver.updateUser(
-        updateUserInput,
+        MOCK_UPDATE_USER_INPUT,
         userId as any,
-        MOCK_CONTEXT as any,
+        MOCK_CONTEXT,
       );
 
       expect(MOCK_USER_SERVICE.update).toHaveBeenCalledWith(
-        { ...updateUserInput, updatedBy: 'user_123' },
+        { ...MOCK_UPDATE_USER_INPUT, updatedBy: 'user_123' },
         userId,
       );
       expect(result).toEqual(updatedUser);

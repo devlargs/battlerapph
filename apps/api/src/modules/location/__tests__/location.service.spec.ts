@@ -7,19 +7,17 @@ import {
 } from 'src/types/errors';
 import {
   MOCK_LOCATION,
+  MOCK_LOCATION_IMAGE_URL,
+  MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE,
   MOCK_LOCATION_MODEL,
+  MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE,
   MOCK_S3_SERVICE,
 } from '../../../mocks';
 import { S3Service } from '../../s3/s3.service';
-import {
-  CreateLocationInput,
-  LocationFilterInput,
-  UpdateLocationInput,
-} from '../location.input';
+import { LocationFilterInput } from '../location.input';
 import { Location } from '../location.model';
 import { LocationService } from '../location.service';
 
-// Mock constants
 jest.mock('src/constants/province', () => ({
   PROVINCES: {
     'Metro Manila': { name: 'Metro Manila', region: 'NCR', id: 'MM' },
@@ -38,7 +36,6 @@ jest.mock('src/constants/regions', () => ({
   },
 }));
 
-// Mock utilities
 jest.mock('src/utils/createUniqueDocument', () => ({
   createUniqueDocument: jest
     .fn()
@@ -94,24 +91,13 @@ describe('LocationService', () => {
   });
 
   describe('create', () => {
-    const createLocationInput: CreateLocationInput = {
-      name: 'New Test Location',
-      address: '789 New Street',
-      image: null,
-      imageBlurHash: null,
-      imageSource: 'https://example.com/source-image.jpg',
-      createdBy: 'user_123',
-      email: 'new@location.com',
-      phone: '+1111111111',
-      googleEmbedUrl: 'https://maps.google.com/embed?new',
-      province: 'Metro Manila',
-    };
-
     it('should create a new location successfully with image', async () => {
       const mockSave = jest.fn().mockResolvedValue(MOCK_LOCATION);
       MOCK_LOCATION_MODEL.mockReturnValue({ save: mockSave });
 
-      const result = await service.create(createLocationInput);
+      const result = await service.create(
+        MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE,
+      );
 
       expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalledWith(
         'https://example.com/source-image.jpg',
@@ -119,7 +105,7 @@ describe('LocationService', () => {
         'New Test Location',
       );
       expect(MOCK_LOCATION_MODEL).toHaveBeenCalledWith({
-        ...createLocationInput,
+        ...MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE,
         image: 'https://test-bucket.s3.amazonaws.com/test-image.jpg',
         imageBlurHash: 'data:image/jpeg;base64,test-blur-hash',
         region: 'National Capital Region',
@@ -129,7 +115,10 @@ describe('LocationService', () => {
     });
 
     it('should create a new location successfully without image', async () => {
-      const inputWithoutImage = { ...createLocationInput, imageSource: null };
+      const inputWithoutImage = {
+        ...MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE,
+        imageSource: null,
+      };
       const mockSave = jest.fn().mockResolvedValue(MOCK_LOCATION);
       MOCK_LOCATION_MODEL.mockReturnValue({ save: mockSave });
 
@@ -150,9 +139,9 @@ describe('LocationService', () => {
         .mockRejectedValue(new Error('Duplicate key error'));
       MOCK_LOCATION_MODEL.mockReturnValue({ save: mockSave });
 
-      await expect(service.create(createLocationInput)).rejects.toThrow(
-        'Duplicate key error',
-      );
+      await expect(
+        service.create(MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE),
+      ).rejects.toThrow('Duplicate key error');
 
       expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalled();
       expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
@@ -270,7 +259,7 @@ describe('LocationService', () => {
       const locationId = 'location_123';
       const locationWithImage = {
         ...MOCK_LOCATION,
-        image: 'https://example.com/location-image.jpg',
+        image: MOCK_LOCATION_IMAGE_URL,
       };
       MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => locationWithImage }),
@@ -282,7 +271,7 @@ describe('LocationService', () => {
 
       expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
         'location',
-        'https://example.com/location-image.jpg',
+        MOCK_LOCATION_IMAGE_URL,
       );
       expect(result).toBe(true);
     });
@@ -304,39 +293,31 @@ describe('LocationService', () => {
   });
 
   describe('update', () => {
-    const updateLocationInput: UpdateLocationInput = {
-      name: 'Updated Test Location',
-      address: '456 Updated Street',
-      image: null,
-      imageBlurHash: null,
-      imageSource: 'https://example.com/updated-source.jpg',
-      updatedBy: 'user_456',
-      email: 'updated@location.com',
-      phone: '+2222222222',
-      googleEmbedUrl: 'https://maps.google.com/embed?updated',
-      province: 'Cebu',
-      region: null,
-    };
-
     it('should update location successfully', async () => {
       const locationId = 'location_123';
-      const updatedLocation = { ...MOCK_LOCATION, ...updateLocationInput };
+      const updatedLocation = {
+        ...MOCK_LOCATION,
+        ...MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE,
+      };
       MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => MOCK_LOCATION }),
       }));
       MOCK_LOCATION_MODEL.findOneAndUpdate.mockResolvedValue(updatedLocation);
 
-      const result = await service.update(updateLocationInput, locationId);
+      const result = await service.update(
+        MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE,
+        locationId,
+      );
 
       expect(MOCK_LOCATION_MODEL.findById).toHaveBeenCalledWith(locationId);
       expect(MOCK_S3_SERVICE.transformUpdateInput).toHaveBeenCalledWith(
         {
-          ...updateLocationInput,
+          ...MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE,
           region: 'Central Visayas',
         },
         MOCK_LOCATION.image,
         'location',
-        updateLocationInput.name,
+        MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE.name,
         MOCK_LOCATION.imageSource,
       );
       expect(MOCK_LOCATION_MODEL.findOneAndUpdate).toHaveBeenCalledWith(
@@ -360,7 +341,7 @@ describe('LocationService', () => {
       }));
 
       await expect(
-        service.update(updateLocationInput, locationId),
+        service.update(MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE, locationId),
       ).rejects.toThrow(new ResourceNotFoundError('Location not found'));
     });
 
@@ -374,7 +355,7 @@ describe('LocationService', () => {
       });
 
       await expect(
-        service.update(updateLocationInput, locationId),
+        service.update(MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE, locationId),
       ).rejects.toThrow('Failed to update location');
 
       expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(

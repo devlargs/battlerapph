@@ -1,14 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   MOCK_CONTEXT,
+  MOCK_CREATE_LOCATION_INPUT,
   MOCK_LOCATION,
   MOCK_LOCATION_SERVICE,
+  MOCK_UPDATE_LOCATION_INPUT,
 } from '../../../mocks';
-import {
-  CreateLocationInput,
-  LocationFilterInput,
-  UpdateLocationInput,
-} from '../location.input';
+import { LocationFilterInput } from '../location.input';
 import { LocationResolver } from '../location.resolver';
 import { LocationService } from '../location.service';
 
@@ -28,7 +26,6 @@ describe('LocationResolver', () => {
 
     resolver = module.get<LocationResolver>(LocationResolver);
 
-    // Reset all mocks
     jest.clearAllMocks();
   });
 
@@ -108,30 +105,20 @@ describe('LocationResolver', () => {
   });
 
   describe('createLocation', () => {
-    const createLocationInput: CreateLocationInput = {
-      name: 'New Test Location',
-      address: '789 New Street',
-      image: null,
-      imageBlurHash: null,
-      imageSource: 'https://example.com/source-image.jpg',
-      createdBy: null,
-      email: 'new@location.com',
-      phone: '+1111111111',
-      googleEmbedUrl: 'https://maps.google.com/embed?new',
-      province: 'Ontario',
-    };
-
     it('should create a new location', async () => {
-      const createdLocation = { ...MOCK_LOCATION, ...createLocationInput };
+      const createdLocation = {
+        ...MOCK_LOCATION,
+        ...MOCK_CREATE_LOCATION_INPUT,
+      };
       MOCK_LOCATION_SERVICE.create.mockResolvedValue(createdLocation);
 
       const result = await resolver.createLocation(
-        createLocationInput,
+        MOCK_CREATE_LOCATION_INPUT,
         MOCK_CONTEXT,
       );
 
       expect(MOCK_LOCATION_SERVICE.create).toHaveBeenCalledWith({
-        ...createLocationInput,
+        ...MOCK_CREATE_LOCATION_INPUT,
         createdBy: 'user_123',
       });
       expect(result).toEqual(createdLocation);
@@ -167,33 +154,22 @@ describe('LocationResolver', () => {
   });
 
   describe('updateLocation', () => {
-    const updateLocationInput: UpdateLocationInput = {
-      name: 'Updated Test Location',
-      address: '456 Updated Street',
-      image: null,
-      imageBlurHash: null,
-      imageSource: null,
-      updatedBy: null,
-      email: 'updated@location.com',
-      phone: '+2222222222',
-      googleEmbedUrl: 'https://maps.google.com/embed?updated',
-      province: 'Quebec',
-      region: null,
-    };
-
     it('should update a location successfully', async () => {
       const locationId = 'location_123';
-      const updatedLocation = { ...MOCK_LOCATION, ...updateLocationInput };
+      const updatedLocation = {
+        ...MOCK_LOCATION,
+        ...MOCK_UPDATE_LOCATION_INPUT,
+      };
       MOCK_LOCATION_SERVICE.update.mockResolvedValue(updatedLocation);
 
       const result = await resolver.updateLocation(
-        updateLocationInput,
+        MOCK_UPDATE_LOCATION_INPUT,
         locationId,
         MOCK_CONTEXT,
       );
 
       expect(MOCK_LOCATION_SERVICE.update).toHaveBeenCalledWith(
-        { ...updateLocationInput, updatedBy: 'user_123' },
+        { ...MOCK_UPDATE_LOCATION_INPUT, updatedBy: 'user_123' },
         locationId,
       );
       expect(result).toEqual(updatedLocation);
@@ -284,7 +260,6 @@ describe('LocationResolver', () => {
 
       expect(Array.isArray(result)).toBe(true);
       expect(result.length).toBeGreaterThan(0);
-      // Check if provinces are sorted by name
       for (let i = 0; i < result.length - 1; i++) {
         expect(
           result[i].name.localeCompare(result[i + 1].name),
@@ -299,7 +274,6 @@ describe('LocationResolver', () => {
 
       expect(Array.isArray(result)).toBe(true);
       expect(result.length).toBeGreaterThan(0);
-      // Check if regions are sorted by name
       for (let i = 0; i < result.length - 1; i++) {
         expect(
           result[i].name.localeCompare(result[i + 1].name),

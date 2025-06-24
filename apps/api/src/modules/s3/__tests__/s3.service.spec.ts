@@ -2,7 +2,11 @@ import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { FileOperationError } from 'src/types/errors';
-import { MOCK_CONFIG_SERVICE } from '../../../mocks';
+import {
+  MOCK_CONFIG_SERVICE,
+  MOCK_IMAGE_URL,
+  MOCK_UPLOAD_FILE,
+} from '../../../mocks';
 import { S3Service } from '../s3.service';
 
 jest.mock('@aws-sdk/client-s3', () => ({
@@ -153,24 +157,15 @@ describe('S3Service', () => {
   });
 
   describe('uploadFile', () => {
-    const mockFile: Express.Multer.File = {
-      buffer: Buffer.from('test-image-data'),
-      originalname: 'test-image.jpg',
-      fieldname: 'image',
-      encoding: '7bit',
-      mimetype: 'image/jpeg',
-      size: 1024,
-      stream: null as any,
-      destination: null as any,
-      filename: null as any,
-      path: null as any,
-    };
-
     it('should upload file successfully', async () => {
       MOCK_CONFIG_SERVICE.get.mockReturnValue('test-bucket');
       mockS3Client.send.mockResolvedValue({});
 
-      const result = await service.uploadFile(mockFile, 'user', 'test-image');
+      const result = await service.uploadFile(
+        MOCK_UPLOAD_FILE,
+        'user',
+        'test-image',
+      );
 
       expect(mockS3Client.send).toHaveBeenCalled();
       expect(result.imageBlurHash).toBe(
@@ -183,7 +178,7 @@ describe('S3Service', () => {
 
     it('should throw BadRequestException for invalid folder', async () => {
       await expect(
-        service.uploadFile(mockFile, 'invalid-folder', 'test-image'),
+        service.uploadFile(MOCK_UPLOAD_FILE, 'invalid-folder', 'test-image'),
       ).rejects.toThrow(
         new BadRequestException(
           'Folder must be one of: user, location, event, league',
@@ -195,7 +190,7 @@ describe('S3Service', () => {
       mockS3Client.send.mockRejectedValue({ name: 'NoSuchBucket' });
 
       await expect(
-        service.uploadFile(mockFile, 'user', 'test-image'),
+        service.uploadFile(MOCK_UPLOAD_FILE, 'user', 'test-image'),
       ).rejects.toThrow(new BadRequestException('Failed to create S3 bucket'));
     });
 
@@ -204,7 +199,7 @@ describe('S3Service', () => {
       mockS3Client.send.mockRejectedValue(error);
 
       await expect(
-        service.uploadFile(mockFile, 'user', 'test-image'),
+        service.uploadFile(MOCK_UPLOAD_FILE, 'user', 'test-image'),
       ).rejects.toThrow(new BadRequestException('Upload failed'));
     });
   });
@@ -220,7 +215,7 @@ describe('S3Service', () => {
       }));
 
       const result = await service.uploadFileFromUrl(
-        'https://example.com/image.jpg',
+        MOCK_IMAGE_URL,
         'user',
         'test-image',
       );
@@ -238,11 +233,7 @@ describe('S3Service', () => {
       mockS3Client.send.mockRejectedValue(error);
 
       await expect(
-        service.uploadFileFromUrl(
-          'https://example.com/image.jpg',
-          'user',
-          'test-image',
-        ),
+        service.uploadFileFromUrl(MOCK_IMAGE_URL, 'user', 'test-image'),
       ).rejects.toThrow(new FileOperationError('Upload failed'));
     });
   });

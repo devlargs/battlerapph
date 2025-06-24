@@ -1,5 +1,7 @@
 export * from './common/bcrypt.mock';
 export * from './common/context.mock';
+export * from './common/test-files.mock';
+export * from './common/test-inputs.mock';
 
 export * from './services/config.service.mock';
 export * from './services/location.service.mock';

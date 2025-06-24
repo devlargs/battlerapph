@@ -8,12 +8,16 @@ import {
 } from 'src/types/errors';
 import {
   MOCK_CONFIG_SERVICE,
+  MOCK_CREATE_USER_INPUT,
+  MOCK_IMAGE_URL,
+  MOCK_NEW_IMAGE_URL,
+  MOCK_OLD_IMAGE_URL,
   MOCK_S3_SERVICE,
+  MOCK_UPDATE_USER_INPUT,
   MOCK_USER,
   MOCK_USER_MODEL,
 } from '../../../mocks';
 import { S3Service } from '../../s3/s3.service';
-import { CreateUserInput, UpdateUserInput } from '../user.input';
 import { User } from '../user.model';
 import { UserService } from '../user.service';
 
@@ -61,32 +65,19 @@ describe('UserService', () => {
   });
 
   describe('create', () => {
-    const createUserInput: CreateUserInput = {
-      emailAddress: 'new@example.com',
-      password: 'password123',
-      confirmPassword: 'password123',
-      firstName: 'Jane',
-      lastName: 'Smith',
-      role: 'user',
-      username: 'janesmith',
-      image: null,
-      imageBlurHash: null,
-      createdBy: 'user_123',
-    };
-
     it('should create a new user successfully', async () => {
       MOCK_USER_MODEL.findOne.mockResolvedValue(null);
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
 
-      const result = await service.create(createUserInput);
+      const result = await service.create(MOCK_CREATE_USER_INPUT);
 
       expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({
         emailAddress: 'new@example.com',
       });
       expect(MOCK_USER_MODEL).toHaveBeenCalledWith({
-        ...createUserInput,
+        ...MOCK_CREATE_USER_INPUT,
         password: 'hashedPassword',
       });
       expect(mockSave).toHaveBeenCalled();
@@ -96,13 +87,16 @@ describe('UserService', () => {
     it('should throw ValidationError if email already exists', async () => {
       MOCK_USER_MODEL.findOne.mockResolvedValue(MOCK_USER);
 
-      await expect(service.create(createUserInput)).rejects.toThrow(
+      await expect(service.create(MOCK_CREATE_USER_INPUT)).rejects.toThrow(
         new ValidationError('Email address already exists'),
       );
     });
 
     it('should throw ValidationError if password and confirmPassword do not match', async () => {
-      const invalidInput = { ...createUserInput, confirmPassword: 'different' };
+      const invalidInput = {
+        ...MOCK_CREATE_USER_INPUT,
+        confirmPassword: 'different',
+      };
       MOCK_USER_MODEL.findOne.mockResolvedValue(null);
 
       await expect(service.create(invalidInput)).rejects.toThrow(
@@ -218,7 +212,7 @@ describe('UserService', () => {
       const targetId = 'user_456';
       const userWithImage = {
         ...MOCK_USER,
-        image: 'https://example.com/image.jpg',
+        image: MOCK_IMAGE_URL,
       };
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => userWithImage }),
@@ -244,7 +238,7 @@ describe('UserService', () => {
       const targetId = 'user_456';
       const userWithImage = {
         ...MOCK_USER,
-        image: 'https://example.com/image.jpg',
+        image: MOCK_IMAGE_URL,
       };
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => userWithImage }),
@@ -258,17 +252,6 @@ describe('UserService', () => {
   });
 
   describe('update', () => {
-    const updateUserInput: UpdateUserInput = {
-      firstName: 'Updated',
-      lastName: 'Name',
-      emailAddress: 'updated@example.com',
-      username: 'updateduser',
-      image: null,
-      imageBlurHash: null,
-      updatedBy: 'user_456',
-      role: 'user',
-    };
-
     it('should update user successfully', async () => {
       const userId = 'user_123';
       mockS3Service.deleteFile.mockResolvedValue(undefined);
@@ -277,18 +260,21 @@ describe('UserService', () => {
       }));
       MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue({
         ...MOCK_USER,
-        ...updateUserInput,
+        ...MOCK_UPDATE_USER_INPUT,
       });
 
-      const result = await service.update(updateUserInput, userId as any);
+      const result = await service.update(
+        MOCK_UPDATE_USER_INPUT,
+        userId as any,
+      );
 
       expect(MOCK_USER_MODEL.findById).toHaveBeenCalledWith(userId);
       expect(MOCK_USER_MODEL.findOneAndUpdate).toHaveBeenCalledWith(
         { _id: userId },
-        { ...updateUserInput },
+        { ...MOCK_UPDATE_USER_INPUT },
         { new: true },
       );
-      expect(result).toEqual({ ...MOCK_USER, ...updateUserInput });
+      expect(result).toEqual({ ...MOCK_USER, ...MOCK_UPDATE_USER_INPUT });
     });
 
     it('should throw ResourceNotFoundError when user not found', async () => {
@@ -298,7 +284,7 @@ describe('UserService', () => {
       }));
 
       await expect(
-        service.update(updateUserInput, userId as any),
+        service.update(MOCK_UPDATE_USER_INPUT, userId as any),
       ).rejects.toThrow(new ResourceNotFoundError('User not found'));
     });
 
@@ -306,11 +292,11 @@ describe('UserService', () => {
       const userId = 'user_123';
       const userWithImage = {
         ...MOCK_USER,
-        image: 'https://example.com/old.jpg',
+        image: MOCK_OLD_IMAGE_URL,
       };
       const updateWithNewImage = {
-        ...updateUserInput,
-        image: 'https://example.com/new.jpg',
+        ...MOCK_UPDATE_USER_INPUT,
+        image: MOCK_NEW_IMAGE_URL,
       };
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => userWithImage }),
