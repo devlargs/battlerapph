@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   MOCK_CONTEXT,
   MOCK_CREATE_LOCATION_INPUT,
+  MOCK_IDS,
   MOCK_LOCATION,
   MOCK_LOCATION_SERVICE,
   MOCK_UPDATE_LOCATION_INPUT,
@@ -31,7 +32,7 @@ describe('LocationResolver', () => {
 
   describe('location', () => {
     it('should return a location by id', async () => {
-      const locationId = 'location_123';
+      const locationId = MOCK_IDS.LOCATION_ID;
       MOCK_LOCATION_SERVICE.getById.mockResolvedValue(MOCK_LOCATION);
 
       const result = await resolver.location(locationId);
@@ -119,7 +120,7 @@ describe('LocationResolver', () => {
 
       expect(MOCK_LOCATION_SERVICE.create).toHaveBeenCalledWith({
         ...MOCK_CREATE_LOCATION_INPUT,
-        createdBy: 'user_123',
+        createdBy: MOCK_IDS.USER_ID,
       });
       expect(result).toEqual(createdLocation);
     });
@@ -155,7 +156,7 @@ describe('LocationResolver', () => {
 
   describe('updateLocation', () => {
     it('should update a location successfully', async () => {
-      const locationId = 'location_123';
+      const locationId = MOCK_IDS.LOCATION_ID;
       const updatedLocation = {
         ...MOCK_LOCATION,
         ...MOCK_UPDATE_LOCATION_INPUT,
@@ -169,7 +170,7 @@ describe('LocationResolver', () => {
       );
 
       expect(MOCK_LOCATION_SERVICE.update).toHaveBeenCalledWith(
-        { ...MOCK_UPDATE_LOCATION_INPUT, updatedBy: 'user_123' },
+        { ...MOCK_UPDATE_LOCATION_INPUT, updatedBy: MOCK_IDS.USER_ID },
         locationId,
       );
       expect(result).toEqual(updatedLocation);
@@ -178,7 +179,7 @@ describe('LocationResolver', () => {
 
   describe('createdBy', () => {
     it('should populate and return createdBy user', async () => {
-      const creator = { _id: 'creator_123', firstName: 'Creator' };
+      const creator = { _id: MOCK_IDS.USER_ID, firstName: 'Creator' };
       const locationDocument = {
         ...MOCK_LOCATION,
         populate: jest.fn().mockImplementation(function () {
@@ -217,7 +218,7 @@ describe('LocationResolver', () => {
 
   describe('updatedBy', () => {
     it('should populate and return updatedBy user', async () => {
-      const updater = { _id: 'updater_123', firstName: 'Updater' };
+      const updater = { _id: MOCK_IDS.USER_ID_2, firstName: 'Updater' };
       const locationDocument = {
         ...MOCK_LOCATION,
         populate: jest.fn().mockImplementation(function () {

@@ -6,9 +6,11 @@ export * from './common/test-files.mock';
 export * from './common/test-inputs.mock';
 
 export * from './services/config.service.mock';
+export * from './services/creator.service.mock';
 export * from './services/location.service.mock';
 export * from './services/s3.service.mock';
 export * from './services/user.service.mock';
 
+export * from './models/creator.model.mock';
 export * from './models/location.model.mock';
 export * from './models/user.model.mock';

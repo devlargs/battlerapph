@@ -74,7 +74,7 @@ describe('UserService', () => {
       const result = await service.create(MOCK_CREATE_USER_INPUT);
 
       expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({
-        emailAddress: 'new@example.com',
+        emailAddress: 'test@example.com',
       });
       expect(MOCK_USER_MODEL).toHaveBeenCalledWith({
         ...MOCK_CREATE_USER_INPUT,

@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   MOCK_CONTEXT,
   MOCK_CREATE_USER_INPUT,
+  MOCK_IDS,
   MOCK_UPDATE_USER_INPUT,
   MOCK_USER,
   MOCK_USER_SERVICE,
@@ -30,7 +31,7 @@ describe('UserResolver', () => {
 
   describe('user', () => {
     it('should return a user by id', async () => {
-      const userId = 'user_123';
+      const userId = MOCK_IDS.USER_ID;
       MOCK_USER_SERVICE.getById.mockResolvedValue(MOCK_USER);
 
       const result = await resolver.user(userId as any);
@@ -40,7 +41,7 @@ describe('UserResolver', () => {
     });
 
     it('should return null when user not found', async () => {
-      const userId = 'user_456';
+      const userId = MOCK_IDS.USER_ID_2;
       MOCK_USER_SERVICE.getById.mockResolvedValue(null);
 
       const result = await resolver.user(userId as any);
@@ -93,7 +94,7 @@ describe('UserResolver', () => {
 
       expect(MOCK_USER_SERVICE.create).toHaveBeenCalledWith({
         ...MOCK_CREATE_USER_INPUT,
-        createdBy: 'user_123',
+        createdBy: MOCK_IDS.USER_ID,
       });
       expect(result).toEqual(createdUser);
     });
@@ -101,7 +102,7 @@ describe('UserResolver', () => {
 
   describe('deleteUser', () => {
     it('should delete a user successfully', async () => {
-      const userId = 'user_456';
+      const userId = MOCK_IDS.USER_ID_2;
       MOCK_USER_SERVICE.delete.mockResolvedValue(true);
 
       const result = await resolver.deleteUser(userId as any, MOCK_CONTEXT);
@@ -109,13 +110,13 @@ describe('UserResolver', () => {
       expect(MOCK_USER_SERVICE.delete).toHaveBeenCalledWith(
         userId,
         'user',
-        'user_123',
+        MOCK_IDS.USER_ID,
       );
       expect(result).toBe(true);
     });
 
     it('should return false when user deletion fails', async () => {
-      const userId = 'user_456';
+      const userId = MOCK_IDS.USER_ID_2;
       MOCK_USER_SERVICE.delete.mockResolvedValue(false);
 
       const result = await resolver.deleteUser(userId as any, MOCK_CONTEXT);
@@ -123,7 +124,7 @@ describe('UserResolver', () => {
       expect(MOCK_USER_SERVICE.delete).toHaveBeenCalledWith(
         userId,
         'user',
-        'user_123',
+        MOCK_IDS.USER_ID,
       );
       expect(result).toBe(false);
     });
@@ -131,7 +132,7 @@ describe('UserResolver', () => {
 
   describe('updateUser', () => {
     it('should update a user successfully', async () => {
-      const userId = 'user_123';
+      const userId = MOCK_IDS.USER_ID;
       const updatedUser = { ...MOCK_USER, ...MOCK_UPDATE_USER_INPUT };
       MOCK_USER_SERVICE.update.mockResolvedValue(updatedUser);
 
@@ -142,7 +143,7 @@ describe('UserResolver', () => {
       );
 
       expect(MOCK_USER_SERVICE.update).toHaveBeenCalledWith(
-        { ...MOCK_UPDATE_USER_INPUT, updatedBy: 'user_123' },
+        { ...MOCK_UPDATE_USER_INPUT, updatedBy: MOCK_IDS.USER_ID },
         userId,
       );
       expect(result).toEqual(updatedUser);
@@ -151,7 +152,7 @@ describe('UserResolver', () => {
 
   describe('createdBy', () => {
     it('should populate and return createdBy user', async () => {
-      const creator = { _id: 'creator_123', firstName: 'Creator' };
+      const creator = { _id: MOCK_IDS.USER_ID, firstName: 'Creator' };
       const userDocument = {
         ...MOCK_USER,
         populate: jest.fn().mockImplementation(function () {
@@ -190,7 +191,7 @@ describe('UserResolver', () => {
 
   describe('updatedBy', () => {
     it('should populate and return updatedBy user', async () => {
-      const updater = { _id: 'updater_123', firstName: 'Updater' };
+      const updater = { _id: MOCK_IDS.USER_ID_2, firstName: 'Updater' };
       const userDocument = {
         ...MOCK_USER,
         populate: jest.fn().mockImplementation(function () {

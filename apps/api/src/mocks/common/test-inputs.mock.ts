@@ -6,29 +6,30 @@ import {
   CreateUserInput,
   UpdateUserInput,
 } from '../../modules/user/user.input';
+import { MOCK_IDS, MOCK_NAMES } from '../constants.mock';
 
 export const MOCK_CREATE_USER_INPUT: CreateUserInput = {
-  emailAddress: 'new@example.com',
+  emailAddress: 'test@example.com',
   password: 'password123',
   confirmPassword: 'password123',
-  firstName: 'Jane',
-  lastName: 'Smith',
+  firstName: 'John',
+  lastName: 'Doe',
+  username: 'johndoe',
+  image: 'https://example.com/image.jpg',
+  imageBlurHash: 'data:image/jpeg;base64,test-blur-hash',
   role: 'user',
-  username: 'janesmith',
-  image: null,
-  imageBlurHash: null,
-  createdBy: null,
+  createdBy: MOCK_IDS.USER_ID,
 };
 
 export const MOCK_UPDATE_USER_INPUT: UpdateUserInput = {
-  firstName: 'Updated',
-  lastName: 'Name',
   emailAddress: 'updated@example.com',
   username: 'updateduser',
-  image: null,
-  imageBlurHash: null,
-  updatedBy: null,
+  firstName: 'Updated',
+  lastName: 'User',
+  image: 'https://example.com/updated-image.jpg',
+  imageBlurHash: 'data:image/jpeg;base64,updated-blur-hash',
   role: 'user',
+  updatedBy: MOCK_IDS.USER_ID,
 };
 
 export const MOCK_CREATE_LOCATION_INPUT: CreateLocationInput = {
@@ -70,4 +71,24 @@ export const MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE: UpdateLocationInput = {
   imageSource: 'https://example.com/updated-source.jpg',
   updatedBy: 'user_456',
   province: 'Cebu',
+};
+
+export const MOCK_CREATE_CREATOR_INPUT = {
+  firstName: MOCK_NAMES.JOHN,
+  lastName: MOCK_NAMES.DOE,
+  description: 'A talented creator',
+  title: ['Artist', 'Designer'],
+  image: 'https://example.com/creator-image.jpg',
+  imageBlurHash: 'data:image/jpeg;base64,creator-blur-hash',
+  createdBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_UPDATE_CREATOR_INPUT = {
+  firstName: MOCK_NAMES.JANE,
+  lastName: MOCK_NAMES.SMITH,
+  description: 'An updated creator description',
+  title: ['Artist', 'Designer', 'Photographer'],
+  image: 'https://example.com/updated-creator-image.jpg',
+  imageBlurHash: 'data:image/jpeg;base64,updated-creator-blur-hash',
+  updatedBy: MOCK_IDS.USER_ID,
 };

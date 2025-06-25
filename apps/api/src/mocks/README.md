@@ -17,10 +17,12 @@ src/mocks/
 │   └── test-inputs.mock.ts     # Input validation mocks
 ├── services/                   # Service layer mocks
 │   ├── config.service.mock.ts  # ConfigService mocks
+│   ├── creator.service.mock.ts # CreatorService mocks
 │   ├── s3.service.mock.ts      # S3Service mocks
 │   ├── user.service.mock.ts    # UserService mocks
 │   └── location.service.mock.ts # LocationService mocks
 └── models/                     # Data model mocks
+    ├── creator.model.mock.ts   # Creator model and related mocks
     ├── user.model.mock.ts      # User model and related mocks
     └── location.model.mock.ts  # Location model and related mocks
 ```
@@ -33,11 +35,14 @@ src/mocks/
 import {
   MOCK_USER_MODEL,
   MOCK_USER,
+  MOCK_CREATOR_MODEL,
+  MOCK_CREATOR,
   MOCK_LOCATION_MODEL,
   MOCK_LOCATION,
   MOCK_CONFIG_SERVICE,
   MOCK_S3_SERVICE,
   MOCK_USER_SERVICE,
+  MOCK_CREATOR_SERVICE,
   MOCK_LOCATION_SERVICE,
   MOCK_CONTEXT,
   MOCK_IMAGE_URLS,
@@ -55,7 +60,7 @@ import {
   - `MOCK_URLS` - Base URL constants
   - `MOCK_IMAGE_URLS` - Image URL constants
   - `MOCK_BLUR_HASHES` - Blur hash constants
-  - `MOCK_IDS` - ID constants
+  - `MOCK_IDS` - ID constants with proper prefixes (usr, cre, loc, etc.)
   - `MOCK_EMAILS` - Email constants
   - `MOCK_PHONES` - Phone number constants
   - `MOCK_GOOGLE_EMBED_URLS` - Google Maps embed URL constants
@@ -98,7 +103,7 @@ import {
 ##### `test-inputs.mock.ts`
 
 - **Purpose**: Input validation mock data
-- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`
+- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`
 - **Usage**: Input validation testing
 
 #### Service Mocks (`services/`)
@@ -108,6 +113,13 @@ import {
 - **Purpose**: ConfigService mock
 - **Exports**: `MOCK_CONFIG_SERVICE`
 - **Usage**: Configuration values in service tests
+
+##### `creator.service.mock.ts`
+
+- **Purpose**: CreatorService mock
+- **Exports**: `MOCK_CREATOR_SERVICE`
+- **Methods**: `create`, `getById`, `delete`, `list`, `update`, `countDocuments`
+- **Usage**: Service layer testing in creator resolver tests
 
 ##### `s3.service.mock.ts`
 
@@ -131,6 +143,12 @@ import {
 
 #### Model Mocks (`models/`)
 
+##### `creator.model.mock.ts`
+
+- **Purpose**: Creator model and Mongoose operations
+- **Exports**: `MOCK_CREATOR`, `MOCK_CREATOR_MODEL`
+- **Usage**: Database operations in creator service tests
+
 ##### `user.model.mock.ts`
 
 - **Purpose**: User model and Mongoose operations
@@ -150,6 +168,9 @@ All mock variables use **MACRO_CASE** for consistency:
 - `MOCK_USER` - Mock user data
 - `MOCK_USER_MODEL` - Mock user model
 - `MOCK_USER_SERVICE` - Mock user service
+- `MOCK_CREATOR` - Mock creator data
+- `MOCK_CREATOR_MODEL` - Mock creator model
+- `MOCK_CREATOR_SERVICE` - Mock creator service
 - `MOCK_S3_SERVICE` - Mock S3 service
 - `MOCK_CONFIG_SERVICE` - Mock config service
 - `MOCK_CONTEXT` - Mock GraphQL context
@@ -167,6 +188,7 @@ All mock variables use **MACRO_CASE** for consistency:
 9. **DRY Principle**: Extract common data into reusable constants
 10. **Use Constants**: Import and use constants from `constants.mock.ts` instead of hardcoding values
 11. **Consistent Data**: Use the same constant values across related tests for consistency
+12. **Proper Prefixes**: Always use the correct prefixes from `PREFIXES` constant for IDs
 
 ## Using Constants
 
@@ -192,11 +214,17 @@ const MOCK_USER = {
   image: 'https://example.com/image.jpg',
 };
 
-// Use constants
+// Use constants with proper prefixes
 const MOCK_USER = {
-  _id: MOCK_IDS.USER_ID,
+  _id: MOCK_IDS.USER_ID, // Uses 'usr' prefix
   emailAddress: MOCK_EMAILS.TEST_USER,
   image: MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
+};
+
+const MOCK_CREATOR = {
+  _id: MOCK_IDS.CREATOR_ID, // Uses 'cre' prefix
+  firstName: MOCK_NAMES.JOHN,
+  lastName: MOCK_NAMES.DOE,
 };
 ```
 

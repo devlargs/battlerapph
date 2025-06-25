@@ -1,9 +1,10 @@
 import { GraphQLContext } from '../../types/context';
+import { MOCK_IDS } from '../constants.mock';
 
 export const MOCK_CONTEXT: GraphQLContext = {
   req: {
     user: {
-      id: 'user_123',
+      id: MOCK_IDS.USER_ID,
       role: 'user',
       emailAddress: 'test@example.com',
     },

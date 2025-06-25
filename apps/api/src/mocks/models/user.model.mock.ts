@@ -1,5 +1,7 @@
+import { MOCK_IDS } from '../constants.mock';
+
 export const MOCK_USER = {
-  _id: 'user_123',
+  _id: MOCK_IDS.USER_ID,
   emailAddress: 'test@example.com',
   password: 'hashedPassword',
   firstName: 'John',

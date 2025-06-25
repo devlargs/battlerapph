@@ -1,3 +1,5 @@
+import { PREFIXES } from '../constants/prefixes';
+
 export const MOCK_URLS = {
   S3_BUCKET_BASE: 'https://test-bucket.s3.amazonaws.com',
   EXAMPLE_BASE: 'https://example.com',
@@ -23,9 +25,11 @@ export const MOCK_BLUR_HASHES = {
 } as const;
 
 export const MOCK_IDS = {
-  USER_ID: 'user_123',
-  USER_ID_2: 'user_456',
-  LOCATION_ID: 'location_123',
+  USER_ID: `${PREFIXES.user}_123`,
+  USER_ID_2: `${PREFIXES.user}_456`,
+  LOCATION_ID: `${PREFIXES.location}_123`,
+  CREATOR_ID: `${PREFIXES.creator}_123`,
+  CREATOR_ID_2: `${PREFIXES.creator}_456`,
 } as const;
 
 export const MOCK_EMAILS = {
@@ -98,4 +102,6 @@ export const MOCK_PASSWORDS = {
 
 export const MOCK_ROLES = {
   USER: 'user',
+  ADMIN: 'admin',
+  SUPER_ADMIN: 'super_admin',
 } as const;
