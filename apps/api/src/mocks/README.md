@@ -103,7 +103,7 @@ import {
 ##### `test-inputs.mock.ts`
 
 - **Purpose**: Input validation mock data
-- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`
+- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`
 - **Usage**: Input validation testing
 
 #### Service Mocks (`services/`)
@@ -141,6 +141,13 @@ import {
 - **Methods**: `create`, `getById`, `getBySlug`, `list`, `update`, `delete`, `countDocuments`
 - **Usage**: Service layer testing in location resolver tests
 
+##### `league.service.mock.ts`
+
+- **Purpose**: LeagueService mock
+- **Exports**: `MOCK_LEAGUE_SERVICE`
+- **Methods**: `create`, `getById`, `getAllLeagues`, `delete`, `list`, `update`, `countDocuments`, `getBySlug`
+- **Usage**: Service layer testing in league resolver tests
+
 #### Model Mocks (`models/`)
 
 ##### `creator.model.mock.ts`
@@ -161,6 +168,12 @@ import {
 - **Exports**: `MOCK_LOCATION`, `MOCK_LOCATION_MODEL`
 - **Usage**: Database operations in location service tests
 
+##### `league.model.mock.ts`
+
+- **Purpose**: League model and Mongoose operations
+- **Exports**: `MOCK_LEAGUE`, `MOCK_LEAGUE_SELECT`, `MOCK_LEAGUE_MODEL`
+- **Usage**: Database operations in league service tests
+
 ## Naming Convention
 
 All mock variables use **MACRO_CASE** for consistency:
@@ -174,6 +187,12 @@ All mock variables use **MACRO_CASE** for consistency:
 - `MOCK_S3_SERVICE` - Mock S3 service
 - `MOCK_CONFIG_SERVICE` - Mock config service
 - `MOCK_CONTEXT` - Mock GraphQL context
+- `MOCK_LOCATION` - Mock location data
+- `MOCK_LOCATION_MODEL` - Mock location model
+- `MOCK_LOCATION_SERVICE` - Mock location service
+- `MOCK_LEAGUE` - Mock league data
+- `MOCK_LEAGUE_MODEL` - Mock league model
+- `MOCK_LEAGUE_SERVICE` - Mock league service
 
 ## Best Practices
 

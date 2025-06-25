@@ -30,6 +30,7 @@ export const MOCK_IDS = {
   LOCATION_ID: `${PREFIXES.location}_123`,
   CREATOR_ID: `${PREFIXES.creator}_123`,
   CREATOR_ID_2: `${PREFIXES.creator}_456`,
+  LEAGUE_ID: `${PREFIXES.league}_123`,
 } as const;
 
 export const MOCK_EMAILS = {
@@ -76,6 +77,7 @@ export const MOCK_NAMES = {
   TEST_LOCATION: 'Test Location',
   UPDATED_TEST_LOCATION: 'Updated Test Location',
   NEW_TEST_LOCATION: 'New Test Location',
+  LEAGUE_NAME: 'Test League',
 } as const;
 
 export const MOCK_ADDRESSES = {
@@ -93,6 +95,7 @@ export const MOCK_USERNAMES = {
 export const MOCK_SLUGS = {
   TEST_LOCATION: 'test-location',
   UPDATED_TEST_LOCATION: 'updated-test-location',
+  LEAGUE_SLUG: 'test-league',
 } as const;
 
 export const MOCK_PASSWORDS = {
