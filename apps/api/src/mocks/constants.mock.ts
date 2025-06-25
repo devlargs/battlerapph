@@ -22,6 +22,7 @@ export const MOCK_IMAGE_URLS = {
 export const MOCK_BLUR_HASHES = {
   TEST_BLUR_HASH: 'data:image/jpeg;base64,test-blur-hash',
   UPDATED_BLUR_HASH: 'data:image/jpeg;base64,updated-blur-hash',
+  LEAGUE_BLUR_HASH: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
 } as const;
 
 export const MOCK_IDS = {
@@ -107,4 +108,22 @@ export const MOCK_ROLES = {
   USER: 'user',
   ADMIN: 'admin',
   SUPER_ADMIN: 'super_admin',
+} as const;
+
+export const MOCK_SOCIAL_URLS = {
+  FACEBOOK_TEST: 'https://facebook.com/testleague',
+  FACEBOOK_UPDATED: 'https://facebook.com/updatedleague',
+  INSTAGRAM_TEST: 'https://instagram.com/testleague',
+  INSTAGRAM_UPDATED: 'https://instagram.com/updatedleague',
+  TWITTER_TEST: 'https://x.com/testleague',
+  TWITTER_UPDATED: 'https://x.com/updatedleague',
+  WEBSITE_TEST: 'https://testleague.com',
+  WEBSITE_UPDATED: 'https://updatedleague.com',
+} as const;
+
+export const MOCK_LEAGUE_IMAGES = {
+  S3_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/league-image.jpg`,
+  S3_UPDATED_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/updated-league-image.jpg`,
+  SOURCE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/source-image.jpg`,
+  UPDATED_SOURCE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/updated-source-image.jpg`,
 } as const;

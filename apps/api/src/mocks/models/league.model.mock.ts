@@ -1,15 +1,22 @@
-import { MOCK_IDS, MOCK_NAMES, MOCK_SLUGS } from '../constants.mock';
+import {
+  MOCK_BLUR_HASHES,
+  MOCK_IDS,
+  MOCK_LEAGUE_IMAGES,
+  MOCK_NAMES,
+  MOCK_SLUGS,
+  MOCK_SOCIAL_URLS,
+} from '../constants.mock';
 
 export const MOCK_LEAGUE = {
   _id: MOCK_IDS.LEAGUE_ID,
   name: MOCK_NAMES.LEAGUE_NAME,
-  facebook: 'https://facebook.com/testleague',
-  instagram: 'https://instagram.com/testleague',
-  twitter: 'https://x.com/testleague',
-  website: 'https://testleague.com',
-  image: 'https://test-bucket.s3.amazonaws.com/league-image.jpg',
-  imageBlurHash: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
-  imageSource: 'https://example.com/source-image.jpg',
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_TEST,
+  instagram: MOCK_SOCIAL_URLS.INSTAGRAM_TEST,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_TEST,
+  website: MOCK_SOCIAL_URLS.WEBSITE_TEST,
+  image: MOCK_LEAGUE_IMAGES.S3_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.LEAGUE_BLUR_HASH,
+  imageSource: MOCK_LEAGUE_IMAGES.SOURCE_IMAGE,
   slug: MOCK_SLUGS.LEAGUE_SLUG,
   createdAt: new Date(),
   updatedAt: new Date(),

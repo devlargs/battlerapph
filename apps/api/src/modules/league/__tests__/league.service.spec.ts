@@ -354,9 +354,9 @@ describe('LeagueService', () => {
       MOCK_LEAGUE_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: mockExec }),
       }));
-      MOCK_LEAGUE_MODEL.findOneAndUpdate.mockRejectedValue(
-        new Error('Update error'),
-      );
+      MOCK_LEAGUE_MODEL.findOneAndUpdate.mockImplementation(() => {
+        throw new Error('Update error');
+      });
       MOCK_S3_SERVICE.transformUpdateInput.mockResolvedValue({
         ...MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE,
         image: 'new-image.jpg',
@@ -397,8 +397,9 @@ describe('LeagueService', () => {
 
   describe('getBySlug', () => {
     it('should return league by slug', async () => {
+      const mockExec = jest.fn().mockResolvedValue(MOCK_LEAGUE);
       MOCK_LEAGUE_MODEL.findOne.mockReturnValue({
-        exec: jest.fn().mockResolvedValue(MOCK_LEAGUE),
+        exec: mockExec,
       });
 
       const result = await service.getBySlug('test-league');
@@ -406,6 +407,7 @@ describe('LeagueService', () => {
       expect(MOCK_LEAGUE_MODEL.findOne).toHaveBeenCalledWith({
         slug: 'test-league',
       });
+      expect(mockExec).toHaveBeenCalled();
       expect(result).toEqual(MOCK_LEAGUE);
     });
   });

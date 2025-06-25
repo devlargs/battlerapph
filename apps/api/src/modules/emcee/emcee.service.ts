@@ -114,6 +114,6 @@ export class EmceeService {
   }
 
   async getBySlug(slug: string) {
-    return this.emceeModel.findOne({ slug });
+    return this.emceeModel.findOne({ slug }).exec();
   }
 }

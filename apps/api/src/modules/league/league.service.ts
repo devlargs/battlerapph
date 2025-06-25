@@ -158,6 +158,6 @@ export class LeagueService implements ILeagueServiceHelpers {
   }
 
   async getBySlug(slug: string) {
-    return this.leagueModel.findOne({ slug });
+    return this.leagueModel.findOne({ slug }).exec();
   }
 }

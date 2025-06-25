@@ -11,7 +11,13 @@ import {
   CreateUserInput,
   UpdateUserInput,
 } from '../../modules/user/user.input';
-import { MOCK_IDS, MOCK_NAMES } from '../constants.mock';
+import {
+  MOCK_BLUR_HASHES,
+  MOCK_IDS,
+  MOCK_LEAGUE_IMAGES,
+  MOCK_NAMES,
+  MOCK_SOCIAL_URLS,
+} from '../constants.mock';
 
 export const MOCK_CREATE_USER_INPUT: CreateUserInput = {
   emailAddress: 'test@example.com',
@@ -100,25 +106,25 @@ export const MOCK_UPDATE_CREATOR_INPUT = {
 
 export const MOCK_CREATE_LEAGUE_INPUT: CreateLeagueInput = {
   name: MOCK_NAMES.LEAGUE_NAME,
-  facebook: 'https://facebook.com/testleague',
-  instagram: 'https://instagram.com/testleague',
-  twitter: 'https://x.com/testleague',
-  website: 'https://testleague.com',
-  image: 'https://test-bucket.s3.amazonaws.com/league-image.jpg',
-  imageBlurHash: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
-  imageSource: 'https://example.com/source-image.jpg',
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_TEST,
+  instagram: MOCK_SOCIAL_URLS.INSTAGRAM_TEST,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_TEST,
+  website: MOCK_SOCIAL_URLS.WEBSITE_TEST,
+  image: MOCK_LEAGUE_IMAGES.S3_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.LEAGUE_BLUR_HASH,
+  imageSource: MOCK_LEAGUE_IMAGES.SOURCE_IMAGE,
   createdBy: MOCK_IDS.USER_ID,
 };
 
 export const MOCK_UPDATE_LEAGUE_INPUT: UpdateLeagueInput = {
   name: 'Updated Test League',
-  facebook: 'https://facebook.com/updatedleague',
-  instagram: 'https://instagram.com/updatedleague',
-  twitter: 'https://x.com/updatedleague',
-  website: 'https://updatedleague.com',
-  image: 'https://test-bucket.s3.amazonaws.com/updated-league-image.jpg',
-  imageBlurHash: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
-  imageSource: 'https://example.com/updated-source-image.jpg',
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_UPDATED,
+  instagram: MOCK_SOCIAL_URLS.INSTAGRAM_UPDATED,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_UPDATED,
+  website: MOCK_SOCIAL_URLS.WEBSITE_UPDATED,
+  image: MOCK_LEAGUE_IMAGES.S3_UPDATED_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.LEAGUE_BLUR_HASH,
+  imageSource: MOCK_LEAGUE_IMAGES.UPDATED_SOURCE_IMAGE,
   updatedBy: MOCK_IDS.USER_ID,
 };
 
@@ -132,12 +138,12 @@ export const MOCK_LEAGUE_FILTER_INPUT: LeagueFilterInput = {
 
 export const MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE: CreateLeagueInput = {
   ...MOCK_CREATE_LEAGUE_INPUT,
-  imageSource: 'https://example.com/source-image.jpg',
+  imageSource: MOCK_LEAGUE_IMAGES.SOURCE_IMAGE,
   createdBy: MOCK_IDS.USER_ID,
 };
 
 export const MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE: UpdateLeagueInput = {
   ...MOCK_UPDATE_LEAGUE_INPUT,
-  imageSource: 'https://example.com/updated-source.jpg',
+  imageSource: MOCK_LEAGUE_IMAGES.UPDATED_SOURCE_IMAGE,
   updatedBy: MOCK_IDS.USER_ID,
 };

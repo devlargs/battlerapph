@@ -449,7 +449,7 @@ export class BattleService implements IBattleServiceHelpers {
   }
 
   async getBattleBySlug(slug: string) {
-    return this.battleModel.findOne({ slug });
+    return this.battleModel.findOne({ slug }).exec();
   }
 
   async updateStatus(id: string, status: VerseStatus, updatedBy: string) {

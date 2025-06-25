@@ -59,7 +59,7 @@ import {
 - **Exports**:
   - `MOCK_URLS` - Base URL constants
   - `MOCK_IMAGE_URLS` - Image URL constants
-  - `MOCK_BLUR_HASHES` - Blur hash constants
+  - `MOCK_BLUR_HASHES` - Blur hash constants (including `LEAGUE_BLUR_HASH`)
   - `MOCK_IDS` - ID constants with proper prefixes (usr, cre, loc, etc.)
   - `MOCK_EMAILS` - Email constants
   - `MOCK_PHONES` - Phone number constants
@@ -72,7 +72,9 @@ import {
   - `MOCK_SLUGS` - Slug constants
   - `MOCK_PASSWORDS` - Password constants
   - `MOCK_ROLES` - Role constants
-- **Usage**: Reusable constants across all mock files
+  - `MOCK_SOCIAL_URLS` - Social media URL constants (Facebook, Instagram, Twitter, Website)
+  - `MOCK_LEAGUE_IMAGES` - League-specific image URL constants
+- **Usage**: Reusable constants across all mock files to prevent hardcoded values
 
 #### Common Mocks (`common/`)
 
@@ -198,16 +200,18 @@ All mock variables use **MACRO_CASE** for consistency:
 
 1. **Organized Structure**: Mocks are organized by type (common, services, models)
 2. **Centralized Location**: All mocks reside in `/src/mocks` for consistency
-3. **MACRO_CASE Naming**: All variables use MACRO_CASE convention
-4. **Default Values**: Provide sensible default return values
-5. **Reset Mocks**: Always reset mocks in `beforeEach` hooks
-6. **Type Safety**: Use proper TypeScript types for all mocks
-7. **Documentation**: Keep this README updated when adding new mocks
-8. **Comprehensive Coverage**: Include all service methods in service mocks
-9. **DRY Principle**: Extract common data into reusable constants
-10. **Use Constants**: Import and use constants from `constants.mock.ts` instead of hardcoding values
-11. **Consistent Data**: Use the same constant values across related tests for consistency
-12. **Proper Prefixes**: Always use the correct prefixes from `PREFIXES` constant for IDs
+3. **No Hardcoded Values**: Use constants from `constants.mock.ts` instead of hardcoded strings
+4. **Consistent Naming**: All mock variables use **MACRO_CASE** for consistency
+5. **Reusable Constants**: Social media URLs, image URLs, and blur hashes are centralized
+6. **Service Consistency**: All `getBySlug` methods call `.exec()` for consistent behavior
+
+## Recent Updates
+
+- **Added Social Media Constants**: `MOCK_SOCIAL_URLS` for Facebook, Instagram, Twitter, and Website URLs
+- **Added League Image Constants**: `MOCK_LEAGUE_IMAGES` for league-specific image URLs
+- **Added League Blur Hash**: `MOCK_BLUR_HASHES.LEAGUE_BLUR_HASH` for consistent blur hash values
+- **Fixed Service Consistency**: All `getBySlug` methods now call `.exec()` for consistent behavior across services
+- **Removed Hardcoded Values**: Replaced hardcoded URLs and hashes with constants in league mocks
 
 ## Using Constants
 
