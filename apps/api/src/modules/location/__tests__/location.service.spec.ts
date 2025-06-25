@@ -6,6 +6,7 @@ import {
   ResourceNotFoundError,
 } from 'src/types/errors';
 import {
+  MOCK_BLUR_HASHES,
   MOCK_LOCATION,
   MOCK_LOCATION_IMAGE_URL,
   MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE,
@@ -107,7 +108,7 @@ describe('LocationService', () => {
       expect(MOCK_LOCATION_MODEL).toHaveBeenCalledWith({
         ...MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE,
         image: 'https://test-bucket.s3.amazonaws.com/test-image.jpg',
-        imageBlurHash: 'data:image/jpeg;base64,test-blur-hash',
+        imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
         region: 'National Capital Region',
       });
       expect(mockSave).toHaveBeenCalled();

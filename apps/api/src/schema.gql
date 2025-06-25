@@ -79,6 +79,16 @@ input CreateBattleInput {
   youtubeVideoUrls: [String!]!
 }
 
+input CreateCreatorInput {
+  createdBy: String
+  description: String
+  firstName: String!
+  image: String
+  imageBlurHash: String
+  lastName: String!
+  title: [String!]!
+}
+
 input CreateEmceeInput {
   accolades: [String!]! = []
   alias: String!
@@ -140,6 +150,29 @@ input CreateUserInput {
   password: String!
   role: String! = "user"
   username: String
+}
+
+type Creator {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  description: String
+  firstName: String!
+  image: String
+  imageBlurHash: String
+  lastName: String!
+  title: [String!]!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type CreatorConnection {
+  edges: [CreatorEdge!]!
+  pageInfo: PageInfo!
+}
+
+type CreatorEdge {
+  node: Creator!
 }
 
 """
@@ -363,12 +396,14 @@ input LoginUserInput {
 
 type Mutation {
   createBattle(input: CreateBattleInput!): Battle!
+  createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
   createUser(input: CreateUserInput!): User!
   deleteBattle(id: String!): Boolean!
+  deleteCreator(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
@@ -378,6 +413,7 @@ type Mutation {
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
   updateBattleVerse(id: String!, verse: String!): Boolean!
+  updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
@@ -404,6 +440,8 @@ type Province {
 type Query {
   battle(_id: String!): Battle!
   battles(filters: BattleFilterInput): BattleConnection!
+  creator(_id: String!): Creator!
+  creators(filters: FilterInput): CreatorConnection!
   devStats(collections: [String!]): DevStats!
   emcee(_id: String!): Emcee!
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
@@ -467,6 +505,16 @@ input UpdateBattleInput {
   updatedBy: String
   winners: [String!]
   youtubeVideoUrls: [String!]
+}
+
+input UpdateCreatorInput {
+  description: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  lastName: String
+  title: [String!]
+  updatedBy: String
 }
 
 input UpdateEmceeInput {

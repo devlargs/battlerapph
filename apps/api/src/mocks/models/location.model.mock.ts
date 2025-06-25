@@ -21,14 +21,12 @@ export const MOCK_LOCATION_MODEL = jest.fn().mockImplementation(() => ({
   save: jest.fn().mockResolvedValue(MOCK_LOCATION),
 })) as any;
 
-// Setup static methods
 MOCK_LOCATION_MODEL.findOne = jest.fn();
 MOCK_LOCATION_MODEL.findById = jest.fn();
 MOCK_LOCATION_MODEL.deleteOne = jest.fn();
 MOCK_LOCATION_MODEL.findOneAndUpdate = jest.fn();
 MOCK_LOCATION_MODEL.countDocuments = jest.fn();
 
-// Default implementations
 MOCK_LOCATION_MODEL.findById.mockImplementation(() => ({
   select: () => ({ exec: async () => MOCK_LOCATION }),
 }));

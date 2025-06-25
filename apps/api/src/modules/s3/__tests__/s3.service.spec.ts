@@ -3,8 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import { FileOperationError } from 'src/types/errors';
 import {
+  MOCK_BLUR_HASHES,
   MOCK_CONFIG_SERVICE,
   MOCK_IMAGE_URL,
+  MOCK_IMAGE_URLS,
+  MOCK_NAMES,
+  MOCK_S3_IMAGE_URL,
   MOCK_UPLOAD_FILE,
 } from '../../../mocks';
 import { S3Service } from '../s3.service';
@@ -123,10 +127,7 @@ describe('S3Service', () => {
       MOCK_CONFIG_SERVICE.get.mockReturnValue('test-bucket');
       mockS3Client.send.mockResolvedValue({});
 
-      const result = await service.deleteFile(
-        'user',
-        'https://test-bucket.s3.amazonaws.com/test/user/image.jpg',
-      );
+      const result = await service.deleteFile('user', MOCK_S3_IMAGE_URL);
 
       expect(mockS3Client.send).toHaveBeenCalled();
       expect(result).toEqual({
@@ -148,10 +149,7 @@ describe('S3Service', () => {
       mockS3Client.send.mockRejectedValue(error);
 
       await expect(
-        service.deleteFile(
-          'user',
-          'https://test-bucket.s3.amazonaws.com/test/user/image.jpg',
-        ),
+        service.deleteFile('user', MOCK_S3_IMAGE_URL),
       ).rejects.toThrow(new FileOperationError('Failed to delete file'));
     });
   });
@@ -168,9 +166,7 @@ describe('S3Service', () => {
       );
 
       expect(mockS3Client.send).toHaveBeenCalled();
-      expect(result.imageBlurHash).toBe(
-        'data:image/jpeg;base64,test-blur-hash',
-      );
+      expect(result.imageBlurHash).toBe(MOCK_BLUR_HASHES.TEST_BLUR_HASH);
       expect(result.image).toMatch(
         /^https:\/\/test-bucket\.s3\.amazonaws\.com\/test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
       );
@@ -220,9 +216,7 @@ describe('S3Service', () => {
         'test-image',
       );
 
-      expect(result.imageBlurHash).toBe(
-        'data:image/jpeg;base64,test-blur-hash',
-      );
+      expect(result.imageBlurHash).toBe(MOCK_BLUR_HASHES.TEST_BLUR_HASH);
       expect(result.image).toMatch(
         /^https:\/\/test-bucket\.s3\.amazonaws\.com\/test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
       );
@@ -240,24 +234,22 @@ describe('S3Service', () => {
 
   describe('transformUpdateInput', () => {
     const mockInput = {
-      name: 'Updated Name',
-      imageSource: 'https://example.com/new-image.jpg',
+      name: MOCK_NAMES.UPDATED,
+      imageSource: MOCK_IMAGE_URLS.EXAMPLE_NEW_IMAGE,
     };
 
     it('should transform input with new image source', async () => {
       const result = await service.transformUpdateInput(
         mockInput,
-        'https://test-bucket.s3.amazonaws.com/test/user/old-image.jpg',
+        MOCK_IMAGE_URLS.S3_USER_OLD_IMAGE,
         'user',
         'test-image',
-        'https://example.com/old-image.jpg',
+        MOCK_IMAGE_URLS.EXAMPLE_OLD_IMAGE,
       );
 
-      expect(result.name).toBe('Updated Name');
-      expect(result.imageSource).toBe('https://example.com/new-image.jpg');
-      expect(result.imageBlurHash).toBe(
-        'data:image/jpeg;base64,test-blur-hash',
-      );
+      expect(result.name).toBe(MOCK_NAMES.UPDATED);
+      expect(result.imageSource).toBe(MOCK_IMAGE_URLS.EXAMPLE_NEW_IMAGE);
+      expect(result.imageBlurHash).toBe(MOCK_BLUR_HASHES.TEST_BLUR_HASH);
       expect(result.image).toMatch(
         /^https:\/\/test-bucket\.s3\.amazonaws\.com\/test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
       );
@@ -266,28 +258,28 @@ describe('S3Service', () => {
     it('should delete old image when image source changes', async () => {
       await service.transformUpdateInput(
         mockInput,
-        'https://test-bucket.s3.amazonaws.com/test/user/old-image.jpg',
+        MOCK_IMAGE_URLS.S3_USER_OLD_IMAGE,
         'user',
         'test-image',
-        'https://example.com/old-image.jpg',
+        MOCK_IMAGE_URLS.EXAMPLE_OLD_IMAGE,
       );
 
       expect(mockS3Client.send).toHaveBeenCalled();
     });
 
     it('should not process image when imageSource is undefined', async () => {
-      const inputWithoutImageSource = { name: 'Updated Name' };
+      const inputWithoutImageSource = { name: MOCK_NAMES.UPDATED };
 
       const result = await service.transformUpdateInput(
         inputWithoutImageSource,
-        'https://test-bucket.s3.amazonaws.com/test/user/old-image.jpg',
+        MOCK_IMAGE_URLS.S3_USER_OLD_IMAGE,
         'user',
         'test-image',
-        'https://example.com/old-image.jpg',
+        MOCK_IMAGE_URLS.EXAMPLE_OLD_IMAGE,
       );
 
       expect(result).toEqual({
-        name: 'Updated Name',
+        name: MOCK_NAMES.UPDATED,
       });
     });
 
@@ -296,14 +288,14 @@ describe('S3Service', () => {
 
       const result = await service.transformUpdateInput(
         inputWithNullImage,
-        'https://test-bucket.s3.amazonaws.com/test/user/old-image.jpg',
+        MOCK_IMAGE_URLS.S3_USER_OLD_IMAGE,
         'user',
         'test-image',
-        'https://example.com/old-image.jpg',
+        MOCK_IMAGE_URLS.EXAMPLE_OLD_IMAGE,
       );
 
       expect(result).toEqual({
-        name: 'Updated Name',
+        name: MOCK_NAMES.UPDATED,
         imageSource: null,
         imageBlurHash: null,
         image: null,
@@ -317,10 +309,10 @@ describe('S3Service', () => {
       await expect(
         service.transformUpdateInput(
           mockInput,
-          'https://test-bucket.s3.amazonaws.com/test/user/old-image.jpg',
+          MOCK_IMAGE_URLS.S3_USER_OLD_IMAGE,
           'user',
           'test-image',
-          'https://example.com/old-image.jpg',
+          MOCK_IMAGE_URLS.EXAMPLE_OLD_IMAGE,
         ),
       ).rejects.toThrow(
         new FileOperationError(
