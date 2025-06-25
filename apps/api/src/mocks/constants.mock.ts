@@ -17,21 +17,31 @@ export const MOCK_IMAGE_URLS = {
   EXAMPLE_UPDATED_LOCATION_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/updated-location-image.jpg`,
   EXAMPLE_SOURCE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/source-image.jpg`,
   EXAMPLE_UPDATED_SOURCE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/updated-source.jpg`,
+  EVENT_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/event-image.jpg`,
+  EVENT_IMAGE_2: `${MOCK_URLS.S3_BUCKET_BASE}/event-image-2.jpg`,
+  EVENT_IMAGE_SOURCE: `${MOCK_URLS.EXAMPLE_BASE}/event-source.jpg`,
+  EVENT_IMAGE_SOURCE_2: `${MOCK_URLS.EXAMPLE_BASE}/event-source-2.jpg`,
 } as const;
 
 export const MOCK_BLUR_HASHES = {
   TEST_BLUR_HASH: 'data:image/jpeg;base64,test-blur-hash',
   UPDATED_BLUR_HASH: 'data:image/jpeg;base64,updated-blur-hash',
   LEAGUE_BLUR_HASH: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
+  EVENT_BLUR_HASH: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
+  EVENT_BLUR_HASH_2: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
 } as const;
 
 export const MOCK_IDS = {
   USER_ID: `${PREFIXES.user}_123`,
   USER_ID_2: `${PREFIXES.user}_456`,
   LOCATION_ID: `${PREFIXES.location}_123`,
+  LOCATION_ID_2: `${PREFIXES.location}_456`,
   CREATOR_ID: `${PREFIXES.creator}_123`,
   CREATOR_ID_2: `${PREFIXES.creator}_456`,
   LEAGUE_ID: `${PREFIXES.league}_123`,
+  LEAGUE_ID_2: `${PREFIXES.league}_456`,
+  EVENT_ID: `${PREFIXES.event}_123`,
+  EVENT_ID_2: `${PREFIXES.event}_456`,
 } as const;
 
 export const MOCK_EMAILS = {
@@ -79,6 +89,8 @@ export const MOCK_NAMES = {
   UPDATED_TEST_LOCATION: 'Updated Test Location',
   NEW_TEST_LOCATION: 'New Test Location',
   LEAGUE_NAME: 'Test League',
+  EVENT_NAME: 'Test Event',
+  EVENT_NAME_2: 'Another Test Event',
 } as const;
 
 export const MOCK_ADDRESSES = {
@@ -97,6 +109,8 @@ export const MOCK_SLUGS = {
   TEST_LOCATION: 'test-location',
   UPDATED_TEST_LOCATION: 'updated-test-location',
   LEAGUE_SLUG: 'test-league',
+  EVENT_SLUG: 'test-event',
+  EVENT_SLUG_2: 'another-test-event',
 } as const;
 
 export const MOCK_PASSWORDS = {

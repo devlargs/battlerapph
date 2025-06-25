@@ -1,0 +1,482 @@
+import { getModelToken } from '@nestjs/mongoose';
+import { Test, TestingModule } from '@nestjs/testing';
+import {
+  MOCK_CREATE_EVENT_INPUT,
+  MOCK_EVENT,
+  MOCK_EVENT_2,
+  MOCK_EVENT_FILTER_INPUT,
+  MOCK_EVENT_MODEL,
+  MOCK_EVENT_SELECT,
+  MOCK_EVENT_SELECT_2,
+  MOCK_IDS,
+  MOCK_LEAGUE_SERVICE,
+  MOCK_LOCATION_SERVICE,
+  MOCK_S3_SERVICE,
+  MOCK_UPDATE_EVENT_INPUT,
+} from '../../../mocks';
+import {
+  ForbiddenError,
+  ResourceNotFoundError,
+  ResourceUpdateError,
+} from '../../../types/errors';
+import { LocationService } from '../../location/location.service';
+import { S3Service } from '../../s3/s3.service';
+import { Event } from '../event.model';
+import { EventService } from '../event.service';
+
+describe('EventService', () => {
+  let service: EventService;
+  let mockBattleService: any;
+
+  beforeEach(async () => {
+    mockBattleService = {
+      eventHasBattle: jest.fn(),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        EventService,
+        {
+          provide: getModelToken(Event.name),
+          useValue: MOCK_EVENT_MODEL,
+        },
+        {
+          provide: S3Service,
+          useValue: MOCK_S3_SERVICE,
+        },
+        {
+          provide: 'LeagueServiceHelpers',
+          useValue: MOCK_LEAGUE_SERVICE,
+        },
+        {
+          provide: LocationService,
+          useValue: MOCK_LOCATION_SERVICE,
+        },
+        {
+          provide: 'BattleServiceHelpers',
+          useValue: mockBattleService,
+        },
+      ],
+    }).compile();
+
+    service = module.get<EventService>(EventService);
+
+    jest.clearAllMocks();
+  });
+
+  describe('create', () => {
+    it('should create an event successfully', async () => {
+      const league = { _id: MOCK_IDS.LEAGUE_ID };
+      const location = { _id: MOCK_IDS.LOCATION_ID };
+      const uploadResult = {
+        image: MOCK_EVENT.image,
+        imageBlurHash: MOCK_EVENT.imageBlurHash,
+      };
+
+      MOCK_LEAGUE_SERVICE.getById.mockResolvedValue(league);
+      MOCK_LOCATION_SERVICE.getById.mockResolvedValue(location);
+      MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue(uploadResult);
+      MOCK_EVENT_MODEL.create.mockResolvedValue(MOCK_EVENT);
+      MOCK_EVENT_MODEL.findOne().session().exec.mockResolvedValue(null);
+
+      const result = await service.create(MOCK_CREATE_EVENT_INPUT);
+
+      expect(MOCK_LEAGUE_SERVICE.getById).toHaveBeenCalledWith(
+        MOCK_CREATE_EVENT_INPUT.league,
+        ['_id'],
+      );
+      expect(MOCK_LOCATION_SERVICE.getById).toHaveBeenCalledWith(
+        MOCK_CREATE_EVENT_INPUT.location,
+        ['_id'],
+      );
+      expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalledWith(
+        MOCK_CREATE_EVENT_INPUT.imageSource,
+        'event',
+        MOCK_CREATE_EVENT_INPUT.name,
+      );
+      expect(result).toEqual(MOCK_EVENT);
+    });
+
+    it('should create an event without image source', async () => {
+      const league = { _id: MOCK_IDS.LEAGUE_ID };
+      const location = { _id: MOCK_IDS.LOCATION_ID };
+      const inputWithoutImage = {
+        ...MOCK_CREATE_EVENT_INPUT,
+        imageSource: undefined,
+      };
+
+      MOCK_LEAGUE_SERVICE.getById.mockResolvedValue(league);
+      MOCK_LOCATION_SERVICE.getById.mockResolvedValue(location);
+      MOCK_EVENT_MODEL.create.mockResolvedValue(MOCK_EVENT);
+      MOCK_EVENT_MODEL.findOne().session().exec.mockResolvedValue(null);
+
+      const result = await service.create(inputWithoutImage);
+
+      expect(MOCK_S3_SERVICE.uploadFileFromUrl).not.toHaveBeenCalled();
+      expect(result).toEqual(MOCK_EVENT);
+    });
+
+    it('should throw ResourceNotFoundError when league not found', async () => {
+      MOCK_LEAGUE_SERVICE.getById.mockResolvedValue(null);
+      MOCK_LOCATION_SERVICE.getById.mockResolvedValue(null);
+      MOCK_EVENT_MODEL.findOne().session().exec.mockResolvedValue(null);
+
+      await expect(service.create(MOCK_CREATE_EVENT_INPUT)).rejects.toThrow(
+        ResourceNotFoundError,
+      );
+      expect(MOCK_LOCATION_SERVICE.getById).not.toHaveBeenCalled();
+    });
+
+    it('should throw ResourceNotFoundError when location not found', async () => {
+      const league = { _id: MOCK_IDS.LEAGUE_ID };
+      MOCK_LEAGUE_SERVICE.getById.mockResolvedValue(league);
+      MOCK_LOCATION_SERVICE.getById.mockResolvedValue(null);
+      MOCK_EVENT_MODEL.findOne().session().exec.mockResolvedValue(null);
+
+      await expect(service.create(MOCK_CREATE_EVENT_INPUT)).rejects.toThrow(
+        ResourceNotFoundError,
+      );
+    });
+  });
+
+  describe('getById', () => {
+    it('should return an event by id', async () => {
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(MOCK_EVENT);
+
+      const result = await service.getById(MOCK_IDS.EVENT_ID);
+
+      expect(MOCK_EVENT_MODEL.findById).toHaveBeenCalledWith(MOCK_IDS.EVENT_ID);
+      expect(result).toEqual(MOCK_EVENT);
+    });
+
+    it('should return an event by id with select fields', async () => {
+      const selectFields = ['name', 'location'];
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(MOCK_EVENT);
+
+      const result = await service.getById(MOCK_IDS.EVENT_ID, selectFields);
+
+      expect(MOCK_EVENT_MODEL.findById).toHaveBeenCalledWith(MOCK_IDS.EVENT_ID);
+      expect(result).toEqual(MOCK_EVENT);
+    });
+  });
+
+  describe('delete', () => {
+    it('should delete an event successfully for superadmin', async () => {
+      const eventWithImage = { ...MOCK_EVENT, image: 'test-image.jpg' };
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(eventWithImage);
+      mockBattleService.eventHasBattle.mockResolvedValue(false);
+      MOCK_EVENT_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
+      MOCK_S3_SERVICE.deleteFile.mockResolvedValue(undefined);
+
+      const result = await service.delete(MOCK_IDS.EVENT_ID, 'superadmin');
+
+      expect(mockBattleService.eventHasBattle).toHaveBeenCalledWith(
+        MOCK_IDS.EVENT_ID,
+      );
+      expect(MOCK_EVENT_MODEL.deleteOne).toHaveBeenCalledWith({
+        _id: MOCK_IDS.EVENT_ID,
+      });
+      expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
+        'event',
+        'test-image.jpg',
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should throw ForbiddenError for non-superadmin', async () => {
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(MOCK_EVENT);
+      await expect(service.delete(MOCK_IDS.EVENT_ID, 'user')).rejects.toThrow(
+        ForbiddenError,
+      );
+    });
+
+    it('should throw ResourceNotFoundError when event not found', async () => {
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(null);
+
+      await expect(
+        service.delete(MOCK_IDS.EVENT_ID, 'superadmin'),
+      ).rejects.toThrow(ResourceNotFoundError);
+    });
+
+    it('should throw error when event has associated battle', async () => {
+      const eventWithImage = { ...MOCK_EVENT, image: 'test-image.jpg' };
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(eventWithImage);
+      mockBattleService.eventHasBattle.mockResolvedValue(true);
+
+      await expect(
+        service.delete(MOCK_IDS.EVENT_ID, 'superadmin'),
+      ).rejects.toThrow('Event is associated with a battle');
+    });
+  });
+
+  describe('list', () => {
+    it('should return paginated events list', async () => {
+      MOCK_EVENT_MODEL.find()
+        .sort()
+        .skip()
+        .limit()
+        .collation()
+        .exec.mockResolvedValue([MOCK_EVENT]);
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(1);
+
+      const result = await service.list(MOCK_EVENT_FILTER_INPUT);
+
+      expect(MOCK_EVENT_MODEL.find).toHaveBeenCalledWith({});
+      expect(result.edges).toEqual([{ node: MOCK_EVENT }]);
+    });
+  });
+
+  describe('update', () => {
+    it('should update an event successfully', async () => {
+      const eventWithImage = {
+        ...MOCK_EVENT,
+        image: 'old-image.jpg',
+        imageSource: 'old-source.jpg',
+      };
+      const updatedData = {
+        ...MOCK_UPDATE_EVENT_INPUT,
+        image: 'new-image.jpg',
+        imageBlurHash: 'new-blur-hash',
+        imageSource: 'new-source.jpg',
+      };
+      const updatedEvent = { ...MOCK_EVENT, ...updatedData };
+
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(eventWithImage);
+      MOCK_S3_SERVICE.transformUpdateInput.mockResolvedValue(updatedData);
+      MOCK_EVENT_MODEL.findOneAndUpdate.mockResolvedValue(updatedEvent);
+
+      const result = await service.update(
+        MOCK_UPDATE_EVENT_INPUT,
+        MOCK_IDS.EVENT_ID,
+      );
+
+      expect(result).toEqual(updatedEvent);
+    });
+
+    it('should throw ResourceNotFoundError when event not found', async () => {
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(null);
+      await expect(
+        service.update(MOCK_UPDATE_EVENT_INPUT, MOCK_IDS.EVENT_ID),
+      ).rejects.toThrow(ResourceNotFoundError);
+    });
+
+    it('should throw ResourceUpdateError when update fails', async () => {
+      const eventWithImage = {
+        ...MOCK_EVENT,
+        image: 'old-image.jpg',
+        imageSource: 'old-source.jpg',
+      };
+      const updatedData = {
+        ...MOCK_UPDATE_EVENT_INPUT,
+        image: 'new-image.jpg',
+        imageBlurHash: 'new-blur-hash',
+        imageSource: 'new-source.jpg',
+      };
+      MOCK_EVENT_MODEL.findById()
+        .select()
+        .session()
+        .exec.mockResolvedValue(eventWithImage);
+      MOCK_S3_SERVICE.transformUpdateInput.mockResolvedValue(updatedData);
+      MOCK_EVENT_MODEL.findOneAndUpdate.mockRejectedValue(
+        new Error('Update failed'),
+      );
+
+      await expect(
+        service.update(MOCK_UPDATE_EVENT_INPUT, MOCK_IDS.EVENT_ID),
+      ).rejects.toThrow(ResourceUpdateError);
+      expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
+        'event',
+        'new-image.jpg',
+      );
+    });
+  });
+
+  describe('locationHasEvent', () => {
+    it('should return true when location has events', async () => {
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(2);
+
+      const result = await service.locationHasEvent(MOCK_IDS.LOCATION_ID);
+
+      expect(MOCK_EVENT_MODEL.countDocuments).toHaveBeenCalledWith({
+        location: MOCK_IDS.LOCATION_ID,
+      });
+      expect(result).toBe(true);
+    });
+
+    it('should return false when location has no events', async () => {
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(0);
+
+      const result = await service.locationHasEvent(MOCK_IDS.LOCATION_ID);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('countDocuments', () => {
+    it('should return total count without image filter', async () => {
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(10);
+
+      const result = await service.countDocuments();
+
+      expect(MOCK_EVENT_MODEL.countDocuments).toHaveBeenCalledWith({});
+      expect(result).toBe(10);
+    });
+
+    it('should return count with image filter', async () => {
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(5);
+
+      const result = await service.countDocuments(true);
+
+      expect(MOCK_EVENT_MODEL.countDocuments).toHaveBeenCalledWith({
+        image: { $exists: true, $nin: [null, ''] },
+      });
+      expect(result).toBe(5);
+    });
+  });
+
+  describe('getEventBySlug', () => {
+    it('should return an event by slug', async () => {
+      MOCK_EVENT_MODEL.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(MOCK_EVENT),
+      });
+
+      const result = await service.getEventBySlug('test-event');
+
+      expect(MOCK_EVENT_MODEL.findOne).toHaveBeenCalledWith({
+        slug: 'test-event',
+      });
+      expect(result).toEqual(MOCK_EVENT);
+    });
+
+    it('should return null when event not found by slug', async () => {
+      MOCK_EVENT_MODEL.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      });
+
+      const result = await service.getEventBySlug('non-existent-event');
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('leagueHasEvent', () => {
+    it('should return true when league has events', async () => {
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(3);
+
+      const result = await service.leagueHasEvent(MOCK_IDS.LEAGUE_ID);
+
+      expect(MOCK_EVENT_MODEL.countDocuments).toHaveBeenCalledWith({
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+      expect(result).toBe(true);
+    });
+
+    it('should return false when league has no events', async () => {
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(0);
+
+      const result = await service.leagueHasEvent(MOCK_IDS.LEAGUE_ID);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('getAllEvents', () => {
+    it('should return all events sorted by name', async () => {
+      const mockEvents = [MOCK_EVENT_SELECT, MOCK_EVENT_SELECT_2];
+      MOCK_EVENT_MODEL.find()
+        .select()
+        .collation()
+        .sort()
+        .exec.mockResolvedValue(mockEvents);
+
+      const result = await service.getAllEvents();
+
+      expect(MOCK_EVENT_MODEL.find).toHaveBeenCalled();
+      expect(result).toEqual(mockEvents);
+    });
+  });
+
+  describe('getEventByLocation', () => {
+    it('should return events by location', async () => {
+      const mockEvents = [MOCK_EVENT, MOCK_EVENT_2];
+      MOCK_EVENT_MODEL.find()
+        .collation()
+        .sort()
+        .exec.mockResolvedValue(mockEvents);
+
+      const result = await service.getEventByLocation(MOCK_IDS.LOCATION_ID);
+
+      expect(MOCK_EVENT_MODEL.find).toHaveBeenCalledWith({
+        location: MOCK_IDS.LOCATION_ID,
+      });
+      expect(result).toEqual(mockEvents);
+    });
+  });
+
+  describe('getEventByLeague', () => {
+    it('should return paginated events by league', async () => {
+      const mockEvents = [MOCK_EVENT];
+      MOCK_EVENT_MODEL.find()
+        .sort()
+        .skip()
+        .limit()
+        .collation()
+        .exec.mockResolvedValue(mockEvents);
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(1);
+
+      const result = await service.getEventByLeague(
+        MOCK_IDS.LEAGUE_ID,
+        MOCK_EVENT_FILTER_INPUT,
+      );
+
+      expect(MOCK_EVENT_MODEL.find).toHaveBeenCalledWith({
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+      expect(MOCK_EVENT_MODEL.countDocuments).toHaveBeenCalledWith({
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+      expect(result).toBeDefined();
+      expect(result.edges).toEqual([{ node: MOCK_EVENT }]);
+    });
+
+    it('should return paginated events by league without filters', async () => {
+      const mockEvents = [MOCK_EVENT];
+      MOCK_EVENT_MODEL.find()
+        .sort()
+        .skip()
+        .limit()
+        .collation()
+        .exec.mockResolvedValue(mockEvents);
+      MOCK_EVENT_MODEL.countDocuments.mockResolvedValue(1);
+
+      const result = await service.getEventByLeague(MOCK_IDS.LEAGUE_ID, {});
+
+      expect(result).toBeDefined();
+      expect(result.edges).toEqual([{ node: MOCK_EVENT }]);
+    });
+  });
+});

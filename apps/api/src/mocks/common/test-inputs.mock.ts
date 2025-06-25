@@ -1,3 +1,9 @@
+import { Schema as MongooseSchema } from 'mongoose';
+import {
+  CreateEventInput,
+  EventFilterInput,
+  UpdateEventInput,
+} from '../../modules/event/event.input';
 import {
   CreateLeagueInput,
   LeagueFilterInput,
@@ -14,6 +20,7 @@ import {
 import {
   MOCK_BLUR_HASHES,
   MOCK_IDS,
+  MOCK_IMAGE_URLS,
   MOCK_LEAGUE_IMAGES,
   MOCK_NAMES,
   MOCK_SOCIAL_URLS,
@@ -146,4 +153,49 @@ export const MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE: UpdateLeagueInput = {
   ...MOCK_UPDATE_LEAGUE_INPUT,
   imageSource: MOCK_LEAGUE_IMAGES.UPDATED_SOURCE_IMAGE,
   updatedBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_CREATE_EVENT_INPUT: CreateEventInput = {
+  name: MOCK_NAMES.EVENT_NAME,
+  location: MOCK_IDS.LOCATION_ID,
+  league: MOCK_IDS.LEAGUE_ID,
+  date: new Date(
+    '2024-12-25T10:00:00.000Z',
+  ) as unknown as MongooseSchema.Types.Date,
+  createdBy: MOCK_IDS.USER_ID,
+  image: MOCK_IMAGE_URLS.EVENT_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.EVENT_BLUR_HASH,
+  imageSource: MOCK_IMAGE_URLS.EVENT_IMAGE_SOURCE,
+};
+
+export const MOCK_UPDATE_EVENT_INPUT: UpdateEventInput = {
+  name: MOCK_NAMES.EVENT_NAME_2,
+  location: MOCK_IDS.LOCATION_ID_2,
+  date: new Date(
+    '2024-12-26T10:00:00.000Z',
+  ) as unknown as MongooseSchema.Types.Date,
+  updatedBy: MOCK_IDS.USER_ID_2,
+  image: MOCK_IMAGE_URLS.EVENT_IMAGE_2,
+  imageBlurHash: MOCK_BLUR_HASHES.EVENT_BLUR_HASH_2,
+  imageSource: MOCK_IMAGE_URLS.EVENT_IMAGE_SOURCE_2,
+};
+
+export const MOCK_EVENT_FILTER_INPUT: EventFilterInput = {
+  page: 1,
+  limit: 10,
+  name: { contains: 'Test' },
+  sortBy: 'name',
+  sortOrder: 'asc',
+};
+
+export const MOCK_EVENT_INPUT_WITH_IMAGE_SOURCE: CreateEventInput = {
+  ...MOCK_CREATE_EVENT_INPUT,
+  imageSource: MOCK_IMAGE_URLS.EVENT_IMAGE_SOURCE,
+  createdBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_EVENT_UPDATE_WITH_IMAGE_SOURCE: UpdateEventInput = {
+  ...MOCK_UPDATE_EVENT_INPUT,
+  imageSource: MOCK_IMAGE_URLS.EVENT_IMAGE_SOURCE_2,
+  updatedBy: MOCK_IDS.USER_ID_2,
 };
