@@ -89,7 +89,16 @@
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "**/*.(t|j)s",
+      "!**/*.module.ts",
+      "!**/mocks/**",
+      "!**/constants/**",
+      "!**/*.model.ts",
+      "!**/main.ts",
+      "!**/index.ts",
+      "!**/*.enum.type.ts",
+      "!**/*.input.ts",
+      "!**/*.type.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
