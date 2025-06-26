@@ -242,3 +242,29 @@ import {
 - **Purpose**: BattleRecord model and related mocks
 - **Exports**: `MOCK_BATTLE_RECORD`, `MOCK_BATTLE_RECORD_2`, `MOCK_BATTLE_RECORD_3`, `MOCK_BATTLE_RECORD_MODEL`
 - **Usage**: Battle record model testing
+
+#### External Libraries Mocks
+
+##### `largs-utils` mock
+
+- **Purpose**: Mocks for the largs-utils library utilities
+- **Usage**: Used in the validators tests
+- **Features**:
+  - Mocks the `isValidHttpUrl` function for testing website URL validation
+
+#### Tests Organized by Modules
+
+##### Validators Tests
+
+- **Purpose**: Test validation functions for URLs of popular websites
+- **Test Files**:
+  - `src/validators/__tests__/validateFacebookUrl.spec.ts` - Tests for Facebook URL validation
+  - `src/validators/__tests__/validateInstagramUrl.spec.ts` - Tests for Instagram URL validation
+  - `src/validators/__tests__/validateWebsiteUrl.spec.ts` - Tests for general website URL validation
+  - `src/validators/__tests__/validateXUrl.spec.ts` - Tests for X (Twitter) URL validation
+- **Testing Approach**:
+  - Tests valid URLs with different protocols (http/https)
+  - Tests URLs with different subdomains
+  - Tests rejection of invalid domains/protocols
+  - Tests rejection of malformed URLs
+  - Mocks external utilities as needed (`isValidHttpUrl` from largs-utils)
