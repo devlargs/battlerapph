@@ -22,7 +22,8 @@ export const getImageFile = async (source: string) => {
     };
 
     return file;
-  } catch (ex) {
-    throw new FileOperationError(`Failed to download image: ${ex.message}`);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new FileOperationError(`Failed to download image: ${errorMessage}`);
   }
 };
