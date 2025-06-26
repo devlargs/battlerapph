@@ -8,6 +8,7 @@ export * from './common/test-inputs.mock';
 export * from './services/battle.service.mock';
 export * from './services/config.service.mock';
 export * from './services/creator.service.mock';
+export * from './services/dev-stats.service.mock';
 export * from './services/emcee.service.mock';
 export * from './services/event.service.mock';
 export * from './services/league.service.mock';

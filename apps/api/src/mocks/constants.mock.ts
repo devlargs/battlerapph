@@ -1,4 +1,5 @@
 import { PREFIXES } from '../constants/prefixes';
+import { CollectionType } from '../modules/dev-stats/dev-stats.service';
 
 export const MOCK_URLS = {
   S3_BUCKET_BASE: 'https://test-bucket.s3.amazonaws.com',
@@ -161,3 +162,103 @@ export const MOCK_LEAGUE_IMAGES = {
   SOURCE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/source-image.jpg`,
   UPDATED_SOURCE_IMAGE: `${MOCK_URLS.EXAMPLE_BASE}/updated-source-image.jpg`,
 } as const;
+
+export const MOCK_DEV_STATS = {
+  COLLECTION_STATS: {
+    imagesCount: {
+      s3: 10,
+      mongodb: 10,
+      tally: true,
+    },
+    collectionCount: 25,
+  },
+  COLLECTION_STATS_MISMATCH: {
+    imagesCount: {
+      s3: 10,
+      mongodb: 8,
+      tally: false,
+    },
+    collectionCount: 25,
+  },
+  FULL_STATS: {
+    emcees: {
+      imagesCount: {
+        s3: 10,
+        mongodb: 10,
+        tally: true,
+      },
+      collectionCount: 25,
+    },
+    locations: {
+      imagesCount: {
+        s3: 15,
+        mongodb: 15,
+        tally: true,
+      },
+      collectionCount: 30,
+    },
+    events: {
+      imagesCount: {
+        s3: 20,
+        mongodb: 20,
+        tally: true,
+      },
+      collectionCount: 40,
+    },
+    users: {
+      imagesCount: {
+        s3: 5,
+        mongodb: 5,
+        tally: true,
+      },
+      collectionCount: 10,
+    },
+    leagues: {
+      imagesCount: {
+        s3: 8,
+        mongodb: 8,
+        tally: true,
+      },
+      collectionCount: 12,
+    },
+    battles: {
+      imagesCount: {
+        s3: 12,
+        mongodb: 12,
+        tally: true,
+      },
+      collectionCount: 18,
+    },
+  },
+  PARTIAL_STATS: {
+    emcees: {
+      imagesCount: {
+        s3: 10,
+        mongodb: 10,
+        tally: true,
+      },
+      collectionCount: 25,
+    },
+    battles: {
+      imagesCount: {
+        s3: 12,
+        mongodb: 12,
+        tally: true,
+      },
+      collectionCount: 18,
+    },
+  },
+} as const;
+
+export const MOCK_COLLECTION_TYPES = {
+  ALL: [
+    'emcees',
+    'locations',
+    'events',
+    'users',
+    'leagues',
+    'battles',
+  ] as CollectionType[],
+  PARTIAL: ['emcees', 'battles'] as CollectionType[],
+  SINGLE: ['emcees'] as CollectionType[],
+};
