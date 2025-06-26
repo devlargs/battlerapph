@@ -2,7 +2,6 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { FilterInput } from 'src/types';
 import {
   ForbiddenError,
   ResourceDeletionError,
@@ -12,7 +11,7 @@ import {
 } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import { paginateList } from 'src/utils/paginateList';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import {
   validateFacebookUrl,
   validateInstagramUrl,
@@ -21,7 +20,11 @@ import {
 } from 'src/validators';
 import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
-import { CreateLeagueInput, UpdateLeagueInput } from './league.input';
+import {
+  CreateLeagueInput,
+  LeagueFilterInput,
+  UpdateLeagueInput,
+} from './league.input';
 import { ILeagueServiceHelpers } from './league.interface';
 import { League, LeagueDocument } from './league.model';
 import { LeagueConnection } from './league.resolver';
@@ -73,7 +76,7 @@ export class LeagueService implements ILeagueServiceHelpers {
   async getAllLeagues() {
     const leagues = await this.leagueModel
       .find()
-      .select(['name'])
+      .select(['name', 'slug'])
       .collation({ locale: 'en', strength: 1 })
       .sort({ name: 1 })
       .exec();
@@ -111,8 +114,8 @@ export class LeagueService implements ILeagueServiceHelpers {
     }
   }
 
-  list(filters: FilterInput): Promise<LeagueConnection> {
-    return paginateList(filters, this.leagueModel);
+  async list(filters: LeagueFilterInput): Promise<LeagueConnection> {
+    return paginateWithFilters(this.leagueModel, filters);
   }
 
   async update(input: UpdateLeagueInput, _id: string) {
@@ -152,5 +155,9 @@ export class LeagueService implements ILeagueServiceHelpers {
     return this.leagueModel.countDocuments({
       ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
     });
+  }
+
+  async getBySlug(slug: string) {
+    return this.leagueModel.findOne({ slug }).exec();
   }
 }

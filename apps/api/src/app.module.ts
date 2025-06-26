@@ -8,6 +8,7 @@ import { join } from 'path';
 import { AuthModule } from './modules/auth/auth.module';
 import { BattleRecordModule } from './modules/battle-record/battle-record.module';
 import { BattleModule } from './modules/battle/battle.module';
+import { CreatorModule } from './modules/creator/creator.module';
 import { DevStatsModule } from './modules/dev-stats/dev-stats.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
@@ -16,7 +17,6 @@ import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
 import { S3Module } from './modules/s3/s3.module';
 import { UserModule } from './modules/user/user.module';
-import { VerseModule } from './modules/verse/verse.module';
 
 @Module({
   imports: [
@@ -36,6 +36,7 @@ import { VerseModule } from './modules/verse/verse.module';
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI),
     AuthModule,
     BattleModule,
+    CreatorModule,
     DevStatsModule,
     EmceeModule,
     EventModule,
@@ -45,7 +46,6 @@ import { VerseModule } from './modules/verse/verse.module';
     S3Module,
     UserModule,
     BattleRecordModule,
-    VerseModule,
   ],
   controllers: [],
   providers: [],

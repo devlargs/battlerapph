@@ -1,0 +1,43 @@
+import { GraphQLContext } from '../../types/context';
+import { MOCK_IDS } from '../constants.mock';
+
+export const MOCK_CONTEXT: GraphQLContext = {
+  req: {
+    user: {
+      id: MOCK_IDS.USER_ID,
+      role: 'user',
+      emailAddress: 'test@example.com',
+    },
+    get: jest.fn(),
+    header: jest.fn(),
+    accepts: jest.fn(),
+    acceptsCharsets: jest.fn(),
+    acceptsEncodings: jest.fn(),
+    acceptsLanguages: jest.fn(),
+    range: jest.fn(),
+    param: jest.fn(),
+    is: jest.fn(),
+    protocol: 'http',
+    secure: false,
+    ip: '127.0.0.1',
+    ips: [],
+    subdomains: [],
+    path: '/',
+    hostname: 'localhost',
+    host: 'localhost:3000',
+    fresh: false,
+    stale: true,
+    xhr: false,
+    body: {},
+    cookies: {},
+    method: 'GET',
+    params: {},
+    query: {},
+    route: {} as any,
+    signedCookies: {},
+    originalUrl: '/',
+    url: '/',
+    baseUrl: '',
+  } as any,
+  res: {} as any,
+};

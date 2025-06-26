@@ -3,14 +3,17 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
 import { ForbiddenError } from '@nestjs/apollo';
-import { FilterInput } from 'src/types';
 import { ResourceInUseError, ResourceNotFoundError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import { paginateList } from 'src/utils/paginateList';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { BattleService } from '../battle/battle.service';
 import { S3Service } from '../s3/s3.service';
-import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
+import {
+  CreateEmceeInput,
+  EmceeFilterInput,
+  UpdateEmceeInput,
+} from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
 import { EmceeConnection } from './emcee.resolver';
 @Injectable()
@@ -74,8 +77,8 @@ export class EmceeService {
     }
   }
 
-  list(filters: FilterInput): Promise<EmceeConnection> {
-    return paginateList(filters, this.emceeModel);
+  async list(filters: EmceeFilterInput): Promise<EmceeConnection> {
+    return paginateWithFilters(this.emceeModel, filters);
   }
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
@@ -108,5 +111,9 @@ export class EmceeService {
     return this.emceeModel.countDocuments({
       ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
     });
+  }
+
+  async getBySlug(slug: string) {
+    return this.emceeModel.findOne({ slug }).exec();
   }
 }

@@ -11,7 +11,6 @@ import { LeagueService } from '../league/league.service';
 import { LocationService } from '../location/location.service';
 import { S3Service } from '../s3/s3.service';
 import { UserService } from '../user/user.service';
-import { VerseService } from '../verse/verse.service';
 
 export type CollectionType =
   | 'emcees'
@@ -19,8 +18,7 @@ export type CollectionType =
   | 'events'
   | 'users'
   | 'leagues'
-  | 'battles'
-  | 'verses';
+  | 'battles';
 type ServiceMap = {
   [K in CollectionType]: {
     service: any;
@@ -41,7 +39,6 @@ export class DevStatsService {
     private readonly userService: UserService,
     private readonly leagueService: LeagueService,
     private readonly battleService: BattleService,
-    private readonly verseService: VerseService,
   ) {
     this.serviceMap = {
       emcees: { service: this.emceeService, singular: 'emcee' },
@@ -50,7 +47,6 @@ export class DevStatsService {
       users: { service: this.userService, singular: 'user' },
       leagues: { service: this.leagueService, singular: 'league' },
       battles: { service: this.battleService, singular: 'battle' },
-      verses: { service: this.verseService, singular: 'verse' },
     };
   }
 
@@ -65,7 +61,6 @@ export class DevStatsService {
         'users',
         'leagues',
         'battles',
-        'verses',
       ];
 
       const stats = await Promise.all(

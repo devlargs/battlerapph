@@ -150,7 +150,7 @@ export class BattleRecordService {
     const wins = records.filter((r) => r.winner).length;
     const total = records.length;
     const losses = total - wins;
-    const winRate = total > 0 ? (wins / total) * 100 : 0;
+    const winRate = +(total > 0 ? (wins / total) * 100 : 0).toFixed(0);
 
     return {
       wins,

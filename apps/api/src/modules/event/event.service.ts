@@ -1,7 +1,6 @@
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { ClientSession, Model } from 'mongoose';
-import { FilterInput } from 'src/types';
 import {
   ForbiddenError,
   ResourceDeletionError,
@@ -10,12 +9,16 @@ import {
 } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import { paginateList } from 'src/utils/paginateList';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { IBattleServiceHelpers } from '../battle/battle.interface';
 import { ILeagueServiceHelpers } from '../league/league.interface';
 import { LocationService } from '../location/location.service';
 import { S3Service } from '../s3/s3.service';
-import { CreateEventInput, UpdateEventInput } from './event.input';
+import {
+  CreateEventInput,
+  EventFilterInput,
+  UpdateEventInput,
+} from './event.input';
 import { IEventServiceHelpers } from './event.interface';
 import { Event, EventDocument } from './event.model';
 import { EventConnection } from './event.resolver';
@@ -102,8 +105,8 @@ export class EventService implements IEventServiceHelpers {
     }
   }
 
-  async list(filters: FilterInput): Promise<EventConnection> {
-    return paginateList(filters, this.eventModel);
+  async list(filters: EventFilterInput): Promise<EventConnection> {
+    return paginateWithFilters(this.eventModel, filters);
   }
 
   async update(input: UpdateEventInput, _id: string) {
@@ -147,6 +150,10 @@ export class EventService implements IEventServiceHelpers {
     });
   }
 
+  async getEventBySlug(slug: string) {
+    return this.eventModel.findOne({ slug }).exec();
+  }
+
   // CUSTOM QUERIES
   async leagueHasEvent(league: string) {
     const hasEvent = await this.eventModel.countDocuments({ league });
@@ -161,5 +168,51 @@ export class EventService implements IEventServiceHelpers {
       .sort({ name: 1 })
       .exec();
     return events;
+  }
+
+  async getEventByLocation(location: string) {
+    const events = await this.eventModel
+      .find({ location })
+      .collation({ locale: 'en', strength: 1 })
+      .sort({ name: 1 })
+      .exec();
+    return events;
+  }
+
+  async getEventByLeague(league: string, filters: EventFilterInput) {
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const sortField = filters?.sortBy || 'createdAt';
+    const sortDirection: 1 | -1 = filters?.sortOrder === 'desc' ? -1 : 1;
+
+    const sort: Record<string, 1 | -1> = sortField
+      ? { [sortField]: sortDirection }
+      : { createdAt: -1 };
+
+    const [docs, totalCount] = await Promise.all([
+      this.eventModel
+        .find({ league })
+        .sort(sort)
+        .skip(skip)
+        .limit(limit)
+        .collation({ locale: 'en', strength: 2 })
+        .exec(),
+      this.eventModel.countDocuments({ league }),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      edges: docs.map((node) => ({ node })),
+      pageInfo: {
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+        totalPages,
+        totalCount,
+        currentPage: page,
+      },
+    };
   }
 }

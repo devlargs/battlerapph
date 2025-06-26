@@ -12,11 +12,15 @@ import {
 import { UseGuards } from '@nestjs/common';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
-import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { User } from '../user/user.model';
-import { CreateLocationInput, UpdateLocationInput } from './location.input';
+import {
+  CreateLocationInput,
+  LocationFilterInput,
+  UpdateLocationInput,
+} from './location.input';
 import { Location, LocationDocument, Province, Region } from './location.model';
 import { LocationService } from './location.service';
 
@@ -41,7 +45,9 @@ export class LocationResolver {
   }
 
   @Query(() => LocationConnection)
-  locations(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  locations(
+    @Args('filters', { nullable: true }) filters?: LocationFilterInput,
+  ) {
     return this.locationService.list(filters);
   }
 

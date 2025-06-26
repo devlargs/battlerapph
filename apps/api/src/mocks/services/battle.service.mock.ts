@@ -1,0 +1,15 @@
+export const MOCK_BATTLE_SERVICE = {
+  create: jest.fn(),
+  getById: jest.fn(),
+  delete: jest.fn(),
+  list: jest.fn(),
+  update: jest.fn(),
+  updateStatus: jest.fn(),
+  updateVerse: jest.fn(),
+  countDocuments: jest.fn(),
+  emceeHasBattle: jest.fn(),
+  eventHasBattle: jest.fn(),
+  getBattlesByEmcee: jest.fn(),
+  getBattlesByEvent: jest.fn(),
+  getBattleBySlug: jest.fn(),
+};

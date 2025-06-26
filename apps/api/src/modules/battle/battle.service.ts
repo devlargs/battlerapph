@@ -14,19 +14,20 @@ import {
   ValidationError,
 } from 'src/types/errors';
 
-import { generatePrefixedId } from 'largs-utils';
+import { getYoutubeThumbnail } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
-import { FilterInput } from 'src/types';
 import { UploadResult } from 'src/types/upload.type';
-import { getYoutubeThumbnail } from 'src/utils/getYoutubeThumbnail';
-import { paginateList } from 'src/utils/paginateList';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { EventService } from '../event/event.service';
 import { S3Service } from '../s3/s3.service';
-import { VerseService } from '../verse/verse.service';
-import { BattleType } from './battle.enum';
-import { CreateBattleInput, UpdateBattleInput } from './battle.input';
+import { BattleType, VerseStatus } from './battle.enum';
+import {
+  BattleFilterInput,
+  CreateBattleInput,
+  UpdateBattleInput,
+} from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleConnection } from './battle.resolver';
@@ -36,7 +37,6 @@ export class BattleService implements IBattleServiceHelpers {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
     private s3Service: S3Service,
-    private verseService: VerseService,
     private battleRecordService: BattleRecordService,
     @Inject(forwardRef(() => EventService))
     private eventService: EventService,
@@ -162,10 +162,13 @@ export class BattleService implements IBattleServiceHelpers {
   }
 
   async create(input: CreateBattleInput, createdBy: string) {
+    if (!input.youtubeVideoUrls.length) {
+      throw new ValidationError('YouTube video URLs are required');
+    }
+
     this.validateInput(input);
     let uploadResult: UploadResult | null;
 
-    const verse = generatePrefixedId(PREFIXES.verse);
     const session = await this.connection.startSession();
     session.startTransaction();
 
@@ -195,21 +198,9 @@ export class BattleService implements IBattleServiceHelpers {
         ...input,
         ...uploadResult,
         createdBy,
-        verse,
       });
 
       battle.save({ session });
-
-      // Create Verse
-      await this.verseService.create(
-        {
-          _id: verse,
-          verse: null,
-          createdBy,
-          battle: battle._id as string,
-        },
-        session,
-      );
 
       // Create Battle Records
       if (!input.promo && input.winners) {
@@ -269,14 +260,9 @@ export class BattleService implements IBattleServiceHelpers {
     session.startTransaction();
 
     try {
-      const battle = await this.getById(_id, ['image', 'verse'], session);
+      const battle = await this.getById(_id, ['image'], session);
       if (!battle) {
         throw new ValidationError('Battle not found');
-      }
-
-      // Delete associated verse
-      if (battle.verse) {
-        await this.verseService.delete(battle.verse, session);
       }
 
       // Delete associated battle records
@@ -302,8 +288,8 @@ export class BattleService implements IBattleServiceHelpers {
     }
   }
 
-  list(filters: FilterInput): Promise<BattleConnection> {
-    return paginateList(filters, this.battleModel);
+  list(filters: BattleFilterInput): Promise<BattleConnection> {
+    return paginateWithFilters(this.battleModel, filters);
   }
 
   private validateUpdateInput(input: UpdateBattleInput) {
@@ -436,16 +422,6 @@ export class BattleService implements IBattleServiceHelpers {
     }
   }
 
-  updateVerse(
-    verse: string,
-    _id: MongooseSchema.Types.ObjectId,
-    session?: ClientSession,
-  ) {
-    return this.battleModel
-      .findOneAndUpdate({ _id }, { verse }, { new: true, session })
-      .exec();
-  }
-
   async countDocuments(withImage?: boolean) {
     return this.battleModel.countDocuments({
       ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
@@ -464,10 +440,72 @@ export class BattleService implements IBattleServiceHelpers {
   }
 
   async getBattlesByEmcee(emcees: string) {
+    // TODO - sort by event.date
     return this.battleModel.find({ emcees });
   }
 
   async getBattlesByEvent(event: string) {
-    return this.battleModel.find({ event });
+    return this.battleModel.find({ event }).sort({ name: 1 });
+  }
+
+  async getBattleBySlug(slug: string) {
+    return this.battleModel.findOne({ slug }).exec();
+  }
+
+  async updateStatus(id: string, status: VerseStatus, updatedBy: string) {
+    const existing = await this.battleModel.findById(id);
+    if (!existing) {
+      throw new Error('Document not found');
+    }
+
+    const isChanged = existing.status !== status;
+
+    if (isChanged) {
+      try {
+        await this.battleModel.findByIdAndUpdate(
+          id,
+          { status, updatedBy },
+          { new: true },
+        );
+        return true;
+      } catch (error) {
+        throw new ResourceUpdateError(
+          `Failed to update battle status: ${error.message}`,
+        );
+      }
+    } else {
+      return false;
+    }
+  }
+
+  async updateVerse(id: string, verse: string, updatedBy: string) {
+    const existing = await this.battleModel.findById(id);
+    if (!existing) {
+      throw new Error('Document not found');
+    }
+
+    const isChanged = existing.verse !== verse;
+
+    if (isChanged) {
+      try {
+        await this.battleModel.findByIdAndUpdate(
+          id,
+          {
+            verse,
+            updatedBy,
+            status: verse ? VerseStatus.IN_PROGRESS : VerseStatus.EMPTY,
+          },
+          { new: true },
+        );
+
+        return true;
+      } catch (error) {
+        throw new ResourceUpdateError(
+          `Failed to update battle verse: ${error.message}`,
+        );
+      }
+    } else {
+      return false;
+    }
   }
 }

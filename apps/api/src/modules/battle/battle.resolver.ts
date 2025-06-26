@@ -10,13 +10,18 @@ import {
 } from '@nestjs/graphql';
 
 import { UseGuards } from '@nestjs/common';
-import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
 import { User } from '../user/user.model';
-import { CreateBattleInput, UpdateBattleInput } from './battle.input';
+import { VerseStatus } from './battle.enum';
+import {
+  BattleFilterInput,
+  CreateBattleInput,
+  UpdateBattleInput,
+} from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
 
@@ -36,7 +41,7 @@ export class BattleResolver {
   }
 
   @Query(() => BattleConnection)
-  battles(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  battles(@Args('filters', { nullable: true }) filters?: BattleFilterInput) {
     return this.battleService.list(filters);
   }
 
@@ -68,6 +73,26 @@ export class BattleResolver {
     return this.battleService.update(input, id, ctx.req.user.id);
   }
 
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Boolean)
+  updateBattleStatus(
+    @Args('id', { type: () => String }) id: string,
+    @Args('status', { type: () => VerseStatus }) status: VerseStatus,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.battleService.updateStatus(id, status, ctx.req.user.id);
+  }
+
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Boolean)
+  updateBattleVerse(
+    @Args('id', { type: () => String }) id: string,
+    @Args('verse', { type: () => String }) verse: string,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.battleService.updateVerse(id, verse, ctx.req.user.id);
+  }
+
   @ResolveField(() => User)
   async createdBy(@Parent() battle: BattleDocument) {
     await battle.populate({ path: 'createdBy', model: User.name });
@@ -96,6 +121,11 @@ export class BattleResolver {
   async event(@Parent() battle: BattleDocument) {
     await battle.populate({ path: 'event', model: Event.name });
     return battle.event;
+  }
+
+  @Query(() => Battle)
+  async getBattleBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.battleService.getBattleBySlug(slug);
   }
 
   // CUSTOM QUERIES

@@ -18,6 +18,7 @@ type Battle {
   name: String!
   promo: Boolean!
   slug: String
+  status: VerseStatus!
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
@@ -33,6 +34,14 @@ type BattleConnection {
 
 type BattleEdge {
   node: Battle!
+}
+
+input BattleFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
 }
 
 type BattleStats {
@@ -66,9 +75,18 @@ input CreateBattleInput {
   name: String!
   promo: Boolean
   type: BattleType!
-  verse: String
   winners: [String!]
   youtubeVideoUrls: [String!]!
+}
+
+input CreateCreatorInput {
+  createdBy: String
+  description: String
+  firstName: String!
+  image: String
+  imageBlurHash: String
+  lastName: String!
+  title: [String!]!
 }
 
 input CreateEmceeInput {
@@ -134,11 +152,27 @@ input CreateUserInput {
   username: String
 }
 
-input CreateVerseInput {
+type Creator {
   _id: String!
-  battle: String!
-  createdBy: String
-  verse: String
+  createdAt: DateTime!
+  createdBy: User!
+  description: String
+  firstName: String!
+  image: String
+  imageBlurHash: String
+  lastName: String!
+  title: [String!]!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type CreatorConnection {
+  edges: [CreatorEdge!]!
+  pageInfo: PageInfo!
+}
+
+type CreatorEdge {
+  node: Creator!
 }
 
 """
@@ -153,14 +187,6 @@ type DevStats {
   leagues: CollectionStats!
   locations: CollectionStats!
   users: CollectionStats!
-  verses: CollectionStats!
-}
-
-"""The status of the document"""
-enum DocumentStatus {
-  EMPTY
-  IN_PROGRESS
-  PUBLISHED
 }
 
 type Emcee {
@@ -194,6 +220,14 @@ type EmceeConnection {
 
 type EmceeEdge {
   node: Emcee!
+}
+
+input EmceeFilterInput {
+  alias: StringFilterInput
+  limit: Int
+  page: Int
+  sortBy: String
+  sortOrder: String
 }
 
 type EmceeLeagueStats {
@@ -235,6 +269,14 @@ type EventConnection {
 
 type EventEdge {
   node: Event!
+}
+
+input EventFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
 }
 
 type EventSelect {
@@ -283,9 +325,18 @@ type LeagueEdge {
   node: League!
 }
 
+input LeagueFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
 type LeagueSelect {
   _id: String!
   name: String!
+  slug: String!
 }
 
 type LeagueStats {
@@ -330,6 +381,14 @@ type LocationEdge {
   node: Location!
 }
 
+input LocationFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
 input LoginUserInput {
   emailAddress: String!
   password: String!
@@ -337,30 +396,33 @@ input LoginUserInput {
 
 type Mutation {
   createBattle(input: CreateBattleInput!): Battle!
+  createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
   createUser(input: CreateUserInput!): User!
-  createVerse(input: CreateVerseInput!): Verse!
   deleteBattle(id: String!): Boolean!
+  deleteCreator(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
-  deleteVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
+  updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
+  updateBattleVerse(id: String!, verse: String!): Boolean!
+  updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
   updateUser(id: String!, input: UpdateUserInput!): User!
-  updateVerse(id: String!, input: UpdateVerseInput!): Verse!
 }
 
 type PageInfo {
+  currentPage: Int
   endCursor: String
   hasNextPage: Boolean!
   hasPreviousPage: Boolean!
@@ -377,36 +439,50 @@ type Province {
 
 type Query {
   battle(_id: String!): Battle!
-  battles(filters: FilterInput): BattleConnection!
+  battles(filters: BattleFilterInput): BattleConnection!
+  creator(_id: String!): Creator!
+  creators(filters: FilterInput): CreatorConnection!
   devStats(collections: [String!]): DevStats!
   emcee(_id: String!): Emcee!
   emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
   emceeStats(participantId: String!): EmceeStats!
   emceeTypeStats(participantId: String!, type: BattleType!): EmceeTypeStats!
-  emcees(filters: FilterInput): EmceeConnection!
+  emcees(filters: EmceeFilterInput): EmceeConnection!
   event(_id: String!): Event!
-  events(filters: FilterInput): EventConnection!
+  events(filters: EventFilterInput): EventConnection!
   getAllEvents: [EventSelect!]!
   getAllLeagues: [LeagueSelect!]!
+  getBattleBySlug(slug: String!): Battle!
   getEmceeBattles(emceeId: String!): [Battle!]!
+  getEmceeBySlug(slug: String!): Emcee!
   getEventBattles(eventId: String!): [Battle!]!
+  getEventByLeague(filters: EventFilterInput, leagueId: String!): EventConnection!
+  getEventByLocation(locationId: String!): [Event!]!
+  getEventBySlug(slug: String!): Event!
+  getLeagueBySlug(slug: String!): League!
   league(_id: String!): League!
-  leagues(filters: FilterInput): LeagueConnection!
+  leagues(filters: LeagueFilterInput): LeagueConnection!
   location(_id: String!): Location!
   locationBySlug(slug: String!): Location!
-  locations(filters: FilterInput): LocationConnection!
+  locations(filters: LocationFilterInput): LocationConnection!
   provinces: [Province!]!
   regions: [Region!]!
   user(_id: String!): User!
   users(filters: FilterInput): UserConnection!
-  verse(_id: String!): Verse!
-  verses(filters: FilterInput): VerseConnection!
 }
 
 type Region {
   id: String!
   label: String!
   name: String!
+}
+
+input StringFilterInput {
+  contains: String!
+  endsWith: String
+  equals: String
+  notContains: String
+  startsWith: String
 }
 
 type TypeStats {
@@ -429,6 +505,16 @@ input UpdateBattleInput {
   updatedBy: String
   winners: [String!]
   youtubeVideoUrls: [String!]
+}
+
+input UpdateCreatorInput {
+  description: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  lastName: String
+  title: [String!]
+  updatedBy: String
 }
 
 input UpdateEmceeInput {
@@ -492,12 +578,6 @@ input UpdateUserInput {
   username: String
 }
 
-input UpdateVerseInput {
-  status: DocumentStatus
-  updatedBy: String
-  verse: String
-}
-
 type User {
   _id: String!
   createdAt: DateTime!
@@ -523,20 +603,9 @@ type UserEdge {
   node: User!
 }
 
-type Verse {
-  _id: String!
-  battle: Battle!
-  createdBy: User!
-  status: String!
-  updatedBy: User
-  verse: String
-}
-
-type VerseConnection {
-  edges: [VerseEdge!]!
-  pageInfo: PageInfo!
-}
-
-type VerseEdge {
-  node: Verse!
+"""The status of the battle"""
+enum VerseStatus {
+  EMPTY
+  IN_PROGRESS
+  PUBLISHED
 }

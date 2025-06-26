@@ -10,13 +10,17 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
-import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { League } from '../league/league.model';
 import { Location } from '../location/location.model';
 import { User } from '../user/user.model';
-import { CreateEventInput, UpdateEventInput } from './event.input';
+import {
+  CreateEventInput,
+  EventFilterInput,
+  UpdateEventInput,
+} from './event.input';
 import { Event, EventDocument, EventSelect } from './event.model';
 import { EventService } from './event.service';
 
@@ -38,7 +42,7 @@ export class EventResolver {
   }
 
   @Query(() => EventConnection)
-  events(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  events(@Args('filters', { nullable: true }) filters?: EventFilterInput) {
     return this.eventService.list(filters);
   }
 
@@ -77,6 +81,11 @@ export class EventResolver {
     return this.eventService.update({ ...input, updatedBy }, id);
   }
 
+  @Query(() => Event)
+  getEventBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.eventService.getEventBySlug(slug);
+  }
+
   @ResolveField(() => Location)
   async location(@Parent() event: EventDocument) {
     await event.populate({ path: 'location', model: Location.name });
@@ -99,5 +108,21 @@ export class EventResolver {
   async updatedBy(@Parent() event: EventDocument) {
     await event.populate({ path: 'updatedBy', model: User.name });
     return event.updatedBy ?? null;
+  }
+
+  // CUSTOM QUERIES
+  @Query(() => [Event])
+  getEventByLocation(
+    @Args('locationId', { type: () => String }) locationId: string,
+  ) {
+    return this.eventService.getEventByLocation(locationId);
+  }
+
+  @Query(() => EventConnection)
+  getEventByLeague(
+    @Args('leagueId', { type: () => String }) leagueId: string,
+    @Args('filters', { nullable: true }) filters?: EventFilterInput,
+  ) {
+    return this.eventService.getEventByLeague(leagueId, filters);
   }
 }

@@ -11,12 +11,16 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
-import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { User } from '../user/user.model';
-import { CreateEmceeInput, UpdateEmceeInput } from './emcee.input';
+import {
+  CreateEmceeInput,
+  EmceeFilterInput,
+  UpdateEmceeInput,
+} from './emcee.input';
 import { Emcee, EmceeDocument } from './emcee.model';
 import { EmceeService } from './emcee.service';
 
@@ -41,7 +45,7 @@ export class EmceeResolver {
   }
 
   @Query(() => EmceeConnection)
-  emcees(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  emcees(@Args('filters', { nullable: true }) filters?: EmceeFilterInput) {
     return this.emceeService.list(filters);
   }
 
@@ -73,6 +77,11 @@ export class EmceeResolver {
   ) {
     const updatedBy = ctx.req.user.id;
     return this.emceeService.update({ ...input, updatedBy }, id);
+  }
+
+  @Query(() => Emcee)
+  getEmceeBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.emceeService.getBySlug(slug);
   }
 
   @ResolveField(() => User)

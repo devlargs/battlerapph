@@ -40,7 +40,4 @@ export class DevStats {
 
   @Field(() => CollectionStats)
   battles: CollectionStats;
-
-  @Field(() => CollectionStats)
-  verses: CollectionStats;
 }

@@ -6,7 +6,7 @@ import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
-import { BattleType } from './battle.enum';
+import { BattleType, VerseStatus } from './battle.enum';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -56,13 +56,6 @@ export class Battle extends BaseSchema {
   @Prop({ type: [{ type: String, ref: 'Emcee' }] })
   winners: Emcee[];
 
-  @Field(() => String, { nullable: true })
-  @Prop({
-    type: String,
-    ref: 'Verse',
-  })
-  verse: string;
-
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 
@@ -80,6 +73,14 @@ export class Battle extends BaseSchema {
   @Field(() => [String], { nullable: true })
   @Prop()
   hashtags: string[];
+
+  @Field(() => String, { nullable: true, defaultValue: null })
+  @Prop()
+  verse: string;
+
+  @Field(() => VerseStatus)
+  @Prop({ type: String, enum: VerseStatus, default: VerseStatus.EMPTY })
+  status: VerseStatus;
 }
 
 export type BattleDocument = Battle & Document;

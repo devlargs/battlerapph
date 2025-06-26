@@ -4,4 +4,6 @@ export const CORS_ORIGINS = [
   'https://battlerapph.com',
   'https://www.battlerapph.com',
   'https://staging.battlerapph.com',
+  'https://admin-staging.battlerapph.com',
+  'https://admin.battlerapph.com',
 ];

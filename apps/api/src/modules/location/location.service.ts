@@ -3,7 +3,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
-import { FilterInput } from 'src/types';
 import {
   ForbiddenError,
   ResourceInUseError,
@@ -12,10 +11,14 @@ import {
 } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
-import { paginateList } from 'src/utils/paginateList';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
-import { CreateLocationInput, UpdateLocationInput } from './location.input';
+import {
+  CreateLocationInput,
+  LocationFilterInput,
+  UpdateLocationInput,
+} from './location.input';
 import { Location, LocationDocument } from './location.model';
 import { LocationConnection } from './location.resolver';
 
@@ -93,8 +96,8 @@ export class LocationService {
     return Boolean(data.deletedCount);
   }
 
-  list(filters: FilterInput): Promise<LocationConnection> {
-    return paginateList(filters, this.locationModel);
+  async list(filters: LocationFilterInput): Promise<LocationConnection> {
+    return paginateWithFilters(this.locationModel, filters);
   }
 
   async update(input: UpdateLocationInput, _id: string) {
