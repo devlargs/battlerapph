@@ -107,8 +107,29 @@ import {
 ##### `test-inputs.mock.ts`
 
 - **Purpose**: Input validation mock data
-- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_EMCEE_INPUT`, `MOCK_UPDATE_EMCEE_INPUT`, `MOCK_EMCEE_FILTER_INPUT`, `MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_BATTLE_INPUT`, `MOCK_UPDATE_BATTLE_INPUT`, `MOCK_BATTLE_FILTER_INPUT`, `MOCK_CREATE_BATTLE_PROMO_INPUT`
+- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_EMCEE_INPUT`, `MOCK_UPDATE_EMCEE_INPUT`, `MOCK_EMCEE_FILTER_INPUT`, `MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_BATTLE_INPUT`, `MOCK_UPDATE_BATTLE_INPUT`, `MOCK_BATTLE_FILTER_INPUT`, `MOCK_CREATE_BATTLE_PROMO_INPUT`, `MOCK_CREATE_BATTLE_RECORD_INPUT`, `MOCK_CREATE_BATTLE_RECORD_INPUT_2`, `MOCK_CREATE_BATTLE_RECORD_INPUTS`, `MOCK_UPDATE_BATTLE_RECORD_INPUT`
 - **Usage**: Input validation testing
+
+##### `battle-record-stats.mock.ts`
+
+- **Purpose**: Battle record statistics mock data for testing
+- **Exports**:
+  - `MOCK_EMPTY_BATTLE_STATS` - Empty battle statistics (0 wins, 0 losses, etc.)
+  - `MOCK_EMPTY_TYPE_STATS` - Empty type statistics for all battle types
+  - `MOCK_WINNING_BATTLE_STATS` - Winning battle statistics (2 wins, 0 losses, 100% win rate)
+  - `MOCK_MIXED_BATTLE_STATS` - Mixed battle statistics (2 wins, 1 loss, 67% win rate)
+  - `MOCK_LOSING_BATTLE_STATS` - Losing battle statistics (0 wins, 1 loss, 0% win rate)
+  - `MOCK_ONE_VS_ONE_WINNING_STATS` - One vs one winning statistics
+  - `MOCK_TWO_VS_TWO_LOSING_STATS` - Two vs two losing statistics
+  - `MOCK_LEAGUE_STATS` - League statistics with mixed results
+  - `MOCK_LEAGUE_STATS_WINNING_ONLY` - League statistics with only wins
+  - `MOCK_EMCEE_STATS` - Complete emcee statistics (overall, byLeague, byType)
+  - `MOCK_EMCEE_LEAGUE_STATS` - Emcee league statistics (overall, byType)
+  - `MOCK_EMCEE_TYPE_STATS` - Emcee type statistics (overall, byLeague)
+  - `MOCK_EMPTY_EMCEE_STATS` - Empty emcee statistics
+  - `MOCK_EMPTY_EMCEE_LEAGUE_STATS` - Empty emcee league statistics
+  - `MOCK_EMPTY_EMCEE_TYPE_STATS` - Empty emcee type statistics
+- **Usage**: Battle record statistics testing, eliminating redundancy across test files
 
 #### Service Mocks (`services/`)
 
@@ -165,3 +186,36 @@ import {
 - **Exports**: `MOCK_DEV_STATS_SERVICE`
 - **Methods**: `getDevStats`
 - **Usage**: Service layer testing in dev-stats resolver tests
+
+##### `battle-record.service.mock.ts`
+
+- **Purpose**: BattleRecordService mock
+- **Exports**: `MOCK_BATTLE_RECORD_SERVICE`
+- **Methods**: `create`, `createMany`, `deleteByBattleId`, `emceeStats`, `emceeLeagueStats`, `emceeTypeStats`
+- **Usage**: Service layer testing in battle record resolver tests
+
+#### Model Mocks (`models/`)
+
+##### `creator.model.mock.ts`
+
+- **Purpose**: Creator model and related mocks
+- **Exports**: `MOCK_CREATOR`, `MOCK_CREATOR_2`, `MOCK_CREATOR_MODEL`
+- **Usage**: Creator model testing
+
+##### `user.model.mock.ts`
+
+- **Purpose**: User model and related mocks
+- **Exports**: `MOCK_USER`, `MOCK_USER_2`, `MOCK_USER_MODEL`
+- **Usage**: User model testing
+
+##### `location.model.mock.ts`
+
+- **Purpose**: Location model and related mocks
+- **Exports**: `MOCK_LOCATION`, `MOCK_LOCATION_2`, `MOCK_LOCATION_MODEL`
+- **Usage**: Location model testing
+
+##### `battle-record.model.mock.ts`
+
+- **Purpose**: BattleRecord model and related mocks
+- **Exports**: `MOCK_BATTLE_RECORD`, `MOCK_BATTLE_RECORD_2`, `MOCK_BATTLE_RECORD_3`, `MOCK_BATTLE_RECORD_MODEL`
+- **Usage**: Battle record model testing

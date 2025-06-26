@@ -1,4 +1,8 @@
 import { Schema as MongooseSchema } from 'mongoose';
+import {
+  CreateBattleRecordInput,
+  UpdateBattleRecordInput,
+} from '../../modules/battle-record/battle-record.input';
 import { BattleType } from '../../modules/battle/battle.enum';
 import {
   BattleFilterInput,
@@ -316,4 +320,33 @@ export const MOCK_CREATE_BATTLE_PROMO_INPUT: CreateBattleInput = {
   image: MOCK_IMAGE_URLS.BATTLE_IMAGE,
   imageBlurHash: MOCK_BLUR_HASHES.BATTLE_BLUR_HASH,
   createdBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_CREATE_BATTLE_RECORD_INPUT: CreateBattleRecordInput = {
+  participantId: MOCK_IDS.EMCEE_ID,
+  battleId: MOCK_IDS.BATTLE_ID,
+  leagueId: MOCK_IDS.LEAGUE_ID,
+  battleType: BattleType.ONE_VS_ONE,
+  winner: true,
+};
+
+export const MOCK_CREATE_BATTLE_RECORD_INPUT_2: CreateBattleRecordInput = {
+  participantId: MOCK_IDS.EMCEE_ID_2,
+  battleId: MOCK_IDS.BATTLE_ID_2,
+  leagueId: MOCK_IDS.LEAGUE_ID_2,
+  battleType: BattleType.TWO_VS_TWO,
+  winner: false,
+};
+
+export const MOCK_CREATE_BATTLE_RECORD_INPUTS: CreateBattleRecordInput[] = [
+  MOCK_CREATE_BATTLE_RECORD_INPUT,
+  MOCK_CREATE_BATTLE_RECORD_INPUT_2,
+];
+
+export const MOCK_UPDATE_BATTLE_RECORD_INPUT: UpdateBattleRecordInput = {
+  participantId: MOCK_IDS.EMCEE_ID_2,
+  battleId: MOCK_IDS.BATTLE_ID_2,
+  leagueId: MOCK_IDS.LEAGUE_ID_2,
+  battleType: BattleType.TWO_VS_TWO,
+  winner: true,
 };

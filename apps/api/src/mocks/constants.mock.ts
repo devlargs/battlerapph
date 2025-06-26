@@ -55,6 +55,9 @@ export const MOCK_IDS = {
   BATTLE_ID: `${PREFIXES.battle}_123`,
   BATTLE_ID_2: `${PREFIXES.battle}_456`,
   BATTLE_ID_3: `${PREFIXES.battle}_789`,
+  BATTLE_RECORD_ID: `${PREFIXES.battleRecord}_123`,
+  BATTLE_RECORD_ID_2: `${PREFIXES.battleRecord}_456`,
+  BATTLE_RECORD_ID_3: `${PREFIXES.battleRecord}_789`,
 } as const;
 
 export const MOCK_EMAILS = {
