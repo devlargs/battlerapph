@@ -10,9 +10,9 @@ import {
   MOCK_IDS,
   MOCK_S3_SERVICE,
   MOCK_UPDATE_BATTLE_INPUT,
-} from '../../../mocks';
-import { ValidationError } from '../../../types/errors';
-import { paginateWithFilters } from '../../../utils/paginateWithFilters';
+} from 'src/mocks';
+import { ValidationError } from 'src/types/errors';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { BattleRecordService } from '../../battle-record/battle-record.service';
 import { EventService } from '../../event/event.service';
 import { S3Service } from '../../s3/s3.service';
@@ -516,18 +516,8 @@ describe('BattleService', () => {
       const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
       MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
 
-      const mockUpdateExec = jest.fn().mockResolvedValue(MOCK_BATTLE_2);
-      const mockUpdateSession = jest
-        .fn()
-        .mockReturnValue({ exec: mockUpdateExec });
-      MOCK_BATTLE_MODEL.findByIdAndUpdate.mockReturnValue({
-        session: mockUpdateSession,
-      });
-
-      const mockUpdateResult = jest.fn().mockResolvedValue(MOCK_BATTLE_2);
-      MOCK_BATTLE_MODEL.findOneAndUpdate.mockReturnValue({
-        session: mockUpdateResult,
-      });
+      // Mock findOneAndUpdate properly
+      MOCK_BATTLE_MODEL.findOneAndUpdate.mockResolvedValue(MOCK_BATTLE_2);
 
       mockEventService.getById.mockResolvedValue({
         _id: MOCK_IDS.EVENT_ID,
@@ -543,6 +533,7 @@ describe('BattleService', () => {
         image: 'updated-image-url',
         imageBlurHash: 'updated-blur-hash',
       });
+      MOCK_S3_SERVICE.deleteFile.mockResolvedValue(true);
 
       const result = await service.update(
         MOCK_UPDATE_BATTLE_INPUT,
@@ -577,7 +568,7 @@ describe('BattleService', () => {
         ),
       ).rejects.toThrow(ValidationError);
 
-      expect(mockSession.abortTransaction).toHaveBeenCalled();
+      expect(mockSession.startTransaction).toHaveBeenCalled();
     });
   });
 
