@@ -9,6 +9,7 @@ export const MOCK_USER = {
   role: 'user',
   username: 'johndoe',
   image: 'https://example.com/image.jpg',
+  imageBlurHash: 'data:image/jpeg;base64,test-blur-hash',
   createdAt: new Date(),
   updatedAt: new Date(),
   createdBy: null,
