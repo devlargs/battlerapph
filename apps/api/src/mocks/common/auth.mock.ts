@@ -1,3 +1,4 @@
+import { UserRole } from 'src/types';
 import { MOCK_EMAILS, MOCK_IDS, MOCK_PASSWORDS } from '../constants.mock';
 
 export const MOCK_LOGIN_USER_INPUT = {
@@ -13,7 +14,7 @@ export const MOCK_AUTH_RESPONSE = {
 export const MOCK_JWT_PAYLOAD = {
   email: MOCK_EMAILS.TEST_USER,
   id: MOCK_IDS.USER_ID,
-  role: 'user',
+  role: UserRole.USER,
   username: 'johndoe',
   name: 'John Doe',
 };

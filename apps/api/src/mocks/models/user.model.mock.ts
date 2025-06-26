@@ -1,3 +1,4 @@
+import { UserRole } from 'src/types';
 import { MOCK_IDS } from '../constants.mock';
 
 export const MOCK_USER = {
@@ -6,12 +7,12 @@ export const MOCK_USER = {
   password: 'hashedPassword',
   firstName: 'John',
   lastName: 'Doe',
-  role: 'user',
+  role: UserRole.USER,
   username: 'johndoe',
   image: 'https://example.com/image.jpg',
   imageBlurHash: 'data:image/jpeg;base64,test-blur-hash',
-  createdAt: new Date(),
-  updatedAt: new Date(),
+  createdAt: new Date() as any,
+  updatedAt: new Date() as any,
   createdBy: null,
   updatedBy: null,
 };

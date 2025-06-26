@@ -104,6 +104,17 @@ import {
 - **Exports**: `MOCK_UPLOAD_FILE`, `MOCK_IMAGE_URL`, `MOCK_S3_IMAGE_URL`, `MOCK_OLD_IMAGE_URL`, `MOCK_NEW_IMAGE_URL`, `MOCK_LOCATION_IMAGE_URL`
 - **Usage**: File upload testing
 
+##### `auth.mock.ts`
+
+- **Purpose**: Authentication-related mock data
+- **Exports**:
+  - `MOCK_LOGIN_USER_INPUT` - Valid login input with email and password
+  - `MOCK_AUTH_RESPONSE` - Mock authentication response with JWT token
+  - `MOCK_JWT_PAYLOAD` - Mock JWT payload structure
+  - `MOCK_INVALID_LOGIN_INPUT` - Invalid login credentials for error testing
+  - `MOCK_JWT_CONFIG` - JWT configuration constants (secret key, environment)
+- **Usage**: Authentication flow testing
+
 ##### `test-inputs.mock.ts`
 
 - **Purpose**: Input validation mock data
@@ -186,6 +197,13 @@ import {
 - **Exports**: `MOCK_DEV_STATS_SERVICE`
 - **Methods**: `getDevStats`
 - **Usage**: Service layer testing in dev-stats resolver tests
+
+##### `auth.service.mock.ts`
+
+- **Purpose**: AuthService mock
+- **Exports**: `MOCK_AUTH_SERVICE`
+- **Methods**: `validateUser`, `login`
+- **Usage**: Authentication service testing in auth resolver tests
 
 ##### `battle-record.service.mock.ts`
 
