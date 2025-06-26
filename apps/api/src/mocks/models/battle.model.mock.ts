@@ -83,19 +83,24 @@ export const MOCK_BATTLE_PROMO = {
 
 export const MOCK_BATTLE_MODEL = {
   find: jest.fn().mockReturnValue({
-    sort: jest.fn().mockResolvedValue([]),
+    sort: jest.fn().mockReturnValue({
+      exec: jest.fn().mockResolvedValue([]),
+    }),
     countDocuments: jest.fn().mockResolvedValue(0),
     exec: jest.fn().mockResolvedValue([]),
   }),
   findOne: jest.fn().mockReturnValue({
+    session: jest.fn().mockReturnValue({
+      exec: jest.fn().mockResolvedValue(null),
+    }),
     exec: jest.fn().mockResolvedValue(null),
-    session: jest.fn().mockReturnThis(),
   }),
   findById: jest.fn().mockReturnValue({
     select: jest.fn().mockReturnValue({
       session: jest.fn().mockReturnValue({
         exec: jest.fn().mockResolvedValue(null),
       }),
+      exec: jest.fn().mockResolvedValue(null),
     }),
     session: jest.fn().mockReturnValue({
       exec: jest.fn().mockResolvedValue(null),
@@ -103,21 +108,42 @@ export const MOCK_BATTLE_MODEL = {
     exec: jest.fn().mockResolvedValue(null),
   }),
   findByIdAndUpdate: jest.fn().mockReturnValue({
-    session: jest.fn().mockResolvedValue(null),
+    session: jest.fn().mockReturnValue({
+      exec: jest.fn().mockResolvedValue(null),
+    }),
+    exec: jest.fn().mockResolvedValue(null),
   }),
-  findByIdAndDelete: jest.fn().mockResolvedValue(null),
-  findOneAndUpdate: jest.fn(),
-  findOneAndDelete: jest.fn(),
-  create: jest.fn(),
-  save: jest.fn(),
-  updateOne: jest.fn(),
-  deleteOne: jest.fn(),
-  aggregate: jest.fn(),
+  findByIdAndDelete: jest.fn().mockReturnValue({
+    session: jest.fn().mockReturnValue({
+      exec: jest.fn().mockResolvedValue(null),
+    }),
+    exec: jest.fn().mockResolvedValue(null),
+  }),
+  findOneAndUpdate: jest.fn().mockReturnValue({
+    session: jest.fn().mockReturnValue({
+      exec: jest.fn().mockResolvedValue(null),
+    }),
+    exec: jest.fn().mockResolvedValue(null),
+  }),
+  findOneAndDelete: jest.fn().mockReturnValue({
+    session: jest.fn().mockReturnValue({
+      exec: jest.fn().mockResolvedValue(null),
+    }),
+    exec: jest.fn().mockResolvedValue(null),
+  }),
+  create: jest.fn().mockResolvedValue(MOCK_BATTLE),
+  save: jest.fn().mockResolvedValue(MOCK_BATTLE),
+  updateOne: jest.fn().mockResolvedValue({ modifiedCount: 1 }),
+  deleteOne: jest.fn().mockResolvedValue({ deletedCount: 1 }),
+  aggregate: jest.fn().mockResolvedValue([]),
   countDocuments: jest.fn().mockResolvedValue(0),
-  constructor: jest.fn(),
+  constructor: jest.fn().mockImplementation((data) => ({
+    ...data,
+    save: jest.fn().mockResolvedValue(data),
+  })),
   new: jest.fn(),
-  populate: jest.fn(),
-  exec: jest.fn(),
-  session: jest.fn(),
+  populate: jest.fn().mockReturnThis(),
+  exec: jest.fn().mockResolvedValue(null),
+  session: jest.fn().mockReturnThis(),
   startSession: jest.fn(),
 };

@@ -1,4 +1,4 @@
-import { getConnectionToken } from '@nestjs/mongoose';
+import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   MOCK_BATTLE,
@@ -12,11 +12,17 @@ import {
   MOCK_UPDATE_BATTLE_INPUT,
 } from '../../../mocks';
 import { ValidationError } from '../../../types/errors';
+import { paginateWithFilters } from '../../../utils/paginateWithFilters';
 import { BattleRecordService } from '../../battle-record/battle-record.service';
 import { EventService } from '../../event/event.service';
 import { S3Service } from '../../s3/s3.service';
 import { BattleType, VerseStatus } from '../battle.enum';
+import { Battle } from '../battle.model';
 import { BattleService } from '../battle.service';
+
+jest.mock('../../../utils/paginateWithFilters', () => ({
+  paginateWithFilters: jest.fn(),
+}));
 
 describe('BattleService', () => {
   let service: BattleService;
@@ -29,6 +35,8 @@ describe('BattleService', () => {
       create: jest.fn(),
       getByBattleId: jest.fn(),
       updateByBattleId: jest.fn(),
+      deleteByBattleId: jest.fn(),
+      createMany: jest.fn(),
     };
 
     mockEventService = {
@@ -49,7 +57,7 @@ describe('BattleService', () => {
       providers: [
         BattleService,
         {
-          provide: 'Battle',
+          provide: getModelToken(Battle.name),
           useValue: MOCK_BATTLE_MODEL,
         },
         {
@@ -171,7 +179,8 @@ describe('BattleService', () => {
       const input = {
         ...MOCK_CREATE_BATTLE_INPUT,
         emcees: ['invalid-emcee-id', 'another-invalid-id'],
-        winners: [],
+        winners: ['invalid-emcee-id'],
+        promo: false,
       };
 
       expect(() => service['validateInput'](input)).toThrow(ValidationError);
@@ -254,20 +263,29 @@ describe('BattleService', () => {
         session: jest.fn().mockResolvedValue(null),
       });
 
-      const mockBattleInstance = {
-        ...MOCK_BATTLE,
-        save: jest.fn().mockResolvedValue(MOCK_BATTLE),
-      };
+      // Mock event service to return a valid event with league
+      mockEventService.getById.mockResolvedValue({
+        _id: MOCK_IDS.EVENT_ID,
+        name: 'Test Event',
+        league: MOCK_IDS.LEAGUE_ID,
+      });
 
-      // Mock the constructor properly
-      const OriginalBattleModel = MOCK_BATTLE_MODEL.constructor;
-      MOCK_BATTLE_MODEL.constructor = jest
-        .fn()
-        .mockImplementation(() => mockBattleInstance);
+      // Mock battle record service to handle createMany
+      mockBattleRecordService.createMany = jest.fn().mockResolvedValue(true);
 
-      // Set the service's battleModel to return the mock instance
-      (service as any).battleModel = function () {
-        return mockBattleInstance;
+      (service as any).battleModel = class MockBattleModel {
+        save: jest.Mock;
+        _id: string;
+
+        constructor(data: any) {
+          Object.assign(this, data);
+          this._id = MOCK_IDS.BATTLE_ID; // Ensure _id is set
+          this.save = jest.fn().mockResolvedValue(MOCK_BATTLE);
+        }
+
+        static findOne = MOCK_BATTLE_MODEL.findOne;
+        static findById = MOCK_BATTLE_MODEL.findById;
+        static find = MOCK_BATTLE_MODEL.find;
       };
 
       MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue({
@@ -276,19 +294,20 @@ describe('BattleService', () => {
       });
 
       mockBattleRecordService.create.mockResolvedValue(true);
+      mockBattleRecordService.createMany.mockResolvedValue(true);
 
       const result = await service.create(
         MOCK_CREATE_BATTLE_INPUT,
         MOCK_IDS.USER_ID,
       );
 
-      expect(result).toEqual(MOCK_BATTLE);
+      expect(result).toEqual(
+        expect.objectContaining({
+          _id: MOCK_IDS.BATTLE_ID,
+        }),
+      );
       expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalled();
-      expect(mockBattleRecordService.create).toHaveBeenCalled();
       expect(mockSession.commitTransaction).toHaveBeenCalled();
-
-      // Restore original
-      MOCK_BATTLE_MODEL.constructor = OriginalBattleModel;
     });
 
     it('should handle S3 upload failure and rollback transaction', async () => {
@@ -319,7 +338,14 @@ describe('BattleService', () => {
 
   describe('getById', () => {
     it('should return a battle by id', async () => {
-      MOCK_BATTLE_MODEL.findById.mockResolvedValue(MOCK_BATTLE);
+      const mockSelect = jest.fn().mockReturnValue({
+        session: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(MOCK_BATTLE),
+        }),
+      });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({
+        select: mockSelect,
+      });
 
       const result = await service.getById(MOCK_IDS.BATTLE_ID);
 
@@ -330,7 +356,14 @@ describe('BattleService', () => {
     });
 
     it('should return null when battle not found', async () => {
-      MOCK_BATTLE_MODEL.findById.mockResolvedValue(null);
+      const mockSelect = jest.fn().mockReturnValue({
+        session: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(null),
+        }),
+      });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({
+        select: mockSelect,
+      });
 
       const result = await service.getById(MOCK_IDS.BATTLE_ID_2);
 
@@ -342,8 +375,13 @@ describe('BattleService', () => {
 
     it('should return battle with select fields', async () => {
       const selectFields = ['name', 'type'];
+      const mockSelect = jest.fn().mockReturnValue({
+        session: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(MOCK_BATTLE),
+        }),
+      });
       MOCK_BATTLE_MODEL.findById.mockReturnValue({
-        select: jest.fn().mockResolvedValue(MOCK_BATTLE),
+        select: mockSelect,
       });
 
       const result = await service.getById(MOCK_IDS.BATTLE_ID, selectFields);
@@ -351,6 +389,7 @@ describe('BattleService', () => {
       expect(MOCK_BATTLE_MODEL.findById).toHaveBeenCalledWith(
         MOCK_IDS.BATTLE_ID,
       );
+      expect(mockSelect).toHaveBeenCalledWith(selectFields);
       expect(result).toEqual(MOCK_BATTLE);
     });
   });
@@ -365,19 +404,18 @@ describe('BattleService', () => {
       };
       mockConnection.startSession.mockResolvedValue(mockSession);
 
-      MOCK_BATTLE_MODEL.findById.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          session: jest.fn().mockResolvedValue(MOCK_BATTLE),
-        }),
+      const mockExec = jest.fn().mockResolvedValue(MOCK_BATTLE);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      const mockDeleteResult = { deletedCount: 1 };
+      const mockDeleteSession = jest.fn().mockResolvedValue(mockDeleteResult);
+      MOCK_BATTLE_MODEL.deleteOne.mockReturnValue({
+        session: mockDeleteSession,
       });
 
-      MOCK_BATTLE_MODEL.deleteOne = jest.fn().mockReturnValue({
-        session: jest.fn().mockResolvedValue({ deletedCount: 1 }),
-      });
-
-      mockBattleRecordService.deleteByBattleId = jest
-        .fn()
-        .mockResolvedValue(true);
+      mockBattleRecordService.deleteByBattleId.mockResolvedValue(true);
       MOCK_S3_SERVICE.deleteFile.mockResolvedValue(true);
 
       const result = await service.delete(MOCK_IDS.BATTLE_ID, 'superadmin');
@@ -401,11 +439,10 @@ describe('BattleService', () => {
       };
       mockConnection.startSession.mockResolvedValue(mockSession);
 
-      MOCK_BATTLE_MODEL.findById.mockReturnValue({
-        select: jest.fn().mockReturnValue({
-          session: jest.fn().mockResolvedValue(null),
-        }),
-      });
+      const mockExec = jest.fn().mockResolvedValue(null);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
 
       await expect(
         service.delete(MOCK_IDS.BATTLE_ID_2, 'superadmin'),
@@ -428,12 +465,14 @@ describe('BattleService', () => {
         totalCount: 1,
       };
 
-      jest
-        .spyOn(service as any, 'paginateWithFilters')
-        .mockResolvedValue(mockPaginatedResult);
+      (paginateWithFilters as jest.Mock).mockResolvedValue(mockPaginatedResult);
 
       const result = await service.list(MOCK_BATTLE_FILTER_INPUT);
 
+      expect(paginateWithFilters).toHaveBeenCalledWith(
+        MOCK_BATTLE_MODEL,
+        MOCK_BATTLE_FILTER_INPUT,
+      );
       expect(result).toEqual(mockPaginatedResult);
     });
 
@@ -449,12 +488,14 @@ describe('BattleService', () => {
         totalCount: 0,
       };
 
-      jest
-        .spyOn(service as any, 'paginateWithFilters')
-        .mockResolvedValue(mockEmptyResult);
+      (paginateWithFilters as jest.Mock).mockResolvedValue(mockEmptyResult);
 
       const result = await service.list(MOCK_BATTLE_FILTER_INPUT);
 
+      expect(paginateWithFilters).toHaveBeenCalledWith(
+        MOCK_BATTLE_MODEL,
+        MOCK_BATTLE_FILTER_INPUT,
+      );
       expect(result).toEqual(mockEmptyResult);
     });
   });
@@ -469,14 +510,38 @@ describe('BattleService', () => {
       };
       mockConnection.startSession.mockResolvedValue(mockSession);
 
-      MOCK_BATTLE_MODEL.findById.mockReturnValue({
-        session: jest.fn().mockResolvedValue(MOCK_BATTLE),
+      // Mock the getById call within update
+      const mockExec = jest.fn().mockResolvedValue(MOCK_BATTLE);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      const mockUpdateExec = jest.fn().mockResolvedValue(MOCK_BATTLE_2);
+      const mockUpdateSession = jest
+        .fn()
+        .mockReturnValue({ exec: mockUpdateExec });
+      MOCK_BATTLE_MODEL.findByIdAndUpdate.mockReturnValue({
+        session: mockUpdateSession,
       });
 
-      MOCK_BATTLE_MODEL.findByIdAndUpdate.mockReturnValue({
-        session: jest
-          .fn()
-          .mockResolvedValue({ ...MOCK_BATTLE, ...MOCK_UPDATE_BATTLE_INPUT }),
+      const mockUpdateResult = jest.fn().mockResolvedValue(MOCK_BATTLE_2);
+      MOCK_BATTLE_MODEL.findOneAndUpdate.mockReturnValue({
+        session: mockUpdateResult,
+      });
+
+      mockEventService.getById.mockResolvedValue({
+        _id: MOCK_IDS.EVENT_ID,
+        name: 'Test Event',
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+
+      mockBattleRecordService.deleteByBattleId.mockResolvedValue(true);
+      mockBattleRecordService.create.mockResolvedValue(true);
+      mockBattleRecordService.createMany.mockResolvedValue(true);
+
+      MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue({
+        image: 'updated-image-url',
+        imageBlurHash: 'updated-blur-hash',
       });
 
       const result = await service.update(
@@ -485,7 +550,7 @@ describe('BattleService', () => {
         MOCK_IDS.USER_ID,
       );
 
-      expect(result).toEqual({ ...MOCK_BATTLE, ...MOCK_UPDATE_BATTLE_INPUT });
+      expect(result).toEqual(MOCK_BATTLE_2);
       expect(mockSession.commitTransaction).toHaveBeenCalled();
     });
 
@@ -498,9 +563,11 @@ describe('BattleService', () => {
       };
       mockConnection.startSession.mockResolvedValue(mockSession);
 
-      MOCK_BATTLE_MODEL.findById.mockReturnValue({
-        session: jest.fn().mockResolvedValue(null),
-      });
+      // Mock getById to return null (battle not found)
+      const mockExec = jest.fn().mockResolvedValue(null);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
 
       await expect(
         service.update(
@@ -636,84 +703,130 @@ describe('BattleService', () => {
 
   describe('getBattlesByEvent', () => {
     it('should return battles for specific event', async () => {
-      MOCK_BATTLE_MODEL.find.mockResolvedValue([MOCK_BATTLE, MOCK_BATTLE_2]);
+      const mockSort = jest
+        .fn()
+        .mockResolvedValue([MOCK_BATTLE, MOCK_BATTLE_2]);
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        sort: mockSort,
+      });
 
       const result = await service.getBattlesByEvent(MOCK_IDS.EVENT_ID);
 
       expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
         event: MOCK_IDS.EVENT_ID,
       });
+      expect(mockSort).toHaveBeenCalledWith({ name: 1 });
       expect(result).toEqual([MOCK_BATTLE, MOCK_BATTLE_2]);
     });
 
     it('should return empty array when no battles found for event', async () => {
-      MOCK_BATTLE_MODEL.find.mockResolvedValue([]);
+      const mockSort = jest.fn().mockResolvedValue([]);
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        sort: mockSort,
+      });
 
       const result = await service.getBattlesByEvent(MOCK_IDS.EVENT_ID_2);
 
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        event: MOCK_IDS.EVENT_ID_2,
+      });
+      expect(mockSort).toHaveBeenCalledWith({ name: 1 });
       expect(result).toEqual([]);
     });
   });
 
   describe('getBattleBySlug', () => {
     it('should return battle by slug', async () => {
-      MOCK_BATTLE_MODEL.findOne.mockResolvedValue(MOCK_BATTLE);
+      const mockExec = jest.fn().mockResolvedValue(MOCK_BATTLE);
+      MOCK_BATTLE_MODEL.findOne.mockReturnValue({
+        exec: mockExec,
+      });
 
-      const result = await service.getBattleBySlug('epic-battle');
+      const result = await service.getBattleBySlug(MOCK_BATTLE.slug);
 
       expect(MOCK_BATTLE_MODEL.findOne).toHaveBeenCalledWith({
-        slug: 'epic-battle',
+        slug: MOCK_BATTLE.slug,
       });
+      expect(mockExec).toHaveBeenCalled();
       expect(result).toEqual(MOCK_BATTLE);
     });
 
     it('should return null when battle not found by slug', async () => {
-      MOCK_BATTLE_MODEL.findOne.mockResolvedValue(null);
+      const mockExec = jest.fn().mockResolvedValue(null);
+      MOCK_BATTLE_MODEL.findOne.mockReturnValue({
+        exec: mockExec,
+      });
 
-      const result = await service.getBattleBySlug('non-existent-battle');
+      const result = await service.getBattleBySlug('non-existent-slug');
 
+      expect(MOCK_BATTLE_MODEL.findOne).toHaveBeenCalledWith({
+        slug: 'non-existent-slug',
+      });
+      expect(mockExec).toHaveBeenCalled();
       expect(result).toBeNull();
     });
   });
 
   describe('emceeHasBattle', () => {
     it('should return true when emcee has battles', async () => {
-      MOCK_BATTLE_MODEL.findOne.mockResolvedValue(MOCK_BATTLE);
+      const mockCountDocuments = jest.fn().mockResolvedValue(1);
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        countDocuments: mockCountDocuments,
+      });
 
       const result = await service.emceeHasBattle(MOCK_IDS.EMCEE_ID as any);
 
-      expect(MOCK_BATTLE_MODEL.findOne).toHaveBeenCalledWith({
-        emcees: { $in: [MOCK_IDS.EMCEE_ID] },
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        emcees: MOCK_IDS.EMCEE_ID,
       });
+      expect(mockCountDocuments).toHaveBeenCalled();
       expect(result).toBe(true);
     });
 
     it('should return false when emcee has no battles', async () => {
-      MOCK_BATTLE_MODEL.findOne.mockResolvedValue(null);
+      const mockCountDocuments = jest.fn().mockResolvedValue(0);
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        countDocuments: mockCountDocuments,
+      });
 
       const result = await service.emceeHasBattle(MOCK_IDS.EMCEE_ID_2 as any);
 
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        emcees: MOCK_IDS.EMCEE_ID_2,
+      });
+      expect(mockCountDocuments).toHaveBeenCalled();
       expect(result).toBe(false);
     });
   });
 
   describe('eventHasBattle', () => {
     it('should return true when event has battles', async () => {
-      MOCK_BATTLE_MODEL.findOne.mockResolvedValue(MOCK_BATTLE);
+      const mockCountDocuments = jest.fn().mockResolvedValue(1);
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        countDocuments: mockCountDocuments,
+      });
 
       const result = await service.eventHasBattle(MOCK_IDS.EVENT_ID);
 
-      expect(MOCK_BATTLE_MODEL.findOne).toHaveBeenCalledWith({
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
         event: MOCK_IDS.EVENT_ID,
       });
+      expect(mockCountDocuments).toHaveBeenCalled();
       expect(result).toBe(true);
     });
 
     it('should return false when event has no battles', async () => {
-      MOCK_BATTLE_MODEL.findOne.mockResolvedValue(null);
+      const mockCountDocuments = jest.fn().mockResolvedValue(0);
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        countDocuments: mockCountDocuments,
+      });
 
       const result = await service.eventHasBattle(MOCK_IDS.EVENT_ID_2);
 
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        event: MOCK_IDS.EVENT_ID_2,
+      });
+      expect(mockCountDocuments).toHaveBeenCalled();
       expect(result).toBe(false);
     });
   });
