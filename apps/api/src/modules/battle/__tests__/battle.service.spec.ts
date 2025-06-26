@@ -98,7 +98,7 @@ describe('BattleService', () => {
       );
     });
 
-    it('should throw ValidationError for invalid battle type emcee count', () => {
+    it("should throw ValidationError when 1v1 battle doesn't have exactly 2 emcees", () => {
       const input = {
         ...MOCK_CREATE_BATTLE_INPUT,
         type: BattleType.ONE_VS_ONE,
@@ -111,7 +111,7 @@ describe('BattleService', () => {
       );
     });
 
-    it('should throw ValidationError for invalid TWO_VS_TWO emcee count', () => {
+    it("should throw ValidationError when 2v2 battle doesn't have exactly 4 emcees", () => {
       const input = {
         ...MOCK_CREATE_BATTLE_INPUT,
         type: BattleType.TWO_VS_TWO,
@@ -124,7 +124,46 @@ describe('BattleService', () => {
       );
     });
 
-    it('should throw ValidationError for invalid winner count', () => {
+    it("should throw ValidationError when 3v3 battle doesn't have exactly 6 emcees", () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.THREE_VS_THREE,
+        emcees: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2, MOCK_IDS.EMCEE_ID_3],
+      };
+
+      expect(() => service['validateInput'](input)).toThrow(ValidationError);
+      expect(() => service['validateInput'](input)).toThrow(
+        '3 on 3 battle must have exactly 6 emcees',
+      );
+    });
+
+    it("should throw ValidationError when 5v5 battle doesn't have exactly 10 emcees", () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.FIVE_VS_FIVE,
+        emcees: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2, MOCK_IDS.EMCEE_ID_3],
+      };
+
+      expect(() => service['validateInput'](input)).toThrow(ValidationError);
+      expect(() => service['validateInput'](input)).toThrow(
+        '5 on 5 battle must have exactly 10 emcees',
+      );
+    });
+
+    it("should throw ValidationError when Royal Rumble doesn't have exactly 5 emcees", () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.ROYAL_RUMBLE,
+        emcees: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2, MOCK_IDS.EMCEE_ID_3],
+      };
+
+      expect(() => service['validateInput'](input)).toThrow(ValidationError);
+      expect(() => service['validateInput'](input)).toThrow(
+        'Royal Rumble must have exactly 5 emcees',
+      );
+    });
+
+    it("should throw ValidationError when 1v1 battle doesn't have exactly 1 winner", () => {
       const input = {
         ...MOCK_CREATE_BATTLE_INPUT,
         type: BattleType.ONE_VS_ONE,
@@ -134,6 +173,91 @@ describe('BattleService', () => {
       expect(() => service['validateInput'](input)).toThrow(ValidationError);
       expect(() => service['validateInput'](input)).toThrow(
         '1 on 1 battle must have exactly 1 winner',
+      );
+    });
+
+    it("should throw ValidationError when 2v2 battle doesn't have exactly 2 winners", () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.TWO_VS_TWO,
+        emcees: [
+          MOCK_IDS.EMCEE_ID,
+          MOCK_IDS.EMCEE_ID_2,
+          MOCK_IDS.EMCEE_ID_3,
+          'emcee_6',
+        ],
+        winners: [MOCK_IDS.EMCEE_ID],
+      };
+
+      expect(() => service['validateInput'](input)).toThrow(ValidationError);
+      expect(() => service['validateInput'](input)).toThrow(
+        '2 on 2 battle must have exactly 2 winners',
+      );
+    });
+
+    it("should throw ValidationError when 3v3 battle doesn't have exactly 3 winners", () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.THREE_VS_THREE,
+        emcees: [
+          MOCK_IDS.EMCEE_ID,
+          MOCK_IDS.EMCEE_ID_2,
+          MOCK_IDS.EMCEE_ID_3,
+          'emcee_6',
+          'emcee_7',
+          'emcee_8',
+        ],
+        winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
+      };
+
+      expect(() => service['validateInput'](input)).toThrow(ValidationError);
+      expect(() => service['validateInput'](input)).toThrow(
+        '3 on 3 battle must have exactly 3 winners',
+      );
+    });
+
+    it("should throw ValidationError when 5v5 battle doesn't have exactly 5 winners", () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.FIVE_VS_FIVE,
+        emcees: [
+          MOCK_IDS.EMCEE_ID,
+          MOCK_IDS.EMCEE_ID_2,
+          MOCK_IDS.EMCEE_ID_3,
+          'emcee_6',
+          'emcee_7',
+          'emcee_8',
+          'emcee_9',
+          'emcee_10',
+          'emcee_11',
+          'emcee_12',
+        ],
+        winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2, MOCK_IDS.EMCEE_ID_3],
+      };
+
+      expect(() => service['validateInput'](input)).toThrow(ValidationError);
+      expect(() => service['validateInput'](input)).toThrow(
+        '5 on 5 battle must have exactly 5 winners',
+      );
+    });
+
+    it("should throw ValidationError when Royal Rumble doesn't have exactly 1 winner", () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.ROYAL_RUMBLE,
+        emcees: [
+          MOCK_IDS.EMCEE_ID,
+          MOCK_IDS.EMCEE_ID_2,
+          MOCK_IDS.EMCEE_ID_3,
+          'emcee_6',
+          'emcee_7',
+        ],
+        winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
+      };
+
+      expect(() => service['validateInput'](input)).toThrow(ValidationError);
+      expect(() => service['validateInput'](input)).toThrow(
+        'Royal Rumble must have exactly 1 winner',
       );
     });
 
