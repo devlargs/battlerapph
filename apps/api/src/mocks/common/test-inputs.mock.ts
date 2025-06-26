@@ -199,3 +199,57 @@ export const MOCK_EVENT_UPDATE_WITH_IMAGE_SOURCE: UpdateEventInput = {
   imageSource: MOCK_IMAGE_URLS.EVENT_IMAGE_SOURCE_2,
   updatedBy: MOCK_IDS.USER_ID_2,
 };
+
+import {
+  CreateEmceeInput,
+  EmceeFilterInput,
+  UpdateEmceeInput,
+} from '../../modules/emcee/emcee.input';
+
+export const MOCK_CREATE_EMCEE_INPUT: CreateEmceeInput = {
+  accolades: ['Champion', 'MVP'],
+  alias: MOCK_NAMES.EMCEE_ALIAS,
+  image: MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
+  firstName: MOCK_NAMES.JOHN,
+  lastName: MOCK_NAMES.DOE,
+  longDescription: 'A legendary battle rapper with incredible skills',
+  otherAliases: ['The Legend', 'MC Master'],
+  shortDescription: 'Legendary battle rapper',
+  createdBy: MOCK_IDS.USER_ID,
+  imageSource: MOCK_IMAGE_URLS.EXAMPLE_SOURCE_IMAGE,
+};
+
+export const MOCK_UPDATE_EMCEE_INPUT: UpdateEmceeInput = {
+  accolades: ['Champion', 'MVP', 'Hall of Famer'],
+  alias: MOCK_NAMES.EMCEE_ALIAS_2,
+  image: MOCK_IMAGE_URLS.EXAMPLE_NEW_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.UPDATED_BLUR_HASH,
+  imageSource: MOCK_IMAGE_URLS.EXAMPLE_UPDATED_SOURCE_IMAGE,
+  firstName: MOCK_NAMES.JANE,
+  lastName: MOCK_NAMES.SMITH,
+  longDescription: 'An updated legendary battle rapper description',
+  otherAliases: ['The Legend', 'MC Master', 'Battle King'],
+  shortDescription: 'Updated legendary battle rapper',
+  updatedBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_EMCEE_FILTER_INPUT: EmceeFilterInput = {
+  page: 1,
+  limit: 10,
+  alias: { contains: 'Loonie' },
+  sortBy: 'alias',
+  sortOrder: 'asc',
+};
+
+export const MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE: CreateEmceeInput = {
+  ...MOCK_CREATE_EMCEE_INPUT,
+  imageSource: MOCK_IMAGE_URLS.EXAMPLE_SOURCE_IMAGE,
+  createdBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE: UpdateEmceeInput = {
+  ...MOCK_UPDATE_EMCEE_INPUT,
+  imageSource: MOCK_IMAGE_URLS.EXAMPLE_UPDATED_SOURCE_IMAGE,
+  updatedBy: MOCK_IDS.USER_ID,
+};

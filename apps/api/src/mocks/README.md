@@ -105,7 +105,7 @@ import {
 ##### `test-inputs.mock.ts`
 
 - **Purpose**: Input validation mock data
-- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`
+- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_EMCEE_INPUT`, `MOCK_UPDATE_EMCEE_INPUT`, `MOCK_EMCEE_FILTER_INPUT`, `MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE`
 - **Usage**: Input validation testing
 
 #### Service Mocks (`services/`)
@@ -122,6 +122,13 @@ import {
 - **Exports**: `MOCK_CREATOR_SERVICE`
 - **Methods**: `create`, `getById`, `delete`, `list`, `update`, `countDocuments`
 - **Usage**: Service layer testing in creator resolver tests
+
+##### `emcee.service.mock.ts`
+
+- **Purpose**: EmceeService mock
+- **Exports**: `MOCK_EMCEE_SERVICE`
+- **Methods**: `create`, `getById`, `delete`, `list`, `update`, `countDocuments`, `getBySlug`
+- **Usage**: Service layer testing in emcee resolver tests
 
 ##### `s3.service.mock.ts`
 
@@ -158,6 +165,12 @@ import {
 - **Exports**: `MOCK_CREATOR`, `MOCK_CREATOR_MODEL`
 - **Usage**: Database operations in creator service tests
 
+##### `emcee.model.mock.ts`
+
+- **Purpose**: Emcee model and Mongoose operations
+- **Exports**: `MOCK_EMCEE`, `MOCK_EMCEE_MODEL`
+- **Usage**: Database operations in emcee service tests
+
 ##### `user.model.mock.ts`
 
 - **Purpose**: User model and Mongoose operations
@@ -186,6 +199,9 @@ All mock variables use **MACRO_CASE** for consistency:
 - `MOCK_CREATOR` - Mock creator data
 - `MOCK_CREATOR_MODEL` - Mock creator model
 - `MOCK_CREATOR_SERVICE` - Mock creator service
+- `MOCK_EMCEE` - Mock emcee data
+- `MOCK_EMCEE_MODEL` - Mock emcee model
+- `MOCK_EMCEE_SERVICE` - Mock emcee service
 - `MOCK_S3_SERVICE` - Mock S3 service
 - `MOCK_CONFIG_SERVICE` - Mock config service
 - `MOCK_CONTEXT` - Mock GraphQL context

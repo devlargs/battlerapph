@@ -42,6 +42,8 @@ export const MOCK_IDS = {
   LEAGUE_ID_2: `${PREFIXES.league}_456`,
   EVENT_ID: `${PREFIXES.event}_123`,
   EVENT_ID_2: `${PREFIXES.event}_456`,
+  EMCEE_ID: `${PREFIXES.emcee}_123`,
+  EMCEE_ID_2: `${PREFIXES.emcee}_456`,
 } as const;
 
 export const MOCK_EMAILS = {
@@ -91,6 +93,8 @@ export const MOCK_NAMES = {
   LEAGUE_NAME: 'Test League',
   EVENT_NAME: 'Test Event',
   EVENT_NAME_2: 'Another Test Event',
+  EMCEE_ALIAS: 'Loonie',
+  EMCEE_ALIAS_2: 'Gloc-9',
 } as const;
 
 export const MOCK_ADDRESSES = {
@@ -111,6 +115,8 @@ export const MOCK_SLUGS = {
   LEAGUE_SLUG: 'test-league',
   EVENT_SLUG: 'test-event',
   EVENT_SLUG_2: 'another-test-event',
+  EMCEE_SLUG: 'loonie',
+  EMCEE_SLUG_2: 'gloc-9',
 } as const;
 
 export const MOCK_PASSWORDS = {
