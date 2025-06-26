@@ -1,4 +1,10 @@
 import { Schema as MongooseSchema } from 'mongoose';
+import { BattleType } from '../../modules/battle/battle.enum';
+import {
+  BattleFilterInput,
+  CreateBattleInput,
+  UpdateBattleInput,
+} from '../../modules/battle/battle.input';
 import {
   CreateEventInput,
   EventFilterInput,
@@ -252,4 +258,62 @@ export const MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE: UpdateEmceeInput = {
   ...MOCK_UPDATE_EMCEE_INPUT,
   imageSource: MOCK_IMAGE_URLS.EXAMPLE_UPDATED_SOURCE_IMAGE,
   updatedBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_CREATE_BATTLE_INPUT: CreateBattleInput = {
+  name: MOCK_NAMES.BATTLE_NAME,
+  type: BattleType.ONE_VS_ONE,
+  promo: false,
+  event: MOCK_IDS.EVENT_ID,
+  emcees: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
+  winners: [MOCK_IDS.EMCEE_ID],
+  youtubeVideoUrls: [
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://www.youtube.com/watch?v=oHg5SJYRHA0',
+  ],
+  hashtags: ['#battle', '#rap', '#hiphop'],
+  image: MOCK_IMAGE_URLS.BATTLE_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.BATTLE_BLUR_HASH,
+  createdBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_UPDATE_BATTLE_INPUT: UpdateBattleInput = {
+  name: MOCK_NAMES.BATTLE_NAME_2,
+  type: BattleType.TWO_VS_TWO,
+  promo: false,
+  event: MOCK_IDS.EVENT_ID_2,
+  emcees: [
+    MOCK_IDS.EMCEE_ID,
+    MOCK_IDS.EMCEE_ID_2,
+    MOCK_IDS.EMCEE_ID_3,
+    MOCK_IDS.EMCEE_ID_4,
+  ],
+  winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
+  youtubeVideoUrls: ['https://www.youtube.com/watch?v=abc123'],
+  hashtags: ['#battle2', '#rap', '#hiphop'],
+  image: MOCK_IMAGE_URLS.BATTLE_IMAGE_2,
+  imageBlurHash: MOCK_BLUR_HASHES.BATTLE_BLUR_HASH_2,
+  updatedBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_BATTLE_FILTER_INPUT: BattleFilterInput = {
+  page: 1,
+  limit: 10,
+  name: { contains: 'Battle' },
+  sortBy: 'name',
+  sortOrder: 'asc',
+};
+
+export const MOCK_CREATE_BATTLE_PROMO_INPUT: CreateBattleInput = {
+  name: 'Promo Battle',
+  type: BattleType.ONE_VS_ONE,
+  promo: true,
+  event: MOCK_IDS.EVENT_ID,
+  emcees: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
+  winners: [],
+  youtubeVideoUrls: ['https://www.youtube.com/watch?v=promo123'],
+  hashtags: ['#promo', '#battle'],
+  image: MOCK_IMAGE_URLS.BATTLE_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.BATTLE_BLUR_HASH,
+  createdBy: MOCK_IDS.USER_ID,
 };

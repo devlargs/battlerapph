@@ -105,7 +105,7 @@ import {
 ##### `test-inputs.mock.ts`
 
 - **Purpose**: Input validation mock data
-- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_EMCEE_INPUT`, `MOCK_UPDATE_EMCEE_INPUT`, `MOCK_EMCEE_FILTER_INPUT`, `MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE`
+- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_EMCEE_INPUT`, `MOCK_UPDATE_EMCEE_INPUT`, `MOCK_EMCEE_FILTER_INPUT`, `MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_BATTLE_INPUT`, `MOCK_UPDATE_BATTLE_INPUT`, `MOCK_BATTLE_FILTER_INPUT`, `MOCK_CREATE_BATTLE_PROMO_INPUT`
 - **Usage**: Input validation testing
 
 #### Service Mocks (`services/`)
@@ -150,6 +150,13 @@ import {
 - **Methods**: `create`, `getById`, `getBySlug`, `list`, `update`, `delete`, `countDocuments`
 - **Usage**: Service layer testing in location resolver tests
 
+##### `battle.service.mock.ts`
+
+- **Purpose**: BattleService mock
+- **Exports**: `MOCK_BATTLE_SERVICE`
+- **Methods**: `create`, `getById`, `delete`, `list`, `update`, `updateStatus`, `updateVerse`, `countDocuments`, `emceeHasBattle`, `eventHasBattle`, `getBattlesByEmcee`, `getBattlesByEvent`, `getBattleBySlug`
+- **Usage**: Service layer testing in battle resolver tests
+
 ##### `league.service.mock.ts`
 
 - **Purpose**: LeagueService mock
@@ -188,6 +195,12 @@ import {
 - **Purpose**: League model and Mongoose operations
 - **Exports**: `MOCK_LEAGUE`, `MOCK_LEAGUE_SELECT`, `MOCK_LEAGUE_MODEL`
 - **Usage**: Database operations in league service tests
+
+##### `battle.model.mock.ts`
+
+- **Purpose**: Battle model and Mongoose operations
+- **Exports**: `MOCK_BATTLE`, `MOCK_BATTLE_2`, `MOCK_BATTLE_PROMO`, `MOCK_BATTLE_MODEL`
+- **Usage**: Database operations in battle service tests
 
 ## Naming Convention
 

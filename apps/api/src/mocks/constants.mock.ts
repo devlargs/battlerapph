@@ -21,6 +21,8 @@ export const MOCK_IMAGE_URLS = {
   EVENT_IMAGE_2: `${MOCK_URLS.S3_BUCKET_BASE}/event-image-2.jpg`,
   EVENT_IMAGE_SOURCE: `${MOCK_URLS.EXAMPLE_BASE}/event-source.jpg`,
   EVENT_IMAGE_SOURCE_2: `${MOCK_URLS.EXAMPLE_BASE}/event-source-2.jpg`,
+  BATTLE_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/battle-image.jpg`,
+  BATTLE_IMAGE_2: `${MOCK_URLS.S3_BUCKET_BASE}/battle-image-2.jpg`,
 } as const;
 
 export const MOCK_BLUR_HASHES = {
@@ -29,6 +31,8 @@ export const MOCK_BLUR_HASHES = {
   LEAGUE_BLUR_HASH: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
   EVENT_BLUR_HASH: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
   EVENT_BLUR_HASH_2: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
+  BATTLE_BLUR_HASH: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
+  BATTLE_BLUR_HASH_2: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
 } as const;
 
 export const MOCK_IDS = {
@@ -42,8 +46,14 @@ export const MOCK_IDS = {
   LEAGUE_ID_2: `${PREFIXES.league}_456`,
   EVENT_ID: `${PREFIXES.event}_123`,
   EVENT_ID_2: `${PREFIXES.event}_456`,
+  EVENT_ID_3: `${PREFIXES.event}_789`,
   EMCEE_ID: `${PREFIXES.emcee}_123`,
   EMCEE_ID_2: `${PREFIXES.emcee}_456`,
+  EMCEE_ID_3: `${PREFIXES.emcee}_789`,
+  EMCEE_ID_4: `${PREFIXES.emcee}_101`,
+  BATTLE_ID: `${PREFIXES.battle}_123`,
+  BATTLE_ID_2: `${PREFIXES.battle}_456`,
+  BATTLE_ID_3: `${PREFIXES.battle}_789`,
 } as const;
 
 export const MOCK_EMAILS = {
@@ -95,6 +105,8 @@ export const MOCK_NAMES = {
   EVENT_NAME_2: 'Another Test Event',
   EMCEE_ALIAS: 'Loonie',
   EMCEE_ALIAS_2: 'Gloc-9',
+  BATTLE_NAME: 'Epic Battle',
+  BATTLE_NAME_2: 'Ultimate Battle',
 } as const;
 
 export const MOCK_ADDRESSES = {
@@ -117,6 +129,8 @@ export const MOCK_SLUGS = {
   EVENT_SLUG_2: 'another-test-event',
   EMCEE_SLUG: 'loonie',
   EMCEE_SLUG_2: 'gloc-9',
+  BATTLE_SLUG: 'epic-battle',
+  BATTLE_SLUG_2: 'ultimate-battle',
 } as const;
 
 export const MOCK_PASSWORDS = {

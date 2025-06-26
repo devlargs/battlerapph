@@ -5,6 +5,7 @@ export * from './common/context.mock';
 export * from './common/test-files.mock';
 export * from './common/test-inputs.mock';
 
+export * from './services/battle.service.mock';
 export * from './services/config.service.mock';
 export * from './services/creator.service.mock';
 export * from './services/emcee.service.mock';
@@ -14,6 +15,7 @@ export * from './services/location.service.mock';
 export * from './services/s3.service.mock';
 export * from './services/user.service.mock';
 
+export * from './models/battle.model.mock';
 export * from './models/creator.model.mock';
 export * from './models/emcee.model.mock';
 export * from './models/event.model.mock';
