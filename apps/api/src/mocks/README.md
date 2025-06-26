@@ -248,9 +248,8 @@ import {
 ##### `largs-utils` mock
 
 - **Purpose**: Mocks for the largs-utils library utilities
-- **Usage**: Used in the validators tests
-- **Features**:
-  - Mocks the `isValidHttpUrl` function for testing website URL validation
+- **Features**: Provides mock implementations of utilities like `generateSlug`
+- **Usage**: Used in utility tests like `createUniqueDocument` to transform strings into URL-friendly slugs
 
 ##### `blurhash` and `canvas` mocks
 
@@ -278,3 +277,20 @@ import {
   - Tests rejection of invalid domains/protocols
   - Tests rejection of malformed URLs
   - Mocks external utilities as needed (`isValidHttpUrl` from largs-utils)
+
+## Utility Tests
+
+### `createUniqueDocument.spec.ts`
+
+- **Purpose**: Tests the document creation utility that ensures uniqueness in MongoDB collections
+- **Coverage**:
+  - Document creation when no duplicates exist
+  - Error handling when duplicates are found
+  - Cleanup callback execution during errors
+- **Mocks Used**:
+  - `largs-utils` for slug generation
+  - Mongoose Model and Query types
+- **Key Features Tested**:
+  - Unique document creation with slug generation
+  - Proper error handling with ResourceCreationError
+  - Cleanup callback execution
