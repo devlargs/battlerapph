@@ -59,7 +59,7 @@ import {
 - **Exports**:
   - `MOCK_URLS` - Base URL constants
   - `MOCK_IMAGE_URLS` - Image URL constants
-  - `MOCK_BLUR_HASHES` - Blur hash constants
+  - `MOCK_BLUR_HASHES` - Blur hash constants (including `LEAGUE_BLUR_HASH`)
   - `MOCK_IDS` - ID constants with proper prefixes (usr, cre, loc, etc.)
   - `MOCK_EMAILS` - Email constants
   - `MOCK_PHONES` - Phone number constants
@@ -72,15 +72,24 @@ import {
   - `MOCK_SLUGS` - Slug constants
   - `MOCK_PASSWORDS` - Password constants
   - `MOCK_ROLES` - Role constants
-- **Usage**: Reusable constants across all mock files
+  - `MOCK_SOCIAL_URLS` - Social media URL constants (Facebook, Instagram, Twitter, Website)
+  - `MOCK_LEAGUE_IMAGES` - League-specific image URL constants
+  - `MOCK_DEV_STATS` - Dev stats data constants for testing
+  - `MOCK_COLLECTION_TYPES` - Collection type arrays for dev-stats testing
+- **Usage**: Reusable constants across all mock files to prevent hardcoded values
 
 #### Common Mocks (`common/`)
 
 ##### `bcrypt.mock.ts`
 
-- **Purpose**: Mock for bcrypt library
+- **Purpose**: Mock for bcrypt library with synchronized jest functions
 - **Exports**: `MOCK_BCRYPT`
-- **Usage**: Password hashing in user creation
+- **Features**:
+  - Handles both default and named exports properly
+  - Uses synchronized jest.fn() instances to ensure test expectations work correctly
+  - Provides `compare` and `hash` functions for password operations
+- **Usage**: Password hashing and comparison in authentication tests
+- **Recent Updates**: Fixed mock synchronization to resolve test failures where bcrypt.compare wasn't properly mocked
 
 ##### `context.mock.ts`
 
@@ -100,11 +109,43 @@ import {
 - **Exports**: `MOCK_UPLOAD_FILE`, `MOCK_IMAGE_URL`, `MOCK_S3_IMAGE_URL`, `MOCK_OLD_IMAGE_URL`, `MOCK_NEW_IMAGE_URL`, `MOCK_LOCATION_IMAGE_URL`
 - **Usage**: File upload testing
 
+##### `auth.mock.ts`
+
+- **Purpose**: Authentication-related mock data
+- **Exports**:
+  - `MOCK_LOGIN_USER_INPUT` - Valid login input with email and password
+  - `MOCK_AUTH_RESPONSE` - Mock authentication response with JWT token
+  - `MOCK_JWT_PAYLOAD` - Mock JWT payload structure
+  - `MOCK_INVALID_LOGIN_INPUT` - Invalid login credentials for error testing
+  - `MOCK_JWT_CONFIG` - JWT configuration constants (secret key, environment)
+- **Usage**: Authentication flow testing
+
 ##### `test-inputs.mock.ts`
 
 - **Purpose**: Input validation mock data
-- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`
+- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_EMCEE_INPUT`, `MOCK_UPDATE_EMCEE_INPUT`, `MOCK_EMCEE_FILTER_INPUT`, `MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_BATTLE_INPUT`, `MOCK_UPDATE_BATTLE_INPUT`, `MOCK_BATTLE_FILTER_INPUT`, `MOCK_CREATE_BATTLE_PROMO_INPUT`, `MOCK_CREATE_BATTLE_RECORD_INPUT`, `MOCK_CREATE_BATTLE_RECORD_INPUT_2`, `MOCK_CREATE_BATTLE_RECORD_INPUTS`, `MOCK_UPDATE_BATTLE_RECORD_INPUT`
 - **Usage**: Input validation testing
+
+##### `battle-record-stats.mock.ts`
+
+- **Purpose**: Battle record statistics mock data for testing
+- **Exports**:
+  - `MOCK_EMPTY_BATTLE_STATS` - Empty battle statistics (0 wins, 0 losses, etc.)
+  - `MOCK_EMPTY_TYPE_STATS` - Empty type statistics for all battle types
+  - `MOCK_WINNING_BATTLE_STATS` - Winning battle statistics (2 wins, 0 losses, 100% win rate)
+  - `MOCK_MIXED_BATTLE_STATS` - Mixed battle statistics (2 wins, 1 loss, 67% win rate)
+  - `MOCK_LOSING_BATTLE_STATS` - Losing battle statistics (0 wins, 1 loss, 0% win rate)
+  - `MOCK_ONE_VS_ONE_WINNING_STATS` - One vs one winning statistics
+  - `MOCK_TWO_VS_TWO_LOSING_STATS` - Two vs two losing statistics
+  - `MOCK_LEAGUE_STATS` - League statistics with mixed results
+  - `MOCK_LEAGUE_STATS_WINNING_ONLY` - League statistics with only wins
+  - `MOCK_EMCEE_STATS` - Complete emcee statistics (overall, byLeague, byType)
+  - `MOCK_EMCEE_LEAGUE_STATS` - Emcee league statistics (overall, byType)
+  - `MOCK_EMCEE_TYPE_STATS` - Emcee type statistics (overall, byLeague)
+  - `MOCK_EMPTY_EMCEE_STATS` - Empty emcee statistics
+  - `MOCK_EMPTY_EMCEE_LEAGUE_STATS` - Empty emcee league statistics
+  - `MOCK_EMPTY_EMCEE_TYPE_STATS` - Empty emcee type statistics
+- **Usage**: Battle record statistics testing, eliminating redundancy across test files
 
 #### Service Mocks (`services/`)
 
@@ -120,6 +161,13 @@ import {
 - **Exports**: `MOCK_CREATOR_SERVICE`
 - **Methods**: `create`, `getById`, `delete`, `list`, `update`, `countDocuments`
 - **Usage**: Service layer testing in creator resolver tests
+
+##### `emcee.service.mock.ts`
+
+- **Purpose**: EmceeService mock
+- **Exports**: `MOCK_EMCEE_SERVICE`
+- **Methods**: `create`, `getById`, `delete`, `list`, `update`, `countDocuments`, `getBySlug`
+- **Usage**: Service layer testing in emcee resolver tests
 
 ##### `s3.service.mock.ts`
 
@@ -141,127 +189,108 @@ import {
 - **Methods**: `create`, `getById`, `getBySlug`, `list`, `update`, `delete`, `countDocuments`
 - **Usage**: Service layer testing in location resolver tests
 
+##### `battle.service.mock.ts`
+
+- **Purpose**: BattleService mock
+- **Exports**: `MOCK_BATTLE_SERVICE`
+- **Methods**: `create`, `getById`, `delete`, `list`, `update`, `updateStatus`, `updateVerse`, `countDocuments`, `emceeHasBattle`, `eventHasBattle`, `getBattlesByEmcee`, `getBattlesByEvent`, `getBattleBySlug`
+- **Usage**: Service layer testing in battle resolver tests
+
+##### `dev-stats.service.mock.ts`
+
+- **Purpose**: DevStatsService mock
+- **Exports**: `MOCK_DEV_STATS_SERVICE`
+- **Methods**: `getDevStats`
+- **Usage**: Service layer testing in dev-stats resolver tests
+
+##### `auth.service.mock.ts`
+
+- **Purpose**: AuthService mock
+- **Exports**: `MOCK_AUTH_SERVICE`
+- **Methods**: `validateUser`, `login`
+- **Usage**: Authentication service testing in auth resolver tests
+
+##### `battle-record.service.mock.ts`
+
+- **Purpose**: BattleRecordService mock
+- **Exports**: `MOCK_BATTLE_RECORD_SERVICE`
+- **Methods**: `create`, `createMany`, `deleteByBattleId`, `emceeStats`, `emceeLeagueStats`, `emceeTypeStats`
+- **Usage**: Service layer testing in battle record resolver tests
+
 #### Model Mocks (`models/`)
 
 ##### `creator.model.mock.ts`
 
-- **Purpose**: Creator model and Mongoose operations
-- **Exports**: `MOCK_CREATOR`, `MOCK_CREATOR_MODEL`
-- **Usage**: Database operations in creator service tests
+- **Purpose**: Creator model and related mocks
+- **Exports**: `MOCK_CREATOR`, `MOCK_CREATOR_2`, `MOCK_CREATOR_MODEL`
+- **Usage**: Creator model testing
 
 ##### `user.model.mock.ts`
 
-- **Purpose**: User model and Mongoose operations
-- **Exports**: `MOCK_USER`, `MOCK_USER_MODEL`
-- **Usage**: Database operations in user service tests
+- **Purpose**: User model and related mocks
+- **Exports**: `MOCK_USER`, `MOCK_USER_2`, `MOCK_USER_MODEL`
+- **Usage**: User model testing
 
 ##### `location.model.mock.ts`
 
-- **Purpose**: Location model and Mongoose operations
-- **Exports**: `MOCK_LOCATION`, `MOCK_LOCATION_MODEL`
-- **Usage**: Database operations in location service tests
+- **Purpose**: Location model and related mocks
+- **Exports**: `MOCK_LOCATION`, `MOCK_LOCATION_2`, `MOCK_LOCATION_MODEL`
+- **Usage**: Location model testing
 
-## Naming Convention
+##### `battle-record.model.mock.ts`
 
-All mock variables use **MACRO_CASE** for consistency:
+- **Purpose**: BattleRecord model and related mocks
+- **Exports**: `MOCK_BATTLE_RECORD`, `MOCK_BATTLE_RECORD_2`, `MOCK_BATTLE_RECORD_3`, `MOCK_BATTLE_RECORD_MODEL`
+- **Usage**: Battle record model testing
 
-- `MOCK_USER` - Mock user data
-- `MOCK_USER_MODEL` - Mock user model
-- `MOCK_USER_SERVICE` - Mock user service
-- `MOCK_CREATOR` - Mock creator data
-- `MOCK_CREATOR_MODEL` - Mock creator model
-- `MOCK_CREATOR_SERVICE` - Mock creator service
-- `MOCK_S3_SERVICE` - Mock S3 service
-- `MOCK_CONFIG_SERVICE` - Mock config service
-- `MOCK_CONTEXT` - Mock GraphQL context
+#### External Libraries Mocks
 
-## Best Practices
+##### `largs-utils` mock
 
-1. **Organized Structure**: Mocks are organized by type (common, services, models)
-2. **Centralized Location**: All mocks reside in `/src/mocks` for consistency
-3. **MACRO_CASE Naming**: All variables use MACRO_CASE convention
-4. **Default Values**: Provide sensible default return values
-5. **Reset Mocks**: Always reset mocks in `beforeEach` hooks
-6. **Type Safety**: Use proper TypeScript types for all mocks
-7. **Documentation**: Keep this README updated when adding new mocks
-8. **Comprehensive Coverage**: Include all service methods in service mocks
-9. **DRY Principle**: Extract common data into reusable constants
-10. **Use Constants**: Import and use constants from `constants.mock.ts` instead of hardcoding values
-11. **Consistent Data**: Use the same constant values across related tests for consistency
-12. **Proper Prefixes**: Always use the correct prefixes from `PREFIXES` constant for IDs
+- **Purpose**: Mocks for the largs-utils library utilities
+- **Features**: Provides mock implementations of utilities like `generateSlug`
+- **Usage**: Used in utility tests like `createUniqueDocument` to transform strings into URL-friendly slugs
 
-## Using Constants
+##### `blurhash` and `canvas` mocks
 
-### Importing Constants
+- **Purpose**: Mocks for the blurhash and canvas libraries
+- **Usage**: Used in generateHashBlur utility tests
+- **Features**:
+  - Mocks `encode` and `decode` functions from blurhash
+  - Mocks `createCanvas` and `loadImage` functions from canvas
+  - Provides realistic return values for image processing operations
+  - Simulates canvas context operations for image manipulation
 
-```typescript
-import {
-  MOCK_IMAGE_URLS,
-  MOCK_EMAILS,
-  MOCK_IDS,
-  MOCK_NAMES,
-  MOCK_ADDRESSES,
-} from '../../mocks';
-```
+#### Tests Organized by Modules
 
-### Example Usage
+##### Validators Tests
 
-```typescript
-// Instead of hardcoding values
-const MOCK_USER = {
-  _id: 'user_123',
-  emailAddress: 'test@example.com',
-  image: 'https://example.com/image.jpg',
-};
+- **Purpose**: Test validation functions for URLs of popular websites
+- **Test Files**:
+  - `src/validators/__tests__/validateFacebookUrl.spec.ts` - Tests for Facebook URL validation
+  - `src/validators/__tests__/validateInstagramUrl.spec.ts` - Tests for Instagram URL validation
+  - `src/validators/__tests__/validateWebsiteUrl.spec.ts` - Tests for general website URL validation
+  - `src/validators/__tests__/validateXUrl.spec.ts` - Tests for X (Twitter) URL validation
+- **Testing Approach**:
+  - Tests valid URLs with different protocols (http/https)
+  - Tests URLs with different subdomains
+  - Tests rejection of invalid domains/protocols
+  - Tests rejection of malformed URLs
+  - Mocks external utilities as needed (`isValidHttpUrl` from largs-utils)
 
-// Use constants with proper prefixes
-const MOCK_USER = {
-  _id: MOCK_IDS.USER_ID, // Uses 'usr' prefix
-  emailAddress: MOCK_EMAILS.TEST_USER,
-  image: MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
-};
+## Utility Tests
 
-const MOCK_CREATOR = {
-  _id: MOCK_IDS.CREATOR_ID, // Uses 'cre' prefix
-  firstName: MOCK_NAMES.JOHN,
-  lastName: MOCK_NAMES.DOE,
-};
-```
+### `createUniqueDocument.spec.ts`
 
-### Benefits
-
-- **Consistency**: Same values used across all tests
-- **Maintainability**: Change values in one place
-- **Readability**: Clear, descriptive constant names
-- **Type Safety**: Constants are properly typed with `as const`
-
-## Adding New Mocks
-
-### For Constants
-
-1. Add new constant groups to `src/mocks/constants.mock.ts`
-2. Use MACRO_CASE naming for all constants
-3. Group related constants together
-4. Use `as const` for type safety
-5. Update this README with new constant groups
-
-### For Common Utilities
-
-1. Create file: `src/mocks/common/new-utility.mock.ts`
-2. Export the mock object/function using MACRO_CASE
-3. Add export to `src/mocks/index.ts`
-4. Update this README
-
-### For Services
-
-1. Create file: `src/mocks/services/new-service.mock.ts`
-2. Export the mock object/function with all service methods using MACRO_CASE
-3. Add export to `src/mocks/index.ts`
-4. Update this README
-
-### For Models
-
-1. Create file: `src/mocks/models/new-model.mock.ts`
-2. Export the mock object/function using MACRO_CASE
-3. Add export to `src/mocks/index.ts`
-4. Update this README
+- **Purpose**: Tests the document creation utility that ensures uniqueness in MongoDB collections
+- **Coverage**:
+  - Document creation when no duplicates exist
+  - Error handling when duplicates are found
+  - Cleanup callback execution during errors
+- **Mocks Used**:
+  - `largs-utils` for slug generation
+  - Mongoose Model and Query types
+- **Key Features Tested**:
+  - Unique document creation with slug generation
+  - Proper error handling with ResourceCreationError
+  - Cleanup callback execution
