@@ -84,6 +84,14 @@ describe('DevStatsService', () => {
 
     service = module.get<DevStatsService>(DevStatsService);
 
+    // Mock the logger to suppress console output
+    (service as any).logger = {
+      error: jest.fn(),
+      log: jest.fn(),
+      warn: jest.fn(),
+      debug: jest.fn(),
+    };
+
     jest.clearAllMocks();
   });
 
