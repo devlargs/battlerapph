@@ -252,6 +252,16 @@ import {
 - **Features**:
   - Mocks the `isValidHttpUrl` function for testing website URL validation
 
+##### `blurhash` and `canvas` mocks
+
+- **Purpose**: Mocks for the blurhash and canvas libraries
+- **Usage**: Used in generateHashBlur utility tests
+- **Features**:
+  - Mocks `encode` and `decode` functions from blurhash
+  - Mocks `createCanvas` and `loadImage` functions from canvas
+  - Provides realistic return values for image processing operations
+  - Simulates canvas context operations for image manipulation
+
 #### Tests Organized by Modules
 
 ##### Validators Tests

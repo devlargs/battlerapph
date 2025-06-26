@@ -98,7 +98,8 @@
       "!**/index.ts",
       "!**/*.enum.type.ts",
       "!**/*.input.ts",
-      "!**/*.type.ts"
+      "!**/*.type.ts",
+      "!**/*.types.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
