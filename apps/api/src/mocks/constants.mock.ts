@@ -127,7 +127,7 @@ export const MOCK_PASSWORDS = {
 export const MOCK_ROLES = {
   USER: 'user',
   ADMIN: 'admin',
-  SUPER_ADMIN: 'super_admin',
+  SUPER_ADMIN: 'superadmin',
 } as const;
 
 export const MOCK_SOCIAL_URLS = {
