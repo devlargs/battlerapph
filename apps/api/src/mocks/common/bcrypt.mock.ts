@@ -1,11 +1,17 @@
+const mockCompare = jest.fn().mockResolvedValue(true);
+const mockHash = jest.fn().mockResolvedValue('hashedPassword');
+
 jest.mock('bcrypt', () => ({
   __esModule: true,
   default: {
-    hash: jest.fn().mockResolvedValue('hashedPassword'),
+    compare: mockCompare,
+    hash: mockHash,
   },
+  compare: mockCompare,
+  hash: mockHash,
 }));
 
 export const MOCK_BCRYPT = {
-  hash: jest.fn().mockResolvedValue('hashedPassword'),
-  compare: jest.fn().mockResolvedValue(true),
+  hash: mockHash,
+  compare: mockCompare,
 };

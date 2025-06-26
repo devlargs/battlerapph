@@ -82,9 +82,14 @@ import {
 
 ##### `bcrypt.mock.ts`
 
-- **Purpose**: Mock for bcrypt library
+- **Purpose**: Mock for bcrypt library with synchronized jest functions
 - **Exports**: `MOCK_BCRYPT`
-- **Usage**: Password hashing in user creation
+- **Features**:
+  - Handles both default and named exports properly
+  - Uses synchronized jest.fn() instances to ensure test expectations work correctly
+  - Provides `compare` and `hash` functions for password operations
+- **Usage**: Password hashing and comparison in authentication tests
+- **Recent Updates**: Fixed mock synchronization to resolve test failures where bcrypt.compare wasn't properly mocked
 
 ##### `context.mock.ts`
 
