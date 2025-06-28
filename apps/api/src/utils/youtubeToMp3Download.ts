@@ -3,7 +3,10 @@ import ffmpegPath from 'ffmpeg-static';
 import ffmpeg from 'fluent-ffmpeg';
 import path from 'path';
 
-ffmpeg.setFfmpegPath(ffmpegPath);
+// Only set ffmpeg path if ffmpeg is available and not in test environment
+if (ffmpeg && ffmpegPath && process.env.NODE_ENV !== 'test') {
+  ffmpeg.setFfmpegPath(ffmpegPath);
+}
 
 export async function youtubeToMp3Download(
   youtubeUrl: string,
@@ -11,6 +14,12 @@ export async function youtubeToMp3Download(
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     try {
+      // Check if ffmpeg is available
+      if (!ffmpeg || process.env.NODE_ENV === 'test') {
+        reject(new Error('FFmpeg is not available in this environment'));
+        return;
+      }
+
       const audioStream = ytdl(youtubeUrl, {
         quality: 'highestaudio',
         filter: 'audioonly',

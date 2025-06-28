@@ -21,10 +21,12 @@ src/mocks/
 │   ├── s3.service.mock.ts      # S3Service mocks
 │   ├── user.service.mock.ts    # UserService mocks
 │   └── location.service.mock.ts # LocationService mocks
-└── models/                     # Data model mocks
-    ├── creator.model.mock.ts   # Creator model and related mocks
-    ├── user.model.mock.ts      # User model and related mocks
-    └── location.model.mock.ts  # Location model and related mocks
+├── models/                     # Data model mocks
+│   ├── creator.model.mock.ts   # Creator model and related mocks
+│   ├── user.model.mock.ts      # User model and related mocks
+│   └── location.model.mock.ts  # Location model and related mocks
+└── utils/                      # Utility function mocks
+    └── youtubeToMp3Download.mock.ts # YouTube to MP3 download utility mock
 ```
 
 ## Usage
@@ -294,3 +296,12 @@ import {
   - Unique document creation with slug generation
   - Proper error handling with ResourceCreationError
   - Cleanup callback execution
+
+#### Utility Mocks (`utils/`)
+
+##### `youtubeToMp3Download.mock.ts`
+
+- **Purpose**: Mock for YouTube to MP3 download utility function
+- **Exports**: `youtubeToMp3Download` - Jest mock function that resolves to a mock audio file path
+- **Usage**: Testing functions that use the YouTube to MP3 download functionality without actually downloading files
+- **Features**: Returns a consistent mock path `/mock/audio/path.mp3` for predictable test behavior

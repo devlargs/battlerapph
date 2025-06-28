@@ -28,3 +28,5 @@ export * from './models/event.model.mock';
 export * from './models/league.model.mock';
 export * from './models/location.model.mock';
 export * from './models/user.model.mock';
+
+export * from './utils/youtubeToMp3Download.mock';
