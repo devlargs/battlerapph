@@ -2,16 +2,19 @@ import dayjs from 'dayjs';
 import { useEffect, useMemo } from 'react';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
+import { notifications } from '@mantine/notifications';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
   GetVersesQuery,
+  useGenerateBattleVerseMutation,
   useGetVersesQuery,
   useUpdateBattleStatusMutation,
   VerseStatus,
 } from '@/graphql/generated/types';
 import { useVerse, VerseSortBy } from '@/store/useVerse';
+import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 
 type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][number]['node']>;
@@ -20,6 +23,8 @@ export function VersesTable() {
   const setOpenModal = useVerse((e) => e.setOpenModal);
   const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
   const { mutateAsync } = useUpdateBattleStatusMutation();
+  const { mutateAsync: generateVerse, isPending: isGeneratingVerse } =
+    useGenerateBattleVerseMutation();
   const queryKey = useGetVersesQuery.getKey();
 
   const searchText = useVerse((e) => e.searchValue);
@@ -81,6 +86,23 @@ export function VersesTable() {
     });
   };
 
+  const handleGenerateVerse = async (id: string) => {
+    generateVerse(
+      { id },
+      {
+        onError: (error) => handleGraphQLError(error),
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey });
+          notifications.show({
+            title: 'Success',
+            message: 'Verse generated successfully',
+            color: 'green',
+          });
+        },
+      }
+    );
+  };
+
   const columns: Column<VerseNode>[] = [
     {
       title: 'Battle',
@@ -132,7 +154,12 @@ export function VersesTable() {
         return (
           <Flex gap="md">
             {row.status !== VerseStatus.Published && (
-              <Button size="compact-xs" color="yellow" onClick={() => handleUpdate(row)}>
+              <Button
+                size="compact-xs"
+                color="yellow"
+                onClick={() => handleUpdate(row)}
+                disabled={isGeneratingVerse}
+              >
                 Update
               </Button>
             )}
@@ -141,10 +168,23 @@ export function VersesTable() {
                 size="compact-xs"
                 color={isPublished ? 'blue' : 'green'}
                 onClick={() => handlePublish(isPublished, row._id)}
+                disabled={isGeneratingVerse}
               >
                 {isPublished ? 'Unpublish' : 'Publish'}
               </Button>
             ) : null}
+            {row.status === VerseStatus.Empty &&
+              import.meta.env.VITE_ALLOW_VERSE_GENERATION === 'true' && (
+                <Button
+                  size="compact-xs"
+                  color="grape"
+                  onClick={() => handleGenerateVerse(row._id)}
+                  loading={isGeneratingVerse}
+                  disabled={isGeneratingVerse}
+                >
+                  Generate
+                </Button>
+              )}
           </Flex>
         );
       },

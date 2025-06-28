@@ -105,6 +105,16 @@ export type CreateBattleInput = {
   youtubeVideoUrls: Array<Scalars['String']['input']>;
 };
 
+export type CreateCreatorInput = {
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  firstName: Scalars['String']['input'];
+  image?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  lastName: Scalars['String']['input'];
+  title: Array<Scalars['String']['input']>;
+};
+
 export type CreateEmceeInput = {
   accolades?: Array<Scalars['String']['input']>;
   alias: Scalars['String']['input'];
@@ -166,6 +176,32 @@ export type CreateUserInput = {
   password: Scalars['String']['input'];
   role?: Scalars['String']['input'];
   username?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Creator = {
+  __typename?: 'Creator';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
+  description?: Maybe<Scalars['String']['output']>;
+  firstName: Scalars['String']['output'];
+  image?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
+  lastName: Scalars['String']['output'];
+  title: Array<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
+};
+
+export type CreatorConnection = {
+  __typename?: 'CreatorConnection';
+  edges: Array<CreatorEdge>;
+  pageInfo: PageInfo;
+};
+
+export type CreatorEdge = {
+  __typename?: 'CreatorEdge';
+  node: Creator;
 };
 
 export type DevStats = {
@@ -339,6 +375,7 @@ export type LeagueSelect = {
   __typename?: 'LeagueSelect';
   _id: Scalars['String']['output'];
   name: Scalars['String']['output'];
+  slug: Scalars['String']['output'];
 };
 
 export type LeagueStats = {
@@ -404,21 +441,25 @@ export type LoginUserInput = {
 export type Mutation = {
   __typename?: 'Mutation';
   createBattle: Battle;
+  createCreator: Creator;
   createEmcee: Emcee;
   createEvent: Event;
   createLeague: League;
   createLocation: Location;
   createUser: User;
   deleteBattle: Scalars['Boolean']['output'];
+  deleteCreator: Scalars['Boolean']['output'];
   deleteEmcee: Scalars['Boolean']['output'];
   deleteEvent: Scalars['Boolean']['output'];
   deleteLeague: Scalars['Boolean']['output'];
   deleteLocation: Scalars['Boolean']['output'];
   deleteUser: Scalars['Boolean']['output'];
+  generateVerse: Scalars['Boolean']['output'];
   loginUser: AuthResponse;
   updateBattle: Battle;
   updateBattleStatus: Scalars['Boolean']['output'];
   updateBattleVerse: Scalars['Boolean']['output'];
+  updateCreator: Creator;
   updateEmcee: Emcee;
   updateEvent: Event;
   updateLeague: League;
@@ -428,6 +469,10 @@ export type Mutation = {
 
 export type MutationCreateBattleArgs = {
   input: CreateBattleInput;
+};
+
+export type MutationCreateCreatorArgs = {
+  input: CreateCreatorInput;
 };
 
 export type MutationCreateEmceeArgs = {
@@ -454,6 +499,10 @@ export type MutationDeleteBattleArgs = {
   id: Scalars['String']['input'];
 };
 
+export type MutationDeleteCreatorArgs = {
+  id: Scalars['String']['input'];
+};
+
 export type MutationDeleteEmceeArgs = {
   id: Scalars['String']['input'];
 };
@@ -474,6 +523,10 @@ export type MutationDeleteUserArgs = {
   id: Scalars['String']['input'];
 };
 
+export type MutationGenerateVerseArgs = {
+  id: Scalars['String']['input'];
+};
+
 export type MutationLoginUserArgs = {
   input: LoginUserInput;
 };
@@ -491,6 +544,11 @@ export type MutationUpdateBattleStatusArgs = {
 export type MutationUpdateBattleVerseArgs = {
   id: Scalars['String']['input'];
   verse: Scalars['String']['input'];
+};
+
+export type MutationUpdateCreatorArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateCreatorInput;
 };
 
 export type MutationUpdateEmceeArgs = {
@@ -540,6 +598,8 @@ export type Query = {
   __typename?: 'Query';
   battle: Battle;
   battles: BattleConnection;
+  creator: Creator;
+  creators: CreatorConnection;
   devStats: DevStats;
   emcee: Emcee;
   emceeLeagueStats: EmceeLeagueStats;
@@ -554,6 +614,8 @@ export type Query = {
   getEmceeBattles: Array<Battle>;
   getEmceeBySlug: Emcee;
   getEventBattles: Array<Battle>;
+  getEventByLeague: EventConnection;
+  getEventByLocation: Array<Event>;
   getEventBySlug: Event;
   getLeagueBySlug: League;
   league: League;
@@ -573,6 +635,14 @@ export type QueryBattleArgs = {
 
 export type QueryBattlesArgs = {
   filters?: InputMaybe<BattleFilterInput>;
+};
+
+export type QueryCreatorArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryCreatorsArgs = {
+  filters?: InputMaybe<FilterInput>;
 };
 
 export type QueryDevStatsArgs = {
@@ -623,6 +693,15 @@ export type QueryGetEmceeBySlugArgs = {
 
 export type QueryGetEventBattlesArgs = {
   eventId: Scalars['String']['input'];
+};
+
+export type QueryGetEventByLeagueArgs = {
+  filters?: InputMaybe<EventFilterInput>;
+  leagueId: Scalars['String']['input'];
+};
+
+export type QueryGetEventByLocationArgs = {
+  locationId: Scalars['String']['input'];
 };
 
 export type QueryGetEventBySlugArgs = {
@@ -697,6 +776,16 @@ export type UpdateBattleInput = {
   updatedBy?: InputMaybe<Scalars['String']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
   youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
+};
+
+export type UpdateCreatorInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  title?: InputMaybe<Array<Scalars['String']['input']>>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateEmceeInput = {
@@ -842,6 +931,12 @@ export type UpdateBattleVerseMutationVariables = Exact<{
 }>;
 
 export type UpdateBattleVerseMutation = { __typename?: 'Mutation'; updateBattleVerse: boolean };
+
+export type GenerateBattleVerseMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GenerateBattleVerseMutation = { __typename?: 'Mutation'; generateVerse: boolean };
 
 export type CreateEmceeMutationVariables = Exact<{
   input: CreateEmceeInput;
@@ -1425,6 +1520,38 @@ export const useUpdateBattleVerseMutation = <TError = unknown, TContext = unknow
 };
 
 useUpdateBattleVerseMutation.getKey = () => ['updateBattleVerse'];
+
+export const GenerateBattleVerseDocument = `
+    mutation generateBattleVerse($id: String!) {
+  generateVerse(id: $id)
+}
+    `;
+
+export const useGenerateBattleVerseMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    GenerateBattleVerseMutation,
+    TError,
+    GenerateBattleVerseMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<
+    GenerateBattleVerseMutation,
+    TError,
+    GenerateBattleVerseMutationVariables,
+    TContext
+  >({
+    mutationKey: ['generateBattleVerse'],
+    mutationFn: (variables?: GenerateBattleVerseMutationVariables) =>
+      fetchGraphQL<GenerateBattleVerseMutation, GenerateBattleVerseMutationVariables>(
+        GenerateBattleVerseDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useGenerateBattleVerseMutation.getKey = () => ['generateBattleVerse'];
 
 export const CreateEmceeDocument = `
     mutation createEmcee($input: CreateEmceeInput!) {

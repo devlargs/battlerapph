@@ -21,3 +21,7 @@ mutation updateBattleStatus($id: String!, $status: VerseStatus!) {
 mutation updateBattleVerse($id: String!, $verse: String!) {
   updateBattleVerse(id: $id, verse: $verse)
 }
+
+mutation generateBattleVerse($id: String!) {
+  generateVerse(id: $id)
+}
