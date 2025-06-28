@@ -10,14 +10,19 @@ import {
   FileOperationError,
   ForbiddenError,
   ResourceCreationError,
+  ResourceNotFoundError,
   ResourceUpdateError,
   ValidationError,
 } from 'src/types/errors';
 
+import axios from 'axios';
+import FormData from 'form-data';
+import * as fs from 'fs';
 import { getYoutubeThumbnail } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { youtubeToMp3Download } from 'src/utils/youtubeToMp3Download';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { EventService } from '../event/event.service';
@@ -507,5 +512,56 @@ export class BattleService implements IBattleServiceHelpers {
     } else {
       return false;
     }
+  }
+
+  async generateVerse(id: string, role: string, updatedBy: string) {
+    if (role !== 'superadmin') {
+      throw new ForbiddenError(
+        'You do not have permission to generate a verse',
+      );
+    }
+
+    const existing = await this.getById(id, ['status', 'youtubeVideoUrls']);
+
+    if (existing.status !== VerseStatus.EMPTY) {
+      throw new ValidationError('Battle is not empty');
+    }
+
+    if (!existing) {
+      throw new ResourceNotFoundError('Battle not found');
+    }
+
+    if (existing.youtubeVideoUrls.length > 1) {
+      throw new ValidationError(
+        'Battle has more than 1 video. Generate only works on a single URL',
+      );
+    }
+
+    const [url] = existing.youtubeVideoUrls;
+    const audioPath = await youtubeToMp3Download(url, 'ai-generated-verse.mp3');
+
+    const form = new FormData();
+    form.append('file', fs.createReadStream(audioPath));
+    form.append('language', 'tl');
+
+    const response = await axios.post(
+      'https://api.lemonfox.ai/v1/audio/transcriptions',
+      form,
+      {
+        headers: {
+          ...form.getHeaders(),
+          Authorization: `Bearer ${process.env.WHISPER_API_TOKEN}`,
+        },
+        maxBodyLength: Infinity,
+      },
+    );
+
+    if (!response.data.text) {
+      return false;
+    }
+
+    await this.updateVerse(id, response.data.text, updatedBy);
+
+    return true;
   }
 }

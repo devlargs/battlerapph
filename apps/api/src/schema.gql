@@ -409,6 +409,7 @@ type Mutation {
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
+  generateVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!

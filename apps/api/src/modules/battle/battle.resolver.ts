@@ -93,6 +93,19 @@ export class BattleResolver {
     return this.battleService.updateVerse(id, verse, ctx.req.user.id);
   }
 
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Boolean)
+  generateVerse(
+    @Args('id', { type: () => String }) id: string,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.battleService.generateVerse(
+      id,
+      ctx.req.user.role,
+      ctx.req.user.id,
+    );
+  }
+
   @ResolveField(() => User)
   async createdBy(@Parent() battle: BattleDocument) {
     await battle.populate({ path: 'createdBy', model: User.name });
