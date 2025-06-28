@@ -560,8 +560,8 @@ export class BattleService implements IBattleServiceHelpers {
       return false;
     }
 
-    await this.updateVerse(id, response.data.text, updatedBy);
-
-    return true;
+    const verse = response.data.text.replace(/\./g, '');
+    const updated = await this.updateVerse(id, verse, updatedBy);
+    return updated;
   }
 }
