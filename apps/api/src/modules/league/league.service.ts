@@ -12,11 +12,7 @@ import {
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
-import {
-  validateInstagramUrl,
-  validateWebsiteUrl,
-  validateXUrl,
-} from 'src/validators';
+import { validateWebsiteUrl } from 'src/validators';
 import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
 import {
@@ -40,8 +36,6 @@ export class LeagueService implements ILeagueServiceHelpers {
   async create(input: CreateLeagueInput) {
     let uploadResult: UploadResult | null;
 
-    input.instagram && validateInstagramUrl(input.instagram);
-    input.twitter && validateXUrl(input.twitter);
     input.website && validateWebsiteUrl(input.website);
 
     if (input.imageSource) {
@@ -123,8 +117,6 @@ export class LeagueService implements ILeagueServiceHelpers {
       throw new ResourceNotFoundError('League not found');
     }
 
-    input.instagram && validateInstagramUrl(input.instagram);
-    input.twitter && validateXUrl(input.twitter);
     input.website && validateWebsiteUrl(input.website);
 
     const updatedData =

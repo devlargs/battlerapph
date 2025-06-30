@@ -2,16 +2,13 @@ import { Field, InputType, Int } from '@nestjs/graphql';
 import { IsOptional } from 'class-validator';
 import { StringFilterInput } from 'src/types';
 import { IsFacebookUrl } from 'src/validators/isFacebookUrl.validator';
+import { IsInstagramUrl } from 'src/validators/isInstagramUrl.validator';
+import { IsXUrl } from 'src/validators/isXUrl.validator';
 
 @InputType()
 export class CreateLeagueInput {
   @Field(() => String)
   name: string;
-
-  @IsOptional()
-  @IsFacebookUrl()
-  @Field(() => String, { nullable: true })
-  facebook: string;
 
   @Field(() => String, { nullable: true })
   image: string;
@@ -22,9 +19,18 @@ export class CreateLeagueInput {
   @Field(() => String, { nullable: true })
   imageSource: string;
 
+  @IsOptional()
+  @IsFacebookUrl()
+  @Field(() => String, { nullable: true })
+  facebook: string;
+
+  @IsOptional()
+  @IsInstagramUrl()
   @Field(() => String, { nullable: true })
   instagram: string;
 
+  @IsOptional()
+  @IsXUrl()
   @Field(() => String, { nullable: true })
   twitter: string;
 
@@ -40,11 +46,6 @@ export class UpdateLeagueInput {
   @Field(() => String, { nullable: true })
   name: string;
 
-  @IsOptional()
-  @IsFacebookUrl()
-  @Field(() => String, { nullable: true })
-  facebook?: string;
-
   @Field(() => String, { nullable: true })
   image?: string;
 
@@ -54,9 +55,18 @@ export class UpdateLeagueInput {
   @Field(() => String, { nullable: true })
   imageSource?: string;
 
+  @IsOptional()
+  @IsFacebookUrl()
+  @Field(() => String, { nullable: true })
+  facebook?: string;
+
+  @IsOptional()
+  @IsInstagramUrl()
   @Field(() => String, { nullable: true })
   instagram?: string;
 
+  @IsOptional()
+  @IsXUrl()
   @Field(() => String, { nullable: true })
   twitter?: string;
 
