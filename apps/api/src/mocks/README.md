@@ -265,20 +265,6 @@ import {
 
 #### Tests Organized by Modules
 
-##### Validators Tests
-
-- **Purpose**: Test validation functions for URLs of popular websites
-- **Test Files**:
-  - `src/validators/__tests__/validateInstagramUrl.spec.ts` - Tests for Instagram URL validation
-  - `src/validators/__tests__/validateWebsiteUrl.spec.ts` - Tests for general website URL validation
-  - `src/validators/__tests__/validateXUrl.spec.ts` - Tests for X (Twitter) URL validation
-- **Testing Approach**:
-  - Tests valid URLs with different protocols (http/https)
-  - Tests URLs with different subdomains
-  - Tests rejection of invalid domains/protocols
-  - Tests rejection of malformed URLs
-  - Mocks external utilities as needed (`isValidHttpUrl` from largs-utils)
-
 ## Utility Tests
 
 ### `createUniqueDocument.spec.ts`
