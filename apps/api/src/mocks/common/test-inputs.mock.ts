@@ -226,6 +226,11 @@ export const MOCK_CREATE_EMCEE_INPUT: CreateEmceeInput = {
   longDescription: 'A legendary battle rapper with incredible skills',
   otherAliases: ['The Legend', 'MC Master'],
   shortDescription: 'Legendary battle rapper',
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_EMCEE,
+  instagram: MOCK_SOCIAL_URLS.INSTAGRAM_EMCEE,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_EMCEE,
+  youtube: MOCK_SOCIAL_URLS.YOUTUBE_EMCEE,
+  spotify: MOCK_SOCIAL_URLS.SPOTIFY_EMCEE,
   createdBy: MOCK_IDS.USER_ID,
   imageSource: MOCK_IMAGE_URLS.EXAMPLE_SOURCE_IMAGE,
 };
@@ -241,6 +246,11 @@ export const MOCK_UPDATE_EMCEE_INPUT: UpdateEmceeInput = {
   longDescription: 'An updated legendary battle rapper description',
   otherAliases: ['The Legend', 'MC Master', 'Battle King'],
   shortDescription: 'Updated legendary battle rapper',
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_EMCEE_UPDATED,
+  instagram: MOCK_SOCIAL_URLS.INSTAGRAM_EMCEE_UPDATED,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_EMCEE_UPDATED,
+  youtube: MOCK_SOCIAL_URLS.YOUTUBE_EMCEE_UPDATED,
+  spotify: MOCK_SOCIAL_URLS.SPOTIFY_EMCEE_UPDATED,
   updatedBy: MOCK_IDS.USER_ID,
 };
 
