@@ -5,6 +5,7 @@ import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
 import { Reppin } from '../reppin/reppin.model';
+import { Technique } from '../technique/technique.model';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -55,6 +56,10 @@ export class Emcee extends BaseSchema {
   @Field(() => [Reppin], { nullable: true })
   @Prop({ type: [{ type: String, ref: 'Reppin' }] })
   reppin: Reppin[];
+
+  @Field(() => [Technique], { nullable: true })
+  @Prop({ type: [{ type: String, ref: 'Technique' }] })
+  techniques?: Technique[];
 
   @Field(() => String, { nullable: true })
   @Prop()

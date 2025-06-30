@@ -17,6 +17,7 @@ import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
 import { ReppinModule } from './modules/reppin/reppin.module';
 import { S3Module } from './modules/s3/s3.module';
+import { TechniqueModule } from './modules/technique/technique.module';
 import { UserModule } from './modules/user/user.module';
 
 @Module({
@@ -46,6 +47,7 @@ import { UserModule } from './modules/user/user.module';
     LocationModule,
     ReppinModule,
     S3Module,
+    TechniqueModule,
     UserModule,
     BattleRecordModule,
   ],
