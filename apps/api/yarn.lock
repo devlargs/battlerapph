@@ -5889,10 +5889,10 @@ kleur@^3.0.3:
   resolved "https://registry.npmjs.org/kleur/-/kleur-3.0.3.tgz"
   integrity sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==
 
-largs-utils@^0.14.0:
-  version "0.14.0"
-  resolved "https://registry.yarnpkg.com/largs-utils/-/largs-utils-0.14.0.tgz#24f87ed046a89cf6ec5f3f5c92367e51d474c11b"
-  integrity sha512-Ljl2jAXyVElZzkgs8+zq3IXKZaRKD3EkRKBfLm25ntcqtd6ukGwHumRTqUt6zyIqGU4LTETEUo6oXEZ0s9J4mA==
+largs-utils@^0.15.0:
+  version "0.15.0"
+  resolved "https://registry.yarnpkg.com/largs-utils/-/largs-utils-0.15.0.tgz#6e4d5179d793bf85ad58f42812d7a042073b8f0f"
+  integrity sha512-X0pDUpw1msbNmwEsIykWAw0PJ6VTLlQDKJ8fLfdJeOCssRKIfxvaGUfRrlraFj8Io+m4yo4L82k3zYl9vwTM6g==
   dependencies:
     uuid "^11.1.0"
 

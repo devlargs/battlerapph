@@ -1,9 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { IsOptional, IsUrl } from 'class-validator';
 import { StringFilterInput } from 'src/types';
-import { IsFacebookUrl } from 'src/validators/isFacebookUrl.validator';
-import { IsInstagramUrl } from 'src/validators/isInstagramUrl.validator';
-import { IsXUrl } from 'src/validators/isXUrl.validator';
+import { IsValidSocialLink } from 'src/validators/isValidSocialLink.validator';
 
 @InputType()
 export class CreateLeagueInput {
@@ -20,17 +18,17 @@ export class CreateLeagueInput {
   imageSource: string;
 
   @IsOptional()
-  @IsFacebookUrl()
+  @IsValidSocialLink('facebook')
   @Field(() => String, { nullable: true })
   facebook: string;
 
   @IsOptional()
-  @IsInstagramUrl()
+  @IsValidSocialLink('instagram')
   @Field(() => String, { nullable: true })
   instagram: string;
 
   @IsOptional()
-  @IsXUrl()
+  @IsValidSocialLink('twitter')
   @Field(() => String, { nullable: true })
   twitter: string;
 
@@ -58,17 +56,17 @@ export class UpdateLeagueInput {
   imageSource?: string;
 
   @IsOptional()
-  @IsFacebookUrl()
+  @IsValidSocialLink('facebook')
   @Field(() => String, { nullable: true })
   facebook?: string;
 
   @IsOptional()
-  @IsInstagramUrl()
+  @IsValidSocialLink('instagram')
   @Field(() => String, { nullable: true })
   instagram?: string;
 
   @IsOptional()
-  @IsXUrl()
+  @IsValidSocialLink('twitter')
   @Field(() => String, { nullable: true })
   twitter?: string;
 
