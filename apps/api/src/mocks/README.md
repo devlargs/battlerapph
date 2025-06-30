@@ -250,8 +250,10 @@ import {
 ##### `largs-utils` mock
 
 - **Purpose**: Mocks for the largs-utils library utilities
-- **Features**: Provides mock implementations of utilities like `generateSlug`
-- **Usage**: Used in utility tests like `createUniqueDocument` to transform strings into URL-friendly slugs
+- **Features**: Provides mock implementations of utilities like `generateSlug` and `isValidSocialLink`
+- **Usage**:
+  - Used in utility tests like `createUniqueDocument` to transform strings into URL-friendly slugs
+  - Used in validator tests like `isValidSocialLink.validator.spec.ts` to mock social link validation
 
 ##### `blurhash` and `canvas` mocks
 
