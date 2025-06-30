@@ -1,11 +1,15 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
+import { IsOptional } from 'class-validator';
 import { StringFilterInput } from 'src/types';
+import { IsFacebookUrl } from 'src/validators/isFacebookUrl.validator';
 
 @InputType()
 export class CreateLeagueInput {
   @Field(() => String)
   name: string;
 
+  @IsOptional()
+  @IsFacebookUrl()
   @Field(() => String, { nullable: true })
   facebook: string;
 
@@ -36,6 +40,8 @@ export class UpdateLeagueInput {
   @Field(() => String, { nullable: true })
   name: string;
 
+  @IsOptional()
+  @IsFacebookUrl()
   @Field(() => String, { nullable: true })
   facebook?: string;
 

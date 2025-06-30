@@ -2,14 +2,12 @@ import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
-import { isFacebookUrl } from 'largs-utils';
 import {
   ForbiddenError,
   ResourceDeletionError,
   ResourceInUseError,
   ResourceNotFoundError,
   ResourceUpdateError,
-  ValidationError,
 } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
@@ -42,9 +40,6 @@ export class LeagueService implements ILeagueServiceHelpers {
   async create(input: CreateLeagueInput) {
     let uploadResult: UploadResult | null;
 
-    if (input.facebook && !isFacebookUrl(input.facebook)) {
-      throw new ValidationError('Invalid Facebook URL');
-    }
     input.instagram && validateInstagramUrl(input.instagram);
     input.twitter && validateXUrl(input.twitter);
     input.website && validateWebsiteUrl(input.website);
@@ -126,10 +121,6 @@ export class LeagueService implements ILeagueServiceHelpers {
 
     if (!league) {
       throw new ResourceNotFoundError('League not found');
-    }
-
-    if (input.facebook && !isFacebookUrl(input.facebook)) {
-      throw new ValidationError('Invalid Facebook URL');
     }
 
     input.instagram && validateInstagramUrl(input.instagram);
