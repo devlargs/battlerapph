@@ -12,12 +12,6 @@ import {
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
-import {
-  validateFacebookUrl,
-  validateInstagramUrl,
-  validateWebsiteUrl,
-  validateXUrl,
-} from 'src/validators';
 import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
 import {
@@ -40,11 +34,6 @@ export class LeagueService implements ILeagueServiceHelpers {
 
   async create(input: CreateLeagueInput) {
     let uploadResult: UploadResult | null;
-
-    input.facebook && validateFacebookUrl(input.facebook);
-    input.instagram && validateInstagramUrl(input.instagram);
-    input.twitter && validateXUrl(input.twitter);
-    input.website && validateWebsiteUrl(input.website);
 
     if (input.imageSource) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
@@ -124,11 +113,6 @@ export class LeagueService implements ILeagueServiceHelpers {
     if (!league) {
       throw new ResourceNotFoundError('League not found');
     }
-
-    input.facebook && validateFacebookUrl(input.facebook);
-    input.instagram && validateInstagramUrl(input.instagram);
-    input.twitter && validateXUrl(input.twitter);
-    input.website && validateWebsiteUrl(input.website);
 
     const updatedData =
       await this.s3Service.transformUpdateInput<UpdateLeagueInput>(

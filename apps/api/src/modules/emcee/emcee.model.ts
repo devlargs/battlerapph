@@ -59,6 +59,26 @@ export class Emcee extends BaseSchema {
   @Prop()
   shortDescription: string;
 
+  @Field(() => String, { nullable: true })
+  @Prop()
+  facebook: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  instagram: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  twitter: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  youtube: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  spotify: string;
+
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 

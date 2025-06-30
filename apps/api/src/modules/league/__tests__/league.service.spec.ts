@@ -127,18 +127,6 @@ describe('LeagueService', () => {
         'https://test-bucket.s3.amazonaws.com/test-image.jpg',
       );
     });
-
-    it('should validate social media URLs', async () => {
-      const inputWithInvalidUrls = {
-        ...MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE,
-        facebook: 'invalid-url',
-        instagram: 'invalid-url',
-        twitter: 'invalid-url',
-        website: 'invalid-url',
-      };
-
-      await expect(service.create(inputWithInvalidUrls)).rejects.toThrow();
-    });
   });
 
   describe('getById', () => {
@@ -328,25 +316,6 @@ describe('LeagueService', () => {
       await expect(
         service.update(MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE, 'league_123'),
       ).rejects.toThrow(ResourceNotFoundError);
-    });
-
-    it('should validate social media URLs during update', async () => {
-      const mockExec = jest.fn().mockResolvedValue(MOCK_LEAGUE);
-      MOCK_LEAGUE_MODEL.findById.mockImplementation(() => ({
-        select: () => ({ exec: mockExec }),
-      }));
-
-      const inputWithInvalidUrls = {
-        ...MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE,
-        facebook: 'invalid-url',
-        instagram: 'invalid-url',
-        twitter: 'invalid-url',
-        website: 'invalid-url',
-      };
-
-      await expect(
-        service.update(inputWithInvalidUrls, 'league_123'),
-      ).rejects.toThrow();
     });
 
     it('should handle update error and cleanup uploaded image', async () => {

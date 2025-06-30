@@ -250,8 +250,10 @@ import {
 ##### `largs-utils` mock
 
 - **Purpose**: Mocks for the largs-utils library utilities
-- **Features**: Provides mock implementations of utilities like `generateSlug`
-- **Usage**: Used in utility tests like `createUniqueDocument` to transform strings into URL-friendly slugs
+- **Features**: Provides mock implementations of utilities like `generateSlug` and `isValidSocialLink`
+- **Usage**:
+  - Used in utility tests like `createUniqueDocument` to transform strings into URL-friendly slugs
+  - Used in validator tests like `isValidSocialLink.validator.spec.ts` to mock social link validation
 
 ##### `blurhash` and `canvas` mocks
 
@@ -264,21 +266,6 @@ import {
   - Simulates canvas context operations for image manipulation
 
 #### Tests Organized by Modules
-
-##### Validators Tests
-
-- **Purpose**: Test validation functions for URLs of popular websites
-- **Test Files**:
-  - `src/validators/__tests__/validateFacebookUrl.spec.ts` - Tests for Facebook URL validation
-  - `src/validators/__tests__/validateInstagramUrl.spec.ts` - Tests for Instagram URL validation
-  - `src/validators/__tests__/validateWebsiteUrl.spec.ts` - Tests for general website URL validation
-  - `src/validators/__tests__/validateXUrl.spec.ts` - Tests for X (Twitter) URL validation
-- **Testing Approach**:
-  - Tests valid URLs with different protocols (http/https)
-  - Tests URLs with different subdomains
-  - Tests rejection of invalid domains/protocols
-  - Tests rejection of malformed URLs
-  - Mocks external utilities as needed (`isValidHttpUrl` from largs-utils)
 
 ## Utility Tests
 
