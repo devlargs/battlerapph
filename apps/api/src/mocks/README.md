@@ -269,7 +269,6 @@ import {
 
 - **Purpose**: Test validation functions for URLs of popular websites
 - **Test Files**:
-  - `src/validators/__tests__/validateFacebookUrl.spec.ts` - Tests for Facebook URL validation
   - `src/validators/__tests__/validateInstagramUrl.spec.ts` - Tests for Instagram URL validation
   - `src/validators/__tests__/validateWebsiteUrl.spec.ts` - Tests for general website URL validation
   - `src/validators/__tests__/validateXUrl.spec.ts` - Tests for X (Twitter) URL validation

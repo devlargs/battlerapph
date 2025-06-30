@@ -5889,10 +5889,10 @@ kleur@^3.0.3:
   resolved "https://registry.npmjs.org/kleur/-/kleur-3.0.3.tgz"
   integrity sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==
 
-largs-utils@^0.12.0:
-  version "0.12.0"
-  resolved "https://registry.npmjs.org/largs-utils/-/largs-utils-0.12.0.tgz"
-  integrity sha512-0h9sTG7lynQuKRrqLVyvXGJIibi2z6Ln8+DwjqTNwIbl2ajFQcb+GTrBkXUqUfsMyOAg5uABgzEHxwaFMEpjig==
+largs-utils@^0.13.0:
+  version "0.13.0"
+  resolved "https://registry.yarnpkg.com/largs-utils/-/largs-utils-0.13.0.tgz#8b37165f768fabe2652c366fcc9febaaa195d370"
+  integrity sha512-EQ7JyAEmPV8xKwhvXBf0Ob00AmdtfDK0myOLqMXXpfqqOsxaDSnq06EolyIZJpBgAa+wmcudgEVp0umQJERr2g==
   dependencies:
     uuid "^11.1.0"
 
@@ -8163,6 +8163,7 @@ word-wrap@^1.2.5:
   integrity sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==
 
 "wrap-ansi-cjs@npm:wrap-ansi@^7.0.0", wrap-ansi@^7.0.0:
+  name wrap-ansi-cjs
   version "7.0.0"
   resolved "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz"
   integrity sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==
