@@ -93,14 +93,19 @@ input CreateEmceeInput {
   accolades: [String!]! = []
   alias: String!
   createdBy: String
+  facebook: String
   firstName: String
   image: String
   imageBlurHash: String
   imageSource: String
+  instagram: String
   lastName: String
   longDescription: String
   otherAliases: [String!]! = []
   shortDescription: String
+  spotify: String
+  twitter: String
+  youtube: String
 }
 
 input CreateEventInput {
@@ -197,20 +202,25 @@ type Emcee {
   alias: String!
   createdAt: DateTime!
   createdBy: User!
+  facebook: String
   firstName: String
   image: String
   imageBlurHash: String
   imageSource: String
+  instagram: String
   lastName: String
   longDescription: String
   losses: Int!
   otherAliases: [String!]
   shortDescription: String
   slug: String
+  spotify: String
+  twitter: String
   updatedAt: DateTime!
   updatedBy: User
   winRate: Int!
   wins: Int!
+  youtube: String
 }
 
 type EmceeConnection {
@@ -409,6 +419,7 @@ type Mutation {
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
+  generateVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
@@ -520,15 +531,20 @@ input UpdateCreatorInput {
 input UpdateEmceeInput {
   accolades: [String!]! = []
   alias: String
+  facebook: String
   firstName: String
   image: String
   imageBlurHash: String
   imageSource: String
+  instagram: String
   lastName: String
   longDescription: String
   otherAliases: [String!]
   shortDescription: String
+  spotify: String
+  twitter: String
   updatedBy: String
+  youtube: String
 }
 
 input UpdateEventInput {

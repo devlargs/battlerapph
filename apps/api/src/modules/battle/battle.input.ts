@@ -91,3 +91,9 @@ export class BattleFilterInput {
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';
 }
+
+@InputType()
+export class GenerateVerseInput {
+  @Field(() => String)
+  battleId: string;
+}

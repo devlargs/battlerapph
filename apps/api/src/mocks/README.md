@@ -21,10 +21,12 @@ src/mocks/
 │   ├── s3.service.mock.ts      # S3Service mocks
 │   ├── user.service.mock.ts    # UserService mocks
 │   └── location.service.mock.ts # LocationService mocks
-└── models/                     # Data model mocks
-    ├── creator.model.mock.ts   # Creator model and related mocks
-    ├── user.model.mock.ts      # User model and related mocks
-    └── location.model.mock.ts  # Location model and related mocks
+├── models/                     # Data model mocks
+│   ├── creator.model.mock.ts   # Creator model and related mocks
+│   ├── user.model.mock.ts      # User model and related mocks
+│   └── location.model.mock.ts  # Location model and related mocks
+└── utils/                      # Utility function mocks
+    └── youtubeToMp3Download.mock.ts # YouTube to MP3 download utility mock
 ```
 
 ## Usage
@@ -248,8 +250,10 @@ import {
 ##### `largs-utils` mock
 
 - **Purpose**: Mocks for the largs-utils library utilities
-- **Features**: Provides mock implementations of utilities like `generateSlug`
-- **Usage**: Used in utility tests like `createUniqueDocument` to transform strings into URL-friendly slugs
+- **Features**: Provides mock implementations of utilities like `generateSlug` and `isValidSocialLink`
+- **Usage**:
+  - Used in utility tests like `createUniqueDocument` to transform strings into URL-friendly slugs
+  - Used in validator tests like `isValidSocialLink.validator.spec.ts` to mock social link validation
 
 ##### `blurhash` and `canvas` mocks
 
@@ -262,21 +266,6 @@ import {
   - Simulates canvas context operations for image manipulation
 
 #### Tests Organized by Modules
-
-##### Validators Tests
-
-- **Purpose**: Test validation functions for URLs of popular websites
-- **Test Files**:
-  - `src/validators/__tests__/validateFacebookUrl.spec.ts` - Tests for Facebook URL validation
-  - `src/validators/__tests__/validateInstagramUrl.spec.ts` - Tests for Instagram URL validation
-  - `src/validators/__tests__/validateWebsiteUrl.spec.ts` - Tests for general website URL validation
-  - `src/validators/__tests__/validateXUrl.spec.ts` - Tests for X (Twitter) URL validation
-- **Testing Approach**:
-  - Tests valid URLs with different protocols (http/https)
-  - Tests URLs with different subdomains
-  - Tests rejection of invalid domains/protocols
-  - Tests rejection of malformed URLs
-  - Mocks external utilities as needed (`isValidHttpUrl` from largs-utils)
 
 ## Utility Tests
 
@@ -294,3 +283,12 @@ import {
   - Unique document creation with slug generation
   - Proper error handling with ResourceCreationError
   - Cleanup callback execution
+
+#### Utility Mocks (`utils/`)
+
+##### `youtubeToMp3Download.mock.ts`
+
+- **Purpose**: Mock for YouTube to MP3 download utility function
+- **Exports**: `youtubeToMp3Download` - Jest mock function that resolves to a mock audio file path
+- **Usage**: Testing functions that use the YouTube to MP3 download functionality without actually downloading files
+- **Features**: Returns a consistent mock path `/mock/audio/path.mp3` for predictable test behavior

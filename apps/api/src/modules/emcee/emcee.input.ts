@@ -1,5 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
+import { IsOptional } from 'class-validator';
 import { StringFilterInput } from 'src/types';
+import { IsValidSocialLink } from 'src/validators/isValidSocialLink.validator';
 
 @InputType()
 export class CreateEmceeInput {
@@ -29,6 +31,31 @@ export class CreateEmceeInput {
 
   @Field(() => String, { nullable: true })
   shortDescription?: string;
+
+  @IsOptional()
+  @IsValidSocialLink('facebook')
+  @Field(() => String, { nullable: true })
+  facebook: string;
+
+  @IsOptional()
+  @IsValidSocialLink('instagram')
+  @Field(() => String, { nullable: true })
+  instagram: string;
+
+  @IsOptional()
+  @IsValidSocialLink('twitter')
+  @Field(() => String, { nullable: true })
+  twitter: string;
+
+  @IsOptional()
+  @IsValidSocialLink('youtube')
+  @Field(() => String, { nullable: true })
+  youtube: string;
+
+  @IsOptional()
+  @IsValidSocialLink('spotify')
+  @Field(() => String, { nullable: true })
+  spotify: string;
 
   @Field(() => String, { nullable: true })
   createdBy?: string;
@@ -68,6 +95,31 @@ export class UpdateEmceeInput {
 
   @Field(() => String, { nullable: true })
   shortDescription: string;
+
+  @IsOptional()
+  @IsValidSocialLink('facebook')
+  @Field(() => String, { nullable: true })
+  facebook?: string;
+
+  @IsOptional()
+  @IsValidSocialLink('instagram')
+  @Field(() => String, { nullable: true })
+  instagram?: string;
+
+  @IsOptional()
+  @IsValidSocialLink('twitter')
+  @Field(() => String, { nullable: true })
+  twitter?: string;
+
+  @IsOptional()
+  @IsValidSocialLink('youtube')
+  @Field(() => String, { nullable: true })
+  youtube?: string;
+
+  @IsOptional()
+  @IsValidSocialLink('spotify')
+  @Field(() => String, { nullable: true })
+  spotify?: string;
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
