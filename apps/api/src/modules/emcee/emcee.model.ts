@@ -4,6 +4,7 @@ import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
+import { Reppin } from '../reppin/reppin.model';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -51,9 +52,9 @@ export class Emcee extends BaseSchema {
   @Prop()
   otherAliases: string[];
 
-  // TODO - Create a new collection for rep groups
-  // @Field(() => [String])
-  // reppin?: [string];
+  @Field(() => [Reppin], { nullable: true })
+  @Prop({ type: [{ type: String, ref: 'Reppin' }] })
+  reppin: Reppin[];
 
   @Field(() => String, { nullable: true })
   @Prop()

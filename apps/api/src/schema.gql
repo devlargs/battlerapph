@@ -102,6 +102,7 @@ input CreateEmceeInput {
   lastName: String
   longDescription: String
   otherAliases: [String!]! = []
+  reppin: [String!]
   shortDescription: String
   spotify: String
   twitter: String
@@ -220,6 +221,7 @@ type Emcee {
   longDescription: String
   losses: Int!
   otherAliases: [String!]
+  reppin: [Reppin!]
   shortDescription: String
   slug: String
   spotify: String
@@ -584,6 +586,7 @@ input UpdateEmceeInput {
   lastName: String
   longDescription: String
   otherAliases: [String!]
+  reppin: [String!]
   shortDescription: String
   spotify: String
   twitter: String
