@@ -8,6 +8,7 @@ export type FolderType =
   | 'user'
   | 'battle'
   | 'league'
+  | 'reppin'
   | 'test';
 
 export const VALID_FOLDERS: FolderType[] = [
@@ -17,6 +18,7 @@ export const VALID_FOLDERS: FolderType[] = [
   'user',
   'battle',
   'league',
+  'reppin',
   'test',
 ];
 
@@ -30,6 +32,7 @@ const SIZE_CONSTRAINTS: Record<
   event: { maxWidth: 1920, maxHeight: 1080 },
   battle: { maxWidth: 1920, maxHeight: 1080 },
   league: { maxWidth: 1920, maxHeight: 1080 },
+  reppin: { maxWidth: 800, maxHeight: 800 },
   test: { maxWidth: 1920, maxHeight: 1080 },
 };
 

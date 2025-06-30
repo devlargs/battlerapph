@@ -360,3 +360,19 @@ export const MOCK_UPDATE_BATTLE_RECORD_INPUT: UpdateBattleRecordInput = {
   battleType: BattleType.TWO_VS_TWO,
   winner: true,
 };
+
+export const MOCK_CREATE_REPPIN_INPUT = {
+  name: 'FlipTop',
+  image: MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
+  imageSource: MOCK_IMAGE_URLS.EXAMPLE_SOURCE_IMAGE,
+  createdBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_UPDATE_REPPIN_INPUT = {
+  name: 'FlipTop Updated',
+  image: MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
+  imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
+  imageSource: MOCK_IMAGE_URLS.EXAMPLE_SOURCE_IMAGE,
+  updatedBy: MOCK_IDS.USER_ID,
+};

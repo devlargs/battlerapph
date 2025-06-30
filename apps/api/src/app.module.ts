@@ -15,6 +15,7 @@ import { EventModule } from './modules/event/event.module';
 import { FileUploadModule } from './modules/file-upload/file-upload.module';
 import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
+import { ReppinModule } from './modules/reppin/reppin.module';
 import { S3Module } from './modules/s3/s3.module';
 import { UserModule } from './modules/user/user.module';
 
@@ -43,6 +44,7 @@ import { UserModule } from './modules/user/user.module';
     FileUploadModule,
     LeagueModule,
     LocationModule,
+    ReppinModule,
     S3Module,
     UserModule,
     BattleRecordModule,

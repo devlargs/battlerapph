@@ -144,6 +144,14 @@ input CreateLocationInput {
   province: String!
 }
 
+input CreateReppinInput {
+  createdBy: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String!
+}
+
 input CreateUserInput {
   confirmPassword: String!
   createdBy: String
@@ -411,6 +419,7 @@ type Mutation {
   createEvent(input: CreateEventInput!): Event!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
+  createReppin(input: CreateReppinInput!): Reppin!
   createUser(input: CreateUserInput!): User!
   deleteBattle(id: String!): Boolean!
   deleteCreator(id: String!): Boolean!
@@ -418,6 +427,7 @@ type Mutation {
   deleteEvent(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
+  deleteReppin(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
   generateVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
@@ -429,6 +439,7 @@ type Mutation {
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
+  updateReppin(id: String!, input: UpdateReppinInput!): Reppin!
   updateUser(id: String!, input: UpdateUserInput!): User!
 }
 
@@ -471,6 +482,7 @@ type Query {
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
   getLeagueBySlug(slug: String!): League!
+  getReppinBySlug(slug: String!): Reppin!
   league(_id: String!): League!
   leagues(filters: LeagueFilterInput): LeagueConnection!
   location(_id: String!): Location!
@@ -478,6 +490,8 @@ type Query {
   locations(filters: LocationFilterInput): LocationConnection!
   provinces: [Province!]!
   regions: [Region!]!
+  reppin(_id: String!): Reppin!
+  reppins(filters: ReppinFilterInput): ReppinConnection!
   user(_id: String!): User!
   users(filters: FilterInput): UserConnection!
 }
@@ -486,6 +500,36 @@ type Region {
   id: String!
   label: String!
   name: String!
+}
+
+type Reppin {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type ReppinConnection {
+  edges: [ReppinEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ReppinEdge {
+  node: Reppin!
+}
+
+input ReppinFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
 }
 
 input StringFilterInput {
@@ -580,6 +624,14 @@ input UpdateLocationInput {
   phone: String
   province: String
   region: String
+  updatedBy: String
+}
+
+input UpdateReppinInput {
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String
   updatedBy: String
 }
 
