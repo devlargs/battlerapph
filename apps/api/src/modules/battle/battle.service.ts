@@ -523,12 +523,12 @@ export class BattleService implements IBattleServiceHelpers {
 
     const existing = await this.getById(id, ['status', 'youtubeVideoUrls']);
 
-    if (existing.status !== VerseStatus.EMPTY) {
-      throw new ValidationError('Battle is not empty');
-    }
-
     if (!existing) {
       throw new ResourceNotFoundError('Battle not found');
+    }
+
+    if (existing.status !== VerseStatus.EMPTY) {
+      throw new ValidationError('Battle is not empty');
     }
 
     if (existing.youtubeVideoUrls.length > 1) {
