@@ -376,3 +376,13 @@ export const MOCK_UPDATE_REPPIN_INPUT = {
   imageSource: MOCK_IMAGE_URLS.EXAMPLE_SOURCE_IMAGE,
   updatedBy: MOCK_IDS.USER_ID,
 };
+
+export const MOCK_CREATE_TECHNIQUE_INPUT = {
+  name: MOCK_NAMES.TECHNIQUE_NAME,
+  createdBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_UPDATE_TECHNIQUE_INPUT = {
+  name: MOCK_NAMES.TECHNIQUE_NAME_2,
+  updatedBy: MOCK_IDS.USER_ID_2,
+};

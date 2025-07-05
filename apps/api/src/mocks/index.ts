@@ -18,6 +18,7 @@ export * from './services/event.service.mock';
 export * from './services/league.service.mock';
 export * from './services/location.service.mock';
 export * from './services/s3.service.mock';
+export * from './services/technique.service.mock';
 export * from './services/user.service.mock';
 
 export * from './models/battle-record.model.mock';
@@ -28,6 +29,7 @@ export * from './models/event.model.mock';
 export * from './models/league.model.mock';
 export * from './models/location.model.mock';
 export * from './models/reppin.model.mock';
+export * from './models/technique.model.mock';
 export * from './models/user.model.mock';
 
 export * from './utils/youtubeToMp3Download.mock';
