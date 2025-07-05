@@ -6,5 +6,7 @@ export const PREFIXES = {
   event: 'evt',
   league: 'leg',
   location: 'loc',
+  reppin: 'rpn',
+  technique: 'tch',
   user: 'usr',
 };

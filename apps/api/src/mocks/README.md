@@ -125,7 +125,7 @@ import {
 ##### `test-inputs.mock.ts`
 
 - **Purpose**: Input validation mock data
-- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_EMCEE_INPUT`, `MOCK_UPDATE_EMCEE_INPUT`, `MOCK_EMCEE_FILTER_INPUT`, `MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_BATTLE_INPUT`, `MOCK_UPDATE_BATTLE_INPUT`, `MOCK_BATTLE_FILTER_INPUT`, `MOCK_CREATE_BATTLE_PROMO_INPUT`, `MOCK_CREATE_BATTLE_RECORD_INPUT`, `MOCK_CREATE_BATTLE_RECORD_INPUT_2`, `MOCK_CREATE_BATTLE_RECORD_INPUTS`, `MOCK_UPDATE_BATTLE_RECORD_INPUT`
+- **Exports**: `MOCK_CREATE_USER_INPUT`, `MOCK_UPDATE_USER_INPUT`, `MOCK_CREATE_CREATOR_INPUT`, `MOCK_UPDATE_CREATOR_INPUT`, `MOCK_CREATE_LOCATION_INPUT`, `MOCK_UPDATE_LOCATION_INPUT`, `MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_LEAGUE_INPUT`, `MOCK_UPDATE_LEAGUE_INPUT`, `MOCK_LEAGUE_FILTER_INPUT`, `MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_LEAGUE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_EMCEE_INPUT`, `MOCK_UPDATE_EMCEE_INPUT`, `MOCK_EMCEE_FILTER_INPUT`, `MOCK_EMCEE_INPUT_WITH_IMAGE_SOURCE`, `MOCK_EMCEE_UPDATE_WITH_IMAGE_SOURCE`, `MOCK_CREATE_BATTLE_INPUT`, `MOCK_UPDATE_BATTLE_INPUT`, `MOCK_BATTLE_FILTER_INPUT`, `MOCK_CREATE_BATTLE_PROMO_INPUT`, `MOCK_CREATE_BATTLE_RECORD_INPUT`, `MOCK_CREATE_BATTLE_RECORD_INPUT_2`, `MOCK_CREATE_BATTLE_RECORD_INPUTS`, `MOCK_UPDATE_BATTLE_RECORD_INPUT`, `MOCK_CREATE_TECHNIQUE_INPUT`, `MOCK_UPDATE_TECHNIQUE_INPUT`
 - **Usage**: Input validation testing
 
 ##### `battle-record-stats.mock.ts`
@@ -198,6 +198,13 @@ import {
 - **Methods**: `create`, `getById`, `delete`, `list`, `update`, `updateStatus`, `updateVerse`, `countDocuments`, `emceeHasBattle`, `eventHasBattle`, `getBattlesByEmcee`, `getBattlesByEvent`, `getBattleBySlug`
 - **Usage**: Service layer testing in battle resolver tests
 
+##### `technique.service.mock.ts`
+
+- **Purpose**: TechniqueService mock
+- **Exports**: `MOCK_TECHNIQUE_SERVICE`
+- **Methods**: `create`, `getById`, `getBySlug`, `list`, `update`, `delete`, `countDocuments`
+- **Usage**: Service layer testing in technique resolver tests
+
 ##### `dev-stats.service.mock.ts`
 
 - **Purpose**: DevStatsService mock
@@ -238,6 +245,12 @@ import {
 - **Purpose**: Location model and related mocks
 - **Exports**: `MOCK_LOCATION`, `MOCK_LOCATION_2`, `MOCK_LOCATION_MODEL`
 - **Usage**: Location model testing
+
+##### `technique.model.mock.ts`
+
+- **Purpose**: Technique model and related mocks
+- **Exports**: `MOCK_TECHNIQUE`, `MOCK_TECHNIQUE_MODEL`
+- **Usage**: Technique model testing
 
 ##### `battle-record.model.mock.ts`
 

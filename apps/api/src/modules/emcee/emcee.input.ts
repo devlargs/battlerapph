@@ -29,6 +29,12 @@ export class CreateEmceeInput {
   @Field(() => [String], { defaultValue: [] })
   otherAliases: string[];
 
+  @Field(() => [String], { nullable: true })
+  reppin?: string[];
+
+  @Field(() => [String], { nullable: true })
+  techniques?: string[];
+
   @Field(() => String, { nullable: true })
   shortDescription?: string;
 
@@ -92,6 +98,12 @@ export class UpdateEmceeInput {
 
   @Field(() => [String], { nullable: true })
   otherAliases: string[];
+
+  @Field(() => [String], { nullable: true })
+  reppin?: string[];
+
+  @Field(() => [String], { nullable: true })
+  techniques?: string[];
 
   @Field(() => String, { nullable: true })
   shortDescription: string;

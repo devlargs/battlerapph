@@ -15,6 +15,7 @@ import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleRecordService } from '../battle-record/battle-record.service';
+import { Reppin } from '../reppin/reppin.model';
 import { User } from '../user/user.model';
 import {
   CreateEmceeInput,
@@ -94,6 +95,12 @@ export class EmceeResolver {
   async updatedBy(@Parent() emcee: EmceeDocument) {
     await emcee.populate({ path: 'updatedBy', model: User.name });
     return emcee.updatedBy ?? null;
+  }
+
+  @ResolveField(() => [Reppin], { nullable: true })
+  async reppin(@Parent() emcee: EmceeDocument) {
+    await emcee.populate({ path: 'reppin', model: Reppin.name });
+    return emcee.reppin ?? [];
   }
 
   @ResolveField(() => Number)
