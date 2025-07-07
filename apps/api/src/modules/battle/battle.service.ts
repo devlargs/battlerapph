@@ -21,7 +21,7 @@ import * as fs from 'fs';
 import { getYoutubeThumbnail } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
-import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
 import { youtubeToMp3Download } from 'src/utils/youtubeToMp3Download';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
@@ -293,8 +293,42 @@ export class BattleService implements IBattleServiceHelpers {
     }
   }
 
-  list(filters: BattleFilterInput): Promise<BattleConnection> {
-    return paginateWithFilters(this.battleModel, filters);
+  async list(filters: BattleFilterInput): Promise<BattleConnection> {
+    const query = filters ? buildStringFieldQuery(filters) : {};
+    const page = filters?.page || 1;
+    const limit = filters?.limit || 10;
+    const skip = (page - 1) * limit;
+
+    const sortField = filters?.sortBy || Object.keys(query)[0];
+    const sortDirection: 1 | -1 = filters?.sortOrder === 'desc' ? -1 : 1;
+
+    const sort: Record<string, 1 | -1> = sortField
+      ? { [sortField]: sortDirection }
+      : { createdAt: -1 };
+
+    const [docs, totalCount] = await Promise.all([
+      this.battleModel
+        .find(query)
+        .sort(sort)
+        .skip(skip)
+        .limit(limit)
+        .collation({ locale: 'en', strength: 2 })
+        .exec(),
+      this.battleModel.countDocuments(query),
+    ]);
+
+    const totalPages = Math.ceil(totalCount / limit);
+
+    return {
+      edges: docs.map((node) => ({ node })),
+      pageInfo: {
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+        totalPages,
+        totalCount,
+        currentPage: page,
+      },
+    };
   }
 
   private validateUpdateInput(input: UpdateBattleInput) {
