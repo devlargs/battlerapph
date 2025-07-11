@@ -1233,6 +1233,31 @@ export type UpdateLocationMutation = {
   updateLocation: { __typename?: 'Location'; _id: string };
 };
 
+export type CreateTechniqueMutationVariables = Exact<{
+  input: CreateTechniqueInput;
+}>;
+
+export type CreateTechniqueMutation = {
+  __typename?: 'Mutation';
+  createTechnique: { __typename?: 'Technique'; _id: string };
+};
+
+export type DeleteTechniqueMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteTechniqueMutation = { __typename?: 'Mutation'; deleteTechnique: boolean };
+
+export type UpdateTechniqueMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateTechniqueInput;
+}>;
+
+export type UpdateTechniqueMutation = {
+  __typename?: 'Mutation';
+  updateTechnique: { __typename?: 'Technique'; _id: string };
+};
+
 export type CreateUserMutationVariables = Exact<{
   input: CreateUserInput;
 }>;
@@ -1516,6 +1541,28 @@ export type GetAllProvincesQueryVariables = Exact<{ [key: string]: never }>;
 export type GetAllProvincesQuery = {
   __typename?: 'Query';
   provinces: Array<{ __typename?: 'Province'; name: string; region: string; id: string }>;
+};
+
+export type GetTechniquesQueryVariables = Exact<{
+  filters?: InputMaybe<TechniqueFilterInput>;
+}>;
+
+export type GetTechniquesQuery = {
+  __typename?: 'Query';
+  techniques: {
+    __typename?: 'TechniqueConnection';
+    edges: Array<{
+      __typename?: 'TechniqueEdge';
+      node: { __typename?: 'Technique'; name: string; _id: string };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
+    };
+  };
 };
 
 export type GetAllUsersQueryVariables = Exact<{
@@ -2063,6 +2110,91 @@ export const useUpdateLocationMutation = <TError = unknown, TContext = unknown>(
 
 useUpdateLocationMutation.getKey = () => ['updateLocation'];
 
+export const CreateTechniqueDocument = `
+    mutation createTechnique($input: CreateTechniqueInput!) {
+  createTechnique(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateTechniqueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    CreateTechniqueMutation,
+    TError,
+    CreateTechniqueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<CreateTechniqueMutation, TError, CreateTechniqueMutationVariables, TContext>({
+    mutationKey: ['createTechnique'],
+    mutationFn: (variables?: CreateTechniqueMutationVariables) =>
+      fetchGraphQL<CreateTechniqueMutation, CreateTechniqueMutationVariables>(
+        CreateTechniqueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateTechniqueMutation.getKey = () => ['createTechnique'];
+
+export const DeleteTechniqueDocument = `
+    mutation deleteTechnique($id: String!) {
+  deleteTechnique(id: $id)
+}
+    `;
+
+export const useDeleteTechniqueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteTechniqueMutation,
+    TError,
+    DeleteTechniqueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<DeleteTechniqueMutation, TError, DeleteTechniqueMutationVariables, TContext>({
+    mutationKey: ['deleteTechnique'],
+    mutationFn: (variables?: DeleteTechniqueMutationVariables) =>
+      fetchGraphQL<DeleteTechniqueMutation, DeleteTechniqueMutationVariables>(
+        DeleteTechniqueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteTechniqueMutation.getKey = () => ['deleteTechnique'];
+
+export const UpdateTechniqueDocument = `
+    mutation updateTechnique($id: String!, $input: UpdateTechniqueInput!) {
+  updateTechnique(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateTechniqueMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateTechniqueMutation,
+    TError,
+    UpdateTechniqueMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<UpdateTechniqueMutation, TError, UpdateTechniqueMutationVariables, TContext>({
+    mutationKey: ['updateTechnique'],
+    mutationFn: (variables?: UpdateTechniqueMutationVariables) =>
+      fetchGraphQL<UpdateTechniqueMutation, UpdateTechniqueMutationVariables>(
+        UpdateTechniqueDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateTechniqueMutation.getKey = () => ['updateTechnique'];
+
 export const CreateUserDocument = `
     mutation createUser($input: CreateUserInput!) {
   createUser(input: $input) {
@@ -2532,6 +2664,44 @@ export const useGetAllProvincesQuery = <TData = GetAllProvincesQuery, TError = u
 
 useGetAllProvincesQuery.getKey = (variables?: GetAllProvincesQueryVariables) =>
   variables === undefined ? ['getAllProvinces'] : ['getAllProvinces', variables];
+
+export const GetTechniquesDocument = `
+    query getTechniques($filters: TechniqueFilterInput) {
+  techniques(filters: $filters) {
+    edges {
+      node {
+        name
+        _id
+      }
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetTechniquesQuery = <TData = GetTechniquesQuery, TError = unknown>(
+  variables?: GetTechniquesQueryVariables,
+  options?: Omit<UseQueryOptions<GetTechniquesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetTechniquesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetTechniquesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getTechniques'] : ['getTechniques', variables],
+    queryFn: fetchGraphQL<GetTechniquesQuery, GetTechniquesQueryVariables>(
+      GetTechniquesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetTechniquesQuery.getKey = (variables?: GetTechniquesQueryVariables) =>
+  variables === undefined ? ['getTechniques'] : ['getTechniques', variables];
 
 export const GetAllUsersDocument = `
     query getAllUsers($filterInput: FilterInput) {

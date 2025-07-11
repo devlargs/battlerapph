@@ -4,7 +4,7 @@ import { queryClient } from './queryClient';
 import { showSuccessToast } from './showSuccessToast';
 
 interface ConfirmDeleteProps {
-  name: 'Emcee' | 'League' | 'Location' | 'User' | 'Event' | 'Battle' | 'Verse';
+  name: 'Emcee' | 'League' | 'Location' | 'User' | 'Event' | 'Battle' | 'Verse' | 'Technique';
   id: string;
   deleteMutation: any; // TODO - Typecheck this one better. The delete mutateAsync function
   // queryKey: (

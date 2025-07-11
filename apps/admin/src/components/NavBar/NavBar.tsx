@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BiCalendarEvent } from 'react-icons/bi';
 import { BsMusicNoteBeamed } from 'react-icons/bs';
-import { FaMicrophoneAlt } from 'react-icons/fa';
+import { FaMicrophoneAlt, FaTools } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { ImStatsBars } from 'react-icons/im';
 import { MdLocationOn } from 'react-icons/md';
@@ -20,6 +20,7 @@ const data = [
   { icon: GiCrossedSwords, label: 'Battles', href: '/admin/battles' },
   { icon: BsMusicNoteBeamed, label: 'Verses', href: '/admin/verses' },
   { icon: PiUsersThreeFill, label: 'Users', href: '/admin/users' },
+  { icon: FaTools, label: 'Techniques', href: '/admin/techniques' },
 ];
 
 export function Navbar() {

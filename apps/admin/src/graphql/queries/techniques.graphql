@@ -1,0 +1,16 @@
+query getTechniques($filters: TechniqueFilterInput) {
+  techniques(filters: $filters) {
+    edges {
+      node {
+        name
+        _id
+      }
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}

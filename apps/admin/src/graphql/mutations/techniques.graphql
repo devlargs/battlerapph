@@ -1,0 +1,15 @@
+mutation createTechnique($input: CreateTechniqueInput!) {
+  createTechnique(input: $input) {
+    _id
+  }
+}
+
+mutation deleteTechnique($id: String!) {
+  deleteTechnique(id: $id)
+}
+
+mutation updateTechnique($id: String!, $input: UpdateTechniqueInput!) {
+  updateTechnique(id: $id, input: $input) {
+    _id
+  }
+}
