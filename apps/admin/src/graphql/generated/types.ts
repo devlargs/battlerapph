@@ -1233,6 +1233,31 @@ export type UpdateLocationMutation = {
   updateLocation: { __typename?: 'Location'; _id: string };
 };
 
+export type CreateReppinMutationVariables = Exact<{
+  input: CreateReppinInput;
+}>;
+
+export type CreateReppinMutation = {
+  __typename?: 'Mutation';
+  createReppin: { __typename?: 'Reppin'; _id: string };
+};
+
+export type DeleteReppinMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteReppinMutation = { __typename?: 'Mutation'; deleteReppin: boolean };
+
+export type UpdateReppinMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateReppinInput;
+}>;
+
+export type UpdateReppinMutation = {
+  __typename?: 'Mutation';
+  updateReppin: { __typename?: 'Reppin'; _id: string };
+};
+
 export type CreateTechniqueMutationVariables = Exact<{
   input: CreateTechniqueInput;
 }>;
@@ -1541,6 +1566,28 @@ export type GetAllProvincesQueryVariables = Exact<{ [key: string]: never }>;
 export type GetAllProvincesQuery = {
   __typename?: 'Query';
   provinces: Array<{ __typename?: 'Province'; name: string; region: string; id: string }>;
+};
+
+export type GetReppinsQueryVariables = Exact<{
+  filters?: InputMaybe<ReppinFilterInput>;
+}>;
+
+export type GetReppinsQuery = {
+  __typename?: 'Query';
+  reppins: {
+    __typename?: 'ReppinConnection';
+    edges: Array<{
+      __typename?: 'ReppinEdge';
+      node: { __typename?: 'Reppin'; name: string; _id: string; imageSource?: string | null };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
+    };
+  };
 };
 
 export type GetTechniquesQueryVariables = Exact<{
@@ -2110,6 +2157,91 @@ export const useUpdateLocationMutation = <TError = unknown, TContext = unknown>(
 
 useUpdateLocationMutation.getKey = () => ['updateLocation'];
 
+export const CreateReppinDocument = `
+    mutation createReppin($input: CreateReppinInput!) {
+  createReppin(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateReppinMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    CreateReppinMutation,
+    TError,
+    CreateReppinMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<CreateReppinMutation, TError, CreateReppinMutationVariables, TContext>({
+    mutationKey: ['createReppin'],
+    mutationFn: (variables?: CreateReppinMutationVariables) =>
+      fetchGraphQL<CreateReppinMutation, CreateReppinMutationVariables>(
+        CreateReppinDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateReppinMutation.getKey = () => ['createReppin'];
+
+export const DeleteReppinDocument = `
+    mutation deleteReppin($id: String!) {
+  deleteReppin(id: $id)
+}
+    `;
+
+export const useDeleteReppinMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteReppinMutation,
+    TError,
+    DeleteReppinMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<DeleteReppinMutation, TError, DeleteReppinMutationVariables, TContext>({
+    mutationKey: ['deleteReppin'],
+    mutationFn: (variables?: DeleteReppinMutationVariables) =>
+      fetchGraphQL<DeleteReppinMutation, DeleteReppinMutationVariables>(
+        DeleteReppinDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteReppinMutation.getKey = () => ['deleteReppin'];
+
+export const UpdateReppinDocument = `
+    mutation updateReppin($id: String!, $input: UpdateReppinInput!) {
+  updateReppin(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateReppinMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateReppinMutation,
+    TError,
+    UpdateReppinMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<UpdateReppinMutation, TError, UpdateReppinMutationVariables, TContext>({
+    mutationKey: ['updateReppin'],
+    mutationFn: (variables?: UpdateReppinMutationVariables) =>
+      fetchGraphQL<UpdateReppinMutation, UpdateReppinMutationVariables>(
+        UpdateReppinDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateReppinMutation.getKey = () => ['updateReppin'];
+
 export const CreateTechniqueDocument = `
     mutation createTechnique($input: CreateTechniqueInput!) {
   createTechnique(input: $input) {
@@ -2664,6 +2796,42 @@ export const useGetAllProvincesQuery = <TData = GetAllProvincesQuery, TError = u
 
 useGetAllProvincesQuery.getKey = (variables?: GetAllProvincesQueryVariables) =>
   variables === undefined ? ['getAllProvinces'] : ['getAllProvinces', variables];
+
+export const GetReppinsDocument = `
+    query getReppins($filters: ReppinFilterInput) {
+  reppins(filters: $filters) {
+    edges {
+      node {
+        name
+        _id
+        imageSource
+      }
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetReppinsQuery = <TData = GetReppinsQuery, TError = unknown>(
+  variables?: GetReppinsQueryVariables,
+  options?: Omit<UseQueryOptions<GetReppinsQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetReppinsQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetReppinsQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getReppins'] : ['getReppins', variables],
+    queryFn: fetchGraphQL<GetReppinsQuery, GetReppinsQueryVariables>(GetReppinsDocument, variables),
+    ...options,
+  });
+};
+
+useGetReppinsQuery.getKey = (variables?: GetReppinsQueryVariables) =>
+  variables === undefined ? ['getReppins'] : ['getReppins', variables];
 
 export const GetTechniquesDocument = `
     query getTechniques($filters: TechniqueFilterInput) {
