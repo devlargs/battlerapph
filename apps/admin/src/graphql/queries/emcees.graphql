@@ -16,6 +16,11 @@ query getEmcees($filters: EmceeFilterInput) {
         losses
         winRate
         createdAt
+        facebook
+        instagram
+        spotify
+        twitter
+        youtube
       }
     }
     pageInfo {

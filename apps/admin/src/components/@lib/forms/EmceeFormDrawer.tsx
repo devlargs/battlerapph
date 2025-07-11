@@ -51,6 +51,11 @@ export function EmceeFormDrawer() {
         accolades: [],
         otherAliases: [],
         imageSource: '',
+        facebook: '',
+        instagram: '',
+        spotify: '',
+        twitter: '',
+        youtube: '',
       };
     }
     return {
@@ -62,6 +67,11 @@ export function EmceeFormDrawer() {
       accolades: updateEmceeFormValues?.accolades ?? [],
       otherAliases: updateEmceeFormValues?.otherAliases ?? [],
       imageSource: updateEmceeFormValues?.imageSource ?? '',
+      facebook: updateEmceeFormValues?.facebook ?? '',
+      instagram: updateEmceeFormValues?.instagram ?? '',
+      spotify: updateEmceeFormValues?.spotify ?? '',
+      twitter: updateEmceeFormValues?.twitter ?? '',
+      youtube: updateEmceeFormValues?.youtube ?? '',
     };
   };
 
@@ -116,6 +126,11 @@ export function EmceeFormDrawer() {
         accolades,
         otherAliases,
         imageSource,
+        facebook,
+        instagram,
+        spotify,
+        twitter,
+        youtube,
       } = values.value;
 
       if (drawerType === 'create') {
@@ -128,6 +143,11 @@ export function EmceeFormDrawer() {
           accolades,
           otherAliases,
           imageSource,
+          facebook,
+          instagram,
+          spotify,
+          twitter,
+          youtube,
         });
       } else {
         updateEmcee({
@@ -139,6 +159,11 @@ export function EmceeFormDrawer() {
           accolades,
           otherAliases,
           imageSource,
+          facebook,
+          instagram,
+          spotify,
+          twitter,
+          youtube,
         });
       }
     },
@@ -286,6 +311,81 @@ export function EmceeFormDrawer() {
               <TextInput
                 disabled={isSubmitting}
                 label="Image Source"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="facebook"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Facebook Profile URL"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="instagram"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Instagram Profile URL"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="spotify"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Spotify Profile URL"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="twitter"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Twitter/X Profile URL"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="youtube"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="YouTube Channel URL"
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}

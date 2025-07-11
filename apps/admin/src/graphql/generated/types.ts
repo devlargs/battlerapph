@@ -85,6 +85,13 @@ export enum BattleType {
   TwoVsTwo = 'TWO_VS_TWO',
 }
 
+export type City = {
+  __typename?: 'City';
+  name: Scalars['String']['output'];
+  province: Scalars['String']['output'];
+  region: Scalars['String']['output'];
+};
+
 export type CollectionStats = {
   __typename?: 'CollectionStats';
   collectionCount: Scalars['Int']['output'];
@@ -119,14 +126,22 @@ export type CreateEmceeInput = {
   accolades?: Array<Scalars['String']['input']>;
   alias: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
+  facebook?: InputMaybe<Scalars['String']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
+  hometown?: InputMaybe<Array<HometownInput>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
+  instagram?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   longDescription?: InputMaybe<Scalars['String']['input']>;
   otherAliases?: Array<Scalars['String']['input']>;
+  reppin?: InputMaybe<Array<Scalars['String']['input']>>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  spotify?: InputMaybe<Scalars['String']['input']>;
+  techniques?: InputMaybe<Array<Scalars['String']['input']>>;
+  twitter?: InputMaybe<Scalars['String']['input']>;
+  youtube?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CreateEventInput = {
@@ -163,6 +178,19 @@ export type CreateLocationInput = {
   name: Scalars['String']['input'];
   phone?: InputMaybe<Scalars['String']['input']>;
   province: Scalars['String']['input'];
+};
+
+export type CreateReppinInput = {
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+};
+
+export type CreateTechniqueInput = {
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
 };
 
 export type CreateUserInput = {
@@ -222,20 +250,28 @@ export type Emcee = {
   alias: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
+  facebook?: Maybe<Scalars['String']['output']>;
   firstName?: Maybe<Scalars['String']['output']>;
+  hometown?: Maybe<Array<Hometown>>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   imageSource?: Maybe<Scalars['String']['output']>;
+  instagram?: Maybe<Scalars['String']['output']>;
   lastName?: Maybe<Scalars['String']['output']>;
   longDescription?: Maybe<Scalars['String']['output']>;
   losses: Scalars['Int']['output'];
   otherAliases?: Maybe<Array<Scalars['String']['output']>>;
+  reppin?: Maybe<Array<Reppin>>;
   shortDescription?: Maybe<Scalars['String']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
+  spotify?: Maybe<Scalars['String']['output']>;
+  techniques?: Maybe<Array<Technique>>;
+  twitter?: Maybe<Scalars['String']['output']>;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
   winRate: Scalars['Int']['output'];
   wins: Scalars['Int']['output'];
+  youtube?: Maybe<Scalars['String']['output']>;
 };
 
 export type EmceeConnection = {
@@ -325,6 +361,18 @@ export type FilterInput = {
   last?: InputMaybe<Scalars['Int']['input']>;
   queryField?: InputMaybe<Scalars['String']['input']>;
   searchText?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Hometown = {
+  __typename?: 'Hometown';
+  city?: Maybe<Scalars['String']['output']>;
+  province: Scalars['String']['output'];
+  region: Scalars['String']['output'];
+};
+
+export type HometownInput = {
+  city?: InputMaybe<Scalars['String']['input']>;
+  province: Scalars['String']['input'];
 };
 
 export type ImageCount = {
@@ -446,6 +494,8 @@ export type Mutation = {
   createEvent: Event;
   createLeague: League;
   createLocation: Location;
+  createReppin: Reppin;
+  createTechnique: Technique;
   createUser: User;
   deleteBattle: Scalars['Boolean']['output'];
   deleteCreator: Scalars['Boolean']['output'];
@@ -453,6 +503,8 @@ export type Mutation = {
   deleteEvent: Scalars['Boolean']['output'];
   deleteLeague: Scalars['Boolean']['output'];
   deleteLocation: Scalars['Boolean']['output'];
+  deleteReppin: Scalars['Boolean']['output'];
+  deleteTechnique: Scalars['Boolean']['output'];
   deleteUser: Scalars['Boolean']['output'];
   generateVerse: Scalars['Boolean']['output'];
   loginUser: AuthResponse;
@@ -464,6 +516,8 @@ export type Mutation = {
   updateEvent: Event;
   updateLeague: League;
   updateLocation: Location;
+  updateReppin: Reppin;
+  updateTechnique: Technique;
   updateUser: User;
 };
 
@@ -491,6 +545,14 @@ export type MutationCreateLocationArgs = {
   input: CreateLocationInput;
 };
 
+export type MutationCreateReppinArgs = {
+  input: CreateReppinInput;
+};
+
+export type MutationCreateTechniqueArgs = {
+  input: CreateTechniqueInput;
+};
+
 export type MutationCreateUserArgs = {
   input: CreateUserInput;
 };
@@ -516,6 +578,14 @@ export type MutationDeleteLeagueArgs = {
 };
 
 export type MutationDeleteLocationArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteReppinArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteTechniqueArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -571,6 +641,16 @@ export type MutationUpdateLocationArgs = {
   input: UpdateLocationInput;
 };
 
+export type MutationUpdateReppinArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateReppinInput;
+};
+
+export type MutationUpdateTechniqueArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateTechniqueInput;
+};
+
 export type MutationUpdateUserArgs = {
   id: Scalars['String']['input'];
   input: UpdateUserInput;
@@ -598,6 +678,7 @@ export type Query = {
   __typename?: 'Query';
   battle: Battle;
   battles: BattleConnection;
+  cities: Array<City>;
   creator: Creator;
   creators: CreatorConnection;
   devStats: DevStats;
@@ -618,6 +699,8 @@ export type Query = {
   getEventByLocation: Array<Event>;
   getEventBySlug: Event;
   getLeagueBySlug: League;
+  getReppinBySlug: Reppin;
+  getTechniqueBySlug: Technique;
   league: League;
   leagues: LeagueConnection;
   location: Location;
@@ -625,6 +708,10 @@ export type Query = {
   locations: LocationConnection;
   provinces: Array<Province>;
   regions: Array<Region>;
+  reppin: Reppin;
+  reppins: ReppinConnection;
+  technique: Technique;
+  techniques: TechniqueConnection;
   user: User;
   users: UserConnection;
 };
@@ -712,6 +799,14 @@ export type QueryGetLeagueBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
+export type QueryGetReppinBySlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
+export type QueryGetTechniqueBySlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
 export type QueryLeagueArgs = {
   _id: Scalars['String']['input'];
 };
@@ -732,6 +827,22 @@ export type QueryLocationsArgs = {
   filters?: InputMaybe<LocationFilterInput>;
 };
 
+export type QueryReppinArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryReppinsArgs = {
+  filters?: InputMaybe<ReppinFilterInput>;
+};
+
+export type QueryTechniqueArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryTechniquesArgs = {
+  filters?: InputMaybe<TechniqueFilterInput>;
+};
+
 export type QueryUserArgs = {
   _id: Scalars['String']['input'];
 };
@@ -747,12 +858,75 @@ export type Region = {
   name: Scalars['String']['output'];
 };
 
+export type Reppin = {
+  __typename?: 'Reppin';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
+  image?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
+  imageSource?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
+};
+
+export type ReppinConnection = {
+  __typename?: 'ReppinConnection';
+  edges: Array<ReppinEdge>;
+  pageInfo: PageInfo;
+};
+
+export type ReppinEdge = {
+  __typename?: 'ReppinEdge';
+  node: Reppin;
+};
+
+export type ReppinFilterInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<StringFilterInput>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type StringFilterInput = {
   contains: Scalars['String']['input'];
   endsWith?: InputMaybe<Scalars['String']['input']>;
   equals?: InputMaybe<Scalars['String']['input']>;
   notContains?: InputMaybe<Scalars['String']['input']>;
   startsWith?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Technique = {
+  __typename?: 'Technique';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
+  name: Scalars['String']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
+};
+
+export type TechniqueConnection = {
+  __typename?: 'TechniqueConnection';
+  edges: Array<TechniqueEdge>;
+  pageInfo: PageInfo;
+};
+
+export type TechniqueEdge = {
+  __typename?: 'TechniqueEdge';
+  node: Technique;
+};
+
+export type TechniqueFilterInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<StringFilterInput>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type TypeStats = {
@@ -791,15 +965,23 @@ export type UpdateCreatorInput = {
 export type UpdateEmceeInput = {
   accolades?: Array<Scalars['String']['input']>;
   alias?: InputMaybe<Scalars['String']['input']>;
+  facebook?: InputMaybe<Scalars['String']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
+  hometown?: InputMaybe<Array<HometownInput>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
+  instagram?: InputMaybe<Scalars['String']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   longDescription?: InputMaybe<Scalars['String']['input']>;
   otherAliases?: InputMaybe<Array<Scalars['String']['input']>>;
+  reppin?: InputMaybe<Array<Scalars['String']['input']>>;
   shortDescription?: InputMaybe<Scalars['String']['input']>;
+  spotify?: InputMaybe<Scalars['String']['input']>;
+  techniques?: InputMaybe<Array<Scalars['String']['input']>>;
+  twitter?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
+  youtube?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateEventInput = {
@@ -835,6 +1017,19 @@ export type UpdateLocationInput = {
   phone?: InputMaybe<Scalars['String']['input']>;
   province?: InputMaybe<Scalars['String']['input']>;
   region?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateReppinInput = {
+  image?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateTechniqueInput = {
+  name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -1196,6 +1391,11 @@ export type GetEmceesQuery = {
         losses: number;
         winRate: number;
         createdAt: any;
+        facebook?: string | null;
+        instagram?: string | null;
+        spotify?: string | null;
+        twitter?: string | null;
+        youtube?: string | null;
       };
     }>;
     pageInfo: {
@@ -2126,6 +2326,11 @@ export const GetEmceesDocument = `
         losses
         winRate
         createdAt
+        facebook
+        instagram
+        spotify
+        twitter
+        youtube
       }
     }
     pageInfo {
