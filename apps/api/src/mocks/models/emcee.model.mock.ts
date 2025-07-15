@@ -19,6 +19,18 @@ export const MOCK_EMCEE = {
   otherAliases: ['The Legend', 'MC Master'],
   shortDescription: 'Legendary battle rapper',
   slug: MOCK_SLUGS.EMCEE_SLUG,
+  hometown: [
+    {
+      city: 'Manila',
+      province: 'Metro Manila',
+      region: 'NCR',
+    },
+    {
+      city: 'Cebu City',
+      province: 'Cebu',
+      region: 'VII',
+    },
+  ],
   createdAt: new Date(),
   updatedAt: new Date(),
   createdBy: MOCK_IDS.USER_ID,

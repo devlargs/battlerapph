@@ -339,6 +339,98 @@ export class BattleService implements IBattleServiceHelpers {
         }
       });
     }
+
+    // Validate promo battle rules
+    if (input.promo === true && input.winners && input.winners.length > 0) {
+      throw new ValidationError('Promo battles cannot have winners');
+    }
+
+    // Validate non-promo battle rules
+    if (
+      input.promo === false &&
+      (!input.winners || input.winners.length === 0)
+    ) {
+      throw new ValidationError(
+        'Winners must be provided when promo is not true',
+      );
+    }
+
+    // Validate battle type constraints for winners
+    if (
+      input.type &&
+      input.winners &&
+      input.winners.length > 0 &&
+      input.emcees
+    ) {
+      switch (input.type) {
+        case BattleType.ONE_VS_ONE:
+          if (input.winners.length !== 1) {
+            throw new ValidationError(
+              '1 on 1 battle must have exactly 1 winner',
+            );
+          }
+          break;
+        case BattleType.TWO_VS_TWO:
+          if (input.winners.length !== 2) {
+            throw new ValidationError(
+              '2 on 2 battle must have exactly 2 winners',
+            );
+          }
+          break;
+        case BattleType.THREE_VS_THREE:
+          if (input.winners.length !== 3) {
+            throw new ValidationError(
+              '3 on 3 battle must have exactly 3 winners',
+            );
+          }
+          break;
+        case BattleType.FIVE_VS_FIVE:
+          if (input.winners.length !== 5) {
+            throw new ValidationError(
+              '5 on 5 battle must have exactly 5 winners',
+            );
+          }
+          break;
+        case BattleType.ROYAL_RUMBLE:
+          if (input.winners.length !== 1) {
+            throw new ValidationError(
+              'Royal Rumble must have exactly 1 winner',
+            );
+          }
+          break;
+      }
+
+      // Validate that all winners are included in emcees
+      const invalidWinners = input.winners.filter(
+        (winnerId) => !input.emcees.includes(winnerId),
+      );
+      if (invalidWinners.length > 0) {
+        throw new ValidationError(
+          `Invalid winners: ${invalidWinners.join(
+            ', ',
+          )}. All winners must be included in the emcees array`,
+        );
+      }
+    }
+
+    // Validate emcee IDs format
+    if (input.emcees && input.emcees.length > 0) {
+      const invalidEmcee = input.emcees.find(
+        (emceeId) => !emceeId.startsWith(PREFIXES.emcee),
+      );
+      if (invalidEmcee) {
+        throw new ValidationError(
+          `Invalid emcee ID: ${invalidEmcee}. Emcee IDs must start with '${PREFIXES.emcee}'`,
+        );
+      }
+    }
+
+    // Validate event ID format
+    if (input.event && !input.event.startsWith(PREFIXES.event)) {
+      throw new ValidationError(
+        `Invalid event ID: ${input.event}. Event IDs must start with '${PREFIXES.event}'`,
+      );
+    }
   }
 
   async update(input: UpdateBattleInput, _id: string, updatedBy: string) {
@@ -365,6 +457,90 @@ export class BattleService implements IBattleServiceHelpers {
 
     if (!existingBattle) {
       throw new ValidationError('Battle not found');
+    }
+
+    // Validate business rules against existing data for partial updates
+    const updatedPromo =
+      input.promo !== undefined ? input.promo : existingBattle.promo;
+    const updatedWinners =
+      input.winners !== undefined
+        ? input.winners
+        : existingBattle.winners?.map((winner) =>
+            typeof winner === 'string' ? winner : winner._id,
+          ) || [];
+    const updatedType = input.type || existingBattle.type;
+    const updatedEmcees =
+      input.emcees ||
+      existingBattle.emcees.map((emcee) =>
+        typeof emcee === 'string' ? emcee : emcee._id,
+      );
+
+    // Validate promo battle rules against final state
+    if (updatedPromo === true && updatedWinners && updatedWinners.length > 0) {
+      throw new ValidationError('Promo battles cannot have winners');
+    }
+
+    // Validate non-promo battle rules against final state
+    if (
+      updatedPromo === false &&
+      (!updatedWinners || updatedWinners.length === 0)
+    ) {
+      throw new ValidationError(
+        'Winners must be provided when promo is not true',
+      );
+    }
+
+    // Validate battle type constraints for winners against final state
+    if (updatedWinners && updatedWinners.length > 0) {
+      switch (updatedType) {
+        case BattleType.ONE_VS_ONE:
+          if (updatedWinners.length !== 1) {
+            throw new ValidationError(
+              '1 on 1 battle must have exactly 1 winner',
+            );
+          }
+          break;
+        case BattleType.TWO_VS_TWO:
+          if (updatedWinners.length !== 2) {
+            throw new ValidationError(
+              '2 on 2 battle must have exactly 2 winners',
+            );
+          }
+          break;
+        case BattleType.THREE_VS_THREE:
+          if (updatedWinners.length !== 3) {
+            throw new ValidationError(
+              '3 on 3 battle must have exactly 3 winners',
+            );
+          }
+          break;
+        case BattleType.FIVE_VS_FIVE:
+          if (updatedWinners.length !== 5) {
+            throw new ValidationError(
+              '5 on 5 battle must have exactly 5 winners',
+            );
+          }
+          break;
+        case BattleType.ROYAL_RUMBLE:
+          if (updatedWinners.length !== 1) {
+            throw new ValidationError(
+              'Royal Rumble must have exactly 1 winner',
+            );
+          }
+          break;
+      }
+
+      // Validate that all winners are included in emcees
+      const invalidWinners = updatedWinners.filter(
+        (winnerId) => !updatedEmcees.includes(winnerId),
+      );
+      if (invalidWinners.length > 0) {
+        throw new ValidationError(
+          `Invalid winners: ${invalidWinners.join(
+            ', ',
+          )}. All winners must be included in the emcees array`,
+        );
+      }
     }
 
     try {

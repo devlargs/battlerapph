@@ -103,6 +103,63 @@ describe('EmceeService', () => {
       );
       expect(result).toEqual(MOCK_EMCEE);
     });
+
+    it('should create a new emcee with hometown and populate regions', async () => {
+      const input = {
+        ...MOCK_CREATE_EMCEE_INPUT,
+        hometown: [
+          {
+            city: 'Manila',
+            province: 'Metro Manila',
+          },
+          {
+            city: 'Cebu City',
+            province: 'Cebu',
+          },
+        ],
+      };
+      (createUniqueDocument as jest.Mock).mockResolvedValue(MOCK_EMCEE);
+
+      const result = await service.create(input);
+
+      expect(createUniqueDocument).toHaveBeenCalledWith(
+        MOCK_EMCEE_MODEL,
+        {
+          ...input,
+          hometown: [
+            {
+              city: 'Manila',
+              province: 'Metro Manila',
+              region: 'NCR',
+            },
+            {
+              city: 'Cebu City',
+              province: 'Cebu',
+              region: 'VII',
+            },
+          ],
+        },
+        'alias',
+        expect.any(Function),
+      );
+      expect(result).toEqual(MOCK_EMCEE);
+    });
+
+    it('should throw an error when invalid province is provided', async () => {
+      const input = {
+        ...MOCK_CREATE_EMCEE_INPUT,
+        hometown: [
+          {
+            city: 'Invalid City',
+            province: 'Invalid Province',
+          },
+        ],
+      };
+
+      await expect(service.create(input)).rejects.toThrow(
+        'Invalid province: Invalid Province',
+      );
+    });
   });
 
   describe('getById', () => {

@@ -60,6 +60,12 @@ enum BattleType {
   TWO_VS_TWO
 }
 
+type City {
+  name: String!
+  province: String!
+  region: String!
+}
+
 type CollectionStats {
   collectionCount: Int!
   imagesCount: ImageCount!
@@ -95,6 +101,7 @@ input CreateEmceeInput {
   createdBy: String
   facebook: String
   firstName: String
+  hometown: [HometownInput!]
   image: String
   imageBlurHash: String
   imageSource: String
@@ -219,6 +226,7 @@ type Emcee {
   createdBy: User!
   facebook: String
   firstName: String
+  hometown: [Hometown!]
   image: String
   imageBlurHash: String
   imageSource: String
@@ -318,6 +326,17 @@ input FilterInput {
   last: Int
   queryField: String
   searchText: String
+}
+
+type Hometown {
+  city: String
+  province: String!
+  region: String!
+}
+
+input HometownInput {
+  city: String
+  province: String!
 }
 
 type ImageCount {
@@ -474,6 +493,7 @@ type Province {
 type Query {
   battle(_id: String!): Battle!
   battles(filters: BattleFilterInput): BattleConnection!
+  cities: [City!]!
   creator(_id: String!): Creator!
   creators(filters: FilterInput): CreatorConnection!
   devStats(collections: [String!]): DevStats!
@@ -619,6 +639,7 @@ input UpdateEmceeInput {
   alias: String
   facebook: String
   firstName: String
+  hometown: [HometownInput!]
   image: String
   imageBlurHash: String
   imageSource: String

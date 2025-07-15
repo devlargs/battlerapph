@@ -8,6 +8,18 @@ import { Reppin } from '../reppin/reppin.model';
 import { Technique } from '../technique/technique.model';
 
 @ObjectType()
+export class Hometown {
+  @Field(() => String, { nullable: true })
+  city?: string;
+
+  @Field(() => String)
+  province: string;
+
+  @Field(() => String)
+  region: string;
+}
+
+@ObjectType()
 @Schema({ timestamps: true })
 export class Emcee extends BaseSchema {
   @Field(() => String)
@@ -84,6 +96,18 @@ export class Emcee extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop()
   spotify: string;
+
+  @Field(() => [Hometown], { nullable: true })
+  @Prop({
+    type: [
+      {
+        city: { type: String, required: false },
+        province: { type: String, required: true },
+        region: { type: String, required: true },
+      },
+    ],
+  })
+  hometown?: Hometown[];
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
 import { ForbiddenError } from '@nestjs/apollo';
+import { PROVINCES } from 'src/constants/province';
 import { ResourceInUseError, ResourceNotFoundError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
@@ -12,10 +13,12 @@ import { S3Service } from '../s3/s3.service';
 import {
   CreateEmceeInput,
   EmceeFilterInput,
+  HometownInput,
   UpdateEmceeInput,
 } from './emcee.input';
-import { Emcee, EmceeDocument } from './emcee.model';
+import { Emcee, EmceeDocument, Hometown } from './emcee.model';
 import { EmceeConnection } from './emcee.resolver';
+
 @Injectable()
 export class EmceeService {
   constructor(
@@ -23,6 +26,25 @@ export class EmceeService {
     private s3Service: S3Service,
     private battleService: BattleService,
   ) {}
+
+  private populateHometownRegions(hometownInput: HometownInput[]): Hometown[] {
+    if (!hometownInput || hometownInput.length === 0) {
+      return [];
+    }
+
+    return hometownInput.map((hometown) => {
+      const provinceData = PROVINCES[hometown.province];
+      if (!provinceData) {
+        throw new Error(`Invalid province: ${hometown.province}`);
+      }
+
+      return {
+        city: hometown.city || undefined,
+        province: hometown.province,
+        region: provinceData.region,
+      };
+    });
+  }
 
   async create(input: CreateEmceeInput) {
     let uploadResult: UploadResult | null;
@@ -34,9 +56,17 @@ export class EmceeService {
       );
     }
 
+    const processedInput = {
+      ...input,
+      ...(uploadResult ? uploadResult : {}),
+      ...(input.hometown && {
+        hometown: this.populateHometownRegions(input.hometown),
+      }),
+    };
+
     return createUniqueDocument(
       this.emceeModel,
-      { ...input, ...(uploadResult ? uploadResult : {}) },
+      processedInput,
       'alias',
       async () => {
         if (uploadResult.image) {
@@ -97,11 +127,20 @@ export class EmceeService {
         emcee.imageSource,
       );
 
+    const processedData = {
+      ...updatedData,
+      ...(input.hometown && {
+        hometown: this.populateHometownRegions(input.hometown),
+      }),
+    };
+
     try {
-      return this.emceeModel.findByIdAndUpdate(_id, updatedData, { new: true });
+      return this.emceeModel.findByIdAndUpdate(_id, processedData, {
+        new: true,
+      });
     } catch (error) {
-      if (updatedData) {
-        await this.s3Service.deleteFile('emcee', updatedData.image);
+      if (processedData) {
+        await this.s3Service.deleteFile('emcee', processedData.image);
       }
       throw error;
     }

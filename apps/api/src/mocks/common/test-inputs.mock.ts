@@ -231,6 +231,16 @@ export const MOCK_CREATE_EMCEE_INPUT: CreateEmceeInput = {
   twitter: MOCK_SOCIAL_URLS.TWITTER_EMCEE,
   youtube: MOCK_SOCIAL_URLS.YOUTUBE_EMCEE,
   spotify: MOCK_SOCIAL_URLS.SPOTIFY_EMCEE,
+  hometown: [
+    {
+      city: 'Manila',
+      province: 'Metro Manila',
+    },
+    {
+      city: 'Cebu City',
+      province: 'Cebu',
+    },
+  ],
   createdBy: MOCK_IDS.USER_ID,
   imageSource: MOCK_IMAGE_URLS.EXAMPLE_SOURCE_IMAGE,
 };
@@ -251,6 +261,15 @@ export const MOCK_UPDATE_EMCEE_INPUT: UpdateEmceeInput = {
   twitter: MOCK_SOCIAL_URLS.TWITTER_EMCEE_UPDATED,
   youtube: MOCK_SOCIAL_URLS.YOUTUBE_EMCEE_UPDATED,
   spotify: MOCK_SOCIAL_URLS.SPOTIFY_EMCEE_UPDATED,
+  hometown: [
+    {
+      city: 'Davao',
+      province: 'Davao del Sur',
+    },
+    {
+      province: 'Iloilo',
+    },
+  ],
   updatedBy: MOCK_IDS.USER_ID,
 };
 

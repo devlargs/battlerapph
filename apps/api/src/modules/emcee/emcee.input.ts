@@ -4,6 +4,15 @@ import { StringFilterInput } from 'src/types';
 import { IsValidSocialLink } from 'src/validators/isValidSocialLink.validator';
 
 @InputType()
+export class HometownInput {
+  @Field(() => String, { nullable: true })
+  city?: string;
+
+  @Field(() => String)
+  province: string;
+}
+
+@InputType()
 export class CreateEmceeInput {
   @Field(() => [String], { defaultValue: [] })
   accolades: string[];
@@ -62,6 +71,9 @@ export class CreateEmceeInput {
   @IsValidSocialLink('spotify')
   @Field(() => String, { nullable: true })
   spotify: string;
+
+  @Field(() => [HometownInput], { nullable: true })
+  hometown?: HometownInput[];
 
   @Field(() => String, { nullable: true })
   createdBy?: string;
@@ -132,6 +144,9 @@ export class UpdateEmceeInput {
   @IsValidSocialLink('spotify')
   @Field(() => String, { nullable: true })
   spotify?: string;
+
+  @Field(() => [HometownInput], { nullable: true })
+  hometown?: HometownInput[];
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
