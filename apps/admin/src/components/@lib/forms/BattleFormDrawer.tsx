@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
 import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
@@ -38,6 +38,7 @@ export function BattleFormDrawer() {
   const setPage = useBattle((e) => e.setPage);
 
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
+  const formRef = useRef<any>(null);
 
   const selectedEmcees = useEmcee((e) => e.selectedEmcees);
   const setSelectedEmcees = useEmcee((e) => e.setSelectedEmcees);
@@ -153,11 +154,24 @@ export function BattleFormDrawer() {
     },
   });
 
+  formRef.current = form;
+
   useEffect(() => {
     if (opened) {
       form.reset(getInitialValues());
     }
   }, [opened, drawerType, updateBattleFormValues]);
+
+  useEffect(() => {
+    if (formRef.current) {
+      const currentWinners = formRef.current.getFieldValue('winners') || [];
+      const validWinners = currentWinners.filter((winnerId: string) => emceeIds.includes(winnerId));
+
+      if (validWinners.length !== currentWinners.length) {
+        formRef.current.setFieldValue('winners', validWinners);
+      }
+    }
+  }, [emceeIds]);
 
   const onDrawerClose = () => {
     reset();
