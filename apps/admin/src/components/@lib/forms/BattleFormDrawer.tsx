@@ -38,7 +38,6 @@ export function BattleFormDrawer() {
 
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
 
-  // Get emcee objects for the selected IDs
   const { data: emceeData } = useGetEmceesByIdQuery(
     { ids: emceeIds },
     {

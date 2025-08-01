@@ -30,27 +30,25 @@ export const AsyncMultiSelect: FC<AsyncMultiSelectProps> = ({
 }) => {
   const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
 
-  // Use ref to store cache without causing re-renders
   const itemCacheRef = useRef<Map<string, string>>(new Map());
 
-  // Update cache with new data
   data.forEach((item) => {
     itemCacheRef.current.set(item.value, item.label);
   });
 
-  // Create options from current data and cache
   const options = [...data];
 
-  // Add selected values that aren't in current options but are in cache
-  value.forEach((selectedId) => {
-    const cachedLabel = itemCacheRef.current.get(selectedId);
-    if (cachedLabel && !options.some((option) => option.value === selectedId)) {
-      options.push({
-        value: selectedId,
-        label: cachedLabel,
-      });
-    }
-  });
+  if (data.length > 0) {
+    value.forEach((selectedId) => {
+      const cachedLabel = itemCacheRef.current.get(selectedId);
+      if (cachedLabel && !options.some((option) => option.value === selectedId)) {
+        options.push({
+          value: selectedId,
+          label: cachedLabel,
+        });
+      }
+    });
+  }
 
   const handleSearchChange = (searchValue: string) => {
     setLocalSearchText(searchValue);

@@ -21,15 +21,20 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data } = useGetEmceesQuery({
-    filters: debouncedSearchText
-      ? {
-          alias: {
-            contains: debouncedSearchText,
-          },
-        }
-      : undefined,
-  });
+  const { data } = useGetEmceesQuery(
+    {
+      filters: debouncedSearchText
+        ? {
+            alias: {
+              contains: debouncedSearchText,
+            },
+          }
+        : undefined,
+    },
+    {
+      enabled: !!debouncedSearchText,
+    }
+  );
 
   const searchEmcees = data?.emcees.edges.map((edge) => edge.node) || [];
 
@@ -71,7 +76,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
 
   return (
     <AsyncMultiSelect
-      placeholder="Select emcees"
+      placeholder="Search and select emcees"
       label="Emcee"
       name={name}
       required={required}
