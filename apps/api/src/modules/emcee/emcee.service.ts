@@ -155,4 +155,8 @@ export class EmceeService {
   async getBySlug(slug: string) {
     return this.emceeModel.findOne({ slug }).exec();
   }
+
+  async getByIds(ids: string[]) {
+    return this.emceeModel.find({ _id: { $in: ids } }).exec();
+  }
 }

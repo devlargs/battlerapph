@@ -10,7 +10,9 @@ import {
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
+import { ValidationError } from '@nestjs/apollo';
 import { UseGuards } from '@nestjs/common';
+import { PREFIXES } from 'src/constants/prefixes';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -83,6 +85,20 @@ export class EmceeResolver {
   @Query(() => Emcee)
   getEmceeBySlug(@Args('slug', { type: () => String }) slug: string) {
     return this.emceeService.getBySlug(slug);
+  }
+
+  @Query(() => [Emcee])
+  getEmceesById(@Args('ids', { type: () => [String] }) ids: string[]) {
+    const invalidIds = ids.filter((id) => !id.startsWith(PREFIXES.emcee));
+    if (invalidIds.length > 0) {
+      throw new ValidationError(
+        `Invalid emcee IDs: ${invalidIds.join(
+          ', ',
+        )}. Emcee IDs must start with '${PREFIXES.emcee}'`,
+      );
+    }
+
+    return this.emceeService.getByIds(ids);
   }
 
   @ResolveField(() => User)
