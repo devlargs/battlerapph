@@ -8,11 +8,9 @@ import { YOUTUBE_VIDEO_URL_FORMAT } from '@/constants/youtube';
 import {
   BattleType,
   CreateBattleInput,
-  GetEmceesQuery,
   UpdateBattleInput,
   useCreateBattleMutation,
   useGetBattlesQuery,
-  useGetEmceesQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
 import { useBattle } from '@/store/useBattle';
@@ -30,7 +28,6 @@ export function BattleFormDrawer() {
   const { mutateAsync: updateBattleAsync, isPending: updateBattleLoading } =
     useUpdateBattleMutation();
 
-  const emceesQueryKey = useGetEmceesQuery.getKey();
   const opened = useBattle((e) => e.openDrawer);
   const drawerType = useBattle((e) => e.drawerType);
   const reset = useBattle((e) => e.resetBattleStore);
@@ -39,13 +36,6 @@ export function BattleFormDrawer() {
   const setPage = useBattle((e) => e.setPage);
 
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
-
-  const cachedData = queryClient.getQueryData<GetEmceesQuery>(emceesQueryKey);
-  const emceesData = cachedData?.emcees?.edges?.map((edge) => edge.node).flat() ?? [];
-
-  const selectedEmcees = emceesData.filter((emcee: { _id: string; alias: string }) =>
-    emceeIds.includes(emcee._id)
-  );
 
   useEffect(() => {
     if (updateBattleFormValues?.emcees) {
@@ -245,10 +235,11 @@ export function BattleFormDrawer() {
                   value={field.state.value ?? []}
                   onBlur={field.handleBlur}
                   onChange={(value) => field.handleChange(value)}
-                  data={selectedEmcees.map((emcee: { _id: string; alias: string }) => ({
-                    value: emcee._id,
-                    label: emcee.alias,
-                  }))}
+                  // data={selectedEmcees.map((emcee: { _id: string; alias: string }) => ({
+                  //   value: emcee._id,
+                  //   label: emcee.alias,
+                  // }))}
+                  data={[]}
                   disabled={!emceeIds.length || isSubmitting}
                 />
               );

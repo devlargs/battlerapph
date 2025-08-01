@@ -1,6 +1,6 @@
-import { FC, useState } from 'react';
+import { FC, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useGetEmceesQuery } from '@/graphql/generated/types';
+import { useGetEmceesByIdQuery, useGetEmceesQuery } from '@/graphql/generated/types';
 import { CustomSelectProps } from '@/types/select';
 import { AsyncMultiSelect } from '../AsyncMultiSelect';
 
@@ -21,7 +21,6 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  // Fetch emcees data with search filter
   const { data } = useGetEmceesQuery({
     filters: debouncedSearchText
       ? {
@@ -32,9 +31,35 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
       : undefined,
   });
 
-  const emcees = data?.emcees.edges.map((edge) => edge.node) || [];
+  const searchEmcees = data?.emcees.edges.map((edge) => edge.node) || [];
 
-  // Transform emcees to options format
+  const missingEmceeIds = useMemo(() => {
+    const searchEmceeIds = new Set(searchEmcees.map((emcee) => emcee._id));
+    return value.filter((id) => !searchEmceeIds.has(id));
+  }, [value, searchEmcees]);
+
+  const { data: missingEmceesData } = useGetEmceesByIdQuery(
+    { ids: missingEmceeIds },
+    {
+      enabled: missingEmceeIds.length > 0,
+    }
+  );
+
+  const missingEmcees = missingEmceesData?.getEmceesById || [];
+
+  const emcees = useMemo(() => {
+    const allEmcees = [...searchEmcees, ...missingEmcees];
+    const uniqueEmcees = new Map();
+
+    allEmcees.forEach((emcee) => {
+      if (!uniqueEmcees.has(emcee._id)) {
+        uniqueEmcees.set(emcee._id, emcee);
+      }
+    });
+
+    return Array.from(uniqueEmcees.values());
+  }, [searchEmcees, missingEmcees]);
+
   const options = emcees.map((emcee) => ({
     value: emcee._id,
     label: emcee.alias,
