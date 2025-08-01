@@ -11,6 +11,7 @@ import {
   UpdateBattleInput,
   useCreateBattleMutation,
   useGetBattlesQuery,
+  useGetEmceesByIdQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
 import { useBattle } from '@/store/useBattle';
@@ -39,13 +40,31 @@ export function BattleFormDrawer() {
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
 
   const selectedEmcees = useEmcee((e) => e.selectedEmcees);
+  const setSelectedEmcees = useEmcee((e) => e.setSelectedEmcees);
   const resetEmceeStore = useEmcee((e) => e.resetEmceeStore);
+
+  const { data: initialEmceesData } = useGetEmceesByIdQuery(
+    { ids: updateBattleFormValues?.emcees || [] },
+    {
+      enabled: !!updateBattleFormValues?.emcees?.length,
+    }
+  );
 
   useEffect(() => {
     if (updateBattleFormValues?.emcees) {
       setEmceeIds(updateBattleFormValues.emcees);
     }
   }, [updateBattleFormValues]);
+
+  useEffect(() => {
+    if (initialEmceesData?.getEmceesById) {
+      const emceeOptions = initialEmceesData.getEmceesById.map((emcee) => ({
+        value: emcee._id,
+        label: emcee.alias,
+      }));
+      setSelectedEmcees(emceeOptions);
+    }
+  }, [initialEmceesData, setSelectedEmcees]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Battle`;
   const isSubmitting = createBattleLoading || updateBattleLoading;
