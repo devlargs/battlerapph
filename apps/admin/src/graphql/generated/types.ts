@@ -694,6 +694,7 @@ export type Query = {
   getBattleBySlug: Battle;
   getEmceeBattles: Array<Battle>;
   getEmceeBySlug: Emcee;
+  getEmceesById: Array<Emcee>;
   getEventBattles: Array<Battle>;
   getEventByLeague: EventConnection;
   getEventByLocation: Array<Event>;
@@ -776,6 +777,10 @@ export type QueryGetEmceeBattlesArgs = {
 
 export type QueryGetEmceeBySlugArgs = {
   slug: Scalars['String']['input'];
+};
+
+export type QueryGetEmceesByIdArgs = {
+  ids: Array<Scalars['String']['input']>;
 };
 
 export type QueryGetEventBattlesArgs = {
@@ -1456,6 +1461,15 @@ export type GetEmceesQuery = {
       hasPreviousPage: boolean;
     };
   };
+};
+
+export type GetEmceesByIdQueryVariables = Exact<{
+  ids: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+export type GetEmceesByIdQuery = {
+  __typename?: 'Query';
+  getEmceesById: Array<{ __typename?: 'Emcee'; alias: string; _id: string }>;
 };
 
 export type GetEventsQueryVariables = Exact<{
@@ -2622,6 +2636,36 @@ export const useGetEmceesQuery = <TData = GetEmceesQuery, TError = unknown>(
 
 useGetEmceesQuery.getKey = (variables?: GetEmceesQueryVariables) =>
   variables === undefined ? ['getEmcees'] : ['getEmcees', variables];
+
+export const GetEmceesByIdDocument = `
+    query getEmceesById($ids: [String!]!) {
+  getEmceesById(ids: $ids) {
+    alias
+    _id
+  }
+}
+    `;
+
+export const useGetEmceesByIdQuery = <TData = GetEmceesByIdQuery, TError = unknown>(
+  variables: GetEmceesByIdQueryVariables,
+  options?: Omit<UseQueryOptions<GetEmceesByIdQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetEmceesByIdQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetEmceesByIdQuery, TError, TData>({
+    queryKey: ['getEmceesById', variables],
+    queryFn: fetchGraphQL<GetEmceesByIdQuery, GetEmceesByIdQueryVariables>(
+      GetEmceesByIdDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetEmceesByIdQuery.getKey = (variables: GetEmceesByIdQueryVariables) => [
+  'getEmceesById',
+  variables,
+];
 
 export const GetEventsDocument = `
     query getEvents($filters: EventFilterInput) {

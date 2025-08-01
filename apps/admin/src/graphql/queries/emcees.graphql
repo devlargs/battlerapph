@@ -31,3 +31,10 @@ query getEmcees($filters: EmceeFilterInput) {
     }
   }
 }
+
+query getEmceesById($ids: [String!]!) {
+  getEmceesById(ids: $ids) {
+    alias
+    _id
+  }
+}
