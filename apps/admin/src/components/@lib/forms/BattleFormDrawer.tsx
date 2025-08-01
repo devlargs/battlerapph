@@ -11,10 +11,10 @@ import {
   UpdateBattleInput,
   useCreateBattleMutation,
   useGetBattlesQuery,
-  useGetEmceesByIdQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
 import { useBattle } from '@/store/useBattle';
+import { useEmcee } from '@/store/useEmcee';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -38,14 +38,8 @@ export function BattleFormDrawer() {
 
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
 
-  const { data: emceeData } = useGetEmceesByIdQuery(
-    { ids: emceeIds },
-    {
-      enabled: emceeIds.length > 0,
-    }
-  );
-
-  const selectedEmcees = emceeData?.getEmceesById || [];
+  const selectedEmcees = useEmcee((e) => e.selectedEmcees);
+  const resetEmceeStore = useEmcee((e) => e.resetEmceeStore);
 
   useEffect(() => {
     if (updateBattleFormValues?.emcees) {
@@ -150,6 +144,7 @@ export function BattleFormDrawer() {
     reset();
     form.reset(getInitialValues());
     setEmceeIds([]);
+    resetEmceeStore();
   };
 
   return (
@@ -246,8 +241,8 @@ export function BattleFormDrawer() {
                   onBlur={field.handleBlur}
                   onChange={(value) => field.handleChange(value)}
                   data={selectedEmcees.map((emcee) => ({
-                    value: emcee._id,
-                    label: emcee.alias,
+                    value: emcee.value,
+                    label: emcee.label,
                   }))}
                   disabled={!emceeIds.length || isSubmitting}
                 />

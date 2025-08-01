@@ -1,6 +1,7 @@
-import { FC, useMemo, useState } from 'react';
+import { FC, useCallback, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useGetEmceesByIdQuery, useGetEmceesQuery } from '@/graphql/generated/types';
+import { useEmcee } from '@/store/useEmcee';
 import { CustomSelectProps } from '@/types/select';
 import { AsyncMultiSelect } from '../AsyncMultiSelect';
 
@@ -20,6 +21,8 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
 }) => {
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
+
+  const setSelectedEmcees = useEmcee((e) => e.setSelectedEmcees);
 
   const { data } = useGetEmceesQuery(
     {
@@ -65,6 +68,20 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
     return Array.from(uniqueEmcees.values());
   }, [searchEmcees, missingEmcees]);
 
+  const handleChange = useCallback(
+    (newValue: string[]) => {
+      const selectedEmceesData = emcees.filter((emcee) => newValue.includes(emcee._id));
+      setSelectedEmcees(
+        selectedEmceesData.map((emcee) => ({
+          value: emcee._id,
+          label: emcee.alias,
+        }))
+      );
+      onChange(newValue);
+    },
+    [emcees, setSelectedEmcees, onChange]
+  );
+
   const options = emcees.map((emcee) => ({
     value: emcee._id,
     label: emcee.alias,
@@ -82,7 +99,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
       required={required}
       error={error}
       value={value}
-      onChange={onChange}
+      onChange={handleChange}
       onBlur={onBlur}
       disabled={disabled}
       data={options}
