@@ -38,6 +38,7 @@ export function BattleFormDrawer() {
   const setPage = useBattle((e) => e.setPage);
 
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
+  const [isPromo, setIsPromo] = useState<boolean>(false);
   const formRef = useRef<any>(null);
 
   const selectedEmcees = useEmcee((e) => e.selectedEmcees);
@@ -173,6 +174,23 @@ export function BattleFormDrawer() {
     }
   }, [emceeIds]);
 
+  useEffect(() => {
+    const checkPromo = () => {
+      if (formRef.current) {
+        const promoValue = formRef.current.getFieldValue('promo') ?? false;
+        setIsPromo(promoValue);
+        if (promoValue) {
+          formRef.current.setFieldValue('winners', []);
+        }
+      }
+    };
+
+    const interval = setInterval(checkPromo, 50);
+    checkPromo();
+
+    return () => clearInterval(interval);
+  }, []);
+
   const onDrawerClose = () => {
     reset();
     form.reset(getInitialValues());
@@ -261,10 +279,10 @@ export function BattleFormDrawer() {
             )}
           />
 
-          <form.Field
-            name="winners"
-            children={(field) => {
-              return (
+          {!isPromo && (
+            <form.Field
+              name="winners"
+              children={(field) => (
                 <MultiSelect
                   label="Winners"
                   placeholder="Select winner(s)"
@@ -279,9 +297,9 @@ export function BattleFormDrawer() {
                   }))}
                   disabled={!emceeIds.length || isSubmitting}
                 />
-              );
-            }}
-          />
+              )}
+            />
+          )}
 
           <form.Field
             name="youtubeVideoUrls"
