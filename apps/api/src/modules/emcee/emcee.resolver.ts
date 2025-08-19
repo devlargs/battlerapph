@@ -68,7 +68,7 @@ export class EmceeResolver {
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.emceeService.delete(_id, ctx.req.user.role);
+    return this.emceeService.delete(_id, ctx.req.user.email);
   }
 
   @UseGuards(GraphQLAuthGuard)

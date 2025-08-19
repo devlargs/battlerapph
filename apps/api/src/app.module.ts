@@ -8,6 +8,7 @@ import { join } from 'path';
 import { AuthModule } from './modules/auth/auth.module';
 import { BattleRecordModule } from './modules/battle-record/battle-record.module';
 import { BattleModule } from './modules/battle/battle.module';
+import { CommonModule } from './modules/common/common.module';
 import { CreatorModule } from './modules/creator/creator.module';
 import { DevStatsModule } from './modules/dev-stats/dev-stats.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
@@ -36,6 +37,7 @@ import { UserModule } from './modules/user/user.module';
       },
     }),
     MongooseModule.forRoot(process.env.MONGO_CONNECTION_URI),
+    CommonModule,
     AuthModule,
     BattleModule,
     CreatorModule,

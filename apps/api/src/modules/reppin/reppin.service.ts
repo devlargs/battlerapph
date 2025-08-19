@@ -7,6 +7,7 @@ import { ResourceNotFoundError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { RoleService } from '../common/role/role.service';
 import { S3Service } from '../s3/s3.service';
 import {
   CreateReppinInput,
@@ -20,6 +21,7 @@ export class ReppinService {
   constructor(
     @InjectModel(Reppin.name) private reppinModel: Model<ReppinDocument>,
     private s3Service: S3Service,
+    private roleService: RoleService,
   ) {}
 
   async create(input: CreateReppinInput) {
@@ -51,14 +53,15 @@ export class ReppinService {
       .exec();
   }
 
-  async delete(_id: MongooseSchema.Types.ObjectId, role: string) {
+  async delete(_id: MongooseSchema.Types.ObjectId, userEmail: string) {
     const reppin = await this.getById(_id, ['image']);
 
     if (!reppin) {
       throw new ResourceNotFoundError('Reppin not found');
     }
 
-    if (role === 'superadmin') {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (isSuperAdmin) {
       await this.s3Service.deleteFile('reppin', reppin.image);
       const data = await this.reppinModel.deleteOne({ _id });
       return Boolean(data.deletedCount);

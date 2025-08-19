@@ -74,7 +74,7 @@ export class LocationResolver {
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ): Promise<boolean> {
-    return this.locationService.delete(_id, ctx.req.user.role);
+    return this.locationService.delete(_id, ctx.req.user.email);
   }
 
   @UseGuards(GraphQLAuthGuard)

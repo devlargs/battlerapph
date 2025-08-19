@@ -11,6 +11,7 @@ import {
   ValidationError,
 } from 'src/types/errors';
 import { paginateList } from 'src/utils/paginateList';
+import { RoleService } from '../common/role/role.service';
 import { S3Service } from '../s3/s3.service';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User, UserDocument } from './user.model';
@@ -22,6 +23,7 @@ export class UserService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     private configService: ConfigService,
     private s3Service: S3Service,
+    private roleService: RoleService,
   ) {}
 
   async create(input: CreateUserInput) {
@@ -69,14 +71,15 @@ export class UserService {
 
   async delete(
     _id: MongooseSchema.Types.ObjectId,
-    role: string,
+    userEmail: string,
     userId: string,
   ) {
     if (_id.toString() === userId) {
       throw new ValidationError('You cannot delete your own account');
     }
 
-    if (role !== 'superadmin') {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
       throw new ForbiddenError(
         'You do not have permission to delete this user',
       );

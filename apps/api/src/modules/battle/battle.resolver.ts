@@ -60,7 +60,7 @@ export class BattleResolver {
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.battleService.delete(_id, ctx.req.user.role);
+    return this.battleService.delete(_id, ctx.req.user.email);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -101,7 +101,7 @@ export class BattleResolver {
   ) {
     return this.battleService.generateVerse(
       id,
-      ctx.req.user.role,
+      ctx.req.user.email,
       ctx.req.user.id,
     );
   }

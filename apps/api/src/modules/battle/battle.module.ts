@@ -2,6 +2,7 @@ import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
 
 import { BattleRecordModule } from '../battle-record/battle-record.module';
+import { CommonModule } from '../common/common.module';
 import { EventModule } from '../event/event.module';
 import { S3Module } from '../s3/s3.module';
 import { Battle, BattleSchema } from './battle.model';
@@ -12,6 +13,7 @@ import { BattleService } from './battle.service';
   imports: [
     MongooseModule.forFeature([{ name: Battle.name, schema: BattleSchema }]),
     BattleRecordModule,
+    CommonModule,
     forwardRef(() => EventModule),
     S3Module,
   ],

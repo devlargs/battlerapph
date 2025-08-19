@@ -61,7 +61,7 @@ export class ReppinResolver {
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.reppinService.delete(_id, ctx.req.user.role);
+    return this.reppinService.delete(_id, ctx.req.user.email);
   }
 
   @UseGuards(GraphQLAuthGuard)

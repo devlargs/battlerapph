@@ -14,6 +14,7 @@ import {
   ResourceUpdateError,
   ValidationError,
 } from 'src/types/errors';
+import { RoleService } from '../common/role/role.service';
 
 import axios from 'axios';
 import FormData from 'form-data';
@@ -46,6 +47,7 @@ export class BattleService implements IBattleServiceHelpers {
     @Inject(forwardRef(() => EventService))
     private eventService: EventService,
     @Inject(getConnectionToken()) private connection: Connection,
+    private roleService: RoleService,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -254,8 +256,9 @@ export class BattleService implements IBattleServiceHelpers {
       .exec();
   }
 
-  async delete(_id: string, role: string) {
-    if (role !== 'superadmin') {
+  async delete(_id: string, userEmail: string) {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
       throw new ForbiddenError(
         'You do not have permission to delete this battle',
       );
@@ -724,8 +727,9 @@ export class BattleService implements IBattleServiceHelpers {
     }
   }
 
-  async generateVerse(id: string, role: string, updatedBy: string) {
-    if (role !== 'superadmin') {
+  async generateVerse(id: string, userEmail: string, updatedBy: string) {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
       throw new ForbiddenError(
         'You do not have permission to generate a verse',
       );

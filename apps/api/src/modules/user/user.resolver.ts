@@ -57,7 +57,7 @@ export class UserResolver {
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.userService.delete(_id, ctx.req.user.role, ctx.req.user.id);
+    return this.userService.delete(_id, ctx.req.user.email, ctx.req.user.id);
   }
 
   @UseGuards(GraphQLAuthGuard)

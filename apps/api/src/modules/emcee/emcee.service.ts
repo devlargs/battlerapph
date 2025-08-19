@@ -9,6 +9,7 @@ import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { BattleService } from '../battle/battle.service';
+import { RoleService } from '../common/role/role.service';
 import { S3Service } from '../s3/s3.service';
 import {
   CreateEmceeInput,
@@ -25,6 +26,7 @@ export class EmceeService {
     @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
     private s3Service: S3Service,
     private battleService: BattleService,
+    private roleService: RoleService,
   ) {}
 
   private populateHometownRegions(hometownInput: HometownInput[]): Hometown[] {
@@ -83,14 +85,15 @@ export class EmceeService {
       .exec();
   }
 
-  async delete(_id: MongooseSchema.Types.ObjectId, role: string) {
+  async delete(_id: MongooseSchema.Types.ObjectId, userEmail: string) {
     const emcee = await this.getById(_id, ['image']);
 
     if (!emcee) {
       throw new ResourceNotFoundError('Emcee not found');
     }
 
-    if (role === 'superadmin') {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (isSuperAdmin) {
       const emceeHasBattle = await this.battleService.emceeHasBattle(_id);
 
       if (emceeHasBattle) {

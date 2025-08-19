@@ -8,7 +8,6 @@ import { UserService } from '../user/user.service';
 export type JwtPayload = {
   email: string;
   id: string;
-  role: string;
   username: string;
   name: string;
 };
@@ -40,7 +39,6 @@ export class AuthService {
     const payload: JwtPayload = {
       email: user.emailAddress,
       id: user._id,
-      role: user.role,
       username: user.username,
       name: `${user.firstName} ${user.lastName}`,
     };

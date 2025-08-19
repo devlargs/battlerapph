@@ -57,7 +57,7 @@ export class LeagueResolver {
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.leagueService.delete(_id, ctx.req.user.role);
+    return this.leagueService.delete(_id, ctx.req.user.email);
   }
 
   @UseGuards(GraphQLAuthGuard)

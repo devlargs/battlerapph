@@ -6,6 +6,7 @@ import { ForbiddenError } from '@nestjs/apollo';
 import { ResourceNotFoundError } from 'src/types/errors';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { RoleService } from '../common/role/role.service';
 import {
   CreateTechniqueInput,
   TechniqueFilterInput,
@@ -18,6 +19,7 @@ export class TechniqueService {
   constructor(
     @InjectModel(Technique.name)
     private techniqueModel: Model<TechniqueDocument>,
+    private roleService: RoleService,
   ) {}
 
   async create(input: CreateTechniqueInput) {
@@ -31,14 +33,15 @@ export class TechniqueService {
       .exec();
   }
 
-  async delete(_id: MongooseSchema.Types.ObjectId, role: string) {
+  async delete(_id: MongooseSchema.Types.ObjectId, userEmail: string) {
     const technique = await this.getById(_id);
 
     if (!technique) {
       throw new ResourceNotFoundError('Technique not found');
     }
 
-    if (role === 'superadmin') {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (isSuperAdmin) {
       const data = await this.techniqueModel.deleteOne({ _id });
       return Boolean(data.deletedCount);
     } else {
