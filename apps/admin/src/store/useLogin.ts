@@ -3,7 +3,6 @@ import { create } from 'zustand';
 interface CurrentUser {
   name: string;
   email: string;
-  role: string;
   id: string;
 }
 

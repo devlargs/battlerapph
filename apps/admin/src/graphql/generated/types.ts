@@ -702,6 +702,7 @@ export type Query = {
   getLeagueBySlug: League;
   getReppinBySlug: Reppin;
   getTechniqueBySlug: Technique;
+  getUserRole: UserRoleResponse;
   league: League;
   leagues: LeagueConnection;
   location: Location;
@@ -810,6 +811,10 @@ export type QueryGetReppinBySlugArgs = {
 
 export type QueryGetTechniqueBySlugArgs = {
   slug: Scalars['String']['input'];
+};
+
+export type QueryGetUserRoleArgs = {
+  id: Scalars['String']['input'];
 };
 
 export type QueryLeagueArgs = {
@@ -1075,6 +1080,11 @@ export type UserConnection = {
 export type UserEdge = {
   __typename?: 'UserEdge';
   node: User;
+};
+
+export type UserRoleResponse = {
+  __typename?: 'UserRoleResponse';
+  role: Scalars['String']['output'];
 };
 
 /** The status of the battle */
@@ -1657,6 +1667,15 @@ export type GetAllUsersQuery = {
       totalCount?: number | null;
     };
   };
+};
+
+export type GetUserRoleQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetUserRoleQuery = {
+  __typename?: 'Query';
+  getUserRole: { __typename?: 'UserRoleResponse'; role: string };
 };
 
 export const LoginUserDocument = `
@@ -2959,3 +2978,29 @@ export const useGetAllUsersQuery = <TData = GetAllUsersQuery, TError = unknown>(
 
 useGetAllUsersQuery.getKey = (variables?: GetAllUsersQueryVariables) =>
   variables === undefined ? ['getAllUsers'] : ['getAllUsers', variables];
+
+export const GetUserRoleDocument = `
+    query getUserRole($id: String!) {
+  getUserRole(id: $id) {
+    role
+  }
+}
+    `;
+
+export const useGetUserRoleQuery = <TData = GetUserRoleQuery, TError = unknown>(
+  variables: GetUserRoleQueryVariables,
+  options?: Omit<UseQueryOptions<GetUserRoleQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetUserRoleQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetUserRoleQuery, TError, TData>({
+    queryKey: ['getUserRole', variables],
+    queryFn: fetchGraphQL<GetUserRoleQuery, GetUserRoleQueryVariables>(
+      GetUserRoleDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetUserRoleQuery.getKey = (variables: GetUserRoleQueryVariables) => ['getUserRole', variables];
