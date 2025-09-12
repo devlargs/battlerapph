@@ -21,3 +21,9 @@ query getAllUsers($filterInput: FilterInput) {
     }
   }
 }
+
+query getUserRole($id: String!) {
+  getUserRole(id: $id) {
+    role
+  }
+}

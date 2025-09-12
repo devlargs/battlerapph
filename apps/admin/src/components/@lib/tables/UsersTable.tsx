@@ -6,6 +6,7 @@ import {
   GetAllUsersQuery,
   useDeleteUserMutation,
   useGetAllUsersQuery,
+  useGetUserRoleQuery,
 } from '@/graphql/generated/types';
 import { useLoginStore } from '@/store/useLogin';
 import { UpdateUserFormInput, useUser } from '@/store/useUser';
@@ -22,6 +23,8 @@ export function UsersTable() {
   const [afterCursor, setAfterCursor] = useState<string | null>(null);
   const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
   const currentUser = useLoginStore((e) => e.currentUser);
+  const { data: userRole } = useGetUserRoleQuery({ id: currentUser?.id ?? '' });
+  const currentUserRole = userRole?.getUserRole?.role ?? 'user';
 
   const queryKey = useGetAllUsersQuery.getKey();
 
@@ -81,7 +84,7 @@ export function UsersTable() {
       title: 'Actions',
       accessor: 'actions',
       render: (row) => {
-        if (row.role === 'superadmin' && currentUser?.role !== 'superadmin') {
+        if (row.role === 'superadmin' && currentUserRole !== 'superadmin') {
           return null;
         }
 
