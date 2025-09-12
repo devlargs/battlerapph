@@ -517,6 +517,7 @@ type Query {
   getLeagueBySlug(slug: String!): League!
   getReppinBySlug(slug: String!): Reppin!
   getTechniqueBySlug(slug: String!): Technique!
+  getUserRole(id: String!): UserRoleResponse!
   league(_id: String!): League!
   leagues(filters: LeagueFilterInput): LeagueConnection!
   location(_id: String!): Location!
@@ -740,6 +741,10 @@ type UserConnection {
 
 type UserEdge {
   node: User!
+}
+
+type UserRoleResponse {
+  role: String!
 }
 
 """The status of the battle"""

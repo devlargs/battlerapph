@@ -2,6 +2,7 @@ import { UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
+  Field,
   Mutation,
   ObjectType,
   Parent,
@@ -13,6 +14,7 @@ import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { RoleService } from '../common/role/role.service';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User, UserDocument } from './user.model';
 import { UserService } from './user.service';
@@ -23,9 +25,18 @@ export class UserEdge extends EdgeType(User) {}
 @ObjectType()
 export class UserConnection extends ConnectionType(UserEdge) {}
 
+@ObjectType()
+export class UserRoleResponse {
+  @Field(() => String)
+  role: string;
+}
+
 @Resolver(() => User)
 export class UserResolver {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly roleService: RoleService,
+  ) {}
 
   @UseGuards(GraphQLAuthGuard)
   @Query(() => User)
@@ -69,6 +80,18 @@ export class UserResolver {
   ) {
     const updatedBy = ctx.req.user.id;
     return this.userService.update({ ...input, updatedBy }, id);
+  }
+
+  @UseGuards(GraphQLAuthGuard)
+  @Query(() => UserRoleResponse)
+  async getUserRole(
+    @Args('id', { type: () => String }) id: string,
+    @Context() ctx: GraphQLContext,
+  ) {
+    const userRole = await this.roleService.getUserRoleByEmail(
+      ctx.req.user.email,
+    );
+    return { role: userRole };
   }
 
   @ResolveField(() => User)
