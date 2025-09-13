@@ -97,3 +97,27 @@ export class GenerateVerseInput {
   @Field(() => String)
   battleId: string;
 }
+
+@InputType()
+export class UpdateBattleJudgeInput {
+  @Field(() => String, { nullable: true })
+  judgeId?: string;
+
+  @Field(() => String)
+  alias: string;
+
+  @Field(() => String)
+  content: string;
+
+  @Field(() => [String])
+  votedFor: string[];
+}
+
+@InputType()
+export class UpdateBattleJudgesInput {
+  @Field(() => String)
+  battleId: string;
+
+  @Field(() => [UpdateBattleJudgeInput])
+  judging: UpdateBattleJudgeInput[];
+}

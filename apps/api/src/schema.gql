@@ -670,6 +670,18 @@ input UpdateBattleInput {
   youtubeVideoUrls: [String!]
 }
 
+input UpdateBattleJudgeInput {
+  alias: String!
+  content: String!
+  judgeId: String
+  votedFor: [String!]!
+}
+
+input UpdateBattleJudgesInput {
+  battleId: String!
+  judging: [UpdateBattleJudgeInput!]!
+}
+
 input UpdateCreatorInput {
   description: String
   firstName: String
