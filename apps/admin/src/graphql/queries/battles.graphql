@@ -66,6 +66,7 @@ query getVerses($filters: BattleFilterInput) {
           _id
           emailAddress
         }
+        promo
         createdAt
       }
     }

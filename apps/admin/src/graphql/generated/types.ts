@@ -1475,6 +1475,7 @@ export type GetVersesQuery = {
         verse?: string | null;
         name: string;
         updatedAt: any;
+        promo: boolean;
         createdAt: any;
         emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
         updatedBy?: { __typename?: 'User'; _id: string; emailAddress: string } | null;
@@ -2660,6 +2661,7 @@ export const GetVersesDocument = `
           _id
           emailAddress
         }
+        promo
         createdAt
       }
     }

@@ -186,9 +186,16 @@ export function VersesTable() {
                 Update
               </Button>
             )}
-            <Button size="compact-xs" color="red" onClick={() => handleJudging(row)}>
-              Judging
-            </Button>
+            {!row.promo && (
+              <Button
+                size="compact-xs"
+                color="red"
+                onClick={() => handleJudging(row)}
+                disabled={isGeneratingVerse}
+              >
+                Judging
+              </Button>
+            )}
             {row.status !== VerseStatus.Empty ? (
               <Button
                 size="compact-xs"
