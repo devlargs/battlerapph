@@ -1,15 +1,15 @@
 import { create } from 'zustand';
 
 export type Judge = {
-    id: string;
-    isEmceeJudge: boolean;
-    emceeId?: string;
-    name?: string;
+    judgeId: string | null;
+    alias: string;
     content: string;
+    votedFor: string[];
 };
 
 export type JudgingFormInput = {
     _id: string;
+    battleId: string;
     judges: Judge[];
     battleEmceeIds: string[];
 };
@@ -24,6 +24,7 @@ type UseJudgingStoreProps = {
 
 const initialValues: JudgingFormInput = {
     _id: '',
+    battleId: '',
     judges: [],
     battleEmceeIds: [],
 };

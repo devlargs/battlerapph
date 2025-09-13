@@ -110,6 +110,7 @@ export function VersesTable() {
     setOpenJudgingModal(true);
     setJudgingFormValues({
       _id: verse._id,
+      battleId: verse._id, // The verse ID is the battle ID
       judges: [],
       battleEmceeIds: verse.emcees?.map((emcee) => emcee._id) || [],
     });

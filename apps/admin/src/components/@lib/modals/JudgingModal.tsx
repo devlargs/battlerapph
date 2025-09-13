@@ -16,8 +16,10 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { RichTextEditor } from '@mantine/tiptap';
-import { useGetEmceesByIdQuery } from '@/graphql/generated/types';
+import { useGetEmceesByIdQuery, useUpdateBattleJudgesMutation } from '@/graphql/generated/types';
 import { Judge, useJudging } from '@/store/useJudging';
+import { handleGraphQLError } from '@/utils/handleGraphqlError';
+import { showSuccessToast } from '@/utils/showSuccessToast';
 import { EmceeSingleSelect } from '../select/EmceeSingleSelect/EmceeSingleSelect';
 
 export function JudgingModal() {
@@ -27,30 +29,71 @@ export function JudgingModal() {
   const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
   const reset = useJudging((e) => e.resetJudgingStore);
 
-  const [currentJudge, setCurrentJudge] = useState<Judge>({
+  const { mutateAsync: updateBattleJudges, isPending: isUpdating } =
+    useUpdateBattleJudgesMutation();
+
+  const [currentJudge, setCurrentJudge] = useState<{
+    id: string;
+    isEmceeJudge: boolean;
+    emceeId?: string;
+    name?: string;
+    content: string;
+    votedFor?: string[];
+  }>({
     id: '',
     isEmceeJudge: true,
     emceeId: '',
     name: '',
     content: '',
+    votedFor: [],
   });
 
   const [emceeSelectKey, setEmceeSelectKey] = useState(0);
 
   const [collapsedJudges, setCollapsedJudges] = useState<Set<string>>(new Set());
 
+  // Get battle emcees from store
+  const battleEmceeIds = judgingFormValues.battleEmceeIds;
+
+  // Determine battle type and max votes allowed
+  const getMaxVotes = (): number => {
+    const emceeCount = battleEmceeIds.length;
+
+    if (emceeCount === 2) return 1; // 1v1
+    if (emceeCount === 4) return 2; // 2v2
+    if (emceeCount === 6) return 3; // 3v3
+    if (emceeCount === 10) return 5; // 5v5
+    if (emceeCount > 10) return 1; // Royal Rumble (more than 10 emcees)
+
+    return 1; // Default to 1 vote
+  };
+
+  const maxVotes = getMaxVotes();
+
   // Get emcee data for display
   const emceeIds = judgingFormValues.judges
-    .filter((judge) => judge.isEmceeJudge && judge.emceeId)
-    .map((judge) => judge.emceeId!);
+    .filter((judge) => judge.judgeId !== null)
+    .map((judge) => judge.judgeId!);
+
+  // Include current judge's emcee ID if it's an emcee judge
+  if (
+    currentJudge.isEmceeJudge &&
+    currentJudge.emceeId &&
+    !emceeIds.includes(currentJudge.emceeId)
+  ) {
+    emceeIds.push(currentJudge.emceeId);
+  }
 
   const { data: emceesData } = useGetEmceesByIdQuery(
     { ids: emceeIds },
     { enabled: emceeIds.length > 0 }
   );
 
-  // Get battle emcees from store
-  const battleEmceeIds = judgingFormValues.battleEmceeIds;
+  // Get battle emcees data for "Voted For" buttons
+  const { data: battleEmceesData } = useGetEmceesByIdQuery(
+    { ids: battleEmceeIds },
+    { enabled: battleEmceeIds.length > 0 }
+  );
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -96,6 +139,28 @@ export function JudgingModal() {
       return false;
     }
 
+    // Check if voted for is selected
+    if (!currentJudge.votedFor || currentJudge.votedFor.length === 0) {
+      notifications.show({
+        title: 'Please select who the judge voted for',
+        message: '',
+        color: 'red',
+        position: 'top-right',
+      });
+      return false;
+    }
+
+    // Check if correct number of votes is selected
+    if (currentJudge.votedFor.length !== maxVotes) {
+      notifications.show({
+        title: `Please select exactly ${maxVotes} ${maxVotes === 1 ? 'emcee' : 'emcees'}`,
+        message: `This is a ${battleEmceeIds.length === 2 ? '1v1' : battleEmceeIds.length === 4 ? '2v2' : battleEmceeIds.length === 6 ? '3v3' : battleEmceeIds.length === 10 ? '5v5' : 'Royal Rumble'} battle`,
+        color: 'red',
+        position: 'top-right',
+      });
+      return false;
+    }
+
     if (currentJudge.isEmceeJudge && currentJudge.emceeId) {
       // Check if the selected emcee is also a battler
       if (battleEmceeIds.includes(currentJudge.emceeId)) {
@@ -110,7 +175,7 @@ export function JudgingModal() {
 
       // Check if this emcee is already added as a judge
       const isAlreadyJudge = judgingFormValues.judges.some(
-        (judge) => judge.isEmceeJudge && judge.emceeId === currentJudge.emceeId
+        (judge) => judge.judgeId === currentJudge.emceeId
       );
 
       if (isAlreadyJudge) {
@@ -144,6 +209,16 @@ export function JudgingModal() {
       return false;
     }
 
+    // Check if voted for is selected
+    if (!currentJudge.votedFor || currentJudge.votedFor.length === 0) {
+      return false;
+    }
+
+    // Check if correct number of votes is selected
+    if (currentJudge.votedFor.length !== maxVotes) {
+      return false;
+    }
+
     return true;
   };
 
@@ -155,11 +230,12 @@ export function JudgingModal() {
     const content = editor?.getHTML() || '';
 
     const newJudge: Judge = {
-      id: `judge-${Date.now()}`,
-      isEmceeJudge: currentJudge.isEmceeJudge,
-      emceeId: currentJudge.isEmceeJudge ? currentJudge.emceeId : undefined,
-      name: currentJudge.isEmceeJudge ? undefined : currentJudge.name,
+      judgeId: currentJudge.isEmceeJudge ? currentJudge.emceeId || null : null,
+      alias: currentJudge.isEmceeJudge
+        ? emceesData?.getEmceesById?.find((e) => e._id === currentJudge.emceeId)?.alias || ''
+        : currentJudge.name || '',
       content,
+      votedFor: currentJudge.votedFor || [],
     };
 
     const updatedJudges = [...judgingFormValues.judges, newJudge];
@@ -176,6 +252,7 @@ export function JudgingModal() {
       emceeId: '',
       name: '',
       content: '',
+      votedFor: [],
     });
 
     // Force re-render of emcee select to clear selection
@@ -183,7 +260,7 @@ export function JudgingModal() {
     editor?.commands.clearContent();
   };
 
-  const handleUpdate = () => {
+  const handleUpdate = async () => {
     // Only validate if there's a current judge being added
     const hasCurrentJudge = currentJudge.isEmceeJudge
       ? currentJudge.emceeId
@@ -198,11 +275,12 @@ export function JudgingModal() {
       const content = editor?.getHTML() || '';
 
       const finalJudge: Judge = {
-        id: `judge-${Date.now()}`,
-        isEmceeJudge: currentJudge.isEmceeJudge,
-        emceeId: currentJudge.isEmceeJudge ? currentJudge.emceeId : undefined,
-        name: currentJudge.isEmceeJudge ? undefined : currentJudge.name,
+        judgeId: currentJudge.isEmceeJudge ? currentJudge.emceeId || null : null,
+        alias: currentJudge.isEmceeJudge
+          ? emceesData?.getEmceesById?.find((e) => e._id === currentJudge.emceeId)?.alias || ''
+          : currentJudge.name || '',
         content,
+        votedFor: currentJudge.votedFor || [],
       };
 
       const updatedJudges = [...judgingFormValues.judges, finalJudge];
@@ -213,18 +291,29 @@ export function JudgingModal() {
       });
     }
 
-    // TODO: Trigger the actual request here
-    // console.log('Updating judges:', judgingFormValues.judges);
+    const input = {
+      battleId: judgingFormValues.battleId,
+      judging: judgingFormValues.judges,
+    };
 
-    reset();
-  };
-
-  const handleCancel = () => {
-    reset();
+    await updateBattleJudges(
+      { input },
+      {
+        onSuccess: () => {
+          showSuccessToast('Judges updated successfully!');
+          reset();
+        },
+        onError: (error: unknown) => {
+          handleGraphQLError(error);
+        },
+      }
+    );
   };
 
   const removeJudge = (judgeId: string) => {
-    const updatedJudges = judgingFormValues.judges.filter((judge) => judge.id !== judgeId);
+    const updatedJudges = judgingFormValues.judges.filter(
+      (judge) => judge.judgeId !== judgeId && judge.alias !== judgeId
+    );
     setJudgingFormValues({
       ...judgingFormValues,
       judges: updatedJudges,
@@ -232,11 +321,21 @@ export function JudgingModal() {
   };
 
   const getJudgeName = (judge: Judge): string => {
-    if (judge.isEmceeJudge && judge.emceeId) {
-      const emcee = emceesData?.getEmceesById?.find((e) => e._id === judge.emceeId);
+    if (judge.judgeId !== null) {
+      const emcee = emceesData?.getEmceesById?.find((e) => e._id === judge.judgeId);
       return emcee?.alias || 'Unknown Emcee';
     }
-    return judge.name || 'Unknown Judge';
+    return judge.alias || 'Unknown Judge';
+  };
+
+  const getVotedForName = (judge: Judge): string => {
+    if (judge.votedFor && judge.votedFor.length > 0) {
+      const votedEmcees = judge.votedFor
+        .map((emceeId) => battleEmceesData?.getEmceesById?.find((e) => e._id === emceeId)?.alias)
+        .filter(Boolean);
+      return votedEmcees.length > 0 ? votedEmcees.join(', ') : 'Unknown';
+    }
+    return 'Not selected';
   };
 
   const toggleJudgeCollapse = (judgeId: string) => {
@@ -257,13 +356,13 @@ export function JudgingModal() {
       size="xl"
       radius={0}
       transitionProps={{ transition: 'fade', duration: 200 }}
-      title="Add Judges"
+      title="Judges"
     >
       <Flex direction="column" gap="sm">
         {/* Current Judge Form */}
         <div>
           <Switch
-            label={currentJudge.isEmceeJudge ? 'Add Emcee Judge' : 'Add Non-Emcee Judge'}
+            label={currentJudge.isEmceeJudge ? 'Emcee Judge' : 'Non-Emcee Judge'}
             checked={currentJudge.isEmceeJudge}
             onChange={(event) =>
               setCurrentJudge({
@@ -316,6 +415,58 @@ export function JudgingModal() {
               <RichTextEditor.Content />
             </RichTextEditor>
           </Box>
+
+          <Box mt="xs">
+            <Text size="sm" fw={500} mb="xs">
+              Voted For ({currentJudge.votedFor?.length || 0}/{maxVotes})
+            </Text>
+            <Text size="xs" c="dimmed" mb="sm">
+              Select {maxVotes} {maxVotes === 1 ? 'emcee' : 'emcees'} for this{' '}
+              {battleEmceeIds.length === 2
+                ? '1v1'
+                : battleEmceeIds.length === 4
+                  ? '2v2'
+                  : battleEmceeIds.length === 6
+                    ? '3v3'
+                    : battleEmceeIds.length === 10
+                      ? '5v5'
+                      : 'Royal Rumble'}{' '}
+              battle
+            </Text>
+            <Flex gap="sm" wrap="wrap">
+              {battleEmceesData?.getEmceesById?.map((emcee) => {
+                const isSelected = currentJudge.votedFor?.includes(emcee._id) || false;
+                const canSelect = !isSelected && (currentJudge.votedFor?.length || 0) < maxVotes;
+
+                return (
+                  <Button
+                    key={emcee._id}
+                    size="sm"
+                    variant={isSelected ? 'filled' : 'outline'}
+                    color={isSelected ? 'blue' : canSelect ? 'gray' : 'red'}
+                    disabled={!isSelected && !canSelect}
+                    onClick={() => {
+                      if (isSelected) {
+                        // Remove from selection
+                        setCurrentJudge({
+                          ...currentJudge,
+                          votedFor: currentJudge.votedFor?.filter((id) => id !== emcee._id) || [],
+                        });
+                      } else if (canSelect) {
+                        // Add to selection
+                        setCurrentJudge({
+                          ...currentJudge,
+                          votedFor: [...(currentJudge.votedFor || []), emcee._id],
+                        });
+                      }
+                    }}
+                  >
+                    {emcee.alias}
+                  </Button>
+                );
+              })}
+            </Flex>
+          </Box>
         </div>
 
         <Button variant="outline" onClick={handleAddAnotherJudge} disabled={!isFormValid()}>
@@ -329,9 +480,9 @@ export function JudgingModal() {
               <Title order={4} mb="sm" c="white">
                 Judges ({judgingFormValues.judges.length})
               </Title>
-              {judgingFormValues.judges.map((judge) => (
+              {judgingFormValues.judges.map((judge, index) => (
                 <Box
-                  key={judge.id}
+                  key={judge.judgeId || judge.alias || index}
                   style={{
                     border: `1px solid ${theme.colors.dark[4]}`,
                     borderRadius: theme.radius.sm,
@@ -352,11 +503,13 @@ export function JudgingModal() {
                       backgroundColor: theme.colors.dark[6],
                       transition: 'background-color 0.2s ease',
                     }}
-                    onClick={() => toggleJudgeCollapse(judge.id)}
+                    onClick={() =>
+                      toggleJudgeCollapse(judge.judgeId || judge.alias || index.toString())
+                    }
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        toggleJudgeCollapse(judge.id);
+                        toggleJudgeCollapse(judge.judgeId || judge.alias || index.toString());
                       }
                     }}
                     onMouseEnter={(e) => {
@@ -370,10 +523,15 @@ export function JudgingModal() {
                       <Text fw={600} size="sm" c="white">
                         {getJudgeName(judge)}
                       </Text>
+                      <Text size="xs" c="dimmed" mt={2}>
+                        Voted for: {getVotedForName(judge)}
+                      </Text>
                     </Box>
                     <Flex align="center" gap="sm">
                       <Text size="sm" c="dimmed">
-                        {collapsedJudges.has(judge.id) ? '▼' : '▲'}
+                        {collapsedJudges.has(judge.judgeId || judge.alias || index.toString())
+                          ? '▼'
+                          : '▲'}
                       </Text>
                       <Button
                         size="xs"
@@ -381,14 +539,16 @@ export function JudgingModal() {
                         variant="outline"
                         onClick={(e) => {
                           e.stopPropagation();
-                          removeJudge(judge.id);
+                          removeJudge(judge.judgeId || judge.alias || index.toString());
                         }}
                       >
                         Remove
                       </Button>
                     </Flex>
                   </Box>
-                  <Collapse in={!collapsedJudges.has(judge.id)}>
+                  <Collapse
+                    in={!collapsedJudges.has(judge.judgeId || judge.alias || index.toString())}
+                  >
                     <Box
                       p="sm"
                       style={{
@@ -407,11 +567,11 @@ export function JudgingModal() {
         )}
 
         <Flex gap="sm" justify="flex-end">
-          <Button variant="outline" color="red" onClick={handleCancel}>
+          <Button variant="outline" color="red" onClick={reset}>
             Cancel
           </Button>
 
-          <Button onClick={handleUpdate} color="green">
+          <Button onClick={handleUpdate} color="green" loading={isUpdating} disabled={isUpdating}>
             Update
           </Button>
         </Flex>

@@ -425,7 +425,7 @@ export type JudgingEntry = {
   __typename?: 'JudgingEntry';
   content: Scalars['String']['output'];
   judge: JudgeRef;
-  votedFor: Scalars['String']['output'];
+  votedFor: Array<Scalars['String']['output']>;
 };
 
 export type League = {
@@ -556,6 +556,7 @@ export type Mutation = {
   generateVerse: Scalars['Boolean']['output'];
   loginUser: AuthResponse;
   updateBattle: Battle;
+  updateBattleJudges: Scalars['Boolean']['output'];
   updateBattleStatus: Scalars['Boolean']['output'];
   updateBattleVerse: Scalars['Boolean']['output'];
   updateCreator: Creator;
@@ -656,6 +657,10 @@ export type MutationLoginUserArgs = {
 export type MutationUpdateBattleArgs = {
   id: Scalars['String']['input'];
   input: UpdateBattleInput;
+};
+
+export type MutationUpdateBattleJudgesArgs = {
+  input: UpdateBattleJudgesInput;
 };
 
 export type MutationUpdateBattleStatusArgs = {
@@ -1024,6 +1029,18 @@ export type UpdateBattleInput = {
   youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
+export type UpdateBattleJudgeInput = {
+  alias: Scalars['String']['input'];
+  content: Scalars['String']['input'];
+  judgeId?: InputMaybe<Scalars['String']['input']>;
+  votedFor: Array<Scalars['String']['input']>;
+};
+
+export type UpdateBattleJudgesInput = {
+  battleId: Scalars['String']['input'];
+  judging: Array<UpdateBattleJudgeInput>;
+};
+
 export type UpdateCreatorInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
@@ -1214,6 +1231,12 @@ export type GenerateBattleVerseMutationVariables = Exact<{
 }>;
 
 export type GenerateBattleVerseMutation = { __typename?: 'Mutation'; generateVerse: boolean };
+
+export type UpdateBattleJudgesMutationVariables = Exact<{
+  input: UpdateBattleJudgesInput;
+}>;
+
+export type UpdateBattleJudgesMutation = { __typename?: 'Mutation'; updateBattleJudges: boolean };
 
 export type CreateEmceeMutationVariables = Exact<{
   input: CreateEmceeInput;
@@ -1452,7 +1475,7 @@ export type GetVersesQuery = {
         updatedBy?: { __typename?: 'User'; _id: string; emailAddress: string } | null;
         judging?: Array<{
           __typename?: 'JudgingEntry';
-          votedFor: string;
+          votedFor: Array<string>;
           content: string;
           judge: { __typename?: 'JudgeRef'; id: string; alias: string };
         }> | null;
@@ -1953,6 +1976,38 @@ export const useGenerateBattleVerseMutation = <TError = unknown, TContext = unkn
 };
 
 useGenerateBattleVerseMutation.getKey = () => ['generateBattleVerse'];
+
+export const UpdateBattleJudgesDocument = `
+    mutation updateBattleJudges($input: UpdateBattleJudgesInput!) {
+  updateBattleJudges(input: $input)
+}
+    `;
+
+export const useUpdateBattleJudgesMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateBattleJudgesMutation,
+    TError,
+    UpdateBattleJudgesMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<
+    UpdateBattleJudgesMutation,
+    TError,
+    UpdateBattleJudgesMutationVariables,
+    TContext
+  >({
+    mutationKey: ['updateBattleJudges'],
+    mutationFn: (variables?: UpdateBattleJudgesMutationVariables) =>
+      fetchGraphQL<UpdateBattleJudgesMutation, UpdateBattleJudgesMutationVariables>(
+        UpdateBattleJudgesDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateBattleJudgesMutation.getKey = () => ['updateBattleJudges'];
 
 export const CreateEmceeDocument = `
     mutation createEmcee($input: CreateEmceeInput!) {
