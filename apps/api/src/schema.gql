@@ -16,14 +16,17 @@ type Battle {
   image: String
   imageBlurHash: String
   judging: [JudgingEntry!]
+  matchedParagraph: String
   name: String!
   promo: Boolean!
+  relevanceScore: Float
   slug: String
   status: VerseStatus!
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
   verse: String
+  verseClean: String
   winners: [Emcee!]
   youtubeVideoUrls: [String!]!
 }
@@ -43,6 +46,7 @@ input BattleFilterInput {
   page: Int
   sortBy: String
   sortOrder: String
+  verseSearch: String
 }
 
 type BattleStats {

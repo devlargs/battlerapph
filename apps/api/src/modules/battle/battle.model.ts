@@ -1,4 +1,4 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
@@ -98,17 +98,45 @@ export class Battle extends BaseSchema {
   @Prop()
   verse: string;
 
+  @Field(() => String, { nullable: true })
+  @Prop()
+  verseClean: string; // Clean text version for better searching
+
   @Field(() => VerseStatus)
   @Prop({ type: String, enum: VerseStatus, default: VerseStatus.EMPTY })
   status: VerseStatus;
+
+  @Field(() => Float, { nullable: true })
+  relevanceScore?: number; // Computed field for search results
+
+  @Field(() => String, { nullable: true })
+  matchedParagraph?: string; // Computed field: the <p>...</p> that matched the search
 }
 
 export type BattleDocument = Battle & Document;
 
 export const BattleSchema = SchemaFactory.createForClass(Battle);
 
+// Create text index for search functionality
+BattleSchema.index(
+  {
+    verseClean: 'text',
+    name: 'text',
+  },
+  {
+    weights: { verseClean: 10, name: 5 },
+    name: 'battle_text_search',
+  },
+);
+
 BattleSchema.pre('save', function (next) {
   this.set('slug', generateSlug(this.get('name')));
+
+  // Clean verse text for better searching
+  if (this.get('verse')) {
+    this.set('verseClean', cleanVerseText(this.get('verse')));
+  }
+
   next();
 });
 
@@ -116,5 +144,30 @@ BattleSchema.pre('findOneAndUpdate', function (next) {
   if (this.get('name')) {
     this.set('slug', generateSlug(this.get('name')));
   }
+
+  // Clean verse text for better searching
+  if (this.get('verse')) {
+    this.set('verseClean', cleanVerseText(this.get('verse')));
+  }
+
   next();
 });
+
+// Helper function to clean verse text
+function cleanVerseText(verse: string): string {
+  if (!verse) return '';
+
+  return (
+    verse
+      // Remove HTML tags
+      .replace(/<[^>]*>/g, ' ')
+      // Replace multiple spaces with single space
+      .replace(/\s+/g, ' ')
+      // Remove extra punctuation but keep essential ones
+      .replace(/[^\w\s\-']/g, ' ')
+      // Normalize to lowercase
+      .toLowerCase()
+      // Trim whitespace
+      .trim()
+  );
+}

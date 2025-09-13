@@ -24,17 +24,18 @@ import { VerseStatus } from './battle.enum';
 import {
   BattleFilterInput,
   CreateBattleInput,
-  UpdateBattleInput, UpdateBattleJudgesInput
+  UpdateBattleInput,
+  UpdateBattleJudgesInput,
 } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
 import { JudgingEntry } from './battle.type';
 
 @ObjectType()
-export class BattleEdge extends EdgeType(Battle) { }
+export class BattleEdge extends EdgeType(Battle) {}
 
 @ObjectType()
-export class BattleConnection extends ConnectionType(BattleEdge) { }
+export class BattleConnection extends ConnectionType(BattleEdge) {}
 
 @Resolver(() => Battle)
 export class BattleResolver {
@@ -42,7 +43,7 @@ export class BattleResolver {
     private battleService: BattleService,
     private judgeService: JudgeService,
     @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
-  ) { }
+  ) {}
 
   @Query(() => Battle)
   async battle(@Args('_id', { type: () => String }) _id: string) {
