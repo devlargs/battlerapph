@@ -42,7 +42,7 @@ export class BattleResolver {
     private battleService: BattleService,
     private judgeService: JudgeService,
     @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
-  ) {}
+  ) { }
 
   @Query(() => Battle)
   async battle(@Args('_id', { type: () => String }) _id: string) {
