@@ -761,6 +761,7 @@ export type Query = {
   getEventByLeague: EventConnection;
   getEventByLocation: Array<Event>;
   getEventBySlug: Event;
+  getJudgesById: Array<Judge>;
   getLeagueBySlug: League;
   getReppinBySlug: Reppin;
   getTechniqueBySlug: Technique;
@@ -862,6 +863,10 @@ export type QueryGetEventByLocationArgs = {
 
 export type QueryGetEventBySlugArgs = {
   slug: Scalars['String']['input'];
+};
+
+export type QueryGetJudgesByIdArgs = {
+  ids: Array<Scalars['String']['input']>;
 };
 
 export type QueryGetLeagueBySlugArgs = {
@@ -1608,6 +1613,15 @@ export type GetEventsQuery = {
       totalCount?: number | null;
     };
   };
+};
+
+export type GetJudgesByIdQueryVariables = Exact<{
+  ids: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+export type GetJudgesByIdQuery = {
+  __typename?: 'Query';
+  getJudgesById: Array<{ __typename?: 'Judge'; name: string; _id: string }>;
 };
 
 export type GetLeaguesQueryVariables = Exact<{
@@ -2872,6 +2886,36 @@ export const useGetEventsQuery = <TData = GetEventsQuery, TError = unknown>(
 
 useGetEventsQuery.getKey = (variables?: GetEventsQueryVariables) =>
   variables === undefined ? ['getEvents'] : ['getEvents', variables];
+
+export const GetJudgesByIdDocument = `
+    query getJudgesById($ids: [String!]!) {
+  getJudgesById(ids: $ids) {
+    name
+    _id
+  }
+}
+    `;
+
+export const useGetJudgesByIdQuery = <TData = GetJudgesByIdQuery, TError = unknown>(
+  variables: GetJudgesByIdQueryVariables,
+  options?: Omit<UseQueryOptions<GetJudgesByIdQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetJudgesByIdQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetJudgesByIdQuery, TError, TData>({
+    queryKey: ['getJudgesById', variables],
+    queryFn: fetchGraphQL<GetJudgesByIdQuery, GetJudgesByIdQueryVariables>(
+      GetJudgesByIdDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetJudgesByIdQuery.getKey = (variables: GetJudgesByIdQueryVariables) => [
+  'getJudgesById',
+  variables,
+];
 
 export const GetLeaguesDocument = `
     query getLeagues($filters: LeagueFilterInput) {

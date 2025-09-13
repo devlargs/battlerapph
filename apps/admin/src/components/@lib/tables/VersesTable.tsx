@@ -108,10 +108,20 @@ export function VersesTable() {
 
   const handleJudging = (verse: VerseNode) => {
     setOpenJudgingModal(true);
+
+    // Convert existing judging data to our store format
+    const existingJudges =
+      verse.judging?.map((judgingItem) => ({
+        judgeId: judgingItem.judge?.id || null,
+        alias: judgingItem.judge?.alias || '',
+        content: judgingItem.content || '',
+        votedFor: judgingItem.votedFor || [],
+      })) || [];
+
     setJudgingFormValues({
       _id: verse._id,
       battleId: verse._id, // The verse ID is the battle ID
-      judges: [],
+      judges: existingJudges,
       battleEmceeIds: verse.emcees?.map((emcee) => emcee._id) || [],
     });
   };

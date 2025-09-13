@@ -16,9 +16,15 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { RichTextEditor } from '@mantine/tiptap';
-import { useGetEmceesByIdQuery, useUpdateBattleJudgesMutation } from '@/graphql/generated/types';
+import {
+  useGetEmceesByIdQuery,
+  useGetJudgesByIdQuery,
+  useGetVersesQuery,
+  useUpdateBattleJudgesMutation,
+} from '@/graphql/generated/types';
 import { Judge, useJudging } from '@/store/useJudging';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
+import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { EmceeSingleSelect } from '../select/EmceeSingleSelect/EmceeSingleSelect';
 
@@ -31,6 +37,9 @@ export function JudgingModal() {
 
   const { mutateAsync: updateBattleJudges, isPending: isUpdating } =
     useUpdateBattleJudgesMutation();
+
+  // Get query key for cache invalidation
+  const queryKey = useGetVersesQuery.getKey();
 
   const [currentJudge, setCurrentJudge] = useState<{
     id: string;
@@ -52,6 +61,14 @@ export function JudgingModal() {
 
   const [collapsedJudges, setCollapsedJudges] = useState<Set<string>>(new Set());
 
+  // Set all judges to collapsed by default when judges change
+  useEffect(() => {
+    const allJudgeIds = judgingFormValues.judges.map(
+      (judge, index) => judge.judgeId || judge.alias || index.toString()
+    );
+    setCollapsedJudges(new Set(allJudgeIds));
+  }, [judgingFormValues.judges]);
+
   // Get battle emcees from store
   const battleEmceeIds = judgingFormValues.battleEmceeIds;
 
@@ -70,23 +87,34 @@ export function JudgingModal() {
 
   const maxVotes = getMaxVotes();
 
-  // Get emcee data for display
-  const emceeIds = judgingFormValues.judges
+  // Split judge IDs by prefix (emc for emcees, jdg for judges)
+  const allJudgeIds = judgingFormValues.judges
     .filter((judge) => judge.judgeId !== null)
     .map((judge) => judge.judgeId!);
 
-  // Include current judge's emcee ID if it's an emcee judge
+  // Include current judge's ID if it's an emcee judge
   if (
     currentJudge.isEmceeJudge &&
     currentJudge.emceeId &&
-    !emceeIds.includes(currentJudge.emceeId)
+    !allJudgeIds.includes(currentJudge.emceeId)
   ) {
-    emceeIds.push(currentJudge.emceeId);
+    allJudgeIds.push(currentJudge.emceeId);
   }
 
+  // Split IDs by prefix
+  const emceeIds = allJudgeIds.filter((id) => id.startsWith('emc'));
+  const judgeIds = allJudgeIds.filter((id) => id.startsWith('jdg'));
+
+  // Get emcee data for emcee judges
   const { data: emceesData } = useGetEmceesByIdQuery(
     { ids: emceeIds },
     { enabled: emceeIds.length > 0 }
+  );
+
+  // Get judge data for non-emcee judges
+  const { data: judgesData } = useGetJudgesByIdQuery(
+    { ids: judgeIds },
+    { enabled: judgeIds.length > 0 }
   );
 
   // Get battle emcees data for "Voted For" buttons
@@ -299,8 +327,10 @@ export function JudgingModal() {
     await updateBattleJudges(
       { input },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           showSuccessToast('Judges updated successfully!');
+          // Invalidate verses cache to refetch updated data
+          await queryClient.invalidateQueries({ queryKey });
           reset();
         },
         onError: (error: unknown) => {
@@ -322,8 +352,16 @@ export function JudgingModal() {
 
   const getJudgeName = (judge: Judge): string => {
     if (judge.judgeId !== null) {
-      const emcee = emceesData?.getEmceesById?.find((e) => e._id === judge.judgeId);
-      return emcee?.alias || 'Unknown Emcee';
+      // Check if it's an emcee judge (emc prefix)
+      if (judge.judgeId.startsWith('emc')) {
+        const emcee = emceesData?.getEmceesById?.find((e) => e._id === judge.judgeId);
+        return emcee?.alias || 'Unknown Emcee';
+      }
+      // Check if it's a non-emcee judge (jdg prefix)
+      if (judge.judgeId.startsWith('jdg')) {
+        const judgeData = judgesData?.getJudgesById?.find((j) => j._id === judge.judgeId);
+        return judgeData?.name || 'Unknown Judge';
+      }
     }
     return judge.alias || 'Unknown Judge';
   };
