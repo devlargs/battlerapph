@@ -7,6 +7,13 @@ import { BaseSchema } from 'src/types/base-schema.type';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
 import { BattleType, VerseStatus } from './battle.enum';
+import { JudgingEntry } from './battle.type';
+
+export interface JudgingEntryDb {
+  judgeId: string;
+  content: string;
+  votedFor: string;
+}
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -55,6 +62,19 @@ export class Battle extends BaseSchema {
   @Field(() => [Emcee], { nullable: true })
   @Prop({ type: [{ type: String, ref: 'Emcee' }] })
   winners: Emcee[];
+
+  @Field(() => [JudgingEntry], { nullable: true })
+  @Prop({
+    type: [
+      {
+        judgeId: { type: String, required: true },
+        content: { type: String, required: true },
+        votedFor: { type: String, required: true },
+      },
+    ],
+    default: [],
+  })
+  judging: JudgingEntryDb[];
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

@@ -15,6 +15,7 @@ type Battle {
   hashtags: [String!]
   image: String
   imageBlurHash: String
+  judging: [JudgingEntry!]
   name: String!
   promo: Boolean!
   slug: String
@@ -125,6 +126,10 @@ input CreateEventInput {
   imageSource: String
   league: String!
   location: String!
+  name: String!
+}
+
+input CreateJudgeInput {
   name: String!
 }
 
@@ -345,6 +350,42 @@ type ImageCount {
   tally: Boolean!
 }
 
+type Judge {
+  _id: String!
+  createdAt: DateTime!
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+}
+
+type JudgeConnection {
+  edges: [JudgeEdge!]!
+  pageInfo: PageInfo!
+}
+
+type JudgeEdge {
+  node: Judge!
+}
+
+input JudgeFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type JudgeRef {
+  alias: String!
+  id: String!
+}
+
+type JudgingEntry {
+  content: String!
+  judge: JudgeRef!
+  votedFor: String!
+}
+
 type League {
   _id: String!
   createdAt: DateTime!
@@ -445,6 +486,7 @@ type Mutation {
   createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
+  createJudge(input: CreateJudgeInput!): Judge!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
   createReppin(input: CreateReppinInput!): Reppin!
@@ -467,6 +509,7 @@ type Mutation {
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
+  updateJudge(id: String!, input: UpdateJudgeInput!): Judge!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
   updateReppin(id: String!, input: UpdateReppinInput!): Reppin!
@@ -518,6 +561,7 @@ type Query {
   getReppinBySlug(slug: String!): Reppin!
   getTechniqueBySlug(slug: String!): Technique!
   getUserRole(id: String!): UserRoleResponse!
+  judges(filters: JudgeFilterInput): JudgeConnection!
   league(_id: String!): League!
   leagues(filters: LeagueFilterInput): LeagueConnection!
   location(_id: String!): Location!
@@ -664,6 +708,11 @@ input UpdateEventInput {
   imageBlurHash: String
   imageSource: String
   location: String
+  name: String
+  updatedBy: String
+}
+
+input UpdateJudgeInput {
   name: String
   updatedBy: String
 }

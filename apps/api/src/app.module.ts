@@ -14,6 +14,7 @@ import { DevStatsModule } from './modules/dev-stats/dev-stats.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
 import { FileUploadModule } from './modules/file-upload/file-upload.module';
+import { JudgeModule } from './modules/judge/judge.module';
 import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
 import { ReppinModule } from './modules/reppin/reppin.module';
@@ -48,6 +49,7 @@ import { UserModule } from './modules/user/user.module';
     LeagueModule,
     LocationModule,
     ReppinModule,
+    JudgeModule,
     S3Module,
     TechniqueModule,
     UserModule,
