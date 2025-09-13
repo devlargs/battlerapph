@@ -558,6 +558,7 @@ type Query {
   getEventByLeague(filters: EventFilterInput, leagueId: String!): EventConnection!
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
+  getJudgesById(ids: [String!]!): [Judge!]!
   getLeagueBySlug(slug: String!): League!
   getReppinBySlug(slug: String!): Reppin!
   getTechniqueBySlug(slug: String!): Technique!

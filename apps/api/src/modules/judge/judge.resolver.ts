@@ -1,3 +1,4 @@
+import { ValidationError } from '@nestjs/apollo';
 import { UseGuards } from '@nestjs/common';
 import {
   Args,
@@ -7,6 +8,7 @@ import {
   Query,
   Resolver,
 } from '@nestjs/graphql';
+import { PREFIXES } from 'src/constants/prefixes';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -50,5 +52,19 @@ export class JudgeResolver {
     @Args('id', { type: () => String }) id: string,
   ) {
     return this.judgeService.update(input, id);
+  }
+
+  @Query(() => [Judge])
+  getJudgesById(@Args('ids', { type: () => [String] }) ids: string[]) {
+    const invalidIds = ids.filter((id) => !id.startsWith(PREFIXES.judge));
+    if (invalidIds.length > 0) {
+      throw new ValidationError(
+        `Invalid judge IDs: ${invalidIds.join(
+          ', ',
+        )}. Judge IDs must start with '${PREFIXES.judge}'`,
+      );
+    }
+
+    return this.judgeService.getByIds(ids);
   }
 }
