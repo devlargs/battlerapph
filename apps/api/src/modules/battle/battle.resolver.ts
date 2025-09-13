@@ -8,32 +8,41 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
+import { PREFIXES } from 'src/constants/prefixes';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
-import { Emcee } from '../emcee/emcee.model';
+import { Emcee, EmceeDocument } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
+import { JudgeService } from '../judge/judge.service';
 import { User } from '../user/user.model';
 import { VerseStatus } from './battle.enum';
 import {
   BattleFilterInput,
   CreateBattleInput,
-  UpdateBattleInput,
+  UpdateBattleInput, UpdateBattleJudgesInput
 } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
+import { JudgingEntry } from './battle.type';
 
 @ObjectType()
-export class BattleEdge extends EdgeType(Battle) {}
+export class BattleEdge extends EdgeType(Battle) { }
 
 @ObjectType()
-export class BattleConnection extends ConnectionType(BattleEdge) {}
+export class BattleConnection extends ConnectionType(BattleEdge) { }
 
 @Resolver(() => Battle)
 export class BattleResolver {
-  constructor(private battleService: BattleService) {}
+  constructor(
+    private battleService: BattleService,
+    private judgeService: JudgeService,
+    @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
+  ) { }
 
   @Query(() => Battle)
   async battle(@Args('_id', { type: () => String }) _id: string) {
@@ -71,6 +80,15 @@ export class BattleResolver {
     @Context() ctx: GraphQLContext,
   ) {
     return this.battleService.update(input, id, ctx.req.user.id);
+  }
+
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Boolean)
+  updateBattleJudges(
+    @Args('input') input: UpdateBattleJudgesInput,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.battleService.updateJudges(input, ctx.req.user.id);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -134,6 +152,46 @@ export class BattleResolver {
   async event(@Parent() battle: BattleDocument) {
     await battle.populate({ path: 'event', model: Event.name });
     return battle.event;
+  }
+
+  @ResolveField(() => [JudgingEntry])
+  async judging(@Parent() battle: BattleDocument) {
+    const judging = (battle as any).judging || [];
+    if (!judging.length) return [];
+
+    const judgeIds: string[] = judging.map((j) => j.judgeId);
+    const emceeIds = judgeIds.filter((id) => id.startsWith(PREFIXES.emcee));
+    const createdJudgeIds = judgeIds.filter((id) =>
+      id.startsWith(PREFIXES.judge),
+    );
+
+    const emcees = await this.emceeModel.find({ _id: { $in: emceeIds } });
+    const judges = await this.judgeService.getByIds(createdJudgeIds);
+
+    const emceeMap = new Map<string, { _id: string; alias: string }>();
+    const judgeMap = new Map<string, { _id: string; name: string }>();
+
+    (emcees || []).forEach((e: any) =>
+      emceeMap.set(e._id.toString(), { _id: e._id.toString(), alias: e.alias }),
+    );
+    (judges || []).forEach((j) =>
+      judgeMap.set(j._id.toString(), { _id: j._id.toString(), name: j.name }),
+    );
+
+    return judging.map((entry) => {
+      const id = entry.judgeId;
+      const isEmcee = id.startsWith(PREFIXES.emcee);
+      const judgeData = isEmcee ? emceeMap.get(id) : judgeMap.get(id);
+
+      const alias = isEmcee
+        ? (judgeData as { _id: string; alias: string } | undefined)?.alias
+        : (judgeData as { _id: string; name: string } | undefined)?.name;
+      return {
+        judge: { id, alias },
+        content: entry.content,
+        votedFor: entry.votedFor,
+      };
+    });
   }
 
   @Query(() => Battle)
