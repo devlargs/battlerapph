@@ -504,6 +504,7 @@ type Mutation {
   generateVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
+  updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
   updateBattleVerse(id: String!, verse: String!): Boolean!
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!

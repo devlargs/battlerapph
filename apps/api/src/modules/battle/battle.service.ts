@@ -27,12 +27,14 @@ import { youtubeToMp3Download } from 'src/utils/youtubeToMp3Download';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { EventService } from '../event/event.service';
+import { JudgeService } from '../judge/judge.service';
 import { S3Service } from '../s3/s3.service';
 import { BattleType, VerseStatus } from './battle.enum';
 import {
   BattleFilterInput,
   CreateBattleInput,
   UpdateBattleInput,
+  UpdateBattleJudgesInput,
 } from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
 import { Battle, BattleDocument } from './battle.model';
@@ -48,7 +50,8 @@ export class BattleService implements IBattleServiceHelpers {
     private eventService: EventService,
     @Inject(getConnectionToken()) private connection: Connection,
     private roleService: RoleService,
-  ) {}
+    private judgeService: JudgeService,
+  ) { }
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
     if (!input.promo && (!input.winners || input.winners.length === 0)) {
@@ -724,6 +727,68 @@ export class BattleService implements IBattleServiceHelpers {
       }
     } else {
       return false;
+    }
+  }
+
+  async updateJudges(input: UpdateBattleJudgesInput, updatedBy: string) {
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    try {
+      const battle = await this.getById(input.battleId, ['emcees', 'promo'], session);
+      if (!battle) {
+        throw new ResourceNotFoundError('Battle not found');
+      }
+
+      if (battle.promo) {
+        throw new ValidationError('Promo battles cannot have judging');
+      }
+
+      const emceeIds = battle.emcees.map((e: any) => (typeof e === 'string' ? e : e._id.toString()));
+
+      const judgingEntries = [] as { judgeId: string; content: string; votedFor: string[] }[];
+
+      for (const entry of input.judging) {
+        let judgeId = entry.judgeId;
+
+        if (!judgeId) {
+          const created = await this.judgeService.create({ name: entry.alias, createdBy: updatedBy } as any);
+          judgeId = created._id.toString();
+        }
+
+        const votedForInvalid = entry.votedFor.find((id) => !emceeIds.includes(id));
+        if (votedForInvalid) {
+          throw new ValidationError(`Invalid votedFor ID: ${votedForInvalid}`);
+        }
+
+        // Only accept emcee or judge prefixes
+        const isValidJudgeId = judgeId.startsWith(PREFIXES.emcee) || judgeId.startsWith(PREFIXES.judge);
+        if (!isValidJudgeId) {
+          throw new ValidationError('Invalid judgeId prefix');
+        }
+
+        judgingEntries.push({ judgeId, content: entry.content, votedFor: entry.votedFor });
+      }
+
+      await this.battleModel.findByIdAndUpdate(
+        input.battleId,
+        { judging: judgingEntries, updatedBy },
+        { new: true, session },
+      );
+
+      await session.commitTransaction();
+      return true;
+    } catch (error) {
+      await session.abortTransaction();
+      if (
+        error instanceof ValidationError ||
+        error instanceof ResourceNotFoundError
+      ) {
+        throw error;
+      }
+      throw new ResourceUpdateError(`Failed to update battle judges: ${error.message}`);
+    } finally {
+      session.endSession();
     }
   }
 

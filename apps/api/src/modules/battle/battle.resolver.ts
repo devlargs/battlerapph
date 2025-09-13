@@ -24,17 +24,17 @@ import { VerseStatus } from './battle.enum';
 import {
   BattleFilterInput,
   CreateBattleInput,
-  UpdateBattleInput,
+  UpdateBattleInput, UpdateBattleJudgesInput
 } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
 import { JudgingEntry } from './battle.type';
 
 @ObjectType()
-export class BattleEdge extends EdgeType(Battle) {}
+export class BattleEdge extends EdgeType(Battle) { }
 
 @ObjectType()
-export class BattleConnection extends ConnectionType(BattleEdge) {}
+export class BattleConnection extends ConnectionType(BattleEdge) { }
 
 @Resolver(() => Battle)
 export class BattleResolver {
@@ -80,6 +80,15 @@ export class BattleResolver {
     @Context() ctx: GraphQLContext,
   ) {
     return this.battleService.update(input, id, ctx.req.user.id);
+  }
+
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Boolean)
+  updateBattleJudges(
+    @Args('input') input: UpdateBattleJudgesInput,
+    @Context() ctx: GraphQLContext,
+  ) {
+    return this.battleService.updateJudges(input, ctx.req.user.id);
   }
 
   @UseGuards(GraphQLAuthGuard)
