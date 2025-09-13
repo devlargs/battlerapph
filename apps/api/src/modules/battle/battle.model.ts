@@ -12,7 +12,7 @@ import { JudgingEntry } from './battle.type';
 export interface JudgingEntryDb {
   judgeId: string;
   content: string;
-  votedFor: string;
+  votedFor: string[];
 }
 
 @ObjectType()
@@ -69,7 +69,7 @@ export class Battle extends BaseSchema {
       {
         judgeId: { type: String, required: true },
         content: { type: String, required: true },
-        votedFor: { type: String, required: true },
+        votedFor: { type: [String], required: true },
       },
     ],
     default: [],

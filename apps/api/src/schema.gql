@@ -383,7 +383,7 @@ type JudgeRef {
 type JudgingEntry {
   content: String!
   judge: JudgeRef!
-  votedFor: String!
+  votedFor: [String!]!
 }
 
 type League {

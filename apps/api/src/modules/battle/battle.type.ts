@@ -17,6 +17,6 @@ export class JudgingEntry {
   @Field(() => String)
   content: string;
 
-  @Field(() => String)
-  votedFor: string;
+  @Field(() => [String])
+  votedFor: string[];
 }
