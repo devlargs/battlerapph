@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { ClientSession, Model } from 'mongoose';
 import { ResourceNotFoundError } from 'src/types/errors';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
@@ -17,8 +17,17 @@ export class JudgeService {
     @InjectModel(Judge.name) private judgeModel: Model<JudgeDocument>,
   ) {}
 
-  async create(input: CreateJudgeInput & { createdBy: string }) {
-    return createUniqueDocument(this.judgeModel, input, 'name');
+  async create(
+    input: CreateJudgeInput & { createdBy: string },
+    session?: ClientSession,
+  ) {
+    return createUniqueDocument(
+      this.judgeModel,
+      input,
+      'name',
+      undefined,
+      session,
+    );
   }
 
   getById(_id: string, select?: string[]) {

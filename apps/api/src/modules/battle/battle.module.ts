@@ -22,8 +22,8 @@ import { BattleService } from './battle.service';
     BattleRecordModule,
     CommonModule,
     forwardRef(() => EventModule),
+    forwardRef(() => JudgeModule),
     S3Module,
-    JudgeModule,
   ],
   providers: [
     BattleService,

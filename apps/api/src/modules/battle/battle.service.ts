@@ -51,7 +51,7 @@ export class BattleService implements IBattleServiceHelpers {
     @Inject(getConnectionToken()) private connection: Connection,
     private roleService: RoleService,
     private judgeService: JudgeService,
-  ) { }
+  ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
     if (!input.promo && (!input.winners || input.winners.length === 0)) {
@@ -189,6 +189,8 @@ export class BattleService implements IBattleServiceHelpers {
       .session(session);
 
     if (isExisting) {
+      await session.abortTransaction();
+      session.endSession();
       throw new ValidationError(`${input.name} is already existing`);
     }
 
@@ -210,11 +212,15 @@ export class BattleService implements IBattleServiceHelpers {
         createdBy,
       });
 
-      battle.save({ session });
+      await battle.save({ session });
 
       // Create Battle Records
       if (!input.promo && input.winners) {
-        const event = await this.eventService.getById(input.event, ['league']);
+        const event = await this.eventService.getById(
+          input.event,
+          ['league'],
+          session,
+        );
 
         if (!event) {
           throw new ValidationError('Event not found');
@@ -472,8 +478,8 @@ export class BattleService implements IBattleServiceHelpers {
       input.winners !== undefined
         ? input.winners
         : existingBattle.winners?.map((winner) =>
-          typeof winner === 'string' ? winner : winner._id,
-        ) || [];
+            typeof winner === 'string' ? winner : winner._id,
+          ) || [];
     const updatedType = input.type || existingBattle.type;
     const updatedEmcees =
       input.emcees ||
@@ -596,7 +602,7 @@ export class BattleService implements IBattleServiceHelpers {
         (JSON.stringify(input.winners) !==
           JSON.stringify(existingBattle.winners) ||
           JSON.stringify(input.emcees) !==
-          JSON.stringify(existingBattle.emcees))
+            JSON.stringify(existingBattle.emcees))
       ) {
         // Delete existing battle records
         await this.battleRecordService.deleteByBattleId(_id, session);
@@ -604,6 +610,8 @@ export class BattleService implements IBattleServiceHelpers {
         // Get the event to get the league ID
         const event = await this.eventService.getById(
           input.event || existingBattle.event.toString(),
+          undefined,
+          session,
         );
         if (!event) {
           throw new ValidationError('Event not found');
@@ -735,7 +743,11 @@ export class BattleService implements IBattleServiceHelpers {
     session.startTransaction();
 
     try {
-      const battle = await this.getById(input.battleId, ['emcees', 'promo'], session);
+      const battle = await this.getById(
+        input.battleId,
+        ['emcees', 'promo'],
+        session,
+      );
       if (!battle) {
         throw new ResourceNotFoundError('Battle not found');
       }
@@ -744,30 +756,47 @@ export class BattleService implements IBattleServiceHelpers {
         throw new ValidationError('Promo battles cannot have judging');
       }
 
-      const emceeIds = battle.emcees.map((e: any) => (typeof e === 'string' ? e : e._id.toString()));
+      const emceeIds = battle.emcees.map((e: any) =>
+        typeof e === 'string' ? e : e._id.toString(),
+      );
 
-      const judgingEntries = [] as { judgeId: string; content: string; votedFor: string[] }[];
+      const judgingEntries = [] as {
+        judgeId: string;
+        content: string;
+        votedFor: string[];
+      }[];
 
       for (const entry of input.judging) {
         let judgeId = entry.judgeId;
 
         if (!judgeId) {
-          const created = await this.judgeService.create({ name: entry.alias, createdBy: updatedBy } as any);
+          const created = await this.judgeService.create(
+            { name: entry.alias, createdBy: updatedBy } as any,
+            session,
+          );
           judgeId = created._id.toString();
         }
 
-        const votedForInvalid = entry.votedFor.find((id) => !emceeIds.includes(id));
+        const votedForInvalid = entry.votedFor.find(
+          (id) => !emceeIds.includes(id),
+        );
         if (votedForInvalid) {
           throw new ValidationError(`Invalid votedFor ID: ${votedForInvalid}`);
         }
 
         // Only accept emcee or judge prefixes
-        const isValidJudgeId = judgeId.startsWith(PREFIXES.emcee) || judgeId.startsWith(PREFIXES.judge);
+        const isValidJudgeId =
+          judgeId.startsWith(PREFIXES.emcee) ||
+          judgeId.startsWith(PREFIXES.judge);
         if (!isValidJudgeId) {
           throw new ValidationError('Invalid judgeId prefix');
         }
 
-        judgingEntries.push({ judgeId, content: entry.content, votedFor: entry.votedFor });
+        judgingEntries.push({
+          judgeId,
+          content: entry.content,
+          votedFor: entry.votedFor,
+        });
       }
 
       await this.battleModel.findByIdAndUpdate(
@@ -786,7 +815,9 @@ export class BattleService implements IBattleServiceHelpers {
       ) {
         throw error;
       }
-      throw new ResourceUpdateError(`Failed to update battle judges: ${error.message}`);
+      throw new ResourceUpdateError(
+        `Failed to update battle judges: ${error.message}`,
+      );
     } finally {
       session.endSession();
     }
