@@ -13,6 +13,7 @@ import {
   useUpdateBattleStatusMutation,
   VerseStatus,
 } from '@/graphql/generated/types';
+import { useJudging } from '@/store/useJudging';
 import { useVerse, VerseSortBy } from '@/store/useVerse';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -22,6 +23,8 @@ type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][num
 export function VersesTable() {
   const setOpenModal = useVerse((e) => e.setOpenModal);
   const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
+  const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
+  const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
   const { mutateAsync } = useUpdateBattleStatusMutation();
   const { mutateAsync: generateVerse, isPending: isGeneratingVerse } =
     useGenerateBattleVerseMutation();
@@ -103,6 +106,15 @@ export function VersesTable() {
     );
   };
 
+  const handleJudging = (verse: VerseNode) => {
+    setOpenJudgingModal(true);
+    setJudgingFormValues({
+      _id: verse._id,
+      judges: [],
+      battleEmceeIds: verse.emcees?.map((emcee) => emcee._id) || [],
+    });
+  };
+
   const columns: Column<VerseNode>[] = [
     {
       title: 'Battle',
@@ -163,6 +175,9 @@ export function VersesTable() {
                 Update
               </Button>
             )}
+            <Button size="compact-xs" color="red" onClick={() => handleJudging(row)}>
+              Judging
+            </Button>
             {row.status !== VerseStatus.Empty ? (
               <Button
                 size="compact-xs"

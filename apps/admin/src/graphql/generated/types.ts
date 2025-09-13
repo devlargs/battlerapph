@@ -37,6 +37,7 @@ export type Battle = {
   hashtags?: Maybe<Array<Scalars['String']['output']>>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
+  judging?: Maybe<Array<JudgingEntry>>;
   name: Scalars['String']['output'];
   promo: Scalars['Boolean']['output'];
   slug?: Maybe<Scalars['String']['output']>;
@@ -152,6 +153,10 @@ export type CreateEventInput = {
   imageSource?: InputMaybe<Scalars['String']['input']>;
   league: Scalars['String']['input'];
   location: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+};
+
+export type CreateJudgeInput = {
   name: Scalars['String']['input'];
 };
 
@@ -382,6 +387,47 @@ export type ImageCount = {
   tally: Scalars['Boolean']['output'];
 };
 
+export type Judge = {
+  __typename?: 'Judge';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  name: Scalars['String']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type JudgeConnection = {
+  __typename?: 'JudgeConnection';
+  edges: Array<JudgeEdge>;
+  pageInfo: PageInfo;
+};
+
+export type JudgeEdge = {
+  __typename?: 'JudgeEdge';
+  node: Judge;
+};
+
+export type JudgeFilterInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<StringFilterInput>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type JudgeRef = {
+  __typename?: 'JudgeRef';
+  alias: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+};
+
+export type JudgingEntry = {
+  __typename?: 'JudgingEntry';
+  content: Scalars['String']['output'];
+  judge: JudgeRef;
+  votedFor: Scalars['String']['output'];
+};
+
 export type League = {
   __typename?: 'League';
   _id: Scalars['String']['output'];
@@ -492,6 +538,7 @@ export type Mutation = {
   createCreator: Creator;
   createEmcee: Emcee;
   createEvent: Event;
+  createJudge: Judge;
   createLeague: League;
   createLocation: Location;
   createReppin: Reppin;
@@ -514,6 +561,7 @@ export type Mutation = {
   updateCreator: Creator;
   updateEmcee: Emcee;
   updateEvent: Event;
+  updateJudge: Judge;
   updateLeague: League;
   updateLocation: Location;
   updateReppin: Reppin;
@@ -535,6 +583,10 @@ export type MutationCreateEmceeArgs = {
 
 export type MutationCreateEventArgs = {
   input: CreateEventInput;
+};
+
+export type MutationCreateJudgeArgs = {
+  input: CreateJudgeInput;
 };
 
 export type MutationCreateLeagueArgs = {
@@ -631,6 +683,11 @@ export type MutationUpdateEventArgs = {
   input: UpdateEventInput;
 };
 
+export type MutationUpdateJudgeArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateJudgeInput;
+};
+
 export type MutationUpdateLeagueArgs = {
   id: Scalars['String']['input'];
   input: UpdateLeagueInput;
@@ -703,6 +760,7 @@ export type Query = {
   getReppinBySlug: Reppin;
   getTechniqueBySlug: Technique;
   getUserRole: UserRoleResponse;
+  judges: JudgeConnection;
   league: League;
   leagues: LeagueConnection;
   location: Location;
@@ -815,6 +873,10 @@ export type QueryGetTechniqueBySlugArgs = {
 
 export type QueryGetUserRoleArgs = {
   id: Scalars['String']['input'];
+};
+
+export type QueryJudgesArgs = {
+  filters?: InputMaybe<JudgeFilterInput>;
 };
 
 export type QueryLeagueArgs = {
@@ -1000,6 +1062,11 @@ export type UpdateEventInput = {
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
   location?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateJudgeInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
@@ -1381,7 +1448,14 @@ export type GetVersesQuery = {
         name: string;
         updatedAt: any;
         createdAt: any;
+        emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
         updatedBy?: { __typename?: 'User'; _id: string; emailAddress: string } | null;
+        judging?: Array<{
+          __typename?: 'JudgingEntry';
+          votedFor: string;
+          content: string;
+          judge: { __typename?: 'JudgeRef'; id: string; alias: string };
+        }> | null;
         createdBy: { __typename?: 'User'; _id: string; emailAddress: string };
       };
     }>;
@@ -2496,9 +2570,21 @@ export const GetVersesDocument = `
         status
         verse
         name
+        emcees {
+          _id
+          alias
+        }
         updatedBy {
           _id
           emailAddress
+        }
+        judging {
+          judge {
+            id
+            alias
+          }
+          votedFor
+          content
         }
         updatedAt
         createdBy {

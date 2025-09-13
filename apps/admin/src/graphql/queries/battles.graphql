@@ -45,9 +45,21 @@ query getVerses($filters: BattleFilterInput) {
         status
         verse
         name
+        emcees {
+          _id
+          alias
+        }
         updatedBy {
           _id
           emailAddress
+        }
+        judging {
+          judge {
+            id
+            alias
+          }
+          votedFor
+          content
         }
         updatedAt
         createdBy {

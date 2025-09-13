@@ -1,3 +1,4 @@
+import { JudgingModal } from '@/components/@lib/modals/JudgingModal';
 import { VerseModal } from '@/components/@lib/modals/VerseModal';
 import { VersesTable } from '@/components/@lib/tables/VersesTable';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
@@ -32,6 +33,7 @@ export function Verses() {
   return (
     <>
       <VerseModal />
+      <JudgingModal />
       <PageHeader
         title="Verses"
         onSearch={setSearchValue}
