@@ -1,0 +1,74 @@
+import { FC, useRef, useState } from 'react';
+import { Select } from '@mantine/core';
+import { CustomSelectProps } from '@/types/select';
+
+interface AsyncSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'> {
+  value: string;
+  onChange: (value: string | null) => void;
+  data: Array<{ value: string; label: string }>;
+  placeholder?: string;
+  label?: string;
+  searchable?: boolean;
+  onSearchChange?: (searchValue: string) => void;
+  searchValue?: string;
+}
+
+export const AsyncSelect: FC<AsyncSelectProps> = ({
+  name,
+  required,
+  error,
+  value,
+  onChange,
+  onBlur,
+  disabled,
+  data,
+  placeholder = 'Search and select item',
+  label,
+  searchable = true,
+  onSearchChange,
+  searchValue = '',
+}) => {
+  const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
+
+  const itemCacheRef = useRef<Map<string, string>>(new Map());
+
+  data.forEach((item) => {
+    itemCacheRef.current.set(item.value, item.label);
+  });
+
+  const options = [...data];
+
+  if (data.length > 0) {
+    const cachedLabel = itemCacheRef.current.get(value);
+    if (cachedLabel && !options.some((option) => option.value === value)) {
+      options.push({
+        value,
+        label: cachedLabel,
+      });
+    }
+  }
+
+  const handleSearchChange = (searchValue: string) => {
+    setLocalSearchText(searchValue);
+    onSearchChange?.(searchValue);
+  };
+
+  return (
+    <Select
+      placeholder={placeholder}
+      label={label}
+      data={options}
+      name={name}
+      required={required}
+      error={error}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur}
+      disabled={disabled}
+      searchable={searchable}
+      searchValue={localSearchText}
+      onSearchChange={handleSearchChange}
+      clearable
+    />
+  );
+};

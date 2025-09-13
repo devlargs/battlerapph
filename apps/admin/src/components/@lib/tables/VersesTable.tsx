@@ -13,6 +13,7 @@ import {
   useUpdateBattleStatusMutation,
   VerseStatus,
 } from '@/graphql/generated/types';
+import { useJudging } from '@/store/useJudging';
 import { useVerse, VerseSortBy } from '@/store/useVerse';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -22,6 +23,8 @@ type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][num
 export function VersesTable() {
   const setOpenModal = useVerse((e) => e.setOpenModal);
   const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
+  const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
+  const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
   const { mutateAsync } = useUpdateBattleStatusMutation();
   const { mutateAsync: generateVerse, isPending: isGeneratingVerse } =
     useGenerateBattleVerseMutation();
@@ -103,6 +106,26 @@ export function VersesTable() {
     );
   };
 
+  const handleJudging = (verse: VerseNode) => {
+    setOpenJudgingModal(true);
+
+    // Convert existing judging data to our store format
+    const existingJudges =
+      verse.judging?.map((judgingItem) => ({
+        judgeId: judgingItem.judge?.id || null,
+        alias: judgingItem.judge?.alias || '',
+        content: judgingItem.content || '',
+        votedFor: judgingItem.votedFor || [],
+      })) || [];
+
+    setJudgingFormValues({
+      _id: verse._id,
+      battleId: verse._id, // The verse ID is the battle ID
+      judges: existingJudges,
+      battleEmceeIds: verse.emcees?.map((emcee) => emcee._id) || [],
+    });
+  };
+
   const columns: Column<VerseNode>[] = [
     {
       title: 'Battle',
@@ -161,6 +184,16 @@ export function VersesTable() {
                 disabled={isGeneratingVerse}
               >
                 Update
+              </Button>
+            )}
+            {!row.promo && (
+              <Button
+                size="compact-xs"
+                color="red"
+                onClick={() => handleJudging(row)}
+                disabled={isGeneratingVerse}
+              >
+                Judging
               </Button>
             )}
             {row.status !== VerseStatus.Empty ? (

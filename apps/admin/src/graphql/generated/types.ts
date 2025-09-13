@@ -37,6 +37,7 @@ export type Battle = {
   hashtags?: Maybe<Array<Scalars['String']['output']>>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
+  judging?: Maybe<Array<JudgingEntry>>;
   name: Scalars['String']['output'];
   promo: Scalars['Boolean']['output'];
   slug?: Maybe<Scalars['String']['output']>;
@@ -152,6 +153,10 @@ export type CreateEventInput = {
   imageSource?: InputMaybe<Scalars['String']['input']>;
   league: Scalars['String']['input'];
   location: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+};
+
+export type CreateJudgeInput = {
   name: Scalars['String']['input'];
 };
 
@@ -382,6 +387,47 @@ export type ImageCount = {
   tally: Scalars['Boolean']['output'];
 };
 
+export type Judge = {
+  __typename?: 'Judge';
+  _id: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  name: Scalars['String']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+};
+
+export type JudgeConnection = {
+  __typename?: 'JudgeConnection';
+  edges: Array<JudgeEdge>;
+  pageInfo: PageInfo;
+};
+
+export type JudgeEdge = {
+  __typename?: 'JudgeEdge';
+  node: Judge;
+};
+
+export type JudgeFilterInput = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  name?: InputMaybe<StringFilterInput>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type JudgeRef = {
+  __typename?: 'JudgeRef';
+  alias: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+};
+
+export type JudgingEntry = {
+  __typename?: 'JudgingEntry';
+  content: Scalars['String']['output'];
+  judge: JudgeRef;
+  votedFor: Array<Scalars['String']['output']>;
+};
+
 export type League = {
   __typename?: 'League';
   _id: Scalars['String']['output'];
@@ -492,6 +538,7 @@ export type Mutation = {
   createCreator: Creator;
   createEmcee: Emcee;
   createEvent: Event;
+  createJudge: Judge;
   createLeague: League;
   createLocation: Location;
   createReppin: Reppin;
@@ -509,11 +556,13 @@ export type Mutation = {
   generateVerse: Scalars['Boolean']['output'];
   loginUser: AuthResponse;
   updateBattle: Battle;
+  updateBattleJudges: Scalars['Boolean']['output'];
   updateBattleStatus: Scalars['Boolean']['output'];
   updateBattleVerse: Scalars['Boolean']['output'];
   updateCreator: Creator;
   updateEmcee: Emcee;
   updateEvent: Event;
+  updateJudge: Judge;
   updateLeague: League;
   updateLocation: Location;
   updateReppin: Reppin;
@@ -535,6 +584,10 @@ export type MutationCreateEmceeArgs = {
 
 export type MutationCreateEventArgs = {
   input: CreateEventInput;
+};
+
+export type MutationCreateJudgeArgs = {
+  input: CreateJudgeInput;
 };
 
 export type MutationCreateLeagueArgs = {
@@ -606,6 +659,10 @@ export type MutationUpdateBattleArgs = {
   input: UpdateBattleInput;
 };
 
+export type MutationUpdateBattleJudgesArgs = {
+  input: UpdateBattleJudgesInput;
+};
+
 export type MutationUpdateBattleStatusArgs = {
   id: Scalars['String']['input'];
   status: VerseStatus;
@@ -629,6 +686,11 @@ export type MutationUpdateEmceeArgs = {
 export type MutationUpdateEventArgs = {
   id: Scalars['String']['input'];
   input: UpdateEventInput;
+};
+
+export type MutationUpdateJudgeArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateJudgeInput;
 };
 
 export type MutationUpdateLeagueArgs = {
@@ -699,10 +761,12 @@ export type Query = {
   getEventByLeague: EventConnection;
   getEventByLocation: Array<Event>;
   getEventBySlug: Event;
+  getJudgesById: Array<Judge>;
   getLeagueBySlug: League;
   getReppinBySlug: Reppin;
   getTechniqueBySlug: Technique;
   getUserRole: UserRoleResponse;
+  judges: JudgeConnection;
   league: League;
   leagues: LeagueConnection;
   location: Location;
@@ -801,6 +865,10 @@ export type QueryGetEventBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
+export type QueryGetJudgesByIdArgs = {
+  ids: Array<Scalars['String']['input']>;
+};
+
 export type QueryGetLeagueBySlugArgs = {
   slug: Scalars['String']['input'];
 };
@@ -815,6 +883,10 @@ export type QueryGetTechniqueBySlugArgs = {
 
 export type QueryGetUserRoleArgs = {
   id: Scalars['String']['input'];
+};
+
+export type QueryJudgesArgs = {
+  filters?: InputMaybe<JudgeFilterInput>;
 };
 
 export type QueryLeagueArgs = {
@@ -962,6 +1034,18 @@ export type UpdateBattleInput = {
   youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
+export type UpdateBattleJudgeInput = {
+  alias: Scalars['String']['input'];
+  content: Scalars['String']['input'];
+  judgeId?: InputMaybe<Scalars['String']['input']>;
+  votedFor: Array<Scalars['String']['input']>;
+};
+
+export type UpdateBattleJudgesInput = {
+  battleId: Scalars['String']['input'];
+  judging: Array<UpdateBattleJudgeInput>;
+};
+
 export type UpdateCreatorInput = {
   description?: InputMaybe<Scalars['String']['input']>;
   firstName?: InputMaybe<Scalars['String']['input']>;
@@ -1000,6 +1084,11 @@ export type UpdateEventInput = {
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
   location?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateJudgeInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
@@ -1147,6 +1236,12 @@ export type GenerateBattleVerseMutationVariables = Exact<{
 }>;
 
 export type GenerateBattleVerseMutation = { __typename?: 'Mutation'; generateVerse: boolean };
+
+export type UpdateBattleJudgesMutationVariables = Exact<{
+  input: UpdateBattleJudgesInput;
+}>;
+
+export type UpdateBattleJudgesMutation = { __typename?: 'Mutation'; updateBattleJudges: boolean };
 
 export type CreateEmceeMutationVariables = Exact<{
   input: CreateEmceeInput;
@@ -1380,8 +1475,16 @@ export type GetVersesQuery = {
         verse?: string | null;
         name: string;
         updatedAt: any;
+        promo: boolean;
         createdAt: any;
+        emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
         updatedBy?: { __typename?: 'User'; _id: string; emailAddress: string } | null;
+        judging?: Array<{
+          __typename?: 'JudgingEntry';
+          votedFor: Array<string>;
+          content: string;
+          judge: { __typename?: 'JudgeRef'; id: string; alias: string };
+        }> | null;
         createdBy: { __typename?: 'User'; _id: string; emailAddress: string };
       };
     }>;
@@ -1511,6 +1614,15 @@ export type GetEventsQuery = {
       totalCount?: number | null;
     };
   };
+};
+
+export type GetJudgesByIdQueryVariables = Exact<{
+  ids: Array<Scalars['String']['input']> | Scalars['String']['input'];
+}>;
+
+export type GetJudgesByIdQuery = {
+  __typename?: 'Query';
+  getJudgesById: Array<{ __typename?: 'Judge'; name: string; _id: string }>;
 };
 
 export type GetLeaguesQueryVariables = Exact<{
@@ -1879,6 +1991,38 @@ export const useGenerateBattleVerseMutation = <TError = unknown, TContext = unkn
 };
 
 useGenerateBattleVerseMutation.getKey = () => ['generateBattleVerse'];
+
+export const UpdateBattleJudgesDocument = `
+    mutation updateBattleJudges($input: UpdateBattleJudgesInput!) {
+  updateBattleJudges(input: $input)
+}
+    `;
+
+export const useUpdateBattleJudgesMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateBattleJudgesMutation,
+    TError,
+    UpdateBattleJudgesMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<
+    UpdateBattleJudgesMutation,
+    TError,
+    UpdateBattleJudgesMutationVariables,
+    TContext
+  >({
+    mutationKey: ['updateBattleJudges'],
+    mutationFn: (variables?: UpdateBattleJudgesMutationVariables) =>
+      fetchGraphQL<UpdateBattleJudgesMutation, UpdateBattleJudgesMutationVariables>(
+        UpdateBattleJudgesDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateBattleJudgesMutation.getKey = () => ['updateBattleJudges'];
 
 export const CreateEmceeDocument = `
     mutation createEmcee($input: CreateEmceeInput!) {
@@ -2496,15 +2640,28 @@ export const GetVersesDocument = `
         status
         verse
         name
+        emcees {
+          _id
+          alias
+        }
         updatedBy {
           _id
           emailAddress
+        }
+        judging {
+          judge {
+            id
+            alias
+          }
+          votedFor
+          content
         }
         updatedAt
         createdBy {
           _id
           emailAddress
         }
+        promo
         createdAt
       }
     }
@@ -2731,6 +2888,36 @@ export const useGetEventsQuery = <TData = GetEventsQuery, TError = unknown>(
 
 useGetEventsQuery.getKey = (variables?: GetEventsQueryVariables) =>
   variables === undefined ? ['getEvents'] : ['getEvents', variables];
+
+export const GetJudgesByIdDocument = `
+    query getJudgesById($ids: [String!]!) {
+  getJudgesById(ids: $ids) {
+    name
+    _id
+  }
+}
+    `;
+
+export const useGetJudgesByIdQuery = <TData = GetJudgesByIdQuery, TError = unknown>(
+  variables: GetJudgesByIdQueryVariables,
+  options?: Omit<UseQueryOptions<GetJudgesByIdQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetJudgesByIdQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetJudgesByIdQuery, TError, TData>({
+    queryKey: ['getJudgesById', variables],
+    queryFn: fetchGraphQL<GetJudgesByIdQuery, GetJudgesByIdQueryVariables>(
+      GetJudgesByIdDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetJudgesByIdQuery.getKey = (variables: GetJudgesByIdQueryVariables) => [
+  'getJudgesById',
+  variables,
+];
 
 export const GetLeaguesDocument = `
     query getLeagues($filters: LeagueFilterInput) {
