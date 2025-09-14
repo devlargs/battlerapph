@@ -16,7 +16,7 @@ export async function migrateBattleVerses(
     // Find all battles that have verses but no verseClean field
     const battlesWithVerses = await battleModel
       .find({
-        verse: { $exists: true, $ne: null, $ne: '' },
+        verse: { $exists: true, $ne: null },
         $or: [
           { verseClean: { $exists: false } },
           { verseClean: null },
@@ -97,12 +97,12 @@ export function createMigrationRunner(battleModel: Model<BattleDocument>) {
       pending: number;
     }> {
       const total = await battleModel.countDocuments({
-        verse: { $exists: true, $ne: null, $ne: '' },
+        verse: { $exists: true, $ne: null },
       });
 
       const migrated = await battleModel.countDocuments({
-        verse: { $exists: true, $ne: null, $ne: '' },
-        verseClean: { $exists: true, $ne: null, $ne: '' },
+        verse: { $exists: true, $ne: null },
+        verseClean: { $exists: true, $ne: null },
       });
 
       return {
