@@ -86,7 +86,10 @@ export class BattleFilterInput {
   name?: StringFilterInput;
 
   @Field(() => String, { nullable: true })
-  sortBy?: 'name' | 'createdAt';
+  verseSearch?: string; // Text search in verses
+
+  @Field(() => String, { nullable: true })
+  sortBy?: 'name' | 'createdAt' | 'relevance';
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';

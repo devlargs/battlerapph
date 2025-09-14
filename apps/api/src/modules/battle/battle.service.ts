@@ -23,6 +23,12 @@ import { getYoutubeThumbnail } from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
 import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
+import {
+  buildTextSearchQuery,
+  calculateRelevanceScore,
+  cleanSearchText,
+  findMatchingParagraph,
+} from 'src/utils/searchTextPreprocessor';
 import { youtubeToMp3Download } from 'src/utils/youtubeToMp3Download';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
@@ -306,10 +312,15 @@ export class BattleService implements IBattleServiceHelpers {
   }
 
   async list(filters: BattleFilterInput): Promise<BattleConnection> {
+    // Handle verse search separately for better performance and relevance
+    if (filters?.verseSearch) {
+      return this.searchBattlesByVerse(filters);
+    }
+
     const query = filters ? buildStringFieldQuery(filters) : {};
     const page = filters?.page || 1;
     const limit = filters?.limit || 10;
-    const skip = (page - 1) * limit;
+    // Pagination is applied after filtering paragraph matches
 
     const sortField = filters?.sortBy || Object.keys(query)[0];
     const sortDirection: 1 | -1 = filters?.sortOrder === 'desc' ? -1 : 1;
@@ -322,7 +333,7 @@ export class BattleService implements IBattleServiceHelpers {
       this.battleModel
         .find(query)
         .sort(sort)
-        .skip(skip)
+        // .skip(skip) // not needed when no verseSearch
         .limit(limit)
         .collation({ locale: 'en', strength: 2 })
         .exec(),
@@ -333,6 +344,132 @@ export class BattleService implements IBattleServiceHelpers {
 
     return {
       edges: docs.map((node) => ({ node })),
+      pageInfo: {
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+        totalPages,
+        totalCount,
+        currentPage: page,
+      },
+    };
+  }
+
+  /**
+   * Search battles by verse content with typo tolerance and relevance scoring
+   */
+  async searchBattlesByVerse(
+    filters: BattleFilterInput,
+  ): Promise<BattleConnection> {
+    const { verseSearch, page = 1, limit = 10 } = filters;
+
+    if (!verseSearch) {
+      throw new ValidationError('Verse search text is required');
+    }
+
+    // compute pagination indices later after filtering
+
+    // Build text search query with expanded terms for typo tolerance
+    const textSearchQuery = buildTextSearchQuery(verseSearch);
+
+    // Create aggregation pipeline for text search with scoring
+    // Note: defer pagination until after we filter by <p> match to avoid empty pages
+    const pipeline: any[] = [
+      {
+        $match: {
+          ...textSearchQuery,
+          verse: { $exists: true, $ne: null }, // Only battles with verses
+        },
+      },
+      {
+        $addFields: {
+          relevanceScore: { $meta: 'textScore' },
+        },
+      },
+      {
+        $sort: {
+          relevanceScore: -1, // Sort by relevance score (descending)
+          createdAt: -1, // Secondary sort by creation date
+        },
+      },
+      // limit to a reasonable number to process in app layer (then paginate after filtering)
+      { $limit: Math.max(limit * page * 3, 100) },
+    ];
+
+    const docs = await this.battleModel.aggregate(pipeline).exec();
+
+    // Calculate enhanced relevance scores and extract the matching <p>..</p>
+    const searchText = cleanSearchText(verseSearch);
+    const paragraphRegex = /<p>([\s\S]*?)<\/p>/gi;
+
+    let enhancedDocsAll = docs
+      .map((doc: any) => {
+        const enhancedScore = calculateRelevanceScore(
+          verseSearch,
+          doc.verseClean || doc.verse || '',
+          doc.relevanceScore,
+        );
+
+        let matchedParagraph: string | null = null;
+        if (typeof doc.verse === 'string' && doc.verse.length > 0) {
+          const paragraphs = [...doc.verse.matchAll(paragraphRegex)].map(
+            (m) => m[0],
+          );
+          for (const p of paragraphs) {
+            const pClean = cleanSearchText(p);
+            if (pClean.includes(searchText)) {
+              matchedParagraph = p;
+              break;
+            }
+          }
+          // If not found exactly, try fuzzy
+          if (!matchedParagraph) {
+            matchedParagraph = findMatchingParagraph(verseSearch, doc.verse);
+          }
+        }
+
+        return {
+          ...doc,
+          relevanceScore: enhancedScore,
+          matchedParagraph,
+        };
+      })
+      .filter((d: any) => Boolean(d.matchedParagraph));
+
+    // Fallback: If no $text results matched, try regex on verseClean
+    if (enhancedDocsAll.length === 0) {
+      const regexDocs = await this.battleModel
+        .find({
+          verseClean: { $regex: cleanSearchText(verseSearch), $options: 'i' },
+        })
+        .limit(limit * 5)
+        .exec();
+
+      enhancedDocsAll = regexDocs
+        .map((doc: any) => {
+          const matchedParagraph = findMatchingParagraph(
+            verseSearch,
+            doc.verse || '',
+          );
+          return matchedParagraph
+            ? {
+                ...(doc.toObject?.() ?? doc),
+                matchedParagraph,
+                relevanceScore: 0,
+              }
+            : null;
+        })
+        .filter(Boolean) as any[];
+    }
+
+    // Paginate AFTER filtering by paragraph match
+    const totalCount = enhancedDocsAll.length;
+    const totalPages = Math.ceil(totalCount / limit) || 1;
+    const start = (page - 1) * limit;
+    const end = start + limit;
+    const enhancedDocs = enhancedDocsAll.slice(start, end);
+
+    return {
+      edges: enhancedDocs.map((node) => ({ node })),
       pageInfo: {
         hasNextPage: page < totalPages,
         hasPreviousPage: page > 1,
@@ -717,10 +854,13 @@ export class BattleService implements IBattleServiceHelpers {
 
     if (isChanged) {
       try {
+        const verseClean = cleanSearchText(verse, { removeHtml: true });
+
         await this.battleModel.findByIdAndUpdate(
           id,
           {
             verse,
+            verseClean,
             updatedBy,
             status: verse ? VerseStatus.IN_PROGRESS : VerseStatus.EMPTY,
           },
