@@ -137,6 +137,7 @@ input CreateFeedbackInput {
   content: String!
   createdBy: String
   page: FeedbackPage!
+  pageId: String!
 }
 
 input CreateJudgeInput {
@@ -341,6 +342,9 @@ type Feedback {
   createdBy: User
   ipAddress: String!
   page: FeedbackPage!
+  pageId: String!
+  slug: String
+  status: FeedbackStatus!
   updatedAt: DateTime!
   updatedBy: User
 }
@@ -359,8 +363,10 @@ input FeedbackFilterInput {
   limit: Int
   page: Int
   pageFilter: FeedbackPage
+  pageId: StringFilterInput
   sortBy: String
   sortOrder: String
+  statusFilter: FeedbackStatus
 }
 
 """The page where feedback was submitted"""
@@ -379,6 +385,13 @@ type FeedbackStatsResponse {
   location: Int!
   total: Int!
   verse: Int!
+}
+
+"""The status of the feedback"""
+enum FeedbackStatus {
+  APPROVED
+  PENDING
+  REJECTED
 }
 
 input FilterInput {
@@ -575,6 +588,7 @@ type Mutation {
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateFeedback(id: String!, input: UpdateFeedbackInput!): Feedback!
+  updateFeedbackStatus(id: String!, status: FeedbackStatus!): Feedback!
   updateJudge(id: String!, input: UpdateJudgeInput!): Judge!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
@@ -614,8 +628,7 @@ type Query {
   event(_id: String!): Event!
   events(filters: EventFilterInput): EventConnection!
   feedback(_id: String!): Feedback!
-  feedbacks(filters: FilterInput): FeedbackConnection!
-  feedbacksWithFilters(filters: FeedbackFilterInput): FeedbackConnection!
+  feedbacks(filters: FeedbackFilterInput): FeedbackConnection!
   getAllEvents: [EventSelect!]!
   getAllLeagues: [LeagueSelect!]!
   getBattleBySlug(slug: String!): Battle!
@@ -798,6 +811,7 @@ input UpdateEventInput {
 input UpdateFeedbackInput {
   content: String
   page: FeedbackPage
+  pageId: String
   updatedBy: String
 }
 

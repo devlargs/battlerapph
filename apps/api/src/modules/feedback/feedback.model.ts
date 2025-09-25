@@ -13,9 +13,20 @@ export enum FeedbackPage {
   LOCATION = 'location',
 }
 
+export enum FeedbackStatus {
+  PENDING = 'pending',
+  REJECTED = 'rejected',
+  APPROVED = 'approved',
+}
+
 registerEnumType(FeedbackPage, {
   name: 'FeedbackPage',
   description: 'The page where feedback was submitted',
+});
+
+registerEnumType(FeedbackStatus, {
+  name: 'FeedbackStatus',
+  description: 'The status of the feedback',
 });
 
 @ObjectType()
@@ -34,11 +45,26 @@ export class Feedback extends BaseSchema {
 
   @Field(() => String)
   @Prop({ required: true })
+  pageId: string;
+
+  @Field(() => String)
+  @Prop({ required: true })
   content: string;
+
+  @Field(() => String, { nullable: true })
+  slug?: string;
 
   @Field(() => String)
   @Prop({ required: true })
   ipAddress: string;
+
+  @Field(() => FeedbackStatus)
+  @Prop({
+    type: String,
+    enum: FeedbackStatus,
+    default: FeedbackStatus.PENDING,
+  })
+  status: FeedbackStatus;
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

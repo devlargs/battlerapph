@@ -1,7 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsEnum, IsNotEmpty, IsOptional, Length } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional } from 'class-validator';
 import { StringFilterInput } from 'src/types';
-import { FeedbackPage } from './feedback.model';
+import { FeedbackPage, FeedbackStatus } from './feedback.model';
 
 @InputType()
 export class CreateFeedbackInput {
@@ -11,8 +11,11 @@ export class CreateFeedbackInput {
   @Field(() => FeedbackPage)
   page: FeedbackPage;
 
+  @IsNotEmpty({ message: 'Page ID is required' })
+  @Field(() => String)
+  pageId: string;
+
   @IsNotEmpty({ message: 'Content is required' })
-  @Length(1, 1000, { message: 'Content must be between 1 and 1000 characters' })
   @Field(() => String)
   content: string;
 
@@ -31,7 +34,10 @@ export class UpdateFeedbackInput {
   page?: FeedbackPage;
 
   @IsOptional()
-  @Length(1, 1000, { message: 'Content must be between 1 and 1000 characters' })
+  @Field(() => String, { nullable: true })
+  pageId?: string;
+
+  @IsNotEmpty({ message: 'Content is required' })
   @Field(() => String, { nullable: true })
   content?: string;
 
@@ -51,11 +57,17 @@ export class FeedbackFilterInput {
   @Field(() => StringFilterInput, { nullable: true })
   content?: StringFilterInput;
 
+  @Field(() => StringFilterInput, { nullable: true })
+  pageId?: StringFilterInput;
+
   @Field(() => FeedbackPage, { nullable: true })
   pageFilter?: FeedbackPage;
 
+  @Field(() => FeedbackStatus, { nullable: true })
+  statusFilter?: FeedbackStatus;
+
   @Field(() => String, { nullable: true })
-  sortBy?: 'page' | 'createdAt' | 'content';
+  sortBy?: 'page' | 'pageId' | 'createdAt' | 'content' | 'status';
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';

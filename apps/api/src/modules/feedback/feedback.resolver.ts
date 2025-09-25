@@ -1,4 +1,4 @@
-import { UseGuards } from '@nestjs/common';
+import { Ip, UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
@@ -11,17 +11,16 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
-import { ConnectionType, EdgeType, FilterInput } from 'src/types';
+import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
-import { RoleService } from '../common/role/role.service';
 import { User } from '../user/user.model';
 import {
   CreateFeedbackInput,
   FeedbackFilterInput,
   UpdateFeedbackInput,
 } from './feedback.input';
-import { Feedback, FeedbackDocument } from './feedback.model';
+import { Feedback, FeedbackDocument, FeedbackStatus } from './feedback.model';
 import { FeedbackService } from './feedback.service';
 
 @ObjectType()
@@ -53,11 +52,9 @@ export class FeedbackStatsResponse {
 
 @Resolver(() => Feedback)
 export class FeedbackResolver {
-  constructor(
-    private readonly feedbackService: FeedbackService,
-    private readonly roleService: RoleService,
-  ) {}
+  constructor(private readonly feedbackService: FeedbackService) {}
 
+  @UseGuards(GraphQLAuthGuard)
   @Query(() => Feedback)
   feedback(
     @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
@@ -67,26 +64,21 @@ export class FeedbackResolver {
 
   @UseGuards(GraphQLAuthGuard)
   @Query(() => FeedbackConnection)
-  feedbacks(@Args('filters', { nullable: true }) filters?: FilterInput) {
+  feedbacks(
+    @Args('filters', { nullable: true }) filters?: FeedbackFilterInput,
+  ) {
     return this.feedbackService.list(filters);
   }
 
   @UseGuards(GraphQLAuthGuard)
-  @Query(() => FeedbackConnection)
-  feedbacksWithFilters(
-    @Args('filters', { nullable: true }) filters?: FeedbackFilterInput,
-  ) {
-    return this.feedbackService.listWithFilters(filters);
-  }
-
   @Mutation(() => Feedback)
   createFeedback(
     @Args('input') input: CreateFeedbackInput,
     @Context() ctx: GraphQLContext,
+    @Ip() clientIp: string,
   ) {
-    const createdBy = ctx.req.user?.id;
-    const ipAddress =
-      ctx.req.ip || ctx.req.connection.remoteAddress || 'unknown';
+    const createdBy = ctx.req.user.id;
+    const ipAddress = clientIp || ctx.req.ip;
     return this.feedbackService.create({ ...input, createdBy }, ipAddress);
   }
 
@@ -108,6 +100,17 @@ export class FeedbackResolver {
   ) {
     const updatedBy = ctx.req.user.id;
     return this.feedbackService.update({ ...input, updatedBy }, id);
+  }
+
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Feedback)
+  updateFeedbackStatus(
+    @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Args('status', { type: () => FeedbackStatus }) status: FeedbackStatus,
+    @Context() ctx: GraphQLContext,
+  ) {
+    const updatedBy = ctx.req.user.id;
+    return this.feedbackService.updateStatus(status, id, updatedBy);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -142,5 +145,13 @@ export class FeedbackResolver {
   async updatedBy(@Parent() feedback: FeedbackDocument) {
     await feedback.populate({ path: 'updatedBy', model: User.name });
     return feedback.updatedBy ?? null;
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  async slug(@Parent() feedback: FeedbackDocument) {
+    return this.feedbackService.getSlugByPageAndId(
+      feedback.page,
+      feedback.pageId,
+    );
   }
 }
