@@ -3,13 +3,15 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
 import { Model, Schema as MongooseSchema } from 'mongoose';
-import { FilterInput } from 'src/types';
+import { FilterInput, SignedInVia } from 'src/types';
 import {
   FileOperationError,
   ForbiddenError,
   ResourceNotFoundError,
   ValidationError,
 } from 'src/types/errors';
+import { generateHashBlur } from 'src/utils/generateHashBlur';
+import { getImageFile } from 'src/utils/getImageFile';
 import { paginateList } from 'src/utils/paginateList';
 import { RoleService } from '../common/role/role.service';
 import { S3Service } from '../s3/s3.service';
@@ -44,8 +46,117 @@ export class UserService {
     const response = new this.userModel({
       ...input,
       password,
+      signedInVia: SignedInVia.DEFAULT,
+      createdBy: null, // Will be set after save
     });
-    return response.save();
+
+    const saved = await response.save();
+
+    // Set self as createdBy for DEFAULT users
+    await this.userModel.updateOne(
+      { _id: saved._id },
+      { $set: { createdBy: saved._id } },
+    );
+
+    return saved;
+  }
+
+  async createFromAuthProvider(input: {
+    emailAddress: string;
+    firstName?: string;
+    lastName?: string;
+    image?: string;
+    signedInVia?: SignedInVia;
+  }): Promise<UserDocument> {
+    const existingUser = await this.userModel.findOne({
+      emailAddress: input.emailAddress,
+    });
+    if (existingUser) {
+      return existingUser;
+    }
+
+    const salt = parseInt(this.configService.get('BCRYPT_SALT_ROUNDS'));
+    const randomPassword = await bcrypt.hash(
+      `${input.emailAddress}:${Date.now()}`,
+      salt,
+    );
+
+    const username = await this.generateUniqueUsername(
+      input.firstName ?? 'user',
+      input.lastName ?? '',
+    );
+
+    let imageUrl = '';
+    let imageBlurHash = '';
+
+    // Process image if provided
+    if (input.image) {
+      try {
+        const imageFile = await getImageFile(input.image);
+        await generateHashBlur(imageFile.buffer, 'user');
+
+        // Upload to S3
+        const uploadedFile = await this.s3Service.uploadFile(
+          imageFile,
+          'user',
+          'profile-image',
+        );
+
+        imageUrl = uploadedFile.image;
+        imageBlurHash = uploadedFile.imageBlurHash;
+      } catch (error) {
+        console.error('Failed to process image:', error);
+        // Continue without image if processing fails
+      }
+    }
+
+    const response = new this.userModel({
+      emailAddress: input.emailAddress,
+      firstName: input.firstName ?? '',
+      lastName: input.lastName ?? '',
+      image: imageUrl,
+      imageBlurHash,
+      username,
+      password: randomPassword,
+      role: 'user',
+      signedInVia: input.signedInVia ?? SignedInVia.DEFAULT,
+      createdBy: input.signedInVia === SignedInVia.DEFAULT ? null : null, // Will be set after save for DEFAULT, null for auth providers
+    });
+
+    const saved = await response.save();
+
+    // Only set self as createdBy if signedInVia is DEFAULT
+    if (saved.signedInVia === SignedInVia.DEFAULT) {
+      await this.userModel.updateOne(
+        { _id: saved._id },
+        { $set: { createdBy: saved._id } },
+      );
+    }
+
+    const user = await this.getById(saved._id as any);
+    return user!;
+  }
+
+  private async generateUniqueUsername(
+    firstName: string,
+    lastName: string,
+  ): Promise<string> {
+    const base = `${firstName}${lastName}`
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toLowerCase()
+      .slice(0, 15);
+    const candidate = base || 'user';
+    let suffix = 0;
+    // Try a limited number of attempts to ensure uniqueness
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const username = suffix ? `${candidate}${suffix}` : candidate;
+      const found = await this.userModel.findOne({ username });
+      if (!found) {
+        return username;
+      }
+      suffix += 1;
+    }
+    return `${candidate}${Date.now().toString().slice(-4)}`;
   }
 
   getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {

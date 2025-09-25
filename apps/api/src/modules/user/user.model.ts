@@ -3,7 +3,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
-import { UserRole } from 'src/types';
+import { SignedInVia, UserRole } from 'src/types';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -47,6 +47,10 @@ export class User {
   @Prop()
   username: string;
 
+  @Field(() => String)
+  @Prop({ type: String, enum: SignedInVia, default: SignedInVia.DEFAULT })
+  signedInVia: SignedInVia;
+
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;
 
@@ -55,11 +59,11 @@ export class User {
 
   @Field(() => User, { nullable: true })
   @Prop({
-    required: true,
+    required: false,
     type: String,
     ref: User.name,
   })
-  createdBy: User;
+  createdBy: User | null;
 
   @Field(() => User, { nullable: true })
   @Prop({
@@ -72,3 +76,14 @@ export class User {
 export type UserDocument = User & Document;
 
 export const UserSchema = SchemaFactory.createForClass(User);
+
+// Custom validation: createdBy is required only when signedInVia is DEFAULT
+UserSchema.pre('validate', function (next) {
+  if (this.signedInVia === SignedInVia.DEFAULT && !this.createdBy) {
+    const error = new Error(
+      'createdBy is required when signedInVia is DEFAULT',
+    );
+    return next(error);
+  }
+  next();
+});

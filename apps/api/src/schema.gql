@@ -485,6 +485,10 @@ input LoginUserInput {
   password: String!
 }
 
+input LoginWithGoogleInput {
+  idToken: String!
+}
+
 type Mutation {
   createBattle(input: CreateBattleInput!): Battle!
   createCreator(input: CreateCreatorInput!): Creator!
@@ -507,6 +511,7 @@ type Mutation {
   deleteUser(id: String!): Boolean!
   generateVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
+  loginUserWithGoogle(input: LoginWithGoogleInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
@@ -796,6 +801,7 @@ type User {
   lastName: String!
   password: String!
   role: String!
+  signedInVia: String!
   updatedAt: DateTime!
   updatedBy: User
   username: String

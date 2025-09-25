@@ -1,7 +1,7 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
 import { ValidationError } from 'src/types/errors';
 import { AuthResponse } from './auth.dto';
-import { LoginUserInput } from './auth.input';
+import { LoginUserInput, LoginWithGoogleInput } from './auth.input';
 import { AuthService } from './auth.service';
 
 @Resolver()
@@ -16,6 +16,15 @@ export class AuthResolver {
     );
     if (!user) {
       throw new ValidationError('Invalid credentials');
+    }
+    return this.authService.login(user);
+  }
+
+  @Mutation(() => AuthResponse)
+  async loginUserWithGoogle(@Args('input') input: LoginWithGoogleInput) {
+    const user = await this.authService.loginWithGoogle(input.idToken);
+    if (!user) {
+      throw new ValidationError('Invalid Google token');
     }
     return this.authService.login(user);
   }
