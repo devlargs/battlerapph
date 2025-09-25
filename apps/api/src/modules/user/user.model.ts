@@ -71,6 +71,14 @@ export class User {
     ref: User.name,
   })
   updatedBy: User | null;
+
+  @Field(() => Boolean, { defaultValue: false })
+  @Prop({ type: Boolean, default: false })
+  emailVerified: boolean;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  ipAddress: string;
 }
 
 export type UserDocument = User & Document;

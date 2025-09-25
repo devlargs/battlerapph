@@ -58,7 +58,10 @@ export class AuthService {
     };
   }
 
-  async loginWithGoogle(idToken: string): Promise<User | null> {
+  async loginWithGoogle(
+    idToken: string,
+    ipAddress?: string,
+  ): Promise<User | null> {
     const client = this.getGoogleClient();
     const ticket = await client.verifyIdToken({
       idToken,
@@ -83,9 +86,11 @@ export class AuthService {
         lastName,
         image,
         signedInVia: SignedInVia.GOOGLE,
+        ipAddress,
       });
       return newUser as User;
     }
+
     return user as User;
   }
 }

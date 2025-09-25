@@ -795,9 +795,11 @@ type User {
   createdAt: DateTime!
   createdBy: User
   emailAddress: String!
+  emailVerified: Boolean!
   firstName: String!
   image: String
   imageBlurHash: String
+  ipAddress: String
   lastName: String!
   password: String!
   role: String!

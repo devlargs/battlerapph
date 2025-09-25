@@ -67,6 +67,7 @@ export class UserService {
     lastName?: string;
     image?: string;
     signedInVia?: SignedInVia;
+    ipAddress?: string;
   }): Promise<UserDocument> {
     const existingUser = await this.userModel.findOne({
       emailAddress: input.emailAddress,
@@ -79,11 +80,6 @@ export class UserService {
     const randomPassword = await bcrypt.hash(
       `${input.emailAddress}:${Date.now()}`,
       salt,
-    );
-
-    const username = await this.generateUniqueUsername(
-      input.firstName ?? 'user',
-      input.lastName ?? '',
     );
 
     let imageUrl = '';
@@ -116,10 +112,12 @@ export class UserService {
       lastName: input.lastName ?? '',
       image: imageUrl,
       imageBlurHash,
-      username,
+      username: '',
       password: randomPassword,
       role: 'user',
       signedInVia: input.signedInVia ?? SignedInVia.DEFAULT,
+      emailVerified: input.signedInVia === SignedInVia.GOOGLE,
+      ipAddress: input.ipAddress ?? '',
       createdBy: input.signedInVia === SignedInVia.DEFAULT ? null : null, // Will be set after save for DEFAULT, null for auth providers
     });
 
