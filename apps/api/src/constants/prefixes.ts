@@ -5,6 +5,7 @@ export const PREFIXES = {
   emcee: 'emc',
   judge: 'jdg',
   event: 'evt',
+  feedback: 'fdb',
   league: 'leg',
   location: 'loc',
   reppin: 'rpn',

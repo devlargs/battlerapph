@@ -133,6 +133,12 @@ input CreateEventInput {
   name: String!
 }
 
+input CreateFeedbackInput {
+  content: String!
+  createdBy: String
+  page: FeedbackPage!
+}
+
 input CreateJudgeInput {
   name: String!
 }
@@ -328,6 +334,53 @@ type EventSelect {
   name: String!
 }
 
+type Feedback {
+  _id: String!
+  content: String!
+  createdAt: DateTime!
+  createdBy: User
+  ipAddress: String!
+  page: FeedbackPage!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type FeedbackConnection {
+  edges: [FeedbackEdge!]!
+  pageInfo: PageInfo!
+}
+
+type FeedbackEdge {
+  node: Feedback!
+}
+
+input FeedbackFilterInput {
+  content: StringFilterInput
+  limit: Int
+  page: Int
+  pageFilter: FeedbackPage
+  sortBy: String
+  sortOrder: String
+}
+
+"""The page where feedback was submitted"""
+enum FeedbackPage {
+  BATTLE
+  EMCEE
+  LEAGUE
+  LOCATION
+  VERSE
+}
+
+type FeedbackStatsResponse {
+  battle: Int!
+  emcee: Int!
+  league: Int!
+  location: Int!
+  total: Int!
+  verse: Int!
+}
+
 input FilterInput {
   after: String
   before: String
@@ -494,6 +547,7 @@ type Mutation {
   createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
+  createFeedback(input: CreateFeedbackInput!): Feedback!
   createJudge(input: CreateJudgeInput!): Judge!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
@@ -504,6 +558,7 @@ type Mutation {
   deleteCreator(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
+  deleteFeedback(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteReppin(id: String!): Boolean!
@@ -519,6 +574,7 @@ type Mutation {
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
+  updateFeedback(id: String!, input: UpdateFeedbackInput!): Feedback!
   updateJudge(id: String!, input: UpdateJudgeInput!): Judge!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
@@ -557,6 +613,9 @@ type Query {
   emcees(filters: EmceeFilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: EventFilterInput): EventConnection!
+  feedback(_id: String!): Feedback!
+  feedbacks(filters: FilterInput): FeedbackConnection!
+  feedbacksWithFilters(filters: FeedbackFilterInput): FeedbackConnection!
   getAllEvents: [EventSelect!]!
   getAllLeagues: [LeagueSelect!]!
   getBattleBySlug(slug: String!): Battle!
@@ -567,6 +626,7 @@ type Query {
   getEventByLeague(filters: EventFilterInput, leagueId: String!): EventConnection!
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
+  getFeedbackStats: FeedbackStatsResponse!
   getJudgesById(ids: [String!]!): [Judge!]!
   getLeagueBySlug(slug: String!): League!
   getReppinBySlug(slug: String!): Reppin!
@@ -732,6 +792,12 @@ input UpdateEventInput {
   imageSource: String
   location: String
   name: String
+  updatedBy: String
+}
+
+input UpdateFeedbackInput {
+  content: String
+  page: FeedbackPage
   updatedBy: String
 }
 
