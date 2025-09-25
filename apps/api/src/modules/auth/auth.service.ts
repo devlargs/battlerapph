@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
 import { OAuth2Client } from 'google-auth-library';
-import { SignedInVia } from 'src/types';
+import { SignedInVia, UserRole } from 'src/types';
 import { User } from '../user/user.model';
 import { UserService } from '../user/user.service';
 
@@ -50,10 +50,12 @@ export class AuthService {
       name: `${user.firstName} ${user.lastName}`,
     };
 
+    const superAdminExpiry =
+      this.configService.get('ENVIRONMENT') === 'development' ? '1d' : '1h';
+
     return {
       token: this.jwtService.sign(payload, {
-        expiresIn:
-          this.configService.get('ENVIRONMENT') === 'development' ? '1d' : '1h',
+        expiresIn: user.role === UserRole.SUPERADMIN ? superAdminExpiry : '1h',
       }),
     };
   }
