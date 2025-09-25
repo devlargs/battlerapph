@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { unslugify } from 'largs-utils';
 import { LuGlobe, LuUser } from 'react-icons/lu';
 import { Badge, Box, Button, Group, Loader, Text } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import { FeedbackModal } from '@/components/@lib/modals/FeedbackModal';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
@@ -12,8 +13,9 @@ import {
   useUpdateFeedbackStatusMutation,
 } from '@/graphql/generated/types';
 import { FeedbackSortBy, useFeedback } from '@/store/useFeedback';
-import { confirmDelete } from '@/utils/confirmDelete';
 import { formatDate } from '@/utils/global';
+import { showErrorToast } from '@/utils/showErrorToast';
+import { showSuccessToast } from '@/utils/showSuccessToast';
 
 type FeedbackNode = NonNullable<
   NonNullable<GetFeedbacksQuery['feedbacks']>['edges'][number]['node']
@@ -86,17 +88,26 @@ export function FeedbacksTable() {
   };
 
   const handleRejectFeedback = (id: string) => {
-    confirmDelete({
-      name: 'Feedback',
-      id,
-      deleteMutation: async ({ id }: { id: string }) => {
-        await updateStatusMutation({
-          id,
-          status: FeedbackStatus.Rejected,
-        });
-        return { deleteFeedback: true };
+    modals.openConfirmModal({
+      title: 'Reject Feedback',
+      children: (
+        <Text size="sm">
+          Are you sure you want to reject this feedback? This will mark the feedback as rejected.
+        </Text>
+      ),
+      labels: { confirm: 'Reject', cancel: 'Cancel' },
+      confirmProps: { color: 'red' },
+      onConfirm: async () => {
+        try {
+          await updateStatusMutation({
+            id,
+            status: FeedbackStatus.Rejected,
+          });
+          showSuccessToast('Feedback rejected successfully');
+        } catch (error) {
+          showErrorToast('Error rejecting feedback');
+        }
       },
-      queryKey: ['getFeedbacks'],
     });
   };
 
@@ -164,9 +175,11 @@ export function FeedbacksTable() {
       accessor: 'actions',
       render: (row) => (
         <Box display="flex" style={{ gap: '0.5rem' }}>
-          <Button size="compact-xs" color="red" onClick={() => handleRejectFeedback(row._id)}>
-            Reject
-          </Button>
+          {row.status !== FeedbackStatus.Rejected && (
+            <Button size="compact-xs" color="red" onClick={() => handleRejectFeedback(row._id)}>
+              Reject
+            </Button>
+          )}
           <Button
             size="compact-xs"
             color="blue"
