@@ -1,7 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { Box, Grid, Loader, Modal, Text, Title } from '@mantine/core';
-import { useGetBattleByIdQuery } from '@/graphql/generated/types';
+import { unslugify } from 'largs-utils';
+import { Box, Button, Grid, Group, Loader, Modal, Text, Title } from '@mantine/core';
+import { modals } from '@mantine/modals';
+import {
+  FeedbackStatus,
+  useGetBattleByIdQuery,
+  useUpdateBattleVerseMutation,
+  useUpdateFeedbackStatusMutation,
+} from '@/graphql/generated/types';
 import { useFeedback } from '@/store/useFeedback';
+import { queryClient } from '@/utils/queryClient';
+import { showErrorToast } from '@/utils/showErrorToast';
+import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function FeedbackModal() {
   const opened = useFeedback((e) => e.openModal);
@@ -16,6 +26,56 @@ export function FeedbackModal() {
     { id: selectedFeedback?.pageId || '' },
     { enabled: shouldFetchBattle }
   );
+
+  const { mutateAsync: updateBattleVerseMutation, isPending: isUpdatingVerse } =
+    useUpdateBattleVerseMutation();
+  const { mutateAsync: updateFeedbackStatusMutation, isPending: isUpdatingStatus } =
+    useUpdateFeedbackStatusMutation();
+
+  const handleApproveAndApplyChanges = () => {
+    if (
+      !selectedFeedback?.pageId ||
+      !selectedFeedback?.content ||
+      !selectedFeedback?.createdBy?._id
+    ) {
+      showErrorToast('Missing required feedback data');
+      return;
+    }
+
+    modals.openConfirmModal({
+      title: 'Approve and Apply Changes',
+      children: (
+        <Text size="sm">
+          Are you sure you want to approve this feedback and apply the changes to the battle verse?
+          This action will update the battle verse and mark the feedback as approved.
+        </Text>
+      ),
+      labels: { confirm: 'Approve and Apply', cancel: 'Cancel' },
+      confirmProps: { color: 'green' },
+      onConfirm: async () => {
+        try {
+          await updateBattleVerseMutation({
+            id: selectedFeedback.pageId,
+            verse: selectedFeedback.content,
+            updatedBy: selectedFeedback.createdBy._id,
+          });
+
+          await updateFeedbackStatusMutation({
+            id: selectedFeedback._id,
+            status: FeedbackStatus.Approved,
+          });
+
+          await queryClient.invalidateQueries({ queryKey: ['getFeedbacks'] });
+          await queryClient.invalidateQueries({ queryKey: ['getBattleById'] });
+
+          showSuccessToast('Feedback approved and changes applied successfully');
+          reset();
+        } catch (error) {
+          showErrorToast('Error approving feedback and applying changes');
+        }
+      },
+    });
+  };
 
   const previousVersion = battleData?.battle?.verse || '';
   const suggestedVersion = selectedFeedback?.content || '';
@@ -112,7 +172,7 @@ export function FeedbackModal() {
       size="90%"
       radius={0}
       transitionProps={{ transition: 'fade', duration: 200 }}
-      title="Feedback Details"
+      title={selectedFeedback?.slug ? unslugify(selectedFeedback.slug) : 'Feedback Details'}
     >
       {selectedFeedback?.page?.toLowerCase() === 'battle' ? (
         <Box>
@@ -168,6 +228,19 @@ export function FeedbackModal() {
                 />
               </Grid.Col>
             </Grid>
+          )}
+
+          {selectedFeedback?.page?.toLowerCase() === 'battle' && (
+            <Group justify="flex-end" mt="md">
+              <Button
+                color="green"
+                onClick={handleApproveAndApplyChanges}
+                loading={isUpdatingVerse || isUpdatingStatus}
+                disabled={!selectedFeedback?.pageId || !selectedFeedback?.content}
+              >
+                Approve and Apply Changes
+              </Button>
+            </Group>
           )}
         </Box>
       ) : (

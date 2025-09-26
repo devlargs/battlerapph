@@ -1354,6 +1354,7 @@ export type UpdateBattleStatusMutation = { __typename?: 'Mutation'; updateBattle
 export type UpdateBattleVerseMutationVariables = Exact<{
   id: Scalars['String']['input'];
   verse: Scalars['String']['input'];
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 export type UpdateBattleVerseMutation = { __typename?: 'Mutation'; updateBattleVerse: boolean };
@@ -2121,8 +2122,8 @@ export const useUpdateBattleStatusMutation = <TError = unknown, TContext = unkno
 useUpdateBattleStatusMutation.getKey = () => ['updateBattleStatus'];
 
 export const UpdateBattleVerseDocument = `
-    mutation updateBattleVerse($id: String!, $verse: String!) {
-  updateBattleVerse(id: $id, verse: $verse)
+    mutation updateBattleVerse($id: String!, $verse: String!, $updatedBy: String) {
+  updateBattleVerse(id: $id, verse: $verse, updatedBy: $updatedBy)
 }
     `;
 
