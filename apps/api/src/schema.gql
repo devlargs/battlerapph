@@ -133,13 +133,6 @@ input CreateEventInput {
   name: String!
 }
 
-input CreateFeedbackInput {
-  content: String!
-  createdBy: String
-  page: FeedbackPage!
-  pageId: String!
-}
-
 input CreateJudgeInput {
   name: String!
 }
@@ -551,16 +544,11 @@ input LoginUserInput {
   password: String!
 }
 
-input LoginWithGoogleInput {
-  idToken: String!
-}
-
 type Mutation {
   createBattle(input: CreateBattleInput!): Battle!
   createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
-  createFeedback(input: CreateFeedbackInput!): Feedback!
   createJudge(input: CreateJudgeInput!): Judge!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
@@ -579,7 +567,6 @@ type Mutation {
   deleteUser(id: String!): Boolean!
   generateVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
-  loginUserWithGoogle(input: LoginWithGoogleInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!

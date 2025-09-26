@@ -5,6 +5,13 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { MongooseModule } from '@nestjs/mongoose';
 import { join } from 'path';
 
+// HTTP Modules
+import { HttpAuthModule } from './http/auth/auth.module';
+import { HttpBattleModule } from './http/battles/battles.module';
+import { HttpFeedbackModule } from './http/feedback/feedback.module';
+
+// GraphQL Modules
+import { FileUploadModule } from './http/file-upload/file-upload.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BattleRecordModule } from './modules/battle-record/battle-record.module';
 import { BattleModule } from './modules/battle/battle.module';
@@ -14,7 +21,6 @@ import { DevStatsModule } from './modules/dev-stats/dev-stats.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
-import { FileUploadModule } from './modules/file-upload/file-upload.module';
 import { JudgeModule } from './modules/judge/judge.module';
 import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
@@ -56,6 +62,9 @@ import { UserModule } from './modules/user/user.module';
     TechniqueModule,
     UserModule,
     BattleRecordModule,
+    HttpAuthModule,
+    HttpBattleModule,
+    HttpFeedbackModule,
   ],
   controllers: [],
   providers: [],
