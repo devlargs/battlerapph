@@ -73,7 +73,28 @@ export class FeedbackService {
   }
 
   async list(filters: FeedbackFilterInput): Promise<FeedbackConnection> {
-    return paginateWithFilters(this.feedbackModel, filters);
+    // Transform enum-based filters into StringFilterInput-like structure
+    // without changing buildStringFieldQuery
+    type StringEqualsFilter = { equals: string };
+    interface FeedbackListQueryFilters {
+      page?: number;
+      limit?: number;
+      sortBy?: 'page' | 'pageId' | 'createdAt' | 'content' | 'status';
+      sortOrder?: 'asc' | 'desc';
+      status?: StringEqualsFilter;
+    }
+
+    const queryFilters: FeedbackListQueryFilters = {
+      page: filters?.page,
+      limit: filters?.limit,
+      sortBy: filters?.sortBy,
+      sortOrder: filters?.sortOrder,
+      ...(filters?.status && {
+        status: { equals: filters.status },
+      }),
+    };
+
+    return paginateWithFilters(this.feedbackModel, queryFilters);
   }
 
   async update(

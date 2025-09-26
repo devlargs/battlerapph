@@ -64,7 +64,7 @@ export class FeedbackFilterInput {
   pageFilter?: FeedbackPage;
 
   @Field(() => FeedbackStatus, { nullable: true })
-  statusFilter?: FeedbackStatus;
+  status?: FeedbackStatus;
 
   @Field(() => String, { nullable: true })
   sortBy?: 'page' | 'pageId' | 'createdAt' | 'content' | 'status';

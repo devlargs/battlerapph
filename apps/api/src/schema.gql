@@ -56,9 +56,7 @@ type BattleStats {
   wins: Int!
 }
 
-"""
-The type of battle
-"""
+"""The type of battle"""
 enum BattleType {
   FIVE_VS_FIVE
   ONE_VS_ONE
@@ -238,9 +236,7 @@ type Emcee {
   _id: String!
   accolades: [String!]!
 
-  """
-  Emcee Alias - e.g. Loonie
-  """
+  """Emcee Alias - e.g. Loonie"""
   alias: String!
   createdAt: DateTime!
   createdBy: User!
@@ -370,12 +366,10 @@ input FeedbackFilterInput {
   pageId: StringFilterInput
   sortBy: String
   sortOrder: String
-  statusFilter: FeedbackStatus
+  status: FeedbackStatus
 }
 
-"""
-The page where feedback was submitted
-"""
+"""The page where feedback was submitted"""
 enum FeedbackPage {
   BATTLE
   EMCEE
@@ -393,9 +387,7 @@ type FeedbackStatsResponse {
   verse: Int!
 }
 
-"""
-The status of the feedback
-"""
+"""The status of the feedback"""
 enum FeedbackStatus {
   APPROVED
   PENDING
@@ -591,7 +583,7 @@ type Mutation {
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
-  updateBattleVerse(id: String!, verse: String!, updatedBy: String): Boolean!
+  updateBattleVerse(id: String!, updatedBy: String, verse: String!): Boolean!
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
@@ -644,10 +636,7 @@ type Query {
   getEmceeBySlug(slug: String!): Emcee!
   getEmceesById(ids: [String!]!): [Emcee!]!
   getEventBattles(eventId: String!): [Battle!]!
-  getEventByLeague(
-    filters: EventFilterInput
-    leagueId: String!
-  ): EventConnection!
+  getEventByLeague(filters: EventFilterInput, leagueId: String!): EventConnection!
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
   getFeedbackStats: FeedbackStatsResponse!
@@ -913,9 +902,7 @@ type UserRoleResponse {
   role: String!
 }
 
-"""
-The status of the battle
-"""
+"""The status of the battle"""
 enum VerseStatus {
   EMPTY
   IN_PROGRESS
