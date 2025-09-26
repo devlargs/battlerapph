@@ -39,14 +39,6 @@ export class UserResolver {
   ) {}
 
   @UseGuards(GraphQLAuthGuard)
-  @Query(() => User)
-  user(
-    @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
-  ) {
-    return this.userService.getById(_id);
-  }
-
-  @UseGuards(GraphQLAuthGuard)
   @Query(() => UserConnection)
   users(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.userService.list(filters);

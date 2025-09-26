@@ -157,7 +157,7 @@ export class UserService {
     return `${candidate}${Date.now().toString().slice(-4)}`;
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+  getById(_id: string, select?: string[]) {
     return this.userModel
       .findById(_id)
       .select(select || '')
@@ -219,7 +219,7 @@ export class UserService {
     return paginateList(filters, this.userModel);
   }
 
-  async update(input: UpdateUserInput, _id: MongooseSchema.Types.ObjectId) {
+  async update(input: UpdateUserInput, _id: string) {
     const currentUser = await this.getById(_id, ['image']);
 
     if (!currentUser) {

@@ -9,6 +9,7 @@ import { join } from 'path';
 import { HttpAuthModule } from './http/auth/auth.module';
 import { HttpBattleModule } from './http/battles/battles.module';
 import { HttpFeedbackModule } from './http/feedback/feedback.module';
+import { HttpUserModule } from './http/user/user.module';
 
 // GraphQL Modules
 import { FileUploadModule } from './http/file-upload/file-upload.module';
@@ -65,6 +66,7 @@ import { UserModule } from './modules/user/user.module';
     HttpAuthModule,
     HttpBattleModule,
     HttpFeedbackModule,
+    HttpUserModule,
   ],
   controllers: [],
   providers: [],

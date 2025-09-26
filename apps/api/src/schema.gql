@@ -644,7 +644,6 @@ type Query {
   reppins(filters: ReppinFilterInput): ReppinConnection!
   technique(_id: String!): Technique!
   techniques(filters: TechniqueFilterInput): TechniqueConnection!
-  user(_id: String!): User!
   users(filters: FilterInput): UserConnection!
 }
 
