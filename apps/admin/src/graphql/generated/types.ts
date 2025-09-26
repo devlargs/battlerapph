@@ -404,7 +404,7 @@ export type FeedbackFilterInput = {
   pageId?: InputMaybe<StringFilterInput>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
   sortOrder?: InputMaybe<Scalars['String']['input']>;
-  statusFilter?: InputMaybe<FeedbackStatus>;
+  status?: InputMaybe<FeedbackStatus>;
 };
 
 /** The page where feedback was submitted */
@@ -765,6 +765,7 @@ export type MutationUpdateBattleStatusArgs = {
 
 export type MutationUpdateBattleVerseArgs = {
   id: Scalars['String']['input'];
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
   verse: Scalars['String']['input'];
 };
 

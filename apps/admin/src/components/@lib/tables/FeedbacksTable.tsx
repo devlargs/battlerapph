@@ -22,13 +22,13 @@ type FeedbackNode = NonNullable<
 >;
 
 export function FeedbacksTable() {
-  const searchText = useFeedback((e) => e.searchValue);
   const limit = useFeedback((e) => e.limit);
   const page = useFeedback((e) => e.page);
   const sortBy = useFeedback((e) => e.sortBy);
   const sortOrder = useFeedback((e) => e.sortOrder);
   const pageFilter = useFeedback((e) => e.pageFilter);
   const userFilter = useFeedback((e) => e.userFilter);
+  const statusFilter = useFeedback((e) => e.statusFilter);
   const setPage = useFeedback((e) => e.setPage);
   const setSortBy = useFeedback((e) => e.setSortBy);
   const setSortOrder = useFeedback((e) => e.setSortOrder);
@@ -38,13 +38,11 @@ export function FeedbacksTable() {
   const filters = {
     limit,
     page,
-    ...(searchText && {
-      content: {
-        contains: searchText,
-      },
-    }),
     ...(pageFilter && {
       pageFilter: pageFilter as any,
+    }),
+    ...(statusFilter && {
+      status: statusFilter,
     }),
     sortBy,
     sortOrder,
@@ -195,13 +193,13 @@ export function FeedbacksTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, pageFilter, userFilter]);
+  useEffect(() => setPage(1), [pageFilter, userFilter, statusFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
   return (
     <>
-      {isLoading || (searchText && isFetching) ? (
+      {isLoading || isFetching ? (
         <Loader mt="md" size="sm" />
       ) : (
         <Table

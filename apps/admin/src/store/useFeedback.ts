@@ -1,3 +1,4 @@
+import { FeedbackStatus } from '@/graphql/generated/types';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 import { create } from 'zustand';
 
@@ -10,6 +11,8 @@ type UseFeedbackStoreProps = CommonPaginationStoreProps & {
     setPageFilter: (value?: string) => void;
     userFilter?: string;
     setUserFilter: (value?: string) => void;
+    statusFilter?: FeedbackStatus;
+    setStatusFilter: (value?: FeedbackStatus) => void;
     openModal: boolean;
     setOpenModal: (openModal: boolean) => void;
     selectedFeedback: any;
@@ -37,6 +40,8 @@ export const useFeedback = create<UseFeedbackStoreProps>((set) => {
         setPageFilter: (pageFilter?: string) => set({ pageFilter }),
         userFilter: undefined,
         setUserFilter: (userFilter?: string) => set({ userFilter }),
+        statusFilter: FeedbackStatus.Pending,
+        setStatusFilter: (statusFilter?: FeedbackStatus) => set({ statusFilter }),
         openModal: false,
         setOpenModal: (openModal: boolean) => set({ openModal }),
         selectedFeedback: null,
@@ -49,6 +54,7 @@ export const useFeedback = create<UseFeedbackStoreProps>((set) => {
                 sortOrder: undefined,
                 pageFilter: undefined,
                 userFilter: undefined,
+                statusFilter: FeedbackStatus.Pending,
                 openModal: false,
                 selectedFeedback: null,
             });
