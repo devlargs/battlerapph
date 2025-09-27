@@ -18,6 +18,7 @@ export class UserController {
       'firstName',
       'lastName',
       '_id',
+      'imageBlurHash',
     ]);
   }
 }
