@@ -1,5 +1,7 @@
+/* eslint-disable prettier/prettier */
+/* eslint linebreak-style: 0 */
 import { decode, encode } from 'blurhash';
-import { createCanvas, loadImage } from 'canvas';
+import sharp from 'sharp';
 
 export type FolderType =
   | 'emcee'
@@ -36,6 +38,15 @@ const SIZE_CONSTRAINTS: Record<
   test: { maxWidth: 1920, maxHeight: 1080 },
 };
 
+type SharpLike = {
+  metadata(): Promise<{ width?: number; height?: number }>;
+  resize(width: number, height: number, options?: { fit?: 'fill' | string }): SharpLike;
+  ensureAlpha(): SharpLike;
+  raw(): SharpLike;
+  jpeg(options: { quality: number }): SharpLike;
+  toBuffer(...args: unknown[]): Promise<Buffer | { data: Uint8Array }>;
+};
+
 export const generateHashBlur = async (
   buffer: Buffer,
   folder: FolderType,
@@ -46,44 +57,53 @@ export const generateHashBlur = async (
   blurDataURL: string;
   processedBuffer: Buffer;
 }> => {
-  const image = await loadImage(buffer);
   const constraints = SIZE_CONSTRAINTS[folder];
 
-  let width = image.width;
-  let height = image.height;
+  const image = sharp(buffer) as unknown as SharpLike;
+  const metadata = await image.metadata();
+  const originalWidth: number = metadata.width ?? 0;
+  const originalHeight: number = metadata.height ?? 0;
 
-  if (width > constraints.maxWidth || height > constraints.maxHeight) {
+  let targetWidth: number = originalWidth;
+  let targetHeight: number = originalHeight;
+
+  if (
+    originalWidth > constraints.maxWidth ||
+    originalHeight > constraints.maxHeight
+  ) {
     const ratio = Math.min(
-      constraints.maxWidth / width,
-      constraints.maxHeight / height,
+      constraints.maxWidth / originalWidth,
+      constraints.maxHeight / originalHeight,
     );
-    width = Math.floor(width * ratio);
-    height = Math.floor(height * ratio);
+    targetWidth = Math.floor(originalWidth * ratio);
+    targetHeight = Math.floor(originalHeight * ratio);
   }
 
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext('2d');
+  const rawResult = (await (sharp(buffer) as unknown as SharpLike)
+    .resize(targetWidth, targetHeight, { fit: 'fill' })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true })) as { data: Uint8Array };
 
-  ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(image, 0, 0, width, height);
+  const pixelData = new Uint8ClampedArray(rawResult.data);
+  const blurhash = encode(pixelData, targetWidth, targetHeight, 3, 3);
 
-  const imageData = ctx.getImageData(0, 0, width, height);
-  const blurhash = encode(imageData.data, width, height, 3, 3);
+  const decodedPixels = decode(blurhash, targetWidth, targetHeight);
+  const blurBuffer = await (sharp(Buffer.from(decodedPixels), {
+    raw: { width: targetWidth, height: targetHeight, channels: 4 },
+  }) as unknown as SharpLike)
+    .jpeg({ quality: 50 })
+    .toBuffer();
+  const blurDataURL = `data:image/jpeg;base64,${(blurBuffer as Buffer).toString('base64')}`;
 
-  const pixels = decode(blurhash, width, height);
-  const blurCanvas = createCanvas(width, height);
-  const blurCtx = blurCanvas.getContext('2d');
-  const blurImageData = blurCtx.createImageData(width, height);
-  blurImageData.data.set(pixels);
-  blurCtx.putImageData(blurImageData, 0, 0);
-
-  const blurDataURL = blurCanvas.toDataURL('image/jpeg', 0.5);
-
-  const processedBuffer = canvas.toBuffer('image/jpeg', { quality: 0.8 });
+  const processedBuffer = (await (sharp(buffer) as unknown as SharpLike)
+    .resize(targetWidth, targetHeight, { fit: 'fill' })
+    .jpeg({ quality: 80 })
+    .toBuffer()) as Buffer;
 
   return {
-    width: image.width,
-    height: image.height,
+    width: originalWidth,
+    height: originalHeight,
     blurhash,
     blurDataURL,
     processedBuffer,
