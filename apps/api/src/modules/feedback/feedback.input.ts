@@ -1,6 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { IsEnum, IsNotEmpty, IsOptional } from 'class-validator';
-import { StringFilterInput } from 'src/types';
 import { FeedbackPage, FeedbackStatus } from './feedback.model';
 
 @InputType()
@@ -54,20 +53,11 @@ export class FeedbackFilterInput {
   @Field(() => Int, { nullable: true })
   limit?: number;
 
-  @Field(() => StringFilterInput, { nullable: true })
-  content?: StringFilterInput;
-
-  @Field(() => StringFilterInput, { nullable: true })
-  pageId?: StringFilterInput;
-
-  @Field(() => FeedbackPage, { nullable: true })
-  pageFilter?: FeedbackPage;
-
   @Field(() => FeedbackStatus, { nullable: true })
   status?: FeedbackStatus;
 
   @Field(() => String, { nullable: true })
-  sortBy?: 'page' | 'pageId' | 'createdAt' | 'content' | 'status';
+  sortBy?: 'page' | 'createdAt' | 'status';
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';

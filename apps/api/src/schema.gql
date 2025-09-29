@@ -352,11 +352,8 @@ type FeedbackEdge {
 }
 
 input FeedbackFilterInput {
-  content: StringFilterInput
   limit: Int
   page: Int
-  pageFilter: FeedbackPage
-  pageId: StringFilterInput
   sortBy: String
   sortOrder: String
   status: FeedbackStatus
