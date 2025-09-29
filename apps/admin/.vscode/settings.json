@@ -4,5 +4,11 @@
   },
   "editor.formatOnSave": true,
   "typescript.tsdk": "node_modules/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "workbench.colorCustomizations": {
+    "sideBar.background": "#1a2238",
+    "sideBar.foreground": "#cfd6ff",
+    "sideBarSectionHeader.background": "#252f4a",
+    "sideBarSectionHeader.foreground": "#ffffff"
+  }
 }

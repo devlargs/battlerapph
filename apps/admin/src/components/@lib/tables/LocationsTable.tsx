@@ -1,50 +1,50 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
-import { Column, PaginatedTable } from '@/components/Table/Table';
+import PaginationControls from '@/components/PaginationControls/PaginationControls';
+import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
-  GetAllLocationsQuery,
+  GetLocationsQuery,
   useDeleteLocationMutation,
-  useGetAllLocationsQuery,
+  useGetLocationsQuery,
 } from '@/graphql/generated/types';
 import { UpdateLocationFormInput, useLocation } from '@/store/useLocation';
 import { confirmDelete } from '@/utils/confirmDelete';
 
 type LocationNode = NonNullable<
-  NonNullable<GetAllLocationsQuery['locations']>['edges'][number]['node']
+  NonNullable<GetLocationsQuery['locations']>['edges'][number]['node']
 >;
 
 export function LocationsTable() {
   const setOpenDrawer = useLocation((e) => e.setOpenDrawer);
   const setDrawerType = useLocation((e) => e.setDrawerType);
   const setUpdateLocationFormValues = useLocation((e) => e.setUpdateLocationFormValues);
-  const [limit, setLimit] = useState(10);
-  const [afterCursor, setAfterCursor] = useState<string | null>(null);
-  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const searchText = useLocation((e) => e.searchValue);
+  const limit = useLocation((e) => e.limit);
+  const page = useLocation((e) => e.page);
+  const sortBy = useLocation((e) => e.sortBy);
+  const sortOrder = useLocation((e) => e.sortOrder);
+  const setPage = useLocation((e) => e.setPage);
+  const setSortBy = useLocation((e) => e.setSortBy);
+  const setSortOrder = useLocation((e) => e.setSortOrder);
 
-  const queryKey = useGetAllLocationsQuery.getKey();
+  const queryKey = useGetLocationsQuery.getKey();
 
-  const paginationParams = beforeCursor
-    ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+  const filters = {
+    limit,
+    page,
+    ...(searchText && {
+      name: {
+        contains: searchText,
+      },
+    }),
+    sortBy,
+    sortOrder,
+  };
 
-  const { data, isLoading } = useGetAllLocationsQuery({
-    filterInput: paginationParams,
+  const { data, isLoading, isFetching } = useGetLocationsQuery({
+    filters,
   });
-
-  const onNextPage = () => {
-    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
-      setBeforeCursor(null);
-      setAfterCursor(pageInfo.endCursor);
-    }
-  };
-
-  const onPrevPage = () => {
-    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
-      setAfterCursor(null);
-      setBeforeCursor(pageInfo.startCursor);
-    }
-  };
 
   const { mutateAsync: deleteMutation } = useDeleteLocationMutation();
 
@@ -61,6 +61,7 @@ export function LocationsTable() {
     {
       title: 'Name',
       accessor: 'name',
+      sortable: true,
       render: (row) => (
         <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
           {row.name}
@@ -162,27 +163,35 @@ export function LocationsTable() {
     },
   ];
 
-  if (isLoading) {
-    return <Loader mt="md" size="sm" />;
-  }
+  useEffect(() => setPage(1), [searchText]);
+
+  const totalPages = pageInfo?.totalPages || 0;
 
   return (
-    <PaginatedTable
-      columns={columns}
-      data={locations}
-      pageInfo={pageInfo}
-      isLoading={isLoading}
-      limit={limit}
-      onRowsPerPageChange={(e) => {
-        if (e) {
-          setAfterCursor(null);
-          setBeforeCursor(null);
-          setLimit(+e);
-        }
-      }}
-      onNextPage={onNextPage}
-      onPrevPage={onPrevPage}
-      emptyMessage="Create your first location to get started."
-    />
+    <>
+      {isLoading || (searchText && isFetching) ? (
+        <Loader mt="md" size="sm" />
+      ) : (
+        <Table
+          columns={columns}
+          data={locations}
+          pageInfo={pageInfo}
+          isLoading={isLoading}
+          limit={limit}
+          emptyMessage="Create your first location to get started."
+          sortKey={sortBy as keyof LocationNode}
+          sortDirection={sortOrder}
+          onSort={(key) => {
+            setPage(1);
+            setSortBy(key);
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+          }}
+        />
+      )}
+
+      {locations.length ? (
+        <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      ) : null}
+    </>
   );
 }

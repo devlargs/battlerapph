@@ -1,0 +1,15 @@
+mutation createReppin($input: CreateReppinInput!) {
+  createReppin(input: $input) {
+    _id
+  }
+}
+
+mutation deleteReppin($id: String!) {
+  deleteReppin(id: $id)
+}
+
+mutation updateReppin($id: String!, $input: UpdateReppinInput!) {
+  updateReppin(id: $id, input: $input) {
+    _id
+  }
+}

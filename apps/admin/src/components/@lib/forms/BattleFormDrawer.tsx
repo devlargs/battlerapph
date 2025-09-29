@@ -1,24 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, MultiSelect, Switch, Textarea, TextInput } from '@mantine/core';
+import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
+import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
+import { YOUTUBE_VIDEO_URL_FORMAT } from '@/constants/youtube';
 import {
   BattleType,
   CreateBattleInput,
-  GetAllEmceesQuery,
   UpdateBattleInput,
   useCreateBattleMutation,
-  useGetAllEmceesQuery,
   useGetBattlesQuery,
+  useGetEmceesByIdQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
 import { useBattle } from '@/store/useBattle';
+import { useEmcee } from '@/store/useEmcee';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { CreatableMultiSelect } from '../select/CreatableMultiSelect/CreatableMultiSelect';
 import { EmceeSelect } from '../select/EmceeSelect/EmceeSelect';
 
 export function BattleFormDrawer() {
@@ -27,20 +30,26 @@ export function BattleFormDrawer() {
   const { mutateAsync: updateBattleAsync, isPending: updateBattleLoading } =
     useUpdateBattleMutation();
 
-  const queryKey = useGetBattlesQuery.getKey();
-  const emceesQueryKey = useGetAllEmceesQuery.getKey();
   const opened = useBattle((e) => e.openDrawer);
   const drawerType = useBattle((e) => e.drawerType);
   const reset = useBattle((e) => e.resetBattleStore);
   const updateBattleFormValues = useBattle((e) => e.updateBattleFormValues);
 
+  const setPage = useBattle((e) => e.setPage);
+
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
+  const [isPromo, setIsPromo] = useState<boolean>(false);
+  const formRef = useRef<any>(null);
 
-  const cachedData = queryClient.getQueryData<GetAllEmceesQuery>(emceesQueryKey);
-  const emceesData = cachedData?.emcees?.edges?.map((edge) => edge.node).flat() ?? [];
+  const selectedEmcees = useEmcee((e) => e.selectedEmcees);
+  const setSelectedEmcees = useEmcee((e) => e.setSelectedEmcees);
+  const resetEmceeStore = useEmcee((e) => e.resetEmceeStore);
 
-  const selectedEmcees = emceesData.filter((emcee: { _id: string; alias: string }) =>
-    emceeIds.includes(emcee._id)
+  const { data: initialEmceesData } = useGetEmceesByIdQuery(
+    { ids: updateBattleFormValues?.emcees || [] },
+    {
+      enabled: !!updateBattleFormValues?.emcees?.length,
+    }
   );
 
   useEffect(() => {
@@ -48,6 +57,16 @@ export function BattleFormDrawer() {
       setEmceeIds(updateBattleFormValues.emcees);
     }
   }, [updateBattleFormValues]);
+
+  useEffect(() => {
+    if (initialEmceesData?.getEmceesById) {
+      const emceeOptions = initialEmceesData.getEmceesById.map((emcee) => ({
+        value: emcee._id,
+        label: emcee.alias,
+      }));
+      setSelectedEmcees(emceeOptions);
+    }
+  }, [initialEmceesData, setSelectedEmcees]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Battle`;
   const isSubmitting = createBattleLoading || updateBattleLoading;
@@ -75,43 +94,54 @@ export function BattleFormDrawer() {
     };
   };
 
-  const createBattle = async (input: CreateBattleInput) => {
-    try {
-      const data = await createBattleAsync({ input });
+  const invalidateBattleQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetBattlesQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
 
-      if (data.createBattle._id) {
-        queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Battle created successfully');
-        onDrawerClose();
+  const createBattle = async (input: CreateBattleInput) => {
+    await createBattleAsync(
+      { input },
+      {
+        onSuccess: async () => {
+          invalidateBattleQuery();
+          showSuccessToast('Battle created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateBattle = async (input: UpdateBattleInput) => {
-    try {
-      const initialValues = getInitialValues();
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = getInitialValues();
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateBattleAsync({
+    await updateBattleAsync(
+      {
         input: changedFields,
         id: updateBattleFormValues._id,
-      });
-
-      if (data.updateBattle._id === updateBattleFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Battle updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: async () => {
+          invalidateBattleQuery();
+          showSuccessToast('Battle updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({
@@ -125,16 +155,47 @@ export function BattleFormDrawer() {
     },
   });
 
+  formRef.current = form;
+
   useEffect(() => {
     if (opened) {
       form.reset(getInitialValues());
     }
   }, [opened, drawerType, updateBattleFormValues]);
 
+  useEffect(() => {
+    if (formRef.current) {
+      const currentWinners = formRef.current.getFieldValue('winners') || [];
+      const validWinners = currentWinners.filter((winnerId: string) => emceeIds.includes(winnerId));
+
+      if (validWinners.length !== currentWinners.length) {
+        formRef.current.setFieldValue('winners', validWinners);
+      }
+    }
+  }, [emceeIds]);
+
+  useEffect(() => {
+    const checkPromo = () => {
+      if (formRef.current) {
+        const promoValue = formRef.current.getFieldValue('promo') ?? false;
+        setIsPromo(promoValue);
+        if (promoValue) {
+          formRef.current.setFieldValue('winners', []);
+        }
+      }
+    };
+
+    const interval = setInterval(checkPromo, 50);
+    checkPromo();
+
+    return () => clearInterval(interval);
+  }, []);
+
   const onDrawerClose = () => {
     reset();
     form.reset(getInitialValues());
     setEmceeIds([]);
+    resetEmceeStore();
   };
 
   return (
@@ -218,10 +279,10 @@ export function BattleFormDrawer() {
             )}
           />
 
-          <form.Field
-            name="winners"
-            children={(field) => {
-              return (
+          {!isPromo && (
+            <form.Field
+              name="winners"
+              children={(field) => (
                 <MultiSelect
                   label="Winners"
                   placeholder="Select winner(s)"
@@ -230,30 +291,52 @@ export function BattleFormDrawer() {
                   value={field.state.value ?? []}
                   onBlur={field.handleBlur}
                   onChange={(value) => field.handleChange(value)}
-                  data={selectedEmcees.map((emcee: { _id: string; alias: string }) => ({
-                    value: emcee._id,
-                    label: emcee.alias,
+                  data={selectedEmcees.map((emcee) => ({
+                    value: emcee.value,
+                    label: emcee.label,
                   }))}
                   disabled={!emceeIds.length || isSubmitting}
                 />
-              );
-            }}
-          />
+              )}
+            />
+          )}
 
           <form.Field
             name="youtubeVideoUrls"
+            validators={{
+              onChange: ({ value }) => {
+                if (!Array.isArray(value) || value.length === 0) {
+                  return 'At least one Youtube Video URL is required';
+                }
+                return '';
+              },
+            }}
             children={(field) => (
-              <Textarea
-                disabled={isSubmitting}
-                required
-                label="YouTube Video URLs"
-                description="Enter one URL per line"
-                id={field.name}
-                name={field.name}
-                value={field.state.value?.join('\n') ?? ''}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value.split('\n').filter(Boolean))}
-              />
+              <>
+                <CreatableMultiSelect
+                  disabled={isSubmitting}
+                  label="Youtube Video URLs"
+                  name={field.name}
+                  value={field.state.value ?? []}
+                  onBlur={field.handleBlur}
+                  onChange={(value) => {
+                    const newValue = value
+                      .map((url) => YOUTUBE_VIDEO_URL_FORMAT + extractYouTubeVideoID(url))
+                      .filter((url) => !url.includes('null'));
+                    field.handleChange(newValue);
+                  }}
+                  required
+                  error={field.state.meta.errors?.[0]}
+                  disableDropdown
+                />
+                {field.state.value.length
+                  ? field.state.value.map((url) => {
+                      const videoId = extractYouTubeVideoID(url);
+                      const thumbnailUrl = getYoutubeThumbnail(videoId!);
+                      return <Image src={thumbnailUrl} key={url} alt={url} />;
+                    })
+                  : null}
+              </>
             )}
           />
 

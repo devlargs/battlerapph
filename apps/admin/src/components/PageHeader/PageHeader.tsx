@@ -1,14 +1,97 @@
-import { FC } from 'react';
-import { Button, Flex, Title } from '@mantine/core';
+import { FC, ReactNode, useEffect, useState } from 'react';
+import { FaFilterCircleXmark } from 'react-icons/fa6';
+import { Button, Flex, Input, Select, Title, Tooltip, UnstyledButton } from '@mantine/core';
+import { useDebouncedValue } from '@mantine/hooks';
 
-interface PageHeaderProps {
+interface BasePageHeaderProps {
   title: string;
   onAdd?: () => void;
+  onSearch?: (value: string) => void;
+  searchPlaceholder?: string;
+  statusFilter?: ReactNode;
 }
 
-export const PageHeader: FC<PageHeaderProps> = ({ title, onAdd }) => (
-  <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
-    <Title order={3}>{title}</Title>
-    {onAdd && <Button onClick={onAdd}>Add</Button>}
-  </Flex>
-);
+type RowsPerPageConfig =
+  | {
+      onRowsPerPageChange: (value: number) => void;
+      rowsPerPage: number;
+    }
+  | {
+      onRowsPerPageChange?: never;
+      rowsPerPage?: never;
+    };
+
+type ShowFilterConfig =
+  | {
+      clearFilters: () => void;
+      hasFilters: boolean;
+    }
+  | {
+      clearFilters?: never;
+      hasFilters?: never;
+    };
+
+type PageHeaderProps = BasePageHeaderProps & RowsPerPageConfig & ShowFilterConfig;
+
+export const PageHeader: FC<PageHeaderProps> = ({
+  title,
+  onAdd,
+  onSearch,
+  searchPlaceholder,
+  statusFilter,
+  onRowsPerPageChange,
+  rowsPerPage,
+  clearFilters,
+  hasFilters,
+}) => {
+  const [searchText, setSearchText] = useState('');
+  const [debounced] = useDebouncedValue(searchText, 200);
+
+  useEffect(() => {
+    onSearch?.(debounced);
+  }, [debounced]);
+
+  return (
+    <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
+      <Title order={3}>{title}</Title>
+
+      <Flex gap="md">
+        {hasFilters && (
+          <Tooltip label="Clear Filters" withArrow>
+            <UnstyledButton
+              onClick={() => {
+                clearFilters();
+                setSearchText('');
+                onSearch?.('');
+              }}
+            >
+              <FaFilterCircleXmark />
+            </UnstyledButton>
+          </Tooltip>
+        )}
+
+        {onRowsPerPageChange && (
+          <Select
+            data={['5', '10', '25', '50', '100']}
+            size="sm"
+            style={{ width: '70px' }}
+            value={rowsPerPage?.toString()}
+            onChange={(e) => onRowsPerPageChange(+e!)}
+          />
+        )}
+
+        {statusFilter}
+
+        {onSearch && (
+          <Input
+            placeholder={searchPlaceholder || 'Search'}
+            onChange={(e) => setSearchText(e.target.value)}
+            value={searchText}
+          />
+        )}
+
+        {onAdd && <Button onClick={onAdd}>Add</Button>}
+      </Flex>
+    </Flex>
+  );
+};

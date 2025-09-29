@@ -1,5 +1,5 @@
-query getAllEvents($filterInput: FilterInput) {
-  events(filters: $filterInput) {
+query getEvents($filters: EventFilterInput) {
+  events(filters: $filters) {
     edges {
       node {
         _id
@@ -18,8 +18,6 @@ query getAllEvents($filterInput: FilterInput) {
       }
     }
     pageInfo {
-      endCursor
-      startCursor
       hasNextPage
       hasPreviousPage
       totalPages

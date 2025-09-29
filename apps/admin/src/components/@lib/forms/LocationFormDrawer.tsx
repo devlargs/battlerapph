@@ -4,7 +4,7 @@ import {
   CreateLocationInput,
   UpdateLocationInput,
   useCreateLocationMutation,
-  useGetAllLocationsQuery,
+  useGetLocationsQuery,
   useUpdateLocationMutation,
 } from '@/graphql/generated/types';
 import { useLocation } from '@/store/useLocation';
@@ -22,11 +22,11 @@ export function LocationFormDrawer() {
   const { mutateAsync: updateLocationAsync, isPending: updateLocationLoading } =
     useUpdateLocationMutation();
 
-  const queryKey = useGetAllLocationsQuery.getKey();
   const opened = useLocation((e) => e.openDrawer);
   const drawerType = useLocation((e) => e.drawerType);
   const reset = useLocation((e) => e.resetLocationStore);
   const updateLocationFormValues = useLocation((e) => e.updateLocationFormValues);
+  const setPage = useLocation((e) => e.setPage);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Location`;
   const isSubmitting = createLocationLoading || updateLocationLoading;
@@ -41,43 +41,54 @@ export function LocationFormDrawer() {
     province: updateLocationFormValues?.province ?? '',
   };
 
-  const createLocation = async (input: CreateLocationInput) => {
-    try {
-      const data = await createLocationAsync({ input });
+  const invalidateLocationQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetLocationsQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
 
-      if (data.createLocation._id) {
-        queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Location created successfully');
-        onDrawerClose();
+  const createLocation = async (input: CreateLocationInput) => {
+    await createLocationAsync(
+      { input },
+      {
+        onSuccess: () => {
+          invalidateLocationQuery();
+          showSuccessToast('Location created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateLocation = async (input: UpdateLocationInput) => {
-    try {
-      const initialValues = values;
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = values;
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateLocationAsync({
+    await updateLocationAsync(
+      {
         input: changedFields,
         id: updateLocationFormValues._id,
-      });
-
-      if (data.updateLocation._id === updateLocationFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Location updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: async () => {
+          invalidateLocationQuery();
+          showSuccessToast('Location updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({

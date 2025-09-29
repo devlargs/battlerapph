@@ -1,48 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
-import { Column, PaginatedTable } from '@/components/Table/Table';
+import PaginationControls from '@/components/PaginationControls/PaginationControls';
+import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
-  GetAllLeaguesQuery,
+  GetLeaguesQuery,
   useDeleteLeagueMutation,
-  useGetAllLeaguesQuery,
+  useGetLeaguesQuery,
 } from '@/graphql/generated/types';
-import { UpdateLeagueFormInput, useLeague } from '@/store/useLeague';
+import { LeagueSortBy, UpdateLeagueFormInput, useLeague } from '@/store/useLeague';
 import { confirmDelete } from '@/utils/confirmDelete';
 
-type LeagueNode = NonNullable<NonNullable<GetAllLeaguesQuery['leagues']>['edges'][number]['node']>;
+type LeagueNode = NonNullable<NonNullable<GetLeaguesQuery['leagues']>['edges'][number]['node']>;
 
 export function LeaguesTable() {
   const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
   const setDrawerType = useLeague((e) => e.setDrawerType);
   const setUpdateLeagueFormValues = useLeague((e) => e.setUpdateLeagueFormValues);
-  const [limit, setLimit] = useState(10);
-  const [afterCursor, setAfterCursor] = useState<string | null>(null);
-  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const searchText = useLeague((e) => e.searchValue);
+  const limit = useLeague((e) => e.limit);
 
-  const queryKey = useGetAllLeaguesQuery.getKey();
+  const page = useLeague((e) => e.page);
+  const sortBy = useLeague((e) => e.sortBy);
+  const sortOrder = useLeague((e) => e.sortOrder);
+  const setPage = useLeague((e) => e.setPage);
+  const setSortBy = useLeague((e) => e.setSortBy);
+  const setSortOrder = useLeague((e) => e.setSortOrder);
 
-  const paginationParams = beforeCursor
-    ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+  const queryKey = useGetLeaguesQuery.getKey();
 
-  const { data, isLoading } = useGetAllLeaguesQuery({
-    filterInput: paginationParams,
+  const filters = {
+    limit,
+    page,
+    ...(searchText && {
+      name: {
+        contains: searchText,
+      },
+    }),
+    sortBy,
+    sortOrder,
+  };
+
+  const { data, isLoading, isFetching } = useGetLeaguesQuery({
+    filters,
   });
-
-  const onNextPage = () => {
-    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
-      setBeforeCursor(null);
-      setAfterCursor(pageInfo.endCursor);
-    }
-  };
-
-  const onPrevPage = () => {
-    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
-      setAfterCursor(null);
-      setBeforeCursor(pageInfo.startCursor);
-    }
-  };
 
   const { mutateAsync: deleteMutation } = useDeleteLeagueMutation();
 
@@ -56,7 +57,7 @@ export function LeaguesTable() {
   };
 
   const columns: Column<LeagueNode>[] = [
-    { title: 'Name', accessor: 'name' },
+    { title: 'Name', accessor: 'name', sortable: true },
     {
       title: 'Facebook',
       accessor: 'facebook',
@@ -129,27 +130,35 @@ export function LeaguesTable() {
     },
   ];
 
-  if (isLoading) {
-    return <Loader mt="md" size="sm" />;
-  }
+  useEffect(() => setPage(1), [searchText]);
+
+  const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
   return (
-    <PaginatedTable
-      columns={columns}
-      data={leagues}
-      pageInfo={pageInfo}
-      isLoading={isLoading}
-      limit={limit}
-      onRowsPerPageChange={(e) => {
-        if (e) {
-          setAfterCursor(null);
-          setBeforeCursor(null);
-          setLimit(+e);
-        }
-      }}
-      onNextPage={onNextPage}
-      onPrevPage={onPrevPage}
-      emptyMessage="Create your first league to get started."
-    />
+    <>
+      {isLoading || (searchText && isFetching) ? (
+        <Loader mt="md" size="sm" />
+      ) : (
+        <Table
+          columns={columns}
+          data={leagues}
+          pageInfo={pageInfo}
+          isLoading={isLoading}
+          limit={limit}
+          emptyMessage="Create your first league to get started."
+          sortKey={sortBy as keyof LeagueNode}
+          sortDirection={sortOrder}
+          onSort={(key) => {
+            setPage(1);
+            setSortBy(key as LeagueSortBy);
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+          }}
+        />
+      )}
+
+      {leagues.length ? (
+        <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      ) : null}
+    </>
   );
 }

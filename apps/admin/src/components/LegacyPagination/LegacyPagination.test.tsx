@@ -1,14 +1,14 @@
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@/test-utils';
-import { Pagination } from './Pagination';
+import { LegacyPagination } from './LegacyPagination';
 
 vi.mock('react-icons/gr', () => ({
   GrNext: () => <div data-testid="next-icon">Next</div>,
   GrPrevious: () => <div data-testid="previous-icon">Previous</div>,
 }));
 
-describe('Pagination', () => {
+describe('LegacyPagination', () => {
   const defaultProps = {
     hasNextPage: true,
     hasPreviousPage: true,
@@ -23,7 +23,7 @@ describe('Pagination', () => {
   });
 
   it('renders all elements correctly', () => {
-    render(<Pagination {...defaultProps} />);
+    render(<LegacyPagination {...defaultProps} />);
 
     expect(screen.getByText('Rows per page')).toBeInTheDocument();
     expect(screen.getByRole('textbox')).toBeInTheDocument();
@@ -34,7 +34,7 @@ describe('Pagination', () => {
   });
 
   it('disables previous button when hasPreviousPage is false', () => {
-    render(<Pagination {...defaultProps} hasPreviousPage={false} />);
+    render(<LegacyPagination {...defaultProps} hasPreviousPage={false} />);
 
     const prevButton = screen.getByRole('button', { name: /previous/i });
     expect(prevButton).toBeDisabled();
@@ -42,7 +42,7 @@ describe('Pagination', () => {
   });
 
   it('disables next button when hasNextPage is false', () => {
-    render(<Pagination {...defaultProps} hasNextPage={false} />);
+    render(<LegacyPagination {...defaultProps} hasNextPage={false} />);
 
     const nextButton = screen.getByRole('button', { name: /next/i });
     expect(nextButton).toBeDisabled();
@@ -50,7 +50,7 @@ describe('Pagination', () => {
   });
 
   it('calls onPrevPage when previous button is clicked', async () => {
-    render(<Pagination {...defaultProps} />);
+    render(<LegacyPagination {...defaultProps} />);
 
     const prevButton = screen.getByRole('button', { name: /previous/i });
     await userEvent.click(prevButton);
@@ -59,7 +59,7 @@ describe('Pagination', () => {
   });
 
   it('calls onNextPage when next button is clicked', async () => {
-    render(<Pagination {...defaultProps} />);
+    render(<LegacyPagination {...defaultProps} />);
 
     const nextButton = screen.getByRole('button', { name: /next/i });
     await userEvent.click(nextButton);
@@ -68,7 +68,7 @@ describe('Pagination', () => {
   });
 
   it('calls onRowsPerPageChange when rows per page is changed', async () => {
-    render(<Pagination {...defaultProps} />);
+    render(<LegacyPagination {...defaultProps} />);
 
     const select = screen.getByRole('textbox');
     await userEvent.click(select);
@@ -80,14 +80,14 @@ describe('Pagination', () => {
   });
 
   it('displays correct rows per page value', () => {
-    render(<Pagination {...defaultProps} rowsPerPage={25} />);
+    render(<LegacyPagination {...defaultProps} rowsPerPage={25} />);
 
     const select = screen.getByRole('textbox');
     expect(select).toHaveValue('25');
   });
 
   it('has all required rows per page options', async () => {
-    render(<Pagination {...defaultProps} />);
+    render(<LegacyPagination {...defaultProps} />);
 
     const select = screen.getByRole('textbox');
     await userEvent.click(select);
@@ -100,7 +100,7 @@ describe('Pagination', () => {
   });
 
   it('renders with correct layout properties', () => {
-    render(<Pagination {...defaultProps} />);
+    render(<LegacyPagination {...defaultProps} />);
 
     const container = screen.getByText('Rows per page').parentElement?.parentElement;
     expect(container).toHaveStyle({

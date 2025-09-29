@@ -10,7 +10,7 @@ import {
   CreateEventInput,
   UpdateEventInput,
   useCreateEventMutation,
-  useGetAllEventsQuery,
+  useGetEventsQuery,
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
 import { useEvent } from '@/store/useEvent';
@@ -21,16 +21,17 @@ import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
 import { LeagueSelect } from '../select/LeagueSelect/LeagueSelect';
+import styles from '../../../styles/DatePicker.module.css';
 
 export function EventFormDrawer() {
   const { mutateAsync: createEventAsync, isPending: createEventLoading } = useCreateEventMutation();
   const { mutateAsync: updateEventAsync, isPending: updateEventLoading } = useUpdateEventMutation();
 
-  const queryKey = useGetAllEventsQuery.getKey();
   const opened = useEvent((e) => e.openDrawer);
   const drawerType = useEvent((e) => e.drawerType);
   const reset = useEvent((e) => e.resetEventStore);
   const updateEventFormValues = useEvent((e) => e.updateEventFormValues);
+  const setPage = useEvent((e) => e.setPage);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Event`;
   const isSubmitting = createEventLoading || updateEventLoading;
@@ -53,43 +54,54 @@ export function EventFormDrawer() {
     };
   };
 
-  const createEvent = async (input: CreateEventInput) => {
-    try {
-      const data = await createEventAsync({ input });
+  const invalidateEventsQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetEventsQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
 
-      if (data.createEvent._id) {
-        queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Event created successfully');
-        onDrawerClose();
+  const createEvent = async (input: CreateEventInput) => {
+    await createEventAsync(
+      { input },
+      {
+        onSuccess: async () => {
+          invalidateEventsQuery();
+          showSuccessToast('Event created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateEvent = async (input: UpdateEventInput) => {
-    try {
-      const initialValues = getInitialValues();
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = getInitialValues();
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateEventAsync({
+    await updateEventAsync(
+      {
         input: changedFields,
         id: updateEventFormValues._id,
-      });
-
-      if (data.updateEvent._id === updateEventFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Event updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: async () => {
+          invalidateEventsQuery();
+          showSuccessToast('Event updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({
@@ -220,15 +232,28 @@ export function EventFormDrawer() {
             children={(field) => (
               <Input.Wrapper label="Event Dates" required error={field.state.meta.errors?.[0]}>
                 <div className="flex items-center gap-2">
-                  <DatePicker
-                    value={field.state.value ?? ''}
-                    onChange={(value: Date | null) => {
-                      if (!isSubmitting) {
-                        field.handleChange(value);
-                      }
-                    }}
-                    onBlur={field.handleBlur}
-                  />
+                  <div className={styles.wrapper}>
+                    <DatePicker
+                      value={field.state.value ?? ''}
+                      onChange={(value) => {
+                        if (!isSubmitting) {
+                          field.handleChange(value);
+                        }
+                      }}
+                      onBlur={field.handleBlur}
+                      styles={{
+                        levelsGroup: {
+                          width: '100%',
+                        },
+                        calendarHeader: {
+                          width: '100%',
+                        },
+                        month: {
+                          width: '100%',
+                        },
+                      }}
+                    />
+                  </div>
                   {field.state.value && (
                     // TODO - remove inline style
                     <div style={{ fontSize: '14px', marginTop: '10px' }}>
@@ -239,6 +264,17 @@ export function EventFormDrawer() {
                     </div>
                   )}
                 </div>
+                {/*  <style>
+                  {`
+                    .datepicker-container div[data-month-level="true"] {
+                      display: flex;
+                      flex-direction: column;
+                      width: 100%;
+                      justify-content: center;
+                      align-items: center;
+                    }
+                  `}
+                </style> */}
               </Input.Wrapper>
             )}
           />

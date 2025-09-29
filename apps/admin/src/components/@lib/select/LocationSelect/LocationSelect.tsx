@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Select } from '@mantine/core';
-import { useGetAllLocationsQuery } from '@/graphql/generated/types';
+import { useGetLocationsQuery } from '@/graphql/generated/types';
 import { CustomSelectProps } from '@/types/select';
 
 export const LocationSelect: FC<CustomSelectProps> = ({
@@ -12,7 +12,7 @@ export const LocationSelect: FC<CustomSelectProps> = ({
   required,
   disabled,
 }) => {
-  const { data } = useGetAllLocationsQuery();
+  const { data } = useGetLocationsQuery();
 
   const options =
     data?.locations.edges.map((edge) => ({

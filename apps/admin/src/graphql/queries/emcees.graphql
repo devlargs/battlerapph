@@ -1,5 +1,5 @@
-query getAllEmcees($filterInput: FilterInput) {
-  emcees(filters: $filterInput) {
+query getEmcees($filters: EmceeFilterInput) {
+  emcees(filters: $filters) {
     edges {
       node {
         _id
@@ -15,15 +15,26 @@ query getAllEmcees($filterInput: FilterInput) {
         wins
         losses
         winRate
+        createdAt
+        facebook
+        instagram
+        spotify
+        twitter
+        youtube
       }
     }
     pageInfo {
-      endCursor
-      startCursor
+      totalCount
+      totalPages
       hasNextPage
       hasPreviousPage
-      totalPages
-      totalCount
     }
+  }
+}
+
+query getEmceesById($ids: [String!]!) {
+  getEmceesById(ids: $ids) {
+    alias
+    _id
   }
 }

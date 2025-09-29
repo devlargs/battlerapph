@@ -1,5 +1,5 @@
-query getBattles($filterInput: BattleFilterInput) {
-  battles(filters: $filterInput) {
+query getBattles($filters: BattleFilterInput) {
+  battles(filters: $filters) {
     edges {
       node {
         _id
@@ -17,7 +17,6 @@ query getBattles($filterInput: BattleFilterInput) {
           }
         }
         image
-        imageBlurHash
         promo
         type
         winners {
@@ -25,6 +24,50 @@ query getBattles($filterInput: BattleFilterInput) {
           alias
         }
         youtubeVideoUrls
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
+
+query getVerses($filters: BattleFilterInput) {
+  battles(filters: $filters) {
+    edges {
+      node {
+        _id
+        status
+        verse
+        name
+        emcees {
+          _id
+          alias
+        }
+        updatedBy {
+          _id
+          emailAddress
+        }
+        judging {
+          judge {
+            id
+            alias
+          }
+          votedFor
+          content
+        }
+        updatedAt
+        createdBy {
+          _id
+          emailAddress
+        }
+        promo
+        createdAt
       }
     }
     pageInfo {

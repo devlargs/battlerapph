@@ -1,19 +1,30 @@
 import { modals } from '@mantine/modals';
-import { Exact, FilterInput, InputMaybe } from '@/graphql/generated/types';
 import { handleGraphQLError } from './handleGraphqlError';
 import { queryClient } from './queryClient';
 import { showSuccessToast } from './showSuccessToast';
 
 interface ConfirmDeleteProps {
-  name: 'Emcee' | 'League' | 'Location' | 'User' | 'Event' | 'Battle' | 'Verse';
+  name:
+  | 'Emcee'
+  | 'League'
+  | 'Location'
+  | 'User'
+  | 'Event'
+  | 'Battle'
+  | 'Verse'
+  | 'Technique'
+  | 'Reppin'
+  | 'Feedback';
   id: string;
   deleteMutation: any; // TODO - Typecheck this one better. The delete mutateAsync function
-  queryKey: (
-    | string
-    | Exact<{
-        filterInput?: InputMaybe<FilterInput>;
-      }>
-  )[];
+  // queryKey: (
+  //   | string
+  //   | Exact<{
+  //       filterInput?: InputMaybe<FilterInput>;
+  //     }>
+  // )[];
+  // TODO - Typecheck this one better. The queryKey is a string[]
+  queryKey: any;
 }
 
 export const confirmDelete = ({ name, id, deleteMutation, queryKey }: ConfirmDeleteProps) => {
@@ -39,7 +50,7 @@ export const confirmDelete = ({ name, id, deleteMutation, queryKey }: ConfirmDel
         try {
           const data = await deleteMutation({ id });
           if (data[`delete${name}`]) {
-            queryClient.invalidateQueries({ queryKey });
+            await queryClient.invalidateQueries({ queryKey });
             showSuccessToast(`${name} deleted successfully`);
           }
         } catch (ex) {

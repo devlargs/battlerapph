@@ -1,0 +1,9 @@
+mutation deleteFeedback($id: String!) {
+  deleteFeedback(id: $id)
+}
+
+mutation updateFeedbackStatus($id: String!, $status: FeedbackStatus!) {
+  updateFeedbackStatus(id: $id, status: $status) {
+    _id
+  }
+}

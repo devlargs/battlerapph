@@ -1,5 +1,6 @@
-import { FC, useState } from 'react';
+import { FC, useRef, useState } from 'react';
 import { MultiSelect } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { CustomSelectProps } from '@/types/select';
 
 interface CreatableMultiSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'> {
@@ -8,6 +9,7 @@ interface CreatableMultiSelectProps extends Omit<CustomSelectProps, 'onChange' |
   placeholder?: string;
   label?: string;
   disableDropdown?: boolean;
+  onlyPastingAllowed?: boolean;
 }
 
 export const CreatableMultiSelect: FC<CreatableMultiSelectProps> = ({
@@ -21,10 +23,28 @@ export const CreatableMultiSelect: FC<CreatableMultiSelectProps> = ({
   placeholder = 'Press enter to add',
   label = 'Items',
   disableDropdown,
+  onlyPastingAllowed,
 }) => {
   const [searchValue, setSearchValue] = useState('');
+  const previousValueRef = useRef('');
 
   const handleSearchChange = (val: string) => {
+    if (onlyPastingAllowed) {
+      const isTyping = val.length === previousValueRef.current.length + 1;
+
+      if (isTyping) {
+        notifications.hide('only-pasting-allowed');
+        notifications.show({
+          title: 'Action not allowed',
+          message: 'Only pasting is allowed',
+          color: 'red',
+          id: 'only-pasting-allowed',
+        });
+        return;
+      }
+    }
+
+    previousValueRef.current = val;
     setSearchValue(val);
   };
 
@@ -36,6 +56,7 @@ export const CreatableMultiSelect: FC<CreatableMultiSelectProps> = ({
         onChange([...value, newValue]);
       }
       setSearchValue('');
+      previousValueRef.current = '';
     }
   };
 

@@ -6,8 +6,11 @@ import { Battles } from './pages/Battles';
 import { DevStats } from './pages/DevStats';
 import { Emcees } from './pages/Emcees';
 import { Events } from './pages/Events';
+import { Feedbacks } from './pages/Feedbacks';
 import { Leagues } from './pages/Leagues';
 import { Locations } from './pages/Locations';
+import { Reppin } from './pages/Reppin';
+import { Techniques } from './pages/Techniques';
 import { Users } from './pages/Users';
 import { Verses } from './pages/Verses';
 
@@ -24,6 +27,9 @@ export const router = createBrowserRouter([
       { path: '/admin', element: <Emcees /> },
       { path: '/admin/leagues', element: <Leagues /> },
       { path: '/admin/locations', element: <Locations /> },
+      { path: '/admin/reppin', element: <Reppin /> },
+      { path: '/admin/techniques', element: <Techniques /> },
+      { path: '/admin/feedbacks', element: <Feedbacks /> },
       { path: '/admin/verses', element: <Verses /> },
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },

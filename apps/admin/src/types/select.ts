@@ -7,3 +7,8 @@ export interface CustomSelectProps {
   error: string | undefined;
   disabled?: boolean;
 }
+
+export interface SelectOptionProps {
+  value: string;
+  label: string;
+}

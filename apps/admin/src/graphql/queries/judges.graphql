@@ -1,0 +1,6 @@
+query getJudgesById($ids: [String!]!) {
+  getJudgesById(ids: $ids) {
+    name
+    _id
+  }
+}

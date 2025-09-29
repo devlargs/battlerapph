@@ -1,0 +1,17 @@
+query getReppins($filters: ReppinFilterInput) {
+  reppins(filters: $filters) {
+    edges {
+      node {
+        name
+        _id
+        imageSource
+      }
+    }
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}

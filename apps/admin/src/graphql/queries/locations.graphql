@@ -1,5 +1,5 @@
-query getAllLocations($filterInput: FilterInput) {
-  locations(filters: $filterInput) {
+query getLocations($filters: LocationFilterInput) {
+  locations(filters: $filters) {
     edges {
       node {
         name

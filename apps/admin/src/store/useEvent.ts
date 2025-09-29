@@ -1,17 +1,16 @@
 import { create } from 'zustand';
 import { UpdateEventInput } from '@/graphql/generated/types';
+import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-type DrawerType = 'create' | 'update';
+export type EventSortBy = 'name' | 'date' | 'location' | 'league';
 export type UpdateEventFormInput = UpdateEventInput & { _id: string };
 
-type UseEventStoreProps = {
-  openDrawer: boolean;
-  setOpenDrawer: (open: boolean) => void;
-  drawerType: string;
-  setDrawerType: (type: DrawerType) => void;
+type UseEventStoreProps = CommonPaginationStoreProps & {
   updateEventFormValues: UpdateEventFormInput;
   setUpdateEventFormValues: (values: UpdateEventFormInput) => void;
   resetEventStore: () => void;
+  sortBy?: EventSortBy;
+  setSortBy: (value?: EventSortBy) => void;
 };
 
 const initialValues: UpdateEventFormInput = {
@@ -40,7 +39,18 @@ export const useEvent = create<UseEventStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateEventFormValues: { ...initialValues },
+        searchValue: '',
       });
     },
+    searchValue: '',
+    setSearchValue: (value: string) => set({ searchValue: value }),
+    sortBy: undefined,
+    setSortBy: (sortBy?: EventSortBy) => set({ sortBy }),
+    limit: 10,
+    setLimit: (limit: number) => set({ limit }),
+    page: 1,
+    setPage: (page: number) => set({ page }),
+    sortOrder: 'asc',
+    setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
   };
 });

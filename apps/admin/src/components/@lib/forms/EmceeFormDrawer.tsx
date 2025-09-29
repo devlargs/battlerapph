@@ -6,7 +6,7 @@ import {
   CreateEmceeInput,
   UpdateEmceeInput,
   useCreateEmceeMutation,
-  useGetAllEmceesQuery,
+  useGetEmceesQuery,
   useUpdateEmceeMutation,
 } from '@/graphql/generated/types';
 import { useEmcee } from '@/store/useEmcee';
@@ -20,14 +20,25 @@ export function EmceeFormDrawer() {
   const { mutateAsync: createEmceeAsync, isPending: createEmceeLoading } = useCreateEmceeMutation();
   const { mutateAsync: updateEmceeAsync, isPending: updateEmceeLoading } = useUpdateEmceeMutation();
 
-  const queryKey = useGetAllEmceesQuery.getKey();
   const opened = useEmcee((e) => e.openDrawer);
   const drawerType = useEmcee((e) => e.drawerType);
   const reset = useEmcee((e) => e.resetEmceeStore);
   const updateEmceeFormValues = useEmcee((e) => e.updateEmceeFormValues);
+  const setPage = useEmcee((e) => e.setPage);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Emcee`;
   const isSubmitting = createEmceeLoading || updateEmceeLoading;
+
+  const invalidateEmceeQuery = async () => {
+    await queryClient.invalidateQueries({
+      predicate: (query) => {
+        const baseKey = useGetEmceesQuery.getKey();
+        return query.queryKey[0] === baseKey[0];
+      },
+      type: 'all',
+    });
+    setPage(1);
+  };
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -40,6 +51,11 @@ export function EmceeFormDrawer() {
         accolades: [],
         otherAliases: [],
         imageSource: '',
+        facebook: '',
+        instagram: '',
+        spotify: '',
+        twitter: '',
+        youtube: '',
       };
     }
     return {
@@ -51,46 +67,51 @@ export function EmceeFormDrawer() {
       accolades: updateEmceeFormValues?.accolades ?? [],
       otherAliases: updateEmceeFormValues?.otherAliases ?? [],
       imageSource: updateEmceeFormValues?.imageSource ?? '',
+      facebook: updateEmceeFormValues?.facebook ?? '',
+      instagram: updateEmceeFormValues?.instagram ?? '',
+      spotify: updateEmceeFormValues?.spotify ?? '',
+      twitter: updateEmceeFormValues?.twitter ?? '',
+      youtube: updateEmceeFormValues?.youtube ?? '',
     };
   };
 
   const createEmcee = async (input: CreateEmceeInput) => {
-    try {
-      const data = await createEmceeAsync({ input });
-
-      if (data.createEmcee._id) {
-        queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Emcee created successfully');
-        onDrawerClose();
+    await createEmceeAsync(
+      { input },
+      {
+        onSuccess: () => {
+          invalidateEmceeQuery();
+          showSuccessToast('Emcee created successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const updateEmcee = async (input: UpdateEmceeInput) => {
-    try {
-      const initialValues = getInitialValues();
-      const changedFields = getChangedFields(input, initialValues);
+    const initialValues = getInitialValues();
+    const changedFields = getChangedFields(input, initialValues);
 
-      if (Object.keys(changedFields).length === 0) {
-        showInfoToast('No changes detected');
-        return;
-      }
+    if (Object.keys(changedFields).length === 0) {
+      showInfoToast('No changes detected');
+      return;
+    }
 
-      const data = await updateEmceeAsync({
+    await updateEmceeAsync(
+      {
         input: changedFields,
         id: updateEmceeFormValues._id,
-      });
-
-      if (data.updateEmcee._id === updateEmceeFormValues._id) {
-        queryClient.invalidateQueries({ queryKey });
-        showSuccessToast('Emcee updated successfully');
-        onDrawerClose();
+      },
+      {
+        onSuccess: () => {
+          invalidateEmceeQuery();
+          showSuccessToast('Emcee updated successfully');
+          onDrawerClose();
+        },
+        onError: (error) => handleGraphQLError(error),
       }
-    } catch (ex) {
-      handleGraphQLError(ex);
-    }
+    );
   };
 
   const form = useForm({
@@ -105,6 +126,11 @@ export function EmceeFormDrawer() {
         accolades,
         otherAliases,
         imageSource,
+        facebook,
+        instagram,
+        spotify,
+        twitter,
+        youtube,
       } = values.value;
 
       if (drawerType === 'create') {
@@ -117,6 +143,11 @@ export function EmceeFormDrawer() {
           accolades,
           otherAliases,
           imageSource,
+          facebook,
+          instagram,
+          spotify,
+          twitter,
+          youtube,
         });
       } else {
         updateEmcee({
@@ -128,6 +159,11 @@ export function EmceeFormDrawer() {
           accolades,
           otherAliases,
           imageSource,
+          facebook,
+          instagram,
+          spotify,
+          twitter,
+          youtube,
         });
       }
     },
@@ -205,6 +241,7 @@ export function EmceeFormDrawer() {
             name="shortDescription"
             children={(field) => (
               <Textarea
+                autosize
                 disabled={isSubmitting}
                 label="Short Description"
                 id={field.name}
@@ -220,6 +257,9 @@ export function EmceeFormDrawer() {
             name="longDescription"
             children={(field) => (
               <Textarea
+                autosize
+                minRows={10}
+                maxRows={10}
                 disabled={isSubmitting}
                 label="Long Description"
                 id={field.name}
@@ -271,6 +311,81 @@ export function EmceeFormDrawer() {
               <TextInput
                 disabled={isSubmitting}
                 label="Image Source"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="facebook"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Facebook Profile URL"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="instagram"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Instagram Profile URL"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="spotify"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Spotify Profile URL"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="twitter"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Twitter/X Profile URL"
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="youtube"
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="YouTube Channel URL"
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}

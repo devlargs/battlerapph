@@ -1,17 +1,16 @@
 import { create } from 'zustand';
 import { UpdateLeagueInput } from '@/graphql/generated/types';
+import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-type DrawerType = 'create' | 'update';
 export type UpdateLeagueFormInput = UpdateLeagueInput & { _id: string };
+export type LeagueSortBy = 'createdAt' | 'name';
 
-type UseLeagueStoreProps = {
-  openDrawer: boolean;
-  setOpenDrawer: (open: boolean) => void;
-  drawerType: DrawerType;
-  setDrawerType: (type: DrawerType) => void;
+type UseLeagueStoreProps = CommonPaginationStoreProps & {
   updateLeagueFormValues: UpdateLeagueFormInput;
   setUpdateLeagueFormValues: (values: UpdateLeagueFormInput) => void;
   resetLeagueStore: () => void;
+  sortBy?: LeagueSortBy;
+  setSortBy: (value?: LeagueSortBy) => void;
 };
 
 const values = {
@@ -39,7 +38,18 @@ export const useLeague = create<UseLeagueStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateLeagueFormValues: values,
+        searchValue: '',
       });
     },
+    searchValue: '',
+    setSearchValue: (searchValue: string) => set({ searchValue }),
+    limit: 10,
+    setLimit: (limit: number) => set({ limit }),
+    page: 1,
+    setPage: (page: number) => set({ page }),
+    sortOrder: undefined,
+    setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
+    sortBy: undefined,
+    setSortBy: (sortBy?: LeagueSortBy) => set({ sortBy }),
   };
 });

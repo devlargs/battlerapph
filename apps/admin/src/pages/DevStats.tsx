@@ -2,13 +2,19 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BarChart } from '@mantine/charts';
 import { Box, Flex, Loader, Title } from '@mantine/core';
-import { CollectionStats, GetDevStatsQuery, useGetDevStatsQuery } from '@/graphql/generated/types';
+import {
+  CollectionStats,
+  GetDevStatsQuery,
+  useGetDevStatsQuery,
+  useGetUserRoleQuery,
+} from '@/graphql/generated/types';
 import { useLoginStore } from '@/store/useLogin';
 
 export function DevStats() {
   const { data, isLoading, isFetching } = useGetDevStatsQuery();
   const currentUser = useLoginStore((e) => e.currentUser);
   const navigate = useNavigate();
+  const { data: userRole } = useGetUserRoleQuery({ id: currentUser?.id ?? '' });
 
   const transformDevStatsToChartData = (
     devStats: NonNullable<GetDevStatsQuery['devStats']>,
@@ -30,10 +36,10 @@ export function DevStats() {
   };
 
   useEffect(() => {
-    if (currentUser?.role !== 'superadmin') {
+    if (userRole?.getUserRole?.role !== 'superadmin') {
       navigate('/admin');
     }
-  }, [currentUser]);
+  }, [userRole]);
 
   if (isLoading || isFetching) {
     return <Loader />;

@@ -1,48 +1,49 @@
-import { useState } from 'react';
-import { Badge, Box, Button, Flex, Loader } from '@mantine/core';
+import { useEffect, useMemo } from 'react';
+import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
-import { Column, PaginatedTable } from '@/components/Table/Table';
+import PaginationControls from '@/components/PaginationControls';
+import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
-  GetAllEmceesQuery,
+  GetEmceesQuery,
   useDeleteEmceeMutation,
-  useGetAllEmceesQuery,
+  useGetEmceesQuery,
 } from '@/graphql/generated/types';
-import { UpdateEmceeFormInput, useEmcee } from '@/store/useEmcee';
+import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '@/store/useEmcee';
 import { confirmDelete } from '@/utils/confirmDelete';
 
-type EmceeNode = NonNullable<NonNullable<GetAllEmceesQuery['emcees']>['edges'][number]['node']>;
+type EmceeNode = NonNullable<NonNullable<GetEmceesQuery['emcees']>['edges'][number]['node']>;
 
 export function EmceesTable() {
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
   const setUpdateEmceeFormValues = useEmcee((e) => e.setUpdateEmceeFormValues);
-  const [limit, setLimit] = useState(10);
-  const [afterCursor, setAfterCursor] = useState<string | null>(null);
-  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const searchText = useEmcee((e) => e.searchValue);
+  const limit = useEmcee((e) => e.limit);
+  const page = useEmcee((e) => e.page);
+  const setPage = useEmcee((e) => e.setPage);
 
-  const queryKey = useGetAllEmceesQuery.getKey();
+  const sortBy = useEmcee((e) => e.sortBy);
+  const sortOrder = useEmcee((e) => e.sortOrder);
+  const setSortBy = useEmcee((e) => e.setSortBy);
+  const setSortOrder = useEmcee((e) => e.setSortOrder);
 
-  const paginationParams = beforeCursor
-    ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
+  const queryKey = useGetEmceesQuery.getKey();
 
-  const { data, isLoading } = useGetAllEmceesQuery({
-    filterInput: paginationParams,
+  const filters = {
+    limit,
+    page,
+    ...(searchText && {
+      alias: {
+        contains: searchText,
+      },
+    }),
+    sortBy,
+    sortOrder,
+  };
+
+  const { data, isLoading, isFetching } = useGetEmceesQuery({
+    filters,
   });
-
-  const onNextPage = () => {
-    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
-      setBeforeCursor(null);
-      setAfterCursor(pageInfo.endCursor);
-    }
-  };
-
-  const onPrevPage = () => {
-    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
-      setAfterCursor(null);
-      setBeforeCursor(pageInfo.startCursor);
-    }
-  };
 
   const { mutateAsync: deleteMutation } = useDeleteEmceeMutation();
 
@@ -56,9 +57,9 @@ export function EmceesTable() {
   };
 
   const columns: Column<EmceeNode>[] = [
-    { title: 'Alias', accessor: 'alias' },
-    { title: 'First Name', accessor: 'firstName' },
-    { title: 'Last Name', accessor: 'lastName' },
+    { title: 'Alias', accessor: 'alias', sortable: true },
+    { title: 'First Name', accessor: 'firstName', sortable: true },
+    { title: 'Last Name', accessor: 'lastName', sortable: true },
     {
       title: 'Accolades',
       accessor: 'accolades',
@@ -72,8 +73,18 @@ export function EmceesTable() {
         </Box>
       ),
     },
-    { title: 'Short Description', accessor: 'shortDescription' },
-    { title: 'Long Description', accessor: 'longDescription' },
+    {
+      title: 'Short Description',
+      accessor: 'shortDescription',
+      render: (row) => (
+        <>{row.shortDescription ? `${row.shortDescription?.slice(0, 30)}...` : ''}</>
+      ),
+    },
+    {
+      title: 'Long Description',
+      accessor: 'longDescription',
+      render: (row) => <>{row.longDescription ? `${row.longDescription?.slice(0, 30)}...` : ''}</>,
+    },
     {
       title: 'Other Aliases',
       accessor: 'otherAliases',
@@ -83,25 +94,17 @@ export function EmceesTable() {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
+      sortable: true,
     },
     {
       title: 'Record',
       accessor: 'record',
-      render: (row) => {
-        return (
-          <Flex align="center" gap="0.5rem">
-            <Badge color="green" radius={0}>
-              {row.wins} W
-            </Badge>
-            <Badge color="red" radius={0}>
-              {row.losses} L
-            </Badge>
-            <Badge color="blue" radius={0}>
-              {row.winRate} WR%
-            </Badge>
-          </Flex>
-        );
-      },
+      render: (row) => (
+        <>
+          <span style={{ color: '#2F9E44' }}>{row.wins}W</span> /{' '}
+          <span style={{ color: '#E03131' }}>{row.losses}L</span>
+        </>
+      ),
     },
     {
       title: 'Actions',
@@ -123,27 +126,33 @@ export function EmceesTable() {
     },
   ];
 
-  if (isLoading) {
-    return <Loader mt="md" size="sm" />;
-  }
+  useEffect(() => setPage(1), [searchText]);
+
+  const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
   return (
-    <PaginatedTable
-      columns={columns}
-      data={emcees}
-      pageInfo={pageInfo}
-      isLoading={isLoading}
-      limit={limit}
-      onRowsPerPageChange={(e) => {
-        if (e) {
-          setAfterCursor(null);
-          setBeforeCursor(null);
-          setLimit(+e);
-        }
-      }}
-      onNextPage={onNextPage}
-      onPrevPage={onPrevPage}
-      emptyMessage="No emcees found."
-    />
+    <>
+      {isLoading || (searchText && isFetching) ? (
+        <Loader mt="md" size="sm" />
+      ) : (
+        <Table
+          columns={columns}
+          data={emcees}
+          pageInfo={pageInfo}
+          isLoading={isLoading}
+          limit={limit}
+          emptyMessage="No emcees found."
+          sortKey={sortBy}
+          sortDirection={sortOrder}
+          onSort={(key) => {
+            setPage(1);
+            setSortBy(key as EmceeSortBy);
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+          }}
+        />
+      )}
+
+      <PaginationControls total={totalPages} value={page} onChange={setPage} />
+    </>
   );
 }

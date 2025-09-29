@@ -12,6 +12,8 @@ type UseUserStoreProps = {
   updateUserFormValues: UpdateUserFormInput;
   setUpdateUserFormValues: (values: UpdateUserFormInput) => void;
   resetUserStore: () => void;
+  searchValue: string;
+  setSearchValue: (value: string) => void;
 };
 
 const initialValues: UpdateUserFormInput = {
@@ -41,7 +43,10 @@ export const useUser = create<UseUserStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateUserFormValues: { ...initialValues },
+        searchValue: '',
       });
     },
+    searchValue: '',
+    setSearchValue: (value: string) => set({ searchValue: value }),
   };
 });
