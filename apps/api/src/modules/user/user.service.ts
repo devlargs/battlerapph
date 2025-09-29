@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
-import { Model, Schema as MongooseSchema } from 'mongoose';
+import { Model } from 'mongoose';
 import { FilterInput, SignedInVia } from 'src/types';
 import {
   FileOperationError,
@@ -178,12 +178,8 @@ export class UserService {
       .exec();
   }
 
-  async delete(
-    _id: MongooseSchema.Types.ObjectId,
-    userEmail: string,
-    userId: string,
-  ) {
-    if (_id.toString() === userId) {
+  async delete(_id: string, userEmail: string, userId: string) {
+    if (_id === userId) {
       throw new ValidationError('You cannot delete your own account');
     }
 

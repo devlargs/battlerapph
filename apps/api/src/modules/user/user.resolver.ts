@@ -67,7 +67,7 @@ export class UserResolver {
   @Mutation(() => User)
   async updateUser(
     @Args('input') input: UpdateUserInput,
-    @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
     const updatedBy = ctx.req.user.id;
