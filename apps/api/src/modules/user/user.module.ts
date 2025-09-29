@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { CommonModule } from '../common/common.module';
 import { S3Module } from '../s3/s3.module';
 import { User, UserSchema } from './user.model';
 import { UserResolver } from './user.resolver';
@@ -9,6 +10,7 @@ import { UserService } from './user.service';
   imports: [
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     S3Module,
+    CommonModule,
   ],
   providers: [UserService, UserResolver],
   exports: [UserService],

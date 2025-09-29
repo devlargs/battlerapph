@@ -10,11 +10,14 @@ import {
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
 
+import { ValidationError } from '@nestjs/apollo';
 import { UseGuards } from '@nestjs/common';
+import { PREFIXES } from 'src/constants/prefixes';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleRecordService } from '../battle-record/battle-record.service';
+import { Reppin } from '../reppin/reppin.model';
 import { User } from '../user/user.model';
 import {
   CreateEmceeInput,
@@ -65,7 +68,7 @@ export class EmceeResolver {
     @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.emceeService.delete(_id, ctx.req.user.role);
+    return this.emceeService.delete(_id, ctx.req.user.email);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -84,6 +87,20 @@ export class EmceeResolver {
     return this.emceeService.getBySlug(slug);
   }
 
+  @Query(() => [Emcee])
+  getEmceesById(@Args('ids', { type: () => [String] }) ids: string[]) {
+    const invalidIds = ids.filter((id) => !id.startsWith(PREFIXES.emcee));
+    if (invalidIds.length > 0) {
+      throw new ValidationError(
+        `Invalid emcee IDs: ${invalidIds.join(
+          ', ',
+        )}. Emcee IDs must start with '${PREFIXES.emcee}'`,
+      );
+    }
+
+    return this.emceeService.getByIds(ids);
+  }
+
   @ResolveField(() => User)
   async createdBy(@Parent() emcee: EmceeDocument) {
     await emcee.populate({ path: 'createdBy', model: User.name });
@@ -94,6 +111,12 @@ export class EmceeResolver {
   async updatedBy(@Parent() emcee: EmceeDocument) {
     await emcee.populate({ path: 'updatedBy', model: User.name });
     return emcee.updatedBy ?? null;
+  }
+
+  @ResolveField(() => [Reppin], { nullable: true })
+  async reppin(@Parent() emcee: EmceeDocument) {
+    await emcee.populate({ path: 'reppin', model: Reppin.name });
+    return emcee.reppin ?? [];
   }
 
   @ResolveField(() => Number)

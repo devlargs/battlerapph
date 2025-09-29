@@ -10,10 +10,10 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { RestAuthGuard } from '../auth/rest-auth.guard';
-import { S3Service } from '../s3/s3.service';
+import { RestAuthGuard } from '../../modules/auth/rest-auth.guard';
+import { S3Service } from '../../modules/s3/s3.service';
 
-@Controller('upload')
+@Controller('api/upload')
 @UseGuards(RestAuthGuard)
 export class FileUploadController {
   constructor(private s3Service: S3Service) {}

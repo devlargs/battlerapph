@@ -4,6 +4,20 @@ import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
+import { Reppin } from '../reppin/reppin.model';
+import { Technique } from '../technique/technique.model';
+
+@ObjectType()
+export class Hometown {
+  @Field(() => String, { nullable: true })
+  city?: string;
+
+  @Field(() => String)
+  province: string;
+
+  @Field(() => String)
+  region: string;
+}
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -51,9 +65,13 @@ export class Emcee extends BaseSchema {
   @Prop()
   otherAliases: string[];
 
-  // TODO - Create a new collection for rep groups
-  // @Field(() => [String])
-  // reppin?: [string];
+  @Field(() => [Reppin], { nullable: true })
+  @Prop({ type: [{ type: String, ref: 'Reppin' }] })
+  reppin: Reppin[];
+
+  @Field(() => [Technique], { nullable: true })
+  @Prop({ type: [{ type: String, ref: 'Technique' }] })
+  techniques?: Technique[];
 
   @Field(() => String, { nullable: true })
   @Prop()
@@ -78,6 +96,18 @@ export class Emcee extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop()
   spotify: string;
+
+  @Field(() => [Hometown], { nullable: true })
+  @Prop({
+    type: [
+      {
+        city: { type: String, required: false },
+        province: { type: String, required: true },
+        region: { type: String, required: true },
+      },
+    ],
+  })
+  hometown?: Hometown[];
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

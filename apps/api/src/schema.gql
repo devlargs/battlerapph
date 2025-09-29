@@ -15,14 +15,18 @@ type Battle {
   hashtags: [String!]
   image: String
   imageBlurHash: String
+  judging: [JudgingEntry!]
+  matchedParagraph: String
   name: String!
   promo: Boolean!
+  relevanceScore: Float
   slug: String
   status: VerseStatus!
   type: BattleType!
   updatedAt: DateTime!
   updatedBy: User
   verse: String
+  verseClean: String
   winners: [Emcee!]
   youtubeVideoUrls: [String!]!
 }
@@ -42,6 +46,7 @@ input BattleFilterInput {
   page: Int
   sortBy: String
   sortOrder: String
+  verseSearch: String
 }
 
 type BattleStats {
@@ -58,6 +63,12 @@ enum BattleType {
   ROYAL_RUMBLE
   THREE_VS_THREE
   TWO_VS_TWO
+}
+
+type City {
+  name: String!
+  province: String!
+  region: String!
 }
 
 type CollectionStats {
@@ -95,6 +106,7 @@ input CreateEmceeInput {
   createdBy: String
   facebook: String
   firstName: String
+  hometown: [HometownInput!]
   image: String
   imageBlurHash: String
   imageSource: String
@@ -102,8 +114,10 @@ input CreateEmceeInput {
   lastName: String
   longDescription: String
   otherAliases: [String!]! = []
+  reppin: [String!]
   shortDescription: String
   spotify: String
+  techniques: [String!]
   twitter: String
   youtube: String
 }
@@ -116,6 +130,10 @@ input CreateEventInput {
   imageSource: String
   league: String!
   location: String!
+  name: String!
+}
+
+input CreateJudgeInput {
   name: String!
 }
 
@@ -142,6 +160,19 @@ input CreateLocationInput {
   name: String!
   phone: String
   province: String!
+}
+
+input CreateReppinInput {
+  createdBy: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String!
+}
+
+input CreateTechniqueInput {
+  createdBy: String
+  name: String!
 }
 
 input CreateUserInput {
@@ -204,6 +235,7 @@ type Emcee {
   createdBy: User!
   facebook: String
   firstName: String
+  hometown: [Hometown!]
   image: String
   imageBlurHash: String
   imageSource: String
@@ -212,9 +244,11 @@ type Emcee {
   longDescription: String
   losses: Int!
   otherAliases: [String!]
+  reppin: [Reppin!]
   shortDescription: String
   slug: String
   spotify: String
+  techniques: [Technique!]
   twitter: String
   updatedAt: DateTime!
   updatedBy: User
@@ -294,6 +328,65 @@ type EventSelect {
   name: String!
 }
 
+type Feedback {
+  _id: String!
+  content: String!
+  createdAt: DateTime!
+  createdBy: User
+  ipAddress: String!
+  page: FeedbackPage!
+  pageId: String!
+  slug: String
+  status: FeedbackStatus!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type FeedbackConnection {
+  edges: [FeedbackEdge!]!
+  pageInfo: PageInfo!
+}
+
+type FeedbackEdge {
+  node: Feedback!
+}
+
+input FeedbackFilterInput {
+  content: StringFilterInput
+  limit: Int
+  page: Int
+  pageFilter: FeedbackPage
+  pageId: StringFilterInput
+  sortBy: String
+  sortOrder: String
+  status: FeedbackStatus
+}
+
+"""The page where feedback was submitted"""
+enum FeedbackPage {
+  BATTLE
+  EMCEE
+  LEAGUE
+  LOCATION
+  VERSE
+}
+
+type FeedbackStatsResponse {
+  battle: Int!
+  emcee: Int!
+  league: Int!
+  location: Int!
+  total: Int!
+  verse: Int!
+}
+
+"""The status of the feedback"""
+enum FeedbackStatus {
+  APPROVED
+  PENDING
+  REJECTED
+}
+
 input FilterInput {
   after: String
   before: String
@@ -303,10 +396,57 @@ input FilterInput {
   searchText: String
 }
 
+type Hometown {
+  city: String
+  province: String!
+  region: String!
+}
+
+input HometownInput {
+  city: String
+  province: String!
+}
+
 type ImageCount {
   mongodb: Int!
   s3: Int!
   tally: Boolean!
+}
+
+type Judge {
+  _id: String!
+  createdAt: DateTime!
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+}
+
+type JudgeConnection {
+  edges: [JudgeEdge!]!
+  pageInfo: PageInfo!
+}
+
+type JudgeEdge {
+  node: Judge!
+}
+
+input JudgeFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type JudgeRef {
+  alias: String!
+  id: String!
+}
+
+type JudgingEntry {
+  content: String!
+  judge: JudgeRef!
+  votedFor: [String!]!
 }
 
 type League {
@@ -341,12 +481,6 @@ input LeagueFilterInput {
   page: Int
   sortBy: String
   sortOrder: String
-}
-
-type LeagueSelect {
-  _id: String!
-  name: String!
-  slug: String!
 }
 
 type LeagueStats {
@@ -409,26 +543,38 @@ type Mutation {
   createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
+  createJudge(input: CreateJudgeInput!): Judge!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
+  createReppin(input: CreateReppinInput!): Reppin!
+  createTechnique(input: CreateTechniqueInput!): Technique!
   createUser(input: CreateUserInput!): User!
   deleteBattle(id: String!): Boolean!
   deleteCreator(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
+  deleteFeedback(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
+  deleteReppin(id: String!): Boolean!
+  deleteTechnique(id: String!): Boolean!
   deleteUser(id: String!): Boolean!
   generateVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
+  updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
-  updateBattleVerse(id: String!, verse: String!): Boolean!
+  updateBattleVerse(id: String!, updatedBy: String, verse: String!): Boolean!
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
+  updateFeedback(id: String!, input: UpdateFeedbackInput!): Feedback!
+  updateFeedbackStatus(id: String!, status: FeedbackStatus!): Feedback!
+  updateJudge(id: String!, input: UpdateJudgeInput!): Judge!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
+  updateReppin(id: String!, input: UpdateReppinInput!): Reppin!
+  updateTechnique(id: String!, input: UpdateTechniqueInput!): Technique!
   updateUser(id: String!, input: UpdateUserInput!): User!
 }
 
@@ -451,6 +597,7 @@ type Province {
 type Query {
   battle(_id: String!): Battle!
   battles(filters: BattleFilterInput): BattleConnection!
+  cities: [City!]!
   creator(_id: String!): Creator!
   creators(filters: FilterInput): CreatorConnection!
   devStats(collections: [String!]): DevStats!
@@ -461,16 +608,24 @@ type Query {
   emcees(filters: EmceeFilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: EventFilterInput): EventConnection!
+  feedback(_id: String!): Feedback!
+  feedbacks(filters: FeedbackFilterInput): FeedbackConnection!
   getAllEvents: [EventSelect!]!
-  getAllLeagues: [LeagueSelect!]!
   getBattleBySlug(slug: String!): Battle!
   getEmceeBattles(emceeId: String!): [Battle!]!
   getEmceeBySlug(slug: String!): Emcee!
+  getEmceesById(ids: [String!]!): [Emcee!]!
   getEventBattles(eventId: String!): [Battle!]!
   getEventByLeague(filters: EventFilterInput, leagueId: String!): EventConnection!
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
+  getFeedbackStats: FeedbackStatsResponse!
+  getJudgesById(ids: [String!]!): [Judge!]!
   getLeagueBySlug(slug: String!): League!
+  getReppinBySlug(slug: String!): Reppin!
+  getTechniqueBySlug(slug: String!): Technique!
+  getUserRole(id: String!): UserRoleResponse!
+  judges(filters: JudgeFilterInput): JudgeConnection!
   league(_id: String!): League!
   leagues(filters: LeagueFilterInput): LeagueConnection!
   location(_id: String!): Location!
@@ -478,7 +633,10 @@ type Query {
   locations(filters: LocationFilterInput): LocationConnection!
   provinces: [Province!]!
   regions: [Region!]!
-  user(_id: String!): User!
+  reppin(_id: String!): Reppin!
+  reppins(filters: ReppinFilterInput): ReppinConnection!
+  technique(_id: String!): Technique!
+  techniques(filters: TechniqueFilterInput): TechniqueConnection!
   users(filters: FilterInput): UserConnection!
 }
 
@@ -488,12 +646,69 @@ type Region {
   name: String!
 }
 
+type Reppin {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type ReppinConnection {
+  edges: [ReppinEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ReppinEdge {
+  node: Reppin!
+}
+
+input ReppinFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
 input StringFilterInput {
   contains: String!
   endsWith: String
   equals: String
   notContains: String
   startsWith: String
+}
+
+type Technique {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type TechniqueConnection {
+  edges: [TechniqueEdge!]!
+  pageInfo: PageInfo!
+}
+
+type TechniqueEdge {
+  node: Technique!
+}
+
+input TechniqueFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
 }
 
 type TypeStats {
@@ -518,6 +733,18 @@ input UpdateBattleInput {
   youtubeVideoUrls: [String!]
 }
 
+input UpdateBattleJudgeInput {
+  alias: String!
+  content: String!
+  judgeId: String
+  votedFor: [String!]!
+}
+
+input UpdateBattleJudgesInput {
+  battleId: String!
+  judging: [UpdateBattleJudgeInput!]!
+}
+
 input UpdateCreatorInput {
   description: String
   firstName: String
@@ -533,6 +760,7 @@ input UpdateEmceeInput {
   alias: String
   facebook: String
   firstName: String
+  hometown: [HometownInput!]
   image: String
   imageBlurHash: String
   imageSource: String
@@ -540,8 +768,10 @@ input UpdateEmceeInput {
   lastName: String
   longDescription: String
   otherAliases: [String!]
+  reppin: [String!]
   shortDescription: String
   spotify: String
+  techniques: [String!]
   twitter: String
   updatedBy: String
   youtube: String
@@ -553,6 +783,18 @@ input UpdateEventInput {
   imageBlurHash: String
   imageSource: String
   location: String
+  name: String
+  updatedBy: String
+}
+
+input UpdateFeedbackInput {
+  content: String
+  page: FeedbackPage
+  pageId: String
+  updatedBy: String
+}
+
+input UpdateJudgeInput {
   name: String
   updatedBy: String
 }
@@ -583,6 +825,19 @@ input UpdateLocationInput {
   updatedBy: String
 }
 
+input UpdateReppinInput {
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String
+  updatedBy: String
+}
+
+input UpdateTechniqueInput {
+  name: String
+  updatedBy: String
+}
+
 input UpdateUserInput {
   emailAddress: String
   firstName: String
@@ -599,12 +854,15 @@ type User {
   createdAt: DateTime!
   createdBy: User
   emailAddress: String!
+  emailVerified: Boolean!
   firstName: String!
   image: String
   imageBlurHash: String
+  ipAddress: String
   lastName: String!
   password: String!
   role: String!
+  signedInVia: String!
   updatedAt: DateTime!
   updatedBy: User
   username: String
@@ -617,6 +875,10 @@ type UserConnection {
 
 type UserEdge {
   node: User!
+}
+
+type UserRoleResponse {
+  role: String!
 }
 
 """The status of the battle"""

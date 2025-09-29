@@ -10,6 +10,7 @@ import {
 } from '@nestjs/graphql';
 
 import { UseGuards } from '@nestjs/common';
+import { CITIES } from 'src/constants/cities';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
 import { ConnectionType, EdgeType } from 'src/types';
@@ -21,7 +22,13 @@ import {
   LocationFilterInput,
   UpdateLocationInput,
 } from './location.input';
-import { Location, LocationDocument, Province, Region } from './location.model';
+import {
+  City,
+  Location,
+  LocationDocument,
+  Province,
+  Region,
+} from './location.model';
 import { LocationService } from './location.service';
 
 @ObjectType()
@@ -67,7 +74,7 @@ export class LocationResolver {
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ): Promise<boolean> {
-    return this.locationService.delete(_id, ctx.req.user.role);
+    return this.locationService.delete(_id, ctx.req.user.email);
   }
 
   @UseGuards(GraphQLAuthGuard)
@@ -103,5 +110,10 @@ export class LocationResolver {
   @Query(() => [Region])
   async regions() {
     return Object.values(REGIONS).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  @Query(() => [City])
+  async cities() {
+    return Object.values(CITIES).sort((a, b) => a.name.localeCompare(b.name));
   }
 }

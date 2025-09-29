@@ -12,6 +12,7 @@ import {
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { RoleService } from '../common/role/role.service';
 import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
 import {
@@ -30,6 +31,7 @@ export class LeagueService implements ILeagueServiceHelpers {
     private readonly s3Service: S3Service,
     @Inject(forwardRef(() => 'EventServiceHelpers'))
     private readonly eventServiceHelpers: IEventServiceHelpers,
+    private roleService: RoleService,
   ) {}
 
   async create(input: CreateLeagueInput) {
@@ -72,10 +74,11 @@ export class LeagueService implements ILeagueServiceHelpers {
     return leagues;
   }
 
-  async delete(_id: string, role: string) {
+  async delete(_id: string, userEmail: string) {
     const league = await this.getById(_id, ['image']);
 
-    if (role !== 'superadmin') {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
       throw new ForbiddenError(
         'You do not have permission to delete this league',
       );

@@ -1,5 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { CommonModule } from '../common/common.module';
 import { EventModule } from '../event/event.module';
 import { S3Module } from '../s3/s3.module';
 import { League, LeagueSchema } from './league.model';
@@ -10,6 +11,7 @@ import { LeagueService } from './league.service';
   imports: [
     MongooseModule.forFeature([{ name: League.name, schema: LeagueSchema }]),
     forwardRef(() => EventModule),
+    CommonModule,
     S3Module,
   ],
   providers: [

@@ -58,6 +58,9 @@ export const MOCK_IDS = {
   BATTLE_RECORD_ID: `${PREFIXES.battleRecord}_123`,
   BATTLE_RECORD_ID_2: `${PREFIXES.battleRecord}_456`,
   BATTLE_RECORD_ID_3: `${PREFIXES.battleRecord}_789`,
+  TECHNIQUE_ID: `${PREFIXES.technique}_123`,
+  TECHNIQUE_ID_2: `${PREFIXES.technique}_456`,
+  REPPIN_ID: 'rpn_test_reppin_id',
 } as const;
 
 export const MOCK_EMAILS = {
@@ -111,6 +114,8 @@ export const MOCK_NAMES = {
   EMCEE_ALIAS_2: 'Gloc-9',
   BATTLE_NAME: 'Epic Battle',
   BATTLE_NAME_2: 'Ultimate Battle',
+  TECHNIQUE_NAME: 'Freestyle',
+  TECHNIQUE_NAME_2: 'Written',
 } as const;
 
 export const MOCK_ADDRESSES = {
@@ -135,6 +140,9 @@ export const MOCK_SLUGS = {
   EMCEE_SLUG_2: 'gloc-9',
   BATTLE_SLUG: 'epic-battle',
   BATTLE_SLUG_2: 'ultimate-battle',
+  TECHNIQUE_SLUG: 'freestyle',
+  TECHNIQUE_SLUG_2: 'written',
+  FLIPTOP: 'fliptop',
 } as const;
 
 export const MOCK_PASSWORDS = {

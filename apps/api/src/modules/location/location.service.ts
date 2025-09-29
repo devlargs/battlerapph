@@ -12,6 +12,7 @@ import {
 import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { RoleService } from '../common/role/role.service';
 import { IEventServiceHelpers } from '../event/event.interface';
 import { S3Service } from '../s3/s3.service';
 import {
@@ -29,6 +30,7 @@ export class LocationService {
     private readonly s3Service: S3Service,
     @Inject(forwardRef(() => 'EventServiceHelpers'))
     private eventServiceHelpers: IEventServiceHelpers,
+    private roleService: RoleService,
   ) {}
 
   async create(input: CreateLocationInput) {
@@ -71,8 +73,9 @@ export class LocationService {
     return this.locationModel.findOne({ slug }).exec();
   }
 
-  async delete(_id: string, role: string) {
-    if (role !== 'superadmin') {
+  async delete(_id: string, userEmail: string) {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
       throw new ForbiddenError(
         'You do not have permission to delete this location',
       );

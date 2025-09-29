@@ -11,6 +11,7 @@ import { UploadResult } from 'src/types/upload.type';
 import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { IBattleServiceHelpers } from '../battle/battle.interface';
+import { RoleService } from '../common/role/role.service';
 import { ILeagueServiceHelpers } from '../league/league.interface';
 import { LocationService } from '../location/location.service';
 import { S3Service } from '../s3/s3.service';
@@ -33,6 +34,7 @@ export class EventService implements IEventServiceHelpers {
     private locationService: LocationService,
     @Inject(forwardRef(() => 'BattleServiceHelpers'))
     private battleService: IBattleServiceHelpers,
+    private roleService: RoleService,
   ) {}
 
   async create(input: CreateEventInput) {
@@ -77,14 +79,15 @@ export class EventService implements IEventServiceHelpers {
       .exec();
   }
 
-  async delete(_id: string, role: string) {
+  async delete(_id: string, userEmail: string) {
     const event = await this.getById(_id, ['image']);
 
     if (!event) {
       throw new ResourceNotFoundError('Event not found');
     }
 
-    if (role !== 'superadmin') {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
       throw new ForbiddenError(
         'You do not have permission to delete this event',
       );

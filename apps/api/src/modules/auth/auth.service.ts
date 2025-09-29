@@ -2,13 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcrypt';
+import { OAuth2Client } from 'google-auth-library';
+import { SignedInVia, UserRole } from 'src/types';
 import { User } from '../user/user.model';
 import { UserService } from '../user/user.service';
 
 export type JwtPayload = {
   email: string;
   id: string;
-  role: string;
   username: string;
   name: string;
 };
@@ -20,6 +21,11 @@ export class AuthService {
     private jwtService: JwtService,
     private configService: ConfigService,
   ) {}
+
+  private getGoogleClient(): OAuth2Client {
+    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+    return new OAuth2Client(clientId);
+  }
   async validateUser(emailAddress: string, password: string) {
     const user = await this.usersService.getByEmail(emailAddress);
 
@@ -40,16 +46,53 @@ export class AuthService {
     const payload: JwtPayload = {
       email: user.emailAddress,
       id: user._id,
-      role: user.role,
       username: user.username,
       name: `${user.firstName} ${user.lastName}`,
     };
 
+    const superAdminExpiry =
+      this.configService.get('ENVIRONMENT') === 'development' ? '1d' : '1h';
+
     return {
       token: this.jwtService.sign(payload, {
-        expiresIn:
-          this.configService.get('ENVIRONMENT') === 'development' ? '1d' : '1h',
+        expiresIn: user.role === UserRole.SUPERADMIN ? superAdminExpiry : '1h',
       }),
     };
+  }
+
+  async loginWithGoogle(
+    idToken: string,
+    ipAddress?: string,
+  ): Promise<User | null> {
+    const client = this.getGoogleClient();
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: this.configService.get<string>('GOOGLE_CLIENT_ID'),
+    });
+
+    const payload = ticket.getPayload();
+    if (!payload?.email) {
+      return null;
+    }
+
+    const emailAddress = payload.email;
+    const firstName = payload.given_name || '';
+    const lastName = payload.family_name || '';
+    const image = payload.picture || '';
+
+    const user = await this.usersService.getByEmail(emailAddress);
+    if (!user) {
+      const newUser = await this.usersService.createFromAuthProvider({
+        emailAddress,
+        firstName,
+        lastName,
+        image,
+        signedInVia: SignedInVia.GOOGLE,
+        ipAddress,
+      });
+      return newUser as User;
+    }
+
+    return user as User;
   }
 }

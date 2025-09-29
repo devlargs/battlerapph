@@ -1,5 +1,5 @@
 import { decode, encode } from 'blurhash';
-import { createCanvas, loadImage } from 'canvas';
+import sharp from 'sharp';
 import { VALID_FOLDERS, generateHashBlur } from '../generateHashBlur';
 
 jest.mock('blurhash', () => ({
@@ -7,34 +7,61 @@ jest.mock('blurhash', () => ({
   decode: jest.fn().mockReturnValue(new Uint8ClampedArray(100)),
 }));
 
-jest.mock('canvas', () => {
-  const mockCtx = {
-    imageSmoothingEnabled: false,
-    drawImage: jest.fn(),
-    getImageData: jest.fn().mockReturnValue({
-      data: new Uint8ClampedArray(100),
-    }),
-    createImageData: jest.fn().mockReturnValue({
-      data: new Uint8ClampedArray(100),
-    }),
-    putImageData: jest.fn(),
+jest.mock('sharp', () => {
+  const resizeCalls: Array<{ width: number; height: number }> = [];
+  let nextMetadata: { width: number; height: number } | null = null;
+
+  const makeInstance = (opts?: { raw?: boolean }) => {
+    let resizedWidth = 0;
+    let resizedHeight = 0;
+    let isRawPipeline = false;
+    const isBlurPipeline = Boolean(opts?.raw);
+
+    const instance: any = {};
+    instance.metadata = jest
+      .fn()
+      .mockResolvedValue(nextMetadata ?? { width: 2000, height: 1500 });
+    // consume nextMetadata for only the first call
+    nextMetadata = null;
+
+    instance.resize = jest.fn((w: number, h: number) => {
+      resizedWidth = w;
+      resizedHeight = h;
+      resizeCalls.push({ width: w, height: h });
+      return instance;
+    });
+    instance.ensureAlpha = jest.fn(() => instance);
+    instance.raw = jest.fn(() => {
+      isRawPipeline = true;
+      return instance;
+    });
+    instance.jpeg = jest.fn(() => instance);
+    instance.toBuffer = jest.fn((arg?: any) => {
+      if (isBlurPipeline) {
+        // Return an object whose toString('base64') returns 'mockDataUrl'
+        return Promise.resolve({ toString: () => 'mockDataUrl' } as any);
+      }
+      if (isRawPipeline && arg && arg.resolveWithObject) {
+        const size = Math.max(1, resizedWidth * resizedHeight * 4);
+        return Promise.resolve({ data: new Uint8Array(size) });
+      }
+      return Promise.resolve(Buffer.from('processed-image'));
+    });
+    return instance;
   };
 
-  const mockCanvas = {
-    getContext: jest.fn().mockReturnValue(mockCtx),
-    toDataURL: jest.fn().mockReturnValue('data:image/jpeg;base64,mockDataUrl'),
-    toBuffer: jest.fn().mockReturnValue(Buffer.from('processed-image')),
+  const sharpFn: any = (input: any, options?: any) => {
+    if (options && options.raw) {
+      return makeInstance({ raw: true });
+    }
+    return makeInstance();
   };
 
-  return {
-    createCanvas: jest.fn().mockReturnValue(mockCanvas),
-    loadImage: jest.fn().mockImplementation(() => {
-      return Promise.resolve({
-        width: 2000,
-        height: 1500,
-      });
-    }),
+  sharpFn.__getResizeCalls = () => resizeCalls;
+  sharpFn.__setNextMetadata = (meta: { width: number; height: number }) => {
+    nextMetadata = meta;
   };
+  return { __esModule: true, default: sharpFn };
 });
 
 describe('generateHashBlur', () => {
@@ -48,8 +75,6 @@ describe('generateHashBlur', () => {
     it('should generate blurhash and processed image', async () => {
       const result = await generateHashBlur(mockBuffer, 'user');
 
-      expect(loadImage).toHaveBeenCalledWith(mockBuffer);
-      expect(createCanvas).toHaveBeenCalled();
       expect(encode).toHaveBeenCalled();
       expect(decode).toHaveBeenCalled();
 
@@ -64,23 +89,29 @@ describe('generateHashBlur', () => {
 
     it('should resize image according to folder constraints', async () => {
       await generateHashBlur(mockBuffer, 'user');
-      expect(createCanvas).toHaveBeenCalledWith(800, 600);
+      const calls = (sharp as any).__getResizeCalls();
+      expect(calls).toEqual(
+        expect.arrayContaining([{ width: 800, height: 600 }]),
+      );
     });
 
     it('should handle different folder constraints correctly', async () => {
       await generateHashBlur(mockBuffer, 'location');
-      expect(createCanvas).toHaveBeenCalledWith(1440, 1080);
+      const calls = (sharp as any).__getResizeCalls();
+      expect(calls).toEqual(
+        expect.arrayContaining([{ width: 1440, height: 1080 }]),
+      );
     });
 
     it('should not resize image if within constraints', async () => {
-      (loadImage as jest.Mock).mockResolvedValueOnce({
-        width: 400,
-        height: 300,
-      });
-
+      // Set metadata to a smaller image for this test
+      (sharp as any).__setNextMetadata({ width: 400, height: 300 });
       await generateHashBlur(mockBuffer, 'user');
 
-      expect(createCanvas).toHaveBeenCalledWith(400, 300);
+      const calls = (sharp as any).__getResizeCalls();
+      expect(calls).toEqual(
+        expect.arrayContaining([{ width: 400, height: 300 }]),
+      );
     });
   });
 
@@ -97,7 +128,10 @@ describe('generateHashBlur', () => {
 
     it('should use test folder constraints for test folder', async () => {
       await generateHashBlur(mockBuffer, 'test');
-      expect(createCanvas).toHaveBeenCalledWith(1440, 1080);
+      const calls = (sharp as any).__getResizeCalls();
+      expect(calls).toEqual(
+        expect.arrayContaining([{ width: 1440, height: 1080 }]),
+      );
     });
   });
 

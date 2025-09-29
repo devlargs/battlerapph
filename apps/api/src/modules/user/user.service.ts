@@ -2,15 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
-import { Model, Schema as MongooseSchema } from 'mongoose';
-import { FilterInput } from 'src/types';
+import { Model } from 'mongoose';
+import { FilterInput, SignedInVia } from 'src/types';
 import {
   FileOperationError,
   ForbiddenError,
   ResourceNotFoundError,
   ValidationError,
 } from 'src/types/errors';
+import { generateHashBlur } from 'src/utils/generateHashBlur';
+import { getImageFile } from 'src/utils/getImageFile';
 import { paginateList } from 'src/utils/paginateList';
+import { RoleService } from '../common/role/role.service';
 import { S3Service } from '../s3/s3.service';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User, UserDocument } from './user.model';
@@ -22,6 +25,7 @@ export class UserService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     private configService: ConfigService,
     private s3Service: S3Service,
+    private roleService: RoleService,
   ) {}
 
   async create(input: CreateUserInput) {
@@ -42,11 +46,118 @@ export class UserService {
     const response = new this.userModel({
       ...input,
       password,
+      signedInVia: SignedInVia.DEFAULT,
+      createdBy: null, // Will be set after save
     });
-    return response.save();
+
+    const saved = await response.save();
+
+    // Set self as createdBy for DEFAULT users
+    await this.userModel.updateOne(
+      { _id: saved._id },
+      { $set: { createdBy: saved._id } },
+    );
+
+    return saved;
   }
 
-  getById(_id: MongooseSchema.Types.ObjectId, select?: string[]) {
+  async createFromAuthProvider(input: {
+    emailAddress: string;
+    firstName?: string;
+    lastName?: string;
+    image?: string;
+    signedInVia?: SignedInVia;
+    ipAddress?: string;
+  }): Promise<UserDocument> {
+    const existingUser = await this.userModel.findOne({
+      emailAddress: input.emailAddress,
+    });
+    if (existingUser) {
+      return existingUser;
+    }
+
+    const salt = parseInt(this.configService.get('BCRYPT_SALT_ROUNDS'));
+    const randomPassword = await bcrypt.hash(
+      `${input.emailAddress}:${Date.now()}`,
+      salt,
+    );
+
+    let imageUrl = '';
+    let imageBlurHash = '';
+
+    // Process image if provided
+    if (input.image) {
+      try {
+        const imageFile = await getImageFile(input.image);
+        await generateHashBlur(imageFile.buffer, 'user');
+
+        // Upload to S3
+        const uploadedFile = await this.s3Service.uploadFile(
+          imageFile,
+          'user',
+          'profile-image',
+        );
+
+        imageUrl = uploadedFile.image;
+        imageBlurHash = uploadedFile.imageBlurHash;
+      } catch (error) {
+        console.error('Failed to process image:', error);
+        // Continue without image if processing fails
+      }
+    }
+
+    const response = new this.userModel({
+      emailAddress: input.emailAddress,
+      firstName: input.firstName ?? '',
+      lastName: input.lastName ?? '',
+      image: imageUrl,
+      imageBlurHash,
+      username: '',
+      password: randomPassword,
+      role: 'user',
+      signedInVia: input.signedInVia ?? SignedInVia.DEFAULT,
+      emailVerified: input.signedInVia === SignedInVia.GOOGLE,
+      ipAddress: input.ipAddress ?? '',
+      createdBy: input.signedInVia === SignedInVia.DEFAULT ? null : null, // Will be set after save for DEFAULT, null for auth providers
+    });
+
+    const saved = await response.save();
+
+    // Only set self as createdBy if signedInVia is DEFAULT
+    if (saved.signedInVia === SignedInVia.DEFAULT) {
+      await this.userModel.updateOne(
+        { _id: saved._id },
+        { $set: { createdBy: saved._id } },
+      );
+    }
+
+    const user = await this.getById(saved._id as any);
+    return user!;
+  }
+
+  private async generateUniqueUsername(
+    firstName: string,
+    lastName: string,
+  ): Promise<string> {
+    const base = `${firstName}${lastName}`
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .toLowerCase()
+      .slice(0, 15);
+    const candidate = base || 'user';
+    let suffix = 0;
+    // Try a limited number of attempts to ensure uniqueness
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      const username = suffix ? `${candidate}${suffix}` : candidate;
+      const found = await this.userModel.findOne({ username });
+      if (!found) {
+        return username;
+      }
+      suffix += 1;
+    }
+    return `${candidate}${Date.now().toString().slice(-4)}`;
+  }
+
+  getById(_id: string, select?: string[]) {
     return this.userModel
       .findById(_id)
       .select(select || '')
@@ -67,16 +178,13 @@ export class UserService {
       .exec();
   }
 
-  async delete(
-    _id: MongooseSchema.Types.ObjectId,
-    role: string,
-    userId: string,
-  ) {
-    if (_id.toString() === userId) {
+  async delete(_id: string, userEmail: string, userId: string) {
+    if (_id === userId) {
       throw new ValidationError('You cannot delete your own account');
     }
 
-    if (role !== 'superadmin') {
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
       throw new ForbiddenError(
         'You do not have permission to delete this user',
       );
@@ -107,7 +215,7 @@ export class UserService {
     return paginateList(filters, this.userModel);
   }
 
-  async update(input: UpdateUserInput, _id: MongooseSchema.Types.ObjectId) {
+  async update(input: UpdateUserInput, _id: string) {
     const currentUser = await this.getById(_id, ['image']);
 
     if (!currentUser) {

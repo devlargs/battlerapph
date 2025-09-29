@@ -67,7 +67,7 @@ export class EventResolver {
     @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    return this.eventService.delete(_id, ctx.req.user.role);
+    return this.eventService.delete(_id, ctx.req.user.email);
   }
 
   @UseGuards(GraphQLAuthGuard)

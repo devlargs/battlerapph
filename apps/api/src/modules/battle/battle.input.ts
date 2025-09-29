@@ -86,7 +86,10 @@ export class BattleFilterInput {
   name?: StringFilterInput;
 
   @Field(() => String, { nullable: true })
-  sortBy?: 'name' | 'createdAt';
+  verseSearch?: string; // Text search in verses
+
+  @Field(() => String, { nullable: true })
+  sortBy?: 'name' | 'createdAt' | 'relevance';
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';
@@ -96,4 +99,28 @@ export class BattleFilterInput {
 export class GenerateVerseInput {
   @Field(() => String)
   battleId: string;
+}
+
+@InputType()
+export class UpdateBattleJudgeInput {
+  @Field(() => String, { nullable: true })
+  judgeId?: string;
+
+  @Field(() => String)
+  alias: string;
+
+  @Field(() => String)
+  content: string;
+
+  @Field(() => [String])
+  votedFor: string[];
+}
+
+@InputType()
+export class UpdateBattleJudgesInput {
+  @Field(() => String)
+  battleId: string;
+
+  @Field(() => [UpdateBattleJudgeInput])
+  judging: UpdateBattleJudgeInput[];
 }

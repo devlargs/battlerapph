@@ -90,6 +90,18 @@ export class Region {
   label: string;
 }
 
+@ObjectType()
+export class City {
+  @Field()
+  name: string;
+
+  @Field()
+  province: string;
+
+  @Field()
+  region: string;
+}
+
 export type LocationDocument = Location & Document;
 
 export const LocationSchema = SchemaFactory.createForClass(Location);
