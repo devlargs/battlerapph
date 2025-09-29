@@ -483,12 +483,6 @@ input LeagueFilterInput {
   sortOrder: String
 }
 
-type LeagueSelect {
-  _id: String!
-  name: String!
-  slug: String!
-}
-
 type LeagueStats {
   leagueId: String!
   leagueName: String!
@@ -617,7 +611,6 @@ type Query {
   feedback(_id: String!): Feedback!
   feedbacks(filters: FeedbackFilterInput): FeedbackConnection!
   getAllEvents: [EventSelect!]!
-  getAllLeagues: [LeagueSelect!]!
   getBattleBySlug(slug: String!): Battle!
   getEmceeBattles(emceeId: String!): [Battle!]!
   getEmceeBySlug(slug: String!): Emcee!

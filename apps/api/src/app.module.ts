@@ -9,6 +9,7 @@ import { join } from 'path';
 import { HttpAuthModule } from './http/auth/auth.module';
 import { HttpBattleModule } from './http/battles/battles.module';
 import { HttpFeedbackModule } from './http/feedback/feedback.module';
+import { HttpLeagueModule } from './http/league/league.module';
 import { HttpUserModule } from './http/user/user.module';
 
 // GraphQL Modules
@@ -66,6 +67,7 @@ import { UserModule } from './modules/user/user.module';
     HttpAuthModule,
     HttpBattleModule,
     HttpFeedbackModule,
+    HttpLeagueModule,
     HttpUserModule,
   ],
   controllers: [],
