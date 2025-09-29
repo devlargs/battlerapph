@@ -5,15 +5,16 @@ import { showSuccessToast } from './showSuccessToast';
 
 interface ConfirmDeleteProps {
   name:
-    | 'Emcee'
-    | 'League'
-    | 'Location'
-    | 'User'
-    | 'Event'
-    | 'Battle'
-    | 'Verse'
-    | 'Technique'
-    | 'Reppin';
+  | 'Emcee'
+  | 'League'
+  | 'Location'
+  | 'User'
+  | 'Event'
+  | 'Battle'
+  | 'Verse'
+  | 'Technique'
+  | 'Reppin'
+  | 'Feedback';
   id: string;
   deleteMutation: any; // TODO - Typecheck this one better. The delete mutateAsync function
   // queryKey: (

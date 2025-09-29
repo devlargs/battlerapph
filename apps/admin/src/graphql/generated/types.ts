@@ -38,14 +38,17 @@ export type Battle = {
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   judging?: Maybe<Array<JudgingEntry>>;
+  matchedParagraph?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   promo: Scalars['Boolean']['output'];
+  relevanceScore?: Maybe<Scalars['Float']['output']>;
   slug?: Maybe<Scalars['String']['output']>;
   status: VerseStatus;
   type: BattleType;
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
   verse?: Maybe<Scalars['String']['output']>;
+  verseClean?: Maybe<Scalars['String']['output']>;
   winners?: Maybe<Array<Emcee>>;
   youtubeVideoUrls: Array<Scalars['String']['output']>;
 };
@@ -67,6 +70,7 @@ export type BattleFilterInput = {
   page?: InputMaybe<Scalars['Int']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
   sortOrder?: InputMaybe<Scalars['String']['input']>;
+  verseSearch?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type BattleStats = {
@@ -154,6 +158,13 @@ export type CreateEventInput = {
   league: Scalars['String']['input'];
   location: Scalars['String']['input'];
   name: Scalars['String']['input'];
+};
+
+export type CreateFeedbackInput = {
+  content: Scalars['String']['input'];
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  page: FeedbackPage;
+  pageId: Scalars['String']['input'];
 };
 
 export type CreateJudgeInput = {
@@ -359,6 +370,69 @@ export type EventSelect = {
   name: Scalars['String']['output'];
 };
 
+export type Feedback = {
+  __typename?: 'Feedback';
+  _id: Scalars['String']['output'];
+  content: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  createdBy?: Maybe<User>;
+  ipAddress: Scalars['String']['output'];
+  page: FeedbackPage;
+  pageId: Scalars['String']['output'];
+  slug?: Maybe<Scalars['String']['output']>;
+  status: FeedbackStatus;
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
+};
+
+export type FeedbackConnection = {
+  __typename?: 'FeedbackConnection';
+  edges: Array<FeedbackEdge>;
+  pageInfo: PageInfo;
+};
+
+export type FeedbackEdge = {
+  __typename?: 'FeedbackEdge';
+  node: Feedback;
+};
+
+export type FeedbackFilterInput = {
+  content?: InputMaybe<StringFilterInput>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pageFilter?: InputMaybe<FeedbackPage>;
+  pageId?: InputMaybe<StringFilterInput>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<FeedbackStatus>;
+};
+
+/** The page where feedback was submitted */
+export enum FeedbackPage {
+  Battle = 'BATTLE',
+  Emcee = 'EMCEE',
+  League = 'LEAGUE',
+  Location = 'LOCATION',
+  Verse = 'VERSE',
+}
+
+export type FeedbackStatsResponse = {
+  __typename?: 'FeedbackStatsResponse';
+  battle: Scalars['Int']['output'];
+  emcee: Scalars['Int']['output'];
+  league: Scalars['Int']['output'];
+  location: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
+  verse: Scalars['Int']['output'];
+};
+
+/** The status of the feedback */
+export enum FeedbackStatus {
+  Approved = 'APPROVED',
+  Pending = 'PENDING',
+  Rejected = 'REJECTED',
+}
+
 export type FilterInput = {
   after?: InputMaybe<Scalars['String']['input']>;
   before?: InputMaybe<Scalars['String']['input']>;
@@ -532,12 +606,17 @@ export type LoginUserInput = {
   password: Scalars['String']['input'];
 };
 
+export type LoginWithGoogleInput = {
+  idToken: Scalars['String']['input'];
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   createBattle: Battle;
   createCreator: Creator;
   createEmcee: Emcee;
   createEvent: Event;
+  createFeedback: Feedback;
   createJudge: Judge;
   createLeague: League;
   createLocation: Location;
@@ -548,6 +627,7 @@ export type Mutation = {
   deleteCreator: Scalars['Boolean']['output'];
   deleteEmcee: Scalars['Boolean']['output'];
   deleteEvent: Scalars['Boolean']['output'];
+  deleteFeedback: Scalars['Boolean']['output'];
   deleteLeague: Scalars['Boolean']['output'];
   deleteLocation: Scalars['Boolean']['output'];
   deleteReppin: Scalars['Boolean']['output'];
@@ -555,6 +635,7 @@ export type Mutation = {
   deleteUser: Scalars['Boolean']['output'];
   generateVerse: Scalars['Boolean']['output'];
   loginUser: AuthResponse;
+  loginUserWithGoogle: AuthResponse;
   updateBattle: Battle;
   updateBattleJudges: Scalars['Boolean']['output'];
   updateBattleStatus: Scalars['Boolean']['output'];
@@ -562,6 +643,8 @@ export type Mutation = {
   updateCreator: Creator;
   updateEmcee: Emcee;
   updateEvent: Event;
+  updateFeedback: Feedback;
+  updateFeedbackStatus: Feedback;
   updateJudge: Judge;
   updateLeague: League;
   updateLocation: Location;
@@ -584,6 +667,10 @@ export type MutationCreateEmceeArgs = {
 
 export type MutationCreateEventArgs = {
   input: CreateEventInput;
+};
+
+export type MutationCreateFeedbackArgs = {
+  input: CreateFeedbackInput;
 };
 
 export type MutationCreateJudgeArgs = {
@@ -626,6 +713,10 @@ export type MutationDeleteEventArgs = {
   id: Scalars['String']['input'];
 };
 
+export type MutationDeleteFeedbackArgs = {
+  id: Scalars['String']['input'];
+};
+
 export type MutationDeleteLeagueArgs = {
   id: Scalars['String']['input'];
 };
@@ -654,6 +745,10 @@ export type MutationLoginUserArgs = {
   input: LoginUserInput;
 };
 
+export type MutationLoginUserWithGoogleArgs = {
+  input: LoginWithGoogleInput;
+};
+
 export type MutationUpdateBattleArgs = {
   id: Scalars['String']['input'];
   input: UpdateBattleInput;
@@ -670,6 +765,7 @@ export type MutationUpdateBattleStatusArgs = {
 
 export type MutationUpdateBattleVerseArgs = {
   id: Scalars['String']['input'];
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
   verse: Scalars['String']['input'];
 };
 
@@ -686,6 +782,16 @@ export type MutationUpdateEmceeArgs = {
 export type MutationUpdateEventArgs = {
   id: Scalars['String']['input'];
   input: UpdateEventInput;
+};
+
+export type MutationUpdateFeedbackArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateFeedbackInput;
+};
+
+export type MutationUpdateFeedbackStatusArgs = {
+  id: Scalars['String']['input'];
+  status: FeedbackStatus;
 };
 
 export type MutationUpdateJudgeArgs = {
@@ -751,6 +857,8 @@ export type Query = {
   emcees: EmceeConnection;
   event: Event;
   events: EventConnection;
+  feedback: Feedback;
+  feedbacks: FeedbackConnection;
   getAllEvents: Array<EventSelect>;
   getAllLeagues: Array<LeagueSelect>;
   getBattleBySlug: Battle;
@@ -761,6 +869,7 @@ export type Query = {
   getEventByLeague: EventConnection;
   getEventByLocation: Array<Event>;
   getEventBySlug: Event;
+  getFeedbackStats: FeedbackStatsResponse;
   getJudgesById: Array<Judge>;
   getLeagueBySlug: League;
   getReppinBySlug: Reppin;
@@ -830,6 +939,14 @@ export type QueryEventArgs = {
 
 export type QueryEventsArgs = {
   filters?: InputMaybe<EventFilterInput>;
+};
+
+export type QueryFeedbackArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryFeedbacksArgs = {
+  filters?: InputMaybe<FeedbackFilterInput>;
 };
 
 export type QueryGetBattleBySlugArgs = {
@@ -1088,6 +1205,13 @@ export type UpdateEventInput = {
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type UpdateFeedbackInput = {
+  content?: InputMaybe<Scalars['String']['input']>;
+  page?: InputMaybe<FeedbackPage>;
+  pageId?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type UpdateJudgeInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
@@ -1149,12 +1273,15 @@ export type User = {
   createdAt: Scalars['DateTime']['output'];
   createdBy?: Maybe<User>;
   emailAddress: Scalars['String']['output'];
+  emailVerified: Scalars['Boolean']['output'];
   firstName: Scalars['String']['output'];
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
+  ipAddress?: Maybe<Scalars['String']['output']>;
   lastName: Scalars['String']['output'];
   password: Scalars['String']['output'];
   role: Scalars['String']['output'];
+  signedInVia: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
   username?: Maybe<Scalars['String']['output']>;
@@ -1227,6 +1354,7 @@ export type UpdateBattleStatusMutation = { __typename?: 'Mutation'; updateBattle
 export type UpdateBattleVerseMutationVariables = Exact<{
   id: Scalars['String']['input'];
   verse: Scalars['String']['input'];
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
 }>;
 
 export type UpdateBattleVerseMutation = { __typename?: 'Mutation'; updateBattleVerse: boolean };
@@ -1291,6 +1419,22 @@ export type UpdateEventMutationVariables = Exact<{
 export type UpdateEventMutation = {
   __typename?: 'Mutation';
   updateEvent: { __typename?: 'Event'; _id: string };
+};
+
+export type DeleteFeedbackMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteFeedbackMutation = { __typename?: 'Mutation'; deleteFeedback: boolean };
+
+export type UpdateFeedbackStatusMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  status: FeedbackStatus;
+}>;
+
+export type UpdateFeedbackStatusMutation = {
+  __typename?: 'Mutation';
+  updateFeedbackStatus: { __typename?: 'Feedback'; _id: string };
 };
 
 export type CreateLeagueMutationVariables = Exact<{
@@ -1616,6 +1760,55 @@ export type GetEventsQuery = {
   };
 };
 
+export type GetFeedbacksQueryVariables = Exact<{
+  filters?: InputMaybe<FeedbackFilterInput>;
+}>;
+
+export type GetFeedbacksQuery = {
+  __typename?: 'Query';
+  feedbacks: {
+    __typename?: 'FeedbackConnection';
+    edges: Array<{
+      __typename?: 'FeedbackEdge';
+      node: {
+        __typename?: 'Feedback';
+        _id: string;
+        content: string;
+        page: FeedbackPage;
+        pageId: string;
+        slug?: string | null;
+        ipAddress: string;
+        createdAt: any;
+        updatedAt: any;
+        status: FeedbackStatus;
+        createdBy?: {
+          __typename?: 'User';
+          firstName: string;
+          lastName: string;
+          _id: string;
+        } | null;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      totalPages?: number | null;
+      currentPage?: number | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalCount?: number | null;
+    };
+  };
+};
+
+export type GetBattleByIdQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetBattleByIdQuery = {
+  __typename?: 'Query';
+  battle: { __typename?: 'Battle'; verse?: string | null; _id: string };
+};
+
 export type GetJudgesByIdQueryVariables = Exact<{
   ids: Array<Scalars['String']['input']> | Scalars['String']['input'];
 }>;
@@ -1929,8 +2122,8 @@ export const useUpdateBattleStatusMutation = <TError = unknown, TContext = unkno
 useUpdateBattleStatusMutation.getKey = () => ['updateBattleStatus'];
 
 export const UpdateBattleVerseDocument = `
-    mutation updateBattleVerse($id: String!, $verse: String!) {
-  updateBattleVerse(id: $id, verse: $verse)
+    mutation updateBattleVerse($id: String!, $verse: String!, $updatedBy: String) {
+  updateBattleVerse(id: $id, verse: $verse, updatedBy: $updatedBy)
 }
     `;
 
@@ -2163,6 +2356,67 @@ export const useUpdateEventMutation = <TError = unknown, TContext = unknown>(
 };
 
 useUpdateEventMutation.getKey = () => ['updateEvent'];
+
+export const DeleteFeedbackDocument = `
+    mutation deleteFeedback($id: String!) {
+  deleteFeedback(id: $id)
+}
+    `;
+
+export const useDeleteFeedbackMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteFeedbackMutation,
+    TError,
+    DeleteFeedbackMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<DeleteFeedbackMutation, TError, DeleteFeedbackMutationVariables, TContext>({
+    mutationKey: ['deleteFeedback'],
+    mutationFn: (variables?: DeleteFeedbackMutationVariables) =>
+      fetchGraphQL<DeleteFeedbackMutation, DeleteFeedbackMutationVariables>(
+        DeleteFeedbackDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteFeedbackMutation.getKey = () => ['deleteFeedback'];
+
+export const UpdateFeedbackStatusDocument = `
+    mutation updateFeedbackStatus($id: String!, $status: FeedbackStatus!) {
+  updateFeedbackStatus(id: $id, status: $status) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateFeedbackStatusMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateFeedbackStatusMutation,
+    TError,
+    UpdateFeedbackStatusMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<
+    UpdateFeedbackStatusMutation,
+    TError,
+    UpdateFeedbackStatusMutationVariables,
+    TContext
+  >({
+    mutationKey: ['updateFeedbackStatus'],
+    mutationFn: (variables?: UpdateFeedbackStatusMutationVariables) =>
+      fetchGraphQL<UpdateFeedbackStatusMutation, UpdateFeedbackStatusMutationVariables>(
+        UpdateFeedbackStatusDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateFeedbackStatusMutation.getKey = () => ['updateFeedbackStatus'];
 
 export const CreateLeagueDocument = `
     mutation createLeague($input: CreateLeagueInput!) {
@@ -2888,6 +3142,87 @@ export const useGetEventsQuery = <TData = GetEventsQuery, TError = unknown>(
 
 useGetEventsQuery.getKey = (variables?: GetEventsQueryVariables) =>
   variables === undefined ? ['getEvents'] : ['getEvents', variables];
+
+export const GetFeedbacksDocument = `
+    query getFeedbacks($filters: FeedbackFilterInput) {
+  feedbacks(filters: $filters) {
+    edges {
+      node {
+        _id
+        content
+        page
+        pageId
+        slug
+        createdBy {
+          firstName
+          lastName
+          _id
+        }
+        ipAddress
+        createdAt
+        updatedAt
+        status
+      }
+    }
+    pageInfo {
+      totalPages
+      currentPage
+      hasNextPage
+      hasPreviousPage
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetFeedbacksQuery = <TData = GetFeedbacksQuery, TError = unknown>(
+  variables?: GetFeedbacksQueryVariables,
+  options?: Omit<UseQueryOptions<GetFeedbacksQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetFeedbacksQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetFeedbacksQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getFeedbacks'] : ['getFeedbacks', variables],
+    queryFn: fetchGraphQL<GetFeedbacksQuery, GetFeedbacksQueryVariables>(
+      GetFeedbacksDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetFeedbacksQuery.getKey = (variables?: GetFeedbacksQueryVariables) =>
+  variables === undefined ? ['getFeedbacks'] : ['getFeedbacks', variables];
+
+export const GetBattleByIdDocument = `
+    query getBattleById($id: String!) {
+  battle(_id: $id) {
+    verse
+    _id
+  }
+}
+    `;
+
+export const useGetBattleByIdQuery = <TData = GetBattleByIdQuery, TError = unknown>(
+  variables: GetBattleByIdQueryVariables,
+  options?: Omit<UseQueryOptions<GetBattleByIdQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetBattleByIdQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetBattleByIdQuery, TError, TData>({
+    queryKey: ['getBattleById', variables],
+    queryFn: fetchGraphQL<GetBattleByIdQuery, GetBattleByIdQueryVariables>(
+      GetBattleByIdDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetBattleByIdQuery.getKey = (variables: GetBattleByIdQueryVariables) => [
+  'getBattleById',
+  variables,
+];
 
 export const GetJudgesByIdDocument = `
     query getJudgesById($ids: [String!]!) {

@@ -1,0 +1,36 @@
+query getFeedbacks($filters: FeedbackFilterInput) {
+  feedbacks(filters: $filters) {
+    edges {
+      node {
+        _id
+        content
+        page
+        pageId
+        slug
+        createdBy {
+          firstName
+          lastName
+          _id
+        }
+        ipAddress
+        createdAt
+        updatedAt
+        status
+      }
+    }
+    pageInfo {
+      totalPages
+      currentPage
+      hasNextPage
+      hasPreviousPage
+      totalCount
+    }
+  }
+}
+
+query getBattleById($id: String!) {
+  battle(_id: $id) {
+    verse
+    _id
+  }
+}

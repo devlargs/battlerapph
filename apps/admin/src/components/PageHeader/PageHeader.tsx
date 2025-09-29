@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from 'react';
+import { FC, ReactNode, useEffect, useState } from 'react';
 import { FaFilterCircleXmark } from 'react-icons/fa6';
 import { Button, Flex, Input, Select, Title, Tooltip, UnstyledButton } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
@@ -8,6 +8,7 @@ interface BasePageHeaderProps {
   onAdd?: () => void;
   onSearch?: (value: string) => void;
   searchPlaceholder?: string;
+  statusFilter?: ReactNode;
 }
 
 type RowsPerPageConfig =
@@ -37,6 +38,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
   onAdd,
   onSearch,
   searchPlaceholder,
+  statusFilter,
   onRowsPerPageChange,
   rowsPerPage,
   clearFilters,
@@ -77,6 +79,8 @@ export const PageHeader: FC<PageHeaderProps> = ({
             onChange={(e) => onRowsPerPageChange(+e!)}
           />
         )}
+
+        {statusFilter}
 
         {onSearch && (
           <Input
