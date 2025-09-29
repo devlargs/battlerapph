@@ -10,7 +10,6 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -57,7 +56,7 @@ export class UserResolver {
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   deleteUser(
-    @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
     return this.userService.delete(_id, ctx.req.user.email, ctx.req.user.id);
