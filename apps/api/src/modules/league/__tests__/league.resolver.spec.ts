@@ -5,7 +5,6 @@ import {
   MOCK_IDS,
   MOCK_LEAGUE,
   MOCK_LEAGUE_FILTER_INPUT,
-  MOCK_LEAGUE_SELECT,
   MOCK_LEAGUE_SERVICE,
   MOCK_UPDATE_LEAGUE_INPUT,
 } from '../../../mocks';
@@ -226,17 +225,6 @@ describe('LeagueResolver', () => {
         model: 'User',
       });
       expect(result).toBeNull();
-    });
-  });
-
-  describe('getAllLeagues', () => {
-    it('should return all leagues', async () => {
-      MOCK_LEAGUE_SERVICE.getAllLeagues.mockResolvedValue([MOCK_LEAGUE_SELECT]);
-
-      const result = await resolver.getAllLeagues();
-
-      expect(MOCK_LEAGUE_SERVICE.getAllLeagues).toHaveBeenCalled();
-      expect(result).toEqual([MOCK_LEAGUE_SELECT]);
     });
   });
 

@@ -8,3 +8,9 @@ export class LoginUserInput {
   @Field()
   password: string;
 }
+
+@InputType()
+export class LoginWithGoogleInput {
+  @Field(() => String)
+  idToken: string;
+}

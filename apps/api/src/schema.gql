@@ -328,6 +328,65 @@ type EventSelect {
   name: String!
 }
 
+type Feedback {
+  _id: String!
+  content: String!
+  createdAt: DateTime!
+  createdBy: User
+  ipAddress: String!
+  page: FeedbackPage!
+  pageId: String!
+  slug: String
+  status: FeedbackStatus!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type FeedbackConnection {
+  edges: [FeedbackEdge!]!
+  pageInfo: PageInfo!
+}
+
+type FeedbackEdge {
+  node: Feedback!
+}
+
+input FeedbackFilterInput {
+  content: StringFilterInput
+  limit: Int
+  page: Int
+  pageFilter: FeedbackPage
+  pageId: StringFilterInput
+  sortBy: String
+  sortOrder: String
+  status: FeedbackStatus
+}
+
+"""The page where feedback was submitted"""
+enum FeedbackPage {
+  BATTLE
+  EMCEE
+  LEAGUE
+  LOCATION
+  VERSE
+}
+
+type FeedbackStatsResponse {
+  battle: Int!
+  emcee: Int!
+  league: Int!
+  location: Int!
+  total: Int!
+  verse: Int!
+}
+
+"""The status of the feedback"""
+enum FeedbackStatus {
+  APPROVED
+  PENDING
+  REJECTED
+}
+
 input FilterInput {
   after: String
   before: String
@@ -424,12 +483,6 @@ input LeagueFilterInput {
   sortOrder: String
 }
 
-type LeagueSelect {
-  _id: String!
-  name: String!
-  slug: String!
-}
-
 type LeagueStats {
   leagueId: String!
   leagueName: String!
@@ -500,6 +553,7 @@ type Mutation {
   deleteCreator(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
+  deleteFeedback(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteReppin(id: String!): Boolean!
@@ -510,10 +564,12 @@ type Mutation {
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
-  updateBattleVerse(id: String!, verse: String!): Boolean!
+  updateBattleVerse(id: String!, updatedBy: String, verse: String!): Boolean!
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
+  updateFeedback(id: String!, input: UpdateFeedbackInput!): Feedback!
+  updateFeedbackStatus(id: String!, status: FeedbackStatus!): Feedback!
   updateJudge(id: String!, input: UpdateJudgeInput!): Judge!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
@@ -552,8 +608,9 @@ type Query {
   emcees(filters: EmceeFilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: EventFilterInput): EventConnection!
+  feedback(_id: String!): Feedback!
+  feedbacks(filters: FeedbackFilterInput): FeedbackConnection!
   getAllEvents: [EventSelect!]!
-  getAllLeagues: [LeagueSelect!]!
   getBattleBySlug(slug: String!): Battle!
   getEmceeBattles(emceeId: String!): [Battle!]!
   getEmceeBySlug(slug: String!): Emcee!
@@ -562,6 +619,7 @@ type Query {
   getEventByLeague(filters: EventFilterInput, leagueId: String!): EventConnection!
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
+  getFeedbackStats: FeedbackStatsResponse!
   getJudgesById(ids: [String!]!): [Judge!]!
   getLeagueBySlug(slug: String!): League!
   getReppinBySlug(slug: String!): Reppin!
@@ -579,7 +637,6 @@ type Query {
   reppins(filters: ReppinFilterInput): ReppinConnection!
   technique(_id: String!): Technique!
   techniques(filters: TechniqueFilterInput): TechniqueConnection!
-  user(_id: String!): User!
   users(filters: FilterInput): UserConnection!
 }
 
@@ -730,6 +787,13 @@ input UpdateEventInput {
   updatedBy: String
 }
 
+input UpdateFeedbackInput {
+  content: String
+  page: FeedbackPage
+  pageId: String
+  updatedBy: String
+}
+
 input UpdateJudgeInput {
   name: String
   updatedBy: String
@@ -790,12 +854,15 @@ type User {
   createdAt: DateTime!
   createdBy: User
   emailAddress: String!
+  emailVerified: Boolean!
   firstName: String!
   image: String
   imageBlurHash: String
+  ipAddress: String
   lastName: String!
   password: String!
   role: String!
+  signedInVia: String!
   updatedAt: DateTime!
   updatedBy: User
   username: String

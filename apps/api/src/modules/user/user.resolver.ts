@@ -10,7 +10,6 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { Schema as MongooseSchema } from 'mongoose';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -39,14 +38,6 @@ export class UserResolver {
   ) {}
 
   @UseGuards(GraphQLAuthGuard)
-  @Query(() => User)
-  user(
-    @Args('_id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
-  ) {
-    return this.userService.getById(_id);
-  }
-
-  @UseGuards(GraphQLAuthGuard)
   @Query(() => UserConnection)
   users(@Args('filters', { nullable: true }) filters?: FilterInput) {
     return this.userService.list(filters);
@@ -65,7 +56,7 @@ export class UserResolver {
   @UseGuards(GraphQLAuthGuard)
   @Mutation(() => Boolean)
   deleteUser(
-    @Args('id', { type: () => String }) _id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) _id: string,
     @Context() ctx: GraphQLContext,
   ) {
     return this.userService.delete(_id, ctx.req.user.email, ctx.req.user.id);
@@ -75,7 +66,7 @@ export class UserResolver {
   @Mutation(() => User)
   async updateUser(
     @Args('input') input: UpdateUserInput,
-    @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+    @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
     const updatedBy = ctx.req.user.id;

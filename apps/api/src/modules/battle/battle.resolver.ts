@@ -108,8 +108,14 @@ export class BattleResolver {
     @Args('id', { type: () => String }) id: string,
     @Args('verse', { type: () => String }) verse: string,
     @Context() ctx: GraphQLContext,
+    @Args('updatedBy', { type: () => String, nullable: true })
+    updatedBy?: string,
   ) {
-    return this.battleService.updateVerse(id, verse, ctx.req.user.id);
+    return this.battleService.updateVerse(
+      id,
+      verse,
+      updatedBy || ctx.req.user.id,
+    );
   }
 
   @UseGuards(GraphQLAuthGuard)

@@ -320,7 +320,7 @@ export class BattleService implements IBattleServiceHelpers {
     const query = filters ? buildStringFieldQuery(filters) : {};
     const page = filters?.page || 1;
     const limit = filters?.limit || 10;
-    // Pagination is applied after filtering paragraph matches
+    const skip = (page - 1) * limit;
 
     const sortField = filters?.sortBy || Object.keys(query)[0];
     const sortDirection: 1 | -1 = filters?.sortOrder === 'desc' ? -1 : 1;
@@ -333,7 +333,7 @@ export class BattleService implements IBattleServiceHelpers {
       this.battleModel
         .find(query)
         .sort(sort)
-        // .skip(skip) // not needed when no verseSearch
+        .skip(skip)
         .limit(limit)
         .collation({ locale: 'en', strength: 2 })
         .exec(),

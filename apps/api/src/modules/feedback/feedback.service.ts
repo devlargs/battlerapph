@@ -1,0 +1,174 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model, Schema as MongooseSchema } from 'mongoose';
+import { ResourceNotFoundError } from 'src/types/errors';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { Battle, BattleDocument } from '../battle/battle.model';
+import { RoleService } from '../common/role/role.service';
+import { Emcee, EmceeDocument } from '../emcee/emcee.model';
+import { League, LeagueDocument } from '../league/league.model';
+import { Location, LocationDocument } from '../location/location.model';
+import {
+  CreateFeedbackInput,
+  FeedbackFilterInput,
+  UpdateFeedbackInput,
+} from './feedback.input';
+import {
+  Feedback,
+  FeedbackDocument,
+  FeedbackPage,
+  FeedbackStatus,
+} from './feedback.model';
+import { FeedbackConnection } from './feedback.resolver';
+
+@Injectable()
+export class FeedbackService {
+  constructor(
+    @InjectModel(Feedback.name) private feedbackModel: Model<FeedbackDocument>,
+    @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
+    @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
+    @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
+    @InjectModel(Location.name) private locationModel: Model<LocationDocument>,
+    private roleService: RoleService,
+  ) {}
+
+  async create(
+    input: CreateFeedbackInput,
+    ipAddress: string,
+  ): Promise<FeedbackDocument> {
+    const feedback = new this.feedbackModel({
+      ...input,
+      ipAddress,
+    });
+    return feedback.save();
+  }
+
+  getById(
+    _id: MongooseSchema.Types.ObjectId,
+    select?: string[],
+  ): Promise<FeedbackDocument | null> {
+    return this.feedbackModel
+      .findById(_id)
+      .select(select || '')
+      .exec();
+  }
+
+  async delete(
+    _id: MongooseSchema.Types.ObjectId,
+    userEmail: string,
+  ): Promise<boolean> {
+    const feedback = await this.getById(_id);
+
+    if (!feedback) {
+      throw new ResourceNotFoundError('Feedback not found');
+    }
+
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
+      throw new Error('You do not have permission to delete this feedback');
+    }
+
+    const { deletedCount } = await this.feedbackModel.deleteOne({ _id });
+    return Boolean(deletedCount);
+  }
+
+  async list(filters: FeedbackFilterInput): Promise<FeedbackConnection> {
+    // Transform enum-based filters into StringFilterInput-like structure
+    // without changing buildStringFieldQuery
+    type StringEqualsFilter = { equals: string };
+    interface FeedbackListQueryFilters {
+      page?: number;
+      limit?: number;
+      sortBy?: 'page' | 'pageId' | 'createdAt' | 'content' | 'status';
+      sortOrder?: 'asc' | 'desc';
+      status?: StringEqualsFilter;
+    }
+
+    const queryFilters: FeedbackListQueryFilters = {
+      page: filters?.page,
+      limit: filters?.limit,
+      sortBy: filters?.sortBy,
+      sortOrder: filters?.sortOrder,
+      ...(filters?.status && {
+        status: { equals: filters.status },
+      }),
+    };
+
+    return paginateWithFilters(this.feedbackModel, queryFilters);
+  }
+
+  async update(
+    input: UpdateFeedbackInput,
+    _id: MongooseSchema.Types.ObjectId,
+  ): Promise<FeedbackDocument | null> {
+    const feedback = await this.getById(_id);
+
+    if (!feedback) {
+      throw new ResourceNotFoundError('Feedback not found');
+    }
+
+    return this.feedbackModel.findOneAndUpdate(
+      { _id },
+      { ...input },
+      { new: true },
+    );
+  }
+
+  async updateStatus(
+    status: FeedbackStatus,
+    _id: MongooseSchema.Types.ObjectId,
+    updatedBy?: string,
+  ): Promise<FeedbackDocument | null> {
+    const feedback = await this.getById(_id);
+
+    if (!feedback) {
+      throw new ResourceNotFoundError('Feedback not found');
+    }
+
+    return this.feedbackModel.findOneAndUpdate(
+      { _id },
+      { status, updatedBy },
+      { new: true },
+    );
+  }
+
+  async countDocuments(): Promise<number> {
+    return this.feedbackModel.countDocuments();
+  }
+
+  async countByPage(page: string): Promise<number> {
+    return this.feedbackModel.countDocuments({ page });
+  }
+
+  async getSlugByPageAndId(
+    page: FeedbackPage,
+    pageId: string,
+  ): Promise<string | null> {
+    let model: Model<any>;
+
+    switch (page) {
+      case FeedbackPage.BATTLE:
+        model = this.battleModel;
+        break;
+      case FeedbackPage.EMCEE:
+        model = this.emceeModel;
+        break;
+      case FeedbackPage.LEAGUE:
+        model = this.leagueModel;
+        break;
+      case FeedbackPage.LOCATION:
+        model = this.locationModel;
+        break;
+      case FeedbackPage.VERSE:
+        // For verse, we might need to check if it's a battle verse or emcee verse
+        // For now, let's assume it's a battle verse
+        model = this.battleModel;
+        break;
+      default:
+        return null;
+    }
+
+    const document = await model.findById(pageId).select('slug').exec();
+    return document?.slug || null;
+  }
+}

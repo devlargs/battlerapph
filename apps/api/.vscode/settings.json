@@ -3,5 +3,11 @@
     "source.organizeImports": "explicit"
   },
   "editor.formatOnSave": true,
-  "typescript.tsdk": "node_modules\\typescript\\lib"
+  "typescript.tsdk": "node_modules\\typescript\\lib",
+  "workbench.colorCustomizations": {
+    "sideBar.background": "#0f2b2e",
+    "sideBar.foreground": "#b2f5ea",
+    "sideBarSectionHeader.background": "#174347",
+    "sideBarSectionHeader.foreground": "#ffffff"
+  }
 }
