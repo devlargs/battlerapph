@@ -41,6 +41,7 @@ type BattleEdge {
 }
 
 input BattleFilterInput {
+  league: String
   limit: Int
   name: StringFilterInput
   page: Int
@@ -674,7 +675,7 @@ input ReppinFilterInput {
 }
 
 input StringFilterInput {
-  contains: String!
+  contains: String
   endsWith: String
   equals: String
   notContains: String

@@ -32,8 +32,10 @@ import {
 import { youtubeToMp3Download } from 'src/utils/youtubeToMp3Download';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
+import { Event, EventDocument } from '../event/event.model';
 import { EventService } from '../event/event.service';
 import { JudgeService } from '../judge/judge.service';
+import { League, LeagueDocument } from '../league/league.model';
 import { S3Service } from '../s3/s3.service';
 import { BattleType, VerseStatus } from './battle.enum';
 import {
@@ -50,6 +52,8 @@ import { BattleConnection } from './battle.resolver';
 export class BattleService implements IBattleServiceHelpers {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
+    @InjectModel(Event.name) private eventModel: Model<EventDocument>,
+    @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
     private s3Service: S3Service,
     private battleRecordService: BattleRecordService,
     @Inject(forwardRef(() => EventService))
@@ -317,10 +321,43 @@ export class BattleService implements IBattleServiceHelpers {
       return this.searchBattlesByVerse(filters);
     }
 
-    const query = filters ? buildStringFieldQuery(filters) : {};
     const page = filters?.page || 1;
     const limit = filters?.limit || 10;
     const skip = (page - 1) * limit;
+
+    // Build base query, translating league name filter to event IDs when provided
+    let query: Record<string, any> = {};
+
+    if (filters?.league) {
+      const filtersWithoutLeague: Record<string, any> = { ...filters };
+      delete filtersWithoutLeague.league;
+
+      query = buildStringFieldQuery(filtersWithoutLeague);
+
+      // Find events by league ID
+      const events = await this.eventModel
+        .find({ league: filters.league })
+        .select('_id')
+        .exec();
+
+      if (!events || events.length === 0) {
+        return {
+          edges: [],
+          pageInfo: {
+            hasNextPage: false,
+            hasPreviousPage: page > 1,
+            totalPages: 0,
+            totalCount: 0,
+            currentPage: page,
+          },
+        };
+      }
+
+      const eventIds = events.map((e) => e._id);
+      query.event = { $in: eventIds };
+    } else {
+      query = filters ? buildStringFieldQuery(filters) : {};
+    }
 
     const sortField = filters?.sortBy || Object.keys(query)[0];
     const sortDirection: 1 | -1 = filters?.sortOrder === 'desc' ? -1 : 1;
