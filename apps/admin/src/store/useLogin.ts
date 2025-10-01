@@ -4,6 +4,7 @@ interface CurrentUser {
   name: string;
   email: string;
   id: string;
+  role: string;
 }
 
 interface LoginStore {
