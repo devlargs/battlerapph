@@ -76,7 +76,7 @@ export function PaginatedTable<T>({
   ));
 
   if (isLoading) {
-    return <Loader mt="md" size="sm" />;
+    return <Loader mt="md" size="sm" data-testid="loader" />;
   }
 
   return !rows.length ? (
