@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 import { ResourceNotFoundError } from 'src/types/errors';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { RecaptchaService } from '../common/recaptcha/recaptcha.service';
 import { RoleService } from '../common/role/role.service';
 import { ContactFilterInput, CreateContactInput } from './contact.input';
 import { Contact, ContactDocument } from './contact.model';
@@ -13,10 +14,29 @@ export class ContactService {
   constructor(
     @InjectModel(Contact.name) private contactModel: Model<ContactDocument>,
     private roleService: RoleService,
+    private recaptchaService: RecaptchaService,
   ) {}
 
-  async create(input: CreateContactInput): Promise<ContactDocument> {
-    const contact = new this.contactModel(input);
+  async create(
+    input: CreateContactInput,
+    ipAddress?: string,
+  ): Promise<ContactDocument> {
+    // Verify captcha token first
+    const isCaptchaValid = await this.recaptchaService.verifyToken(
+      input.captchaToken,
+    );
+    if (!isCaptchaValid) {
+      throw new BadRequestException('Invalid captcha token');
+    }
+
+    // Remove captchaToken from input before saving
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { captchaToken, ...contactData } = input;
+
+    const contact = new this.contactModel({
+      ...contactData,
+      ipAddress,
+    });
     return contact.save();
   }
 

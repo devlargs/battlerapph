@@ -1,4 +1,4 @@
-import { UseGuards } from '@nestjs/common';
+import { Ip, UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
@@ -22,8 +22,11 @@ export class ContactResolver {
   constructor(private readonly contactService: ContactService) {}
 
   @Mutation(() => ContactSuccessResponse)
-  async createContact(@Args('input') input: CreateContactInput) {
-    await this.contactService.create(input);
+  async createContact(
+    @Args('input') input: CreateContactInput,
+    @Ip() ipAddress: string,
+  ) {
+    await this.contactService.create(input, ipAddress);
     return { success: true };
   }
 

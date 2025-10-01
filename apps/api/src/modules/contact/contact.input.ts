@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsEmail, IsNotEmpty, IsOptional } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 @InputType()
 export class CreateContactInput {
@@ -19,6 +19,11 @@ export class CreateContactInput {
   @IsNotEmpty({ message: 'Concern is required' })
   @Field(() => String)
   concern: string;
+
+  @IsNotEmpty({ message: 'Captcha token is required' })
+  @IsString({ message: 'Captcha token must be a string' })
+  @Field(() => String)
+  captchaToken: string;
 
   @IsOptional()
   @Field(() => String, { nullable: true })

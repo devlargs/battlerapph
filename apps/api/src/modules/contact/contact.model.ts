@@ -36,6 +36,10 @@ export class Contact extends BaseSchema {
   @Prop({ required: true })
   concern: string;
 
+  @Field(() => String, { nullable: true })
+  @Prop({ required: false })
+  ipAddress?: string;
+
   @Field(() => User, { nullable: true })
   @Prop({
     required: false,
