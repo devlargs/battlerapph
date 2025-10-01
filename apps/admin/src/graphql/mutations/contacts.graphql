@@ -1,0 +1,10 @@
+mutation archiveContact($id: String!) {
+  archiveContact(id: $id) {
+    _id
+    archived
+  }
+}
+
+mutation deleteContact($id: String!) {
+  deleteContact(id: $id)
+}

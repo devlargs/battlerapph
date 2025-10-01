@@ -4,7 +4,7 @@ import { BsMusicNoteBeamed } from 'react-icons/bs';
 import { FaFlag, FaMicrophoneAlt, FaTools } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { ImStatsBars } from 'react-icons/im';
-import { LuMessageSquare } from 'react-icons/lu';
+import { LuMessageSquare, LuPhone } from 'react-icons/lu';
 import { MdLocationOn } from 'react-icons/md';
 import { PiUsersThreeFill } from 'react-icons/pi';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -25,6 +25,7 @@ const data = [
   { icon: FaFlag, label: 'Reppin', href: '/admin/reppin' },
   { icon: FaTools, label: 'Techniques', href: '/admin/techniques' },
   { icon: LuMessageSquare, label: 'Feedback', href: '/admin/feedbacks' },
+  { icon: LuPhone, label: 'Contact', href: '/admin/contacts' },
 ];
 
 export function Navbar() {
