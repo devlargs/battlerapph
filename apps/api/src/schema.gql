@@ -77,6 +77,38 @@ type CollectionStats {
   imagesCount: ImageCount!
 }
 
+type Contact {
+  _id: String!
+  archived: Boolean!
+  concern: String!
+  createdAt: DateTime!
+  createdBy: User
+  emailAddress: String!
+  firstName: String!
+  lastName: String!
+  updatedAt: DateTime!
+}
+
+type ContactConnection {
+  edges: [ContactEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ContactEdge {
+  node: Contact!
+}
+
+input ContactFilterInput {
+  limit: Int
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type ContactSuccessResponse {
+  success: Boolean!
+}
+
 input CreateBattleInput {
   createdBy: String
   emcees: [String!]!
@@ -89,6 +121,14 @@ input CreateBattleInput {
   type: BattleType!
   winners: [String!]
   youtubeVideoUrls: [String!]!
+}
+
+input CreateContactInput {
+  concern: String!
+  createdBy: String
+  emailAddress: String!
+  firstName: String!
+  lastName: String!
 }
 
 input CreateCreatorInput {
@@ -537,7 +577,9 @@ input LoginUserInput {
 }
 
 type Mutation {
+  archiveContact(id: String!): Contact!
   createBattle(input: CreateBattleInput!): Battle!
+  createContact(input: CreateContactInput!): ContactSuccessResponse!
   createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
@@ -548,6 +590,7 @@ type Mutation {
   createTechnique(input: CreateTechniqueInput!): Technique!
   createUser(input: CreateUserInput!): User!
   deleteBattle(id: String!): Boolean!
+  deleteContact(id: String!): Boolean!
   deleteCreator(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
@@ -596,6 +639,8 @@ type Query {
   battle(_id: String!): Battle!
   battles(filters: BattleFilterInput): BattleConnection!
   cities: [City!]!
+  contact(_id: String!): Contact!
+  contacts(filters: ContactFilterInput): ContactConnection!
   creator(_id: String!): Creator!
   creators(filters: FilterInput): CreatorConnection!
   devStats(collections: [String!]): DevStats!

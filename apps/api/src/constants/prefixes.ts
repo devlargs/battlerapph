@@ -1,6 +1,7 @@
 export const PREFIXES = {
   battle: 'btl',
   battleRecord: 'brc',
+  contact: 'ctc',
   creator: 'cre',
   emcee: 'emc',
   judge: 'jdg',
