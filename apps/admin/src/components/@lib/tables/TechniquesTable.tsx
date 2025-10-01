@@ -110,7 +110,7 @@ export function TechniquesTable() {
         />
       )}
 
-      {techniques.length ? (
+      {techniques.length && !isLoading && !isFetching ? (
         <PaginationControls total={totalPages} value={page} onChange={setPage} />
       ) : null}
     </>

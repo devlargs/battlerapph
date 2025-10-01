@@ -136,7 +136,7 @@ export function EventsTable() {
         />
       )}
 
-      {events.length ? (
+      {events.length && !isLoading && !isFetching ? (
         <PaginationControls total={totalPages} value={page} onChange={setPage} />
       ) : null}
     </>

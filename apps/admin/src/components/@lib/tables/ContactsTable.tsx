@@ -211,7 +211,7 @@ export function ContactsTable() {
         />
       )}
 
-      {contacts.length ? (
+      {contacts.length && !isLoading && !isFetching ? (
         <PaginationControls total={totalPages} value={page} onChange={setPage} />
       ) : null}
 

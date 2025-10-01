@@ -176,7 +176,9 @@ export function BattlesTable() {
         />
       )}
 
-      <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      {!isLoading && !isFetching && (
+        <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      )}
     </>
   );
 }

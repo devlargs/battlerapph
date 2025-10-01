@@ -152,7 +152,9 @@ export function EmceesTable() {
         />
       )}
 
-      <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      {!isLoading && !isFetching && (
+        <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      )}
     </>
   );
 }
