@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 import { ResourceNotFoundError } from 'src/types/errors';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { Battle, BattleDocument } from '../battle/battle.model';
+import { RecaptchaService } from '../common/recaptcha/recaptcha.service';
 import { RoleService } from '../common/role/role.service';
 import { Emcee, EmceeDocument } from '../emcee/emcee.model';
 import { League, LeagueDocument } from '../league/league.model';
@@ -19,7 +20,10 @@ import {
   FeedbackPage,
   FeedbackStatus,
 } from './feedback.model';
-import { FeedbackConnection } from './feedback.resolver';
+import {
+  FeedbackConnection,
+  FeedbackSuccessResponse,
+} from './feedback.resolver';
 
 @Injectable()
 export class FeedbackService {
@@ -30,17 +34,34 @@ export class FeedbackService {
     @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
     @InjectModel(Location.name) private locationModel: Model<LocationDocument>,
     private roleService: RoleService,
+    private recaptchaService: RecaptchaService,
   ) {}
 
   async create(
     input: CreateFeedbackInput,
     ipAddress: string,
-  ): Promise<FeedbackDocument> {
-    const feedback = new this.feedbackModel({
-      ...input,
-      ipAddress,
-    });
-    return feedback.save();
+  ): Promise<FeedbackSuccessResponse> {
+    try {
+      const isCaptchaValid = await this.recaptchaService.verifyToken(
+        input.captchaToken,
+      );
+      if (!isCaptchaValid) {
+        throw new BadRequestException('Invalid captcha token');
+      }
+
+      // Remove captchaToken from input before saving
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { captchaToken, ...feedbackData } = input;
+
+      const feedback = new this.feedbackModel({
+        ...feedbackData,
+        ipAddress,
+      });
+      await feedback.save();
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
   }
 
   getById(

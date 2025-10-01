@@ -1,4 +1,4 @@
-import { UseGuards } from '@nestjs/common';
+import { Ip, UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
@@ -15,7 +15,11 @@ import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { User } from '../user/user.model';
-import { FeedbackFilterInput, UpdateFeedbackInput } from './feedback.input';
+import {
+  CreateFeedbackInput,
+  FeedbackFilterInput,
+  UpdateFeedbackInput,
+} from './feedback.input';
 import { Feedback, FeedbackDocument, FeedbackStatus } from './feedback.model';
 import { FeedbackService } from './feedback.service';
 
@@ -46,9 +50,24 @@ export class FeedbackStatsResponse {
   location: number;
 }
 
+@ObjectType()
+export class FeedbackSuccessResponse {
+  @Field(() => Boolean)
+  success: boolean;
+}
+
 @Resolver(() => Feedback)
 export class FeedbackResolver {
   constructor(private readonly feedbackService: FeedbackService) {}
+
+  @Mutation(() => FeedbackSuccessResponse)
+  async createFeedback(
+    @Args('input') input: CreateFeedbackInput,
+    @Ip() ipAddress: string,
+  ) {
+    await this.feedbackService.create(input, ipAddress);
+    return { success: true };
+  }
 
   @UseGuards(GraphQLAuthGuard)
   @Query(() => Feedback)
