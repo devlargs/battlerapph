@@ -147,6 +147,11 @@ export function ContactsTable() {
       ),
     },
     {
+      title: 'Ip Address',
+      accessor: 'ipAddress',
+      sortable: false,
+    },
+    {
       title: 'Date',
       accessor: 'createdAt',
       sortable: true,

@@ -10,6 +10,7 @@ query getContacts($filters: ContactFilterInput) {
         lastName
         createdAt
         updatedAt
+        ipAddress
       }
     }
     pageInfo {

@@ -113,6 +113,7 @@ export type Contact = {
   createdBy?: Maybe<User>;
   emailAddress: Scalars['String']['output'];
   firstName: Scalars['String']['output'];
+  ipAddress?: Maybe<Scalars['String']['output']>;
   lastName: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
 };
@@ -156,6 +157,7 @@ export type CreateBattleInput = {
 };
 
 export type CreateContactInput = {
+  captchaToken: Scalars['String']['input'];
   concern: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
   emailAddress: Scalars['String']['input'];
@@ -1774,6 +1776,7 @@ export type GetContactsQuery = {
         lastName: string;
         createdAt: any;
         updatedAt: any;
+        ipAddress?: string | null;
       };
     }>;
     pageInfo: {
@@ -3230,6 +3233,7 @@ export const GetContactsDocument = `
         lastName
         createdAt
         updatedAt
+        ipAddress
       }
     }
     pageInfo {
