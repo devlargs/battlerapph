@@ -799,7 +799,7 @@ input UpdateCreatorInput {
 }
 
 input UpdateEmceeInput {
-  accolades: [String!]! = []
+  accolades: [String!]
   alias: String
   facebook: String
   firstName: String
@@ -887,7 +887,7 @@ input UpdateUserInput {
   image: String
   imageBlurHash: String
   lastName: String
-  role: String! = "user"
+  role: String
   updatedBy: String
   username: String
 }
