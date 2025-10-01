@@ -616,6 +616,7 @@ type Mutation {
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
   updateReppin(id: String!, input: UpdateReppinInput!): Reppin!
+  updateSiteSetting(id: String!, input: UpdateSiteSettingInput!): SiteSettings!
   updateTechnique(id: String!, input: UpdateTechniqueInput!): Technique!
   updateUser(id: String!, input: UpdateUserInput!): User!
 }
@@ -679,6 +680,8 @@ type Query {
   regions: [Region!]!
   reppin(_id: String!): Reppin!
   reppins(filters: ReppinFilterInput): ReppinConnection!
+  siteSetting(_id: String!): SiteSettings!
+  siteSettings(filters: SiteSettingFilterInput): [SiteSettings!]!
   technique(_id: String!): Technique!
   techniques(filters: TechniqueFilterInput): TechniqueConnection!
   users(filters: FilterInput): UserConnection!
@@ -718,6 +721,29 @@ input ReppinFilterInput {
   page: Int
   sortBy: String
   sortOrder: String
+}
+
+input SiteSettingFilterInput {
+  sortBy: String
+  sortOrder: String
+  type: String
+}
+
+type SiteSettings {
+  _id: String!
+  content: String!
+  createdAt: DateTime!
+  createdBy: User
+  type: SiteSettingsType!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+enum SiteSettingsType {
+  ABOUT
+  COPYRIGHT_DISCLAIMER
+  PRIVACY_POLICY
+  TERMS_AND_CONDITIONS
 }
 
 input StringFilterInput {
@@ -874,6 +900,11 @@ input UpdateReppinInput {
   imageBlurHash: String
   imageSource: String
   name: String
+  updatedBy: String
+}
+
+input UpdateSiteSettingInput {
+  content: String!
   updatedBy: String
 }
 
