@@ -10,6 +10,7 @@ export const PREFIXES = {
   league: 'leg',
   location: 'loc',
   reppin: 'rpn',
+  siteSettings: 'sts',
   technique: 'tch',
   user: 'usr',
 };

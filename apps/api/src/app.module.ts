@@ -30,6 +30,7 @@ import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
 import { ReppinModule } from './modules/reppin/reppin.module';
 import { S3Module } from './modules/s3/s3.module';
+import { SiteSettingsModule } from './modules/site-settings/site-settings.module';
 import { TechniqueModule } from './modules/technique/technique.module';
 import { UserModule } from './modules/user/user.module';
 
@@ -64,6 +65,7 @@ import { UserModule } from './modules/user/user.module';
     ReppinModule,
     JudgeModule,
     S3Module,
+    SiteSettingsModule,
     TechniqueModule,
     UserModule,
     BattleRecordModule,
