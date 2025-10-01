@@ -29,7 +29,11 @@ const data = [
   { icon: LuSettings, label: 'Site Settings', href: '/admin/site-settings' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  onMobileMenuToggle?: () => void;
+}
+
+export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
@@ -67,6 +71,7 @@ export function Navbar() {
         onClick={() => {
           setActive(index);
           navigate(item.href);
+          onMobileMenuToggle?.();
         }}
         variant="filled"
       />

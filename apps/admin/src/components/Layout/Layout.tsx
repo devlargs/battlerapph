@@ -64,7 +64,7 @@ export function Layout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="md">
-        <Navbar />
+        <Navbar onMobileMenuToggle={toggle} />
       </AppShell.Navbar>
 
       <AppShell.Main>
