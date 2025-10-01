@@ -31,11 +31,13 @@ export class ContactService {
   }
 
   async list(filters: ContactFilterInput): Promise<ContactConnection> {
-    const query = { archived: false };
+    // Only filter by archived if explicitly provided
+    const customQuery =
+      filters?.archived !== undefined ? { archived: filters.archived } : {};
 
     return paginateWithFilters(this.contactModel, {
       ...filters,
-      customQuery: query,
+      customQuery,
     });
   }
 

@@ -38,4 +38,7 @@ export class ContactFilterInput {
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';
+
+  @Field(() => Boolean, { nullable: true })
+  archived?: boolean;
 }

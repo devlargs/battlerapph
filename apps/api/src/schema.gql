@@ -99,6 +99,7 @@ type ContactEdge {
 }
 
 input ContactFilterInput {
+  archived: Boolean
   limit: Int
   page: Int
   sortBy: String
