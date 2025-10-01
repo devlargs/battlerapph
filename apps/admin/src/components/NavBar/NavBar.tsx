@@ -8,7 +8,7 @@ import { LuMessageSquare, LuPhone, LuSettings } from 'react-icons/lu';
 import { MdLocationOn } from 'react-icons/md';
 import { PiUsersThreeFill } from 'react-icons/pi';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Box, NavLink } from '@mantine/core';
+import { Box, NavLink, Tooltip } from '@mantine/core';
 import { useGetUserRoleQuery } from '@/graphql/generated/types';
 import { useLoginStore } from '@/store/useLogin';
 import { useSettings } from '@/store/useSiteSettings';
@@ -59,7 +59,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
       return null;
     }
 
-    return (
+    const navLink = (
       <NavLink
         key={`${item.label}-${index}`}
         active={index === active}
@@ -75,6 +75,14 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
         }}
         variant="filled"
       />
+    );
+
+    return menuCollapsed ? (
+      <Tooltip label={item.label} position="right" key={`${item.label}-${index}`}>
+        {navLink}
+      </Tooltip>
+    ) : (
+      navLink
     );
   });
 
