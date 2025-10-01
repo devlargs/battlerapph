@@ -11,6 +11,7 @@ import { Feedbacks } from './pages/Feedbacks';
 import { Leagues } from './pages/Leagues';
 import { Locations } from './pages/Locations';
 import { Reppin } from './pages/Reppin';
+import { SiteSettings } from './pages/SiteSettings';
 import { Techniques } from './pages/Techniques';
 import { Users } from './pages/Users';
 import { Verses } from './pages/Verses';
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },
       { path: '/admin/users', element: <Users /> },
+      { path: '/admin/site-settings', element: <SiteSettings /> },
       { path: '/admin/dev-stats', element: <DevStats /> },
     ],
   },

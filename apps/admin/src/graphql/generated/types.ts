@@ -129,6 +129,7 @@ export type ContactEdge = {
 };
 
 export type ContactFilterInput = {
+  archived?: InputMaybe<Scalars['Boolean']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
@@ -674,6 +675,7 @@ export type Mutation = {
   updateLeague: League;
   updateLocation: Location;
   updateReppin: Reppin;
+  updateSiteSetting: SiteSettings;
   updateTechnique: Technique;
   updateUser: User;
 };
@@ -843,6 +845,11 @@ export type MutationUpdateReppinArgs = {
   input: UpdateReppinInput;
 };
 
+export type MutationUpdateSiteSettingArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateSiteSettingInput;
+};
+
 export type MutationUpdateTechniqueArgs = {
   id: Scalars['String']['input'];
   input: UpdateTechniqueInput;
@@ -915,6 +922,8 @@ export type Query = {
   regions: Array<Region>;
   reppin: Reppin;
   reppins: ReppinConnection;
+  siteSetting: SiteSettings;
+  siteSettings: Array<SiteSettings>;
   technique: Technique;
   techniques: TechniqueConnection;
   users: UserConnection;
@@ -1071,6 +1080,14 @@ export type QueryReppinsArgs = {
   filters?: InputMaybe<ReppinFilterInput>;
 };
 
+export type QuerySiteSettingArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QuerySiteSettingsArgs = {
+  filters?: InputMaybe<SiteSettingFilterInput>;
+};
+
 export type QueryTechniqueArgs = {
   _id: Scalars['String']['input'];
 };
@@ -1122,6 +1139,30 @@ export type ReppinFilterInput = {
   sortBy?: InputMaybe<Scalars['String']['input']>;
   sortOrder?: InputMaybe<Scalars['String']['input']>;
 };
+
+export type SiteSettingFilterInput = {
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+  type?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type SiteSettings = {
+  __typename?: 'SiteSettings';
+  _id: Scalars['String']['output'];
+  content: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  createdBy?: Maybe<User>;
+  type: SiteSettingsType;
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
+};
+
+export enum SiteSettingsType {
+  About = 'ABOUT',
+  CopyrightDisclaimer = 'COPYRIGHT_DISCLAIMER',
+  PrivacyPolicy = 'PRIVACY_POLICY',
+  TermsAndConditions = 'TERMS_AND_CONDITIONS',
+}
 
 export type StringFilterInput = {
   contains?: InputMaybe<Scalars['String']['input']>;
@@ -1281,6 +1322,11 @@ export type UpdateReppinInput = {
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateSiteSettingInput = {
+  content: Scalars['String']['input'];
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -1558,6 +1604,22 @@ export type UpdateReppinMutationVariables = Exact<{
 export type UpdateReppinMutation = {
   __typename?: 'Mutation';
   updateReppin: { __typename?: 'Reppin'; _id: string };
+};
+
+export type UpdateSiteSettingsMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateSiteSettingInput;
+}>;
+
+export type UpdateSiteSettingsMutation = {
+  __typename?: 'Mutation';
+  updateSiteSetting: {
+    __typename?: 'SiteSettings';
+    _id: string;
+    content: string;
+    type: SiteSettingsType;
+    updatedAt: any;
+  };
 };
 
 export type CreateTechniqueMutationVariables = Exact<{
@@ -2017,6 +2079,20 @@ export type GetReppinsQuery = {
       totalCount?: number | null;
     };
   };
+};
+
+export type GetAllSiteSettingsQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetAllSiteSettingsQuery = {
+  __typename?: 'Query';
+  siteSettings: Array<{
+    __typename?: 'SiteSettings';
+    _id: string;
+    content: string;
+    type: SiteSettingsType;
+    createdAt: any;
+    updatedAt: any;
+  }>;
 };
 
 export type GetTechniquesQueryVariables = Exact<{
@@ -2829,6 +2905,43 @@ export const useUpdateReppinMutation = <TError = unknown, TContext = unknown>(
 };
 
 useUpdateReppinMutation.getKey = () => ['updateReppin'];
+
+export const UpdateSiteSettingsDocument = `
+    mutation UpdateSiteSettings($id: String!, $input: UpdateSiteSettingInput!) {
+  updateSiteSetting(id: $id, input: $input) {
+    _id
+    content
+    type
+    updatedAt
+  }
+}
+    `;
+
+export const useUpdateSiteSettingsMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateSiteSettingsMutation,
+    TError,
+    UpdateSiteSettingsMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<
+    UpdateSiteSettingsMutation,
+    TError,
+    UpdateSiteSettingsMutationVariables,
+    TContext
+  >({
+    mutationKey: ['UpdateSiteSettings'],
+    mutationFn: (variables?: UpdateSiteSettingsMutationVariables) =>
+      fetchGraphQL<UpdateSiteSettingsMutation, UpdateSiteSettingsMutationVariables>(
+        UpdateSiteSettingsDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateSiteSettingsMutation.getKey = () => ['UpdateSiteSettings'];
 
 export const CreateTechniqueDocument = `
     mutation createTechnique($input: CreateTechniqueInput!) {
@@ -3655,6 +3768,37 @@ export const useGetReppinsQuery = <TData = GetReppinsQuery, TError = unknown>(
 
 useGetReppinsQuery.getKey = (variables?: GetReppinsQueryVariables) =>
   variables === undefined ? ['getReppins'] : ['getReppins', variables];
+
+export const GetAllSiteSettingsDocument = `
+    query GetAllSiteSettings {
+  siteSettings {
+    _id
+    content
+    type
+    createdAt
+    updatedAt
+  }
+}
+    `;
+
+export const useGetAllSiteSettingsQuery = <TData = GetAllSiteSettingsQuery, TError = unknown>(
+  variables?: GetAllSiteSettingsQueryVariables,
+  options?: Omit<UseQueryOptions<GetAllSiteSettingsQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetAllSiteSettingsQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetAllSiteSettingsQuery, TError, TData>({
+    queryKey: variables === undefined ? ['GetAllSiteSettings'] : ['GetAllSiteSettings', variables],
+    queryFn: fetchGraphQL<GetAllSiteSettingsQuery, GetAllSiteSettingsQueryVariables>(
+      GetAllSiteSettingsDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetAllSiteSettingsQuery.getKey = (variables?: GetAllSiteSettingsQueryVariables) =>
+  variables === undefined ? ['GetAllSiteSettings'] : ['GetAllSiteSettings', variables];
 
 export const GetTechniquesDocument = `
     query getTechniques($filters: TechniqueFilterInput) {

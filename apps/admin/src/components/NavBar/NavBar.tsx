@@ -4,14 +4,14 @@ import { BsMusicNoteBeamed } from 'react-icons/bs';
 import { FaFlag, FaMicrophoneAlt, FaTools } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { ImStatsBars } from 'react-icons/im';
-import { LuMessageSquare, LuPhone } from 'react-icons/lu';
+import { LuMessageSquare, LuPhone, LuSettings } from 'react-icons/lu';
 import { MdLocationOn } from 'react-icons/md';
 import { PiUsersThreeFill } from 'react-icons/pi';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Box, NavLink } from '@mantine/core';
 import { useGetUserRoleQuery } from '@/graphql/generated/types';
 import { useLoginStore } from '@/store/useLogin';
-import { useSiteSettings } from '@/store/useSiteSettings';
+import { useSettings } from '@/store/useSiteSettings';
 
 const data = [
   { icon: ImStatsBars, label: 'Dev Stats', href: '/admin/dev-stats' },
@@ -26,13 +26,14 @@ const data = [
   { icon: FaTools, label: 'Techniques', href: '/admin/techniques' },
   { icon: LuMessageSquare, label: 'Feedback', href: '/admin/feedbacks' },
   { icon: LuPhone, label: 'Contact', href: '/admin/contacts' },
+  { icon: LuSettings, label: 'Site Settings', href: '/admin/site-settings' },
 ];
 
 export function Navbar() {
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
-  const menuCollapsed = useSiteSettings((e) => e.menuCollapsed);
+  const menuCollapsed = useSettings((e) => e.menuCollapsed);
   const currentUser = useLoginStore((e) => e.currentUser);
   const { data: userRole } = useGetUserRoleQuery({ id: currentUser?.id ?? '' });
 

@@ -2,7 +2,7 @@ import { ReactElement } from 'react';
 import { render, RenderOptions } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { MantineProvider } from '@mantine/core';
-import { useSiteSettings } from '@/store/useSiteSettings';
+import { useSettings } from '@/store/useSiteSettings';
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -13,7 +13,7 @@ vi.mock('react-router-dom', async () => {
 });
 
 vi.mock('@/store/useSiteSettings', () => ({
-  useSiteSettings: vi.fn(),
+  useSettings: vi.fn(),
 }));
 
 vi.mock('react-icons/lu', () => ({
@@ -46,7 +46,7 @@ const mockSiteSettings = (state: Partial<SiteSettingsState> = {}) => {
     ...state,
   };
 
-  (useSiteSettings as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+  (useSettings as unknown as ReturnType<typeof vi.fn>).mockImplementation(
     (selector: (state: SiteSettingsState) => any) => selector(defaultState)
   );
 

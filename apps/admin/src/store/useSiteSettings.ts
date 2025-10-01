@@ -1,11 +1,11 @@
 import { create } from 'zustand';
 
-type UseSiteSettingsProps = {
+type UseSettingsProps = {
   menuCollapsed: boolean;
   setMenuCollapsed: (collapsed: boolean) => void;
 };
 
-export const useSiteSettings = create<UseSiteSettingsProps>((set) => ({
+export const useSettings = create<UseSettingsProps>((set) => ({
   menuCollapsed: false,
   setMenuCollapsed: (collapsed) => set({ menuCollapsed: collapsed }),
 }));
