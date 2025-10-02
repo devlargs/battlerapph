@@ -85,6 +85,7 @@ type Contact {
   createdBy: User
   emailAddress: String!
   firstName: String!
+  ipAddress: String
   lastName: String!
   updatedAt: DateTime!
 }
@@ -125,6 +126,7 @@ input CreateBattleInput {
 }
 
 input CreateContactInput {
+  captchaToken: String!
   concern: String!
   createdBy: String
   emailAddress: String!
@@ -173,6 +175,14 @@ input CreateEventInput {
   league: String!
   location: String!
   name: String!
+}
+
+input CreateFeedbackInput {
+  captchaToken: String!
+  content: String!
+  createdBy: String
+  page: FeedbackPage!
+  pageId: String!
 }
 
 input CreateJudgeInput {
@@ -426,6 +436,10 @@ enum FeedbackStatus {
   REJECTED
 }
 
+type FeedbackSuccessResponse {
+  success: Boolean!
+}
+
 input FilterInput {
   after: String
   before: String
@@ -584,6 +598,7 @@ type Mutation {
   createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
+  createFeedback(input: CreateFeedbackInput!): FeedbackSuccessResponse!
   createJudge(input: CreateJudgeInput!): Judge!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
