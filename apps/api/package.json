@@ -5,6 +5,11 @@
   "author": "Ralph Largo",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.18.1",
+    "npm": ">=10.0.0",
+    "yarn": ">=1.22.0"
+  },
   "scripts": {
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "node dist/main.js",
