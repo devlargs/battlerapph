@@ -1,6 +1,7 @@
 export const PREFIXES = {
   battle: 'btl',
   battleRecord: 'brc',
+  contact: 'ctc',
   creator: 'cre',
   emcee: 'emc',
   judge: 'jdg',
@@ -9,6 +10,7 @@ export const PREFIXES = {
   league: 'leg',
   location: 'loc',
   reppin: 'rpn',
+  siteSettings: 'sts',
   technique: 'tch',
   user: 'usr',
 };

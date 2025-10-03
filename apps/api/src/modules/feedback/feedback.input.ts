@@ -1,6 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsEnum, IsNotEmpty, IsOptional } from 'class-validator';
-import { StringFilterInput } from 'src/types';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { FeedbackPage, FeedbackStatus } from './feedback.model';
 
 @InputType()
@@ -18,6 +17,11 @@ export class CreateFeedbackInput {
   @IsNotEmpty({ message: 'Content is required' })
   @Field(() => String)
   content: string;
+
+  @IsNotEmpty({ message: 'Captcha token is required' })
+  @IsString({ message: 'Captcha token must be a string' })
+  @Field(() => String)
+  captchaToken: string;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -54,20 +58,11 @@ export class FeedbackFilterInput {
   @Field(() => Int, { nullable: true })
   limit?: number;
 
-  @Field(() => StringFilterInput, { nullable: true })
-  content?: StringFilterInput;
-
-  @Field(() => StringFilterInput, { nullable: true })
-  pageId?: StringFilterInput;
-
-  @Field(() => FeedbackPage, { nullable: true })
-  pageFilter?: FeedbackPage;
-
   @Field(() => FeedbackStatus, { nullable: true })
   status?: FeedbackStatus;
 
   @Field(() => String, { nullable: true })
-  sortBy?: 'page' | 'pageId' | 'createdAt' | 'content' | 'status';
+  sortBy?: 'page' | 'createdAt' | 'status';
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';

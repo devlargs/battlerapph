@@ -7,9 +7,9 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { FeedbackSuccessResponse } from 'src/modules/feedback';
 import { RestAuthGuard } from '../../modules/auth/rest-auth.guard';
 import { CreateFeedbackInput } from '../../modules/feedback/feedback.input';
-import { Feedback } from '../../modules/feedback/feedback.model';
 import { FeedbackService } from '../../modules/feedback/feedback.service';
 
 @Controller('api/feedback')
@@ -23,7 +23,7 @@ export class FeedbackController {
     @Headers() headers: Record<string, string>,
     @Ip() ipAddress: string,
     @Req() req: { user: { id: string } },
-  ): Promise<Feedback> {
+  ): Promise<FeedbackSuccessResponse> {
     const createdBy = req.user.id;
     const clientIp =
       ipAddress ||

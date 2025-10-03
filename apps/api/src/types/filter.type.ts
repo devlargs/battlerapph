@@ -24,8 +24,8 @@ export class FilterInput {
 
 @InputType()
 export class StringFilterInput {
-  @Field(() => String)
-  contains: string;
+  @Field(() => String, { nullable: true })
+  contains?: string;
 
   @Field(() => String, { nullable: true })
   notContains?: string;

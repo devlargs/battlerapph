@@ -5,12 +5,16 @@ export async function paginateWithFilters<T, F extends Record<string, any>>(
   model: Model<T>,
   filters: F,
 ) {
-  const query = filters ? buildStringFieldQuery(filters) : {};
+  const filterQuery = filters ? buildStringFieldQuery(filters) : {};
   const page = filters?.page || 1;
   const limit = filters?.limit || 10;
   const skip = (page - 1) * limit;
 
-  const sortField = filters?.sortBy || Object.keys(query)[0];
+  // Merge custom query if provided
+  const customQuery = (filters as any)?.customQuery || {};
+  const query = { ...filterQuery, ...customQuery };
+
+  const sortField = filters?.sortBy || Object.keys(filterQuery)[0];
   const sortDirection: 1 | -1 = filters?.sortOrder === 'desc' ? -1 : 1;
 
   const sort: Record<string, 1 | -1> = sortField

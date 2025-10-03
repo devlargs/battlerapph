@@ -41,6 +41,7 @@ type BattleEdge {
 }
 
 input BattleFilterInput {
+  league: String
   limit: Int
   name: StringFilterInput
   page: Int
@@ -76,6 +77,40 @@ type CollectionStats {
   imagesCount: ImageCount!
 }
 
+type Contact {
+  _id: String!
+  archived: Boolean!
+  concern: String!
+  createdAt: DateTime!
+  createdBy: User
+  emailAddress: String!
+  firstName: String!
+  ipAddress: String
+  lastName: String!
+  updatedAt: DateTime!
+}
+
+type ContactConnection {
+  edges: [ContactEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ContactEdge {
+  node: Contact!
+}
+
+input ContactFilterInput {
+  archived: Boolean
+  limit: Int
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type ContactSuccessResponse {
+  success: Boolean!
+}
+
 input CreateBattleInput {
   createdBy: String
   emcees: [String!]!
@@ -88,6 +123,15 @@ input CreateBattleInput {
   type: BattleType!
   winners: [String!]
   youtubeVideoUrls: [String!]!
+}
+
+input CreateContactInput {
+  captchaToken: String!
+  concern: String!
+  createdBy: String
+  emailAddress: String!
+  firstName: String!
+  lastName: String!
 }
 
 input CreateCreatorInput {
@@ -131,6 +175,14 @@ input CreateEventInput {
   league: String!
   location: String!
   name: String!
+}
+
+input CreateFeedbackInput {
+  captchaToken: String!
+  content: String!
+  createdBy: String
+  page: FeedbackPage!
+  pageId: String!
 }
 
 input CreateJudgeInput {
@@ -352,11 +404,8 @@ type FeedbackEdge {
 }
 
 input FeedbackFilterInput {
-  content: StringFilterInput
   limit: Int
   page: Int
-  pageFilter: FeedbackPage
-  pageId: StringFilterInput
   sortBy: String
   sortOrder: String
   status: FeedbackStatus
@@ -385,6 +434,10 @@ enum FeedbackStatus {
   APPROVED
   PENDING
   REJECTED
+}
+
+type FeedbackSuccessResponse {
+  success: Boolean!
 }
 
 input FilterInput {
@@ -539,10 +592,13 @@ input LoginUserInput {
 }
 
 type Mutation {
+  archiveContact(id: String!): Contact!
   createBattle(input: CreateBattleInput!): Battle!
+  createContact(input: CreateContactInput!): ContactSuccessResponse!
   createCreator(input: CreateCreatorInput!): Creator!
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
+  createFeedback(input: CreateFeedbackInput!): FeedbackSuccessResponse!
   createJudge(input: CreateJudgeInput!): Judge!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
@@ -550,6 +606,7 @@ type Mutation {
   createTechnique(input: CreateTechniqueInput!): Technique!
   createUser(input: CreateUserInput!): User!
   deleteBattle(id: String!): Boolean!
+  deleteContact(id: String!): Boolean!
   deleteCreator(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
@@ -574,6 +631,7 @@ type Mutation {
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
   updateReppin(id: String!, input: UpdateReppinInput!): Reppin!
+  updateSiteSetting(id: String!, input: UpdateSiteSettingInput!): SiteSettings!
   updateTechnique(id: String!, input: UpdateTechniqueInput!): Technique!
   updateUser(id: String!, input: UpdateUserInput!): User!
 }
@@ -598,6 +656,8 @@ type Query {
   battle(_id: String!): Battle!
   battles(filters: BattleFilterInput): BattleConnection!
   cities: [City!]!
+  contact(_id: String!): Contact!
+  contacts(filters: ContactFilterInput): ContactConnection!
   creator(_id: String!): Creator!
   creators(filters: FilterInput): CreatorConnection!
   devStats(collections: [String!]): DevStats!
@@ -635,6 +695,8 @@ type Query {
   regions: [Region!]!
   reppin(_id: String!): Reppin!
   reppins(filters: ReppinFilterInput): ReppinConnection!
+  siteSetting(_id: String!): SiteSettings!
+  siteSettings(filters: SiteSettingFilterInput): [SiteSettings!]!
   technique(_id: String!): Technique!
   techniques(filters: TechniqueFilterInput): TechniqueConnection!
   users(filters: FilterInput): UserConnection!
@@ -676,8 +738,31 @@ input ReppinFilterInput {
   sortOrder: String
 }
 
+input SiteSettingFilterInput {
+  sortBy: String
+  sortOrder: String
+  type: String
+}
+
+type SiteSettings {
+  _id: String!
+  content: String!
+  createdAt: DateTime!
+  createdBy: User
+  type: SiteSettingsType!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+enum SiteSettingsType {
+  ABOUT
+  COPYRIGHT_DISCLAIMER
+  PRIVACY_POLICY
+  TERMS_AND_CONDITIONS
+}
+
 input StringFilterInput {
-  contains: String!
+  contains: String
   endsWith: String
   equals: String
   notContains: String
@@ -756,7 +841,7 @@ input UpdateCreatorInput {
 }
 
 input UpdateEmceeInput {
-  accolades: [String!]! = []
+  accolades: [String!]
   alias: String
   facebook: String
   firstName: String
@@ -833,6 +918,11 @@ input UpdateReppinInput {
   updatedBy: String
 }
 
+input UpdateSiteSettingInput {
+  content: String!
+  updatedBy: String
+}
+
 input UpdateTechniqueInput {
   name: String
   updatedBy: String
@@ -844,7 +934,7 @@ input UpdateUserInput {
   image: String
   imageBlurHash: String
   lastName: String
-  role: String! = "user"
+  role: String
   updatedBy: String
   username: String
 }

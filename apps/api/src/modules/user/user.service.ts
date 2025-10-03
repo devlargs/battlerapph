@@ -240,11 +240,18 @@ export class UserService {
       }
     }
 
-    return this.userModel.findOneAndUpdate(
-      { _id },
-      { ...input },
-      { new: true },
+    // Filter out undefined values to prevent accidental overwrites
+    const updateData = Object.entries(input).reduce(
+      (acc, [key, value]) => {
+        if (value !== undefined) {
+          acc[key] = value;
+        }
+        return acc;
+      },
+      {} as Record<string, any>,
     );
+
+    return this.userModel.findOneAndUpdate({ _id }, updateData, { new: true });
   }
 
   async countDocuments(withImage?: boolean) {

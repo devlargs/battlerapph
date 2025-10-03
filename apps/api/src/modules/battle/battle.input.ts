@@ -1,4 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
+import { IsOptional, Matches } from 'class-validator';
 import { StringFilterInput } from 'src/types/filter.type';
 import { BattleType } from './battle.enum';
 
@@ -84,6 +85,11 @@ export class BattleFilterInput {
 
   @Field(() => StringFilterInput, { nullable: true })
   name?: StringFilterInput;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @Matches(/^leg_/, { message: 'League ID must start with "leg_"' })
+  league?: string;
 
   @Field(() => String, { nullable: true })
   verseSearch?: string; // Text search in verses

@@ -84,7 +84,7 @@ export class CreateEmceeInput {
 
 @InputType()
 export class UpdateEmceeInput {
-  @Field(() => [String], { defaultValue: [] })
+  @Field(() => [String], { nullable: true })
   accolades?: string[];
 
   @Field(() => String, { nullable: true })
