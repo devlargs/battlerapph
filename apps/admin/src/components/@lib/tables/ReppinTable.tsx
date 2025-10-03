@@ -113,7 +113,7 @@ export function ReppinTable() {
         />
       )}
 
-      {reppins.length ? (
+      {reppins.length && !isLoading && !isFetching ? (
         <PaginationControls total={totalPages} value={page} onChange={setPage} />
       ) : null}
     </>

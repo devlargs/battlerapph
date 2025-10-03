@@ -3,6 +3,7 @@ import { AuthGuard } from './components/AuthGuard/AuthGuard';
 import { Layout } from './components/Layout/Layout';
 import { Auth } from './pages/Auth';
 import { Battles } from './pages/Battles';
+import { Contacts } from './pages/Contacts';
 import { DevStats } from './pages/DevStats';
 import { Emcees } from './pages/Emcees';
 import { Events } from './pages/Events';
@@ -10,6 +11,7 @@ import { Feedbacks } from './pages/Feedbacks';
 import { Leagues } from './pages/Leagues';
 import { Locations } from './pages/Locations';
 import { Reppin } from './pages/Reppin';
+import { SiteSettings } from './pages/SiteSettings';
 import { Techniques } from './pages/Techniques';
 import { Users } from './pages/Users';
 import { Verses } from './pages/Verses';
@@ -30,10 +32,12 @@ export const router = createBrowserRouter([
       { path: '/admin/reppin', element: <Reppin /> },
       { path: '/admin/techniques', element: <Techniques /> },
       { path: '/admin/feedbacks', element: <Feedbacks /> },
+      { path: '/admin/contacts', element: <Contacts /> },
       { path: '/admin/verses', element: <Verses /> },
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },
       { path: '/admin/users', element: <Users /> },
+      { path: '/admin/site-settings', element: <SiteSettings /> },
       { path: '/admin/dev-stats', element: <DevStats /> },
     ],
   },

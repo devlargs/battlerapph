@@ -1,0 +1,37 @@
+query getContacts($filters: ContactFilterInput) {
+  contacts(filters: $filters) {
+    edges {
+      node {
+        _id
+        emailAddress
+        concern
+        archived
+        firstName
+        lastName
+        createdAt
+        updatedAt
+        ipAddress
+      }
+    }
+    pageInfo {
+      totalPages
+      currentPage
+      hasNextPage
+      hasPreviousPage
+      totalCount
+    }
+  }
+}
+
+query getContactById($id: String!) {
+  contact(_id: $id) {
+    _id
+    emailAddress
+    concern
+    archived
+    firstName
+    lastName
+    createdAt
+    updatedAt
+  }
+}

@@ -11,14 +11,14 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { UserDropdown } from '@/components/UserDropdown/UserDropdown';
-import { useSiteSettings } from '@/store/useSiteSettings';
+import { useSettings } from '@/store/useSiteSettings';
 import { Navbar } from '../NavBar/NavBar';
 
 export function Layout() {
   const [opened, { toggle }] = useDisclosure();
   const { setColorScheme, colorScheme } = useMantineColorScheme();
-  const menuCollapsed = useSiteSettings((state) => state.menuCollapsed);
-  const setMenuCollapsed = useSiteSettings((state) => state.setMenuCollapsed);
+  const menuCollapsed = useSettings((state) => state.menuCollapsed);
+  const setMenuCollapsed = useSettings((state) => state.setMenuCollapsed);
 
   return (
     <AppShell
@@ -64,7 +64,7 @@ export function Layout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="md">
-        <Navbar />
+        <Navbar onMobileMenuToggle={toggle} />
       </AppShell.Navbar>
 
       <AppShell.Main>

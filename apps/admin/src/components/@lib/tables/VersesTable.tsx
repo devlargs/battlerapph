@@ -250,7 +250,9 @@ export function VersesTable() {
         />
       )}
 
-      <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      {!isLoading && !isFetching && (
+        <PaginationControls total={totalPages} value={page} onChange={setPage} />
+      )}
     </>
   );
 }

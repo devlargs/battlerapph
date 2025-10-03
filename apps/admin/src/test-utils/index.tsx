@@ -1,8 +1,9 @@
 import { ReactElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, RenderOptions } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { MantineProvider } from '@mantine/core';
-import { useSiteSettings } from '@/store/useSiteSettings';
+import { useSettings } from '@/store/useSiteSettings';
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -13,7 +14,15 @@ vi.mock('react-router-dom', async () => {
 });
 
 vi.mock('@/store/useSiteSettings', () => ({
-  useSiteSettings: vi.fn(),
+  useSettings: vi.fn(),
+}));
+
+vi.mock('@/graphql/generated/types', () => ({
+  useGetUserRoleQuery: () => ({
+    data: { getUserRole: { role: 'ADMIN' } },
+    isLoading: false,
+    error: null,
+  }),
 }));
 
 vi.mock('react-icons/lu', () => ({
@@ -21,12 +30,25 @@ vi.mock('react-icons/lu', () => ({
   LuSun: () => <div data-testid="sun-icon">Sun</div>,
   LuPanelLeftClose: () => <div data-testid="panel-left-close">Panel Left Close</div>,
   LuPanelLeftOpen: () => <div data-testid="panel-left-open">Panel Left Open</div>,
+  LuMessageSquare: () => <div data-testid="message-square-icon">Message Square</div>,
+  LuPhone: () => <div data-testid="phone-icon">Phone</div>,
+  LuSettings: () => <div data-testid="settings-icon">Settings</div>,
 }));
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: false,
+    },
+  },
+});
 
 const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
     <BrowserRouter>
-      <MantineProvider>{children}</MantineProvider>
+      <QueryClientProvider client={queryClient}>
+        <MantineProvider>{children}</MantineProvider>
+      </QueryClientProvider>
     </BrowserRouter>
   );
 };
@@ -46,7 +68,7 @@ const mockSiteSettings = (state: Partial<SiteSettingsState> = {}) => {
     ...state,
   };
 
-  (useSiteSettings as unknown as ReturnType<typeof vi.fn>).mockImplementation(
+  (useSettings as unknown as ReturnType<typeof vi.fn>).mockImplementation(
     (selector: (state: SiteSettingsState) => any) => selector(defaultState)
   );
 

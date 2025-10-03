@@ -156,7 +156,7 @@ export function LeaguesTable() {
         />
       )}
 
-      {leagues.length ? (
+      {leagues.length && !isLoading && !isFetching ? (
         <PaginationControls total={totalPages} value={page} onChange={setPage} />
       ) : null}
     </>

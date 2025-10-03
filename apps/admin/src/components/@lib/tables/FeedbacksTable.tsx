@@ -219,7 +219,7 @@ export function FeedbacksTable() {
         />
       )}
 
-      {feedbacks.length ? (
+      {feedbacks.length && !isLoading && !isFetching ? (
         <PaginationControls total={totalPages} value={page} onChange={setPage} />
       ) : null}
 
