@@ -945,4 +945,121 @@ describe('BattleService', () => {
       expect(result).toBe(false);
     });
   });
+
+  describe('getRecentBattlesWithVerses', () => {
+    const mockBattlesWithVerses = [
+      {
+        ...MOCK_BATTLE,
+        verse: 'Sample verse text',
+        status: VerseStatus.GENERATED,
+        createdAt: new Date('2023-01-01'),
+      },
+      {
+        ...MOCK_BATTLE_2,
+        verse: 'Another verse text',
+        status: VerseStatus.GENERATED,
+        createdAt: new Date('2023-01-02'),
+      },
+    ];
+
+    beforeEach(() => {
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        sort: jest.fn().mockReturnValue({
+          limit: jest.fn().mockReturnValue({
+            exec: jest.fn().mockResolvedValue(mockBattlesWithVerses),
+          }),
+        }),
+      });
+    });
+
+    it('should return recent battles with verses using default limit of 3', async () => {
+      const result = await service.getRecentBattlesWithVerses();
+
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        verse: { $exists: true, $ne: null },
+        status: { $ne: VerseStatus.EMPTY },
+      });
+      expect(result).toEqual(mockBattlesWithVerses);
+    });
+
+    it('should return recent battles with verses using custom limit', async () => {
+      const customLimit = 5;
+      const result = await service.getRecentBattlesWithVerses(
+        undefined,
+        customLimit,
+      );
+
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        verse: { $exists: true, $ne: null },
+        status: { $ne: VerseStatus.EMPTY },
+      });
+      expect(result).toEqual(mockBattlesWithVerses);
+    });
+
+    it('should filter battles by league when leagueId is provided', async () => {
+      const mockEvents = [
+        { _id: MOCK_IDS.EVENT_ID_1 },
+        { _id: MOCK_IDS.EVENT_ID_2 },
+      ];
+
+      // Mock event model find
+      const mockEventModel = {
+        find: jest.fn().mockReturnValue({
+          select: jest.fn().mockReturnValue({
+            exec: jest.fn().mockResolvedValue(mockEvents),
+          }),
+        }),
+      };
+
+      // Replace the eventModel in the service
+      (service as any).eventModel = mockEventModel;
+
+      const result = await service.getRecentBattlesWithVerses(
+        MOCK_IDS.LEAGUE_ID,
+        5,
+      );
+
+      expect(mockEventModel.find).toHaveBeenCalledWith({
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        verse: { $exists: true, $ne: null },
+        status: { $ne: VerseStatus.EMPTY },
+        event: { $in: [MOCK_IDS.EVENT_ID_1, MOCK_IDS.EVENT_ID_2] },
+      });
+      expect(result).toEqual(mockBattlesWithVerses);
+    });
+
+    it('should return empty array when no events found for league', async () => {
+      const mockEventModel = {
+        find: jest.fn().mockReturnValue({
+          select: jest.fn().mockReturnValue({
+            exec: jest.fn().mockResolvedValue([]),
+          }),
+        }),
+      };
+
+      (service as any).eventModel = mockEventModel;
+
+      const result = await service.getRecentBattlesWithVerses(
+        MOCK_IDS.LEAGUE_ID,
+      );
+
+      expect(mockEventModel.find).toHaveBeenCalledWith({
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+      expect(MOCK_BATTLE_MODEL.find).not.toHaveBeenCalled();
+      expect(result).toEqual([]);
+    });
+
+    it('should handle null limit parameter correctly', async () => {
+      const result = await service.getRecentBattlesWithVerses(undefined, null);
+
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        verse: { $exists: true, $ne: null },
+        status: { $ne: VerseStatus.EMPTY },
+      });
+      expect(result).toEqual(mockBattlesWithVerses);
+    });
+  });
 });

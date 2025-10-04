@@ -340,6 +340,79 @@ describe('BattleResolver', () => {
     });
   });
 
+  describe('recentBattlesWithVerses', () => {
+    it('should return recent battles with verses using default parameters', async () => {
+      const mockBattles = [MOCK_BATTLE, MOCK_BATTLE_2];
+      MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses.mockResolvedValue(
+        mockBattles,
+      );
+
+      const result = await resolver.recentBattlesWithVerses();
+
+      expect(
+        MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses,
+      ).toHaveBeenCalledWith(undefined, undefined);
+      expect(result).toEqual(mockBattles);
+    });
+
+    it('should return recent battles with verses using league filter', async () => {
+      const mockBattles = [MOCK_BATTLE];
+      const input = { league: MOCK_IDS.LEAGUE_ID };
+      MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses.mockResolvedValue(
+        mockBattles,
+      );
+
+      const result = await resolver.recentBattlesWithVerses(input);
+
+      expect(
+        MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses,
+      ).toHaveBeenCalledWith(MOCK_IDS.LEAGUE_ID, undefined);
+      expect(result).toEqual(mockBattles);
+    });
+
+    it('should return recent battles with verses using custom limit', async () => {
+      const mockBattles = [MOCK_BATTLE, MOCK_BATTLE_2];
+      const input = { limit: 5 };
+      MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses.mockResolvedValue(
+        mockBattles,
+      );
+
+      const result = await resolver.recentBattlesWithVerses(input);
+
+      expect(
+        MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses,
+      ).toHaveBeenCalledWith(undefined, 5);
+      expect(result).toEqual(mockBattles);
+    });
+
+    it('should return recent battles with verses using both league filter and custom limit', async () => {
+      const mockBattles = [MOCK_BATTLE];
+      const input = { league: MOCK_IDS.LEAGUE_ID, limit: 10 };
+      MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses.mockResolvedValue(
+        mockBattles,
+      );
+
+      const result = await resolver.recentBattlesWithVerses(input);
+
+      expect(
+        MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses,
+      ).toHaveBeenCalledWith(MOCK_IDS.LEAGUE_ID, 10);
+      expect(result).toEqual(mockBattles);
+    });
+
+    it('should return empty array when no battles found', async () => {
+      const input = { league: 'leg_nonexistent' };
+      MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses.mockResolvedValue([]);
+
+      const result = await resolver.recentBattlesWithVerses(input);
+
+      expect(
+        MOCK_BATTLE_SERVICE.getRecentBattlesWithVerses,
+      ).toHaveBeenCalledWith('leg_nonexistent', undefined);
+      expect(result).toEqual([]);
+    });
+  });
+
   describe('Field Resolvers', () => {
     describe('createdBy', () => {
       it('should populate and return createdBy user', async () => {

@@ -692,7 +692,7 @@ type Query {
   locationBySlug(slug: String!): Location!
   locations(filters: LocationFilterInput): LocationConnection!
   provinces: [Province!]!
-  recentBattlesWithVerses: [Battle!]!
+  recentBattlesWithVerses(input: RecentBattlesWithVersesInput): [Battle!]!
   regions: [Region!]!
   reppin(_id: String!): Reppin!
   reppins(filters: ReppinFilterInput): ReppinConnection!
@@ -701,6 +701,11 @@ type Query {
   technique(_id: String!): Technique!
   techniques(filters: TechniqueFilterInput): TechniqueConnection!
   users(filters: FilterInput): UserConnection!
+}
+
+input RecentBattlesWithVersesInput {
+  league: String
+  limit: Int
 }
 
 type Region {

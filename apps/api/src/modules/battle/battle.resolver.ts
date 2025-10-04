@@ -24,6 +24,7 @@ import { VerseStatus } from './battle.enum';
 import {
   BattleFilterInput,
   CreateBattleInput,
+  RecentBattlesWithVersesInput,
   UpdateBattleInput,
   UpdateBattleJudgesInput,
 } from './battle.input';
@@ -222,7 +223,12 @@ export class BattleResolver {
   }
 
   @Query(() => [Battle])
-  async recentBattlesWithVerses(): Promise<Battle[]> {
-    return this.battleService.getRecentBattlesWithVerses();
+  async recentBattlesWithVerses(
+    @Args('input', { nullable: true }) input?: RecentBattlesWithVersesInput,
+  ): Promise<Battle[]> {
+    return this.battleService.getRecentBattlesWithVerses(
+      input?.league,
+      input?.limit,
+    );
   }
 }

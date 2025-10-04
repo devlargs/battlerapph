@@ -51,7 +51,7 @@ export class LocationService {
       {
         ...input,
         ...(uploadResult ? uploadResult : {}),
-        region: REGIONS[regionId].label,
+        region: REGIONS[regionId]?.label || '',
       },
       'name',
       async () => {
