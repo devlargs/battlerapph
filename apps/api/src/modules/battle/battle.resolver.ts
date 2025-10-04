@@ -220,4 +220,9 @@ export class BattleResolver {
   ) {
     return this.battleService.getBattlesByEvent(eventId);
   }
+
+  @Query(() => [Battle])
+  async recentBattlesWithVerses(): Promise<Battle[]> {
+    return this.battleService.getRecentBattlesWithVerses();
+  }
 }

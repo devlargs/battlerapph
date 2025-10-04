@@ -1051,4 +1051,15 @@ export class BattleService implements IBattleServiceHelpers {
     const updated = await this.updateVerse(id, verse, updatedBy);
     return updated;
   }
+
+  async getRecentBattlesWithVerses(): Promise<Battle[]> {
+    return this.battleModel
+      .find({
+        verse: { $exists: true, $ne: null, $ne: '' },
+        status: { $ne: VerseStatus.EMPTY },
+      })
+      .sort({ createdAt: -1 })
+      .limit(3)
+      .exec();
+  }
 }
