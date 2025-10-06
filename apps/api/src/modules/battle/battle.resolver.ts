@@ -12,7 +12,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PREFIXES } from 'src/constants/prefixes';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -44,6 +46,7 @@ export class BattleResolver {
     private battleService: BattleService,
     private judgeService: JudgeService,
     @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
+    private readonly configService: ConfigService,
   ) {}
 
   @Query(() => Battle)
@@ -230,5 +233,10 @@ export class BattleResolver {
       input?.league,
       input?.limit,
     );
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() battle: BattleDocument) {
+    return createImageResolver(this.configService).call(this, battle);
   }
 }

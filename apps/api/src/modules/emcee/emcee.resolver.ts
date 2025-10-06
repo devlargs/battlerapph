@@ -12,7 +12,9 @@ import { Schema as MongooseSchema } from 'mongoose';
 
 import { ValidationError } from '@nestjs/apollo';
 import { UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PREFIXES } from 'src/constants/prefixes';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -38,6 +40,7 @@ export class EmceeResolver {
   constructor(
     private readonly emceeService: EmceeService,
     private readonly battleRecordService: BattleRecordService,
+    private readonly configService: ConfigService,
   ) {}
 
   @Query(() => Emcee)
@@ -135,5 +138,10 @@ export class EmceeResolver {
   async winRate(@Parent() emcee: EmceeDocument) {
     const stats = await this.battleRecordService.emceeStats(emcee._id);
     return stats.overall.winRate;
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() emcee: EmceeDocument) {
+    return createImageResolver(this.configService).call(this, emcee);
   }
 }

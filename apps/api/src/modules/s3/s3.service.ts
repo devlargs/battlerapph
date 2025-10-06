@@ -130,7 +130,7 @@ export class S3Service {
       );
 
       return {
-        image: `https://${this.bucketName}.s3.amazonaws.com/${key}`,
+        image: key, // Return only the key, not the full URL
         imageBlurHash: imageData.blurDataURL,
       };
     } catch (error) {

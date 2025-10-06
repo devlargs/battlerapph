@@ -11,6 +11,8 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -31,7 +33,10 @@ export class ReppinConnection extends ConnectionType(ReppinEdge) {}
 
 @Resolver(() => Reppin)
 export class ReppinResolver {
-  constructor(private readonly reppinService: ReppinService) {}
+  constructor(
+    private readonly reppinService: ReppinService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Query(() => Reppin)
   reppin(
@@ -90,5 +95,10 @@ export class ReppinResolver {
   async updatedBy(@Parent() reppin: ReppinDocument) {
     await reppin.populate({ path: 'updatedBy', model: User.name });
     return reppin.updatedBy ?? null;
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() reppin: ReppinDocument) {
+    return createImageResolver(this.configService).call(this, reppin);
   }
 }

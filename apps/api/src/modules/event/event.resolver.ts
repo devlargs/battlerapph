@@ -1,4 +1,5 @@
 import { UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   Args,
   Context,
@@ -10,6 +11,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -32,7 +34,10 @@ export class EventConnection extends ConnectionType(EventEdge) {}
 
 @Resolver(() => Event)
 export class EventResolver {
-  constructor(private eventService: EventService) {}
+  constructor(
+    private eventService: EventService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Query(() => Event)
   event(
@@ -124,5 +129,10 @@ export class EventResolver {
     @Args('filters', { nullable: true }) filters?: EventFilterInput,
   ) {
     return this.eventService.getEventByLeague(leagueId, filters);
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() event: EventDocument) {
+    return createImageResolver(this.configService).call(this, event);
   }
 }
