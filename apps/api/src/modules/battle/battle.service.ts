@@ -214,6 +214,7 @@ export class BattleService implements IBattleServiceHelpers {
         thumbnail,
         'battle',
         input.name,
+        true,
       );
 
       const battle = new this.battleModel({
