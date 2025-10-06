@@ -14,6 +14,7 @@ import {
 } from '@/graphql/generated/types';
 import { FeedbackSortBy, useFeedback } from '@/store/useFeedback';
 import { formatDate } from '@/utils/global';
+import { queryClient } from '@/utils/queryClient';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
@@ -100,6 +101,13 @@ export function FeedbacksTable() {
           await updateStatusMutation({
             id,
             status: FeedbackStatus.Rejected,
+          });
+          await queryClient.invalidateQueries({
+            predicate: (query) => {
+              const baseKey = useGetFeedbacksQuery.getKey();
+              return query.queryKey[0] === baseKey[0];
+            },
+            type: 'all',
           });
           showSuccessToast('Feedback rejected successfully');
         } catch (error) {
