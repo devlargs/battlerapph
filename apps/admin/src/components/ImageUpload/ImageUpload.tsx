@@ -37,21 +37,17 @@ export function ImageUpload({
     }
   };
 
-  const hasPreview = files.length > 0 || existingImage;
-
   return (
     <>
-      {!hasPreview && (
-        <Dropzone
-          accept={IMAGE_MIME_TYPE}
-          onDrop={handleFilesChange}
-          maxFiles={1}
-          mt="md"
-          disabled={disabled}
-        >
-          <Text ta="center">{label}</Text>
-        </Dropzone>
-      )}
+      <Dropzone
+        accept={IMAGE_MIME_TYPE}
+        onDrop={handleFilesChange}
+        maxFiles={1}
+        mt="md"
+        disabled={disabled}
+      >
+        <Text ta="center">{label}</Text>
+      </Dropzone>
 
       <ImagePreview
         files={files}
