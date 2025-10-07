@@ -11,12 +11,14 @@ import {
   MOCK_IDS,
   MOCK_LEAGUE_SERVICE,
   MOCK_LOCATION_SERVICE,
+  MOCK_ROLE_SERVICE,
   MOCK_S3_SERVICE,
   MOCK_UPDATE_EVENT_INPUT,
 } from '../../../mocks';
 import { MOCK_NAMES } from '../../../mocks/constants.mock';
 import { ForbiddenError, ResourceNotFoundError } from '../../../types/errors';
 import * as createUniqueDocumentUtil from '../../../utils/createUniqueDocument';
+import { RoleService } from '../../common/role/role.service';
 import { LocationService } from '../../location/location.service';
 import { S3Service } from '../../s3/s3.service';
 import { Event } from '../event.model';
@@ -53,6 +55,10 @@ describe('EventService', () => {
         {
           provide: 'BattleServiceHelpers',
           useValue: mockBattleService,
+        },
+        {
+          provide: RoleService,
+          useValue: MOCK_ROLE_SERVICE,
         },
       ],
     }).compile();
@@ -188,6 +194,7 @@ describe('EventService', () => {
         session: mockSession,
         exec: mockExec,
       } as any);
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(true);
       mockBattleService.eventHasBattle.mockResolvedValue(false);
       MOCK_EVENT_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
       MOCK_S3_SERVICE.deleteFile.mockResolvedValue(undefined);
@@ -217,6 +224,7 @@ describe('EventService', () => {
         session: mockSession,
         exec: mockExec,
       } as any);
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(false);
       await expect(service.delete(MOCK_IDS.EVENT_ID, 'user')).rejects.toThrow(
         ForbiddenError,
       );
@@ -249,6 +257,7 @@ describe('EventService', () => {
         session: mockSession,
         exec: mockExec,
       } as any);
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(true);
       mockBattleService.eventHasBattle.mockResolvedValue(true);
 
       await expect(
