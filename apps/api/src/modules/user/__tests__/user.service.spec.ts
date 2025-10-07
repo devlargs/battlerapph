@@ -85,6 +85,8 @@ describe('UserService', () => {
       expect(MOCK_USER_MODEL).toHaveBeenCalledWith({
         ...MOCK_CREATE_USER_INPUT,
         password: 'hashedPassword',
+        signedInVia: 'DEFAULT',
+        createdBy: null,
       });
       expect(mockSave).toHaveBeenCalled();
       expect(result).toEqual(MOCK_USER);
@@ -213,10 +215,11 @@ describe('UserService', () => {
         select: () => ({ exec: async () => MOCK_USER }),
       }));
       MOCK_USER_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(true);
 
       const result = await service.delete(
         targetId as any,
-        'superadmin',
+        'test@example.com',
         userId,
       );
 
@@ -238,9 +241,10 @@ describe('UserService', () => {
     it('should throw ForbiddenError when non-superadmin tries to delete user', async () => {
       const userId = 'user_123';
       const targetId = 'user_456';
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(false);
 
       await expect(
-        service.delete(targetId as any, 'user', userId),
+        service.delete(targetId as any, 'test@example.com', userId),
       ).rejects.toThrow(
         new ForbiddenError('You do not have permission to delete this user'),
       );
@@ -257,11 +261,12 @@ describe('UserService', () => {
         select: () => ({ exec: async () => userWithImage }),
       }));
       MOCK_USER_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(true);
       mockS3Service.deleteFile.mockResolvedValue(undefined);
 
       const result = await service.delete(
         targetId as any,
-        'superadmin',
+        'test@example.com',
         userId,
       );
 
@@ -282,10 +287,11 @@ describe('UserService', () => {
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => userWithImage }),
       }));
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(true);
       mockS3Service.deleteFile.mockRejectedValue(new Error('S3 error'));
 
       await expect(
-        service.delete(targetId as any, 'superadmin', userId),
+        service.delete(targetId as any, 'test@example.com', userId),
       ).rejects.toThrow('Failed to delete image from S3: S3 error');
     });
   });
@@ -297,6 +303,7 @@ describe('UserService', () => {
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => MOCK_USER }),
       }));
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null); // No existing user with same username
       MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue({
         ...MOCK_USER,
         ...MOCK_UPDATE_USER_INPUT,
@@ -340,6 +347,7 @@ describe('UserService', () => {
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => userWithImage }),
       }));
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null); // No existing user with same username
       MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue({
         ...userWithImage,
         ...updateWithNewImage,

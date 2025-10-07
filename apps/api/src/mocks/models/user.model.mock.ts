@@ -28,6 +28,7 @@ MOCK_USER_MODEL.findOne = jest.fn();
 MOCK_USER_MODEL.findById = jest.fn();
 MOCK_USER_MODEL.deleteOne = jest.fn();
 MOCK_USER_MODEL.findOneAndUpdate = jest.fn();
+MOCK_USER_MODEL.updateOne = jest.fn();
 MOCK_USER_MODEL.countDocuments = jest.fn();
 
 MOCK_USER_MODEL.findById.mockImplementation(() => ({
@@ -40,4 +41,8 @@ MOCK_USER_MODEL.findOne.mockImplementation(() => ({
 
 MOCK_USER_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
 MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue(MOCK_USER);
+MOCK_USER_MODEL.updateOne.mockResolvedValue({
+  acknowledged: true,
+  modifiedCount: 1,
+});
 MOCK_USER_MODEL.countDocuments.mockResolvedValue(10);
