@@ -95,6 +95,22 @@ describe('LocationService', () => {
     service = module.get<LocationService>(LocationService);
 
     jest.clearAllMocks();
+
+    // Configure RoleService mock
+    MOCK_ROLE_SERVICE.isSuperAdmin.mockImplementation(
+      (email: string) =>
+        email === 'superadmin' || email === 'admin@example.com',
+    );
+    MOCK_ROLE_SERVICE.isAdmin.mockImplementation(
+      (email: string) => email === 'admin@example.com',
+    );
+    MOCK_ROLE_SERVICE.hasRole.mockImplementation(
+      (email: string, role: string) => {
+        if (email === 'superadmin') return true;
+        if (email === 'admin@example.com' && role === 'admin') return true;
+        return false;
+      },
+    );
   });
 
   describe('create', () => {
