@@ -13,6 +13,7 @@ import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { validateNotAllowed } from '@/utils/validateNotAllowed';
 import { validateUrl } from '@/utils/validateUrl';
 import { ProvinceSelect } from '../select/ProvinceSelect/ProvinceSelect';
 
@@ -176,6 +177,9 @@ export function LocationFormDrawer() {
 
           <form.Field
             name="phone"
+            validators={{
+              onChange: ({ value }) => validateNotAllowed(value),
+            }}
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
@@ -187,12 +191,16 @@ export function LocationFormDrawer() {
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
 
           <form.Field
             name="email"
+            validators={{
+              onChange: ({ value }) => validateNotAllowed(value),
+            }}
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
@@ -204,6 +212,7 @@ export function LocationFormDrawer() {
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
