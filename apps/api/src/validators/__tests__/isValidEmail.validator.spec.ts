@@ -70,6 +70,9 @@ describe('IsValidEmail Validator', () => {
         testObj.email = email;
 
         const errors = await validate(testObj);
+        if (errors.length === 0) {
+          console.log(`Email "${email}" should have failed but didn't`);
+        }
         expect(errors).toHaveLength(1);
         expect(errors[0].property).toBe('email');
       }
@@ -116,7 +119,7 @@ describe('IsValidEmail Validator', () => {
 
     it('should fail for emails exceeding max length', async () => {
       const testObj = new TestClassWithOptions();
-      testObj.email = 'verylongemailaddressthatexceedslimit@example.com'; // 52 characters
+      testObj.email = 'verylongemailaddressthatexceedslimitabc@example.com'; // 52 characters - exceeds 50 limit
 
       const errors = await validate(testObj);
       expect(errors).toHaveLength(1);
@@ -127,7 +130,7 @@ describe('IsValidEmail Validator', () => {
 
     it('should fail for emails below min length', async () => {
       const testObj = new TestClassWithOptions();
-      testObj.email = 'a@b.c'; // 5 characters, but might be too short
+      testObj.email = 'a@b.'; // 4 characters - below 5 character minimum
 
       const errors = await validate(testObj);
       expect(errors).toHaveLength(1);
@@ -222,12 +225,13 @@ describe('IsValidEmail Validator', () => {
   });
 
   describe('Edge cases', () => {
-    it('should handle undefined and null values', async () => {
+    it('should fail for undefined and null values when not optional', async () => {
       const testObj = new TestClass();
       testObj.email = undefined as any;
 
       const errors = await validate(testObj);
-      expect(errors).toHaveLength(0);
+      expect(errors).toHaveLength(1);
+      expect(errors[0].property).toBe('email');
     });
 
     it('should handle special characters in email', async () => {

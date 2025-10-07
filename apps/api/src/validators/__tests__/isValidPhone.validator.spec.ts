@@ -127,12 +127,13 @@ describe('IsValidPhone Validator', () => {
   });
 
   describe('Edge cases', () => {
-    it('should handle undefined and null values', async () => {
+    it('should fail for undefined and null values when not optional', async () => {
       const testObj = new TestClass();
       testObj.phone = undefined as any;
 
       const errors = await validate(testObj);
-      expect(errors).toHaveLength(0);
+      expect(errors).toHaveLength(1);
+      expect(errors[0].property).toBe('phone');
     });
 
     it('should handle special characters in phone', async () => {

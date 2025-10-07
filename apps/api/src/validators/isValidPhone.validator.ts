@@ -15,7 +15,7 @@ export interface PhoneValidationOptions {
 @ValidatorConstraint({ name: 'isValidPhone', async: false })
 export class IsValidPhoneConstraint implements ValidatorConstraintInterface {
   validate(value: string, args: ValidationArguments) {
-    if (value === undefined || value === null) return true; // Let @IsOptional handle undefined/null
+    if (value === undefined || value === null) return false; // Fail for undefined/null unless @IsOptional is used
     if (value === '') return false; // Empty strings should fail validation
 
     const options = (args.constraints[0] as PhoneValidationOptions) || {};
@@ -30,11 +30,19 @@ export class IsValidPhoneConstraint implements ValidatorConstraintInterface {
       return false;
     }
 
-    // Check length constraints
+    // Check length constraints first if provided
     if (options.minLength && value.length < options.minLength) {
       return false;
     }
     if (options.maxLength && value.length > options.maxLength) {
+      return false;
+    }
+
+    // Extract only digits to check minimum digit count
+    const digitsOnly = value.replace(/[^0-9]/g, '');
+
+    // Check if phone has at least 10 digits (reasonable minimum for valid phone numbers)
+    if (digitsOnly.length < 10) {
       return false;
     }
 
@@ -63,11 +71,15 @@ export class IsValidPhoneConstraint implements ValidatorConstraintInterface {
     const options = (args.constraints[0] as PhoneValidationOptions) || {};
     const value = (args.object as any)[args.property];
 
+    if (value === undefined || value === null) {
+      return 'Phone number is required';
+    }
+
     if (value === '') {
       return 'Phone number is required';
     }
 
-    if (value.toLowerCase() === 'n/a') {
+    if (value && value.toLowerCase() === 'n/a') {
       return 'Phone number is valid';
     }
 
@@ -75,12 +87,19 @@ export class IsValidPhoneConstraint implements ValidatorConstraintInterface {
       return 'Please provide a valid phone number or N/A';
     }
 
+    // Check length constraints first if provided
     if (options.minLength && value.length < options.minLength) {
       return `Phone number must be at least ${options.minLength} characters long`;
     }
 
     if (options.maxLength && value.length > options.maxLength) {
       return `Phone number must be no more than ${options.maxLength} characters long`;
+    }
+
+    // Check minimum digit count
+    const digitsOnly = value.replace(/[^0-9]/g, '');
+    if (digitsOnly.length < 10) {
+      return 'Phone number must contain at least 10 digits';
     }
 
     if (options.allowedCountries && options.allowedCountries.length > 0) {
