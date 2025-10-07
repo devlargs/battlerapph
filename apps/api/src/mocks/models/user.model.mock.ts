@@ -18,6 +18,7 @@ export const MOCK_USER = {
   updatedAt: new Date() as any,
   createdBy: null,
   updatedBy: null,
+  toObject: jest.fn().mockReturnThis(),
 };
 
 export const MOCK_USER_MODEL = jest.fn().mockImplementation(() => ({

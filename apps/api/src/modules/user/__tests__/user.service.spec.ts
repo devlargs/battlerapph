@@ -146,6 +146,10 @@ describe('UserService', () => {
       const userWithImage = {
         ...MOCK_USER,
         image: 'development/user/profile-image-3231--w=96--h=96.jpg',
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          image: 'development/user/profile-image-3231--w=96--h=96.jpg',
+        }),
       };
       const mockExec = jest.fn().mockResolvedValue(userWithImage);
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
@@ -285,6 +289,10 @@ describe('UserService', () => {
       const userWithImage = {
         ...MOCK_USER,
         image: MOCK_IMAGE_URL,
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          image: MOCK_IMAGE_URL,
+        }),
       };
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => userWithImage }),
@@ -312,6 +320,10 @@ describe('UserService', () => {
       const userWithImage = {
         ...MOCK_USER,
         image: MOCK_IMAGE_URL,
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          image: MOCK_IMAGE_URL,
+        }),
       };
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: async () => userWithImage }),
@@ -368,6 +380,10 @@ describe('UserService', () => {
       const userWithImage = {
         ...MOCK_USER,
         image: MOCK_OLD_IMAGE_URL,
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          image: MOCK_OLD_IMAGE_URL,
+        }),
       };
       const updateWithNewImage = {
         ...MOCK_UPDATE_USER_INPUT,
@@ -427,10 +443,11 @@ describe('UserService', () => {
     });
 
     it('should handle username collision and retry with different username', async () => {
-      // Mock first attempt finds existing user, second attempt succeeds
+      // Mock email check first (no existing user with email)
       MOCK_USER_MODEL.findOne
-        .mockResolvedValueOnce(MOCK_USER) // First collision
-        .mockResolvedValueOnce(null); // Second attempt succeeds
+        .mockResolvedValueOnce(null) // Email check - no existing user
+        .mockResolvedValueOnce(MOCK_USER) // First username collision
+        .mockResolvedValueOnce(null); // Second username attempt succeeds
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
@@ -440,13 +457,15 @@ describe('UserService', () => {
         username: undefined,
       });
 
-      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(2);
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(3);
       expect(result).toBeDefined();
     });
 
     it('should use timestamp-based fallback when all attempts fail', async () => {
-      // Mock all attempts find existing users
-      MOCK_USER_MODEL.findOne.mockResolvedValue(MOCK_USER);
+      // Mock email check first (no existing user with email)
+      MOCK_USER_MODEL.findOne
+        .mockResolvedValueOnce(null) // Email check - no existing user
+        .mockResolvedValue(MOCK_USER); // All username attempts find existing users
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
@@ -456,14 +475,16 @@ describe('UserService', () => {
         username: undefined,
       });
 
-      // Should have tried multiple times
-      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(10); // 10 attempts for normal generation
+      // Should have tried multiple times (1 email check + 10 username attempts + 5 fallback attempts)
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(16);
       expect(result).toBeDefined();
     });
 
     it('should use random suffix fallback when timestamp-based fails', async () => {
-      // Mock all attempts find existing users including timestamp-based
-      MOCK_USER_MODEL.findOne.mockResolvedValue(MOCK_USER);
+      // Mock email check first (no existing user with email)
+      MOCK_USER_MODEL.findOne
+        .mockResolvedValueOnce(null) // Email check - no existing user
+        .mockResolvedValue(MOCK_USER); // All username attempts find existing users
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
