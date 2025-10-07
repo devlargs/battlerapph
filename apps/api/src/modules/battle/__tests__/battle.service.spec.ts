@@ -951,13 +951,13 @@ describe('BattleService', () => {
       {
         ...MOCK_BATTLE,
         verse: 'Sample verse text',
-        status: VerseStatus.GENERATED,
+        status: VerseStatus.PUBLISHED,
         createdAt: new Date('2023-01-01'),
       },
       {
         ...MOCK_BATTLE_2,
         verse: 'Another verse text',
-        status: VerseStatus.GENERATED,
+        status: VerseStatus.PUBLISHED,
         createdAt: new Date('2023-01-02'),
       },
     ];
