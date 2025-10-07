@@ -3,6 +3,11 @@ import { IsValidPhone } from '../isValidPhone.validator';
 
 class TestClass {
   @IsValidPhone()
+  phone: string;
+}
+
+class TestClassOptional {
+  @IsValidPhone()
   @IsOptional()
   phone: string;
 }
@@ -37,7 +42,6 @@ describe('IsValidPhone Validator', () => {
       const testCases = [
         '123', // Too short
         '123456789', // Too short
-        '', // Empty
         'abc1234567', // Contains letters
         '123-456', // Too short
       ];
@@ -52,9 +56,18 @@ describe('IsValidPhone Validator', () => {
       }
     });
 
-    it('should pass for empty values (handled by @IsOptional)', async () => {
+    it('should fail for empty strings when not optional', async () => {
       const testObj = new TestClass();
       testObj.phone = '';
+
+      const errors = await validate(testObj);
+      expect(errors).toHaveLength(1);
+      expect(errors[0].property).toBe('phone');
+    });
+
+    it('should pass for undefined values (handled by @IsOptional)', async () => {
+      const testObj = new TestClassOptional();
+      testObj.phone = undefined as any;
 
       const errors = await validate(testObj);
       expect(errors).toHaveLength(0);

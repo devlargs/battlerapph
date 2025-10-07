@@ -16,7 +16,7 @@ export interface PhoneValidationOptions {
 export class IsValidPhoneConstraint implements ValidatorConstraintInterface {
   validate(value: string, args: ValidationArguments) {
     if (value === undefined || value === null) return true; // Let @IsOptional handle undefined/null
-    if (value === '') return false; // empty string should fail when validator is present
+    if (value === '') return false; // Empty strings should fail validation
 
     const options = (args.constraints[0] as PhoneValidationOptions) || {};
 

@@ -3,6 +3,11 @@ import { IsValidEmail } from '../isValidEmail.validator';
 
 class TestClass {
   @IsValidEmail()
+  email: string;
+}
+
+class TestClassOptional {
+  @IsValidEmail()
   @IsOptional()
   email: string;
 }
@@ -56,7 +61,6 @@ describe('IsValidEmail Validator', () => {
         'user@domain.',
         'user..name@example.com',
         'user@domain..com',
-        '',
         'user name@example.com',
         'user@domain space.com',
       ];
@@ -71,9 +75,18 @@ describe('IsValidEmail Validator', () => {
       }
     });
 
-    it('should pass for empty values (handled by @IsOptional)', async () => {
+    it('should fail for empty strings when not optional', async () => {
       const testObj = new TestClass();
       testObj.email = '';
+
+      const errors = await validate(testObj);
+      expect(errors).toHaveLength(1);
+      expect(errors[0].property).toBe('email');
+    });
+
+    it('should pass for undefined values (handled by @IsOptional)', async () => {
+      const testObj = new TestClassOptional();
+      testObj.email = undefined as any;
 
       const errors = await validate(testObj);
       expect(errors).toHaveLength(0);
