@@ -12,6 +12,7 @@ import {
 } from 'src/types/errors';
 import { buildImageUrl } from 'src/utils/buildImageUrl';
 import { generateHashBlur } from 'src/utils/generateHashBlur';
+import { generateUniqueUsername } from 'src/utils/generateUsername';
 import { getImageFile } from 'src/utils/getImageFile';
 import { paginateList } from 'src/utils/paginateList';
 import { RoleService } from '../common/role/role.service';
@@ -44,9 +45,16 @@ export class UserService {
     const salt = parseInt(this.configService.get('BCRYPT_SALT_ROUNDS'));
     const password = await bcrypt.hash(input.confirmPassword, salt);
 
+    // Generate unique username if not provided
+    let username = input.username;
+    if (!username) {
+      username = await this.generateUniqueUsername(input.emailAddress);
+    }
+
     const response = new this.userModel({
       ...input,
       password,
+      username,
       signedInVia: SignedInVia.DEFAULT,
       createdBy: null, // Will be set after save
     });
@@ -107,13 +115,16 @@ export class UserService {
       }
     }
 
+    // Generate unique username
+    const username = await this.generateUniqueUsername(input.emailAddress);
+
     const response = new this.userModel({
       emailAddress: input.emailAddress,
       firstName: input.firstName ?? '',
       lastName: input.lastName ?? '',
       image: imageUrl,
       imageBlurHash,
-      username: '',
+      username,
       password: randomPassword,
       role: 'user',
       signedInVia: input.signedInVia ?? SignedInVia.DEFAULT,
@@ -136,26 +147,29 @@ export class UserService {
     return user!;
   }
 
-  private async generateUniqueUsername(
-    firstName: string,
-    lastName: string,
-  ): Promise<string> {
-    const base = `${firstName}${lastName}`
-      .replace(/[^a-zA-Z0-9]/g, '')
-      .toLowerCase()
-      .slice(0, 15);
-    const candidate = base || 'user';
-    let suffix = 0;
-    // Try a limited number of attempts to ensure uniqueness
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      const username = suffix ? `${candidate}${suffix}` : candidate;
-      const found = await this.userModel.findOne({ username });
-      if (!found) {
+  private async generateUniqueUsername(email?: string): Promise<string> {
+    let attempts = 0;
+    const maxAttempts = 10;
+
+    while (attempts < maxAttempts) {
+      const username = generateUniqueUsername(email, {
+        maxLength: 20,
+        addDigits: true,
+        digitsLength: 3,
+      });
+
+      // Check if username already exists
+      const existingUser = await this.userModel.findOne({ username });
+      if (!existingUser) {
         return username;
       }
-      suffix += 1;
+
+      attempts++;
     }
-    return `${candidate}${Date.now().toString().slice(-4)}`;
+
+    // Fallback: use timestamp-based username
+    const timestamp = Date.now().toString().slice(-6);
+    return `user${timestamp}`;
   }
 
   async getById(_id: string, select?: string[]) {
@@ -227,6 +241,17 @@ export class UserService {
 
     if (!currentUser) {
       throw new ResourceNotFoundError('User not found');
+    }
+
+    // Check if username is being updated and if it's unique
+    if (input.username && input.username !== currentUser.username) {
+      const existingUser = await this.userModel.findOne({
+        username: input.username,
+        _id: { $ne: _id },
+      });
+      if (existingUser) {
+        throw new ValidationError('Username already exists');
+      }
     }
 
     if (

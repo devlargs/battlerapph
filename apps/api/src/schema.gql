@@ -961,7 +961,7 @@ type User {
   signedInVia: String!
   updatedAt: DateTime!
   updatedBy: User
-  username: String
+  username: String!
 }
 
 type UserConnection {
