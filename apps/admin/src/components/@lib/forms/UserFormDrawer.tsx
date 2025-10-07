@@ -98,7 +98,7 @@ export function UserFormDrawer() {
       });
       changedFields.image = uploadResult.image;
       changedFields.imageBlurHash = uploadResult.imageBlurHash;
-    } else if (!existingImage) {
+    } else if (updateUserFormValues?.image && !existingImage) {
       changedFields.image = null;
       changedFields.imageBlurHash = null;
     }
