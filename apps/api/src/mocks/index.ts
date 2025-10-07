@@ -17,6 +17,7 @@ export * from './services/emcee.service.mock';
 export * from './services/event.service.mock';
 export * from './services/league.service.mock';
 export * from './services/location.service.mock';
+export * from './services/role.service.mock';
 export * from './services/s3.service.mock';
 export * from './services/technique.service.mock';
 export * from './services/user.service.mock';

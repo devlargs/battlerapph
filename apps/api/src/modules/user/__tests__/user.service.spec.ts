@@ -12,11 +12,13 @@ import {
   MOCK_IMAGE_URL,
   MOCK_NEW_IMAGE_URL,
   MOCK_OLD_IMAGE_URL,
+  MOCK_ROLE_SERVICE,
   MOCK_S3_SERVICE,
   MOCK_UPDATE_USER_INPUT,
   MOCK_USER,
   MOCK_USER_MODEL,
 } from '../../../mocks';
+import { RoleService } from '../../common/role/role.service';
 import { S3Service } from '../../s3/s3.service';
 import { User } from '../user.model';
 import { UserService } from '../user.service';
@@ -55,6 +57,10 @@ describe('UserService', () => {
         {
           provide: S3Service,
           useValue: mockS3Service,
+        },
+        {
+          provide: RoleService,
+          useValue: MOCK_ROLE_SERVICE,
         },
       ],
     }).compile();
@@ -132,6 +138,39 @@ describe('UserService', () => {
 
       expect(mockSelect).toHaveBeenCalledWith(['firstName', 'lastName']);
       expect(result).toEqual(MOCK_USER);
+    });
+
+    it('should transform image field to CloudFront URL when user has image', async () => {
+      const userWithImage = {
+        ...MOCK_USER,
+        image: 'development/user/profile-image-3231--w=96--h=96.jpg',
+      };
+      const mockExec = jest.fn().mockResolvedValue(userWithImage);
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: mockExec }),
+      }));
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('https://cdn.example.com');
+
+      const result = await service.getById('user_123' as any);
+
+      expect(result.image).toBe(
+        'https://cdn.example.com/development/user/profile-image-3231--w=96--h=96.jpg',
+      );
+    });
+
+    it('should not transform image field when user has no image', async () => {
+      const userWithoutImage = {
+        ...MOCK_USER,
+        image: null,
+      };
+      const mockExec = jest.fn().mockResolvedValue(userWithoutImage);
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: mockExec }),
+      }));
+
+      const result = await service.getById('user_123' as any);
+
+      expect(result.image).toBeNull();
     });
   });
 

@@ -10,6 +10,7 @@ import {
   ResourceNotFoundError,
   ValidationError,
 } from 'src/types/errors';
+import { buildImageUrl } from 'src/utils/buildImageUrl';
 import { generateHashBlur } from 'src/utils/generateHashBlur';
 import { getImageFile } from 'src/utils/getImageFile';
 import { paginateList } from 'src/utils/paginateList';
@@ -157,11 +158,17 @@ export class UserService {
     return `${candidate}${Date.now().toString().slice(-4)}`;
   }
 
-  getById(_id: string, select?: string[]) {
-    return this.userModel
+  async getById(_id: string, select?: string[]) {
+    const user = await this.userModel
       .findById(_id)
       .select(select || '')
       .exec();
+
+    if (user && user.image) {
+      user.image = buildImageUrl(user.image, this.configService);
+    }
+
+    return user;
   }
 
   getByEmail(emailAddress: string) {
