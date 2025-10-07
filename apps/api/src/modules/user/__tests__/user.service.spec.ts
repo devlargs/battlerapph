@@ -115,7 +115,11 @@ describe('UserService', () => {
 
   describe('getById', () => {
     it('should return user by id', async () => {
-      const mockExec = jest.fn().mockResolvedValue(MOCK_USER);
+      const mockUserWithToObject = {
+        ...MOCK_USER,
+        toObject: jest.fn().mockReturnValue(MOCK_USER),
+      };
+      const mockExec = jest.fn().mockResolvedValue(mockUserWithToObject);
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: () => ({ exec: mockExec }),
       }));
@@ -123,11 +127,16 @@ describe('UserService', () => {
       const result = await service.getById('user_123' as any);
 
       expect(MOCK_USER_MODEL.findById).toHaveBeenCalledWith('user_123');
+      expect(mockUserWithToObject.toObject).toHaveBeenCalled();
       expect(result).toEqual(MOCK_USER);
     });
 
     it('should return user by id with specific fields', async () => {
-      const mockExec = jest.fn().mockResolvedValue(MOCK_USER);
+      const mockUserWithToObject = {
+        ...MOCK_USER,
+        toObject: jest.fn().mockReturnValue(MOCK_USER),
+      };
+      const mockExec = jest.fn().mockResolvedValue(mockUserWithToObject);
       const mockSelect = jest.fn().mockReturnValue({ exec: mockExec });
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
         select: mockSelect,
@@ -139,6 +148,7 @@ describe('UserService', () => {
       ]);
 
       expect(mockSelect).toHaveBeenCalledWith(['firstName', 'lastName']);
+      expect(mockUserWithToObject.toObject).toHaveBeenCalled();
       expect(result).toEqual(MOCK_USER);
     });
 
@@ -168,6 +178,10 @@ describe('UserService', () => {
       const userWithoutImage = {
         ...MOCK_USER,
         image: null,
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          image: null,
+        }),
       };
       const mockExec = jest.fn().mockResolvedValue(userWithoutImage);
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
@@ -176,6 +190,7 @@ describe('UserService', () => {
 
       const result = await service.getById('user_123' as any);
 
+      expect(userWithoutImage.toObject).toHaveBeenCalled();
       expect(result.image).toBeNull();
     });
 
@@ -475,8 +490,8 @@ describe('UserService', () => {
         username: undefined,
       });
 
-      // Should have tried multiple times (1 email check + 10 username attempts + 5 fallback attempts)
-      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(16);
+      // Should have tried multiple times (1 email check + 10 username attempts + 5 fallback attempts + 3 final attempts)
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(19);
       expect(result).toBeDefined();
     });
 
@@ -494,8 +509,27 @@ describe('UserService', () => {
         username: undefined,
       });
 
-      // Should have tried multiple times including fallback attempts
-      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalled();
+      // Should have tried multiple times including fallback attempts (1 email check + 10 username attempts + 5 fallback attempts + 3 final attempts)
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(19);
+      expect(result).toBeDefined();
+    });
+
+    it('should use final fallback with timestamp and random suffix when all uniqueness checks fail', async () => {
+      // Mock email check first (no existing user with email)
+      MOCK_USER_MODEL.findOne
+        .mockResolvedValueOnce(null) // Email check - no existing user
+        .mockResolvedValue(MOCK_USER); // All username attempts find existing users
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+      const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
+      MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+
+      const result = await service.create({
+        ...MOCK_CREATE_USER_INPUT,
+        username: undefined,
+      });
+
+      // Should have tried all attempts including final fallback
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(19);
       expect(result).toBeDefined();
     });
   });
