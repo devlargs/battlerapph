@@ -139,6 +139,7 @@ describe('ReppinService', () => {
       const mockSelect = jest.fn().mockReturnValue({ exec: mockExec });
       MOCK_REPPIN_MODEL.findById.mockReturnValue({ select: mockSelect });
       MOCK_REPPIN_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(true);
 
       const result = await service.delete(
         reppinId as any,
@@ -147,6 +148,9 @@ describe('ReppinService', () => {
 
       expect(MOCK_REPPIN_MODEL.findById).toHaveBeenCalledWith(reppinId);
       expect(mockSelect).toHaveBeenCalledWith(['image']);
+      expect(MOCK_ROLE_SERVICE.isSuperAdmin).toHaveBeenCalledWith(
+        MOCK_ROLES.SUPER_ADMIN,
+      );
       expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
         'reppin',
         MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
