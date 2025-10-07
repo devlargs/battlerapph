@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsOptional, Matches } from 'class-validator';
+import { IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
 import { StringFilterInput } from 'src/types/filter.type';
 import { BattleType } from './battle.enum';
 
@@ -129,4 +129,19 @@ export class UpdateBattleJudgesInput {
 
   @Field(() => [UpdateBattleJudgeInput])
   judging: UpdateBattleJudgeInput[];
+}
+
+@InputType()
+export class RecentBattlesWithVersesInput {
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @Matches(/^leg_/, { message: 'League ID must start with "leg_"' })
+  league?: string;
+
+  @Field(() => Int, { nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit?: number;
 }

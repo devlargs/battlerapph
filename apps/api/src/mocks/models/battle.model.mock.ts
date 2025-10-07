@@ -84,6 +84,13 @@ export const MOCK_BATTLE_PROMO = {
 export const MOCK_BATTLE_MODEL = {
   find: jest.fn().mockReturnValue({
     sort: jest.fn().mockReturnValue({
+      skip: jest.fn().mockReturnValue({
+        limit: jest.fn().mockReturnValue({
+          collation: jest.fn().mockReturnValue({
+            exec: jest.fn().mockResolvedValue([]),
+          }),
+        }),
+      }),
       exec: jest.fn().mockResolvedValue([]),
     }),
     countDocuments: jest.fn().mockResolvedValue(0),

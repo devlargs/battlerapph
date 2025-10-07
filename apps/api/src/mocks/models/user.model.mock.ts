@@ -18,6 +18,7 @@ export const MOCK_USER = {
   updatedAt: new Date() as any,
   createdBy: null,
   updatedBy: null,
+  toObject: jest.fn().mockReturnThis(),
 };
 
 export const MOCK_USER_MODEL = jest.fn().mockImplementation(() => ({
@@ -28,6 +29,7 @@ MOCK_USER_MODEL.findOne = jest.fn();
 MOCK_USER_MODEL.findById = jest.fn();
 MOCK_USER_MODEL.deleteOne = jest.fn();
 MOCK_USER_MODEL.findOneAndUpdate = jest.fn();
+MOCK_USER_MODEL.updateOne = jest.fn();
 MOCK_USER_MODEL.countDocuments = jest.fn();
 
 MOCK_USER_MODEL.findById.mockImplementation(() => ({
@@ -40,4 +42,8 @@ MOCK_USER_MODEL.findOne.mockImplementation(() => ({
 
 MOCK_USER_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
 MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue(MOCK_USER);
+MOCK_USER_MODEL.updateOne.mockResolvedValue({
+  acknowledged: true,
+  modifiedCount: 1,
+});
 MOCK_USER_MODEL.countDocuments.mockResolvedValue(10);

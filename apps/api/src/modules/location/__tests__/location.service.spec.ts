@@ -12,8 +12,10 @@ import {
   MOCK_LOCATION_INPUT_WITH_IMAGE_SOURCE,
   MOCK_LOCATION_MODEL,
   MOCK_LOCATION_UPDATE_WITH_IMAGE_SOURCE,
+  MOCK_ROLE_SERVICE,
   MOCK_S3_SERVICE,
 } from '../../../mocks';
+import { RoleService } from '../../common/role/role.service';
 import { S3Service } from '../../s3/s3.service';
 import { LocationFilterInput } from '../location.input';
 import { Location } from '../location.model';
@@ -83,12 +85,32 @@ describe('LocationService', () => {
           provide: 'EventServiceHelpers',
           useValue: mockEventServiceHelpers,
         },
+        {
+          provide: RoleService,
+          useValue: MOCK_ROLE_SERVICE,
+        },
       ],
     }).compile();
 
     service = module.get<LocationService>(LocationService);
 
     jest.clearAllMocks();
+
+    // Configure RoleService mock
+    MOCK_ROLE_SERVICE.isSuperAdmin.mockImplementation(
+      (email: string) =>
+        email === 'superadmin' || email === 'admin@example.com',
+    );
+    MOCK_ROLE_SERVICE.isAdmin.mockImplementation(
+      (email: string) => email === 'admin@example.com',
+    );
+    MOCK_ROLE_SERVICE.hasRole.mockImplementation(
+      (email: string, role: string) => {
+        if (email === 'superadmin') return true;
+        if (email === 'admin@example.com' && role === 'admin') return true;
+        return false;
+      },
+    );
   });
 
   describe('create', () => {

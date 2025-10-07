@@ -12,6 +12,7 @@ export type JwtPayload = {
   id: string;
   username: string;
   name: string;
+  role?: string;
 };
 
 @Injectable()

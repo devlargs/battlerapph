@@ -16,27 +16,33 @@ export interface EmailValidationOptions {
 @ValidatorConstraint({ name: 'isValidEmail', async: false })
 export class IsValidEmailConstraint implements ValidatorConstraintInterface {
   validate(value: string, args: ValidationArguments) {
-    if (value === undefined || value === null) return true; // Let @IsOptional handle undefined/null
-    if (value === '') return false; // empty string should fail when validator is present
+    if (value === undefined || value === null) return false; // Fail for undefined/null unless @IsOptional is used
+    if (value === '') return false; // Empty strings should fail validation
 
-    const options = args.constraints[0] as EmailValidationOptions;
+    const options = (args.constraints[0] as EmailValidationOptions) || {};
 
     // Allow "N/A" as a valid input
     if (value.toLowerCase() === 'n/a') {
       return true;
     }
 
-    // Basic email regex
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(value)) {
+    // Check for consecutive dots first (before regex validation)
+    if (value.includes('..')) {
       return false;
     }
 
-    // Check length constraints
+    // Check length constraints first (before regex validation)
     if (options.minLength && value.length < options.minLength) {
       return false;
     }
     if (options.maxLength && value.length > options.maxLength) {
+      return false;
+    }
+
+    // Basic email regex - more comprehensive to handle special characters like +
+    const emailRegex =
+      /^[a-zA-Z0-9]([a-zA-Z0-9._+\-]*[a-zA-Z0-9])?@[a-zA-Z0-9]([a-zA-Z0-9.\-]*[a-zA-Z0-9])?\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(value)) {
       return false;
     }
 
@@ -60,21 +66,27 @@ export class IsValidEmailConstraint implements ValidatorConstraintInterface {
   }
 
   defaultMessage(args: ValidationArguments) {
-    const options = args.constraints[0] as EmailValidationOptions;
+    const options = (args.constraints[0] as EmailValidationOptions) || {};
     const value = (args.object as any)[args.property];
+
+    if (value === undefined || value === null) {
+      return 'Email is required';
+    }
 
     if (value === '') {
       return 'Email is required';
     }
 
-    if (value.toLowerCase() === 'n/a') {
+    if (value && value.toLowerCase() === 'n/a') {
       return 'Email is valid';
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    // Check for consecutive dots
+    if (value.includes('..')) {
       return 'Please provide a valid email address or N/A';
     }
 
+    // Check length constraints first
     if (options.maxLength && value.length > options.maxLength) {
       return `Email must be no more than ${options.maxLength} characters long`;
     }
@@ -83,6 +95,16 @@ export class IsValidEmailConstraint implements ValidatorConstraintInterface {
       return `Email must be at least ${options.minLength} characters long`;
     }
 
+    // Check email format
+    if (
+      !/^[a-zA-Z0-9]([a-zA-Z0-9._+\-]*[a-zA-Z0-9])?@[a-zA-Z0-9]([a-zA-Z0-9.\-]*[a-zA-Z0-9])?\.[a-zA-Z]{2,}$/.test(
+        value,
+      )
+    ) {
+      return 'Please provide a valid email address or N/A';
+    }
+
+    // Check domain restrictions
     if (options.allowedDomains && options.allowedDomains.length > 0) {
       return 'Email must be from one of the allowed domains';
     }

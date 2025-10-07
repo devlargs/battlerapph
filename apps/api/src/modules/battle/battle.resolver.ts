@@ -13,7 +13,9 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PREFIXES } from 'src/constants/prefixes';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -25,6 +27,7 @@ import { VerseStatus } from './battle.enum';
 import {
   BattleFilterInput,
   CreateBattleInput,
+  RecentBattlesWithVersesInput,
   UpdateBattleInput,
   UpdateBattleJudgesInput,
 } from './battle.input';
@@ -42,6 +45,7 @@ export class BattleConnection extends ConnectionType(BattleEdge) {}
 export class BattleResolver {
   constructor(
     private battleService: BattleService,
+    private readonly configService: ConfigService,
     @Optional() private judgeService?: JudgeService,
     @InjectModel(Emcee.name)
     @Optional()
@@ -222,5 +226,20 @@ export class BattleResolver {
     @Args('eventId', { type: () => String }) eventId: string,
   ) {
     return this.battleService.getBattlesByEvent(eventId);
+  }
+
+  @Query(() => [Battle])
+  async recentBattlesWithVerses(
+    @Args('input', { nullable: true }) input?: RecentBattlesWithVersesInput,
+  ): Promise<Battle[]> {
+    return this.battleService.getRecentBattlesWithVerses(
+      input?.league,
+      input?.limit,
+    );
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() battle: BattleDocument) {
+    return createImageResolver(this.configService).call(this, battle);
   }
 }

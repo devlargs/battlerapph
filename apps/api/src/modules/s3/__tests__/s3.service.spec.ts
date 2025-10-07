@@ -168,7 +168,7 @@ describe('S3Service', () => {
       expect(mockS3Client.send).toHaveBeenCalled();
       expect(result.imageBlurHash).toBe(MOCK_BLUR_HASHES.TEST_BLUR_HASH);
       expect(result.image).toMatch(
-        /^https:\/\/test-bucket\.s3\.amazonaws\.com\/test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
+        /^test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
       );
     });
 
@@ -218,7 +218,7 @@ describe('S3Service', () => {
 
       expect(result.imageBlurHash).toBe(MOCK_BLUR_HASHES.TEST_BLUR_HASH);
       expect(result.image).toMatch(
-        /^https:\/\/test-bucket\.s3\.amazonaws\.com\/test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
+        /^test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
       );
     });
 
@@ -251,7 +251,7 @@ describe('S3Service', () => {
       expect(result.imageSource).toBe(MOCK_IMAGE_URLS.EXAMPLE_NEW_IMAGE);
       expect(result.imageBlurHash).toBe(MOCK_BLUR_HASHES.TEST_BLUR_HASH);
       expect(result.image).toMatch(
-        /^https:\/\/test-bucket\.s3\.amazonaws\.com\/test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
+        /^test-bucket\/user\/test-slug-\d+--w=800--h=600\.jpg$/,
       );
     });
 

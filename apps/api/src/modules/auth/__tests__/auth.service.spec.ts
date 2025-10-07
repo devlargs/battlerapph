@@ -4,11 +4,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import {
   MOCK_BCRYPT,
   MOCK_JWT_CONFIG,
-  MOCK_JWT_PAYLOAD,
   MOCK_LOGIN_USER_INPUT,
   MOCK_USER,
   MOCK_USER_SERVICE,
 } from 'src/mocks';
+import { UserRole } from 'src/types';
 import { UserService } from '../../user/user.service';
 import { AuthService } from '../auth.service';
 
@@ -128,40 +128,123 @@ describe('AuthService', () => {
   });
 
   describe('login', () => {
-    it('should return auth response with token for development environment', async () => {
-      mockConfigService.get.mockReturnValue('development');
+    it('should return auth response with token for regular user in development environment', async () => {
+      mockConfigService.get.mockImplementation((key: string) => {
+        if (key === 'ENVIRONMENT') return 'development';
+        return MOCK_JWT_CONFIG[key as keyof typeof MOCK_JWT_CONFIG];
+      });
 
       const result = await service.login(MOCK_USER);
 
-      expect(mockJwtService.sign).toHaveBeenCalledWith(MOCK_JWT_PAYLOAD, {
-        expiresIn: '1d',
-      });
+      expect(mockJwtService.sign).toHaveBeenCalledWith(
+        {
+          email: MOCK_USER.emailAddress,
+          id: MOCK_USER._id,
+          username: MOCK_USER.username,
+          name: `${MOCK_USER.firstName} ${MOCK_USER.lastName}`,
+        },
+        {
+          expiresIn: '1h',
+        },
+      );
       expect(result).toEqual({
         token: 'mockJwtToken123',
       });
     });
 
-    it('should return auth response with token for production environment', async () => {
-      mockConfigService.get.mockReturnValue('production');
-
-      const result = await service.login(MOCK_USER);
-
-      expect(mockJwtService.sign).toHaveBeenCalledWith(MOCK_JWT_PAYLOAD, {
-        expiresIn: '1h',
+    it('should return auth response with token for superadmin user in development environment', async () => {
+      const superAdminUser = { ...MOCK_USER, role: UserRole.SUPERADMIN };
+      mockConfigService.get.mockImplementation((key: string) => {
+        if (key === 'ENVIRONMENT') return 'development';
+        return MOCK_JWT_CONFIG[key as keyof typeof MOCK_JWT_CONFIG];
       });
+
+      const result = await service.login(superAdminUser);
+
+      expect(mockJwtService.sign).toHaveBeenCalledWith(
+        {
+          email: superAdminUser.emailAddress,
+          id: superAdminUser._id,
+          username: superAdminUser.username,
+          name: `${superAdminUser.firstName} ${superAdminUser.lastName}`,
+        },
+        {
+          expiresIn: '1d',
+        },
+      );
       expect(result).toEqual({
         token: 'mockJwtToken123',
       });
     });
 
-    it('should return auth response with token for test environment', async () => {
-      mockConfigService.get.mockReturnValue('test');
+    it('should return auth response with token for regular user in production environment', async () => {
+      mockConfigService.get.mockImplementation((key: string) => {
+        if (key === 'ENVIRONMENT') return 'production';
+        return MOCK_JWT_CONFIG[key as keyof typeof MOCK_JWT_CONFIG];
+      });
 
       const result = await service.login(MOCK_USER);
 
-      expect(mockJwtService.sign).toHaveBeenCalledWith(MOCK_JWT_PAYLOAD, {
-        expiresIn: '1h',
+      expect(mockJwtService.sign).toHaveBeenCalledWith(
+        {
+          email: MOCK_USER.emailAddress,
+          id: MOCK_USER._id,
+          username: MOCK_USER.username,
+          name: `${MOCK_USER.firstName} ${MOCK_USER.lastName}`,
+        },
+        {
+          expiresIn: '1h',
+        },
+      );
+      expect(result).toEqual({
+        token: 'mockJwtToken123',
       });
+    });
+
+    it('should return auth response with token for superadmin user in production environment', async () => {
+      const superAdminUser = { ...MOCK_USER, role: UserRole.SUPERADMIN };
+      mockConfigService.get.mockImplementation((key: string) => {
+        if (key === 'ENVIRONMENT') return 'production';
+        return MOCK_JWT_CONFIG[key as keyof typeof MOCK_JWT_CONFIG];
+      });
+
+      const result = await service.login(superAdminUser);
+
+      expect(mockJwtService.sign).toHaveBeenCalledWith(
+        {
+          email: superAdminUser.emailAddress,
+          id: superAdminUser._id,
+          username: superAdminUser.username,
+          name: `${superAdminUser.firstName} ${superAdminUser.lastName}`,
+        },
+        {
+          expiresIn: '1h',
+        },
+      );
+      expect(result).toEqual({
+        token: 'mockJwtToken123',
+      });
+    });
+
+    it('should return auth response with token for regular user in test environment', async () => {
+      mockConfigService.get.mockImplementation((key: string) => {
+        if (key === 'ENVIRONMENT') return 'test';
+        return MOCK_JWT_CONFIG[key as keyof typeof MOCK_JWT_CONFIG];
+      });
+
+      const result = await service.login(MOCK_USER);
+
+      expect(mockJwtService.sign).toHaveBeenCalledWith(
+        {
+          email: MOCK_USER.emailAddress,
+          id: MOCK_USER._id,
+          username: MOCK_USER.username,
+          name: `${MOCK_USER.firstName} ${MOCK_USER.lastName}`,
+        },
+        {
+          expiresIn: '1h',
+        },
+      );
       expect(result).toEqual({
         token: 'mockJwtToken123',
       });
@@ -174,7 +257,6 @@ describe('AuthService', () => {
         {
           email: MOCK_USER.emailAddress,
           id: MOCK_USER._id,
-          role: MOCK_USER.role,
           username: MOCK_USER.username,
           name: `${MOCK_USER.firstName} ${MOCK_USER.lastName}`,
         },

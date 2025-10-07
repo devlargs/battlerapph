@@ -1,12 +1,16 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  MOCK_CONFIG_SERVICE,
   MOCK_CONTEXT,
   MOCK_CREATE_USER_INPUT,
   MOCK_IDS,
+  MOCK_ROLE_SERVICE,
   MOCK_UPDATE_USER_INPUT,
   MOCK_USER,
   MOCK_USER_SERVICE,
 } from '../../../mocks';
+import { RoleService } from '../../common/role/role.service';
 import { UserResolver } from '../user.resolver';
 import { UserService } from '../user.service';
 
@@ -20,6 +24,14 @@ describe('UserResolver', () => {
         {
           provide: UserService,
           useValue: MOCK_USER_SERVICE,
+        },
+        {
+          provide: ConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
+        },
+        {
+          provide: RoleService,
+          useValue: MOCK_ROLE_SERVICE,
         },
       ],
     }).compile();

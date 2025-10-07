@@ -6,6 +6,7 @@ export const MOCK_CONTEXT: GraphQLContext = {
     user: {
       id: MOCK_IDS.USER_ID,
       role: 'user',
+      email: 'user',
       emailAddress: 'test@example.com',
     },
     get: jest.fn(),

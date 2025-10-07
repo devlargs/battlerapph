@@ -1,5 +1,7 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  MOCK_CONFIG_SERVICE,
   MOCK_CONTEXT,
   MOCK_CREATE_REPPIN_INPUT,
   MOCK_IDS,
@@ -31,6 +33,10 @@ describe('ReppinResolver', () => {
         {
           provide: ReppinService,
           useValue: mockReppinService,
+        },
+        {
+          provide: ConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
         },
       ],
     }).compile();

@@ -1,4 +1,5 @@
 import { UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   Args,
   Context,
@@ -10,6 +11,7 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -26,7 +28,10 @@ export class CreatorConnection extends ConnectionType(CreatorEdge) {}
 
 @Resolver(() => Creator)
 export class CreatorResolver {
-  constructor(private readonly creatorService: CreatorService) {}
+  constructor(
+    private readonly creatorService: CreatorService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @UseGuards(GraphQLAuthGuard)
   @Query(() => Creator)
@@ -81,5 +86,10 @@ export class CreatorResolver {
   async updatedBy(@Parent() creator: CreatorDocument) {
     await creator.populate({ path: 'updatedBy', model: User.name });
     return creator.updatedBy ?? null;
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() creator: CreatorDocument) {
+    return createImageResolver(this.configService).call(this, creator);
   }
 }

@@ -10,9 +10,11 @@ import {
 } from '@nestjs/graphql';
 
 import { UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { CITIES } from 'src/constants/cities';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -39,7 +41,10 @@ export class LocationConnection extends ConnectionType(LocationEdge) {}
 
 @Resolver(() => Location)
 export class LocationResolver {
-  constructor(private readonly locationService: LocationService) {}
+  constructor(
+    private readonly locationService: LocationService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Query(() => Location)
   location(@Args('_id', { type: () => String }) _id: string) {
@@ -115,5 +120,10 @@ export class LocationResolver {
   @Query(() => [City])
   async cities() {
     return Object.values(CITIES).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() location: LocationDocument) {
+    return createImageResolver(this.configService).call(this, location);
   }
 }

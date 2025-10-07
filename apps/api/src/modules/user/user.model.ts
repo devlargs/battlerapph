@@ -43,8 +43,8 @@ export class User {
   @Prop()
   imageBlurHash: string;
 
-  @Field(() => String, { nullable: true })
-  @Prop()
+  @Field(() => String)
+  @Prop({ required: true, unique: true, index: true })
   username: string;
 
   @Field(() => String)

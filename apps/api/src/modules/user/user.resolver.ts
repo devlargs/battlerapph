@@ -1,4 +1,5 @@
 import { Optional, UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   Args,
   Context,
@@ -10,6 +11,7 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -34,6 +36,7 @@ export class UserRoleResponse {
 export class UserResolver {
   constructor(
     private readonly userService: UserService,
+    private readonly configService: ConfigService,
     @Optional() private readonly roleService?: RoleService,
   ) {}
 
@@ -101,5 +104,10 @@ export class UserResolver {
   async updatedBy(@Parent() user: UserDocument) {
     await user.populate({ path: 'updatedBy', model: User.name });
     return user.updatedBy ?? null;
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() user: UserDocument) {
+    return createImageResolver(this.configService).call(this, user);
   }
 }
