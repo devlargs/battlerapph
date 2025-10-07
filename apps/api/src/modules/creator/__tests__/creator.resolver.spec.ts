@@ -1,5 +1,7 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  MOCK_CONFIG_SERVICE,
   MOCK_CONTEXT,
   MOCK_CREATE_CREATOR_INPUT,
   MOCK_CREATOR,
@@ -20,6 +22,10 @@ describe('CreatorResolver', () => {
         {
           provide: CreatorService,
           useValue: MOCK_CREATOR_SERVICE,
+        },
+        {
+          provide: ConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
         },
       ],
     }).compile();

@@ -1,5 +1,7 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  MOCK_CONFIG_SERVICE,
   MOCK_CONTEXT,
   MOCK_CREATE_LEAGUE_INPUT,
   MOCK_IDS,
@@ -21,6 +23,10 @@ describe('LeagueResolver', () => {
         {
           provide: LeagueService,
           useValue: MOCK_LEAGUE_SERVICE,
+        },
+        {
+          provide: ConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
         },
       ],
     }).compile();

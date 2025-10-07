@@ -8,11 +8,13 @@ import {
   MOCK_REPPIN,
   MOCK_REPPIN_MODEL,
   MOCK_ROLES,
+  MOCK_ROLE_SERVICE,
   MOCK_S3_SERVICE,
   MOCK_SLUGS,
   MOCK_UPDATE_REPPIN_INPUT,
 } from '../../../mocks';
 import { ResourceNotFoundError } from '../../../types/errors';
+import { RoleService } from '../../common/role/role.service';
 import { S3Service } from '../../s3/s3.service';
 import { Reppin } from '../reppin.model';
 import { ReppinService } from '../reppin.service';
@@ -42,6 +44,10 @@ describe('ReppinService', () => {
         {
           provide: S3Service,
           useValue: MOCK_S3_SERVICE,
+        },
+        {
+          provide: RoleService,
+          useValue: MOCK_ROLE_SERVICE,
         },
       ],
     }).compile();

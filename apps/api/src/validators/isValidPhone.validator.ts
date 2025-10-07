@@ -18,7 +18,7 @@ export class IsValidPhoneConstraint implements ValidatorConstraintInterface {
     if (value === undefined || value === null) return true; // Let @IsOptional handle undefined/null
     if (value === '') return false; // empty string should fail when validator is present
 
-    const options = args.constraints[0] as PhoneValidationOptions;
+    const options = (args.constraints[0] as PhoneValidationOptions) || {};
 
     // Allow "N/A" as a valid input
     if (value.toLowerCase() === 'n/a') {
@@ -60,7 +60,7 @@ export class IsValidPhoneConstraint implements ValidatorConstraintInterface {
   }
 
   defaultMessage(args: ValidationArguments) {
-    const options = args.constraints[0] as PhoneValidationOptions;
+    const options = (args.constraints[0] as PhoneValidationOptions) || {};
     const value = (args.object as any)[args.property];
 
     if (value === '') {

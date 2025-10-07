@@ -1,13 +1,15 @@
-import { validate } from 'class-validator';
+import { IsOptional, validate } from 'class-validator';
 import { IsValidEmail } from '../isValidEmail.validator';
 
 class TestClass {
   @IsValidEmail()
+  @IsOptional()
   email: string;
 }
 
 class TestClassWithOptions {
   @IsValidEmail({ maxLength: 50, minLength: 5 })
+  @IsOptional()
   email: string;
 }
 

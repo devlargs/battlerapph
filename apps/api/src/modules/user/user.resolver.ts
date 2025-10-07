@@ -36,8 +36,8 @@ export class UserRoleResponse {
 export class UserResolver {
   constructor(
     private readonly userService: UserService,
-    @Optional() private readonly roleService?: RoleService,
     private readonly configService: ConfigService,
+    @Optional() private readonly roleService?: RoleService,
   ) {}
 
   @UseGuards(GraphQLAuthGuard)

@@ -19,7 +19,7 @@ export class IsValidEmailConstraint implements ValidatorConstraintInterface {
     if (value === undefined || value === null) return true; // Let @IsOptional handle undefined/null
     if (value === '') return false; // empty string should fail when validator is present
 
-    const options = args.constraints[0] as EmailValidationOptions;
+    const options = (args.constraints[0] as EmailValidationOptions) || {};
 
     // Allow "N/A" as a valid input
     if (value.toLowerCase() === 'n/a') {
@@ -60,7 +60,7 @@ export class IsValidEmailConstraint implements ValidatorConstraintInterface {
   }
 
   defaultMessage(args: ValidationArguments) {
-    const options = args.constraints[0] as EmailValidationOptions;
+    const options = (args.constraints[0] as EmailValidationOptions) || {};
     const value = (args.object as any)[args.property];
 
     if (value === '') {

@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   MOCK_BATTLE,
@@ -5,6 +6,7 @@ import {
   MOCK_BATTLE_FILTER_INPUT,
   MOCK_BATTLE_PROMO,
   MOCK_BATTLE_SERVICE,
+  MOCK_CONFIG_SERVICE,
   MOCK_CONTEXT,
   MOCK_CREATE_BATTLE_INPUT,
   MOCK_CREATE_BATTLE_PROMO_INPUT,
@@ -25,6 +27,10 @@ describe('BattleResolver', () => {
         {
           provide: BattleService,
           useValue: MOCK_BATTLE_SERVICE,
+        },
+        {
+          provide: ConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
         },
       ],
     }).compile();

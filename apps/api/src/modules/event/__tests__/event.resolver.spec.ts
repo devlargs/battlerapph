@@ -1,5 +1,7 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  MOCK_CONFIG_SERVICE,
   MOCK_CONTEXT,
   MOCK_CREATE_EVENT_INPUT,
   MOCK_EVENT,
@@ -24,6 +26,10 @@ describe('EventResolver', () => {
         {
           provide: EventService,
           useValue: MOCK_EVENT_SERVICE,
+        },
+        {
+          provide: ConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
         },
       ],
     }).compile();

@@ -76,7 +76,9 @@ describe('buildImageUrl', () => {
 
       expect(() => {
         buildImageUrl('prod/user/image.jpg', configService);
-      }).toThrow('AWS_CLOUDFRONT_URL environment variable is not configured');
+      }).toThrow(
+        'Neither AWS_CLOUDFRONT_URL nor AWS_S3_BUCKET_URL environment variables are configured',
+      );
     });
   });
 
