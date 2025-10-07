@@ -7,8 +7,9 @@ import {
 } from '@aws-sdk/client-s3';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { readFileSync } from 'fs';
 import { generateSlug } from 'largs-utils';
-import { extname } from 'path';
+import { extname, join } from 'path';
 import { FileOperationError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
 import {
@@ -130,7 +131,7 @@ export class S3Service {
       );
 
       return {
-        image: `https://${this.bucketName}.s3.amazonaws.com/${key}`,
+        image: key, // Return only the key, not the full URL
         imageBlurHash: imageData.blurDataURL,
       };
     } catch (error) {
@@ -141,15 +142,55 @@ export class S3Service {
     }
   }
 
-  async uploadFileFromUrl(url: string, folder: string, filename: string) {
-    const file = await getImageFile(url);
-
+  async uploadFileFromUrl(
+    url: string,
+    folder: string,
+    filename: string,
+    useDefault: boolean = false,
+  ) {
     try {
+      const file = await getImageFile(url);
       const uploadResult = await this.uploadFile(file, folder, filename);
       return uploadResult;
     } catch (error) {
-      // TODO - examine this one, sometimes, its not working on postman, but working on the frontend
-      throw new FileOperationError(error.message);
+      if (useDefault) {
+        // Use local default image if upload fails
+        try {
+          const defaultImagePath = join(
+            process.cwd(),
+            'src',
+            'assets',
+            'default.webp',
+          );
+          const defaultImageBuffer = readFileSync(defaultImagePath);
+
+          const defaultFile: Express.Multer.File = {
+            fieldname: 'file',
+            originalname: 'default.webp',
+            encoding: '7bit',
+            mimetype: 'image/webp',
+            buffer: defaultImageBuffer,
+            size: defaultImageBuffer.length,
+            destination: '',
+            filename: 'default.webp',
+            path: '',
+            stream: null,
+          };
+
+          const uploadResult = await this.uploadFile(
+            defaultFile,
+            folder,
+            filename,
+          );
+          return uploadResult;
+        } catch (defaultError) {
+          // If even the default fails, throw the original error
+          throw new FileOperationError(error.message);
+        }
+      } else {
+        // TODO - examine this one, sometimes, its not working on postman, but working on the frontend
+        throw new FileOperationError(error.message);
+      }
     }
   }
 

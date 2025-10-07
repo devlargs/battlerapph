@@ -1,5 +1,7 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  MOCK_CONFIG_SERVICE,
   MOCK_CONTEXT,
   MOCK_CREATE_EMCEE_INPUT,
   MOCK_EMCEE,
@@ -30,6 +32,10 @@ describe('EmceeResolver', () => {
         {
           provide: BattleRecordService,
           useValue: mockBattleRecordService,
+        },
+        {
+          provide: ConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
         },
       ],
     }).compile();

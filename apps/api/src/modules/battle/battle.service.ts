@@ -214,6 +214,7 @@ export class BattleService implements IBattleServiceHelpers {
         thumbnail,
         'battle',
         input.name,
+        true,
       );
 
       const battle = new this.battleModel({
@@ -1050,5 +1051,40 @@ export class BattleService implements IBattleServiceHelpers {
     const verse = response.data.text.replace(/\./g, '');
     const updated = await this.updateVerse(id, verse, updatedBy);
     return updated;
+  }
+
+  async getRecentBattlesWithVerses(
+    league?: string,
+    limit?: number,
+  ): Promise<Battle[]> {
+    const defaultLimit = 3;
+    const finalLimit = limit ?? defaultLimit;
+
+    // Build base query for battles with verses
+    const query: Record<string, any> = {
+      verse: { $exists: true, $ne: null },
+      status: { $ne: VerseStatus.EMPTY },
+    };
+
+    // If league filter is provided, find events by league and filter battles by those events
+    if (league) {
+      const events = await this.eventModel
+        .find({ league })
+        .select('_id')
+        .exec();
+
+      if (!events || events.length === 0) {
+        return []; // No events found for the league, return empty array
+      }
+
+      const eventIds = events.map((e) => e._id);
+      query.event = { $in: eventIds };
+    }
+
+    return this.battleModel
+      .find(query)
+      .sort({ createdAt: -1 })
+      .limit(finalLimit)
+      .exec();
   }
 }

@@ -1,5 +1,7 @@
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  MOCK_CONFIG_SERVICE,
   MOCK_CONTEXT,
   MOCK_CREATE_LOCATION_INPUT,
   MOCK_IDS,
@@ -21,6 +23,10 @@ describe('LocationResolver', () => {
         {
           provide: LocationService,
           useValue: MOCK_LOCATION_SERVICE,
+        },
+        {
+          provide: ConfigService,
+          useValue: MOCK_CONFIG_SERVICE,
         },
       ],
     }).compile();

@@ -27,7 +27,7 @@ export class CreateUserInput {
   @IsOptional()
   @Length(3, 20, { message: 'Username must be between 3 and 20 characters' })
   @Field(() => String, { nullable: true })
-  username: string;
+  username?: string;
 
   @Field(() => String, { nullable: true })
   image: string;
@@ -47,8 +47,10 @@ export class UpdateUserInput {
   @Field(() => String, { nullable: true })
   emailAddress: string;
 
+  @IsOptional()
+  @Length(3, 20, { message: 'Username must be between 3 and 20 characters' })
   @Field(() => String, { nullable: true })
-  username: string;
+  username?: string;
 
   @Field(() => String, { nullable: true })
   firstName: string;

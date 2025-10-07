@@ -10,6 +10,8 @@ import {
 } from '@nestjs/graphql';
 
 import { UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
@@ -30,7 +32,10 @@ export class LeagueConnection extends ConnectionType(LeagueEdge) {}
 
 @Resolver(() => League)
 export class LeagueResolver {
-  constructor(private readonly leagueService: LeagueService) {}
+  constructor(
+    private readonly leagueService: LeagueService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Query(() => League)
   league(@Args('_id', { type: () => String }) _id: string) {
@@ -86,5 +91,10 @@ export class LeagueResolver {
   @Query(() => League)
   getLeagueBySlug(@Args('slug', { type: () => String }) slug: string) {
     return this.leagueService.getBySlug(slug);
+  }
+
+  @ResolveField(() => String, { nullable: true })
+  image(@Parent() league: LeagueDocument) {
+    return createImageResolver(this.configService).call(this, league);
   }
 }

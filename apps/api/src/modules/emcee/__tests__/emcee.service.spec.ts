@@ -8,6 +8,7 @@ import {
   MOCK_IDS,
   MOCK_IMAGE_URLS,
   MOCK_ROLES,
+  MOCK_ROLE_SERVICE,
   MOCK_S3_SERVICE,
   MOCK_SLUGS,
   MOCK_UPDATE_EMCEE_INPUT,
@@ -17,6 +18,7 @@ import {
   ResourceNotFoundError,
 } from '../../../types/errors';
 import { BattleService } from '../../battle/battle.service';
+import { RoleService } from '../../common/role/role.service';
 import { S3Service } from '../../s3/s3.service';
 import { Emcee } from '../emcee.model';
 import { EmceeService } from '../emcee.service';
@@ -56,24 +58,59 @@ describe('EmceeService', () => {
           provide: BattleService,
           useValue: mockBattleService,
         },
+        {
+          provide: RoleService,
+          useValue: MOCK_ROLE_SERVICE,
+        },
       ],
     }).compile();
 
     service = module.get<EmceeService>(EmceeService);
 
     jest.clearAllMocks();
+
+    // Configure RoleService mock
+    MOCK_ROLE_SERVICE.isSuperAdmin.mockImplementation(
+      (email: string) =>
+        email === 'superadmin' || email === 'admin@example.com',
+    );
+    MOCK_ROLE_SERVICE.isAdmin.mockImplementation(
+      (email: string) => email === 'admin@example.com',
+    );
+    MOCK_ROLE_SERVICE.hasRole.mockImplementation(
+      (email: string, role: string) => {
+        if (email === 'superadmin') return true;
+        if (email === 'admin@example.com' && role === 'admin') return true;
+        return false;
+      },
+    );
   });
 
   describe('create', () => {
     it('should create a new emcee without image source', async () => {
       const input = { ...MOCK_CREATE_EMCEE_INPUT, imageSource: undefined };
+      const expectedInput = {
+        ...input,
+        hometown: [
+          {
+            city: 'Manila',
+            province: 'Metro Manila',
+            region: 'NCR',
+          },
+          {
+            city: 'Cebu City',
+            province: 'Cebu',
+            region: 'VII',
+          },
+        ],
+      };
       (createUniqueDocument as jest.Mock).mockResolvedValue(MOCK_EMCEE);
 
       const result = await service.create(input);
 
       expect(createUniqueDocument).toHaveBeenCalledWith(
         MOCK_EMCEE_MODEL,
-        input,
+        expectedInput,
         'alias',
         expect.any(Function),
       );
@@ -97,7 +134,22 @@ describe('EmceeService', () => {
       );
       expect(createUniqueDocument).toHaveBeenCalledWith(
         MOCK_EMCEE_MODEL,
-        { ...MOCK_CREATE_EMCEE_INPUT, ...uploadResult },
+        {
+          ...MOCK_CREATE_EMCEE_INPUT,
+          ...uploadResult,
+          hometown: [
+            {
+              city: 'Manila',
+              province: 'Metro Manila',
+              region: 'NCR',
+            },
+            {
+              city: 'Cebu City',
+              province: 'Cebu',
+              region: 'VII',
+            },
+          ],
+        },
         'alias',
         expect.any(Function),
       );
@@ -336,7 +388,21 @@ describe('EmceeService', () => {
       );
       expect(MOCK_EMCEE_MODEL.findByIdAndUpdate).toHaveBeenCalledWith(
         emceeId,
-        MOCK_UPDATE_EMCEE_INPUT,
+        {
+          ...MOCK_UPDATE_EMCEE_INPUT,
+          hometown: [
+            {
+              city: 'Davao',
+              province: 'Davao del Sur',
+              region: 'XI',
+            },
+            {
+              city: undefined,
+              province: 'Iloilo',
+              region: 'VI',
+            },
+          ],
+        },
         { new: true },
       );
       expect(result).toEqual(updatedEmcee);

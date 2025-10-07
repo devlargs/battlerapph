@@ -8,11 +8,13 @@ import {
   MOCK_REPPIN,
   MOCK_REPPIN_MODEL,
   MOCK_ROLES,
+  MOCK_ROLE_SERVICE,
   MOCK_S3_SERVICE,
   MOCK_SLUGS,
   MOCK_UPDATE_REPPIN_INPUT,
 } from '../../../mocks';
 import { ResourceNotFoundError } from '../../../types/errors';
+import { RoleService } from '../../common/role/role.service';
 import { S3Service } from '../../s3/s3.service';
 import { Reppin } from '../reppin.model';
 import { ReppinService } from '../reppin.service';
@@ -42,6 +44,10 @@ describe('ReppinService', () => {
         {
           provide: S3Service,
           useValue: MOCK_S3_SERVICE,
+        },
+        {
+          provide: RoleService,
+          useValue: MOCK_ROLE_SERVICE,
         },
       ],
     }).compile();
@@ -133,6 +139,7 @@ describe('ReppinService', () => {
       const mockSelect = jest.fn().mockReturnValue({ exec: mockExec });
       MOCK_REPPIN_MODEL.findById.mockReturnValue({ select: mockSelect });
       MOCK_REPPIN_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
+      MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(true);
 
       const result = await service.delete(
         reppinId as any,
@@ -141,6 +148,9 @@ describe('ReppinService', () => {
 
       expect(MOCK_REPPIN_MODEL.findById).toHaveBeenCalledWith(reppinId);
       expect(mockSelect).toHaveBeenCalledWith(['image']);
+      expect(MOCK_ROLE_SERVICE.isSuperAdmin).toHaveBeenCalledWith(
+        MOCK_ROLES.SUPER_ADMIN,
+      );
       expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
         'reppin',
         MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
