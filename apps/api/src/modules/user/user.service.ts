@@ -167,9 +167,30 @@ export class UserService {
       attempts++;
     }
 
-    // Fallback: use timestamp-based username
-    const timestamp = Date.now().toString().slice(-6);
-    return `user${timestamp}`;
+    // Fallback: use timestamp-based username with uniqueness check
+    let fallbackAttempts = 0;
+    const maxFallbackAttempts = 5;
+
+    while (fallbackAttempts < maxFallbackAttempts) {
+      const timestamp = Date.now().toString().slice(-6);
+      const fallbackUsername = `user${timestamp}`;
+
+      // Check if fallback username already exists
+      const existingUser = await this.userModel.findOne({
+        username: fallbackUsername,
+      });
+      if (!existingUser) {
+        return fallbackUsername;
+      }
+
+      fallbackAttempts++;
+      // Add a small delay to ensure different timestamps
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+
+    // Final fallback with random suffix if timestamp-based fails
+    const randomSuffix = Math.random().toString(36).substring(2, 8);
+    return `user${randomSuffix}`;
   }
 
   async getById(_id: string, select?: string[]) {
@@ -179,7 +200,10 @@ export class UserService {
       .exec();
 
     if (user && user.image) {
-      user.image = buildImageUrl(user.image, this.configService);
+      // Create a copy to avoid direct mutation of the Mongoose document
+      const userWithImageUrl = user.toObject();
+      userWithImageUrl.image = buildImageUrl(user.image, this.configService);
+      return userWithImageUrl;
     }
 
     return user;

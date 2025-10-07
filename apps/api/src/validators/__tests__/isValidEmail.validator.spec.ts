@@ -7,14 +7,14 @@ class TestClass {
 }
 
 class TestClassOptional {
-  @IsValidEmail()
   @IsOptional()
+  @IsValidEmail()
   email: string;
 }
 
 class TestClassWithOptions {
-  @IsValidEmail({ maxLength: 50, minLength: 5 })
   @IsOptional()
+  @IsValidEmail({ maxLength: 50, minLength: 5 })
   email: string;
 }
 

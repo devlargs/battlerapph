@@ -7,14 +7,14 @@ class TestClass {
 }
 
 class TestClassOptional {
-  @IsValidPhone()
   @IsOptional()
+  @IsValidPhone()
   phone: string;
 }
 
 class TestClassWithOptions {
-  @IsValidPhone({ maxLength: 15, minLength: 10 })
   @IsOptional()
+  @IsValidPhone({ maxLength: 15, minLength: 10 })
   phone: string;
 }
 

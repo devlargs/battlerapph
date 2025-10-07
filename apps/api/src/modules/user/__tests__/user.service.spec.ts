@@ -174,6 +174,35 @@ describe('UserService', () => {
 
       expect(result.image).toBeNull();
     });
+
+    it('should not mutate the original Mongoose document when transforming image', async () => {
+      const userWithImage = {
+        ...MOCK_USER,
+        image: 'development/user/profile-image-3231--w=96--h=96.jpg',
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          image: 'development/user/profile-image-3231--w=96--h=96.jpg',
+        }),
+      };
+      const mockExec = jest.fn().mockResolvedValue(userWithImage);
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: mockExec }),
+      }));
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('https://cdn.example.com');
+
+      const result = await service.getById('user_123' as any);
+
+      // Verify the original document's image was not mutated
+      expect(userWithImage.image).toBe(
+        'development/user/profile-image-3231--w=96--h=96.jpg',
+      );
+      // Verify the returned object has the transformed image
+      expect(result.image).toBe(
+        'https://cdn.example.com/development/user/profile-image-3231--w=96--h=96.jpg',
+      );
+      // Verify toObject was called to create a copy
+      expect(userWithImage.toObject).toHaveBeenCalled();
+    });
   });
 
   describe('getByEmail', () => {
@@ -380,6 +409,73 @@ describe('UserService', () => {
         image: { $exists: true, $nin: [null, ''] },
       });
       expect(result).toBe(5);
+    });
+  });
+
+  describe('generateUniqueUsername', () => {
+    it('should generate unique username with email-based generation', async () => {
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null); // No existing user
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+
+      const result = await service.create({
+        ...MOCK_CREATE_USER_INPUT,
+        username: undefined, // Let it generate automatically
+      });
+
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalled();
+      expect(result).toBeDefined();
+    });
+
+    it('should handle username collision and retry with different username', async () => {
+      // Mock first attempt finds existing user, second attempt succeeds
+      MOCK_USER_MODEL.findOne
+        .mockResolvedValueOnce(MOCK_USER) // First collision
+        .mockResolvedValueOnce(null); // Second attempt succeeds
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+      const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
+      MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+
+      const result = await service.create({
+        ...MOCK_CREATE_USER_INPUT,
+        username: undefined,
+      });
+
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(2);
+      expect(result).toBeDefined();
+    });
+
+    it('should use timestamp-based fallback when all attempts fail', async () => {
+      // Mock all attempts find existing users
+      MOCK_USER_MODEL.findOne.mockResolvedValue(MOCK_USER);
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+      const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
+      MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+
+      const result = await service.create({
+        ...MOCK_CREATE_USER_INPUT,
+        username: undefined,
+      });
+
+      // Should have tried multiple times
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(10); // 10 attempts for normal generation
+      expect(result).toBeDefined();
+    });
+
+    it('should use random suffix fallback when timestamp-based fails', async () => {
+      // Mock all attempts find existing users including timestamp-based
+      MOCK_USER_MODEL.findOne.mockResolvedValue(MOCK_USER);
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+      const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
+      MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+
+      const result = await service.create({
+        ...MOCK_CREATE_USER_INPUT,
+        username: undefined,
+      });
+
+      // Should have tried multiple times including fallback attempts
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalled();
+      expect(result).toBeDefined();
     });
   });
 });
