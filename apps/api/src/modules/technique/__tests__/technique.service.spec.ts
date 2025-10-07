@@ -3,10 +3,12 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ForbiddenError, ResourceNotFoundError } from 'src/types/errors';
 import {
   MOCK_CREATE_TECHNIQUE_INPUT,
+  MOCK_ROLE_SERVICE,
   MOCK_TECHNIQUE,
   MOCK_TECHNIQUE_MODEL,
   MOCK_UPDATE_TECHNIQUE_INPUT,
 } from '../../../mocks';
+import { RoleService } from '../../common/role/role.service';
 import { Technique } from '../technique.model';
 import { TechniqueService } from '../technique.service';
 
@@ -33,12 +35,32 @@ describe('TechniqueService', () => {
           provide: getModelToken(Technique.name),
           useValue: MOCK_TECHNIQUE_MODEL,
         },
+        {
+          provide: RoleService,
+          useValue: MOCK_ROLE_SERVICE,
+        },
       ],
     }).compile();
 
     service = module.get<TechniqueService>(TechniqueService);
 
     jest.clearAllMocks();
+
+    // Configure RoleService mock
+    MOCK_ROLE_SERVICE.isSuperAdmin.mockImplementation(
+      (email: string) =>
+        email === 'superadmin' || email === 'admin@example.com',
+    );
+    MOCK_ROLE_SERVICE.isAdmin.mockImplementation(
+      (email: string) => email === 'admin@example.com',
+    );
+    MOCK_ROLE_SERVICE.hasRole.mockImplementation(
+      (email: string, role: string) => {
+        if (email === 'superadmin') return true;
+        if (email === 'admin@example.com' && role === 'admin') return true;
+        return false;
+      },
+    );
   });
 
   describe('create', () => {
@@ -146,9 +168,7 @@ describe('TechniqueService', () => {
         techniqueId as any,
       );
 
-      expect(MOCK_TECHNIQUE_MODEL.findById).toHaveBeenCalledWith(techniqueId, [
-        'name',
-      ]);
+      expect(MOCK_TECHNIQUE_MODEL.findById).toHaveBeenCalledWith(techniqueId);
       expect(MOCK_TECHNIQUE_MODEL.findByIdAndUpdate).toHaveBeenCalledWith(
         techniqueId,
         MOCK_UPDATE_TECHNIQUE_INPUT,
