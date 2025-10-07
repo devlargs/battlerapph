@@ -700,6 +700,7 @@ type Query {
   siteSettings(filters: SiteSettingFilterInput): [SiteSettings!]!
   technique(_id: String!): Technique!
   techniques(filters: TechniqueFilterInput): TechniqueConnection!
+  user(id: String!): User!
   users(filters: FilterInput): UserConnection!
 }
 
