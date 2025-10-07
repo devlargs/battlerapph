@@ -1,4 +1,4 @@
-import { UseGuards } from '@nestjs/common';
+import { Optional, UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
@@ -34,8 +34,14 @@ export class UserRoleResponse {
 export class UserResolver {
   constructor(
     private readonly userService: UserService,
-    private readonly roleService: RoleService,
+    @Optional() private readonly roleService?: RoleService,
   ) {}
+
+  @UseGuards(GraphQLAuthGuard)
+  @Query(() => User)
+  async user(@Args('id', { type: () => String }) _id: string) {
+    return this.userService.getById(_id);
+  }
 
   @UseGuards(GraphQLAuthGuard)
   @Query(() => UserConnection)

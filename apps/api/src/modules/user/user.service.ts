@@ -41,7 +41,7 @@ export class UserService {
     }
 
     const salt = parseInt(this.configService.get('BCRYPT_SALT_ROUNDS'));
-    const password = await bcrypt.hash(input.confirmPassword, salt);
+    const password = await bcrypt.hash(input.password, salt);
 
     const response = new this.userModel({
       ...input,

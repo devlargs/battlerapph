@@ -1,4 +1,4 @@
-import { UserRole } from 'src/types';
+import { SignedInVia, UserRole } from 'src/types';
 import { MOCK_IDS } from '../constants.mock';
 
 export const MOCK_USER = {
@@ -11,6 +11,9 @@ export const MOCK_USER = {
   username: 'johndoe',
   image: 'https://example.com/image.jpg',
   imageBlurHash: 'data:image/jpeg;base64,test-blur-hash',
+  signedInVia: SignedInVia.DEFAULT,
+  emailVerified: false,
+  ipAddress: '127.0.0.1',
   createdAt: new Date() as any,
   updatedAt: new Date() as any,
   createdBy: null,
