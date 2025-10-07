@@ -46,6 +46,7 @@ export const MOCK_IDS = {
   LEAGUE_ID: `${PREFIXES.league}_123`,
   LEAGUE_ID_2: `${PREFIXES.league}_456`,
   EVENT_ID: `${PREFIXES.event}_123`,
+  EVENT_ID_1: `${PREFIXES.event}_123`,
   EVENT_ID_2: `${PREFIXES.event}_456`,
   EVENT_ID_3: `${PREFIXES.event}_789`,
   EMCEE_ID: `${PREFIXES.emcee}_123`,

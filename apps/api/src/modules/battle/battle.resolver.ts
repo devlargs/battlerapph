@@ -1,3 +1,4 @@
+import { Optional } from '@nestjs/common';
 import {
   Args,
   Context,
@@ -44,9 +45,11 @@ export class BattleConnection extends ConnectionType(BattleEdge) {}
 export class BattleResolver {
   constructor(
     private battleService: BattleService,
-    private judgeService: JudgeService,
-    @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
     private readonly configService: ConfigService,
+    @Optional() private judgeService?: JudgeService,
+    @InjectModel(Emcee.name)
+    @Optional()
+    private emceeModel?: Model<EmceeDocument>,
   ) {}
 
   @Query(() => Battle)

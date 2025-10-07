@@ -6,50 +6,89 @@ import {
   ValidatorConstraintInterface,
 } from 'class-validator';
 
-@ValidatorConstraint({ async: false })
+export interface PhoneValidationOptions {
+  minLength?: number;
+  maxLength?: number;
+  allowedCountries?: string[];
+}
+
+@ValidatorConstraint({ name: 'isValidPhone', async: false })
 export class IsValidPhoneConstraint implements ValidatorConstraintInterface {
   validate(value: string, args: ValidationArguments) {
-    if (!value) return true; // Let @IsOptional handle empty values
+    if (value === undefined || value === null) return true; // Let @IsOptional handle undefined/null
+    if (value === '') return false; // empty string should fail when validator is present
+
+    const options = args.constraints[0] as PhoneValidationOptions;
 
     // Allow "N/A" as a valid input
     if (value.toLowerCase() === 'n/a') {
       return true;
     }
 
-    // Basic phone validation - at least 10 characters for actual phone numbers
-    const [options] = args.constraints;
-
-    // Check for minimum length (only for actual phone numbers, not N/A)
-    if (options?.minLength && value.length < options.minLength) {
+    // Check if contains only valid phone characters
+    if (/[^0-9+()\-\s]/.test(value)) {
       return false;
     }
 
-    // Check for maximum length
-    if (options?.maxLength && value.length > options.maxLength) {
+    // Check length constraints
+    if (options.minLength && value.length < options.minLength) {
       return false;
+    }
+    if (options.maxLength && value.length > options.maxLength) {
+      return false;
+    }
+
+    // Check country restrictions
+    if (options.allowedCountries && options.allowedCountries.length > 0) {
+      // Simple country code check based on phone number format
+      const hasValidCountryCode = options.allowedCountries.some((country) => {
+        if (country === 'US' && /^\+?1[\d\s\-\(\)]{10,}$/.test(value))
+          return true;
+        if (country === 'CA' && /^\+?1[\d\s\-\(\)]{10,}$/.test(value))
+          return true;
+        if (country === 'PH' && /^\+?63[\d\s\-\(\)]{10,}$/.test(value))
+          return true;
+        return false;
+      });
+
+      if (!hasValidCountryCode) {
+        return false;
+      }
     }
 
     return true;
   }
 
   defaultMessage(args: ValidationArguments) {
-    const [options] = args.constraints;
+    const options = args.constraints[0] as PhoneValidationOptions;
+    const value = (args.object as any)[args.property];
 
-    if (options?.maxLength) {
-      return `Phone number must be no more than ${options.maxLength} characters long or N/A`;
+    if (value === '') {
+      return 'Phone number is required';
     }
 
-    if (options?.minLength) {
-      return `Phone number must be at least ${options.minLength} characters long or N/A`;
+    if (value.toLowerCase() === 'n/a') {
+      return 'Phone number is valid';
+    }
+
+    if (/[^0-9+()\-\s]/.test(value)) {
+      return 'Please provide a valid phone number or N/A';
+    }
+
+    if (options.minLength && value.length < options.minLength) {
+      return `Phone number must be at least ${options.minLength} characters long`;
+    }
+
+    if (options.maxLength && value.length > options.maxLength) {
+      return `Phone number must be no more than ${options.maxLength} characters long`;
+    }
+
+    if (options.allowedCountries && options.allowedCountries.length > 0) {
+      return 'Phone number must be from one of the allowed countries';
     }
 
     return 'Please provide a valid phone number or N/A';
   }
-}
-
-export interface PhoneValidationOptions {
-  maxLength?: number;
-  minLength?: number;
 }
 
 export function IsValidPhone(
@@ -58,6 +97,7 @@ export function IsValidPhone(
 ) {
   return function (object: object, propertyName: string) {
     registerDecorator({
+      name: 'isValidPhone',
       target: object.constructor,
       propertyName,
       options: validationOptions,

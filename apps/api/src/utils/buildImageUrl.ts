@@ -14,22 +14,39 @@ export const buildImageUrl = (
     return null;
   }
 
-  const cloudfrontUrl = configService.get('AWS_CLOUDFRONT_URL');
-  if (!cloudfrontUrl) {
-    throw new Error(
-      'AWS_CLOUDFRONT_URL environment variable is not configured',
-    );
+  // If it's already a full URL, return as is
+  if (key.startsWith('https://') || key.startsWith('http://')) {
+    return key;
   }
 
-  // Remove trailing slash from CloudFront URL if present
-  const baseUrl = cloudfrontUrl.endsWith('/')
-    ? cloudfrontUrl.slice(0, -1)
-    : cloudfrontUrl;
+  // If it's a CloudFront URL, return as is
+  if (key.includes('cloudfront.net')) {
+    return key;
+  }
 
-  // Remove leading slash from key if present
-  const cleanKey = key.startsWith('/') ? key.slice(1) : key;
+  // Try CloudFront URL first
+  const cloudfrontUrl = configService.get('AWS_CLOUDFRONT_URL');
+  if (cloudfrontUrl) {
+    // Remove trailing slash from CloudFront URL if present
+    const baseUrl = cloudfrontUrl.endsWith('/')
+      ? cloudfrontUrl.slice(0, -1)
+      : cloudfrontUrl;
 
-  return `${baseUrl}/${cleanKey}`;
+    // Remove leading slash from key if present
+    const cleanKey = key.startsWith('/') ? key.slice(1) : key;
+
+    return `${baseUrl}/${cleanKey}`;
+  }
+
+  // Fallback to S3 bucket URL
+  const bucketUrl = configService.get('AWS_S3_BUCKET_URL');
+  if (bucketUrl) {
+    return `${bucketUrl}/${key}`;
+  }
+
+  throw new Error(
+    'Neither AWS_CLOUDFRONT_URL nor AWS_S3_BUCKET_URL environment variables are configured',
+  );
 };
 
 /**
@@ -58,6 +75,6 @@ export const extractS3Key = (
     }
   }
 
-  // If it's already a key, return as is
-  return imageUrl;
+  // If it's already a key, ensure no leading slash
+  return imageUrl.startsWith('/') ? imageUrl.slice(1) : imageUrl;
 };
