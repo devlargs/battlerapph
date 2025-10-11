@@ -21,8 +21,19 @@ export class LoginUserInput {
   @IsString({ message: 'Password must be a string' })
   @MinLength(6, { message: 'Password must be at least 6 characters long' })
   password: string;
+}
 
-  @Field(() => String)
+export class LoginUserHttpInput {
+  @IsEmail({}, { message: 'Please provide a valid email address' })
+  @IsNotEmpty({ message: 'Email address is required' })
+  @IsString({ message: 'Email address must be a string' })
+  emailAddress: string;
+
+  @IsNotEmpty({ message: 'Password is required' })
+  @IsString({ message: 'Password must be a string' })
+  @MinLength(6, { message: 'Password must be at least 6 characters long' })
+  password: string;
+
   @IsNotEmpty({ message: 'Captcha token is required' })
   @IsString({ message: 'Captcha token must be a string' })
   captchaToken: string;

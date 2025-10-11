@@ -587,7 +587,6 @@ input LocationFilterInput {
 }
 
 input LoginUserInput {
-  captchaToken: String!
   emailAddress: String!
   password: String!
 }

@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { AuthResponse } from '../../modules/auth/auth.dto';
 import {
-  LoginUserInput,
+  LoginUserHttpInput,
   LoginWithGoogleInput,
   RegisterUserInput,
 } from '../../modules/auth/auth.input';
@@ -58,7 +58,7 @@ export class AuthController {
   }
 
   @Post('login')
-  async loginUser(@Body() input: LoginUserInput): Promise<AuthResponse> {
+  async loginUser(@Body() input: LoginUserHttpInput): Promise<AuthResponse> {
     const user = await this.authService.loginUser(
       input.emailAddress,
       input.password,
