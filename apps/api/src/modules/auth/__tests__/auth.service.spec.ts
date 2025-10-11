@@ -9,6 +9,7 @@ import {
   MOCK_USER_SERVICE,
 } from 'src/mocks';
 import { UserRole } from 'src/types';
+import { RecaptchaService } from '../../common/recaptcha/recaptcha.service';
 import { UserService } from '../../user/user.service';
 import { AuthService } from '../auth.service';
 
@@ -18,6 +19,7 @@ describe('AuthService', () => {
   let service: AuthService;
   let mockJwtService: any;
   let mockConfigService: any;
+  let mockRecaptchaService: any;
 
   beforeEach(async () => {
     mockJwtService = {
@@ -28,6 +30,10 @@ describe('AuthService', () => {
       get: jest.fn().mockImplementation((key: string) => {
         return MOCK_JWT_CONFIG[key as keyof typeof MOCK_JWT_CONFIG];
       }),
+    };
+
+    mockRecaptchaService = {
+      verifyToken: jest.fn().mockResolvedValue(true),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -44,6 +50,10 @@ describe('AuthService', () => {
         {
           provide: ConfigService,
           useValue: mockConfigService,
+        },
+        {
+          provide: RecaptchaService,
+          useValue: mockRecaptchaService,
         },
       ],
     }).compile();
