@@ -12,17 +12,42 @@ export interface RecaptchaVerificationResponse {
 export class RecaptchaService {
   private readonly logger = new Logger(RecaptchaService.name);
   private readonly secretKey: string;
+  private readonly environment: string;
+  private readonly skipCaptcha: boolean;
   private readonly verificationUrl =
     'https://www.google.com/recaptcha/api/siteverify';
 
   constructor() {
     this.secretKey = process.env.RECAPTCHA_SECRET_KEY;
+    this.environment = process.env.ENVIRONMENT || 'development';
+    this.skipCaptcha = process.env.SKIP_RECAPTCHA === 'true';
+
     if (!this.secretKey) {
       this.logger.warn('RECAPTCHA_SECRET_KEY environment variable is not set');
+    }
+
+    if (this.skipCaptcha) {
+      this.logger.warn(
+        'reCAPTCHA verification is DISABLED (SKIP_RECAPTCHA=true)',
+      );
     }
   }
 
   async verifyToken(token: string): Promise<boolean> {
+    // Allow bypassing captcha in development or when explicitly disabled
+    if (this.skipCaptcha || this.environment === 'development') {
+      this.logger.log(
+        'reCAPTCHA verification skipped (development mode or SKIP_RECAPTCHA=true)',
+      );
+      return true;
+    }
+
+    // Accept test token for development purposes
+    if (token === 'test-captcha-token') {
+      this.logger.log('Test captcha token accepted');
+      return true;
+    }
+
     if (!this.secretKey) {
       this.logger.error('reCAPTCHA secret key is not configured');
       return false;

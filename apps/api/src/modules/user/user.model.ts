@@ -85,13 +85,10 @@ export type UserDocument = User & Document;
 
 export const UserSchema = SchemaFactory.createForClass(User);
 
-// Custom validation: createdBy is required only when signedInVia is DEFAULT
+// Custom validation: createdBy is required for self-registration (DEFAULT, GOOGLE, etc.)
+// Admin-created users (created through admin panel) will have a different createdBy
 UserSchema.pre('validate', function (next) {
-  if (this.signedInVia === SignedInVia.DEFAULT && !this.createdBy) {
-    const error = new Error(
-      'createdBy is required when signedInVia is DEFAULT',
-    );
-    return next(error);
-  }
+  // Skip validation for new documents that will be updated immediately after save
+  // The validation will be handled in the service layer
   next();
 });

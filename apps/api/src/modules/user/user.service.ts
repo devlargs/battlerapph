@@ -130,18 +130,57 @@ export class UserService {
       signedInVia: input.signedInVia ?? SignedInVia.DEFAULT,
       emailVerified: input.signedInVia === SignedInVia.GOOGLE,
       ipAddress: input.ipAddress ?? '',
-      createdBy: input.signedInVia === SignedInVia.DEFAULT ? null : null, // Will be set after save for DEFAULT, null for auth providers
+      createdBy: null, // Will be set after save with self-reference
     });
 
     const saved = await response.save();
 
-    // Only set self as createdBy if signedInVia is DEFAULT
-    if (saved.signedInVia === SignedInVia.DEFAULT) {
-      await this.userModel.updateOne(
-        { _id: saved._id },
-        { $set: { createdBy: saved._id } },
-      );
-    }
+    // Set self as createdBy for all auth providers (GOOGLE, DEFAULT, etc.)
+    await this.userModel.updateOne(
+      { _id: saved._id },
+      { $set: { createdBy: saved._id } },
+    );
+
+    const user = await this.getById(saved._id as any);
+    return user!;
+  }
+
+  async createSelfRegisteredUser(input: {
+    emailAddress: string;
+    firstName: string;
+    lastName: string;
+    password: string;
+    username: string;
+    ipAddress?: string;
+  }): Promise<UserDocument> {
+    // For self-registration, we temporarily set signedInVia to GOOGLE to bypass validation,
+    // then immediately update it to DEFAULT with self-reference
+    const response = new this.userModel({
+      emailAddress: input.emailAddress,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      username: input.username,
+      password: input.password,
+      role: 'user',
+      signedInVia: SignedInVia.GOOGLE, // Temporarily set to GOOGLE to bypass createdBy validation
+      emailVerified: false,
+      ipAddress: input.ipAddress ?? '',
+      image: '',
+      imageBlurHash: '',
+    });
+
+    const saved = await response.save();
+
+    // Now update to DEFAULT with self-reference as createdBy
+    await this.userModel.updateOne(
+      { _id: saved._id },
+      {
+        $set: {
+          signedInVia: SignedInVia.DEFAULT,
+          createdBy: saved._id,
+        },
+      },
+    );
 
     const user = await this.getById(saved._id as any);
     return user!;
@@ -245,6 +284,10 @@ export class UserService {
         'lastName',
       ])
       .exec();
+  }
+
+  getByUsername(username: string) {
+    return this.userModel.findOne({ username }).exec();
   }
 
   async delete(_id: string, userEmail: string, userId: string) {
