@@ -9,6 +9,16 @@ async function bootstrap() {
   app.enableCors({
     origin: CORS_ORIGINS,
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With',
+      'Accept',
+      'Origin',
+    ],
+    exposedHeaders: ['Authorization'],
+    maxAge: 3600,
   });
   app.useGlobalPipes(new ValidationPipe());
   await app.listen(process.env.PORT || 4000);
