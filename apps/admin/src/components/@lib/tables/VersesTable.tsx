@@ -17,6 +17,7 @@ import { useJudging } from '@/store/useJudging';
 import { useVerse, VerseSortBy } from '@/store/useVerse';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][number]['node']>;
 
@@ -63,13 +64,13 @@ export function VersesTable() {
     setUpdateVerseFormValues({
       _id: verse._id,
       verse: verse.verse || '',
+      slug: verse.slug || null,
     });
   };
 
-  const handlePublish = (publish: boolean, id: string) => {
+  const handlePublish = (publish: boolean, id: string, slug: string | null | undefined) => {
     const status = !publish ? VerseStatus.Published : VerseStatus.InProgress;
 
-    // TODO - create a confirm prompt util
     modals.openConfirmModal({
       title: 'Confirm',
       children: (
@@ -83,6 +84,9 @@ export function VersesTable() {
       onConfirm: async () => {
         const data = await mutateAsync({ id, status });
         if (data?.updateBattleStatus) {
+          if (slug) {
+            await revalidateWebsite(`/battles/${slug}`);
+          }
           await queryClient.invalidateQueries({ queryKey });
         }
       },
@@ -200,7 +204,7 @@ export function VersesTable() {
               <Button
                 size="compact-xs"
                 color={isPublished ? 'blue' : 'green'}
-                onClick={() => handlePublish(isPublished, row._id)}
+                onClick={() => handlePublish(isPublished, row._id, row.slug)}
                 disabled={isGeneratingVerse}
               >
                 {isPublished ? 'Unpublish' : 'Publish'}

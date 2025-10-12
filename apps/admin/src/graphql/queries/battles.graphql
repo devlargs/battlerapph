@@ -45,6 +45,7 @@ query getVerses($filters: BattleFilterInput) {
         status
         verse
         name
+        slug
         emcees {
           _id
           alias

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 export type UpdateVerseFormInput = {
   _id: string;
   verse: string;
+  slug: string | null;
 };
 
 export type VerseSortBy = 'createdAt' | 'name' | 'status';
@@ -29,6 +30,7 @@ type UseVerseStoreProps = {
 const initialValues: UpdateVerseFormInput = {
   _id: '',
   verse: '',
+  slug: null,
 };
 
 export const useVerse = create<UseVerseStoreProps>((set) => {

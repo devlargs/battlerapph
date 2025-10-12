@@ -7,6 +7,7 @@ import { useGetVersesQuery, useUpdateBattleVerseMutation } from '@/graphql/gener
 import { useVerse } from '@/store/useVerse';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 export function VerseModal() {
   const opened = useVerse((e) => e.openModal);
@@ -31,6 +32,9 @@ export function VerseModal() {
 
         if (data?.updateBattleVerse) {
           await queryClient.invalidateQueries({ queryKey });
+          if (updateVerseFormValues.slug) {
+            await revalidateWebsite(`/battles/${updateVerseFormValues.slug}`);
+          }
           reset();
         }
       }

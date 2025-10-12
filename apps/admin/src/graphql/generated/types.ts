@@ -208,6 +208,14 @@ export type CreateEventInput = {
   name: Scalars['String']['input'];
 };
 
+export type CreateFeedbackInput = {
+  captchaToken: Scalars['String']['input'];
+  content: Scalars['String']['input'];
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  page: FeedbackPage;
+  pageId: Scalars['String']['input'];
+};
+
 export type CreateJudgeInput = {
   name: Scalars['String']['input'];
 };
@@ -471,6 +479,11 @@ export enum FeedbackStatus {
   Rejected = 'REJECTED',
 }
 
+export type FeedbackSuccessResponse = {
+  __typename?: 'FeedbackSuccessResponse';
+  success: Scalars['Boolean']['output'];
+};
+
 export type FilterInput = {
   after?: InputMaybe<Scalars['String']['input']>;
   before?: InputMaybe<Scalars['String']['input']>;
@@ -645,6 +658,7 @@ export type Mutation = {
   createCreator: Creator;
   createEmcee: Emcee;
   createEvent: Event;
+  createFeedback: FeedbackSuccessResponse;
   createJudge: Judge;
   createLeague: League;
   createLocation: Location;
@@ -704,6 +718,10 @@ export type MutationCreateEmceeArgs = {
 
 export type MutationCreateEventArgs = {
   input: CreateEventInput;
+};
+
+export type MutationCreateFeedbackArgs = {
+  input: CreateFeedbackInput;
 };
 
 export type MutationCreateJudgeArgs = {
@@ -921,6 +939,7 @@ export type Query = {
   locationBySlug: Location;
   locations: LocationConnection;
   provinces: Array<Province>;
+  recentBattlesWithVerses: Array<Battle>;
   regions: Array<Region>;
   reppin: Reppin;
   reppins: ReppinConnection;
@@ -928,6 +947,7 @@ export type Query = {
   siteSettings: Array<SiteSettings>;
   technique: Technique;
   techniques: TechniqueConnection;
+  user: User;
   users: UserConnection;
 };
 
@@ -1074,6 +1094,10 @@ export type QueryLocationsArgs = {
   filters?: InputMaybe<LocationFilterInput>;
 };
 
+export type QueryRecentBattlesWithVersesArgs = {
+  input?: InputMaybe<RecentBattlesWithVersesInput>;
+};
+
 export type QueryReppinArgs = {
   _id: Scalars['String']['input'];
 };
@@ -1098,8 +1122,17 @@ export type QueryTechniquesArgs = {
   filters?: InputMaybe<TechniqueFilterInput>;
 };
 
+export type QueryUserArgs = {
+  id: Scalars['String']['input'];
+};
+
 export type QueryUsersArgs = {
   filters?: InputMaybe<FilterInput>;
+};
+
+export type RecentBattlesWithVersesInput = {
+  league?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type Region = {
@@ -1365,7 +1398,7 @@ export type User = {
   signedInVia: Scalars['String']['output'];
   updatedAt: Scalars['DateTime']['output'];
   updatedBy?: Maybe<User>;
-  username?: Maybe<Scalars['String']['output']>;
+  username: Scalars['String']['output'];
 };
 
 export type UserConnection = {
@@ -1730,6 +1763,7 @@ export type GetVersesQuery = {
         status: VerseStatus;
         verse?: string | null;
         name: string;
+        slug?: string | null;
         updatedAt: any;
         promo: boolean;
         createdAt: any;
@@ -2039,8 +2073,8 @@ export type GetLocationsQuery = {
         province: string;
         image?: string | null;
         imageSource?: string | null;
-        createdBy: { __typename?: 'User'; emailAddress: string; username?: string | null };
-        updatedBy?: { __typename?: 'User'; emailAddress: string; username?: string | null } | null;
+        createdBy: { __typename?: 'User'; emailAddress: string; username: string };
+        updatedBy?: { __typename?: 'User'; emailAddress: string; username: string } | null;
       };
     }>;
     pageInfo: {
@@ -2133,7 +2167,7 @@ export type GetAllUsersQuery = {
       node: {
         __typename?: 'User';
         _id: string;
-        username?: string | null;
+        username: string;
         lastName: string;
         firstName: string;
         image?: string | null;
@@ -3167,6 +3201,7 @@ export const GetVersesDocument = `
         status
         verse
         name
+        slug
         emcees {
           _id
           alias
