@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { Button, Flex, Modal } from '@mantine/core';
 import { RichTextEditor } from '@mantine/tiptap';
 import {
+  SiteSettingsType,
   useGetAllSiteSettingsQuery,
   useUpdateSiteSettingsMutation,
 } from '@/graphql/generated/types';
@@ -11,6 +12,7 @@ import { useSiteSettings } from '@/store/useSiteSettingsData';
 import { formatSettingName } from '@/utils/formatSettingName';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function UpdateSiteSettingModal() {
@@ -37,6 +39,20 @@ export function UpdateSiteSettingModal() {
         });
 
         if (data?.updateSiteSetting) {
+          switch (selectedSiteSetting.type) {
+            case SiteSettingsType.About:
+              await revalidateWebsite('/about');
+              break;
+            case SiteSettingsType.PrivacyPolicy:
+              await revalidateWebsite('/privacy-policy');
+              break;
+            case SiteSettingsType.TermsAndConditions:
+              await revalidateWebsite('/terms-and-conditions');
+              break;
+            default:
+              break;
+          }
+
           await queryClient.invalidateQueries({ queryKey });
           showSuccessToast('Site setting updated successfully');
           reset();

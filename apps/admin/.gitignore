@@ -139,3 +139,5 @@ codegen-logs.txt
 
 # Cursor
 .cursor
+
+*.env.*
