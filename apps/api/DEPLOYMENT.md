@@ -9,7 +9,7 @@ This document outlines the Nixpacks deployment configuration for battlerapph-api
 - **Node.js**: 20.18.1 or higher
 - **Yarn**: 1.22.0 or higher
 - **Python**: 3.12
-- **yt-dlp**: Auto-installed via nixpkgs
+- **yt-dlp**: Auto-installed via pip
 - **ffmpeg**: Bundled via `ffmpeg-static` package
 
 ## Nixpacks Configuration
@@ -18,7 +18,7 @@ The application uses Nixpacks (`.nixpacks/config.toml`) which automatically:
 
 1. Installs Node.js 20
 2. Installs Python 3.12 with pip
-3. Installs yt-dlp from nixpkgs (stable version)
+3. Installs yt-dlp via pip (latest stable version)
 4. Installs dependencies via Yarn
 5. Builds the application
 6. Starts the production server
@@ -27,7 +27,10 @@ The application uses Nixpacks (`.nixpacks/config.toml`) which automatically:
 
 ```toml
 [setup]
-nixPkgs = ["nodejs_20", "python312", "python312Packages.pip", "python312Packages.yt-dlp"]
+nixPkgs = ["nodejs_20", "python312", "python312Packages.pip"]
+
+[phases.setup]
+cmds = ["python3 -m pip install --break-system-packages yt-dlp"]
 
 [phases.build]
 cmds = ["yarn install --frozen-lockfile", "yarn build"]
@@ -36,14 +39,14 @@ cmds = ["yarn install --frozen-lockfile", "yarn build"]
 cmd = "yarn start:prod"
 ```
 
-### Why This Approach Works Better
+### Why This Approach Works
 
-Using `python312Packages.yt-dlp` from nixpkgs instead of pip:
+Using `python3 -m pip install --break-system-packages`:
 
-- ✅ **More reliable**: Installed directly from Nix package repository
-- ✅ **Faster builds**: No pip download/compilation needed
-- ✅ **Better caching**: Nix handles caching efficiently
-- ✅ **Guaranteed availability**: Package is always accessible in build environment
+- ✅ **Works in Nix environment**: The `--break-system-packages` flag allows pip to install in system-managed Python
+- ✅ **Direct Python module**: Installs yt-dlp as an accessible Python module (`python3 -m yt_dlp`)
+- ✅ **Latest version**: Gets the most recent stable yt-dlp release
+- ✅ **Reliable**: Works consistently in Nixpacks/Coolify environment
 
 ## Environment Variables
 
@@ -69,23 +72,20 @@ Ensure the following environment variables are set in your deployment platform:
 
 ### Version Management
 
-The application uses **yt-dlp** from nixpkgs (managed by Nix package repository). The version is automatically kept stable by nixpkgs.
+The application uses **yt-dlp** installed via pip. It automatically gets the latest stable version.
 
-**Current approach (Recommended):**
+**Current approach (Latest stable):**
 
 ```toml
-[setup]
-nixPkgs = ["nodejs_20", "python312", "python312Packages.yt-dlp"]
+[phases.setup]
+cmds = ["python3 -m pip install --break-system-packages yt-dlp"]
 ```
 
-**Alternative - Install specific version via pip:**
+**To pin a specific version:**
 
 ```toml
-[setup]
-nixPkgs = ["nodejs_20", "python312", "python312Packages.pip"]
-
 [phases.setup]
-cmds = ["pip3 install --user yt-dlp==VERSION"]
+cmds = ["python3 -m pip install --break-system-packages yt-dlp==2025.9.26"]
 ```
 
 Always test locally before deploying.
@@ -110,10 +110,11 @@ git push origin main
 
 # Coolify will automatically:
 # 1. Pull latest code
-# 2. Install Node.js 20, Python 3.12, and yt-dlp via nixpkgs
-# 3. Install dependencies with Yarn
-# 4. Build application
-# 5. Start server
+# 2. Install Node.js 20, Python 3.12
+# 3. Install yt-dlp via pip
+# 4. Install dependencies with Yarn
+# 5. Build application
+# 6. Start server
 ```
 
 ### Verification
@@ -129,12 +130,27 @@ After deployment, check logs in Coolify for:
 
 ### Issue: yt-dlp not found
 
-**Solution**: Verify Python and pip are installed during setup phase
+**Solution 1**: Check that the setup phase completed successfully
+
+```bash
+# In Coolify logs, look for:
+python3 -m pip install --break-system-packages yt-dlp
+```
+
+**Solution 2**: Verify Python and yt-dlp installation
 
 ```bash
 python3 --version
 python3 -m yt_dlp --version
 ```
+
+**Solution 3**: Try accessing via different Python commands
+The code tries these in order:
+
+1. `yt-dlp --version` (direct command)
+2. `python -m yt_dlp --version` (Python module)
+3. `python3 -m yt_dlp --version` (Python3 module)
+4. `C:\Python312\python.exe -m yt_dlp --version` (Windows specific paths)
 
 ### Issue: ffmpeg not found
 
@@ -169,6 +185,14 @@ git add yarn.lock
 git commit -m "Update yarn lockfile"
 ```
 
+### Issue: pip install fails in setup phase
+
+**Solution**: The `--break-system-packages` flag is required for Nix-managed Python. Make sure it's included:
+
+```toml
+cmds = ["python3 -m pip install --break-system-packages yt-dlp"]
+```
+
 ## Performance Considerations
 
 ### Disk Space
@@ -200,7 +224,7 @@ git commit -m "Update yarn lockfile"
 
 ## Security Notes
 
-1. **Dependency pinning**: yt-dlp version is pinned for consistency
+1. **Dependency pinning**: yt-dlp version can be pinned for consistency
 2. **Temporary files**: Audio files are deleted immediately after use
 3. **No credentials stored**: YouTube cookies (if used) should be mounted securely
 4. **Frozen lockfile**: Uses `--frozen-lockfile` to prevent unexpected dependency changes
@@ -242,8 +266,11 @@ To test with yt-dlp locally:
 # Make sure Python 3.12+ is installed
 python3 --version
 
-# Install yt-dlp
-pip install yt-dlp==2025.9.26
+# Install yt-dlp with the same flag
+python3 -m pip install --break-system-packages yt-dlp
+
+# Or on Windows without the flag
+pip install yt-dlp
 
 # Verify installation
 python3 -m yt_dlp --version
