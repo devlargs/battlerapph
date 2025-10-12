@@ -1,10 +1,5 @@
 [setup]
-nixPkgs = ["nodejs_20", "python312", "python312Packages.pip"]
-
-[phases.setup]
-cmds = [
-  "pip install --user yt-dlp==2025.9.26"
-]
+nixPkgs = ["nodejs_20", "python312", "python312Packages.pip", "python312Packages.yt-dlp"]
 
 [phases.build]
 cmds = ["yarn install --frozen-lockfile", "yarn build"]

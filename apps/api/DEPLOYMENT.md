@@ -9,7 +9,7 @@ This document outlines the Nixpacks deployment configuration for battlerapph-api
 - **Node.js**: 20.18.1 or higher
 - **Yarn**: 1.22.0 or higher
 - **Python**: 3.12
-- **yt-dlp**: 2025.9.26 (auto-installed)
+- **yt-dlp**: Auto-installed via nixpkgs
 - **ffmpeg**: Bundled via `ffmpeg-static` package
 
 ## Nixpacks Configuration
@@ -18,7 +18,7 @@ The application uses Nixpacks (`.nixpacks/config.toml`) which automatically:
 
 1. Installs Node.js 20
 2. Installs Python 3.12 with pip
-3. Installs yt-dlp (pinned to version 2025.9.26)
+3. Installs yt-dlp from nixpkgs (stable version)
 4. Installs dependencies via Yarn
 5. Builds the application
 6. Starts the production server
@@ -27,12 +27,7 @@ The application uses Nixpacks (`.nixpacks/config.toml`) which automatically:
 
 ```toml
 [setup]
-nixPkgs = ["nodejs_20", "python312", "python312Packages.pip"]
-
-[phases.setup]
-cmds = [
-  "pip install --user yt-dlp==2025.9.26"
-]
+nixPkgs = ["nodejs_20", "python312", "python312Packages.pip", "python312Packages.yt-dlp"]
 
 [phases.build]
 cmds = ["yarn install --frozen-lockfile", "yarn build"]
@@ -40,6 +35,15 @@ cmds = ["yarn install --frozen-lockfile", "yarn build"]
 [start]
 cmd = "yarn start:prod"
 ```
+
+### Why This Approach Works Better
+
+Using `python312Packages.yt-dlp` from nixpkgs instead of pip:
+
+- ✅ **More reliable**: Installed directly from Nix package repository
+- ✅ **Faster builds**: No pip download/compilation needed
+- ✅ **Better caching**: Nix handles caching efficiently
+- ✅ **Guaranteed availability**: Package is always accessible in build environment
 
 ## Environment Variables
 
@@ -63,17 +67,28 @@ Ensure the following environment variables are set in your deployment platform:
 2. **ffmpeg-static**: Converts audio to MP3 (bundled, no system install needed)
 3. **Automatic cleanup**: Audio files are deleted after processing
 
-### Version Pinning
+### Version Management
 
-The application uses **yt-dlp 2025.9.26** (pinned for consistency). To update:
+The application uses **yt-dlp** from nixpkgs (managed by Nix package repository). The version is automatically kept stable by nixpkgs.
 
-1. Update `.nixpacks/config.toml`:
+**Current approach (Recommended):**
 
-   ```toml
-   pip install --user yt-dlp==NEW_VERSION
-   ```
+```toml
+[setup]
+nixPkgs = ["nodejs_20", "python312", "python312Packages.yt-dlp"]
+```
 
-2. Test locally before deploying
+**Alternative - Install specific version via pip:**
+
+```toml
+[setup]
+nixPkgs = ["nodejs_20", "python312", "python312Packages.pip"]
+
+[phases.setup]
+cmds = ["pip3 install --user yt-dlp==VERSION"]
+```
+
+Always test locally before deploying.
 
 ## Deployment to Coolify
 
@@ -95,11 +110,10 @@ git push origin main
 
 # Coolify will automatically:
 # 1. Pull latest code
-# 2. Install Node.js 20 and Python 3.12
-# 3. Install yt-dlp
-# 4. Install dependencies with Yarn
-# 5. Build application
-# 6. Start server
+# 2. Install Node.js 20, Python 3.12, and yt-dlp via nixpkgs
+# 3. Install dependencies with Yarn
+# 4. Build application
+# 5. Start server
 ```
 
 ### Verification
