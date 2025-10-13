@@ -71,6 +71,7 @@ export type BattleFilterInput = {
   page?: InputMaybe<Scalars['Int']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
   sortOrder?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<VerseStatus>;
   verseSearch?: InputMaybe<Scalars['String']['input']>;
 };
 
