@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
+import ImageSource from '@/components/ImageSource';
 import {
   CreateEmceeInput,
   UpdateEmceeInput,
@@ -307,17 +308,7 @@ export function EmceeFormDrawer() {
 
           <form.Field
             name="imageSource"
-            children={(field) => (
-              <TextInput
-                disabled={isSubmitting}
-                label="Image Source"
-                id={field.name}
-                name={field.name}
-                value={field.state.value ?? ''}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value)}
-              />
-            )}
+            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
           />
 
           <form.Field

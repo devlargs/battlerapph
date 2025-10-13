@@ -63,7 +63,7 @@ export function ReppinTable() {
   const columns: Column<ReppinNode>[] = [
     { title: 'Name', accessor: 'name', sortable: true },
     {
-      title: 'Image Source',
+      title: 'Image',
       accessor: 'imageSource',
       render: (row) => (row.imageSource ? <ImageCardHover src={row.imageSource} /> : null),
     },

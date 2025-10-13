@@ -1,6 +1,7 @@
 import { useForm } from '@tanstack/react-form';
 import { isValidHttpUrl } from 'largs-utils';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import ImageSource from '@/components/ImageSource';
 import {
   CreateLeagueInput,
   UpdateLeagueInput,
@@ -236,18 +237,7 @@ export function LeagueFormDrawer() {
             validators={{
               onChange: ({ value }) => validateUrl(value),
             }}
-            children={(field) => (
-              <TextInput
-                label="Image Source"
-                disabled={isSubmitting}
-                description=""
-                id={field.name}
-                name={field.name}
-                value={field.state.value ?? ''}
-                onChange={(e) => field.handleChange(e.target.value)}
-                error={field.state.meta.errors?.[0]}
-              />
-            )}
+            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
           />
 
           <Button

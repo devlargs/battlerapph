@@ -1,5 +1,6 @@
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import ImageSource from '@/components/ImageSource';
 import {
   CreateReppinInput,
   UpdateReppinInput,
@@ -145,18 +146,7 @@ export function ReppinFormDrawer() {
 
           <form.Field
             name="imageSource"
-            children={(field) => (
-              <TextInput
-                disabled={isSubmitting}
-                label="Image Source"
-                description="URL or source of the image"
-                id={field.name}
-                name={field.name}
-                value={field.state.value ?? ''}
-                onChange={(e) => field.handleChange(e.target.value)}
-                error={field.state.meta.errors?.[0]}
-              />
-            )}
+            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
           />
 
           <Button

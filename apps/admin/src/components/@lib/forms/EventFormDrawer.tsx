@@ -5,6 +5,7 @@ import { Button, Drawer, Flex, Input, Text, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { modals } from '@mantine/modals';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
+import ImageSource from '@/components/ImageSource';
 import { DATE_FORMAT } from '@/constants/formats';
 import {
   CreateEventInput,
@@ -284,18 +285,7 @@ export function EventFormDrawer() {
             validators={{
               onChange: ({ value }) => validateUrl(value),
             }}
-            children={(field) => (
-              <TextInput
-                disabled={isSubmitting}
-                label="Image Source"
-                description=""
-                id={field.name}
-                name={field.name}
-                value={field.state.value ?? ''}
-                onChange={(e) => field.handleChange(e.target.value)}
-                error={field.state.meta.errors?.[0]}
-              />
-            )}
+            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
           />
 
           <Button
