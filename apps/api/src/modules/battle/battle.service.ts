@@ -334,6 +334,7 @@ export class BattleService implements IBattleServiceHelpers {
     if (filters?.league) {
       const filtersWithoutLeague: Record<string, any> = { ...filters };
       delete filtersWithoutLeague.league;
+      delete filtersWithoutLeague.status;
 
       query = buildStringFieldQuery(filtersWithoutLeague);
 
@@ -359,7 +360,16 @@ export class BattleService implements IBattleServiceHelpers {
       const eventIds = events.map((e) => e._id);
       query.event = { $in: eventIds };
     } else {
-      query = filters ? buildStringFieldQuery(filters) : {};
+      const filtersWithoutStatus: Record<string, any> = { ...filters };
+      delete filtersWithoutStatus.status;
+      query = filtersWithoutStatus
+        ? buildStringFieldQuery(filtersWithoutStatus)
+        : {};
+    }
+
+    // Add status filter if provided
+    if (filters?.status) {
+      query.status = filters.status;
     }
 
     const sortField = filters?.sortBy || Object.keys(query)[0];
@@ -1092,7 +1102,7 @@ export class BattleService implements IBattleServiceHelpers {
     // Build base query for battles with verses
     const query: Record<string, any> = {
       verse: { $exists: true, $ne: null },
-      status: { $ne: VerseStatus.EMPTY },
+      status: VerseStatus.PUBLISHED,
     };
 
     // If league filter is provided, find events by league and filter battles by those events

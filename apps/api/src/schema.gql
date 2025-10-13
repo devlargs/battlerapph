@@ -47,6 +47,7 @@ input BattleFilterInput {
   page: Int
   sortBy: String
   sortOrder: String
+  status: VerseStatus
   verseSearch: String
 }
 
