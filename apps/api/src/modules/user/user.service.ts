@@ -1,3 +1,4 @@
+import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
@@ -28,6 +29,7 @@ export class UserService {
     private configService: ConfigService,
     private s3Service: S3Service,
     private roleService: RoleService,
+    private httpService: HttpService,
   ) {}
 
   async create(input: CreateUserInput) {
@@ -97,7 +99,7 @@ export class UserService {
     // Process image if provided
     if (input.image) {
       try {
-        const imageFile = await getImageFile(input.image);
+        const imageFile = await getImageFile(this.httpService, input.image);
         await generateHashBlur(imageFile.buffer, 'user');
 
         // Upload to S3

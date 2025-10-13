@@ -1,3 +1,4 @@
+import { HttpService } from '@nestjs/axios';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { getConnectionToken, InjectModel } from '@nestjs/mongoose';
 import {
@@ -16,10 +17,10 @@ import {
 } from 'src/types/errors';
 import { RoleService } from '../common/role/role.service';
 
-import axios from 'axios';
 import FormData from 'form-data';
 import * as fs from 'fs';
 import { getYoutubeThumbnail } from 'largs-utils';
+import { firstValueFrom } from 'rxjs';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
 import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
@@ -61,6 +62,7 @@ export class BattleService implements IBattleServiceHelpers {
     @Inject(getConnectionToken()) private connection: Connection,
     private roleService: RoleService,
     private judgeService: JudgeService,
+    private httpService: HttpService,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -1036,16 +1038,18 @@ export class BattleService implements IBattleServiceHelpers {
         form.append('file', fs.createReadStream(audioPath));
         form.append('language', 'tl');
 
-        const response = await axios.post(
-          'https://api.lemonfox.ai/v1/audio/transcriptions',
-          form,
-          {
-            headers: {
-              ...form.getHeaders(),
-              Authorization: `Bearer ${process.env.WHISPER_API_TOKEN}`,
+        const response = await firstValueFrom(
+          this.httpService.post(
+            'https://api.lemonfox.ai/v1/audio/transcriptions',
+            form,
+            {
+              headers: {
+                ...form.getHeaders(),
+                Authorization: `Bearer ${process.env.WHISPER_API_TOKEN}`,
+              },
+              maxBodyLength: Infinity,
             },
-            maxBodyLength: Infinity,
-          },
+          ),
         );
 
         if (response.data.text) {
