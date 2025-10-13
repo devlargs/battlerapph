@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Schema as MongooseSchema } from 'mongoose';
 
-import { ForbiddenError } from '@nestjs/apollo';
+import { ForbiddenError, ValidationError } from '@nestjs/apollo';
+import { PREFIXES } from 'src/constants/prefixes';
 import { PROVINCES } from 'src/constants/province';
 import { ResourceInUseError, ResourceNotFoundError } from 'src/types/errors';
 import { UploadResult } from 'src/types/upload.type';
@@ -10,7 +11,9 @@ import { createUniqueDocument } from 'src/utils/createUniqueDocument';
 import { paginateWithFilters } from 'src/utils/paginateWithFilters';
 import { BattleService } from '../battle/battle.service';
 import { RoleService } from '../common/role/role.service';
+import { ReppinService } from '../reppin/reppin.service';
 import { S3Service } from '../s3/s3.service';
+import { TechniqueService } from '../technique/technique.service';
 import {
   CreateEmceeInput,
   EmceeFilterInput,
@@ -27,6 +30,8 @@ export class EmceeService {
     private s3Service: S3Service,
     private battleService: BattleService,
     private roleService: RoleService,
+    private reppinService: ReppinService,
+    private techniqueService: TechniqueService,
   ) {}
 
   private populateHometownRegions(hometownInput: HometownInput[]): Hometown[] {
@@ -48,7 +53,59 @@ export class EmceeService {
     });
   }
 
+  private async validateReppinIds(reppinIds: string[]) {
+    if (!reppinIds || reppinIds.length === 0) {
+      return;
+    }
+
+    const invalidIds = reppinIds.filter(
+      (id) => !id.startsWith(PREFIXES.reppin),
+    );
+    if (invalidIds.length > 0) {
+      throw new ValidationError(
+        `Invalid reppin IDs: ${invalidIds.join(', ')}. Reppin IDs must start with '${PREFIXES.reppin}'`,
+      );
+    }
+
+    const existingReppin = await this.reppinService.getByIds(reppinIds);
+    const existingIds = existingReppin.map((r) => r._id);
+    const notFoundIds = reppinIds.filter((id) => !existingIds.includes(id));
+
+    if (notFoundIds.length > 0) {
+      throw new ValidationError(`Reppin not found: ${notFoundIds.join(', ')}`);
+    }
+  }
+
+  private async validateTechniqueIds(techniqueIds: string[]) {
+    if (!techniqueIds || techniqueIds.length === 0) {
+      return;
+    }
+
+    const invalidIds = techniqueIds.filter(
+      (id) => !id.startsWith(PREFIXES.technique),
+    );
+    if (invalidIds.length > 0) {
+      throw new ValidationError(
+        `Invalid technique IDs: ${invalidIds.join(', ')}. Technique IDs must start with '${PREFIXES.technique}'`,
+      );
+    }
+
+    const existingTechniques =
+      await this.techniqueService.getByIds(techniqueIds);
+    const existingIds = existingTechniques.map((t) => t._id);
+    const notFoundIds = techniqueIds.filter((id) => !existingIds.includes(id));
+
+    if (notFoundIds.length > 0) {
+      throw new ValidationError(
+        `Techniques not found: ${notFoundIds.join(', ')}`,
+      );
+    }
+  }
+
   async create(input: CreateEmceeInput) {
+    await this.validateReppinIds(input.reppin);
+    await this.validateTechniqueIds(input.techniques);
+
     let uploadResult: UploadResult | null;
     if (input.imageSource) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
@@ -115,6 +172,9 @@ export class EmceeService {
   }
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {
+    await this.validateReppinIds(input.reppin);
+    await this.validateTechniqueIds(input.techniques);
+
     const emcee = await this.getById(_id, ['image', 'imageSource', 'alias']);
 
     if (!emcee) {
