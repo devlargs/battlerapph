@@ -384,4 +384,138 @@ export class UserService {
       ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
     });
   }
+
+  async updateUserInformation(
+    userId: string,
+    input: {
+      firstName: string;
+      lastName: string;
+      emailAddress: string;
+      username: string;
+      image?: Express.Multer.File;
+    },
+  ): Promise<UserDocument> {
+    const currentUser = await this.getById(userId, [
+      'image',
+      'emailAddress',
+      'username',
+    ]);
+
+    if (!currentUser) {
+      throw new ResourceNotFoundError('User not found');
+    }
+
+    // Check if email is being updated and if it's unique
+    if (input.emailAddress !== currentUser.emailAddress) {
+      const existingUser = await this.userModel.findOne({
+        emailAddress: input.emailAddress,
+        _id: { $ne: userId },
+      });
+      if (existingUser) {
+        throw new ValidationError('Email address already exists');
+      }
+    }
+
+    // Check if username is being updated and if it's unique
+    if (input.username !== currentUser.username) {
+      const existingUser = await this.userModel.findOne({
+        username: input.username,
+        _id: { $ne: userId },
+      });
+      if (existingUser) {
+        throw new ValidationError('Username already exists');
+      }
+    }
+
+    let imageUrl = currentUser.image;
+    let imageBlurHash = '';
+
+    // Handle image upload if provided
+    if (input.image) {
+      try {
+        // Delete old image if exists
+        if (currentUser.image) {
+          const filename = currentUser.image.split('/').pop();
+          if (filename) {
+            await this.s3Service.deleteFile('user', filename);
+          }
+        }
+
+        // Upload new image
+        const uploadedFile = await this.s3Service.uploadFile(
+          input.image,
+          'user',
+          'profile-image',
+        );
+        imageUrl = uploadedFile.image;
+        imageBlurHash = uploadedFile.imageBlurHash;
+      } catch (error) {
+        throw new FileOperationError(
+          `Failed to upload image: ${error.message}`,
+        );
+      }
+    }
+
+    // Update user information
+    const updateData = {
+      firstName: input.firstName,
+      lastName: input.lastName,
+      emailAddress: input.emailAddress,
+      username: input.username,
+      ...(input.image && { image: imageUrl, imageBlurHash }),
+    };
+
+    const updatedUser = await this.userModel.findOneAndUpdate(
+      { _id: userId },
+      updateData,
+      { new: true },
+    );
+
+    if (!updatedUser) {
+      throw new ResourceNotFoundError('User not found');
+    }
+
+    // Convert to plain object and build image URL with CloudFront
+    const userObject = updatedUser.toObject();
+
+    if (userObject.image) {
+      userObject.image = buildImageUrl(userObject.image, this.configService);
+    }
+
+    return userObject;
+  }
+
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ): Promise<boolean> {
+    const user = await this.userModel.findById(userId).select('password');
+
+    if (!user) {
+      throw new ResourceNotFoundError('User not found');
+    }
+
+    // Verify current password
+    const isCurrentPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.password,
+    );
+
+    if (!isCurrentPasswordValid) {
+      throw new ValidationError('Current password is incorrect');
+    }
+
+    // Hash new password
+    const salt = parseInt(this.configService.get('BCRYPT_SALT_ROUNDS'));
+    const hashedNewPassword = await bcrypt.hash(newPassword, salt);
+
+    // Update password
+    await this.userModel.updateOne(
+      { _id: userId },
+      { $set: { password: hashedNewPassword } },
+    );
+
+    return true;
+  }
 }
