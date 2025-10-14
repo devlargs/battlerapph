@@ -27,6 +27,7 @@ import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { EmceeSingleSelect } from '../select/EmceeSingleSelect/EmceeSingleSelect';
+import { JudgeSingleSelect } from '../select/JudgeSingleSelect/JudgeSingleSelect';
 
 export function JudgingModal() {
   const theme = useMantineTheme();
@@ -38,13 +39,14 @@ export function JudgingModal() {
   const { mutateAsync: updateBattleJudges, isPending: isUpdating } =
     useUpdateBattleJudgesMutation();
 
-  // Get query key for cache invalidation
-  const queryKey = useGetVersesQuery.getKey();
+  // Get query key for cache invalidation - invalidate all verses queries
+  const versesQueryKey = useGetVersesQuery.getKey();
 
   const [currentJudge, setCurrentJudge] = useState<{
     id: string;
     isEmceeJudge: boolean;
     emceeId?: string;
+    judgeId?: string;
     name?: string;
     content: string;
     votedFor?: string[];
@@ -52,12 +54,15 @@ export function JudgingModal() {
     id: '',
     isEmceeJudge: true,
     emceeId: '',
+    judgeId: '',
     name: '',
     content: '',
     votedFor: [],
   });
 
   const [emceeSelectKey, setEmceeSelectKey] = useState(0);
+  const [judgeSelectKey, setJudgeSelectKey] = useState(0);
+  const [isJudgeInputDirty, setIsJudgeInputDirty] = useState(false);
 
   const [collapsedJudges, setCollapsedJudges] = useState<Set<string>>(new Set());
 
@@ -144,10 +149,10 @@ export function JudgingModal() {
       return false;
     }
 
-    // Check if name is provided for non-emcee judge
-    if (!currentJudge.isEmceeJudge && !currentJudge.name?.trim()) {
+    // Check if judge is selected or name is provided for non-emcee judge
+    if (!currentJudge.isEmceeJudge && !currentJudge.judgeId && !currentJudge.name?.trim()) {
       notifications.show({
-        title: 'Please enter judge name',
+        title: 'Please select a judge or enter judge name',
         message: '',
         color: 'red',
         position: 'top-right',
@@ -215,6 +220,21 @@ export function JudgingModal() {
         });
         return false;
       }
+    } else if (!currentJudge.isEmceeJudge && currentJudge.judgeId) {
+      // Check if this judge is already added
+      const isAlreadyJudge = judgingFormValues.judges.some(
+        (judge) => judge.judgeId === currentJudge.judgeId
+      );
+
+      if (isAlreadyJudge) {
+        notifications.show({
+          title: 'This judge is already added',
+          message: '',
+          color: 'red',
+          position: 'top-right',
+        });
+        return false;
+      }
     }
 
     return true;
@@ -226,8 +246,8 @@ export function JudgingModal() {
       return false;
     }
 
-    // Check if name is provided for non-emcee judge
-    if (!currentJudge.isEmceeJudge && !currentJudge.name?.trim()) {
+    // Check if judge is selected or name is provided for non-emcee judge
+    if (!currentJudge.isEmceeJudge && !currentJudge.judgeId && !currentJudge.name?.trim()) {
       return false;
     }
 
@@ -258,10 +278,14 @@ export function JudgingModal() {
     const content = editor?.getHTML() || '';
 
     const newJudge: Judge = {
-      judgeId: currentJudge.isEmceeJudge ? currentJudge.emceeId || null : null,
+      judgeId: currentJudge.isEmceeJudge
+        ? currentJudge.emceeId || null
+        : currentJudge.judgeId || null,
       alias: currentJudge.isEmceeJudge
         ? emceesData?.getEmceesById?.find((e) => e._id === currentJudge.emceeId)?.alias || ''
-        : currentJudge.name || '',
+        : currentJudge.judgeId
+          ? judgesData?.getJudgesById?.find((j) => j._id === currentJudge.judgeId)?.name || ''
+          : currentJudge.name || '',
       content,
       votedFor: currentJudge.votedFor || [],
     };
@@ -274,17 +298,22 @@ export function JudgingModal() {
     });
 
     // Reset current judge form
+    resetCurrentJudgeForm();
+  };
+
+  const resetCurrentJudgeForm = () => {
     setCurrentJudge({
       id: '',
       isEmceeJudge: true,
       emceeId: '',
+      judgeId: '',
       name: '',
       content: '',
       votedFor: [],
     });
-
-    // Force re-render of emcee select to clear selection
     setEmceeSelectKey((prev) => prev + 1);
+    setJudgeSelectKey((prev) => prev + 1);
+    setIsJudgeInputDirty(false);
     editor?.commands.clearContent();
   };
 
@@ -292,8 +321,10 @@ export function JudgingModal() {
     // Only validate if there's a current judge being added
     const hasCurrentJudge = currentJudge.isEmceeJudge
       ? currentJudge.emceeId
-      : currentJudge.name?.trim();
+      : currentJudge.judgeId || currentJudge.name?.trim();
     const hasContent = editor?.getHTML()?.trim() && editor?.getHTML() !== '<p></p>';
+
+    let judgesToSend = [...judgingFormValues.judges];
 
     if (hasCurrentJudge && hasContent) {
       if (!validateJudgeSelection()) {
@@ -303,25 +334,29 @@ export function JudgingModal() {
       const content = editor?.getHTML() || '';
 
       const finalJudge: Judge = {
-        judgeId: currentJudge.isEmceeJudge ? currentJudge.emceeId || null : null,
+        judgeId: currentJudge.isEmceeJudge
+          ? currentJudge.emceeId || null
+          : currentJudge.judgeId || null,
         alias: currentJudge.isEmceeJudge
           ? emceesData?.getEmceesById?.find((e) => e._id === currentJudge.emceeId)?.alias || ''
-          : currentJudge.name || '',
+          : currentJudge.judgeId
+            ? judgesData?.getJudgesById?.find((j) => j._id === currentJudge.judgeId)?.name || ''
+            : currentJudge.name || '',
         content,
         votedFor: currentJudge.votedFor || [],
       };
 
-      const updatedJudges = [...judgingFormValues.judges, finalJudge];
+      judgesToSend = [...judgingFormValues.judges, finalJudge];
 
       setJudgingFormValues({
         ...judgingFormValues,
-        judges: updatedJudges,
+        judges: judgesToSend,
       });
     }
 
     const input = {
       battleId: judgingFormValues.battleId,
-      judging: judgingFormValues.judges,
+      judging: judgesToSend,
     };
 
     await updateBattleJudges(
@@ -329,9 +364,18 @@ export function JudgingModal() {
       {
         onSuccess: async () => {
           showSuccessToast('Judges updated successfully!');
-          // Invalidate verses cache to refetch updated data
-          await queryClient.invalidateQueries({ queryKey });
+          resetCurrentJudgeForm();
           reset();
+          // Invalidate all verses queries to refetch updated data
+          await queryClient.invalidateQueries({
+            queryKey: versesQueryKey,
+            exact: false,
+          });
+          // Also invalidate any battle-specific queries
+          await queryClient.invalidateQueries({
+            queryKey: ['getVerses'],
+            exact: false,
+          });
         },
         onError: (error: unknown) => {
           handleGraphQLError(error);
@@ -402,14 +446,16 @@ export function JudgingModal() {
           <Switch
             label={currentJudge.isEmceeJudge ? 'Emcee Judge' : 'Non-Emcee Judge'}
             checked={currentJudge.isEmceeJudge}
-            onChange={(event) =>
+            onChange={(event) => {
               setCurrentJudge({
                 ...currentJudge,
                 isEmceeJudge: event.currentTarget.checked,
                 emceeId: '',
+                judgeId: '',
                 name: '',
-              })
-            }
+              });
+              setIsJudgeInputDirty(false);
+            }}
           />
 
           <Box my="sm">
@@ -431,17 +477,42 @@ export function JudgingModal() {
                 required={false}
               />
             ) : (
-              <TextInput
-                label="Judge Name"
-                placeholder="Enter judge name"
-                value={currentJudge.name || ''}
-                onChange={(event) =>
-                  setCurrentJudge({
-                    ...currentJudge,
-                    name: event.currentTarget.value,
-                  })
-                }
-              />
+              <Box>
+                <JudgeSingleSelect
+                  key={judgeSelectKey}
+                  name="judgeSelect"
+                  value={currentJudge.judgeId || ''}
+                  onChange={(value) => {
+                    setCurrentJudge({
+                      ...currentJudge,
+                      judgeId: value || '',
+                      name: '',
+                    });
+                    setIsJudgeInputDirty(false);
+                  }}
+                  onBlur={() => {}}
+                  label="Select Judge"
+                  placeholder="Search and select judge"
+                  error={undefined}
+                  required={false}
+                  disabled={isJudgeInputDirty}
+                />
+                <TextInput
+                  label="Or Enter Judge Name"
+                  placeholder="Enter judge name"
+                  value={currentJudge.name || ''}
+                  disabled={!!currentJudge.judgeId}
+                  onChange={(event) => {
+                    setCurrentJudge({
+                      ...currentJudge,
+                      name: event.currentTarget.value,
+                      judgeId: '',
+                    });
+                    setIsJudgeInputDirty(!!event.currentTarget.value.trim());
+                  }}
+                  mt="sm"
+                />
+              </Box>
             )}
           </Box>
 
@@ -605,7 +676,14 @@ export function JudgingModal() {
         )}
 
         <Flex gap="sm" justify="flex-end">
-          <Button variant="outline" color="red" onClick={reset}>
+          <Button
+            variant="outline"
+            color="red"
+            onClick={() => {
+              resetCurrentJudgeForm();
+              reset();
+            }}
+          >
             Cancel
           </Button>
 
