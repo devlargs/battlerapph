@@ -16,7 +16,7 @@ import {
   useGetEmceesByIdQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
-import { useEmcee } from '@/store/useEmcee';
+import { useEmcee } from '@/pages/Emcees/store/useEmcee';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';

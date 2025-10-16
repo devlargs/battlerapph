@@ -1,7 +1,7 @@
 import { FC, useCallback, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useGetEmceesByIdQuery, useGetEmceesQuery } from '@/graphql/generated/types';
-import { useEmcee } from '@/store/useEmcee';
+import { useEmcee } from '@/pages/Emcees/store/useEmcee';
 import { CustomSelectProps } from '@/types/select';
 import { AsyncSelect } from '../AsyncSelect';
 

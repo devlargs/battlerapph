@@ -8,8 +8,8 @@ import {
   useDeleteEmceeMutation,
   useGetEmceesQuery,
 } from '@/graphql/generated/types';
-import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '@/store/useEmcee';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '../store/useEmcee';
 
 type EmceeNode = NonNullable<NonNullable<GetEmceesQuery['emcees']>['edges'][number]['node']>;
 

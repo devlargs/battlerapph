@@ -1,7 +1,7 @@
-import { EmceeFormDrawer } from '@/components/@lib/forms/EmceeFormDrawer';
-import { EmceesTable } from '@/components/@lib/tables/EmceesTable';
 import { PageHeader } from '@/components/PageHeader';
-import { useEmcee } from '@/store/useEmcee';
+import { EmceeFormDrawer } from './components/EmceeFormDrawer';
+import { EmceesTable } from './components/EmceesTable';
+import { useEmcee } from './store/useEmcee';
 
 export function Emcees() {
   const limit = useEmcee((e) => e.limit);
