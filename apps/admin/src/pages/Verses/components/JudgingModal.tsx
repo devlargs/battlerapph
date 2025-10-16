@@ -26,8 +26,8 @@ import { Judge, useJudging } from '@/store/useJudging';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { EmceeSingleSelect } from '../select/EmceeSingleSelect/EmceeSingleSelect';
-import { JudgeSingleSelect } from '../select/JudgeSingleSelect/JudgeSingleSelect';
+import { EmceeSingleSelect } from '../../../components/@lib/select/EmceeSingleSelect/EmceeSingleSelect';
+import { JudgeSingleSelect } from '../../../components/@lib/select/JudgeSingleSelect/JudgeSingleSelect';
 
 export function JudgingModal() {
   const theme = useMantineTheme();

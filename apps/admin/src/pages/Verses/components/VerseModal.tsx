@@ -4,7 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { Button, Flex, Modal } from '@mantine/core';
 import { RichTextEditor } from '@mantine/tiptap';
 import { useGetVersesQuery, useUpdateBattleVerseMutation } from '@/graphql/generated/types';
-import { useVerse } from '@/store/useVerse';
+import { useVerse } from '@/pages/Verses/store/useVerse';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';

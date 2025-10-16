@@ -1,8 +1,8 @@
-import { JudgingModal } from '@/components/@lib/modals/JudgingModal';
-import { VerseModal } from '@/components/@lib/modals/VerseModal';
-import { VersesTable } from '@/components/@lib/tables/VersesTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
-import { useVerse } from '@/store/useVerse';
+import { PageHeader } from '@/components/PageHeader';
+import { JudgingModal } from './components/JudgingModal';
+import { VerseModal } from './components/VerseModal';
+import { VersesTable } from './components/VersesTable';
+import { useVerse } from './store/useVerse';
 
 export function Verses() {
   const limit = useVerse((e) => e.limit);
