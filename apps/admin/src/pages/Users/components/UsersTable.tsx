@@ -9,9 +9,9 @@ import {
   useGetUserRoleQuery,
 } from '@/graphql/generated/types';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
-import { UpdateUserFormInput, useUser } from '@/store/useUser';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getRoleColor, Roles } from '@/utils/getRoleColor';
+import { UpdateUserFormInput, useUser } from '../store/useUser';
 
 type UserNode = NonNullable<NonNullable<GetAllUsersQuery['users']>['edges'][number]['node']>;
 

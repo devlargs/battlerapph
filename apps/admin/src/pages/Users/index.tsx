@@ -1,7 +1,7 @@
-import { UserFormDrawer } from '@/components/@lib/forms/UserFormDrawer';
-import { UsersTable } from '@/components/@lib/tables/UsersTable';
 import { PageHeader } from '@/components/PageHeader';
-import { useUser } from '@/store/useUser';
+import { UserFormDrawer } from './components/UserFormDrawer';
+import { UsersTable } from './components/UsersTable';
+import { useUser } from './store/useUser';
 
 export function Users() {
   const setOpenDrawer = useUser((e) => e.setOpenDrawer);

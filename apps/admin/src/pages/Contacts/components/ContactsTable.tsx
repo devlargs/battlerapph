@@ -2,7 +2,6 @@ import { useEffect, useMemo } from 'react';
 import { LuMail, LuUser } from 'react-icons/lu';
 import { Badge, Box, Button, Group, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { ContactModal } from '@/components/@lib/modals/ContactModal';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
@@ -16,6 +15,7 @@ import { formatDate } from '@/utils/global';
 import { queryClient } from '@/utils/queryClient';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { ContactModal } from './ContactModal';
 
 type ContactNode = NonNullable<NonNullable<GetContactsQuery['contacts']>['edges'][number]['node']>;
 

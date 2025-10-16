@@ -16,18 +16,18 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { RichTextEditor } from '@mantine/tiptap';
+import { EmceeSingleSelect } from '@/components/@lib/select/EmceeSingleSelect/EmceeSingleSelect';
+import { JudgeSingleSelect } from '@/components/@lib/select/JudgeSingleSelect/JudgeSingleSelect';
 import {
   useGetEmceesByIdQuery,
   useGetJudgesByIdQuery,
   useGetVersesQuery,
   useUpdateBattleJudgesMutation,
 } from '@/graphql/generated/types';
-import { Judge, useJudging } from '@/store/useJudging';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { EmceeSingleSelect } from '../../../components/@lib/select/EmceeSingleSelect/EmceeSingleSelect';
-import { JudgeSingleSelect } from '../../../components/@lib/select/JudgeSingleSelect/JudgeSingleSelect';
+import { Judge, useJudging } from '../store/useJudging';
 
 export function JudgingModal() {
   const theme = useMantineTheme();

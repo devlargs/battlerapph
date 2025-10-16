@@ -13,8 +13,8 @@ import {
   useUpdateBattleStatusMutation,
   VerseStatus,
 } from '@/graphql/generated/types';
+import { useJudging } from '@/pages/Verses/store/useJudging';
 import { useVerse, VerseSortBy } from '@/pages/Verses/store/useVerse';
-import { useJudging } from '@/store/useJudging';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';

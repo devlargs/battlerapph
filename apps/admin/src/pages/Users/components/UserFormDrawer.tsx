@@ -11,7 +11,7 @@ import {
   useUpdateUserMutation,
 } from '@/graphql/generated/types';
 import { useFileUpload } from '@/hooks/useFileUpload';
-import { useUser } from '@/store/useUser';
+import { useUser } from '@/pages/Users/store/useUser';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
