@@ -8,8 +8,8 @@ import {
   useDeleteReppinMutation,
   useGetReppinsQuery,
 } from '@/graphql/generated/types';
-import { ReppinSortBy, useReppin } from '@/store/useReppin';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { ReppinSortBy, useReppin } from '../store/useReppin';
 
 type ReppinNode = NonNullable<NonNullable<GetReppinsQuery['reppins']>['edges'][number]['node']>;
 

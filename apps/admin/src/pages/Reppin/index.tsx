@@ -1,7 +1,7 @@
-import { ReppinFormDrawer } from '@/components/@lib/forms/ReppinFormDrawer';
-import { ReppinTable } from '@/components/@lib/tables/ReppinTable';
 import { PageHeader } from '@/components/PageHeader';
-import { useReppin } from '@/store/useReppin';
+import { ReppinFormDrawer } from '@/pages/Reppin/components/ReppinFormDrawer';
+import { ReppinTable } from '@/pages/Reppin/components/ReppinTable';
+import { useReppin } from '@/pages/Reppin/store/useReppin';
 
 export function Reppin() {
   const limit = useReppin((e) => e.limit);
