@@ -1,7 +1,7 @@
-import { BattleFormDrawer } from '@/components/@lib/forms/BattleFormDrawer';
-import { BattlesTable } from '@/components/@lib/tables/BattlesTable';
 import { PageHeader } from '@/components/PageHeader';
-import { useBattle } from '@/store/useBattle';
+import { BattleFormDrawer } from './components/BattleFormDrawer';
+import { BattlesTable } from './components/BattlesTable';
+import { useBattle } from './store/useBattle';
 
 export function Battles() {
   const limit = useBattle((e) => e.limit);

@@ -3,6 +3,8 @@ import { useForm } from '@tanstack/react-form';
 import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
 import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
+import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
+import { EmceeSelect } from '@/components/@lib/select/EmceeSelect/EmceeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
 import { YOUTUBE_VIDEO_URL_FORMAT } from '@/constants/youtube';
 import {
@@ -14,15 +16,13 @@ import {
   useGetEmceesByIdQuery,
   useUpdateBattleMutation,
 } from '@/graphql/generated/types';
-import { useBattle } from '@/store/useBattle';
 import { useEmcee } from '@/store/useEmcee';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { CreatableMultiSelect } from '../select/CreatableMultiSelect/CreatableMultiSelect';
-import { EmceeSelect } from '../select/EmceeSelect/EmceeSelect';
+import { useBattle } from '../store/useBattle';
 
 export function BattleFormDrawer() {
   const { mutateAsync: createBattleAsync, isPending: createBattleLoading } =

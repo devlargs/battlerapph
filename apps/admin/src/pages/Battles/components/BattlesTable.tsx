@@ -8,9 +8,9 @@ import {
   useDeleteBattleMutation,
   useGetBattlesQuery,
 } from '@/graphql/generated/types';
-import { BattleSortBy, UpdateBattleFormInput, useBattle } from '@/store/useBattle';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
+import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
 
 type BattleNode = NonNullable<NonNullable<GetBattlesQuery['battles']>['edges'][number]['node']>;
 
