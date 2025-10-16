@@ -10,8 +10,8 @@ import {
   useDeleteEventMutation,
   useGetEventsQuery,
 } from '@/graphql/generated/types';
-import { EventSortBy, useEvent } from '@/store/useEvent';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { EventSortBy, useEvent } from '../store/useEvent';
 
 type EventNode = NonNullable<NonNullable<GetEventsQuery['events']>['edges'][number]['node']>;
 

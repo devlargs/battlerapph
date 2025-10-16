@@ -1,7 +1,7 @@
-import { EventFormDrawer } from '@/components/@lib/forms/EventFormDrawer';
-import { EventsTable } from '@/components/@lib/tables/EventsTable';
 import { PageHeader } from '@/components/PageHeader';
-import { useEvent } from '@/store/useEvent';
+import { EventFormDrawer } from './components/EventFormDrawer';
+import { EventsTable } from './components/EventsTable';
+import { useEvent } from './store/useEvent';
 
 export function Events() {
   const setOpenDrawer = useEvent((e) => e.setOpenDrawer);

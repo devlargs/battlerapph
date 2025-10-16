@@ -4,6 +4,7 @@ import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, Input, Text, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { modals } from '@mantine/modals';
+import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
 import ImageSource from '@/components/ImageSource';
 import { DATE_FORMAT } from '@/constants/formats';
@@ -14,15 +15,14 @@ import {
   useGetEventsQuery,
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
-import { useEvent } from '@/store/useEvent';
+import styles from '@/styles/DatePicker.module.css';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
-import { LeagueSelect } from '../select/LeagueSelect/LeagueSelect';
-import styles from '../../../styles/DatePicker.module.css';
+import { useEvent } from '../store/useEvent';
 
 export function EventFormDrawer() {
   const { mutateAsync: createEventAsync, isPending: createEventLoading } = useCreateEventMutation();
