@@ -8,8 +8,8 @@ import {
   useDeleteLocationMutation,
   useGetLocationsQuery,
 } from '@/graphql/generated/types';
-import { UpdateLocationFormInput, useLocation } from '@/store/useLocation';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { UpdateLocationFormInput, useLocation } from '../store/useLocation';
 
 type LocationNode = NonNullable<
   NonNullable<GetLocationsQuery['locations']>['edges'][number]['node']

@@ -1,5 +1,6 @@
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import { ProvinceSelect } from '@/components/@lib/select/ProvinceSelect/ProvinceSelect';
 import ImageSource from '@/components/ImageSource';
 import {
   CreateLocationInput,
@@ -8,7 +9,6 @@ import {
   useGetLocationsQuery,
   useUpdateLocationMutation,
 } from '@/graphql/generated/types';
-import { useLocation } from '@/store/useLocation';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -16,7 +16,7 @@ import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateNotAllowed } from '@/utils/validateNotAllowed';
 import { validateUrl } from '@/utils/validateUrl';
-import { ProvinceSelect } from '../select/ProvinceSelect/ProvinceSelect';
+import { useLocation } from '../store/useLocation';
 
 export function LocationFormDrawer() {
   const { mutateAsync: createLocationAsync, isPending: createLocationLoading } =

@@ -1,7 +1,7 @@
-import { LocationFormDrawer } from '@/components/@lib/forms/LocationFormDrawer';
-import { LocationsTable } from '@/components/@lib/tables/LocationsTable';
 import { PageHeader } from '@/components/PageHeader';
-import { useLocation } from '@/store/useLocation';
+import { LocationFormDrawer } from './components/LocationFormDrawer';
+import { LocationsTable } from './components/LocationsTable';
+import { useLocation } from './store/useLocation';
 
 export function Locations() {
   const limit = useLocation((e) => e.limit);
