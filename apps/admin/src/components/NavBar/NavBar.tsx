@@ -10,7 +10,7 @@ import { PiUsersThreeFill } from 'react-icons/pi';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Box, NavLink, Tooltip } from '@mantine/core';
 import { useGetUserRoleQuery } from '@/graphql/generated/types';
-import { useLoginStore } from '@/store/useLogin';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { useSettings } from '@/store/useSiteSettings';
 
 const data = [

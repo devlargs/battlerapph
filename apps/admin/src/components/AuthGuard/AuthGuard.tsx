@@ -1,7 +1,7 @@
 import { jwtDecode } from 'jwt-decode';
 import { Navigate, useLocation } from 'react-router-dom';
 import { STORAGE } from '@/constants/storage';
-import { useLoginStore } from '@/store/useLogin';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { DecodedToken } from '@/types/token';
 
 interface AuthGuardProps {

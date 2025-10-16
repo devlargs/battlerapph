@@ -8,7 +8,7 @@ import {
   useGetDevStatsQuery,
   useGetUserRoleQuery,
 } from '@/graphql/generated/types';
-import { useLoginStore } from '@/store/useLogin';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 
 export function DevStats() {
   const { data, isLoading, isFetching } = useGetDevStatsQuery();

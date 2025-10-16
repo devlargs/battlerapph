@@ -8,7 +8,7 @@ import {
   useGetAllUsersQuery,
   useGetUserRoleQuery,
 } from '@/graphql/generated/types';
-import { useLoginStore } from '@/store/useLogin';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { UpdateUserFormInput, useUser } from '@/store/useUser';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getRoleColor, Roles } from '@/utils/getRoleColor';
