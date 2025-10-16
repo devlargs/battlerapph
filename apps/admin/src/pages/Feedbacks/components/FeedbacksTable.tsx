@@ -3,7 +3,6 @@ import { unslugify } from 'largs-utils';
 import { LuGlobe, LuUser } from 'react-icons/lu';
 import { Badge, Box, Button, Group, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { FeedbackModal } from '@/components/@lib/modals/FeedbackModal';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
@@ -12,11 +11,12 @@ import {
   useGetFeedbacksQuery,
   useUpdateFeedbackStatusMutation,
 } from '@/graphql/generated/types';
-import { FeedbackSortBy, useFeedback } from '@/store/useFeedback';
 import { formatDate } from '@/utils/global';
 import { queryClient } from '@/utils/queryClient';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { FeedbackSortBy, useFeedback } from '../store/useFeedback';
+import { FeedbackModal } from './FeedbackModal';
 
 type FeedbackNode = NonNullable<
   NonNullable<GetFeedbacksQuery['feedbacks']>['edges'][number]['node']

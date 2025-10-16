@@ -8,7 +8,7 @@ import {
   useUpdateBattleVerseMutation,
   useUpdateFeedbackStatusMutation,
 } from '@/graphql/generated/types';
-import { useFeedback } from '@/store/useFeedback';
+import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
 import { queryClient } from '@/utils/queryClient';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
