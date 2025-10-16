@@ -1,6 +1,6 @@
 import { LeagueFormDrawer } from '@/components/@lib/forms/LeagueFormDrawer';
 import { LeaguesTable } from '@/components/@lib/tables/LeaguesTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { PageHeader } from '@/components/PageHeader';
 import { useLeague } from '@/store/useLeague';
 
 export function Leagues() {

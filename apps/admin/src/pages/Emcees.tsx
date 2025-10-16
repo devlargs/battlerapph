@@ -1,6 +1,6 @@
 import { EmceeFormDrawer } from '@/components/@lib/forms/EmceeFormDrawer';
 import { EmceesTable } from '@/components/@lib/tables/EmceesTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { PageHeader } from '@/components/PageHeader';
 import { useEmcee } from '@/store/useEmcee';
 
 export function Emcees() {

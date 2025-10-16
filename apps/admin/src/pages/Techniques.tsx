@@ -1,6 +1,6 @@
 import { TechniqueFormDrawer } from '@/components/@lib/forms/TechniqueFormDrawer';
 import { TechniquesTable } from '@/components/@lib/tables/TechniquesTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { PageHeader } from '@/components/PageHeader';
 import { useTechnique } from '@/store/useTechnique';
 
 export function Techniques() {

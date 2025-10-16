@@ -1,7 +1,7 @@
 import { Select } from '@mantine/core';
-import { ContactsTable } from '@/components/@lib/tables/ContactsTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
-import { useContact } from '@/store/useContact';
+import { PageHeader } from '@/components/PageHeader';
+import { ContactsTable } from './components/ContactsTable';
+import { useContact } from './store/useContact';
 
 export function Contacts() {
   const limit = useContact((e) => e.limit);

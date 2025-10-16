@@ -1,6 +1,6 @@
 import { BattleFormDrawer } from '@/components/@lib/forms/BattleFormDrawer';
 import { BattlesTable } from '@/components/@lib/tables/BattlesTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { PageHeader } from '@/components/PageHeader';
 import { useBattle } from '@/store/useBattle';
 
 export function Battles() {

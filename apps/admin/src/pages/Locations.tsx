@@ -1,6 +1,6 @@
 import { LocationFormDrawer } from '@/components/@lib/forms/LocationFormDrawer';
 import { LocationsTable } from '@/components/@lib/tables/LocationsTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { PageHeader } from '@/components/PageHeader';
 import { useLocation } from '@/store/useLocation';
 
 export function Locations() {

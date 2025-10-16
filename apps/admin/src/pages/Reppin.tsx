@@ -1,6 +1,6 @@
 import { ReppinFormDrawer } from '@/components/@lib/forms/ReppinFormDrawer';
 import { ReppinTable } from '@/components/@lib/tables/ReppinTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { PageHeader } from '@/components/PageHeader';
 import { useReppin } from '@/store/useReppin';
 
 export function Reppin() {

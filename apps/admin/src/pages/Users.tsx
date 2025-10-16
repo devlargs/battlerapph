@@ -1,6 +1,6 @@
 import { UserFormDrawer } from '@/components/@lib/forms/UserFormDrawer';
 import { UsersTable } from '@/components/@lib/tables/UsersTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { PageHeader } from '@/components/PageHeader';
 import { useUser } from '@/store/useUser';
 
 export function Users() {

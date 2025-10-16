@@ -1,5 +1,5 @@
 import { Badge, Box, Group, Modal, Text } from '@mantine/core';
-import { useContact } from '@/store/useContact';
+import { useContact } from '@/pages/Contacts/store/useContact';
 import { formatDate } from '@/utils/global';
 
 export function ContactModal() {

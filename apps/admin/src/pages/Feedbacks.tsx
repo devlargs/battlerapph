@@ -1,6 +1,6 @@
 import { Select } from '@mantine/core';
 import { FeedbacksTable } from '@/components/@lib/tables/FeedbacksTable';
-import { PageHeader } from '@/components/PageHeader/PageHeader';
+import { PageHeader } from '@/components/PageHeader';
 import { FeedbackStatus } from '@/graphql/generated/types';
 import { useFeedback } from '@/store/useFeedback';
 

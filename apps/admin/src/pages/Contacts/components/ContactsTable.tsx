@@ -11,7 +11,7 @@ import {
   useDeleteContactMutation,
   useGetContactsQuery,
 } from '@/graphql/generated/types';
-import { ContactSortBy, useContact } from '@/store/useContact';
+import { ContactSortBy, useContact } from '@/pages/Contacts/store/useContact';
 import { formatDate } from '@/utils/global';
 import { queryClient } from '@/utils/queryClient';
 import { showErrorToast } from '@/utils/showErrorToast';
