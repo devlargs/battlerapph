@@ -7,12 +7,12 @@ import {
   useGetTechniquesQuery,
   useUpdateTechniqueMutation,
 } from '@/graphql/generated/types';
-import { useTechnique } from '@/store/useTechnique';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { useTechnique } from '../store/useTechnique';
 
 export function TechniqueFormDrawer() {
   const { mutateAsync: createTechniqueAsync, isPending: createTechniqueLoading } =

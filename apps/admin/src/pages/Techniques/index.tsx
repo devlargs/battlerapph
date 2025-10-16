@@ -1,7 +1,7 @@
-import { TechniqueFormDrawer } from '@/components/@lib/forms/TechniqueFormDrawer';
-import { TechniquesTable } from '@/components/@lib/tables/TechniquesTable';
 import { PageHeader } from '@/components/PageHeader';
-import { useTechnique } from '@/store/useTechnique';
+import { TechniqueFormDrawer } from './components/TechniqueFormDrawer';
+import { TechniquesTable } from './components/TechniquesTable';
+import { useTechnique } from './store/useTechnique';
 
 export function Techniques() {
   const limit = useTechnique((e) => e.limit);

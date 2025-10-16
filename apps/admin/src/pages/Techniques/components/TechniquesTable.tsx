@@ -7,8 +7,8 @@ import {
   useDeleteTechniqueMutation,
   useGetTechniquesQuery,
 } from '@/graphql/generated/types';
-import { TechniqueSortBy, useTechnique } from '@/store/useTechnique';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { TechniqueSortBy, useTechnique } from '../store/useTechnique';
 
 type TechniqueNode = NonNullable<
   NonNullable<GetTechniquesQuery['techniques']>['edges'][number]['node']
