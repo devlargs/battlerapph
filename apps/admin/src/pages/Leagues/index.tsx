@@ -1,7 +1,7 @@
-import { LeagueFormDrawer } from '@/components/@lib/forms/LeagueFormDrawer';
-import { LeaguesTable } from '@/components/@lib/tables/LeaguesTable';
 import { PageHeader } from '@/components/PageHeader';
-import { useLeague } from '@/store/useLeague';
+import { LeagueFormDrawer } from './components/LeagueFormDrawer';
+import { LeaguesTable } from './components/LeaguesTable';
+import { useLeague } from './store/useLeague';
 
 export function Leagues() {
   const limit = useLeague((e) => e.limit);

@@ -9,12 +9,12 @@ import {
   useGetLeaguesQuery,
   useUpdateLeagueMutation,
 } from '@/graphql/generated/types';
-import { useLeague } from '@/store/useLeague';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { useLeague } from '../store/useLeague';
 
 export function LeagueFormDrawer() {
   const { mutateAsync: createLeagueAsync, isPending: createLeagueLoading } =

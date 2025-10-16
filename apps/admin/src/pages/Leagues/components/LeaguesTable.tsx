@@ -8,8 +8,8 @@ import {
   useDeleteLeagueMutation,
   useGetLeaguesQuery,
 } from '@/graphql/generated/types';
-import { LeagueSortBy, UpdateLeagueFormInput, useLeague } from '@/store/useLeague';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { LeagueSortBy, UpdateLeagueFormInput, useLeague } from '../store/useLeague';
 
 type LeagueNode = NonNullable<NonNullable<GetLeaguesQuery['leagues']>['edges'][number]['node']>;
 
