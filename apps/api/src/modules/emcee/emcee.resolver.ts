@@ -20,6 +20,7 @@ import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { BattleRecordService } from '../battle-record/battle-record.service';
 import { Reppin } from '../reppin/reppin.model';
+import { Technique } from '../technique/technique.model';
 import { User } from '../user/user.model';
 import {
   CreateEmceeInput,
@@ -120,6 +121,12 @@ export class EmceeResolver {
   async reppin(@Parent() emcee: EmceeDocument) {
     await emcee.populate({ path: 'reppin', model: Reppin.name });
     return emcee.reppin ?? [];
+  }
+
+  @ResolveField(() => [Technique], { nullable: true })
+  async techniques(@Parent() emcee: EmceeDocument) {
+    await emcee.populate({ path: 'techniques', model: Technique.name });
+    return emcee.techniques ?? [];
   }
 
   @ResolveField(() => Number)

@@ -1,3 +1,4 @@
+import { HttpService } from '@nestjs/axios';
 import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -34,10 +35,12 @@ jest.mock('src/utils/generateHashBlur', () => ({
 }));
 
 jest.mock('src/utils/getImageFile', () => ({
-  getImageFile: jest.fn().mockResolvedValue({
-    buffer: Buffer.from('test-image-data'),
-    originalname: 'test-image.jpg',
-  }),
+  getImageFile: jest.fn().mockImplementation(() =>
+    Promise.resolve({
+      buffer: Buffer.from('test-image-data'),
+      originalname: 'test-image.jpg',
+    }),
+  ),
 }));
 
 jest.mock('largs-utils', () => ({
@@ -47,14 +50,24 @@ jest.mock('largs-utils', () => ({
 describe('S3Service', () => {
   let service: S3Service;
   let mockS3Client: any;
+  let mockHttpService: jest.Mocked<HttpService>;
 
   beforeEach(async () => {
+    mockHttpService = {
+      get: jest.fn(),
+      post: jest.fn(),
+    } as any;
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         S3Service,
         {
           provide: ConfigService,
           useValue: MOCK_CONFIG_SERVICE,
+        },
+        {
+          provide: HttpService,
+          useValue: mockHttpService,
         },
       ],
     }).compile();
@@ -202,14 +215,6 @@ describe('S3Service', () => {
 
   describe('uploadFileFromUrl', () => {
     it('should upload file from URL successfully', async () => {
-      const mockGetImageFile = jest.fn().mockResolvedValue({
-        buffer: Buffer.from('test-image-data'),
-        originalname: 'test-image.jpg',
-      });
-      jest.doMock('src/utils/getImageFile', () => ({
-        getImageFile: mockGetImageFile,
-      }));
-
       const result = await service.uploadFileFromUrl(
         MOCK_IMAGE_URL,
         'user',

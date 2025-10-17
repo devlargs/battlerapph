@@ -77,4 +77,8 @@ export class TechniqueService {
   async getBySlug(slug: string) {
     return this.techniqueModel.findOne({ slug }).exec();
   }
+
+  async getByIds(ids: string[]) {
+    return this.techniqueModel.find({ _id: { $in: ids } }).exec();
+  }
 }

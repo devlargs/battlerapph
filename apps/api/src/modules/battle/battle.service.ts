@@ -1,3 +1,4 @@
+import { HttpService } from '@nestjs/axios';
 import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { getConnectionToken, InjectModel } from '@nestjs/mongoose';
 import {
@@ -16,10 +17,10 @@ import {
 } from 'src/types/errors';
 import { RoleService } from '../common/role/role.service';
 
-import axios from 'axios';
 import FormData from 'form-data';
 import * as fs from 'fs';
 import { getYoutubeThumbnail } from 'largs-utils';
+import { firstValueFrom } from 'rxjs';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
 import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
@@ -61,6 +62,7 @@ export class BattleService implements IBattleServiceHelpers {
     @Inject(getConnectionToken()) private connection: Connection,
     private roleService: RoleService,
     private judgeService: JudgeService,
+    private httpService: HttpService,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -332,6 +334,7 @@ export class BattleService implements IBattleServiceHelpers {
     if (filters?.league) {
       const filtersWithoutLeague: Record<string, any> = { ...filters };
       delete filtersWithoutLeague.league;
+      delete filtersWithoutLeague.status;
 
       query = buildStringFieldQuery(filtersWithoutLeague);
 
@@ -357,7 +360,16 @@ export class BattleService implements IBattleServiceHelpers {
       const eventIds = events.map((e) => e._id);
       query.event = { $in: eventIds };
     } else {
-      query = filters ? buildStringFieldQuery(filters) : {};
+      const filtersWithoutStatus: Record<string, any> = { ...filters };
+      delete filtersWithoutStatus.status;
+      query = filtersWithoutStatus
+        ? buildStringFieldQuery(filtersWithoutStatus)
+        : {};
+    }
+
+    // Add status filter if provided
+    if (filters?.status) {
+      query.status = filters.status;
     }
 
     const sortField = filters?.sortBy || Object.keys(query)[0];
@@ -1019,37 +1031,64 @@ export class BattleService implements IBattleServiceHelpers {
       throw new ValidationError('Battle is not empty');
     }
 
-    if (existing.youtubeVideoUrls.length > 1) {
-      throw new ValidationError(
-        'Battle has more than 1 video. Generate only works on a single URL',
-      );
+    const verses: string[] = [];
+
+    // Process each video URL and generate verses
+    for (let i = 0; i < existing.youtubeVideoUrls.length; i++) {
+      const url = existing.youtubeVideoUrls[i];
+      let audioPath: string | null = null;
+
+      try {
+        audioPath = await youtubeToMp3Download(
+          url,
+          `ai-generated-verse-${i + 1}.mp3`,
+        );
+
+        const form = new FormData();
+        form.append('file', fs.createReadStream(audioPath));
+        form.append('language', 'tl');
+
+        const response = await firstValueFrom(
+          this.httpService.post(
+            'https://api.lemonfox.ai/v1/audio/transcriptions',
+            form,
+            {
+              headers: {
+                ...form.getHeaders(),
+                Authorization: `Bearer ${process.env.WHISPER_API_TOKEN}`,
+              },
+              maxBodyLength: Infinity,
+            },
+          ),
+        );
+
+        if (response.data.text) {
+          const verseText = response.data.text.replace(/\./g, '');
+          verses.push(verseText);
+        }
+      } finally {
+        // Clean up the audio file after transcription (success or failure)
+        if (audioPath && fs.existsSync(audioPath)) {
+          try {
+            fs.unlinkSync(audioPath);
+            console.info(`🗑️  Deleted audio file: ${audioPath}`);
+          } catch (error) {
+            console.warn(
+              `⚠️  Failed to delete audio file: ${audioPath}`,
+              error,
+            );
+          }
+        }
+      }
     }
 
-    const [url] = existing.youtubeVideoUrls;
-    const audioPath = await youtubeToMp3Download(url, 'ai-generated-verse.mp3');
-
-    const form = new FormData();
-    form.append('file', fs.createReadStream(audioPath));
-    form.append('language', 'tl');
-
-    const response = await axios.post(
-      'https://api.lemonfox.ai/v1/audio/transcriptions',
-      form,
-      {
-        headers: {
-          ...form.getHeaders(),
-          Authorization: `Bearer ${process.env.WHISPER_API_TOKEN}`,
-        },
-        maxBodyLength: Infinity,
-      },
-    );
-
-    if (!response.data.text) {
+    if (verses.length === 0) {
       return false;
     }
 
-    const verse = response.data.text.replace(/\./g, '');
-    const updated = await this.updateVerse(id, verse, updatedBy);
+    // Concatenate all verses with a space separator
+    const combinedVerse = verses.join(' ');
+    const updated = await this.updateVerse(id, combinedVerse, updatedBy);
     return updated;
   }
 
@@ -1063,7 +1102,7 @@ export class BattleService implements IBattleServiceHelpers {
     // Build base query for battles with verses
     const query: Record<string, any> = {
       verse: { $exists: true, $ne: null },
-      status: { $ne: VerseStatus.EMPTY },
+      status: VerseStatus.PUBLISHED,
     };
 
     // If league filter is provided, find events by league and filter battles by those events

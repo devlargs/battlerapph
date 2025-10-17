@@ -7,10 +7,12 @@ import {
   MOCK_EMCEE_MODEL,
   MOCK_IDS,
   MOCK_IMAGE_URLS,
+  MOCK_REPPIN_SERVICE,
   MOCK_ROLES,
   MOCK_ROLE_SERVICE,
   MOCK_S3_SERVICE,
   MOCK_SLUGS,
+  MOCK_TECHNIQUE_SERVICE,
   MOCK_UPDATE_EMCEE_INPUT,
 } from '../../../mocks';
 import {
@@ -19,7 +21,9 @@ import {
 } from '../../../types/errors';
 import { BattleService } from '../../battle/battle.service';
 import { RoleService } from '../../common/role/role.service';
+import { ReppinService } from '../../reppin/reppin.service';
 import { S3Service } from '../../s3/s3.service';
+import { TechniqueService } from '../../technique/technique.service';
 import { Emcee } from '../emcee.model';
 import { EmceeService } from '../emcee.service';
 
@@ -61,6 +65,14 @@ describe('EmceeService', () => {
         {
           provide: RoleService,
           useValue: MOCK_ROLE_SERVICE,
+        },
+        {
+          provide: ReppinService,
+          useValue: MOCK_REPPIN_SERVICE,
+        },
+        {
+          provide: TechniqueService,
+          useValue: MOCK_TECHNIQUE_SERVICE,
         },
       ],
     }).compile();

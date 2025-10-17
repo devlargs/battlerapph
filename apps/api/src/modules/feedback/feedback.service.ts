@@ -74,6 +74,84 @@ export class FeedbackService {
       .exec();
   }
 
+  getByUserId(userId: string): Promise<FeedbackDocument[]> {
+    return this.feedbackModel
+      .find({ createdBy: userId })
+      .sort({ createdAt: -1 })
+      .exec();
+  }
+
+  async getUserFeedbackWithSlugs(
+    userId: string,
+    page: number = 1,
+    limit: number = 10,
+  ): Promise<{
+    data: FeedbackDocument[];
+    pageInfo: {
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalCount: number;
+      totalPages: number;
+      currentPage: number;
+    };
+  }> {
+    const skip = (page - 1) * limit;
+
+    // Get total count
+    const total = await this.feedbackModel.countDocuments({
+      createdBy: userId,
+    });
+
+    // Get paginated feedback
+    const feedbackList = await this.feedbackModel
+      .find({ createdBy: userId })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .exec();
+
+    // Resolve slugs for each feedback item
+    const feedbackWithSlugs = await Promise.all(
+      feedbackList.map(async (feedback) => {
+        const feedbackObj = feedback.toObject();
+
+        // Only resolve slug for battle feedback
+        if (feedback.page === FeedbackPage.BATTLE && feedback.pageId) {
+          try {
+            const battle = await this.battleModel
+              .findById(feedback.pageId)
+              .select('slug')
+              .exec();
+            if (battle && battle.slug) {
+              feedbackObj.slug = battle.slug;
+            }
+          } catch (error) {
+            // If battle not found, keep original slug or null
+            console.warn(
+              `Battle not found for feedback ${feedback._id}:`,
+              error.message,
+            );
+          }
+        }
+
+        return feedbackObj;
+      }),
+    );
+
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      data: feedbackWithSlugs,
+      pageInfo: {
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+        totalCount: total,
+        totalPages,
+        currentPage: page,
+      },
+    };
+  }
+
   async delete(
     _id: MongooseSchema.Types.ObjectId,
     userEmail: string,

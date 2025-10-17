@@ -1,7 +1,9 @@
+import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
+  FileOperationError,
   ForbiddenError,
   ResourceNotFoundError,
   ValidationError,
@@ -11,7 +13,6 @@ import {
   MOCK_CREATE_USER_INPUT,
   MOCK_IMAGE_URL,
   MOCK_NEW_IMAGE_URL,
-  MOCK_OLD_IMAGE_URL,
   MOCK_ROLE_SERVICE,
   MOCK_S3_SERVICE,
   MOCK_UPDATE_USER_INPUT,
@@ -36,12 +37,25 @@ jest.mock('src/utils/paginateList', () => ({
   }),
 }));
 
+jest.mock('src/utils/generateUsername', () => ({
+  generateUniqueUsername: jest.fn().mockReturnValue('generatedusername123'),
+}));
+
 describe('UserService', () => {
   let service: UserService;
   let mockS3Service: any;
+  let mockHttpService: any;
 
   beforeEach(async () => {
     mockS3Service = MOCK_S3_SERVICE;
+    mockHttpService = {
+      get: jest.fn(),
+      post: jest.fn(),
+      put: jest.fn(),
+      delete: jest.fn(),
+      patch: jest.fn(),
+      request: jest.fn(),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -62,6 +76,10 @@ describe('UserService', () => {
           provide: RoleService,
           useValue: MOCK_ROLE_SERVICE,
         },
+        {
+          provide: HttpService,
+          useValue: mockHttpService,
+        },
       ],
     }).compile();
 
@@ -76,6 +94,10 @@ describe('UserService', () => {
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
 
       const result = await service.create(MOCK_CREATE_USER_INPUT);
 
@@ -85,10 +107,15 @@ describe('UserService', () => {
       expect(MOCK_USER_MODEL).toHaveBeenCalledWith({
         ...MOCK_CREATE_USER_INPUT,
         password: 'hashedPassword',
+        username: 'johndoe', // Username is provided in input
         signedInVia: 'DEFAULT',
         createdBy: null,
       });
       expect(mockSave).toHaveBeenCalled();
+      expect(MOCK_USER_MODEL.updateOne).toHaveBeenCalledWith(
+        { _id: MOCK_USER._id },
+        { $set: { createdBy: MOCK_USER._id } },
+      );
       expect(result).toEqual(MOCK_USER);
     });
 
@@ -259,8 +286,13 @@ describe('UserService', () => {
     it('should delete user successfully for superadmin', async () => {
       const userId = 'user_123';
       const targetId = 'user_456';
+      const mockUserWithToObject = {
+        ...MOCK_USER,
+        toObject: jest.fn().mockReturnValue(MOCK_USER),
+      };
+      const mockExec = jest.fn().mockResolvedValue(mockUserWithToObject);
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
-        select: () => ({ exec: async () => MOCK_USER }),
+        select: () => ({ exec: mockExec }),
       }));
       MOCK_USER_MODEL.deleteOne.mockResolvedValue({ deletedCount: 1 });
       MOCK_ROLE_SERVICE.isSuperAdmin.mockResolvedValue(true);
@@ -272,6 +304,7 @@ describe('UserService', () => {
       );
 
       expect(MOCK_USER_MODEL.findById).toHaveBeenCalledWith(targetId);
+      expect(mockExec).toHaveBeenCalled();
       expect(MOCK_USER_MODEL.deleteOne).toHaveBeenCalledWith({ _id: targetId });
       expect(result).toBe(true);
     });
@@ -348,16 +381,27 @@ describe('UserService', () => {
 
       await expect(
         service.delete(targetId as any, 'test@example.com', userId),
-      ).rejects.toThrow('Failed to delete image from S3: S3 error');
+      ).rejects.toThrow(
+        new FileOperationError('Failed to delete image from S3: S3 error'),
+      );
     });
   });
 
   describe('update', () => {
     it('should update user successfully', async () => {
       const userId = 'user_123';
+      const currentUser = {
+        ...MOCK_USER,
+        username: 'oldusername',
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          username: 'oldusername',
+        }),
+      };
       mockS3Service.deleteFile.mockResolvedValue(undefined);
+      const mockExec = jest.fn().mockResolvedValue(currentUser);
       MOCK_USER_MODEL.findById.mockImplementation(() => ({
-        select: () => ({ exec: async () => MOCK_USER }),
+        select: () => ({ exec: mockExec }),
       }));
       MOCK_USER_MODEL.findOne.mockResolvedValue(null); // No existing user with same username
       MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue({
@@ -371,9 +415,14 @@ describe('UserService', () => {
       );
 
       expect(MOCK_USER_MODEL.findById).toHaveBeenCalledWith(userId);
+      expect(mockExec).toHaveBeenCalled();
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({
+        username: MOCK_UPDATE_USER_INPUT.username,
+        _id: { $ne: userId },
+      });
       expect(MOCK_USER_MODEL.findOneAndUpdate).toHaveBeenCalledWith(
         { _id: userId },
-        { ...MOCK_UPDATE_USER_INPUT },
+        MOCK_UPDATE_USER_INPUT,
         { new: true },
       );
       expect(result).toEqual({ ...MOCK_USER, ...MOCK_UPDATE_USER_INPUT });
@@ -390,14 +439,34 @@ describe('UserService', () => {
       ).rejects.toThrow(new ResourceNotFoundError('User not found'));
     });
 
+    it('should throw ValidationError when username already exists', async () => {
+      const userId = 'user_123';
+      const currentUser = {
+        ...MOCK_USER,
+        username: 'oldusername',
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          username: 'oldusername',
+        }),
+      };
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => currentUser }),
+      }));
+      MOCK_USER_MODEL.findOne.mockResolvedValue(MOCK_USER); // Username already exists
+
+      await expect(
+        service.update(MOCK_UPDATE_USER_INPUT, userId as any),
+      ).rejects.toThrow(new ValidationError('Username already exists'));
+    });
+
     it('should delete old image from S3 when image is updated', async () => {
       const userId = 'user_123';
       const userWithImage = {
         ...MOCK_USER,
-        image: MOCK_OLD_IMAGE_URL,
+        image: 'development/user/old-image.jpg', // S3 path without CloudFront
         toObject: jest.fn().mockReturnValue({
           ...MOCK_USER,
-          image: MOCK_OLD_IMAGE_URL,
+          image: 'development/user/old-image.jpg',
         }),
       };
       const updateWithNewImage = {
@@ -416,7 +485,10 @@ describe('UserService', () => {
 
       const result = await service.update(updateWithNewImage, userId as any);
 
-      expect(mockS3Service.deleteFile).toHaveBeenCalledWith('user', 'old.jpg');
+      expect(mockS3Service.deleteFile).toHaveBeenCalledWith(
+        'user',
+        'old-image.jpg',
+      );
       expect(result).toEqual({ ...userWithImage, ...updateWithNewImage });
     });
   });
@@ -444,16 +516,31 @@ describe('UserService', () => {
   });
 
   describe('generateUniqueUsername', () => {
-    it('should generate unique username with email-based generation', async () => {
-      MOCK_USER_MODEL.findOne.mockResolvedValue(null); // No existing user
+    it('should generate unique username when not provided', async () => {
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null); // No existing user with email
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+      const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
+      MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
 
       const result = await service.create({
         ...MOCK_CREATE_USER_INPUT,
         username: undefined, // Let it generate automatically
       });
 
-      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalled();
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({
+        emailAddress: 'test@example.com',
+      });
+      expect(MOCK_USER_MODEL).toHaveBeenCalledWith({
+        ...MOCK_CREATE_USER_INPUT,
+        username: 'generatedusername123', // Generated username
+        password: 'hashedPassword',
+        signedInVia: 'DEFAULT',
+        createdBy: null,
+      });
       expect(result).toBeDefined();
     });
 
@@ -466,12 +553,17 @@ describe('UserService', () => {
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
 
       const result = await service.create({
         ...MOCK_CREATE_USER_INPUT,
         username: undefined,
       });
 
+      // Should have called findOne for email check and username collision checks
       expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledTimes(3);
       expect(result).toBeDefined();
     });
@@ -484,6 +576,10 @@ describe('UserService', () => {
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
 
       const result = await service.create({
         ...MOCK_CREATE_USER_INPUT,
@@ -503,6 +599,10 @@ describe('UserService', () => {
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
 
       const result = await service.create({
         ...MOCK_CREATE_USER_INPUT,
@@ -522,6 +622,10 @@ describe('UserService', () => {
       MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
       const mockSave = jest.fn().mockResolvedValue(MOCK_USER);
       MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
 
       const result = await service.create({
         ...MOCK_CREATE_USER_INPUT,

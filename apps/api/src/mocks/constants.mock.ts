@@ -24,6 +24,7 @@ export const MOCK_IMAGE_URLS = {
   EVENT_IMAGE_SOURCE_2: `${MOCK_URLS.EXAMPLE_BASE}/event-source-2.jpg`,
   BATTLE_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/battle-image.jpg`,
   BATTLE_IMAGE_2: `${MOCK_URLS.S3_BUCKET_BASE}/battle-image-2.jpg`,
+  FOUNDER_IMAGE: `${MOCK_URLS.S3_BUCKET_BASE}/founder-image.jpg`,
 } as const;
 
 export const MOCK_BLUR_HASHES = {
@@ -34,6 +35,7 @@ export const MOCK_BLUR_HASHES = {
   EVENT_BLUR_HASH_2: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
   BATTLE_BLUR_HASH: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
   BATTLE_BLUR_HASH_2: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
+  FOUNDER_BLUR_HASH: 'L5H2EC=PM+yV0g-mq.wG9c010J}I',
 } as const;
 
 export const MOCK_IDS = {
@@ -43,6 +45,8 @@ export const MOCK_IDS = {
   LOCATION_ID_2: `${PREFIXES.location}_456`,
   CREATOR_ID: `${PREFIXES.creator}_123`,
   CREATOR_ID_2: `${PREFIXES.creator}_456`,
+  FOUNDER_ID: `${PREFIXES.founder}_123`,
+  FOUNDER_ID_2: `${PREFIXES.founder}_456`,
   LEAGUE_ID: `${PREFIXES.league}_123`,
   LEAGUE_ID_2: `${PREFIXES.league}_456`,
   EVENT_ID: `${PREFIXES.event}_123`,
@@ -119,6 +123,8 @@ export const MOCK_NAMES = {
   BATTLE_NAME_2: 'Ultimate Battle',
   TECHNIQUE_NAME: 'Freestyle',
   TECHNIQUE_NAME_2: 'Written',
+  FOUNDER_NAME: 'John Doe',
+  FOUNDER_NAME_2: 'Jane Smith',
 } as const;
 
 export const MOCK_ADDRESSES = {
@@ -164,20 +170,28 @@ export const MOCK_SOCIAL_URLS = {
   FACEBOOK_UPDATED: 'https://facebook.com/updatedleague',
   FACEBOOK_EMCEE: 'https://facebook.com/testemcee',
   FACEBOOK_EMCEE_UPDATED: 'https://facebook.com/updatedemcee',
+  FACEBOOK_FOUNDER: 'https://facebook.com/testfounder',
+  FACEBOOK_FOUNDER_UPDATED: 'https://facebook.com/updatedfounder',
   INSTAGRAM_TEST: 'https://instagram.com/testleague',
   INSTAGRAM_UPDATED: 'https://instagram.com/updatedleague',
   INSTAGRAM_EMCEE: 'https://instagram.com/testemcee',
   INSTAGRAM_EMCEE_UPDATED: 'https://instagram.com/updatedemcee',
+  INSTAGRAM_FOUNDER: 'https://instagram.com/testfounder',
+  INSTAGRAM_FOUNDER_UPDATED: 'https://instagram.com/updatedfounder',
   TWITTER_TEST: 'https://x.com/testleague',
   TWITTER_UPDATED: 'https://x.com/updatedleague',
   TWITTER_EMCEE: 'https://x.com/testemcee',
   TWITTER_EMCEE_UPDATED: 'https://x.com/updatedemcee',
+  TWITTER_FOUNDER: 'https://x.com/testfounder',
+  TWITTER_FOUNDER_UPDATED: 'https://x.com/updatedfounder',
   YOUTUBE_EMCEE: 'https://youtube.com/@testemcee',
   YOUTUBE_EMCEE_UPDATED: 'https://youtube.com/@updatedemcee',
   SPOTIFY_EMCEE: 'https://open.spotify.com/artist/testemcee',
   SPOTIFY_EMCEE_UPDATED: 'https://open.spotify.com/artist/updatedemcee',
   WEBSITE_TEST: 'https://testleague.com',
   WEBSITE_UPDATED: 'https://updatedleague.com',
+  WEBSITE_FOUNDER: 'https://testfounder.com',
+  WEBSITE_FOUNDER_UPDATED: 'https://updatedfounder.com',
 } as const;
 
 export const MOCK_LEAGUE_IMAGES = {

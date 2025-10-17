@@ -234,6 +234,48 @@ describe('LeagueResolver', () => {
     });
   });
 
+  describe('founder', () => {
+    it('should populate and return founder array', async () => {
+      const founders = [
+        { _id: 'fnd123', name: 'John Doe' },
+        { _id: 'fnd456', name: 'Jane Smith' },
+      ];
+      const leagueDocument = {
+        ...MOCK_LEAGUE,
+        populate: jest.fn().mockImplementation(function () {
+          this.founder = founders;
+          return Promise.resolve(this);
+        }),
+      };
+
+      const result = await resolver.founder(leagueDocument as any);
+
+      expect(leagueDocument.populate).toHaveBeenCalledWith({
+        path: 'founder',
+        model: 'Founder',
+      });
+      expect(result).toEqual(founders);
+    });
+
+    it('should return empty array when founder is null', async () => {
+      const leagueDocument = {
+        ...MOCK_LEAGUE,
+        populate: jest.fn().mockImplementation(function () {
+          this.founder = null;
+          return Promise.resolve(this);
+        }),
+      };
+
+      const result = await resolver.founder(leagueDocument as any);
+
+      expect(leagueDocument.populate).toHaveBeenCalledWith({
+        path: 'founder',
+        model: 'Founder',
+      });
+      expect(result).toEqual([]);
+    });
+  });
+
   describe('getLeagueBySlug', () => {
     it('should return a league by slug', async () => {
       const slug = 'test-league';

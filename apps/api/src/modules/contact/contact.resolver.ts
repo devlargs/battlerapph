@@ -1,4 +1,4 @@
-import { Ip, UseGuards } from '@nestjs/common';
+import { UseGuards } from '@nestjs/common';
 import {
   Args,
   Context,
@@ -11,6 +11,7 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { ClientIp } from '../common/ip/ip.decorator';
 import { User } from '../user/user.model';
 import { ContactFilterInput, CreateContactInput } from './contact.input';
 import { Contact, ContactDocument } from './contact.model';
@@ -24,7 +25,7 @@ export class ContactResolver {
   @Mutation(() => ContactSuccessResponse)
   async createContact(
     @Args('input') input: CreateContactInput,
-    @Ip() ipAddress: string,
+    @ClientIp() ipAddress: string,
   ) {
     await this.contactService.create(input, ipAddress);
     return { success: true };

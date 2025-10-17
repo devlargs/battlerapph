@@ -11,6 +11,7 @@ export type FolderType =
   | 'battle'
   | 'league'
   | 'reppin'
+  | 'founder'
   | 'test';
 
 export const VALID_FOLDERS: FolderType[] = [
@@ -21,6 +22,7 @@ export const VALID_FOLDERS: FolderType[] = [
   'battle',
   'league',
   'reppin',
+  'founder',
   'test',
 ];
 
@@ -35,6 +37,7 @@ const SIZE_CONSTRAINTS: Record<
   battle: { maxWidth: 1920, maxHeight: 1080 },
   league: { maxWidth: 1920, maxHeight: 1080 },
   reppin: { maxWidth: 800, maxHeight: 800 },
+  founder: { maxWidth: 800, maxHeight: 800 },
   test: { maxWidth: 1920, maxHeight: 1080 },
 };
 
