@@ -4,6 +4,7 @@ import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 import { PREFIXES } from 'src/constants/prefixes';
 import { BaseSchema } from 'src/types/base-schema.type';
+import { Founder } from '../founder/founder.model';
 
 @ObjectType()
 @Schema({ timestamps: true })
@@ -18,6 +19,10 @@ export class League extends BaseSchema {
   @Field(() => String)
   @Prop({ required: true, unique: true })
   name: string;
+
+  @Field(() => String, { nullable: true })
+  @Prop()
+  about?: string;
 
   // Optional Fields
   @Field(() => String, { nullable: true })
@@ -47,6 +52,13 @@ export class League extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop()
   imageSource: string;
+
+  @Field(() => [Founder], { nullable: true })
+  @Prop({
+    type: [{ type: String, ref: Founder.name }],
+    default: [],
+  })
+  founder: Founder[];
 
   @Field(() => Date)
   createdAt: MongooseSchema.Types.Date;

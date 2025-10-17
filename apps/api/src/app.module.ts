@@ -25,6 +25,7 @@ import { DevStatsModule } from './modules/dev-stats/dev-stats.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
+import { FounderModule } from './modules/founder/founder.module';
 import { JudgeModule } from './modules/judge/judge.module';
 import { LeagueModule } from './modules/league/league.module';
 import { LocationModule } from './modules/location/location.module';
@@ -59,6 +60,7 @@ import { UserModule } from './modules/user/user.module';
     EmceeModule,
     EventModule,
     FeedbackModule,
+    FounderModule,
     FileUploadModule,
     LeagueModule,
     LocationModule,

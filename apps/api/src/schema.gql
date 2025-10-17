@@ -186,13 +186,29 @@ input CreateFeedbackInput {
   pageId: String!
 }
 
+input CreateFounderInput {
+  alias: String!
+  createdBy: String
+  facebook: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  lastName: String
+  twitter: String
+  website: String
+}
+
 input CreateJudgeInput {
   name: String!
 }
 
 input CreateLeagueInput {
+  about: String
   createdBy: String
   facebook: String
+  founder: [String!]
   image: String
   imageBlurHash: String
   imageSource: String
@@ -450,6 +466,42 @@ input FilterInput {
   searchText: String
 }
 
+type Founder {
+  _id: String!
+  alias: String!
+  createdAt: DateTime!
+  createdBy: User!
+  facebook: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  lastName: String
+  slug: String
+  twitter: String
+  updatedAt: DateTime!
+  updatedBy: User
+  website: String
+}
+
+type FounderConnection {
+  edges: [FounderEdge!]!
+  pageInfo: PageInfo!
+}
+
+type FounderEdge {
+  node: Founder!
+}
+
+input FounderFilterInput {
+  alias: StringFilterInput
+  limit: Int
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
 type Hometown {
   city: String
   province: String!
@@ -505,9 +557,11 @@ type JudgingEntry {
 
 type League {
   _id: String!
+  about: String
   createdAt: DateTime!
   createdBy: User!
   facebook: String
+  founder: [Founder!]
   image: String
   imageBlurHash: String
   imageSource: String
@@ -600,6 +654,7 @@ type Mutation {
   createEmcee(input: CreateEmceeInput!): Emcee!
   createEvent(input: CreateEventInput!): Event!
   createFeedback(input: CreateFeedbackInput!): FeedbackSuccessResponse!
+  createFounder(input: CreateFounderInput!): Founder!
   createJudge(input: CreateJudgeInput!): Judge!
   createLeague(input: CreateLeagueInput!): League!
   createLocation(input: CreateLocationInput!): Location!
@@ -612,6 +667,7 @@ type Mutation {
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
   deleteFeedback(id: String!): Boolean!
+  deleteFounder(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
   deleteLocation(id: String!): Boolean!
   deleteReppin(id: String!): Boolean!
@@ -628,6 +684,7 @@ type Mutation {
   updateEvent(id: String!, input: UpdateEventInput!): Event!
   updateFeedback(id: String!, input: UpdateFeedbackInput!): Feedback!
   updateFeedbackStatus(id: String!, status: FeedbackStatus!): Feedback!
+  updateFounder(id: String!, input: UpdateFounderInput!): Founder!
   updateJudge(id: String!, input: UpdateJudgeInput!): Judge!
   updateLeague(id: String!, input: UpdateLeagueInput!): League!
   updateLocation(id: String!, input: UpdateLocationInput!): Location!
@@ -671,6 +728,8 @@ type Query {
   events(filters: EventFilterInput): EventConnection!
   feedback(_id: String!): Feedback!
   feedbacks(filters: FeedbackFilterInput): FeedbackConnection!
+  founder(_id: String!): Founder!
+  founders(filters: FounderFilterInput): FounderConnection!
   getAllEvents: [EventSelect!]!
   getBattleBySlug(slug: String!): Battle!
   getEmceeBattles(emceeId: String!): [Battle!]!
@@ -681,6 +740,7 @@ type Query {
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
   getFeedbackStats: FeedbackStatsResponse!
+  getFounderBySlug(slug: String!): Founder!
   getJudgesById(ids: [String!]!): [Judge!]!
   getLeagueBySlug(slug: String!): League!
   getReppinBySlug(slug: String!): Reppin!
@@ -887,13 +947,29 @@ input UpdateFeedbackInput {
   updatedBy: String
 }
 
+input UpdateFounderInput {
+  alias: String
+  facebook: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  lastName: String
+  twitter: String
+  updatedBy: String
+  website: String
+}
+
 input UpdateJudgeInput {
   name: String
   updatedBy: String
 }
 
 input UpdateLeagueInput {
+  about: String
   facebook: String
+  founder: [String!]
   image: String
   imageBlurHash: String
   imageSource: String

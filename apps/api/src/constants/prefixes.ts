@@ -4,6 +4,7 @@ export const PREFIXES = {
   contact: 'ctc',
   creator: 'cre',
   emcee: 'emc',
+  founder: 'fnd',
   judge: 'jdg',
   event: 'evt',
   feedback: 'fdb',
