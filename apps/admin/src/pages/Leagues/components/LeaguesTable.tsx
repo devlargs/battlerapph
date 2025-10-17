@@ -4,13 +4,14 @@ import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { SocialMediaLinks } from '@/components/SocialMediaLinks';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
+import { TruncatedText } from '@/components/TruncatedText';
 import {
   GetLeaguesQuery,
   useDeleteLeagueMutation,
   useGetLeaguesQuery,
 } from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
-import { LeagueSortBy, UpdateLeagueFormInput, useLeague } from '../store/useLeague';
+import { LeagueSortBy, useLeague } from '../store/useLeague';
 
 type LeagueNode = NonNullable<NonNullable<GetLeaguesQuery['leagues']>['edges'][number]['node']>;
 
@@ -51,14 +52,31 @@ export function LeaguesTable() {
   const leagues = data?.leagues ? data?.leagues.edges.map((q) => q.node) : [];
   const pageInfo = data?.leagues.pageInfo;
 
-  const onUpdate = (league: UpdateLeagueFormInput) => {
+  const onUpdate = (league: LeagueNode) => {
     setOpenDrawer(true);
     setDrawerType('update');
-    setUpdateLeagueFormValues(league);
+    setUpdateLeagueFormValues({
+      ...league,
+      founder: league.founder?.map((f) => f._id) ?? [],
+    });
   };
 
   const columns: Column<LeagueNode>[] = [
     { title: 'Name', accessor: 'name', sortable: true },
+    {
+      title: 'About',
+      accessor: 'about',
+      render: (row) => <TruncatedText text={row.about} maxLength={50} />,
+    },
+    {
+      title: 'Founders',
+      accessor: 'founder',
+      render: (row) => (
+        <Box>
+          {row.founder && row.founder.length > 0 ? row.founder.map((f) => f.alias).join(', ') : '-'}
+        </Box>
+      ),
+    },
     {
       title: 'Social Media',
       accessor: 'facebook',

@@ -118,7 +118,7 @@ export function FoundersTable() {
           isLoading={isLoading}
           limit={limit}
           emptyMessage="No founders found."
-          sortKey={sortBy}
+          sortKey={sortBy === 'createdAt' ? undefined : (sortBy as keyof FounderNode)}
           sortDirection={sortOrder}
           onSort={(key) => {
             setPage(1);

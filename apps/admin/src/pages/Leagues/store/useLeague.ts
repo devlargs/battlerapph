@@ -16,11 +16,13 @@ type UseLeagueStoreProps = CommonPaginationStoreProps & {
 const values = {
     _id: '',
     name: '',
+    about: '',
     facebook: '',
     twitter: '',
     instagram: '',
     website: '',
     imageSource: '',
+    founder: [],
 };
 
 export const useLeague = create<UseLeagueStoreProps>((set) => {
