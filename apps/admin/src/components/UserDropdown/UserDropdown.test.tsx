@@ -28,7 +28,7 @@ vi.mock('@mantine/modals', () => ({
   },
 }));
 
-vi.mock('@/store/useLogin', () => ({
+vi.mock('@/pages/Auth/store/useLogin', () => ({
   useLoginStore: vi.fn(),
 }));
 
