@@ -5,6 +5,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { HttpService } from '@nestjs/axios';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { readFileSync } from 'fs';
@@ -30,7 +31,10 @@ export class S3Service {
   private readonly bucketName: string;
   private readonly environment: string;
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly httpService: HttpService,
+  ) {
     this.s3Client = new S3Client({
       credentials: {
         accessKeyId: this.configService.get('AWS_ACCESS_KEY_ID'),
@@ -149,7 +153,7 @@ export class S3Service {
     useDefault: boolean = false,
   ) {
     try {
-      const file = await getImageFile(url);
+      const file = await getImageFile(this.httpService, url);
       const uploadResult = await this.uploadFile(file, folder, filename);
       return uploadResult;
     } catch (error) {

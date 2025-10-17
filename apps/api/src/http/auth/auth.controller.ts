@@ -2,8 +2,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  Headers,
-  Ip,
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -14,6 +12,7 @@ import {
   RegisterUserInput,
 } from '../../modules/auth/auth.input';
 import { AuthService } from '../../modules/auth/auth.service';
+import { ClientIp } from '../../modules/common/ip';
 
 @Controller('api/auth')
 export class AuthController {
@@ -37,14 +36,8 @@ export class AuthController {
   @Post('signinWithGoogle')
   async signInUserWithGoogle(
     @Body() input: LoginWithGoogleInput,
-    @Headers() headers: Record<string, string>,
-    @Ip() ipAddress: string,
+    @ClientIp() clientIp: string,
   ): Promise<AuthResponse> {
-    const clientIp =
-      ipAddress ||
-      headers['x-forwarded-for']?.split(',')[0]?.trim() ||
-      headers['x-real-ip'];
-
     const user = await this.authService.signInWithGoogle(
       input.idToken,
       clientIp,
@@ -75,14 +68,8 @@ export class AuthController {
   @Post('register')
   async registerUser(
     @Body() input: RegisterUserInput,
-    @Headers() headers: Record<string, string>,
-    @Ip() ipAddress: string,
+    @ClientIp() clientIp: string,
   ): Promise<AuthResponse> {
-    const clientIp =
-      ipAddress ||
-      headers['x-forwarded-for']?.split(',')[0]?.trim() ||
-      headers['x-real-ip'];
-
     const user = await this.authService.registerUser({
       emailAddress: input.emailAddress,
       firstName: input.firstName,

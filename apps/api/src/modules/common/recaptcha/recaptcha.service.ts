@@ -1,5 +1,6 @@
+import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
-import axios from 'axios';
+import { firstValueFrom } from 'rxjs';
 
 export interface RecaptchaVerificationResponse {
   success: boolean;
@@ -17,7 +18,7 @@ export class RecaptchaService {
   private readonly verificationUrl =
     'https://www.google.com/recaptcha/api/siteverify';
 
-  constructor() {
+  constructor(private readonly httpService: HttpService) {
     this.secretKey = process.env.RECAPTCHA_SECRET_KEY;
     this.environment = process.env.ENVIRONMENT || 'development';
     this.skipCaptcha = process.env.SKIP_RECAPTCHA === 'true';
@@ -59,14 +60,16 @@ export class RecaptchaService {
         response: token,
       });
 
-      const response = await axios.post<RecaptchaVerificationResponse>(
-        this.verificationUrl,
-        params,
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
+      const response = await firstValueFrom(
+        this.httpService.post<RecaptchaVerificationResponse>(
+          this.verificationUrl,
+          params,
+          {
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
           },
-        },
+        ),
       );
 
       const { success, 'error-codes': errorCodes } = response.data;

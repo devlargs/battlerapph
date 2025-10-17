@@ -1,11 +1,17 @@
-import axios from 'axios';
+import { HttpService } from '@nestjs/axios';
+import { firstValueFrom } from 'rxjs';
 import { FileOperationError } from 'src/types/errors';
 
-export const getImageFile = async (source: string) => {
+export const getImageFile = async (
+  httpService: HttpService,
+  source: string,
+) => {
   try {
-    const response = await axios.get(source, {
-      responseType: 'arraybuffer',
-    });
+    const response = await firstValueFrom(
+      httpService.get(source, {
+        responseType: 'arraybuffer',
+      }),
+    );
     const imageBuffer = Buffer.from(response.data, 'binary');
 
     const file: Express.Multer.File = {

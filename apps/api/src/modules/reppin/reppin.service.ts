@@ -113,4 +113,8 @@ export class ReppinService {
   async getBySlug(slug: string) {
     return this.reppinModel.findOne({ slug }).exec();
   }
+
+  async getByIds(ids: string[]) {
+    return this.reppinModel.find({ _id: { $in: ids } }).exec();
+  }
 }

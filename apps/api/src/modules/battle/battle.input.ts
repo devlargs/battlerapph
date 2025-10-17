@@ -1,7 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
 import { IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
 import { StringFilterInput } from 'src/types/filter.type';
-import { BattleType } from './battle.enum';
+import { BattleType, VerseStatus } from './battle.enum';
 
 @InputType()
 export class CreateBattleInput {
@@ -93,6 +93,10 @@ export class BattleFilterInput {
 
   @Field(() => String, { nullable: true })
   verseSearch?: string; // Text search in verses
+
+  @Field(() => VerseStatus, { nullable: true })
+  @IsOptional()
+  status?: VerseStatus;
 
   @Field(() => String, { nullable: true })
   sortBy?: 'name' | 'createdAt' | 'relevance';

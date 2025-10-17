@@ -1,3 +1,4 @@
+import { HttpModule } from '@nestjs/axios';
 import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule, getConnectionToken } from '@nestjs/mongoose';
 
@@ -23,6 +24,7 @@ import { BattleService } from './battle.service';
       { name: Event.name, schema: EventSchema },
       { name: League.name, schema: LeagueSchema },
     ]),
+    HttpModule,
     BattleRecordModule,
     CommonModule,
     forwardRef(() => EventModule),

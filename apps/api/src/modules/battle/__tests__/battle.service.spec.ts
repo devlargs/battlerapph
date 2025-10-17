@@ -1,3 +1,4 @@
+import { HttpService } from '@nestjs/axios';
 import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
@@ -33,6 +34,7 @@ describe('BattleService', () => {
   let mockEventService: any;
   let mockRoleService: any;
   let mockJudgeService: any;
+  let mockHttpService: any;
   let mockConnection: any;
 
   beforeEach(async () => {
@@ -55,6 +57,15 @@ describe('BattleService', () => {
 
     mockJudgeService = {
       create: jest.fn(),
+    };
+
+    mockHttpService = {
+      get: jest.fn(),
+      post: jest.fn(),
+      put: jest.fn(),
+      delete: jest.fn(),
+      patch: jest.fn(),
+      request: jest.fn(),
     };
 
     mockConnection = {
@@ -100,6 +111,10 @@ describe('BattleService', () => {
         {
           provide: JudgeService,
           useValue: mockJudgeService,
+        },
+        {
+          provide: HttpService,
+          useValue: mockHttpService,
         },
         {
           provide: getConnectionToken(),
@@ -1036,7 +1051,7 @@ describe('BattleService', () => {
 
       expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
         verse: { $exists: true, $ne: null },
-        status: { $ne: VerseStatus.EMPTY },
+        status: VerseStatus.PUBLISHED,
       });
       expect(result).toEqual(mockBattlesWithVerses);
     });
@@ -1050,7 +1065,7 @@ describe('BattleService', () => {
 
       expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
         verse: { $exists: true, $ne: null },
-        status: { $ne: VerseStatus.EMPTY },
+        status: VerseStatus.PUBLISHED,
       });
       expect(result).toEqual(mockBattlesWithVerses);
     });
@@ -1083,7 +1098,7 @@ describe('BattleService', () => {
       });
       expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
         verse: { $exists: true, $ne: null },
-        status: { $ne: VerseStatus.EMPTY },
+        status: VerseStatus.PUBLISHED,
         event: { $in: [MOCK_IDS.EVENT_ID_1, MOCK_IDS.EVENT_ID_2] },
       });
       expect(result).toEqual(mockBattlesWithVerses);
@@ -1116,7 +1131,7 @@ describe('BattleService', () => {
 
       expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
         verse: { $exists: true, $ne: null },
-        status: { $ne: VerseStatus.EMPTY },
+        status: VerseStatus.PUBLISHED,
       });
       expect(result).toEqual(mockBattlesWithVerses);
     });
