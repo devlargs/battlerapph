@@ -187,12 +187,15 @@ input CreateFeedbackInput {
 }
 
 input CreateFounderInput {
+  alias: String!
   createdBy: String
   facebook: String
+  firstName: String
   image: String
   imageBlurHash: String
   imageSource: String
-  name: String!
+  instagram: String
+  lastName: String
   twitter: String
   website: String
 }
@@ -464,13 +467,17 @@ input FilterInput {
 
 type Founder {
   _id: String!
+  alias: String!
   createdAt: DateTime!
   createdBy: User!
   facebook: String
+  firstName: String
   image: String
   imageBlurHash: String
   imageSource: String
-  name: String!
+  instagram: String
+  lastName: String
+  slug: String
   twitter: String
   updatedAt: DateTime!
   updatedBy: User
@@ -487,8 +494,8 @@ type FounderEdge {
 }
 
 input FounderFilterInput {
+  alias: StringFilterInput
   limit: Int
-  name: StringFilterInput
   page: Int
   sortBy: String
   sortOrder: String
@@ -731,6 +738,7 @@ type Query {
   getEventByLocation(locationId: String!): [Event!]!
   getEventBySlug(slug: String!): Event!
   getFeedbackStats: FeedbackStatsResponse!
+  getFounderBySlug(slug: String!): Founder!
   getJudgesById(ids: [String!]!): [Judge!]!
   getLeagueBySlug(slug: String!): League!
   getReppinBySlug(slug: String!): Reppin!
@@ -938,11 +946,14 @@ input UpdateFeedbackInput {
 }
 
 input UpdateFounderInput {
+  alias: String
   facebook: String
+  firstName: String
   image: String
   imageBlurHash: String
   imageSource: String
-  name: String
+  instagram: String
+  lastName: String
   twitter: String
   updatedBy: String
   website: String

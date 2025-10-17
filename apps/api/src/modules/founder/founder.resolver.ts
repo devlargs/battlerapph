@@ -84,6 +84,11 @@ export class FounderResolver {
     return founder.updatedBy ?? null;
   }
 
+  @Query(() => Founder)
+  getFounderBySlug(@Args('slug', { type: () => String }) slug: string) {
+    return this.founderService.getBySlug(slug);
+  }
+
   @ResolveField(() => String, { nullable: true })
   image(@Parent() founder: FounderDocument) {
     return createImageResolver(this.configService).call(this, founder);

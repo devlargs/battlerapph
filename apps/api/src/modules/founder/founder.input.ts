@@ -1,13 +1,22 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsNotEmpty, IsOptional, IsUrl } from 'class-validator';
+import { IsNotEmpty, IsOptional } from 'class-validator';
 import { StringFilterInput } from 'src/types';
 import { IsValidSocialLink } from 'src/validators/isValidSocialLink.validator';
+import { IsValidWebsite } from 'src/validators/isValidWebsite.validator';
 
 @InputType()
 export class CreateFounderInput {
-  @IsNotEmpty({ message: 'Name is required' })
+  @IsNotEmpty({ message: 'Alias is required' })
   @Field(() => String)
-  name: string;
+  alias: string;
+
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  firstName?: string;
+
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  lastName?: string;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -27,12 +36,17 @@ export class CreateFounderInput {
   facebook?: string;
 
   @IsOptional()
+  @IsValidSocialLink('instagram')
+  @Field(() => String, { nullable: true })
+  instagram?: string;
+
+  @IsOptional()
   @IsValidSocialLink('twitter')
   @Field(() => String, { nullable: true })
   twitter?: string;
 
   @IsOptional()
-  @IsUrl({}, { message: 'Invalid Website URL' })
+  @IsValidWebsite()
   @Field(() => String, { nullable: true })
   website?: string;
 
@@ -44,7 +58,15 @@ export class CreateFounderInput {
 export class UpdateFounderInput {
   @IsOptional()
   @Field(() => String, { nullable: true })
-  name?: string;
+  alias?: string;
+
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  firstName?: string;
+
+  @IsOptional()
+  @Field(() => String, { nullable: true })
+  lastName?: string;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
@@ -64,12 +86,17 @@ export class UpdateFounderInput {
   facebook?: string;
 
   @IsOptional()
+  @IsValidSocialLink('instagram')
+  @Field(() => String, { nullable: true })
+  instagram?: string;
+
+  @IsOptional()
   @IsValidSocialLink('twitter')
   @Field(() => String, { nullable: true })
   twitter?: string;
 
   @IsOptional()
-  @IsUrl({}, { message: 'Invalid Website URL' })
+  @IsValidWebsite()
   @Field(() => String, { nullable: true })
   website?: string;
 
@@ -86,10 +113,10 @@ export class FounderFilterInput {
   limit?: number;
 
   @Field(() => StringFilterInput, { nullable: true })
-  name?: StringFilterInput;
+  alias?: StringFilterInput;
 
   @Field(() => String, { nullable: true })
-  sortBy?: 'name' | 'createdAt';
+  sortBy?: 'alias' | 'createdAt';
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';

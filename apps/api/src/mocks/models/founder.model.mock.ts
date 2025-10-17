@@ -8,13 +8,17 @@ import {
 
 export const MOCK_FOUNDER = {
   _id: MOCK_IDS.FOUNDER_ID,
-  name: MOCK_NAMES.FOUNDER_NAME,
+  alias: MOCK_NAMES.FOUNDER_NAME,
+  firstName: MOCK_NAMES.JOHN,
+  lastName: MOCK_NAMES.DOE,
   image: MOCK_IMAGE_URLS.FOUNDER_IMAGE,
   imageSource: 'https://example.com/founder-source.jpg',
   imageBlurHash: MOCK_BLUR_HASHES.FOUNDER_BLUR_HASH,
-  facebook: MOCK_SOCIAL_URLS.FACEBOOK_TEST,
-  twitter: MOCK_SOCIAL_URLS.TWITTER_TEST,
-  website: MOCK_SOCIAL_URLS.WEBSITE_TEST,
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_FOUNDER,
+  instagram: MOCK_SOCIAL_URLS.INSTAGRAM_FOUNDER,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_FOUNDER,
+  website: MOCK_SOCIAL_URLS.WEBSITE_FOUNDER,
+  slug: 'john-doe',
   createdAt: new Date(),
   updatedAt: new Date(),
   createdBy: MOCK_IDS.USER_ID,
@@ -23,7 +27,8 @@ export const MOCK_FOUNDER = {
 
 export const MOCK_FOUNDER_SELECT = {
   _id: MOCK_IDS.FOUNDER_ID,
-  name: MOCK_NAMES.FOUNDER_NAME,
+  alias: MOCK_NAMES.FOUNDER_NAME,
+  slug: 'john-doe',
 };
 
 export const MOCK_FOUNDER_MODEL = jest.fn().mockImplementation(() => ({

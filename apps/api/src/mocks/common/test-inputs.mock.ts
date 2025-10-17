@@ -414,31 +414,37 @@ export const MOCK_UPDATE_TECHNIQUE_INPUT = {
 };
 
 export const MOCK_CREATE_FOUNDER_INPUT: CreateFounderInput = {
-  name: MOCK_NAMES.FOUNDER_NAME,
+  alias: MOCK_NAMES.FOUNDER_NAME,
+  firstName: MOCK_NAMES.JOHN,
+  lastName: MOCK_NAMES.DOE,
   image: MOCK_IMAGE_URLS.FOUNDER_IMAGE,
   imageSource: 'https://example.com/founder-source.jpg',
   imageBlurHash: MOCK_BLUR_HASHES.FOUNDER_BLUR_HASH,
-  facebook: MOCK_SOCIAL_URLS.FACEBOOK_TEST,
-  twitter: MOCK_SOCIAL_URLS.TWITTER_TEST,
-  website: MOCK_SOCIAL_URLS.WEBSITE_TEST,
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_FOUNDER,
+  instagram: MOCK_SOCIAL_URLS.INSTAGRAM_FOUNDER,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_FOUNDER,
+  website: MOCK_SOCIAL_URLS.WEBSITE_FOUNDER,
   createdBy: MOCK_IDS.USER_ID,
 };
 
 export const MOCK_UPDATE_FOUNDER_INPUT: UpdateFounderInput = {
-  name: MOCK_NAMES.FOUNDER_NAME_2,
+  alias: MOCK_NAMES.FOUNDER_NAME_2,
+  firstName: MOCK_NAMES.JANE,
+  lastName: MOCK_NAMES.SMITH,
   image: MOCK_IMAGE_URLS.FOUNDER_IMAGE,
   imageSource: 'https://example.com/updated-founder-source.jpg',
   imageBlurHash: MOCK_BLUR_HASHES.UPDATED_BLUR_HASH,
-  facebook: MOCK_SOCIAL_URLS.FACEBOOK_UPDATED,
-  twitter: MOCK_SOCIAL_URLS.TWITTER_UPDATED,
-  website: MOCK_SOCIAL_URLS.WEBSITE_UPDATED,
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_FOUNDER_UPDATED,
+  instagram: MOCK_SOCIAL_URLS.INSTAGRAM_FOUNDER_UPDATED,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_FOUNDER_UPDATED,
+  website: MOCK_SOCIAL_URLS.WEBSITE_FOUNDER_UPDATED,
   updatedBy: MOCK_IDS.USER_ID,
 };
 
 export const MOCK_FOUNDER_FILTER_INPUT: FounderFilterInput = {
   page: 1,
   limit: 10,
-  name: { contains: 'John' },
-  sortBy: 'name',
+  alias: { contains: 'John' },
+  sortBy: 'alias',
   sortOrder: 'asc',
 };
