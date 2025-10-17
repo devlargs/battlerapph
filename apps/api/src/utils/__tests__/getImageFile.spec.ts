@@ -94,7 +94,7 @@ describe('getImageFile', () => {
   describe('error handling', () => {
     it('should throw FileOperationError when http request fails', async () => {
       const errorMessage =
-        "Cannot read properties of undefined (reading 'data')";
+        "Cannot read properties of undefined (reading 'subscribe')";
       const httpError = new Error(errorMessage);
       httpService.get.mockReturnValueOnce(throwError(() => httpError));
 
