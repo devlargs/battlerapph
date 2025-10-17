@@ -13,6 +13,7 @@ export class IsValidWebsiteConstraint implements ValidatorConstraintInterface {
     return isURL(value, {
       require_protocol: true,
       protocols: ['http', 'https'],
+      require_tld: false,
     });
   }
 
