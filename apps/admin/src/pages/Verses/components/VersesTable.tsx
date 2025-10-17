@@ -85,7 +85,7 @@ export function VersesTable() {
         const data = await mutateAsync({ id, status });
         if (data?.updateBattleStatus) {
           if (slug) {
-            await revalidateWebsite(`/battles/${slug}`);
+            await revalidateWebsite([`/battles/${slug}`]);
           }
           await queryClient.invalidateQueries({ queryKey });
         }

@@ -33,7 +33,7 @@ export function VerseModal() {
         if (data?.updateBattleVerse) {
           await queryClient.invalidateQueries({ queryKey });
           if (updateVerseFormValues.slug) {
-            await revalidateWebsite(`/battles/${updateVerseFormValues.slug}`);
+            await revalidateWebsite([`/battles/${updateVerseFormValues.slug}`]);
           }
           reset();
         }
