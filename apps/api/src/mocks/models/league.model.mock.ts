@@ -17,6 +17,7 @@ export const MOCK_LEAGUE = {
   image: MOCK_LEAGUE_IMAGES.S3_IMAGE,
   imageBlurHash: MOCK_BLUR_HASHES.LEAGUE_BLUR_HASH,
   imageSource: MOCK_LEAGUE_IMAGES.SOURCE_IMAGE,
+  founder: ['fnd123', 'fnd456'],
   slug: MOCK_SLUGS.LEAGUE_SLUG,
   createdAt: new Date(),
   updatedAt: new Date(),

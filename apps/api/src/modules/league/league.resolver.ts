@@ -15,6 +15,7 @@ import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
 import { GraphQLAuthGuard } from '../auth/auth.guard';
+import { Founder } from '../founder/founder.model';
 import { User } from '../user/user.model';
 import {
   CreateLeagueInput,
@@ -91,6 +92,12 @@ export class LeagueResolver {
   @Query(() => League)
   getLeagueBySlug(@Args('slug', { type: () => String }) slug: string) {
     return this.leagueService.getBySlug(slug);
+  }
+
+  @ResolveField(() => [Founder], { nullable: true })
+  async founder(@Parent() league: LeagueDocument) {
+    await league.populate({ path: 'founder', model: Founder.name });
+    return league.founder ?? [];
   }
 
   @ResolveField(() => String, { nullable: true })

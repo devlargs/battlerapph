@@ -15,6 +15,11 @@ import {
   UpdateEventInput,
 } from '../../modules/event/event.input';
 import {
+  CreateFounderInput,
+  FounderFilterInput,
+  UpdateFounderInput,
+} from '../../modules/founder/founder.input';
+import {
   CreateLeagueInput,
   LeagueFilterInput,
   UpdateLeagueInput,
@@ -130,6 +135,7 @@ export const MOCK_CREATE_LEAGUE_INPUT: CreateLeagueInput = {
   image: MOCK_LEAGUE_IMAGES.S3_IMAGE,
   imageBlurHash: MOCK_BLUR_HASHES.LEAGUE_BLUR_HASH,
   imageSource: MOCK_LEAGUE_IMAGES.SOURCE_IMAGE,
+  founder: ['fnd123', 'fnd456'],
   createdBy: MOCK_IDS.USER_ID,
 };
 
@@ -142,6 +148,7 @@ export const MOCK_UPDATE_LEAGUE_INPUT: UpdateLeagueInput = {
   image: MOCK_LEAGUE_IMAGES.S3_UPDATED_IMAGE,
   imageBlurHash: MOCK_BLUR_HASHES.LEAGUE_BLUR_HASH,
   imageSource: MOCK_LEAGUE_IMAGES.UPDATED_SOURCE_IMAGE,
+  founder: ['fnd789', 'fnd012'],
   updatedBy: MOCK_IDS.USER_ID,
 };
 
@@ -404,4 +411,34 @@ export const MOCK_CREATE_TECHNIQUE_INPUT = {
 export const MOCK_UPDATE_TECHNIQUE_INPUT = {
   name: MOCK_NAMES.TECHNIQUE_NAME_2,
   updatedBy: MOCK_IDS.USER_ID_2,
+};
+
+export const MOCK_CREATE_FOUNDER_INPUT: CreateFounderInput = {
+  name: MOCK_NAMES.FOUNDER_NAME,
+  image: MOCK_IMAGE_URLS.FOUNDER_IMAGE,
+  imageSource: 'https://example.com/founder-source.jpg',
+  imageBlurHash: MOCK_BLUR_HASHES.FOUNDER_BLUR_HASH,
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_TEST,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_TEST,
+  website: MOCK_SOCIAL_URLS.WEBSITE_TEST,
+  createdBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_UPDATE_FOUNDER_INPUT: UpdateFounderInput = {
+  name: MOCK_NAMES.FOUNDER_NAME_2,
+  image: MOCK_IMAGE_URLS.FOUNDER_IMAGE,
+  imageSource: 'https://example.com/updated-founder-source.jpg',
+  imageBlurHash: MOCK_BLUR_HASHES.UPDATED_BLUR_HASH,
+  facebook: MOCK_SOCIAL_URLS.FACEBOOK_UPDATED,
+  twitter: MOCK_SOCIAL_URLS.TWITTER_UPDATED,
+  website: MOCK_SOCIAL_URLS.WEBSITE_UPDATED,
+  updatedBy: MOCK_IDS.USER_ID,
+};
+
+export const MOCK_FOUNDER_FILTER_INPUT: FounderFilterInput = {
+  page: 1,
+  limit: 10,
+  name: { contains: 'John' },
+  sortBy: 'name',
+  sortOrder: 'asc',
 };

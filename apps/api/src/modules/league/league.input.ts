@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsOptional, IsUrl } from 'class-validator';
+import { IsArray, IsOptional, IsUrl } from 'class-validator';
 import { StringFilterInput } from 'src/types';
 import { IsValidSocialLink } from 'src/validators/isValidSocialLink.validator';
 
@@ -36,6 +36,11 @@ export class CreateLeagueInput {
   @IsUrl({}, { message: 'Invalid Website URL' })
   @Field(() => String, { nullable: true })
   website: string;
+
+  @IsOptional()
+  @IsArray()
+  @Field(() => [String], { nullable: true })
+  founder?: string[];
 
   @Field(() => String, { nullable: true })
   createdBy: string;
@@ -74,6 +79,11 @@ export class UpdateLeagueInput {
   @IsUrl({}, { message: 'Invalid Website URL' })
   @Field(() => String, { nullable: true })
   website?: string;
+
+  @IsOptional()
+  @IsArray()
+  @Field(() => [String], { nullable: true })
+  founder?: string[];
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
