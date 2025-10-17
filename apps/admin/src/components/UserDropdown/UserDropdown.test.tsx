@@ -1,7 +1,7 @@
 import { MantineProvider } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { STORAGE } from '@/constants/storage';
-import { useLoginStore } from '@/store/useLogin';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 
 import '@testing-library/jest-dom';
 

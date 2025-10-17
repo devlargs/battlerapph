@@ -71,6 +71,7 @@ export type BattleFilterInput = {
   page?: InputMaybe<Scalars['Int']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
   sortOrder?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<VerseStatus>;
   verseSearch?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -2017,6 +2018,30 @@ export type GetJudgesByIdQuery = {
   getJudgesById: Array<{ __typename?: 'Judge'; name: string; _id: string }>;
 };
 
+export type GetJudgesQueryVariables = Exact<{
+  filters?: InputMaybe<JudgeFilterInput>;
+}>;
+
+export type GetJudgesQuery = {
+  __typename?: 'Query';
+  judges: {
+    __typename?: 'JudgeConnection';
+    edges: Array<{
+      __typename?: 'JudgeEdge';
+      node: { __typename?: 'Judge'; _id: string; name: string };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      endCursor?: string | null;
+      startCursor?: string | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalPages?: number | null;
+      totalCount?: number | null;
+    };
+  };
+};
+
 export type GetLeaguesQueryVariables = Exact<{
   filters?: InputMaybe<LeagueFilterInput>;
 }>;
@@ -3643,6 +3668,43 @@ useGetJudgesByIdQuery.getKey = (variables: GetJudgesByIdQueryVariables) => [
   'getJudgesById',
   variables,
 ];
+
+export const GetJudgesDocument = `
+    query getJudges($filters: JudgeFilterInput) {
+  judges(filters: $filters) {
+    edges {
+      node {
+        _id
+        name
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetJudgesQuery = <TData = GetJudgesQuery, TError = unknown>(
+  variables?: GetJudgesQueryVariables,
+  options?: Omit<UseQueryOptions<GetJudgesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetJudgesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetJudgesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getJudges'] : ['getJudges', variables],
+    queryFn: fetchGraphQL<GetJudgesQuery, GetJudgesQueryVariables>(GetJudgesDocument, variables),
+    ...options,
+  });
+};
+
+useGetJudgesQuery.getKey = (variables?: GetJudgesQueryVariables) =>
+  variables === undefined ? ['getJudges'] : ['getJudges', variables];
 
 export const GetLeaguesDocument = `
     query getLeagues($filters: LeagueFilterInput) {
