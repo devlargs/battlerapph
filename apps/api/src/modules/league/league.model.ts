@@ -20,6 +20,10 @@ export class League extends BaseSchema {
   @Prop({ required: true, unique: true })
   name: string;
 
+  @Field(() => String, { nullable: true })
+  @Prop()
+  about?: string;
+
   // Optional Fields
   @Field(() => String, { nullable: true })
   @Prop()

@@ -10,6 +10,9 @@ export class CreateLeagueInput {
   name: string;
 
   @Field(() => String, { nullable: true })
+  about?: string;
+
+  @Field(() => String, { nullable: true })
   image: string;
 
   @Field(() => String, { nullable: true })
@@ -51,6 +54,9 @@ export class CreateLeagueInput {
 export class UpdateLeagueInput {
   @Field(() => String, { nullable: true })
   name: string;
+
+  @Field(() => String, { nullable: true })
+  about?: string;
 
   @Field(() => String, { nullable: true })
   image?: string;

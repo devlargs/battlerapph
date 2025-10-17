@@ -205,6 +205,7 @@ input CreateJudgeInput {
 }
 
 input CreateLeagueInput {
+  about: String
   createdBy: String
   facebook: String
   founder: [String!]
@@ -556,6 +557,7 @@ type JudgingEntry {
 
 type League {
   _id: String!
+  about: String
   createdAt: DateTime!
   createdBy: User!
   facebook: String
@@ -965,6 +967,7 @@ input UpdateJudgeInput {
 }
 
 input UpdateLeagueInput {
+  about: String
   facebook: String
   founder: [String!]
   image: String
