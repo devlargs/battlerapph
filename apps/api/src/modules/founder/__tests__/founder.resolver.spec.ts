@@ -14,6 +14,7 @@ describe('FounderResolver', () => {
     create: jest.fn(),
     delete: jest.fn(),
     update: jest.fn(),
+    getBySlug: jest.fn(),
   };
 
   const mockConfigService = {
@@ -59,7 +60,7 @@ describe('FounderResolver', () => {
   describe('founder', () => {
     it('should return founder by id', async () => {
       const founderId = 'fnd123';
-      const founder = { _id: founderId, name: 'John Doe' };
+      const founder = { _id: founderId, alias: 'John Doe' };
 
       mockFounderService.getById.mockResolvedValue(founder);
 
@@ -103,10 +104,24 @@ describe('FounderResolver', () => {
     });
   });
 
+  describe('getFounderBySlug', () => {
+    it('should return founder by slug', async () => {
+      const slug = 'john-doe';
+      const founder = { _id: 'fnd123', alias: 'John Doe', slug };
+
+      mockFounderService.getBySlug.mockResolvedValue(founder);
+
+      const result = await resolver.getFounderBySlug(slug);
+
+      expect(founderService.getBySlug).toHaveBeenCalledWith(slug);
+      expect(result).toEqual(founder);
+    });
+  });
+
   describe('createFounder', () => {
     it('should create founder with user context', async () => {
       const input = {
-        name: 'John Doe',
+        alias: 'John Doe',
         facebook: 'https://facebook.com/johndoe',
         createdBy: 'user123',
       };
@@ -140,7 +155,7 @@ describe('FounderResolver', () => {
   describe('updateFounder', () => {
     it('should update founder with user context', async () => {
       const founderId = 'fnd123';
-      const input = { name: 'Updated Name', updatedBy: 'user123' };
+      const input = { alias: 'Updated Name', updatedBy: 'user123' };
       const updatedFounder = { _id: founderId, ...input };
 
       mockFounderService.update.mockResolvedValue(updatedFounder);
