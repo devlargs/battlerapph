@@ -102,6 +102,33 @@ describe('IpService', () => {
       expect(result).toBe('2001:db8::1');
     });
 
+    it('should handle compressed IPv6 addresses', () => {
+      const ipAddress = '2001:db8:85a3::8a2e:370:7334';
+      const headers = {};
+
+      const result = service.extractClientIp(ipAddress, headers);
+
+      expect(result).toBe('2001:db8:85a3::8a2e:370:7334');
+    });
+
+    it('should handle IPv6 localhost', () => {
+      const ipAddress = '::1';
+      const headers = {};
+
+      const result = service.extractClientIp(ipAddress, headers);
+
+      expect(result).toBe('::1');
+    });
+
+    it('should handle IPv6 unspecified address', () => {
+      const ipAddress = '::';
+      const headers = {};
+
+      const result = service.extractClientIp(ipAddress, headers);
+
+      expect(result).toBe('::');
+    });
+
     it('should handle IPv6 addresses in brackets', () => {
       const ipAddress = '[2001:db8::1]';
       const headers = {};
@@ -109,6 +136,28 @@ describe('IpService', () => {
       const result = service.extractClientIp(ipAddress, headers);
 
       expect(result).toBe('[2001:db8::1]');
+    });
+
+    it('should handle IPv6 from x-forwarded-for header', () => {
+      const ipAddress = '';
+      const headers = {
+        'x-forwarded-for': '2001:db8::1, 203.0.113.195',
+      };
+
+      const result = service.extractClientIp(ipAddress, headers);
+
+      expect(result).toBe('2001:db8::1');
+    });
+
+    it('should handle mixed IPv4 and IPv6 in x-forwarded-for', () => {
+      const ipAddress = '';
+      const headers = {
+        'x-forwarded-for': '203.0.113.195, 2001:db8::1, 70.41.3.18',
+      };
+
+      const result = service.extractClientIp(ipAddress, headers);
+
+      expect(result).toBe('203.0.113.195');
     });
 
     it('should return empty string when no valid IP found', () => {

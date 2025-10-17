@@ -1,4 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import { isValidIp } from '../ip-validation.util';
 
 /**
  * Custom decorator that extracts the client IP address consistently
@@ -88,43 +89,4 @@ function getHeaderValue(
   }
 
   return null;
-}
-
-/**
- * Basic IP address validation
- * Accepts both IPv4 and IPv6 addresses
- */
-function isValidIp(ip: string): boolean {
-  if (!ip || typeof ip !== 'string') {
-    return false;
-  }
-
-  // Remove any whitespace
-  const cleanIp = ip.trim();
-
-  // Check for empty string
-  if (!cleanIp) {
-    return false;
-  }
-
-  // Basic IPv4 validation
-  const ipv4Regex =
-    /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-  if (ipv4Regex.test(cleanIp)) {
-    return true;
-  }
-
-  // Basic IPv6 validation
-  const ipv6Regex = /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^::$/;
-  if (ipv6Regex.test(cleanIp)) {
-    return true;
-  }
-
-  // Check for IPv6 in brackets format
-  const ipv6BracketsRegex = /^\[(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\]$/;
-  if (ipv6BracketsRegex.test(cleanIp)) {
-    return true;
-  }
-
-  return false;
 }
