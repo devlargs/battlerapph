@@ -20,16 +20,20 @@ export class IpService {
     // 6. x-cluster-client-ip header
     // 7. Fallback to empty string
 
+    // Only use direct IP if it's valid, otherwise check headers
     if (ipAddress && this.isValidIp(ipAddress)) {
-      return ipAddress;
+      return ipAddress.trim();
     }
 
     // Check x-forwarded-for header (most common proxy header)
     const forwardedFor = this.getHeaderValue(headers, 'x-forwarded-for');
     if (forwardedFor) {
-      const firstIp = forwardedFor.split(',')[0]?.trim();
-      if (firstIp && this.isValidIp(firstIp)) {
-        return firstIp;
+      // Check all IPs in the comma-separated list, return the first valid one
+      const ips = forwardedFor.split(',').map((ip) => ip.trim());
+      for (const ip of ips) {
+        if (ip && this.isValidIp(ip)) {
+          return ip;
+        }
       }
     }
 
@@ -104,18 +108,80 @@ export class IpService {
       return true;
     }
 
-    // Basic IPv6 validation
-    const ipv6Regex = /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^::$/;
-    if (ipv6Regex.test(cleanIp)) {
+    // Enhanced IPv6 validation that handles compressed notation (::)
+    // Use a more comprehensive approach for IPv6 validation
+    if (this.isValidIPv6(cleanIp)) {
       return true;
     }
 
     // Check for IPv6 in brackets format
-    const ipv6BracketsRegex = /^\[(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}\]$/;
-    if (ipv6BracketsRegex.test(cleanIp)) {
-      return true;
+    if (cleanIp.startsWith('[') && cleanIp.endsWith(']')) {
+      const innerIp = cleanIp.slice(1, -1);
+      if (this.isValidIPv6(innerIp)) {
+        return true;
+      }
     }
 
     return false;
+  }
+
+  /**
+   * Enhanced IPv6 validation that properly handles compressed notation
+   */
+  private isValidIPv6(ip: string): boolean {
+    // Basic checks
+    if (!ip || typeof ip !== 'string') {
+      return false;
+    }
+
+    const cleanIp = ip.trim();
+    if (!cleanIp) {
+      return false;
+    }
+
+    // Handle special cases
+    if (cleanIp === '::') {
+      return true;
+    }
+    if (cleanIp === '::1') {
+      return true;
+    }
+
+    // Count colons to ensure proper format
+    const colonCount = (cleanIp.match(/:/g) || []).length;
+    const doubleColonCount = (cleanIp.match(/::/g) || []).length;
+
+    // IPv6 should have 7 colons normally, or fewer if compressed with ::
+    if (doubleColonCount > 1) {
+      return false; // Only one :: allowed
+    }
+
+    if (doubleColonCount === 1) {
+      // Compressed format - should have 2-7 colons total
+      if (colonCount < 2 || colonCount > 7) {
+        return false;
+      }
+    } else {
+      // Non-compressed format - should have exactly 7 colons
+      if (colonCount !== 7) {
+        return false;
+      }
+    }
+
+    // Split by : and validate each part
+    const parts = cleanIp.split(':');
+
+    for (const part of parts) {
+      if (part === '') {
+        continue; // Empty parts are allowed for :: compression
+      }
+
+      // Each part should be 1-4 hex characters
+      if (!/^[0-9a-fA-F]{1,4}$/.test(part)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 }
