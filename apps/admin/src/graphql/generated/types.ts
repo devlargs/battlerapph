@@ -217,6 +217,20 @@ export type CreateFeedbackInput = {
   pageId: Scalars['String']['input'];
 };
 
+export type CreateFounderInput = {
+  alias: Scalars['String']['input'];
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  facebook?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
+  instagram?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  twitter?: InputMaybe<Scalars['String']['input']>;
+  website?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type CreateJudgeInput = {
   name: Scalars['String']['input'];
 };
@@ -224,6 +238,7 @@ export type CreateJudgeInput = {
 export type CreateLeagueInput = {
   createdBy?: InputMaybe<Scalars['String']['input']>;
   facebook?: InputMaybe<Scalars['String']['input']>;
+  founder?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
@@ -494,6 +509,45 @@ export type FilterInput = {
   searchText?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type Founder = {
+  __typename?: 'Founder';
+  _id: Scalars['String']['output'];
+  alias: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
+  facebook?: Maybe<Scalars['String']['output']>;
+  firstName?: Maybe<Scalars['String']['output']>;
+  image?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
+  imageSource?: Maybe<Scalars['String']['output']>;
+  instagram?: Maybe<Scalars['String']['output']>;
+  lastName?: Maybe<Scalars['String']['output']>;
+  slug?: Maybe<Scalars['String']['output']>;
+  twitter?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
+  website?: Maybe<Scalars['String']['output']>;
+};
+
+export type FounderConnection = {
+  __typename?: 'FounderConnection';
+  edges: Array<FounderEdge>;
+  pageInfo: PageInfo;
+};
+
+export type FounderEdge = {
+  __typename?: 'FounderEdge';
+  node: Founder;
+};
+
+export type FounderFilterInput = {
+  alias?: InputMaybe<StringFilterInput>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type Hometown = {
   __typename?: 'Hometown';
   city?: Maybe<Scalars['String']['output']>;
@@ -560,6 +614,7 @@ export type League = {
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
   facebook?: Maybe<Scalars['String']['output']>;
+  founder?: Maybe<Array<Founder>>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   imageSource?: Maybe<Scalars['String']['output']>;
@@ -660,6 +715,7 @@ export type Mutation = {
   createEmcee: Emcee;
   createEvent: Event;
   createFeedback: FeedbackSuccessResponse;
+  createFounder: Founder;
   createJudge: Judge;
   createLeague: League;
   createLocation: Location;
@@ -672,6 +728,7 @@ export type Mutation = {
   deleteEmcee: Scalars['Boolean']['output'];
   deleteEvent: Scalars['Boolean']['output'];
   deleteFeedback: Scalars['Boolean']['output'];
+  deleteFounder: Scalars['Boolean']['output'];
   deleteLeague: Scalars['Boolean']['output'];
   deleteLocation: Scalars['Boolean']['output'];
   deleteReppin: Scalars['Boolean']['output'];
@@ -688,6 +745,7 @@ export type Mutation = {
   updateEvent: Event;
   updateFeedback: Feedback;
   updateFeedbackStatus: Feedback;
+  updateFounder: Founder;
   updateJudge: Judge;
   updateLeague: League;
   updateLocation: Location;
@@ -723,6 +781,10 @@ export type MutationCreateEventArgs = {
 
 export type MutationCreateFeedbackArgs = {
   input: CreateFeedbackInput;
+};
+
+export type MutationCreateFounderArgs = {
+  input: CreateFounderInput;
 };
 
 export type MutationCreateJudgeArgs = {
@@ -770,6 +832,10 @@ export type MutationDeleteEventArgs = {
 };
 
 export type MutationDeleteFeedbackArgs = {
+  id: Scalars['String']['input'];
+};
+
+export type MutationDeleteFounderArgs = {
   id: Scalars['String']['input'];
 };
 
@@ -846,6 +912,11 @@ export type MutationUpdateFeedbackStatusArgs = {
   status: FeedbackStatus;
 };
 
+export type MutationUpdateFounderArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateFounderInput;
+};
+
 export type MutationUpdateJudgeArgs = {
   id: Scalars['String']['input'];
   input: UpdateJudgeInput;
@@ -918,6 +989,8 @@ export type Query = {
   events: EventConnection;
   feedback: Feedback;
   feedbacks: FeedbackConnection;
+  founder: Founder;
+  founders: FounderConnection;
   getAllEvents: Array<EventSelect>;
   getBattleBySlug: Battle;
   getEmceeBattles: Array<Battle>;
@@ -928,6 +1001,7 @@ export type Query = {
   getEventByLocation: Array<Event>;
   getEventBySlug: Event;
   getFeedbackStats: FeedbackStatsResponse;
+  getFounderBySlug: Founder;
   getJudgesById: Array<Judge>;
   getLeagueBySlug: League;
   getReppinBySlug: Reppin;
@@ -1018,6 +1092,14 @@ export type QueryFeedbacksArgs = {
   filters?: InputMaybe<FeedbackFilterInput>;
 };
 
+export type QueryFounderArgs = {
+  _id: Scalars['String']['input'];
+};
+
+export type QueryFoundersArgs = {
+  filters?: InputMaybe<FounderFilterInput>;
+};
+
 export type QueryGetBattleBySlugArgs = {
   slug: Scalars['String']['input'];
 };
@@ -1048,6 +1130,10 @@ export type QueryGetEventByLocationArgs = {
 };
 
 export type QueryGetEventBySlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
+export type QueryGetFounderBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
@@ -1322,6 +1408,20 @@ export type UpdateFeedbackInput = {
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type UpdateFounderInput = {
+  alias?: InputMaybe<Scalars['String']['input']>;
+  facebook?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
+  instagram?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  twitter?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+  website?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type UpdateJudgeInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
@@ -1329,6 +1429,7 @@ export type UpdateJudgeInput = {
 
 export type UpdateLeagueInput = {
   facebook?: InputMaybe<Scalars['String']['input']>;
+  founder?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
@@ -1565,6 +1666,31 @@ export type UpdateFeedbackStatusMutationVariables = Exact<{
 export type UpdateFeedbackStatusMutation = {
   __typename?: 'Mutation';
   updateFeedbackStatus: { __typename?: 'Feedback'; _id: string };
+};
+
+export type CreateFounderMutationVariables = Exact<{
+  input: CreateFounderInput;
+}>;
+
+export type CreateFounderMutation = {
+  __typename?: 'Mutation';
+  createFounder: { __typename?: 'Founder'; _id: string };
+};
+
+export type DeleteFounderMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteFounderMutation = { __typename?: 'Mutation'; deleteFounder: boolean };
+
+export type UpdateFounderMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateFounderInput;
+}>;
+
+export type UpdateFounderMutation = {
+  __typename?: 'Mutation';
+  updateFounder: { __typename?: 'Founder'; _id: string };
 };
 
 export type CreateLeagueMutationVariables = Exact<{
@@ -2007,6 +2133,41 @@ export type GetBattleByIdQueryVariables = Exact<{
 export type GetBattleByIdQuery = {
   __typename?: 'Query';
   battle: { __typename?: 'Battle'; verse?: string | null; _id: string };
+};
+
+export type GetFoundersQueryVariables = Exact<{
+  filters?: InputMaybe<FounderFilterInput>;
+}>;
+
+export type GetFoundersQuery = {
+  __typename?: 'Query';
+  founders: {
+    __typename?: 'FounderConnection';
+    edges: Array<{
+      __typename?: 'FounderEdge';
+      node: {
+        __typename?: 'Founder';
+        _id: string;
+        alias: string;
+        firstName?: string | null;
+        lastName?: string | null;
+        slug?: string | null;
+        image?: string | null;
+        twitter?: string | null;
+        facebook?: string | null;
+        website?: string | null;
+        instagram?: string | null;
+      };
+    }>;
+    pageInfo: {
+      __typename?: 'PageInfo';
+      totalPages?: number | null;
+      currentPage?: number | null;
+      hasNextPage: boolean;
+      hasPreviousPage: boolean;
+      totalCount?: number | null;
+    };
+  };
 };
 
 export type GetJudgesByIdQueryVariables = Exact<{
@@ -2712,6 +2873,91 @@ export const useUpdateFeedbackStatusMutation = <TError = unknown, TContext = unk
 };
 
 useUpdateFeedbackStatusMutation.getKey = () => ['updateFeedbackStatus'];
+
+export const CreateFounderDocument = `
+    mutation createFounder($input: CreateFounderInput!) {
+  createFounder(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateFounderMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    CreateFounderMutation,
+    TError,
+    CreateFounderMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<CreateFounderMutation, TError, CreateFounderMutationVariables, TContext>({
+    mutationKey: ['createFounder'],
+    mutationFn: (variables?: CreateFounderMutationVariables) =>
+      fetchGraphQL<CreateFounderMutation, CreateFounderMutationVariables>(
+        CreateFounderDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useCreateFounderMutation.getKey = () => ['createFounder'];
+
+export const DeleteFounderDocument = `
+    mutation deleteFounder($id: String!) {
+  deleteFounder(id: $id)
+}
+    `;
+
+export const useDeleteFounderMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteFounderMutation,
+    TError,
+    DeleteFounderMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<DeleteFounderMutation, TError, DeleteFounderMutationVariables, TContext>({
+    mutationKey: ['deleteFounder'],
+    mutationFn: (variables?: DeleteFounderMutationVariables) =>
+      fetchGraphQL<DeleteFounderMutation, DeleteFounderMutationVariables>(
+        DeleteFounderDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteFounderMutation.getKey = () => ['deleteFounder'];
+
+export const UpdateFounderDocument = `
+    mutation updateFounder($id: String!, $input: UpdateFounderInput!) {
+  updateFounder(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateFounderMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateFounderMutation,
+    TError,
+    UpdateFounderMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<UpdateFounderMutation, TError, UpdateFounderMutationVariables, TContext>({
+    mutationKey: ['updateFounder'],
+    mutationFn: (variables?: UpdateFounderMutationVariables) =>
+      fetchGraphQL<UpdateFounderMutation, UpdateFounderMutationVariables>(
+        UpdateFounderDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateFounderMutation.getKey = () => ['updateFounder'];
 
 export const CreateLeagueDocument = `
     mutation createLeague($input: CreateLeagueInput!) {
@@ -3638,6 +3884,53 @@ useGetBattleByIdQuery.getKey = (variables: GetBattleByIdQueryVariables) => [
   'getBattleById',
   variables,
 ];
+
+export const GetFoundersDocument = `
+    query getFounders($filters: FounderFilterInput) {
+  founders(filters: $filters) {
+    edges {
+      node {
+        _id
+        alias
+        firstName
+        lastName
+        slug
+        image
+        twitter
+        facebook
+        website
+        instagram
+      }
+    }
+    pageInfo {
+      totalPages
+      currentPage
+      hasNextPage
+      hasPreviousPage
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetFoundersQuery = <TData = GetFoundersQuery, TError = unknown>(
+  variables?: GetFoundersQueryVariables,
+  options?: Omit<UseQueryOptions<GetFoundersQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetFoundersQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetFoundersQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getFounders'] : ['getFounders', variables],
+    queryFn: fetchGraphQL<GetFoundersQuery, GetFoundersQueryVariables>(
+      GetFoundersDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetFoundersQuery.getKey = (variables?: GetFoundersQueryVariables) =>
+  variables === undefined ? ['getFounders'] : ['getFounders', variables];
 
 export const GetJudgesByIdDocument = `
     query getJudgesById($ids: [String!]!) {
