@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
+import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
 import ImageSource from '@/components/ImageSource';
@@ -13,6 +14,7 @@ import {
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useEmcee } from '../store/useEmcee';
@@ -80,10 +82,11 @@ export function EmceeFormDrawer() {
     await createEmceeAsync(
       { input },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           invalidateEmceeQuery();
           showSuccessToast('Emcee created successfully');
           onDrawerClose();
+          await revalidateWebsite(['/', '/emcees', `/emcees/${generateSlug(input.alias)}`]);
         },
         onError: (error) => handleGraphQLError(error),
       }
@@ -105,10 +108,15 @@ export function EmceeFormDrawer() {
         id: updateEmceeFormValues._id,
       },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           invalidateEmceeQuery();
           showSuccessToast('Emcee updated successfully');
           onDrawerClose();
+          await revalidateWebsite([
+            '/',
+            '/emcees',
+            input.alias ? `/emcees/${generateSlug(input.alias)}` : '',
+          ]);
         },
         onError: (error) => handleGraphQLError(error),
       }
