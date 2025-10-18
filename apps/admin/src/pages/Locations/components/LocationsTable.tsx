@@ -9,6 +9,7 @@ import {
   useGetLocationsQuery,
 } from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { UpdateLocationFormInput, useLocation } from '../store/useLocation';
 
 type LocationNode = NonNullable<
@@ -150,7 +151,13 @@ export function LocationsTable() {
             size="compact-xs"
             color="red"
             onClick={() =>
-              confirmDelete({ name: 'Location', id: row._id, deleteMutation, queryKey })
+              confirmDelete({
+                name: 'Location',
+                id: row._id,
+                deleteMutation,
+                queryKey,
+                successCallback: async () => await revalidateWebsite(['/', '/locations']),
+              })
             }
           >
             Delete
