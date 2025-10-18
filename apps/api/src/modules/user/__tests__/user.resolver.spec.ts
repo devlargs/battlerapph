@@ -239,4 +239,51 @@ describe('UserResolver', () => {
       expect(result).toBeNull();
     });
   });
+
+  describe('getUserRole', () => {
+    it('should return user role', async () => {
+      const userId = 'user123';
+      MOCK_ROLE_SERVICE.getUserRoleByEmail.mockResolvedValue('admin');
+
+      const result = await resolver.getUserRole(userId as any, MOCK_CONTEXT);
+
+      expect(MOCK_ROLE_SERVICE.getUserRoleByEmail).toHaveBeenCalledWith('user');
+      expect(result).toEqual({ role: 'admin' });
+    });
+
+    it('should return user role for regular user', async () => {
+      const userId = 'user123';
+      MOCK_ROLE_SERVICE.getUserRoleByEmail.mockResolvedValue('user');
+
+      const result = await resolver.getUserRole(userId as any, MOCK_CONTEXT);
+
+      expect(result).toEqual({ role: 'user' });
+    });
+  });
+
+  describe('image', () => {
+    it('should resolve image URL', () => {
+      const userDocument = {
+        ...MOCK_USER,
+        image: 'development/user/profile-image-123.jpg',
+      };
+
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('https://cdn.example.com');
+
+      const result = resolver.image(userDocument as any);
+
+      expect(result).toBeDefined();
+    });
+
+    it('should handle user with no image', () => {
+      const userDocument = {
+        ...MOCK_USER,
+        image: null,
+      };
+
+      const result = resolver.image(userDocument as any);
+
+      expect(result).toBeDefined();
+    });
+  });
 });
