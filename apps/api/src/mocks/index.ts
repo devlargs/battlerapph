@@ -11,13 +11,16 @@ export * from './services/auth.service.mock';
 export * from './services/battle-record.service.mock';
 export * from './services/battle.service.mock';
 export * from './services/config.service.mock';
+export * from './services/contact.service.mock';
 export * from './services/creator.service.mock';
 export * from './services/dev-stats.service.mock';
 export * from './services/emcee.service.mock';
 export * from './services/event.service.mock';
+export * from './services/feedback.service.mock';
 export * from './services/founder.service.mock';
 export * from './services/league.service.mock';
 export * from './services/location.service.mock';
+export * from './services/recaptcha.service.mock';
 export * from './services/reppin.service.mock';
 export * from './services/role.service.mock';
 export * from './services/s3.service.mock';
@@ -37,3 +40,4 @@ export * from './models/technique.model.mock';
 export * from './models/user.model.mock';
 
 export * from './utils/youtubeToMp3Download.mock';
+
