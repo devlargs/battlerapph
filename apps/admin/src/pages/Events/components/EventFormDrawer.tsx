@@ -76,6 +76,7 @@ export function EventFormDrawer() {
           invalidateEventsQuery();
           showSuccessToast('Event created successfully');
           onDrawerClose();
+          await revalidateWebsite(['/', '/events']);
         },
         onError: (error) => handleGraphQLError(error),
       }

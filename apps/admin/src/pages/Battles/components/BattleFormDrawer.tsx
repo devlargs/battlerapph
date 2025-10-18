@@ -114,6 +114,7 @@ export function BattleFormDrawer() {
           invalidateBattleQuery();
           showSuccessToast('Battle created successfully');
           onDrawerClose();
+          await revalidateWebsite(['/', '/battles']);
         },
         onError: (error) => handleGraphQLError(error),
       }

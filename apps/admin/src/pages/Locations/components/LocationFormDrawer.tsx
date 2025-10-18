@@ -60,10 +60,11 @@ export function LocationFormDrawer() {
     await createLocationAsync(
       { input },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           invalidateLocationQuery();
           showSuccessToast('Location created successfully');
           onDrawerClose();
+          await revalidateWebsite(['/', '/locations']);
         },
         onError: (error) => handleGraphQLError(error),
       }
