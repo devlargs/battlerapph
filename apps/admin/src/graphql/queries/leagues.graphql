@@ -10,6 +10,11 @@ query getLeagues($filters: LeagueFilterInput) {
         website
         twitter
         imageSource
+        about
+        founder {
+          _id
+          alias
+        }
       }
     }
     pageInfo {

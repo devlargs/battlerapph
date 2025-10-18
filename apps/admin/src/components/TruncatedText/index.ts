@@ -1,0 +1,2 @@
+export { TruncatedText } from './TruncatedText';
+

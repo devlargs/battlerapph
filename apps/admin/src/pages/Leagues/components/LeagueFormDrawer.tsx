@@ -1,6 +1,7 @@
 import { useForm } from '@tanstack/react-form';
 import { isValidHttpUrl } from 'largs-utils';
-import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
+import { FounderMultiSelect } from '@/components/@lib/select/FounderMultiSelect';
 import ImageSource from '@/components/ImageSource';
 import {
   CreateLeagueInput,
@@ -33,10 +34,12 @@ export function LeagueFormDrawer() {
 
   const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
     name: '',
+    about: '',
     facebook: '',
     twitter: '',
     instagram: '',
     website: '',
+    founder: [],
   };
 
   const invalidateEmceeQuery = async () => {
@@ -107,11 +110,13 @@ export function LeagueFormDrawer() {
 
       const input = {
         name: inputWithoutId.name,
+        about: inputWithoutId.about ?? '',
         facebook: inputWithoutId.facebook ?? '',
         twitter: inputWithoutId.twitter ?? '',
         instagram: inputWithoutId.instagram ?? '',
         website: inputWithoutId.website ?? '',
         imageSource: inputWithoutId.imageSource ?? '',
+        founder: inputWithoutId.founder ?? [],
       };
 
       drawerType === 'create' ? createLeague(input) : updateLeague(input);
@@ -152,6 +157,23 @@ export function LeagueFormDrawer() {
                 value={field.state.value ?? ''}
                 onChange={(e) => field.handleChange(e.target.value)}
                 error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
+
+          <form.Field
+            name="about"
+            children={(field) => (
+              <Textarea
+                disabled={isSubmitting}
+                label="About"
+                description=""
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+                minRows={3}
               />
             )}
           />
@@ -238,6 +260,21 @@ export function LeagueFormDrawer() {
               onChange: ({ value }) => validateUrl(value),
             }}
             children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
+          />
+
+          <form.Field
+            name="founder"
+            children={(field) => (
+              <FounderMultiSelect
+                disabled={isSubmitting}
+                name={field.name}
+                required={false}
+                value={field.state.value ?? []}
+                onChange={(value) => field.handleChange(value)}
+                onBlur={field.handleBlur}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
           />
 
           <Button

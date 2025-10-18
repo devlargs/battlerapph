@@ -2,14 +2,16 @@ import { useEffect, useMemo } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
+import { SocialMediaLinks } from '@/components/SocialMediaLinks';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
+import { TruncatedText } from '@/components/TruncatedText';
 import {
   GetLeaguesQuery,
   useDeleteLeagueMutation,
   useGetLeaguesQuery,
 } from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
-import { LeagueSortBy, UpdateLeagueFormInput, useLeague } from '../store/useLeague';
+import { LeagueSortBy, useLeague } from '../store/useLeague';
 
 type LeagueNode = NonNullable<NonNullable<GetLeaguesQuery['leagues']>['edges'][number]['node']>;
 
@@ -50,60 +52,44 @@ export function LeaguesTable() {
   const leagues = data?.leagues ? data?.leagues.edges.map((q) => q.node) : [];
   const pageInfo = data?.leagues.pageInfo;
 
-  const onUpdate = (league: UpdateLeagueFormInput) => {
+  const onUpdate = (league: LeagueNode) => {
     setOpenDrawer(true);
     setDrawerType('update');
-    setUpdateLeagueFormValues(league);
+    setUpdateLeagueFormValues({
+      ...league,
+      founder: league.founder?.map((f) => f._id) ?? [],
+    });
   };
 
   const columns: Column<LeagueNode>[] = [
     { title: 'Name', accessor: 'name', sortable: true },
     {
-      title: 'Facebook',
+      title: 'About',
+      accessor: 'about',
+      render: (row) => <TruncatedText text={row.about} maxLength={50} />,
+    },
+    {
+      title: 'Founders',
+      accessor: 'founder',
+      render: (row) => (
+        <Box>
+          {row.founder && row.founder.length > 0 ? row.founder.map((f) => f.alias).join(', ') : '-'}
+        </Box>
+      ),
+    },
+    {
+      title: 'Social Media',
       accessor: 'facebook',
-      render: (row) =>
-        row.facebook ? (
-          <Button size="compact-xs" component="a" href={row.facebook} target="_blank">
-            Visit Facebook
-          </Button>
-        ) : null,
-    },
-    {
-      title: 'Twitter',
-      accessor: 'twitter',
-      render: (row) =>
-        row.twitter ? (
-          <Button size="compact-xs" color="black" component="a" href={row.twitter} target="_blank">
-            Visit X
-          </Button>
-        ) : null,
-    },
-    {
-      title: 'Instagram',
-      accessor: 'instagram',
-      render: (row) =>
-        row.instagram ? (
-          <Button
-            variant="gradient"
-            gradient={{ from: 'pink', to: 'red', deg: 90 }}
-            size="compact-xs"
-            component="a"
-            href={row.instagram}
-            target="_blank"
-          >
-            Visit Instagram
-          </Button>
-        ) : null,
-    },
-    {
-      title: 'Website',
-      accessor: 'website',
-      render: (row) =>
-        row.website ? (
-          <Button size="compact-xs" color="green" component="a" href={row.website} target="_blank">
-            Visit Website
-          </Button>
-        ) : null,
+      render: (row) => (
+        <Box display="flex" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
+          <SocialMediaLinks
+            facebook={row.facebook}
+            twitter={row.twitter}
+            instagram={row.instagram}
+            website={row.website}
+          />
+        </Box>
+      ),
     },
     {
       title: 'Image',

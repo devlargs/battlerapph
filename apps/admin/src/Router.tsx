@@ -8,6 +8,7 @@ import { DevStats } from './pages/DevStats';
 import { Emcees } from './pages/Emcees';
 import { Events } from './pages/Events';
 import { Feedbacks } from './pages/Feedbacks';
+import { Founders } from './pages/Founders';
 import { Leagues } from './pages/Leagues';
 import { Locations } from './pages/Locations';
 import { Reppin } from './pages/Reppin';
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
       { path: '/admin/techniques', element: <Techniques /> },
       { path: '/admin/feedbacks', element: <Feedbacks /> },
       { path: '/admin/contacts', element: <Contacts /> },
+      { path: '/admin/founders', element: <Founders /> },
       { path: '/admin/verses', element: <Verses /> },
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },

@@ -13,7 +13,7 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-vi.mock('@/store/useSiteSettings', () => ({
+vi.mock('@/pages/SiteSettings/store/useSiteSettings', () => ({
   useSettings: vi.fn(),
 }));
 

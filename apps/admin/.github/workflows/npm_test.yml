@@ -1,12 +1,14 @@
-name: npm test
+name: Run tests
 
 on:
   push:
     branches:
-      - '**'
+      - main
+      - staging
   pull_request:
     branches:
-      - '**'
+      - main
+      - staging
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.number || github.sha }}

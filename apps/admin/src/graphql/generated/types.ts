@@ -1,25 +1,20 @@
-import { useMutation, UseMutationOptions, useQuery, UseQueryOptions } from '@tanstack/react-query';
+import { useMutation, useQuery, UseMutationOptions, UseQueryOptions } from '@tanstack/react-query';
 import { fetchGraphQL } from '@/utils/graphqlRequestClient';
-
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = {
-  [_ in K]?: never;
-};
-export type Incremental<T> =
-  | T
-  | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: { input: string; output: string };
-  String: { input: string; output: string };
-  Boolean: { input: boolean; output: boolean };
-  Int: { input: number; output: number };
-  Float: { input: number; output: number };
-  DateTime: { input: any; output: any };
+  ID: { input: string; output: string; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
+  DateTime: { input: any; output: any; }
 };
 
 export type AuthResponse = {
@@ -89,7 +84,7 @@ export enum BattleType {
   OneVsOne = 'ONE_VS_ONE',
   RoyalRumble = 'ROYAL_RUMBLE',
   ThreeVsThree = 'THREE_VS_THREE',
-  TwoVsTwo = 'TWO_VS_TWO',
+  TwoVsTwo = 'TWO_VS_TWO'
 }
 
 export type City = {
@@ -217,13 +212,29 @@ export type CreateFeedbackInput = {
   pageId: Scalars['String']['input'];
 };
 
+export type CreateFounderInput = {
+  alias: Scalars['String']['input'];
+  createdBy?: InputMaybe<Scalars['String']['input']>;
+  facebook?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
+  instagram?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  twitter?: InputMaybe<Scalars['String']['input']>;
+  website?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type CreateJudgeInput = {
   name: Scalars['String']['input'];
 };
 
 export type CreateLeagueInput = {
+  about?: InputMaybe<Scalars['String']['input']>;
   createdBy?: InputMaybe<Scalars['String']['input']>;
   facebook?: InputMaybe<Scalars['String']['input']>;
+  founder?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
@@ -460,7 +471,7 @@ export enum FeedbackPage {
   Emcee = 'EMCEE',
   League = 'LEAGUE',
   Location = 'LOCATION',
-  Verse = 'VERSE',
+  Verse = 'VERSE'
 }
 
 export type FeedbackStatsResponse = {
@@ -477,7 +488,7 @@ export type FeedbackStatsResponse = {
 export enum FeedbackStatus {
   Approved = 'APPROVED',
   Pending = 'PENDING',
-  Rejected = 'REJECTED',
+  Rejected = 'REJECTED'
 }
 
 export type FeedbackSuccessResponse = {
@@ -492,6 +503,45 @@ export type FilterInput = {
   last?: InputMaybe<Scalars['Int']['input']>;
   queryField?: InputMaybe<Scalars['String']['input']>;
   searchText?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type Founder = {
+  __typename?: 'Founder';
+  _id: Scalars['String']['output'];
+  alias: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
+  facebook?: Maybe<Scalars['String']['output']>;
+  firstName?: Maybe<Scalars['String']['output']>;
+  image?: Maybe<Scalars['String']['output']>;
+  imageBlurHash?: Maybe<Scalars['String']['output']>;
+  imageSource?: Maybe<Scalars['String']['output']>;
+  instagram?: Maybe<Scalars['String']['output']>;
+  lastName?: Maybe<Scalars['String']['output']>;
+  slug?: Maybe<Scalars['String']['output']>;
+  twitter?: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
+  website?: Maybe<Scalars['String']['output']>;
+};
+
+export type FounderConnection = {
+  __typename?: 'FounderConnection';
+  edges: Array<FounderEdge>;
+  pageInfo: PageInfo;
+};
+
+export type FounderEdge = {
+  __typename?: 'FounderEdge';
+  node: Founder;
+};
+
+export type FounderFilterInput = {
+  alias?: InputMaybe<StringFilterInput>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  sortBy?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type Hometown = {
@@ -557,9 +607,11 @@ export type JudgingEntry = {
 export type League = {
   __typename?: 'League';
   _id: Scalars['String']['output'];
+  about?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['DateTime']['output'];
   createdBy: User;
   facebook?: Maybe<Scalars['String']['output']>;
+  founder?: Maybe<Array<Founder>>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   imageSource?: Maybe<Scalars['String']['output']>;
@@ -660,6 +712,7 @@ export type Mutation = {
   createEmcee: Emcee;
   createEvent: Event;
   createFeedback: FeedbackSuccessResponse;
+  createFounder: Founder;
   createJudge: Judge;
   createLeague: League;
   createLocation: Location;
@@ -672,6 +725,7 @@ export type Mutation = {
   deleteEmcee: Scalars['Boolean']['output'];
   deleteEvent: Scalars['Boolean']['output'];
   deleteFeedback: Scalars['Boolean']['output'];
+  deleteFounder: Scalars['Boolean']['output'];
   deleteLeague: Scalars['Boolean']['output'];
   deleteLocation: Scalars['Boolean']['output'];
   deleteReppin: Scalars['Boolean']['output'];
@@ -688,6 +742,7 @@ export type Mutation = {
   updateEvent: Event;
   updateFeedback: Feedback;
   updateFeedbackStatus: Feedback;
+  updateFounder: Founder;
   updateJudge: Judge;
   updateLeague: League;
   updateLocation: Location;
@@ -697,123 +752,163 @@ export type Mutation = {
   updateUser: User;
 };
 
+
 export type MutationArchiveContactArgs = {
   id: Scalars['String']['input'];
 };
+
 
 export type MutationCreateBattleArgs = {
   input: CreateBattleInput;
 };
 
+
 export type MutationCreateContactArgs = {
   input: CreateContactInput;
 };
+
 
 export type MutationCreateCreatorArgs = {
   input: CreateCreatorInput;
 };
 
+
 export type MutationCreateEmceeArgs = {
   input: CreateEmceeInput;
 };
+
 
 export type MutationCreateEventArgs = {
   input: CreateEventInput;
 };
 
+
 export type MutationCreateFeedbackArgs = {
   input: CreateFeedbackInput;
 };
+
+
+export type MutationCreateFounderArgs = {
+  input: CreateFounderInput;
+};
+
 
 export type MutationCreateJudgeArgs = {
   input: CreateJudgeInput;
 };
 
+
 export type MutationCreateLeagueArgs = {
   input: CreateLeagueInput;
 };
+
 
 export type MutationCreateLocationArgs = {
   input: CreateLocationInput;
 };
 
+
 export type MutationCreateReppinArgs = {
   input: CreateReppinInput;
 };
+
 
 export type MutationCreateTechniqueArgs = {
   input: CreateTechniqueInput;
 };
 
+
 export type MutationCreateUserArgs = {
   input: CreateUserInput;
 };
+
 
 export type MutationDeleteBattleArgs = {
   id: Scalars['String']['input'];
 };
 
+
 export type MutationDeleteContactArgs = {
   id: Scalars['String']['input'];
 };
+
 
 export type MutationDeleteCreatorArgs = {
   id: Scalars['String']['input'];
 };
 
+
 export type MutationDeleteEmceeArgs = {
   id: Scalars['String']['input'];
 };
+
 
 export type MutationDeleteEventArgs = {
   id: Scalars['String']['input'];
 };
 
+
 export type MutationDeleteFeedbackArgs = {
   id: Scalars['String']['input'];
 };
+
+
+export type MutationDeleteFounderArgs = {
+  id: Scalars['String']['input'];
+};
+
 
 export type MutationDeleteLeagueArgs = {
   id: Scalars['String']['input'];
 };
 
+
 export type MutationDeleteLocationArgs = {
   id: Scalars['String']['input'];
 };
+
 
 export type MutationDeleteReppinArgs = {
   id: Scalars['String']['input'];
 };
 
+
 export type MutationDeleteTechniqueArgs = {
   id: Scalars['String']['input'];
 };
+
 
 export type MutationDeleteUserArgs = {
   id: Scalars['String']['input'];
 };
 
+
 export type MutationGenerateVerseArgs = {
   id: Scalars['String']['input'];
 };
 
+
 export type MutationLoginUserArgs = {
   input: LoginUserInput;
 };
+
 
 export type MutationUpdateBattleArgs = {
   id: Scalars['String']['input'];
   input: UpdateBattleInput;
 };
 
+
 export type MutationUpdateBattleJudgesArgs = {
   input: UpdateBattleJudgesInput;
 };
+
 
 export type MutationUpdateBattleStatusArgs = {
   id: Scalars['String']['input'];
   status: VerseStatus;
 };
+
 
 export type MutationUpdateBattleVerseArgs = {
   id: Scalars['String']['input'];
@@ -821,60 +916,78 @@ export type MutationUpdateBattleVerseArgs = {
   verse: Scalars['String']['input'];
 };
 
+
 export type MutationUpdateCreatorArgs = {
   id: Scalars['String']['input'];
   input: UpdateCreatorInput;
 };
+
 
 export type MutationUpdateEmceeArgs = {
   id: Scalars['String']['input'];
   input: UpdateEmceeInput;
 };
 
+
 export type MutationUpdateEventArgs = {
   id: Scalars['String']['input'];
   input: UpdateEventInput;
 };
+
 
 export type MutationUpdateFeedbackArgs = {
   id: Scalars['String']['input'];
   input: UpdateFeedbackInput;
 };
 
+
 export type MutationUpdateFeedbackStatusArgs = {
   id: Scalars['String']['input'];
   status: FeedbackStatus;
 };
+
+
+export type MutationUpdateFounderArgs = {
+  id: Scalars['String']['input'];
+  input: UpdateFounderInput;
+};
+
 
 export type MutationUpdateJudgeArgs = {
   id: Scalars['String']['input'];
   input: UpdateJudgeInput;
 };
 
+
 export type MutationUpdateLeagueArgs = {
   id: Scalars['String']['input'];
   input: UpdateLeagueInput;
 };
+
 
 export type MutationUpdateLocationArgs = {
   id: Scalars['String']['input'];
   input: UpdateLocationInput;
 };
 
+
 export type MutationUpdateReppinArgs = {
   id: Scalars['String']['input'];
   input: UpdateReppinInput;
 };
+
 
 export type MutationUpdateSiteSettingArgs = {
   id: Scalars['String']['input'];
   input: UpdateSiteSettingInput;
 };
 
+
 export type MutationUpdateTechniqueArgs = {
   id: Scalars['String']['input'];
   input: UpdateTechniqueInput;
 };
+
 
 export type MutationUpdateUserArgs = {
   id: Scalars['String']['input'];
@@ -918,6 +1031,8 @@ export type Query = {
   events: EventConnection;
   feedback: Feedback;
   feedbacks: FeedbackConnection;
+  founder: Founder;
+  founders: FounderConnection;
   getAllEvents: Array<EventSelect>;
   getBattleBySlug: Battle;
   getEmceeBattles: Array<Battle>;
@@ -928,6 +1043,7 @@ export type Query = {
   getEventByLocation: Array<Event>;
   getEventBySlug: Event;
   getFeedbackStats: FeedbackStatsResponse;
+  getFounderBySlug: Founder;
   getJudgesById: Array<Judge>;
   getLeagueBySlug: League;
   getReppinBySlug: Reppin;
@@ -952,180 +1068,239 @@ export type Query = {
   users: UserConnection;
 };
 
+
 export type QueryBattleArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QueryBattlesArgs = {
   filters?: InputMaybe<BattleFilterInput>;
 };
 
+
 export type QueryContactArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QueryContactsArgs = {
   filters?: InputMaybe<ContactFilterInput>;
 };
 
+
 export type QueryCreatorArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QueryCreatorsArgs = {
   filters?: InputMaybe<FilterInput>;
 };
 
+
 export type QueryDevStatsArgs = {
   collections?: InputMaybe<Array<Scalars['String']['input']>>;
 };
 
+
 export type QueryEmceeArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QueryEmceeLeagueStatsArgs = {
   leagueId: Scalars['String']['input'];
   participantId: Scalars['String']['input'];
 };
 
+
 export type QueryEmceeStatsArgs = {
   participantId: Scalars['String']['input'];
 };
+
 
 export type QueryEmceeTypeStatsArgs = {
   participantId: Scalars['String']['input'];
   type: BattleType;
 };
 
+
 export type QueryEmceesArgs = {
   filters?: InputMaybe<EmceeFilterInput>;
 };
+
 
 export type QueryEventArgs = {
   _id: Scalars['String']['input'];
 };
 
+
 export type QueryEventsArgs = {
   filters?: InputMaybe<EventFilterInput>;
 };
+
 
 export type QueryFeedbackArgs = {
   _id: Scalars['String']['input'];
 };
 
+
 export type QueryFeedbacksArgs = {
   filters?: InputMaybe<FeedbackFilterInput>;
 };
+
+
+export type QueryFounderArgs = {
+  _id: Scalars['String']['input'];
+};
+
+
+export type QueryFoundersArgs = {
+  filters?: InputMaybe<FounderFilterInput>;
+};
+
 
 export type QueryGetBattleBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
+
 export type QueryGetEmceeBattlesArgs = {
   emceeId: Scalars['String']['input'];
 };
+
 
 export type QueryGetEmceeBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
+
 export type QueryGetEmceesByIdArgs = {
   ids: Array<Scalars['String']['input']>;
 };
 
+
 export type QueryGetEventBattlesArgs = {
   eventId: Scalars['String']['input'];
 };
+
 
 export type QueryGetEventByLeagueArgs = {
   filters?: InputMaybe<EventFilterInput>;
   leagueId: Scalars['String']['input'];
 };
 
+
 export type QueryGetEventByLocationArgs = {
   locationId: Scalars['String']['input'];
 };
+
 
 export type QueryGetEventBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
+
+export type QueryGetFounderBySlugArgs = {
+  slug: Scalars['String']['input'];
+};
+
+
 export type QueryGetJudgesByIdArgs = {
   ids: Array<Scalars['String']['input']>;
 };
+
 
 export type QueryGetLeagueBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
+
 export type QueryGetReppinBySlugArgs = {
   slug: Scalars['String']['input'];
 };
+
 
 export type QueryGetTechniqueBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
+
 export type QueryGetUserRoleArgs = {
   id: Scalars['String']['input'];
 };
+
 
 export type QueryJudgesArgs = {
   filters?: InputMaybe<JudgeFilterInput>;
 };
 
+
 export type QueryLeagueArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QueryLeaguesArgs = {
   filters?: InputMaybe<LeagueFilterInput>;
 };
 
+
 export type QueryLocationArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QueryLocationBySlugArgs = {
   slug: Scalars['String']['input'];
 };
 
+
 export type QueryLocationsArgs = {
   filters?: InputMaybe<LocationFilterInput>;
 };
+
 
 export type QueryRecentBattlesWithVersesArgs = {
   input?: InputMaybe<RecentBattlesWithVersesInput>;
 };
 
+
 export type QueryReppinArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QueryReppinsArgs = {
   filters?: InputMaybe<ReppinFilterInput>;
 };
 
+
 export type QuerySiteSettingArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QuerySiteSettingsArgs = {
   filters?: InputMaybe<SiteSettingFilterInput>;
 };
 
+
 export type QueryTechniqueArgs = {
   _id: Scalars['String']['input'];
 };
+
 
 export type QueryTechniquesArgs = {
   filters?: InputMaybe<TechniqueFilterInput>;
 };
 
+
 export type QueryUserArgs = {
   id: Scalars['String']['input'];
 };
+
 
 export type QueryUsersArgs = {
   filters?: InputMaybe<FilterInput>;
@@ -1197,7 +1372,7 @@ export enum SiteSettingsType {
   About = 'ABOUT',
   CopyrightDisclaimer = 'COPYRIGHT_DISCLAIMER',
   PrivacyPolicy = 'PRIVACY_POLICY',
-  TermsAndConditions = 'TERMS_AND_CONDITIONS',
+  TermsAndConditions = 'TERMS_AND_CONDITIONS'
 }
 
 export type StringFilterInput = {
@@ -1322,13 +1497,29 @@ export type UpdateFeedbackInput = {
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type UpdateFounderInput = {
+  alias?: InputMaybe<Scalars['String']['input']>;
+  facebook?: InputMaybe<Scalars['String']['input']>;
+  firstName?: InputMaybe<Scalars['String']['input']>;
+  image?: InputMaybe<Scalars['String']['input']>;
+  imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  imageSource?: InputMaybe<Scalars['String']['input']>;
+  instagram?: InputMaybe<Scalars['String']['input']>;
+  lastName?: InputMaybe<Scalars['String']['input']>;
+  twitter?: InputMaybe<Scalars['String']['input']>;
+  updatedBy?: InputMaybe<Scalars['String']['input']>;
+  website?: InputMaybe<Scalars['String']['input']>;
+};
+
 export type UpdateJudgeInput = {
   name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdateLeagueInput = {
+  about?: InputMaybe<Scalars['String']['input']>;
   facebook?: InputMaybe<Scalars['String']['input']>;
+  founder?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
@@ -1422,49 +1613,45 @@ export type UserRoleResponse = {
 export enum VerseStatus {
   Empty = 'EMPTY',
   InProgress = 'IN_PROGRESS',
-  Published = 'PUBLISHED',
+  Published = 'PUBLISHED'
 }
 
 export type LoginUserMutationVariables = Exact<{
   input: LoginUserInput;
 }>;
 
-export type LoginUserMutation = {
-  __typename?: 'Mutation';
-  loginUser: { __typename?: 'AuthResponse'; token: string };
-};
+
+export type LoginUserMutation = { __typename?: 'Mutation', loginUser: { __typename?: 'AuthResponse', token: string } };
 
 export type CreateBattleMutationVariables = Exact<{
   input: CreateBattleInput;
 }>;
 
-export type CreateBattleMutation = {
-  __typename?: 'Mutation';
-  createBattle: { __typename?: 'Battle'; _id: string };
-};
+
+export type CreateBattleMutation = { __typename?: 'Mutation', createBattle: { __typename?: 'Battle', _id: string } };
 
 export type DeleteBattleMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteBattleMutation = { __typename?: 'Mutation'; deleteBattle: boolean };
+
+export type DeleteBattleMutation = { __typename?: 'Mutation', deleteBattle: boolean };
 
 export type UpdateBattleMutationVariables = Exact<{
   id: Scalars['String']['input'];
   input: UpdateBattleInput;
 }>;
 
-export type UpdateBattleMutation = {
-  __typename?: 'Mutation';
-  updateBattle: { __typename?: 'Battle'; _id: string };
-};
+
+export type UpdateBattleMutation = { __typename?: 'Mutation', updateBattle: { __typename?: 'Battle', _id: string } };
 
 export type UpdateBattleStatusMutationVariables = Exact<{
   id: Scalars['String']['input'];
   status: VerseStatus;
 }>;
 
-export type UpdateBattleStatusMutation = { __typename?: 'Mutation'; updateBattleStatus: boolean };
+
+export type UpdateBattleStatusMutation = { __typename?: 'Mutation', updateBattleStatus: boolean };
 
 export type UpdateBattleVerseMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -1472,754 +1659,378 @@ export type UpdateBattleVerseMutationVariables = Exact<{
   updatedBy?: InputMaybe<Scalars['String']['input']>;
 }>;
 
-export type UpdateBattleVerseMutation = { __typename?: 'Mutation'; updateBattleVerse: boolean };
+
+export type UpdateBattleVerseMutation = { __typename?: 'Mutation', updateBattleVerse: boolean };
 
 export type GenerateBattleVerseMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type GenerateBattleVerseMutation = { __typename?: 'Mutation'; generateVerse: boolean };
+
+export type GenerateBattleVerseMutation = { __typename?: 'Mutation', generateVerse: boolean };
 
 export type UpdateBattleJudgesMutationVariables = Exact<{
   input: UpdateBattleJudgesInput;
 }>;
 
-export type UpdateBattleJudgesMutation = { __typename?: 'Mutation'; updateBattleJudges: boolean };
+
+export type UpdateBattleJudgesMutation = { __typename?: 'Mutation', updateBattleJudges: boolean };
 
 export type ArchiveContactMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type ArchiveContactMutation = {
-  __typename?: 'Mutation';
-  archiveContact: { __typename?: 'Contact'; _id: string; archived: boolean };
-};
+
+export type ArchiveContactMutation = { __typename?: 'Mutation', archiveContact: { __typename?: 'Contact', _id: string, archived: boolean } };
 
 export type DeleteContactMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteContactMutation = { __typename?: 'Mutation'; deleteContact: boolean };
+
+export type DeleteContactMutation = { __typename?: 'Mutation', deleteContact: boolean };
 
 export type CreateEmceeMutationVariables = Exact<{
   input: CreateEmceeInput;
 }>;
 
-export type CreateEmceeMutation = {
-  __typename?: 'Mutation';
-  createEmcee: { __typename?: 'Emcee'; _id: string };
-};
+
+export type CreateEmceeMutation = { __typename?: 'Mutation', createEmcee: { __typename?: 'Emcee', _id: string } };
 
 export type DeleteEmceeMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteEmceeMutation = { __typename?: 'Mutation'; deleteEmcee: boolean };
+
+export type DeleteEmceeMutation = { __typename?: 'Mutation', deleteEmcee: boolean };
 
 export type UpdateEmceeMutationVariables = Exact<{
   id: Scalars['String']['input'];
   input: UpdateEmceeInput;
 }>;
 
-export type UpdateEmceeMutation = {
-  __typename?: 'Mutation';
-  updateEmcee: { __typename?: 'Emcee'; _id: string };
-};
+
+export type UpdateEmceeMutation = { __typename?: 'Mutation', updateEmcee: { __typename?: 'Emcee', _id: string } };
 
 export type CreateEventMutationVariables = Exact<{
   input: CreateEventInput;
 }>;
 
-export type CreateEventMutation = {
-  __typename?: 'Mutation';
-  createEvent: { __typename?: 'Event'; _id: string };
-};
+
+export type CreateEventMutation = { __typename?: 'Mutation', createEvent: { __typename?: 'Event', _id: string } };
 
 export type DeleteEventMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteEventMutation = { __typename?: 'Mutation'; deleteEvent: boolean };
+
+export type DeleteEventMutation = { __typename?: 'Mutation', deleteEvent: boolean };
 
 export type UpdateEventMutationVariables = Exact<{
   input: UpdateEventInput;
   id: Scalars['String']['input'];
 }>;
 
-export type UpdateEventMutation = {
-  __typename?: 'Mutation';
-  updateEvent: { __typename?: 'Event'; _id: string };
-};
+
+export type UpdateEventMutation = { __typename?: 'Mutation', updateEvent: { __typename?: 'Event', _id: string } };
 
 export type DeleteFeedbackMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteFeedbackMutation = { __typename?: 'Mutation'; deleteFeedback: boolean };
+
+export type DeleteFeedbackMutation = { __typename?: 'Mutation', deleteFeedback: boolean };
 
 export type UpdateFeedbackStatusMutationVariables = Exact<{
   id: Scalars['String']['input'];
   status: FeedbackStatus;
 }>;
 
-export type UpdateFeedbackStatusMutation = {
-  __typename?: 'Mutation';
-  updateFeedbackStatus: { __typename?: 'Feedback'; _id: string };
-};
+
+export type UpdateFeedbackStatusMutation = { __typename?: 'Mutation', updateFeedbackStatus: { __typename?: 'Feedback', _id: string } };
+
+export type CreateFounderMutationVariables = Exact<{
+  input: CreateFounderInput;
+}>;
+
+
+export type CreateFounderMutation = { __typename?: 'Mutation', createFounder: { __typename?: 'Founder', _id: string } };
+
+export type DeleteFounderMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+
+export type DeleteFounderMutation = { __typename?: 'Mutation', deleteFounder: boolean };
+
+export type UpdateFounderMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  input: UpdateFounderInput;
+}>;
+
+
+export type UpdateFounderMutation = { __typename?: 'Mutation', updateFounder: { __typename?: 'Founder', _id: string } };
 
 export type CreateLeagueMutationVariables = Exact<{
   input: CreateLeagueInput;
 }>;
 
-export type CreateLeagueMutation = {
-  __typename?: 'Mutation';
-  createLeague: { __typename?: 'League'; _id: string };
-};
+
+export type CreateLeagueMutation = { __typename?: 'Mutation', createLeague: { __typename?: 'League', _id: string } };
 
 export type DeleteLeagueMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteLeagueMutation = { __typename?: 'Mutation'; deleteLeague: boolean };
+
+export type DeleteLeagueMutation = { __typename?: 'Mutation', deleteLeague: boolean };
 
 export type UpdateLeagueMutationVariables = Exact<{
   id: Scalars['String']['input'];
   input: UpdateLeagueInput;
 }>;
 
-export type UpdateLeagueMutation = {
-  __typename?: 'Mutation';
-  updateLeague: { __typename?: 'League'; _id: string };
-};
+
+export type UpdateLeagueMutation = { __typename?: 'Mutation', updateLeague: { __typename?: 'League', _id: string } };
 
 export type CreateLocationMutationVariables = Exact<{
   input: CreateLocationInput;
 }>;
 
-export type CreateLocationMutation = {
-  __typename?: 'Mutation';
-  createLocation: { __typename?: 'Location'; _id: string };
-};
+
+export type CreateLocationMutation = { __typename?: 'Mutation', createLocation: { __typename?: 'Location', _id: string } };
 
 export type DeleteLocationMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteLocationMutation = { __typename?: 'Mutation'; deleteLocation: boolean };
+
+export type DeleteLocationMutation = { __typename?: 'Mutation', deleteLocation: boolean };
 
 export type UpdateLocationMutationVariables = Exact<{
   input: UpdateLocationInput;
   id: Scalars['String']['input'];
 }>;
 
-export type UpdateLocationMutation = {
-  __typename?: 'Mutation';
-  updateLocation: { __typename?: 'Location'; _id: string };
-};
+
+export type UpdateLocationMutation = { __typename?: 'Mutation', updateLocation: { __typename?: 'Location', _id: string } };
 
 export type CreateReppinMutationVariables = Exact<{
   input: CreateReppinInput;
 }>;
 
-export type CreateReppinMutation = {
-  __typename?: 'Mutation';
-  createReppin: { __typename?: 'Reppin'; _id: string };
-};
+
+export type CreateReppinMutation = { __typename?: 'Mutation', createReppin: { __typename?: 'Reppin', _id: string } };
 
 export type DeleteReppinMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteReppinMutation = { __typename?: 'Mutation'; deleteReppin: boolean };
+
+export type DeleteReppinMutation = { __typename?: 'Mutation', deleteReppin: boolean };
 
 export type UpdateReppinMutationVariables = Exact<{
   id: Scalars['String']['input'];
   input: UpdateReppinInput;
 }>;
 
-export type UpdateReppinMutation = {
-  __typename?: 'Mutation';
-  updateReppin: { __typename?: 'Reppin'; _id: string };
-};
+
+export type UpdateReppinMutation = { __typename?: 'Mutation', updateReppin: { __typename?: 'Reppin', _id: string } };
 
 export type UpdateSiteSettingsMutationVariables = Exact<{
   id: Scalars['String']['input'];
   input: UpdateSiteSettingInput;
 }>;
 
-export type UpdateSiteSettingsMutation = {
-  __typename?: 'Mutation';
-  updateSiteSetting: {
-    __typename?: 'SiteSettings';
-    _id: string;
-    content: string;
-    type: SiteSettingsType;
-    updatedAt: any;
-  };
-};
+
+export type UpdateSiteSettingsMutation = { __typename?: 'Mutation', updateSiteSetting: { __typename?: 'SiteSettings', _id: string, content: string, type: SiteSettingsType, updatedAt: any } };
 
 export type CreateTechniqueMutationVariables = Exact<{
   input: CreateTechniqueInput;
 }>;
 
-export type CreateTechniqueMutation = {
-  __typename?: 'Mutation';
-  createTechnique: { __typename?: 'Technique'; _id: string };
-};
+
+export type CreateTechniqueMutation = { __typename?: 'Mutation', createTechnique: { __typename?: 'Technique', _id: string } };
 
 export type DeleteTechniqueMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteTechniqueMutation = { __typename?: 'Mutation'; deleteTechnique: boolean };
+
+export type DeleteTechniqueMutation = { __typename?: 'Mutation', deleteTechnique: boolean };
 
 export type UpdateTechniqueMutationVariables = Exact<{
   id: Scalars['String']['input'];
   input: UpdateTechniqueInput;
 }>;
 
-export type UpdateTechniqueMutation = {
-  __typename?: 'Mutation';
-  updateTechnique: { __typename?: 'Technique'; _id: string };
-};
+
+export type UpdateTechniqueMutation = { __typename?: 'Mutation', updateTechnique: { __typename?: 'Technique', _id: string } };
 
 export type CreateUserMutationVariables = Exact<{
   input: CreateUserInput;
 }>;
 
-export type CreateUserMutation = {
-  __typename?: 'Mutation';
-  createUser: { __typename?: 'User'; _id: string };
-};
+
+export type CreateUserMutation = { __typename?: 'Mutation', createUser: { __typename?: 'User', _id: string } };
 
 export type DeleteUserMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type DeleteUserMutation = { __typename?: 'Mutation'; deleteUser: boolean };
+
+export type DeleteUserMutation = { __typename?: 'Mutation', deleteUser: boolean };
 
 export type UpdateUserMutationVariables = Exact<{
   id: Scalars['String']['input'];
   input: UpdateUserInput;
 }>;
 
-export type UpdateUserMutation = {
-  __typename?: 'Mutation';
-  updateUser: { __typename?: 'User'; _id: string };
-};
+
+export type UpdateUserMutation = { __typename?: 'Mutation', updateUser: { __typename?: 'User', _id: string } };
 
 export type GetBattlesQueryVariables = Exact<{
   filters?: InputMaybe<BattleFilterInput>;
 }>;
 
-export type GetBattlesQuery = {
-  __typename?: 'Query';
-  battles: {
-    __typename?: 'BattleConnection';
-    edges: Array<{
-      __typename?: 'BattleEdge';
-      node: {
-        __typename?: 'Battle';
-        _id: string;
-        name: string;
-        image?: string | null;
-        promo: boolean;
-        type: BattleType;
-        youtubeVideoUrls: Array<string>;
-        emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
-        event: {
-          __typename?: 'Event';
-          _id: string;
-          name: string;
-          league?: { __typename?: 'League'; _id: string; name: string } | null;
-        };
-        winners?: Array<{ __typename?: 'Emcee'; _id: string; alias: string }> | null;
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      endCursor?: string | null;
-      startCursor?: string | null;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetBattlesQuery = { __typename?: 'Query', battles: { __typename?: 'BattleConnection', edges: Array<{ __typename?: 'BattleEdge', node: { __typename?: 'Battle', _id: string, name: string, image?: string | null, promo: boolean, type: BattleType, youtubeVideoUrls: Array<string>, emcees: Array<{ __typename?: 'Emcee', _id: string, alias: string }>, event: { __typename?: 'Event', _id: string, name: string, league?: { __typename?: 'League', _id: string, name: string } | null }, winners?: Array<{ __typename?: 'Emcee', _id: string, alias: string }> | null } }>, pageInfo: { __typename?: 'PageInfo', endCursor?: string | null, startCursor?: string | null, hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
 export type GetVersesQueryVariables = Exact<{
   filters?: InputMaybe<BattleFilterInput>;
 }>;
 
-export type GetVersesQuery = {
-  __typename?: 'Query';
-  battles: {
-    __typename?: 'BattleConnection';
-    edges: Array<{
-      __typename?: 'BattleEdge';
-      node: {
-        __typename?: 'Battle';
-        _id: string;
-        status: VerseStatus;
-        verse?: string | null;
-        name: string;
-        slug?: string | null;
-        updatedAt: any;
-        promo: boolean;
-        createdAt: any;
-        emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
-        updatedBy?: { __typename?: 'User'; _id: string; emailAddress: string } | null;
-        judging?: Array<{
-          __typename?: 'JudgingEntry';
-          votedFor: Array<string>;
-          content: string;
-          judge: { __typename?: 'JudgeRef'; id: string; alias: string };
-        }> | null;
-        createdBy: { __typename?: 'User'; _id: string; emailAddress: string };
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      endCursor?: string | null;
-      startCursor?: string | null;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetVersesQuery = { __typename?: 'Query', battles: { __typename?: 'BattleConnection', edges: Array<{ __typename?: 'BattleEdge', node: { __typename?: 'Battle', _id: string, status: VerseStatus, verse?: string | null, name: string, slug?: string | null, updatedAt: any, promo: boolean, createdAt: any, emcees: Array<{ __typename?: 'Emcee', _id: string, alias: string }>, updatedBy?: { __typename?: 'User', _id: string, emailAddress: string } | null, judging?: Array<{ __typename?: 'JudgingEntry', votedFor: Array<string>, content: string, judge: { __typename?: 'JudgeRef', id: string, alias: string } }> | null, createdBy: { __typename?: 'User', _id: string, emailAddress: string } } }>, pageInfo: { __typename?: 'PageInfo', endCursor?: string | null, startCursor?: string | null, hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
 export type GetContactsQueryVariables = Exact<{
   filters?: InputMaybe<ContactFilterInput>;
 }>;
 
-export type GetContactsQuery = {
-  __typename?: 'Query';
-  contacts: {
-    __typename?: 'ContactConnection';
-    edges: Array<{
-      __typename?: 'ContactEdge';
-      node: {
-        __typename?: 'Contact';
-        _id: string;
-        emailAddress: string;
-        concern: string;
-        archived: boolean;
-        firstName: string;
-        lastName: string;
-        createdAt: any;
-        updatedAt: any;
-        ipAddress?: string | null;
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      totalPages?: number | null;
-      currentPage?: number | null;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetContactsQuery = { __typename?: 'Query', contacts: { __typename?: 'ContactConnection', edges: Array<{ __typename?: 'ContactEdge', node: { __typename?: 'Contact', _id: string, emailAddress: string, concern: string, archived: boolean, firstName: string, lastName: string, createdAt: any, updatedAt: any, ipAddress?: string | null } }>, pageInfo: { __typename?: 'PageInfo', totalPages?: number | null, currentPage?: number | null, hasNextPage: boolean, hasPreviousPage: boolean, totalCount?: number | null } } };
 
 export type GetContactByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type GetContactByIdQuery = {
-  __typename?: 'Query';
-  contact: {
-    __typename?: 'Contact';
-    _id: string;
-    emailAddress: string;
-    concern: string;
-    archived: boolean;
-    firstName: string;
-    lastName: string;
-    createdAt: any;
-    updatedAt: any;
-  };
-};
 
-export type GetDevStatsQueryVariables = Exact<{ [key: string]: never }>;
+export type GetContactByIdQuery = { __typename?: 'Query', contact: { __typename?: 'Contact', _id: string, emailAddress: string, concern: string, archived: boolean, firstName: string, lastName: string, createdAt: any, updatedAt: any } };
 
-export type GetDevStatsQuery = {
-  __typename?: 'Query';
-  devStats: {
-    __typename?: 'DevStats';
-    emcees: {
-      __typename?: 'CollectionStats';
-      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
-    };
-    events: {
-      __typename?: 'CollectionStats';
-      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
-    };
-    locations: {
-      __typename?: 'CollectionStats';
-      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
-    };
-    users: {
-      __typename?: 'CollectionStats';
-      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
-    };
-    leagues: {
-      __typename?: 'CollectionStats';
-      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
-    };
-    battles: {
-      __typename?: 'CollectionStats';
-      imagesCount: { __typename?: 'ImageCount'; mongodb: number; s3: number; tally: boolean };
-    };
-  };
-};
+export type GetDevStatsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetDevStatsQuery = { __typename?: 'Query', devStats: { __typename?: 'DevStats', emcees: { __typename?: 'CollectionStats', imagesCount: { __typename?: 'ImageCount', mongodb: number, s3: number, tally: boolean } }, events: { __typename?: 'CollectionStats', imagesCount: { __typename?: 'ImageCount', mongodb: number, s3: number, tally: boolean } }, locations: { __typename?: 'CollectionStats', imagesCount: { __typename?: 'ImageCount', mongodb: number, s3: number, tally: boolean } }, users: { __typename?: 'CollectionStats', imagesCount: { __typename?: 'ImageCount', mongodb: number, s3: number, tally: boolean } }, leagues: { __typename?: 'CollectionStats', imagesCount: { __typename?: 'ImageCount', mongodb: number, s3: number, tally: boolean } }, battles: { __typename?: 'CollectionStats', imagesCount: { __typename?: 'ImageCount', mongodb: number, s3: number, tally: boolean } } } };
 
 export type GetEmceesQueryVariables = Exact<{
   filters?: InputMaybe<EmceeFilterInput>;
 }>;
 
-export type GetEmceesQuery = {
-  __typename?: 'Query';
-  emcees: {
-    __typename?: 'EmceeConnection';
-    edges: Array<{
-      __typename?: 'EmceeEdge';
-      node: {
-        __typename?: 'Emcee';
-        _id: string;
-        accolades: Array<string>;
-        alias: string;
-        firstName?: string | null;
-        image?: string | null;
-        lastName?: string | null;
-        longDescription?: string | null;
-        shortDescription?: string | null;
-        otherAliases?: Array<string> | null;
-        imageSource?: string | null;
-        wins: number;
-        losses: number;
-        winRate: number;
-        createdAt: any;
-        facebook?: string | null;
-        instagram?: string | null;
-        spotify?: string | null;
-        twitter?: string | null;
-        youtube?: string | null;
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      totalCount?: number | null;
-      totalPages?: number | null;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-    };
-  };
-};
+
+export type GetEmceesQuery = { __typename?: 'Query', emcees: { __typename?: 'EmceeConnection', edges: Array<{ __typename?: 'EmceeEdge', node: { __typename?: 'Emcee', _id: string, accolades: Array<string>, alias: string, firstName?: string | null, image?: string | null, lastName?: string | null, longDescription?: string | null, shortDescription?: string | null, otherAliases?: Array<string> | null, imageSource?: string | null, wins: number, losses: number, winRate: number, createdAt: any, facebook?: string | null, instagram?: string | null, spotify?: string | null, twitter?: string | null, youtube?: string | null } }>, pageInfo: { __typename?: 'PageInfo', totalCount?: number | null, totalPages?: number | null, hasNextPage: boolean, hasPreviousPage: boolean } } };
 
 export type GetEmceesByIdQueryVariables = Exact<{
   ids: Array<Scalars['String']['input']> | Scalars['String']['input'];
 }>;
 
-export type GetEmceesByIdQuery = {
-  __typename?: 'Query';
-  getEmceesById: Array<{ __typename?: 'Emcee'; alias: string; _id: string }>;
-};
+
+export type GetEmceesByIdQuery = { __typename?: 'Query', getEmceesById: Array<{ __typename?: 'Emcee', alias: string, _id: string }> };
 
 export type GetEventsQueryVariables = Exact<{
   filters?: InputMaybe<EventFilterInput>;
 }>;
 
-export type GetEventsQuery = {
-  __typename?: 'Query';
-  events: {
-    __typename?: 'EventConnection';
-    edges: Array<{
-      __typename?: 'EventEdge';
-      node: {
-        __typename?: 'Event';
-        _id: string;
-        image?: string | null;
-        imageSource?: string | null;
-        name: string;
-        date: any;
-        league?: { __typename?: 'League'; name: string; _id: string } | null;
-        location?: { __typename?: 'Location'; name: string; _id: string } | null;
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetEventsQuery = { __typename?: 'Query', events: { __typename?: 'EventConnection', edges: Array<{ __typename?: 'EventEdge', node: { __typename?: 'Event', _id: string, image?: string | null, imageSource?: string | null, name: string, date: any, league?: { __typename?: 'League', name: string, _id: string } | null, location?: { __typename?: 'Location', name: string, _id: string } | null } }>, pageInfo: { __typename?: 'PageInfo', hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
 export type GetFeedbacksQueryVariables = Exact<{
   filters?: InputMaybe<FeedbackFilterInput>;
 }>;
 
-export type GetFeedbacksQuery = {
-  __typename?: 'Query';
-  feedbacks: {
-    __typename?: 'FeedbackConnection';
-    edges: Array<{
-      __typename?: 'FeedbackEdge';
-      node: {
-        __typename?: 'Feedback';
-        _id: string;
-        content: string;
-        page: FeedbackPage;
-        pageId: string;
-        slug?: string | null;
-        ipAddress: string;
-        createdAt: any;
-        updatedAt: any;
-        status: FeedbackStatus;
-        createdBy?: {
-          __typename?: 'User';
-          firstName: string;
-          lastName: string;
-          _id: string;
-        } | null;
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      totalPages?: number | null;
-      currentPage?: number | null;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetFeedbacksQuery = { __typename?: 'Query', feedbacks: { __typename?: 'FeedbackConnection', edges: Array<{ __typename?: 'FeedbackEdge', node: { __typename?: 'Feedback', _id: string, content: string, page: FeedbackPage, pageId: string, slug?: string | null, ipAddress: string, createdAt: any, updatedAt: any, status: FeedbackStatus, createdBy?: { __typename?: 'User', firstName: string, lastName: string, _id: string } | null } }>, pageInfo: { __typename?: 'PageInfo', totalPages?: number | null, currentPage?: number | null, hasNextPage: boolean, hasPreviousPage: boolean, totalCount?: number | null } } };
 
 export type GetBattleByIdQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type GetBattleByIdQuery = {
-  __typename?: 'Query';
-  battle: { __typename?: 'Battle'; verse?: string | null; _id: string };
-};
+
+export type GetBattleByIdQuery = { __typename?: 'Query', battle: { __typename?: 'Battle', verse?: string | null, _id: string } };
+
+export type GetFoundersQueryVariables = Exact<{
+  filters?: InputMaybe<FounderFilterInput>;
+}>;
+
+
+export type GetFoundersQuery = { __typename?: 'Query', founders: { __typename?: 'FounderConnection', edges: Array<{ __typename?: 'FounderEdge', node: { __typename?: 'Founder', _id: string, alias: string, firstName?: string | null, lastName?: string | null, slug?: string | null, image?: string | null, twitter?: string | null, facebook?: string | null, website?: string | null, instagram?: string | null } }>, pageInfo: { __typename?: 'PageInfo', totalPages?: number | null, currentPage?: number | null, hasNextPage: boolean, hasPreviousPage: boolean, totalCount?: number | null } } };
 
 export type GetJudgesByIdQueryVariables = Exact<{
   ids: Array<Scalars['String']['input']> | Scalars['String']['input'];
 }>;
 
-export type GetJudgesByIdQuery = {
-  __typename?: 'Query';
-  getJudgesById: Array<{ __typename?: 'Judge'; name: string; _id: string }>;
-};
+
+export type GetJudgesByIdQuery = { __typename?: 'Query', getJudgesById: Array<{ __typename?: 'Judge', name: string, _id: string }> };
 
 export type GetJudgesQueryVariables = Exact<{
   filters?: InputMaybe<JudgeFilterInput>;
 }>;
 
-export type GetJudgesQuery = {
-  __typename?: 'Query';
-  judges: {
-    __typename?: 'JudgeConnection';
-    edges: Array<{
-      __typename?: 'JudgeEdge';
-      node: { __typename?: 'Judge'; _id: string; name: string };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      endCursor?: string | null;
-      startCursor?: string | null;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetJudgesQuery = { __typename?: 'Query', judges: { __typename?: 'JudgeConnection', edges: Array<{ __typename?: 'JudgeEdge', node: { __typename?: 'Judge', _id: string, name: string } }>, pageInfo: { __typename?: 'PageInfo', endCursor?: string | null, startCursor?: string | null, hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
 export type GetLeaguesQueryVariables = Exact<{
   filters?: InputMaybe<LeagueFilterInput>;
 }>;
 
-export type GetLeaguesQuery = {
-  __typename?: 'Query';
-  leagues: {
-    __typename?: 'LeagueConnection';
-    edges: Array<{
-      __typename?: 'LeagueEdge';
-      node: {
-        __typename?: 'League';
-        name: string;
-        _id: string;
-        image?: string | null;
-        facebook?: string | null;
-        instagram?: string | null;
-        website?: string | null;
-        twitter?: string | null;
-        imageSource?: string | null;
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetLeaguesQuery = { __typename?: 'Query', leagues: { __typename?: 'LeagueConnection', edges: Array<{ __typename?: 'LeagueEdge', node: { __typename?: 'League', name: string, _id: string, image?: string | null, facebook?: string | null, instagram?: string | null, website?: string | null, twitter?: string | null, imageSource?: string | null, about?: string | null, founder?: Array<{ __typename?: 'Founder', _id: string, alias: string }> | null } }>, pageInfo: { __typename?: 'PageInfo', hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
 export type GetLocationsQueryVariables = Exact<{
   filters?: InputMaybe<LocationFilterInput>;
 }>;
 
-export type GetLocationsQuery = {
-  __typename?: 'Query';
-  locations: {
-    __typename?: 'LocationConnection';
-    edges: Array<{
-      __typename?: 'LocationEdge';
-      node: {
-        __typename?: 'Location';
-        name: string;
-        _id: string;
-        address: string;
-        email?: string | null;
-        phone?: string | null;
-        googleEmbedUrl?: string | null;
-        createdAt: any;
-        updatedAt: any;
-        region: string;
-        province: string;
-        image?: string | null;
-        imageSource?: string | null;
-        createdBy: { __typename?: 'User'; emailAddress: string; username: string };
-        updatedBy?: { __typename?: 'User'; emailAddress: string; username: string } | null;
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      endCursor?: string | null;
-      startCursor?: string | null;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
 
-export type GetAllProvincesQueryVariables = Exact<{ [key: string]: never }>;
+export type GetLocationsQuery = { __typename?: 'Query', locations: { __typename?: 'LocationConnection', edges: Array<{ __typename?: 'LocationEdge', node: { __typename?: 'Location', name: string, _id: string, address: string, email?: string | null, phone?: string | null, googleEmbedUrl?: string | null, createdAt: any, updatedAt: any, region: string, province: string, image?: string | null, imageSource?: string | null, createdBy: { __typename?: 'User', emailAddress: string, username: string }, updatedBy?: { __typename?: 'User', emailAddress: string, username: string } | null } }>, pageInfo: { __typename?: 'PageInfo', endCursor?: string | null, startCursor?: string | null, hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
-export type GetAllProvincesQuery = {
-  __typename?: 'Query';
-  provinces: Array<{ __typename?: 'Province'; name: string; region: string; id: string }>;
-};
+export type GetAllProvincesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetAllProvincesQuery = { __typename?: 'Query', provinces: Array<{ __typename?: 'Province', name: string, region: string, id: string }> };
 
 export type GetReppinsQueryVariables = Exact<{
   filters?: InputMaybe<ReppinFilterInput>;
 }>;
 
-export type GetReppinsQuery = {
-  __typename?: 'Query';
-  reppins: {
-    __typename?: 'ReppinConnection';
-    edges: Array<{
-      __typename?: 'ReppinEdge';
-      node: { __typename?: 'Reppin'; name: string; _id: string; imageSource?: string | null };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
 
-export type GetAllSiteSettingsQueryVariables = Exact<{ [key: string]: never }>;
+export type GetReppinsQuery = { __typename?: 'Query', reppins: { __typename?: 'ReppinConnection', edges: Array<{ __typename?: 'ReppinEdge', node: { __typename?: 'Reppin', name: string, _id: string, imageSource?: string | null } }>, pageInfo: { __typename?: 'PageInfo', hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
-export type GetAllSiteSettingsQuery = {
-  __typename?: 'Query';
-  siteSettings: Array<{
-    __typename?: 'SiteSettings';
-    _id: string;
-    content: string;
-    type: SiteSettingsType;
-    createdAt: any;
-    updatedAt: any;
-  }>;
-};
+export type GetAllSiteSettingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type GetAllSiteSettingsQuery = { __typename?: 'Query', siteSettings: Array<{ __typename?: 'SiteSettings', _id: string, content: string, type: SiteSettingsType, createdAt: any, updatedAt: any }> };
 
 export type GetTechniquesQueryVariables = Exact<{
   filters?: InputMaybe<TechniqueFilterInput>;
 }>;
 
-export type GetTechniquesQuery = {
-  __typename?: 'Query';
-  techniques: {
-    __typename?: 'TechniqueConnection';
-    edges: Array<{
-      __typename?: 'TechniqueEdge';
-      node: { __typename?: 'Technique'; name: string; _id: string };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetTechniquesQuery = { __typename?: 'Query', techniques: { __typename?: 'TechniqueConnection', edges: Array<{ __typename?: 'TechniqueEdge', node: { __typename?: 'Technique', name: string, _id: string } }>, pageInfo: { __typename?: 'PageInfo', hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
 export type GetAllUsersQueryVariables = Exact<{
   filterInput?: InputMaybe<FilterInput>;
 }>;
 
-export type GetAllUsersQuery = {
-  __typename?: 'Query';
-  users: {
-    __typename?: 'UserConnection';
-    edges: Array<{
-      __typename?: 'UserEdge';
-      node: {
-        __typename?: 'User';
-        _id: string;
-        username: string;
-        lastName: string;
-        firstName: string;
-        image?: string | null;
-        role: string;
-        emailAddress: string;
-      };
-    }>;
-    pageInfo: {
-      __typename?: 'PageInfo';
-      endCursor?: string | null;
-      startCursor?: string | null;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-      totalPages?: number | null;
-      totalCount?: number | null;
-    };
-  };
-};
+
+export type GetAllUsersQuery = { __typename?: 'Query', users: { __typename?: 'UserConnection', edges: Array<{ __typename?: 'UserEdge', node: { __typename?: 'User', _id: string, username: string, lastName: string, firstName: string, image?: string | null, role: string, emailAddress: string } }>, pageInfo: { __typename?: 'PageInfo', endCursor?: string | null, startCursor?: string | null, hasNextPage: boolean, hasPreviousPage: boolean, totalPages?: number | null, totalCount?: number | null } } };
 
 export type GetUserRoleQueryVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
 
-export type GetUserRoleQuery = {
-  __typename?: 'Query';
-  getUserRole: { __typename?: 'UserRoleResponse'; role: string };
-};
+
+export type GetUserRoleQuery = { __typename?: 'Query', getUserRole: { __typename?: 'UserRoleResponse', role: string } };
+
+
 
 export const LoginUserDocument = `
     mutation loginUser($input: LoginUserInput!) {
@@ -2229,16 +2040,18 @@ export const LoginUserDocument = `
 }
     `;
 
-export const useLoginUserMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<LoginUserMutation, TError, LoginUserMutationVariables, TContext>
-) => {
-  return useMutation<LoginUserMutation, TError, LoginUserMutationVariables, TContext>({
+export const useLoginUserMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<LoginUserMutation, TError, LoginUserMutationVariables, TContext>) => {
+    
+    return useMutation<LoginUserMutation, TError, LoginUserMutationVariables, TContext>(
+      {
     mutationKey: ['loginUser'],
-    mutationFn: (variables?: LoginUserMutationVariables) =>
-      fetchGraphQL<LoginUserMutation, LoginUserMutationVariables>(LoginUserDocument, variables)(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: LoginUserMutationVariables) => fetchGraphQL<LoginUserMutation, LoginUserMutationVariables>(LoginUserDocument, variables)(),
+    ...options
+  }
+    )};
 
 useLoginUserMutation.getKey = () => ['loginUser'];
 
@@ -2250,24 +2063,18 @@ export const CreateBattleDocument = `
 }
     `;
 
-export const useCreateBattleMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    CreateBattleMutation,
-    TError,
-    CreateBattleMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<CreateBattleMutation, TError, CreateBattleMutationVariables, TContext>({
+export const useCreateBattleMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateBattleMutation, TError, CreateBattleMutationVariables, TContext>) => {
+    
+    return useMutation<CreateBattleMutation, TError, CreateBattleMutationVariables, TContext>(
+      {
     mutationKey: ['createBattle'],
-    mutationFn: (variables?: CreateBattleMutationVariables) =>
-      fetchGraphQL<CreateBattleMutation, CreateBattleMutationVariables>(
-        CreateBattleDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: CreateBattleMutationVariables) => fetchGraphQL<CreateBattleMutation, CreateBattleMutationVariables>(CreateBattleDocument, variables)(),
+    ...options
+  }
+    )};
 
 useCreateBattleMutation.getKey = () => ['createBattle'];
 
@@ -2277,24 +2084,18 @@ export const DeleteBattleDocument = `
 }
     `;
 
-export const useDeleteBattleMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    DeleteBattleMutation,
-    TError,
-    DeleteBattleMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<DeleteBattleMutation, TError, DeleteBattleMutationVariables, TContext>({
+export const useDeleteBattleMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteBattleMutation, TError, DeleteBattleMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteBattleMutation, TError, DeleteBattleMutationVariables, TContext>(
+      {
     mutationKey: ['deleteBattle'],
-    mutationFn: (variables?: DeleteBattleMutationVariables) =>
-      fetchGraphQL<DeleteBattleMutation, DeleteBattleMutationVariables>(
-        DeleteBattleDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteBattleMutationVariables) => fetchGraphQL<DeleteBattleMutation, DeleteBattleMutationVariables>(DeleteBattleDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteBattleMutation.getKey = () => ['deleteBattle'];
 
@@ -2306,24 +2107,18 @@ export const UpdateBattleDocument = `
 }
     `;
 
-export const useUpdateBattleMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateBattleMutation,
-    TError,
-    UpdateBattleMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<UpdateBattleMutation, TError, UpdateBattleMutationVariables, TContext>({
+export const useUpdateBattleMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateBattleMutation, TError, UpdateBattleMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateBattleMutation, TError, UpdateBattleMutationVariables, TContext>(
+      {
     mutationKey: ['updateBattle'],
-    mutationFn: (variables?: UpdateBattleMutationVariables) =>
-      fetchGraphQL<UpdateBattleMutation, UpdateBattleMutationVariables>(
-        UpdateBattleDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateBattleMutationVariables) => fetchGraphQL<UpdateBattleMutation, UpdateBattleMutationVariables>(UpdateBattleDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateBattleMutation.getKey = () => ['updateBattle'];
 
@@ -2333,29 +2128,18 @@ export const UpdateBattleStatusDocument = `
 }
     `;
 
-export const useUpdateBattleStatusMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateBattleStatusMutation,
-    TError,
-    UpdateBattleStatusMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<
-    UpdateBattleStatusMutation,
-    TError,
-    UpdateBattleStatusMutationVariables,
-    TContext
-  >({
+export const useUpdateBattleStatusMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateBattleStatusMutation, TError, UpdateBattleStatusMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateBattleStatusMutation, TError, UpdateBattleStatusMutationVariables, TContext>(
+      {
     mutationKey: ['updateBattleStatus'],
-    mutationFn: (variables?: UpdateBattleStatusMutationVariables) =>
-      fetchGraphQL<UpdateBattleStatusMutation, UpdateBattleStatusMutationVariables>(
-        UpdateBattleStatusDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateBattleStatusMutationVariables) => fetchGraphQL<UpdateBattleStatusMutation, UpdateBattleStatusMutationVariables>(UpdateBattleStatusDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateBattleStatusMutation.getKey = () => ['updateBattleStatus'];
 
@@ -2365,29 +2149,18 @@ export const UpdateBattleVerseDocument = `
 }
     `;
 
-export const useUpdateBattleVerseMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateBattleVerseMutation,
-    TError,
-    UpdateBattleVerseMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<
-    UpdateBattleVerseMutation,
-    TError,
-    UpdateBattleVerseMutationVariables,
-    TContext
-  >({
+export const useUpdateBattleVerseMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateBattleVerseMutation, TError, UpdateBattleVerseMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateBattleVerseMutation, TError, UpdateBattleVerseMutationVariables, TContext>(
+      {
     mutationKey: ['updateBattleVerse'],
-    mutationFn: (variables?: UpdateBattleVerseMutationVariables) =>
-      fetchGraphQL<UpdateBattleVerseMutation, UpdateBattleVerseMutationVariables>(
-        UpdateBattleVerseDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateBattleVerseMutationVariables) => fetchGraphQL<UpdateBattleVerseMutation, UpdateBattleVerseMutationVariables>(UpdateBattleVerseDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateBattleVerseMutation.getKey = () => ['updateBattleVerse'];
 
@@ -2397,29 +2170,18 @@ export const GenerateBattleVerseDocument = `
 }
     `;
 
-export const useGenerateBattleVerseMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    GenerateBattleVerseMutation,
-    TError,
-    GenerateBattleVerseMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<
-    GenerateBattleVerseMutation,
-    TError,
-    GenerateBattleVerseMutationVariables,
-    TContext
-  >({
+export const useGenerateBattleVerseMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<GenerateBattleVerseMutation, TError, GenerateBattleVerseMutationVariables, TContext>) => {
+    
+    return useMutation<GenerateBattleVerseMutation, TError, GenerateBattleVerseMutationVariables, TContext>(
+      {
     mutationKey: ['generateBattleVerse'],
-    mutationFn: (variables?: GenerateBattleVerseMutationVariables) =>
-      fetchGraphQL<GenerateBattleVerseMutation, GenerateBattleVerseMutationVariables>(
-        GenerateBattleVerseDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: GenerateBattleVerseMutationVariables) => fetchGraphQL<GenerateBattleVerseMutation, GenerateBattleVerseMutationVariables>(GenerateBattleVerseDocument, variables)(),
+    ...options
+  }
+    )};
 
 useGenerateBattleVerseMutation.getKey = () => ['generateBattleVerse'];
 
@@ -2429,29 +2191,18 @@ export const UpdateBattleJudgesDocument = `
 }
     `;
 
-export const useUpdateBattleJudgesMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateBattleJudgesMutation,
-    TError,
-    UpdateBattleJudgesMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<
-    UpdateBattleJudgesMutation,
-    TError,
-    UpdateBattleJudgesMutationVariables,
-    TContext
-  >({
+export const useUpdateBattleJudgesMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateBattleJudgesMutation, TError, UpdateBattleJudgesMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateBattleJudgesMutation, TError, UpdateBattleJudgesMutationVariables, TContext>(
+      {
     mutationKey: ['updateBattleJudges'],
-    mutationFn: (variables?: UpdateBattleJudgesMutationVariables) =>
-      fetchGraphQL<UpdateBattleJudgesMutation, UpdateBattleJudgesMutationVariables>(
-        UpdateBattleJudgesDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateBattleJudgesMutationVariables) => fetchGraphQL<UpdateBattleJudgesMutation, UpdateBattleJudgesMutationVariables>(UpdateBattleJudgesDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateBattleJudgesMutation.getKey = () => ['updateBattleJudges'];
 
@@ -2464,24 +2215,18 @@ export const ArchiveContactDocument = `
 }
     `;
 
-export const useArchiveContactMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    ArchiveContactMutation,
-    TError,
-    ArchiveContactMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<ArchiveContactMutation, TError, ArchiveContactMutationVariables, TContext>({
+export const useArchiveContactMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<ArchiveContactMutation, TError, ArchiveContactMutationVariables, TContext>) => {
+    
+    return useMutation<ArchiveContactMutation, TError, ArchiveContactMutationVariables, TContext>(
+      {
     mutationKey: ['archiveContact'],
-    mutationFn: (variables?: ArchiveContactMutationVariables) =>
-      fetchGraphQL<ArchiveContactMutation, ArchiveContactMutationVariables>(
-        ArchiveContactDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: ArchiveContactMutationVariables) => fetchGraphQL<ArchiveContactMutation, ArchiveContactMutationVariables>(ArchiveContactDocument, variables)(),
+    ...options
+  }
+    )};
 
 useArchiveContactMutation.getKey = () => ['archiveContact'];
 
@@ -2491,24 +2236,18 @@ export const DeleteContactDocument = `
 }
     `;
 
-export const useDeleteContactMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    DeleteContactMutation,
-    TError,
-    DeleteContactMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<DeleteContactMutation, TError, DeleteContactMutationVariables, TContext>({
+export const useDeleteContactMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteContactMutation, TError, DeleteContactMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteContactMutation, TError, DeleteContactMutationVariables, TContext>(
+      {
     mutationKey: ['deleteContact'],
-    mutationFn: (variables?: DeleteContactMutationVariables) =>
-      fetchGraphQL<DeleteContactMutation, DeleteContactMutationVariables>(
-        DeleteContactDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteContactMutationVariables) => fetchGraphQL<DeleteContactMutation, DeleteContactMutationVariables>(DeleteContactDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteContactMutation.getKey = () => ['deleteContact'];
 
@@ -2520,19 +2259,18 @@ export const CreateEmceeDocument = `
 }
     `;
 
-export const useCreateEmceeMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<CreateEmceeMutation, TError, CreateEmceeMutationVariables, TContext>
-) => {
-  return useMutation<CreateEmceeMutation, TError, CreateEmceeMutationVariables, TContext>({
+export const useCreateEmceeMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateEmceeMutation, TError, CreateEmceeMutationVariables, TContext>) => {
+    
+    return useMutation<CreateEmceeMutation, TError, CreateEmceeMutationVariables, TContext>(
+      {
     mutationKey: ['createEmcee'],
-    mutationFn: (variables?: CreateEmceeMutationVariables) =>
-      fetchGraphQL<CreateEmceeMutation, CreateEmceeMutationVariables>(
-        CreateEmceeDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: CreateEmceeMutationVariables) => fetchGraphQL<CreateEmceeMutation, CreateEmceeMutationVariables>(CreateEmceeDocument, variables)(),
+    ...options
+  }
+    )};
 
 useCreateEmceeMutation.getKey = () => ['createEmcee'];
 
@@ -2542,19 +2280,18 @@ export const DeleteEmceeDocument = `
 }
     `;
 
-export const useDeleteEmceeMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<DeleteEmceeMutation, TError, DeleteEmceeMutationVariables, TContext>
-) => {
-  return useMutation<DeleteEmceeMutation, TError, DeleteEmceeMutationVariables, TContext>({
+export const useDeleteEmceeMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteEmceeMutation, TError, DeleteEmceeMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteEmceeMutation, TError, DeleteEmceeMutationVariables, TContext>(
+      {
     mutationKey: ['deleteEmcee'],
-    mutationFn: (variables?: DeleteEmceeMutationVariables) =>
-      fetchGraphQL<DeleteEmceeMutation, DeleteEmceeMutationVariables>(
-        DeleteEmceeDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteEmceeMutationVariables) => fetchGraphQL<DeleteEmceeMutation, DeleteEmceeMutationVariables>(DeleteEmceeDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteEmceeMutation.getKey = () => ['deleteEmcee'];
 
@@ -2566,19 +2303,18 @@ export const UpdateEmceeDocument = `
 }
     `;
 
-export const useUpdateEmceeMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<UpdateEmceeMutation, TError, UpdateEmceeMutationVariables, TContext>
-) => {
-  return useMutation<UpdateEmceeMutation, TError, UpdateEmceeMutationVariables, TContext>({
+export const useUpdateEmceeMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateEmceeMutation, TError, UpdateEmceeMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateEmceeMutation, TError, UpdateEmceeMutationVariables, TContext>(
+      {
     mutationKey: ['updateEmcee'],
-    mutationFn: (variables?: UpdateEmceeMutationVariables) =>
-      fetchGraphQL<UpdateEmceeMutation, UpdateEmceeMutationVariables>(
-        UpdateEmceeDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateEmceeMutationVariables) => fetchGraphQL<UpdateEmceeMutation, UpdateEmceeMutationVariables>(UpdateEmceeDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateEmceeMutation.getKey = () => ['updateEmcee'];
 
@@ -2590,19 +2326,18 @@ export const CreateEventDocument = `
 }
     `;
 
-export const useCreateEventMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<CreateEventMutation, TError, CreateEventMutationVariables, TContext>
-) => {
-  return useMutation<CreateEventMutation, TError, CreateEventMutationVariables, TContext>({
+export const useCreateEventMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateEventMutation, TError, CreateEventMutationVariables, TContext>) => {
+    
+    return useMutation<CreateEventMutation, TError, CreateEventMutationVariables, TContext>(
+      {
     mutationKey: ['createEvent'],
-    mutationFn: (variables?: CreateEventMutationVariables) =>
-      fetchGraphQL<CreateEventMutation, CreateEventMutationVariables>(
-        CreateEventDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: CreateEventMutationVariables) => fetchGraphQL<CreateEventMutation, CreateEventMutationVariables>(CreateEventDocument, variables)(),
+    ...options
+  }
+    )};
 
 useCreateEventMutation.getKey = () => ['createEvent'];
 
@@ -2612,19 +2347,18 @@ export const DeleteEventDocument = `
 }
     `;
 
-export const useDeleteEventMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<DeleteEventMutation, TError, DeleteEventMutationVariables, TContext>
-) => {
-  return useMutation<DeleteEventMutation, TError, DeleteEventMutationVariables, TContext>({
+export const useDeleteEventMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteEventMutation, TError, DeleteEventMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteEventMutation, TError, DeleteEventMutationVariables, TContext>(
+      {
     mutationKey: ['deleteEvent'],
-    mutationFn: (variables?: DeleteEventMutationVariables) =>
-      fetchGraphQL<DeleteEventMutation, DeleteEventMutationVariables>(
-        DeleteEventDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteEventMutationVariables) => fetchGraphQL<DeleteEventMutation, DeleteEventMutationVariables>(DeleteEventDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteEventMutation.getKey = () => ['deleteEvent'];
 
@@ -2636,19 +2370,18 @@ export const UpdateEventDocument = `
 }
     `;
 
-export const useUpdateEventMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<UpdateEventMutation, TError, UpdateEventMutationVariables, TContext>
-) => {
-  return useMutation<UpdateEventMutation, TError, UpdateEventMutationVariables, TContext>({
+export const useUpdateEventMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateEventMutation, TError, UpdateEventMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateEventMutation, TError, UpdateEventMutationVariables, TContext>(
+      {
     mutationKey: ['updateEvent'],
-    mutationFn: (variables?: UpdateEventMutationVariables) =>
-      fetchGraphQL<UpdateEventMutation, UpdateEventMutationVariables>(
-        UpdateEventDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateEventMutationVariables) => fetchGraphQL<UpdateEventMutation, UpdateEventMutationVariables>(UpdateEventDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateEventMutation.getKey = () => ['updateEvent'];
 
@@ -2658,24 +2391,18 @@ export const DeleteFeedbackDocument = `
 }
     `;
 
-export const useDeleteFeedbackMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    DeleteFeedbackMutation,
-    TError,
-    DeleteFeedbackMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<DeleteFeedbackMutation, TError, DeleteFeedbackMutationVariables, TContext>({
+export const useDeleteFeedbackMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteFeedbackMutation, TError, DeleteFeedbackMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteFeedbackMutation, TError, DeleteFeedbackMutationVariables, TContext>(
+      {
     mutationKey: ['deleteFeedback'],
-    mutationFn: (variables?: DeleteFeedbackMutationVariables) =>
-      fetchGraphQL<DeleteFeedbackMutation, DeleteFeedbackMutationVariables>(
-        DeleteFeedbackDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteFeedbackMutationVariables) => fetchGraphQL<DeleteFeedbackMutation, DeleteFeedbackMutationVariables>(DeleteFeedbackDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteFeedbackMutation.getKey = () => ['deleteFeedback'];
 
@@ -2687,31 +2414,87 @@ export const UpdateFeedbackStatusDocument = `
 }
     `;
 
-export const useUpdateFeedbackStatusMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateFeedbackStatusMutation,
-    TError,
-    UpdateFeedbackStatusMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<
-    UpdateFeedbackStatusMutation,
-    TError,
-    UpdateFeedbackStatusMutationVariables,
-    TContext
-  >({
+export const useUpdateFeedbackStatusMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateFeedbackStatusMutation, TError, UpdateFeedbackStatusMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateFeedbackStatusMutation, TError, UpdateFeedbackStatusMutationVariables, TContext>(
+      {
     mutationKey: ['updateFeedbackStatus'],
-    mutationFn: (variables?: UpdateFeedbackStatusMutationVariables) =>
-      fetchGraphQL<UpdateFeedbackStatusMutation, UpdateFeedbackStatusMutationVariables>(
-        UpdateFeedbackStatusDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateFeedbackStatusMutationVariables) => fetchGraphQL<UpdateFeedbackStatusMutation, UpdateFeedbackStatusMutationVariables>(UpdateFeedbackStatusDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateFeedbackStatusMutation.getKey = () => ['updateFeedbackStatus'];
+
+export const CreateFounderDocument = `
+    mutation createFounder($input: CreateFounderInput!) {
+  createFounder(input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useCreateFounderMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateFounderMutation, TError, CreateFounderMutationVariables, TContext>) => {
+    
+    return useMutation<CreateFounderMutation, TError, CreateFounderMutationVariables, TContext>(
+      {
+    mutationKey: ['createFounder'],
+    mutationFn: (variables?: CreateFounderMutationVariables) => fetchGraphQL<CreateFounderMutation, CreateFounderMutationVariables>(CreateFounderDocument, variables)(),
+    ...options
+  }
+    )};
+
+useCreateFounderMutation.getKey = () => ['createFounder'];
+
+export const DeleteFounderDocument = `
+    mutation deleteFounder($id: String!) {
+  deleteFounder(id: $id)
+}
+    `;
+
+export const useDeleteFounderMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteFounderMutation, TError, DeleteFounderMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteFounderMutation, TError, DeleteFounderMutationVariables, TContext>(
+      {
+    mutationKey: ['deleteFounder'],
+    mutationFn: (variables?: DeleteFounderMutationVariables) => fetchGraphQL<DeleteFounderMutation, DeleteFounderMutationVariables>(DeleteFounderDocument, variables)(),
+    ...options
+  }
+    )};
+
+useDeleteFounderMutation.getKey = () => ['deleteFounder'];
+
+export const UpdateFounderDocument = `
+    mutation updateFounder($id: String!, $input: UpdateFounderInput!) {
+  updateFounder(id: $id, input: $input) {
+    _id
+  }
+}
+    `;
+
+export const useUpdateFounderMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateFounderMutation, TError, UpdateFounderMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateFounderMutation, TError, UpdateFounderMutationVariables, TContext>(
+      {
+    mutationKey: ['updateFounder'],
+    mutationFn: (variables?: UpdateFounderMutationVariables) => fetchGraphQL<UpdateFounderMutation, UpdateFounderMutationVariables>(UpdateFounderDocument, variables)(),
+    ...options
+  }
+    )};
+
+useUpdateFounderMutation.getKey = () => ['updateFounder'];
 
 export const CreateLeagueDocument = `
     mutation createLeague($input: CreateLeagueInput!) {
@@ -2721,24 +2504,18 @@ export const CreateLeagueDocument = `
 }
     `;
 
-export const useCreateLeagueMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    CreateLeagueMutation,
-    TError,
-    CreateLeagueMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<CreateLeagueMutation, TError, CreateLeagueMutationVariables, TContext>({
+export const useCreateLeagueMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateLeagueMutation, TError, CreateLeagueMutationVariables, TContext>) => {
+    
+    return useMutation<CreateLeagueMutation, TError, CreateLeagueMutationVariables, TContext>(
+      {
     mutationKey: ['createLeague'],
-    mutationFn: (variables?: CreateLeagueMutationVariables) =>
-      fetchGraphQL<CreateLeagueMutation, CreateLeagueMutationVariables>(
-        CreateLeagueDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: CreateLeagueMutationVariables) => fetchGraphQL<CreateLeagueMutation, CreateLeagueMutationVariables>(CreateLeagueDocument, variables)(),
+    ...options
+  }
+    )};
 
 useCreateLeagueMutation.getKey = () => ['createLeague'];
 
@@ -2748,24 +2525,18 @@ export const DeleteLeagueDocument = `
 }
     `;
 
-export const useDeleteLeagueMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    DeleteLeagueMutation,
-    TError,
-    DeleteLeagueMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<DeleteLeagueMutation, TError, DeleteLeagueMutationVariables, TContext>({
+export const useDeleteLeagueMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteLeagueMutation, TError, DeleteLeagueMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteLeagueMutation, TError, DeleteLeagueMutationVariables, TContext>(
+      {
     mutationKey: ['deleteLeague'],
-    mutationFn: (variables?: DeleteLeagueMutationVariables) =>
-      fetchGraphQL<DeleteLeagueMutation, DeleteLeagueMutationVariables>(
-        DeleteLeagueDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteLeagueMutationVariables) => fetchGraphQL<DeleteLeagueMutation, DeleteLeagueMutationVariables>(DeleteLeagueDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteLeagueMutation.getKey = () => ['deleteLeague'];
 
@@ -2777,24 +2548,18 @@ export const UpdateLeagueDocument = `
 }
     `;
 
-export const useUpdateLeagueMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateLeagueMutation,
-    TError,
-    UpdateLeagueMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<UpdateLeagueMutation, TError, UpdateLeagueMutationVariables, TContext>({
+export const useUpdateLeagueMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateLeagueMutation, TError, UpdateLeagueMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateLeagueMutation, TError, UpdateLeagueMutationVariables, TContext>(
+      {
     mutationKey: ['updateLeague'],
-    mutationFn: (variables?: UpdateLeagueMutationVariables) =>
-      fetchGraphQL<UpdateLeagueMutation, UpdateLeagueMutationVariables>(
-        UpdateLeagueDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateLeagueMutationVariables) => fetchGraphQL<UpdateLeagueMutation, UpdateLeagueMutationVariables>(UpdateLeagueDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateLeagueMutation.getKey = () => ['updateLeague'];
 
@@ -2806,24 +2571,18 @@ export const CreateLocationDocument = `
 }
     `;
 
-export const useCreateLocationMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    CreateLocationMutation,
-    TError,
-    CreateLocationMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<CreateLocationMutation, TError, CreateLocationMutationVariables, TContext>({
+export const useCreateLocationMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateLocationMutation, TError, CreateLocationMutationVariables, TContext>) => {
+    
+    return useMutation<CreateLocationMutation, TError, CreateLocationMutationVariables, TContext>(
+      {
     mutationKey: ['createLocation'],
-    mutationFn: (variables?: CreateLocationMutationVariables) =>
-      fetchGraphQL<CreateLocationMutation, CreateLocationMutationVariables>(
-        CreateLocationDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: CreateLocationMutationVariables) => fetchGraphQL<CreateLocationMutation, CreateLocationMutationVariables>(CreateLocationDocument, variables)(),
+    ...options
+  }
+    )};
 
 useCreateLocationMutation.getKey = () => ['createLocation'];
 
@@ -2833,24 +2592,18 @@ export const DeleteLocationDocument = `
 }
     `;
 
-export const useDeleteLocationMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    DeleteLocationMutation,
-    TError,
-    DeleteLocationMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<DeleteLocationMutation, TError, DeleteLocationMutationVariables, TContext>({
+export const useDeleteLocationMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteLocationMutation, TError, DeleteLocationMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteLocationMutation, TError, DeleteLocationMutationVariables, TContext>(
+      {
     mutationKey: ['deleteLocation'],
-    mutationFn: (variables?: DeleteLocationMutationVariables) =>
-      fetchGraphQL<DeleteLocationMutation, DeleteLocationMutationVariables>(
-        DeleteLocationDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteLocationMutationVariables) => fetchGraphQL<DeleteLocationMutation, DeleteLocationMutationVariables>(DeleteLocationDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteLocationMutation.getKey = () => ['deleteLocation'];
 
@@ -2862,24 +2615,18 @@ export const UpdateLocationDocument = `
 }
     `;
 
-export const useUpdateLocationMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateLocationMutation,
-    TError,
-    UpdateLocationMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<UpdateLocationMutation, TError, UpdateLocationMutationVariables, TContext>({
+export const useUpdateLocationMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateLocationMutation, TError, UpdateLocationMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateLocationMutation, TError, UpdateLocationMutationVariables, TContext>(
+      {
     mutationKey: ['updateLocation'],
-    mutationFn: (variables?: UpdateLocationMutationVariables) =>
-      fetchGraphQL<UpdateLocationMutation, UpdateLocationMutationVariables>(
-        UpdateLocationDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateLocationMutationVariables) => fetchGraphQL<UpdateLocationMutation, UpdateLocationMutationVariables>(UpdateLocationDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateLocationMutation.getKey = () => ['updateLocation'];
 
@@ -2891,24 +2638,18 @@ export const CreateReppinDocument = `
 }
     `;
 
-export const useCreateReppinMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    CreateReppinMutation,
-    TError,
-    CreateReppinMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<CreateReppinMutation, TError, CreateReppinMutationVariables, TContext>({
+export const useCreateReppinMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateReppinMutation, TError, CreateReppinMutationVariables, TContext>) => {
+    
+    return useMutation<CreateReppinMutation, TError, CreateReppinMutationVariables, TContext>(
+      {
     mutationKey: ['createReppin'],
-    mutationFn: (variables?: CreateReppinMutationVariables) =>
-      fetchGraphQL<CreateReppinMutation, CreateReppinMutationVariables>(
-        CreateReppinDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: CreateReppinMutationVariables) => fetchGraphQL<CreateReppinMutation, CreateReppinMutationVariables>(CreateReppinDocument, variables)(),
+    ...options
+  }
+    )};
 
 useCreateReppinMutation.getKey = () => ['createReppin'];
 
@@ -2918,24 +2659,18 @@ export const DeleteReppinDocument = `
 }
     `;
 
-export const useDeleteReppinMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    DeleteReppinMutation,
-    TError,
-    DeleteReppinMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<DeleteReppinMutation, TError, DeleteReppinMutationVariables, TContext>({
+export const useDeleteReppinMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteReppinMutation, TError, DeleteReppinMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteReppinMutation, TError, DeleteReppinMutationVariables, TContext>(
+      {
     mutationKey: ['deleteReppin'],
-    mutationFn: (variables?: DeleteReppinMutationVariables) =>
-      fetchGraphQL<DeleteReppinMutation, DeleteReppinMutationVariables>(
-        DeleteReppinDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteReppinMutationVariables) => fetchGraphQL<DeleteReppinMutation, DeleteReppinMutationVariables>(DeleteReppinDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteReppinMutation.getKey = () => ['deleteReppin'];
 
@@ -2947,24 +2682,18 @@ export const UpdateReppinDocument = `
 }
     `;
 
-export const useUpdateReppinMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateReppinMutation,
-    TError,
-    UpdateReppinMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<UpdateReppinMutation, TError, UpdateReppinMutationVariables, TContext>({
+export const useUpdateReppinMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateReppinMutation, TError, UpdateReppinMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateReppinMutation, TError, UpdateReppinMutationVariables, TContext>(
+      {
     mutationKey: ['updateReppin'],
-    mutationFn: (variables?: UpdateReppinMutationVariables) =>
-      fetchGraphQL<UpdateReppinMutation, UpdateReppinMutationVariables>(
-        UpdateReppinDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateReppinMutationVariables) => fetchGraphQL<UpdateReppinMutation, UpdateReppinMutationVariables>(UpdateReppinDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateReppinMutation.getKey = () => ['updateReppin'];
 
@@ -2979,29 +2708,18 @@ export const UpdateSiteSettingsDocument = `
 }
     `;
 
-export const useUpdateSiteSettingsMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateSiteSettingsMutation,
-    TError,
-    UpdateSiteSettingsMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<
-    UpdateSiteSettingsMutation,
-    TError,
-    UpdateSiteSettingsMutationVariables,
-    TContext
-  >({
+export const useUpdateSiteSettingsMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateSiteSettingsMutation, TError, UpdateSiteSettingsMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateSiteSettingsMutation, TError, UpdateSiteSettingsMutationVariables, TContext>(
+      {
     mutationKey: ['UpdateSiteSettings'],
-    mutationFn: (variables?: UpdateSiteSettingsMutationVariables) =>
-      fetchGraphQL<UpdateSiteSettingsMutation, UpdateSiteSettingsMutationVariables>(
-        UpdateSiteSettingsDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateSiteSettingsMutationVariables) => fetchGraphQL<UpdateSiteSettingsMutation, UpdateSiteSettingsMutationVariables>(UpdateSiteSettingsDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateSiteSettingsMutation.getKey = () => ['UpdateSiteSettings'];
 
@@ -3013,24 +2731,18 @@ export const CreateTechniqueDocument = `
 }
     `;
 
-export const useCreateTechniqueMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    CreateTechniqueMutation,
-    TError,
-    CreateTechniqueMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<CreateTechniqueMutation, TError, CreateTechniqueMutationVariables, TContext>({
+export const useCreateTechniqueMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateTechniqueMutation, TError, CreateTechniqueMutationVariables, TContext>) => {
+    
+    return useMutation<CreateTechniqueMutation, TError, CreateTechniqueMutationVariables, TContext>(
+      {
     mutationKey: ['createTechnique'],
-    mutationFn: (variables?: CreateTechniqueMutationVariables) =>
-      fetchGraphQL<CreateTechniqueMutation, CreateTechniqueMutationVariables>(
-        CreateTechniqueDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: CreateTechniqueMutationVariables) => fetchGraphQL<CreateTechniqueMutation, CreateTechniqueMutationVariables>(CreateTechniqueDocument, variables)(),
+    ...options
+  }
+    )};
 
 useCreateTechniqueMutation.getKey = () => ['createTechnique'];
 
@@ -3040,24 +2752,18 @@ export const DeleteTechniqueDocument = `
 }
     `;
 
-export const useDeleteTechniqueMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    DeleteTechniqueMutation,
-    TError,
-    DeleteTechniqueMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<DeleteTechniqueMutation, TError, DeleteTechniqueMutationVariables, TContext>({
+export const useDeleteTechniqueMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteTechniqueMutation, TError, DeleteTechniqueMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteTechniqueMutation, TError, DeleteTechniqueMutationVariables, TContext>(
+      {
     mutationKey: ['deleteTechnique'],
-    mutationFn: (variables?: DeleteTechniqueMutationVariables) =>
-      fetchGraphQL<DeleteTechniqueMutation, DeleteTechniqueMutationVariables>(
-        DeleteTechniqueDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteTechniqueMutationVariables) => fetchGraphQL<DeleteTechniqueMutation, DeleteTechniqueMutationVariables>(DeleteTechniqueDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteTechniqueMutation.getKey = () => ['deleteTechnique'];
 
@@ -3069,24 +2775,18 @@ export const UpdateTechniqueDocument = `
 }
     `;
 
-export const useUpdateTechniqueMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<
-    UpdateTechniqueMutation,
-    TError,
-    UpdateTechniqueMutationVariables,
-    TContext
-  >
-) => {
-  return useMutation<UpdateTechniqueMutation, TError, UpdateTechniqueMutationVariables, TContext>({
+export const useUpdateTechniqueMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateTechniqueMutation, TError, UpdateTechniqueMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateTechniqueMutation, TError, UpdateTechniqueMutationVariables, TContext>(
+      {
     mutationKey: ['updateTechnique'],
-    mutationFn: (variables?: UpdateTechniqueMutationVariables) =>
-      fetchGraphQL<UpdateTechniqueMutation, UpdateTechniqueMutationVariables>(
-        UpdateTechniqueDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateTechniqueMutationVariables) => fetchGraphQL<UpdateTechniqueMutation, UpdateTechniqueMutationVariables>(UpdateTechniqueDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateTechniqueMutation.getKey = () => ['updateTechnique'];
 
@@ -3098,19 +2798,18 @@ export const CreateUserDocument = `
 }
     `;
 
-export const useCreateUserMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<CreateUserMutation, TError, CreateUserMutationVariables, TContext>
-) => {
-  return useMutation<CreateUserMutation, TError, CreateUserMutationVariables, TContext>({
+export const useCreateUserMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<CreateUserMutation, TError, CreateUserMutationVariables, TContext>) => {
+    
+    return useMutation<CreateUserMutation, TError, CreateUserMutationVariables, TContext>(
+      {
     mutationKey: ['createUser'],
-    mutationFn: (variables?: CreateUserMutationVariables) =>
-      fetchGraphQL<CreateUserMutation, CreateUserMutationVariables>(
-        CreateUserDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: CreateUserMutationVariables) => fetchGraphQL<CreateUserMutation, CreateUserMutationVariables>(CreateUserDocument, variables)(),
+    ...options
+  }
+    )};
 
 useCreateUserMutation.getKey = () => ['createUser'];
 
@@ -3120,19 +2819,18 @@ export const DeleteUserDocument = `
 }
     `;
 
-export const useDeleteUserMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<DeleteUserMutation, TError, DeleteUserMutationVariables, TContext>
-) => {
-  return useMutation<DeleteUserMutation, TError, DeleteUserMutationVariables, TContext>({
+export const useDeleteUserMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<DeleteUserMutation, TError, DeleteUserMutationVariables, TContext>) => {
+    
+    return useMutation<DeleteUserMutation, TError, DeleteUserMutationVariables, TContext>(
+      {
     mutationKey: ['deleteUser'],
-    mutationFn: (variables?: DeleteUserMutationVariables) =>
-      fetchGraphQL<DeleteUserMutation, DeleteUserMutationVariables>(
-        DeleteUserDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: DeleteUserMutationVariables) => fetchGraphQL<DeleteUserMutation, DeleteUserMutationVariables>(DeleteUserDocument, variables)(),
+    ...options
+  }
+    )};
 
 useDeleteUserMutation.getKey = () => ['deleteUser'];
 
@@ -3144,19 +2842,18 @@ export const UpdateUserDocument = `
 }
     `;
 
-export const useUpdateUserMutation = <TError = unknown, TContext = unknown>(
-  options?: UseMutationOptions<UpdateUserMutation, TError, UpdateUserMutationVariables, TContext>
-) => {
-  return useMutation<UpdateUserMutation, TError, UpdateUserMutationVariables, TContext>({
+export const useUpdateUserMutation = <
+      TError = unknown,
+      TContext = unknown
+    >(options?: UseMutationOptions<UpdateUserMutation, TError, UpdateUserMutationVariables, TContext>) => {
+    
+    return useMutation<UpdateUserMutation, TError, UpdateUserMutationVariables, TContext>(
+      {
     mutationKey: ['updateUser'],
-    mutationFn: (variables?: UpdateUserMutationVariables) =>
-      fetchGraphQL<UpdateUserMutation, UpdateUserMutationVariables>(
-        UpdateUserDocument,
-        variables
-      )(),
-    ...options,
-  });
-};
+    mutationFn: (variables?: UpdateUserMutationVariables) => fetchGraphQL<UpdateUserMutation, UpdateUserMutationVariables>(UpdateUserDocument, variables)(),
+    ...options
+  }
+    )};
 
 useUpdateUserMutation.getKey = () => ['updateUser'];
 
@@ -3201,21 +2898,23 @@ export const GetBattlesDocument = `
 }
     `;
 
-export const useGetBattlesQuery = <TData = GetBattlesQuery, TError = unknown>(
-  variables?: GetBattlesQueryVariables,
-  options?: Omit<UseQueryOptions<GetBattlesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetBattlesQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetBattlesQuery, TError, TData>({
+export const useGetBattlesQuery = <
+      TData = GetBattlesQuery,
+      TError = unknown
+    >(
+      variables?: GetBattlesQueryVariables,
+      options?: Omit<UseQueryOptions<GetBattlesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetBattlesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetBattlesQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getBattles'] : ['getBattles', variables],
     queryFn: fetchGraphQL<GetBattlesQuery, GetBattlesQueryVariables>(GetBattlesDocument, variables),
-    ...options,
-  });
-};
+    ...options
+  }
+    )};
 
-useGetBattlesQuery.getKey = (variables?: GetBattlesQueryVariables) =>
-  variables === undefined ? ['getBattles'] : ['getBattles', variables];
+useGetBattlesQuery.getKey = (variables?: GetBattlesQueryVariables) => variables === undefined ? ['getBattles'] : ['getBattles', variables];
 
 export const GetVersesDocument = `
     query getVerses($filters: BattleFilterInput) {
@@ -3264,21 +2963,23 @@ export const GetVersesDocument = `
 }
     `;
 
-export const useGetVersesQuery = <TData = GetVersesQuery, TError = unknown>(
-  variables?: GetVersesQueryVariables,
-  options?: Omit<UseQueryOptions<GetVersesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetVersesQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetVersesQuery, TError, TData>({
+export const useGetVersesQuery = <
+      TData = GetVersesQuery,
+      TError = unknown
+    >(
+      variables?: GetVersesQueryVariables,
+      options?: Omit<UseQueryOptions<GetVersesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetVersesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetVersesQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getVerses'] : ['getVerses', variables],
     queryFn: fetchGraphQL<GetVersesQuery, GetVersesQueryVariables>(GetVersesDocument, variables),
-    ...options,
-  });
-};
+    ...options
+  }
+    )};
 
-useGetVersesQuery.getKey = (variables?: GetVersesQueryVariables) =>
-  variables === undefined ? ['getVerses'] : ['getVerses', variables];
+useGetVersesQuery.getKey = (variables?: GetVersesQueryVariables) => variables === undefined ? ['getVerses'] : ['getVerses', variables];
 
 export const GetContactsDocument = `
     query getContacts($filters: ContactFilterInput) {
@@ -3307,24 +3008,23 @@ export const GetContactsDocument = `
 }
     `;
 
-export const useGetContactsQuery = <TData = GetContactsQuery, TError = unknown>(
-  variables?: GetContactsQueryVariables,
-  options?: Omit<UseQueryOptions<GetContactsQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetContactsQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetContactsQuery, TError, TData>({
+export const useGetContactsQuery = <
+      TData = GetContactsQuery,
+      TError = unknown
+    >(
+      variables?: GetContactsQueryVariables,
+      options?: Omit<UseQueryOptions<GetContactsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetContactsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetContactsQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getContacts'] : ['getContacts', variables],
-    queryFn: fetchGraphQL<GetContactsQuery, GetContactsQueryVariables>(
-      GetContactsDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetContactsQuery, GetContactsQueryVariables>(GetContactsDocument, variables),
+    ...options
+  }
+    )};
 
-useGetContactsQuery.getKey = (variables?: GetContactsQueryVariables) =>
-  variables === undefined ? ['getContacts'] : ['getContacts', variables];
+useGetContactsQuery.getKey = (variables?: GetContactsQueryVariables) => variables === undefined ? ['getContacts'] : ['getContacts', variables];
 
 export const GetContactByIdDocument = `
     query getContactById($id: String!) {
@@ -3341,26 +3041,23 @@ export const GetContactByIdDocument = `
 }
     `;
 
-export const useGetContactByIdQuery = <TData = GetContactByIdQuery, TError = unknown>(
-  variables: GetContactByIdQueryVariables,
-  options?: Omit<UseQueryOptions<GetContactByIdQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetContactByIdQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetContactByIdQuery, TError, TData>({
+export const useGetContactByIdQuery = <
+      TData = GetContactByIdQuery,
+      TError = unknown
+    >(
+      variables: GetContactByIdQueryVariables,
+      options?: Omit<UseQueryOptions<GetContactByIdQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetContactByIdQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetContactByIdQuery, TError, TData>(
+      {
     queryKey: ['getContactById', variables],
-    queryFn: fetchGraphQL<GetContactByIdQuery, GetContactByIdQueryVariables>(
-      GetContactByIdDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetContactByIdQuery, GetContactByIdQueryVariables>(GetContactByIdDocument, variables),
+    ...options
+  }
+    )};
 
-useGetContactByIdQuery.getKey = (variables: GetContactByIdQueryVariables) => [
-  'getContactById',
-  variables,
-];
+useGetContactByIdQuery.getKey = (variables: GetContactByIdQueryVariables) => ['getContactById', variables];
 
 export const GetDevStatsDocument = `
     query getDevStats {
@@ -3411,24 +3108,23 @@ export const GetDevStatsDocument = `
 }
     `;
 
-export const useGetDevStatsQuery = <TData = GetDevStatsQuery, TError = unknown>(
-  variables?: GetDevStatsQueryVariables,
-  options?: Omit<UseQueryOptions<GetDevStatsQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetDevStatsQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetDevStatsQuery, TError, TData>({
+export const useGetDevStatsQuery = <
+      TData = GetDevStatsQuery,
+      TError = unknown
+    >(
+      variables?: GetDevStatsQueryVariables,
+      options?: Omit<UseQueryOptions<GetDevStatsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetDevStatsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetDevStatsQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getDevStats'] : ['getDevStats', variables],
-    queryFn: fetchGraphQL<GetDevStatsQuery, GetDevStatsQueryVariables>(
-      GetDevStatsDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetDevStatsQuery, GetDevStatsQueryVariables>(GetDevStatsDocument, variables),
+    ...options
+  }
+    )};
 
-useGetDevStatsQuery.getKey = (variables?: GetDevStatsQueryVariables) =>
-  variables === undefined ? ['getDevStats'] : ['getDevStats', variables];
+useGetDevStatsQuery.getKey = (variables?: GetDevStatsQueryVariables) => variables === undefined ? ['getDevStats'] : ['getDevStats', variables];
 
 export const GetEmceesDocument = `
     query getEmcees($filters: EmceeFilterInput) {
@@ -3466,21 +3162,23 @@ export const GetEmceesDocument = `
 }
     `;
 
-export const useGetEmceesQuery = <TData = GetEmceesQuery, TError = unknown>(
-  variables?: GetEmceesQueryVariables,
-  options?: Omit<UseQueryOptions<GetEmceesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetEmceesQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetEmceesQuery, TError, TData>({
+export const useGetEmceesQuery = <
+      TData = GetEmceesQuery,
+      TError = unknown
+    >(
+      variables?: GetEmceesQueryVariables,
+      options?: Omit<UseQueryOptions<GetEmceesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetEmceesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetEmceesQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getEmcees'] : ['getEmcees', variables],
     queryFn: fetchGraphQL<GetEmceesQuery, GetEmceesQueryVariables>(GetEmceesDocument, variables),
-    ...options,
-  });
-};
+    ...options
+  }
+    )};
 
-useGetEmceesQuery.getKey = (variables?: GetEmceesQueryVariables) =>
-  variables === undefined ? ['getEmcees'] : ['getEmcees', variables];
+useGetEmceesQuery.getKey = (variables?: GetEmceesQueryVariables) => variables === undefined ? ['getEmcees'] : ['getEmcees', variables];
 
 export const GetEmceesByIdDocument = `
     query getEmceesById($ids: [String!]!) {
@@ -3491,26 +3189,23 @@ export const GetEmceesByIdDocument = `
 }
     `;
 
-export const useGetEmceesByIdQuery = <TData = GetEmceesByIdQuery, TError = unknown>(
-  variables: GetEmceesByIdQueryVariables,
-  options?: Omit<UseQueryOptions<GetEmceesByIdQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetEmceesByIdQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetEmceesByIdQuery, TError, TData>({
+export const useGetEmceesByIdQuery = <
+      TData = GetEmceesByIdQuery,
+      TError = unknown
+    >(
+      variables: GetEmceesByIdQueryVariables,
+      options?: Omit<UseQueryOptions<GetEmceesByIdQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetEmceesByIdQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetEmceesByIdQuery, TError, TData>(
+      {
     queryKey: ['getEmceesById', variables],
-    queryFn: fetchGraphQL<GetEmceesByIdQuery, GetEmceesByIdQueryVariables>(
-      GetEmceesByIdDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetEmceesByIdQuery, GetEmceesByIdQueryVariables>(GetEmceesByIdDocument, variables),
+    ...options
+  }
+    )};
 
-useGetEmceesByIdQuery.getKey = (variables: GetEmceesByIdQueryVariables) => [
-  'getEmceesById',
-  variables,
-];
+useGetEmceesByIdQuery.getKey = (variables: GetEmceesByIdQueryVariables) => ['getEmceesById', variables];
 
 export const GetEventsDocument = `
     query getEvents($filters: EventFilterInput) {
@@ -3542,21 +3237,23 @@ export const GetEventsDocument = `
 }
     `;
 
-export const useGetEventsQuery = <TData = GetEventsQuery, TError = unknown>(
-  variables?: GetEventsQueryVariables,
-  options?: Omit<UseQueryOptions<GetEventsQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetEventsQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetEventsQuery, TError, TData>({
+export const useGetEventsQuery = <
+      TData = GetEventsQuery,
+      TError = unknown
+    >(
+      variables?: GetEventsQueryVariables,
+      options?: Omit<UseQueryOptions<GetEventsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetEventsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetEventsQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getEvents'] : ['getEvents', variables],
     queryFn: fetchGraphQL<GetEventsQuery, GetEventsQueryVariables>(GetEventsDocument, variables),
-    ...options,
-  });
-};
+    ...options
+  }
+    )};
 
-useGetEventsQuery.getKey = (variables?: GetEventsQueryVariables) =>
-  variables === undefined ? ['getEvents'] : ['getEvents', variables];
+useGetEventsQuery.getKey = (variables?: GetEventsQueryVariables) => variables === undefined ? ['getEvents'] : ['getEvents', variables];
 
 export const GetFeedbacksDocument = `
     query getFeedbacks($filters: FeedbackFilterInput) {
@@ -3590,24 +3287,23 @@ export const GetFeedbacksDocument = `
 }
     `;
 
-export const useGetFeedbacksQuery = <TData = GetFeedbacksQuery, TError = unknown>(
-  variables?: GetFeedbacksQueryVariables,
-  options?: Omit<UseQueryOptions<GetFeedbacksQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetFeedbacksQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetFeedbacksQuery, TError, TData>({
+export const useGetFeedbacksQuery = <
+      TData = GetFeedbacksQuery,
+      TError = unknown
+    >(
+      variables?: GetFeedbacksQueryVariables,
+      options?: Omit<UseQueryOptions<GetFeedbacksQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetFeedbacksQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetFeedbacksQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getFeedbacks'] : ['getFeedbacks', variables],
-    queryFn: fetchGraphQL<GetFeedbacksQuery, GetFeedbacksQueryVariables>(
-      GetFeedbacksDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetFeedbacksQuery, GetFeedbacksQueryVariables>(GetFeedbacksDocument, variables),
+    ...options
+  }
+    )};
 
-useGetFeedbacksQuery.getKey = (variables?: GetFeedbacksQueryVariables) =>
-  variables === undefined ? ['getFeedbacks'] : ['getFeedbacks', variables];
+useGetFeedbacksQuery.getKey = (variables?: GetFeedbacksQueryVariables) => variables === undefined ? ['getFeedbacks'] : ['getFeedbacks', variables];
 
 export const GetBattleByIdDocument = `
     query getBattleById($id: String!) {
@@ -3618,26 +3314,69 @@ export const GetBattleByIdDocument = `
 }
     `;
 
-export const useGetBattleByIdQuery = <TData = GetBattleByIdQuery, TError = unknown>(
-  variables: GetBattleByIdQueryVariables,
-  options?: Omit<UseQueryOptions<GetBattleByIdQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetBattleByIdQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetBattleByIdQuery, TError, TData>({
+export const useGetBattleByIdQuery = <
+      TData = GetBattleByIdQuery,
+      TError = unknown
+    >(
+      variables: GetBattleByIdQueryVariables,
+      options?: Omit<UseQueryOptions<GetBattleByIdQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetBattleByIdQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetBattleByIdQuery, TError, TData>(
+      {
     queryKey: ['getBattleById', variables],
-    queryFn: fetchGraphQL<GetBattleByIdQuery, GetBattleByIdQueryVariables>(
-      GetBattleByIdDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetBattleByIdQuery, GetBattleByIdQueryVariables>(GetBattleByIdDocument, variables),
+    ...options
+  }
+    )};
 
-useGetBattleByIdQuery.getKey = (variables: GetBattleByIdQueryVariables) => [
-  'getBattleById',
-  variables,
-];
+useGetBattleByIdQuery.getKey = (variables: GetBattleByIdQueryVariables) => ['getBattleById', variables];
+
+export const GetFoundersDocument = `
+    query getFounders($filters: FounderFilterInput) {
+  founders(filters: $filters) {
+    edges {
+      node {
+        _id
+        alias
+        firstName
+        lastName
+        slug
+        image
+        twitter
+        facebook
+        website
+        instagram
+      }
+    }
+    pageInfo {
+      totalPages
+      currentPage
+      hasNextPage
+      hasPreviousPage
+      totalCount
+    }
+  }
+}
+    `;
+
+export const useGetFoundersQuery = <
+      TData = GetFoundersQuery,
+      TError = unknown
+    >(
+      variables?: GetFoundersQueryVariables,
+      options?: Omit<UseQueryOptions<GetFoundersQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetFoundersQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetFoundersQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['getFounders'] : ['getFounders', variables],
+    queryFn: fetchGraphQL<GetFoundersQuery, GetFoundersQueryVariables>(GetFoundersDocument, variables),
+    ...options
+  }
+    )};
+
+useGetFoundersQuery.getKey = (variables?: GetFoundersQueryVariables) => variables === undefined ? ['getFounders'] : ['getFounders', variables];
 
 export const GetJudgesByIdDocument = `
     query getJudgesById($ids: [String!]!) {
@@ -3648,26 +3387,23 @@ export const GetJudgesByIdDocument = `
 }
     `;
 
-export const useGetJudgesByIdQuery = <TData = GetJudgesByIdQuery, TError = unknown>(
-  variables: GetJudgesByIdQueryVariables,
-  options?: Omit<UseQueryOptions<GetJudgesByIdQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetJudgesByIdQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetJudgesByIdQuery, TError, TData>({
+export const useGetJudgesByIdQuery = <
+      TData = GetJudgesByIdQuery,
+      TError = unknown
+    >(
+      variables: GetJudgesByIdQueryVariables,
+      options?: Omit<UseQueryOptions<GetJudgesByIdQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetJudgesByIdQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetJudgesByIdQuery, TError, TData>(
+      {
     queryKey: ['getJudgesById', variables],
-    queryFn: fetchGraphQL<GetJudgesByIdQuery, GetJudgesByIdQueryVariables>(
-      GetJudgesByIdDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetJudgesByIdQuery, GetJudgesByIdQueryVariables>(GetJudgesByIdDocument, variables),
+    ...options
+  }
+    )};
 
-useGetJudgesByIdQuery.getKey = (variables: GetJudgesByIdQueryVariables) => [
-  'getJudgesById',
-  variables,
-];
+useGetJudgesByIdQuery.getKey = (variables: GetJudgesByIdQueryVariables) => ['getJudgesById', variables];
 
 export const GetJudgesDocument = `
     query getJudges($filters: JudgeFilterInput) {
@@ -3690,21 +3426,23 @@ export const GetJudgesDocument = `
 }
     `;
 
-export const useGetJudgesQuery = <TData = GetJudgesQuery, TError = unknown>(
-  variables?: GetJudgesQueryVariables,
-  options?: Omit<UseQueryOptions<GetJudgesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetJudgesQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetJudgesQuery, TError, TData>({
+export const useGetJudgesQuery = <
+      TData = GetJudgesQuery,
+      TError = unknown
+    >(
+      variables?: GetJudgesQueryVariables,
+      options?: Omit<UseQueryOptions<GetJudgesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetJudgesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetJudgesQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getJudges'] : ['getJudges', variables],
     queryFn: fetchGraphQL<GetJudgesQuery, GetJudgesQueryVariables>(GetJudgesDocument, variables),
-    ...options,
-  });
-};
+    ...options
+  }
+    )};
 
-useGetJudgesQuery.getKey = (variables?: GetJudgesQueryVariables) =>
-  variables === undefined ? ['getJudges'] : ['getJudges', variables];
+useGetJudgesQuery.getKey = (variables?: GetJudgesQueryVariables) => variables === undefined ? ['getJudges'] : ['getJudges', variables];
 
 export const GetLeaguesDocument = `
     query getLeagues($filters: LeagueFilterInput) {
@@ -3719,6 +3457,11 @@ export const GetLeaguesDocument = `
         website
         twitter
         imageSource
+        about
+        founder {
+          _id
+          alias
+        }
       }
     }
     pageInfo {
@@ -3731,21 +3474,23 @@ export const GetLeaguesDocument = `
 }
     `;
 
-export const useGetLeaguesQuery = <TData = GetLeaguesQuery, TError = unknown>(
-  variables?: GetLeaguesQueryVariables,
-  options?: Omit<UseQueryOptions<GetLeaguesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetLeaguesQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetLeaguesQuery, TError, TData>({
+export const useGetLeaguesQuery = <
+      TData = GetLeaguesQuery,
+      TError = unknown
+    >(
+      variables?: GetLeaguesQueryVariables,
+      options?: Omit<UseQueryOptions<GetLeaguesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetLeaguesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetLeaguesQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getLeagues'] : ['getLeagues', variables],
     queryFn: fetchGraphQL<GetLeaguesQuery, GetLeaguesQueryVariables>(GetLeaguesDocument, variables),
-    ...options,
-  });
-};
+    ...options
+  }
+    )};
 
-useGetLeaguesQuery.getKey = (variables?: GetLeaguesQueryVariables) =>
-  variables === undefined ? ['getLeagues'] : ['getLeagues', variables];
+useGetLeaguesQuery.getKey = (variables?: GetLeaguesQueryVariables) => variables === undefined ? ['getLeagues'] : ['getLeagues', variables];
 
 export const GetLocationsDocument = `
     query getLocations($filters: LocationFilterInput) {
@@ -3786,24 +3531,23 @@ export const GetLocationsDocument = `
 }
     `;
 
-export const useGetLocationsQuery = <TData = GetLocationsQuery, TError = unknown>(
-  variables?: GetLocationsQueryVariables,
-  options?: Omit<UseQueryOptions<GetLocationsQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetLocationsQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetLocationsQuery, TError, TData>({
+export const useGetLocationsQuery = <
+      TData = GetLocationsQuery,
+      TError = unknown
+    >(
+      variables?: GetLocationsQueryVariables,
+      options?: Omit<UseQueryOptions<GetLocationsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetLocationsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetLocationsQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getLocations'] : ['getLocations', variables],
-    queryFn: fetchGraphQL<GetLocationsQuery, GetLocationsQueryVariables>(
-      GetLocationsDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetLocationsQuery, GetLocationsQueryVariables>(GetLocationsDocument, variables),
+    ...options
+  }
+    )};
 
-useGetLocationsQuery.getKey = (variables?: GetLocationsQueryVariables) =>
-  variables === undefined ? ['getLocations'] : ['getLocations', variables];
+useGetLocationsQuery.getKey = (variables?: GetLocationsQueryVariables) => variables === undefined ? ['getLocations'] : ['getLocations', variables];
 
 export const GetAllProvincesDocument = `
     query getAllProvinces {
@@ -3815,24 +3559,23 @@ export const GetAllProvincesDocument = `
 }
     `;
 
-export const useGetAllProvincesQuery = <TData = GetAllProvincesQuery, TError = unknown>(
-  variables?: GetAllProvincesQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllProvincesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllProvincesQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetAllProvincesQuery, TError, TData>({
+export const useGetAllProvincesQuery = <
+      TData = GetAllProvincesQuery,
+      TError = unknown
+    >(
+      variables?: GetAllProvincesQueryVariables,
+      options?: Omit<UseQueryOptions<GetAllProvincesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetAllProvincesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetAllProvincesQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getAllProvinces'] : ['getAllProvinces', variables],
-    queryFn: fetchGraphQL<GetAllProvincesQuery, GetAllProvincesQueryVariables>(
-      GetAllProvincesDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetAllProvincesQuery, GetAllProvincesQueryVariables>(GetAllProvincesDocument, variables),
+    ...options
+  }
+    )};
 
-useGetAllProvincesQuery.getKey = (variables?: GetAllProvincesQueryVariables) =>
-  variables === undefined ? ['getAllProvinces'] : ['getAllProvinces', variables];
+useGetAllProvincesQuery.getKey = (variables?: GetAllProvincesQueryVariables) => variables === undefined ? ['getAllProvinces'] : ['getAllProvinces', variables];
 
 export const GetReppinsDocument = `
     query getReppins($filters: ReppinFilterInput) {
@@ -3854,21 +3597,23 @@ export const GetReppinsDocument = `
 }
     `;
 
-export const useGetReppinsQuery = <TData = GetReppinsQuery, TError = unknown>(
-  variables?: GetReppinsQueryVariables,
-  options?: Omit<UseQueryOptions<GetReppinsQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetReppinsQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetReppinsQuery, TError, TData>({
+export const useGetReppinsQuery = <
+      TData = GetReppinsQuery,
+      TError = unknown
+    >(
+      variables?: GetReppinsQueryVariables,
+      options?: Omit<UseQueryOptions<GetReppinsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetReppinsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetReppinsQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getReppins'] : ['getReppins', variables],
     queryFn: fetchGraphQL<GetReppinsQuery, GetReppinsQueryVariables>(GetReppinsDocument, variables),
-    ...options,
-  });
-};
+    ...options
+  }
+    )};
 
-useGetReppinsQuery.getKey = (variables?: GetReppinsQueryVariables) =>
-  variables === undefined ? ['getReppins'] : ['getReppins', variables];
+useGetReppinsQuery.getKey = (variables?: GetReppinsQueryVariables) => variables === undefined ? ['getReppins'] : ['getReppins', variables];
 
 export const GetAllSiteSettingsDocument = `
     query GetAllSiteSettings {
@@ -3882,24 +3627,23 @@ export const GetAllSiteSettingsDocument = `
 }
     `;
 
-export const useGetAllSiteSettingsQuery = <TData = GetAllSiteSettingsQuery, TError = unknown>(
-  variables?: GetAllSiteSettingsQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllSiteSettingsQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllSiteSettingsQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetAllSiteSettingsQuery, TError, TData>({
+export const useGetAllSiteSettingsQuery = <
+      TData = GetAllSiteSettingsQuery,
+      TError = unknown
+    >(
+      variables?: GetAllSiteSettingsQueryVariables,
+      options?: Omit<UseQueryOptions<GetAllSiteSettingsQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetAllSiteSettingsQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetAllSiteSettingsQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['GetAllSiteSettings'] : ['GetAllSiteSettings', variables],
-    queryFn: fetchGraphQL<GetAllSiteSettingsQuery, GetAllSiteSettingsQueryVariables>(
-      GetAllSiteSettingsDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetAllSiteSettingsQuery, GetAllSiteSettingsQueryVariables>(GetAllSiteSettingsDocument, variables),
+    ...options
+  }
+    )};
 
-useGetAllSiteSettingsQuery.getKey = (variables?: GetAllSiteSettingsQueryVariables) =>
-  variables === undefined ? ['GetAllSiteSettings'] : ['GetAllSiteSettings', variables];
+useGetAllSiteSettingsQuery.getKey = (variables?: GetAllSiteSettingsQueryVariables) => variables === undefined ? ['GetAllSiteSettings'] : ['GetAllSiteSettings', variables];
 
 export const GetTechniquesDocument = `
     query getTechniques($filters: TechniqueFilterInput) {
@@ -3920,24 +3664,23 @@ export const GetTechniquesDocument = `
 }
     `;
 
-export const useGetTechniquesQuery = <TData = GetTechniquesQuery, TError = unknown>(
-  variables?: GetTechniquesQueryVariables,
-  options?: Omit<UseQueryOptions<GetTechniquesQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetTechniquesQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetTechniquesQuery, TError, TData>({
+export const useGetTechniquesQuery = <
+      TData = GetTechniquesQuery,
+      TError = unknown
+    >(
+      variables?: GetTechniquesQueryVariables,
+      options?: Omit<UseQueryOptions<GetTechniquesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetTechniquesQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetTechniquesQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getTechniques'] : ['getTechniques', variables],
-    queryFn: fetchGraphQL<GetTechniquesQuery, GetTechniquesQueryVariables>(
-      GetTechniquesDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetTechniquesQuery, GetTechniquesQueryVariables>(GetTechniquesDocument, variables),
+    ...options
+  }
+    )};
 
-useGetTechniquesQuery.getKey = (variables?: GetTechniquesQueryVariables) =>
-  variables === undefined ? ['getTechniques'] : ['getTechniques', variables];
+useGetTechniquesQuery.getKey = (variables?: GetTechniquesQueryVariables) => variables === undefined ? ['getTechniques'] : ['getTechniques', variables];
 
 export const GetAllUsersDocument = `
     query getAllUsers($filterInput: FilterInput) {
@@ -3965,24 +3708,23 @@ export const GetAllUsersDocument = `
 }
     `;
 
-export const useGetAllUsersQuery = <TData = GetAllUsersQuery, TError = unknown>(
-  variables?: GetAllUsersQueryVariables,
-  options?: Omit<UseQueryOptions<GetAllUsersQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetAllUsersQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetAllUsersQuery, TError, TData>({
+export const useGetAllUsersQuery = <
+      TData = GetAllUsersQuery,
+      TError = unknown
+    >(
+      variables?: GetAllUsersQueryVariables,
+      options?: Omit<UseQueryOptions<GetAllUsersQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetAllUsersQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetAllUsersQuery, TError, TData>(
+      {
     queryKey: variables === undefined ? ['getAllUsers'] : ['getAllUsers', variables],
-    queryFn: fetchGraphQL<GetAllUsersQuery, GetAllUsersQueryVariables>(
-      GetAllUsersDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetAllUsersQuery, GetAllUsersQueryVariables>(GetAllUsersDocument, variables),
+    ...options
+  }
+    )};
 
-useGetAllUsersQuery.getKey = (variables?: GetAllUsersQueryVariables) =>
-  variables === undefined ? ['getAllUsers'] : ['getAllUsers', variables];
+useGetAllUsersQuery.getKey = (variables?: GetAllUsersQueryVariables) => variables === undefined ? ['getAllUsers'] : ['getAllUsers', variables];
 
 export const GetUserRoleDocument = `
     query getUserRole($id: String!) {
@@ -3992,20 +3734,20 @@ export const GetUserRoleDocument = `
 }
     `;
 
-export const useGetUserRoleQuery = <TData = GetUserRoleQuery, TError = unknown>(
-  variables: GetUserRoleQueryVariables,
-  options?: Omit<UseQueryOptions<GetUserRoleQuery, TError, TData>, 'queryKey'> & {
-    queryKey?: UseQueryOptions<GetUserRoleQuery, TError, TData>['queryKey'];
-  }
-) => {
-  return useQuery<GetUserRoleQuery, TError, TData>({
+export const useGetUserRoleQuery = <
+      TData = GetUserRoleQuery,
+      TError = unknown
+    >(
+      variables: GetUserRoleQueryVariables,
+      options?: Omit<UseQueryOptions<GetUserRoleQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<GetUserRoleQuery, TError, TData>['queryKey'] }
+    ) => {
+    
+    return useQuery<GetUserRoleQuery, TError, TData>(
+      {
     queryKey: ['getUserRole', variables],
-    queryFn: fetchGraphQL<GetUserRoleQuery, GetUserRoleQueryVariables>(
-      GetUserRoleDocument,
-      variables
-    ),
-    ...options,
-  });
-};
+    queryFn: fetchGraphQL<GetUserRoleQuery, GetUserRoleQueryVariables>(GetUserRoleDocument, variables),
+    ...options
+  }
+    )};
 
 useGetUserRoleQuery.getKey = (variables: GetUserRoleQueryVariables) => ['getUserRole', variables];

@@ -41,13 +41,13 @@ export function UpdateSiteSettingModal() {
         if (data?.updateSiteSetting) {
           switch (selectedSiteSetting.type) {
             case SiteSettingsType.About:
-              await revalidateWebsite('/about');
+              await revalidateWebsite(['/about']);
               break;
             case SiteSettingsType.PrivacyPolicy:
-              await revalidateWebsite('/privacy-policy');
+              await revalidateWebsite(['/privacy-policy']);
               break;
             case SiteSettingsType.TermsAndConditions:
-              await revalidateWebsite('/terms-and-conditions');
+              await revalidateWebsite(['/terms-and-conditions']);
               break;
             default:
               break;
