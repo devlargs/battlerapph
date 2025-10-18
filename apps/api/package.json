@@ -100,6 +100,9 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
+    "setupFilesAfterEnv": [
+      "<rootDir>/test-setup.ts"
+    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s",
       "!**/*.module.ts",
@@ -112,7 +115,8 @@
       "!**/*.input.ts",
       "!**/*.type.ts",
       "!**/*.types.ts",
-      "!**/youtubeToMp3Download.ts"
+      "!**/youtubeToMp3Download.ts",
+      "!**/test-setup.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
