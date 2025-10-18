@@ -1,6 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import { getConnectionToken, getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
+import * as fs from 'fs';
 import {
   MOCK_BATTLE,
   MOCK_BATTLE_2,
@@ -12,7 +13,12 @@ import {
   MOCK_S3_SERVICE,
   MOCK_UPDATE_BATTLE_INPUT,
 } from 'src/mocks';
-import { ValidationError } from 'src/types/errors';
+import {
+  ResourceNotFoundError,
+  ResourceUpdateError,
+  ValidationError,
+} from 'src/types/errors';
+import * as youtubeToMp3 from 'src/utils/youtubeToMp3Download';
 import { BattleRecordService } from '../../battle-record/battle-record.service';
 import { RoleService } from '../../common/role/role.service';
 import { Event } from '../../event/event.model';
@@ -23,10 +29,29 @@ import { S3Service } from '../../s3/s3.service';
 import { BattleType, VerseStatus } from '../battle.enum';
 import { Battle } from '../battle.model';
 import { BattleService } from '../battle.service';
+jest.mock('rxjs', () => ({
+  ...jest.requireActual('rxjs'),
+  firstValueFrom: jest
+    .fn()
+    .mockResolvedValue({ data: { text: 'hello world.' } }),
+}));
 
 jest.mock('../../../utils/paginateWithFilters', () => ({
   paginateWithFilters: jest.fn(),
 }));
+
+jest.mock('form-data', () => {
+  const mockFormData = jest.fn().mockImplementation(() => ({
+    append: jest.fn(),
+    getHeaders: jest
+      .fn()
+      .mockReturnValue({ 'content-type': 'multipart/form-data' }),
+  }));
+  return {
+    __esModule: true,
+    default: mockFormData,
+  };
+});
 
 describe('BattleService', () => {
   let service: BattleService;
@@ -1274,6 +1299,582 @@ describe('BattleService', () => {
 
       expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalled();
       expect(result.edges.length).toBeGreaterThanOrEqual(0);
+    });
+  });
+
+  describe('validateUpdateInput', () => {
+    it('should throw on invalid YouTube URL', () => {
+      const input = { youtubeVideoUrls: ['https://invalid'] } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        'Invalid YouTube video URL',
+      );
+    });
+
+    it('should throw when promo true has winners', () => {
+      const input = { promo: true, winners: ['emcee_123'] } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        'Promo battles cannot have winners',
+      );
+    });
+
+    it('should throw when promo false missing winners', () => {
+      const input = { promo: false, winners: [] } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        'Winners must be provided when promo is not true',
+      );
+    });
+
+    it('should validate winners count against type', () => {
+      const input = {
+        promo: false,
+        winners: ['emcee_1', 'emcee_2'],
+        type: BattleType.ONE_VS_ONE,
+        emcees: ['emcee_1', 'emcee_2'],
+      } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        '1 on 1 battle must have exactly 1 winner',
+      );
+    });
+
+    it('should throw when winners not included in emcees', () => {
+      const input = {
+        promo: false,
+        winners: ['emcee_3'],
+        type: BattleType.ONE_VS_ONE,
+        emcees: ['emcee_1', 'emcee_2'],
+      } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        'All winners must be included in the emcees array',
+      );
+    });
+
+    it('should throw on invalid emcee id prefix', () => {
+      const input = {
+        emcees: ['invalid_1'],
+      } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        'Emcee IDs must start with',
+      );
+    });
+
+    it('should throw on invalid event id prefix', () => {
+      const input = { event: 'invalid-event' } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        'Event IDs must start with',
+      );
+    });
+
+    it('should pass with benign empty input', () => {
+      expect(() => (service as any)['validateUpdateInput']({})).not.toThrow();
+    });
+  });
+
+  describe('list with league/status filters', () => {
+    it('should translate league to eventIds and return empty when none found', async () => {
+      const mockEventModel = {
+        find: jest.fn().mockReturnValue({
+          select: jest.fn().mockReturnValue({
+            exec: jest.fn().mockResolvedValue([]),
+          }),
+        }),
+      };
+      (service as any).eventModel = mockEventModel;
+
+      const result = await service.list({
+        league: 'league_123',
+        page: 1,
+        limit: 10,
+      });
+      expect(result).toEqual({
+        edges: [],
+        pageInfo: {
+          hasNextPage: false,
+          hasPreviousPage: false,
+          totalPages: 0,
+          totalCount: 0,
+          currentPage: 1,
+        },
+      });
+      expect(mockEventModel.find).toHaveBeenCalled();
+    });
+
+    it('should include status filter in query', async () => {
+      const mockBattles = [MOCK_BATTLE];
+      const mockFind = jest.fn().mockReturnValue({
+        sort: jest.fn().mockReturnValue({
+          skip: jest.fn().mockReturnValue({
+            limit: jest.fn().mockReturnValue({
+              collation: jest.fn().mockReturnValue({
+                exec: jest.fn().mockResolvedValue(mockBattles),
+              }),
+            }),
+          }),
+        }),
+      });
+      (MOCK_BATTLE_MODEL as any).find = mockFind;
+      (MOCK_BATTLE_MODEL as any).countDocuments = jest
+        .fn()
+        .mockResolvedValue(1);
+
+      const result = await service.list({
+        status: VerseStatus.PUBLISHED,
+        page: 1,
+        limit: 10,
+      });
+      expect(result.edges).toHaveLength(1);
+      expect((MOCK_BATTLE_MODEL as any).countDocuments).toHaveBeenCalled();
+    });
+  });
+
+  describe('update edge cases', () => {
+    it('should not upload when youtube url did not change', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      // existing battle with same URL
+      const existing = { ...MOCK_BATTLE } as any;
+      const mockExec = jest.fn().mockResolvedValue(existing);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      MOCK_BATTLE_MODEL.findOneAndUpdate.mockResolvedValue(existing);
+
+      // Mock event service to return a valid event with league
+      mockEventService.getById.mockResolvedValue({
+        _id: MOCK_IDS.EVENT_ID,
+        name: 'Test Event',
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+
+      const input = {
+        ...MOCK_UPDATE_BATTLE_INPUT,
+        youtubeVideoUrls: existing.youtubeVideoUrls,
+      };
+      const result = await service.update(
+        input,
+        MOCK_IDS.BATTLE_ID,
+        MOCK_IDS.USER_ID,
+      );
+
+      expect(result).toEqual(existing);
+      expect(MOCK_S3_SERVICE.deleteFile).not.toHaveBeenCalled();
+      expect(MOCK_S3_SERVICE.uploadFileFromUrl).not.toHaveBeenCalled();
+    });
+
+    it('should wrap upload failure as ResourceUpdateError', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const existing = { ...MOCK_BATTLE } as any;
+      const mockExec = jest.fn().mockResolvedValue(existing);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      (MOCK_S3_SERVICE.deleteFile as any).mockResolvedValue(true);
+      (MOCK_S3_SERVICE.uploadFileFromUrl as any).mockRejectedValue(
+        new Error('S3 failed'),
+      );
+
+      await expect(
+        service.update(
+          {
+            ...MOCK_UPDATE_BATTLE_INPUT,
+            youtubeVideoUrls: ['https://www.youtube.com/watch?v=xyz987'],
+          },
+          MOCK_IDS.BATTLE_ID,
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow(ResourceUpdateError);
+    });
+
+    it('should turn duplicate key into ResourceUpdateError with friendly message', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const existing = { ...MOCK_BATTLE } as any;
+      const mockExec = jest.fn().mockResolvedValue(existing);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      (MOCK_BATTLE_MODEL as any).findOneAndUpdate.mockRejectedValue(
+        new Error('E11000 duplicate key error collection'),
+      );
+
+      await expect(
+        service.update(
+          MOCK_UPDATE_BATTLE_INPUT,
+          MOCK_IDS.BATTLE_ID,
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow(ResourceUpdateError);
+    });
+
+    it('should not recreate battle records if winners/emcees unchanged', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const existing = { ...MOCK_BATTLE } as any;
+      const mockExec = jest.fn().mockResolvedValue(existing);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      MOCK_BATTLE_MODEL.findOneAndUpdate.mockResolvedValue(existing);
+
+      await service.update(
+        { name: 'No winners change' } as any,
+        MOCK_IDS.BATTLE_ID,
+        MOCK_IDS.USER_ID,
+      );
+
+      expect(mockBattleRecordService.deleteByBattleId).not.toHaveBeenCalled();
+      expect(mockBattleRecordService.createMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateStatus unchanged', () => {
+    it('should return false when status not changed', async () => {
+      (MOCK_BATTLE_MODEL as any).findById.mockResolvedValue({
+        ...MOCK_BATTLE,
+        status: VerseStatus.IN_PROGRESS,
+      });
+
+      const result = await service.updateStatus(
+        MOCK_IDS.BATTLE_ID,
+        VerseStatus.IN_PROGRESS,
+        MOCK_IDS.USER_ID,
+      );
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('updateVerse unchanged', () => {
+    it('should return false when verse is unchanged', async () => {
+      (MOCK_BATTLE_MODEL as any).findById.mockResolvedValue({
+        ...MOCK_BATTLE,
+        verse: 'same verse',
+      });
+
+      const result = await service.updateVerse(
+        MOCK_IDS.BATTLE_ID,
+        'same verse',
+        MOCK_IDS.USER_ID,
+      );
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('updateJudges', () => {
+    it('should update judges successfully and create judge by alias when missing judgeId', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const mockExec = jest.fn().mockResolvedValue({
+        emcees: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
+        promo: false,
+      });
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      (MOCK_BATTLE_MODEL as any).findById.mockReturnValue({
+        select: mockSelect,
+      });
+
+      (mockJudgeService.create as any).mockResolvedValue({
+        _id: MOCK_IDS.EMCEE_ID,
+      });
+      (MOCK_BATTLE_MODEL as any).findByIdAndUpdate.mockResolvedValue(true);
+
+      const result = await service.updateJudges(
+        {
+          battleId: MOCK_IDS.BATTLE_ID,
+          judging: [
+            {
+              alias: 'Judge Alias',
+              judgeId: undefined as unknown as string,
+              content: 'notes',
+              votedFor: [MOCK_IDS.EMCEE_ID],
+            },
+          ],
+        } as any,
+        MOCK_IDS.USER_ID,
+      );
+
+      expect(result).toBe(true);
+      expect(mockJudgeService.create).toHaveBeenCalled();
+      expect(MOCK_BATTLE_MODEL.findByIdAndUpdate).toHaveBeenCalled();
+      expect(mockSession.commitTransaction).toHaveBeenCalled();
+    });
+
+    it('should throw when votedFor contains invalid emcee id', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const mockExec = jest.fn().mockResolvedValue({
+        emcees: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
+        promo: false,
+      });
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      (MOCK_BATTLE_MODEL as any).findById.mockReturnValue({
+        select: mockSelect,
+      });
+
+      await expect(
+        service.updateJudges(
+          {
+            battleId: MOCK_IDS.BATTLE_ID,
+            judging: [
+              {
+                judgeId: MOCK_IDS.EMCEE_ID as unknown as string,
+                content: 'x',
+                votedFor: ['invalid'] as unknown as string[],
+              },
+            ],
+          } as any,
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow(ValidationError);
+
+      expect(mockSession.abortTransaction).toHaveBeenCalled();
+    });
+
+    it('should throw when judgeId prefix is invalid', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const mockExec = jest.fn().mockResolvedValue({
+        emcees: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
+        promo: false,
+      });
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      (MOCK_BATTLE_MODEL as any).findById.mockReturnValue({
+        select: mockSelect,
+      });
+
+      await expect(
+        service.updateJudges(
+          {
+            battleId: MOCK_IDS.BATTLE_ID,
+            judging: [
+              {
+                judgeId: 'invalid_123',
+                content: 'x',
+                votedFor: [MOCK_IDS.EMCEE_ID],
+              },
+            ],
+          } as any,
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow(ValidationError);
+    });
+
+    it('should throw when battle is promo', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const mockExec = jest.fn().mockResolvedValue({ emcees: [], promo: true });
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      (MOCK_BATTLE_MODEL as any).findById.mockReturnValue({
+        select: mockSelect,
+      });
+
+      await expect(
+        service.updateJudges(
+          { battleId: MOCK_IDS.BATTLE_ID, judging: [] } as any,
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow(ValidationError);
+      expect(mockSession.abortTransaction).toHaveBeenCalled();
+    });
+
+    it('should throw ResourceNotFoundError when battle not found', async () => {
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const mockExec = jest.fn().mockResolvedValue(null);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      (MOCK_BATTLE_MODEL as any).findById.mockReturnValue({
+        select: mockSelect,
+      });
+
+      await expect(
+        service.updateJudges(
+          { battleId: MOCK_IDS.BATTLE_ID, judging: [] } as any,
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow(ResourceNotFoundError);
+      expect(mockSession.abortTransaction).toHaveBeenCalled();
+    });
+  });
+
+  describe('generateVerse', () => {
+    it('should throw ForbiddenError when not super admin', async () => {
+      (mockRoleService.isSuperAdmin as any).mockResolvedValue(false);
+      await expect(
+        service.generateVerse(
+          MOCK_IDS.BATTLE_ID,
+          'user@email.com',
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow('You do not have permission to generate a verse');
+    });
+
+    it('should throw ResourceNotFoundError when battle not found', async () => {
+      (mockRoleService.isSuperAdmin as any).mockResolvedValue(true);
+      const mockExec = jest.fn().mockResolvedValue(null);
+      const mockSession = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession });
+      (MOCK_BATTLE_MODEL as any).findById = jest
+        .fn()
+        .mockReturnValue({ select: mockSelect });
+      await expect(
+        service.generateVerse(
+          MOCK_IDS.BATTLE_ID,
+          'sa@email.com',
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow(ResourceNotFoundError);
+    });
+
+    it('should throw ValidationError when battle status is not EMPTY', async () => {
+      (mockRoleService.isSuperAdmin as any).mockResolvedValue(true);
+      const mockExec = jest.fn().mockResolvedValue({
+        status: VerseStatus.IN_PROGRESS,
+        youtubeVideoUrls: [],
+      });
+      const mockSession = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession });
+      (MOCK_BATTLE_MODEL as any).findById = jest
+        .fn()
+        .mockReturnValue({ select: mockSelect });
+      await expect(
+        service.generateVerse(
+          MOCK_IDS.BATTLE_ID,
+          'sa@email.com',
+          MOCK_IDS.USER_ID,
+        ),
+      ).rejects.toThrow('Battle is not empty');
+    });
+
+    it('should process videos, cleanup temp files, and update verse', async () => {
+      (mockRoleService.isSuperAdmin as any).mockResolvedValue(true);
+      const mockExec = jest.fn().mockResolvedValue({
+        status: VerseStatus.EMPTY,
+        youtubeVideoUrls: ['https://www.youtube.com/watch?v=abc'],
+      });
+      const mockSession = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession });
+      (MOCK_BATTLE_MODEL as any).findById = jest
+        .fn()
+        .mockReturnValue({ select: mockSelect });
+
+      // Mock youtubeToMp3Download
+      jest
+        .spyOn(youtubeToMp3, 'youtubeToMp3Download')
+        .mockResolvedValue('/mock/audio.mp3');
+
+      // Mock fs interactions for cleanup
+      jest.spyOn(fs, 'createReadStream').mockReturnValue({} as any);
+      jest.spyOn(fs, 'existsSync').mockReturnValue(true as any);
+      const unlinkSpy = jest
+        .spyOn(fs, 'unlinkSync')
+        .mockImplementation(() => undefined);
+
+      // Stub updateVerse to avoid relying on rxjs implementation details
+      const updateVerseSpy = jest
+        .spyOn(service as any, 'updateVerse')
+        .mockResolvedValue(true);
+
+      const result = await service.generateVerse(
+        MOCK_IDS.BATTLE_ID,
+        'sa@email.com',
+        MOCK_IDS.USER_ID,
+      );
+
+      expect(result).toBe(true);
+      expect(updateVerseSpy).toHaveBeenCalled();
+      expect(unlinkSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('delete error wrapping', () => {
+    it('should wrap unexpected errors during delete into ValidationError', async () => {
+      (mockRoleService.isSuperAdmin as any).mockResolvedValue(true);
+
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const mockExec = jest.fn().mockResolvedValue({ image: 'img' });
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      (MOCK_BATTLE_MODEL as any).findById.mockReturnValue({
+        select: mockSelect,
+      });
+
+      (MOCK_BATTLE_MODEL as any).deleteOne = jest.fn().mockReturnValue({
+        session: jest.fn().mockRejectedValue(new Error('db down')),
+      });
+
+      await expect(
+        service.delete(MOCK_IDS.BATTLE_ID, 'sa@email.com'),
+      ).rejects.toThrow('Failed to delete battle: db down');
+      expect(mockSession.abortTransaction).toHaveBeenCalled();
     });
   });
 });
