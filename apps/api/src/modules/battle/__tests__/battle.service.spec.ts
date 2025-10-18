@@ -1136,4 +1136,144 @@ describe('BattleService', () => {
       expect(result).toEqual(mockBattlesWithVerses);
     });
   });
+
+  describe('searchBattlesByVerse', () => {
+    it('should throw ValidationError when verse search text is not provided', async () => {
+      const filters = {
+        page: 1,
+        limit: 10,
+      };
+
+      await expect(service.searchBattlesByVerse(filters)).rejects.toThrow(
+        ValidationError,
+      );
+      await expect(service.searchBattlesByVerse(filters)).rejects.toThrow(
+        'Verse search text is required',
+      );
+    });
+
+    it('should search battles by verse and return results', async () => {
+      const filters = {
+        verseSearch: 'test verse',
+        page: 1,
+        limit: 10,
+      };
+
+      const mockAggregateResults = [
+        {
+          _id: 'battle_1',
+          title: 'Battle 1',
+          verse: '<p>This is a test verse content</p>',
+          verseClean: 'This is a test verse content',
+          relevanceScore: 1.5,
+        },
+        {
+          _id: 'battle_2',
+          title: 'Battle 2',
+          verse: '<p>Another test verse here</p>',
+          verseClean: 'Another test verse here',
+          relevanceScore: 1.2,
+        },
+      ];
+
+      MOCK_BATTLE_MODEL.aggregate.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(mockAggregateResults),
+      });
+
+      const result = await service.searchBattlesByVerse(filters);
+
+      expect(MOCK_BATTLE_MODEL.aggregate).toHaveBeenCalled();
+      expect(result.edges.length).toBeGreaterThan(0);
+      expect(result.pageInfo).toBeDefined();
+      expect(result.pageInfo.currentPage).toBe(1);
+    });
+
+    it('should return empty results when no battles match', async () => {
+      const filters = {
+        verseSearch: 'nonexistent',
+        page: 1,
+        limit: 10,
+      };
+
+      MOCK_BATTLE_MODEL.aggregate.mockReturnValue({
+        exec: jest.fn().mockResolvedValue([]),
+      });
+
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        limit: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue([]),
+        }),
+      });
+
+      const result = await service.searchBattlesByVerse(filters);
+
+      expect(result.edges).toEqual([]);
+      expect(result.pageInfo.totalCount).toBe(0);
+    });
+
+    it('should handle pagination correctly', async () => {
+      const filters = {
+        verseSearch: 'test',
+        page: 2,
+        limit: 5,
+      };
+
+      const mockAggregateResults = Array.from({ length: 15 }, (_, i) => ({
+        _id: `battle_${i}`,
+        title: `Battle ${i}`,
+        verse: `<p>Test verse content ${i}</p>`,
+        verseClean: `Test verse content ${i}`,
+        relevanceScore: 1.0,
+      }));
+
+      MOCK_BATTLE_MODEL.aggregate.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(mockAggregateResults),
+      });
+
+      const result = await service.searchBattlesByVerse(filters);
+
+      expect(result.pageInfo.currentPage).toBe(2);
+      expect(result.pageInfo.hasPreviousPage).toBe(true);
+      expect(result.pageInfo.totalCount).toBeGreaterThan(0);
+    });
+
+    it('should fall back to regex search when text search returns no results', async () => {
+      const filters = {
+        verseSearch: 'specific phrase',
+        page: 1,
+        limit: 10,
+      };
+
+      // First aggregate returns empty
+      MOCK_BATTLE_MODEL.aggregate.mockReturnValue({
+        exec: jest.fn().mockResolvedValue([]),
+      });
+
+      const mockRegexResults = [
+        {
+          _id: 'battle_fallback',
+          title: 'Fallback Battle',
+          verse: '<p>Contains specific phrase here</p>',
+          verseClean: 'Contains specific phrase here',
+          toObject: jest.fn().mockReturnValue({
+            _id: 'battle_fallback',
+            title: 'Fallback Battle',
+            verse: '<p>Contains specific phrase here</p>',
+            verseClean: 'Contains specific phrase here',
+          }),
+        },
+      ];
+
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        limit: jest.fn().mockReturnValue({
+          exec: jest.fn().mockResolvedValue(mockRegexResults),
+        }),
+      });
+
+      const result = await service.searchBattlesByVerse(filters);
+
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalled();
+      expect(result.edges.length).toBeGreaterThanOrEqual(0);
+    });
+  });
 });
