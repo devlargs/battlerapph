@@ -9,6 +9,7 @@ import {
   useUpdateFeedbackStatusMutation,
 } from '@/graphql/generated/types';
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
+import { getTextDifferences } from '@/utils/getTextDifferences';
 import { queryClient } from '@/utils/queryClient';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
@@ -80,40 +81,7 @@ export function FeedbackModal() {
   const previousVersion = battleData?.battle?.verse || '';
   const suggestedVersion = selectedFeedback?.content || '';
 
-  const getDifferences = (text1: string, text2: string) => {
-    if (!text1 || !text2) return { text1, text2 };
-
-    const words1 = text1.split(' ');
-    const words2 = text2.split(' ');
-    const maxLength = Math.max(words1.length, words2.length);
-
-    const highlighted1 = [];
-    const highlighted2 = [];
-
-    for (let i = 0; i < maxLength; i++) {
-      const word1 = words1[i] || '';
-      const word2 = words2[i] || '';
-
-      if (word1 !== word2) {
-        highlighted1.push(
-          `<mark style="background-color: #ff6b6b; color: white; padding: 2px 4px; border-radius: 3px;">${word1}</mark>`
-        );
-        highlighted2.push(
-          `<mark style="background-color: #51cf66; color: white; padding: 2px 4px; border-radius: 3px;">${word2}</mark>`
-        );
-      } else {
-        highlighted1.push(word1);
-        highlighted2.push(word2);
-      }
-    }
-
-    return {
-      text1: highlighted1.join(' '),
-      text2: highlighted2.join(' '),
-    };
-  };
-
-  const { text1: highlightedPrevious, text2: highlightedSuggested } = getDifferences(
+  const { originalText: highlightedPrevious, newText: highlightedSuggested } = getTextDifferences(
     previousVersion,
     suggestedVersion
   );
