@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { unslugify } from 'largs-utils';
+import { generateSlug, unslugify } from 'largs-utils';
 import { Box, Button, Grid, Group, Loader, Modal, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import {
@@ -11,6 +11,7 @@ import {
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
 import { getTextDifferences } from '@/utils/getTextDifferences';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
@@ -55,11 +56,18 @@ export function FeedbackModal() {
       confirmProps: { color: 'green' },
       onConfirm: async () => {
         try {
-          await updateBattleVerseMutation({
-            id: selectedFeedback.pageId,
-            verse: selectedFeedback.content,
-            updatedBy: selectedFeedback.createdBy._id,
-          });
+          if (selectedFeedback?.page?.toLowerCase() === 'battle') {
+            await updateBattleVerseMutation({
+              id: selectedFeedback.pageId,
+              verse: selectedFeedback.content,
+              updatedBy: selectedFeedback.createdBy._id,
+            });
+
+            await queryClient.invalidateQueries({ queryKey: ['getBattleById'] });
+            if (battleData?.battle?.name) {
+              await revalidateWebsite([`/battles/${generateSlug(battleData?.battle?.name)}`]);
+            }
+          }
 
           await updateFeedbackStatusMutation({
             id: selectedFeedback._id,
@@ -67,7 +75,6 @@ export function FeedbackModal() {
           });
 
           await queryClient.invalidateQueries({ queryKey: ['getFeedbacks'] });
-          await queryClient.invalidateQueries({ queryKey: ['getBattleById'] });
 
           showSuccessToast('Feedback approved and changes applied successfully');
           reset();

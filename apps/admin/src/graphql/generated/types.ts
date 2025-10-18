@@ -1955,7 +1955,7 @@ export type GetBattleByIdQueryVariables = Exact<{
 }>;
 
 
-export type GetBattleByIdQuery = { __typename?: 'Query', battle: { __typename?: 'Battle', verse?: string | null, _id: string } };
+export type GetBattleByIdQuery = { __typename?: 'Query', battle: { __typename?: 'Battle', verse?: string | null, _id: string, name: string } };
 
 export type GetFoundersQueryVariables = Exact<{
   filters?: InputMaybe<FounderFilterInput>;
@@ -3310,6 +3310,7 @@ export const GetBattleByIdDocument = `
   battle(_id: $id) {
     verse
     _id
+    name
   }
 }
     `;
