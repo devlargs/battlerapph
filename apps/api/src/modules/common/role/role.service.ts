@@ -6,7 +6,7 @@ import { User, UserDocument } from '../../user/user.model';
 
 @Injectable()
 export class RoleService {
-  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {}
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) { }
 
   async getUserRoleByEmail(email: string): Promise<UserRole | null> {
     const user = await this.userModel
@@ -37,7 +37,12 @@ export class RoleService {
     const userRole = await this.getUserRoleByEmail(email);
     if (!userRole) return false;
 
-    return requiredRoles.some((role) => this.hasRole(email, role));
+    for (const role of requiredRoles) {
+      const hasRole = await this.hasRole(email, role);
+      if (hasRole) return true;
+    }
+
+    return false;
   }
 
   async isSuperAdmin(email: string): Promise<boolean> {
