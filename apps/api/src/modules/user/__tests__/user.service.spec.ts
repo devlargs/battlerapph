@@ -637,4 +637,500 @@ describe('UserService', () => {
       expect(result).toBeDefined();
     });
   });
+
+  describe('createFromAuthProvider', () => {
+    it('should create a new user from auth provider', async () => {
+      const input = {
+        emailAddress: 'google@example.com',
+        firstName: 'Google',
+        lastName: 'User',
+        image: 'https://example.com/image.jpg',
+        signedInVia: 'GOOGLE' as any,
+        ipAddress: '192.168.1.1',
+      };
+
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null);
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+      const mockSave = jest.fn().mockResolvedValue({
+        ...MOCK_USER,
+        _id: 'newuser123',
+      });
+      MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
+      const mockUserWithToObject = {
+        ...MOCK_USER,
+        toObject: jest.fn().mockReturnValue(MOCK_USER),
+      };
+      const mockExec = jest.fn().mockResolvedValue(mockUserWithToObject);
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: mockExec }),
+      }));
+
+      const result = await service.createFromAuthProvider(input);
+
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({
+        emailAddress: input.emailAddress,
+      });
+      expect(mockSave).toHaveBeenCalled();
+      expect(result).toBeDefined();
+    });
+
+    it('should return existing user if email already exists', async () => {
+      const input = {
+        emailAddress: 'existing@example.com',
+        signedInVia: 'GOOGLE' as any,
+      };
+
+      MOCK_USER_MODEL.findOne.mockResolvedValue(MOCK_USER);
+
+      const result = await service.createFromAuthProvider(input);
+
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({
+        emailAddress: input.emailAddress,
+      });
+      expect(result).toEqual(MOCK_USER);
+    });
+
+    it('should handle image processing failure gracefully', async () => {
+      const input = {
+        emailAddress: 'google@example.com',
+        firstName: 'Google',
+        lastName: 'User',
+        image: 'https://invalid-image-url.com/image.jpg',
+        signedInVia: 'GOOGLE' as any,
+      };
+
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null);
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+      const mockSave = jest.fn().mockResolvedValue({
+        ...MOCK_USER,
+        _id: 'newuser123',
+      });
+      MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
+      const mockUserWithToObject = {
+        ...MOCK_USER,
+        toObject: jest.fn().mockReturnValue(MOCK_USER),
+      };
+      const mockExec = jest.fn().mockResolvedValue(mockUserWithToObject);
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: mockExec }),
+      }));
+
+      const consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation();
+
+      const result = await service.createFromAuthProvider(input);
+
+      expect(result).toBeDefined();
+      consoleErrorSpy.mockRestore();
+    });
+  });
+
+  describe('createSelfRegisteredUser', () => {
+    it('should create a self-registered user successfully', async () => {
+      const input = {
+        emailAddress: 'self@example.com',
+        firstName: 'Self',
+        lastName: 'Registered',
+        password: 'hashedPassword',
+        username: 'selfuser',
+        ipAddress: '192.168.1.1',
+      };
+
+      const mockSave = jest.fn().mockResolvedValue({
+        ...MOCK_USER,
+        _id: 'selfuser123',
+      });
+      MOCK_USER_MODEL.mockReturnValue({ save: mockSave });
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
+      const mockUserWithToObject = {
+        ...MOCK_USER,
+        toObject: jest.fn().mockReturnValue(MOCK_USER),
+      };
+      const mockExec = jest.fn().mockResolvedValue(mockUserWithToObject);
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: mockExec }),
+      }));
+
+      const result = await service.createSelfRegisteredUser(input);
+
+      expect(MOCK_USER_MODEL).toHaveBeenCalledWith(
+        expect.objectContaining({
+          emailAddress: input.emailAddress,
+          firstName: input.firstName,
+          lastName: input.lastName,
+          username: input.username,
+          password: input.password,
+          signedInVia: 'GOOGLE',
+          emailVerified: false,
+        }),
+      );
+      expect(mockSave).toHaveBeenCalled();
+      expect(MOCK_USER_MODEL.updateOne).toHaveBeenCalledWith(
+        { _id: 'selfuser123' },
+        {
+          $set: {
+            signedInVia: 'DEFAULT',
+            createdBy: 'selfuser123',
+          },
+        },
+      );
+      expect(result).toBeDefined();
+    });
+  });
+
+  describe('getByUsername', () => {
+    it('should return user by username', async () => {
+      const username = 'johndoe';
+      const mockExec = jest.fn().mockResolvedValue(MOCK_USER);
+      MOCK_USER_MODEL.findOne.mockReturnValue({ exec: mockExec });
+
+      const result = await service.getByUsername(username);
+
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({ username });
+      expect(mockExec).toHaveBeenCalled();
+      expect(result).toEqual(MOCK_USER);
+    });
+  });
+
+  describe('updateUserInformation', () => {
+    it('should update user information successfully', async () => {
+      const userId = 'user_123';
+      const input = {
+        firstName: 'Updated',
+        lastName: 'Name',
+        emailAddress: 'updated@example.com',
+        username: 'updatedusername',
+      };
+
+      const currentUser = {
+        ...MOCK_USER,
+        emailAddress: 'old@example.com',
+        username: 'oldusername',
+        image: '',
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          emailAddress: 'old@example.com',
+          username: 'oldusername',
+          image: '',
+        }),
+      };
+
+      const mockExec = jest.fn().mockResolvedValue(currentUser);
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: mockExec }),
+      }));
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null);
+
+      const updatedUserDoc = {
+        ...MOCK_USER,
+        ...input,
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          ...input,
+        }),
+      };
+      MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue(updatedUserDoc);
+
+      const result = await service.updateUserInformation(userId, input);
+
+      expect(MOCK_USER_MODEL.findById).toHaveBeenCalledWith(userId);
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({
+        emailAddress: input.emailAddress,
+        _id: { $ne: userId },
+      });
+      expect(MOCK_USER_MODEL.findOne).toHaveBeenCalledWith({
+        username: input.username,
+        _id: { $ne: userId },
+      });
+      expect(MOCK_USER_MODEL.findOneAndUpdate).toHaveBeenCalledWith(
+        { _id: userId },
+        expect.objectContaining({
+          firstName: input.firstName,
+          lastName: input.lastName,
+          emailAddress: input.emailAddress,
+          username: input.username,
+        }),
+        { new: true },
+      );
+      expect(result).toBeDefined();
+    });
+
+    it('should throw ResourceNotFoundError when user not found', async () => {
+      const userId = 'nonexistent';
+      const input = {
+        firstName: 'Test',
+        lastName: 'User',
+        emailAddress: 'test@example.com',
+        username: 'testuser',
+      };
+
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => null }),
+      }));
+
+      await expect(
+        service.updateUserInformation(userId, input),
+      ).rejects.toThrow(new ResourceNotFoundError('User not found'));
+    });
+
+    it('should throw ValidationError when email already exists', async () => {
+      const userId = 'user_123';
+      const input = {
+        firstName: 'Test',
+        lastName: 'User',
+        emailAddress: 'existing@example.com',
+        username: 'testuser',
+      };
+
+      const currentUser = {
+        ...MOCK_USER,
+        emailAddress: 'old@example.com',
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          emailAddress: 'old@example.com',
+        }),
+      };
+
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => currentUser }),
+      }));
+      MOCK_USER_MODEL.findOne.mockResolvedValue(MOCK_USER);
+
+      await expect(
+        service.updateUserInformation(userId, input),
+      ).rejects.toThrow(new ValidationError('Email address already exists'));
+    });
+
+    it('should throw ValidationError when username already exists', async () => {
+      const userId = 'user_123';
+      const input = {
+        firstName: 'Test',
+        lastName: 'User',
+        emailAddress: 'new@example.com',
+        username: 'existingusername',
+      };
+
+      const currentUser = {
+        ...MOCK_USER,
+        emailAddress: 'old@example.com',
+        username: 'oldusername',
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          emailAddress: 'old@example.com',
+          username: 'oldusername',
+        }),
+      };
+
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => currentUser }),
+      }));
+      MOCK_USER_MODEL.findOne
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce(MOCK_USER);
+
+      await expect(
+        service.updateUserInformation(userId, input),
+      ).rejects.toThrow(new ValidationError('Username already exists'));
+    });
+
+    it('should handle image upload and delete old image', async () => {
+      const userId = 'user_123';
+      const mockImage = {
+        buffer: Buffer.from('test'),
+        originalname: 'test.jpg',
+      } as Express.Multer.File;
+      const input = {
+        firstName: 'Test',
+        lastName: 'User',
+        emailAddress: 'test@example.com',
+        username: 'testuser',
+        image: mockImage,
+      };
+
+      const currentUser = {
+        ...MOCK_USER,
+        image: 'https://cdn.example.com/old-image.jpg',
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          image: 'https://cdn.example.com/old-image.jpg',
+        }),
+      };
+
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => currentUser }),
+      }));
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null);
+
+      const mockUploadResult = {
+        image: 'new-image.jpg',
+        imageBlurHash: 'newblur',
+      };
+      mockS3Service.uploadFile.mockResolvedValue(mockUploadResult);
+      mockS3Service.deleteFile.mockResolvedValue(undefined);
+
+      const updatedUserDoc = {
+        ...MOCK_USER,
+        ...input,
+        image: mockUploadResult.image,
+        toObject: jest.fn().mockReturnValue({
+          ...MOCK_USER,
+          ...input,
+          image: mockUploadResult.image,
+        }),
+      };
+      MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue(updatedUserDoc);
+
+      const result = await service.updateUserInformation(userId, input);
+
+      expect(mockS3Service.deleteFile).toHaveBeenCalledWith(
+        'user',
+        'old-image.jpg',
+      );
+      expect(mockS3Service.uploadFile).toHaveBeenCalledWith(
+        mockImage,
+        'user',
+        'profile-image',
+      );
+      expect(result).toBeDefined();
+    });
+
+    it('should throw FileOperationError when image upload fails', async () => {
+      const userId = 'user_123';
+      const mockImage = {
+        buffer: Buffer.from('test'),
+        originalname: 'test.jpg',
+      } as Express.Multer.File;
+      const input = {
+        firstName: 'Test',
+        lastName: 'User',
+        emailAddress: 'test@example.com',
+        username: 'testuser',
+        image: mockImage,
+      };
+
+      const currentUser = {
+        ...MOCK_USER,
+        toObject: jest.fn().mockReturnValue(MOCK_USER),
+      };
+
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => currentUser }),
+      }));
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null);
+
+      mockS3Service.uploadFile.mockRejectedValue(
+        new Error('Upload failed'),
+      );
+
+      await expect(
+        service.updateUserInformation(userId, input),
+      ).rejects.toThrow(new FileOperationError('Failed to upload image: Upload failed'));
+    });
+
+    it('should throw ResourceNotFoundError when update returns null', async () => {
+      const userId = 'user_123';
+      const input = {
+        firstName: 'Test',
+        lastName: 'User',
+        emailAddress: 'test@example.com',
+        username: 'testuser',
+      };
+
+      const currentUser = {
+        ...MOCK_USER,
+        toObject: jest.fn().mockReturnValue(MOCK_USER),
+      };
+
+      MOCK_USER_MODEL.findById.mockImplementation(() => ({
+        select: () => ({ exec: async () => currentUser }),
+      }));
+      MOCK_USER_MODEL.findOne.mockResolvedValue(null);
+      MOCK_USER_MODEL.findOneAndUpdate.mockResolvedValue(null);
+
+      await expect(
+        service.updateUserInformation(userId, input),
+      ).rejects.toThrow(new ResourceNotFoundError('User not found'));
+    });
+  });
+
+  describe('changePassword', () => {
+    it('should change password successfully', async () => {
+      const userId = 'user_123';
+      const currentPassword = 'oldPassword';
+      const newPassword = 'newPassword';
+
+      const mockUser = {
+        _id: userId,
+        password: 'hashedOldPassword',
+      };
+
+      const mockSelect = jest.fn().mockResolvedValue(mockUser);
+      MOCK_USER_MODEL.findById.mockReturnValue({ select: mockSelect });
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('10');
+      MOCK_USER_MODEL.updateOne.mockResolvedValue({
+        acknowledged: true,
+        modifiedCount: 1,
+      });
+
+      const result = await service.changePassword(
+        userId,
+        currentPassword,
+        newPassword,
+      );
+
+      expect(MOCK_USER_MODEL.findById).toHaveBeenCalledWith(userId);
+      expect(mockSelect).toHaveBeenCalledWith('password');
+      expect(MOCK_USER_MODEL.updateOne).toHaveBeenCalledWith(
+        { _id: userId },
+        { $set: { password: 'hashedPassword' } },
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should throw ResourceNotFoundError when user not found', async () => {
+      const userId = 'nonexistent';
+      const currentPassword = 'oldPassword';
+      const newPassword = 'newPassword';
+
+      const mockSelect = jest.fn().mockResolvedValue(null);
+      MOCK_USER_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      await expect(
+        service.changePassword(userId, currentPassword, newPassword),
+      ).rejects.toThrow(new ResourceNotFoundError('User not found'));
+    });
+
+    it('should throw ValidationError when current password is incorrect', async () => {
+      const userId = 'user_123';
+      const currentPassword = 'wrongPassword';
+      const newPassword = 'newPassword';
+
+      const mockUser = {
+        _id: userId,
+        password: 'hashedOldPassword',
+      };
+
+      const mockSelect = jest.fn().mockResolvedValue(mockUser);
+      MOCK_USER_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      const bcrypt = require('bcrypt');
+      bcrypt.compare.mockResolvedValueOnce(false);
+
+      await expect(
+        service.changePassword(userId, currentPassword, newPassword),
+      ).rejects.toThrow(new ValidationError('Current password is incorrect'));
+    });
+  });
 });
