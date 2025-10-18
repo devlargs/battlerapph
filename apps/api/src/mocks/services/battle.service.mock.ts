@@ -13,4 +13,5 @@ export const MOCK_BATTLE_SERVICE = {
   getBattlesByEvent: jest.fn(),
   getBattleBySlug: jest.fn(),
   getRecentBattlesWithVerses: jest.fn(),
+  searchBattlesByVerse: jest.fn(),
 };
