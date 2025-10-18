@@ -49,6 +49,9 @@ export function UpdateSiteSettingModal() {
             case SiteSettingsType.TermsAndConditions:
               await revalidateWebsite(['/terms-and-conditions']);
               break;
+            case SiteSettingsType.CopyrightDisclaimer:
+              await revalidateWebsite(['/']);
+              break;
             default:
               break;
           }
