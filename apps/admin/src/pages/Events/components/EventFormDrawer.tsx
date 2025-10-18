@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
+import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Input, Text, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { modals } from '@mantine/modals';
@@ -19,6 +20,7 @@ import styles from '@/styles/DatePicker.module.css';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
@@ -89,6 +91,14 @@ export function EventFormDrawer() {
       return;
     }
 
+    const nameHasNotChanged = !('name' in changedFields);
+    const revalidatePaths = ['/', '/events'];
+
+    if (nameHasNotChanged && initialValues.name) {
+      const slug = generateSlug(initialValues.name);
+      revalidatePaths.push(`/events/${slug}`);
+    }
+
     await updateEventAsync(
       {
         input: changedFields,
@@ -99,6 +109,7 @@ export function EventFormDrawer() {
           invalidateEventsQuery();
           showSuccessToast('Event updated successfully');
           onDrawerClose();
+          await revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleGraphQLError(error),
       }

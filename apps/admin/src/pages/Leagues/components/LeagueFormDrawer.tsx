@@ -1,5 +1,5 @@
 import { useForm } from '@tanstack/react-form';
-import { isValidHttpUrl } from 'largs-utils';
+import { generateSlug, isValidHttpUrl } from 'largs-utils';
 import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
 import { FounderMultiSelect } from '@/components/@lib/select/FounderMultiSelect';
 import ImageSource from '@/components/ImageSource';
@@ -13,6 +13,7 @@ import {
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useLeague } from '../store/useLeague';
@@ -57,10 +58,11 @@ export function LeagueFormDrawer() {
     await createLeagueAsync(
       { input },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           invalidateEmceeQuery();
           showSuccessToast('League created successfully');
           onDrawerClose();
+          await revalidateWebsite(['/', '/leagues']);
         },
         onError: (error) => handleGraphQLError(error),
       }
@@ -75,6 +77,14 @@ export function LeagueFormDrawer() {
       return;
     }
 
+    const nameHasNotChanged = !('name' in changedFields);
+    const revalidatePaths = ['/', '/leagues'];
+
+    if (nameHasNotChanged && values.name) {
+      const slug = generateSlug(values.name);
+      revalidatePaths.push(`/leagues/${slug}`);
+    }
+
     await updateLeagueAsync(
       {
         input: changedFields,
@@ -85,6 +95,7 @@ export function LeagueFormDrawer() {
           invalidateEmceeQuery();
           showSuccessToast('League updated successfully');
           onDrawerClose();
+          await revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleGraphQLError(error),
       }
