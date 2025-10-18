@@ -1,9 +1,12 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { GraphQLModule } from '@nestjs/graphql';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { join } from 'path';
+import { CustomThrottlerGuard } from './modules/common/throttler';
 
 // HTTP Modules
 import { HttpAuthModule } from './http/auth/auth.module';
@@ -40,6 +43,12 @@ import { UserModule } from './modules/user/user.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000, // Time to live: 60 seconds
+        limit: 10, // Max 10 requests per ttl window
+      },
+    ]),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       introspection: JSON.parse(process.env.INTROSPECTION),
       driver: ApolloDriver,
@@ -79,6 +88,11 @@ import { UserModule } from './modules/user/user.module';
     HttpUserModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: CustomThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}
