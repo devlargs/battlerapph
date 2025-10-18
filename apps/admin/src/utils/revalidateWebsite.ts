@@ -9,10 +9,13 @@ export const revalidateWebsite = async (paths: string[]): Promise<void> => {
 
         if (!apiUrl || !secret) return;
 
-        const pathsParam = validPaths.map(path => `paths=${encodeURIComponent(path)}`).join('&');
-        const url = `${apiUrl}?secret=${secret}&${pathsParam}`;
-
-        await fetch(url, { method: 'POST' });
+        await fetch(apiUrl, {
+            method: 'POST',
+            body: JSON.stringify({ paths: validPaths, secret }),
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
     } catch {
     }
 };
