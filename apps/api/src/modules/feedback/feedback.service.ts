@@ -35,20 +35,20 @@ export class FeedbackService {
     @InjectModel(Location.name) private locationModel: Model<LocationDocument>,
     private roleService: RoleService,
     private recaptchaService: RecaptchaService,
-  ) {}
+  ) { }
 
   async create(
     input: CreateFeedbackInput,
     ipAddress: string,
   ): Promise<FeedbackSuccessResponse> {
-    try {
-      const isCaptchaValid = await this.recaptchaService.verifyToken(
-        input.captchaToken,
-      );
-      if (!isCaptchaValid) {
-        throw new BadRequestException('Invalid captcha token');
-      }
+    const isCaptchaValid = await this.recaptchaService.verifyToken(
+      input.captchaToken,
+    );
+    if (!isCaptchaValid) {
+      throw new BadRequestException('Invalid captcha token');
+    }
 
+    try {
       // Remove captchaToken from input before saving
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { captchaToken, ...feedbackData } = input;
