@@ -274,4 +274,177 @@ describe('AuthService', () => {
       );
     });
   });
+
+  describe('loginUser', () => {
+    it('should login user successfully with valid captcha', async () => {
+      const emailAddress = 'test@example.com';
+      const password = 'password123';
+      const captchaToken = 'valid-captcha-token';
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(true);
+      MOCK_USER_SERVICE.getByEmail.mockResolvedValue(MOCK_USER);
+      MOCK_BCRYPT.compare.mockResolvedValue(true);
+
+      const result = await service.loginUser(
+        emailAddress,
+        password,
+        captchaToken,
+      );
+
+      expect(mockRecaptchaService.verifyToken).toHaveBeenCalledWith(
+        captchaToken,
+      );
+      expect(MOCK_USER_SERVICE.getByEmail).toHaveBeenCalledWith(emailAddress);
+      expect(result).toEqual(MOCK_USER);
+    });
+
+    it('should throw BadRequestException when captcha is invalid', async () => {
+      const emailAddress = 'test@example.com';
+      const password = 'password123';
+      const captchaToken = 'invalid-captcha-token';
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(false);
+
+      await expect(
+        service.loginUser(emailAddress, password, captchaToken),
+      ).rejects.toThrow('Invalid captcha token');
+    });
+
+    it('should return null when credentials are invalid', async () => {
+      const emailAddress = 'test@example.com';
+      const password = 'wrongpassword';
+      const captchaToken = 'valid-captcha-token';
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(true);
+      MOCK_USER_SERVICE.getByEmail.mockResolvedValue(null);
+
+      const result = await service.loginUser(
+        emailAddress,
+        password,
+        captchaToken,
+      );
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('registerUser', () => {
+    it('should register user successfully', async () => {
+      const input = {
+        emailAddress: 'newuser@example.com',
+        firstName: 'New',
+        lastName: 'User',
+        password: 'password123',
+        confirmPassword: 'password123',
+        username: 'newuser',
+        captchaToken: 'valid-captcha-token',
+        ipAddress: '127.0.0.1',
+      };
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(true);
+      MOCK_USER_SERVICE.getByEmail.mockResolvedValue(null);
+      MOCK_USER_SERVICE.getByUsername = jest.fn().mockResolvedValue(null);
+      MOCK_USER_SERVICE.createSelfRegisteredUser = jest
+        .fn()
+        .mockResolvedValue(MOCK_USER);
+      MOCK_BCRYPT.hash.mockResolvedValue('hashedPassword');
+
+      const result = await service.registerUser(input);
+
+      expect(mockRecaptchaService.verifyToken).toHaveBeenCalledWith(
+        input.captchaToken,
+      );
+      expect(MOCK_USER_SERVICE.getByEmail).toHaveBeenCalledWith(
+        input.emailAddress,
+      );
+      expect(MOCK_USER_SERVICE.getByUsername).toHaveBeenCalledWith(
+        input.username,
+      );
+      expect(MOCK_BCRYPT.hash).toHaveBeenCalledWith(
+        input.password,
+        expect.any(Number),
+      );
+      expect(result).toEqual(MOCK_USER);
+    });
+
+    it('should throw BadRequestException when captcha is invalid', async () => {
+      const input = {
+        emailAddress: 'newuser@example.com',
+        firstName: 'New',
+        lastName: 'User',
+        password: 'password123',
+        confirmPassword: 'password123',
+        username: 'newuser',
+        captchaToken: 'invalid-captcha-token',
+        ipAddress: '127.0.0.1',
+      };
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(false);
+
+      await expect(service.registerUser(input)).rejects.toThrow(
+        'Invalid captcha token',
+      );
+    });
+
+    it('should throw BadRequestException when email already exists', async () => {
+      const input = {
+        emailAddress: 'existing@example.com',
+        firstName: 'New',
+        lastName: 'User',
+        password: 'password123',
+        confirmPassword: 'password123',
+        username: 'newuser',
+        captchaToken: 'valid-captcha-token',
+        ipAddress: '127.0.0.1',
+      };
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(true);
+      MOCK_USER_SERVICE.getByEmail.mockResolvedValue(MOCK_USER);
+
+      await expect(service.registerUser(input)).rejects.toThrow(
+        'Email address already exists',
+      );
+    });
+
+    it('should throw BadRequestException when passwords do not match', async () => {
+      const input = {
+        emailAddress: 'newuser@example.com',
+        firstName: 'New',
+        lastName: 'User',
+        password: 'password123',
+        confirmPassword: 'password456',
+        username: 'newuser',
+        captchaToken: 'valid-captcha-token',
+        ipAddress: '127.0.0.1',
+      };
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(true);
+      MOCK_USER_SERVICE.getByEmail.mockResolvedValue(null);
+
+      await expect(service.registerUser(input)).rejects.toThrow(
+        'Passwords do not match',
+      );
+    });
+
+    it('should throw BadRequestException when username already exists', async () => {
+      const input = {
+        emailAddress: 'newuser@example.com',
+        firstName: 'New',
+        lastName: 'User',
+        password: 'password123',
+        confirmPassword: 'password123',
+        username: 'existinguser',
+        captchaToken: 'valid-captcha-token',
+        ipAddress: '127.0.0.1',
+      };
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(true);
+      MOCK_USER_SERVICE.getByEmail.mockResolvedValue(null);
+      MOCK_USER_SERVICE.getByUsername = jest.fn().mockResolvedValue(MOCK_USER);
+
+      await expect(service.registerUser(input)).rejects.toThrow(
+        'Username already exists',
+      );
+    });
+  });
 });
