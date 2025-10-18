@@ -86,7 +86,7 @@ export function EmceeFormDrawer() {
           invalidateEmceeQuery();
           showSuccessToast('Emcee created successfully');
           onDrawerClose();
-          await revalidateWebsite(['/', '/emcees', `/emcees/${generateSlug(input.alias)}`]);
+          await revalidateWebsite(['/', '/emcees']);
         },
         onError: (error) => handleGraphQLError(error),
       }
