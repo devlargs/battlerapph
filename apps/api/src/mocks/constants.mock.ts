@@ -68,6 +68,8 @@ export const MOCK_IDS = {
   REPPIN_ID: 'rpn_test_reppin_id',
   CONTACT_ID: `${PREFIXES.contact}_123`,
   CONTACT_ID_2: `${PREFIXES.contact}_456`,
+  JUDGE_ID: `${PREFIXES.judge}_123`,
+  JUDGE_ID_2: `${PREFIXES.judge}_456`,
 } as const;
 
 export const MOCK_EMAILS = {

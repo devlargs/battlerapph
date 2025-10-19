@@ -163,7 +163,7 @@ describe('BattleResolver', () => {
 
       expect(MOCK_BATTLE_SERVICE.delete).toHaveBeenCalledWith(
         battleId,
-        MOCK_CONTEXT.req.user.role,
+        MOCK_CONTEXT.req.user.email,
       );
       expect(result).toBe(true);
     });
@@ -176,7 +176,7 @@ describe('BattleResolver', () => {
 
       expect(MOCK_BATTLE_SERVICE.delete).toHaveBeenCalledWith(
         battleId,
-        MOCK_CONTEXT.req.user.role,
+        MOCK_CONTEXT.req.user.email,
       );
       expect(result).toBe(false);
     });
@@ -562,6 +562,24 @@ describe('BattleResolver', () => {
         });
         expect(result).toBeNull();
       });
+
+      it('should return null when createdBy is undefined', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          populate: jest.fn().mockImplementation(function () {
+            this.createdBy = undefined;
+            return Promise.resolve(this);
+          }),
+        };
+
+        const result = await resolver.createdBy(battleDocument as any);
+
+        expect(battleDocument.populate).toHaveBeenCalledWith({
+          path: 'createdBy',
+          model: 'User',
+        });
+        expect(result).toBeNull();
+      });
     });
 
     describe('updatedBy', () => {
@@ -601,6 +619,24 @@ describe('BattleResolver', () => {
         });
         expect(result).toBeNull();
       });
+
+      it('should return null when updatedBy is undefined', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          populate: jest.fn().mockImplementation(function () {
+            this.updatedBy = undefined;
+            return Promise.resolve(this);
+          }),
+        };
+
+        const result = await resolver.updatedBy(battleDocument as any);
+
+        expect(battleDocument.populate).toHaveBeenCalledWith({
+          path: 'updatedBy',
+          model: 'User',
+        });
+        expect(result).toBeNull();
+      });
     });
 
     describe('emcees', () => {
@@ -624,6 +660,43 @@ describe('BattleResolver', () => {
           model: 'Emcee',
         });
         expect(result).toEqual(emcees);
+      });
+
+      it('should handle single emcee', async () => {
+        const emcees = [{ _id: MOCK_IDS.EMCEE_ID, alias: 'Solo Emcee' }];
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          populate: jest.fn().mockImplementation(function () {
+            this.emcees = emcees;
+            return Promise.resolve(this);
+          }),
+        };
+
+        const result = await resolver.emcees(battleDocument as any);
+
+        expect(battleDocument.populate).toHaveBeenCalledWith({
+          path: 'emcees',
+          model: 'Emcee',
+        });
+        expect(result).toEqual(emcees);
+      });
+
+      it('should handle empty emcees array', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          populate: jest.fn().mockImplementation(function () {
+            this.emcees = [];
+            return Promise.resolve(this);
+          }),
+        };
+
+        const result = await resolver.emcees(battleDocument as any);
+
+        expect(battleDocument.populate).toHaveBeenCalledWith({
+          path: 'emcees',
+          model: 'Emcee',
+        });
+        expect(result).toEqual([]);
       });
     });
 
@@ -664,11 +737,75 @@ describe('BattleResolver', () => {
         });
         expect(result).toBeNull();
       });
+
+      it('should return empty array when winners is empty array', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          populate: jest.fn().mockImplementation(function () {
+            this.winners = [];
+            return Promise.resolve(this);
+          }),
+        };
+
+        const result = await resolver.winners(battleDocument as any);
+
+        expect(battleDocument.populate).toHaveBeenCalledWith({
+          path: 'winners',
+          model: 'Emcee',
+        });
+        expect(result).toEqual([]);
+      });
+
+      it('should handle multiple winners', async () => {
+        const winners = [
+          { _id: MOCK_IDS.EMCEE_ID, alias: 'Winner 1' },
+          { _id: MOCK_IDS.EMCEE_ID_2, alias: 'Winner 2' },
+        ];
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          populate: jest.fn().mockImplementation(function () {
+            this.winners = winners;
+            return Promise.resolve(this);
+          }),
+        };
+
+        const result = await resolver.winners(battleDocument as any);
+
+        expect(battleDocument.populate).toHaveBeenCalledWith({
+          path: 'winners',
+          model: 'Emcee',
+        });
+        expect(result).toEqual(winners);
+      });
     });
 
     describe('event', () => {
       it('should populate and return event', async () => {
         const event = { _id: MOCK_IDS.EVENT_ID, name: 'Test Event' };
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          populate: jest.fn().mockImplementation(function () {
+            this.event = event;
+            return Promise.resolve(this);
+          }),
+        };
+
+        const result = await resolver.event(battleDocument as any);
+
+        expect(battleDocument.populate).toHaveBeenCalledWith({
+          path: 'event',
+          model: 'Event',
+        });
+        expect(result).toEqual(event);
+      });
+
+      it('should populate and return event with full details', async () => {
+        const event = {
+          _id: MOCK_IDS.EVENT_ID,
+          name: 'Epic Event',
+          date: new Date(),
+          location: 'Manila',
+        };
         const battleDocument = {
           ...MOCK_BATTLE,
           populate: jest.fn().mockImplementation(function () {
