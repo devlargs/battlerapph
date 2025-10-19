@@ -19,7 +19,7 @@ import { RoleService } from '../common/role/role.service';
 
 import FormData from 'form-data';
 import * as fs from 'fs';
-import { getYoutubeThumbnail } from 'largs-utils';
+import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
 import { firstValueFrom } from 'rxjs';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
@@ -208,7 +208,10 @@ export class BattleService implements IBattleServiceHelpers {
 
     try {
       const firstYoutubeVideo = input.youtubeVideoUrls[0];
-      const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
+      const youtubeVideoId = extractYouTubeVideoID(firstYoutubeVideo);
+      if (!youtubeVideoId) {
+        throw new ValidationError('Invalid YouTube video URL');
+      }
       const thumbnail = getYoutubeThumbnail(youtubeVideoId);
 
       // Generate thumbnail and upload to S3
@@ -219,10 +222,23 @@ export class BattleService implements IBattleServiceHelpers {
         true,
       );
 
+      // Fetch YouTube statistics from ALL videos and sum them up
+      const statsPromises = input.youtubeVideoUrls.map(async (url) => {
+        const videoId = extractYouTubeVideoID(url);
+        return videoId
+          ? this.fetchYoutubeStats(videoId)
+          : { views: 0, likes: 0 };
+      });
+      const allStats = await Promise.all(statsPromises);
+      const totalViews = allStats.reduce((sum, stat) => sum + stat.views, 0);
+      const totalLikes = allStats.reduce((sum, stat) => sum + stat.likes, 0);
+
       const battle = new this.battleModel({
         ...input,
         ...uploadResult,
         createdBy,
+        youtubeViews: totalViews,
+        youtubeLikes: totalLikes,
       });
 
       await battle.save({ session });
@@ -267,6 +283,28 @@ export class BattleService implements IBattleServiceHelpers {
       );
     } finally {
       session.endSession();
+    }
+  }
+
+  private async fetchYoutubeStats(
+    videoId: string,
+  ): Promise<{ views: number; likes: number }> {
+    const apiKey = process.env.YOUTUBE_API_KEY;
+    if (!apiKey) {
+      return { views: 0, likes: 0 };
+    }
+
+    try {
+      const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${videoId}&key=${apiKey}`;
+      const response = await firstValueFrom(this.httpService.get(url));
+      const item = response?.data?.items?.[0];
+      const stats = item?.statistics || {};
+      const views = stats.viewCount ? Number(stats.viewCount) : 0;
+      const likes = stats.likeCount ? Number(stats.likeCount) : 0;
+      return { views, likes };
+    } catch (err: any) {
+      // Fail-soft: do not block creation/update if stats fetch fails
+      return { views: 0, likes: 0 };
     }
   }
 
@@ -751,7 +789,10 @@ export class BattleService implements IBattleServiceHelpers {
       if (hasNewYoutubeUrls) {
         const isSameVideo = newYoutubeUrl === existingYoutubeUrl;
         if (!isSameVideo) {
-          const youtubeVideoId = newYoutubeUrl.split('v=')[1];
+          const youtubeVideoId = extractYouTubeVideoID(newYoutubeUrl);
+          if (!youtubeVideoId) {
+            throw new ValidationError('Invalid YouTube video URL');
+          }
           const thumbnail = getYoutubeThumbnail(youtubeVideoId);
 
           await this.s3Service.deleteFile('battle', existingBattle.image);
@@ -770,6 +811,27 @@ export class BattleService implements IBattleServiceHelpers {
 
           input.image = uploadResult.image;
           input.imageBlurHash = uploadResult.imageBlurHash;
+
+          // Refresh YouTube statistics on URL change - sum ALL videos
+          const statsPromises = input.youtubeVideoUrls.map(async (url) => {
+            const videoId = extractYouTubeVideoID(url);
+            return videoId
+              ? this.fetchYoutubeStats(videoId)
+              : { views: 0, likes: 0 };
+          });
+          const allStats = await Promise.all(statsPromises);
+          const totalViews = allStats.reduce(
+            (sum, stat) => sum + stat.views,
+            0,
+          );
+          const totalLikes = allStats.reduce(
+            (sum, stat) => sum + stat.likes,
+            0,
+          );
+
+          input as any;
+          (input as any).youtubeViews = totalViews;
+          (input as any).youtubeLikes = totalLikes;
         }
       }
 

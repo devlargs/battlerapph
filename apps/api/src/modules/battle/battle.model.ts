@@ -1,4 +1,4 @@
-import { Field, Float, ObjectType } from '@nestjs/graphql';
+import { Field, Float, Int, ObjectType } from '@nestjs/graphql';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { generatePrefixedId, generateSlug } from 'largs-utils';
 import { Document, Schema as MongooseSchema } from 'mongoose';
@@ -85,6 +85,15 @@ export class Battle extends BaseSchema {
   @Field(() => [String])
   @Prop({ required: true })
   youtubeVideoUrls: string[];
+
+  // YouTube statistics from the first video URL
+  @Field(() => Int, { nullable: true })
+  @Prop({ type: Number, default: 0 })
+  youtubeViews?: number;
+
+  @Field(() => Int, { nullable: true })
+  @Prop({ type: Number, default: 0 })
+  youtubeLikes?: number;
 
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })

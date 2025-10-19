@@ -28,7 +28,9 @@ type Battle {
   verse: String
   verseClean: String
   winners: [Emcee!]
+  youtubeLikes: Int
   youtubeVideoUrls: [String!]!
+  youtubeViews: Int
 }
 
 type BattleConnection {
