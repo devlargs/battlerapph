@@ -1154,11 +1154,20 @@ describe('UserService', () => {
       const mockSelect = jest.fn().mockResolvedValue(mockUser);
       MOCK_USER_MODEL.findById.mockReturnValue({ select: mockSelect });
 
-      (bcrypt.compare as jest.Mock).mockResolvedValueOnce(false);
+      // Override bcrypt compare to return false for this test using spy
+      const compareSpy = jest
+        .spyOn(bcrypt as any, 'compare')
+        .mockResolvedValueOnce(false);
 
       await expect(
         service.changePassword(userId, currentPassword, newPassword),
       ).rejects.toThrow(new ValidationError('Current password is incorrect'));
+
+      // Verify that compare was actually called
+      expect(compareSpy).toHaveBeenCalledWith(
+        currentPassword,
+        mockUser.password,
+      );
     });
   });
 });
