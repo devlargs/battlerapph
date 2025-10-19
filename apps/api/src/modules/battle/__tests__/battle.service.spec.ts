@@ -29,12 +29,14 @@ import { S3Service } from '../../s3/s3.service';
 import { BattleType, VerseStatus } from '../battle.enum';
 import { Battle } from '../battle.model';
 import { BattleService } from '../battle.service';
-jest.mock('rxjs', () => ({
-  ...jest.requireActual('rxjs'),
-  firstValueFrom: jest
-    .fn()
-    .mockResolvedValue({ data: { text: 'hello world.' } }),
-}));
+
+jest.mock('rxjs', () => {
+  const actualRxjs = jest.requireActual('rxjs');
+  return {
+    ...actualRxjs,
+    firstValueFrom: jest.fn(),
+  };
+});
 
 jest.mock('../../../utils/paginateWithFilters', () => ({
   paginateWithFilters: jest.fn(),
@@ -61,8 +63,17 @@ describe('BattleService', () => {
   let mockJudgeService: any;
   let mockHttpService: any;
   let mockConnection: any;
+  let mockFirstValueFrom: jest.Mock;
 
   beforeEach(async () => {
+    // Get the mocked firstValueFrom
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const rxjs = require('rxjs');
+    mockFirstValueFrom = rxjs.firstValueFrom as jest.Mock;
+    mockFirstValueFrom.mockClear();
+    // Default mock for transcription
+    mockFirstValueFrom.mockResolvedValue({ data: { text: 'hello world.' } });
+
     mockBattleRecordService = {
       create: jest.fn(),
       getByBattleId: jest.fn(),
@@ -85,8 +96,12 @@ describe('BattleService', () => {
     };
 
     mockHttpService = {
-      get: jest.fn(),
-      post: jest.fn(),
+      get: jest.fn().mockReturnValue({
+        pipe: jest.fn(),
+      }),
+      post: jest.fn().mockReturnValue({
+        pipe: jest.fn(),
+      }),
       put: jest.fn(),
       delete: jest.fn(),
       patch: jest.fn(),
@@ -529,6 +544,20 @@ describe('BattleService', () => {
       // Mock battle record service to handle createMany
       mockBattleRecordService.createMany = jest.fn().mockResolvedValue(true);
 
+      // Mock YouTube stats API response
+      mockFirstValueFrom.mockResolvedValue({
+        data: {
+          items: [
+            {
+              statistics: {
+                viewCount: '1000',
+                likeCount: '50',
+              },
+            },
+          ],
+        },
+      });
+
       (service as any).battleModel = class MockBattleModel {
         save: jest.Mock;
         _id: string;
@@ -589,6 +618,151 @@ describe('BattleService', () => {
 
       expect(mockSession.abortTransaction).toHaveBeenCalled();
       expect(mockSession.endSession).toHaveBeenCalled();
+    });
+
+    it('should fetch and sum YouTube stats from multiple videos', async () => {
+      // Set YouTube API key
+      process.env.YOUTUBE_API_KEY = 'test-api-key';
+
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      MOCK_BATTLE_MODEL.findOne.mockReturnValue({
+        session: jest.fn().mockResolvedValue(null),
+      });
+
+      mockEventService.getById.mockResolvedValue({
+        _id: MOCK_IDS.EVENT_ID,
+        name: 'Test Event',
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+
+      mockBattleRecordService.createMany = jest.fn().mockResolvedValue(true);
+
+      // Mock YouTube stats for multiple videos
+      mockFirstValueFrom.mockReset();
+      mockFirstValueFrom
+        .mockResolvedValueOnce({
+          data: {
+            items: [
+              {
+                statistics: {
+                  viewCount: '1500',
+                  likeCount: '75',
+                },
+              },
+            ],
+          },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            items: [
+              {
+                statistics: {
+                  viewCount: '2500',
+                  likeCount: '125',
+                },
+              },
+            ],
+          },
+        });
+
+      let savedBattleData: any;
+      (service as any).battleModel = class MockBattleModel {
+        save: jest.Mock;
+        _id: string;
+
+        constructor(data: any) {
+          Object.assign(this, data);
+          savedBattleData = data;
+          this._id = MOCK_IDS.BATTLE_ID;
+          this.save = jest.fn().mockResolvedValue({
+            ...MOCK_BATTLE,
+            ...data,
+          });
+        }
+
+        static findOne = MOCK_BATTLE_MODEL.findOne;
+        static findById = MOCK_BATTLE_MODEL.findById;
+        static find = MOCK_BATTLE_MODEL.find;
+      };
+
+      MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue({
+        image: 'uploaded-image-url',
+        imageBlurHash: 'blur-hash',
+      });
+
+      await service.create(MOCK_CREATE_BATTLE_INPUT, MOCK_IDS.USER_ID);
+
+      // Verify that stats were summed correctly: 1500 + 2500 = 4000 views, 75 + 125 = 200 likes
+      expect(savedBattleData.youtubeViews).toBe(4000);
+      expect(savedBattleData.youtubeLikes).toBe(200);
+    });
+
+    it('should handle YouTube API failure gracefully with default values', async () => {
+      // Set YouTube API key
+      process.env.YOUTUBE_API_KEY = 'test-api-key';
+
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      MOCK_BATTLE_MODEL.findOne.mockReturnValue({
+        session: jest.fn().mockResolvedValue(null),
+      });
+
+      mockEventService.getById.mockResolvedValue({
+        _id: MOCK_IDS.EVENT_ID,
+        name: 'Test Event',
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+
+      mockBattleRecordService.createMany = jest.fn().mockResolvedValue(true);
+
+      // Mock YouTube API failure
+      mockFirstValueFrom.mockReset();
+      mockFirstValueFrom.mockRejectedValue(new Error('YouTube API error'));
+
+      let savedBattleData: any;
+      (service as any).battleModel = class MockBattleModel {
+        save: jest.Mock;
+        _id: string;
+
+        constructor(data: any) {
+          Object.assign(this, data);
+          savedBattleData = data;
+          this._id = MOCK_IDS.BATTLE_ID;
+          this.save = jest.fn().mockResolvedValue({
+            ...MOCK_BATTLE,
+            ...data,
+          });
+        }
+
+        static findOne = MOCK_BATTLE_MODEL.findOne;
+        static findById = MOCK_BATTLE_MODEL.findById;
+        static find = MOCK_BATTLE_MODEL.find;
+      };
+
+      MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue({
+        image: 'uploaded-image-url',
+        imageBlurHash: 'blur-hash',
+      });
+
+      await service.create(MOCK_CREATE_BATTLE_INPUT, MOCK_IDS.USER_ID);
+
+      // Should default to 0 when API fails
+      expect(savedBattleData.youtubeViews).toBe(0);
+      expect(savedBattleData.youtubeLikes).toBe(0);
+      expect(mockSession.commitTransaction).toHaveBeenCalled();
     });
   });
 
@@ -787,6 +961,9 @@ describe('BattleService', () => {
 
   describe('update', () => {
     it('should update a battle successfully', async () => {
+      // Set YouTube API key
+      process.env.YOUTUBE_API_KEY = 'test-api-key';
+
       const mockSession = {
         startTransaction: jest.fn(),
         commitTransaction: jest.fn(),
@@ -800,6 +977,21 @@ describe('BattleService', () => {
       const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
       const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
       MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      // Mock YouTube stats
+      mockFirstValueFrom.mockReset();
+      mockFirstValueFrom.mockResolvedValue({
+        data: {
+          items: [
+            {
+              statistics: {
+                viewCount: '5000',
+                likeCount: '250',
+              },
+            },
+          ],
+        },
+      });
 
       // Mock findOneAndUpdate properly
       MOCK_BATTLE_MODEL.findOneAndUpdate.mockResolvedValue(MOCK_BATTLE_2);
@@ -854,6 +1046,170 @@ describe('BattleService', () => {
       ).rejects.toThrow(ValidationError);
 
       expect(mockSession.startTransaction).toHaveBeenCalled();
+    });
+
+    it('should refresh YouTube stats when updating with new video URLs', async () => {
+      // Set YouTube API key
+      process.env.YOUTUBE_API_KEY = 'test-api-key';
+
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const existingBattle = {
+        ...MOCK_BATTLE,
+        youtubeVideoUrls: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
+      };
+
+      const mockExec = jest.fn().mockResolvedValue(existingBattle);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      // Mock event service
+      mockEventService.getById.mockResolvedValue({
+        _id: MOCK_IDS.EVENT_ID,
+        name: 'Test Event',
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+
+      mockBattleRecordService.deleteByBattleId.mockResolvedValue(true);
+      mockBattleRecordService.createMany.mockResolvedValue(true);
+
+      // Mock YouTube stats for the new video
+      mockFirstValueFrom.mockReset();
+      mockFirstValueFrom.mockResolvedValue({
+        data: {
+          items: [
+            {
+              statistics: {
+                viewCount: '3000',
+                likeCount: '150',
+              },
+            },
+          ],
+        },
+      });
+
+      let updatedData: any;
+      MOCK_BATTLE_MODEL.findOneAndUpdate.mockImplementation(
+        (filter, update) => {
+          updatedData = update;
+          return Promise.resolve({ ...MOCK_BATTLE_2, ...update });
+        },
+      );
+
+      MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue({
+        image: 'new-image-url',
+        imageBlurHash: 'new-blur-hash',
+      });
+      MOCK_S3_SERVICE.deleteFile.mockResolvedValue(true);
+
+      const updateInput = {
+        ...MOCK_UPDATE_BATTLE_INPUT,
+        youtubeVideoUrls: ['https://www.youtube.com/watch?v=oHg5SJYRHA0'],
+      };
+
+      await service.update(updateInput, MOCK_IDS.BATTLE_ID, MOCK_IDS.USER_ID);
+
+      // Verify YouTube stats were refreshed
+      expect(updatedData.youtubeViews).toBe(3000);
+      expect(updatedData.youtubeLikes).toBe(150);
+      expect(mockSession.commitTransaction).toHaveBeenCalled();
+    });
+
+    it('should sum stats from multiple videos on update', async () => {
+      // Set YouTube API key
+      process.env.YOUTUBE_API_KEY = 'test-api-key';
+
+      const mockSession = {
+        startTransaction: jest.fn(),
+        commitTransaction: jest.fn(),
+        abortTransaction: jest.fn(),
+        endSession: jest.fn(),
+      };
+      mockConnection.startSession.mockResolvedValue(mockSession);
+
+      const existingBattle = {
+        ...MOCK_BATTLE,
+        youtubeVideoUrls: ['https://www.youtube.com/watch?v=old11chars'],
+      };
+
+      const mockExec = jest.fn().mockResolvedValue(existingBattle);
+      const mockSession2 = jest.fn().mockReturnValue({ exec: mockExec });
+      const mockSelect = jest.fn().mockReturnValue({ session: mockSession2 });
+      MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
+
+      // Mock event service
+      mockEventService.getById.mockResolvedValue({
+        _id: MOCK_IDS.EVENT_ID,
+        name: 'Test Event',
+        league: MOCK_IDS.LEAGUE_ID,
+      });
+
+      mockBattleRecordService.deleteByBattleId.mockResolvedValue(true);
+      mockBattleRecordService.createMany.mockResolvedValue(true);
+
+      // Mock YouTube stats for multiple videos
+      mockFirstValueFrom.mockReset();
+      mockFirstValueFrom
+        .mockResolvedValueOnce({
+          data: {
+            items: [
+              {
+                statistics: {
+                  viewCount: '1000',
+                  likeCount: '50',
+                },
+              },
+            ],
+          },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            items: [
+              {
+                statistics: {
+                  viewCount: '2000',
+                  likeCount: '100',
+                },
+              },
+            ],
+          },
+        });
+
+      let updatedData: any;
+      MOCK_BATTLE_MODEL.findOneAndUpdate.mockImplementation(
+        (filter, update) => {
+          updatedData = update;
+          return Promise.resolve({ ...MOCK_BATTLE_2, ...update });
+        },
+      );
+
+      MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue({
+        image: 'new-image-url',
+        imageBlurHash: 'new-blur-hash',
+      });
+      MOCK_S3_SERVICE.deleteFile.mockResolvedValue(true);
+
+      const updateInput = {
+        ...MOCK_UPDATE_BATTLE_INPUT,
+        youtubeVideoUrls: [
+          'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+          'https://www.youtube.com/watch?v=oHg5SJYRHA0',
+        ],
+      };
+
+      await service.update(updateInput, MOCK_IDS.BATTLE_ID, MOCK_IDS.USER_ID);
+
+      // Verify stats were summed: 1000 + 2000 = 3000 views, 50 + 100 = 150 likes
+      expect(updatedData.youtubeViews).toBe(3000);
+      expect(updatedData.youtubeLikes).toBe(150);
+      expect(mockSession.commitTransaction).toHaveBeenCalled();
     });
   });
 
@@ -1947,7 +2303,7 @@ describe('BattleService', () => {
       (mockRoleService.isSuperAdmin as any).mockResolvedValue(true);
       const mockExec = jest.fn().mockResolvedValue({
         status: VerseStatus.EMPTY,
-        youtubeVideoUrls: ['https://www.youtube.com/watch?v=abc'],
+        youtubeVideoUrls: ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'],
       });
       const mockSession = jest.fn().mockReturnValue({ exec: mockExec });
       const mockSelect = jest.fn().mockReturnValue({ session: mockSession });
@@ -1966,6 +2322,12 @@ describe('BattleService', () => {
       const unlinkSpy = jest
         .spyOn(fs, 'unlinkSync')
         .mockImplementation(() => undefined);
+
+      // Mock the transcription API response
+      mockFirstValueFrom.mockReset();
+      mockFirstValueFrom.mockResolvedValue({
+        data: { text: 'This is a generated verse from the battle.' },
+      });
 
       // Stub updateVerse to avoid relying on rxjs implementation details
       const updateVerseSpy = jest
