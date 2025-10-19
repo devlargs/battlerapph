@@ -93,7 +93,30 @@ describe('UserService', () => {
 
     service = module.get<UserService>(UserService);
 
-    jest.clearAllMocks();
+    // Clear mocks manually (don't clear bcrypt mocks)
+    MOCK_USER_MODEL.findOne.mockClear();
+    MOCK_USER_MODEL.findById.mockClear();
+    MOCK_USER_MODEL.findOneAndUpdate.mockClear();
+    MOCK_USER_MODEL.deleteOne.mockClear();
+    MOCK_USER_MODEL.updateOne.mockClear();
+    MOCK_USER_MODEL.countDocuments.mockClear();
+    MOCK_USER_MODEL.mockClear();
+    MOCK_CONFIG_SERVICE.get.mockClear();
+    MOCK_S3_SERVICE.uploadFile.mockClear();
+    MOCK_S3_SERVICE.deleteFile.mockClear();
+    MOCK_ROLE_SERVICE.isSuperAdmin.mockClear();
+    mockHttpService.get.mockClear();
+    mockHttpService.post.mockClear();
+    mockHttpService.put.mockClear();
+    mockHttpService.delete.mockClear();
+    mockHttpService.patch.mockClear();
+    mockHttpService.request.mockClear();
+
+    // Set default bcrypt mock implementations
+    mockBcryptHash.mockClear();
+    mockBcryptHash.mockResolvedValue('hashedPassword');
+    mockBcryptCompare.mockClear();
+    mockBcryptCompare.mockResolvedValue(true);
   });
 
   describe('create', () => {
