@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import {
   MOCK_BATTLE,
@@ -10,9 +11,13 @@ import {
   MOCK_CONTEXT,
   MOCK_CREATE_BATTLE_INPUT,
   MOCK_CREATE_BATTLE_PROMO_INPUT,
+  MOCK_EMCEE_MODEL,
   MOCK_IDS,
   MOCK_UPDATE_BATTLE_INPUT,
 } from '../../../mocks';
+import { MOCK_JUDGE_SERVICE } from '../../../mocks/services/judge.service.mock';
+import { Emcee } from '../../emcee/emcee.model';
+import { JudgeService } from '../../judge/judge.service';
 import { VerseStatus } from '../battle.enum';
 import { BattleResolver } from '../battle.resolver';
 import { BattleService } from '../battle.service';
@@ -31,6 +36,14 @@ describe('BattleResolver', () => {
         {
           provide: ConfigService,
           useValue: MOCK_CONFIG_SERVICE,
+        },
+        {
+          provide: JudgeService,
+          useValue: MOCK_JUDGE_SERVICE,
+        },
+        {
+          provide: getModelToken(Emcee.name),
+          useValue: MOCK_EMCEE_MODEL,
         },
       ],
     }).compile();
@@ -264,6 +277,98 @@ describe('BattleResolver', () => {
       expect(MOCK_BATTLE_SERVICE.updateVerse).toHaveBeenCalledWith(
         battleId,
         verse,
+        MOCK_IDS.USER_ID,
+      );
+      expect(result).toBe(false);
+    });
+
+    it('should update battle verse with custom updatedBy', async () => {
+      const battleId = MOCK_IDS.BATTLE_ID;
+      const verse = 'New verse with custom updater';
+      const customUpdatedBy = MOCK_IDS.USER_ID_2;
+      MOCK_BATTLE_SERVICE.updateVerse.mockResolvedValue(true);
+
+      const result = await resolver.updateBattleVerse(
+        battleId,
+        verse,
+        MOCK_CONTEXT,
+        customUpdatedBy,
+      );
+
+      expect(MOCK_BATTLE_SERVICE.updateVerse).toHaveBeenCalledWith(
+        battleId,
+        verse,
+        customUpdatedBy,
+      );
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('updateBattleJudges', () => {
+    it('should update battle judges successfully', async () => {
+      const input = {
+        battleId: MOCK_IDS.BATTLE_ID,
+        judging: [
+          {
+            judgeId: MOCK_IDS.EMCEE_ID,
+            alias: 'Judge Emcee',
+            content: 'Great battle!',
+            votedFor: [MOCK_IDS.EMCEE_ID],
+          },
+        ],
+      };
+      MOCK_BATTLE_SERVICE.updateJudges.mockResolvedValue(true);
+
+      const result = await resolver.updateBattleJudges(input, MOCK_CONTEXT);
+
+      expect(MOCK_BATTLE_SERVICE.updateJudges).toHaveBeenCalledWith(
+        input,
+        MOCK_IDS.USER_ID,
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should return false when update judges fails', async () => {
+      const input = {
+        battleId: MOCK_IDS.BATTLE_ID,
+        judging: [],
+      };
+      MOCK_BATTLE_SERVICE.updateJudges.mockResolvedValue(false);
+
+      const result = await resolver.updateBattleJudges(input, MOCK_CONTEXT);
+
+      expect(MOCK_BATTLE_SERVICE.updateJudges).toHaveBeenCalledWith(
+        input,
+        MOCK_IDS.USER_ID,
+      );
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('generateVerse', () => {
+    it('should generate verse successfully', async () => {
+      const battleId = MOCK_IDS.BATTLE_ID;
+      MOCK_BATTLE_SERVICE.generateVerse.mockResolvedValue(true);
+
+      const result = await resolver.generateVerse(battleId, MOCK_CONTEXT);
+
+      expect(MOCK_BATTLE_SERVICE.generateVerse).toHaveBeenCalledWith(
+        battleId,
+        MOCK_CONTEXT.req.user.email,
+        MOCK_IDS.USER_ID,
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should return false when generate verse fails', async () => {
+      const battleId = MOCK_IDS.BATTLE_ID;
+      MOCK_BATTLE_SERVICE.generateVerse.mockResolvedValue(false);
+
+      const result = await resolver.generateVerse(battleId, MOCK_CONTEXT);
+
+      expect(MOCK_BATTLE_SERVICE.generateVerse).toHaveBeenCalledWith(
+        battleId,
+        MOCK_CONTEXT.req.user.email,
         MOCK_IDS.USER_ID,
       );
       expect(result).toBe(false);
@@ -579,6 +684,219 @@ describe('BattleResolver', () => {
           model: 'Event',
         });
         expect(result).toEqual(event);
+      });
+    });
+
+    describe('judging', () => {
+      it('should return empty array when no judging data', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          judging: [],
+        };
+
+        const result = await resolver.judging(battleDocument as any);
+
+        expect(result).toEqual([]);
+      });
+
+      it('should return judging entries with emcee judges', async () => {
+        const emceeJudgeId = 'emc_judge123';
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          judging: [
+            {
+              judgeId: emceeJudgeId,
+              content: 'Great performance!',
+              votedFor: [MOCK_IDS.EMCEE_ID],
+            },
+          ],
+        };
+
+        const mockEmcee = {
+          _id: emceeJudgeId,
+          alias: 'Judge Emcee',
+        };
+
+        MOCK_EMCEE_MODEL.find.mockResolvedValue([mockEmcee]);
+        MOCK_JUDGE_SERVICE.getByIds.mockResolvedValue([]);
+
+        const result = await resolver.judging(battleDocument as any);
+
+        expect(MOCK_EMCEE_MODEL.find).toHaveBeenCalledWith({
+          _id: { $in: [emceeJudgeId] },
+        });
+        expect(MOCK_JUDGE_SERVICE.getByIds).toHaveBeenCalledWith([]);
+        expect(result).toEqual([
+          {
+            judge: { id: emceeJudgeId, alias: 'Judge Emcee' },
+            content: 'Great performance!',
+            votedFor: [MOCK_IDS.EMCEE_ID],
+          },
+        ]);
+      });
+
+      it('should return judging entries with created judges', async () => {
+        const judgeId = 'jdg_judge123';
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          judging: [
+            {
+              judgeId: judgeId,
+              content: 'Excellent bars!',
+              votedFor: [MOCK_IDS.EMCEE_ID_2],
+            },
+          ],
+        };
+
+        const mockJudge = {
+          _id: judgeId,
+          name: 'Professional Judge',
+        };
+
+        MOCK_EMCEE_MODEL.find.mockResolvedValue([]);
+        MOCK_JUDGE_SERVICE.getByIds.mockResolvedValue([mockJudge]);
+
+        const result = await resolver.judging(battleDocument as any);
+
+        expect(MOCK_EMCEE_MODEL.find).toHaveBeenCalledWith({
+          _id: { $in: [] },
+        });
+        expect(MOCK_JUDGE_SERVICE.getByIds).toHaveBeenCalledWith([judgeId]);
+        expect(result).toEqual([
+          {
+            judge: { id: judgeId, alias: 'Professional Judge' },
+            content: 'Excellent bars!',
+            votedFor: [MOCK_IDS.EMCEE_ID_2],
+          },
+        ]);
+      });
+
+      it('should return judging entries with mixed judge types', async () => {
+        const emceeJudgeId = 'emc_judge123';
+        const createdJudgeId = 'jdg_judge456';
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          judging: [
+            {
+              judgeId: emceeJudgeId,
+              content: 'Emcee feedback',
+              votedFor: [MOCK_IDS.EMCEE_ID],
+            },
+            {
+              judgeId: createdJudgeId,
+              content: 'Professional feedback',
+              votedFor: [MOCK_IDS.EMCEE_ID_2],
+            },
+          ],
+        };
+
+        const mockEmcee = {
+          _id: emceeJudgeId,
+          alias: 'Judge Emcee',
+        };
+
+        const mockJudge = {
+          _id: createdJudgeId,
+          name: 'Professional Judge',
+        };
+
+        MOCK_EMCEE_MODEL.find.mockResolvedValue([mockEmcee]);
+        MOCK_JUDGE_SERVICE.getByIds.mockResolvedValue([mockJudge]);
+
+        const result = await resolver.judging(battleDocument as any);
+
+        expect(MOCK_EMCEE_MODEL.find).toHaveBeenCalledWith({
+          _id: { $in: [emceeJudgeId] },
+        });
+        expect(MOCK_JUDGE_SERVICE.getByIds).toHaveBeenCalledWith([
+          createdJudgeId,
+        ]);
+        expect(result).toEqual([
+          {
+            judge: { id: emceeJudgeId, alias: 'Judge Emcee' },
+            content: 'Emcee feedback',
+            votedFor: [MOCK_IDS.EMCEE_ID],
+          },
+          {
+            judge: { id: createdJudgeId, alias: 'Professional Judge' },
+            content: 'Professional feedback',
+            votedFor: [MOCK_IDS.EMCEE_ID_2],
+          },
+        ]);
+      });
+
+      it('should handle missing judge data gracefully', async () => {
+        const emceeJudgeId = 'emc_missing123';
+        const createdJudgeId = 'jdg_missing456';
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          judging: [
+            {
+              judgeId: emceeJudgeId,
+              content: 'Content from missing emcee',
+              votedFor: [MOCK_IDS.EMCEE_ID],
+            },
+            {
+              judgeId: createdJudgeId,
+              content: 'Content from missing judge',
+              votedFor: [MOCK_IDS.EMCEE_ID_2],
+            },
+          ],
+        };
+
+        MOCK_EMCEE_MODEL.find.mockResolvedValue([]);
+        MOCK_JUDGE_SERVICE.getByIds.mockResolvedValue([]);
+
+        const result = await resolver.judging(battleDocument as any);
+
+        expect(result).toEqual([
+          {
+            judge: { id: emceeJudgeId, alias: undefined },
+            content: 'Content from missing emcee',
+            votedFor: [MOCK_IDS.EMCEE_ID],
+          },
+          {
+            judge: { id: createdJudgeId, alias: undefined },
+            content: 'Content from missing judge',
+            votedFor: [MOCK_IDS.EMCEE_ID_2],
+          },
+        ]);
+      });
+    });
+
+    describe('image', () => {
+      it('should return image URL using createImageResolver', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          image: 'test-image.jpg',
+        };
+
+        const result = await resolver.image(battleDocument as any);
+
+        expect(result).toBeDefined();
+        expect(MOCK_CONFIG_SERVICE.get).toHaveBeenCalled();
+      });
+
+      it('should return null when battle has no image', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          image: null,
+        };
+
+        const result = await resolver.image(battleDocument as any);
+
+        expect(result).toBeNull();
+      });
+
+      it('should handle battle with undefined image', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          image: undefined,
+        };
+
+        const result = await resolver.image(battleDocument as any);
+
+        expect(result).toBeNull();
       });
     });
   });

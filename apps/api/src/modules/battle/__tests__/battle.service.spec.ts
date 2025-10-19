@@ -272,9 +272,9 @@ describe('BattleService', () => {
           MOCK_IDS.EMCEE_ID,
           MOCK_IDS.EMCEE_ID_2,
           MOCK_IDS.EMCEE_ID_3,
-          'emcee_6',
-          'emcee_7',
-          'emcee_8',
+          'emc_6',
+          'emc_7',
+          'emc_8',
         ],
         winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
       };
@@ -285,6 +285,24 @@ describe('BattleService', () => {
       );
     });
 
+    it('should pass validation for 3v3 battle with exactly 3 winners', () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.THREE_VS_THREE,
+        emcees: [
+          MOCK_IDS.EMCEE_ID,
+          MOCK_IDS.EMCEE_ID_2,
+          MOCK_IDS.EMCEE_ID_3,
+          'emc_6',
+          'emc_7',
+          'emc_8',
+        ],
+        winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2, MOCK_IDS.EMCEE_ID_3],
+      };
+
+      expect(() => service['validateInput'](input)).not.toThrow();
+    });
+
     it("should throw ValidationError when 5v5 battle doesn't have exactly 5 winners", () => {
       const input = {
         ...MOCK_CREATE_BATTLE_INPUT,
@@ -293,13 +311,13 @@ describe('BattleService', () => {
           MOCK_IDS.EMCEE_ID,
           MOCK_IDS.EMCEE_ID_2,
           MOCK_IDS.EMCEE_ID_3,
-          'emcee_6',
-          'emcee_7',
-          'emcee_8',
-          'emcee_9',
-          'emcee_10',
-          'emcee_11',
-          'emcee_12',
+          'emc_6',
+          'emc_7',
+          'emc_8',
+          'emc_9',
+          'emc_10',
+          'emc_11',
+          'emc_12',
         ],
         winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2, MOCK_IDS.EMCEE_ID_3],
       };
@@ -310,6 +328,34 @@ describe('BattleService', () => {
       );
     });
 
+    it('should pass validation for 5v5 battle with exactly 5 winners', () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.FIVE_VS_FIVE,
+        emcees: [
+          MOCK_IDS.EMCEE_ID,
+          MOCK_IDS.EMCEE_ID_2,
+          MOCK_IDS.EMCEE_ID_3,
+          'emc_6',
+          'emc_7',
+          'emc_8',
+          'emc_9',
+          'emc_10',
+          'emc_11',
+          'emc_12',
+        ],
+        winners: [
+          MOCK_IDS.EMCEE_ID,
+          MOCK_IDS.EMCEE_ID_2,
+          MOCK_IDS.EMCEE_ID_3,
+          'emc_6',
+          'emc_7',
+        ],
+      };
+
+      expect(() => service['validateInput'](input)).not.toThrow();
+    });
+
     it("should throw ValidationError when Royal Rumble doesn't have exactly 1 winner", () => {
       const input = {
         ...MOCK_CREATE_BATTLE_INPUT,
@@ -318,8 +364,8 @@ describe('BattleService', () => {
           MOCK_IDS.EMCEE_ID,
           MOCK_IDS.EMCEE_ID_2,
           MOCK_IDS.EMCEE_ID_3,
-          'emcee_6',
-          'emcee_7',
+          'emc_6',
+          'emc_7',
         ],
         winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
       };
@@ -328,6 +374,23 @@ describe('BattleService', () => {
       expect(() => service['validateInput'](input)).toThrow(
         'Royal Rumble must have exactly 1 winner',
       );
+    });
+
+    it('should pass validation for Royal Rumble with exactly 1 winner', () => {
+      const input = {
+        ...MOCK_CREATE_BATTLE_INPUT,
+        type: BattleType.ROYAL_RUMBLE,
+        emcees: [
+          MOCK_IDS.EMCEE_ID,
+          MOCK_IDS.EMCEE_ID_2,
+          MOCK_IDS.EMCEE_ID_3,
+          'emc_6',
+          'emc_7',
+        ],
+        winners: [MOCK_IDS.EMCEE_ID],
+      };
+
+      expect(() => service['validateInput'](input)).not.toThrow();
     });
 
     it('should throw ValidationError for invalid winners not in emcees', () => {
@@ -1333,6 +1396,79 @@ describe('BattleService', () => {
       } as any;
       expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
         '1 on 1 battle must have exactly 1 winner',
+      );
+    });
+
+    it('should throw when 2v2 battle does not have exactly 2 winners in update', () => {
+      const input = {
+        promo: false,
+        winners: ['emcee_1'],
+        type: BattleType.TWO_VS_TWO,
+        emcees: ['emcee_1', 'emcee_2', 'emcee_3', 'emcee_4'],
+      } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        '2 on 2 battle must have exactly 2 winners',
+      );
+    });
+
+    it('should throw when 3v3 battle does not have exactly 3 winners in update', () => {
+      const input = {
+        promo: false,
+        winners: ['emcee_1', 'emcee_2'],
+        type: BattleType.THREE_VS_THREE,
+        emcees: [
+          'emcee_1',
+          'emcee_2',
+          'emcee_3',
+          'emcee_4',
+          'emcee_5',
+          'emcee_6',
+        ],
+      } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        '3 on 3 battle must have exactly 3 winners',
+      );
+    });
+
+    it('should throw when 5v5 battle does not have exactly 5 winners in update', () => {
+      const input = {
+        promo: false,
+        winners: ['emcee_1', 'emcee_2', 'emcee_3'],
+        type: BattleType.FIVE_VS_FIVE,
+        emcees: [
+          'emcee_1',
+          'emcee_2',
+          'emcee_3',
+          'emcee_4',
+          'emcee_5',
+          'emcee_6',
+          'emcee_7',
+          'emcee_8',
+          'emcee_9',
+          'emcee_10',
+        ],
+      } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        '5 on 5 battle must have exactly 5 winners',
+      );
+    });
+
+    it('should throw when Royal Rumble does not have exactly 1 winner in update', () => {
+      const input = {
+        promo: false,
+        winners: ['emcee_1', 'emcee_2'],
+        type: BattleType.ROYAL_RUMBLE,
+        emcees: [
+          'emcee_1',
+          'emcee_2',
+          'emcee_3',
+          'emcee_4',
+          'emcee_5',
+          'emcee_6',
+        ],
+      } as any;
+      expect(() => (service as any)['validateUpdateInput'](input)).toThrow(
+        'Royal Rumble must have exactly 1 winner',
       );
     });
 

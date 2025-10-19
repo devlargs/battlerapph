@@ -6,6 +6,8 @@ export const MOCK_BATTLE_SERVICE = {
   update: jest.fn(),
   updateStatus: jest.fn(),
   updateVerse: jest.fn(),
+  updateJudges: jest.fn(),
+  generateVerse: jest.fn(),
   countDocuments: jest.fn(),
   emceeHasBattle: jest.fn(),
   eventHasBattle: jest.fn(),

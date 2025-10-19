@@ -42,4 +42,5 @@ export const MOCK_USER_SERVICE = {
   changePassword: jest.fn().mockResolvedValue(undefined),
   delete: jest.fn().mockResolvedValue(true),
   createSelfRegisteredUser: jest.fn().mockResolvedValue(MOCK_USER_DATA),
+  createFromAuthProvider: jest.fn().mockResolvedValue(MOCK_USER_DATA),
 };
