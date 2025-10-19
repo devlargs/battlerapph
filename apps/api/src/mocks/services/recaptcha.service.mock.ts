@@ -1,4 +1,3 @@
 export const MOCK_RECAPTCHA_SERVICE = {
-    verifyToken: jest.fn().mockResolvedValue(true),
+  verifyToken: jest.fn().mockResolvedValue(true),
 };
-

@@ -35,7 +35,7 @@ export class FeedbackService {
     @InjectModel(Location.name) private locationModel: Model<LocationDocument>,
     private roleService: RoleService,
     private recaptchaService: RecaptchaService,
-  ) { }
+  ) {}
 
   async create(
     input: CreateFeedbackInput,

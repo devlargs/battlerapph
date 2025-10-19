@@ -2,6 +2,7 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
+import * as bcrypt from 'bcrypt';
 import {
   FileOperationError,
   ForbiddenError,
@@ -723,9 +724,7 @@ describe('UserService', () => {
         select: () => ({ exec: mockExec }),
       }));
 
-      const consoleErrorSpy = jest
-        .spyOn(console, 'error')
-        .mockImplementation();
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
       const result = await service.createFromAuthProvider(input);
 
@@ -1030,13 +1029,13 @@ describe('UserService', () => {
       }));
       MOCK_USER_MODEL.findOne.mockResolvedValue(null);
 
-      mockS3Service.uploadFile.mockRejectedValue(
-        new Error('Upload failed'),
-      );
+      mockS3Service.uploadFile.mockRejectedValue(new Error('Upload failed'));
 
       await expect(
         service.updateUserInformation(userId, input),
-      ).rejects.toThrow(new FileOperationError('Failed to upload image: Upload failed'));
+      ).rejects.toThrow(
+        new FileOperationError('Failed to upload image: Upload failed'),
+      );
     });
 
     it('should throw ResourceNotFoundError when update returns null', async () => {
@@ -1125,8 +1124,7 @@ describe('UserService', () => {
       const mockSelect = jest.fn().mockResolvedValue(mockUser);
       MOCK_USER_MODEL.findById.mockReturnValue({ select: mockSelect });
 
-      const bcrypt = require('bcrypt');
-      bcrypt.compare.mockResolvedValueOnce(false);
+      (bcrypt.compare as jest.Mock).mockResolvedValueOnce(false);
 
       await expect(
         service.changePassword(userId, currentPassword, newPassword),
