@@ -2,7 +2,7 @@ import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
-import * as bcrypt from 'bcrypt';
+import bcrypt from 'bcrypt';
 import {
   FileOperationError,
   ForbiddenError,
@@ -25,9 +25,16 @@ import { S3Service } from '../../s3/s3.service';
 import { User } from '../user.model';
 import { UserService } from '../user.service';
 
+// Mock bcrypt module
+const mockBcryptHash = jest.fn();
+const mockBcryptCompare = jest.fn();
+
 jest.mock('bcrypt', () => ({
-  hash: jest.fn().mockResolvedValue('hashedPassword'),
-  compare: jest.fn().mockResolvedValue(true),
+  __esModule: true,
+  default: {
+    hash: (...args: any[]) => mockBcryptHash(...args),
+    compare: (...args: any[]) => mockBcryptCompare(...args),
+  },
 }));
 
 jest.mock('src/utils/paginateList', () => ({
