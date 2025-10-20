@@ -45,10 +45,12 @@ import {
   CreateBattleInput,
   UpdateBattleInput,
   UpdateBattleJudgesInput,
+  UpdateYoutubeViewsInput,
 } from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleConnection } from './battle.resolver';
+import { YoutubeViews, YoutubeViewsDocument } from './youtube-views.model';
 
 @Injectable()
 export class BattleService implements IBattleServiceHelpers {
@@ -1168,5 +1170,92 @@ export class BattleService implements IBattleServiceHelpers {
       .sort({ createdAt: -1 })
       .limit(finalLimit)
       .exec();
+  }
+
+  async updateYoutubeViews(
+    input: UpdateYoutubeViewsInput,
+    updatedBy: string,
+    ipAddress?: string,
+  ): Promise<{ success: boolean; message: string }> {
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    try {
+      // Find the battle by slug
+      const battle = await this.battleModel
+        .findOne({ slug: input.battleSlug })
+        .session(session);
+
+      if (!battle) {
+        throw new ValidationError('Battle not found');
+      }
+
+      // Check if youtubeViews was updated in the last 24 hours
+      const lastUpdate = new Date(battle.updatedAt.toString());
+      const now = new Date();
+      const hoursSinceUpdate =
+        (now.getTime() - lastUpdate.getTime()) / (1000 * 60 * 60);
+
+      if (hoursSinceUpdate < 24) {
+        await session.abortTransaction();
+        return {
+          success: false,
+          message: 'YouTube views were updated less than 24 hours ago',
+        };
+      }
+
+      // Get the first YouTube video URL and extract video ID
+      if (!battle.youtubeVideoUrls || battle.youtubeVideoUrls.length === 0) {
+        throw new ValidationError(
+          'No YouTube video URLs found for this battle',
+        );
+      }
+
+      const firstVideoUrl = battle.youtubeVideoUrls[0];
+      const videoId = extractYouTubeVideoID(firstVideoUrl);
+
+      if (!videoId) {
+        throw new ValidationError('Invalid YouTube video URL');
+      }
+
+      // Fetch fresh YouTube stats
+      const stats = await fetchYoutubeStats(videoId, this.httpService);
+
+      // Update the battle's youtubeViews
+      await this.battleModel.findByIdAndUpdate(
+        battle._id,
+        {
+          youtubeViews: stats.views,
+          youtubeLikes: stats.likes,
+          updatedAt: now,
+        },
+        { session },
+      );
+
+      // Create a record in youtubeViews collection
+      await this.youtubeViewsModel.create(
+        [
+          {
+            battleSlug: input.battleSlug,
+            ipAddress,
+            createdBy: updatedBy,
+            updatedBy: updatedBy,
+          },
+        ],
+        { session },
+      );
+
+      await session.commitTransaction();
+
+      return {
+        success: true,
+        message: 'YouTube views updated successfully',
+      };
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
   }
 }
