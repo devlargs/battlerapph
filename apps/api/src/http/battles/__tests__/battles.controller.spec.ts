@@ -1,93 +1,119 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { MOCK_BATTLE_SERVICE } from '../../../mocks';
-import { BattleService } from '../../../modules/battle/battle.service';
+import { Request } from 'express';
+import { UpdateYoutubeViewsInput } from '../../modules/battle/battle.input';
+import { BattleService } from '../../modules/battle/battle.service';
 import { BattlesController } from '../battles.controller';
 
 describe('BattlesController', () => {
   let controller: BattlesController;
-
-  const MOCK_BATTLE_CONNECTION = {
-    edges: [
-      {
-        node: {
-          _id: 'battle_123',
-          title: 'Test Battle',
-          slug: 'test-battle',
-          verses: [
-            {
-              text: 'Test verse content',
-              emcee: 'emcee_123',
-            },
-          ],
-        },
-      },
-    ],
-    pageInfo: {
-      hasNextPage: false,
-      hasPreviousPage: false,
-    },
-    totalCount: 1,
-  };
+  let mockBattleService: any;
 
   beforeEach(async () => {
+    mockBattleService = {
+      searchBattlesByVerse: jest.fn(),
+      updateYoutubeViews: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       controllers: [BattlesController],
       providers: [
         {
           provide: BattleService,
-          useValue: MOCK_BATTLE_SERVICE,
+          useValue: mockBattleService,
         },
       ],
     }).compile();
 
     controller = module.get<BattlesController>(BattlesController);
-
     jest.clearAllMocks();
   });
 
-  describe('searchBattles', () => {
-    it('should search battles by verse', async () => {
-      const filters = {
-        searchText: 'test verse',
-        page: 1,
-        limit: 10,
+  describe('updateYoutubeViews', () => {
+    const mockInput: UpdateYoutubeViewsInput = {
+      battleSlug: 'test-battle-slug',
+    };
+
+    const mockRequest = {
+      ip: '192.168.1.1',
+      connection: {
+        remoteAddress: '192.168.1.2',
+      },
+      user: {
+        _id: 'user123',
+      },
+    } as unknown as Request;
+
+    it('should successfully update YouTube views', async () => {
+      const expectedResult = {
+        success: true,
+        message: 'YouTube views updated successfully',
       };
-      MOCK_BATTLE_SERVICE.searchBattlesByVerse.mockResolvedValue(
-        MOCK_BATTLE_CONNECTION,
-      );
 
-      const result = await controller.searchBattles(filters);
+      mockBattleService.updateYoutubeViews.mockResolvedValue(expectedResult);
 
-      expect(MOCK_BATTLE_SERVICE.searchBattlesByVerse).toHaveBeenCalledWith(
-        filters,
+      const result = await controller.updateYoutubeViews(mockInput, mockRequest);
+
+      expect(result).toEqual(expectedResult);
+      expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(
+        mockInput,
+        'user123',
+        '192.168.1.1',
       );
-      expect(result).toEqual(MOCK_BATTLE_CONNECTION);
     });
 
-    it('should return empty results when no battles match', async () => {
-      const filters = {
-        searchText: 'nonexistent verse',
-        page: 1,
-        limit: 10,
-      };
-      const emptyConnection = {
-        edges: [],
-        pageInfo: {
-          hasNextPage: false,
-          hasPreviousPage: false,
-        },
-        totalCount: 0,
-      };
-      MOCK_BATTLE_SERVICE.searchBattlesByVerse.mockResolvedValue(
-        emptyConnection,
-      );
+    it('should use connection.remoteAddress when ip is not available', async () => {
+      const requestWithoutIp = {
+        ...mockRequest,
+        ip: undefined,
+      } as unknown as Request;
 
-      const result = await controller.searchBattles(filters);
+      const expectedResult = {
+        success: true,
+        message: 'YouTube views updated successfully',
+      };
 
-      expect(MOCK_BATTLE_SERVICE.searchBattlesByVerse).toHaveBeenCalledWith(
-        filters,
+      mockBattleService.updateYoutubeViews.mockResolvedValue(expectedResult);
+
+      const result = await controller.updateYoutubeViews(mockInput, requestWithoutIp);
+
+      expect(result).toEqual(expectedResult);
+      expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(
+        mockInput,
+        'user123',
+        '192.168.1.2',
       );
-      expect(result).toEqual(emptyConnection);
+    });
+
+    it('should use anonymous when user is not available', async () => {
+      const requestWithoutUser = {
+        ...mockRequest,
+        user: undefined,
+      } as unknown as Request;
+
+      const expectedResult = {
+        success: true,
+        message: 'YouTube views updated successfully',
+      };
+
+      mockBattleService.updateYoutubeViews.mockResolvedValue(expectedResult);
+
+      const result = await controller.updateYoutubeViews(mockInput, requestWithoutUser);
+
+      expect(result).toEqual(expectedResult);
+      expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(
+        mockInput,
+        'anonymous',
+        '192.168.1.1',
+      );
+    });
+
+    it('should handle service errors', async () => {
+      const error = new Error('Service error');
+      mockBattleService.updateYoutubeViews.mockRejectedValue(error);
+
+      await expect(
+        controller.updateYoutubeViews(mockInput, mockRequest),
+      ).rejects.toThrow('Service error');
     });
   });
 });
