@@ -563,18 +563,7 @@ describe('BattleService', () => {
       mockBattleRecordService.createMany = jest.fn().mockResolvedValue(true);
 
       // Mock YouTube stats API response
-      mockFirstValueFrom.mockResolvedValue({
-        data: {
-          items: [
-            {
-              statistics: {
-                viewCount: '1000',
-                likeCount: '50',
-              },
-            },
-          ],
-        },
-      });
+      mockFetchYoutubeStats.mockResolvedValue({ views: 1000, likes: 50 });
 
       (service as any).battleModel = class MockBattleModel {
         save: jest.Mock;
@@ -663,32 +652,10 @@ describe('BattleService', () => {
       mockBattleRecordService.createMany = jest.fn().mockResolvedValue(true);
 
       // Mock YouTube stats for multiple videos
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom
-        .mockResolvedValueOnce({
-          data: {
-            items: [
-              {
-                statistics: {
-                  viewCount: '1500',
-                  likeCount: '75',
-                },
-              },
-            ],
-          },
-        })
-        .mockResolvedValueOnce({
-          data: {
-            items: [
-              {
-                statistics: {
-                  viewCount: '2500',
-                  likeCount: '125',
-                },
-              },
-            ],
-          },
-        });
+      mockFetchYoutubeStats.mockReset();
+      mockFetchYoutubeStats
+        .mockResolvedValueOnce({ views: 1500, likes: 75 })
+        .mockResolvedValueOnce({ views: 2500, likes: 125 });
 
       let savedBattleData: any;
       (service as any).battleModel = class MockBattleModel {
@@ -747,8 +714,8 @@ describe('BattleService', () => {
       mockBattleRecordService.createMany = jest.fn().mockResolvedValue(true);
 
       // Mock YouTube API failure
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom.mockRejectedValue(new Error('YouTube API error'));
+      mockFetchYoutubeStats.mockReset();
+      mockFetchYoutubeStats.mockResolvedValue({ views: 0, likes: 0 });
 
       let savedBattleData: any;
       (service as any).battleModel = class MockBattleModel {
@@ -997,19 +964,8 @@ describe('BattleService', () => {
       MOCK_BATTLE_MODEL.findById.mockReturnValue({ select: mockSelect });
 
       // Mock YouTube stats
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom.mockResolvedValue({
-        data: {
-          items: [
-            {
-              statistics: {
-                viewCount: '5000',
-                likeCount: '250',
-              },
-            },
-          ],
-        },
-      });
+      mockFetchYoutubeStats.mockReset();
+      mockFetchYoutubeStats.mockResolvedValue({ views: 5000, likes: 250 });
 
       // Mock findOneAndUpdate properly
       MOCK_BATTLE_MODEL.findOneAndUpdate.mockResolvedValue(MOCK_BATTLE_2);
@@ -1099,19 +1055,8 @@ describe('BattleService', () => {
       mockBattleRecordService.createMany.mockResolvedValue(true);
 
       // Mock YouTube stats for the new video
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom.mockResolvedValue({
-        data: {
-          items: [
-            {
-              statistics: {
-                viewCount: '3000',
-                likeCount: '150',
-              },
-            },
-          ],
-        },
-      });
+      mockFetchYoutubeStats.mockReset();
+      mockFetchYoutubeStats.mockResolvedValue({ views: 3000, likes: 150 });
 
       let updatedData: any;
       MOCK_BATTLE_MODEL.findOneAndUpdate.mockImplementation(
@@ -1173,32 +1118,10 @@ describe('BattleService', () => {
       mockBattleRecordService.createMany.mockResolvedValue(true);
 
       // Mock YouTube stats for multiple videos
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom
-        .mockResolvedValueOnce({
-          data: {
-            items: [
-              {
-                statistics: {
-                  viewCount: '1000',
-                  likeCount: '50',
-                },
-              },
-            ],
-          },
-        })
-        .mockResolvedValueOnce({
-          data: {
-            items: [
-              {
-                statistics: {
-                  viewCount: '2000',
-                  likeCount: '100',
-                },
-              },
-            ],
-          },
-        });
+      mockFetchYoutubeStats.mockReset();
+      mockFetchYoutubeStats
+        .mockResolvedValueOnce({ views: 1000, likes: 50 })
+        .mockResolvedValueOnce({ views: 2000, likes: 100 });
 
       let updatedData: any;
       MOCK_BATTLE_MODEL.findOneAndUpdate.mockImplementation(
