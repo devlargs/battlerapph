@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Request } from 'express';
-import { UpdateYoutubeViewsInput } from '../../modules/battle/battle.input';
-import { BattleService } from '../../modules/battle/battle.service';
+import { UpdateYoutubeViewsInput } from '../../../modules/battle/battle.input';
+import { BattleService } from '../../../modules/battle/battle.service';
 import { BattlesController } from '../battles.controller';
 
 describe('BattlesController', () => {
@@ -51,7 +51,10 @@ describe('BattlesController', () => {
 
       mockBattleService.updateYoutubeViews.mockResolvedValue(expectedResult);
 
-      const result = await controller.updateYoutubeViews(mockInput, mockRequest);
+      const result = await controller.updateYoutubeViews(
+        mockInput,
+        mockRequest,
+      );
 
       expect(result).toEqual(expectedResult);
       expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(
@@ -74,7 +77,10 @@ describe('BattlesController', () => {
 
       mockBattleService.updateYoutubeViews.mockResolvedValue(expectedResult);
 
-      const result = await controller.updateYoutubeViews(mockInput, requestWithoutIp);
+      const result = await controller.updateYoutubeViews(
+        mockInput,
+        requestWithoutIp,
+      );
 
       expect(result).toEqual(expectedResult);
       expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(
@@ -97,7 +103,10 @@ describe('BattlesController', () => {
 
       mockBattleService.updateYoutubeViews.mockResolvedValue(expectedResult);
 
-      const result = await controller.updateYoutubeViews(mockInput, requestWithoutUser);
+      const result = await controller.updateYoutubeViews(
+        mockInput,
+        requestWithoutUser,
+      );
 
       expect(result).toEqual(expectedResult);
       expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(

@@ -9,6 +9,11 @@ import { RoleService } from '../../common/role/role.service';
 import { Contact } from '../contact.model';
 import { ContactService } from '../contact.service';
 
+// Mock the paginateWithFilters utility
+jest.mock('src/utils/paginateWithFilters', () => ({
+  paginateWithFilters: jest.fn(),
+}));
+
 describe('ContactService', () => {
   let service: ContactService;
   let recaptchaService: RecaptchaService;
@@ -324,19 +329,20 @@ describe('ContactService', () => {
         pageInfo: {
           hasNextPage: false,
           hasPreviousPage: false,
-          startCursor: null,
-          endCursor: null,
+          totalPages: 0,
+          totalCount: 0,
+          currentPage: 1,
         },
       };
 
-      // Mock paginateWithFilters
-      jest
-        .spyOn({ paginateWithFilters }, 'paginateWithFilters')
-        .mockResolvedValue(mockConnection);
+      (paginateWithFilters as jest.Mock).mockResolvedValue(mockConnection);
 
       const result = await service.list(filters);
 
       expect(result).toEqual(mockConnection);
+      expect(paginateWithFilters).toHaveBeenCalledWith(mockContactModel, {
+        customQuery: {},
+      });
     });
 
     it('should list contacts with archived filter set to false', async () => {
@@ -346,18 +352,21 @@ describe('ContactService', () => {
         pageInfo: {
           hasNextPage: false,
           hasPreviousPage: false,
-          startCursor: null,
-          endCursor: null,
+          totalPages: 0,
+          totalCount: 0,
+          currentPage: 1,
         },
       };
 
-      jest
-        .spyOn({ paginateWithFilters }, 'paginateWithFilters')
-        .mockResolvedValue(mockConnection);
+      (paginateWithFilters as jest.Mock).mockResolvedValue(mockConnection);
 
       const result = await service.list(filters);
 
       expect(result).toEqual(mockConnection);
+      expect(paginateWithFilters).toHaveBeenCalledWith(mockContactModel, {
+        archived: false,
+        customQuery: { archived: false },
+      });
     });
 
     it('should list contacts with archived filter set to true', async () => {
@@ -367,18 +376,21 @@ describe('ContactService', () => {
         pageInfo: {
           hasNextPage: false,
           hasPreviousPage: false,
-          startCursor: null,
-          endCursor: null,
+          totalPages: 0,
+          totalCount: 0,
+          currentPage: 1,
         },
       };
 
-      jest
-        .spyOn({ paginateWithFilters }, 'paginateWithFilters')
-        .mockResolvedValue(mockConnection);
+      (paginateWithFilters as jest.Mock).mockResolvedValue(mockConnection);
 
       const result = await service.list(filters);
 
       expect(result).toEqual(mockConnection);
+      expect(paginateWithFilters).toHaveBeenCalledWith(mockContactModel, {
+        archived: true,
+        customQuery: { archived: true },
+      });
     });
 
     it('should list contacts with pagination filters', async () => {
@@ -388,18 +400,22 @@ describe('ContactService', () => {
         pageInfo: {
           hasNextPage: false,
           hasPreviousPage: false,
-          startCursor: null,
-          endCursor: null,
+          totalPages: 0,
+          totalCount: 0,
+          currentPage: 1,
         },
       };
 
-      jest
-        .spyOn({ paginateWithFilters }, 'paginateWithFilters')
-        .mockResolvedValue(mockConnection);
+      (paginateWithFilters as jest.Mock).mockResolvedValue(mockConnection);
 
       const result = await service.list(filters);
 
       expect(result).toEqual(mockConnection);
+      expect(paginateWithFilters).toHaveBeenCalledWith(mockContactModel, {
+        page: 1,
+        limit: 10,
+        customQuery: {},
+      });
     });
   });
 

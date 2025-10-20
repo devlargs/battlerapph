@@ -1,25 +1,8 @@
-import { ExecutionContext } from '@nestjs/common';
+import { extractClientIp } from '../extract-client-ip.util';
 import { ClientIp } from '../ip.decorator';
 
 describe('ClientIp Decorator', () => {
-  let mockExecutionContext: ExecutionContext;
-
-  beforeEach(() => {
-    mockExecutionContext = {
-      switchToHttp: jest.fn().mockReturnValue({
-        getRequest: jest.fn(),
-      }),
-      getClass: jest.fn(),
-      getHandler: jest.fn(),
-      getArgs: jest.fn(),
-      getArgByIndex: jest.fn(),
-      switchToRpc: jest.fn(),
-      switchToWs: jest.fn(),
-      getType: jest.fn(),
-    } as any;
-  });
-
-  describe('Basic functionality', () => {
+  describe('Decorator definition', () => {
     it('should be a function', () => {
       expect(typeof ClientIp).toBe('function');
     });
@@ -28,7 +11,9 @@ describe('ClientIp Decorator', () => {
       const decorator = ClientIp();
       expect(typeof decorator).toBe('function');
     });
+  });
 
+  describe('IP extraction functionality', () => {
     it('should extract IP from request.ip', () => {
       const mockRequest = {
         ip: '192.168.1.1',
@@ -36,12 +21,7 @@ describe('ClientIp Decorator', () => {
         headers: {},
       };
 
-      const httpContext = mockExecutionContext.switchToHttp();
-      (httpContext.getRequest as jest.Mock).mockReturnValue(mockRequest);
-
-      // Get the decorator function and call it directly
-      const decoratorFunction = ClientIp();
-      const result = decoratorFunction(null, mockExecutionContext);
+      const result = extractClientIp(mockRequest);
 
       expect(result).toBe('192.168.1.1');
     });
@@ -55,11 +35,7 @@ describe('ClientIp Decorator', () => {
         },
       };
 
-      const httpContext = mockExecutionContext.switchToHttp();
-      (httpContext.getRequest as jest.Mock).mockReturnValue(mockRequest);
-
-      const decoratorFunction = ClientIp();
-      const result = decoratorFunction(null, mockExecutionContext);
+      const result = extractClientIp(mockRequest);
 
       expect(result).toBe('203.0.113.195');
     });
@@ -71,11 +47,7 @@ describe('ClientIp Decorator', () => {
         headers: {},
       };
 
-      const httpContext = mockExecutionContext.switchToHttp();
-      (httpContext.getRequest as jest.Mock).mockReturnValue(mockRequest);
-
-      const decoratorFunction = ClientIp();
-      const result = decoratorFunction(null, mockExecutionContext);
+      const result = extractClientIp(mockRequest);
 
       expect(result).toBe('');
     });
@@ -87,11 +59,7 @@ describe('ClientIp Decorator', () => {
         headers: {},
       };
 
-      const httpContext = mockExecutionContext.switchToHttp();
-      (httpContext.getRequest as jest.Mock).mockReturnValue(mockRequest);
-
-      const decoratorFunction = ClientIp();
-      const result = decoratorFunction(null, mockExecutionContext);
+      const result = extractClientIp(mockRequest);
 
       expect(result).toBe('2001:db8::1');
     });
@@ -106,11 +74,7 @@ describe('ClientIp Decorator', () => {
         },
       };
 
-      const httpContext = mockExecutionContext.switchToHttp();
-      (httpContext.getRequest as jest.Mock).mockReturnValue(mockRequest);
-
-      const decoratorFunction = ClientIp();
-      const result = decoratorFunction(null, mockExecutionContext);
+      const result = extractClientIp(mockRequest);
 
       expect(result).toBe('192.168.1.1');
     });
@@ -121,11 +85,7 @@ describe('ClientIp Decorator', () => {
         headers: {},
       };
 
-      const httpContext = mockExecutionContext.switchToHttp();
-      (httpContext.getRequest as jest.Mock).mockReturnValue(mockRequest);
-
-      const decoratorFunction = ClientIp();
-      const result = decoratorFunction(null, mockExecutionContext);
+      const result = extractClientIp(mockRequest);
 
       expect(result).toBe('');
     });
@@ -136,11 +96,7 @@ describe('ClientIp Decorator', () => {
         connection: { remoteAddress: '' },
       };
 
-      const httpContext = mockExecutionContext.switchToHttp();
-      (httpContext.getRequest as jest.Mock).mockReturnValue(mockRequest);
-
-      const decoratorFunction = ClientIp();
-      const result = decoratorFunction(null, mockExecutionContext);
+      const result = extractClientIp(mockRequest);
 
       expect(result).toBe('');
     });
