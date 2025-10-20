@@ -24,6 +24,7 @@ import { firstValueFrom } from 'rxjs';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
 import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
+import { fetchYoutubeStats } from 'src/utils/fetchYoutubeStats';
 import {
   buildTextSearchQuery,
   calculateRelevanceScore,
@@ -55,6 +56,8 @@ export class BattleService implements IBattleServiceHelpers {
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
     @InjectModel(Event.name) private eventModel: Model<EventDocument>,
     @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
+    @InjectModel(YoutubeViews.name)
+    private youtubeViewsModel: Model<YoutubeViewsDocument>,
     private s3Service: S3Service,
     private battleRecordService: BattleRecordService,
     @Inject(forwardRef(() => EventService))
@@ -63,7 +66,7 @@ export class BattleService implements IBattleServiceHelpers {
     private roleService: RoleService,
     private judgeService: JudgeService,
     private httpService: HttpService,
-  ) {}
+  ) { }
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
     if (!input.promo && (!input.winners || input.winners.length === 0)) {

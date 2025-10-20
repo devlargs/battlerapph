@@ -18,6 +18,7 @@ import {
   ResourceUpdateError,
   ValidationError,
 } from 'src/types/errors';
+import * as fetchYoutubeStatsUtil from 'src/utils/fetchYoutubeStats';
 import * as youtubeToMp3 from 'src/utils/youtubeToMp3Download';
 import { BattleRecordService } from '../../battle-record/battle-record.service';
 import { RoleService } from '../../common/role/role.service';
@@ -29,6 +30,7 @@ import { S3Service } from '../../s3/s3.service';
 import { BattleType, VerseStatus } from '../battle.enum';
 import { Battle } from '../battle.model';
 import { BattleService } from '../battle.service';
+import { YoutubeViews } from '../youtube-views.model';
 
 jest.mock('rxjs', () => {
   const actualRxjs = jest.requireActual('rxjs');
@@ -37,6 +39,8 @@ jest.mock('rxjs', () => {
     firstValueFrom: jest.fn(),
   };
 });
+
+jest.mock('src/utils/fetchYoutubeStats');
 
 jest.mock('../../../utils/paginateWithFilters', () => ({
   paginateWithFilters: jest.fn(),
@@ -64,6 +68,7 @@ describe('BattleService', () => {
   let mockHttpService: any;
   let mockConnection: any;
   let mockFirstValueFrom: jest.Mock;
+  let mockFetchYoutubeStats: jest.Mock;
 
   beforeEach(async () => {
     // Get the mocked firstValueFrom
@@ -73,6 +78,15 @@ describe('BattleService', () => {
     mockFirstValueFrom.mockClear();
     // Default mock for transcription
     mockFirstValueFrom.mockResolvedValue({ data: { text: 'hello world.' } });
+
+    // Get the mocked fetchYoutubeStats
+    mockFetchYoutubeStats = jest.spyOn(
+      fetchYoutubeStatsUtil,
+      'fetchYoutubeStats',
+    ) as jest.Mock;
+    mockFetchYoutubeStats.mockClear();
+    // Default mock for YouTube stats
+    mockFetchYoutubeStats.mockResolvedValue({ views: 1000, likes: 50 });
 
     mockBattleRecordService = {
       create: jest.fn(),
@@ -131,6 +145,10 @@ describe('BattleService', () => {
         {
           provide: getModelToken(League.name),
           useValue: MOCK_BATTLE_MODEL, // Reuse battle model mock for league model
+        },
+        {
+          provide: getModelToken(YoutubeViews.name),
+          useValue: MOCK_BATTLE_MODEL, // Reuse battle model mock for youtube views model
         },
         {
           provide: S3Service,
