@@ -1,4 +1,4 @@
-import { isValidIp } from '../ip-validation.util';
+import { isValidIp } from 'src/utils/isValidIp';
 
 /**
  * Interface for request-like objects that contain IP information

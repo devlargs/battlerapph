@@ -68,7 +68,7 @@ export class BattleService implements IBattleServiceHelpers {
     private roleService: RoleService,
     private judgeService: JudgeService,
     private httpService: HttpService,
-  ) { }
+  ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
     if (!input.promo && (!input.winners || input.winners.length === 0)) {
@@ -523,10 +523,10 @@ export class BattleService implements IBattleServiceHelpers {
           );
           return matchedParagraph
             ? {
-              ...(doc.toObject?.() ?? doc),
-              matchedParagraph,
-              relevanceScore: 0,
-            }
+                ...(doc.toObject?.() ?? doc),
+                matchedParagraph,
+                relevanceScore: 0,
+              }
             : null;
         })
         .filter(Boolean) as any[];
@@ -686,8 +686,8 @@ export class BattleService implements IBattleServiceHelpers {
       input.winners !== undefined
         ? input.winners
         : existingBattle.winners?.map((winner) =>
-          typeof winner === 'string' ? winner : winner._id,
-        ) || [];
+            typeof winner === 'string' ? winner : winner._id,
+          ) || [];
     const updatedType = input.type || existingBattle.type;
     const updatedEmcees =
       input.emcees ||
@@ -834,7 +834,7 @@ export class BattleService implements IBattleServiceHelpers {
         (JSON.stringify(input.winners) !==
           JSON.stringify(existingBattle.winners) ||
           JSON.stringify(input.emcees) !==
-          JSON.stringify(existingBattle.emcees))
+            JSON.stringify(existingBattle.emcees))
       ) {
         // Delete existing battle records
         await this.battleRecordService.deleteByBattleId(_id, session);

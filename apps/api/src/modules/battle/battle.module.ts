@@ -56,4 +56,4 @@ import { YoutubeViews, YoutubeViewsSchema } from './youtube-views.model';
     ]),
   ],
 })
-export class BattleModule { }
+export class BattleModule {}

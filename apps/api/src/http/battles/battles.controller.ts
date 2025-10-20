@@ -1,12 +1,15 @@
 import { Body, Controller, Post, Put, Req } from '@nestjs/common';
 import { Request } from 'express';
-import { BattleFilterInput, UpdateYoutubeViewsInput } from '../../modules/battle/battle.input';
+import {
+  BattleFilterInput,
+  UpdateYoutubeViewsInput,
+} from '../../modules/battle/battle.input';
 import { BattleConnection } from '../../modules/battle/battle.resolver';
 import { BattleService } from '../../modules/battle/battle.service';
 
 @Controller('api/battles')
 export class BattlesController {
-  constructor(private readonly battleService: BattleService) { }
+  constructor(private readonly battleService: BattleService) {}
 
   @Post('searchVerse')
   async searchBattles(
