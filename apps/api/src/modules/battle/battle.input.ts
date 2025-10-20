@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsInt, IsOptional, Matches, Max, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, Matches, Max, Min } from 'class-validator';
 import { StringFilterInput } from 'src/types/filter.type';
 import { BattleType, VerseStatus } from './battle.enum';
 
@@ -148,4 +148,11 @@ export class RecentBattlesWithVersesInput {
   @Min(1)
   @Max(50)
   limit?: number;
+}
+
+@InputType()
+export class UpdateYoutubeViewsInput {
+  @Field(() => String)
+  @IsNotEmpty()
+  battleSlug: string;
 }
