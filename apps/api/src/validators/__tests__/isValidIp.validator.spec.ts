@@ -1,4 +1,4 @@
-import { isValidIp } from '../isValidIp';
+import { isValidIp } from '../isValidIp.validator';
 
 describe('isValidIp', () => {
   describe('IPv4 validation', () => {

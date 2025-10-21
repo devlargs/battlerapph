@@ -1,5 +1,5 @@
+import { isValidIp } from 'src/validators/isValidIp.validator';
 import { getHeaderValue } from './getHeaderValue';
-import { isValidIp } from './isValidIp';
 
 /**
  * Interface for request-like objects that contain IP information

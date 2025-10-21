@@ -1,4 +1,4 @@
-import { isValidIpV6 } from './isValidIpV6';
+import { isValidIpV6 } from './isValidIpV6.validator';
 
 /**
  * Validates IP addresses (both IPv4 and IPv6)

@@ -2,7 +2,7 @@ import { ExecutionContext, Injectable } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { getHeaderValue } from 'src/utils/getHeaderValue';
-import { isValidIp } from 'src/utils/isValidIp';
+import { isValidIp } from 'src/validators/isValidIp.validator';
 
 /**
  * Custom ThrottlerGuard that handles both HTTP and GraphQL contexts

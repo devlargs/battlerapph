@@ -1,4 +1,4 @@
-import { isValidIpV6 } from '../isValidIpV6';
+import { isValidIpV6 } from '../isValidIpV6.validator';
 
 describe('isValidIpV6', () => {
   describe('standard IPv6 addresses', () => {
