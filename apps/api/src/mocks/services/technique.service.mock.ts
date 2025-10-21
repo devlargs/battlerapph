@@ -20,6 +20,7 @@ export const MOCK_TECHNIQUE_SERVICE = {
   create: jest.fn().mockResolvedValue(MOCK_TECHNIQUE_DATA),
   getById: jest.fn().mockResolvedValue(MOCK_TECHNIQUE_DATA),
   getBySlug: jest.fn().mockResolvedValue(MOCK_TECHNIQUE_DATA),
+  getByIds: jest.fn().mockResolvedValue([MOCK_TECHNIQUE_DATA]),
   list: jest.fn().mockResolvedValue(MOCK_TECHNIQUE_CONNECTION),
   update: jest.fn().mockResolvedValue({
     ...MOCK_TECHNIQUE_DATA,

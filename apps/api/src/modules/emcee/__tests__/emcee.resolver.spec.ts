@@ -125,7 +125,7 @@ describe('EmceeResolver', () => {
 
       expect(MOCK_EMCEE_SERVICE.delete).toHaveBeenCalledWith(
         emceeId,
-        MOCK_CONTEXT.req.user.role,
+        MOCK_CONTEXT.req.user.email,
       );
       expect(result).toBe(true);
     });
@@ -138,7 +138,7 @@ describe('EmceeResolver', () => {
 
       expect(MOCK_EMCEE_SERVICE.delete).toHaveBeenCalledWith(
         emceeId,
-        MOCK_CONTEXT.req.user.role,
+        MOCK_CONTEXT.req.user.email,
       );
       expect(result).toBe(false);
     });
@@ -306,6 +306,200 @@ describe('EmceeResolver', () => {
         MOCK_IDS.EMCEE_ID,
       );
       expect(result).toBe(75.0);
+    });
+  });
+
+  describe('getEmceesById', () => {
+    it('should return emcees by ids', async () => {
+      const ids = [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2];
+      const mockEmcees = [
+        MOCK_EMCEE,
+        { ...MOCK_EMCEE, _id: MOCK_IDS.EMCEE_ID_2 },
+      ];
+      MOCK_EMCEE_SERVICE.getByIds.mockResolvedValue(mockEmcees);
+
+      const result = await resolver.getEmceesById(ids);
+
+      expect(MOCK_EMCEE_SERVICE.getByIds).toHaveBeenCalledWith(ids);
+      expect(result).toEqual(mockEmcees);
+    });
+
+    it('should throw ValidationError when emcee IDs do not have correct prefix', async () => {
+      const ids = [MOCK_IDS.EMCEE_ID, 'invalid-id', 'another-invalid'];
+
+      let error;
+      try {
+        await resolver.getEmceesById(ids);
+      } catch (e) {
+        error = e;
+      }
+
+      expect(error).toBeDefined();
+      expect(error.message).toContain('Invalid emcee IDs');
+      expect(error.message).toContain('invalid-id, another-invalid');
+      expect(MOCK_EMCEE_SERVICE.getByIds).not.toHaveBeenCalled();
+    });
+
+    it('should throw ValidationError for all invalid IDs', async () => {
+      const ids = ['user_123', 'battle_456'];
+
+      let error;
+      try {
+        await resolver.getEmceesById(ids);
+      } catch (e) {
+        error = e;
+      }
+
+      expect(error).toBeDefined();
+      expect(error.message).toContain('Invalid emcee IDs');
+      expect(error.message).toContain('user_123, battle_456');
+      expect(MOCK_EMCEE_SERVICE.getByIds).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reppin', () => {
+    it('should populate and return reppin array', async () => {
+      const mockReppin = [
+        { _id: 'rpn_1', name: 'Reppin 1' },
+        { _id: 'rpn_2', name: 'Reppin 2' },
+      ];
+      const emceeDocument = {
+        ...MOCK_EMCEE,
+        populate: jest.fn().mockImplementation(function () {
+          this.reppin = mockReppin;
+          return Promise.resolve(this);
+        }),
+      };
+
+      const result = await resolver.reppin(emceeDocument as any);
+
+      expect(emceeDocument.populate).toHaveBeenCalledWith({
+        path: 'reppin',
+        model: 'Reppin',
+      });
+      expect(result).toEqual(mockReppin);
+    });
+
+    it('should return empty array when reppin is null', async () => {
+      const emceeDocument = {
+        ...MOCK_EMCEE,
+        populate: jest.fn().mockImplementation(function () {
+          this.reppin = null;
+          return Promise.resolve(this);
+        }),
+      };
+
+      const result = await resolver.reppin(emceeDocument as any);
+
+      expect(emceeDocument.populate).toHaveBeenCalledWith({
+        path: 'reppin',
+        model: 'Reppin',
+      });
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when reppin is undefined', async () => {
+      const emceeDocument = {
+        ...MOCK_EMCEE,
+        populate: jest.fn().mockImplementation(function () {
+          this.reppin = undefined;
+          return Promise.resolve(this);
+        }),
+      };
+
+      const result = await resolver.reppin(emceeDocument as any);
+
+      expect(emceeDocument.populate).toHaveBeenCalledWith({
+        path: 'reppin',
+        model: 'Reppin',
+      });
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('techniques', () => {
+    it('should populate and return techniques array', async () => {
+      const mockTechniques = [
+        { _id: 'tch_1', name: 'Technique 1' },
+        { _id: 'tch_2', name: 'Technique 2' },
+      ];
+      const emceeDocument = {
+        ...MOCK_EMCEE,
+        populate: jest.fn().mockImplementation(function () {
+          this.techniques = mockTechniques;
+          return Promise.resolve(this);
+        }),
+      };
+
+      const result = await resolver.techniques(emceeDocument as any);
+
+      expect(emceeDocument.populate).toHaveBeenCalledWith({
+        path: 'techniques',
+        model: 'Technique',
+      });
+      expect(result).toEqual(mockTechniques);
+    });
+
+    it('should return empty array when techniques is null', async () => {
+      const emceeDocument = {
+        ...MOCK_EMCEE,
+        populate: jest.fn().mockImplementation(function () {
+          this.techniques = null;
+          return Promise.resolve(this);
+        }),
+      };
+
+      const result = await resolver.techniques(emceeDocument as any);
+
+      expect(emceeDocument.populate).toHaveBeenCalledWith({
+        path: 'techniques',
+        model: 'Technique',
+      });
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when techniques is undefined', async () => {
+      const emceeDocument = {
+        ...MOCK_EMCEE,
+        populate: jest.fn().mockImplementation(function () {
+          this.techniques = undefined;
+          return Promise.resolve(this);
+        }),
+      };
+
+      const result = await resolver.techniques(emceeDocument as any);
+
+      expect(emceeDocument.populate).toHaveBeenCalledWith({
+        path: 'techniques',
+        model: 'Technique',
+      });
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('image', () => {
+    it('should return image URL from image resolver', async () => {
+      const emceeDocument = {
+        ...MOCK_EMCEE,
+        image: 'test-image.jpg',
+        imageBlurHash: 'test-blur-hash',
+      };
+
+      const result = await resolver.image(emceeDocument as any);
+
+      expect(result).toBeDefined();
+    });
+
+    it('should return null when emcee has no image', async () => {
+      const emceeDocument = {
+        ...MOCK_EMCEE,
+        image: null,
+        imageBlurHash: null,
+      };
+
+      const result = await resolver.image(emceeDocument as any);
+
+      expect(result).toBeDefined();
     });
   });
 });

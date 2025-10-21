@@ -225,4 +225,30 @@ describe('CreatorResolver', () => {
       expect(result).toBeNull();
     });
   });
+
+  describe('image', () => {
+    it('should resolve image URL', () => {
+      const creatorDocument = {
+        ...MOCK_CREATOR,
+        image: 'development/creator/profile-image-123.jpg',
+      };
+
+      MOCK_CONFIG_SERVICE.get.mockReturnValue('https://cdn.example.com');
+
+      const result = resolver.image(creatorDocument as any);
+
+      expect(result).toBeDefined();
+    });
+
+    it('should handle creator with no image', () => {
+      const creatorDocument = {
+        ...MOCK_CREATOR,
+        image: null,
+      };
+
+      const result = resolver.image(creatorDocument as any);
+
+      expect(result).toBeDefined();
+    });
+  });
 });

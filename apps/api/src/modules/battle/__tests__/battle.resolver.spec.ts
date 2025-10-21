@@ -1035,6 +1035,59 @@ describe('BattleResolver', () => {
 
         expect(result).toBeNull();
       });
+
+      it('should handle battle with empty string image', async () => {
+        const battleDocument = {
+          ...MOCK_BATTLE,
+          image: '',
+        };
+
+        const result = await resolver.image(battleDocument as any);
+
+        expect(result).toBeNull();
+      });
+    });
+  });
+
+  describe('Edge cases', () => {
+    it('should handle updateBattleVerse without updatedBy parameter', async () => {
+      const battleId = MOCK_IDS.BATTLE_ID;
+      const verse = 'Verse without custom updater';
+      MOCK_BATTLE_SERVICE.updateVerse.mockResolvedValue(true);
+
+      const result = await resolver.updateBattleVerse(
+        battleId,
+        verse,
+        MOCK_CONTEXT,
+        undefined,
+      );
+
+      expect(MOCK_BATTLE_SERVICE.updateVerse).toHaveBeenCalledWith(
+        battleId,
+        verse,
+        MOCK_IDS.USER_ID,
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should handle updateBattleVerse with null updatedBy parameter', async () => {
+      const battleId = MOCK_IDS.BATTLE_ID;
+      const verse = 'Verse with null updater';
+      MOCK_BATTLE_SERVICE.updateVerse.mockResolvedValue(true);
+
+      const result = await resolver.updateBattleVerse(
+        battleId,
+        verse,
+        MOCK_CONTEXT,
+        null,
+      );
+
+      expect(MOCK_BATTLE_SERVICE.updateVerse).toHaveBeenCalledWith(
+        battleId,
+        verse,
+        MOCK_IDS.USER_ID,
+      );
+      expect(result).toBe(true);
     });
   });
 });
