@@ -1,6 +1,7 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { GqlExecutionContext } from '@nestjs/graphql';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { getHeaderValue } from 'src/utils/getHeaderValue';
 import { isValidIp } from 'src/utils/isValidIp';
 
 /**
@@ -59,7 +60,7 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     }
 
     // Check x-forwarded-for header (most common proxy header)
-    const forwardedFor = this.getHeaderValue(headers, 'x-forwarded-for');
+    const forwardedFor = getHeaderValue(headers, 'x-forwarded-for');
     if (forwardedFor) {
       const firstIp = forwardedFor.split(',')[0]?.trim();
       if (firstIp && isValidIp(firstIp)) {
@@ -68,50 +69,30 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     }
 
     // Check x-real-ip header (Nginx proxy)
-    const realIp = this.getHeaderValue(headers, 'x-real-ip');
+    const realIp = getHeaderValue(headers, 'x-real-ip');
     if (realIp && isValidIp(realIp)) {
       return realIp;
     }
 
     // Check x-client-ip header
-    const clientIp = this.getHeaderValue(headers, 'x-client-ip');
+    const clientIp = getHeaderValue(headers, 'x-client-ip');
     if (clientIp && isValidIp(clientIp)) {
       return clientIp;
     }
 
     // Check cf-connecting-ip header (Cloudflare)
-    const cfConnectingIp = this.getHeaderValue(headers, 'cf-connecting-ip');
+    const cfConnectingIp = getHeaderValue(headers, 'cf-connecting-ip');
     if (cfConnectingIp && isValidIp(cfConnectingIp)) {
       return cfConnectingIp;
     }
 
     // Check x-cluster-client-ip header
-    const clusterClientIp = this.getHeaderValue(headers, 'x-cluster-client-ip');
+    const clusterClientIp = getHeaderValue(headers, 'x-cluster-client-ip');
     if (clusterClientIp && isValidIp(clusterClientIp)) {
       return clusterClientIp;
     }
 
     // Fallback to 'unknown' instead of empty string for better tracking
     return 'unknown';
-  }
-
-  /**
-   * Get header value safely, handling both string and string array types
-   */
-  private getHeaderValue(
-    headers: Record<string, string | string[] | undefined>,
-    headerName: string,
-  ): string | null {
-    const value = headers[headerName];
-
-    if (!value) {
-      return null;
-    }
-
-    if (Array.isArray(value)) {
-      return value[0] || null;
-    }
-
-    return value;
   }
 }

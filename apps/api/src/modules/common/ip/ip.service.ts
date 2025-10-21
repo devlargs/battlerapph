@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { extractClientIp as extractClientIpUtil } from './extract-client-ip.util';
+import { extractClientIp as extractClientIpUtil } from 'src/utils/extractClientIp';
 
 @Injectable()
 export class IpService {

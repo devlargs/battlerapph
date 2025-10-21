@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { CustomThrottlerGuard } from './custom-throttler.guard';
+import { CustomThrottlerGuard } from 'src/guards/custom-throttler.guard';
 
 @Module({
   providers: [CustomThrottlerGuard],

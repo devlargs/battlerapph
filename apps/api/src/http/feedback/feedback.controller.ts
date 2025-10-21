@@ -8,9 +8,9 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { RestAuthGuard } from 'src/guards/rest-auth.guard';
 import { FeedbackSuccessResponse } from 'src/modules/feedback';
 import { Feedback } from 'src/modules/feedback/feedback.model';
-import { RestAuthGuard } from '../../modules/auth/rest-auth.guard';
 import { ClientIp } from '../../modules/common/ip';
 import { CreateFeedbackInput } from '../../modules/feedback/feedback.input';
 import { FeedbackService } from '../../modules/feedback/feedback.service';

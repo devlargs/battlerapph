@@ -11,9 +11,9 @@ import {
 import { Schema as MongooseSchema } from 'mongoose';
 
 import { UseGuards } from '@nestjs/common';
+import { GraphQLAuthGuard } from 'src/guards/auth.guard';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { User } from '../user/user.model';
 import {
   CreateTechniqueInput,

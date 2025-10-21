@@ -1,4 +1,4 @@
-import { extractClientIp } from '../extract-client-ip.util';
+import { extractClientIp } from 'src/utils/extractClientIp';
 import { ClientIp } from '../ip.decorator';
 
 describe('ClientIp Decorator', () => {

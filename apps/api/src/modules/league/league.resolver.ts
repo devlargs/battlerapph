@@ -11,10 +11,10 @@ import {
 
 import { UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { GraphQLAuthGuard } from 'src/guards/auth.guard';
 import { createImageResolver } from 'src/mixins/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { Founder } from '../founder/founder.model';
 import { User } from '../user/user.model';
 import {

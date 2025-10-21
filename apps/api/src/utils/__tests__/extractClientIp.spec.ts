@@ -1,4 +1,4 @@
-import { extractClientIp, RequestWithIp } from '../extract-client-ip.util';
+import { extractClientIp, RequestWithIp } from '../extractClientIp';
 
 describe('extractClientIp', () => {
   describe('Direct IP extraction', () => {

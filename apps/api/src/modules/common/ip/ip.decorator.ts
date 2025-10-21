@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import { extractClientIp } from './extract-client-ip.util';
+import { extractClientIp } from 'src/utils/extractClientIp';
 
 /**
  * Custom decorator that extracts the client IP address consistently

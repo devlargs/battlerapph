@@ -11,10 +11,10 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
+import { GraphQLAuthGuard } from 'src/guards/auth.guard';
 import { createImageResolver } from 'src/mixins/image-resolver.mixin';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { RoleService } from '../common/role/role.service';
 import { CreateUserInput, UpdateUserInput } from './user.input';
 import { User, UserDocument } from './user.model';

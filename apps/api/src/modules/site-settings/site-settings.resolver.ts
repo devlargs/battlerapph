@@ -9,8 +9,8 @@ import {
 } from '@nestjs/graphql';
 
 import { UseGuards } from '@nestjs/common';
+import { GraphQLAuthGuard } from 'src/guards/auth.guard';
 import { GraphQLContext } from 'src/types/context';
-import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { User } from '../user/user.model';
 import {
   SiteSettingFilterInput,

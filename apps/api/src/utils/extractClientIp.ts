@@ -1,4 +1,5 @@
-import { isValidIp } from 'src/utils/isValidIp';
+import { getHeaderValue } from './getHeaderValue';
+import { isValidIp } from './isValidIp';
 
 /**
  * Interface for request-like objects that contain IP information
@@ -13,6 +14,7 @@ export interface RequestWithIp {
 
 /**
  * Extracts the client IP address from a request object
+ *
  * Priority order (similar to Express.js):
  * 1. Direct IP from request
  * 2. x-forwarded-for header (first IP in comma-separated list)
@@ -24,6 +26,9 @@ export interface RequestWithIp {
  *
  * @param request - The request object containing IP information
  * @returns The extracted IP address or empty string if none found
+ *
+ * @example
+ * extractClientIp(request) // '192.168.1.1'
  */
 export function extractClientIp(request: RequestWithIp): string {
   // Get IP from request directly
@@ -73,38 +78,4 @@ export function extractClientIp(request: RequestWithIp): string {
   }
 
   return '';
-}
-
-/**
- * Get header value safely, handling both string and string array types
- * Performs case-insensitive header lookup
- */
-function getHeaderValue(
-  headers: Record<string, string | string[] | undefined>,
-  headerName: string,
-): string | null {
-  const lowerHeaderName = headerName.toLowerCase();
-
-  // Try direct lowercase lookup first
-  let value = headers[lowerHeaderName];
-
-  // If not found, search case-insensitively
-  if (value === undefined) {
-    const key = Object.keys(headers).find(
-      (k) => k.toLowerCase() === lowerHeaderName,
-    );
-    if (key) {
-      value = headers[key];
-    }
-  }
-
-  if (typeof value === 'string') {
-    return value;
-  }
-
-  if (Array.isArray(value) && value.length > 0) {
-    return value[0];
-  }
-
-  return null;
 }

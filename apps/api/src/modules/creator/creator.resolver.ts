@@ -11,10 +11,10 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
+import { GraphQLAuthGuard } from 'src/guards/auth.guard';
 import { createImageResolver } from 'src/mixins/image-resolver.mixin';
 import { ConnectionType, EdgeType, FilterInput } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { User } from '../user/user.model';
 import { CreateCreatorInput, UpdateCreatorInput } from './creator.input';
 import { Creator, CreatorDocument } from './creator.model';

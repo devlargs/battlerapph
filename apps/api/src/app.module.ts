@@ -6,7 +6,7 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { join } from 'path';
-import { CustomThrottlerGuard } from './modules/common/throttler';
+import { CustomThrottlerGuard } from './guards/custom-throttler.guard';
 
 // HTTP Modules
 import { HttpAuthModule } from './http/auth/auth.module';
