@@ -6,6 +6,7 @@ import {
 } from '../../modules/battle/battle.input';
 import { BattleConnection } from '../../modules/battle/battle.resolver';
 import { BattleService } from '../../modules/battle/battle.service';
+import { ClientIp } from '../../modules/common/ip';
 
 @Controller('api/battles')
 export class BattlesController {
@@ -14,8 +15,9 @@ export class BattlesController {
   @Post('searchVerse')
   async searchBattles(
     @Body() filters: BattleFilterInput,
+    @ClientIp() clientIp: string,
   ): Promise<BattleConnection> {
-    return this.battleService.searchBattlesByVerse(filters);
+    return this.battleService.searchBattlesByVerse(filters, clientIp);
   }
 
   @Put('updateYoutubeViews')

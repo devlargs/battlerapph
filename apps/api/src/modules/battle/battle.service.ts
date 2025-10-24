@@ -342,7 +342,7 @@ export class BattleService implements IBattleServiceHelpers {
   async list(filters: BattleFilterInput): Promise<BattleConnection> {
     // Handle verse search separately for better performance and relevance
     if (filters?.verseSearch) {
-      return this.searchBattlesByVerse(filters);
+      return this.searchBattlesByVerse(filters, undefined);
     }
 
     const page = filters?.page || 1;
@@ -430,12 +430,18 @@ export class BattleService implements IBattleServiceHelpers {
    */
   async searchBattlesByVerse(
     filters: BattleFilterInput,
+    ipAddress?: string,
   ): Promise<BattleConnection> {
     const { verseSearch, page = 1, limit = 10 } = filters;
 
     if (!verseSearch) {
       throw new ValidationError('Verse search text is required');
     }
+
+    // Log IP address for tracking verse searches
+    console.log(
+      `[SEARCH_VERSE] Query: "${verseSearch}", IP: ${ipAddress || 'unknown'}`,
+    );
 
     // compute pagination indices later after filtering
 
@@ -449,6 +455,7 @@ export class BattleService implements IBattleServiceHelpers {
         $match: {
           ...textSearchQuery,
           verse: { $exists: true, $ne: null }, // Only battles with verses
+          status: VerseStatus.PUBLISHED, // Only published battles
         },
       },
       {
@@ -511,6 +518,7 @@ export class BattleService implements IBattleServiceHelpers {
       const regexDocs = await this.battleModel
         .find({
           verseClean: { $regex: cleanSearchText(verseSearch), $options: 'i' },
+          status: VerseStatus.PUBLISHED, // Only published battles
         })
         .limit(limit * 5)
         .exec();

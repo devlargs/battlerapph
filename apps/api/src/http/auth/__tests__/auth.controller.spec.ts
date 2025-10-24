@@ -27,16 +27,18 @@ describe('AuthController', () => {
   describe('loginUserWithGoogle', () => {
     it('should login user with Google successfully', async () => {
       const input = { idToken: 'valid-google-token' };
+      const clientIp = '127.0.0.1';
       MOCK_AUTH_SERVICE.loginWithGoogle.mockResolvedValue(MOCK_USER);
       MOCK_AUTH_SERVICE.login.mockResolvedValue({
         token: 'mockJwtToken123',
         user: MOCK_USER,
       });
 
-      const result = await controller.loginUserWithGoogle(input);
+      const result = await controller.loginUserWithGoogle(input, clientIp);
 
       expect(MOCK_AUTH_SERVICE.loginWithGoogle).toHaveBeenCalledWith(
         input.idToken,
+        clientIp,
       );
       expect(MOCK_AUTH_SERVICE.login).toHaveBeenCalledWith(MOCK_USER);
       expect(result).toEqual({
@@ -47,14 +49,15 @@ describe('AuthController', () => {
 
     it('should throw UnauthorizedException when user does not exist', async () => {
       const input = { idToken: 'invalid-google-token' };
+      const clientIp = '127.0.0.1';
       MOCK_AUTH_SERVICE.loginWithGoogle.mockResolvedValue(null);
 
-      await expect(controller.loginUserWithGoogle(input)).rejects.toThrow(
-        UnauthorizedException,
-      );
-      await expect(controller.loginUserWithGoogle(input)).rejects.toThrow(
-        'User does not exist. Please sign up first.',
-      );
+      await expect(
+        controller.loginUserWithGoogle(input, clientIp),
+      ).rejects.toThrow(UnauthorizedException);
+      await expect(
+        controller.loginUserWithGoogle(input, clientIp),
+      ).rejects.toThrow('User does not exist. Please sign up first.');
     });
   });
 
@@ -102,18 +105,20 @@ describe('AuthController', () => {
         password: 'password123',
         captchaToken: 'valid-captcha-token',
       };
+      const clientIp = '127.0.0.1';
       MOCK_AUTH_SERVICE.loginUser.mockResolvedValue(MOCK_USER);
       MOCK_AUTH_SERVICE.login.mockResolvedValue({
         token: 'mockJwtToken123',
         user: MOCK_USER,
       });
 
-      const result = await controller.loginUser(input);
+      const result = await controller.loginUser(input, clientIp);
 
       expect(MOCK_AUTH_SERVICE.loginUser).toHaveBeenCalledWith(
         input.emailAddress,
         input.password,
         input.captchaToken,
+        clientIp,
       );
       expect(MOCK_AUTH_SERVICE.login).toHaveBeenCalledWith(MOCK_USER);
       expect(result).toEqual({
@@ -128,12 +133,13 @@ describe('AuthController', () => {
         password: 'wrong-password',
         captchaToken: 'valid-captcha-token',
       };
+      const clientIp = '127.0.0.1';
       MOCK_AUTH_SERVICE.loginUser.mockResolvedValue(null);
 
-      await expect(controller.loginUser(input)).rejects.toThrow(
+      await expect(controller.loginUser(input, clientIp)).rejects.toThrow(
         UnauthorizedException,
       );
-      await expect(controller.loginUser(input)).rejects.toThrow(
+      await expect(controller.loginUser(input, clientIp)).rejects.toThrow(
         'Invalid email address or password',
       );
     });

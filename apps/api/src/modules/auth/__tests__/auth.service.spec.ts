@@ -280,6 +280,30 @@ describe('AuthService', () => {
       const emailAddress = 'test@example.com';
       const password = 'password123';
       const captchaToken = 'valid-captcha-token';
+      const ipAddress = '127.0.0.1';
+
+      mockRecaptchaService.verifyToken.mockResolvedValue(true);
+      MOCK_USER_SERVICE.getByEmail.mockResolvedValue(MOCK_USER);
+      MOCK_BCRYPT.compare.mockResolvedValue(true);
+
+      const result = await service.loginUser(
+        emailAddress,
+        password,
+        captchaToken,
+        ipAddress,
+      );
+
+      expect(mockRecaptchaService.verifyToken).toHaveBeenCalledWith(
+        captchaToken,
+      );
+      expect(MOCK_USER_SERVICE.getByEmail).toHaveBeenCalledWith(emailAddress);
+      expect(result).toEqual(MOCK_USER);
+    });
+
+    it('should login user successfully without IP address', async () => {
+      const emailAddress = 'test@example.com';
+      const password = 'password123';
+      const captchaToken = 'valid-captcha-token';
 
       mockRecaptchaService.verifyToken.mockResolvedValue(true);
       MOCK_USER_SERVICE.getByEmail.mockResolvedValue(MOCK_USER);
@@ -302,11 +326,12 @@ describe('AuthService', () => {
       const emailAddress = 'test@example.com';
       const password = 'password123';
       const captchaToken = 'invalid-captcha-token';
+      const ipAddress = '127.0.0.1';
 
       mockRecaptchaService.verifyToken.mockResolvedValue(false);
 
       await expect(
-        service.loginUser(emailAddress, password, captchaToken),
+        service.loginUser(emailAddress, password, captchaToken, ipAddress),
       ).rejects.toThrow('Invalid captcha token');
     });
 
@@ -314,6 +339,7 @@ describe('AuthService', () => {
       const emailAddress = 'test@example.com';
       const password = 'wrongpassword';
       const captchaToken = 'valid-captcha-token';
+      const ipAddress = '127.0.0.1';
 
       mockRecaptchaService.verifyToken.mockResolvedValue(true);
       MOCK_USER_SERVICE.getByEmail.mockResolvedValue(null);
@@ -322,6 +348,7 @@ describe('AuthService', () => {
         emailAddress,
         password,
         captchaToken,
+        ipAddress,
       );
 
       expect(result).toBeNull();
@@ -462,6 +489,33 @@ describe('AuthService', () => {
 
     it('should login existing user with valid Google token', async () => {
       const idToken = 'valid-google-token';
+      const ipAddress = '127.0.0.1';
+      const mockPayload = {
+        email: 'test@example.com',
+        given_name: 'John',
+        family_name: 'Doe',
+        picture: 'https://example.com/picture.jpg',
+      };
+
+      mockGoogleClient.verifyIdToken.mockResolvedValue({
+        getPayload: jest.fn().mockReturnValue(mockPayload),
+      });
+      MOCK_USER_SERVICE.getByEmail.mockResolvedValue(MOCK_USER);
+
+      const result = await service.loginWithGoogle(idToken, ipAddress);
+
+      expect(mockGoogleClient.verifyIdToken).toHaveBeenCalledWith({
+        idToken,
+        audience: mockConfigService.get('GOOGLE_CLIENT_ID'),
+      });
+      expect(MOCK_USER_SERVICE.getByEmail).toHaveBeenCalledWith(
+        'test@example.com',
+      );
+      expect(result).toEqual(MOCK_USER);
+    });
+
+    it('should login user without IP address', async () => {
+      const idToken = 'valid-google-token';
       const mockPayload = {
         email: 'test@example.com',
         given_name: 'John',
@@ -488,6 +542,7 @@ describe('AuthService', () => {
 
     it('should return null when Google token has no email', async () => {
       const idToken = 'invalid-google-token';
+      const ipAddress = '127.0.0.1';
       const mockPayload = {
         sub: '123456789',
         // no email
@@ -497,7 +552,7 @@ describe('AuthService', () => {
         getPayload: jest.fn().mockReturnValue(mockPayload),
       });
 
-      const result = await service.loginWithGoogle(idToken);
+      const result = await service.loginWithGoogle(idToken, ipAddress);
 
       expect(mockGoogleClient.verifyIdToken).toHaveBeenCalledWith({
         idToken,
@@ -509,6 +564,7 @@ describe('AuthService', () => {
 
     it('should return null when user does not exist', async () => {
       const idToken = 'valid-google-token';
+      const ipAddress = '127.0.0.1';
       const mockPayload = {
         email: 'nonexistent@example.com',
         given_name: 'John',
@@ -520,7 +576,7 @@ describe('AuthService', () => {
       });
       MOCK_USER_SERVICE.getByEmail.mockResolvedValue(null);
 
-      const result = await service.loginWithGoogle(idToken);
+      const result = await service.loginWithGoogle(idToken, ipAddress);
 
       expect(MOCK_USER_SERVICE.getByEmail).toHaveBeenCalledWith(
         'nonexistent@example.com',
@@ -530,12 +586,13 @@ describe('AuthService', () => {
 
     it('should return null when payload is null', async () => {
       const idToken = 'invalid-google-token';
+      const ipAddress = '127.0.0.1';
 
       mockGoogleClient.verifyIdToken.mockResolvedValue({
         getPayload: jest.fn().mockReturnValue(null),
       });
 
-      const result = await service.loginWithGoogle(idToken);
+      const result = await service.loginWithGoogle(idToken, ipAddress);
 
       expect(MOCK_USER_SERVICE.getByEmail).not.toHaveBeenCalled();
       expect(result).toBeNull();

@@ -28,6 +28,66 @@ describe('BattlesController', () => {
     jest.clearAllMocks();
   });
 
+  describe('searchBattles', () => {
+    it('should search battles by verse with IP tracking', async () => {
+      const mockFilters = {
+        verseSearch: 'test verse',
+        page: 1,
+        limit: 10,
+      };
+      const clientIp = '192.168.1.1';
+      const mockResult = {
+        edges: [],
+        pageInfo: {
+          hasNextPage: false,
+          hasPreviousPage: false,
+          totalPages: 0,
+          totalCount: 0,
+          currentPage: 1,
+        },
+      };
+
+      mockBattleService.searchBattlesByVerse.mockResolvedValue(mockResult);
+
+      const result = await controller.searchBattles(mockFilters, clientIp);
+
+      expect(result).toEqual(mockResult);
+      expect(mockBattleService.searchBattlesByVerse).toHaveBeenCalledWith(
+        mockFilters,
+        clientIp,
+      );
+    });
+
+    it('should handle search with unknown IP', async () => {
+      const mockFilters = {
+        verseSearch: 'test verse',
+        page: 1,
+        limit: 10,
+      };
+      const clientIp = 'unknown';
+      const mockResult = {
+        edges: [],
+        pageInfo: {
+          hasNextPage: false,
+          hasPreviousPage: false,
+          totalPages: 0,
+          totalCount: 0,
+          currentPage: 1,
+        },
+      };
+
+      mockBattleService.searchBattlesByVerse.mockResolvedValue(mockResult);
+
+      const result = await controller.searchBattles(mockFilters, clientIp);
+
+      expect(result).toEqual(mockResult);
+      expect(mockBattleService.searchBattlesByVerse).toHaveBeenCalledWith(
+        mockFilters,
+        clientIp,
+      );
+    });
+  });
+
   describe('updateYoutubeViews', () => {
     const mockInput: UpdateYoutubeViewsInput = {
       battleSlug: 'test-battle-slug',
