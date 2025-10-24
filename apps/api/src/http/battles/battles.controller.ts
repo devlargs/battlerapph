@@ -24,10 +24,10 @@ export class BattlesController {
   async updateYoutubeViews(
     @Body() input: UpdateYoutubeViewsInput,
     @Req() req: Request,
+    @ClientIp() clientIp: string,
   ): Promise<{ success: boolean; message: string }> {
-    const ipAddress = req.ip || req.connection.remoteAddress;
     const updatedBy = (req as any).user?._id || 'anonymous';
 
-    return this.battleService.updateYoutubeViews(input, updatedBy, ipAddress);
+    return this.battleService.updateYoutubeViews(input, updatedBy, clientIp);
   }
 }

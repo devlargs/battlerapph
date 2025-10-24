@@ -104,6 +104,7 @@ describe('BattlesController', () => {
     } as unknown as Request;
 
     it('should successfully update YouTube views', async () => {
+      const clientIp = '192.168.1.1';
       const expectedResult = {
         success: true,
         message: 'YouTube views updated successfully',
@@ -114,22 +115,19 @@ describe('BattlesController', () => {
       const result = await controller.updateYoutubeViews(
         mockInput,
         mockRequest,
+        clientIp,
       );
 
       expect(result).toEqual(expectedResult);
       expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(
         mockInput,
         'user123',
-        '192.168.1.1',
+        clientIp,
       );
     });
 
-    it('should use connection.remoteAddress when ip is not available', async () => {
-      const requestWithoutIp = {
-        ...mockRequest,
-        ip: undefined,
-      } as unknown as Request;
-
+    it('should handle different IP addresses from decorator', async () => {
+      const clientIp = '192.168.1.2';
       const expectedResult = {
         success: true,
         message: 'YouTube views updated successfully',
@@ -139,14 +137,15 @@ describe('BattlesController', () => {
 
       const result = await controller.updateYoutubeViews(
         mockInput,
-        requestWithoutIp,
+        mockRequest,
+        clientIp,
       );
 
       expect(result).toEqual(expectedResult);
       expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(
         mockInput,
         'user123',
-        '192.168.1.2',
+        clientIp,
       );
     });
 
@@ -155,6 +154,7 @@ describe('BattlesController', () => {
         ...mockRequest,
         user: undefined,
       } as unknown as Request;
+      const clientIp = '192.168.1.1';
 
       const expectedResult = {
         success: true,
@@ -166,22 +166,24 @@ describe('BattlesController', () => {
       const result = await controller.updateYoutubeViews(
         mockInput,
         requestWithoutUser,
+        clientIp,
       );
 
       expect(result).toEqual(expectedResult);
       expect(mockBattleService.updateYoutubeViews).toHaveBeenCalledWith(
         mockInput,
         'anonymous',
-        '192.168.1.1',
+        clientIp,
       );
     });
 
     it('should handle service errors', async () => {
+      const clientIp = '192.168.1.1';
       const error = new Error('Service error');
       mockBattleService.updateYoutubeViews.mockRejectedValue(error);
 
       await expect(
-        controller.updateYoutubeViews(mockInput, mockRequest),
+        controller.updateYoutubeViews(mockInput, mockRequest, clientIp),
       ).rejects.toThrow('Service error');
     });
   });
