@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { formatNumber } from 'largs-utils';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
@@ -121,6 +122,16 @@ export function BattlesTable() {
           {row.promo ? 'Yes' : 'No'}
         </Badge>
       ),
+    },
+    {
+      title: 'Youtube Views',
+      accessor: 'youtubeViews',
+      render: (row) => formatNumber(row.youtubeViews ?? 0),
+    },
+    {
+      title: 'Youtube Likes',
+      accessor: 'youtubeLikes',
+      render: (row) => formatNumber(row.youtubeLikes ?? 0),
     },
     {
       title: 'Image',
