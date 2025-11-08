@@ -63,7 +63,10 @@ export class AuthService {
     };
   }
 
-  async loginWithGoogle(idToken: string): Promise<User | null> {
+  async loginWithGoogle(
+    idToken: string,
+    ipAddress?: string,
+  ): Promise<User | null> {
     const client = this.getGoogleClient();
     const ticket = await client.verifyIdToken({
       idToken,
@@ -82,6 +85,11 @@ export class AuthService {
     if (!user) {
       return null;
     }
+
+    // Log IP address for tracking
+    console.log(
+      `[LOGIN_WITH_GOOGLE] User: ${emailAddress}, IP: ${ipAddress || 'unknown'}`,
+    );
 
     return user as User;
   }
@@ -131,6 +139,7 @@ export class AuthService {
     emailAddress: string,
     password: string,
     captchaToken: string,
+    ipAddress?: string,
   ): Promise<User | null> {
     // Verify captcha token first
     const isCaptchaValid =
@@ -140,6 +149,14 @@ export class AuthService {
     }
 
     const user = await this.validateUser(emailAddress, password);
+
+    // Log IP address for tracking
+    if (user) {
+      console.log(
+        `[LOGIN] User: ${emailAddress}, IP: ${ipAddress || 'unknown'}`,
+      );
+    }
+
     return user;
   }
 

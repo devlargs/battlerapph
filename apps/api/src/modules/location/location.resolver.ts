@@ -14,10 +14,10 @@ import { ConfigService } from '@nestjs/config';
 import { CITIES } from 'src/constants/cities';
 import { PROVINCES } from 'src/constants/province';
 import { REGIONS } from 'src/constants/regions';
-import { createImageResolver } from 'src/modules/common/image-resolver.mixin';
+import { GraphQLAuthGuard } from 'src/guards/auth.guard';
+import { createImageResolver } from 'src/mixins/image-resolver.mixin';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { User } from '../user/user.model';
 import {
   CreateLocationInput,

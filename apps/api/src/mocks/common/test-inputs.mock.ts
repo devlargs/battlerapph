@@ -329,7 +329,7 @@ export const MOCK_UPDATE_BATTLE_INPUT: UpdateBattleInput = {
     MOCK_IDS.EMCEE_ID_4,
   ],
   winners: [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2],
-  youtubeVideoUrls: ['https://www.youtube.com/watch?v=abc123'],
+  youtubeVideoUrls: ['https://www.youtube.com/watch?v=jNQXAC9IVRw'],
   hashtags: ['#battle2', '#rap', '#hiphop'],
   image: MOCK_IMAGE_URLS.BATTLE_IMAGE_2,
   imageBlurHash: MOCK_BLUR_HASHES.BATTLE_BLUR_HASH_2,

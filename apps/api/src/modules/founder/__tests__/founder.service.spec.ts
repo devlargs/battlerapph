@@ -15,6 +15,7 @@ describe('FounderService', () => {
   // Add methods to the mock function
   mockFounderModel.findById = jest.fn();
   mockFounderModel.find = jest.fn();
+  mockFounderModel.findOne = jest.fn();
   mockFounderModel.findOneAndUpdate = jest.fn();
   mockFounderModel.deleteOne = jest.fn();
 
@@ -251,6 +252,34 @@ describe('FounderService', () => {
       expect(mockFounderModel.find).toHaveBeenCalledWith({ _id: { $in: ids } });
       expect(mockExec).toHaveBeenCalled();
       expect(result).toEqual(founders);
+    });
+  });
+
+  describe('getBySlug', () => {
+    it('should return founder by slug', async () => {
+      const slug = 'john-doe';
+      const founder = { _id: 'fnd123', alias: 'John Doe', slug };
+
+      const mockExec = jest.fn().mockResolvedValue(founder);
+      mockFounderModel.findOne.mockReturnValue({ exec: mockExec });
+
+      const result = await service.getBySlug(slug);
+
+      expect(mockFounderModel.findOne).toHaveBeenCalledWith({ slug });
+      expect(mockExec).toHaveBeenCalled();
+      expect(result).toEqual(founder);
+    });
+
+    it('should return null when founder not found', async () => {
+      const slug = 'non-existent-slug';
+
+      const mockExec = jest.fn().mockResolvedValue(null);
+      mockFounderModel.findOne.mockReturnValue({ exec: mockExec });
+
+      const result = await service.getBySlug(slug);
+
+      expect(mockFounderModel.findOne).toHaveBeenCalledWith({ slug });
+      expect(result).toBeNull();
     });
   });
 });

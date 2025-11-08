@@ -19,11 +19,12 @@ import { RoleService } from '../common/role/role.service';
 
 import FormData from 'form-data';
 import * as fs from 'fs';
-import { getYoutubeThumbnail } from 'largs-utils';
+import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
 import { firstValueFrom } from 'rxjs';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
 import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
+import { fetchYoutubeStats } from 'src/utils/fetchYoutubeStats';
 import {
   buildTextSearchQuery,
   calculateRelevanceScore,
@@ -44,10 +45,12 @@ import {
   CreateBattleInput,
   UpdateBattleInput,
   UpdateBattleJudgesInput,
+  UpdateYoutubeViewsInput,
 } from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleConnection } from './battle.resolver';
+import { YoutubeViews, YoutubeViewsDocument } from './youtube-views.model';
 
 @Injectable()
 export class BattleService implements IBattleServiceHelpers {
@@ -55,6 +58,8 @@ export class BattleService implements IBattleServiceHelpers {
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
     @InjectModel(Event.name) private eventModel: Model<EventDocument>,
     @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
+    @InjectModel(YoutubeViews.name)
+    private youtubeViewsModel: Model<YoutubeViewsDocument>,
     private s3Service: S3Service,
     private battleRecordService: BattleRecordService,
     @Inject(forwardRef(() => EventService))
@@ -208,7 +213,10 @@ export class BattleService implements IBattleServiceHelpers {
 
     try {
       const firstYoutubeVideo = input.youtubeVideoUrls[0];
-      const youtubeVideoId = firstYoutubeVideo.split('v=')[1];
+      const youtubeVideoId = extractYouTubeVideoID(firstYoutubeVideo);
+      if (!youtubeVideoId) {
+        throw new ValidationError('Invalid YouTube video URL');
+      }
       const thumbnail = getYoutubeThumbnail(youtubeVideoId);
 
       // Generate thumbnail and upload to S3
@@ -219,10 +227,23 @@ export class BattleService implements IBattleServiceHelpers {
         true,
       );
 
+      // Fetch YouTube statistics from ALL videos and sum them up
+      const statsPromises = input.youtubeVideoUrls.map(async (url) => {
+        const videoId = extractYouTubeVideoID(url);
+        return videoId
+          ? fetchYoutubeStats(videoId, this.httpService)
+          : { views: 0, likes: 0 };
+      });
+      const allStats = await Promise.all(statsPromises);
+      const totalViews = allStats.reduce((sum, stat) => sum + stat.views, 0);
+      const totalLikes = allStats.reduce((sum, stat) => sum + stat.likes, 0);
+
       const battle = new this.battleModel({
         ...input,
         ...uploadResult,
         createdBy,
+        youtubeViews: totalViews,
+        youtubeLikes: totalLikes,
       });
 
       await battle.save({ session });
@@ -321,7 +342,7 @@ export class BattleService implements IBattleServiceHelpers {
   async list(filters: BattleFilterInput): Promise<BattleConnection> {
     // Handle verse search separately for better performance and relevance
     if (filters?.verseSearch) {
-      return this.searchBattlesByVerse(filters);
+      return this.searchBattlesByVerse(filters, undefined);
     }
 
     const page = filters?.page || 1;
@@ -409,12 +430,18 @@ export class BattleService implements IBattleServiceHelpers {
    */
   async searchBattlesByVerse(
     filters: BattleFilterInput,
+    ipAddress?: string,
   ): Promise<BattleConnection> {
     const { verseSearch, page = 1, limit = 10 } = filters;
 
     if (!verseSearch) {
       throw new ValidationError('Verse search text is required');
     }
+
+    // Log IP address for tracking verse searches
+    console.log(
+      `[SEARCH_VERSE] Query: "${verseSearch}", IP: ${ipAddress || 'unknown'}`,
+    );
 
     // compute pagination indices later after filtering
 
@@ -428,6 +455,7 @@ export class BattleService implements IBattleServiceHelpers {
         $match: {
           ...textSearchQuery,
           verse: { $exists: true, $ne: null }, // Only battles with verses
+          status: VerseStatus.PUBLISHED, // Only published battles
         },
       },
       {
@@ -490,6 +518,7 @@ export class BattleService implements IBattleServiceHelpers {
       const regexDocs = await this.battleModel
         .find({
           verseClean: { $regex: cleanSearchText(verseSearch), $options: 'i' },
+          status: VerseStatus.PUBLISHED, // Only published battles
         })
         .limit(limit * 5)
         .exec();
@@ -751,7 +780,10 @@ export class BattleService implements IBattleServiceHelpers {
       if (hasNewYoutubeUrls) {
         const isSameVideo = newYoutubeUrl === existingYoutubeUrl;
         if (!isSameVideo) {
-          const youtubeVideoId = newYoutubeUrl.split('v=')[1];
+          const youtubeVideoId = extractYouTubeVideoID(newYoutubeUrl);
+          if (!youtubeVideoId) {
+            throw new ValidationError('Invalid YouTube video URL');
+          }
           const thumbnail = getYoutubeThumbnail(youtubeVideoId);
 
           await this.s3Service.deleteFile('battle', existingBattle.image);
@@ -770,6 +802,27 @@ export class BattleService implements IBattleServiceHelpers {
 
           input.image = uploadResult.image;
           input.imageBlurHash = uploadResult.imageBlurHash;
+
+          // Refresh YouTube statistics on URL change - sum ALL videos
+          const statsPromises = input.youtubeVideoUrls.map(async (url) => {
+            const videoId = extractYouTubeVideoID(url);
+            return videoId
+              ? fetchYoutubeStats(videoId, this.httpService)
+              : { views: 0, likes: 0 };
+          });
+          const allStats = await Promise.all(statsPromises);
+          const totalViews = allStats.reduce(
+            (sum, stat) => sum + stat.views,
+            0,
+          );
+          const totalLikes = allStats.reduce(
+            (sum, stat) => sum + stat.likes,
+            0,
+          );
+
+          input as any;
+          (input as any).youtubeViews = totalViews;
+          (input as any).youtubeLikes = totalLikes;
         }
       }
 
@@ -1125,5 +1178,92 @@ export class BattleService implements IBattleServiceHelpers {
       .sort({ createdAt: -1 })
       .limit(finalLimit)
       .exec();
+  }
+
+  async updateYoutubeViews(
+    input: UpdateYoutubeViewsInput,
+    updatedBy: string,
+    ipAddress?: string,
+  ): Promise<{ success: boolean; message: string }> {
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
+    try {
+      // Find the battle by slug
+      const battle = await this.battleModel
+        .findOne({ slug: input.battleSlug })
+        .session(session);
+
+      if (!battle) {
+        throw new ValidationError('Battle not found');
+      }
+
+      // Check if youtubeViews was updated in the last 24 hours
+      const lastUpdate = new Date(battle.updatedAt.toString());
+      const now = new Date();
+      const hoursSinceUpdate =
+        (now.getTime() - lastUpdate.getTime()) / (1000 * 60 * 60);
+
+      if (hoursSinceUpdate < 24) {
+        await session.abortTransaction();
+        return {
+          success: false,
+          message: 'YouTube views were updated less than 24 hours ago',
+        };
+      }
+
+      // Get the first YouTube video URL and extract video ID
+      if (!battle.youtubeVideoUrls || battle.youtubeVideoUrls.length === 0) {
+        throw new ValidationError(
+          'No YouTube video URLs found for this battle',
+        );
+      }
+
+      const firstVideoUrl = battle.youtubeVideoUrls[0];
+      const videoId = extractYouTubeVideoID(firstVideoUrl);
+
+      if (!videoId) {
+        throw new ValidationError('Invalid YouTube video URL');
+      }
+
+      // Fetch fresh YouTube stats
+      const stats = await fetchYoutubeStats(videoId, this.httpService);
+
+      // Update the battle's youtubeViews
+      await this.battleModel.findByIdAndUpdate(
+        battle._id,
+        {
+          youtubeViews: stats.views,
+          youtubeLikes: stats.likes,
+          updatedAt: now,
+        },
+        { session },
+      );
+
+      // Create a record in youtubeViews collection
+      await this.youtubeViewsModel.create(
+        [
+          {
+            battleSlug: input.battleSlug,
+            ipAddress,
+            createdBy: updatedBy,
+            updatedBy: updatedBy,
+          },
+        ],
+        { session },
+      );
+
+      await session.commitTransaction();
+
+      return {
+        success: true,
+        message: 'YouTube views updated successfully',
+      };
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
   }
 }

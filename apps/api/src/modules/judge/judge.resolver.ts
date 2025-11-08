@@ -9,9 +9,9 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { PREFIXES } from 'src/constants/prefixes';
+import { GraphQLAuthGuard } from 'src/guards/auth.guard';
 import { ConnectionType, EdgeType } from 'src/types';
 import { GraphQLContext } from 'src/types/context';
-import { GraphQLAuthGuard } from '../auth/auth.guard';
 import {
   CreateJudgeInput,
   JudgeFilterInput,

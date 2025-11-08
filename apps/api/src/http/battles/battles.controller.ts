@@ -1,7 +1,12 @@
-import { Body, Controller, Post } from '@nestjs/common';
-import { BattleFilterInput } from '../../modules/battle/battle.input';
+import { Body, Controller, Post, Put, Req } from '@nestjs/common';
+import { Request } from 'express';
+import {
+  BattleFilterInput,
+  UpdateYoutubeViewsInput,
+} from '../../modules/battle/battle.input';
 import { BattleConnection } from '../../modules/battle/battle.resolver';
 import { BattleService } from '../../modules/battle/battle.service';
+import { ClientIp } from '../../modules/common/ip';
 
 @Controller('api/battles')
 export class BattlesController {
@@ -10,7 +15,19 @@ export class BattlesController {
   @Post('searchVerse')
   async searchBattles(
     @Body() filters: BattleFilterInput,
+    @ClientIp() clientIp: string,
   ): Promise<BattleConnection> {
-    return this.battleService.searchBattlesByVerse(filters);
+    return this.battleService.searchBattlesByVerse(filters, clientIp);
+  }
+
+  @Put('updateYoutubeViews')
+  async updateYoutubeViews(
+    @Body() input: UpdateYoutubeViewsInput,
+    @Req() req: Request,
+    @ClientIp() clientIp: string,
+  ): Promise<{ success: boolean; message: string }> {
+    const updatedBy = (req as any).user?._id || 'anonymous';
+
+    return this.battleService.updateYoutubeViews(input, updatedBy, clientIp);
   }
 }

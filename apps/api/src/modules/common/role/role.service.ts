@@ -37,7 +37,12 @@ export class RoleService {
     const userRole = await this.getUserRoleByEmail(email);
     if (!userRole) return false;
 
-    return requiredRoles.some((role) => this.hasRole(email, role));
+    for (const role of requiredRoles) {
+      const hasRole = await this.hasRole(email, role);
+      if (hasRole) return true;
+    }
+
+    return false;
   }
 
   async isSuperAdmin(email: string): Promise<boolean> {

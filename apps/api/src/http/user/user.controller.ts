@@ -11,7 +11,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { RestAuthGuard } from '../../modules/auth/rest-auth.guard';
+import { RestAuthGuard } from 'src/guards/rest-auth.guard';
 import { RecaptchaService } from '../../modules/common/recaptcha/recaptcha.service';
 import { User } from '../../modules/user/user.model';
 import { UserService } from '../../modules/user/user.service';

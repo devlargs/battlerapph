@@ -9,8 +9,8 @@ import {
   Resolver,
 } from '@nestjs/graphql';
 import { Schema as MongooseSchema } from 'mongoose';
+import { GraphQLAuthGuard } from 'src/guards/auth.guard';
 import { GraphQLContext } from 'src/types/context';
-import { GraphQLAuthGuard } from '../auth/auth.guard';
 import { ClientIp } from '../common/ip/ip.decorator';
 import { User } from '../user/user.model';
 import { ContactFilterInput, CreateContactInput } from './contact.input';
