@@ -23,6 +23,7 @@ export const MOCK_USER_SERVICE = {
   create: jest.fn().mockResolvedValue(MOCK_USER_DATA),
   getById: jest.fn().mockResolvedValue(MOCK_USER_DATA),
   getByEmail: jest.fn().mockResolvedValue(MOCK_USER_DATA),
+  getByUsername: jest.fn().mockResolvedValue(MOCK_USER_DATA),
   list: jest.fn().mockResolvedValue(MOCK_USER_CONNECTION),
   update: jest.fn().mockResolvedValue({
     ...MOCK_USER_DATA,
@@ -31,5 +32,15 @@ export const MOCK_USER_SERVICE = {
     emailAddress: 'jane@example.com',
     updatedBy: 'user_456',
   }),
+  updateUserInformation: jest.fn().mockResolvedValue({
+    ...MOCK_USER_DATA,
+    firstName: 'Jane',
+    lastName: 'Smith',
+    emailAddress: 'jane@example.com',
+    username: 'janesmith',
+  }),
+  changePassword: jest.fn().mockResolvedValue(undefined),
   delete: jest.fn().mockResolvedValue(true),
+  createSelfRegisteredUser: jest.fn().mockResolvedValue(MOCK_USER_DATA),
+  createFromAuthProvider: jest.fn().mockResolvedValue(MOCK_USER_DATA),
 };

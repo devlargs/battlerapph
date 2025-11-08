@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { RestAuthGuard } from '../../modules/auth/rest-auth.guard';
+import { RestAuthGuard } from 'src/guards/rest-auth.guard';
 import { S3Service } from '../../modules/s3/s3.service';
 
 @Controller('api/upload')

@@ -523,4 +523,247 @@ describe('EmceeService', () => {
       expect(result).toEqual(MOCK_EMCEE);
     });
   });
+
+  describe('getByIds', () => {
+    it('should return emcees by ids', async () => {
+      const ids = [MOCK_IDS.EMCEE_ID, MOCK_IDS.EMCEE_ID_2];
+      const mockEmcees = [
+        MOCK_EMCEE,
+        { ...MOCK_EMCEE, _id: MOCK_IDS.EMCEE_ID_2 },
+      ];
+      const mockExec = jest.fn().mockResolvedValue(mockEmcees);
+      MOCK_EMCEE_MODEL.find.mockReturnValue({ exec: mockExec });
+
+      const result = await service.getByIds(ids);
+
+      expect(MOCK_EMCEE_MODEL.find).toHaveBeenCalledWith({ _id: { $in: ids } });
+      expect(mockExec).toHaveBeenCalled();
+      expect(result).toEqual(mockEmcees);
+    });
+
+    it('should return empty array when no emcees found', async () => {
+      const ids = ['emcee_999', 'emcee_998'];
+      const mockExec = jest.fn().mockResolvedValue([]);
+      MOCK_EMCEE_MODEL.find.mockReturnValue({ exec: mockExec });
+
+      const result = await service.getByIds(ids);
+
+      expect(MOCK_EMCEE_MODEL.find).toHaveBeenCalledWith({ _id: { $in: ids } });
+      expect(mockExec).toHaveBeenCalled();
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('validateReppinIds', () => {
+    it('should not throw error for valid reppin IDs', async () => {
+      const validIds = ['rpn_1', 'rpn_2'];
+      const mockReppin = [
+        { _id: 'rpn_1', name: 'Reppin 1' },
+        { _id: 'rpn_2', name: 'Reppin 2' },
+      ];
+      MOCK_REPPIN_SERVICE.getByIds.mockResolvedValue(mockReppin);
+
+      await expect(
+        service.create({ ...MOCK_CREATE_EMCEE_INPUT, reppin: validIds }),
+      ).resolves.toBeDefined();
+    });
+
+    it('should throw ValidationError for invalid reppin ID prefixes', async () => {
+      const invalidIds = ['invalid_1', 'technique_2'];
+
+      await expect(
+        service.create({ ...MOCK_CREATE_EMCEE_INPUT, reppin: invalidIds }),
+      ).rejects.toThrow(
+        "Invalid reppin IDs: invalid_1, technique_2. Reppin IDs must start with 'rpn'",
+      );
+    });
+
+    it('should throw ValidationError when reppin IDs not found', async () => {
+      const ids = ['rpn_1', 'rpn_999'];
+      MOCK_REPPIN_SERVICE.getByIds.mockResolvedValue([
+        { _id: 'rpn_1', name: 'Reppin 1' },
+      ]);
+
+      await expect(
+        service.create({ ...MOCK_CREATE_EMCEE_INPUT, reppin: ids }),
+      ).rejects.toThrow('Reppin not found: rpn_999');
+    });
+
+    it('should not throw error when reppin IDs is empty array', async () => {
+      await expect(
+        service.create({ ...MOCK_CREATE_EMCEE_INPUT, reppin: [] }),
+      ).resolves.toBeDefined();
+
+      expect(MOCK_REPPIN_SERVICE.getByIds).not.toHaveBeenCalled();
+    });
+
+    it('should not throw error when reppin IDs is undefined', async () => {
+      const input = { ...MOCK_CREATE_EMCEE_INPUT };
+      delete input.reppin;
+
+      await expect(service.create(input)).resolves.toBeDefined();
+
+      expect(MOCK_REPPIN_SERVICE.getByIds).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('validateTechniqueIds', () => {
+    it('should not throw error for valid technique IDs', async () => {
+      const validIds = ['tch_1', 'tch_2'];
+      const mockTechniques = [
+        { _id: 'tch_1', name: 'Technique 1' },
+        { _id: 'tch_2', name: 'Technique 2' },
+      ];
+      MOCK_TECHNIQUE_SERVICE.getByIds.mockResolvedValue(mockTechniques);
+
+      await expect(
+        service.create({ ...MOCK_CREATE_EMCEE_INPUT, techniques: validIds }),
+      ).resolves.toBeDefined();
+    });
+
+    it('should throw ValidationError for invalid technique ID prefixes', async () => {
+      const invalidIds = ['invalid_1', 'reppin_2'];
+
+      await expect(
+        service.create({ ...MOCK_CREATE_EMCEE_INPUT, techniques: invalidIds }),
+      ).rejects.toThrow(
+        "Invalid technique IDs: invalid_1, reppin_2. Technique IDs must start with 'tch'",
+      );
+    });
+
+    it('should throw ValidationError when technique IDs not found', async () => {
+      const ids = ['tch_1', 'tch_999'];
+      MOCK_TECHNIQUE_SERVICE.getByIds.mockResolvedValue([
+        { _id: 'tch_1', name: 'Technique 1' },
+      ]);
+
+      await expect(
+        service.create({ ...MOCK_CREATE_EMCEE_INPUT, techniques: ids }),
+      ).rejects.toThrow('Techniques not found: tch_999');
+    });
+
+    it('should not throw error when technique IDs is empty array', async () => {
+      await expect(
+        service.create({ ...MOCK_CREATE_EMCEE_INPUT, techniques: [] }),
+      ).resolves.toBeDefined();
+
+      expect(MOCK_TECHNIQUE_SERVICE.getByIds).not.toHaveBeenCalled();
+    });
+
+    it('should not throw error when technique IDs is undefined', async () => {
+      const input = { ...MOCK_CREATE_EMCEE_INPUT };
+      delete input.techniques;
+
+      await expect(service.create(input)).resolves.toBeDefined();
+
+      expect(MOCK_TECHNIQUE_SERVICE.getByIds).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('populateHometownRegions', () => {
+    it('should return empty array when hometown is empty', async () => {
+      const input = { ...MOCK_CREATE_EMCEE_INPUT, hometown: [] };
+      (createUniqueDocument as jest.Mock).mockResolvedValue(MOCK_EMCEE);
+
+      await service.create(input);
+
+      expect(createUniqueDocument).toHaveBeenCalledWith(
+        MOCK_EMCEE_MODEL,
+        expect.objectContaining({
+          hometown: [],
+        }),
+        'alias',
+        expect.any(Function),
+      );
+    });
+
+    it('should return empty array when hometown is null', async () => {
+      const input = { ...MOCK_CREATE_EMCEE_INPUT, hometown: null };
+      (createUniqueDocument as jest.Mock).mockResolvedValue(MOCK_EMCEE);
+
+      await service.create(input);
+
+      expect(createUniqueDocument).toHaveBeenCalledWith(
+        MOCK_EMCEE_MODEL,
+        expect.not.objectContaining({
+          hometown: expect.anything(),
+        }),
+        'alias',
+        expect.any(Function),
+      );
+    });
+
+    it('should handle hometown without city field', async () => {
+      const input = {
+        ...MOCK_CREATE_EMCEE_INPUT,
+        hometown: [
+          {
+            province: 'Metro Manila',
+          },
+        ],
+      };
+      (createUniqueDocument as jest.Mock).mockResolvedValue(MOCK_EMCEE);
+
+      await service.create(input);
+
+      expect(createUniqueDocument).toHaveBeenCalledWith(
+        MOCK_EMCEE_MODEL,
+        expect.objectContaining({
+          hometown: [
+            {
+              city: undefined,
+              province: 'Metro Manila',
+              region: 'NCR',
+            },
+          ],
+        }),
+        'alias',
+        expect.any(Function),
+      );
+    });
+  });
+
+  describe('create with cleanup callback', () => {
+    it('should call cleanup callback when createUniqueDocument calls it', async () => {
+      const uploadResult = {
+        image: MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
+        imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
+      };
+      MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue(uploadResult);
+
+      (createUniqueDocument as jest.Mock).mockImplementation(
+        async (model, input, field, cleanup) => {
+          // Simulate cleanup being called
+          await cleanup();
+          return MOCK_EMCEE;
+        },
+      );
+
+      await service.create(MOCK_CREATE_EMCEE_INPUT);
+
+      expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
+        'emcee',
+        MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
+      );
+    });
+
+    it('should not call deleteFile when uploadResult has no image in cleanup', async () => {
+      const uploadResult = {
+        imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
+      };
+      MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue(uploadResult);
+
+      (createUniqueDocument as jest.Mock).mockImplementation(
+        async (model, input, field, cleanup) => {
+          // Simulate cleanup being called
+          await cleanup();
+          return MOCK_EMCEE;
+        },
+      );
+
+      await service.create(MOCK_CREATE_EMCEE_INPUT);
+
+      expect(MOCK_S3_SERVICE.deleteFile).not.toHaveBeenCalled();
+    });
+  });
 });

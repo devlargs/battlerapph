@@ -41,14 +41,14 @@ export class FeedbackService {
     input: CreateFeedbackInput,
     ipAddress: string,
   ): Promise<FeedbackSuccessResponse> {
-    try {
-      const isCaptchaValid = await this.recaptchaService.verifyToken(
-        input.captchaToken,
-      );
-      if (!isCaptchaValid) {
-        throw new BadRequestException('Invalid captcha token');
-      }
+    const isCaptchaValid = await this.recaptchaService.verifyToken(
+      input.captchaToken,
+    );
+    if (!isCaptchaValid) {
+      throw new BadRequestException('Invalid captcha token');
+    }
 
+    try {
       // Remove captchaToken from input before saving
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { captchaToken, ...feedbackData } = input;

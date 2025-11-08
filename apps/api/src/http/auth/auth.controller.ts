@@ -21,8 +21,12 @@ export class AuthController {
   @Post('loginWithGoogle')
   async loginUserWithGoogle(
     @Body() input: LoginWithGoogleInput,
+    @ClientIp() clientIp: string,
   ): Promise<AuthResponse> {
-    const user = await this.authService.loginWithGoogle(input.idToken);
+    const user = await this.authService.loginWithGoogle(
+      input.idToken,
+      clientIp,
+    );
 
     if (!user) {
       throw new UnauthorizedException(
@@ -51,11 +55,15 @@ export class AuthController {
   }
 
   @Post('login')
-  async loginUser(@Body() input: LoginUserHttpInput): Promise<AuthResponse> {
+  async loginUser(
+    @Body() input: LoginUserHttpInput,
+    @ClientIp() clientIp: string,
+  ): Promise<AuthResponse> {
     const user = await this.authService.loginUser(
       input.emailAddress,
       input.password,
       input.captchaToken,
+      clientIp,
     );
 
     if (!user) {

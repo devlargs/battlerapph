@@ -14,6 +14,7 @@ import { S3Module } from '../s3/s3.module';
 import { Battle, BattleSchema } from './battle.model';
 import { BattleResolver } from './battle.resolver';
 import { BattleService } from './battle.service';
+import { YoutubeViews, YoutubeViewsSchema } from './youtube-views.model';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { BattleService } from './battle.service';
       { name: Judge.name, schema: JudgeSchema },
       { name: Event.name, schema: EventSchema },
       { name: League.name, schema: LeagueSchema },
+      { name: YoutubeViews.name, schema: YoutubeViewsSchema },
     ]),
     HttpModule,
     BattleRecordModule,
