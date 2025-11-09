@@ -1,0 +1,15 @@
+mutation createFounder($input: CreateFounderInput!) {
+  createFounder(input: $input) {
+    _id
+  }
+}
+
+mutation deleteFounder($id: String!) {
+  deleteFounder(id: $id)
+}
+
+mutation updateFounder($id: String!, $input: UpdateFounderInput!) {
+  updateFounder(id: $id, input: $input) {
+    _id
+  }
+}

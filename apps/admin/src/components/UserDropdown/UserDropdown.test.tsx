@@ -1,7 +1,7 @@
 import { MantineProvider } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { STORAGE } from '@/constants/storage';
-import { useLoginStore } from '@/store/useLogin';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 
 import '@testing-library/jest-dom';
 
@@ -28,7 +28,7 @@ vi.mock('@mantine/modals', () => ({
   },
 }));
 
-vi.mock('@/store/useLogin', () => ({
+vi.mock('@/pages/Auth/store/useLogin', () => ({
   useLoginStore: vi.fn(),
 }));
 

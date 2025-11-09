@@ -11,7 +11,7 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { UserDropdown } from '@/components/UserDropdown/UserDropdown';
-import { useSettings } from '@/store/useSiteSettings';
+import { useSettings } from '@/pages/SiteSettings/store/useSiteSettings';
 import { Navbar } from '../NavBar/NavBar';
 
 export function Layout() {

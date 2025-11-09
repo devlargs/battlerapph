@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BiCalendarEvent } from 'react-icons/bi';
 import { BsMusicNoteBeamed } from 'react-icons/bs';
-import { FaFlag, FaMicrophoneAlt, FaTools } from 'react-icons/fa';
+import { FaFlag, FaMicrophoneAlt, FaTools, FaUserTie } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { ImStatsBars } from 'react-icons/im';
 import { LuMessageSquare, LuPhone, LuSettings } from 'react-icons/lu';
@@ -10,8 +10,8 @@ import { PiUsersThreeFill } from 'react-icons/pi';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Box, NavLink, Tooltip } from '@mantine/core';
 import { useGetUserRoleQuery } from '@/graphql/generated/types';
-import { useLoginStore } from '@/store/useLogin';
-import { useSettings } from '@/store/useSiteSettings';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
+import { useSettings } from '@/pages/SiteSettings/store/useSiteSettings';
 
 const data = [
   { icon: ImStatsBars, label: 'Dev Stats', href: '/admin/dev-stats' },
@@ -26,6 +26,7 @@ const data = [
   { icon: FaTools, label: 'Techniques', href: '/admin/techniques' },
   { icon: LuMessageSquare, label: 'Feedback', href: '/admin/feedbacks' },
   { icon: LuPhone, label: 'Contact', href: '/admin/contacts' },
+  { icon: FaUserTie, label: 'Founders', href: '/admin/founders' },
   { icon: LuSettings, label: 'Site Settings', href: '/admin/site-settings' },
 ];
 

@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, RenderOptions } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { MantineProvider } from '@mantine/core';
-import { useSettings } from '@/store/useSiteSettings';
+import { useSettings } from '@/pages/SiteSettings/store/useSiteSettings';
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -13,7 +13,7 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-vi.mock('@/store/useSiteSettings', () => ({
+vi.mock('@/pages/SiteSettings/store/useSiteSettings', () => ({
   useSettings: vi.fn(),
 }));
 
