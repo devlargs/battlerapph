@@ -11,6 +11,7 @@ import {
   useGetLeaguesQuery,
 } from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { LeagueSortBy, useLeague } from '../store/useLeague';
 
 type LeagueNode = NonNullable<NonNullable<GetLeaguesQuery['leagues']>['edges'][number]['node']>;
@@ -104,7 +105,15 @@ export function LeaguesTable() {
           <Button
             size="compact-xs"
             color="red"
-            onClick={() => confirmDelete({ name: 'League', id: row._id, deleteMutation, queryKey })}
+            onClick={() =>
+              confirmDelete({
+                name: 'League',
+                id: row._id,
+                deleteMutation,
+                queryKey,
+                successCallback: async () => await revalidateWebsite(['/', '/leagues']),
+              })
+            }
           >
             Delete
           </Button>

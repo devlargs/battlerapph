@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
+import { extractYouTubeVideoID, generateSlug, getYoutubeThumbnail } from 'largs-utils';
 import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
@@ -20,6 +20,7 @@ import { useEmcee } from '@/pages/Emcees/store/useEmcee';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useBattle } from '../store/useBattle';
@@ -113,6 +114,7 @@ export function BattleFormDrawer() {
           invalidateBattleQuery();
           showSuccessToast('Battle created successfully');
           onDrawerClose();
+          await revalidateWebsite(['/', '/battles']);
         },
         onError: (error) => handleGraphQLError(error),
       }
@@ -128,6 +130,14 @@ export function BattleFormDrawer() {
       return;
     }
 
+    const nameHasNotChanged = !('name' in changedFields);
+    const revalidatePaths = ['/', '/battles'];
+
+    if (nameHasNotChanged && initialValues.name) {
+      const slug = generateSlug(initialValues.name);
+      revalidatePaths.push(`/battles/${slug}`);
+    }
+
     await updateBattleAsync(
       {
         input: changedFields,
@@ -138,6 +148,7 @@ export function BattleFormDrawer() {
           invalidateBattleQuery();
           showSuccessToast('Battle updated successfully');
           onDrawerClose();
+          await revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleGraphQLError(error),
       }

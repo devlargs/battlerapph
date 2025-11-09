@@ -9,6 +9,7 @@ import {
   useGetEmceesQuery,
 } from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '../store/useEmcee';
 
 type EmceeNode = NonNullable<NonNullable<GetEmceesQuery['emcees']>['edges'][number]['node']>;
@@ -114,7 +115,15 @@ export function EmceesTable() {
           <Button
             size="compact-xs"
             color="red"
-            onClick={() => confirmDelete({ name: 'Emcee', id: row._id, deleteMutation, queryKey })}
+            onClick={() =>
+              confirmDelete({
+                name: 'Emcee',
+                id: row._id,
+                deleteMutation,
+                queryKey,
+                successCallback: async () => await revalidateWebsite(['/', '/emcees']),
+              })
+            }
           >
             Delete
           </Button>

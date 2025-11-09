@@ -1,4 +1,5 @@
 import { useForm } from '@tanstack/react-form';
+import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
 import { ProvinceSelect } from '@/components/@lib/select/ProvinceSelect/ProvinceSelect';
 import ImageSource from '@/components/ImageSource';
@@ -12,6 +13,7 @@ import {
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateNotAllowed } from '@/utils/validateNotAllowed';
@@ -58,10 +60,11 @@ export function LocationFormDrawer() {
     await createLocationAsync(
       { input },
       {
-        onSuccess: () => {
+        onSuccess: async () => {
           invalidateLocationQuery();
           showSuccessToast('Location created successfully');
           onDrawerClose();
+          await revalidateWebsite(['/', '/locations']);
         },
         onError: (error) => handleGraphQLError(error),
       }
@@ -77,6 +80,14 @@ export function LocationFormDrawer() {
       return;
     }
 
+    const nameHasNotChanged = !('name' in changedFields);
+    const revalidatePaths = ['/', '/locations'];
+
+    if (nameHasNotChanged && initialValues.name) {
+      const slug = generateSlug(initialValues.name);
+      revalidatePaths.push(`/locations/${slug}`);
+    }
+
     await updateLocationAsync(
       {
         input: changedFields,
@@ -87,6 +98,7 @@ export function LocationFormDrawer() {
           invalidateLocationQuery();
           showSuccessToast('Location updated successfully');
           onDrawerClose();
+          await revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleGraphQLError(error),
       }

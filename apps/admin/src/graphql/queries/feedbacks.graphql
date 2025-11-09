@@ -32,5 +32,6 @@ query getBattleById($id: String!) {
   battle(_id: $id) {
     verse
     _id
+    name
   }
 }

@@ -86,7 +86,7 @@ export function EmceeFormDrawer() {
           invalidateEmceeQuery();
           showSuccessToast('Emcee created successfully');
           onDrawerClose();
-          await revalidateWebsite(['/', '/emcees', `/emcees/${generateSlug(input.alias)}`]);
+          await revalidateWebsite(['/', '/emcees']);
         },
         onError: (error) => handleGraphQLError(error),
       }
@@ -102,6 +102,14 @@ export function EmceeFormDrawer() {
       return;
     }
 
+    const aliasHasNotChanged = !('alias' in changedFields);
+    const revalidatePaths = ['/', '/emcees'];
+
+    if (aliasHasNotChanged && initialValues.alias) {
+      const slug = generateSlug(initialValues.alias);
+      revalidatePaths.push(`/emcees/${slug}`);
+    }
+
     await updateEmceeAsync(
       {
         input: changedFields,
@@ -112,11 +120,7 @@ export function EmceeFormDrawer() {
           invalidateEmceeQuery();
           showSuccessToast('Emcee updated successfully');
           onDrawerClose();
-          await revalidateWebsite([
-            '/',
-            '/emcees',
-            input.alias ? `/emcees/${generateSlug(input.alias)}` : '',
-          ]);
+          await revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleGraphQLError(error),
       }

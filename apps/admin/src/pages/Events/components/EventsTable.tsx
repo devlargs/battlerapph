@@ -11,6 +11,7 @@ import {
   useGetEventsQuery,
 } from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { EventSortBy, useEvent } from '../store/useEvent';
 
 type EventNode = NonNullable<NonNullable<GetEventsQuery['events']>['edges'][number]['node']>;
@@ -98,7 +99,15 @@ export function EventsTable() {
           <Button
             size="compact-xs"
             color="red"
-            onClick={() => confirmDelete({ name: 'Event', id: row._id, deleteMutation, queryKey })}
+            onClick={() =>
+              confirmDelete({
+                name: 'Event',
+                id: row._id,
+                deleteMutation,
+                queryKey,
+                successCallback: async () => await revalidateWebsite(['/', '/events']),
+              })
+            }
           >
             Delete
           </Button>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { formatNumber } from 'largs-utils';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
@@ -10,6 +11,7 @@ import {
 } from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
+import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
 
 type BattleNode = NonNullable<NonNullable<GetBattlesQuery['battles']>['edges'][number]['node']>;
@@ -122,6 +124,16 @@ export function BattlesTable() {
       ),
     },
     {
+      title: 'Youtube Views',
+      accessor: 'youtubeViews',
+      render: (row) => formatNumber(row.youtubeViews ?? 0),
+    },
+    {
+      title: 'Youtube Likes',
+      accessor: 'youtubeLikes',
+      render: (row) => formatNumber(row.youtubeLikes ?? 0),
+    },
+    {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
@@ -134,7 +146,15 @@ export function BattlesTable() {
           <Button
             size="compact-xs"
             color="red"
-            onClick={() => confirmDelete({ name: 'Battle', id: row._id, deleteMutation, queryKey })}
+            onClick={() =>
+              confirmDelete({
+                name: 'Battle',
+                id: row._id,
+                deleteMutation,
+                queryKey,
+                successCallback: async () => await revalidateWebsite(['/', '/battles']),
+              })
+            }
           >
             Delete
           </Button>
