@@ -19,6 +19,37 @@ export enum FeedbackStatus {
   APPROVED = 'approved',
 }
 
+export enum FeedbackField {
+  // EMCEE fields
+  SHORT_DESCRIPTION = 'shortDescription',
+  LOCATION = 'location',
+  LONG_DESCRIPTION = 'longDescription',
+  HOMETOWN = 'hometown',
+  // LEAGUE fields
+  ABOUT = 'about',
+  // LOCATION fields
+  PHONE = 'phone',
+  ADDRESS = 'address',
+  EMAIL = 'email',
+}
+
+export const VALID_FIELDS_BY_PAGE: Partial<
+  Record<FeedbackPage, FeedbackField[]>
+> = {
+  [FeedbackPage.EMCEE]: [
+    FeedbackField.SHORT_DESCRIPTION,
+    FeedbackField.LOCATION,
+    FeedbackField.LONG_DESCRIPTION,
+    FeedbackField.HOMETOWN,
+  ],
+  [FeedbackPage.LEAGUE]: [FeedbackField.ABOUT],
+  [FeedbackPage.LOCATION]: [
+    FeedbackField.PHONE,
+    FeedbackField.ADDRESS,
+    FeedbackField.EMAIL,
+  ],
+};
+
 registerEnumType(FeedbackPage, {
   name: 'FeedbackPage',
   description: 'The page where feedback was submitted',
@@ -27,6 +58,11 @@ registerEnumType(FeedbackPage, {
 registerEnumType(FeedbackStatus, {
   name: 'FeedbackStatus',
   description: 'The status of the feedback',
+});
+
+registerEnumType(FeedbackField, {
+  name: 'FeedbackField',
+  description: 'Valid fields for page-specific feedback',
 });
 
 @ObjectType()
@@ -50,6 +86,10 @@ export class Feedback extends BaseSchema {
   @Field(() => String)
   @Prop({ required: true })
   content: string;
+
+  @Field(() => FeedbackField, { nullable: true })
+  @Prop({ type: String, enum: FeedbackField, required: false })
+  field?: FeedbackField;
 
   @Field(() => String, { nullable: true })
   slug?: string;

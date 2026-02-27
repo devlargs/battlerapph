@@ -1,6 +1,7 @@
 import {
   Args,
   Context,
+  Field,
   Mutation,
   ObjectType,
   Parent,
@@ -27,8 +28,20 @@ import {
   EmceeFilterInput,
   UpdateEmceeInput,
 } from './emcee.input';
-import { Emcee, EmceeDocument } from './emcee.model';
+import { Emcee, EmceeDocument, Hometown } from './emcee.model';
 import { EmceeService } from './emcee.service';
+
+@ObjectType()
+export class EmceeDetails {
+  @Field(() => String, { nullable: true })
+  shortDescription?: string;
+
+  @Field(() => String, { nullable: true })
+  longDescription?: string;
+
+  @Field(() => [Hometown], { nullable: true })
+  hometown?: Hometown[];
+}
 
 @ObjectType()
 export class EmceeEdge extends EdgeType(Emcee) {}
@@ -89,6 +102,13 @@ export class EmceeResolver {
   @Query(() => Emcee)
   getEmceeBySlug(@Args('slug', { type: () => String }) slug: string) {
     return this.emceeService.getBySlug(slug);
+  }
+
+  @Query(() => EmceeDetails)
+  getEmceeById(
+    @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
+  ) {
+    return this.emceeService.getDetailsById(id);
   }
 
   @Query(() => [Emcee])

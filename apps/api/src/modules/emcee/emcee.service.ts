@@ -215,8 +215,24 @@ export class EmceeService {
     });
   }
 
+  async getDetailsById(_id: MongooseSchema.Types.ObjectId) {
+    const emcee = await this.emceeModel
+      .findById(_id)
+      .select('shortDescription longDescription hometown')
+      .lean()
+      .exec();
+    if (!emcee) {
+      throw new ResourceNotFoundError('Emcee not found');
+    }
+    return emcee;
+  }
+
   async getBySlug(slug: string) {
-    return this.emceeModel.findOne({ slug }).exec();
+    const emcee = await this.emceeModel.findOne({ slug }).exec();
+    if (!emcee) {
+      throw new ResourceNotFoundError('Emcee not found');
+    }
+    return emcee;
   }
 
   async getByIds(ids: string[]) {
