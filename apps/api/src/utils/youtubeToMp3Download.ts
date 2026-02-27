@@ -153,39 +153,31 @@ async function downloadWithYtDlp(
   youtubeUrl: string,
   outputPath: string,
   ytDlpCommand: { command: string; args: string[] },
+  extraArgs: string[] = [],
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    console.info(`🔄 Downloading with yt-dlp: ${youtubeUrl}`);
-
     const ytDlpArgs = [
       '--extract-audio',
       '--audio-format',
       'mp3',
       '--audio-quality',
       '128K',
+      // Prefer m4a (served by iOS/android clients) then any best audio stream
+      '--format',
+      'bestaudio[ext=m4a]/bestaudio/best',
       '--output',
       outputPath,
       '--no-playlist',
       '--no-warnings',
       '--progress',
       '--newline',
+      ...extraArgs,
     ];
 
     // Add ffmpeg location if available
     if (ffmpegPath) {
-      // Get the directory containing ffmpeg
       const ffmpegDir = path.dirname(ffmpegPath);
       ytDlpArgs.push('--ffmpeg-location', ffmpegDir);
-      console.info(`✅ Using ffmpeg from: ${ffmpegDir}`);
-    }
-
-    // Add cookies file if configured
-    if (
-      process.env.YOUTUBE_COOKIES_FILE &&
-      fs.existsSync(process.env.YOUTUBE_COOKIES_FILE)
-    ) {
-      ytDlpArgs.push('--cookies', process.env.YOUTUBE_COOKIES_FILE);
-      console.info('✅ Using cookies file for authentication');
     }
 
     // Add the URL as the last argument
@@ -294,5 +286,73 @@ export async function youtubeToMp3Download(
   // Remove extension if present (yt-dlp will add it)
   const outputPathWithoutExt = outputPath.replace(/\.mp3$/i, '');
 
-  return downloadWithYtDlp(youtubeUrl, outputPathWithoutExt, ytDlpCommand);
+  // Build fallback strategies to work around YouTube bot detection (403 errors)
+  type Strategy = { label: string; args: string[] };
+  const strategies: Strategy[] = [
+    {
+      label: 'iOS player client',
+      args: ['--extractor-args', 'youtube:player_client=ios'],
+    },
+    {
+      label: 'Android player client',
+      args: ['--extractor-args', 'youtube:player_client=android'],
+    },
+    {
+      label: 'web_creator player client',
+      args: ['--extractor-args', 'youtube:player_client=web_creator'],
+    },
+    {
+      label: 'tv_embedded player client',
+      args: ['--extractor-args', 'youtube:player_client=tv_embedded'],
+    },
+    {
+      label: 'mobile web player client',
+      args: ['--extractor-args', 'youtube:player_client=mweb'],
+    },
+  ];
+
+  if (process.env.YOUTUBE_COOKIES_FROM_BROWSER) {
+    strategies.push({
+      label: `browser cookies (${process.env.YOUTUBE_COOKIES_FROM_BROWSER})`,
+      args: [
+        '--cookies-from-browser',
+        process.env.YOUTUBE_COOKIES_FROM_BROWSER,
+      ],
+    });
+  }
+
+  if (
+    process.env.YOUTUBE_COOKIES_FILE &&
+    fs.existsSync(process.env.YOUTUBE_COOKIES_FILE)
+  ) {
+    strategies.push({
+      label: 'cookies file',
+      args: ['--cookies', process.env.YOUTUBE_COOKIES_FILE],
+    });
+  }
+
+  const errors: string[] = [];
+
+  for (let i = 0; i < strategies.length; i++) {
+    const strategy = strategies[i];
+    console.info(
+      `🔄 Attempting download with strategy ${i + 1}/${strategies.length} (${strategy.label})...`,
+    );
+    try {
+      return await downloadWithYtDlp(
+        youtubeUrl,
+        outputPathWithoutExt,
+        ytDlpCommand,
+        strategy.args,
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn(`⚠️ Strategy ${i + 1} failed: ${message}`);
+      errors.push(`[${strategy.label}] ${message}`);
+    }
+  }
+
+  throw new Error(
+    `All download strategies failed for ${youtubeUrl}:\n${errors.join('\n')}`,
+  );
 }
