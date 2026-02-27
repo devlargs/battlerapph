@@ -469,16 +469,11 @@ export class BattleService implements IBattleServiceHelpers {
           createdAt: -1, // Secondary sort by creation date
         },
       },
-      // limit to a reasonable number to process in app layer (then paginate after filtering)
-      { $limit: Math.max(limit * page * 3, 100) },
     ];
 
     const docs = await this.battleModel.aggregate(pipeline).exec();
 
     // Calculate enhanced relevance scores and extract the matching <p>..</p>
-    const searchText = cleanSearchText(verseSearch);
-    const paragraphRegex = /<p>([\s\S]*?)<\/p>/gi;
-
     let enhancedDocsAll = docs
       .map((doc: any) => {
         const enhancedScore = calculateRelevanceScore(
@@ -487,23 +482,10 @@ export class BattleService implements IBattleServiceHelpers {
           doc.relevanceScore,
         );
 
-        let matchedParagraph: string | null = null;
-        if (typeof doc.verse === 'string' && doc.verse.length > 0) {
-          const paragraphs = [...doc.verse.matchAll(paragraphRegex)].map(
-            (m) => m[0],
-          );
-          for (const p of paragraphs) {
-            const pClean = cleanSearchText(p);
-            if (pClean.includes(searchText)) {
-              matchedParagraph = p;
-              break;
-            }
-          }
-          // If not found exactly, try fuzzy
-          if (!matchedParagraph) {
-            matchedParagraph = findMatchingParagraph(verseSearch, doc.verse);
-          }
-        }
+        const matchedParagraph = findMatchingParagraph(
+          verseSearch,
+          doc.verse || '',
+        );
 
         return {
           ...doc,
@@ -520,7 +502,7 @@ export class BattleService implements IBattleServiceHelpers {
           verseClean: { $regex: cleanSearchText(verseSearch), $options: 'i' },
           status: VerseStatus.PUBLISHED, // Only published battles
         })
-        .limit(limit * 5)
+        .limit(2000)
         .exec();
 
       enhancedDocsAll = regexDocs
