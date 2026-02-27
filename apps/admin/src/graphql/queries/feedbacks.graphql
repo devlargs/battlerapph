@@ -7,6 +7,7 @@ query getFeedbacks($filters: FeedbackFilterInput) {
         page
         pageId
         slug
+        field
         createdBy {
           firstName
           lastName
@@ -33,5 +34,17 @@ query getBattleById($id: String!) {
     verse
     _id
     name
+  }
+}
+
+query getEmceeById($id: String!) {
+  getEmceeById(id: $id) {
+    longDescription
+    shortDescription
+    hometown {
+      city
+      province
+      region
+    }
   }
 }

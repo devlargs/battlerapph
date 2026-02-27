@@ -1,8 +1,3 @@
-import { useEffect, useMemo } from 'react';
-import { unslugify } from 'largs-utils';
-import { LuGlobe, LuUser } from 'react-icons/lu';
-import { Badge, Box, Button, Group, Loader, Text } from '@mantine/core';
-import { modals } from '@mantine/modals';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import {
@@ -15,12 +10,19 @@ import { formatDate } from '@/utils/global';
 import { queryClient } from '@/utils/queryClient';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { Badge, Box, Button, Group, Loader, Text } from '@mantine/core';
+import { modals } from '@mantine/modals';
+import { unslugify } from 'largs-utils';
+import { useEffect, useMemo } from 'react';
+import { LuGlobe, LuUser } from 'react-icons/lu';
 import { FeedbackSortBy, useFeedback } from '../store/useFeedback';
 import { FeedbackModal } from './FeedbackModal';
 
 type FeedbackNode = NonNullable<
   NonNullable<GetFeedbacksQuery['feedbacks']>['edges'][number]['node']
->;
+> & {
+  field?: string | null;
+};
 
 export function FeedbacksTable() {
   const limit = useFeedback((e) => e.limit);
@@ -142,6 +144,15 @@ export function FeedbacksTable() {
       ),
     },
     {
+      title: 'Field',
+      accessor: 'field' as keyof FeedbackNode,
+      render: (row) => (
+        <Text size="sm" c="dimmed">
+          {row.field || 'N/A'}
+        </Text>
+      ),
+    },
+    {
       title: 'Status',
       accessor: 'status',
       sortable: true,
@@ -217,7 +228,7 @@ export function FeedbacksTable() {
           isLoading={isLoading}
           limit={limit}
           emptyMessage="No feedback found. Feedback will appear here when users submit it from the website."
-          sortKey={sortBy as keyof FeedbackNode}
+          sortKey={sortBy as keyof Omit<FeedbackNode, 'field'>}
           sortDirection={sortOrder}
           onSort={(key) => {
             setPage(1);
