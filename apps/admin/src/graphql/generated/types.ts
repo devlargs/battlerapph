@@ -215,6 +215,7 @@ export type CreateFeedbackInput = {
   captchaToken: Scalars['String']['input'];
   content: Scalars['String']['input'];
   createdBy?: InputMaybe<Scalars['String']['input']>;
+  field?: InputMaybe<FeedbackField>;
   page: FeedbackPage;
   pageId: Scalars['String']['input'];
 };
@@ -364,6 +365,13 @@ export type EmceeConnection = {
   pageInfo: PageInfo;
 };
 
+export type EmceeDetails = {
+  __typename?: 'EmceeDetails';
+  hometown?: Maybe<Array<Hometown>>;
+  longDescription?: Maybe<Scalars['String']['output']>;
+  shortDescription?: Maybe<Scalars['String']['output']>;
+};
+
 export type EmceeEdge = {
   __typename?: 'EmceeEdge';
   node: Emcee;
@@ -444,6 +452,7 @@ export type Feedback = {
   content: Scalars['String']['output'];
   createdAt: Scalars['DateTime']['output'];
   createdBy?: Maybe<User>;
+  field?: Maybe<FeedbackField>;
   ipAddress: Scalars['String']['output'];
   page: FeedbackPage;
   pageId: Scalars['String']['output'];
@@ -463,6 +472,18 @@ export type FeedbackEdge = {
   __typename?: 'FeedbackEdge';
   node: Feedback;
 };
+
+/** Valid fields for page-specific feedback */
+export enum FeedbackField {
+  About = 'ABOUT',
+  Address = 'ADDRESS',
+  Email = 'EMAIL',
+  Hometown = 'HOMETOWN',
+  Location = 'LOCATION',
+  LongDescription = 'LONG_DESCRIPTION',
+  Phone = 'PHONE',
+  ShortDescription = 'SHORT_DESCRIPTION',
+}
 
 export type FeedbackFilterInput = {
   limit?: InputMaybe<Scalars['Int']['input']>;
@@ -998,6 +1019,7 @@ export type Query = {
   getAllEvents: Array<EventSelect>;
   getBattleBySlug: Battle;
   getEmceeBattles: Array<Battle>;
+  getEmceeById: EmceeDetails;
   getEmceeBySlug: Emcee;
   getEmceesById: Array<Emcee>;
   getEventBattles: Array<Battle>;
@@ -1110,6 +1132,10 @@ export type QueryGetBattleBySlugArgs = {
 
 export type QueryGetEmceeBattlesArgs = {
   emceeId: Scalars['String']['input'];
+};
+
+export type QueryGetEmceeByIdArgs = {
+  id: Scalars['String']['input'];
 };
 
 export type QueryGetEmceeBySlugArgs = {
@@ -2110,6 +2136,7 @@ export type GetFeedbacksQuery = {
         page: FeedbackPage;
         pageId: string;
         slug?: string | null;
+        field?: FeedbackField | null;
         ipAddress: string;
         createdAt: any;
         updatedAt: any;
@@ -2140,6 +2167,25 @@ export type GetBattleByIdQueryVariables = Exact<{
 export type GetBattleByIdQuery = {
   __typename?: 'Query';
   battle: { __typename?: 'Battle'; verse?: string | null; _id: string; name: string };
+};
+
+export type GetEmceeByIdQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetEmceeByIdQuery = {
+  __typename?: 'Query';
+  getEmceeById: {
+    __typename?: 'EmceeDetails';
+    longDescription?: string | null;
+    shortDescription?: string | null;
+    hometown?: Array<{
+      __typename?: 'Hometown';
+      city?: string | null;
+      province: string;
+      region: string;
+    }> | null;
+  };
 };
 
 export type GetFoundersQueryVariables = Exact<{
@@ -3825,6 +3871,7 @@ export const GetFeedbacksDocument = `
         page
         pageId
         slug
+        field
         createdBy {
           firstName
           lastName
@@ -3894,6 +3941,41 @@ export const useGetBattleByIdQuery = <TData = GetBattleByIdQuery, TError = unkno
 
 useGetBattleByIdQuery.getKey = (variables: GetBattleByIdQueryVariables) => [
   'getBattleById',
+  variables,
+];
+
+export const GetEmceeByIdDocument = `
+    query getEmceeById($id: String!) {
+  getEmceeById(id: $id) {
+    longDescription
+    shortDescription
+    hometown {
+      city
+      province
+      region
+    }
+  }
+}
+    `;
+
+export const useGetEmceeByIdQuery = <TData = GetEmceeByIdQuery, TError = unknown>(
+  variables: GetEmceeByIdQueryVariables,
+  options?: Omit<UseQueryOptions<GetEmceeByIdQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetEmceeByIdQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetEmceeByIdQuery, TError, TData>({
+    queryKey: ['getEmceeById', variables],
+    queryFn: fetchGraphQL<GetEmceeByIdQuery, GetEmceeByIdQueryVariables>(
+      GetEmceeByIdDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetEmceeByIdQuery.getKey = (variables: GetEmceeByIdQueryVariables) => [
+  'getEmceeById',
   variables,
 ];
 
