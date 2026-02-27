@@ -5,6 +5,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { GraphQLModule } from '@nestjs/graphql';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerModule } from '@nestjs/throttler';
+import 'dotenv/config';
 import { join } from 'path';
 import { CustomThrottlerGuard } from './guards/custom-throttler.guard';
 
