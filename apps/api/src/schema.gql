@@ -184,6 +184,7 @@ input CreateFeedbackInput {
   captchaToken: String!
   content: String!
   createdBy: String
+  field: FeedbackField
   page: FeedbackPage!
   pageId: String!
 }
@@ -333,6 +334,12 @@ type EmceeConnection {
   pageInfo: PageInfo!
 }
 
+type EmceeDetails {
+  hometown: [Hometown!]
+  longDescription: String
+  shortDescription: String
+}
+
 type EmceeEdge {
   node: Emcee!
 }
@@ -404,6 +411,7 @@ type Feedback {
   content: String!
   createdAt: DateTime!
   createdBy: User
+  field: FeedbackField
   ipAddress: String!
   page: FeedbackPage!
   pageId: String!
@@ -420,6 +428,18 @@ type FeedbackConnection {
 
 type FeedbackEdge {
   node: Feedback!
+}
+
+"""Valid fields for page-specific feedback"""
+enum FeedbackField {
+  ABOUT
+  ADDRESS
+  EMAIL
+  HOMETOWN
+  LOCATION
+  LONG_DESCRIPTION
+  PHONE
+  SHORT_DESCRIPTION
 }
 
 input FeedbackFilterInput {
@@ -735,6 +755,7 @@ type Query {
   getAllEvents: [EventSelect!]!
   getBattleBySlug(slug: String!): Battle!
   getEmceeBattles(emceeId: String!): [Battle!]!
+  getEmceeById(id: String!): EmceeDetails!
   getEmceeBySlug(slug: String!): Emcee!
   getEmceesById(ids: [String!]!): [Emcee!]!
   getEventBattles(eventId: String!): [Battle!]!

@@ -1,6 +1,7 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { FeedbackPage, FeedbackStatus } from './feedback.model';
+import { IsEnum, IsNotEmpty, IsOptional, ValidateIf } from 'class-validator';
+import { IsValidFeedbackField } from 'src/validators';
+import { FeedbackField, FeedbackPage, FeedbackStatus } from './feedback.model';
 
 @InputType()
 export class CreateFeedbackInput {
@@ -19,9 +20,21 @@ export class CreateFeedbackInput {
   content: string;
 
   @IsNotEmpty({ message: 'Captcha token is required' })
-  @IsString({ message: 'Captcha token must be a string' })
   @Field(() => String)
   captchaToken: string;
+
+  @ValidateIf((o) =>
+    [FeedbackPage.EMCEE, FeedbackPage.LEAGUE, FeedbackPage.LOCATION].includes(
+      o.page,
+    ),
+  )
+  @IsNotEmpty({
+    message: 'Field is required for emcee, league, and location pages',
+  })
+  @ValidateIf((o) => o.field != null)
+  @IsValidFeedbackField()
+  @Field(() => FeedbackField, { nullable: true })
+  field?: FeedbackField;
 
   @IsOptional()
   @Field(() => String, { nullable: true })
