@@ -5,9 +5,9 @@
   "editor.formatOnSave": true,
   "typescript.tsdk": "node_modules\\typescript\\lib",
   "workbench.colorCustomizations": {
-    "sideBar.background": "#0f2b2e",
-    "sideBar.foreground": "#b2f5ea",
-    "sideBarSectionHeader.background": "#174347",
-    "sideBarSectionHeader.foreground": "#ffffff"
+    "titleBar.activeBackground": "#003366",
+    "titleBar.activeForeground": "#e7e7e7",
+    "titleBar.inactiveBackground": "#002244",
+    "titleBar.inactiveForeground": "#aaaaaa"
   }
 }

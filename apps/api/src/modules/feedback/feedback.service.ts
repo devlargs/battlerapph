@@ -115,20 +115,18 @@ export class FeedbackService {
       feedbackList.map(async (feedback) => {
         const feedbackObj = feedback.toObject();
 
-        // Only resolve slug for battle feedback
-        if (feedback.page === FeedbackPage.BATTLE && feedback.pageId) {
+        if (feedback.pageId) {
           try {
-            const battle = await this.battleModel
-              .findById(feedback.pageId)
-              .select('slug')
-              .exec();
-            if (battle && battle.slug) {
-              feedbackObj.slug = battle.slug;
+            const slug = await this.getSlugByPageAndId(
+              feedback.page,
+              feedback.pageId,
+            );
+            if (slug) {
+              feedbackObj.slug = slug;
             }
           } catch (error) {
-            // If battle not found, keep original slug or null
             console.warn(
-              `Battle not found for feedback ${feedback._id}:`,
+              `Slug not found for feedback ${feedback._id}:`,
               error.message,
             );
           }
