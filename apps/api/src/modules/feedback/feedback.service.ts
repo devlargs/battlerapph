@@ -115,20 +115,18 @@ export class FeedbackService {
       feedbackList.map(async (feedback) => {
         const feedbackObj = feedback.toObject();
 
-        // Only resolve slug for battle feedback
-        if (feedback.page === FeedbackPage.BATTLE && feedback.pageId) {
+        if (feedback.pageId) {
           try {
-            const battle = await this.battleModel
-              .findById(feedback.pageId)
-              .select('slug')
-              .exec();
-            if (battle && battle.slug) {
-              feedbackObj.slug = battle.slug;
+            const slug = await this.getSlugByPageAndId(
+              feedback.page,
+              feedback.pageId,
+            );
+            if (slug) {
+              feedbackObj.slug = slug;
             }
           } catch (error) {
-            // If battle not found, keep original slug or null
             console.warn(
-              `Battle not found for feedback ${feedback._id}:`,
+              `Slug not found for feedback ${feedback._id}:`,
               error.message,
             );
           }
@@ -229,6 +227,34 @@ export class FeedbackService {
       { status, updatedBy },
       { new: true },
     );
+  }
+
+  async getPreviousEdits(
+    pageId: string,
+  ): Promise<{ id: string; username: string }[]> {
+    // TODO - check this one, it seems like its not working correctly
+    const results = await this.feedbackModel
+      .find({ pageId, status: FeedbackStatus.APPROVED })
+      .sort({ createdAt: -1 })
+      .skip(1)
+      .limit(50)
+      .populate('updatedBy', '_id username')
+      .exec();
+
+    const seen = new Set<string>();
+    const unique: { id: string; username: string }[] = [];
+
+    for (const f of results) {
+      if (!f.updatedBy) continue;
+      const user = f.updatedBy as unknown as { _id: string; username: string };
+      if (!seen.has(user._id)) {
+        seen.add(user._id);
+        unique.push({ id: user._id, username: user.username });
+      }
+      if (unique.length === 3) break;
+    }
+
+    return unique;
   }
 
   async countDocuments(): Promise<number> {

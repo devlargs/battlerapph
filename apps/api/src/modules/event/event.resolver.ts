@@ -82,7 +82,7 @@ export class EventResolver {
     @Args('id', { type: () => String }) id: string,
     @Context() ctx: GraphQLContext,
   ) {
-    const updatedBy = ctx.req.user.id;
+    const updatedBy = input.updatedBy ?? ctx.req.user.id;
     return this.eventService.update({ ...input, updatedBy }, id);
   }
 

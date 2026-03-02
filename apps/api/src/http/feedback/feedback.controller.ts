@@ -16,11 +16,11 @@ import { CreateFeedbackInput } from '../../modules/feedback/feedback.input';
 import { FeedbackService } from '../../modules/feedback/feedback.service';
 
 @Controller('api/feedback')
-@UseGuards(RestAuthGuard)
 export class FeedbackController {
   constructor(private readonly feedbackService: FeedbackService) {}
 
   @Post()
+  @UseGuards(RestAuthGuard)
   async createFeedback(
     @Body() input: CreateFeedbackInput,
     @ClientIp() clientIp: string,
@@ -32,6 +32,7 @@ export class FeedbackController {
   }
 
   @Get('user/:userId')
+  @UseGuards(RestAuthGuard)
   async getUserFeedback(
     @Param('userId') userId: string,
     @Query('page') page: string = '1',
@@ -54,5 +55,12 @@ export class FeedbackController {
       pageNum,
       limitNum,
     );
+  }
+
+  @Get('previousEdits/:pageId')
+  async getPreviousEdits(
+    @Param('pageId') pageId: string,
+  ): Promise<{ id: string; username: string }[]> {
+    return this.feedbackService.getPreviousEdits(pageId);
   }
 }
