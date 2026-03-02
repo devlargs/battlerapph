@@ -477,8 +477,11 @@ export type FeedbackEdge = {
 export enum FeedbackField {
   About = 'ABOUT',
   Address = 'ADDRESS',
+  Alias = 'ALIAS',
   Email = 'EMAIL',
+  FirstName = 'FIRST_NAME',
   Hometown = 'HOMETOWN',
+  LastName = 'LAST_NAME',
   Location = 'LOCATION',
   LongDescription = 'LONG_DESCRIPTION',
   Phone = 'PHONE',
