@@ -229,6 +229,33 @@ export class FeedbackService {
     );
   }
 
+  async getPreviousEdits(
+    pageId: string,
+  ): Promise<{ id: string; username: string }[]> {
+    const results = await this.feedbackModel
+      .find({ pageId, status: FeedbackStatus.APPROVED })
+      .sort({ createdAt: -1 })
+      .skip(1)
+      .limit(50)
+      .populate('updatedBy', '_id username')
+      .exec();
+
+    const seen = new Set<string>();
+    const unique: { id: string; username: string }[] = [];
+
+    for (const f of results) {
+      if (!f.updatedBy) continue;
+      const user = f.updatedBy as unknown as { _id: string; username: string };
+      if (!seen.has(user._id)) {
+        seen.add(user._id);
+        unique.push({ id: user._id, username: user.username });
+      }
+      if (unique.length === 3) break;
+    }
+
+    return unique;
+  }
+
   async countDocuments(): Promise<number> {
     return this.feedbackModel.countDocuments();
   }
