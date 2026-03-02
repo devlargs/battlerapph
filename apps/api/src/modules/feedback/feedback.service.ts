@@ -232,6 +232,7 @@ export class FeedbackService {
   async getPreviousEdits(
     pageId: string,
   ): Promise<{ id: string; username: string }[]> {
+    // TODO - check this one, it seems like its not working correctly
     const results = await this.feedbackModel
       .find({ pageId, status: FeedbackStatus.APPROVED })
       .sort({ createdAt: -1 })
