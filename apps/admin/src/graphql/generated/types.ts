@@ -479,13 +479,18 @@ export enum FeedbackField {
   Address = 'ADDRESS',
   Alias = 'ALIAS',
   Email = 'EMAIL',
+  Facebook = 'FACEBOOK',
   FirstName = 'FIRST_NAME',
   Hometown = 'HOMETOWN',
+  Instagram = 'INSTAGRAM',
   LastName = 'LAST_NAME',
   Location = 'LOCATION',
   LongDescription = 'LONG_DESCRIPTION',
   Phone = 'PHONE',
   ShortDescription = 'SHORT_DESCRIPTION',
+  Spotify = 'SPOTIFY',
+  Twitter = 'TWITTER',
+  Youtube = 'YOUTUBE',
 }
 
 export type FeedbackFilterInput = {
