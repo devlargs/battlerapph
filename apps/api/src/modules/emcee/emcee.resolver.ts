@@ -95,7 +95,7 @@ export class EmceeResolver {
     @Args('id', { type: () => String }) id: MongooseSchema.Types.ObjectId,
     @Context() ctx: GraphQLContext,
   ) {
-    const updatedBy = ctx.req.user.id;
+    const updatedBy = input.updatedBy ?? ctx.req.user.id;
     return this.emceeService.update({ ...input, updatedBy }, id);
   }
 
