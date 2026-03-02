@@ -434,6 +434,7 @@ type FeedbackEdge {
 enum FeedbackField {
   ABOUT
   ADDRESS
+  ALIAS
   EMAIL
   HOMETOWN
   LOCATION

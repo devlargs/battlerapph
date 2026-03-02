@@ -21,6 +21,7 @@ export enum FeedbackStatus {
 
 export enum FeedbackField {
   // EMCEE fields
+  ALIAS = 'alias',
   SHORT_DESCRIPTION = 'shortDescription',
   LOCATION = 'location',
   LONG_DESCRIPTION = 'longDescription',
@@ -37,6 +38,7 @@ export const VALID_FIELDS_BY_PAGE: Partial<
   Record<FeedbackPage, FeedbackField[]>
 > = {
   [FeedbackPage.EMCEE]: [
+    FeedbackField.ALIAS,
     FeedbackField.SHORT_DESCRIPTION,
     FeedbackField.LOCATION,
     FeedbackField.LONG_DESCRIPTION,
