@@ -28,6 +28,11 @@ export enum FeedbackField {
   LOCATION = 'location',
   LONG_DESCRIPTION = 'longDescription',
   HOMETOWN = 'hometown',
+  FACEBOOK = 'facebook',
+  INSTAGRAM = 'instagram',
+  TWITTER = 'twitter',
+  YOUTUBE = 'youtube',
+  SPOTIFY = 'spotify',
   // LEAGUE fields
   ABOUT = 'about',
   // LOCATION fields
@@ -47,6 +52,11 @@ export const VALID_FIELDS_BY_PAGE: Partial<
     FeedbackField.LOCATION,
     FeedbackField.LONG_DESCRIPTION,
     FeedbackField.HOMETOWN,
+    FeedbackField.FACEBOOK,
+    FeedbackField.INSTAGRAM,
+    FeedbackField.TWITTER,
+    FeedbackField.YOUTUBE,
+    FeedbackField.SPOTIFY,
   ],
   [FeedbackPage.LEAGUE]: [FeedbackField.ABOUT],
   [FeedbackPage.LOCATION]: [
