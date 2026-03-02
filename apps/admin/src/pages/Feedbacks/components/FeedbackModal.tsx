@@ -5,10 +5,16 @@ import { modals } from '@mantine/modals';
 import {
   FeedbackStatus,
   UpdateEmceeInput,
+  UpdateLeagueInput,
+  UpdateLocationInput,
   useGetBattleByIdQuery,
   useGetEmceeByIdQuery,
+  useGetLeagueByIdQuery,
+  useGetLocationByIdQuery,
   useUpdateBattleVerseMutation,
   useUpdateEmceeMutation,
+  useUpdateLeagueMutation,
+  useUpdateLocationMutation,
   useUpdateFeedbackStatusMutation,
 } from '@/graphql/generated/types';
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
@@ -31,6 +37,14 @@ export function FeedbackModal() {
     selectedFeedback?.page?.toLowerCase() === 'emcee' && selectedFeedback?.pageId
   );
 
+  const shouldFetchLeague = Boolean(
+    selectedFeedback?.page?.toLowerCase() === 'league' && selectedFeedback?.pageId
+  );
+
+  const shouldFetchLocation = Boolean(
+    selectedFeedback?.page?.toLowerCase() === 'location' && selectedFeedback?.pageId
+  );
+
   const { data: battleData, isLoading: isBattleLoading } = useGetBattleByIdQuery(
     { id: selectedFeedback?.pageId || '' },
     { enabled: shouldFetchBattle }
@@ -41,10 +55,24 @@ export function FeedbackModal() {
     { enabled: shouldFetchEmcee }
   );
 
+  const { data: leagueData, isLoading: isLeagueLoading } = useGetLeagueByIdQuery(
+    { id: selectedFeedback?.pageId || '' },
+    { enabled: shouldFetchLeague }
+  );
+
+  const { data: locationData, isLoading: isLocationLoading } = useGetLocationByIdQuery(
+    { id: selectedFeedback?.pageId || '' },
+    { enabled: shouldFetchLocation }
+  );
+
   const { mutateAsync: updateBattleVerseMutation, isPending: isUpdatingVerse } =
     useUpdateBattleVerseMutation();
   const { mutateAsync: updateEmceeMutation, isPending: isUpdatingEmcee } =
     useUpdateEmceeMutation();
+  const { mutateAsync: updateLeagueMutation, isPending: isUpdatingLeague } =
+    useUpdateLeagueMutation();
+  const { mutateAsync: updateLocationMutation, isPending: isUpdatingLocation } =
+    useUpdateLocationMutation();
   const { mutateAsync: updateFeedbackStatusMutation, isPending: isUpdatingStatus } =
     useUpdateFeedbackStatusMutation();
 
@@ -172,6 +200,100 @@ export function FeedbackModal() {
     suggestedVersion
   );
 
+  const handleApproveAndApplyLeagueChanges = () => {
+    if (!selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field) {
+      showErrorToast('Missing required feedback data');
+      return;
+    }
+
+    modals.openConfirmModal({
+      title: 'Approve and Apply Changes',
+      children: (
+        <Text size="sm">
+          Are you sure you want to approve this feedback and apply the changes to the league&apos;s{' '}
+          {feedbackFieldToLabel(selectedFeedback.field)} field? This action will update the league
+          and mark the feedback as approved.
+        </Text>
+      ),
+      labels: { confirm: 'Approve and Apply', cancel: 'Cancel' },
+      confirmProps: { color: 'green' },
+      onConfirm: async () => {
+        try {
+          const fieldKey = feedbackFieldToKey(selectedFeedback.field);
+          const leagueInput: UpdateLeagueInput = {
+            [fieldKey]: selectedFeedback.content,
+            updatedBy: selectedFeedback.createdBy?._id,
+          };
+
+          await updateLeagueMutation({ id: selectedFeedback.pageId, input: leagueInput });
+          await queryClient.invalidateQueries({ queryKey: ['getLeagueById'] });
+
+          if (selectedFeedback?.slug) {
+            await revalidateWebsite([`/leagues/${selectedFeedback.slug}`]);
+          }
+
+          await updateFeedbackStatusMutation({
+            id: selectedFeedback._id,
+            status: FeedbackStatus.Approved,
+          });
+
+          await queryClient.invalidateQueries({ queryKey: ['getFeedbacks'] });
+          showSuccessToast('Feedback approved and changes applied successfully');
+          reset();
+        } catch {
+          showErrorToast('Error approving feedback and applying changes');
+        }
+      },
+    });
+  };
+
+  const handleApproveAndApplyLocationChanges = () => {
+    if (!selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field) {
+      showErrorToast('Missing required feedback data');
+      return;
+    }
+
+    modals.openConfirmModal({
+      title: 'Approve and Apply Changes',
+      children: (
+        <Text size="sm">
+          Are you sure you want to approve this feedback and apply the changes to the location&apos;s{' '}
+          {feedbackFieldToLabel(selectedFeedback.field)} field? This action will update the location
+          and mark the feedback as approved.
+        </Text>
+      ),
+      labels: { confirm: 'Approve and Apply', cancel: 'Cancel' },
+      confirmProps: { color: 'green' },
+      onConfirm: async () => {
+        try {
+          const fieldKey = feedbackFieldToKey(selectedFeedback.field);
+          const locationInput: UpdateLocationInput = {
+            [fieldKey]: selectedFeedback.content,
+            updatedBy: selectedFeedback.createdBy?._id,
+          };
+
+          await updateLocationMutation({ id: selectedFeedback.pageId, input: locationInput });
+          await queryClient.invalidateQueries({ queryKey: ['getLocationById'] });
+
+          if (selectedFeedback?.slug) {
+            await revalidateWebsite([`/locations/${selectedFeedback.slug}`]);
+          }
+
+          await updateFeedbackStatusMutation({
+            id: selectedFeedback._id,
+            status: FeedbackStatus.Approved,
+          });
+
+          await queryClient.invalidateQueries({ queryKey: ['getFeedbacks'] });
+          showSuccessToast('Feedback approved and changes applied successfully');
+          reset();
+        } catch {
+          showErrorToast('Error approving feedback and applying changes');
+        }
+      },
+    });
+  };
+
   const emceeFieldKey = selectedFeedback?.field ? feedbackFieldToKey(selectedFeedback.field) : '';
   const emceeFieldLabel = selectedFeedback?.field
     ? feedbackFieldToLabel(selectedFeedback.field)
@@ -192,6 +314,31 @@ export function FeedbackModal() {
 
   const { originalText: highlightedEmceePrevious, newText: highlightedEmceeSuggested } =
     getTextDifferences(previousEmceeValue, suggestedEmceeValue);
+
+  // League diff
+  const leagueDetails = leagueData?.league;
+  const previousLeagueValue = leagueDetails?.about ?? '';
+  const suggestedLeagueValue = selectedFeedback?.content || '';
+  const { originalText: highlightedLeaguePrevious, newText: highlightedLeagueSuggested } =
+    getTextDifferences(previousLeagueValue, suggestedLeagueValue);
+
+  // Location diff
+  const locationDetails = locationData?.location;
+  const locationFieldKey = selectedFeedback?.field
+    ? feedbackFieldToKey(selectedFeedback.field)
+    : '';
+  const locationFieldLabel = selectedFeedback?.field
+    ? feedbackFieldToLabel(selectedFeedback.field)
+    : 'Unknown Field';
+  const rawPreviousLocationValue =
+    locationFieldKey && locationDetails
+      ? (locationDetails as Record<string, unknown>)[locationFieldKey]
+      : null;
+  const previousLocationValue =
+    rawPreviousLocationValue != null ? String(rawPreviousLocationValue) : '';
+  const suggestedLocationValue = selectedFeedback?.content || '';
+  const { originalText: highlightedLocationPrevious, newText: highlightedLocationSuggested } =
+    getTextDifferences(previousLocationValue, suggestedLocationValue);
 
   const previousRef = useRef<HTMLDivElement>(null);
   const suggestedRef = useRef<HTMLDivElement>(null);
@@ -237,7 +384,7 @@ export function FeedbackModal() {
 
     const cleanup = setupScrollSync();
     return cleanup;
-  }, [opened, highlightedPrevious, highlightedSuggested, highlightedEmceePrevious, highlightedEmceeSuggested]);
+  }, [opened, highlightedPrevious, highlightedSuggested, highlightedEmceePrevious, highlightedEmceeSuggested, highlightedLeaguePrevious, highlightedLeagueSuggested, highlightedLocationPrevious, highlightedLocationSuggested]);
 
   return (
     <Modal
@@ -408,6 +555,192 @@ export function FeedbackModal() {
                 !selectedFeedback?.pageId ||
                 !selectedFeedback?.content ||
                 !selectedFeedback?.field
+              }
+            >
+              Approve and Apply Changes
+            </Button>
+          </Group>
+        </Box>
+      ) : selectedFeedback?.page?.toLowerCase() === 'league' ? (
+        <Box>
+          <Title order={3} mb="md" c="white">
+            League About Update
+          </Title>
+
+          {isLeagueLoading ? (
+            <Loader size="sm" />
+          ) : !previousLeagueValue ? (
+            <Box>
+              <Text size="sm" fw={500} mb="xs">
+                Field to Add:{' '}
+                <Text span c="yellow" fw={700}>
+                  About
+                </Text>
+              </Text>
+              <Box
+                p="md"
+                style={{
+                  border: '1px solid var(--mantine-color-dark-4)',
+                  borderRadius: 'var(--mantine-radius-sm)',
+                  backgroundColor: 'var(--mantine-color-dark-7)',
+                  minHeight: '200px',
+                  maxHeight: '600px',
+                  overflow: 'auto',
+                  color: 'var(--mantine-color-gray-0)',
+                  whiteSpace: 'pre-wrap',
+                  lineHeight: 1.7,
+                }}
+              >
+                {suggestedLeagueValue || 'No content provided'}
+              </Box>
+            </Box>
+          ) : (
+            <Grid>
+              <Grid.Col span={6}>
+                <Text size="sm" fw={500} mb="xs" c="red">
+                  Previous Version
+                </Text>
+                <Box
+                  ref={previousRef}
+                  p="md"
+                  style={{
+                    border: '1px solid var(--mantine-color-dark-4)',
+                    borderRadius: 'var(--mantine-radius-sm)',
+                    backgroundColor: 'var(--mantine-color-dark-7)',
+                    minHeight: '400px',
+                    maxHeight: '600px',
+                    overflow: 'auto',
+                    color: 'var(--mantine-color-gray-0)',
+                  }}
+                  dangerouslySetInnerHTML={{
+                    __html: highlightedLeaguePrevious || 'No previous version available',
+                  }}
+                />
+              </Grid.Col>
+              <Grid.Col span={6}>
+                <Text size="sm" fw={500} mb="xs" c="green">
+                  Suggested Version
+                </Text>
+                <Box
+                  ref={suggestedRef}
+                  p="md"
+                  style={{
+                    border: '1px solid var(--mantine-color-dark-4)',
+                    borderRadius: 'var(--mantine-radius-sm)',
+                    backgroundColor: 'var(--mantine-color-dark-7)',
+                    minHeight: '400px',
+                    maxHeight: '600px',
+                    overflow: 'auto',
+                    color: 'var(--mantine-color-gray-0)',
+                  }}
+                  dangerouslySetInnerHTML={{
+                    __html: highlightedLeagueSuggested || 'No suggested version available',
+                  }}
+                />
+              </Grid.Col>
+            </Grid>
+          )}
+
+          <Group justify="flex-end" mt="md">
+            <Button
+              color="green"
+              onClick={handleApproveAndApplyLeagueChanges}
+              loading={isUpdatingLeague || isUpdatingStatus}
+              disabled={
+                !selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field
+              }
+            >
+              Approve and Apply Changes
+            </Button>
+          </Group>
+        </Box>
+      ) : selectedFeedback?.page?.toLowerCase() === 'location' ? (
+        <Box>
+          <Title order={3} mb="md" c="white">
+            Location {locationFieldLabel} Update
+          </Title>
+
+          {isLocationLoading ? (
+            <Loader size="sm" />
+          ) : !previousLocationValue ? (
+            <Box>
+              <Text size="sm" fw={500} mb="xs">
+                Field to Add:{' '}
+                <Text span c="yellow" fw={700}>
+                  {locationFieldLabel}
+                </Text>
+              </Text>
+              <Box
+                p="md"
+                style={{
+                  border: '1px solid var(--mantine-color-dark-4)',
+                  borderRadius: 'var(--mantine-radius-sm)',
+                  backgroundColor: 'var(--mantine-color-dark-7)',
+                  minHeight: '200px',
+                  maxHeight: '600px',
+                  overflow: 'auto',
+                  color: 'var(--mantine-color-gray-0)',
+                  whiteSpace: 'pre-wrap',
+                  lineHeight: 1.7,
+                }}
+              >
+                {suggestedLocationValue || 'No content provided'}
+              </Box>
+            </Box>
+          ) : (
+            <Grid>
+              <Grid.Col span={6}>
+                <Text size="sm" fw={500} mb="xs" c="red">
+                  Previous Version
+                </Text>
+                <Box
+                  ref={previousRef}
+                  p="md"
+                  style={{
+                    border: '1px solid var(--mantine-color-dark-4)',
+                    borderRadius: 'var(--mantine-radius-sm)',
+                    backgroundColor: 'var(--mantine-color-dark-7)',
+                    minHeight: '400px',
+                    maxHeight: '600px',
+                    overflow: 'auto',
+                    color: 'var(--mantine-color-gray-0)',
+                  }}
+                  dangerouslySetInnerHTML={{
+                    __html: highlightedLocationPrevious || 'No previous version available',
+                  }}
+                />
+              </Grid.Col>
+              <Grid.Col span={6}>
+                <Text size="sm" fw={500} mb="xs" c="green">
+                  Suggested Version
+                </Text>
+                <Box
+                  ref={suggestedRef}
+                  p="md"
+                  style={{
+                    border: '1px solid var(--mantine-color-dark-4)',
+                    borderRadius: 'var(--mantine-radius-sm)',
+                    backgroundColor: 'var(--mantine-color-dark-7)',
+                    minHeight: '400px',
+                    maxHeight: '600px',
+                    overflow: 'auto',
+                    color: 'var(--mantine-color-gray-0)',
+                  }}
+                  dangerouslySetInnerHTML={{
+                    __html: highlightedLocationSuggested || 'No suggested version available',
+                  }}
+                />
+              </Grid.Col>
+            </Grid>
+          )}
+
+          <Group justify="flex-end" mt="md">
+            <Button
+              color="green"
+              onClick={handleApproveAndApplyLocationChanges}
+              loading={isUpdatingLocation || isUpdatingStatus}
+              disabled={
+                !selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field
               }
             >
               Approve and Apply Changes

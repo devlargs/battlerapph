@@ -48,3 +48,21 @@ query getEmceeById($id: String!) {
     }
   }
 }
+
+query getLeagueById($id: String!) {
+  league(_id: $id) {
+    _id
+    name
+    about
+  }
+}
+
+query getLocationById($id: String!) {
+  location(_id: $id) {
+    _id
+    name
+    address
+    phone
+    email
+  }
+}

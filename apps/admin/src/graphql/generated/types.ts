@@ -2196,6 +2196,31 @@ export type GetEmceeByIdQuery = {
   };
 };
 
+export type GetLeagueByIdQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetLeagueByIdQuery = {
+  __typename?: 'Query';
+  league: { __typename?: 'League'; _id: string; name: string; about?: string | null };
+};
+
+export type GetLocationByIdQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetLocationByIdQuery = {
+  __typename?: 'Query';
+  location: {
+    __typename?: 'Location';
+    _id: string;
+    name: string;
+    address: string;
+    phone?: string | null;
+    email?: string | null;
+  };
+};
+
 export type GetFoundersQueryVariables = Exact<{
   filters?: InputMaybe<FounderFilterInput>;
 }>;
@@ -3984,6 +4009,70 @@ export const useGetEmceeByIdQuery = <TData = GetEmceeByIdQuery, TError = unknown
 
 useGetEmceeByIdQuery.getKey = (variables: GetEmceeByIdQueryVariables) => [
   'getEmceeById',
+  variables,
+];
+
+export const GetLeagueByIdDocument = `
+    query getLeagueById($id: String!) {
+  league(_id: $id) {
+    _id
+    name
+    about
+  }
+}
+    `;
+
+export const useGetLeagueByIdQuery = <TData = GetLeagueByIdQuery, TError = unknown>(
+  variables: GetLeagueByIdQueryVariables,
+  options?: Omit<UseQueryOptions<GetLeagueByIdQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetLeagueByIdQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetLeagueByIdQuery, TError, TData>({
+    queryKey: ['getLeagueById', variables],
+    queryFn: fetchGraphQL<GetLeagueByIdQuery, GetLeagueByIdQueryVariables>(
+      GetLeagueByIdDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetLeagueByIdQuery.getKey = (variables: GetLeagueByIdQueryVariables) => [
+  'getLeagueById',
+  variables,
+];
+
+export const GetLocationByIdDocument = `
+    query getLocationById($id: String!) {
+  location(_id: $id) {
+    _id
+    name
+    address
+    phone
+    email
+  }
+}
+    `;
+
+export const useGetLocationByIdQuery = <TData = GetLocationByIdQuery, TError = unknown>(
+  variables: GetLocationByIdQueryVariables,
+  options?: Omit<UseQueryOptions<GetLocationByIdQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetLocationByIdQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetLocationByIdQuery, TError, TData>({
+    queryKey: ['getLocationById', variables],
+    queryFn: fetchGraphQL<GetLocationByIdQuery, GetLocationByIdQueryVariables>(
+      GetLocationByIdDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetLocationByIdQuery.getKey = (variables: GetLocationByIdQueryVariables) => [
+  'getLocationById',
   variables,
 ];
 
