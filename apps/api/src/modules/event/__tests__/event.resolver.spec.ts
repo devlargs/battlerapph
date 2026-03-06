@@ -158,7 +158,7 @@ describe('EventResolver', () => {
       );
 
       expect(MOCK_EVENT_SERVICE.update).toHaveBeenCalledWith(
-        { ...MOCK_UPDATE_EVENT_INPUT, updatedBy: MOCK_IDS.USER_ID },
+        { ...MOCK_UPDATE_EVENT_INPUT, updatedBy: MOCK_IDS.USER_ID_2 },
         eventId,
       );
       expect(result).toEqual(updatedEvent);
