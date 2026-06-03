@@ -49,7 +49,10 @@ export type Battle = {
   updatedBy?: Maybe<User>;
   verse?: Maybe<Scalars['String']['output']>;
   verseClean?: Maybe<Scalars['String']['output']>;
+  verseGroups?: Maybe<Array<VerseGroup>>;
+  verses?: Maybe<Array<VerseLine>>;
   winners?: Maybe<Array<Emcee>>;
+  youtubeId?: Maybe<Scalars['String']['output']>;
   youtubeLikes?: Maybe<Scalars['Int']['output']>;
   youtubeVideoUrls: Array<Scalars['String']['output']>;
   youtubeViews?: Maybe<Scalars['Int']['output']>;
@@ -773,6 +776,7 @@ export type Mutation = {
   updateBattleJudges: Scalars['Boolean']['output'];
   updateBattleStatus: Scalars['Boolean']['output'];
   updateBattleVerse: Scalars['Boolean']['output'];
+  updateBattleVerses: Scalars['Boolean']['output'];
   updateCreator: Creator;
   updateEmcee: Emcee;
   updateEvent: Event;
@@ -918,6 +922,12 @@ export type MutationUpdateBattleVerseArgs = {
   id: Scalars['String']['input'];
   updatedBy?: InputMaybe<Scalars['String']['input']>;
   verse: Scalars['String']['input'];
+};
+
+export type MutationUpdateBattleVersesArgs = {
+  id: Scalars['String']['input'];
+  verseGroups?: InputMaybe<Array<VerseGroupInput>>;
+  verses: Array<VerseLineInput>;
 };
 
 export type MutationUpdateCreatorArgs = {
@@ -1558,6 +1568,46 @@ export type UserRoleResponse = {
   role: Scalars['String']['output'];
 };
 
+export type VerseGroup = {
+  __typename?: 'VerseGroup';
+  endLineId: Scalars['Int']['output'];
+  explanation?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  label?: Maybe<Scalars['String']['output']>;
+  roundNumber: Scalars['Int']['output'];
+  speaker: Scalars['String']['output'];
+  startLineId: Scalars['Int']['output'];
+  techniques: Array<Scalars['String']['output']>;
+};
+
+export type VerseGroupInput = {
+  endLineId: Scalars['Int']['input'];
+  explanation?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['String']['input'];
+  label?: InputMaybe<Scalars['String']['input']>;
+  roundNumber: Scalars['Int']['input'];
+  speaker: Scalars['String']['input'];
+  startLineId: Scalars['Int']['input'];
+  techniques: Array<Scalars['String']['input']>;
+};
+
+export type VerseLine = {
+  __typename?: 'VerseLine';
+  id: Scalars['Int']['output'];
+  roundNumber?: Maybe<Scalars['Int']['output']>;
+  speaker: Scalars['String']['output'];
+  text: Scalars['String']['output'];
+  timestamp: Scalars['Int']['output'];
+};
+
+export type VerseLineInput = {
+  id: Scalars['Int']['input'];
+  roundNumber?: InputMaybe<Scalars['Int']['input']>;
+  speaker: Scalars['String']['input'];
+  text: Scalars['String']['input'];
+  timestamp: Scalars['Int']['input'];
+};
+
 /** The status of the battle */
 export enum VerseStatus {
   Empty = 'EMPTY',
@@ -1613,6 +1663,14 @@ export type UpdateBattleVerseMutationVariables = Exact<{
 }>;
 
 export type UpdateBattleVerseMutation = { __typename?: 'Mutation'; updateBattleVerse: boolean };
+
+export type UpdateBattleVersesMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+  verses: Array<VerseLineInput> | VerseLineInput;
+  verseGroups?: InputMaybe<Array<VerseGroupInput> | VerseGroupInput>;
+}>;
+
+export type UpdateBattleVersesMutation = { __typename?: 'Mutation'; updateBattleVerses: boolean };
 
 export type GenerateBattleVerseMutationVariables = Exact<{
   id: Scalars['String']['input'];
@@ -1871,6 +1929,41 @@ export type UpdateUserMutationVariables = Exact<{
 export type UpdateUserMutation = {
   __typename?: 'Mutation';
   updateUser: { __typename?: 'User'; _id: string };
+};
+
+export type GetBattleVersesQueryVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type GetBattleVersesQuery = {
+  __typename?: 'Query';
+  battle: {
+    __typename?: 'Battle';
+    _id: string;
+    name: string;
+    slug?: string | null;
+    youtubeId?: string | null;
+    verses?: Array<{
+      __typename?: 'VerseLine';
+      id: number;
+      timestamp: number;
+      roundNumber?: number | null;
+      speaker: string;
+      text: string;
+    }> | null;
+    verseGroups?: Array<{
+      __typename?: 'VerseGroup';
+      id: string;
+      roundNumber: number;
+      speaker: string;
+      startLineId: number;
+      endLineId: number;
+      label?: string | null;
+      explanation?: string | null;
+      techniques: Array<string>;
+    }> | null;
+    emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
+  };
 };
 
 export type GetBattlesQueryVariables = Exact<{
@@ -2639,6 +2732,38 @@ export const useUpdateBattleVerseMutation = <TError = unknown, TContext = unknow
 };
 
 useUpdateBattleVerseMutation.getKey = () => ['updateBattleVerse'];
+
+export const UpdateBattleVersesDocument = `
+    mutation updateBattleVerses($id: String!, $verses: [VerseLineInput!]!, $verseGroups: [VerseGroupInput!]) {
+  updateBattleVerses(id: $id, verses: $verses, verseGroups: $verseGroups)
+}
+    `;
+
+export const useUpdateBattleVersesMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    UpdateBattleVersesMutation,
+    TError,
+    UpdateBattleVersesMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<
+    UpdateBattleVersesMutation,
+    TError,
+    UpdateBattleVersesMutationVariables,
+    TContext
+  >({
+    mutationKey: ['updateBattleVerses'],
+    mutationFn: (variables?: UpdateBattleVersesMutationVariables) =>
+      fetchGraphQL<UpdateBattleVersesMutation, UpdateBattleVersesMutationVariables>(
+        UpdateBattleVersesDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useUpdateBattleVersesMutation.getKey = () => ['updateBattleVerses'];
 
 export const GenerateBattleVerseDocument = `
     mutation generateBattleVerse($id: String!) {
@@ -3493,6 +3618,59 @@ export const useUpdateUserMutation = <TError = unknown, TContext = unknown>(
 };
 
 useUpdateUserMutation.getKey = () => ['updateUser'];
+
+export const GetBattleVersesDocument = `
+    query getBattleVerses($id: String!) {
+  battle(_id: $id) {
+    _id
+    name
+    slug
+    youtubeId
+    verses {
+      id
+      timestamp
+      roundNumber
+      speaker
+      text
+    }
+    verseGroups {
+      id
+      roundNumber
+      speaker
+      startLineId
+      endLineId
+      label
+      explanation
+      techniques
+    }
+    emcees {
+      _id
+      alias
+    }
+  }
+}
+    `;
+
+export const useGetBattleVersesQuery = <TData = GetBattleVersesQuery, TError = unknown>(
+  variables: GetBattleVersesQueryVariables,
+  options?: Omit<UseQueryOptions<GetBattleVersesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetBattleVersesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetBattleVersesQuery, TError, TData>({
+    queryKey: ['getBattleVerses', variables],
+    queryFn: fetchGraphQL<GetBattleVersesQuery, GetBattleVersesQueryVariables>(
+      GetBattleVersesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetBattleVersesQuery.getKey = (variables: GetBattleVersesQueryVariables) => [
+  'getBattleVerses',
+  variables,
+];
 
 export const GetBattlesDocument = `
     query getBattles($filters: BattleFilterInput) {

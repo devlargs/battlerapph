@@ -24,6 +24,8 @@ type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][num
 export function VersesTable() {
   const setOpenModal = useVerse((e) => e.setOpenModal);
   const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
+  const setOpenLinesModal = useVerse((e) => e.setOpenLinesModal);
+  const setVerseLinesBattle = useVerse((e) => e.setVerseLinesBattle);
   const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
   const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
   const { mutateAsync } = useUpdateBattleStatusMutation();
@@ -66,6 +68,15 @@ export function VersesTable() {
       verse: verse.verse || '',
       slug: verse.slug || null,
     });
+  };
+
+  const handleEditLines = (verse: VerseNode) => {
+    setVerseLinesBattle({
+      _id: verse._id,
+      name: verse.name,
+      slug: verse.slug || null,
+    });
+    setOpenLinesModal(true);
   };
 
   const handlePublish = (publish: boolean, id: string, slug: string | null | undefined) => {
@@ -179,7 +190,15 @@ export function VersesTable() {
         const isPublished = row.status === VerseStatus.Published;
 
         return (
-          <Flex gap="md">
+          <Flex gap="md" wrap="wrap">
+            <Button
+              size="compact-xs"
+              color="cyan"
+              onClick={() => handleEditLines(row)}
+              disabled={isGeneratingVerse}
+            >
+              Lines
+            </Button>
             {row.status !== VerseStatus.Published && (
               <Button
                 size="compact-xs"

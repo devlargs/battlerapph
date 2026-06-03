@@ -1,0 +1,29 @@
+query getBattleVerses($id: String!) {
+  battle(_id: $id) {
+    _id
+    name
+    slug
+    youtubeId
+    verses {
+      id
+      timestamp
+      roundNumber
+      speaker
+      text
+    }
+    verseGroups {
+      id
+      roundNumber
+      speaker
+      startLineId
+      endLineId
+      label
+      explanation
+      techniques
+    }
+    emcees {
+      _id
+      alias
+    }
+  }
+}

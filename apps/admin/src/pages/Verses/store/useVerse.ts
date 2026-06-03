@@ -6,6 +6,12 @@ export type UpdateVerseFormInput = {
   slug: string | null;
 };
 
+export type VerseLinesBattleInput = {
+  _id: string;
+  name: string;
+  slug: string | null;
+};
+
 export type VerseSortBy = 'createdAt' | 'name' | 'status';
 
 type UseVerseStoreProps = {
@@ -14,6 +20,12 @@ type UseVerseStoreProps = {
   updateVerseFormValues: UpdateVerseFormInput;
   setUpdateVerseFormValues: (values: UpdateVerseFormInput) => void;
   resetVerseStore: () => void;
+
+  openLinesModal: boolean;
+  setOpenLinesModal: (open: boolean) => void;
+  verseLinesBattle: VerseLinesBattleInput;
+  setVerseLinesBattle: (values: VerseLinesBattleInput) => void;
+  resetLinesModal: () => void;
 
   limit: number;
   setLimit: (value: number) => void;
@@ -33,6 +45,12 @@ const initialValues: UpdateVerseFormInput = {
   slug: null,
 };
 
+const initialLinesBattle: VerseLinesBattleInput = {
+  _id: '',
+  name: '',
+  slug: null,
+};
+
 export const useVerse = create<UseVerseStoreProps>((set) => {
   return {
     openModal: false,
@@ -45,6 +63,18 @@ export const useVerse = create<UseVerseStoreProps>((set) => {
       set({
         openModal: false,
         updateVerseFormValues: initialValues,
+      });
+    },
+    openLinesModal: false,
+    setOpenLinesModal: (open: boolean) => set({ openLinesModal: open }),
+    verseLinesBattle: initialLinesBattle,
+    setVerseLinesBattle: (values: VerseLinesBattleInput) => {
+      set({ verseLinesBattle: values });
+    },
+    resetLinesModal: () => {
+      set({
+        openLinesModal: false,
+        verseLinesBattle: initialLinesBattle,
       });
     },
     limit: 10,
