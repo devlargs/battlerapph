@@ -27,7 +27,10 @@ type Battle {
   updatedBy: User
   verse: String
   verseClean: String
+  verseGroups: [VerseGroup!]
+  verses: [VerseLine!]
   winners: [Emcee!]
+  youtubeId: String
   youtubeLikes: Int
   youtubeVideoUrls: [String!]!
   youtubeViews: Int
@@ -709,6 +712,7 @@ type Mutation {
   updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
   updateBattleVerse(id: String!, updatedBy: String, verse: String!): Boolean!
+  updateBattleVerses(id: String!, verseGroups: [VerseGroupInput!], verses: [VerseLineInput!]!): Boolean!
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
@@ -1084,6 +1088,44 @@ type UserEdge {
 
 type UserRoleResponse {
   role: String!
+}
+
+type VerseGroup {
+  endLineId: Int!
+  explanation: String
+  id: String!
+  label: String
+  roundNumber: Int!
+  speaker: String!
+  startLineId: Int!
+  techniques: [String!]!
+}
+
+input VerseGroupInput {
+  endLineId: Int!
+  explanation: String
+  id: String!
+  label: String
+  roundNumber: Int!
+  speaker: String!
+  startLineId: Int!
+  techniques: [String!]!
+}
+
+type VerseLine {
+  id: Int!
+  roundNumber: Int
+  speaker: String!
+  text: String!
+  timestamp: Int!
+}
+
+input VerseLineInput {
+  id: Int!
+  roundNumber: Int
+  speaker: String!
+  text: String!
+  timestamp: Int!
 }
 
 """The status of the battle"""

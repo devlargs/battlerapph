@@ -43,6 +43,10 @@ export class BattleRecordService {
     await this.battleRecordModel.deleteMany({ battleId }).session(session);
   }
 
+  async getByBattleId(battleId: string): Promise<BattleRecord[]> {
+    return this.battleRecordModel.find({ battleId }).exec();
+  }
+
   async emceeStats(participantId: string): Promise<EmceeStats> {
     const records = await this.battleRecordModel.find({ participantId });
 

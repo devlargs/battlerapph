@@ -163,3 +163,66 @@ export class UpdateYoutubeViewsInput {
   @IsNotEmpty()
   battleSlug: string;
 }
+
+@InputType()
+export class VerseLineInput {
+  @Field(() => Int)
+  @IsInt()
+  id: number;
+
+  @Field(() => Int)
+  @IsInt()
+  @Min(0)
+  timestamp: number;
+
+  @Field(() => Int, { nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  roundNumber?: number | null;
+
+  @Field(() => String)
+  @IsNotEmpty()
+  speaker: string;
+
+  @Field(() => String)
+  @IsNotEmpty()
+  text: string;
+}
+
+@InputType()
+export class VerseGroupInput {
+  @Field(() => String)
+  @IsNotEmpty()
+  id: string;
+
+  @Field(() => Int)
+  @IsInt()
+  @Min(1)
+  roundNumber: number;
+
+  @Field(() => String)
+  @IsNotEmpty()
+  speaker: string;
+
+  @Field(() => Int)
+  @IsInt()
+  @Min(0)
+  startLineId: number;
+
+  @Field(() => Int)
+  @IsInt()
+  @Min(0)
+  endLineId: number;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  label?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  explanation?: string;
+
+  @Field(() => [String])
+  techniques: string[];
+}

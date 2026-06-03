@@ -30,6 +30,8 @@ import {
   RecentBattlesWithVersesInput,
   UpdateBattleInput,
   UpdateBattleJudgesInput,
+  VerseGroupInput,
+  VerseLineInput,
 } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
@@ -122,6 +124,23 @@ export class BattleResolver {
       id,
       verse,
       updatedBy || ctx.req.user.id,
+    );
+  }
+
+  @UseGuards(GraphQLAuthGuard)
+  @Mutation(() => Boolean)
+  updateBattleVerses(
+    @Args('id', { type: () => String }) id: string,
+    @Args('verses', { type: () => [VerseLineInput] }) verses: VerseLineInput[],
+    @Context() ctx: GraphQLContext,
+    @Args('verseGroups', { type: () => [VerseGroupInput], nullable: true })
+    verseGroups?: VerseGroupInput[] | null,
+  ) {
+    return this.battleService.updateVerses(
+      id,
+      verses,
+      ctx.req.user.id,
+      verseGroups,
     );
   }
 

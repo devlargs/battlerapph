@@ -54,7 +54,13 @@ export class S3Service {
         }),
       );
     } catch (error) {
-      throw error;
+      const bucketAlreadyExists =
+        error.name === 'BucketAlreadyOwnedByYou' ||
+        error.name === 'BucketAlreadyExists';
+
+      if (!bucketAlreadyExists) {
+        throw error;
+      }
     }
   }
 
