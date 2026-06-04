@@ -87,6 +87,16 @@ describe('S3Service', () => {
       expect(mockS3Client.send).toHaveBeenCalled();
     });
 
+    it('should succeed when bucket already exists', async () => {
+      const error = new Error(
+        'Your previous request to create the named bucket succeeded and you already own it.',
+      );
+      error.name = 'BucketAlreadyOwnedByYou';
+      mockS3Client.send.mockRejectedValue(error);
+
+      await expect(service.ensureBucketExists()).resolves.toBeUndefined();
+    });
+
     it('should throw error when bucket creation fails', async () => {
       const error = new Error('Bucket creation failed');
       mockS3Client.send.mockRejectedValue(error);

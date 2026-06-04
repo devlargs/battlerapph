@@ -10,6 +10,7 @@ import { join } from 'path';
 import { CustomThrottlerGuard } from './guards/custom-throttler.guard';
 
 // HTTP Modules
+import { HttpAnnotationsModule } from './http/annotations/annotations.module';
 import { HttpAuthModule } from './http/auth/auth.module';
 import { HttpBattleModule } from './http/battles/battles.module';
 import { HttpContactModule } from './http/contact/contact.module';
@@ -29,9 +30,11 @@ import { DevStatsModule } from './modules/dev-stats/dev-stats.module';
 import { EmceeModule } from './modules/emcee/emcee.module';
 import { EventModule } from './modules/event/event.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
+import { FeaturedBattleModule } from './modules/featured-battle/featured-battle.module';
 import { FounderModule } from './modules/founder/founder.module';
 import { JudgeModule } from './modules/judge/judge.module';
 import { LeagueModule } from './modules/league/league.module';
+import { LineAnnotationModule } from './modules/line-annotation/line-annotation.module';
 import { LocationModule } from './modules/location/location.module';
 import { ReppinModule } from './modules/reppin/reppin.module';
 import { S3Module } from './modules/s3/s3.module';
@@ -70,18 +73,21 @@ import { UserModule } from './modules/user/user.module';
     EmceeModule,
     EventModule,
     FeedbackModule,
+    FeaturedBattleModule,
     FounderModule,
     FileUploadModule,
     LeagueModule,
     LocationModule,
     ReppinModule,
     JudgeModule,
+    LineAnnotationModule,
     S3Module,
     SiteSettingsModule,
     TechniqueModule,
     UserModule,
     BattleRecordModule,
     HttpAuthModule,
+    HttpAnnotationsModule,
     HttpBattleModule,
     HttpContactModule,
     HttpFeedbackModule,

@@ -17,10 +17,12 @@ import {
 } from 'src/types/errors';
 import { RoleService } from '../common/role/role.service';
 
-import FormData from 'form-data';
 import * as fs from 'fs';
-import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
-import { firstValueFrom } from 'rxjs';
+import {
+  extractYouTubeVideoID,
+  generatePrefixedId,
+  getYoutubeThumbnail,
+} from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
 import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
@@ -31,14 +33,17 @@ import {
   cleanSearchText,
   findMatchingParagraph,
 } from 'src/utils/searchTextPreprocessor';
+import { transcribeAudio } from 'src/utils/transcribeAudio';
 import { youtubeToMp3Download } from 'src/utils/youtubeToMp3Download';
 import { CreateBattleRecordInput } from '../battle-record/battle-record.input';
 import { BattleRecordService } from '../battle-record/battle-record.service';
+import { Emcee, EmceeDocument } from '../emcee/emcee.model';
 import { Event, EventDocument } from '../event/event.model';
 import { EventService } from '../event/event.service';
 import { JudgeService } from '../judge/judge.service';
 import { League, LeagueDocument } from '../league/league.model';
 import { S3Service } from '../s3/s3.service';
+import { stripSensitiveUserFields } from 'src/utils/stripSensitiveUserFields';
 import { BattleType, VerseStatus } from './battle.enum';
 import {
   BattleFilterInput,
@@ -46,16 +51,29 @@ import {
   UpdateBattleInput,
   UpdateBattleJudgesInput,
   UpdateYoutubeViewsInput,
+  LineRhymeTagInput,
+  RHYME_TAG_COLORS,
+  VerseGroupInput,
+  VerseLineInput,
 } from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
-import { Battle, BattleDocument } from './battle.model';
+import {
+  BattleByYoutubeResponse,
+  EmceeWithStats,
+  PopulatedBattleByYoutube,
+} from './battle-by-youtube.types';
+import { Battle, BattleDocument, JudgingEntryDb } from './battle.model';
 import { BattleConnection } from './battle.resolver';
+import { JudgingEntry, LineRhymeTag, VerseGroup } from './battle.type';
 import { YoutubeViews, YoutubeViewsDocument } from './youtube-views.model';
+
+const PUBLIC_USER_SELECT = '-password';
 
 @Injectable()
 export class BattleService implements IBattleServiceHelpers {
   constructor(
     @InjectModel(Battle.name) private battleModel: Model<BattleDocument>,
+    @InjectModel(Emcee.name) private emceeModel: Model<EmceeDocument>,
     @InjectModel(Event.name) private eventModel: Model<EventDocument>,
     @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
     @InjectModel(YoutubeViews.name)
@@ -339,6 +357,30 @@ export class BattleService implements IBattleServiceHelpers {
     }
   }
 
+  private mergeNameOrYoutubeSearch(
+    query: Record<string, any>,
+    nameFilter?: { contains?: string },
+  ): Record<string, any> {
+    const term = nameFilter?.contains?.trim();
+    if (!term) {
+      return query;
+    }
+
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchClause = {
+      $or: [
+        { name: { $regex: escaped, $options: 'i' } },
+        { youtubeId: { $regex: escaped, $options: 'i' } },
+      ],
+    };
+
+    if (Object.keys(query).length === 0) {
+      return searchClause;
+    }
+
+    return { $and: [query, searchClause] };
+  }
+
   async list(filters: BattleFilterInput): Promise<BattleConnection> {
     // Handle verse search separately for better performance and relevance
     if (filters?.verseSearch) {
@@ -357,7 +399,12 @@ export class BattleService implements IBattleServiceHelpers {
       delete filtersWithoutLeague.league;
       delete filtersWithoutLeague.status;
 
-      query = buildStringFieldQuery(filtersWithoutLeague);
+      const nameFilter = filtersWithoutLeague.name;
+      delete filtersWithoutLeague.name;
+      query = this.mergeNameOrYoutubeSearch(
+        buildStringFieldQuery(filtersWithoutLeague),
+        nameFilter,
+      );
 
       // Find events by league ID
       const events = await this.eventModel
@@ -383,9 +430,14 @@ export class BattleService implements IBattleServiceHelpers {
     } else {
       const filtersWithoutStatus: Record<string, any> = { ...filters };
       delete filtersWithoutStatus.status;
+      const nameFilter = filtersWithoutStatus?.name;
+      delete filtersWithoutStatus?.name;
       query = filtersWithoutStatus
-        ? buildStringFieldQuery(filtersWithoutStatus)
-        : {};
+        ? this.mergeNameOrYoutubeSearch(
+            buildStringFieldQuery(filtersWithoutStatus),
+            nameFilter,
+          )
+        : this.mergeNameOrYoutubeSearch({}, nameFilter);
     }
 
     // Add status filter if provided
@@ -393,12 +445,13 @@ export class BattleService implements IBattleServiceHelpers {
       query.status = filters.status;
     }
 
-    const sortField = filters?.sortBy || Object.keys(query)[0];
+    const sortField =
+      filters?.sortBy ||
+      Object.keys(query).find((key) => !key.startsWith('$')) ||
+      'createdAt';
     const sortDirection: 1 | -1 = filters?.sortOrder === 'desc' ? -1 : 1;
 
-    const sort: Record<string, 1 | -1> = sortField
-      ? { [sortField]: sortDirection }
-      : { createdAt: -1 };
+    const sort: Record<string, 1 | -1> = { [sortField]: sortDirection };
 
     const [docs, totalCount] = await Promise.all([
       this.battleModel
@@ -929,6 +982,231 @@ export class BattleService implements IBattleServiceHelpers {
     }
   }
 
+  async updateVerses(
+    id: string,
+    verses: VerseLineInput[],
+    updatedBy: string,
+    verseGroups?: VerseGroupInput[] | null,
+    rhymeTags?: LineRhymeTagInput[] | null,
+  ): Promise<boolean> {
+    const existing = await this.battleModel.findById(id);
+    if (!existing) {
+      throw new ResourceNotFoundError('Battle not found');
+    }
+
+    const ids = verses.map((line) => line.id);
+    if (new Set(ids).size !== ids.length) {
+      throw new ValidationError('Verse line IDs must be unique');
+    }
+
+    const existingByLineId = new Map(
+      (existing.verses ?? []).map((line) => [line.id, line]),
+    );
+
+    const normalized = verses.map((line) => ({
+      id: line.id,
+      uid:
+        line.uid?.trim() ||
+        existingByLineId.get(line.id)?.uid ||
+        generatePrefixedId(PREFIXES.verseLine),
+      timestamp: line.timestamp,
+      roundNumber: line.roundNumber ?? null,
+      speaker: line.speaker.trim(),
+      text: line.text.trim(),
+    }));
+
+    if (normalized.some((line) => !line.speaker || !line.text)) {
+      throw new ValidationError('Each verse line requires speaker and text');
+    }
+
+    const lineIdSet = new Set(normalized.map((line) => line.id));
+    const normalizedGroups =
+      verseGroups === undefined
+        ? undefined
+        : this.normalizeVerseGroups(verseGroups, lineIdSet);
+
+    const lineTextById = new Map(
+      normalized.map((line) => [line.id, line.text] as const),
+    );
+    const normalizedRhymeTags =
+      rhymeTags === undefined
+        ? undefined
+        : this.normalizeRhymeTags(rhymeTags, lineIdSet, lineTextById);
+
+    try {
+      await this.battleModel.findByIdAndUpdate(
+        id,
+        {
+          verses: normalized,
+          ...(normalizedGroups !== undefined
+            ? { verseGroups: normalizedGroups }
+            : {}),
+          ...(normalizedRhymeTags !== undefined
+            ? { rhymeTags: normalizedRhymeTags }
+            : {}),
+          updatedBy,
+          status:
+            normalized.length > 0 ? VerseStatus.IN_PROGRESS : VerseStatus.EMPTY,
+        },
+        { new: true },
+      );
+      return true;
+    } catch (error) {
+      throw new ResourceUpdateError(
+        `Failed to update battle verses: ${error.message}`,
+      );
+    }
+  }
+
+  private normalizeVerseGroups(
+    verseGroups: VerseGroupInput[],
+    lineIds: Set<number>,
+  ): VerseGroup[] | null {
+    if (verseGroups.length === 0) {
+      return null;
+    }
+
+    const groupIds = new Set<string>();
+
+    return verseGroups.map((group) => {
+      const id = group.id.trim();
+      const speaker = group.speaker.trim();
+
+      if (!id) {
+        throw new ValidationError('Each verse group requires an id');
+      }
+
+      if (groupIds.has(id)) {
+        throw new ValidationError('Verse group IDs must be unique');
+      }
+      groupIds.add(id);
+
+      if (!speaker) {
+        throw new ValidationError('Each verse group requires a speaker');
+      }
+
+      if (group.startLineId > group.endLineId) {
+        throw new ValidationError(
+          `Verse group "${id}" has startLineId greater than endLineId`,
+        );
+      }
+
+      for (
+        let lineId = group.startLineId;
+        lineId <= group.endLineId;
+        lineId += 1
+      ) {
+        if (!lineIds.has(lineId)) {
+          throw new ValidationError(
+            `Verse group "${id}" references missing line id ${lineId}`,
+          );
+        }
+      }
+
+      return {
+        id,
+        roundNumber: group.roundNumber,
+        speaker,
+        startLineId: group.startLineId,
+        endLineId: group.endLineId,
+        label: group.label?.trim() || undefined,
+        explanation: group.explanation?.trim() || undefined,
+        techniques: (group.techniques ?? [])
+          .map((technique) => technique.trim())
+          .filter(Boolean),
+      };
+    });
+  }
+
+  private normalizeRhymeTags(
+    rhymeTags: LineRhymeTagInput[],
+    lineIds: Set<number>,
+    lineTextById: Map<number, string>,
+  ): LineRhymeTag[] | null {
+    if (rhymeTags.length === 0) {
+      return null;
+    }
+
+    const tagIds = new Set<string>();
+    const allowedColors = new Set<string>(RHYME_TAG_COLORS);
+
+    return rhymeTags.map((tag) => {
+      const id = tag.id.trim();
+
+      if (!id) {
+        throw new ValidationError('Each rhyme tag requires an id');
+      }
+
+      if (tagIds.has(id)) {
+        throw new ValidationError('Rhyme tag IDs must be unique');
+      }
+      tagIds.add(id);
+
+      if (!lineIds.has(tag.lineId)) {
+        throw new ValidationError(
+          `Rhyme tag "${id}" references missing line id ${tag.lineId}`,
+        );
+      }
+
+      const lineText = lineTextById.get(tag.lineId) ?? '';
+
+      if (!tag.syllables?.length) {
+        throw new ValidationError(
+          `Rhyme tag "${id}" requires at least one syllable`,
+        );
+      }
+
+      const syllables = tag.syllables.map((syllable, index) => {
+        const word = syllable.word.trim();
+        const color = syllable.color.trim().toLowerCase();
+
+        if (!word) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable ${index + 1} requires a word`,
+          );
+        }
+
+        if (!allowedColors.has(color)) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable "${word}" has invalid color "${syllable.color}"`,
+          );
+        }
+
+        if (syllable.start < 0 || syllable.end <= syllable.start) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable "${word}" has an invalid span`,
+          );
+        }
+
+        if (syllable.end > lineText.length) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable "${word}" span exceeds line length`,
+          );
+        }
+
+        const slice = lineText.slice(syllable.start, syllable.end);
+        if (slice.toLowerCase() !== word.toLowerCase()) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable "${word}" does not match line text at [${syllable.start}, ${syllable.end})`,
+          );
+        }
+
+        return {
+          word,
+          color,
+          start: syllable.start,
+          end: syllable.end,
+        };
+      });
+
+      return {
+        id,
+        lineId: tag.lineId,
+        syllables,
+      };
+    });
+  }
+
   async updateVerse(id: string, verse: string, updatedBy: string) {
     const existing = await this.battleModel.findById(id);
     if (!existing) {
@@ -1079,26 +1357,13 @@ export class BattleService implements IBattleServiceHelpers {
           `ai-generated-verse-${i + 1}.mp3`,
         );
 
-        const form = new FormData();
-        form.append('file', fs.createReadStream(audioPath));
-        form.append('language', 'tl');
-
-        const response = await firstValueFrom(
-          this.httpService.post(
-            'https://api.lemonfox.ai/v1/audio/transcriptions',
-            form,
-            {
-              headers: {
-                ...form.getHeaders(),
-                Authorization: `Bearer ${process.env.WHISPER_API_TOKEN}`,
-              },
-              maxBodyLength: Infinity,
-            },
-          ),
+        const transcription = await transcribeAudio(
+          audioPath,
+          this.httpService,
         );
 
-        if (response.data.text) {
-          const verseText = response.data.text.replace(/\./g, '');
+        if (transcription) {
+          const verseText = transcription.replace(/\./g, '');
           verses.push(verseText);
         }
       } finally {
@@ -1247,5 +1512,154 @@ export class BattleService implements IBattleServiceHelpers {
     } finally {
       session.endSession();
     }
+  }
+
+  async getRelatedDataByYoutubeId(
+    rawYoutubeId: string,
+  ): Promise<BattleByYoutubeResponse> {
+    const battle = await this.findBattleByYoutubeId(rawYoutubeId);
+
+    if (!battle) {
+      throw new ResourceNotFoundError(
+        `Battle not found for YouTube ID: ${rawYoutubeId}`,
+      );
+    }
+
+    await battle.populate([
+      { path: 'createdBy', select: PUBLIC_USER_SELECT },
+      { path: 'updatedBy', select: PUBLIC_USER_SELECT },
+      {
+        path: 'event',
+        populate: [
+          { path: 'location' },
+          {
+            path: 'league',
+            populate: { path: 'founder' },
+          },
+          { path: 'createdBy', select: PUBLIC_USER_SELECT },
+          { path: 'updatedBy', select: PUBLIC_USER_SELECT },
+        ],
+      },
+      {
+        path: 'emcees',
+        populate: [
+          { path: 'reppin' },
+          { path: 'techniques' },
+          { path: 'createdBy', select: PUBLIC_USER_SELECT },
+          { path: 'updatedBy', select: PUBLIC_USER_SELECT },
+        ],
+      },
+      {
+        path: 'winners',
+        populate: [
+          { path: 'reppin' },
+          { path: 'techniques' },
+          { path: 'createdBy', select: PUBLIC_USER_SELECT },
+          { path: 'updatedBy', select: PUBLIC_USER_SELECT },
+        ],
+      },
+    ]);
+
+    const judging = await this.resolveJudging(battle.judging ?? []);
+    const emceesWithStats = await this.attachEmceeStats(
+      (battle.emcees ?? []) as EmceeDocument[],
+    );
+    const battleRecords = await this.battleRecordService.getByBattleId(
+      battle._id.toString(),
+    );
+
+    const battleObject = stripSensitiveUserFields(
+      battle.toObject(),
+    ) as PopulatedBattleByYoutube;
+
+    const payload: BattleByYoutubeResponse = {
+      battle: {
+        ...battleObject,
+        event: stripSensitiveUserFields(battle.event) as Event,
+        emcees: emceesWithStats,
+        winners: stripSensitiveUserFields(battle.winners ?? []) as Emcee[],
+        judging,
+      },
+      battleRecords,
+    };
+
+    return stripSensitiveUserFields(payload);
+  }
+
+  private normalizeYoutubeId(raw: string): string {
+    const trimmed = raw.trim();
+    const extracted = extractYouTubeVideoID(trimmed);
+    return extracted ?? trimmed;
+  }
+
+  private async findBattleByYoutubeId(
+    rawYoutubeId: string,
+  ): Promise<BattleDocument | null> {
+    const youtubeId = this.normalizeYoutubeId(rawYoutubeId);
+    const byYoutubeId = await this.battleModel.findOne({ youtubeId }).exec();
+
+    if (byYoutubeId) {
+      return byYoutubeId;
+    }
+
+    const escaped = youtubeId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    return this.battleModel
+      .findOne({ youtubeVideoUrls: { $regex: escaped } })
+      .exec();
+  }
+
+  private async attachEmceeStats(
+    emcees: EmceeDocument[],
+  ): Promise<EmceeWithStats[]> {
+    return Promise.all(
+      emcees.map(async (emcee) => {
+        const stats = await this.battleRecordService.emceeStats(
+          emcee._id.toString(),
+        );
+
+        return {
+          ...(stripSensitiveUserFields(emcee.toObject()) as Emcee),
+          wins: stats.overall.wins,
+          losses: stats.overall.losses,
+          winRate: stats.overall.winRate,
+        };
+      }),
+    );
+  }
+
+  private async resolveJudging(
+    judging: JudgingEntryDb[],
+  ): Promise<JudgingEntry[]> {
+    if (!judging.length) {
+      return [];
+    }
+
+    const judgeIds = judging.map((entry) => entry.judgeId);
+    const emceeIds = judgeIds.filter((id) => id.startsWith(PREFIXES.emcee));
+    const createdJudgeIds = judgeIds.filter((id) =>
+      id.startsWith(PREFIXES.judge),
+    );
+
+    const emcees = await this.emceeModel.find({ _id: { $in: emceeIds } });
+    const judges = await this.judgeService.getByIds(createdJudgeIds);
+
+    const emceeMap = new Map<string, string>();
+    const judgeMap = new Map<string, string>();
+
+    emcees.forEach((emcee) => emceeMap.set(emcee._id.toString(), emcee.alias));
+    judges.forEach((judge) => judgeMap.set(judge._id.toString(), judge.name));
+
+    return judging.map((entry) => {
+      const id = entry.judgeId;
+      const isEmcee = id.startsWith(PREFIXES.emcee);
+      const alias = isEmcee ? emceeMap.get(id) : judgeMap.get(id);
+
+      return {
+        judge: { id, alias: alias ?? 'Unknown' },
+        content: entry.content,
+        votedFor: entry.votedFor,
+      };
+    });
   }
 }

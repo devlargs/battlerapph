@@ -1,7 +1,9 @@
+import { NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Request } from 'express';
 import { UpdateYoutubeViewsInput } from '../../../modules/battle/battle.input';
 import { BattleService } from '../../../modules/battle/battle.service';
+import { ResourceNotFoundError } from '../../../types/errors';
 import { BattlesController } from '../battles.controller';
 
 describe('BattlesController', () => {
@@ -12,6 +14,7 @@ describe('BattlesController', () => {
     mockBattleService = {
       searchBattlesByVerse: jest.fn(),
       updateYoutubeViews: jest.fn(),
+      getRelatedDataByYoutubeId: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -26,6 +29,35 @@ describe('BattlesController', () => {
 
     controller = module.get<BattlesController>(BattlesController);
     jest.clearAllMocks();
+  });
+
+  describe('getBattleByYoutubeId', () => {
+    it('should return related battle data for a YouTube ID', async () => {
+      const mockResponse = {
+        battle: { _id: 'btl_1', name: 'Test Battle' },
+        battleRecords: [],
+      };
+      mockBattleService.getRelatedDataByYoutubeId.mockResolvedValue(
+        mockResponse,
+      );
+
+      const result = await controller.getBattleByYoutubeId('dQw4w9WgXcQ');
+
+      expect(result).toEqual(mockResponse);
+      expect(mockBattleService.getRelatedDataByYoutubeId).toHaveBeenCalledWith(
+        'dQw4w9WgXcQ',
+      );
+    });
+
+    it('should throw NotFoundException when battle is missing', async () => {
+      mockBattleService.getRelatedDataByYoutubeId.mockRejectedValue(
+        new ResourceNotFoundError('Battle not found for YouTube ID: missing'),
+      );
+
+      await expect(controller.getBattleByYoutubeId('missing')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
   });
 
   describe('searchBattles', () => {

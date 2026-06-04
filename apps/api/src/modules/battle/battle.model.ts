@@ -7,7 +7,12 @@ import { BaseSchema } from 'src/types/base-schema.type';
 import { Emcee } from '../emcee/emcee.model';
 import { Event } from '../event/event.model';
 import { BattleType, VerseStatus } from './battle.enum';
-import { JudgingEntry } from './battle.type';
+import {
+  JudgingEntry,
+  LineRhymeTag,
+  VerseGroup,
+  VerseLine,
+} from './battle.type';
 
 export interface JudgingEntryDb {
   judgeId: string;
@@ -85,6 +90,67 @@ export class Battle extends BaseSchema {
   @Field(() => [String])
   @Prop({ required: true })
   youtubeVideoUrls: string[];
+
+  @Field(() => String, { nullable: true })
+  @Prop({ unique: true, sparse: true, index: true })
+  youtubeId?: string;
+
+  @Field(() => [VerseLine], { nullable: true })
+  @Prop({
+    type: [
+      {
+        id: { type: Number, required: true },
+        uid: { type: String, required: false, index: false },
+        timestamp: { type: Number, required: true },
+        roundNumber: { type: Number, default: null },
+        speaker: { type: String, required: true },
+        text: { type: String, required: true },
+      },
+    ],
+    default: null,
+  })
+  verses?: VerseLine[];
+
+  @Field(() => [VerseGroup], { nullable: true })
+  @Prop({
+    type: [
+      {
+        id: { type: String, required: true },
+        roundNumber: { type: Number, required: true },
+        speaker: { type: String, required: true },
+        startLineId: { type: Number, required: true },
+        endLineId: { type: Number, required: true },
+        label: { type: String, default: null },
+        explanation: { type: String, default: null },
+        techniques: { type: [String], default: [] },
+      },
+    ],
+    default: null,
+  })
+  verseGroups?: VerseGroup[];
+
+  @Field(() => [LineRhymeTag], { nullable: true })
+  @Prop({
+    type: [
+      {
+        id: { type: String, required: true },
+        lineId: { type: Number, required: true },
+        syllables: {
+          type: [
+            {
+              word: { type: String, required: true },
+              color: { type: String, required: true },
+              start: { type: Number, required: true },
+              end: { type: Number, required: true },
+            },
+          ],
+          required: true,
+        },
+      },
+    ],
+    default: null,
+  })
+  rhymeTags?: LineRhymeTag[];
 
   // YouTube statistics from the first video URL
   @Field(() => Int, { nullable: true })

@@ -20,9 +20,11 @@ import {
   ValidationError,
 } from 'src/types/errors';
 import * as fetchYoutubeStatsUtil from 'src/utils/fetchYoutubeStats';
+import * as transcribeAudioUtil from 'src/utils/transcribeAudio';
 import * as youtubeToMp3 from 'src/utils/youtubeToMp3Download';
 import { BattleRecordService } from '../../battle-record/battle-record.service';
 import { RoleService } from '../../common/role/role.service';
+import { Emcee } from '../../emcee/emcee.model';
 import { Event } from '../../event/event.model';
 import { EventService } from '../../event/event.service';
 import { JudgeService } from '../../judge/judge.service';
@@ -67,6 +69,10 @@ jest.mock('largs-utils', () => ({
     .mockReturnValue('https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg'),
 }));
 
+jest.mock('src/utils/transcribeAudio', () => ({
+  transcribeAudio: jest.fn(),
+}));
+
 describe('BattleService', () => {
   let service: BattleService;
   let mockBattleRecordService: any;
@@ -75,17 +81,13 @@ describe('BattleService', () => {
   let mockJudgeService: any;
   let mockHttpService: any;
   let mockConnection: any;
-  let mockFirstValueFrom: jest.Mock;
+  let mockTranscribeAudio: jest.Mock;
   let mockFetchYoutubeStats: jest.Mock;
 
   beforeEach(async () => {
-    // Get the mocked firstValueFrom
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const rxjs = require('rxjs');
-    mockFirstValueFrom = rxjs.firstValueFrom as jest.Mock;
-    mockFirstValueFrom.mockClear();
-    // Default mock for transcription
-    mockFirstValueFrom.mockResolvedValue({ data: { text: 'hello world.' } });
+    mockTranscribeAudio = transcribeAudioUtil.transcribeAudio as jest.Mock;
+    mockTranscribeAudio.mockClear();
+    mockTranscribeAudio.mockResolvedValue('hello world.');
 
     // Get the mocked fetchYoutubeStats
     mockFetchYoutubeStats = jest.spyOn(
@@ -123,6 +125,7 @@ describe('BattleService', () => {
 
     mockJudgeService = {
       create: jest.fn(),
+      getByIds: jest.fn().mockResolvedValue([]),
     };
 
     mockHttpService = {
@@ -152,6 +155,10 @@ describe('BattleService', () => {
         BattleService,
         {
           provide: getModelToken(Battle.name),
+          useValue: MOCK_BATTLE_MODEL,
+        },
+        {
+          provide: getModelToken(Emcee.name),
           useValue: MOCK_BATTLE_MODEL,
         },
         {
@@ -1105,6 +1112,37 @@ describe('BattleService', () => {
           currentPage: 1,
         },
       });
+    });
+
+    it('should search by battle name or youtubeId when name.contains is provided', async () => {
+      MOCK_BATTLE_MODEL.find.mockReturnValue({
+        sort: jest.fn().mockReturnValue({
+          skip: jest.fn().mockReturnValue({
+            limit: jest.fn().mockReturnValue({
+              collation: jest.fn().mockReturnValue({
+                exec: jest.fn().mockResolvedValue([MOCK_BATTLE]),
+              }),
+            }),
+          }),
+        }),
+      });
+      MOCK_BATTLE_MODEL.countDocuments.mockResolvedValue(1);
+
+      await service.list({
+        page: 1,
+        limit: 10,
+        name: { contains: 'Mbj4cNZ2Odc' },
+      });
+
+      expect(MOCK_BATTLE_MODEL.find).toHaveBeenCalledWith({
+        $or: [
+          { name: { $regex: 'Mbj4cNZ2Odc', $options: 'i' } },
+          { youtubeId: { $regex: 'Mbj4cNZ2Odc', $options: 'i' } },
+        ],
+      });
+
+      const sortCall = MOCK_BATTLE_MODEL.find.mock.results[0].value.sort;
+      expect(sortCall).toHaveBeenCalledWith({ createdAt: 1 });
     });
 
     it('should call searchBattlesByVerse when verseSearch is provided', async () => {
@@ -2538,18 +2576,15 @@ describe('BattleService', () => {
         .spyOn(youtubeToMp3, 'youtubeToMp3Download')
         .mockResolvedValue('/mock/audio.mp3');
 
-      // Mock fs interactions for cleanup
-      jest.spyOn(fs, 'createReadStream').mockReturnValue({} as any);
       jest.spyOn(fs, 'existsSync').mockReturnValue(true as any);
       const unlinkSpy = jest
         .spyOn(fs, 'unlinkSync')
         .mockImplementation(() => undefined);
 
-      // Mock the transcription API response
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom.mockResolvedValue({
-        data: { text: 'This is a generated verse from the battle.' },
-      });
+      mockTranscribeAudio.mockReset();
+      mockTranscribeAudio.mockResolvedValue(
+        'This is a generated verse from the battle.',
+      );
 
       // Stub updateVerse to avoid relying on rxjs implementation details
       const updateVerseSpy = jest
@@ -3019,7 +3054,6 @@ describe('BattleService', () => {
         .spyOn(youtubeToMp3, 'youtubeToMp3Download')
         .mockResolvedValue('/mock/audio.mp3');
 
-      jest.spyOn(fs, 'createReadStream').mockReturnValue({} as any);
       jest.spyOn(fs, 'existsSync').mockReturnValue(true as any);
 
       const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation();
@@ -3027,10 +3061,8 @@ describe('BattleService', () => {
         throw new Error('Permission denied');
       });
 
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom.mockResolvedValue({
-        data: { text: 'Generated verse content.' },
-      });
+      mockTranscribeAudio.mockReset();
+      mockTranscribeAudio.mockResolvedValue('Generated verse content.');
 
       const updateVerseSpy = jest
         .spyOn(service as any, 'updateVerse')
@@ -3066,14 +3098,11 @@ describe('BattleService', () => {
         .spyOn(youtubeToMp3, 'youtubeToMp3Download')
         .mockResolvedValue('/mock/audio.mp3');
 
-      jest.spyOn(fs, 'createReadStream').mockReturnValue({} as any);
       jest.spyOn(fs, 'existsSync').mockReturnValue(true as any);
       jest.spyOn(fs, 'unlinkSync').mockImplementation(() => undefined);
 
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom.mockResolvedValue({
-        data: { text: '' }, // Empty text
-      });
+      mockTranscribeAudio.mockReset();
+      mockTranscribeAudio.mockResolvedValue('');
 
       const result = await service.generateVerse(
         MOCK_IDS.BATTLE_ID,
@@ -3100,14 +3129,11 @@ describe('BattleService', () => {
         .spyOn(youtubeToMp3, 'youtubeToMp3Download')
         .mockResolvedValue('/mock/audio.mp3');
 
-      jest.spyOn(fs, 'createReadStream').mockReturnValue({} as any);
       jest.spyOn(fs, 'existsSync').mockReturnValue(true as any);
       jest.spyOn(fs, 'unlinkSync').mockImplementation(() => undefined);
 
-      mockFirstValueFrom.mockReset();
-      mockFirstValueFrom.mockResolvedValue({
-        data: {}, // No text field
-      });
+      mockTranscribeAudio.mockReset();
+      mockTranscribeAudio.mockResolvedValue('');
 
       const result = await service.generateVerse(
         MOCK_IDS.BATTLE_ID,

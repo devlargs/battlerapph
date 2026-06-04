@@ -20,6 +20,7 @@ type Battle {
   name: String!
   promo: Boolean!
   relevanceScore: Float
+  rhymeTags: [LineRhymeTag!]
   slug: String
   status: VerseStatus!
   type: BattleType!
@@ -27,7 +28,10 @@ type Battle {
   updatedBy: User
   verse: String
   verseClean: String
+  verseGroups: [VerseGroup!]
+  verses: [VerseLine!]
   winners: [Emcee!]
+  youtubeId: String
   youtubeLikes: Int
   youtubeVideoUrls: [String!]!
   youtubeViews: Int
@@ -406,6 +410,16 @@ type EventSelect {
   name: String!
 }
 
+type FeaturedBattle {
+  _id: String!
+  battle: Battle!
+  createdAt: DateTime!
+  createdBy: User!
+  monthYear: String!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
 type Feedback {
   _id: String!
   content: String!
@@ -635,6 +649,18 @@ type LeagueTypeStats {
   TWO_VS_TWO: BattleStats!
 }
 
+type LineRhymeTag {
+  id: String!
+  lineId: Int!
+  syllables: [RhymeSyllable!]!
+}
+
+input LineRhymeTagInput {
+  id: String!
+  lineId: Int!
+  syllables: [RhymeSyllableInput!]!
+}
+
 type Location {
   _id: String!
   address: String!
@@ -696,6 +722,7 @@ type Mutation {
   deleteCreator(id: String!): Boolean!
   deleteEmcee(id: String!): Boolean!
   deleteEvent(id: String!): Boolean!
+  deleteFeaturedBattle(id: String!): Boolean!
   deleteFeedback(id: String!): Boolean!
   deleteFounder(id: String!): Boolean!
   deleteLeague(id: String!): Boolean!
@@ -705,10 +732,12 @@ type Mutation {
   deleteUser(id: String!): Boolean!
   generateVerse(id: String!): Boolean!
   loginUser(input: LoginUserInput!): AuthResponse!
+  setFeaturedBattle(input: SetFeaturedBattleInput!): FeaturedBattle!
   updateBattle(id: String!, input: UpdateBattleInput!): Battle!
   updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
   updateBattleVerse(id: String!, updatedBy: String, verse: String!): Boolean!
+  updateBattleVerses(id: String!, rhymeTags: [LineRhymeTagInput!], verseGroups: [VerseGroupInput!], verses: [VerseLineInput!]!): Boolean!
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
@@ -756,6 +785,8 @@ type Query {
   emcees(filters: EmceeFilterInput): EmceeConnection!
   event(_id: String!): Event!
   events(filters: EventFilterInput): EventConnection!
+  featuredBattleOfMonth(monthYear: String): FeaturedBattle
+  featuredBattles: [FeaturedBattle!]!
   feedback(_id: String!): Feedback!
   feedbacks(filters: FeedbackFilterInput): FeedbackConnection!
   founder(_id: String!): Founder!
@@ -835,6 +866,25 @@ input ReppinFilterInput {
   page: Int
   sortBy: String
   sortOrder: String
+}
+
+type RhymeSyllable {
+  color: String!
+  end: Int!
+  start: Int!
+  word: String!
+}
+
+input RhymeSyllableInput {
+  color: String!
+  end: Int!
+  start: Int!
+  word: String!
+}
+
+input SetFeaturedBattleInput {
+  battleId: String!
+  monthYear: String!
 }
 
 input SiteSettingFilterInput {
@@ -1084,6 +1134,46 @@ type UserEdge {
 
 type UserRoleResponse {
   role: String!
+}
+
+type VerseGroup {
+  endLineId: Int!
+  explanation: String
+  id: String!
+  label: String
+  roundNumber: Int!
+  speaker: String!
+  startLineId: Int!
+  techniques: [String!]!
+}
+
+input VerseGroupInput {
+  endLineId: Int!
+  explanation: String
+  id: String!
+  label: String
+  roundNumber: Int!
+  speaker: String!
+  startLineId: Int!
+  techniques: [String!]!
+}
+
+type VerseLine {
+  id: Int!
+  roundNumber: Int
+  speaker: String!
+  text: String!
+  timestamp: Int!
+  uid: String
+}
+
+input VerseLineInput {
+  id: Int!
+  roundNumber: Int
+  speaker: String!
+  text: String!
+  timestamp: Int!
+  uid: String
 }
 
 """The status of the battle"""
