@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppDebugRouteImport } from './routes/_app/debug'
 import { Route as AppEventsIndexRouteImport } from './routes/_app/events/index'
 import { Route as AppEmceesIndexRouteImport } from './routes/_app/emcees/index'
 import { Route as AppBlogIndexRouteImport } from './routes/_app/blog/index'
@@ -30,6 +31,11 @@ const AppRoute = AppRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDebugRoute = AppDebugRouteImport.update({
+  id: '/debug',
+  path: '/debug',
   getParentRoute: () => AppRoute,
 } as any)
 const AppEventsIndexRoute = AppEventsIndexRouteImport.update({
@@ -90,6 +96,7 @@ const AppBattlesBattleIdWatchRoute = AppBattlesBattleIdWatchRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/debug': typeof AppDebugRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/blog/$blogId': typeof AppBlogBlogIdRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/battles/$battleId/': typeof AppBattlesBattleIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/debug': typeof AppDebugRoute
   '/': typeof AppIndexRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/blog/$blogId': typeof AppBlogBlogIdRoute
@@ -118,6 +126,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/_app/debug': typeof AppDebugRoute
   '/_app/': typeof AppIndexRoute
   '/_app/account/settings': typeof AppAccountSettingsRoute
   '/_app/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
@@ -135,6 +144,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/debug'
     | '/account/settings'
     | '/battles/$battleId'
     | '/blog/$blogId'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/battles/$battleId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/debug'
     | '/'
     | '/account/settings'
     | '/blog/$blogId'
@@ -162,6 +173,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/_app/debug'
     | '/_app/'
     | '/_app/account/settings'
     | '/_app/battles/$battleId'
@@ -194,6 +206,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/debug': {
+      id: '/_app/debug'
+      path: '/debug'
+      fullPath: '/debug'
+      preLoaderRoute: typeof AppDebugRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/events/': {
@@ -290,6 +309,7 @@ const AppBattlesBattleIdRouteWithChildren =
   AppBattlesBattleIdRoute._addFileChildren(AppBattlesBattleIdRouteChildren)
 
 interface AppRouteChildren {
+  AppDebugRoute: typeof AppDebugRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAccountSettingsRoute: typeof AppAccountSettingsRoute
   AppBattlesBattleIdRoute: typeof AppBattlesBattleIdRouteWithChildren
@@ -303,6 +323,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppDebugRoute: AppDebugRoute,
   AppIndexRoute: AppIndexRoute,
   AppAccountSettingsRoute: AppAccountSettingsRoute,
   AppBattlesBattleIdRoute: AppBattlesBattleIdRouteWithChildren,
