@@ -22,6 +22,20 @@ mutation updateBattleVerse($id: String!, $verse: String!, $updatedBy: String) {
   updateBattleVerse(id: $id, verse: $verse, updatedBy: $updatedBy)
 }
 
+mutation updateBattleVerses(
+  $id: String!
+  $verses: [VerseLineInput!]!
+  $verseGroups: [VerseGroupInput!]
+  $rhymeTags: [LineRhymeTagInput!]
+) {
+  updateBattleVerses(
+    id: $id
+    verses: $verses
+    verseGroups: $verseGroups
+    rhymeTags: $rhymeTags
+  )
+}
+
 mutation generateBattleVerse($id: String!) {
   generateVerse(id: $id)
 }

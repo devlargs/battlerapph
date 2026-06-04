@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { formatNumber } from 'largs-utils';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
@@ -12,11 +12,18 @@ import {
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
+import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
 
 type BattleNode = NonNullable<NonNullable<GetBattlesQuery['battles']>['edges'][number]['node']>;
 
 export function BattlesTable() {
+  const [featureModal, setFeatureModal] = useState<{
+    open: boolean;
+    battleId?: string;
+    battleName?: string;
+  }>({ open: false });
+
   const setOpenDrawer = useBattle((e) => e.setOpenDrawer);
   const setDrawerType = useBattle((e) => e.setDrawerType);
   const setUpdateBattleFormValues = useBattle((e) => e.setUpdateBattleFormValues);
@@ -161,6 +168,19 @@ export function BattlesTable() {
           <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
             Update
           </Button>
+          <Button
+            size="compact-xs"
+            color="grape"
+            onClick={() =>
+              setFeatureModal({
+                open: true,
+                battleId: row._id,
+                battleName: row.name,
+              })
+            }
+          >
+            Feature
+          </Button>
         </Box>
       ),
     },
@@ -176,6 +196,12 @@ export function BattlesTable() {
 
   return (
     <>
+      <SetFeaturedBattleModal
+        opened={featureModal.open}
+        onClose={() => setFeatureModal({ open: false })}
+        battleId={featureModal.battleId}
+        battleName={featureModal.battleName}
+      />
       {isLoading || (searchText && isFetching) ? (
         <Loader mt="md" size="sm" />
       ) : (
