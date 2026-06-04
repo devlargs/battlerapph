@@ -30,6 +30,7 @@ import {
   RecentBattlesWithVersesInput,
   UpdateBattleInput,
   UpdateBattleJudgesInput,
+  LineRhymeTagInput,
   VerseGroupInput,
   VerseLineInput,
 } from './battle.input';
@@ -135,12 +136,15 @@ export class BattleResolver {
     @Context() ctx: GraphQLContext,
     @Args('verseGroups', { type: () => [VerseGroupInput], nullable: true })
     verseGroups?: VerseGroupInput[] | null,
+    @Args('rhymeTags', { type: () => [LineRhymeTagInput], nullable: true })
+    rhymeTags?: LineRhymeTagInput[] | null,
   ) {
     return this.battleService.updateVerses(
       id,
       verses,
       ctx.req.user.id,
       verseGroups,
+      rhymeTags,
     );
   }
 

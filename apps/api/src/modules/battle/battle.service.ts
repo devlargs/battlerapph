@@ -18,7 +18,11 @@ import {
 import { RoleService } from '../common/role/role.service';
 
 import * as fs from 'fs';
-import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
+import {
+  extractYouTubeVideoID,
+  generatePrefixedId,
+  getYoutubeThumbnail,
+} from 'largs-utils';
 import { PREFIXES } from 'src/constants/prefixes';
 import { UploadResult } from 'src/types/upload.type';
 import { buildStringFieldQuery } from 'src/utils/buildStringFieldQuery';
@@ -47,6 +51,8 @@ import {
   UpdateBattleInput,
   UpdateBattleJudgesInput,
   UpdateYoutubeViewsInput,
+  LineRhymeTagInput,
+  RHYME_TAG_COLORS,
   VerseGroupInput,
   VerseLineInput,
 } from './battle.input';
@@ -58,7 +64,7 @@ import {
 } from './battle-by-youtube.types';
 import { Battle, BattleDocument, JudgingEntryDb } from './battle.model';
 import { BattleConnection } from './battle.resolver';
-import { JudgingEntry, VerseGroup } from './battle.type';
+import { JudgingEntry, LineRhymeTag, VerseGroup } from './battle.type';
 import { YoutubeViews, YoutubeViewsDocument } from './youtube-views.model';
 
 const PUBLIC_USER_SELECT = '-password';
@@ -981,6 +987,7 @@ export class BattleService implements IBattleServiceHelpers {
     verses: VerseLineInput[],
     updatedBy: string,
     verseGroups?: VerseGroupInput[] | null,
+    rhymeTags?: LineRhymeTagInput[] | null,
   ): Promise<boolean> {
     const existing = await this.battleModel.findById(id);
     if (!existing) {
@@ -992,8 +999,16 @@ export class BattleService implements IBattleServiceHelpers {
       throw new ValidationError('Verse line IDs must be unique');
     }
 
+    const existingByLineId = new Map(
+      (existing.verses ?? []).map((line) => [line.id, line]),
+    );
+
     const normalized = verses.map((line) => ({
       id: line.id,
+      uid:
+        line.uid?.trim() ||
+        existingByLineId.get(line.id)?.uid ||
+        generatePrefixedId(PREFIXES.verseLine),
       timestamp: line.timestamp,
       roundNumber: line.roundNumber ?? null,
       speaker: line.speaker.trim(),
@@ -1010,6 +1025,14 @@ export class BattleService implements IBattleServiceHelpers {
         ? undefined
         : this.normalizeVerseGroups(verseGroups, lineIdSet);
 
+    const lineTextById = new Map(
+      normalized.map((line) => [line.id, line.text] as const),
+    );
+    const normalizedRhymeTags =
+      rhymeTags === undefined
+        ? undefined
+        : this.normalizeRhymeTags(rhymeTags, lineIdSet, lineTextById);
+
     try {
       await this.battleModel.findByIdAndUpdate(
         id,
@@ -1017,6 +1040,9 @@ export class BattleService implements IBattleServiceHelpers {
           verses: normalized,
           ...(normalizedGroups !== undefined
             ? { verseGroups: normalizedGroups }
+            : {}),
+          ...(normalizedRhymeTags !== undefined
+            ? { rhymeTags: normalizedRhymeTags }
             : {}),
           updatedBy,
           status:
@@ -1088,6 +1114,95 @@ export class BattleService implements IBattleServiceHelpers {
         techniques: (group.techniques ?? [])
           .map((technique) => technique.trim())
           .filter(Boolean),
+      };
+    });
+  }
+
+  private normalizeRhymeTags(
+    rhymeTags: LineRhymeTagInput[],
+    lineIds: Set<number>,
+    lineTextById: Map<number, string>,
+  ): LineRhymeTag[] | null {
+    if (rhymeTags.length === 0) {
+      return null;
+    }
+
+    const tagIds = new Set<string>();
+    const allowedColors = new Set<string>(RHYME_TAG_COLORS);
+
+    return rhymeTags.map((tag) => {
+      const id = tag.id.trim();
+
+      if (!id) {
+        throw new ValidationError('Each rhyme tag requires an id');
+      }
+
+      if (tagIds.has(id)) {
+        throw new ValidationError('Rhyme tag IDs must be unique');
+      }
+      tagIds.add(id);
+
+      if (!lineIds.has(tag.lineId)) {
+        throw new ValidationError(
+          `Rhyme tag "${id}" references missing line id ${tag.lineId}`,
+        );
+      }
+
+      const lineText = lineTextById.get(tag.lineId) ?? '';
+
+      if (!tag.syllables?.length) {
+        throw new ValidationError(
+          `Rhyme tag "${id}" requires at least one syllable`,
+        );
+      }
+
+      const syllables = tag.syllables.map((syllable, index) => {
+        const word = syllable.word.trim();
+        const color = syllable.color.trim().toLowerCase();
+
+        if (!word) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable ${index + 1} requires a word`,
+          );
+        }
+
+        if (!allowedColors.has(color)) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable "${word}" has invalid color "${syllable.color}"`,
+          );
+        }
+
+        if (syllable.start < 0 || syllable.end <= syllable.start) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable "${word}" has an invalid span`,
+          );
+        }
+
+        if (syllable.end > lineText.length) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable "${word}" span exceeds line length`,
+          );
+        }
+
+        const slice = lineText.slice(syllable.start, syllable.end);
+        if (slice.toLowerCase() !== word.toLowerCase()) {
+          throw new ValidationError(
+            `Rhyme tag "${id}" syllable "${word}" does not match line text at [${syllable.start}, ${syllable.end})`,
+          );
+        }
+
+        return {
+          word,
+          color,
+          start: syllable.start,
+          end: syllable.end,
+        };
+      });
+
+      return {
+        id,
+        lineId: tag.lineId,
+        syllables,
       };
     });
   }

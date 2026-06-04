@@ -286,7 +286,10 @@ async function main() {
 
       const promo = isPromoBattle(name, slug);
       const type = battleTypeFromArtistCount(artistNames.length);
-      const verses = scraped.lines ?? [];
+      const verses = (scraped.lines ?? []).map((line) => ({
+        ...line,
+        uid: generatePrefixedId(PREFIXES.verseLine),
+      }));
       const now = new Date();
       const battleId = generatePrefixedId(PREFIXES.battle);
 

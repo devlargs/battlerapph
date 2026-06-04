@@ -1,0 +1,51 @@
+{
+  "generatedAt": "2026-06-04T09:49:04.479Z",
+  "instructions": "Set reviewStatus to \"approved\" or \"rejected\" for each row. Edit proposed fields if needed. Then: yarn enrich:emcees:apply",
+  "proposals": [
+    {
+      "_id": "emc_b5571a90-deb9-4f5e-b53e-226e2c63382a",
+      "alias": "Loonie",
+      "slug": "loonie",
+      "reviewStatus": "pending",
+      "confidence": "medium",
+      "current": {
+        "otherAliases": [],
+        "imageSource": ""
+      },
+      "proposed": {
+        "shortDescription": "Filipino rapper (born 1985)",
+        "longDescription": "Marlon Peroramas, known professionally as Loonie, is a Filipino rapper, songwriter, and producer. He is known for his hit song \"Tao Lang\", featuring Quest. He is the front member of the hip hop group Stick Figgas and rose to prominence through his performances in the FlipTop Battle League. He is considered one of the influential figures in Pinoy hip-hop.",
+        "firstName": "Marlon",
+        "lastName": "Peroramas"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Loonie_(musician)",
+          "title": "Loonie (musician)",
+          "wiki": "en"
+        }
+      ],
+      "notes": [
+        "Wikipedia match: \"Loonie (musician)\" (enwiki, score 103)",
+        "Descriptions from Wikipedia summary",
+        "Names parsed from Wikipedia intro (Marlon Peroramas)"
+      ]
+    },
+    {
+      "_id": "emc_60c825c6-8fb6-49ab-9bf9-faf42ae1a977",
+      "alias": "Smugglaz",
+      "slug": "smugglaz",
+      "reviewStatus": "pending",
+      "confidence": "none",
+      "current": {
+        "otherAliases": [],
+        "imageSource": ""
+      },
+      "proposed": {},
+      "sources": [],
+      "notes": [
+        "No confident Wikipedia match. Try filling manually or approve a different source."
+      ]
+    }
+  ]
+}

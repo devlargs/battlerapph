@@ -5,6 +5,9 @@ export class VerseLine {
   @Field(() => Int)
   id: number;
 
+  @Field(() => String, { nullable: true })
+  uid?: string;
+
   @Field(() => Int)
   timestamp: number;
 
@@ -16,6 +19,33 @@ export class VerseLine {
 
   @Field(() => String)
   text: string;
+}
+
+@ObjectType()
+export class RhymeSyllable {
+  @Field(() => String)
+  word: string;
+
+  @Field(() => String)
+  color: string;
+
+  @Field(() => Int)
+  start: number;
+
+  @Field(() => Int)
+  end: number;
+}
+
+@ObjectType()
+export class LineRhymeTag {
+  @Field(() => String)
+  id: string;
+
+  @Field(() => Int)
+  lineId: number;
+
+  @Field(() => [RhymeSyllable])
+  syllables: RhymeSyllable[];
 }
 
 @ObjectType()

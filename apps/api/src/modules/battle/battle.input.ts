@@ -170,6 +170,11 @@ export class VerseLineInput {
   @IsInt()
   id: number;
 
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsNotEmpty()
+  uid?: string;
+
   @Field(() => Int)
   @IsInt()
   @Min(0)
@@ -188,6 +193,54 @@ export class VerseLineInput {
   @Field(() => String)
   @IsNotEmpty()
   text: string;
+}
+
+export const RHYME_TAG_COLORS = [
+  'red',
+  'blue',
+  'green',
+  'purple',
+  'cyan',
+  'orange',
+  'pink',
+] as const;
+
+export type RhymeTagColor = (typeof RHYME_TAG_COLORS)[number];
+
+@InputType()
+export class RhymeSyllableInput {
+  @Field(() => String)
+  @IsNotEmpty()
+  word: string;
+
+  @Field(() => String)
+  @IsNotEmpty()
+  color: string;
+
+  @Field(() => Int)
+  @IsInt()
+  @Min(0)
+  start: number;
+
+  @Field(() => Int)
+  @IsInt()
+  @Min(0)
+  end: number;
+}
+
+@InputType()
+export class LineRhymeTagInput {
+  @Field(() => String)
+  @IsNotEmpty()
+  id: string;
+
+  @Field(() => Int)
+  @IsInt()
+  @Min(0)
+  lineId: number;
+
+  @Field(() => [RhymeSyllableInput])
+  syllables: RhymeSyllableInput[];
 }
 
 @InputType()

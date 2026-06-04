@@ -1,4 +1,5 @@
 export const PREFIXES = {
+  verseLine: 'vln',
   battle: 'btl',
   battleRecord: 'brc',
   contact: 'ctc',
@@ -14,4 +15,6 @@ export const PREFIXES = {
   siteSettings: 'sts',
   technique: 'tch',
   user: 'usr',
+  lineAnnotation: 'ann',
+  featuredBattle: 'fbt',
 };
