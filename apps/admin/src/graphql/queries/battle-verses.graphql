@@ -6,6 +6,7 @@ query getBattleVerses($id: String!) {
     youtubeId
     verses {
       id
+      uid
       timestamp
       roundNumber
       speaker
@@ -20,6 +21,16 @@ query getBattleVerses($id: String!) {
       label
       explanation
       techniques
+    }
+    rhymeTags {
+      id
+      lineId
+      syllables {
+        word
+        color
+        start
+        end
+      }
     }
     emcees {
       _id

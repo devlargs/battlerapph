@@ -18,6 +18,7 @@ import {
 import { notifications } from '@mantine/notifications';
 import { MdPlaylistAdd } from 'react-icons/md';
 import { VirtualVerseLinesList } from '@/pages/Verses/components/VirtualVerseLinesList';
+import { RhymeTagsEditor } from '@/pages/Verses/components/RhymeTagsEditor';
 import { VerseGroupsEditor } from '@/pages/Verses/components/VerseGroupsEditor';
 import {
   useGetBattleVersesQuery,
@@ -39,6 +40,12 @@ import {
   toVerseGroupInput,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
+import {
+  mapApiRhymeTags,
+  removeRhymeTagsForLineIds,
+  toRhymeTagInput,
+  type EditableLineRhymeTag,
+} from '@/pages/Verses/lib/rhyme-tags';
 import { useVerse } from '@/pages/Verses/store/useVerse';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -80,6 +87,7 @@ export function VerseLinesModal() {
 
   const [lines, setLines] = useState<EditableVerseLine[]>([]);
   const [verseGroups, setVerseGroups] = useState<EditableVerseGroup[]>([]);
+  const [rhymeTags, setRhymeTags] = useState<EditableLineRhymeTag[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(() => new Set());
   const [bulkSpeaker, setBulkSpeaker] = useState('');
   const [bulkRound, setBulkRound] = useState<number | string>('');
@@ -98,6 +106,7 @@ export function VerseLinesModal() {
     const mapped = mapApiLines(battle.verses);
     setLines(mapped);
     setVerseGroups(mapApiVerseGroups(battle.verseGroups));
+    setRhymeTags(mapApiRhymeTags(battle.rhymeTags));
     setSelectedIds(new Set());
     setBulkSpeaker('');
     setBulkRound('');
@@ -109,7 +118,10 @@ export function VerseLinesModal() {
         battle.emcees?.map((emcee) => emcee.alias) ?? [],
       ).map((value) => ({ value, label: value })),
     );
-  }, [opened, battle?._id, battle?.verses, battle?.verseGroups, battle?.emcees]);
+  }, [opened, battle?._id, battle?.verses, battle?.verseGroups, battle?.rhymeTags, battle?.emcees]);
+
+  const selectedLineId =
+    selectedIds.size === 1 ? [...selectedIds][0]! : null;
 
   const allVisibleSelected =
     lines.length > 0 && lines.every((line) => selectedIds.has(line.id));
@@ -257,6 +269,7 @@ export function VerseLinesModal() {
 
   const deleteLine = useCallback((lineId: number) => {
     setLines((current) => current.filter((line) => line.id !== lineId));
+    setRhymeTags((current) => removeRhymeTagsForLineIds(current, new Set([lineId])));
     setSelectedIds((current) => {
       const next = new Set(current);
       next.delete(lineId);
@@ -301,6 +314,7 @@ export function VerseLinesModal() {
       return;
     }
     setLines((current) => current.filter((line) => !selectedIds.has(line.id)));
+    setRhymeTags((current) => removeRhymeTagsForLineIds(current, selectedIds));
     setSelectedIds(new Set());
   };
 
@@ -334,10 +348,28 @@ export function VerseLinesModal() {
         return;
       }
 
+      const rhymePayload = toRhymeTagInput(rhymeTags);
+      if (
+        rhymePayload.some(
+          (tag) =>
+            !tag.id ||
+            !tag.syllables.length ||
+            tag.syllables.some((syllable) => !syllable.word),
+        )
+      ) {
+        notifications.show({
+          title: 'Validation',
+          message: 'Each rhyme tag needs an id and at least one syllable with a word.',
+          color: 'red',
+        });
+        return;
+      }
+
       const result = await updateBattleVerses({
         id: verseLinesBattle._id,
         verses: payload,
         verseGroups: groupPayload,
+        rhymeTags: rhymePayload,
       });
 
       if (result?.updateBattleVerses) {
@@ -347,7 +379,7 @@ export function VerseLinesModal() {
         }
         notifications.show({
           title: 'Saved',
-          message: 'Synced verse lines and groups updated.',
+          message: 'Synced verse lines, groups, and rhyme tags updated.',
           color: 'green',
         });
         resetLinesModal();
@@ -513,6 +545,15 @@ export function VerseLinesModal() {
 
               <Divider />
 
+              <RhymeTagsEditor
+                lines={lines}
+                tags={rhymeTags}
+                selectedLineId={selectedLineId}
+                onChange={setRhymeTags}
+              />
+
+              <Divider />
+
               <Stack gap="xs">
                 <Text size="sm" c="dimmed">
                   {lines.length.toLocaleString()} line{lines.length === 1 ? '' : 's'}
@@ -559,7 +600,7 @@ export function VerseLinesModal() {
             Cancel
           </Button>
           <Button onClick={handleSave} loading={isSaving} disabled={loading}>
-            Save lines & groups
+            Save lines, groups & rhymes
           </Button>
         </Group>
       </Flex>

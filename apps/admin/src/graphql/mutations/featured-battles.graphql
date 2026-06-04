@@ -1,0 +1,14 @@
+mutation setFeaturedBattle($input: SetFeaturedBattleInput!) {
+  setFeaturedBattle(input: $input) {
+    _id
+    monthYear
+    battle {
+      _id
+      name
+    }
+  }
+}
+
+mutation deleteFeaturedBattle($id: String!) {
+  deleteFeaturedBattle(id: $id)
+}

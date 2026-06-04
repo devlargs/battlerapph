@@ -26,8 +26,14 @@ mutation updateBattleVerses(
   $id: String!
   $verses: [VerseLineInput!]!
   $verseGroups: [VerseGroupInput!]
+  $rhymeTags: [LineRhymeTagInput!]
 ) {
-  updateBattleVerses(id: $id, verses: $verses, verseGroups: $verseGroups)
+  updateBattleVerses(
+    id: $id
+    verses: $verses
+    verseGroups: $verseGroups
+    rhymeTags: $rhymeTags
+  )
 }
 
 mutation generateBattleVerse($id: String!) {

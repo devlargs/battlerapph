@@ -42,6 +42,7 @@ export type Battle = {
   name: Scalars['String']['output'];
   promo: Scalars['Boolean']['output'];
   relevanceScore?: Maybe<Scalars['Float']['output']>;
+  rhymeTags?: Maybe<Array<LineRhymeTag>>;
   slug?: Maybe<Scalars['String']['output']>;
   status: VerseStatus;
   type: BattleType;
@@ -698,6 +699,19 @@ export type LeagueTypeStats = {
   TWO_VS_TWO: BattleStats;
 };
 
+export type LineRhymeTag = {
+  __typename?: 'LineRhymeTag';
+  id: Scalars['String']['output'];
+  lineId: Scalars['Int']['output'];
+  syllables: Array<RhymeSyllable>;
+};
+
+export type LineRhymeTagInput = {
+  id: Scalars['String']['input'];
+  lineId: Scalars['Int']['input'];
+  syllables: Array<RhymeSyllableInput>;
+};
+
 export type Location = {
   __typename?: 'Location';
   _id: Scalars['String']['output'];
@@ -926,6 +940,7 @@ export type MutationUpdateBattleVerseArgs = {
 
 export type MutationUpdateBattleVersesArgs = {
   id: Scalars['String']['input'];
+  rhymeTags?: InputMaybe<Array<LineRhymeTagInput>>;
   verseGroups?: InputMaybe<Array<VerseGroupInput>>;
   verses: Array<VerseLineInput>;
 };
@@ -1310,6 +1325,21 @@ export type ReppinFilterInput = {
   sortOrder?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type RhymeSyllable = {
+  __typename?: 'RhymeSyllable';
+  color: Scalars['String']['output'];
+  end: Scalars['Int']['output'];
+  start: Scalars['Int']['output'];
+  word: Scalars['String']['output'];
+};
+
+export type RhymeSyllableInput = {
+  color: Scalars['String']['input'];
+  end: Scalars['Int']['input'];
+  start: Scalars['Int']['input'];
+  word: Scalars['String']['input'];
+};
+
 export type SiteSettingFilterInput = {
   sortBy?: InputMaybe<Scalars['String']['input']>;
   sortOrder?: InputMaybe<Scalars['String']['input']>;
@@ -1598,6 +1628,7 @@ export type VerseLine = {
   speaker: Scalars['String']['output'];
   text: Scalars['String']['output'];
   timestamp: Scalars['Int']['output'];
+  uid?: Maybe<Scalars['String']['output']>;
 };
 
 export type VerseLineInput = {
@@ -1606,6 +1637,7 @@ export type VerseLineInput = {
   speaker: Scalars['String']['input'];
   text: Scalars['String']['input'];
   timestamp: Scalars['Int']['input'];
+  uid?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** The status of the battle */
@@ -1668,6 +1700,7 @@ export type UpdateBattleVersesMutationVariables = Exact<{
   id: Scalars['String']['input'];
   verses: Array<VerseLineInput> | VerseLineInput;
   verseGroups?: InputMaybe<Array<VerseGroupInput> | VerseGroupInput>;
+  rhymeTags?: InputMaybe<Array<LineRhymeTagInput> | LineRhymeTagInput>;
 }>;
 
 export type UpdateBattleVersesMutation = { __typename?: 'Mutation'; updateBattleVerses: boolean };
@@ -1946,6 +1979,7 @@ export type GetBattleVersesQuery = {
     verses?: Array<{
       __typename?: 'VerseLine';
       id: number;
+      uid?: string | null;
       timestamp: number;
       roundNumber?: number | null;
       speaker: string;
@@ -1961,6 +1995,18 @@ export type GetBattleVersesQuery = {
       label?: string | null;
       explanation?: string | null;
       techniques: Array<string>;
+    }> | null;
+    rhymeTags?: Array<{
+      __typename?: 'LineRhymeTag';
+      id: string;
+      lineId: number;
+      syllables: Array<{
+        __typename?: 'RhymeSyllable';
+        word: string;
+        color: string;
+        start: number;
+        end: number;
+      }>;
     }> | null;
     emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
   };
@@ -2734,8 +2780,13 @@ export const useUpdateBattleVerseMutation = <TError = unknown, TContext = unknow
 useUpdateBattleVerseMutation.getKey = () => ['updateBattleVerse'];
 
 export const UpdateBattleVersesDocument = `
-    mutation updateBattleVerses($id: String!, $verses: [VerseLineInput!]!, $verseGroups: [VerseGroupInput!]) {
-  updateBattleVerses(id: $id, verses: $verses, verseGroups: $verseGroups)
+    mutation updateBattleVerses($id: String!, $verses: [VerseLineInput!]!, $verseGroups: [VerseGroupInput!], $rhymeTags: [LineRhymeTagInput!]) {
+  updateBattleVerses(
+    id: $id
+    verses: $verses
+    verseGroups: $verseGroups
+    rhymeTags: $rhymeTags
+  )
 }
     `;
 
@@ -3628,6 +3679,7 @@ export const GetBattleVersesDocument = `
     youtubeId
     verses {
       id
+      uid
       timestamp
       roundNumber
       speaker
@@ -3642,6 +3694,16 @@ export const GetBattleVersesDocument = `
       label
       explanation
       techniques
+    }
+    rhymeTags {
+      id
+      lineId
+      syllables {
+        word
+        color
+        start
+        end
+      }
     }
     emcees {
       _id
