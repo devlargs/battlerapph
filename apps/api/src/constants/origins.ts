@@ -8,4 +8,5 @@ export const CORS_ORIGINS = [
   'https://admin-staging.battlerapph.com',
   'https://admin.battlerapph.com',
   'https://largs.battlerapph.com',
+  'https://battlerapph-website-production.up.railway.app',
 ];
