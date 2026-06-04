@@ -62,5 +62,9 @@
       "esbuild",
       "lightningcss"
     ]
+  },
+  "engines": {
+    "node": "25.x",
+    "npm": "11.x"
   }
 }
