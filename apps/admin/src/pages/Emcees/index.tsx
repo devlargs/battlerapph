@@ -1,3 +1,4 @@
+import { SegmentedControl } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
 import { EmceeFormDrawer } from './components/EmceeFormDrawer';
 import { EmceesTable } from './components/EmceesTable';
@@ -8,6 +9,7 @@ export function Emcees() {
   const sortBy = useEmcee((e) => e.sortBy);
   const searchValue = useEmcee((e) => e.searchValue);
   const sortOrder = useEmcee((e) => e.sortOrder);
+  const isCompleteFilter = useEmcee((e) => e.isCompleteFilter);
 
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
@@ -16,6 +18,7 @@ export function Emcees() {
   const setPage = useEmcee((e) => e.setPage);
   const setSortBy = useEmcee((e) => e.setSortBy);
   const setSortOrder = useEmcee((e) => e.setSortOrder);
+  const setIsCompleteFilter = useEmcee((e) => e.setIsCompleteFilter);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -32,9 +35,13 @@ export function Emcees() {
     setPage(1);
     setSortBy(undefined);
     setSortOrder(undefined);
+    setIsCompleteFilter(undefined);
   };
 
-  const hasFilters = Boolean(sortBy || searchValue || sortOrder);
+  const hasFilters = Boolean(sortBy || searchValue || sortOrder || isCompleteFilter !== undefined);
+
+  const isCompleteFilterValue =
+    isCompleteFilter === undefined ? 'all' : isCompleteFilter ? 'complete' : 'incomplete';
 
   return (
     <>
@@ -42,6 +49,23 @@ export function Emcees() {
       <PageHeader
         onAdd={onAdd}
         title="Emcees"
+        leftFilter={
+          <SegmentedControl
+            size="xs"
+            value={isCompleteFilterValue}
+            onChange={(value) => {
+              setPage(1);
+              setIsCompleteFilter(
+                value === 'all' ? undefined : value === 'complete'
+              );
+            }}
+            data={[
+              { label: 'All', value: 'all' },
+              { label: 'Complete', value: 'complete' },
+              { label: 'Incomplete', value: 'incomplete' },
+            ]}
+          />
+        }
         onSearch={setSearchValue}
         searchPlaceholder="Search by Alias"
         onRowsPerPageChange={onRowsPerPageChange}

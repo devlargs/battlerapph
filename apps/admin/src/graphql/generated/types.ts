@@ -193,6 +193,7 @@ export type CreateEmceeInput = {
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   longDescription?: InputMaybe<Scalars['String']['input']>;
   otherAliases?: Array<Scalars['String']['input']>;
@@ -346,6 +347,7 @@ export type Emcee = {
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   imageSource?: Maybe<Scalars['String']['output']>;
   instagram?: Maybe<Scalars['String']['output']>;
+  isComplete: Scalars['Boolean']['output'];
   lastName?: Maybe<Scalars['String']['output']>;
   longDescription?: Maybe<Scalars['String']['output']>;
   losses: Scalars['Int']['output'];
@@ -383,6 +385,7 @@ export type EmceeEdge = {
 
 export type EmceeFilterInput = {
   alias?: InputMaybe<StringFilterInput>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   page?: InputMaybe<Scalars['Int']['input']>;
   sortBy?: InputMaybe<Scalars['String']['input']>;
@@ -1457,6 +1460,7 @@ export type UpdateEmceeInput = {
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   lastName?: InputMaybe<Scalars['String']['input']>;
   longDescription?: InputMaybe<Scalars['String']['input']>;
   otherAliases?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -2214,6 +2218,7 @@ export type GetEmceesQuery = {
         spotify?: string | null;
         twitter?: string | null;
         youtube?: string | null;
+        isComplete: boolean;
       };
     }>;
     pageInfo: {
@@ -4030,6 +4035,7 @@ export const GetEmceesDocument = `
         spotify
         twitter
         youtube
+        isComplete
       }
     }
     pageInfo {

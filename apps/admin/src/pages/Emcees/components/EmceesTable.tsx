@@ -27,6 +27,7 @@ export function EmceesTable() {
   const sortOrder = useEmcee((e) => e.sortOrder);
   const setSortBy = useEmcee((e) => e.setSortBy);
   const setSortOrder = useEmcee((e) => e.setSortOrder);
+  const isCompleteFilter = useEmcee((e) => e.isCompleteFilter);
 
   const queryKey = useGetEmceesQuery.getKey();
 
@@ -38,6 +39,7 @@ export function EmceesTable() {
         contains: searchText,
       },
     }),
+    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
     sortBy,
     sortOrder,
   };
@@ -59,6 +61,15 @@ export function EmceesTable() {
 
   const columns: Column<EmceeNode>[] = [
     { title: 'Alias', accessor: 'alias', sortable: true },
+    {
+      title: 'Complete',
+      accessor: 'isComplete',
+      render: (row) => (
+        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
+          {row.isComplete ? 'Yes' : 'No'}
+        </Badge>
+      ),
+    },
     { title: 'First Name', accessor: 'firstName', sortable: true },
     { title: 'Last Name', accessor: 'lastName', sortable: true },
     {
@@ -135,7 +146,7 @@ export function EmceesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
@@ -161,7 +172,7 @@ export function EmceesTable() {
         />
       )}
 
-      {!isLoading && !isFetching && (
+      {!isLoading && totalPages > 0 && (
         <PaginationControls total={totalPages} value={page} onChange={setPage} />
       )}
     </>

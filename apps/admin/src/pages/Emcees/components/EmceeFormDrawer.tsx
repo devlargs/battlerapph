@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug } from 'largs-utils';
-import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Switch, Textarea, TextInput } from '@mantine/core';
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
 import ImageSource from '@/components/ImageSource';
 import {
@@ -38,7 +38,7 @@ export function EmceeFormDrawer() {
         const baseKey = useGetEmceesQuery.getKey();
         return query.queryKey[0] === baseKey[0];
       },
-      type: 'all',
+      refetchType: 'active',
     });
     setPage(1);
   };
@@ -59,6 +59,7 @@ export function EmceeFormDrawer() {
         spotify: '',
         twitter: '',
         youtube: '',
+        isComplete: false,
       };
     }
     return {
@@ -75,6 +76,7 @@ export function EmceeFormDrawer() {
       spotify: updateEmceeFormValues?.spotify ?? '',
       twitter: updateEmceeFormValues?.twitter ?? '',
       youtube: updateEmceeFormValues?.youtube ?? '',
+      isComplete: updateEmceeFormValues?.isComplete ?? false,
     };
   };
 
@@ -83,10 +85,10 @@ export function EmceeFormDrawer() {
       { input },
       {
         onSuccess: async () => {
-          invalidateEmceeQuery();
+          await invalidateEmceeQuery();
           showSuccessToast('Emcee created successfully');
           onDrawerClose();
-          await revalidateWebsite(['/', '/emcees']);
+          void revalidateWebsite(['/', '/emcees']);
         },
         onError: (error) => handleGraphQLError(error),
       }
@@ -117,10 +119,10 @@ export function EmceeFormDrawer() {
       },
       {
         onSuccess: async () => {
-          invalidateEmceeQuery();
+          await invalidateEmceeQuery();
           showSuccessToast('Emcee updated successfully');
           onDrawerClose();
-          await revalidateWebsite(revalidatePaths);
+          void revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleGraphQLError(error),
       }
@@ -144,6 +146,7 @@ export function EmceeFormDrawer() {
         spotify,
         twitter,
         youtube,
+        isComplete,
       } = values.value;
 
       if (drawerType === 'create') {
@@ -161,6 +164,7 @@ export function EmceeFormDrawer() {
           spotify,
           twitter,
           youtube,
+          isComplete,
         });
       } else {
         updateEmcee({
@@ -177,6 +181,7 @@ export function EmceeFormDrawer() {
           spotify,
           twitter,
           youtube,
+          isComplete,
         });
       }
     },
@@ -394,6 +399,22 @@ export function EmceeFormDrawer() {
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="isComplete"
+            children={(field) => (
+              <Switch
+                disabled={isSubmitting}
+                label="Complete"
+                description="Mark this emcee profile as complete"
+                id={field.name}
+                name={field.name}
+                checked={field.state.value ?? false}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.checked)}
               />
             )}
           />

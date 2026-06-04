@@ -8,6 +8,7 @@ interface BasePageHeaderProps {
   onAdd?: () => void;
   onSearch?: (value: string) => void;
   searchPlaceholder?: string;
+  leftFilter?: ReactNode;
   statusFilter?: ReactNode;
 }
 
@@ -38,6 +39,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
   onAdd,
   onSearch,
   searchPlaceholder,
+  leftFilter,
   statusFilter,
   onRowsPerPageChange,
   rowsPerPage,
@@ -53,7 +55,10 @@ export const PageHeader: FC<PageHeaderProps> = ({
 
   return (
     <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
-      <Title order={3}>{title}</Title>
+      <Flex gap="md" align="center">
+        <Title order={3}>{title}</Title>
+        {leftFilter}
+      </Flex>
 
       <Flex gap="md">
         {hasFilters && (

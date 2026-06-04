@@ -12,6 +12,8 @@ type UseEmceeStoreProps = CommonPaginationStoreProps & {
     resetEmceeStore: () => void;
     sortBy?: EmceeSortBy;
     setSortBy: (value?: EmceeSortBy) => void;
+    isCompleteFilter?: boolean;
+    setIsCompleteFilter: (value?: boolean) => void;
     selectedEmcees: SelectOptionProps[];
     setSelectedEmcees: (emcees: SelectOptionProps[]) => void;
 };
@@ -26,6 +28,7 @@ const initialValues: UpdateEmceeFormInput = {
     longDescription: '',
     accolades: [],
     imageSource: '',
+    isComplete: false,
 };
 
 export const useEmcee = create<UseEmceeStoreProps>((set) => {
@@ -63,5 +66,7 @@ export const useEmcee = create<UseEmceeStoreProps>((set) => {
         setSortBy: (sortBy?: EmceeSortBy) => set({ sortBy }),
         sortOrder: undefined,
         setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
+        isCompleteFilter: undefined,
+        setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
     };
 });

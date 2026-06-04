@@ -15,6 +15,7 @@ export const revalidateWebsite = async (paths: string[]): Promise<void> => {
             headers: {
                 'Content-Type': 'application/json',
             },
+            signal: AbortSignal.timeout(5000),
         });
     } catch {
     }

@@ -21,6 +21,7 @@ query getEmcees($filters: EmceeFilterInput) {
         spotify
         twitter
         youtube
+        isComplete
       }
     }
     pageInfo {
