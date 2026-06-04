@@ -5,6 +5,7 @@
 
 export interface Emcee {
   id: string;
+  slug?: string;
   name: string;
   location: string;
   bio: string;
@@ -112,14 +113,16 @@ export interface SubmittedCorrection {
 
 export interface BlogPost {
   id: string;
+  slug: string;
   title: string;
   excerpt: string;
-  content: string;
+  contentHtml: string;
   author: string;
   date: string;
   readTime: string;
   category: string;
   image: string;
+  wordpressLink?: string;
 }
 
 export interface Event {

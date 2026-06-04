@@ -4,12 +4,24 @@
  */
 
 import React, { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { 
   Flame, Swords, Play, Newspaper, Heart, Award, 
   ArrowRight, Search, Sparkles, TrendingUp, DollarSign, MessageSquare, ShieldCheck,
-  User, Database, MapPin
+  User, Database, MapPin, Loader2, ImageIcon
 } from 'lucide-react';
-import { EMCEES, BATTLES, EVENTS, BLOG_POSTS, KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
+import { EMCEES, BATTLES, EVENTS, KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
+import { useBlogPosts } from '#/hooks/use-blog-posts';
+import { useHomeBattles } from '#/hooks/use-home-battles';
+import {
+  formatFeaturedMonthLabel,
+  homeBattleLeague,
+  homeBattlePath,
+  homeBattleThumbnail,
+  homeEmceeAvatar,
+  homeEmceeMatchup,
+} from '#/services/graphql/home';
+import { GraphQLError } from '#/utils/fetchGraphQL';
 import type { KofiDonor } from '../types';
 
 interface HomeProps {
@@ -18,6 +30,7 @@ interface HomeProps {
 
 export default function Home({ onNavigate }: HomeProps) {
   const [kofiList, setKofiList] = useState<KofiDonor[]>(KOFI_DONORS);
+  const { data: blogPosts = [] } = useBlogPosts({ perPage: 4 });
   const [donorName, setDonorName] = useState('');
   const [donorAmount, setDonorAmount] = useState('5');
   const [donorMsg, setDonorMsg] = useState('');
@@ -61,13 +74,27 @@ export default function Home({ onNavigate }: HomeProps) {
     setTimeout(() => setShowKofiSuccess(false), 4000);
   };
 
-  // Marquee Featured Battle (Gotti vs Nitty)
-  const featuredBattle = BATTLES.find(b => b.id === 'gotti_vs_nitty') || BATTLES[0];
-  const emcee1 = EMCEES.find(e => e.id === featuredBattle.emcee1Id);
-  const emcee2 = EMCEES.find(e => e.id === featuredBattle.emcee2Id);
+  const {
+    featured,
+    recentBattles,
+    isFeaturedLoading,
+    isRecentLoading,
+    isError: isHomeBattlesError,
+    error: homeBattlesError,
+  } = useHomeBattles();
 
-  // Recent Battles feedstock
-  const recentBattles = BATTLES.filter(b => b.id !== featuredBattle.id);
+  const featuredBattle = featured?.battle;
+  const featuredEmcees = featuredBattle?.emcees ?? [];
+  const featuredMonthLabel = featured?.monthYear
+    ? formatFeaturedMonthLabel(featured.monthYear)
+    : null;
+
+  const homeBattlesErrorMessage =
+    homeBattlesError instanceof GraphQLError
+      ? homeBattlesError.message
+      : homeBattlesError instanceof Error
+        ? homeBattlesError.message
+        : 'Unable to load battles';
 
   return (
     <div className="space-y-12 pb-16 animate-in fade-in duration-300">
@@ -113,64 +140,100 @@ export default function Home({ onNavigate }: HomeProps) {
                   </h2>
                 </div>
                 <span className="font-mono text-[9px] bg-accent/5 text-accent px-2.5 py-0.5 border border-accent/20 rounded-none uppercase tracking-widest font-bold">
-                  Hot Matchup
+                  {featuredMonthLabel ?? 'This Month'}
                 </span>
               </div>
 
-              <div className="bg-[#0f0f11] border border-white/10 rounded-none overflow-hidden hover:border-white/20 transition-all group shadow-2xl">
-                <div className="aspect-video relative overflow-hidden bg-black">
-                  <img
-                    src={featuredBattle.thumbnail}
-                    alt={featuredBattle.title}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-                  
-                  {/* Styled play overlay mimicking Sweden minimalist style */}
-                  <button
-                    id="featured-play-btn"
-                    onClick={() => onNavigate(`/battles/${featuredBattle.id}`)}
-                    className="absolute center top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-[#0A0A0A]/85 border border-white/20 hover:border-accent hover:text-accent hover:scale-105 active:scale-95 text-white rounded-full flex items-center justify-center transition-all shadow-2xl cursor-pointer"
-                  >
-                    <Play className="w-6 h-6 fill-current ml-1" />
-                  </button>
+              {isHomeBattlesError ? (
+                <p className="text-red-400/90 font-mono text-[10px] uppercase tracking-widest py-8 text-center">
+                  {homeBattlesErrorMessage}
+                </p>
+              ) : isFeaturedLoading ? (
+                <div className="flex items-center justify-center gap-2 py-16 text-gray-500 text-xs uppercase tracking-widest">
+                  <Loader2 className="w-4 h-4 animate-spin text-accent" />
+                  Loading featured battle…
+                </div>
+              ) : !featuredBattle ? (
+                <p className="text-white/40 font-mono text-[10px] uppercase tracking-widest py-12 text-center border border-white/10 bg-[#0f0f11]">
+                  No featured battle set for this month yet.
+                </p>
+              ) : (
+                <div className="bg-[#0f0f11] border border-white/10 rounded-none overflow-hidden hover:border-white/20 transition-all group shadow-2xl">
+                  <div className="aspect-video relative overflow-hidden bg-black">
+                    {homeBattleThumbnail(featuredBattle) ? (
+                      <img
+                        src={homeBattleThumbnail(featuredBattle)}
+                        alt={featuredBattle.name}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-white/5">
+                        <ImageIcon className="w-12 h-12 text-white/20" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
 
-                  <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
-                    <div>
-                      <p className="font-mono text-[9px] text-accent uppercase tracking-widest font-bold mb-1">
-                        {featuredBattle.league}
+                    <Link
+                      to={homeBattlePath(featuredBattle)}
+                      id="featured-play-btn"
+                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-[#0A0A0A]/85 border border-white/20 hover:border-accent hover:text-accent hover:scale-105 active:scale-95 text-white rounded-full flex items-center justify-center transition-all shadow-2xl"
+                    >
+                      <Play className="w-6 h-6 fill-current ml-1" />
+                    </Link>
+
+                    <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
+                      <div>
+                        <p className="font-mono text-[9px] text-accent uppercase tracking-widest font-bold mb-1">
+                          {homeBattleLeague(featuredBattle)}
+                        </p>
+                        <h3 className="font-serif italic font-bold text-lg sm:text-2xl text-white tracking-tight leading-none">
+                          {featuredBattle.name}
+                        </h3>
+                      </div>
+                      <span className="font-mono text-[10px] text-gray-400 bg-black/60 border border-white/5 px-2.5 py-1 rounded-none uppercase">
+                        {(featuredBattle.youtubeViews ?? 0).toLocaleString()} Views
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-5 bg-[#0e0e10] border-t border-white/10 flex flex-wrap gap-6 items-center justify-between text-xs">
+                    <div className="flex items-center gap-3">
+                      <div className="flex -space-x-1">
+                        {featuredEmcees.slice(0, 2).map((emcee) => {
+                          const avatar = homeEmceeAvatar(emcee);
+                          return avatar ? (
+                            <img
+                              key={emcee._id}
+                              src={avatar}
+                              alt={emcee.alias}
+                              referrerPolicy="no-referrer"
+                              className="w-8 h-8 rounded-none border border-white/10 object-cover"
+                            />
+                          ) : (
+                            <span
+                              key={emcee._id}
+                              className="w-8 h-8 rounded-none border border-white/10 bg-white/5 flex items-center justify-center"
+                            >
+                              <User className="w-3.5 h-3.5 text-white/30" />
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <p className="text-[#888] tracking-wider uppercase font-semibold text-[10px]">
+                        {homeEmceeMatchup(featuredEmcees)}
                       </p>
-                      <h3 className="font-serif italic font-bold text-lg sm:text-2xl text-white tracking-tight leading-none">
-                        {featuredBattle.title}
-                      </h3>
                     </div>
-                    <span className="font-mono text-[10px] text-gray-400 bg-black/60 border border-white/5 px-2.5 py-1 rounded-none uppercase">
-                      {featuredBattle.views.toLocaleString()} Views
-                    </span>
+                    <Link
+                      to={homeBattlePath(featuredBattle)}
+                      id="featured-transcript-btn"
+                      className="inline-flex items-center gap-1.5 text-[10px] text-accent hover:underline uppercase tracking-widest font-bold"
+                    >
+                      Analyze Transcript &rarr;
+                    </Link>
                   </div>
                 </div>
-                
-                {/* Visual Stats Summary under card */}
-                <div className="p-5 bg-[#0e0e10] border-t border-white/10 flex flex-wrap gap-6 items-center justify-between text-xs">
-                  <div className="flex items-center gap-3">
-                    <div className="flex -space-x-1">
-                      <img src={emcee1?.avatar} className="w-8 h-8 rounded-none border border-white/10 object-cover" alt="" />
-                      <img src={emcee2?.avatar} className="w-8 h-8 rounded-none border border-white/10 object-cover" alt="" />
-                    </div>
-                    <p className="text-[#888] tracking-wider uppercase font-semibold text-[10px]">
-                      <span className="text-white font-bold">{emcee1?.name}</span> <span className="text-accent underline">VS</span> <span className="text-white font-bold">{emcee2?.name}</span>
-                    </p>
-                  </div>
-                  <button
-                    id="featured-transcript-btn"
-                    onClick={() => onNavigate(`/battles/${featuredBattle.id}`)}
-                    className="inline-flex items-center gap-1.5 text-[10px] text-accent hover:underline uppercase tracking-widest font-bold cursor-pointer"
-                  >
-                    Analyze Transcript &rarr;
-                  </button>
-                </div>
-              </div>
+              )}
             </section>
 
             {/* Recent Battles List */}
@@ -188,45 +251,56 @@ export default function Home({ onNavigate }: HomeProps) {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {recentBattles.map(battle => {
-                  const bEmcee1 = EMCEES.find(e => e.id === battle.emcee1Id);
-                  const bEmcee2 = EMCEES.find(e => e.id === battle.emcee2Id);
-                  return (
-                    <div
-                      key={battle.id}
-                      onClick={() => onNavigate(`/battles/${battle.id}`)}
-                      className="bg-[#0f0f11] border border-white/10 rounded-none overflow-hidden hover:border-white/20 transition-all cursor-pointer group"
+              {isRecentLoading ? (
+                <div className="flex items-center justify-center gap-2 py-12 text-gray-500 text-xs uppercase tracking-widest">
+                  <Loader2 className="w-4 h-4 animate-spin text-accent" />
+                  Loading recent matchups…
+                </div>
+              ) : recentBattles.length === 0 ? (
+                <p className="text-white/40 font-mono text-[10px] uppercase tracking-widest py-8 text-center">
+                  No recent battles with published verses yet.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  {recentBattles.map((battle) => (
+                    <Link
+                      key={battle._id}
+                      to={homeBattlePath(battle)}
+                      className="bg-[#0f0f11] border border-white/10 rounded-none overflow-hidden hover:border-white/20 transition-all group"
                     >
                       <div className="aspect-video relative overflow-hidden bg-black">
-                        <img
-                          src={battle.thumbnail}
-                          alt={battle.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-75"
-                        />
+                        {homeBattleThumbnail(battle) ? (
+                          <img
+                            src={homeBattleThumbnail(battle)}
+                            alt={battle.name}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-75"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-white/5">
+                            <ImageIcon className="w-10 h-10 text-white/20" />
+                          </div>
+                        )}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                         <span className="absolute bottom-2 right-2 font-mono text-[9px] bg-[#0A0A0A] border border-white/10 text-gray-300 px-2 py-0.5 rounded-none">
-                          {battle.views.toLocaleString()} Views
+                          {(battle.youtubeViews ?? 0).toLocaleString()} Views
                         </span>
                       </div>
                       <div className="p-4 space-y-2">
                         <span className="font-mono text-[9px] text-accent uppercase tracking-widest font-bold">
-                          {battle.league}
+                          {homeBattleLeague(battle)}
                         </span>
                         <h4 className="font-serif italic font-bold text-sm text-white group-hover:text-accent transition-colors truncate">
-                          {battle.title}
+                          {battle.name}
                         </h4>
                         <div className="flex items-center gap-2 text-[10px] uppercase font-bold text-gray-400 font-sans tracking-wide">
-                          <span>{bEmcee1?.name}</span>
-                          <span className="text-accent">vs</span>
-                          <span>{bEmcee2?.name}</span>
+                          <span className="truncate">{homeEmceeMatchup(battle.emcees)}</span>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </section>
 
             {/* Industry Insights / Articles */}
@@ -238,10 +312,10 @@ export default function Home({ onNavigate }: HomeProps) {
               </div>
 
               <div className="space-y-4">
-                {BLOG_POSTS.map(blog => (
+                {blogPosts.map((blog) => (
                   <div
-                    key={blog.id}
-                    onClick={() => onNavigate(`/blog/${blog.id}`)}
+                    key={blog.slug}
+                    onClick={() => onNavigate(`/blog/${blog.slug}`)}
                     className="bg-[#0f0f11] border border-white/10 p-4 sm:p-5 rounded-none flex flex-col sm:flex-row gap-4 transition-all cursor-pointer group hover:border-white/20"
                   >
                     <img
@@ -293,7 +367,7 @@ export default function Home({ onNavigate }: HomeProps) {
               </div>
 
               {/* Feed of Recent Kofi Donors */}
-              <div className="space-y-3 max-h-48 overflow-y-auto mb-4 border-b border-white/10 pb-4 pr-1 scrollbar-thin">
+              <div className="space-y-3 mb-4 border-b border-white/10 pb-4">
                 {kofiList.map(item => (
                   <div key={item.id} className="bg-white/5 rounded-none border border-white/5 p-2.5 space-y-1 text-xs">
                     <div className="flex justify-between items-center text-[10px] uppercase font-bold tracking-wider">

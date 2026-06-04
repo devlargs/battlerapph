@@ -3,14 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link } from '@tanstack/react-router';
 import { 
-  Play, Pause, Heart, MessageSquare, ShieldAlert, Sliders, Type, Check, 
-  HelpCircle, Sparkles, AlertCircle, Share2, CornerDownRight, ExternalLink, RefreshCw, X,
-  Star, Send
+  MessageSquare, 
+  Sparkles, Share2, Play,
+  Star, Send, Loader2
 } from 'lucide-react';
-import { BATTLES, EMCEES, PRESEEDED_ANNOTATIONS } from '../data';
-import type { Battle, VerseSegment, Annotation, SubmittedCorrection } from '../types';
+import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
+import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
+import { useBattleDetail } from '#/hooks/use-battle-detail';
+import { useYoutubePlayer } from '#/hooks/use-youtube-player';
+import type { BattleDetailViewModel } from '#/services/graphql/battles';
+import { GraphQLError } from '#/utils/fetchGraphQL';
+import type { Emcee } from '../types';
 
 interface BattleDetailProps {
   battleId: string;
@@ -19,61 +25,91 @@ interface BattleDetailProps {
 }
 
 export default function BattleDetail({ battleId, onNavigate, initialTimestamp }: BattleDetailProps) {
-  const battle = BATTLES.find(b => b.id === battleId);
+  const { data: apiBattle, viewModel, isLoading, isError, error } = useBattleDetail(battleId);
 
-  if (!battle) {
+  const errorMessage =
+    error instanceof GraphQLError
+      ? error.message
+      : error instanceof Error
+        ? error.message
+        : 'Unable to load battle';
+
+  if (isLoading) {
     return (
-      <div className="max-w-xl mx-auto py-24 text-center space-y-4 font-sans">
-        <h2 className="font-serif italic text-xl font-bold text-white">Battle match not found</h2>
-        <button 
-          onClick={() => onNavigate('/battles')}
-          className="px-4 py-2 bg-accent text-black uppercase text-xs font-bold rounded-none"
-        >
-          Back to Directory
-        </button>
+      <div className="flex items-center justify-center gap-2 py-24 text-gray-500 font-sans text-xs uppercase tracking-widest">
+        <Loader2 className="w-4 h-4 animate-spin text-accent" />
+        Loading battle…
       </div>
     );
   }
 
-  const emcee1 = EMCEES.find(e => e.id === battle.emcee1Id);
-  const emcee2 = EMCEES.find(e => e.id === battle.emcee2Id);
+  if (isError) {
+    return (
+      <div className="max-w-xl mx-auto py-24 text-center space-y-4 font-sans">
+        <h2 className="font-serif italic text-xl font-bold text-white">Could not load battle</h2>
+        <p className="text-sm text-gray-500">{errorMessage}</p>
+        <Link
+          to="/battles"
+          search={{ q: '', page: 1, sort: 'highest_viewed', league: '', event: '' }}
+          className="inline-block px-4 py-2 bg-accent text-black uppercase text-xs font-bold rounded-none"
+        >
+          Back to Directory
+        </Link>
+      </div>
+    );
+  }
 
-  // States for player settings
-  const [viewMode, setViewMode] = useState<'synced' | 'plain'>('synced');
-  const [selectedSpeakerFilter, setSelectedSpeakerFilter] = useState({
-    [battle.emcee1Id]: true,
-    [battle.emcee2Id]: true
-  });
-  const [enableRhymes, setEnableRhymes] = useState(true);
-  const [textSize, setTextSize] = useState<number>(3); // 1 to 5 mapping to text-xs, text-sm, text-base, text-lg, text-xl
-  const [activeRoundNumber, setActiveRoundNumber] = useState(1);
+  if (!apiBattle || !viewModel) {
+    return (
+      <div className="max-w-xl mx-auto py-24 text-center space-y-4 font-sans">
+        <h2 className="font-serif italic text-xl font-bold text-white">Battle not found</h2>
+        <Link
+          to="/battles"
+          search={{ q: '', page: 1, sort: 'highest_viewed', league: '', event: '' }}
+          className="inline-block px-4 py-2 bg-accent text-black uppercase text-xs font-bold rounded-none"
+        >
+          Back to Directory
+        </Link>
+      </div>
+    );
+  }
 
-  // Synchronized Playback State Simulation
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [totalDuration] = useState(180); // 3 minutes simulated
-  const playbackTimerRef = useRef<NodeJS.Timeout | null>(null);
+  return (
+    <BattleDetailContent
+      battleId={battleId}
+      viewModel={viewModel}
+      onNavigate={onNavigate}
+      initialTimestamp={initialTimestamp}
+    />
+  );
+}
 
-  // Interactive comments/likes/annotations states
-  const [segmentLikes, setSegmentLikes] = useState<{ [key: string]: number }>({
-    'gotti_r1_s1': 42,
-    'gotti_r1_s3': 280,
-    'nitty_r1_s2': 510,
-    'viixen_r1_s1': 118,
-    'casey_r1_s1': 95,
-  });
+function BattleDetailContent({
+  battleId,
+  viewModel,
+  onNavigate,
+  initialTimestamp,
+}: {
+  battleId: string;
+  viewModel: BattleDetailViewModel;
+  onNavigate: (path: string) => void;
+  initialTimestamp?: number;
+}) {
+  const { battle, emcees, judging, plainVerseHtml, relatedBattles, lyricsData } =
+    viewModel;
 
-  const [annotations, setAnnotations] = useState<{ [key: string]: Annotation[] }>(PRESEEDED_ANNOTATIONS);
-  const [activeAnnotationSegmentId, setActiveAnnotationSegmentId] = useState<string | null>(null);
-  const [newAnnotationAuthor, setNewAnnotationAuthor] = useState('');
-  const [newAnnotationText, setNewAnnotationText] = useState('');
+  const youtubePlayer = useYoutubePlayer(battle.videoId, initialTimestamp);
 
-  // Corrections Submit State
-  const [activeCorrectionSegment, setActiveCorrectionSegment] = useState<VerseSegment | null>(null);
-  const [correctionText, setCorrectionText] = useState('');
-  const [correctionReason, setCorrectionReason] = useState('');
-  const [submittedCorrectionsList, setSubmittedCorrectionsList] = useState<SubmittedCorrection[]>([]);
-  const [showCorrectionToast, setShowCorrectionToast] = useState(false);
+  const emcee1 = emcees[0];
+  const emcee2 = emcees[1];
+
+  const emceeLookup = useMemo(() => {
+    const map = new Map<string, Emcee>();
+    for (const emcee of emcees) map.set(emcee.id, emcee);
+    return map;
+  }, [emcees]);
+
+  const getSpeaker = (speakerId: string) => emceeLookup.get(speakerId);
 
   // Custom Editorial Toast alerts instead of window.alert()
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -81,9 +117,6 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 4000);
   };
-
-  // Track modified segments (when correction is approved)
-  const [modifiedSegments, setModifiedSegments] = useState<{ [key: string]: string }>({});
 
   // Verdict tabs and user votes
   const [activeVerdictTab, setActiveVerdictTab] = useState<'community' | 'official'>('community');
@@ -152,146 +185,10 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
     }
   }, [battleId, emcee1?.id, emcee2?.id]);
 
-  useEffect(() => {
-    if (initialTimestamp !== undefined && !Number.isNaN(initialTimestamp)) {
-      setCurrentTime(initialTimestamp);
-    }
-  }, [battleId, initialTimestamp]);
-
-  // Related content
-  const relatedBattles = BATTLES.filter(b => b.eventId === battle.eventId && b.id !== battle.id);
-
-  // Playback timer ticker logic
-  useEffect(() => {
-    if (isPlaying) {
-      playbackTimerRef.current = setInterval(() => {
-        setCurrentTime(prev => {
-          if (prev >= totalDuration) {
-            setIsPlaying(false);
-            return 0;
-          }
-          return prev + 1;
-        });
-      }, 1000);
-    } else {
-      if (playbackTimerRef.current) clearInterval(playbackTimerRef.current);
-    }
-    return () => {
-      if (playbackTimerRef.current) clearInterval(playbackTimerRef.current);
-    };
-  }, [isPlaying, totalDuration]);
-
-  // Sync active round based on current elapsed seconds in simulated playback
-  const activeRound = battle.rounds.find(r => r.number === activeRoundNumber) || battle.rounds[0];
-
-  // Helper text size classes
-  const textSizeClasses = ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-xl'];
-  const textClass = textSizeClasses[textSize - 1];
-
-  // Colors for multi-syllabic highlighting adjusted to Editorial theme
-  const rhymeColorPool = [
-    'bg-accent/15 text-accent border-b border-accent',
-    'bg-white/10 text-white border-b border-white/60',
-    'bg-accent/5 text-[#38BDF8]/80 border-b border-accent/40',
-    'bg-white/5 text-gray-200 border-b border-white/30',
-    'bg-[#0f0f11] text-accent/95 border-b border-accent/50'
-  ];
-
-  const handleSpeakerToggle = (emceeId: string) => {
-    setSelectedSpeakerFilter(prev => ({
-      ...prev,
-      [emceeId]: !prev[emceeId]
-    }));
-  };
-
-  const handleLineClick = (timestamp: number) => {
-    setCurrentTime(timestamp);
-    setIsPlaying(true);
-  };
-
-  const handleLikeLine = (segmentId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSegmentLikes(prev => ({
-      ...prev,
-      [segmentId]: (prev[segmentId] || 0) + 1
-    }));
-  };
-
-  const handleOpenAnnotation = (segmentId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setActiveAnnotationSegmentId(segmentId);
-    setNewAnnotationAuthor('');
-    setNewAnnotationText('');
-  };
-
-  const handleAddAnnotation = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeAnnotationSegmentId || !newAnnotationText.trim()) return;
-
-    const newAnnot: Annotation = {
-      id: Date.now().toString(),
-      segmentId: activeAnnotationSegmentId,
-      author: newAnnotationAuthor.trim() || 'Anonymous Fan',
-      text: newAnnotationText.trim(),
-      createdAt: new Date().toISOString(),
-      likes: 0
-    };
-
-    setAnnotations(prev => ({
-      ...prev,
-      [activeAnnotationSegmentId]: [...(prev[activeAnnotationSegmentId] || []), newAnnot]
-    }));
-
-    setActiveAnnotationSegmentId(null);
-    showToastNotification("Annotation posted onto live lyrics segment!");
-  };
-
-  const handleOpenCorrection = (segment: VerseSegment, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setActiveCorrectionSegment(segment);
-    setCorrectionText(modifiedSegments[segment.id] || segment.text);
-    setCorrectionReason('');
-  };
-
-  const handleSubmitCorrection = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeCorrectionSegment || !correctionText.trim()) return;
-
-    const originalText = modifiedSegments[activeCorrectionSegment.id] || activeCorrectionSegment.text;
-
-    // Approve automatically for elegant sandbox delight!
-    const newCorr: SubmittedCorrection = {
-      id: Date.now().toString(),
-      battleId: battle.id,
-      segmentId: activeCorrectionSegment.id,
-      originalText: originalText,
-      correctedText: correctionText,
-      reason: correctionReason,
-      status: 'Approved',
-      submittor: 'You (Community Moderator)',
-      createdAt: new Date().toISOString()
-    };
-
-    setSubmittedCorrectionsList([newCorr, ...submittedCorrectionsList]);
-
-    // Apply corrected line segment locally
-    setModifiedSegments(prev => ({
-      ...prev,
-      [activeCorrectionSegment.id]: correctionText
-    }));
-
-    setActiveCorrectionSegment(null);
-    setShowCorrectionToast(true);
-    setTimeout(() => setShowCorrectionToast(false), 4500);
-  };
-
-  const handleCallbackClick = (ref: any) => {
-    showToastNotification(`🔗 Seeking reference: Navigating details inside archive metadata.`);
-    onNavigate(`/battles/${ref.battleId}?t=${ref.targetTimestamp}`);
-  };
-
-  // Find overall current speaker in simulation
-  const speakersInCurrentRound = Array.from(new Set(activeRound.segments.map(s => s.speakerId)));
+  const scorecardRounds =
+    battle.rounds.length > 0
+      ? battle.rounds.map((r) => r.number)
+      : [1, 2, 3];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-in fade-in duration-300">
@@ -314,16 +211,32 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
           </p>
         </div>
 
-        {/* Action Button */}
-        <button
-          onClick={() => {
-            navigator.clipboard.writeText(window.location.href);
-            showToastNotification("Share link copied to clipboard successfully!");
-          }}
-          className="px-4 py-2 bg-black/40 hover:bg-white/5 border border-white/10 rounded-none text-[10px] uppercase tracking-widest font-black text-gray-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-        >
-          <Share2 className="w-3.5 h-3.5 text-accent" /> Share Analysis
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {lyricsData && battle.videoId ? (
+            <Link
+              to="/battles/$battleId/watch"
+              params={{ battleId }}
+              search={
+                initialTimestamp !== undefined && !Number.isNaN(initialTimestamp)
+                  ? { t: String(initialTimestamp) }
+                  : {}
+              }
+              className="px-4 py-2 bg-accent hover:bg-accent/90 text-black rounded-none text-[10px] uppercase tracking-widest font-black flex items-center gap-1.5 transition-colors"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" /> Watch Mode
+            </Link>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard.writeText(window.location.href);
+              showToastNotification("Share link copied to clipboard successfully!");
+            }}
+            className="px-4 py-2 bg-black/40 hover:bg-white/5 border border-white/10 rounded-none text-[10px] uppercase tracking-widest font-black text-gray-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Share2 className="w-3.5 h-3.5 text-accent" /> Share Analysis
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -331,74 +244,24 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
         {/* LEFT COLUMN: video, stats tape, related battles (Col span 5) */}
         <div className="lg:col-span-5 space-y-8">
           
-          {/* Synchronized Player Box */}
-          <div className="bg-[#0f0f11] border border-white/10 rounded-none overflow-hidden shadow-2xl relative">
-            
-            {/* Real responsive YouTube container */}
-            <div className="aspect-video bg-black w-full relative">
-              <iframe
-                id="battle-youtube-player"
-                className="w-full h-full border-0 absolute top-0 left-0"
-                src={`https://www.youtube.com/embed/${battle.videoId}?autoplay=0&controls=1&mute=0`}
-                title="Rap Battle Video Clip"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+          {battle.videoId ? (
+            <BattleYoutubePlayer
+              player={{
+                containerId: youtubePlayer.containerId,
+                currentTime: youtubePlayer.currentTime,
+                duration: youtubePlayer.duration,
+                isPlaying: youtubePlayer.isPlaying,
+                isReady: youtubePlayer.isReady,
+                seekTo: youtubePlayer.seekTo,
+                togglePlay: youtubePlayer.togglePlay,
+                pause: youtubePlayer.pause,
+              }}
+            />
+          ) : (
+            <div className="bg-[#0f0f11] border border-white/10 p-8 text-center font-mono text-xs text-gray-500 uppercase">
+              No YouTube video linked
             </div>
-
-            {/* Simulated Live Player Timeline (Dynamic seeking display) */}
-            <div className="p-4 bg-black/55 border-t border-white/10 space-y-3 relative">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[9px] bg-accent/10 text-accent border border-accent/25 px-2 py-0.5 rounded-none uppercase font-bold tracking-widest animate-pulse">
-                  Synced Simulator
-                </span>
-                <span className="font-mono text-[10px] text-gray-400 font-bold uppercase">
-                  {Math.floor(currentTime / 60)}:{(currentTime % 60).toString().padStart(2, '0')}{' '}
-                  / {Math.floor(totalDuration / 60)}:{(totalDuration % 60).toString().padStart(2, '0')}
-                </span>
-              </div>
-
-              {/* Progress track slide */}
-              <input
-                id="player-timeline-slider"
-                type="range"
-                min={0}
-                max={totalDuration}
-                value={currentTime}
-                onChange={(e) => {
-                  setCurrentTime(parseInt(e.target.value));
-                  setIsPlaying(true);
-                }}
-                className="w-full accent-accent bg-[#1c1c21] rounded-none h-1.5 cursor-pointer appearance-none"
-              />
-
-              {/* Player buttons */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <button
-                    id="sim-play-pause-btn"
-                    onClick={() => setIsPlaying(!isPlaying)}
-                    className="p-2 bg-accent hover:bg-accent/90 text-black font-bold rounded-none transition-colors cursor-pointer"
-                  >
-                    {isPlaying ? <Pause className="w-4 h-4 text-black" /> : <Play className="w-4 h-4 text-black fill-current" />}
-                  </button>
-                  <span className="font-mono text-[9px] uppercase tracking-wider text-gray-400">
-                    {isPlaying ? 'Simulated seek is active' : 'Click lyrics below to seek!'}
-                  </span>
-                </div>
-                
-                <button
-                  id="reset-sim-btn"
-                  onClick={() => { setCurrentTime(0); setIsPlaying(false); }}
-                  className="p-1.5 text-gray-500 hover:text-accent transition-colors"
-                  title="Rewind to start"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-          </div>
+          )}
 
           {/* Tale of the Tape COMPARISON */}
           <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-4">
@@ -414,7 +277,15 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
                 <div className="col-span-3 space-y-4">
                   <div className="flex flex-col items-center">
                     <img src={emcee1?.avatar} className="w-12 h-12 rounded-none object-cover border border-white/10" alt="" />
-                    <span className="font-bold text-white mt-1.5 truncate max-w-[100px] block text-[11px] uppercase tracking-wider">{emcee1?.name}</span>
+                    {emcee1 ? (
+                      <Link
+                        to="/emcees/$emceeId"
+                        params={{ emceeId: emcee1.slug ?? emcee1.id }}
+                        className="font-bold text-white mt-1.5 truncate max-w-[100px] block text-[11px] uppercase tracking-wider hover:text-accent transition-colors"
+                      >
+                        {emcee1.name}
+                      </Link>
+                    ) : null}
                   </div>
                   
                   <div className="space-y-3 bg-black/40 p-3 rounded-none border border-white/5">
@@ -450,7 +321,15 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
                 <div className="col-span-3 space-y-4">
                   <div className="flex flex-col items-center">
                     <img src={emcee2?.avatar} className="w-12 h-12 rounded-none object-cover border border-white/10" alt="" />
-                    <span className="font-bold text-white mt-1.5 truncate max-w-[100px] block text-[11px] uppercase tracking-wider">{emcee2?.name}</span>
+                    {emcee2 ? (
+                      <Link
+                        to="/emcees/$emceeId"
+                        params={{ emceeId: emcee2.slug ?? emcee2.id }}
+                        className="font-bold text-white mt-1.5 truncate max-w-[100px] block text-[11px] uppercase tracking-wider hover:text-accent transition-colors"
+                      >
+                        {emcee2.name}
+                      </Link>
+                    ) : null}
                   </div>
                   
                   <div className="space-y-3 bg-black/40 p-3 rounded-none border border-white/5">
@@ -476,13 +355,13 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
                 <div className="space-y-2">
                   <span className="text-accent font-bold block uppercase tracking-wider text-[9px]">{emcee1?.name} Strengths:</span>
                   <ul className="space-y-1 list-none pl-1 text-[#aaa] text-[10px] uppercase tracking-wider leading-relaxed">
-                    {emcee1?.strengths.slice(0, 3).map((s, idx) => <li key={idx}>/ {s}</li>)}
+                    {(emcee1?.strengths.length ? emcee1.strengths : emcee1?.bio ? [emcee1.bio] : ['—']).slice(0, 3).map((s, idx) => <li key={idx}>/ {s}</li>)}
                   </ul>
                 </div>
                 <div className="space-y-2">
                   <span className="text-accent font-bold block uppercase tracking-wider text-[9px]">{emcee2?.name} Strengths:</span>
                   <ul className="space-y-1 list-none pl-1 text-[#aaa] text-[10px] uppercase tracking-wider leading-relaxed">
-                    {emcee2?.strengths.slice(0, 3).map((s, idx) => <li key={idx}>/ {s}</li>)}
+                    {(emcee2?.strengths.length ? emcee2.strengths : emcee2?.bio ? [emcee2.bio] : ['—']).slice(0, 3).map((s, idx) => <li key={idx}>/ {s}</li>)}
                   </ul>
                 </div>
               </div>
@@ -515,7 +394,7 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
                     : 'border-transparent text-gray-400 hover:text-white'
                 }`}
               >
-                ⚖️ Official Judges (3)
+                ⚖️ Official Judges ({judging?.length ?? 0})
               </button>
             </div>
 
@@ -602,49 +481,51 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
                   Your overall vote has been logged! Support the culture.
                 </p>
               </div>
-            ) : (
+            ) : judging && judging.length > 0 ? (
               /* OFFICIAL JUDGES PANEL */
               <div className="space-y-3.5 animate-in fade-in duration-200">
                 <span className="font-mono text-[9px] text-[#888] uppercase tracking-wider block font-semibold">
-                  OFFICIAL DECISION BREAKDOWN (3 PANELISTS)
+                  OFFICIAL DECISION BREAKDOWN ({judging.length} PANELIST{judging.length === 1 ? '' : 'S'})
                 </span>
                 <div className="bg-black/35 border border-white/5 p-4 space-y-3 rounded-none">
-                  
                   <div className="flex justify-between items-center border-b border-white/15 pb-2">
                     <span className="font-sans text-xs text-gray-400 font-bold uppercase tracking-wider">Panel Judges</span>
-                    <span className="font-mono text-xs text-accent font-bold">Split Decision</span>
                   </div>
 
                   <div className="space-y-2.5 font-sans text-xs">
-                    <div className="flex justify-between items-center">
-                      <span className="text-white font-semibold">1. Judge Lyrical_Authority</span>
-                      <span className="font-mono bg-accent/15 text-accent border border-accent/25 px-2 py-0.5 text-[9px] uppercase font-bold">
-                        {emcee1?.name} (R1, R3)
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-white font-semibold">2. Judge FlipTop_Historian</span>
-                      <span className="font-mono bg-white/5 text-gray-400 border border-white/10 px-2 py-0.5 text-[9px] uppercase font-bold">
-                        {emcee2?.name} (R2)
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-white font-semibold">3. Judge Battle_Critic</span>
-                      <span className="font-mono bg-accent/15 text-accent border border-accent/25 px-2 py-0.5 text-[9px] uppercase font-bold">
-                        {emcee1?.name} (R1, R2, R3)
-                      </span>
-                    </div>
-                  </div>
+                    {judging.map((entry, index) => {
+                      const votedNames = entry.votedFor
+                        .map((id) => getSpeaker(id)?.name)
+                        .filter(Boolean)
+                        .join(', ');
 
-                  <div className="border-t border-white/5 pt-2.5 flex justify-between items-center text-xs font-serif italic text-accent font-bold">
-                    <span>Verified Official Outcome:</span>
-                    <span className="text-black font-sans uppercase font-black tracking-wider text-[10px] bg-accent px-2 py-0.5">
-                      {emcee1?.name} WINS 2-1
-                    </span>
+                      return (
+                        <div key={`${entry.judge.id}-${index}`} className="space-y-1.5 border-b border-white/5 pb-2 last:border-0">
+                          <div className="flex justify-between items-center gap-2">
+                            <span className="text-white font-semibold">
+                              {index + 1}. {entry.judge.alias}
+                            </span>
+                            {votedNames ? (
+                              <span className="font-mono bg-accent/15 text-accent border border-accent/25 px-2 py-0.5 text-[9px] uppercase font-bold shrink-0">
+                                {votedNames}
+                              </span>
+                            ) : null}
+                          </div>
+                          {entry.content ? (
+                            <p className="text-gray-400 text-[10px] leading-relaxed font-serif italic">
+                              {entry.content}
+                            </p>
+                          ) : null}
+                        </div>
+                      );
+                    })}
                   </div>
-
                 </div>
               </div>
+            ) : (
+              <p className="font-mono text-[10px] text-gray-500 uppercase tracking-wider">
+                No official judging recorded for this battle.
+              </p>
             )}
 
             {/* Dynamic Round-by-Round Scorecard Sub-section */}
@@ -659,7 +540,7 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
               </div>
 
               <div className="space-y-3">
-                {[1, 2, 3].map((roundNum) => (
+                {scorecardRounds.map((roundNum) => (
                   <div key={roundNum} className="bg-black/30 border border-white/5 p-3.5 space-y-2.5 rounded-none">
                     <div className="flex justify-between items-center">
                       <span className="font-mono text-[9px] text-[#888] uppercase tracking-widest font-black">
@@ -874,14 +755,15 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
               </h4>
               <div className="space-y-2">
                 {relatedBattles.map(rb => (
-                  <div
+                  <Link
                     key={rb.id}
-                    onClick={() => onNavigate(`/battles/${rb.id}`)}
+                    to="/battles/$battleId"
+                    params={{ battleId: rb.id }}
                     className="flex items-center gap-3 bg-black/40 hover:bg-white/5 border border-white/5 p-2 rounded-none cursor-pointer transition-colors"
                   >
                     <img src={rb.thumbnail} className="w-16 h-10 object-cover rounded-none border border-white/10" alt="" />
                     <span className="font-sans text-xs text-gray-200 line-clamp-1 font-bold uppercase tracking-wider text-[9px]">{rb.title}</span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </section>
@@ -889,539 +771,30 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
 
         </div>
 
-        {/* RIGHT COLUMN: Lyrics Player viewport, settings controls, annotations popovers (Col span 7) */}
-        <div className="lg:col-span-7 space-y-6">
-          
-          {/* Settings Control Block (Viewing Mode, checkboxes, toggle switch, font slider) */}
-          <div className="bg-[#0f0f11] border border-white/10 rounded-none p-4 sm:p-5 shadow-2xl space-y-4">
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-              
-              {/* Viewing Mode Tabs */}
-              <div className="space-y-1.5">
-                <span className="font-mono text-[9px] text-[#888] uppercase tracking-wider block font-semibold"> Viewing Mode </span>
-                <div className="flex bg-black/30 border border-white/10 rounded-none p-1 w-fit">
-                  <button
-                    onClick={() => setViewMode('synced')}
-                    className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-none cursor-pointer ${
-                      viewMode === 'synced' ? 'bg-accent text-black font-black' : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    Synced Mode
-                  </button>
-                  <button
-                    onClick={() => setViewMode('plain')}
-                    className={`px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-none cursor-pointer ${
-                      viewMode === 'plain' ? 'bg-accent text-black font-black' : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    Plain text
-                  </button>
-                </div>
-              </div>
-
-              {/* Checkbox emcee filters */}
-              <div className="space-y-1.5">
-                <span className="font-mono text-[9px] text-[#888] uppercase tracking-wider block font-semibold"> Filter Speakers </span>
-                <div className="flex gap-4 font-sans text-[10px] uppercase tracking-wider font-bold">
-                  <label className="flex items-center gap-2 cursor-pointer text-gray-300">
-                    <input
-                      type="checkbox"
-                      checked={selectedSpeakerFilter[battle.emcee1Id]}
-                      onChange={() => handleSpeakerToggle(battle.emcee1Id)}
-                      className="accent-accent rounded-none border-white/15 bg-black"
-                    />
-                    {emcee1?.name}
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer text-gray-300">
-                    <input
-                      type="checkbox"
-                      checked={selectedSpeakerFilter[battle.emcee2Id]}
-                      onChange={() => handleSpeakerToggle(battle.emcee2Id)}
-                      className="accent-accent rounded-none border-white/15 bg-black"
-                    />
-                    {emcee2?.name}
-                  </label>
-                </div>
-              </div>
-
+        {/* RIGHT COLUMN: plain lyrics (synced nav + timing in Watch mode) */}
+        <div className="lg:col-span-7">
+          {lyricsData ? (
+            <BattleLyricsPanel
+              lyricsData={lyricsData}
+              plainVerseHtml={plainVerseHtml}
+              onSeek={youtubePlayer.seekTo}
+            />
+          ) : plainVerseHtml ? (
+            <BattleLyricsPanel
+              lyricsData={{
+                youtubeId: battle.videoId,
+                video: { title: battle.title, artists: [], lines: [], verseGroups: [] },
+              }}
+              plainVerseHtml={plainVerseHtml}
+            />
+          ) : (
+            <div className="bg-[#0f0f11] border border-white/10 p-12 text-center font-mono text-xs text-gray-500 uppercase">
+              No lyrics available yet.
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-3 border-t border-white/10 text-xs font-sans">
-              
-              {/* Syllabic rhyme coloring toggle switch */}
-              <div className="flex items-center justify-between bg-black/30 p-2.5 border border-white/10 rounded-none">
-                <div>
-                  <span className="font-bold text-white text-[11px] uppercase tracking-wide block">Highlighting</span>
-                  <span className="text-[9px] text-gray-500 uppercase tracking-wide block leading-none mt-1">Multi-syllable schemes</span>
-                </div>
-                <button
-                  onClick={() => setEnableRhymes(!enableRhymes)}
-                  className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-none border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    enableRhymes ? 'bg-accent' : 'bg-white/10'
-                  }`}
-                >
-                  <span
-                    className={`pointer-events-none inline-block h-4 w-4 transform rounded-none bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                      enableRhymes ? 'translate-x-[20px]' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* Text Size Slider */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center text-[9px] font-mono text-[#888] uppercase">
-                  <span className="flex items-center gap-1 font-semibold"><Type className="w-3.5 h-3.5" /> Lyrics Size </span>
-                  <span>Level {textSize}</span>
-                </div>
-                <input
-                  type="range"
-                  min={1}
-                  max={5}
-                  value={textSize}
-                  onChange={(e) => setTextSize(parseInt(e.target.value))}
-                  className="w-full accent-accent bg-[#1c1c21] rounded-none h-1 cursor-pointer appearance-none"
-                />
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* Navigation Controls: Round Tabs & Current speaker indicators, Bars Navigation */}
-          <div className="bg-[#0f0f11] border border-white/10 rounded-none p-4 shadow-2xl space-y-4 font-sans">
-            
-            {/* Round Control tabs */}
-            <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-              <span className="font-mono text-[9px] text-[#888] uppercase tracking-widest font-bold shrink-0">ROUND ACTS:</span>
-              <div className="flex gap-1.5 overflow-x-auto">
-                {battle.rounds.map(r => (
-                  <button
-                    key={r.number}
-                    onClick={() => setActiveRoundNumber(r.number)}
-                    className={`px-3 py-1 font-bold text-[10px] uppercase tracking-wider rounded-none cursor-pointer ${
-                      activeRoundNumber === r.number 
-                        ? 'bg-accent text-black font-black' 
-                        : 'bg-white/5 text-gray-400 hover:text-white border border-white/5'
-                    }`}
-                  >
-                    Round {r.number}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Speaker Control & jump markers */}
-            <div className="flex items-center justify-between text-xs flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[9px] text-[#888] uppercase">Jump First:</span>
-                <div className="flex gap-2">
-                  {speakersInCurrentRound.map(sId => {
-                    const speaker = EMCEES.find(e => e.id === sId);
-                    const firstSeg = activeRound.segments.find(seg => seg.speakerId === sId);
-                    return (
-                      <button
-                        key={sId}
-                        onClick={() => firstSeg && handleLineClick(firstSeg.timestamp)}
-                        className="px-2.5 py-1 bg-black/40 hover:bg-accent/10 border border-white/10 hover:border-accent/30 rounded-none text-[9px] uppercase tracking-wide text-accent font-bold flex items-center gap-1"
-                        title="Jump strictly to opening bar"
-                      >
-                        <CornerDownRight className="w-3 h-3 text-accent" /> {speaker?.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Verse Group Selection dropdown */}
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-[9px] text-[#888] uppercase">Schemes:</span>
-                <select
-                  onChange={(e) => {
-                    const grId = e.target.value;
-                    const group = battle.verseGroups.find(g => g.id === grId);
-                    if (group) {
-                      const startSeg = activeRound.segments.find(s => s.id === group.startSegmentId);
-                      if (startSeg) handleLineClick(startSeg.timestamp);
-                    }
-                  }}
-                  className="bg-black/40 border border-white/10 rounded-none px-2.5 py-1 text-[10px] uppercase tracking-wider text-white focus:outline-none"
-                >
-                  <option value="">Verse Group Seek...</option>
-                  {battle.verseGroups.map(vG => (
-                    <option key={vG.id} value={vG.id}>{vG.name}</option>
-                  ))}
-                </select>
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* Transcript Interactions Viewports (Synced vs Plain) */}
-          <div className="bg-[#0f0f11] border border-white/10 rounded-none p-5 sm:p-6 shadow-2xl space-y-6">
-            
-            {viewMode === 'synced' ? (
-              
-              /* SYNCED TRANCRIPT MODE */
-              <div className="space-y-6">
-                
-                {activeRound.segments.length === 0 ? (
-                  <div className="p-12 text-center text-white/40 font-mono text-xs uppercase">No segments preseeded.</div>
-                ) : (
-                  activeRound.segments.map(seg => {
-                    const speaker = EMCEES.find(e => e.id === seg.speakerId);
-                    const isVisible = selectedSpeakerFilter[seg.speakerId];
-                    const isSegmentCurrent = currentTime >= seg.timestamp && currentTime < seg.timestamp + 8; // Highlight active block
-                    
-                    if (!isVisible) return null;
-
-                    return (
-                      <div
-                        key={seg.id}
-                        onClick={() => handleLineClick(seg.timestamp)}
-                        className={`p-3.5 sm:p-4 rounded-none cursor-pointer hover:bg-white/5 transition-all outline outline-offset-2 outline-transparent border ${
-                          isSegmentCurrent ? 'bg-accent/5 border-accent/25' : 'border-transparent'
-                        }`}
-                      >
-                        {/* Speaker Indicator Block */}
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2">
-                            <img
-                              src={speaker?.avatar}
-                              alt={speaker?.name}
-                              referrerPolicy="no-referrer"
-                              className="w-5 h-5 rounded-none object-cover border border-white/10"
-                            />
-                            <span className="font-serif italic font-bold text-xs text-white">
-                              {speaker?.name || 'Unknown'}
-                            </span>
-                            <span className="font-mono text-[9px] bg-black border border-white/5 px-1.5 py-0.5 rounded-none text-accent">
-                              {Math.floor(seg.timestamp / 60)}:{(seg.timestamp % 60).toString().padStart(2, '0')}
-                            </span>
-                          </div>
-
-                          {/* Line Stats Interactions controls */}
-                          <div className="flex items-center gap-3">
-                            <button
-                              id={`like-seg-${seg.id}`}
-                              onClick={(e) => handleLikeLine(seg.id, e)}
-                              className="flex items-center gap-1 hover:text-accent text-white/45 transition-colors cursor-pointer"
-                              title="Upvote punchline impact"
-                            >
-                              <Heart className={`w-3.5 h-3.5 ${segmentLikes[seg.id] ? 'text-accent fill-accent' : ''}`} />
-                              <span className="font-mono text-[10px]">{segmentLikes[seg.id] || 0}</span>
-                            </button>
-                            
-                            <button
-                              id={`annot-seg-${seg.id}`}
-                              onClick={(e) => handleOpenAnnotation(seg.id, e)}
-                              className="flex items-center gap-1 hover:text-accent text-white/45 transition-colors cursor-pointer"
-                              title="View explanations"
-                            >
-                              <MessageSquare className="w-3.5 h-3.5" />
-                              <span className="font-mono text-[10px]">{(annotations[seg.id] || []).length}</span>
-                            </button>
-
-                            <button
-                              id={`corr-seg-${seg.id}`}
-                              onClick={(e) => handleOpenCorrection(seg, e)}
-                              className="flex items-center gap-1 hover:text-accent text-white/45 transition-colors cursor-pointer"
-                              title="Lyric correction request"
-                            >
-                              <ShieldAlert className="w-3.5 h-3.5 text-gray-500 hover:text-accent" />
-                              <span className="text-[9px] font-mono uppercase tracking-wider font-bold">Fix</span>
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Line Text Render */}
-                        <div className={`font-sans ${textClass} leading-relaxed text-gray-200 mt-2`}>
-                          
-                          {/* If rhyme Schemes coloring features are enabled */}
-                          {enableRhymes && seg.syllables ? (
-                            <span className="flex flex-wrap gap-x-1 items-center">
-                              {seg.syllables.map((part, pIdx) => (
-                                <span
-                                  key={pIdx}
-                                  className={`px-1.5 py-0.5 rounded-none ${rhymeColorPool[part.colorId % rhymeColorPool.length]}`}
-                                >
-                                  {part.text}
-                                </span>
-                              ))}
-                            </span>
-                          ) : (
-                            <p className="italic font-serif">
-                              "{modifiedSegments[seg.id] || seg.text}"
-                            </p>
-                          )}
-
-                        </div>
-
-                        {/* References Callback Indicators */}
-                        {seg.callback && (
-                          <div className="mt-3.5 p-2 bg-black border border-white/5 rounded-none flex items-center justify-between text-[10px] font-mono">
-                            <span className="text-gray-400">
-                              🔗 References past battle: <span className="text-accent underline font-sans italic hover:text-accent/90 cursor-pointer" onClick={(e) => { e.stopPropagation(); handleCallbackClick(seg.callback); }}>"{seg.callback.referenceName}"</span>
-                            </span>
-                            <ExternalLink className="w-3 h-3 text-gray-500" />
-                          </div>
-                        )}
-
-                        {/* Nested preseeded annotations brief overlay */}
-                        {annotations[seg.id] && annotations[seg.id].map(a => (
-                          <div key={a.id} className="mt-3.5 bg-black/40 p-3 rounded-none border border-white/10 space-y-1 text-xs">
-                            <div className="flex justify-between items-center border-b border-white/5 pb-1 px-1 text-[9px] uppercase tracking-wider text-gray-450">
-                              <span className="font-semibold text-white">Analysis by {a.author}</span>
-                              <span className="text-accent">Likes: {a.likes}</span>
-                            </div>
-                            <p className="text-gray-300 italic pt-1.5 font-serif leading-relaxed">
-                              {a.text}
-                            </p>
-                          </div>
-                        ))}
-
-                      </div>
-                    );
-                  })
-                )}
-
-              </div>
-            ) : (
-              
-              /* PLAIN STATIC READ MODE */
-              <div className="space-y-6">
-                <div className="p-3 bg-accent/5 border border-accent/15 rounded-none text-center text-[10px] text-gray-400 uppercase tracking-widest leading-relaxed">
-                  Plain Reading Mode active. All player buttons, highlighters, and annotation panels are stripped for clean copying.
-                </div>
-                
-                <div className="bg-black/30 p-6 rounded-none border border-white/10 space-y-6 max-h-[500px] overflow-y-auto">
-                  {activeRound.segments.map(seg => {
-                    const speaker = EMCEES.find(e => e.id === seg.speakerId);
-                    const isVisible = selectedSpeakerFilter[seg.speakerId];
-                    if (!isVisible) return null;
-                    return (
-                      <div key={seg.id} className="space-y-1">
-                        <span className="font-mono text-[9px] text-accent font-black tracking-widest uppercase block">
-                          [{speaker?.name || 'Speaker'}]
-                        </span>
-                        <p className={`font-serif ${textClass} text-gray-300 leading-relaxed italic`}>
-                          {modifiedSegments[seg.id] || seg.text}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-            )}
-
-            {/* Expandable Verse Groups scheme drawers */}
-            <div className="space-y-4 pt-4 border-t border-white/10">
-              <div className="flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-accent" />
-                <h4 className="font-serif italic font-bold text-sm text-white">
-                  Spelled Rhyme Schemes (Verse Groups)
-                </h4>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
-                {battle.verseGroups.map(vGroup => (
-                  <details
-                    key={vGroup.id}
-                    className="bg-[#0f0f11] border border-white/10 rounded-none p-3.5 space-y-2 hover:border-white/20 select-none group"
-                  >
-                    <summary className="font-serif italic font-bold text-gray-200 cursor-pointer flex justify-between items-center select-none">
-                      <span>{vGroup.name}</span>
-                      <span className="font-mono text-[9px] bg-accent/10 border border-accent/20 text-accent px-1.5 py-0.5 rounded-none font-black uppercase">Expand</span>
-                    </summary>
-                    <div className="mt-2 space-y-2 text-[11px] leading-relaxed text-gray-400 select-all border-t border-white/5 pt-2">
-                       <p className="font-sans leading-relaxed text-[#bbb]">{vGroup.description}</p>
-                      
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        {vGroup.schemesUsed.map((sch, sIdx) => (
-                          <span key={sIdx} className="bg-white/5 border border-white/5 text-gray-300 text-[9px] font-mono uppercase px-2 py-0.5 rounded-none p-0.5">
-                            {sch}
-                          </span>
-                        ))}
-                      </div>
-
-                      <button
-                        onClick={() => {
-                          const startSeg = activeRound.segments.find(s => s.id === vGroup.startSegmentId);
-                          if (startSeg) handleLineClick(startSeg.timestamp);
-                        }}
-                        className="w-full text-center py-1 mt-2 bg-accent hover:bg-accent/95 text-black text-[9px] uppercase tracking-widest font-bold rounded-none transition-colors cursor-pointer"
-                      >
-                        Seek Directly
-                      </button>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
-
-          </div>
-
+          )}
         </div>
 
       </div>
-
-
-
-      {/* ANNOTATIONS WRITE DRAWER PANEL (Popup overlay inside applet sandbox) */}
-      {activeAnnotationSegmentId && (
-        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex justify-center items-center p-4 animate-fade-in">
-          <div className="bg-[#0A0A0A] border border-white/15 rounded-none w-full max-w-md overflow-hidden shadow-2xl divide-y divide-white/10 animate-in slide-in-from-bottom duration-200">
-            
-            <div className="p-4 flex justify-between items-center bg-[#0d0d0f]">
-              <span className="font-serif italic font-bold text-sm text-white">Create Bar Annotation</span>
-              <button
-                onClick={() => setActiveAnnotationSegmentId(null)}
-                className="p-1 text-gray-500 hover:text-white"
-              >
-                <X className="w-5 h-5 text-accent" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4">
-              <p className="font-sans text-[10px] uppercase text-gray-500 tracking-wider leading-relaxed">
-                Lending clinical insights into battle rap lyric definitions. Metaphors, wordplay, and scheme highlights are welcome.
-              </p>
-
-              <form onSubmit={handleAddAnnotation} className="space-y-4">
-                <div className="space-y-1">
-                  <label className="text-[9px] text-[#888] font-mono uppercase tracking-wider block">Your Nickname</label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={30}
-                    placeholder="E.g., PenScholar"
-                    value={newAnnotationAuthor}
-                    onChange={(e) => setNewAnnotationAuthor(e.target.value)}
-                    className="w-full bg-black/40 border border-white/10 rounded-none p-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-accent/40"
-                  />
-                </div>
-                
-                <div className="space-y-1">
-                  <label className="text-[9px] text-[#888] font-mono uppercase tracking-wider block">Explanatory analysis</label>
-                  <textarea
-                    required
-                    rows={4}
-                    maxLength={300}
-                    placeholder="Unpack metaphors, callback references, and wordplay..."
-                    value={newAnnotationText}
-                    onChange={(e) => setNewAnnotationText(e.target.value)}
-                    className="w-full bg-black/40 border border-white/10 rounded-none p-2.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-accent/40 resize-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-2.5 bg-accent hover:bg-accent/90 text-black font-black text-xs uppercase tracking-widest rounded-none shadow-xl cursor-pointer transition-colors"
-                >
-                  Post Annotation Logs
-                </button>
-              </form>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* SUBMIT CORRECTIONS MODAL POPUP */}
-      {activeCorrectionSegment && (
-        <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex justify-center items-center p-4 animate-fade-in">
-          <div className="bg-[#0A0A0A] border border-white/15 rounded-none w-full max-w-lg overflow-hidden shadow-2xl divide-y divide-white/10 animate-in slide-in-from-bottom duration-200">
-            
-            <div className="p-4 flex justify-between items-center bg-[#0d0d0f]">
-              <span className="font-serif italic font-bold text-sm text-white">Community Moderator: Submit Lyric Correction</span>
-              <button
-                onClick={() => setActiveCorrectionSegment(null)}
-                className="p-1 text-gray-500 hover:text-white hover:text-accent"
-              >
-                <X className="w-5 h-5 text-accent" />
-              </button>
-            </div>
-
-            <div className="p-5 space-y-4">
-              <div className="p-3.5 bg-accent/5 border border-accent/15 rounded-none space-y-1 text-xs">
-                <span className="font-bold text-accent uppercase tracking-wider text-[10px] block">Database Integrity instructions:</span>
-                <p className="text-gray-400 font-sans text-[11px] leading-relaxed">
-                  Spot a spelling, alignment, or syllable highlight error? Edit the lyric below, explain the error, and submit. Approved corrections improve our public database instantly!
-                </p>
-              </div>
-
-              <form onSubmit={handleSubmitCorrection} className="space-y-4 font-sans text-xs">
-                
-                <div className="space-y-1">
-                  <span className="text-[9px] text-[#888] uppercase font-mono tracking-wider block">Original Line</span>
-                  <div className="p-3 bg-white/5 border border-white/5 text-gray-400 italic rounded-none font-serif">
-                    "{activeCorrectionSegment.text}"
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[9px] text-[#888] uppercase font-mono tracking-wider block">Proposed Correction</label>
-                  <textarea
-                    required
-                    rows={2}
-                    maxLength={150}
-                    value={correctionText}
-                    onChange={(e) => setCorrectionText(e.target.value)}
-                    className="w-full bg-black/40 border border-white/10 rounded-none p-2.5 text-white placeholder-gray-650 focus:outline-none focus:border-accent/40"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[9px] text-[#888] uppercase font-mono tracking-wider block">Reason for Correction</label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={100}
-                    placeholder="E.g., fixed spelling of Compton; updated capitalization"
-                    value={correctionReason}
-                    onChange={(e) => setCorrectionReason(e.target.value)}
-                    className="w-full bg-black/40 border border-white/10 rounded-none p-2.5 text-white placeholder-gray-650 focus:outline-none focus:border-accent/40"
-                  />
-                </div>
-
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setActiveCorrectionSegment(null)}
-                    className="flex-1 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 font-bold uppercase text-[10px] tracking-wider rounded-none text-center cursor-pointer transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="flex-1 py-2.5 bg-accent hover:bg-accent/90 text-black font-black uppercase text-[10px] tracking-wider rounded-none shadow-xl cursor-pointer transition-colors"
-                  >
-                    Submit Correction
-                  </button>
-                </div>
-
-              </form>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* Successful Correction Notification Toast */}
-      {showCorrectionToast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0c0c0e] border border-accent text-white p-4 rounded-none shadow-2xl flex items-center gap-3 max-w-sm animate-in slide-in-from-right duration-250">
-          <div className="p-1.5 bg-accent/10 border border-accent/25 rounded-none shrink-0">
-            <Check className="w-4 h-4 text-accent" />
-          </div>
-          <div>
-            <p className="font-serif italic font-bold text-xs text-white">Correction Auto-Approved!</p>
-            <p className="font-sans text-[10px] text-gray-400 mt-1 uppercase tracking-wider leading-normal">The corrected lyric has been applied and synchronized instantly across the transcript player viewport.</p>
-          </div>
-        </div>
-      )}
 
       {/* Share/Callback General Toast Overlay */}
       {toastMessage && (

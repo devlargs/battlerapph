@@ -20,6 +20,8 @@ import { Route as AppEmceesEmceeIdRouteImport } from './routes/_app/emcees/$emce
 import { Route as AppBlogBlogIdRouteImport } from './routes/_app/blog/$blogId'
 import { Route as AppBattlesBattleIdRouteImport } from './routes/_app/battles/$battleId'
 import { Route as AppAccountSettingsRouteImport } from './routes/_app/account/settings'
+import { Route as AppBattlesBattleIdIndexRouteImport } from './routes/_app/battles/$battleId/index'
+import { Route as AppBattlesBattleIdWatchRouteImport } from './routes/_app/battles/$battleId/watch'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -75,11 +77,21 @@ const AppAccountSettingsRoute = AppAccountSettingsRouteImport.update({
   path: '/account/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBattlesBattleIdIndexRoute = AppBattlesBattleIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppBattlesBattleIdRoute,
+} as any)
+const AppBattlesBattleIdWatchRoute = AppBattlesBattleIdWatchRouteImport.update({
+  id: '/watch',
+  path: '/watch',
+  getParentRoute: () => AppBattlesBattleIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/account/settings': typeof AppAccountSettingsRoute
-  '/battles/$battleId': typeof AppBattlesBattleIdRoute
+  '/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/blog/$blogId': typeof AppBlogBlogIdRoute
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
@@ -87,11 +99,12 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof AppBlogIndexRoute
   '/emcees/': typeof AppEmceesIndexRoute
   '/events/': typeof AppEventsIndexRoute
+  '/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
+  '/battles/$battleId/': typeof AppBattlesBattleIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/account/settings': typeof AppAccountSettingsRoute
-  '/battles/$battleId': typeof AppBattlesBattleIdRoute
   '/blog/$blogId': typeof AppBlogBlogIdRoute
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
@@ -99,13 +112,15 @@ export interface FileRoutesByTo {
   '/blog': typeof AppBlogIndexRoute
   '/emcees': typeof AppEmceesIndexRoute
   '/events': typeof AppEventsIndexRoute
+  '/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
+  '/battles/$battleId': typeof AppBattlesBattleIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_app/account/settings': typeof AppAccountSettingsRoute
-  '/_app/battles/$battleId': typeof AppBattlesBattleIdRoute
+  '/_app/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/_app/blog/$blogId': typeof AppBlogBlogIdRoute
   '/_app/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/_app/events/$eventId': typeof AppEventsEventIdRoute
@@ -113,6 +128,8 @@ export interface FileRoutesById {
   '/_app/blog/': typeof AppBlogIndexRoute
   '/_app/emcees/': typeof AppEmceesIndexRoute
   '/_app/events/': typeof AppEventsIndexRoute
+  '/_app/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
+  '/_app/battles/$battleId/': typeof AppBattlesBattleIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,11 +144,12 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/emcees/'
     | '/events/'
+    | '/battles/$battleId/watch'
+    | '/battles/$battleId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/account/settings'
-    | '/battles/$battleId'
     | '/blog/$blogId'
     | '/emcees/$emceeId'
     | '/events/$eventId'
@@ -139,6 +157,8 @@ export interface FileRouteTypes {
     | '/blog'
     | '/emcees'
     | '/events'
+    | '/battles/$battleId/watch'
+    | '/battles/$battleId'
   id:
     | '__root__'
     | '/_app'
@@ -152,6 +172,8 @@ export interface FileRouteTypes {
     | '/_app/blog/'
     | '/_app/emcees/'
     | '/_app/events/'
+    | '/_app/battles/$battleId/watch'
+    | '/_app/battles/$battleId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -237,13 +259,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/battles/$battleId/': {
+      id: '/_app/battles/$battleId/'
+      path: '/'
+      fullPath: '/battles/$battleId/'
+      preLoaderRoute: typeof AppBattlesBattleIdIndexRouteImport
+      parentRoute: typeof AppBattlesBattleIdRoute
+    }
+    '/_app/battles/$battleId/watch': {
+      id: '/_app/battles/$battleId/watch'
+      path: '/watch'
+      fullPath: '/battles/$battleId/watch'
+      preLoaderRoute: typeof AppBattlesBattleIdWatchRouteImport
+      parentRoute: typeof AppBattlesBattleIdRoute
+    }
   }
 }
+
+interface AppBattlesBattleIdRouteChildren {
+  AppBattlesBattleIdWatchRoute: typeof AppBattlesBattleIdWatchRoute
+  AppBattlesBattleIdIndexRoute: typeof AppBattlesBattleIdIndexRoute
+}
+
+const AppBattlesBattleIdRouteChildren: AppBattlesBattleIdRouteChildren = {
+  AppBattlesBattleIdWatchRoute: AppBattlesBattleIdWatchRoute,
+  AppBattlesBattleIdIndexRoute: AppBattlesBattleIdIndexRoute,
+}
+
+const AppBattlesBattleIdRouteWithChildren =
+  AppBattlesBattleIdRoute._addFileChildren(AppBattlesBattleIdRouteChildren)
 
 interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppAccountSettingsRoute: typeof AppAccountSettingsRoute
-  AppBattlesBattleIdRoute: typeof AppBattlesBattleIdRoute
+  AppBattlesBattleIdRoute: typeof AppBattlesBattleIdRouteWithChildren
   AppBlogBlogIdRoute: typeof AppBlogBlogIdRoute
   AppEmceesEmceeIdRoute: typeof AppEmceesEmceeIdRoute
   AppEventsEventIdRoute: typeof AppEventsEventIdRoute
@@ -256,7 +305,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppAccountSettingsRoute: AppAccountSettingsRoute,
-  AppBattlesBattleIdRoute: AppBattlesBattleIdRoute,
+  AppBattlesBattleIdRoute: AppBattlesBattleIdRouteWithChildren,
   AppBlogBlogIdRoute: AppBlogBlogIdRoute,
   AppEmceesEmceeIdRoute: AppEmceesEmceeIdRoute,
   AppEventsEventIdRoute: AppEventsEventIdRoute,

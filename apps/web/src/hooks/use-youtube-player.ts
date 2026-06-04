@@ -1,0 +1,208 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+declare global {
+  interface Window {
+    YT?: {
+      Player: new (
+        elementId: string,
+        options: {
+          videoId: string
+          playerVars?: Record<string, string | number>
+          events?: {
+            onReady?: (event: { target: YtPlayer }) => void
+            onStateChange?: (event: { data: number; target: YtPlayer }) => void
+          }
+        },
+      ) => YtPlayer
+      PlayerState: {
+        PLAYING: number
+        PAUSED: number
+        ENDED: number
+      }
+    }
+    onYouTubeIframeAPIReady?: () => void
+  }
+}
+
+type YtPlayer = {
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void
+  playVideo: () => void
+  pauseVideo: () => void
+  getCurrentTime: () => number
+  getDuration: () => number
+  getPlayerState: () => number
+  destroy: () => void
+}
+
+let apiLoadPromise: Promise<void> | null = null
+
+function loadYoutubeIframeApi(): Promise<void> {
+  if (typeof window === 'undefined') {
+    return Promise.resolve()
+  }
+
+  if (window.YT?.Player) {
+    return Promise.resolve()
+  }
+
+  if (apiLoadPromise) return apiLoadPromise
+
+  apiLoadPromise = new Promise((resolve) => {
+    const previous = window.onYouTubeIframeAPIReady
+    window.onYouTubeIframeAPIReady = () => {
+      previous?.()
+      resolve()
+    }
+
+    const existing = document.querySelector('script[src*="youtube.com/iframe_api"]')
+    if (existing) return
+
+    const script = document.createElement('script')
+    script.src = 'https://www.youtube.com/iframe_api'
+    script.async = true
+    document.head.appendChild(script)
+  })
+
+  return apiLoadPromise
+}
+
+export function useYoutubePlayer(videoId: string, initialTime?: number) {
+  const containerIdRef = useRef(`yt-player-${Math.random().toString(36).slice(2)}`)
+  const playerRef = useRef<YtPlayer | null>(null)
+  const subscribersRef = useRef(new Set<(time: number) => void>())
+  const [currentTime, setCurrentTime] = useState(initialTime ?? 0)
+  const [duration, setDuration] = useState(0)
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [isReady, setIsReady] = useState(false)
+
+  const notifySubscribers = useCallback((time: number) => {
+    for (const callback of subscribersRef.current) {
+      callback(time)
+    }
+  }, [])
+
+  const subscribeToTimeUpdates = useCallback((callback: (time: number) => void) => {
+    subscribersRef.current.add(callback)
+    return () => {
+      subscribersRef.current.delete(callback)
+    }
+  }, [])
+
+  const seekTo = useCallback((seconds: number) => {
+    const player = playerRef.current
+    if (!player) {
+      setCurrentTime(seconds)
+      notifySubscribers(seconds)
+      return
+    }
+    player.seekTo(seconds, true)
+    player.playVideo()
+    setCurrentTime(seconds)
+    notifySubscribers(seconds)
+  }, [notifySubscribers])
+
+  const togglePlay = useCallback(() => {
+    const player = playerRef.current
+    if (!player) return
+
+    const state = player.getPlayerState()
+    const playing = window.YT?.PlayerState.PLAYING
+    if (state === playing) {
+      player.pauseVideo()
+      setIsPlaying(false)
+    } else {
+      player.playVideo()
+      setIsPlaying(true)
+    }
+  }, [])
+
+  const pause = useCallback(() => {
+    playerRef.current?.pauseVideo()
+    setIsPlaying(false)
+  }, [])
+
+  useEffect(() => {
+    if (!videoId?.trim()) {
+      setIsReady(false)
+      return
+    }
+
+    let destroyed = false
+    let pollTimer: ReturnType<typeof setInterval> | undefined
+
+    void loadYoutubeIframeApi().then(() => {
+      if (destroyed || !window.YT?.Player) return
+
+      playerRef.current?.destroy()
+
+      const player = new window.YT.Player(containerIdRef.current, {
+        videoId,
+        width: '100%',
+        height: '100%',
+        playerVars: {
+          autoplay: 0,
+          controls: 1,
+          rel: 0,
+          modestbranding: 1,
+          iv_load_policy: 3,
+          start: initialTime && initialTime > 0 ? Math.floor(initialTime) : undefined,
+        },
+        events: {
+          onReady: (event) => {
+            if (destroyed) return
+            playerRef.current = event.target
+            setIsReady(true)
+            const dur = event.target.getDuration()
+            if (dur > 0) setDuration(dur)
+            if (initialTime && initialTime > 0) {
+              event.target.seekTo(initialTime, true)
+              setCurrentTime(initialTime)
+              notifySubscribers(initialTime)
+            }
+          },
+          onStateChange: (event) => {
+            if (destroyed) return
+            const playing = event.data === window.YT?.PlayerState.PLAYING
+            setIsPlaying(playing)
+            if (event.data === window.YT?.PlayerState.ENDED) {
+              setIsPlaying(false)
+            }
+          },
+        },
+      })
+
+      playerRef.current = player as unknown as YtPlayer
+
+      pollTimer = setInterval(() => {
+        const p = playerRef.current
+        if (!p?.getCurrentTime) return
+        const time = p.getCurrentTime()
+        setCurrentTime(time)
+        notifySubscribers(time)
+        const dur = p.getDuration()
+        if (dur > 0) setDuration(dur)
+      }, 250)
+    })
+
+    return () => {
+      destroyed = true
+      if (pollTimer) clearInterval(pollTimer)
+      playerRef.current?.destroy()
+      playerRef.current = null
+      setIsReady(false)
+    }
+  }, [videoId, initialTime, notifySubscribers])
+
+  return {
+    containerId: containerIdRef.current,
+    currentTime,
+    duration,
+    isPlaying,
+    isReady,
+    seekTo,
+    togglePlay,
+    pause,
+    setCurrentTime: seekTo,
+    subscribeToTimeUpdates,
+  }
+}

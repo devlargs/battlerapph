@@ -1,47 +1,49 @@
 import { useEffect, useState } from 'react'
-import { Outlet } from '@tanstack/react-router'
+import { Outlet, useRouterState } from '@tanstack/react-router'
 import { Award, Coffee, Info, Mail, ShieldAlert, X } from 'lucide-react'
+import AuthOverlay from '#/components/auth/AuthOverlay'
 import Navigation from '#/components/Navigation'
+import { useAppAuth } from '#/hooks/useAppAuth'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
 
-type ModalId = 'about' | 'contact' | 'terms' | 'privacy' | 'login' | null
+type ModalId = 'about' | 'contact' | 'terms' | 'privacy' | null
 
 export default function AppShell() {
   const onNavigate = useAppNavigate()
   const currentPath = useNormalizedPath()
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const isWatchMode = /\/battles\/[^/]+\/watch\/?$/.test(pathname)
+  const { navUser, handleLogout } = useAppAuth()
   const [activeModal, setActiveModal] = useState<ModalId>(null)
-  const [user, setUser] = useState<{ name: string; email: string } | null>(() => {
-    if (typeof window === 'undefined') return null
-    const saved = localStorage.getItem('user')
-    return saved ? JSON.parse(saved) : null
-  })
-  const [loginHandle, setLoginHandle] = useState('')
-  const [loginEmail, setLoginEmail] = useState('')
-
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!loginHandle.trim()) return
-    const newUser = {
-      name: loginHandle.trim().toUpperCase(),
-      email:
-        loginEmail.trim() ||
-        `${loginHandle.trim().toLowerCase()}@battlerapph.com`,
-    }
-    setUser(newUser)
-    localStorage.setItem('user', JSON.stringify(newUser))
-    setActiveModal(null)
-    setLoginHandle('')
-    setLoginEmail('')
-  }
-
-  const handleLogout = () => {
-    setUser(null)
-    localStorage.removeItem('user')
-  }
+  const [authOpen, setAuthOpen] = useState(false)
 
   useEffect(() => {
+    if (isWatchMode) return
     window.scrollTo(0, 0)
-  }, [currentPath])
+  }, [currentPath, isWatchMode])
+
+  useEffect(() => {
+    if (!isWatchMode) return
+
+    const html = document.documentElement
+    const body = document.body
+    html.classList.add('battlerap-watch-mode')
+    body.classList.add('battlerap-watch-mode')
+
+    return () => {
+      html.classList.remove('battlerap-watch-mode')
+      body.classList.remove('battlerap-watch-mode')
+    }
+  }, [isWatchMode])
+
+  if (isWatchMode) {
+    return (
+      <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden bg-black">
+        <Outlet />
+        <AuthOverlay isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col justify-between">
@@ -49,8 +51,8 @@ export default function AppShell() {
         <Navigation
           currentPath={currentPath}
           onNavigate={onNavigate}
-          user={user}
-          onLoginClick={() => setActiveModal('login')}
+          user={navUser}
+          onLoginClick={() => setAuthOpen(true)}
           onLogout={handleLogout}
         />
         <main className="min-h-[calc(100vh-140px)]">
@@ -58,6 +60,7 @@ export default function AppShell() {
         </main>
       </div>
 
+      {!isWatchMode ? (
       <footer className="bg-black border-t border-white/10 py-10 text-gray-400 font-sans mt-auto">
         <div className="max-w-7xl mx-auto px-4 md:px-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
@@ -157,6 +160,9 @@ export default function AppShell() {
           </div>
         </div>
       </footer>
+      ) : null}
+
+      <AuthOverlay isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
       {activeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-sm animate-in fade-in duration-200">
@@ -248,50 +254,6 @@ export default function AppShell() {
                   </p>
                 </div>
               </div>
-            )}
-
-            {activeModal === 'login' && (
-              <form onSubmit={handleLoginSubmit} className="space-y-4">
-                <div className="flex items-center gap-2 pb-2 border-b border-white/10 text-accent">
-                  <Award className="w-5 h-5" />
-                  <h3 className="font-serif italic font-bold text-xl text-white">
-                    Judge Archives Log In
-                  </h3>
-                </div>
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
-                      Freestyle Handle (Rap Nickname)
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. LOONIE_FAN_01"
-                      value={loginHandle}
-                      onChange={(e) => setLoginHandle(e.target.value)}
-                      className="w-full p-2.5 text-xs uppercase bg-black/40 border border-[#cccccc]/20 text-white placeholder-white/30 focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
-                      Email Address (Optional)
-                    </label>
-                    <input
-                      type="email"
-                      placeholder="e.g. user@domain.com"
-                      value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      className="w-full p-2.5 text-xs bg-black/40 border border-[#cccccc]/20 text-white placeholder-white/30 focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                </div>
-                <button
-                  type="submit"
-                  className="w-full py-2.5 bg-accent text-black hover:bg-accent/80 font-sans font-black uppercase text-xs tracking-wider transition-all cursor-pointer"
-                >
-                  Verify Credentials & Connect
-                </button>
-              </form>
             )}
 
             <button
