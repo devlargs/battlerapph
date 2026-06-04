@@ -38,6 +38,7 @@ export const MOCK_EMCEE = {
   wins: 15,
   losses: 5,
   winRate: 75.0,
+  isComplete: false,
 };
 
 export const MOCK_EMCEE_MODEL = jest.fn().mockImplementation(() => ({

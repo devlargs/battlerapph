@@ -127,6 +127,9 @@ export class Emcee extends BaseSchema {
 
   @Field(() => Number)
   winRate: number;
+
+  @Prop({ type: Boolean, default: false })
+  isComplete: boolean;
 }
 
 export type EmceeDocument = Emcee & Document;

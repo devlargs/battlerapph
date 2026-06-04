@@ -357,10 +357,60 @@ describe('EmceeService', () => {
 
       const result = await service.list(filters);
 
-      expect(paginateWithFilters).toHaveBeenCalledWith(
-        MOCK_EMCEE_MODEL,
-        filters,
-      );
+      expect(paginateWithFilters).toHaveBeenCalledWith(MOCK_EMCEE_MODEL, {
+        ...filters,
+        customQuery: {},
+      });
+      expect(result).toEqual(mockConnection);
+    });
+
+    it('should filter emcees by isComplete true when provided', async () => {
+      const filters = { page: 1, limit: 10, isComplete: true };
+      const mockConnection = {
+        edges: [{ node: MOCK_EMCEE }],
+        pageInfo: {
+          hasNextPage: false,
+          hasPreviousPage: false,
+          currentPage: 1,
+          totalCount: 1,
+          totalPages: 1,
+        },
+      };
+
+      (paginateWithFilters as jest.Mock).mockResolvedValue(mockConnection);
+
+      const result = await service.list(filters);
+
+      expect(paginateWithFilters).toHaveBeenCalledWith(MOCK_EMCEE_MODEL, {
+        ...filters,
+        customQuery: { isComplete: true },
+      });
+      expect(result).toEqual(mockConnection);
+    });
+
+    it('should filter incomplete emcees including missing isComplete field', async () => {
+      const filters = { page: 1, limit: 10, isComplete: false };
+      const mockConnection = {
+        edges: [{ node: MOCK_EMCEE }],
+        pageInfo: {
+          hasNextPage: false,
+          hasPreviousPage: false,
+          currentPage: 1,
+          totalCount: 1,
+          totalPages: 1,
+        },
+      };
+
+      (paginateWithFilters as jest.Mock).mockResolvedValue(mockConnection);
+
+      const result = await service.list(filters);
+
+      expect(paginateWithFilters).toHaveBeenCalledWith(MOCK_EMCEE_MODEL, {
+        ...filters,
+        customQuery: {
+          $or: [{ isComplete: false }, { isComplete: { $exists: false } }],
+        },
+      });
       expect(result).toEqual(mockConnection);
     });
   });

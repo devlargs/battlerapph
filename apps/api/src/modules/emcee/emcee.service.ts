@@ -168,7 +168,17 @@ export class EmceeService {
   }
 
   async list(filters: EmceeFilterInput): Promise<EmceeConnection> {
-    return paginateWithFilters(this.emceeModel, filters);
+    const customQuery =
+      filters?.isComplete === true
+        ? { isComplete: true }
+        : filters?.isComplete === false
+          ? { $or: [{ isComplete: false }, { isComplete: { $exists: false } }] }
+          : {};
+
+    return paginateWithFilters(this.emceeModel, {
+      ...filters,
+      customQuery,
+    });
   }
 
   async update(input: UpdateEmceeInput, _id: MongooseSchema.Types.ObjectId) {

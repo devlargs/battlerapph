@@ -162,6 +162,7 @@ input CreateEmceeInput {
   imageBlurHash: String
   imageSource: String
   instagram: String
+  isComplete: Boolean = false
   lastName: String
   longDescription: String
   otherAliases: [String!]! = []
@@ -316,6 +317,7 @@ type Emcee {
   imageBlurHash: String
   imageSource: String
   instagram: String
+  isComplete: Boolean!
   lastName: String
   longDescription: String
   losses: Int!
@@ -350,6 +352,7 @@ type EmceeEdge {
 
 input EmceeFilterInput {
   alias: StringFilterInput
+  isComplete: Boolean
   limit: Int
   page: Int
   sortBy: String
@@ -999,6 +1002,7 @@ input UpdateEmceeInput {
   imageBlurHash: String
   imageSource: String
   instagram: String
+  isComplete: Boolean
   lastName: String
   longDescription: String
   otherAliases: [String!]

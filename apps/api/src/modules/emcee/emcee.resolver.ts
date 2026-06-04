@@ -167,6 +167,11 @@ export class EmceeResolver {
     return stats.overall.winRate;
   }
 
+  @ResolveField(() => Boolean)
+  isComplete(@Parent() emcee: EmceeDocument) {
+    return emcee.isComplete ?? false;
+  }
+
   @ResolveField(() => String, { nullable: true })
   image(@Parent() emcee: EmceeDocument) {
     return createImageResolver(this.configService).call(this, emcee);

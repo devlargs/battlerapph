@@ -80,6 +80,9 @@ export class CreateEmceeInput {
 
   @Field(() => String, { nullable: true })
   imageSource?: string;
+
+  @Field(() => Boolean, { nullable: true, defaultValue: false })
+  isComplete?: boolean;
 }
 
 @InputType()
@@ -150,6 +153,9 @@ export class UpdateEmceeInput {
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
 }
 
 @InputType()
@@ -168,4 +174,7 @@ export class EmceeFilterInput {
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
 }
