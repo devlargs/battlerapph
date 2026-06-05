@@ -37,8 +37,12 @@ import {
   checkConsecutiveSelection,
 } from '@/pages/Verses/lib/blocks-sync-selection';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import { getNextVerseLineId, parsePastedLineBlocks } from '@/pages/Verses/lib/verse-lines';
 import {
+  parsePastedLineBlocks,
+  renumberVerseLinesWithIdMap,
+} from '@/pages/Verses/lib/verse-lines';
+import {
+  remapRhymeTagLineIds,
   removeRhymeTagsForLineIds,
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
@@ -50,6 +54,7 @@ import {
   getLineIdsForVerseGroup,
   getVerseGroupLineRange,
   isLineInVerseGroup,
+  remapVerseGroupLineIds,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
 type BlocksSyncEditorWorkspaceProps = {
@@ -250,6 +255,73 @@ export function BlocksSyncEditorWorkspace({
     [activeGroupId, clearSelection, hoveredGroupId, onVerseGroupsChange, verseGroups],
   );
 
+  const applyOrderedLinesChange = useCallback(
+    (
+      nextLines: EditableVerseLine[],
+      options?: {
+        focusIndex?: number;
+        focusLineId?: number;
+        removedLineIds?: Set<number>;
+      },
+    ) => {
+      const tagsAfterRemoval = options?.removedLineIds
+        ? removeRhymeTagsForLineIds(rhymeTags, options.removedLineIds)
+        : rhymeTags;
+      const { lines: renumbered, idMap } = renumberVerseLinesWithIdMap(nextLines);
+
+      onLinesChange(renumbered);
+      onVerseGroupsChange(remapVerseGroupLineIds(verseGroups, idMap));
+      onRhymeTagsChange(remapRhymeTagLineIds(tagsAfterRemoval, idMap));
+
+      updateSelectedLineIds((prev) => {
+        const next = new Set<number>();
+        for (const oldId of prev) {
+          if (options?.removedLineIds?.has(oldId)) {
+            continue;
+          }
+          const mapped = idMap.get(oldId);
+          if (mapped !== undefined) {
+            next.add(mapped);
+          }
+        }
+        return next;
+      });
+
+      if (selectionAnchorRef.current !== null) {
+        selectionAnchorRef.current =
+          idMap.get(selectionAnchorRef.current) ?? selectionAnchorRef.current;
+      }
+
+      if (options?.focusIndex !== undefined) {
+        setPendingFocusLineId(options.focusIndex);
+      } else if (options?.focusLineId !== undefined) {
+        const mappedFocus = idMap.get(options.focusLineId);
+        if (mappedFocus !== undefined) {
+          setPendingFocusLineId(mappedFocus);
+        }
+      }
+
+      if (options?.removedLineIds?.has(rhymeModalLineId ?? -1)) {
+        setRhymeModalLineId(null);
+        setRhymeModalDisplayIndex(null);
+      } else if (rhymeModalLineId !== null) {
+        const mappedRhymeLine = idMap.get(rhymeModalLineId);
+        if (mappedRhymeLine !== undefined) {
+          setRhymeModalLineId(mappedRhymeLine);
+        }
+      }
+    },
+    [
+      onLinesChange,
+      onRhymeTagsChange,
+      onVerseGroupsChange,
+      rhymeModalLineId,
+      rhymeTags,
+      updateSelectedLineIds,
+      verseGroups,
+    ],
+  );
+
   const handleLineChange = useCallback(
     (lineId: number, patch: Partial<EditableVerseLine>) => {
       onLinesChange(
@@ -279,20 +351,18 @@ export function BlocksSyncEditorWorkspace({
 
   const handleDeleteLine = useCallback(
     (lineId: number) => {
-      onLinesChange(lines.filter((line) => line.id !== lineId));
-      onRhymeTagsChange(removeRhymeTagsForLineIds(rhymeTags, new Set([lineId])));
-      updateSelectedLineIds((prev) => {
-        const next = new Set(prev);
-        next.delete(lineId);
-        return next;
-      });
+      const lineIndex = lines.findIndex((line) => line.id === lineId);
+      const prevLine = lineIndex > 0 ? lines[lineIndex - 1] : null;
 
-      if (rhymeModalLineId === lineId) {
-        setRhymeModalLineId(null);
-        setRhymeModalDisplayIndex(null);
-      }
+      applyOrderedLinesChange(
+        lines.filter((line) => line.id !== lineId),
+        {
+          removedLineIds: new Set([lineId]),
+          focusLineId: prevLine?.id,
+        },
+      );
     },
-    [lines, onLinesChange, onRhymeTagsChange, rhymeModalLineId, rhymeTags, updateSelectedLineIds],
+    [applyOrderedLinesChange, lines],
   );
 
   const handleDeleteSelected = useCallback(() => {
@@ -300,23 +370,12 @@ export function BlocksSyncEditorWorkspace({
       return;
     }
 
-    onLinesChange(lines.filter((line) => !selectedLineIds.has(line.id)));
-    onRhymeTagsChange(removeRhymeTagsForLineIds(rhymeTags, selectedLineIds));
+    applyOrderedLinesChange(
+      lines.filter((line) => !selectedLineIds.has(line.id)),
+      { removedLineIds: selectedLineIds },
+    );
     clearSelection();
-
-    if (rhymeModalLineId !== null && selectedLineIds.has(rhymeModalLineId)) {
-      setRhymeModalLineId(null);
-      setRhymeModalDisplayIndex(null);
-    }
-  }, [
-    clearSelection,
-    lines,
-    onLinesChange,
-    onRhymeTagsChange,
-    rhymeModalLineId,
-    rhymeTags,
-    selectedLineIds,
-  ]);
+  }, [applyOrderedLinesChange, clearSelection, lines, selectedLineIds]);
 
   const handleOpenRhymes = useCallback((lineId: number, displayIndex: number) => {
     setRhymeModalLineId(lineId);
@@ -372,31 +431,23 @@ export function BlocksSyncEditorWorkspace({
       const after = current.text.slice(textarea.selectionEnd);
       const [firstLine, ...restLines] = pastedLines;
 
-      let nextId = getNextVerseLineId(lines);
-      const insertedLines: EditableVerseLine[] = restLines.map((text) => {
-        const line: EditableVerseLine = {
-          id: nextId,
-          timestamp: current.timestamp,
-          roundNumber: current.roundNumber,
-          speaker: current.speaker,
-          text,
-        };
-        nextId += 1;
-        return line;
-      });
+      const insertedLines: EditableVerseLine[] = restLines.map((text) => ({
+        id: -1,
+        timestamp: current.timestamp,
+        roundNumber: current.roundNumber,
+        speaker: current.speaker,
+        text,
+      }));
 
       const next = [...lines];
       next[lineIndex] = { ...current, text: before + firstLine + after };
       next.splice(lineIndex + 1, 0, ...insertedLines);
-      onLinesChange(next);
 
-      const focusLineId =
-        insertedLines.length > 0
-          ? insertedLines[insertedLines.length - 1]!.id
-          : lineId;
-      setPendingFocusLineId(focusLineId);
+      applyOrderedLinesChange(next, {
+        focusIndex: lineIndex + insertedLines.length,
+      });
     },
-    [lines, onLinesChange],
+    [applyOrderedLinesChange, lines],
   );
 
   const handleTextKeyDown = useCallback(
@@ -405,7 +456,7 @@ export function BlocksSyncEditorWorkspace({
         event.preventDefault();
         const current = lines[lineIndex];
         const newLine: EditableVerseLine = {
-          id: getNextVerseLineId(lines),
+          id: -1,
           timestamp: current?.timestamp ?? 0,
           roundNumber: current?.roundNumber ?? 1,
           speaker: current?.speaker ?? speakerOptions[0]?.value ?? '',
@@ -414,8 +465,7 @@ export function BlocksSyncEditorWorkspace({
 
         const next = [...lines];
         next.splice(lineIndex + 1, 0, newLine);
-        onLinesChange(next);
-        setPendingFocusLineId(newLine.id);
+        applyOrderedLinesChange(next, { focusIndex: lineIndex + 1 });
         return;
       }
 
@@ -426,17 +476,10 @@ export function BlocksSyncEditorWorkspace({
         }
 
         const prevLine = lines[lineIndex - 1];
-        onLinesChange(lines.filter((line) => line.id !== lineId));
-        onRhymeTagsChange(removeRhymeTagsForLineIds(rhymeTags, new Set([lineId])));
-        updateSelectedLineIds((prev) => {
-          const next = new Set(prev);
-          next.delete(lineId);
-          return next;
+        applyOrderedLinesChange(lines.filter((line) => line.id !== lineId), {
+          removedLineIds: new Set([lineId]),
+          focusLineId: prevLine?.id,
         });
-
-        if (prevLine) {
-          setPendingFocusLineId(prevLine.id);
-        }
         return;
       }
 
@@ -457,7 +500,7 @@ export function BlocksSyncEditorWorkspace({
         }
       }
     },
-    [lines, onLinesChange, onRhymeTagsChange, rhymeTags, speakerOptions, updateSelectedLineIds],
+    [applyOrderedLinesChange, lines, speakerOptions],
   );
 
   const persistEditorUi = useCallback(

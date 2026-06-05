@@ -25,17 +25,20 @@ import {
   toRoundOptions,
 } from '@/pages/Verses/lib/verse-rounds';
 import {
+  renumberVerseLinesWithIdMap,
   sortVerseLines,
   toVerseLineInput,
   type EditableVerseLine,
 } from '@/pages/Verses/lib/verse-lines';
 import {
   mapApiRhymeTags,
+  remapRhymeTagLineIds,
   toRhymeTagInput,
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
 import {
   mapApiVerseGroups,
+  remapVerseGroupLineIds,
   toVerseGroupInput,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
@@ -118,9 +121,16 @@ export function BattleVersesPage() {
       setExtraRounds(cached.extraRounds ?? []);
       setRemovedRounds(cached.removedRounds ?? []);
     } else {
-      const nextLines = mapApiLines(battle.verses);
-      const nextVerseGroups = mapApiVerseGroups(battle.verseGroups);
-      const nextRhymeTags = mapApiRhymeTags(battle.rhymeTags);
+      const sortedLines = sortVerseLines(mapApiLines(battle.verses));
+      const { lines: nextLines, idMap } = renumberVerseLinesWithIdMap(sortedLines);
+      const nextVerseGroups = remapVerseGroupLineIds(
+        mapApiVerseGroups(battle.verseGroups),
+        idMap,
+      );
+      const nextRhymeTags = remapRhymeTagLineIds(
+        mapApiRhymeTags(battle.rhymeTags),
+        idMap,
+      );
 
       setLines(nextLines);
       setVerseGroups(nextVerseGroups);

@@ -7,7 +7,21 @@ export type EditableVerseLine = {
 };
 
 export function sortVerseLines(lines: EditableVerseLine[]): EditableVerseLine[] {
-  return [...lines].sort((a, b) => a.id - b.id || a.timestamp - b.timestamp);
+  return [...lines].sort((a, b) => a.id - b.id);
+}
+
+/** Renumbers line ids to match display order (0..n-1) and returns an old→new id map. */
+export function renumberVerseLinesWithIdMap(lines: EditableVerseLine[]): {
+  lines: EditableVerseLine[];
+  idMap: Map<number, number>;
+} {
+  const idMap = new Map<number, number>();
+  const renumbered = lines.map((line, index) => {
+    idMap.set(line.id, index);
+    return { ...line, id: index };
+  });
+
+  return { lines: renumbered, idMap };
 }
 
 export function parsePastedLineBlocks(text: string): string[] {

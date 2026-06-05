@@ -109,6 +109,17 @@ export function getLineIdsForVerseGroup(
     .map((line) => line.id);
 }
 
+export function remapVerseGroupLineIds(
+  groups: EditableVerseGroup[],
+  idMap: Map<number, number>,
+): EditableVerseGroup[] {
+  return groups.map((group) => ({
+    ...group,
+    startLineId: idMap.get(group.startLineId) ?? group.startLineId,
+    endLineId: idMap.get(group.endLineId) ?? group.endLineId,
+  }));
+}
+
 export function isLineInVerseGroup(
   lineIndex: number,
   lines: EditableVerseLine[],

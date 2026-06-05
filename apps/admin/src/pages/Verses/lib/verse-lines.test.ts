@@ -5,6 +5,8 @@ import {
   getLineIdsInRange,
   getNextVerseLineId,
   parsePastedLineBlocks,
+  renumberVerseLinesWithIdMap,
+  sortVerseLines,
   toVerseLineInput,
 } from './verse-lines';
 
@@ -37,6 +39,26 @@ describe('verse-lines', () => {
       'three',
     ]);
     expect(parsePastedLineBlocks('single line')).toEqual(['single line']);
+  });
+
+  it('renumbers line ids to match display order after insert', () => {
+    const lines = [
+      { id: 0, timestamp: 10, roundNumber: 1, speaker: 'A', text: 'a' },
+      { id: 1, timestamp: 20, roundNumber: 1, speaker: 'B', text: 'b' },
+      { id: 3, timestamp: 40, roundNumber: 1, speaker: 'D', text: 'd' },
+      { id: 4, timestamp: 50, roundNumber: 1, speaker: 'E', text: 'e' },
+    ];
+    const inserted = [
+      ...lines.slice(0, 2),
+      { id: 99, timestamp: 30, roundNumber: 1, speaker: 'C', text: 'c' },
+      ...lines.slice(2),
+    ];
+
+    const { lines: renumbered, idMap } = renumberVerseLinesWithIdMap(inserted);
+
+    expect(renumbered.map((line) => line.id)).toEqual([0, 1, 2, 3, 4]);
+    expect(renumbered[2]?.text).toBe('c');
+    expect(idMap.get(99)).toBe(2);
   });
 
   it('computes next line id', () => {

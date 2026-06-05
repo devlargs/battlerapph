@@ -109,6 +109,16 @@ export function getRhymeColorHex(colorId: string): string {
   return RHYME_COLORS.find((color) => color.id === colorId)?.hex ?? '#94a3b8';
 }
 
+export function remapRhymeTagLineIds(
+  tags: EditableLineRhymeTag[],
+  idMap: Map<number, number>,
+): EditableLineRhymeTag[] {
+  return tags.map((tag) => ({
+    ...tag,
+    lineId: idMap.get(tag.lineId) ?? tag.lineId,
+  }));
+}
+
 export function removeRhymeTagsForLineIds(
   tags: EditableLineRhymeTag[],
   lineIds: Set<number>,
