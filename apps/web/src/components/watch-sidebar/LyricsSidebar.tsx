@@ -13,7 +13,6 @@ import { PlainLyricsContent } from "#/components/watch-sidebar/PlainLyricsConten
 import { SidebarSettings } from "#/components/watch-sidebar/SidebarSettings";
 import { VerseGroupCard } from "#/components/watch-sidebar/VerseGroupCard";
 import { Button } from "#/components/watch-sidebar/ui/button";
-import { ScrollArea } from "#/components/watch-sidebar/ui/scroll-area";
 import { useLyricsSize } from "#/hooks/watch/use-lyrics-size";
 import { useLyricsViewMode } from "#/hooks/watch/use-lyrics-view-mode";
 import { useRhymeHighlights } from "#/hooks/watch/use-rhyme-highlights";
@@ -371,8 +370,8 @@ export function WatchLyricsSidebar({
         onSeek={handleSeek}
       />
 
-      <ScrollArea
-        className="min-h-0 flex-1 overflow-hidden"
+      <div
+        className="battlerap-sidebar-scroll min-h-0 flex-1 overflow-y-auto"
         onScrollCapture={isPlainView ? undefined : handleScroll}
       >
         {isPlainView ? (
@@ -389,7 +388,7 @@ export function WatchLyricsSidebar({
             showRhymeHighlights={showRhymeHighlights}
           />
         ) : (
-          <div className="battlerap-lyrics-content flex flex-col gap-3 py-12">
+          <div className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-3 py-12">
             {filteredContentBlocks.length === 0 ? (
               <p
                 className={cn(
@@ -428,7 +427,7 @@ export function WatchLyricsSidebar({
             })}
           </div>
         )}
-      </ScrollArea>
+      </div>
 
       {correctingLine ? (
         <LineCorrectionPanel
