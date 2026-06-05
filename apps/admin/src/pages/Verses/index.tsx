@@ -1,7 +1,6 @@
 import { PageHeader } from '@/components/PageHeader';
 import { JudgingModal } from './components/JudgingModal';
 import { VerseLinesModal } from './components/VerseLinesModal';
-import { VerseModal } from './components/VerseModal';
 import { VersesTable } from './components/VersesTable';
 import { useVerse } from './store/useVerse';
 
@@ -33,7 +32,6 @@ export function Verses() {
 
   return (
     <>
-      <VerseModal />
       <VerseLinesModal />
       <JudgingModal />
       <PageHeader

@@ -10,6 +10,13 @@ export function sortVerseLines(lines: EditableVerseLine[]): EditableVerseLine[] 
   return [...lines].sort((a, b) => a.id - b.id || a.timestamp - b.timestamp);
 }
 
+export function parsePastedLineBlocks(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
 export function getNextVerseLineId(lines: EditableVerseLine[]): number {
   if (lines.length === 0) {
     return 0;

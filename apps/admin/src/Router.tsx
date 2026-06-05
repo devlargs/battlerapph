@@ -15,6 +15,7 @@ import { Reppin } from './pages/Reppin';
 import { SiteSettings } from './pages/SiteSettings';
 import { Techniques } from './pages/Techniques';
 import { Users } from './pages/Users';
+import { BattleVersesPage } from './pages/Verses/BattleVersesPage';
 import { Verses } from './pages/Verses';
 
 export const router = createBrowserRouter([
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
       { path: '/admin/contacts', element: <Contacts /> },
       { path: '/admin/founders', element: <Founders /> },
       { path: '/admin/verses', element: <Verses /> },
+      { path: '/admin/battles/:battleId/verses', element: <BattleVersesPage /> },
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },
       { path: '/admin/users', element: <Users /> },

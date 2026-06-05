@@ -1,0 +1,875 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent,
+} from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import {
+  ActionIcon,
+  Box,
+  Button,
+  Flex,
+  Group,
+  Paper,
+  Select,
+  Switch,
+  Tooltip,
+} from '@mantine/core';
+import { MdDelete, MdInfo, MdLayers } from 'react-icons/md';
+import {
+  BLOCKS_SYNC_LINE_ROW_GAP,
+  BLOCKS_SYNC_LINE_ROW_HEIGHT,
+  BlocksSyncLineRow,
+} from '@/pages/Verses/components/BlocksSyncLineRow';
+import { LineRhymeTagsModal } from '@/pages/Verses/components/LineRhymeTagsModal';
+import { RoundsManagerModal } from '@/pages/Verses/components/RoundsManagerModal';
+import { SpeakersManagerModal } from '@/pages/Verses/components/SpeakersManagerModal';
+import { VerseGroupModal } from '@/pages/Verses/components/VerseGroupModal';
+import { VerseGroupsSidebar } from '@/pages/Verses/components/VerseGroupsSidebar';
+import { useBlocksSyncDragSelect } from '@/pages/Verses/hooks/useBlocksSyncDragSelect';
+import {
+  applyCheckboxSelection,
+  checkConsecutiveSelection,
+} from '@/pages/Verses/lib/blocks-sync-selection';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import { getNextVerseLineId, parsePastedLineBlocks } from '@/pages/Verses/lib/verse-lines';
+import {
+  removeRhymeTagsForLineIds,
+  type EditableLineRhymeTag,
+} from '@/pages/Verses/lib/rhyme-tags';
+import {
+  patchBattleVersesEditorCache,
+  readBattleVersesEditorCache,
+} from '@/pages/Verses/lib/battle-verses-editor-cache';
+import {
+  getLineIdsForVerseGroup,
+  getVerseGroupLineRange,
+  isLineInVerseGroup,
+  type EditableVerseGroup,
+} from '@/pages/Verses/lib/verse-groups';
+type BlocksSyncEditorWorkspaceProps = {
+  battleId: string;
+  lines: EditableVerseLine[];
+  verseGroups: EditableVerseGroup[];
+  rhymeTags: EditableLineRhymeTag[];
+  emceeAliases: string[];
+  extraSpeakers: string[];
+  removedSpeakers: string[];
+  extraRounds: number[];
+  removedRounds: number[];
+  speakerOptions: { value: string; label: string }[];
+  roundOptions: { value: string; label: string }[];
+  onLinesChange: (lines: EditableVerseLine[]) => void;
+  onVerseGroupsChange: (groups: EditableVerseGroup[]) => void;
+  onRhymeTagsChange: (tags: EditableLineRhymeTag[]) => void;
+  onExtraSpeakersChange: (speakers: string[]) => void;
+  onRemovedSpeakersChange: (speakers: string[]) => void;
+  onExtraRoundsChange: (rounds: number[]) => void;
+  onRemovedRoundsChange: (rounds: number[]) => void;
+};
+
+function getBlockTextInputId(lineId: number) {
+  return `blocks-sync-text-${lineId}`;
+}
+
+const EDITOR_TIPS =
+  'Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line.';
+
+export function BlocksSyncEditorWorkspace({
+  battleId,
+  lines,
+  verseGroups,
+  rhymeTags,
+  emceeAliases,
+  extraSpeakers,
+  removedSpeakers,
+  extraRounds,
+  removedRounds,
+  speakerOptions,
+  roundOptions,
+  onLinesChange,
+  onVerseGroupsChange,
+  onRhymeTagsChange,
+  onExtraSpeakersChange,
+  onRemovedSpeakersChange,
+  onExtraRoundsChange,
+  onRemovedRoundsChange,
+}: BlocksSyncEditorWorkspaceProps) {
+  const initialCache = useMemo(
+    () => readBattleVersesEditorCache(battleId),
+    [battleId],
+  );
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const selectionAnchorRef = useRef<number | null>(null);
+  const pendingScrollTopRef = useRef(initialCache?.scrollTop ?? 0);
+  const hasRestoredScrollRef = useRef(false);
+  const [selectedLineIds, setSelectedLineIds] = useState<Set<number>>(
+    () => new Set(initialCache?.selectedLineIds ?? []),
+  );
+  const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  const [pendingFocusLineId, setPendingFocusLineId] = useState<number | null>(null);
+  const [groupModalState, setGroupModalState] = useState<{
+    open: boolean;
+    mode: 'create' | 'edit';
+    group?: EditableVerseGroup;
+  }>({ open: false, mode: 'create' });
+  const [showTimestamps, setShowTimestamps] = useState(
+    initialCache?.showTimestamps ?? true,
+  );
+  const [showSpeakers, setShowSpeakers] = useState(initialCache?.showSpeakers ?? true);
+  const [showRounds, setShowRounds] = useState(initialCache?.showRounds ?? true);
+  const [rhymeModalLineId, setRhymeModalLineId] = useState<number | null>(null);
+  const [rhymeModalDisplayIndex, setRhymeModalDisplayIndex] = useState<number | null>(null);
+  const [speakersManagerOpen, setSpeakersManagerOpen] = useState(false);
+  const [roundsManagerOpen, setRoundsManagerOpen] = useState(false);
+
+  const updateSelectedLineIds = useCallback(
+    (updater: Set<number> | ((prev: Set<number>) => Set<number>)) => {
+      setSelectedLineIds((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
+        if (next.size === 0) {
+          selectionAnchorRef.current = null;
+        }
+        return next;
+      });
+    },
+    [],
+  );
+
+  const clearSelection = useCallback(() => {
+    selectionAnchorRef.current = null;
+    setActiveGroupId(null);
+    updateSelectedLineIds(() => new Set());
+  }, [updateSelectedLineIds]);
+
+  const focusedGroup = useMemo(() => {
+    const groupId = activeGroupId ?? hoveredGroupId;
+    if (!groupId) {
+      return null;
+    }
+
+    return verseGroups.find((group) => group.id === groupId) ?? null;
+  }, [activeGroupId, hoveredGroupId, verseGroups]);
+
+  const { isDragging, dragStart, dragEnd, handleMouseDown } = useBlocksSyncDragSelect({
+    onSelectedLineIdsChange: updateSelectedLineIds,
+  });
+
+  const virtualizer = useVirtualizer({
+    count: lines.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => BLOCKS_SYNC_LINE_ROW_HEIGHT,
+    gap: BLOCKS_SYNC_LINE_ROW_GAP,
+    overscan: 10,
+  });
+
+  const handleSelectGroup = useCallback(
+    (group: EditableVerseGroup) => {
+      const lineIds = getLineIdsForVerseGroup(lines, group);
+      if (lineIds.length === 0) {
+        return;
+      }
+
+      if (activeGroupId === group.id) {
+        clearSelection();
+        return;
+      }
+
+      setActiveGroupId(group.id);
+      selectionAnchorRef.current = lineIds[0] ?? null;
+      updateSelectedLineIds(new Set(lineIds));
+
+      const range = getVerseGroupLineRange(lines, group);
+      if (range) {
+        virtualizer.scrollToIndex(range.startIndex, { align: 'start' });
+      }
+    },
+    [activeGroupId, clearSelection, lines, updateSelectedLineIds, virtualizer],
+  );
+
+  const selectionResult = useMemo(
+    () => checkConsecutiveSelection(lines, selectedLineIds),
+    [lines, selectedLineIds],
+  );
+
+  const rhymeTagCountByLineId = useMemo(() => {
+    const counts = new Map<number, number>();
+
+    for (const tag of rhymeTags) {
+      counts.set(tag.lineId, (counts.get(tag.lineId) ?? 0) + 1);
+    }
+
+    return counts;
+  }, [rhymeTags]);
+
+  const rhymeModalLine = useMemo(
+    () => lines.find((line) => line.id === rhymeModalLineId) ?? null,
+    [lines, rhymeModalLineId],
+  );
+
+  const selectionDefaults = useMemo(() => {
+    const firstLine = lines[selectionResult.startIdx];
+    return {
+      speaker: firstLine?.speaker ?? speakerOptions[0]?.value ?? '',
+      roundNumber: firstLine?.roundNumber ?? 1,
+    };
+  }, [lines, selectionResult.startIdx, speakerOptions]);
+
+  const handleSaveVerseGroup = useCallback(
+    (group: EditableVerseGroup) => {
+      if (groupModalState.mode === 'edit') {
+        onVerseGroupsChange(
+          verseGroups.map((existing) => (existing.id === group.id ? group : existing)),
+        );
+        return;
+      }
+
+      onVerseGroupsChange([...verseGroups, group]);
+      clearSelection();
+    },
+    [clearSelection, groupModalState.mode, onVerseGroupsChange, verseGroups],
+  );
+
+  const handleDeleteVerseGroup = useCallback(
+    (groupId: string) => {
+      onVerseGroupsChange(verseGroups.filter((group) => group.id !== groupId));
+      if (hoveredGroupId === groupId) {
+        setHoveredGroupId(null);
+      }
+      if (activeGroupId === groupId) {
+        setActiveGroupId(null);
+        clearSelection();
+      }
+    },
+    [activeGroupId, clearSelection, hoveredGroupId, onVerseGroupsChange, verseGroups],
+  );
+
+  const handleLineChange = useCallback(
+    (lineId: number, patch: Partial<EditableVerseLine>) => {
+      onLinesChange(
+        lines.map((line) => (line.id === lineId ? { ...line, ...patch } : line)),
+      );
+    },
+    [lines, onLinesChange],
+  );
+
+  const handleToggleSelect = useCallback(
+    (lineId: number, shiftKey: boolean) => {
+      setActiveGroupId(null);
+      updateSelectedLineIds((prev) => {
+        const result = applyCheckboxSelection(
+          lines,
+          prev,
+          lineId,
+          shiftKey,
+          selectionAnchorRef.current,
+        );
+        selectionAnchorRef.current = result.anchorLineId;
+        return result.selectedLineIds;
+      });
+    },
+    [lines, updateSelectedLineIds],
+  );
+
+  const handleDeleteLine = useCallback(
+    (lineId: number) => {
+      onLinesChange(lines.filter((line) => line.id !== lineId));
+      onRhymeTagsChange(removeRhymeTagsForLineIds(rhymeTags, new Set([lineId])));
+      updateSelectedLineIds((prev) => {
+        const next = new Set(prev);
+        next.delete(lineId);
+        return next;
+      });
+
+      if (rhymeModalLineId === lineId) {
+        setRhymeModalLineId(null);
+        setRhymeModalDisplayIndex(null);
+      }
+    },
+    [lines, onLinesChange, onRhymeTagsChange, rhymeModalLineId, rhymeTags, updateSelectedLineIds],
+  );
+
+  const handleDeleteSelected = useCallback(() => {
+    if (selectedLineIds.size === 0) {
+      return;
+    }
+
+    onLinesChange(lines.filter((line) => !selectedLineIds.has(line.id)));
+    onRhymeTagsChange(removeRhymeTagsForLineIds(rhymeTags, selectedLineIds));
+    clearSelection();
+
+    if (rhymeModalLineId !== null && selectedLineIds.has(rhymeModalLineId)) {
+      setRhymeModalLineId(null);
+      setRhymeModalDisplayIndex(null);
+    }
+  }, [
+    clearSelection,
+    lines,
+    onLinesChange,
+    onRhymeTagsChange,
+    rhymeModalLineId,
+    rhymeTags,
+    selectedLineIds,
+  ]);
+
+  const handleOpenRhymes = useCallback((lineId: number, displayIndex: number) => {
+    setRhymeModalLineId(lineId);
+    setRhymeModalDisplayIndex(displayIndex);
+  }, []);
+
+  const applyBulkSpeaker = useCallback(
+    (speaker: string) => {
+      if (!speaker || selectedLineIds.size === 0) {
+        return;
+      }
+
+      onLinesChange(
+        lines.map((line) =>
+          selectedLineIds.has(line.id) ? { ...line, speaker } : line,
+        ),
+      );
+    },
+    [lines, onLinesChange, selectedLineIds],
+  );
+
+  const applyBulkRound = useCallback(
+    (roundNumber: number | null) => {
+      if (roundNumber === null || selectedLineIds.size === 0) {
+        return;
+      }
+
+      onLinesChange(
+        lines.map((line) =>
+          selectedLineIds.has(line.id) ? { ...line, roundNumber } : line,
+        ),
+      );
+    },
+    [lines, onLinesChange, selectedLineIds],
+  );
+
+  const handleTextPaste = useCallback(
+    (lineId: number, lineIndex: number, event: ClipboardEvent<HTMLTextAreaElement>) => {
+      const pastedLines = parsePastedLineBlocks(event.clipboardData.getData('text'));
+      if (pastedLines.length <= 1) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const current = lines[lineIndex];
+      if (!current) {
+        return;
+      }
+
+      const textarea = event.currentTarget;
+      const before = current.text.slice(0, textarea.selectionStart);
+      const after = current.text.slice(textarea.selectionEnd);
+      const [firstLine, ...restLines] = pastedLines;
+
+      let nextId = getNextVerseLineId(lines);
+      const insertedLines: EditableVerseLine[] = restLines.map((text) => {
+        const line: EditableVerseLine = {
+          id: nextId,
+          timestamp: current.timestamp,
+          roundNumber: current.roundNumber,
+          speaker: current.speaker,
+          text,
+        };
+        nextId += 1;
+        return line;
+      });
+
+      const next = [...lines];
+      next[lineIndex] = { ...current, text: before + firstLine + after };
+      next.splice(lineIndex + 1, 0, ...insertedLines);
+      onLinesChange(next);
+
+      const focusLineId =
+        insertedLines.length > 0
+          ? insertedLines[insertedLines.length - 1]!.id
+          : lineId;
+      setPendingFocusLineId(focusLineId);
+    },
+    [lines, onLinesChange],
+  );
+
+  const handleTextKeyDown = useCallback(
+    (lineId: number, lineIndex: number, event: KeyboardEvent<HTMLTextAreaElement>) => {
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        const current = lines[lineIndex];
+        const newLine: EditableVerseLine = {
+          id: getNextVerseLineId(lines),
+          timestamp: current?.timestamp ?? 0,
+          roundNumber: current?.roundNumber ?? 1,
+          speaker: current?.speaker ?? speakerOptions[0]?.value ?? '',
+          text: '',
+        };
+
+        const next = [...lines];
+        next.splice(lineIndex + 1, 0, newLine);
+        onLinesChange(next);
+        setPendingFocusLineId(newLine.id);
+        return;
+      }
+
+      if (event.key === 'Backspace' && event.currentTarget.value === '') {
+        event.preventDefault();
+        if (lines.length <= 1) {
+          return;
+        }
+
+        const prevLine = lines[lineIndex - 1];
+        onLinesChange(lines.filter((line) => line.id !== lineId));
+        onRhymeTagsChange(removeRhymeTagsForLineIds(rhymeTags, new Set([lineId])));
+        updateSelectedLineIds((prev) => {
+          const next = new Set(prev);
+          next.delete(lineId);
+          return next;
+        });
+
+        if (prevLine) {
+          setPendingFocusLineId(prevLine.id);
+        }
+        return;
+      }
+
+      if (event.key === 'ArrowUp' && event.altKey) {
+        event.preventDefault();
+        const prevLine = lines[lineIndex - 1];
+        if (prevLine) {
+          setPendingFocusLineId(prevLine.id);
+        }
+        return;
+      }
+
+      if (event.key === 'ArrowDown' && event.altKey) {
+        event.preventDefault();
+        const nextLine = lines[lineIndex + 1];
+        if (nextLine) {
+          setPendingFocusLineId(nextLine.id);
+        }
+      }
+    },
+    [lines, onLinesChange, onRhymeTagsChange, rhymeTags, speakerOptions, updateSelectedLineIds],
+  );
+
+  const persistEditorUi = useCallback(
+    (
+      patch: Partial<{
+        scrollTop: number;
+        selectedLineIds: number[];
+        showTimestamps: boolean;
+        showSpeakers: boolean;
+        showRounds: boolean;
+      }>,
+    ) => {
+      patchBattleVersesEditorCache(battleId, patch);
+    },
+    [battleId],
+  );
+
+  useLayoutEffect(() => {
+    hasRestoredScrollRef.current = false;
+    pendingScrollTopRef.current = initialCache?.scrollTop ?? 0;
+  }, [battleId, initialCache?.scrollTop]);
+
+  useLayoutEffect(() => {
+    const scrollTop = pendingScrollTopRef.current;
+    const scrollElement = scrollRef.current;
+
+    if (
+      hasRestoredScrollRef.current ||
+      scrollTop <= 0 ||
+      !scrollElement ||
+      lines.length === 0
+    ) {
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      if (!scrollRef.current || hasRestoredScrollRef.current) {
+        return;
+      }
+
+      scrollRef.current.scrollTop = scrollTop;
+      hasRestoredScrollRef.current = true;
+    });
+  }, [lines.length]);
+
+  useEffect(() => {
+    const scrollElement = scrollRef.current;
+    if (!scrollElement) {
+      return;
+    }
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+
+    const handleScroll = () => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+
+      timeoutId = setTimeout(() => {
+        persistEditorUi({ scrollTop: scrollElement.scrollTop });
+      }, 100);
+    };
+
+    scrollElement.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      scrollElement.removeEventListener('scroll', handleScroll);
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
+  }, [persistEditorUi]);
+
+  useEffect(() => {
+    persistEditorUi({ selectedLineIds: [...selectedLineIds] });
+  }, [persistEditorUi, selectedLineIds]);
+
+  useEffect(() => {
+    persistEditorUi({ showTimestamps, showSpeakers, showRounds });
+  }, [persistEditorUi, showRounds, showSpeakers, showTimestamps]);
+
+  useEffect(() => {
+    if (pendingFocusLineId === null) {
+      return;
+    }
+
+    const lineIndex = lines.findIndex((line) => line.id === pendingFocusLineId);
+    if (lineIndex === -1) {
+      setPendingFocusLineId(null);
+      return;
+    }
+
+    virtualizer.scrollToIndex(lineIndex, { align: 'center' });
+
+    requestAnimationFrame(() => {
+      const element = document.getElementById(
+        getBlockTextInputId(pendingFocusLineId),
+      ) as HTMLTextAreaElement | null;
+
+      if (element) {
+        element.focus();
+        const length = element.value.length;
+        element.setSelectionRange(length, length);
+      }
+
+      setPendingFocusLineId(null);
+    });
+  }, [lines, pendingFocusLineId, virtualizer]);
+
+  useEffect(() => {
+    if (selectedLineIds.size === 0 || groupModalState.open) {
+      return;
+    }
+
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape') {
+        return;
+      }
+
+      event.preventDefault();
+      clearSelection();
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [clearSelection, groupModalState.open, selectedLineIds.size]);
+
+  const virtualItems = virtualizer.getVirtualItems();
+
+  return (
+    <Flex style={{ flex: 1, minHeight: 0 }} gap={0}>
+      <Box
+        style={{
+          flex: 1,
+          minWidth: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          position: 'relative',
+        }}
+      >
+        <Paper
+          px="sm"
+          py="xs"
+          radius={0}
+          style={{
+            borderBottom: '1px solid var(--mantine-color-default-border)',
+          }}
+        >
+          <Group justify="space-between" wrap="nowrap" align="center">
+            <Group gap="lg" wrap="wrap">
+              <Switch
+                size="xs"
+                label="Timestamps"
+                checked={showTimestamps}
+                onChange={(event) => setShowTimestamps(event.currentTarget.checked)}
+              />
+              <Group gap={6} wrap="nowrap">
+                <Switch
+                  size="xs"
+                  label="Speakers"
+                  checked={showSpeakers}
+                  onChange={(event) => setShowSpeakers(event.currentTarget.checked)}
+                />
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  onClick={() => setSpeakersManagerOpen(true)}
+                >
+                  Manage
+                </Button>
+              </Group>
+              <Group gap={6} wrap="nowrap">
+                <Switch
+                  size="xs"
+                  label="Rounds"
+                  checked={showRounds}
+                  onChange={(event) => setShowRounds(event.currentTarget.checked)}
+                />
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  onClick={() => setRoundsManagerOpen(true)}
+                >
+                  Manage
+                </Button>
+              </Group>
+            </Group>
+
+            <Tooltip label={EDITOR_TIPS} multiline w={280} withArrow>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="sm"
+                aria-label="Editor tips"
+              >
+                <MdInfo size={16} />
+              </ActionIcon>
+            </Tooltip>
+          </Group>
+        </Paper>
+
+        <Box
+          ref={scrollRef}
+          onMouseDown={handleMouseDown}
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            contain: 'strict',
+            userSelect: 'none',
+            padding: '8px 10px',
+          }}
+        >
+          <Box
+            style={{
+              height: virtualizer.getTotalSize(),
+              width: '100%',
+              position: 'relative',
+            }}
+          >
+            {virtualItems.map((virtualRow) => {
+              const line = lines[virtualRow.index]!;
+              const isSelected = selectedLineIds.has(line.id);
+              const isGroupHovered =
+                focusedGroup != null &&
+                isLineInVerseGroup(virtualRow.index, lines, focusedGroup);
+
+              return (
+                <Box
+                  key={line.id}
+                  data-index={virtualRow.index}
+                  ref={virtualizer.measureElement}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    transform: `translateY(${virtualRow.start}px)`,
+                  }}
+                >
+                  <BlocksSyncLineRow
+                    line={line}
+                    displayIndex={virtualRow.index + 1}
+                    speakerOptions={speakerOptions}
+                    roundOptions={roundOptions}
+                    verseGroups={verseGroups}
+                    showTimestamps={showTimestamps}
+                    showSpeakers={showSpeakers}
+                    showRounds={showRounds}
+                    isSelected={isSelected}
+                    isGroupHovered={isGroupHovered}
+                    hasRhymeTags={(rhymeTagCountByLineId.get(line.id) ?? 0) > 0}
+                    onToggleSelect={handleToggleSelect}
+                    onOpenRhymes={(lineId) =>
+                      handleOpenRhymes(lineId, virtualRow.index + 1)
+                    }
+                    onLineChange={handleLineChange}
+                    onDelete={handleDeleteLine}
+                    onTextKeyDown={handleTextKeyDown}
+                    onTextPaste={handleTextPaste}
+                    textInputId={getBlockTextInputId(line.id)}
+                  />
+                </Box>
+              );
+            })}
+          </Box>
+        </Box>
+
+        {selectedLineIds.size > 0 ? (
+          <Paper
+            p="sm"
+            radius="md"
+            shadow="md"
+            withBorder
+            style={{
+              position: 'absolute',
+              left: '50%',
+              bottom: 16,
+              transform: 'translateX(-50%)',
+              zIndex: 5,
+              width: 'fit-content',
+              maxWidth: 'calc(100% - 32px)',
+              pointerEvents: 'auto',
+            }}
+          >
+            <Group justify="center" align="center" gap="sm" wrap="nowrap">
+              <Button
+                size="xs"
+                variant="light"
+                leftSection={<MdLayers size={14} />}
+                disabled={!selectionResult.consecutive}
+                onClick={() => setGroupModalState({ open: true, mode: 'create' })}
+              >
+                Create verse group
+              </Button>
+              <Select
+                size="xs"
+                placeholder="Set speaker"
+                data={speakerOptions}
+                searchable
+                clearable
+                onChange={(value) => {
+                  if (value) {
+                    applyBulkSpeaker(value);
+                  }
+                }}
+                w={140}
+              />
+              <Select
+                size="xs"
+                placeholder="Set round"
+                data={roundOptions}
+                clearable
+                onChange={(value) => {
+                  if (value) {
+                    applyBulkRound(Number(value));
+                  }
+                }}
+                w={100}
+              />
+              <ActionIcon
+                variant="light"
+                color="red"
+                aria-label="Delete selected lines"
+                onClick={handleDeleteSelected}
+              >
+                <MdDelete size={16} />
+              </ActionIcon>
+            </Group>
+          </Paper>
+        ) : null}
+      </Box>
+
+      <VerseGroupsSidebar
+        lines={lines}
+        verseGroups={verseGroups}
+        hoveredGroupId={hoveredGroupId}
+        activeGroupId={activeGroupId}
+        onHoverGroup={setHoveredGroupId}
+        onSelectGroup={handleSelectGroup}
+        onEditGroup={(group) => setGroupModalState({ open: true, mode: 'edit', group })}
+        onDeleteGroup={handleDeleteVerseGroup}
+      />
+
+      <VerseGroupModal
+        opened={groupModalState.open}
+        onClose={() => setGroupModalState({ open: false, mode: 'create' })}
+        mode={groupModalState.mode}
+        group={groupModalState.group}
+        speakerOptions={speakerOptions}
+        startLineId={selectionResult.startLineId}
+        endLineId={selectionResult.endLineId}
+        defaultSpeaker={selectionDefaults.speaker}
+        defaultRoundNumber={selectionDefaults.roundNumber}
+        selectedLineCount={selectedLineIds.size}
+        startDisplayIndex={selectionResult.startIdx + 1}
+        endDisplayIndex={selectionResult.endIdx + 1}
+        onSave={handleSaveVerseGroup}
+      />
+
+      <LineRhymeTagsModal
+        opened={rhymeModalLineId !== null}
+        onClose={() => {
+          setRhymeModalLineId(null);
+          setRhymeModalDisplayIndex(null);
+        }}
+        line={rhymeModalLine}
+        displayIndex={rhymeModalDisplayIndex}
+        allTags={rhymeTags}
+        onChange={onRhymeTagsChange}
+      />
+
+      <SpeakersManagerModal
+        opened={speakersManagerOpen}
+        onClose={() => setSpeakersManagerOpen(false)}
+        emceeAliases={emceeAliases}
+        extraSpeakers={extraSpeakers}
+        removedSpeakers={removedSpeakers}
+        lines={lines}
+        verseGroups={verseGroups}
+        onExtraSpeakersChange={onExtraSpeakersChange}
+        onRemovedSpeakersChange={onRemovedSpeakersChange}
+      />
+
+      <RoundsManagerModal
+        opened={roundsManagerOpen}
+        onClose={() => setRoundsManagerOpen(false)}
+        extraRounds={extraRounds}
+        removedRounds={removedRounds}
+        lines={lines}
+        verseGroups={verseGroups}
+        onExtraRoundsChange={onExtraRoundsChange}
+        onRemovedRoundsChange={onRemovedRoundsChange}
+      />
+
+      {isDragging && dragStart && dragEnd ? (
+        <Box
+          style={{
+            position: 'fixed',
+            left: Math.min(dragStart.x, dragEnd.x),
+            top: Math.min(dragStart.y, dragEnd.y),
+            width: Math.abs(dragStart.x - dragEnd.x),
+            height: Math.abs(dragStart.y - dragEnd.y),
+            border: '1px solid var(--mantine-color-blue-5)',
+            background: 'color-mix(in srgb, var(--mantine-color-blue-5) 18%, transparent)',
+            pointerEvents: 'none',
+            zIndex: 200,
+            borderRadius: 4,
+          }}
+        />
+      ) : null}
+    </Flex>
+  );
+}

@@ -1,0 +1,237 @@
+import { memo, useMemo } from 'react';
+import { MdDelete, MdFormatColorText, MdLayers } from 'react-icons/md';
+import { ActionIcon, Badge, Checkbox, Select, Textarea, TextInput } from '@mantine/core';
+import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import { formatTimestamp } from '@/utils/formatTimestamp';
+import classes from './BlocksSyncLineRow.module.css';
+
+export const BLOCKS_SYNC_LINE_ROW_HEIGHT = 44;
+export const BLOCKS_SYNC_LINE_ROW_GAP = 1;
+
+type BlocksSyncLineRowProps = {
+  line: EditableVerseLine;
+  displayIndex: number;
+  speakerOptions: { value: string; label: string }[];
+  roundOptions: { value: string; label: string }[];
+  verseGroups: EditableVerseGroup[];
+  showTimestamps: boolean;
+  showSpeakers: boolean;
+  showRounds: boolean;
+  isSelected: boolean;
+  isGroupHovered: boolean;
+  hasRhymeTags: boolean;
+  onToggleSelect: (lineId: number, shiftKey: boolean) => void;
+  onOpenRhymes: (lineId: number) => void;
+  onLineChange: (lineId: number, patch: Partial<EditableVerseLine>) => void;
+  onDelete: (lineId: number) => void;
+  onTextKeyDown: (
+    lineId: number,
+    lineIndex: number,
+    event: React.KeyboardEvent<HTMLTextAreaElement>
+  ) => void;
+  onTextPaste: (
+    lineId: number,
+    lineIndex: number,
+    event: React.ClipboardEvent<HTMLTextAreaElement>
+  ) => void;
+  textInputId: string;
+};
+
+export const BlocksSyncLineRow = memo(
+  ({
+    line,
+    displayIndex,
+    speakerOptions,
+    roundOptions,
+    verseGroups,
+    showTimestamps,
+    showSpeakers,
+    showRounds,
+    isSelected,
+    isGroupHovered,
+    hasRhymeTags,
+    onToggleSelect,
+    onOpenRhymes,
+    onLineChange,
+    onDelete,
+    onTextKeyDown,
+    onTextPaste,
+    textInputId,
+  }: BlocksSyncLineRowProps) => {
+    const lineGroups = useMemo(
+      () => getGroupsForLine(line.id, verseGroups),
+      [line.id, verseGroups]
+    );
+
+    const resolvedSpeakerOptions = useMemo(() => {
+      if (!line.speaker || speakerOptions.some((option) => option.value === line.speaker)) {
+        return speakerOptions;
+      }
+
+      return [...speakerOptions, { value: line.speaker, label: line.speaker }];
+    }, [line.speaker, speakerOptions]);
+
+    const rowClassName = [
+      classes.row,
+      'blocks-sync-line-row',
+      isSelected
+        ? classes.rowSelected
+        : isGroupHovered
+          ? classes.rowGroupHover
+          : classes.rowDefault,
+    ].join(' ');
+
+    const handleRowMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
+      if (event.button !== 0) {
+        return;
+      }
+
+      if ((event.target as HTMLElement).closest('[data-row-control]')) {
+        return;
+      }
+
+      event.stopPropagation();
+      event.preventDefault();
+      onToggleSelect(line.id, event.shiftKey);
+    };
+
+    return (
+      <div className={rowClassName} data-line-id={line.id} onMouseDown={handleRowMouseDown}>
+        <span className={classes.lineIndex}>{String(displayIndex).padStart(2, '0')}</span>
+
+        <div
+          className={classes.checkboxWrap}
+          data-row-control
+          onMouseDown={(event) => {
+            if (event.button !== 0) {
+              return;
+            }
+
+            event.stopPropagation();
+            event.preventDefault();
+            onToggleSelect(line.id, event.shiftKey);
+          }}
+        >
+          <Checkbox
+            size="xs"
+            checked={isSelected}
+            readOnly
+            tabIndex={-1}
+            aria-label={`Select line ${line.id}`}
+            styles={{ input: { cursor: 'pointer' } }}
+          />
+        </div>
+
+        {showTimestamps ? (
+          <div className={classes.timestampWrap} data-row-control>
+            <TextInput
+              size="xs"
+              radius="md"
+              value={formatTimestamp(line.timestamp)}
+              onChange={(event) => {
+                const parsed = parseTimestampInput(event.currentTarget.value);
+                if (parsed !== null) {
+                  onLineChange(line.id, { timestamp: parsed });
+                }
+              }}
+              styles={{
+                input: {
+                  fontFamily: 'var(--mantine-font-family-monospace)',
+                  textAlign: 'center',
+                },
+              }}
+            />
+          </div>
+        ) : null}
+
+        {showSpeakers ? (
+          <div className={classes.speakerWrap} data-row-control>
+            <Select
+              size="xs"
+              radius="md"
+              data={resolvedSpeakerOptions}
+              value={line.speaker || null}
+              searchable
+              onChange={(value) => onLineChange(line.id, { speaker: value ?? '' })}
+            />
+          </div>
+        ) : null}
+
+        {showRounds ? (
+          <div className={classes.roundWrap} data-row-control>
+            <Select
+              size="xs"
+              radius="md"
+              data={roundOptions}
+              value={line.roundNumber != null ? String(line.roundNumber) : null}
+              placeholder="R?"
+              onChange={(value) =>
+                onLineChange(line.id, {
+                  roundNumber: value ? Number(value) : null,
+                })
+              }
+            />
+          </div>
+        ) : null}
+
+        <div className={classes.textWrap} data-row-control>
+          <Textarea
+            id={textInputId}
+            size="sm"
+            variant="unstyled"
+            autosize
+            minRows={1}
+            value={line.text}
+            placeholder="Type lyrics..."
+            onChange={(event) => onLineChange(line.id, { text: event.currentTarget.value })}
+            onKeyDown={(event) => onTextKeyDown(line.id, displayIndex - 1, event)}
+            onPaste={(event) => onTextPaste(line.id, displayIndex - 1, event)}
+            styles={{
+              input: {
+                fontWeight: 600,
+                letterSpacing: '0.02em',
+                paddingTop: 4,
+                paddingBottom: 4,
+              },
+            }}
+          />
+        </div>
+
+        {lineGroups.length > 0 ? (
+          <Badge
+            className={classes.groupBadge}
+            variant="light"
+            color="blue"
+            size="sm"
+            leftSection={<MdLayers size={12} />}
+          >
+            G:{lineGroups.length}
+          </Badge>
+        ) : null}
+
+        <div className={classes.rowActions} data-row-control>
+          <ActionIcon
+            variant="subtle"
+            color={hasRhymeTags ? 'blue' : 'gray'}
+            size="sm"
+            aria-label="Edit multi-syllable rhymes"
+            onClick={() => onOpenRhymes(line.id)}
+          >
+            <MdFormatColorText size={16} />
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="red"
+            size="sm"
+            aria-label="Delete line"
+            onClick={() => onDelete(line.id)}
+          >
+            <MdDelete size={16} />
+          </ActionIcon>
+        </div>
+      </div>
+    );
+  }
+);

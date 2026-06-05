@@ -1,3 +1,5 @@
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+
 export type VerseTechnique =
   | 'multi'
   | 'internal-rhyme'
@@ -74,6 +76,61 @@ export function toVerseGroupInput(groups: EditableVerseGroup[]) {
 
 export function createVerseGroupId(): string {
   return crypto.randomUUID();
+}
+
+export function getVerseGroupLineRange(
+  lines: EditableVerseLine[],
+  group: EditableVerseGroup,
+): { startIndex: number; endIndex: number } | null {
+  const startIndex = lines.findIndex((line) => line.id === group.startLineId);
+  const endIndex = lines.findIndex((line) => line.id === group.endLineId);
+
+  if (startIndex === -1 || endIndex === -1) {
+    return null;
+  }
+
+  return {
+    startIndex: Math.min(startIndex, endIndex),
+    endIndex: Math.max(startIndex, endIndex),
+  };
+}
+
+export function getLineIdsForVerseGroup(
+  lines: EditableVerseLine[],
+  group: EditableVerseGroup,
+): number[] {
+  const range = getVerseGroupLineRange(lines, group);
+  if (!range) {
+    return [];
+  }
+
+  return lines
+    .slice(range.startIndex, range.endIndex + 1)
+    .map((line) => line.id);
+}
+
+export function isLineInVerseGroup(
+  lineIndex: number,
+  lines: EditableVerseLine[],
+  group: EditableVerseGroup,
+): boolean {
+  const range = getVerseGroupLineRange(lines, group);
+  if (!range) {
+    return false;
+  }
+
+  return lineIndex >= range.startIndex && lineIndex <= range.endIndex;
+}
+
+export function getGroupsForLine(
+  lineId: number,
+  groups: EditableVerseGroup[],
+): Array<{ group: EditableVerseGroup; displayIndex: number }> {
+  return groups
+    .map((group, index) => ({ group, displayIndex: index + 1 }))
+    .filter(
+      ({ group }) => lineId >= group.startLineId && lineId <= group.endLineId,
+    );
 }
 
 export function createEmptyVerseGroup(

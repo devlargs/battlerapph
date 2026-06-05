@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { notifications } from '@mantine/notifications';
@@ -22,8 +23,7 @@ import { revalidateWebsite } from '@/utils/revalidateWebsite';
 type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][number]['node']>;
 
 export function VersesTable() {
-  const setOpenModal = useVerse((e) => e.setOpenModal);
-  const setUpdateVerseFormValues = useVerse((e) => e.setUpdateVerseFormValues);
+  const navigate = useNavigate();
   const setOpenLinesModal = useVerse((e) => e.setOpenLinesModal);
   const setVerseLinesBattle = useVerse((e) => e.setVerseLinesBattle);
   const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
@@ -62,12 +62,7 @@ export function VersesTable() {
   const pageInfo = data?.battles.pageInfo;
 
   const handleUpdate = (verse: VerseNode) => {
-    setOpenModal(true);
-    setUpdateVerseFormValues({
-      _id: verse._id,
-      verse: verse.verse || '',
-      slug: verse.slug || null,
-    });
+    navigate(`/admin/battles/${verse._id}/verses`);
   };
 
   const handleEditLines = (verse: VerseNode) => {
@@ -199,16 +194,14 @@ export function VersesTable() {
             >
               Lines
             </Button>
-            {row.status !== VerseStatus.Published && (
-              <Button
-                size="compact-xs"
-                color="yellow"
-                onClick={() => handleUpdate(row)}
-                disabled={isGeneratingVerse}
-              >
-                Update
-              </Button>
-            )}
+            <Button
+              size="compact-xs"
+              color="yellow"
+              onClick={() => handleUpdate(row)}
+              disabled={isGeneratingVerse}
+            >
+              Update
+            </Button>
             {!row.promo && (
               <Button
                 size="compact-xs"
