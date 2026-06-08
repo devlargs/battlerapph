@@ -13,10 +13,12 @@ import {
 } from '@mantine/core';
 import {
   createVerseGroupId,
-  TECHNIQUE_OPTIONS,
   type EditableVerseGroup,
-  type VerseTechnique,
 } from '@/pages/Verses/lib/verse-groups';
+import {
+  useTechniqueOptions,
+  withSelectedTechniqueOptions,
+} from '@/pages/Verses/lib/useTechniqueOptions';
 
 type VerseGroupModalProps = {
   opened: boolean;
@@ -55,7 +57,8 @@ export function VerseGroupModal({
   const [lineEndId, setLineEndId] = useState(endLineId);
   const [label, setLabel] = useState('');
   const [explanation, setExplanation] = useState('');
-  const [techniques, setTechniques] = useState<VerseTechnique[]>([]);
+  const [techniques, setTechniques] = useState<string[]>([]);
+  const { options: techniqueOptions } = useTechniqueOptions();
 
   useEffect(() => {
     if (!opened) {
@@ -184,11 +187,11 @@ export function VerseGroupModal({
 
         <MultiSelect
           label="Techniques"
-          data={TECHNIQUE_OPTIONS}
+          data={withSelectedTechniqueOptions(techniqueOptions, techniques)}
           value={techniques}
           searchable
           clearable
-          onChange={(value) => setTechniques(value as VerseTechnique[])}
+          onChange={(value) => setTechniques(value)}
         />
 
         <Group justify="flex-end">
