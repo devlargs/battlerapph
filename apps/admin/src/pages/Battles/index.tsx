@@ -1,7 +1,7 @@
 import { PageHeader } from '@/components/PageHeader';
 import { BattleFormDrawer } from './components/BattleFormDrawer';
 import { BattlesTable } from './components/BattlesTable';
-import { FeaturedBattlesSection } from './components/FeaturedBattlesSection';
+// import { FeaturedBattlesSection } from './components/FeaturedBattlesSection';
 import { useBattle } from './store/useBattle';
 
 export function Battles() {
@@ -40,7 +40,8 @@ export function Battles() {
   return (
     <>
       <BattleFormDrawer />
-      <FeaturedBattlesSection />
+      {/* FeaturedBattlesSection — moving to a dedicated page; per-row Feature action remains in BattlesTable */}
+      {/* <FeaturedBattlesSection /> */}
       <PageHeader
         onAdd={onAdd}
         title="Battles"
