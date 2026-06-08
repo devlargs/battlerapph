@@ -49,6 +49,21 @@ export interface SpeakerMeta {
   mcIndex: number;
 }
 
+function normalizeSpeakerMatch(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function resolveArtistIndexForSpeaker(
+  speaker: string,
+  artists: string[],
+): number | null {
+  const normalized = normalizeSpeakerMatch(speaker);
+  const index = artists.findIndex(
+    (artist) => normalizeSpeakerMatch(artist) === normalized,
+  );
+  return index >= 0 ? index : null;
+}
+
 export function buildSpeakerMetaMap(
   video: BattleVideo,
 ): Map<string, SpeakerMeta> {
@@ -77,21 +92,48 @@ export function buildSpeakerMetaMap(
     }
   }
 
-  const rankedSpeakers = [...counts.entries()]
-    .sort((a, b) => {
-      if (b[1].count !== a[1].count) {
-        return b[1].count - a[1].count;
-      }
-      return a[1].firstTimestamp - b[1].firstTimestamp;
-    })
-    .slice(0, video.artists.length);
+  const unmatchedSpeakers: string[] = [];
 
-  rankedSpeakers.forEach(([speaker], index) => {
-    map.set(speaker, {
-      displayName: video.artists[index] ?? getSpeakerLabel(speaker),
-      mcIndex: index,
+  for (const [speaker] of counts) {
+    const artistIndex = resolveArtistIndexForSpeaker(speaker, video.artists);
+    if (artistIndex !== null) {
+      map.set(speaker, {
+        displayName: video.artists[artistIndex],
+        mcIndex: artistIndex,
+      });
+    } else {
+      unmatchedSpeakers.push(speaker);
+    }
+  }
+
+  if (unmatchedSpeakers.length > 0) {
+    const usedIndices = new Set(
+      [...map.values()].map((meta) => meta.mcIndex),
+    );
+    const openSlots = video.artists
+      .map((_, index) => index)
+      .filter((index) => !usedIndices.has(index));
+
+    const rankedUnmatched = unmatchedSpeakers
+      .map((speaker) => [speaker, counts.get(speaker)!] as const)
+      .sort((a, b) => {
+        if (b[1].count !== a[1].count) {
+          return b[1].count - a[1].count;
+        }
+        return a[1].firstTimestamp - b[1].firstTimestamp;
+      })
+      .slice(0, openSlots.length);
+
+    rankedUnmatched.forEach(([speaker], index) => {
+      const slot = openSlots[index];
+      if (slot === undefined) return;
+
+      map.set(speaker, {
+        displayName: video.artists[slot] ?? getSpeakerLabel(speaker),
+        mcIndex: slot,
+      });
     });
-  });
+  }
 
   return map;
 }
@@ -112,30 +154,31 @@ function groupLinesBySpeaker(
   roundStartIndex: number,
   speakerMetaMap: Map<string, SpeakerMeta>,
 ): SpeakerSection[] {
-  const sections = new Map<string, SpeakerSection>();
+  const sections: SpeakerSection[] = [];
+  let current: SpeakerSection | null = null;
 
   lines.forEach((line, offset) => {
     if (NON_NAV_SPEAKERS.has(line.speaker)) return;
 
     const globalIndex = roundStartIndex + offset;
-    let section = sections.get(line.speaker);
 
-    if (!section) {
-      const meta = speakerMetaMap.get(line.speaker);
-      section = {
-        speaker: line.speaker,
-        displayName: getSpeakerDisplayName(line.speaker, speakerMetaMap),
-        mcIndex: meta?.mcIndex ?? null,
-        lines: [],
-        startIndex: globalIndex,
-      };
-      sections.set(line.speaker, section);
+    if (current && current.speaker === line.speaker) {
+      current.lines.push(line);
+      return;
     }
 
-    section.lines.push(line);
+    const meta = speakerMetaMap.get(line.speaker);
+    current = {
+      speaker: line.speaker,
+      displayName: getSpeakerDisplayName(line.speaker, speakerMetaMap),
+      mcIndex: meta?.mcIndex ?? null,
+      lines: [line],
+      startIndex: globalIndex,
+    };
+    sections.push(current);
   });
 
-  return [...sections.values()].sort((a, b) => a.startIndex - b.startIndex);
+  return sections;
 }
 
 function mergeDuplicateRounds(
@@ -301,15 +344,21 @@ export function getActiveLyricsContext(
 
   for (const speaker of round.speakers) {
     const speakerEndIndex = speaker.startIndex + speaker.lines.length - 1;
-    if (activeIndex >= speaker.startIndex && activeIndex <= speakerEndIndex) {
+    if (
+      speaker.speaker === line.speaker &&
+      activeIndex >= speaker.startIndex &&
+      activeIndex <= speakerEndIndex
+    ) {
       return { round, speaker, line, verseGroup };
     }
   }
 
   const speaker =
+    round.speakers.find((item) => item.speaker === line.speaker) ??
     [...round.speakers]
       .reverse()
-      .find((item) => item.startIndex <= activeIndex) ?? round.speakers[0];
+      .find((item) => item.startIndex <= activeIndex) ??
+    round.speakers[0];
   if (!speaker) return null;
 
   return { round, speaker, line, verseGroup };

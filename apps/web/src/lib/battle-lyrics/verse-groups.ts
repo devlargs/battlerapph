@@ -5,6 +5,16 @@ export interface LineItem {
   index: number;
 }
 
+export function isNewSpeakerTurn(
+  lines: LyricLine[],
+  index: number,
+): boolean {
+  const line = lines[index];
+  if (!line) return false;
+
+  return index === 0 || lines[index - 1]?.speaker !== line.speaker;
+}
+
 export interface UngroupedBlock {
   kind: "ungrouped";
   items: LineItem[];

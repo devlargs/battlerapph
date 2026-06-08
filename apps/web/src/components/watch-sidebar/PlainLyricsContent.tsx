@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { Fragment, useCallback, useMemo } from "react";
 import { Highlighter } from "lucide-react";
 
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
@@ -22,7 +22,11 @@ import {
   sidebarSubtleText,
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { buildRhymeSyllablesByLineId } from "#/lib/battle-lyrics/rhyme-tags";
-import { buildContentBlocks, type LineItem } from "#/lib/battle-lyrics/verse-groups";
+import {
+  buildContentBlocks,
+  isNewSpeakerTurn,
+  type LineItem,
+} from "#/lib/battle-lyrics/verse-groups";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { BattleVideo, LyricLine } from "#/types/watch/battle";
@@ -84,13 +88,10 @@ export function PlainLyricsContent({
     [filteredBlocks],
   );
 
-  let lastSpeaker = "";
-
   const renderPlainLine = (item: LineItem, inVerseGroup = false) => {
-    const { line } = item;
+    const { line, index } = item;
 
     if (isRoundMarker(line.text)) {
-      lastSpeaker = "";
       return (
         <p
           key={line.id}
@@ -107,11 +108,7 @@ export function PlainLyricsContent({
     const showSpeaker =
       !inVerseGroup &&
       isNavSpeaker(line.speaker) &&
-      line.speaker !== lastSpeaker;
-    if (showSpeaker) {
-      lastSpeaker = line.speaker;
-    }
-
+      isNewSpeakerTurn(video.lines, index);
     const mcIndex = speakerMetaMap.get(line.speaker)?.mcIndex ?? null;
     const annotationCount = countForLine(line.id);
     const isAnnotating = annotatingLineId === line.id;
@@ -221,21 +218,38 @@ export function PlainLyricsContent({
           return block.items.map((item) => renderPlainLine(item));
         }
 
-        const firstLine = block.items[0]?.line;
+        const firstItem = block.items[0];
+        const firstLine = firstItem?.line;
         const mcIndex = firstLine
           ? (speakerMetaMap.get(firstLine.speaker)?.mcIndex ?? null)
           : null;
+        const showSpeakerBeforeGroup =
+          Boolean(firstItem) &&
+          Boolean(firstLine) &&
+          isNavSpeaker(firstLine.speaker) &&
+          isNewSpeakerTurn(video.lines, firstItem.index);
 
         return (
-          <VerseGroupCard
-            key={block.group.id}
-            theme={theme}
-            group={block.group}
-            mcIndex={mcIndex}
-            isActive={false}
-          >
-            {block.items.map((item) => renderPlainLine(item, true))}
-          </VerseGroupCard>
+          <Fragment key={block.group.id}>
+            {showSpeakerBeforeGroup ? (
+              <p
+                className={cn(
+                  "pt-6 pb-1 text-xs font-semibold tracking-[0.16em] uppercase sm:text-sm",
+                  sidebarMcSpeaker(theme, mcIndex, false),
+                )}
+              >
+                {firstLine.speaker}
+              </p>
+            ) : null}
+            <VerseGroupCard
+              theme={theme}
+              group={block.group}
+              mcIndex={mcIndex}
+              isActive={false}
+            >
+              {block.items.map((item) => renderPlainLine(item, true))}
+            </VerseGroupCard>
+          </Fragment>
         );
       })}
 

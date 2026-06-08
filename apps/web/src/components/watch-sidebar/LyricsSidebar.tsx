@@ -1,5 +1,5 @@
 import { ArrowLeft, Moon, Sun } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
 import {
@@ -37,7 +37,11 @@ import {
   sidebarThemeClass,
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { buildRhymeSyllablesByLineId } from "#/lib/battle-lyrics/rhyme-tags";
-import { buildContentBlocks, type LineItem } from "#/lib/battle-lyrics/verse-groups";
+import {
+  buildContentBlocks,
+  isNewSpeakerTurn,
+  type LineItem,
+} from "#/lib/battle-lyrics/verse-groups";
 import { cn } from "#/lib/utils";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo } from "#/types/watch/battle";
@@ -211,7 +215,7 @@ export function WatchLyricsSidebar({
       const showSpeaker =
         !inVerseGroup &&
         speakerLabel &&
-        (index === 0 || video.lines[index - 1]?.speaker !== line.speaker);
+        isNewSpeakerTurn(video.lines, index);
       const isCorrecting = correctingLine?.id === line.id;
       const isAnnotating = annotatingLine?.id === line.id;
       const isPendingReview = pendingLineIds.has(line.id);
@@ -405,24 +409,47 @@ export function WatchLyricsSidebar({
                 return block.items.map((item) => renderLineItem(item));
               }
 
-              const firstLine = block.items[0]?.line;
+              const firstItem = block.items[0];
+              const firstLine = firstItem?.line;
               const mcIndex = firstLine
                 ? (speakerMetaMap.get(firstLine.speaker)?.mcIndex ?? null)
                 : null;
               const isActive = block.items.some(
                 ({ index }) => index === activeIndex,
               );
+              const speakerLabel = firstLine
+                ? getSpeakerDisplayName(firstLine.speaker, speakerMetaMap)
+                : "";
+              const showSpeakerBeforeGroup =
+                Boolean(firstItem) &&
+                Boolean(speakerLabel) &&
+                isNewSpeakerTurn(video.lines, firstItem.index);
 
               return (
-                <VerseGroupCard
-                  key={block.group.id}
-                  theme={theme}
-                  group={block.group}
-                  mcIndex={mcIndex}
-                  isActive={isActive}
-                >
-                  {block.items.map((item) => renderLineItem(item, true))}
-                </VerseGroupCard>
+                <Fragment key={block.group.id}>
+                  {showSpeakerBeforeGroup ? (
+                    <p
+                      className={cn(
+                        "pt-6 text-sm font-semibold tracking-[0.16em] uppercase transition-opacity duration-300",
+                        sidebarMcSpeaker(
+                          theme,
+                          mcIndex,
+                          firstItem.index === effectiveActiveIndex,
+                        ),
+                      )}
+                    >
+                      {speakerLabel}
+                    </p>
+                  ) : null}
+                  <VerseGroupCard
+                    theme={theme}
+                    group={block.group}
+                    mcIndex={mcIndex}
+                    isActive={isActive}
+                  >
+                    {block.items.map((item) => renderLineItem(item, true))}
+                  </VerseGroupCard>
+                </Fragment>
               );
             })}
           </div>
