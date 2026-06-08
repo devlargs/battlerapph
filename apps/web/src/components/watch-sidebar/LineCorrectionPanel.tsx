@@ -80,7 +80,7 @@ export function LineCorrectionPanel({
 
   return createPortal(
     <div
-      className="battlerap-correction-portal fixed top-0 right-0 z-[100000] h-screen w-[min(520px,44vw)] min-w-[380px]"
+      className="battlerap-correction-portal fixed inset-0 z-[100000] h-full w-full min-w-0 md:inset-auto md:top-0 md:right-0 md:h-screen md:w-[min(520px,44vw)] md:min-w-[380px]"
       data-theme={theme}
     >
       <div

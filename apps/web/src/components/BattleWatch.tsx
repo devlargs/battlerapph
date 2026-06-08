@@ -111,38 +111,37 @@ function BattleWatchPlayer({
     )
   }
 
+  const videoSlot = (
+    <div className="battlerap-watch-video relative aspect-video max-h-[42dvh] w-full overflow-hidden bg-black md:aspect-auto md:max-h-none md:h-full md:min-h-0">
+      <div
+        id={player.containerId}
+        className="absolute inset-0 h-full w-full [&_iframe]:h-full [&_iframe]:w-full"
+      />
+      {!player.isReady ? (
+        <div className="absolute inset-0 flex items-center justify-center bg-black font-mono text-[10px] text-gray-500 uppercase tracking-widest">
+          Loading video…
+        </div>
+      ) : null}
+    </div>
+  )
+
   return (
     <div
       id="battlerap-watch-root"
-      className="flex h-full min-h-0 w-full flex-1 overflow-hidden bg-black"
+      className="battlerap-watch-layout h-full min-h-0 w-full flex-1 overflow-hidden bg-black"
     >
-      {/* Left: YouTube only — native controls, no extra chrome */}
-      <div className="relative h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-black">
-        <div
-          id={player.containerId}
-          className="absolute inset-0 h-full w-full [&_iframe]:h-full [&_iframe]:w-full"
-        />
-        {!player.isReady ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-black font-mono text-[10px] text-gray-500 uppercase tracking-widest">
-            Loading video…
-          </div>
-        ) : null}
-      </div>
-
-      {/* Right: chrome-extension lyrics sidebar */}
-      <div className="flex h-full min-h-0 w-[min(520px,44vw)] min-w-[380px] shrink-0 overflow-hidden">
-        <WatchLyricsSidebar
-          video={lyricsData.video}
-          youtubeId={lyricsData.youtubeId}
-          context={context}
-          onBack={() => {
-            void navigate({ to: '/battles/$battleId', params: { battleId } })
-          }}
-          onSeek={player.seekTo}
-          getCurrentTime={getCurrentTime}
-          subscribeToTimeUpdates={player.subscribeToTimeUpdates}
-        />
-      </div>
+      <WatchLyricsSidebar
+        video={lyricsData.video}
+        youtubeId={lyricsData.youtubeId}
+        context={context}
+        videoSlot={videoSlot}
+        onBack={() => {
+          void navigate({ to: '/battles/$battleId', params: { battleId } })
+        }}
+        onSeek={player.seekTo}
+        getCurrentTime={getCurrentTime}
+        subscribeToTimeUpdates={player.subscribeToTimeUpdates}
+      />
     </div>
   )
 }

@@ -696,3 +696,168 @@ html.battlerap-watch-mode #app {
   height: 100%;
   max-height: 100%;
 }
+
+/* Watch layout: CSS grid places header / video / lyrics / nav */
+.battlerap-watch-layout {
+  --battlerap-watch-pad-x: 1rem;
+  --battlerap-watch-pad-nav-y: 0.625rem;
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Unified horizontal gutter for every watch panel section */
+.battlerap-watch-layout .battlerap-sidebar-x-padding {
+  padding-left: var(--battlerap-watch-pad-x);
+  padding-right: var(--battlerap-watch-pad-x);
+}
+
+@media (max-width: 767px) {
+  .battlerap-watch-layout {
+    --battlerap-watch-pad-x: 0.75rem;
+    --battlerap-watch-pad-nav-y: 0.375rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "header"
+      "video"
+      "lyrics"
+      "nav";
+  }
+
+  .battlerap-watch-header {
+    grid-area: header;
+  }
+
+  .battlerap-watch-video {
+    grid-area: video;
+  }
+
+  .battlerap-watch-lyrics {
+    grid-area: lyrics;
+  }
+
+  .battlerap-watch-nav {
+    grid-area: nav;
+  }
+
+  /* Bottom nav: even padding on all sides (+ safe area) */
+  .battlerap-watch-nav--mobile .battlerap-lyrics-nav {
+    padding: var(--battlerap-watch-pad-nav-y) var(--battlerap-watch-pad-x);
+    padding-bottom: calc(
+      var(--battlerap-watch-pad-nav-y) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  .battlerap-watch-nav--mobile .battlerap-sidebar-x-padding {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .battlerap-watch-nav--mobile .battlerap-lyrics-nav-timeline {
+    margin-right: 0;
+    padding-right: 0;
+  }
+
+  .battlerap-watch-nav--mobile .battlerap-lyrics-nav-speaking {
+    padding-left: 0.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .battlerap-watch-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, min(520px, 44vw));
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "video header"
+      "video nav"
+      "video lyrics"
+      "video footer";
+  }
+
+  .battlerap-watch-header {
+    grid-area: header;
+  }
+
+  .battlerap-watch-video {
+    grid-area: video;
+    min-height: 0;
+  }
+
+  .battlerap-watch-nav--desktop {
+    grid-area: nav;
+  }
+
+  .battlerap-watch-lyrics {
+    grid-area: lyrics;
+  }
+
+  .battlerap-watch-footer {
+    grid-area: footer;
+  }
+
+  /* Desktop nav: match header/footer horizontal gutter */
+  .battlerap-watch-nav--desktop .battlerap-lyrics-nav {
+    padding-top: var(--battlerap-watch-pad-nav-y);
+    padding-bottom: var(--battlerap-watch-pad-nav-y);
+  }
+
+  .battlerap-watch-nav--desktop .battlerap-lyrics-nav-timeline {
+    margin-right: calc(-1 * var(--battlerap-watch-pad-x));
+    padding-right: var(--battlerap-watch-pad-x);
+  }
+}
+
+/* Watch mode — mobile tweaks */
+@media (max-width: 767px) {
+  .battlerap-lyrics-nav-row {
+    gap: 0.5rem;
+  }
+
+  .battlerap-lyrics-content {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .battlerap-sidebar-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* Touch devices: show line actions without hover */
+  .battlerap-line-fix-btn,
+  .battlerap-line-annotate-btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .battlerap-correction-dialog-body {
+    gap: 1.25rem;
+    padding: 1.25rem var(--battlerap-watch-pad-x, 0.75rem) 1.5rem;
+  }
+
+  .battlerap-correction-title {
+    font-size: 1.375rem;
+  }
+
+  .battlerap-correction-description {
+    font-size: 0.9375rem;
+  }
+
+  .battlerap-correction-current,
+  .battlerap-correction-input {
+    font-size: 1.0625rem;
+  }
+
+  .battlerap-correction-submit,
+  .battlerap-correction-cancel {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .battlerap-settings-panel {
+    width: min(15rem, calc(100vw - 1.5rem));
+    min-width: 0;
+  }
+}

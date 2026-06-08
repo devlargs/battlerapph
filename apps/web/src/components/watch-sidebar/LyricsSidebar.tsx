@@ -1,5 +1,13 @@
 import { ArrowLeft, Moon, Sun } from "lucide-react";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
 import {
@@ -14,6 +22,7 @@ import { SidebarSettings } from "#/components/watch-sidebar/SidebarSettings";
 import { VerseGroupCard } from "#/components/watch-sidebar/VerseGroupCard";
 import { Button } from "#/components/watch-sidebar/ui/button";
 import { useLyricsSize } from "#/hooks/watch/use-lyrics-size";
+import { useMediaQuery } from "#/hooks/use-media-query";
 import { useLyricsViewMode } from "#/hooks/watch/use-lyrics-view-mode";
 import { useRhymeHighlights } from "#/hooks/watch/use-rhyme-highlights";
 import { useMcFilter } from "#/hooks/watch/use-mc-filter";
@@ -53,10 +62,14 @@ async function submitLineCorrectionStub(
   await new Promise((resolve) => window.setTimeout(resolve, 600));
 }
 
+const MOBILE_WATCH_MEDIA = "(max-width: 767px)";
+const MOBILE_LYRICS_SCALE = 0.72;
+
 interface WatchLyricsSidebarProps {
   video: BattleVideo;
   youtubeId: string;
   context: BattleContext;
+  videoSlot: ReactNode;
   onBack: () => void;
   onSeek: (seconds: number) => void;
   getCurrentTime: () => number;
@@ -67,6 +80,7 @@ export function WatchLyricsSidebar({
   video,
   youtubeId,
   context,
+  videoSlot,
   onBack,
   onSeek,
   getCurrentTime,
@@ -74,6 +88,10 @@ export function WatchLyricsSidebar({
 }: WatchLyricsSidebarProps) {
   const { theme, toggleTheme } = useTheme('light');
   const { fontScale, setFontScale } = useLyricsSize();
+  const isMobileWatch = useMediaQuery(MOBILE_WATCH_MEDIA);
+  const lyricsFontScale = isMobileWatch
+    ? Math.round(fontScale * MOBILE_LYRICS_SCALE)
+    : fontScale;
   const { viewMode, setViewMode } = useLyricsViewMode();
   const { showRhymeHighlights, setShowRhymeHighlights } = useRhymeHighlights();
   const { mcFilter, setMcFilter } = useMcFilter(video.artists.length);
@@ -244,7 +262,7 @@ export function WatchLyricsSidebar({
             line={line}
             index={index}
             activeIndex={effectiveActiveIndex}
-            fontScale={fontScale}
+            fontScale={lyricsFontScale}
             mcIndex={mcIndex}
             isPendingReview={isPendingReview}
             isCorrecting={isCorrecting}
@@ -273,7 +291,7 @@ export function WatchLyricsSidebar({
       correctingLine?.id,
       countForLine,
       effectiveActiveIndex,
-      fontScale,
+      lyricsFontScale,
       handleSeek,
       mcFilter,
       pendingLineIds,
@@ -285,30 +303,113 @@ export function WatchLyricsSidebar({
     ],
   );
 
-  return (
-    <aside
-      id="battlerap-lyrics-sidebar"
-      data-battlerap-lyrics-root
-      data-theme={theme}
-      data-layout="docked"
-      className={sidebarThemeClass(
-        theme,
-        cn(
-          "battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-docked-panel relative flex h-full min-h-0 w-full min-w-[380px] flex-col overflow-hidden border-l backdrop-blur-2xl",
-          theme === "dark" ? "border-white/10" : "border-zinc-200",
-        ),
-      )}
+  const navBarProps = {
+    theme,
+    video,
+    activeIndex: navActiveIndex,
+    mcFilter,
+    onSeek: handleSeek,
+  };
+
+  const lyricsScroll = (
+    <div
+      className="battlerap-sidebar-scroll min-h-0 flex-1 overflow-y-auto"
+      onScrollCapture={isPlainView ? undefined : handleScroll}
     >
+      {isPlainView ? (
+        <PlainLyricsContent
+          theme={theme}
+          video={video}
+          fontScale={fontScale}
+          speakerMetaMap={speakerMetaMap}
+          mcFilter={mcFilter}
+          countForLine={countForLine}
+          annotatingLineId={annotatingLine?.id ?? null}
+          onSeek={handleSeek}
+          onToggleAnnotation={toggleAnnotation}
+          showRhymeHighlights={showRhymeHighlights}
+        />
+      ) : (
+        <div className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-3 py-12">
+          {filteredContentBlocks.length === 0 ? (
+            <p
+              className={cn(
+                "px-6 py-8 text-center text-sm",
+                sidebarMutedText(theme),
+              )}
+            >
+              No lines for this MC. Choose All in settings to see the full
+              battle.
+            </p>
+          ) : null}
+          {filteredContentBlocks.map((block) => {
+            if (block.kind === "ungrouped") {
+              return block.items.map((item) => renderLineItem(item));
+            }
+
+            const firstItem = block.items[0];
+            const firstLine = firstItem?.line;
+            const mcIndex = firstLine
+              ? (speakerMetaMap.get(firstLine.speaker)?.mcIndex ?? null)
+              : null;
+            const isActive = block.items.some(
+              ({ index }) => index === activeIndex,
+            );
+            const speakerLabel = firstLine
+              ? getSpeakerDisplayName(firstLine.speaker, speakerMetaMap)
+              : "";
+            const showSpeakerBeforeGroup =
+              Boolean(firstItem) &&
+              Boolean(speakerLabel) &&
+              isNewSpeakerTurn(video.lines, firstItem.index);
+
+            return (
+              <Fragment key={block.group.id}>
+                {showSpeakerBeforeGroup ? (
+                  <p
+                    className={cn(
+                      "pt-6 text-sm font-semibold tracking-[0.16em] uppercase transition-opacity duration-300",
+                      sidebarMcSpeaker(
+                        theme,
+                        mcIndex,
+                        firstItem.index === effectiveActiveIndex,
+                      ),
+                    )}
+                  >
+                    {speakerLabel}
+                  </p>
+                ) : null}
+                <VerseGroupCard
+                  theme={theme}
+                  group={block.group}
+                  mcIndex={mcIndex}
+                  isActive={isActive}
+                >
+                  {block.items.map((item) => renderLineItem(item, true))}
+                </VerseGroupCard>
+              </Fragment>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <>
       <header
-        className={cn(
-          "battlerap-sidebar-x-padding relative flex shrink-0 items-start justify-between gap-2 overflow-visible border-b py-3",
-          theme === "dark" ? "border-white/10" : "border-zinc-200",
+        className={sidebarThemeClass(
+          theme,
+          cn(
+            "battlerap-watch-header battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact relative flex shrink-0 items-center justify-between gap-2 overflow-visible border-b py-2 battlerap-sidebar-x-padding md:items-start md:border-l md:py-3",
+            theme === "dark" ? "border-white/10" : "border-zinc-200",
+          ),
         )}
       >
         <div className="min-w-0 space-y-0.5">
           <p
             className={cn(
-              "text-[10px] font-semibold tracking-[0.14em] uppercase",
+              "hidden text-[10px] font-semibold tracking-[0.14em] uppercase md:block",
               sidebarMutedText(theme),
             )}
           >
@@ -317,11 +418,16 @@ export function WatchLyricsSidebar({
           <h1 className="truncate text-base font-bold leading-snug">
             {video.title}
           </h1>
-          <p className={cn("truncate text-xs", sidebarMutedText(theme))}>
+          <p className={cn("hidden truncate text-xs md:block", sidebarMutedText(theme))}>
             {video.artists.join(" vs ")}
           </p>
           {context.eventName || context.leagueName ? (
-            <p className={cn("truncate text-[10px]", sidebarMutedText(theme))}>
+            <p
+              className={cn(
+                "hidden truncate text-[10px] md:block",
+                sidebarMutedText(theme),
+              )}
+            >
               {[context.leagueName, context.eventName]
                 .filter(Boolean)
                 .join(" · ")}
@@ -332,7 +438,7 @@ export function WatchLyricsSidebar({
         <div className="flex shrink-0 items-center gap-1">
           <SidebarSettings
             theme={theme}
-            fontScale={fontScale}
+            fontScale={lyricsFontScale}
             onFontScaleChange={setFontScale}
             viewMode={viewMode}
             onViewModeChange={setViewMode}
@@ -366,94 +472,30 @@ export function WatchLyricsSidebar({
         </div>
       </header>
 
-      <LyricsNavigationBar
-        theme={theme}
-        video={video}
-        activeIndex={navActiveIndex}
-        mcFilter={mcFilter}
-        onSeek={handleSeek}
-      />
+      {videoSlot}
 
-      <div
-        className="battlerap-sidebar-scroll min-h-0 flex-1 overflow-y-auto"
-        onScrollCapture={isPlainView ? undefined : handleScroll}
-      >
-        {isPlainView ? (
-          <PlainLyricsContent
-            theme={theme}
-            video={video}
-            fontScale={fontScale}
-            speakerMetaMap={speakerMetaMap}
-            mcFilter={mcFilter}
-            countForLine={countForLine}
-            annotatingLineId={annotatingLine?.id ?? null}
-            onSeek={handleSeek}
-            onToggleAnnotation={toggleAnnotation}
-            showRhymeHighlights={showRhymeHighlights}
-          />
-        ) : (
-          <div className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-3 py-12">
-            {filteredContentBlocks.length === 0 ? (
-              <p
-                className={cn(
-                  "px-6 py-8 text-center text-sm",
-                  sidebarMutedText(theme),
-                )}
-              >
-                No lines for this MC. Choose All in settings to see the full
-                battle.
-              </p>
-            ) : null}
-            {filteredContentBlocks.map((block) => {
-              if (block.kind === "ungrouped") {
-                return block.items.map((item) => renderLineItem(item));
-              }
+      <div className="battlerap-watch-nav battlerap-watch-nav--desktop battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact hidden md:block md:border-l">
+        <LyricsNavigationBar {...navBarProps} placement="top" />
+      </div>
 
-              const firstItem = block.items[0];
-              const firstLine = firstItem?.line;
-              const mcIndex = firstLine
-                ? (speakerMetaMap.get(firstLine.speaker)?.mcIndex ?? null)
-                : null;
-              const isActive = block.items.some(
-                ({ index }) => index === activeIndex,
-              );
-              const speakerLabel = firstLine
-                ? getSpeakerDisplayName(firstLine.speaker, speakerMetaMap)
-                : "";
-              const showSpeakerBeforeGroup =
-                Boolean(firstItem) &&
-                Boolean(speakerLabel) &&
-                isNewSpeakerTurn(video.lines, firstItem.index);
-
-              return (
-                <Fragment key={block.group.id}>
-                  {showSpeakerBeforeGroup ? (
-                    <p
-                      className={cn(
-                        "pt-6 text-sm font-semibold tracking-[0.16em] uppercase transition-opacity duration-300",
-                        sidebarMcSpeaker(
-                          theme,
-                          mcIndex,
-                          firstItem.index === effectiveActiveIndex,
-                        ),
-                      )}
-                    >
-                      {speakerLabel}
-                    </p>
-                  ) : null}
-                  <VerseGroupCard
-                    theme={theme}
-                    group={block.group}
-                    mcIndex={mcIndex}
-                    isActive={isActive}
-                  >
-                    {block.items.map((item) => renderLineItem(item, true))}
-                  </VerseGroupCard>
-                </Fragment>
-              );
-            })}
-          </div>
+      <aside
+        id="battlerap-lyrics-sidebar"
+        data-battlerap-lyrics-root
+        data-theme={theme}
+        data-layout="docked"
+        className={sidebarThemeClass(
+          theme,
+          cn(
+            "battlerap-watch-lyrics battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-docked-panel relative flex min-h-0 flex-col overflow-hidden backdrop-blur-2xl md:border-l",
+            theme === "dark" ? "border-white/10" : "border-zinc-200",
+          ),
         )}
+      >
+        {lyricsScroll}
+      </aside>
+
+      <div className="battlerap-watch-nav battlerap-watch-nav--mobile battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact md:hidden">
+        <LyricsNavigationBar {...navBarProps} placement="bottom" />
       </div>
 
       {correctingLine ? (
@@ -479,16 +521,19 @@ export function WatchLyricsSidebar({
       ) : null}
 
       <footer
-        className={cn(
-          "battlerap-sidebar-x-padding border-t py-5 text-sm",
-          theme === "dark" ? "border-white/10" : "border-zinc-200",
-          sidebarMutedText(theme),
+        className={sidebarThemeClass(
+          theme,
+          cn(
+            "battlerap-watch-footer battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-x-padding hidden border-t py-5 text-sm md:block md:border-l",
+            theme === "dark" ? "border-white/10" : "border-zinc-200",
+            sidebarMutedText(theme),
+          ),
         )}
       >
         {isPlainView
           ? "Tap a line to jump · highlighter to annotate"
           : "Tap a line to jump · highlighter to annotate · pen for corrections"}
       </footer>
-    </aside>
+    </>
   );
 }

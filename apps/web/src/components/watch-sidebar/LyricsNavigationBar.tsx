@@ -22,6 +22,8 @@ interface LyricsNavigationBarProps {
   activeIndex: number;
   mcFilter: McFilter;
   onSeek: (seconds: number) => void;
+  /** Desktop: below header. Mobile: pinned to bottom of watch layout. */
+  placement?: "top" | "bottom";
 }
 
 function getSpeakerPillStyles(
@@ -93,6 +95,7 @@ export function LyricsNavigationBar({
   activeIndex,
   mcFilter,
   onSeek,
+  placement = "top",
 }: LyricsNavigationBarProps) {
   const { isExpanded, toggleExpanded } = useLyricsNavExpanded();
   const mcFilterActive = mcFilter !== "all";
@@ -159,10 +162,20 @@ export function LyricsNavigationBar({
   return (
     <div
       className={cn(
-        "battlerap-lyrics-nav border-b",
+        "battlerap-lyrics-nav",
+        placement === "bottom"
+          ? "border-t"
+          : "border-b",
         theme === "dark"
-          ? "border-white/10 bg-zinc-950 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
-          : "border-zinc-200 bg-white shadow-[0_8px_24px_rgba(0,0,0,0.06)]",
+          ? "border-white/10 bg-zinc-950"
+          : "border-zinc-200 bg-white",
+        placement === "bottom"
+          ? theme === "dark"
+            ? "shadow-[0_-8px_24px_rgba(0,0,0,0.45)]"
+            : "shadow-[0_-8px_24px_rgba(0,0,0,0.06)]"
+          : theme === "dark"
+            ? "shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+            : "shadow-[0_8px_24px_rgba(0,0,0,0.06)]",
       )}
     >
       <div className="battlerap-sidebar-x-padding">
