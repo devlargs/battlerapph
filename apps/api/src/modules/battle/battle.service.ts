@@ -206,6 +206,26 @@ export class BattleService implements IBattleServiceHelpers {
     }
   }
 
+  /**
+   * Fetch YouTube statistics for ALL provided video URLs and sum them up.
+   * Fails soft: invalid URLs and failed fetches contribute 0.
+   */
+  private async fetchTotalYoutubeStats(
+    youtubeVideoUrls: string[],
+  ): Promise<{ views: number; likes: number }> {
+    const statsPromises = youtubeVideoUrls.map(async (url) => {
+      const videoId = extractYouTubeVideoID(url);
+      return videoId
+        ? fetchYoutubeStats(videoId, this.httpService)
+        : { views: 0, likes: 0 };
+    });
+    const allStats = await Promise.all(statsPromises);
+    return {
+      views: allStats.reduce((sum, stat) => sum + stat.views, 0),
+      likes: allStats.reduce((sum, stat) => sum + stat.likes, 0),
+    };
+  }
+
   async create(input: CreateBattleInput, createdBy: string) {
     if (!input.youtubeVideoUrls.length) {
       throw new ValidationError('YouTube video URLs are required');
@@ -246,15 +266,8 @@ export class BattleService implements IBattleServiceHelpers {
       );
 
       // Fetch YouTube statistics from ALL videos and sum them up
-      const statsPromises = input.youtubeVideoUrls.map(async (url) => {
-        const videoId = extractYouTubeVideoID(url);
-        return videoId
-          ? fetchYoutubeStats(videoId, this.httpService)
-          : { views: 0, likes: 0 };
-      });
-      const allStats = await Promise.all(statsPromises);
-      const totalViews = allStats.reduce((sum, stat) => sum + stat.views, 0);
-      const totalLikes = allStats.reduce((sum, stat) => sum + stat.likes, 0);
+      const { views: totalViews, likes: totalLikes } =
+        await this.fetchTotalYoutubeStats(input.youtubeVideoUrls);
 
       const battle = new this.battleModel({
         ...input,
@@ -865,25 +878,21 @@ export class BattleService implements IBattleServiceHelpers {
 
           input.image = uploadResult.image;
           input.imageBlurHash = uploadResult.imageBlurHash;
+        }
+      }
 
-          // Refresh YouTube statistics on URL change - sum ALL videos
-          const statsPromises = input.youtubeVideoUrls.map(async (url) => {
-            const videoId = extractYouTubeVideoID(url);
-            return videoId
-              ? fetchYoutubeStats(videoId, this.httpService)
-              : { views: 0, likes: 0 };
-          });
-          const allStats = await Promise.all(statsPromises);
-          const totalViews = allStats.reduce(
-            (sum, stat) => sum + stat.views,
-            0,
-          );
-          const totalLikes = allStats.reduce(
-            (sum, stat) => sum + stat.likes,
-            0,
-          );
+      // Always refresh YouTube statistics on update - sum ALL videos.
+      // Use the incoming URLs when provided, otherwise fall back to existing ones.
+      const youtubeUrlsForStats = input.youtubeVideoUrls?.length
+        ? input.youtubeVideoUrls
+        : existingBattle.youtubeVideoUrls || [];
 
-          input as any;
+      if (youtubeUrlsForStats.length > 0) {
+        const { views: totalViews, likes: totalLikes } =
+          await this.fetchTotalYoutubeStats(youtubeUrlsForStats);
+
+        // Avoid clobbering existing stats when the fetch fails (returns 0/0)
+        if (totalViews > 0 || totalLikes > 0) {
           (input as any).youtubeViews = totalViews;
           (input as any).youtubeLikes = totalLikes;
         }
