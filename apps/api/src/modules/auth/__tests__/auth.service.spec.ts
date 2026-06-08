@@ -228,7 +228,32 @@ describe('AuthService', () => {
           name: `${superAdminUser.firstName} ${superAdminUser.lastName}`,
         },
         {
-          expiresIn: '1h',
+          expiresIn: '1d',
+        },
+      );
+      expect(result).toEqual({
+        token: 'mockJwtToken123',
+      });
+    });
+
+    it('should return auth response with a 1d token for admin user', async () => {
+      const adminUser = { ...MOCK_USER, role: UserRole.ADMIN };
+      mockConfigService.get.mockImplementation((key: string) => {
+        if (key === 'ENVIRONMENT') return 'production';
+        return MOCK_JWT_CONFIG[key as keyof typeof MOCK_JWT_CONFIG];
+      });
+
+      const result = await service.login(adminUser);
+
+      expect(mockJwtService.sign).toHaveBeenCalledWith(
+        {
+          email: adminUser.emailAddress,
+          id: adminUser._id,
+          username: adminUser.username,
+          name: `${adminUser.firstName} ${adminUser.lastName}`,
+        },
+        {
+          expiresIn: '1d',
         },
       );
       expect(result).toEqual({

@@ -53,12 +53,12 @@ export class AuthService {
       name: `${user.firstName} ${user.lastName}`,
     };
 
-    const superAdminExpiry =
-      this.configService.get('ENVIRONMENT') === 'development' ? '1d' : '1h';
+    const isElevatedRole =
+      user.role === UserRole.ADMIN || user.role === UserRole.SUPERADMIN;
 
     return {
       token: this.jwtService.sign(payload, {
-        expiresIn: user.role === UserRole.SUPERADMIN ? superAdminExpiry : '1h',
+        expiresIn: isElevatedRole ? '1d' : '1h',
       }),
     };
   }
