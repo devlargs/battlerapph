@@ -14,9 +14,12 @@ import {
 import { MdAdd, MdDelete } from 'react-icons/md';
 import {
   createEmptyVerseGroup,
-  TECHNIQUE_OPTIONS,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
+import {
+  useTechniqueOptions,
+  withSelectedTechniqueOptions,
+} from '@/pages/Verses/lib/useTechniqueOptions';
 
 type VerseGroupsEditorProps = {
   groups: EditableVerseGroup[];
@@ -29,6 +32,8 @@ export function VerseGroupsEditor({
   speakerOptions,
   onChange,
 }: VerseGroupsEditorProps) {
+  const { options: techniqueOptions } = useTechniqueOptions();
+
   const updateGroup = (index: number, patch: Partial<EditableVerseGroup>) => {
     onChange(
       groups.map((group, groupIndex) =>
@@ -158,14 +163,15 @@ export function VerseGroupsEditor({
 
             <MultiSelect
               label="Techniques"
-              data={TECHNIQUE_OPTIONS}
+              data={withSelectedTechniqueOptions(
+                techniqueOptions,
+                group.techniques,
+              )}
               value={group.techniques}
               searchable
               clearable
               onChange={(value) =>
-                updateGroup(index, {
-                  techniques: value as EditableVerseGroup['techniques'],
-                })
+                updateGroup(index, { techniques: value })
               }
             />
           </Stack>
