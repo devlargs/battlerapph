@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Badge, Box, Button, Loader } from '@mantine/core';
+import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { SocialMediaLinks } from '@/components/SocialMediaLinks';
@@ -66,15 +66,6 @@ export function LeaguesTable() {
 
   const columns: Column<LeagueNode>[] = [
     { title: 'Name', accessor: 'name', sortable: true },
-    {
-      title: 'Complete',
-      accessor: 'isComplete',
-      render: (row) => (
-        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
-          {row.isComplete ? 'Yes' : 'No'}
-        </Badge>
-      ),
-    },
     {
       title: 'About',
       accessor: 'about',

@@ -61,15 +61,6 @@ export function EmceesTable() {
 
   const columns: Column<EmceeNode>[] = [
     { title: 'Alias', accessor: 'alias', sortable: true },
-    {
-      title: 'Complete',
-      accessor: 'isComplete',
-      render: (row) => (
-        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
-          {row.isComplete ? 'Yes' : 'No'}
-        </Badge>
-      ),
-    },
     { title: 'First Name', accessor: 'firstName', sortable: true },
     { title: 'Last Name', accessor: 'lastName', sortable: true },
     {

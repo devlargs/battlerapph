@@ -83,15 +83,6 @@ export function BattlesTable() {
   const columns: Column<BattleNode>[] = [
     { title: 'Name', accessor: 'name', sortable: true },
     {
-      title: 'Complete',
-      accessor: 'isComplete',
-      render: (row) => (
-        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
-          {row.isComplete ? 'Yes' : 'No'}
-        </Badge>
-      ),
-    },
-    {
       title: 'Type',
       accessor: 'type',
       render: (row) => (

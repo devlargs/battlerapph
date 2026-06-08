@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Badge, Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
+import { Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
@@ -69,15 +69,6 @@ export function LocationsTable() {
         <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
           {row.name}
         </Text>
-      ),
-    },
-    {
-      title: 'Complete',
-      accessor: 'isComplete',
-      render: (row) => (
-        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
-          {row.isComplete ? 'Yes' : 'No'}
-        </Badge>
       ),
     },
     {

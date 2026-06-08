@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
-import { Badge, Box, Button, Loader } from '@mantine/core';
+import { Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
@@ -72,15 +72,6 @@ export function EventsTable() {
       title: 'Name',
       accessor: 'name',
       sortable: true,
-    },
-    {
-      title: 'Complete',
-      accessor: 'isComplete',
-      render: (row) => (
-        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
-          {row.isComplete ? 'Yes' : 'No'}
-        </Badge>
-      ),
     },
     {
       title: 'League',
