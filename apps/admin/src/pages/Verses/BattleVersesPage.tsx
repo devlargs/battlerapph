@@ -13,13 +13,23 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
-import { BattleVersesYoutubeProvider } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import { YoutubePlayerToggle } from '@/pages/Verses/components/YoutubePlayerToggle';
+import { BattleVersesEditorHistoryProvider } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
+import { useBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
+import {
+  BattleVersesYoutubeProvider,
+  useBattleVersesYoutube,
+} from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import {
   useGetBattleVersesQuery,
   useGetVersesQuery,
   useUpdateBattleVersesMutation,
+  type GetBattleVersesQuery,
 } from '@/graphql/generated/types';
+import type {
+  BattleVersesHistorySnapshot,
+  BattleVersesWorkspaceUiSnapshot,
+} from '@/pages/Verses/lib/battle-verses-history';
 import { buildSpeakerPool, toSpeakerOptions } from '@/pages/Verses/lib/verse-speakers';
 import {
   buildRoundPool,
@@ -53,6 +63,8 @@ import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
+export type { BattleVersesWorkspaceUiSnapshot } from '@/pages/Verses/lib/battle-verses-history';
+
 function mapApiLines(
   verses: Array<{
     id: number;
@@ -73,21 +85,24 @@ function mapApiLines(
   );
 }
 
-export function BattleVersesPage() {
-  const { battleId = '' } = useParams();
+type BattleVersesEditorShellProps = {
+  battleId: string;
+  battle: NonNullable<GetBattleVersesQuery['battle']>;
+};
+
+function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellProps) {
   const navigate = useNavigate();
   const versesQueryKey = useGetVersesQuery.getKey();
-
-  const { data, isLoading } = useGetBattleVersesQuery(
-    { id: battleId },
-    {
-      enabled: Boolean(battleId),
-      refetchOnWindowFocus: false,
-    },
-  );
+  const history = useBattleVersesEditorHistory();
+  const { isPlayerVisible, setPlayerVisible } = useBattleVersesYoutube();
 
   const { mutateAsync: updateBattleVerses, isPending: isSaving } =
     useUpdateBattleVersesMutation();
+
+  const initialCache = useMemo(
+    () => readBattleVersesEditorCache(battleId),
+    [battleId],
+  );
 
   const [lines, setLines] = useState<EditableVerseLine[]>([]);
   const [verseGroups, setVerseGroups] = useState<EditableVerseGroup[]>([]);
@@ -98,8 +113,16 @@ export function BattleVersesPage() {
   const [removedRounds, setRemovedRounds] = useState<number[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
   const hydratedBattleIdRef = useRef<string | null>(null);
-
-  const battle = data?.battle;
+  const historyInitializedRef = useRef(false);
+  const workspaceUiRef = useRef<BattleVersesWorkspaceUiSnapshot>({
+    showTimestamps: initialCache?.showTimestamps ?? true,
+    showSpeakers: initialCache?.showSpeakers ?? true,
+    showRounds: initialCache?.showRounds ?? true,
+    selectedLineIds: initialCache?.selectedLineIds ?? [],
+  });
+  const workspaceApplyUiRef = useRef<(ui: BattleVersesWorkspaceUiSnapshot) => void>(
+    () => {},
+  );
 
   useEffect(() => {
     if (!battle || !battleId) {
@@ -112,6 +135,7 @@ export function BattleVersesPage() {
     }
 
     hydratedBattleIdRef.current = battleId;
+    historyInitializedRef.current = false;
     const cached = readBattleVersesEditorCache(battleId);
 
     if (cached) {
@@ -122,6 +146,12 @@ export function BattleVersesPage() {
       setRemovedSpeakers(cached.removedSpeakers);
       setExtraRounds(cached.extraRounds ?? []);
       setRemovedRounds(cached.removedRounds ?? []);
+      workspaceUiRef.current = {
+        showTimestamps: cached.showTimestamps,
+        showSpeakers: cached.showSpeakers,
+        showRounds: cached.showRounds,
+        selectedLineIds: cached.selectedLineIds,
+      };
     } else {
       const sortedLines = sortVerseLines(mapApiLines(battle.verses));
       const { lines: nextLines, idMap } = renumberVerseLinesWithIdMap(sortedLines);
@@ -129,10 +159,7 @@ export function BattleVersesPage() {
         mapApiVerseGroups(battle.verseGroups),
         idMap,
       );
-      const nextRhymeTags = remapRhymeTagLineIds(
-        mapApiRhymeTags(battle.rhymeTags),
-        idMap,
-      );
+      const nextRhymeTags = remapRhymeTagLineIds(mapApiRhymeTags(battle.rhymeTags), idMap);
 
       setLines(nextLines);
       setVerseGroups(nextVerseGroups);
@@ -141,6 +168,12 @@ export function BattleVersesPage() {
       setRemovedSpeakers([]);
       setExtraRounds([]);
       setRemovedRounds([]);
+      workspaceUiRef.current = {
+        showTimestamps: true,
+        showSpeakers: true,
+        showRounds: true,
+        selectedLineIds: [],
+      };
       writeBattleVersesEditorCache(battleId, {
         lines: nextLines,
         verseGroups: nextVerseGroups,
@@ -160,6 +193,105 @@ export function BattleVersesPage() {
     setIsHydrated(true);
   }, [battle, battleId]);
 
+  const dataStateRef = useRef({
+    lines,
+    verseGroups,
+    rhymeTags,
+    extraSpeakers,
+    removedSpeakers,
+    extraRounds,
+    removedRounds,
+    isPlayerVisible,
+  });
+
+  dataStateRef.current = {
+    lines,
+    verseGroups,
+    rhymeTags,
+    extraSpeakers,
+    removedSpeakers,
+    extraRounds,
+    removedRounds,
+    isPlayerVisible,
+  };
+
+  useEffect(() => {
+    const unregisterGetter = history.registerSnapshotGetter(() => {
+      const data = dataStateRef.current;
+      return {
+        lines: data.lines,
+        verseGroups: data.verseGroups,
+        rhymeTags: data.rhymeTags,
+        extraSpeakers: data.extraSpeakers,
+        removedSpeakers: data.removedSpeakers,
+        extraRounds: data.extraRounds,
+        removedRounds: data.removedRounds,
+        ...workspaceUiRef.current,
+        isPlayerVisible: data.isPlayerVisible,
+      };
+    });
+
+    const unregisterApplier = history.registerSnapshotApplier(
+      (snapshot: BattleVersesHistorySnapshot) => {
+        setLines(snapshot.lines);
+        setVerseGroups(snapshot.verseGroups);
+        setRhymeTags(snapshot.rhymeTags);
+        setExtraSpeakers(snapshot.extraSpeakers);
+        setRemovedSpeakers(snapshot.removedSpeakers);
+        setExtraRounds(snapshot.extraRounds);
+        setRemovedRounds(snapshot.removedRounds);
+        setPlayerVisible(snapshot.isPlayerVisible, { recordHistory: false });
+        workspaceApplyUiRef.current({
+          showTimestamps: snapshot.showTimestamps,
+          showSpeakers: snapshot.showSpeakers,
+          showRounds: snapshot.showRounds,
+          selectedLineIds: snapshot.selectedLineIds,
+        });
+        workspaceUiRef.current = {
+          showTimestamps: snapshot.showTimestamps,
+          showSpeakers: snapshot.showSpeakers,
+          showRounds: snapshot.showRounds,
+          selectedLineIds: snapshot.selectedLineIds,
+        };
+      },
+    );
+
+    return () => {
+      unregisterGetter();
+      unregisterApplier();
+    };
+  }, [history, setPlayerVisible]);
+
+  useEffect(() => {
+    if (!isHydrated || historyInitializedRef.current) {
+      return;
+    }
+
+    historyInitializedRef.current = true;
+    history.resetHistory({
+      lines,
+      verseGroups,
+      rhymeTags,
+      extraSpeakers,
+      removedSpeakers,
+      extraRounds,
+      removedRounds,
+      ...workspaceUiRef.current,
+      isPlayerVisible,
+    });
+  }, [
+    extraRounds,
+    extraSpeakers,
+    history,
+    isHydrated,
+    isPlayerVisible,
+    lines,
+    removedRounds,
+    removedSpeakers,
+    rhymeTags,
+    verseGroups,
+  ]);
+
   useEffect(() => {
     if (!battleId || !isHydrated || lines.length === 0) {
       return;
@@ -175,10 +307,10 @@ export function BattleVersesPage() {
       extraRounds,
       removedRounds,
       scrollTop: existing?.scrollTop ?? 0,
-      selectedLineIds: existing?.selectedLineIds ?? [],
-      showTimestamps: existing?.showTimestamps ?? true,
-      showSpeakers: existing?.showSpeakers ?? true,
-      showRounds: existing?.showRounds ?? true,
+      selectedLineIds: workspaceUiRef.current.selectedLineIds,
+      showTimestamps: workspaceUiRef.current.showTimestamps,
+      showSpeakers: workspaceUiRef.current.showSpeakers,
+      showRounds: workspaceUiRef.current.showRounds,
     });
   }, [
     battleId,
@@ -193,7 +325,10 @@ export function BattleVersesPage() {
   ]);
 
   const emceeAliases = useMemo(
-    () => battle?.emcees?.map((emcee) => emcee.alias).filter(Boolean) ?? [],
+    () =>
+      battle?.emcees
+        ?.map((emcee) => emcee.alias)
+        .filter((alias): alias is string => Boolean(alias)) ?? [],
     [battle?.emcees],
   );
 
@@ -245,9 +380,7 @@ export function BattleVersesPage() {
       if (
         groupPayload.some(
           (group) =>
-            !group.id ||
-            !group.speaker ||
-            group.startLineId > group.endLineId,
+            !group.id || !group.speaker || group.startLineId > group.endLineId,
         )
       ) {
         notifications.show({
@@ -304,36 +437,13 @@ export function BattleVersesPage() {
     [lines.length],
   );
 
-  if (!battleId) {
-    return (
-      <Stack gap="md">
-        <Text c="dimmed">Missing battle id.</Text>
-        <Anchor component={Link} to="/admin/verses">
-          Back to verses
-        </Anchor>
-      </Stack>
-    );
-  }
-
-  if (isLoading || !isHydrated) {
+  if (!isHydrated) {
     return <Loader mt="md" size="sm" />;
   }
 
-  if (!battle) {
-    return (
-      <Stack gap="md">
-        <Text c="dimmed">Battle not found.</Text>
-        <Anchor component={Link} to="/admin/verses">
-          Back to verses
-        </Anchor>
-      </Stack>
-    );
-  }
-
   return (
-    <BattleVersesYoutubeProvider youtubeId={battle.youtubeId}>
-      <Stack gap="md" style={{ height: 'calc(100vh - 120px)', minHeight: 400 }}>
-        <Group justify="space-between" align="flex-start" wrap="wrap">
+    <Stack gap="md" style={{ height: 'calc(100vh - 120px)', minHeight: 400 }}>
+      <Group justify="space-between" align="flex-start" wrap="wrap">
         <Box>
           <Anchor component={Link} to="/admin/verses" size="sm" mb="xs">
             Back to verses
@@ -354,12 +464,12 @@ export function BattleVersesPage() {
             Save
           </Button>
         </Group>
-        </Group>
+      </Group>
 
-        {lines.length === 0 ? (
-          <Text c="dimmed">No synced lines yet. Add lines from the verses table first.</Text>
-        ) : (
-          <Paper
+      {lines.length === 0 ? (
+        <Text c="dimmed">No synced lines yet. Add lines from the verses table first.</Text>
+      ) : (
+        <Paper
           withBorder
           radius="md"
           p={0}
@@ -383,6 +493,8 @@ export function BattleVersesPage() {
             removedRounds={removedRounds}
             speakerOptions={speakerOptions}
             roundOptions={roundOptions}
+            workspaceUiRef={workspaceUiRef}
+            workspaceApplyUiRef={workspaceApplyUiRef}
             onLinesChange={setLines}
             onVerseGroupsChange={setVerseGroups}
             onRhymeTagsChange={setRhymeTags}
@@ -391,9 +503,56 @@ export function BattleVersesPage() {
             onExtraRoundsChange={setExtraRounds}
             onRemovedRoundsChange={setRemovedRounds}
           />
-          </Paper>
-        )}
+        </Paper>
+      )}
+    </Stack>
+  );
+}
+
+export function BattleVersesPage() {
+  const { battleId = '' } = useParams();
+
+  const { data, isLoading } = useGetBattleVersesQuery(
+    { id: battleId },
+    {
+      enabled: Boolean(battleId),
+      refetchOnWindowFocus: false,
+    },
+  );
+
+  const battle = data?.battle;
+
+  if (!battleId) {
+    return (
+      <Stack gap="md">
+        <Text c="dimmed">Missing battle id.</Text>
+        <Anchor component={Link} to="/admin/verses">
+          Back to verses
+        </Anchor>
       </Stack>
-    </BattleVersesYoutubeProvider>
+    );
+  }
+
+  if (isLoading) {
+    return <Loader mt="md" size="sm" />;
+  }
+
+  if (!battle) {
+    return (
+      <Stack gap="md">
+        <Text c="dimmed">Battle not found.</Text>
+        <Anchor component={Link} to="/admin/verses">
+          Back to verses
+        </Anchor>
+      </Stack>
+    );
+  }
+
+  return (
+    <BattleVersesEditorHistoryProvider>
+      <BattleVersesYoutubeProvider youtubeId={battle.youtubeId}>
+        <BattleVersesEditorShell battleId={battleId} battle={battle} />
+      </BattleVersesYoutubeProvider>
+    </BattleVersesEditorHistoryProvider>
   );
 }

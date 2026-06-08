@@ -6,7 +6,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { FloatingYoutubePlayer } from '@/pages/Verses/components/FloatingYoutubePlayer';
+import { useOptionalBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
 
 type YoutubePlayerApi = {
   seekTo: (seconds: number) => void;
@@ -18,6 +20,7 @@ type BattleVersesYoutubeContextValue = {
   showPlayer: () => void;
   hidePlayer: () => void;
   togglePlayer: () => void;
+  setPlayerVisible: (visible: boolean, options?: { recordHistory?: boolean }) => void;
   seekTo: (seconds: number) => void;
 };
 
@@ -27,6 +30,7 @@ const BattleVersesYoutubeContext = createContext<BattleVersesYoutubeContextValue
   showPlayer: () => {},
   hidePlayer: () => {},
   togglePlayer: () => {},
+  setPlayerVisible: () => {},
   seekTo: () => {},
 });
 
@@ -39,19 +43,75 @@ export function BattleVersesYoutubeProvider({
 }) {
   const [playerApi, setPlayerApi] = useState<YoutubePlayerApi | null>(null);
   const [isPlayerVisible, setIsPlayerVisible] = useState(true);
+  const history = useOptionalBattleVersesEditorHistory();
   const hasVideo = Boolean(youtubeId?.trim());
 
   const showPlayer = useCallback(() => {
-    setIsPlayerVisible(true);
-  }, []);
+    let changed = false;
+
+    flushSync(() => {
+      setIsPlayerVisible((current) => {
+        if (current) {
+          return current;
+        }
+
+        changed = true;
+        return true;
+      });
+    });
+
+    if (changed) {
+      history?.commitHistory('ui.toggleVideo');
+    }
+  }, [history]);
 
   const hidePlayer = useCallback(() => {
-    setIsPlayerVisible(false);
-  }, []);
+    let changed = false;
+
+    flushSync(() => {
+      setIsPlayerVisible((current) => {
+        if (!current) {
+          return current;
+        }
+
+        changed = true;
+        return false;
+      });
+    });
+
+    if (changed) {
+      history?.commitHistory('ui.toggleVideo');
+    }
+  }, [history]);
 
   const togglePlayer = useCallback(() => {
-    setIsPlayerVisible((current) => !current);
-  }, []);
+    flushSync(() => {
+      setIsPlayerVisible((current) => !current);
+    });
+    history?.commitHistory('ui.toggleVideo');
+  }, [history]);
+
+  const setPlayerVisible = useCallback(
+    (visible: boolean, options?: { recordHistory?: boolean }) => {
+      let changed = false;
+
+      flushSync(() => {
+        setIsPlayerVisible((current) => {
+          if (current === visible) {
+            return current;
+          }
+
+          changed = true;
+          return visible;
+        });
+      });
+
+      if (changed && options?.recordHistory !== false) {
+        history?.commitHistory('ui.toggleVideo');
+      }
+    },
+    [history],
+  );
 
   const seekTo = useCallback(
     (seconds: number) => {
@@ -68,9 +128,18 @@ export function BattleVersesYoutubeProvider({
       showPlayer,
       hidePlayer,
       togglePlayer,
+      setPlayerVisible,
       seekTo,
     }),
-    [hasVideo, hidePlayer, isPlayerVisible, seekTo, showPlayer, togglePlayer],
+    [
+      hasVideo,
+      hidePlayer,
+      isPlayerVisible,
+      seekTo,
+      setPlayerVisible,
+      showPlayer,
+      togglePlayer,
+    ],
   );
 
   return (
