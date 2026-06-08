@@ -48,6 +48,9 @@ export class CreateLeagueInput {
 
   @Field(() => String, { nullable: true })
   createdBy: string;
+
+  @Field(() => Boolean, { nullable: true, defaultValue: false })
+  isComplete?: boolean;
 }
 
 @InputType()
@@ -94,6 +97,9 @@ export class UpdateLeagueInput {
 
   @Field(() => String, { nullable: true })
   updatedBy: string;
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
 }
 
 @InputType()
@@ -112,4 +118,7 @@ export class LeagueFilterInput {
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
 }

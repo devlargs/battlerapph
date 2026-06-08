@@ -107,7 +107,17 @@ export class LeagueService implements ILeagueServiceHelpers {
   }
 
   async list(filters: LeagueFilterInput): Promise<LeagueConnection> {
-    return paginateWithFilters(this.leagueModel, filters);
+    const customQuery =
+      filters?.isComplete === true
+        ? { isComplete: true }
+        : filters?.isComplete === false
+          ? { $or: [{ isComplete: false }, { isComplete: { $exists: false } }] }
+          : {};
+
+    return paginateWithFilters(this.leagueModel, {
+      ...filters,
+      customQuery,
+    });
   }
 
   async update(input: UpdateLeagueInput, _id: string) {

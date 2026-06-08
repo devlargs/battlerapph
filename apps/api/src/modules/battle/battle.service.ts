@@ -398,6 +398,8 @@ export class BattleService implements IBattleServiceHelpers {
       const filtersWithoutLeague: Record<string, any> = { ...filters };
       delete filtersWithoutLeague.league;
       delete filtersWithoutLeague.status;
+      delete filtersWithoutLeague.isComplete;
+      delete filtersWithoutLeague.verseIsComplete;
 
       const nameFilter = filtersWithoutLeague.name;
       delete filtersWithoutLeague.name;
@@ -430,6 +432,8 @@ export class BattleService implements IBattleServiceHelpers {
     } else {
       const filtersWithoutStatus: Record<string, any> = { ...filters };
       delete filtersWithoutStatus.status;
+      delete filtersWithoutStatus.isComplete;
+      delete filtersWithoutStatus.verseIsComplete;
       const nameFilter = filtersWithoutStatus?.name;
       delete filtersWithoutStatus?.name;
       query = filtersWithoutStatus
@@ -443,6 +447,30 @@ export class BattleService implements IBattleServiceHelpers {
     // Add status filter if provided
     if (filters?.status) {
       query.status = filters.status;
+    }
+
+    // Add completeness filters (incomplete also matches legacy docs missing the field)
+    if (filters?.isComplete === true) {
+      query.isComplete = true;
+    } else if (filters?.isComplete === false) {
+      query.$and = [
+        ...((query.$and as Record<string, any>[]) ?? []),
+        { $or: [{ isComplete: false }, { isComplete: { $exists: false } }] },
+      ];
+    }
+
+    if (filters?.verseIsComplete === true) {
+      query.verseIsComplete = true;
+    } else if (filters?.verseIsComplete === false) {
+      query.$and = [
+        ...((query.$and as Record<string, any>[]) ?? []),
+        {
+          $or: [
+            { verseIsComplete: false },
+            { verseIsComplete: { $exists: false } },
+          ],
+        },
+      ];
     }
 
     const sortField =

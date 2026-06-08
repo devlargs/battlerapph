@@ -135,4 +135,9 @@ export class EventResolver {
   image(@Parent() event: EventDocument) {
     return createImageResolver(this.configService).call(this, event);
   }
+
+  @ResolveField(() => Boolean)
+  isComplete(@Parent() event: EventDocument) {
+    return event.isComplete ?? false;
+  }
 }

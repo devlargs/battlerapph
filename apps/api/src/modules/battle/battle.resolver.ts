@@ -265,4 +265,14 @@ export class BattleResolver {
   image(@Parent() battle: BattleDocument) {
     return createImageResolver(this.configService).call(this, battle);
   }
+
+  @ResolveField(() => Boolean)
+  isComplete(@Parent() battle: BattleDocument) {
+    return battle.isComplete ?? false;
+  }
+
+  @ResolveField(() => Boolean)
+  verseIsComplete(@Parent() battle: BattleDocument) {
+    return battle.verseIsComplete ?? false;
+  }
 }

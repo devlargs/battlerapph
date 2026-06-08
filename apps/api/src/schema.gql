@@ -15,6 +15,7 @@ type Battle {
   hashtags: [String!]
   image: String
   imageBlurHash: String
+  isComplete: Boolean!
   judging: [JudgingEntry!]
   matchedParagraph: String
   name: String!
@@ -29,6 +30,7 @@ type Battle {
   verse: String
   verseClean: String
   verseGroups: [VerseGroup!]
+  verseIsComplete: Boolean!
   verses: [VerseLine!]
   winners: [Emcee!]
   youtubeId: String
@@ -47,6 +49,7 @@ type BattleEdge {
 }
 
 input BattleFilterInput {
+  isComplete: Boolean
   league: String
   limit: Int
   name: StringFilterInput
@@ -54,6 +57,7 @@ input BattleFilterInput {
   sortBy: String
   sortOrder: String
   status: VerseStatus
+  verseIsComplete: Boolean
   verseSearch: String
 }
 
@@ -125,9 +129,11 @@ input CreateBattleInput {
   hashtags: [String!]
   image: String
   imageBlurHash: String
+  isComplete: Boolean = false
   name: String!
   promo: Boolean
   type: BattleType!
+  verseIsComplete: Boolean = false
   winners: [String!]
   youtubeVideoUrls: [String!]!
 }
@@ -180,6 +186,7 @@ input CreateEventInput {
   image: String
   imageBlurHash: String
   imageSource: String
+  isComplete: Boolean = false
   league: String!
   location: String!
   name: String!
@@ -221,6 +228,7 @@ input CreateLeagueInput {
   imageBlurHash: String
   imageSource: String
   instagram: String
+  isComplete: Boolean = false
   name: String!
   twitter: String
   website: String
@@ -234,6 +242,7 @@ input CreateLocationInput {
   image: String
   imageBlurHash: String
   imageSource: String!
+  isComplete: Boolean = false
   name: String!
   phone: String
   province: String!
@@ -383,6 +392,7 @@ type Event {
   image: String
   imageBlurHash: String
   imageSource: String
+  isComplete: Boolean!
   league: League
   location: Location
   name: String!
@@ -401,6 +411,7 @@ type EventEdge {
 }
 
 input EventFilterInput {
+  isComplete: Boolean
   limit: Int
   name: StringFilterInput
   page: Int
@@ -613,6 +624,7 @@ type League {
   imageBlurHash: String
   imageSource: String
   instagram: String
+  isComplete: Boolean!
   name: String!
   slug: String
   twitter: String
@@ -631,6 +643,7 @@ type LeagueEdge {
 }
 
 input LeagueFilterInput {
+  isComplete: Boolean
   limit: Int
   name: StringFilterInput
   page: Int
@@ -674,6 +687,7 @@ type Location {
   image: String
   imageBlurHash: String
   imageSource: String
+  isComplete: Boolean!
   name: String!
   phone: String
   province: String!
@@ -693,6 +707,7 @@ type LocationEdge {
 }
 
 input LocationFilterInput {
+  isComplete: Boolean
   limit: Int
   name: StringFilterInput
   page: Int
@@ -962,10 +977,12 @@ input UpdateBattleInput {
   hashtags: [String!]
   image: String
   imageBlurHash: String
+  isComplete: Boolean
   name: String
   promo: Boolean
   type: BattleType
   updatedBy: String
+  verseIsComplete: Boolean
   winners: [String!]
   youtubeVideoUrls: [String!]
 }
@@ -1020,6 +1037,7 @@ input UpdateEventInput {
   image: String
   imageBlurHash: String
   imageSource: String
+  isComplete: Boolean
   location: String
   name: String
   updatedBy: String
@@ -1059,6 +1077,7 @@ input UpdateLeagueInput {
   imageBlurHash: String
   imageSource: String
   instagram: String
+  isComplete: Boolean
   name: String
   twitter: String
   updatedBy: String
@@ -1072,6 +1091,7 @@ input UpdateLocationInput {
   image: String
   imageBlurHash: String
   imageSource: String
+  isComplete: Boolean
   name: String
   phone: String
   province: String

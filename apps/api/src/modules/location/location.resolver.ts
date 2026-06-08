@@ -126,4 +126,9 @@ export class LocationResolver {
   image(@Parent() location: LocationDocument) {
     return createImageResolver(this.configService).call(this, location);
   }
+
+  @ResolveField(() => Boolean)
+  isComplete(@Parent() location: LocationDocument) {
+    return location.isComplete ?? false;
+  }
 }

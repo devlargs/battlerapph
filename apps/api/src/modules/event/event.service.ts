@@ -109,7 +109,17 @@ export class EventService implements IEventServiceHelpers {
   }
 
   async list(filters: EventFilterInput): Promise<EventConnection> {
-    return paginateWithFilters(this.eventModel, filters);
+    const customQuery =
+      filters?.isComplete === true
+        ? { isComplete: true }
+        : filters?.isComplete === false
+          ? { $or: [{ isComplete: false }, { isComplete: { $exists: false } }] }
+          : {};
+
+    return paginateWithFilters(this.eventModel, {
+      ...filters,
+      customQuery,
+    });
   }
 
   async update(input: UpdateEventInput, _id: string) {

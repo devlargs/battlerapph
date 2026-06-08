@@ -100,7 +100,17 @@ export class LocationService {
   }
 
   async list(filters: LocationFilterInput): Promise<LocationConnection> {
-    return paginateWithFilters(this.locationModel, filters);
+    const customQuery =
+      filters?.isComplete === true
+        ? { isComplete: true }
+        : filters?.isComplete === false
+          ? { $or: [{ isComplete: false }, { isComplete: { $exists: false } }] }
+          : {};
+
+    return paginateWithFilters(this.locationModel, {
+      ...filters,
+      customQuery,
+    });
   }
 
   async update(input: UpdateLocationInput, _id: string) {

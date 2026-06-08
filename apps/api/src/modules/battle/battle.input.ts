@@ -44,6 +44,12 @@ export class CreateBattleInput {
 
   @Field(() => [String], { nullable: true })
   hashtags: string[];
+
+  @Field(() => Boolean, { nullable: true, defaultValue: false })
+  isComplete?: boolean;
+
+  @Field(() => Boolean, { nullable: true, defaultValue: false })
+  verseIsComplete?: boolean;
 }
 
 @InputType()
@@ -80,6 +86,12 @@ export class UpdateBattleInput {
 
   @Field(() => [String], { nullable: true })
   hashtags: string[];
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
+
+  @Field(() => Boolean, { nullable: true })
+  verseIsComplete?: boolean;
 }
 
 @InputType()
@@ -104,6 +116,14 @@ export class BattleFilterInput {
   @Field(() => VerseStatus, { nullable: true })
   @IsOptional()
   status?: VerseStatus;
+
+  @Field(() => Boolean, { nullable: true })
+  @IsOptional()
+  isComplete?: boolean;
+
+  @Field(() => Boolean, { nullable: true })
+  @IsOptional()
+  verseIsComplete?: boolean;
 
   @Field(() => String, { nullable: true })
   sortBy?: 'name' | 'createdAt' | 'relevance';

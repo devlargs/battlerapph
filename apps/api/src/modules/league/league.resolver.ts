@@ -104,4 +104,9 @@ export class LeagueResolver {
   image(@Parent() league: LeagueDocument) {
     return createImageResolver(this.configService).call(this, league);
   }
+
+  @ResolveField(() => Boolean)
+  isComplete(@Parent() league: LeagueDocument) {
+    return league.isComplete ?? false;
+  }
 }

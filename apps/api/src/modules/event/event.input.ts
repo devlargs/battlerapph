@@ -27,6 +27,9 @@ export class CreateEventInput {
 
   @Field(() => String, { nullable: true })
   imageSource: string;
+
+  @Field(() => Boolean, { nullable: true, defaultValue: false })
+  isComplete?: boolean;
 }
 
 @InputType()
@@ -51,6 +54,9 @@ export class UpdateEventInput {
 
   @Field(() => String, { nullable: true })
   imageSource: string;
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
 }
 
 @InputType()
@@ -69,4 +75,7 @@ export class EventFilterInput {
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
 }

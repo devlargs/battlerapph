@@ -62,6 +62,9 @@ export class Event extends BaseSchema {
   @Field(() => String, { nullable: true })
   @Prop({ unique: true })
   slug: string;
+
+  @Prop({ type: Boolean, default: false })
+  isComplete: boolean;
 }
 
 @ObjectType()

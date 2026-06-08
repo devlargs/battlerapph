@@ -181,6 +181,12 @@ export class Battle extends BaseSchema {
   @Prop({ type: String, enum: VerseStatus, default: VerseStatus.EMPTY })
   status: VerseStatus;
 
+  @Prop({ type: Boolean, default: false })
+  isComplete: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  verseIsComplete: boolean;
+
   @Field(() => Float, { nullable: true })
   relevanceScore?: number; // Computed field for search results
 

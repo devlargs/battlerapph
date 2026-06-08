@@ -64,6 +64,9 @@ export class Location extends BaseSchema {
   @Field(() => String)
   @Prop()
   region: string;
+
+  @Prop({ type: Boolean, default: false })
+  isComplete: boolean;
 }
 
 @ObjectType()

@@ -61,6 +61,9 @@ export class CreateLocationInput {
   @IsNotEmpty({ message: 'Province is required' })
   @IsString({ message: 'Province must be a string' })
   province: string;
+
+  @Field(() => Boolean, { nullable: true, defaultValue: false })
+  isComplete?: boolean;
 }
 
 @InputType()
@@ -126,6 +129,9 @@ export class UpdateLocationInput {
   @IsOptional()
   @IsString({ message: 'Region must be a string' })
   region: string;
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
 }
 
 @InputType()
@@ -144,4 +150,7 @@ export class LocationFilterInput {
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';
+
+  @Field(() => Boolean, { nullable: true })
+  isComplete?: boolean;
 }
