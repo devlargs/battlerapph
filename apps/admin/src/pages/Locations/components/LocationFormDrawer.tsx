@@ -10,6 +10,7 @@ import {
   useGetLocationsQuery,
   useUpdateLocationMutation,
 } from '@/graphql/generated/types';
+import { extractGoogleEmbedUrl } from '@/utils/extractGoogleEmbedUrl';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
@@ -186,7 +187,9 @@ export function LocationFormDrawer() {
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value)}
+                onChange={(e) =>
+                  field.handleChange(extractGoogleEmbedUrl(e.target.value))
+                }
               />
             )}
           />
