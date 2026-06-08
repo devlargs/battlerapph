@@ -92,9 +92,17 @@
 }
 
 .timestampWrap {
-  width: 72px;
+  width: 104px;
   flex-shrink: 0;
   cursor: default;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.timestampWrap :global(.mantine-TextInput-root) {
+  flex: 1;
+  min-width: 0;
 }
 
 .speakerWrap {

@@ -13,6 +13,8 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
+import { BattleVersesYoutubeProvider } from '@/pages/Verses/context/BattleVersesYoutubeContext';
+import { YoutubePlayerToggle } from '@/pages/Verses/components/YoutubePlayerToggle';
 import {
   useGetBattleVersesQuery,
   useGetVersesQuery,
@@ -329,8 +331,9 @@ export function BattleVersesPage() {
   }
 
   return (
-    <Stack gap="md" style={{ height: 'calc(100vh - 120px)', minHeight: 400 }}>
-      <Group justify="space-between" align="flex-start" wrap="wrap">
+    <BattleVersesYoutubeProvider youtubeId={battle.youtubeId}>
+      <Stack gap="md" style={{ height: 'calc(100vh - 120px)', minHeight: 400 }}>
+        <Group justify="space-between" align="flex-start" wrap="wrap">
         <Box>
           <Anchor component={Link} to="/admin/verses" size="sm" mb="xs">
             Back to verses
@@ -343,6 +346,7 @@ export function BattleVersesPage() {
         </Box>
 
         <Group gap="sm">
+          <YoutubePlayerToggle />
           <Button variant="default" onClick={() => navigate('/admin/verses')}>
             Cancel
           </Button>
@@ -350,12 +354,12 @@ export function BattleVersesPage() {
             Save
           </Button>
         </Group>
-      </Group>
+        </Group>
 
-      {lines.length === 0 ? (
-        <Text c="dimmed">No synced lines yet. Add lines from the verses table first.</Text>
-      ) : (
-        <Paper
+        {lines.length === 0 ? (
+          <Text c="dimmed">No synced lines yet. Add lines from the verses table first.</Text>
+        ) : (
+          <Paper
           withBorder
           radius="md"
           p={0}
@@ -387,8 +391,9 @@ export function BattleVersesPage() {
             onExtraRoundsChange={setExtraRounds}
             onRemovedRoundsChange={setRemovedRounds}
           />
-        </Paper>
-      )}
-    </Stack>
+          </Paper>
+        )}
+      </Stack>
+    </BattleVersesYoutubeProvider>
   );
 }

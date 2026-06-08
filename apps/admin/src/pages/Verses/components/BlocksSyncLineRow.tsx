@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
-import { MdDelete, MdFormatColorText, MdLayers } from 'react-icons/md';
-import { ActionIcon, Badge, Checkbox, Select, Textarea, TextInput } from '@mantine/core';
+import { MdDelete, MdFormatColorText, MdLayers, MdPlayArrow } from 'react-icons/md';
+import { ActionIcon, Badge, Checkbox, Select, Textarea, TextInput, Tooltip } from '@mantine/core';
+import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
@@ -66,6 +67,7 @@ export const BlocksSyncLineRow = memo(
     onTextPaste,
     textInputId,
   }: BlocksSyncLineRowProps) => {
+    const { hasVideo, seekTo } = useBattleVersesYoutube();
     const lineGroups = useMemo(
       () => getGroupsForLine(line.id, verseGroups),
       [line.id, verseGroups]
@@ -136,6 +138,19 @@ export const BlocksSyncLineRow = memo(
 
         {showTimestamps ? (
           <div className={classes.timestampWrap} data-row-control>
+            {hasVideo ? (
+              <Tooltip label="Play from timestamp" withArrow openDelay={400}>
+                <ActionIcon
+                  variant="subtle"
+                  color="blue"
+                  size="sm"
+                  aria-label={`Play video at ${formatTimestamp(line.timestamp)}`}
+                  onClick={() => seekTo(line.timestamp)}
+                >
+                  <MdPlayArrow size={16} />
+                </ActionIcon>
+              </Tooltip>
+            ) : null}
             <TextInput
               size="xs"
               radius="md"

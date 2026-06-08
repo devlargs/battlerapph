@@ -86,7 +86,7 @@ function getBlockTextInputId(lineId: number) {
 }
 
 const EDITOR_TIPS =
-  'Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines.';
+  'Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Use the play button beside a timestamp to seek the floating video.';
 
 export function BlocksSyncEditorWorkspace({
   battleId,
