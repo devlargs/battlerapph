@@ -126,7 +126,7 @@ export class BattleFilterInput {
   verseIsComplete?: boolean;
 
   @Field(() => String, { nullable: true })
-  sortBy?: 'name' | 'createdAt' | 'relevance';
+  sortBy?: 'name' | 'createdAt' | 'relevance' | 'updatedAt';
 
   @Field(() => String, { nullable: true })
   sortOrder?: 'asc' | 'desc';
