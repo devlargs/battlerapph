@@ -35,6 +35,7 @@ export function BattlesTable() {
   const sortOrder = useBattle((e) => e.sortOrder);
   const setSortBy = useBattle((e) => e.setSortBy);
   const setSortOrder = useBattle((e) => e.setSortOrder);
+  const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
 
   const queryKey = useGetBattlesQuery.getKey();
 
@@ -46,6 +47,7 @@ export function BattlesTable() {
         contains: searchText,
       },
     }),
+    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
     sortBy,
     sortOrder,
   };
@@ -70,6 +72,7 @@ export function BattlesTable() {
       promo: battle.promo,
       youtubeVideoUrls: battle.youtubeVideoUrls,
       image: battle.image || '',
+      isComplete: battle.isComplete,
     };
 
     setOpenDrawer(true);
@@ -79,6 +82,15 @@ export function BattlesTable() {
 
   const columns: Column<BattleNode>[] = [
     { title: 'Name', accessor: 'name', sortable: true },
+    {
+      title: 'Complete',
+      accessor: 'isComplete',
+      render: (row) => (
+        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
+          {row.isComplete ? 'Yes' : 'No'}
+        </Badge>
+      ),
+    },
     {
       title: 'Type',
       accessor: 'type',
@@ -186,7 +198,7 @@ export function BattlesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 

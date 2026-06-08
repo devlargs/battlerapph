@@ -22,6 +22,7 @@ query getLocations($filters: LocationFilterInput) {
         }
         image
         imageSource
+        isComplete
       }
     }
     pageInfo {

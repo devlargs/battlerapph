@@ -11,6 +11,8 @@ type UseBattleStoreProps = CommonPaginationStoreProps & {
   resetBattleStore: () => void;
   sortBy?: BattleSortBy;
   setSortBy: (value?: BattleSortBy) => void;
+  isCompleteFilter?: boolean;
+  setIsCompleteFilter: (value?: boolean) => void;
 };
 
 const initialValues: UpdateBattleFormInput = {
@@ -20,6 +22,7 @@ const initialValues: UpdateBattleFormInput = {
   promo: false,
   winners: [],
   youtubeVideoUrls: [],
+  isComplete: false,
 };
 
 export const useBattle = create<UseBattleStoreProps>((set) => {
@@ -52,5 +55,7 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
     setSortOrder: (value?: 'asc' | 'desc') => set({ sortOrder: value }),
     sortBy: undefined,
     setSortBy: (sortBy?: BattleSortBy) => set({ sortBy }),
+    isCompleteFilter: undefined,
+    setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
   };
 });

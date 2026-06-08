@@ -26,6 +26,7 @@ query getBattles($filters: BattleFilterInput) {
         youtubeVideoUrls
         youtubeViews
         youtubeLikes
+        isComplete
       }
     }
     pageInfo {
@@ -46,6 +47,7 @@ query getVerses($filters: BattleFilterInput) {
         _id
         status
         verse
+        verseIsComplete
         name
         slug
         emcees {

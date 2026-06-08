@@ -1,3 +1,4 @@
+import { SegmentedControl } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
 import { JudgingModal } from './components/JudgingModal';
 import { VerseLinesModal } from './components/VerseLinesModal';
@@ -9,12 +10,14 @@ export function Verses() {
   const sortBy = useVerse((e) => e.sortBy);
   const searchValue = useVerse((e) => e.searchValue);
   const sortOrder = useVerse((e) => e.sortOrder);
+  const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
 
   const setSearchValue = useVerse((e) => e.setSearchValue);
   const setPage = useVerse((e) => e.setPage);
   const setLimit = useVerse((e) => e.setLimit);
   const setSortBy = useVerse((e) => e.setSortBy);
   const setSortOrder = useVerse((e) => e.setSortOrder);
+  const setVerseIsCompleteFilter = useVerse((e) => e.setVerseIsCompleteFilter);
 
   const onRowsPerPageChange = (value: number) => {
     setLimit(value);
@@ -26,9 +29,19 @@ export function Verses() {
     setPage(1);
     setSortBy(undefined);
     setSortOrder(undefined);
+    setVerseIsCompleteFilter(undefined);
   };
 
-  const hasFilters = Boolean(sortBy || searchValue || sortOrder);
+  const hasFilters = Boolean(
+    sortBy || searchValue || sortOrder || verseIsCompleteFilter !== undefined
+  );
+
+  const verseIsCompleteFilterValue =
+    verseIsCompleteFilter === undefined
+      ? 'all'
+      : verseIsCompleteFilter
+        ? 'complete'
+        : 'incomplete';
 
   return (
     <>
@@ -36,6 +49,21 @@ export function Verses() {
       <JudgingModal />
       <PageHeader
         title="Verses"
+        leftFilter={
+          <SegmentedControl
+            size="xs"
+            value={verseIsCompleteFilterValue}
+            onChange={(value) => {
+              setPage(1);
+              setVerseIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
+            }}
+            data={[
+              { label: 'All', value: 'all' },
+              { label: 'Complete', value: 'complete' },
+              { label: 'Incomplete', value: 'incomplete' },
+            ]}
+          />
+        }
         onSearch={setSearchValue}
         searchPlaceholder="Search by name or Youtube ID"
         onRowsPerPageChange={onRowsPerPageChange}

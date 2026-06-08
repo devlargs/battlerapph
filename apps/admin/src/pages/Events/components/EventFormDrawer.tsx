@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug } from 'largs-utils';
-import { Button, Drawer, Flex, Input, Text, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Input, Switch, Text, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { modals } from '@mantine/modals';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
@@ -47,6 +47,7 @@ export function EventFormDrawer() {
         league: '',
         location: '',
         imageSource: '',
+        isComplete: false,
       };
     }
     return {
@@ -54,6 +55,7 @@ export function EventFormDrawer() {
       date: updateEventFormValues?.date ?? [],
       location: updateEventFormValues?.location ?? '',
       imageSource: updateEventFormValues?.imageSource ?? '',
+      isComplete: updateEventFormValues?.isComplete ?? false,
     };
   };
 
@@ -120,7 +122,7 @@ export function EventFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { name, date, league, location, imageSource } = values.value;
+      const { name, date, league, location, imageSource, isComplete } = values.value;
 
       if (drawerType === 'create') {
         modals.openConfirmModal({
@@ -142,6 +144,7 @@ export function EventFormDrawer() {
               location,
               imageSource,
               league: league!,
+              isComplete,
             });
           },
         });
@@ -151,6 +154,7 @@ export function EventFormDrawer() {
           date,
           location,
           imageSource,
+          isComplete,
         });
       }
     },
@@ -298,6 +302,22 @@ export function EventFormDrawer() {
               onChange: ({ value }) => validateUrl(value),
             }}
             children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
+          />
+
+          <form.Field
+            name="isComplete"
+            children={(field) => (
+              <Switch
+                disabled={isSubmitting}
+                label="Complete"
+                description="Mark this event as complete"
+                id={field.name}
+                name={field.name}
+                checked={field.state.value ?? false}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.checked)}
+              />
+            )}
           />
 
           <Button

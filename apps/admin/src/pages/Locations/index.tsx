@@ -1,3 +1,4 @@
+import { SegmentedControl } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
 import { LocationFormDrawer } from './components/LocationFormDrawer';
 import { LocationsTable } from './components/LocationsTable';
@@ -8,6 +9,7 @@ export function Locations() {
   const searchValue = useLocation((e) => e.searchValue);
   const sortBy = useLocation((e) => e.sortBy);
   const sortOrder = useLocation((e) => e.sortOrder);
+  const isCompleteFilter = useLocation((e) => e.isCompleteFilter);
 
   const setOpenDrawer = useLocation((e) => e.setOpenDrawer);
   const setDrawerType = useLocation((e) => e.setDrawerType);
@@ -16,6 +18,7 @@ export function Locations() {
   const setPage = useLocation((e) => e.setPage);
   const setSortBy = useLocation((e) => e.setSortBy);
   const setSortOrder = useLocation((e) => e.setSortOrder);
+  const setIsCompleteFilter = useLocation((e) => e.setIsCompleteFilter);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -32,9 +35,13 @@ export function Locations() {
     setPage(1);
     setSortBy(undefined);
     setSortOrder(undefined);
+    setIsCompleteFilter(undefined);
   };
 
-  const hasFilters = Boolean(sortBy || searchValue || sortOrder);
+  const hasFilters = Boolean(sortBy || searchValue || sortOrder || isCompleteFilter !== undefined);
+
+  const isCompleteFilterValue =
+    isCompleteFilter === undefined ? 'all' : isCompleteFilter ? 'complete' : 'incomplete';
 
   return (
     <>
@@ -42,6 +49,21 @@ export function Locations() {
       <PageHeader
         onAdd={onAdd}
         title="Locations"
+        leftFilter={
+          <SegmentedControl
+            size="xs"
+            value={isCompleteFilterValue}
+            onChange={(value) => {
+              setPage(1);
+              setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
+            }}
+            data={[
+              { label: 'All', value: 'all' },
+              { label: 'Complete', value: 'complete' },
+              { label: 'Incomplete', value: 'incomplete' },
+            ]}
+          />
+        }
         onSearch={setSearchValue}
         searchPlaceholder="Search by name"
         rowsPerPage={limit}

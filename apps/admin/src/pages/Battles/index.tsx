@@ -1,3 +1,4 @@
+import { SegmentedControl } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
 import { BattleFormDrawer } from './components/BattleFormDrawer';
 import { BattlesTable } from './components/BattlesTable';
@@ -9,6 +10,7 @@ export function Battles() {
   const sortBy = useBattle((e) => e.sortBy);
   const searchValue = useBattle((e) => e.searchValue);
   const sortOrder = useBattle((e) => e.sortOrder);
+  const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
 
   const setOpenDrawer = useBattle((e) => e.setOpenDrawer);
   const setDrawerType = useBattle((e) => e.setDrawerType);
@@ -17,6 +19,7 @@ export function Battles() {
   const setLimit = useBattle((e) => e.setLimit);
   const setSortBy = useBattle((e) => e.setSortBy);
   const setSortOrder = useBattle((e) => e.setSortOrder);
+  const setIsCompleteFilter = useBattle((e) => e.setIsCompleteFilter);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -33,9 +36,13 @@ export function Battles() {
     setPage(1);
     setSortBy(undefined);
     setSortOrder(undefined);
+    setIsCompleteFilter(undefined);
   };
 
-  const hasFilters = Boolean(sortBy || searchValue || sortOrder);
+  const hasFilters = Boolean(sortBy || searchValue || sortOrder || isCompleteFilter !== undefined);
+
+  const isCompleteFilterValue =
+    isCompleteFilter === undefined ? 'all' : isCompleteFilter ? 'complete' : 'incomplete';
 
   return (
     <>
@@ -45,6 +52,21 @@ export function Battles() {
       <PageHeader
         onAdd={onAdd}
         title="Battles"
+        leftFilter={
+          <SegmentedControl
+            size="xs"
+            value={isCompleteFilterValue}
+            onChange={(value) => {
+              setPage(1);
+              setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
+            }}
+            data={[
+              { label: 'All', value: 'all' },
+              { label: 'Complete', value: 'complete' },
+              { label: 'Incomplete', value: 'incomplete' },
+            ]}
+          />
+        }
         onSearch={setSearchValue}
         searchPlaceholder="Search by name"
         onRowsPerPageChange={onRowsPerPageChange}

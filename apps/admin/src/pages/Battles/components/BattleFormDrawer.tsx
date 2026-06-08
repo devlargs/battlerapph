@@ -82,6 +82,7 @@ export function BattleFormDrawer() {
         winners: [],
         youtubeVideoUrls: [],
         promo: false,
+        isComplete: false,
       };
     }
     return {
@@ -92,6 +93,7 @@ export function BattleFormDrawer() {
       winners: updateBattleFormValues?.winners ?? [],
       youtubeVideoUrls: updateBattleFormValues?.youtubeVideoUrls ?? [],
       promo: updateBattleFormValues?.promo ?? false,
+      isComplete: updateBattleFormValues?.isComplete ?? false,
     };
   };
 
@@ -368,6 +370,22 @@ export function BattleFormDrawer() {
               )}
             />
           )}
+
+          <form.Field
+            name="isComplete"
+            children={(field) => (
+              <Switch
+                disabled={isSubmitting}
+                label="Complete"
+                description="Mark this battle as complete"
+                id={field.name}
+                name={field.name}
+                checked={field.state.value ?? false}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.checked)}
+              />
+            )}
+          />
 
           <Button
             type="submit"

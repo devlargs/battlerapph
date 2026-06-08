@@ -10,6 +10,8 @@ type UseLocationStoreProps = CommonPaginationStoreProps & {
   resetLocationStore: () => void;
   sortBy?: string;
   setSortBy: (value?: string) => void;
+  isCompleteFilter?: boolean;
+  setIsCompleteFilter: (value?: boolean) => void;
 };
 
 const initialValues = {
@@ -21,6 +23,7 @@ const initialValues = {
   email: '',
   googleEmbedUrl: '',
   province: '',
+  isComplete: false,
 };
 
 export const useLocation = create<UseLocationStoreProps>((set) => {
@@ -54,5 +57,7 @@ export const useLocation = create<UseLocationStoreProps>((set) => {
     setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
     sortBy: undefined,
     setSortBy: (sortBy?: string) => set({ sortBy }),
+    isCompleteFilter: undefined,
+    setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
   };
 });

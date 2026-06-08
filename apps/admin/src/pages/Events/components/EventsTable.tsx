@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
-import { Box, Button, Loader } from '@mantine/core';
+import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
@@ -28,6 +28,7 @@ export function EventsTable() {
   const setPage = useEvent((e) => e.setPage);
   const setSortBy = useEvent((e) => e.setSortBy);
   const setSortOrder = useEvent((e) => e.setSortOrder);
+  const isCompleteFilter = useEvent((e) => e.isCompleteFilter);
 
   const queryKey = useGetEventsQuery.getKey();
 
@@ -39,6 +40,7 @@ export function EventsTable() {
         contains: searchText,
       },
     }),
+    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
     sortBy,
     sortOrder,
   };
@@ -61,6 +63,7 @@ export function EventsTable() {
       date: event.date,
       location: event.location?._id || '',
       imageSource: event.imageSource || '',
+      isComplete: event.isComplete,
     });
   };
 
@@ -69,6 +72,15 @@ export function EventsTable() {
       title: 'Name',
       accessor: 'name',
       sortable: true,
+    },
+    {
+      title: 'Complete',
+      accessor: 'isComplete',
+      render: (row) => (
+        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
+          {row.isComplete ? 'Yes' : 'No'}
+        </Badge>
+      ),
     },
     {
       title: 'League',
@@ -119,7 +131,7 @@ export function EventsTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter]);
 
   const totalPages = pageInfo?.totalPages || 0;
 

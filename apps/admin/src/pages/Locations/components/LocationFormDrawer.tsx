@@ -1,6 +1,6 @@
 import { useForm } from '@tanstack/react-form';
 import { generateSlug } from 'largs-utils';
-import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Switch, TextInput } from '@mantine/core';
 import { ProvinceSelect } from '@/components/@lib/select/ProvinceSelect/ProvinceSelect';
 import ImageSource from '@/components/ImageSource';
 import {
@@ -43,6 +43,7 @@ export function LocationFormDrawer() {
     email: updateLocationFormValues?.email ?? '',
     googleEmbedUrl: updateLocationFormValues?.googleEmbedUrl ?? '',
     province: updateLocationFormValues?.province ?? '',
+    isComplete: updateLocationFormValues?.isComplete ?? false,
   };
 
   const invalidateLocationQuery = async () => {
@@ -108,7 +109,8 @@ export function LocationFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const { address, name, imageSource, phone, email, googleEmbedUrl, province } = values.value;
+      const { address, name, imageSource, phone, email, googleEmbedUrl, province, isComplete } =
+        values.value;
 
       (drawerType === 'create' ? createLocation : updateLocation)({
         name,
@@ -118,6 +120,7 @@ export function LocationFormDrawer() {
         email,
         googleEmbedUrl,
         province,
+        isComplete,
       });
     },
   });
@@ -249,6 +252,22 @@ export function LocationFormDrawer() {
                 onBlur={field.handleBlur}
                 required
                 error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
+
+          <form.Field
+            name="isComplete"
+            children={(field) => (
+              <Switch
+                disabled={isSubmitting}
+                label="Complete"
+                description="Mark this location as complete"
+                id={field.name}
+                name={field.name}
+                checked={field.state.value ?? false}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.checked)}
               />
             )}
           />

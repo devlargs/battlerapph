@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Box, Button, Loader } from '@mantine/core';
+import { Badge, Box, Button, Loader } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { SocialMediaLinks } from '@/components/SocialMediaLinks';
@@ -29,6 +29,7 @@ export function LeaguesTable() {
   const setPage = useLeague((e) => e.setPage);
   const setSortBy = useLeague((e) => e.setSortBy);
   const setSortOrder = useLeague((e) => e.setSortOrder);
+  const isCompleteFilter = useLeague((e) => e.isCompleteFilter);
 
   const queryKey = useGetLeaguesQuery.getKey();
 
@@ -40,6 +41,7 @@ export function LeaguesTable() {
         contains: searchText,
       },
     }),
+    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
     sortBy,
     sortOrder,
   };
@@ -64,6 +66,15 @@ export function LeaguesTable() {
 
   const columns: Column<LeagueNode>[] = [
     { title: 'Name', accessor: 'name', sortable: true },
+    {
+      title: 'Complete',
+      accessor: 'isComplete',
+      render: (row) => (
+        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
+          {row.isComplete ? 'Yes' : 'No'}
+        </Badge>
+      ),
+    },
     {
       title: 'About',
       accessor: 'about',
@@ -125,7 +136,7 @@ export function LeaguesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 

@@ -15,6 +15,7 @@ query getEvents($filters: EventFilterInput) {
         }
         name
         date
+        isComplete
       }
     }
     pageInfo {

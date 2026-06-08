@@ -11,6 +11,7 @@ query getLeagues($filters: LeagueFilterInput) {
         twitter
         imageSource
         about
+        isComplete
         founder {
           _id
           alias

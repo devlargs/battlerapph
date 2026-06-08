@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
+import { Badge, Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
@@ -28,6 +28,7 @@ export function LocationsTable() {
   const setPage = useLocation((e) => e.setPage);
   const setSortBy = useLocation((e) => e.setSortBy);
   const setSortOrder = useLocation((e) => e.setSortOrder);
+  const isCompleteFilter = useLocation((e) => e.isCompleteFilter);
 
   const queryKey = useGetLocationsQuery.getKey();
 
@@ -39,6 +40,7 @@ export function LocationsTable() {
         contains: searchText,
       },
     }),
+    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
     sortBy,
     sortOrder,
   };
@@ -67,6 +69,15 @@ export function LocationsTable() {
         <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
           {row.name}
         </Text>
+      ),
+    },
+    {
+      title: 'Complete',
+      accessor: 'isComplete',
+      render: (row) => (
+        <Badge color={row.isComplete ? 'green' : 'gray'} size="sm">
+          {row.isComplete ? 'Yes' : 'No'}
+        </Badge>
       ),
     },
     {
@@ -170,7 +181,7 @@ export function LocationsTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter]);
 
   const totalPages = pageInfo?.totalPages || 0;
 

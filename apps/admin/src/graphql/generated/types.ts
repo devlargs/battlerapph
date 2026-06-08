@@ -37,6 +37,7 @@ export type Battle = {
   hashtags?: Maybe<Array<Scalars['String']['output']>>;
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
+  isComplete: Scalars['Boolean']['output'];
   judging?: Maybe<Array<JudgingEntry>>;
   matchedParagraph?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
@@ -51,6 +52,7 @@ export type Battle = {
   verse?: Maybe<Scalars['String']['output']>;
   verseClean?: Maybe<Scalars['String']['output']>;
   verseGroups?: Maybe<Array<VerseGroup>>;
+  verseIsComplete: Scalars['Boolean']['output'];
   verses?: Maybe<Array<VerseLine>>;
   winners?: Maybe<Array<Emcee>>;
   youtubeId?: Maybe<Scalars['String']['output']>;
@@ -71,6 +73,7 @@ export type BattleEdge = {
 };
 
 export type BattleFilterInput = {
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   league?: InputMaybe<Scalars['String']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   name?: InputMaybe<StringFilterInput>;
@@ -78,6 +81,7 @@ export type BattleFilterInput = {
   sortBy?: InputMaybe<Scalars['String']['input']>;
   sortOrder?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<VerseStatus>;
+  verseIsComplete?: InputMaybe<Scalars['Boolean']['input']>;
   verseSearch?: InputMaybe<Scalars['String']['input']>;
 };
 
@@ -156,9 +160,11 @@ export type CreateBattleInput = {
   hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type: BattleType;
+  verseIsComplete?: InputMaybe<Scalars['Boolean']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
   youtubeVideoUrls: Array<Scalars['String']['input']>;
 };
@@ -211,6 +217,7 @@ export type CreateEventInput = {
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   league: Scalars['String']['input'];
   location: Scalars['String']['input'];
   name: Scalars['String']['input'];
@@ -252,6 +259,7 @@ export type CreateLeagueInput = {
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   twitter?: InputMaybe<Scalars['String']['input']>;
   website?: InputMaybe<Scalars['String']['input']>;
@@ -265,6 +273,7 @@ export type CreateLocationInput = {
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource: Scalars['String']['input'];
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   phone?: InputMaybe<Scalars['String']['input']>;
   province: Scalars['String']['input'];
@@ -420,6 +429,7 @@ export type Event = {
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   imageSource?: Maybe<Scalars['String']['output']>;
+  isComplete: Scalars['Boolean']['output'];
   league?: Maybe<League>;
   location?: Maybe<Location>;
   name: Scalars['String']['output'];
@@ -440,6 +450,7 @@ export type EventEdge = {
 };
 
 export type EventFilterInput = {
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   name?: InputMaybe<StringFilterInput>;
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -451,6 +462,17 @@ export type EventSelect = {
   __typename?: 'EventSelect';
   _id: Scalars['String']['output'];
   name: Scalars['String']['output'];
+};
+
+export type FeaturedBattle = {
+  __typename?: 'FeaturedBattle';
+  _id: Scalars['String']['output'];
+  battle: Battle;
+  createdAt: Scalars['DateTime']['output'];
+  createdBy: User;
+  monthYear: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  updatedBy?: Maybe<User>;
 };
 
 export type Feedback = {
@@ -659,6 +681,7 @@ export type League = {
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   imageSource?: Maybe<Scalars['String']['output']>;
   instagram?: Maybe<Scalars['String']['output']>;
+  isComplete: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   slug?: Maybe<Scalars['String']['output']>;
   twitter?: Maybe<Scalars['String']['output']>;
@@ -679,6 +702,7 @@ export type LeagueEdge = {
 };
 
 export type LeagueFilterInput = {
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   name?: InputMaybe<StringFilterInput>;
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -726,6 +750,7 @@ export type Location = {
   image?: Maybe<Scalars['String']['output']>;
   imageBlurHash?: Maybe<Scalars['String']['output']>;
   imageSource?: Maybe<Scalars['String']['output']>;
+  isComplete: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   phone?: Maybe<Scalars['String']['output']>;
   province: Scalars['String']['output'];
@@ -747,6 +772,7 @@ export type LocationEdge = {
 };
 
 export type LocationFilterInput = {
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   name?: InputMaybe<StringFilterInput>;
   page?: InputMaybe<Scalars['Int']['input']>;
@@ -780,6 +806,7 @@ export type Mutation = {
   deleteCreator: Scalars['Boolean']['output'];
   deleteEmcee: Scalars['Boolean']['output'];
   deleteEvent: Scalars['Boolean']['output'];
+  deleteFeaturedBattle: Scalars['Boolean']['output'];
   deleteFeedback: Scalars['Boolean']['output'];
   deleteFounder: Scalars['Boolean']['output'];
   deleteLeague: Scalars['Boolean']['output'];
@@ -789,6 +816,7 @@ export type Mutation = {
   deleteUser: Scalars['Boolean']['output'];
   generateVerse: Scalars['Boolean']['output'];
   loginUser: AuthResponse;
+  setFeaturedBattle: FeaturedBattle;
   updateBattle: Battle;
   updateBattleJudges: Scalars['Boolean']['output'];
   updateBattleStatus: Scalars['Boolean']['output'];
@@ -885,6 +913,10 @@ export type MutationDeleteEventArgs = {
   id: Scalars['String']['input'];
 };
 
+export type MutationDeleteFeaturedBattleArgs = {
+  id: Scalars['String']['input'];
+};
+
 export type MutationDeleteFeedbackArgs = {
   id: Scalars['String']['input'];
 };
@@ -919,6 +951,10 @@ export type MutationGenerateVerseArgs = {
 
 export type MutationLoginUserArgs = {
   input: LoginUserInput;
+};
+
+export type MutationSetFeaturedBattleArgs = {
+  input: SetFeaturedBattleInput;
 };
 
 export type MutationUpdateBattleArgs = {
@@ -1048,6 +1084,8 @@ export type Query = {
   emcees: EmceeConnection;
   event: Event;
   events: EventConnection;
+  featuredBattleOfMonth?: Maybe<FeaturedBattle>;
+  featuredBattles: Array<FeaturedBattle>;
   feedback: Feedback;
   feedbacks: FeedbackConnection;
   founder: Founder;
@@ -1144,6 +1182,10 @@ export type QueryEventArgs = {
 
 export type QueryEventsArgs = {
   filters?: InputMaybe<EventFilterInput>;
+};
+
+export type QueryFeaturedBattleOfMonthArgs = {
+  monthYear?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type QueryFeedbackArgs = {
@@ -1343,6 +1385,11 @@ export type RhymeSyllableInput = {
   word: Scalars['String']['input'];
 };
 
+export type SetFeaturedBattleInput = {
+  battleId: Scalars['String']['input'];
+  monthYear: Scalars['String']['input'];
+};
+
 export type SiteSettingFilterInput = {
   sortBy?: InputMaybe<Scalars['String']['input']>;
   sortOrder?: InputMaybe<Scalars['String']['input']>;
@@ -1420,10 +1467,12 @@ export type UpdateBattleInput = {
   hashtags?: InputMaybe<Array<Scalars['String']['input']>>;
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   promo?: InputMaybe<Scalars['Boolean']['input']>;
   type?: InputMaybe<BattleType>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
+  verseIsComplete?: InputMaybe<Scalars['Boolean']['input']>;
   winners?: InputMaybe<Array<Scalars['String']['input']>>;
   youtubeVideoUrls?: InputMaybe<Array<Scalars['String']['input']>>;
 };
@@ -1478,6 +1527,7 @@ export type UpdateEventInput = {
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   location?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
@@ -1517,6 +1567,7 @@ export type UpdateLeagueInput = {
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
   instagram?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   twitter?: InputMaybe<Scalars['String']['input']>;
   updatedBy?: InputMaybe<Scalars['String']['input']>;
@@ -1530,6 +1581,7 @@ export type UpdateLocationInput = {
   image?: InputMaybe<Scalars['String']['input']>;
   imageBlurHash?: InputMaybe<Scalars['String']['input']>;
   imageSource?: InputMaybe<Scalars['String']['input']>;
+  isComplete?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   phone?: InputMaybe<Scalars['String']['input']>;
   province?: InputMaybe<Scalars['String']['input']>;
@@ -1786,6 +1838,29 @@ export type UpdateEventMutation = {
   updateEvent: { __typename?: 'Event'; _id: string };
 };
 
+export type SetFeaturedBattleMutationVariables = Exact<{
+  input: SetFeaturedBattleInput;
+}>;
+
+export type SetFeaturedBattleMutation = {
+  __typename?: 'Mutation';
+  setFeaturedBattle: {
+    __typename?: 'FeaturedBattle';
+    _id: string;
+    monthYear: string;
+    battle: { __typename?: 'Battle'; _id: string; name: string };
+  };
+};
+
+export type DeleteFeaturedBattleMutationVariables = Exact<{
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteFeaturedBattleMutation = {
+  __typename?: 'Mutation';
+  deleteFeaturedBattle: boolean;
+};
+
 export type DeleteFeedbackMutationVariables = Exact<{
   id: Scalars['String']['input'];
 }>;
@@ -2036,6 +2111,7 @@ export type GetBattlesQuery = {
         youtubeVideoUrls: Array<string>;
         youtubeViews?: number | null;
         youtubeLikes?: number | null;
+        isComplete: boolean;
         emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
         event: {
           __typename?: 'Event';
@@ -2073,6 +2149,7 @@ export type GetVersesQuery = {
         _id: string;
         status: VerseStatus;
         verse?: string | null;
+        verseIsComplete: boolean;
         name: string;
         slug?: string | null;
         updatedAt: any;
@@ -2257,6 +2334,7 @@ export type GetEventsQuery = {
         imageSource?: string | null;
         name: string;
         date: any;
+        isComplete: boolean;
         league?: { __typename?: 'League'; name: string; _id: string } | null;
         location?: { __typename?: 'Location'; name: string; _id: string } | null;
       };
@@ -2269,6 +2347,31 @@ export type GetEventsQuery = {
       totalCount?: number | null;
     };
   };
+};
+
+export type GetFeaturedBattlesQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GetFeaturedBattlesQuery = {
+  __typename?: 'Query';
+  featuredBattles: Array<{
+    __typename?: 'FeaturedBattle';
+    _id: string;
+    monthYear: string;
+    createdAt: any;
+    updatedAt: any;
+    battle: {
+      __typename?: 'Battle';
+      _id: string;
+      name: string;
+      slug?: string | null;
+      event: {
+        __typename?: 'Event';
+        _id: string;
+        name: string;
+        league?: { __typename?: 'League'; _id: string; name: string } | null;
+      };
+    };
+  }>;
 };
 
 export type GetFeedbacksQueryVariables = Exact<{
@@ -2454,6 +2557,7 @@ export type GetLeaguesQuery = {
         twitter?: string | null;
         imageSource?: string | null;
         about?: string | null;
+        isComplete: boolean;
         founder?: Array<{ __typename?: 'Founder'; _id: string; alias: string }> | null;
       };
     }>;
@@ -2491,6 +2595,7 @@ export type GetLocationsQuery = {
         province: string;
         image?: string | null;
         imageSource?: string | null;
+        isComplete: boolean;
         createdBy: { __typename?: 'User'; emailAddress: string; username: string };
         updatedBy?: { __typename?: 'User'; emailAddress: string; username: string } | null;
       };
@@ -3081,6 +3186,77 @@ export const useUpdateEventMutation = <TError = unknown, TContext = unknown>(
 };
 
 useUpdateEventMutation.getKey = () => ['updateEvent'];
+
+export const SetFeaturedBattleDocument = `
+    mutation setFeaturedBattle($input: SetFeaturedBattleInput!) {
+  setFeaturedBattle(input: $input) {
+    _id
+    monthYear
+    battle {
+      _id
+      name
+    }
+  }
+}
+    `;
+
+export const useSetFeaturedBattleMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    SetFeaturedBattleMutation,
+    TError,
+    SetFeaturedBattleMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<
+    SetFeaturedBattleMutation,
+    TError,
+    SetFeaturedBattleMutationVariables,
+    TContext
+  >({
+    mutationKey: ['setFeaturedBattle'],
+    mutationFn: (variables?: SetFeaturedBattleMutationVariables) =>
+      fetchGraphQL<SetFeaturedBattleMutation, SetFeaturedBattleMutationVariables>(
+        SetFeaturedBattleDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useSetFeaturedBattleMutation.getKey = () => ['setFeaturedBattle'];
+
+export const DeleteFeaturedBattleDocument = `
+    mutation deleteFeaturedBattle($id: String!) {
+  deleteFeaturedBattle(id: $id)
+}
+    `;
+
+export const useDeleteFeaturedBattleMutation = <TError = unknown, TContext = unknown>(
+  options?: UseMutationOptions<
+    DeleteFeaturedBattleMutation,
+    TError,
+    DeleteFeaturedBattleMutationVariables,
+    TContext
+  >
+) => {
+  return useMutation<
+    DeleteFeaturedBattleMutation,
+    TError,
+    DeleteFeaturedBattleMutationVariables,
+    TContext
+  >({
+    mutationKey: ['deleteFeaturedBattle'],
+    mutationFn: (variables?: DeleteFeaturedBattleMutationVariables) =>
+      fetchGraphQL<DeleteFeaturedBattleMutation, DeleteFeaturedBattleMutationVariables>(
+        DeleteFeaturedBattleDocument,
+        variables
+      )(),
+    ...options,
+  });
+};
+
+useDeleteFeaturedBattleMutation.getKey = () => ['deleteFeaturedBattle'];
 
 export const DeleteFeedbackDocument = `
     mutation deleteFeedback($id: String!) {
@@ -3768,6 +3944,7 @@ export const GetBattlesDocument = `
         youtubeVideoUrls
         youtubeViews
         youtubeLikes
+        isComplete
       }
     }
     pageInfo {
@@ -3806,6 +3983,7 @@ export const GetVersesDocument = `
         _id
         status
         verse
+        verseIsComplete
         name
         slug
         emcees {
@@ -4112,6 +4290,7 @@ export const GetEventsDocument = `
         }
         name
         date
+        isComplete
       }
     }
     pageInfo {
@@ -4139,6 +4318,49 @@ export const useGetEventsQuery = <TData = GetEventsQuery, TError = unknown>(
 
 useGetEventsQuery.getKey = (variables?: GetEventsQueryVariables) =>
   variables === undefined ? ['getEvents'] : ['getEvents', variables];
+
+export const GetFeaturedBattlesDocument = `
+    query getFeaturedBattles {
+  featuredBattles {
+    _id
+    monthYear
+    createdAt
+    updatedAt
+    battle {
+      _id
+      name
+      slug
+      event {
+        _id
+        name
+        league {
+          _id
+          name
+        }
+      }
+    }
+  }
+}
+    `;
+
+export const useGetFeaturedBattlesQuery = <TData = GetFeaturedBattlesQuery, TError = unknown>(
+  variables?: GetFeaturedBattlesQueryVariables,
+  options?: Omit<UseQueryOptions<GetFeaturedBattlesQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<GetFeaturedBattlesQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<GetFeaturedBattlesQuery, TError, TData>({
+    queryKey: variables === undefined ? ['getFeaturedBattles'] : ['getFeaturedBattles', variables],
+    queryFn: fetchGraphQL<GetFeaturedBattlesQuery, GetFeaturedBattlesQueryVariables>(
+      GetFeaturedBattlesDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useGetFeaturedBattlesQuery.getKey = (variables?: GetFeaturedBattlesQueryVariables) =>
+  variables === undefined ? ['getFeaturedBattles'] : ['getFeaturedBattles', variables];
 
 export const GetFeedbacksDocument = `
     query getFeedbacks($filters: FeedbackFilterInput) {
@@ -4450,6 +4672,7 @@ export const GetLeaguesDocument = `
         twitter
         imageSource
         about
+        isComplete
         founder {
           _id
           alias
@@ -4507,6 +4730,7 @@ export const GetLocationsDocument = `
         }
         image
         imageSource
+        isComplete
       }
     }
     pageInfo {

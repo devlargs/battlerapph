@@ -1,6 +1,6 @@
 import { useForm } from '@tanstack/react-form';
 import { generateSlug, isValidHttpUrl } from 'largs-utils';
-import { Button, Drawer, Flex, Textarea, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Switch, Textarea, TextInput } from '@mantine/core';
 import { FounderMultiSelect } from '@/components/@lib/select/FounderMultiSelect';
 import ImageSource from '@/components/ImageSource';
 import {
@@ -41,6 +41,7 @@ export function LeagueFormDrawer() {
     instagram: '',
     website: '',
     founder: [],
+    isComplete: false,
   };
 
   const invalidateEmceeQuery = async () => {
@@ -128,6 +129,7 @@ export function LeagueFormDrawer() {
         website: inputWithoutId.website ?? '',
         imageSource: inputWithoutId.imageSource ?? '',
         founder: inputWithoutId.founder ?? [],
+        isComplete: inputWithoutId.isComplete ?? false,
       };
 
       drawerType === 'create' ? createLeague(input) : updateLeague(input);
@@ -284,6 +286,22 @@ export function LeagueFormDrawer() {
                 onChange={(value) => field.handleChange(value)}
                 onBlur={field.handleBlur}
                 error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
+
+          <form.Field
+            name="isComplete"
+            children={(field) => (
+              <Switch
+                disabled={isSubmitting}
+                label="Complete"
+                description="Mark this league as complete"
+                id={field.name}
+                name={field.name}
+                checked={field.state.value ?? false}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.checked)}
               />
             )}
           />

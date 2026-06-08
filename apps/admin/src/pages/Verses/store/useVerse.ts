@@ -37,6 +37,8 @@ type UseVerseStoreProps = {
   setSortBy: (value?: VerseSortBy) => void;
   searchValue: string;
   setSearchValue: (value: string) => void;
+  verseIsCompleteFilter?: boolean;
+  setVerseIsCompleteFilter: (value?: boolean) => void;
 };
 
 const initialValues: UpdateVerseFormInput = {
@@ -87,5 +89,7 @@ export const useVerse = create<UseVerseStoreProps>((set) => {
     setSortBy: (value?: VerseSortBy) => set({ sortBy: value }),
     searchValue: '',
     setSearchValue: (value: string) => set({ searchValue: value }),
+    verseIsCompleteFilter: undefined,
+    setVerseIsCompleteFilter: (value?: boolean) => set({ verseIsCompleteFilter: value }),
   };
 });

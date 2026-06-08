@@ -11,6 +11,7 @@ import {
   GetVersesQuery,
   useGenerateBattleVerseMutation,
   useGetVersesQuery,
+  useUpdateBattleMutation,
   useUpdateBattleStatusMutation,
   VerseStatus,
 } from '@/graphql/generated/types';
@@ -29,6 +30,7 @@ export function VersesTable() {
   const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
   const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
   const { mutateAsync } = useUpdateBattleStatusMutation();
+  const { mutateAsync: updateBattle } = useUpdateBattleMutation();
   const { mutateAsync: generateVerse, isPending: isGeneratingVerse } =
     useGenerateBattleVerseMutation();
   const queryKey = useGetVersesQuery.getKey();
@@ -41,6 +43,7 @@ export function VersesTable() {
   const sortOrder = useVerse((e) => e.sortOrder);
   const setSortBy = useVerse((e) => e.setSortBy);
   const setSortOrder = useVerse((e) => e.setSortOrder);
+  const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
 
   const filters = {
     limit,
@@ -50,6 +53,7 @@ export function VersesTable() {
         contains: searchText,
       },
     }),
+    ...(verseIsCompleteFilter !== undefined && { verseIsComplete: verseIsCompleteFilter }),
     sortBy,
     sortOrder,
   };
@@ -93,6 +97,33 @@ export function VersesTable() {
           if (slug) {
             await revalidateWebsite([`/battles/${slug}`]);
           }
+          await queryClient.invalidateQueries({ queryKey });
+        }
+      },
+    });
+  };
+
+  const handleToggleVerseComplete = (verse: VerseNode) => {
+    const nextValue = !verse.verseIsComplete;
+
+    modals.openConfirmModal({
+      title: 'Confirm',
+      children: (
+        <Text>
+          Are you sure you want to mark this verse as {nextValue ? 'complete' : 'incomplete'}?
+        </Text>
+      ),
+      labels: {
+        confirm: nextValue ? 'Mark Complete' : 'Mark Incomplete',
+        cancel: 'Cancel',
+      },
+      confirmProps: { color: nextValue ? 'green' : 'gray' },
+      onConfirm: async () => {
+        const data = await updateBattle({
+          id: verse._id,
+          input: { verseIsComplete: nextValue },
+        });
+        if (data?.updateBattle) {
           await queryClient.invalidateQueries({ queryKey });
         }
       },
@@ -159,6 +190,15 @@ export function VersesTable() {
       sortable: true,
     },
     {
+      title: 'Verse Complete',
+      accessor: 'verseIsComplete',
+      render: (row) => (
+        <Badge color={row.verseIsComplete ? 'green' : 'gray'} size="sm">
+          {row.verseIsComplete ? 'Yes' : 'No'}
+        </Badge>
+      ),
+    },
+    {
       title: 'Created By',
       accessor: 'createdBy',
       render: (row) => row.createdBy?.emailAddress,
@@ -202,6 +242,14 @@ export function VersesTable() {
             >
               Update
             </Button>
+            <Button
+              size="compact-xs"
+              color={row.verseIsComplete ? 'gray' : 'green'}
+              onClick={() => handleToggleVerseComplete(row)}
+              disabled={isGeneratingVerse}
+            >
+              {row.verseIsComplete ? 'Mark Incomplete' : 'Mark Complete'}
+            </Button>
             {!row.promo && (
               <Button
                 size="compact-xs"
@@ -240,7 +288,7 @@ export function VersesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText]);
+  useEffect(() => setPage(1), [searchText, verseIsCompleteFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 

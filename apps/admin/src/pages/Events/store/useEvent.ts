@@ -11,6 +11,8 @@ type UseEventStoreProps = CommonPaginationStoreProps & {
     resetEventStore: () => void;
     sortBy?: EventSortBy;
     setSortBy: (value?: EventSortBy) => void;
+    isCompleteFilter?: boolean;
+    setIsCompleteFilter: (value?: boolean) => void;
 };
 
 const initialValues: UpdateEventFormInput = {
@@ -20,6 +22,7 @@ const initialValues: UpdateEventFormInput = {
     location: '',
     updatedBy: '',
     imageSource: '',
+    isComplete: false,
 };
 
 export const useEvent = create<UseEventStoreProps>((set) => {
@@ -52,5 +55,7 @@ export const useEvent = create<UseEventStoreProps>((set) => {
         setPage: (page: number) => set({ page }),
         sortOrder: 'asc',
         setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
+        isCompleteFilter: undefined,
+        setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
     };
 });

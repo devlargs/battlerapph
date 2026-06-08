@@ -11,6 +11,8 @@ type UseLeagueStoreProps = CommonPaginationStoreProps & {
     resetLeagueStore: () => void;
     sortBy?: LeagueSortBy;
     setSortBy: (value?: LeagueSortBy) => void;
+    isCompleteFilter?: boolean;
+    setIsCompleteFilter: (value?: boolean) => void;
 };
 
 const values = {
@@ -23,6 +25,7 @@ const values = {
     website: '',
     imageSource: '',
     founder: [],
+    isComplete: false,
 };
 
 export const useLeague = create<UseLeagueStoreProps>((set) => {
@@ -53,5 +56,7 @@ export const useLeague = create<UseLeagueStoreProps>((set) => {
         setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
         sortBy: undefined,
         setSortBy: (sortBy?: LeagueSortBy) => set({ sortBy }),
+        isCompleteFilter: undefined,
+        setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
     };
 });
