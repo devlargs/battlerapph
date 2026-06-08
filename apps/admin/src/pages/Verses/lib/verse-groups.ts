@@ -1,16 +1,5 @@
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
-export type VerseTechnique =
-  | 'multi'
-  | 'internal-rhyme'
-  | 'anagram'
-  | 'palindrome'
-  | 'wordplay'
-  | 'double-entendre'
-  | 'scheme'
-  | 'alliteration'
-  | 'punchline';
-
 export type EditableVerseGroup = {
   id: string;
   roundNumber: number;
@@ -19,20 +8,8 @@ export type EditableVerseGroup = {
   endLineId: number;
   label: string;
   explanation: string;
-  techniques: VerseTechnique[];
+  techniques: string[];
 };
-
-export const TECHNIQUE_OPTIONS: { value: VerseTechnique; label: string }[] = [
-  { value: 'multi', label: 'Multi' },
-  { value: 'internal-rhyme', label: 'Internal rhyme' },
-  { value: 'anagram', label: 'Anagram' },
-  { value: 'palindrome', label: 'Palindrome' },
-  { value: 'wordplay', label: 'Wordplay' },
-  { value: 'double-entendre', label: 'Double entendre' },
-  { value: 'scheme', label: 'Scheme' },
-  { value: 'alliteration', label: 'Alliteration' },
-  { value: 'punchline', label: 'Punchline' },
-];
 
 export function mapApiVerseGroups(
   verseGroups:
@@ -57,7 +34,7 @@ export function mapApiVerseGroups(
     endLineId: group.endLineId,
     label: group.label ?? '',
     explanation: group.explanation ?? '',
-    techniques: (group.techniques ?? []).filter(Boolean) as VerseTechnique[],
+    techniques: (group.techniques ?? []).filter(Boolean),
   }));
 }
 
