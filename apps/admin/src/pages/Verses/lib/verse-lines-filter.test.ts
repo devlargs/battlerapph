@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filterVerseLines } from './verse-lines-filter';
+import { filterVerseLines, getSearchMatchingLineIds } from './verse-lines-filter';
 import type { EditableVerseLine } from './verse-lines';
 
 const lines: EditableVerseLine[] = [
@@ -18,5 +18,12 @@ describe('filterVerseLines', () => {
     expect(filterVerseLines(lines, { search: 'hello', round: '', speaker: '' })).toHaveLength(
       1,
     );
+  });
+});
+
+describe('getSearchMatchingLineIds', () => {
+  it('returns matching line ids', () => {
+    expect(getSearchMatchingLineIds(lines, 'hello')).toEqual([0]);
+    expect(getSearchMatchingLineIds(lines, '')).toEqual([]);
   });
 });

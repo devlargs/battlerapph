@@ -6,6 +6,17 @@ export type VerseLinesFilter = {
   speaker: string;
 };
 
+export function getSearchMatchingLineIds(
+  lines: EditableVerseLine[],
+  search: string,
+): number[] {
+  if (!search.trim()) {
+    return [];
+  }
+
+  return filterVerseLines(lines, { search, round: '', speaker: '' }).map((line) => line.id);
+}
+
 export function filterVerseLines(
   lines: EditableVerseLine[],
   filter: VerseLinesFilter,

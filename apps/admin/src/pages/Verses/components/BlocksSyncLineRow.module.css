@@ -49,6 +49,22 @@
   border-color: light-dark(var(--mantine-color-blue-4), var(--mantine-color-blue-7));
 }
 
+.rowSearchMatch {
+  border-color: light-dark(var(--mantine-color-yellow-4), var(--mantine-color-yellow-7));
+}
+
+.rowActiveSearchMatch {
+  background: light-dark(
+    color-mix(in srgb, var(--mantine-color-yellow-1) 80%, white),
+    color-mix(in srgb, var(--mantine-color-yellow-9) 20%, var(--mantine-color-dark-7))
+  );
+  border-color: light-dark(var(--mantine-color-yellow-5), var(--mantine-color-yellow-6));
+  box-shadow: 0 0 0 1px light-dark(
+    color-mix(in srgb, var(--mantine-color-yellow-5) 35%, transparent),
+    color-mix(in srgb, var(--mantine-color-yellow-6) 35%, transparent)
+  );
+}
+
 .lineIndex {
   width: 24px;
   margin-top: 8px;

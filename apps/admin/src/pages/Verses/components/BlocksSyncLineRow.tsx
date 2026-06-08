@@ -12,6 +12,7 @@ export const BLOCKS_SYNC_LINE_ROW_GAP = 1;
 
 type BlocksSyncLineRowProps = {
   line: EditableVerseLine;
+  lineIndex: number;
   displayIndex: number;
   speakerOptions: { value: string; label: string }[];
   roundOptions: { value: string; label: string }[];
@@ -21,6 +22,8 @@ type BlocksSyncLineRowProps = {
   showRounds: boolean;
   isSelected: boolean;
   isGroupHovered: boolean;
+  isSearchMatch?: boolean;
+  isActiveSearchMatch?: boolean;
   hasRhymeTags: boolean;
   onToggleSelect: (lineId: number, shiftKey: boolean) => void;
   onOpenRhymes: (lineId: number) => void;
@@ -42,6 +45,7 @@ type BlocksSyncLineRowProps = {
 export const BlocksSyncLineRow = memo(
   ({
     line,
+    lineIndex,
     displayIndex,
     speakerOptions,
     roundOptions,
@@ -51,6 +55,8 @@ export const BlocksSyncLineRow = memo(
     showRounds,
     isSelected,
     isGroupHovered,
+    isSearchMatch = false,
+    isActiveSearchMatch = false,
     hasRhymeTags,
     onToggleSelect,
     onOpenRhymes,
@@ -78,9 +84,13 @@ export const BlocksSyncLineRow = memo(
       'blocks-sync-line-row',
       isSelected
         ? classes.rowSelected
-        : isGroupHovered
-          ? classes.rowGroupHover
-          : classes.rowDefault,
+        : isActiveSearchMatch
+          ? classes.rowActiveSearchMatch
+          : isGroupHovered
+            ? classes.rowGroupHover
+            : isSearchMatch
+              ? classes.rowSearchMatch
+              : classes.rowDefault,
     ].join(' ');
 
     const handleRowMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -186,8 +196,8 @@ export const BlocksSyncLineRow = memo(
             value={line.text}
             placeholder="Type lyrics..."
             onChange={(event) => onLineChange(line.id, { text: event.currentTarget.value })}
-            onKeyDown={(event) => onTextKeyDown(line.id, displayIndex - 1, event)}
-            onPaste={(event) => onTextPaste(line.id, displayIndex - 1, event)}
+            onKeyDown={(event) => onTextKeyDown(line.id, lineIndex, event)}
+            onPaste={(event) => onTextPaste(line.id, lineIndex, event)}
             styles={{
               input: {
                 fontWeight: 600,

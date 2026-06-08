@@ -18,9 +18,11 @@ import {
   Paper,
   Select,
   Switch,
+  Text,
+  TextInput,
   Tooltip,
 } from '@mantine/core';
-import { MdDelete, MdInfo, MdLayers } from 'react-icons/md';
+import { MdClose, MdDelete, MdInfo, MdKeyboardArrowDown, MdKeyboardArrowUp, MdLayers, MdSearch } from 'react-icons/md';
 import {
   BLOCKS_SYNC_LINE_ROW_GAP,
   BLOCKS_SYNC_LINE_ROW_HEIGHT,
@@ -57,6 +59,7 @@ import {
   remapVerseGroupLineIds,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
+import { getSearchMatchingLineIds } from '@/pages/Verses/lib/verse-lines-filter';
 type BlocksSyncEditorWorkspaceProps = {
   battleId: string;
   lines: EditableVerseLine[];
@@ -83,7 +86,7 @@ function getBlockTextInputId(lineId: number) {
 }
 
 const EDITOR_TIPS =
-  'Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line.';
+  'Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines.';
 
 export function BlocksSyncEditorWorkspace({
   battleId,
@@ -110,6 +113,7 @@ export function BlocksSyncEditorWorkspace({
     [battleId],
   );
   const scrollRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const selectionAnchorRef = useRef<number | null>(null);
   const pendingScrollTopRef = useRef(initialCache?.scrollTop ?? 0);
   const hasRestoredScrollRef = useRef(false);
@@ -133,6 +137,25 @@ export function BlocksSyncEditorWorkspace({
   const [rhymeModalDisplayIndex, setRhymeModalDisplayIndex] = useState<number | null>(null);
   const [speakersManagerOpen, setSpeakersManagerOpen] = useState(false);
   const [roundsManagerOpen, setRoundsManagerOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeMatchIndex, setActiveMatchIndex] = useState(0);
+
+  const matchingLineIds = useMemo(
+    () => getSearchMatchingLineIds(lines, searchQuery),
+    [lines, searchQuery],
+  );
+  const matchingLineIdSet = useMemo(
+    () => new Set(matchingLineIds),
+    [matchingLineIds],
+  );
+  const activeMatchLineId = matchingLineIds[activeMatchIndex] ?? null;
+  const hasSearchQuery = searchQuery.trim().length > 0;
+  const matchPositionLabel =
+    matchingLineIds.length > 0
+      ? `${activeMatchIndex + 1}/${matchingLineIds.length}`
+      : hasSearchQuery
+        ? '0/0'
+        : null;
 
   const updateSelectedLineIds = useCallback(
     (updater: Set<number> | ((prev: Set<number>) => Set<number>)) => {
@@ -611,6 +634,59 @@ export function BlocksSyncEditorWorkspace({
   }, [lines, pendingFocusLineId, virtualizer]);
 
   useEffect(() => {
+    setActiveMatchIndex(0);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    if (activeMatchLineId === null) {
+      return;
+    }
+
+    const lineIndex = lines.findIndex((line) => line.id === activeMatchLineId);
+    if (lineIndex === -1) {
+      return;
+    }
+
+    virtualizer.scrollToIndex(lineIndex, { align: 'center' });
+  }, [activeMatchLineId, lines, virtualizer]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === 'f') {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const goToNextMatch = useCallback(() => {
+    if (matchingLineIds.length === 0) {
+      return;
+    }
+
+    setActiveMatchIndex((current) => (current + 1) % matchingLineIds.length);
+  }, [matchingLineIds.length]);
+
+  const goToPreviousMatch = useCallback(() => {
+    if (matchingLineIds.length === 0) {
+      return;
+    }
+
+    setActiveMatchIndex(
+      (current) => (current - 1 + matchingLineIds.length) % matchingLineIds.length,
+    );
+  }, [matchingLineIds.length]);
+
+  const clearSearch = useCallback(() => {
+    setSearchQuery('');
+    setActiveMatchIndex(0);
+  }, []);
+
+  useEffect(() => {
     if (selectedLineIds.size === 0 || groupModalState.open) {
       return;
     }
@@ -689,7 +765,84 @@ export function BlocksSyncEditorWorkspace({
               </Group>
             </Group>
 
-            <Tooltip label={EDITOR_TIPS} multiline w={280} withArrow>
+            <Group gap="sm" wrap="nowrap" align="center">
+              <TextInput
+                ref={searchInputRef}
+                size="xs"
+                w={220}
+                placeholder="Search lines (Ctrl+F)"
+                value={searchQuery}
+                leftSection={<MdSearch size={14} />}
+                rightSectionWidth={hasSearchQuery ? 92 : 42}
+                rightSection={
+                  <Group gap={2} wrap="nowrap" justify="flex-end">
+                    {matchPositionLabel ? (
+                      <Text size="xs" c="dimmed" ff="monospace">
+                        {matchPositionLabel}
+                      </Text>
+                    ) : null}
+                    {hasSearchQuery ? (
+                      <>
+                        <ActionIcon
+                          size="sm"
+                          variant="subtle"
+                          color="gray"
+                          aria-label="Previous match"
+                          onClick={goToPreviousMatch}
+                          disabled={matchingLineIds.length === 0}
+                        >
+                          <MdKeyboardArrowUp size={14} />
+                        </ActionIcon>
+                        <ActionIcon
+                          size="sm"
+                          variant="subtle"
+                          color="gray"
+                          aria-label="Next match"
+                          onClick={goToNextMatch}
+                          disabled={matchingLineIds.length === 0}
+                        >
+                          <MdKeyboardArrowDown size={14} />
+                        </ActionIcon>
+                        <ActionIcon
+                          size="sm"
+                          variant="subtle"
+                          color="gray"
+                          aria-label="Clear search"
+                          onClick={clearSearch}
+                        >
+                          <MdClose size={14} />
+                        </ActionIcon>
+                      </>
+                    ) : null}
+                  </Group>
+                }
+                onChange={(event) => setSearchQuery(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && event.shiftKey) {
+                    event.preventDefault();
+                    goToPreviousMatch();
+                    return;
+                  }
+
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    goToNextMatch();
+                    return;
+                  }
+
+                  if (event.key === 'Escape') {
+                    event.preventDefault();
+                    if (hasSearchQuery) {
+                      clearSearch();
+                      return;
+                    }
+
+                    searchInputRef.current?.blur();
+                  }
+                }}
+              />
+
+              <Tooltip label={EDITOR_TIPS} multiline w={280} withArrow>
               <ActionIcon
                 variant="subtle"
                 color="gray"
@@ -699,6 +852,7 @@ export function BlocksSyncEditorWorkspace({
                 <MdInfo size={16} />
               </ActionIcon>
             </Tooltip>
+            </Group>
           </Group>
         </Paper>
 
@@ -744,6 +898,7 @@ export function BlocksSyncEditorWorkspace({
                 >
                   <BlocksSyncLineRow
                     line={line}
+                    lineIndex={virtualRow.index}
                     displayIndex={virtualRow.index + 1}
                     speakerOptions={speakerOptions}
                     roundOptions={roundOptions}
@@ -753,6 +908,8 @@ export function BlocksSyncEditorWorkspace({
                     showRounds={showRounds}
                     isSelected={isSelected}
                     isGroupHovered={isGroupHovered}
+                    isSearchMatch={matchingLineIdSet.has(line.id)}
+                    isActiveSearchMatch={line.id === activeMatchLineId}
                     hasRhymeTags={(rhymeTagCountByLineId.get(line.id) ?? 0) > 0}
                     onToggleSelect={handleToggleSelect}
                     onOpenRhymes={(lineId) =>
