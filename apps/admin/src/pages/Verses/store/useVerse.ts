@@ -12,7 +12,7 @@ export type VerseLinesBattleInput = {
   slug: string | null;
 };
 
-export type VerseSortBy = 'createdAt' | 'name' | 'status';
+export type VerseSortBy = 'createdAt' | 'name' | 'status' | 'updatedAt';
 
 type UseVerseStoreProps = {
   openModal: boolean;

@@ -190,15 +190,6 @@ export function VersesTable() {
       sortable: true,
     },
     {
-      title: 'Verse Complete',
-      accessor: 'verseIsComplete',
-      render: (row) => (
-        <Badge color={row.verseIsComplete ? 'green' : 'gray'} size="sm">
-          {row.verseIsComplete ? 'Yes' : 'No'}
-        </Badge>
-      ),
-    },
-    {
       title: 'Created By',
       accessor: 'createdBy',
       render: (row) => row.createdBy?.emailAddress,
@@ -216,6 +207,7 @@ export function VersesTable() {
     {
       title: 'Updated At',
       accessor: 'updatedAt',
+      sortable: true,
       render: (row) => dayjs(row.updatedAt).format(`${DATE_FORMAT} HH:mm`),
     },
     {
