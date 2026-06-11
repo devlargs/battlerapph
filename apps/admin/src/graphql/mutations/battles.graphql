@@ -27,12 +27,14 @@ mutation updateBattleVerses(
   $verses: [VerseLineInput!]!
   $verseGroups: [VerseGroupInput!]
   $rhymeTags: [LineRhymeTagInput!]
+  $references: [VerseReferenceInput!]
 ) {
   updateBattleVerses(
     id: $id
     verses: $verses
     verseGroups: $verseGroups
     rhymeTags: $rhymeTags
+    references: $references
   )
 }
 

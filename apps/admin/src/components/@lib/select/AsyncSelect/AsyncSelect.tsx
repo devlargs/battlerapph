@@ -11,6 +11,7 @@ interface AsyncSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'>
   searchable?: boolean;
   onSearchChange?: (searchValue: string) => void;
   searchValue?: string;
+  comboboxProps?: React.ComponentProps<typeof Select>['comboboxProps'];
 }
 
 export const AsyncSelect: FC<AsyncSelectProps> = ({
@@ -27,6 +28,7 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
   searchable = true,
   onSearchChange,
   searchValue = '',
+  comboboxProps,
 }) => {
   const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
 
@@ -38,14 +40,12 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
 
   const options = [...data];
 
-  if (data.length > 0) {
-    const cachedLabel = itemCacheRef.current.get(value);
-    if (cachedLabel && !options.some((option) => option.value === value)) {
-      options.push({
-        value,
-        label: cachedLabel,
-      });
-    }
+  const cachedLabel = value ? itemCacheRef.current.get(value) : undefined;
+  if (value && cachedLabel && !options.some((option) => option.value === value)) {
+    options.push({
+      value,
+      label: cachedLabel,
+    });
   }
 
   const handleSearchChange = (searchValue: string) => {
@@ -69,6 +69,7 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
       searchValue={localSearchText}
       onSearchChange={handleSearchChange}
       clearable
+      comboboxProps={comboboxProps}
     />
   );
 };

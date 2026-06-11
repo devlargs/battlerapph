@@ -33,6 +33,8 @@ import {
   BlocksSyncLineRow,
 } from '@/pages/Verses/components/BlocksSyncLineRow';
 import { LineRhymeTagsModal } from '@/pages/Verses/components/LineRhymeTagsModal';
+import { LineReferencesModal } from '@/pages/Verses/components/LineReferencesModal';
+import { VerseGroupReferencesModal } from '@/pages/Verses/components/VerseGroupReferencesModal';
 import { RoundsManagerModal } from '@/pages/Verses/components/RoundsManagerModal';
 import { SpeakersManagerModal } from '@/pages/Verses/components/SpeakersManagerModal';
 import { VerseGroupModal } from '@/pages/Verses/components/VerseGroupModal';
@@ -57,6 +59,12 @@ import {
   readBattleVersesEditorCache,
 } from '@/pages/Verses/lib/battle-verses-editor-cache';
 import {
+  remapReferenceLineIds,
+  removeReferencesForLineIds,
+  removeReferencesForVerseGroupIds,
+  type EditableVerseReference,
+} from '@/pages/Verses/lib/references';
+import {
   getLineIdsForVerseGroup,
   getVerseGroupLineRange,
   isLineInVerseGroup,
@@ -69,6 +77,7 @@ type BlocksSyncEditorWorkspaceProps = {
   lines: EditableVerseLine[];
   verseGroups: EditableVerseGroup[];
   rhymeTags: EditableLineRhymeTag[];
+  references: EditableVerseReference[];
   emceeAliases: string[];
   extraSpeakers: string[];
   removedSpeakers: string[];
@@ -81,6 +90,7 @@ type BlocksSyncEditorWorkspaceProps = {
   onLinesChange: (lines: EditableVerseLine[]) => void;
   onVerseGroupsChange: (groups: EditableVerseGroup[]) => void;
   onRhymeTagsChange: (tags: EditableLineRhymeTag[]) => void;
+  onReferencesChange: (references: EditableVerseReference[]) => void;
   onExtraSpeakersChange: (speakers: string[]) => void;
   onRemovedSpeakersChange: (speakers: string[]) => void;
   onExtraRoundsChange: (rounds: number[]) => void;
@@ -92,13 +102,14 @@ function getBlockTextInputId(lineId: number) {
 }
 
 const EDITOR_TIPS =
-  'Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video.';
+  'Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. Select text in a line to add highlight references, or use the link icon for line-level references.';
 
 export function BlocksSyncEditorWorkspace({
   battleId,
   lines,
   verseGroups,
   rhymeTags,
+  references,
   emceeAliases,
   extraSpeakers,
   removedSpeakers,
@@ -111,6 +122,7 @@ export function BlocksSyncEditorWorkspace({
   onLinesChange,
   onVerseGroupsChange,
   onRhymeTagsChange,
+  onReferencesChange,
   onExtraSpeakersChange,
   onRemovedSpeakersChange,
   onExtraRoundsChange,
@@ -151,6 +163,12 @@ export function BlocksSyncEditorWorkspace({
   const [showRounds, setShowRounds] = useState(initialCache?.showRounds ?? true);
   const [rhymeModalLineId, setRhymeModalLineId] = useState<number | null>(null);
   const [rhymeModalDisplayIndex, setRhymeModalDisplayIndex] = useState<number | null>(null);
+  const [referenceModalLineId, setReferenceModalLineId] = useState<number | null>(null);
+  const [referenceModalDisplayIndex, setReferenceModalDisplayIndex] = useState<number | null>(
+    null,
+  );
+  const [verseGroupReferenceModalGroup, setVerseGroupReferenceModalGroup] =
+    useState<EditableVerseGroup | null>(null);
   const [speakersManagerOpen, setSpeakersManagerOpen] = useState(false);
   const [roundsManagerOpen, setRoundsManagerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -287,9 +305,57 @@ export function BlocksSyncEditorWorkspace({
     return counts;
   }, [rhymeTags]);
 
+  const referenceCountByLineId = useMemo(() => {
+    const counts = new Map<number, number>();
+
+    for (const reference of references) {
+      if (reference.scope !== 'line' || reference.lineId == null) {
+        continue;
+      }
+      counts.set(reference.lineId, (counts.get(reference.lineId) ?? 0) + 1);
+    }
+
+    return counts;
+  }, [references]);
+
+  const lineReferencesByLineId = useMemo(() => {
+    const map = new Map<number, EditableVerseReference[]>();
+
+    for (const reference of references) {
+      if (reference.scope !== 'line' || reference.lineId == null) {
+        continue;
+      }
+      const existing = map.get(reference.lineId) ?? [];
+      existing.push(reference);
+      map.set(reference.lineId, existing);
+    }
+
+    return map;
+  }, [references]);
+
+  const highlightReferencesByLineId = useMemo(() => {
+    const map = new Map<number, EditableVerseReference[]>();
+
+    for (const reference of references) {
+      if (reference.scope !== 'highlight' || reference.lineId == null) {
+        continue;
+      }
+      const existing = map.get(reference.lineId) ?? [];
+      existing.push(reference);
+      map.set(reference.lineId, existing);
+    }
+
+    return map;
+  }, [references]);
+
   const rhymeModalLine = useMemo(
     () => lines.find((line) => line.id === rhymeModalLineId) ?? null,
     [lines, rhymeModalLineId],
+  );
+
+  const referenceModalLine = useMemo(
+    () => lines.find((line) => line.id === referenceModalLineId) ?? null,
+    [lines, referenceModalLineId],
   );
 
   const selectionDefaults = useMemo(() => {
@@ -325,6 +391,9 @@ export function BlocksSyncEditorWorkspace({
     (groupId: string) => {
       flushSync(() => {
         onVerseGroupsChange(verseGroups.filter((group) => group.id !== groupId));
+        onReferencesChange(
+          removeReferencesForVerseGroupIds(references, new Set([groupId])),
+        );
         if (hoveredGroupId === groupId) {
           setHoveredGroupId(null);
         }
@@ -341,7 +410,9 @@ export function BlocksSyncEditorWorkspace({
       clearSelection,
       commitHistory,
       hoveredGroupId,
+      onReferencesChange,
       onVerseGroupsChange,
+      references,
       verseGroups,
     ],
   );
@@ -360,11 +431,15 @@ export function BlocksSyncEditorWorkspace({
         const tagsAfterRemoval = options?.removedLineIds
           ? removeRhymeTagsForLineIds(rhymeTags, options.removedLineIds)
           : rhymeTags;
+        const referencesAfterRemoval = options?.removedLineIds
+          ? removeReferencesForLineIds(references, options.removedLineIds)
+          : references;
         const { lines: renumbered, idMap } = renumberVerseLinesWithIdMap(nextLines);
 
         onLinesChange(renumbered);
         onVerseGroupsChange(remapVerseGroupLineIds(verseGroups, idMap));
         onRhymeTagsChange(remapRhymeTagLineIds(tagsAfterRemoval, idMap));
+        onReferencesChange(remapReferenceLineIds(referencesAfterRemoval, idMap));
 
         updateSelectedLineIds((prev) => {
           const next = new Set<number>();
@@ -403,6 +478,16 @@ export function BlocksSyncEditorWorkspace({
             setRhymeModalLineId(mappedRhymeLine);
           }
         }
+
+        if (options?.removedLineIds?.has(referenceModalLineId ?? -1)) {
+          setReferenceModalLineId(null);
+          setReferenceModalDisplayIndex(null);
+        } else if (referenceModalLineId !== null) {
+          const mappedReferenceLine = idMap.get(referenceModalLineId);
+          if (mappedReferenceLine !== undefined) {
+            setReferenceModalLineId(mappedReferenceLine);
+          }
+        }
       });
 
       commitHistory(options?.historyLabel ?? 'lines.batch');
@@ -410,13 +495,49 @@ export function BlocksSyncEditorWorkspace({
     [
       commitHistory,
       onLinesChange,
+      onReferencesChange,
       onRhymeTagsChange,
       onVerseGroupsChange,
+      referenceModalLineId,
+      references,
       rhymeModalLineId,
       rhymeTags,
       updateSelectedLineIds,
       verseGroups,
     ],
+  );
+
+  const handleOpenReferences = useCallback((lineId: number, displayIndex: number) => {
+    setReferenceModalLineId(lineId);
+    setReferenceModalDisplayIndex(displayIndex);
+  }, []);
+
+  const handleHighlightReferenceSave = useCallback(
+    (reference: EditableVerseReference) => {
+      flushSync(() => {
+        const existingIndex = references.findIndex((item) => item.id === reference.id);
+        if (existingIndex === -1) {
+          onReferencesChange([...references, reference]);
+          return;
+        }
+
+        onReferencesChange(
+          references.map((item) => (item.id === reference.id ? reference : item)),
+        );
+      });
+      commitHistory('references.update');
+    },
+    [commitHistory, onReferencesChange, references],
+  );
+
+  const handleHighlightReferenceRemove = useCallback(
+    (referenceId: string) => {
+      flushSync(() => {
+        onReferencesChange(references.filter((item) => item.id !== referenceId));
+      });
+      commitHistory('references.update');
+    },
+    [commitHistory, onReferencesChange, references],
   );
 
   const handleLineChange = useCallback(
@@ -1066,6 +1187,7 @@ export function BlocksSyncEditorWorkspace({
                     speakerOptions={speakerOptions}
                     roundOptions={roundOptions}
                     verseGroups={verseGroups}
+                    currentBattleId={battleId}
                     showTimestamps={showTimestamps}
                     showSpeakers={showSpeakers}
                     showRounds={showRounds}
@@ -1074,14 +1196,23 @@ export function BlocksSyncEditorWorkspace({
                     isSearchMatch={matchingLineIdSet.has(line.id)}
                     isActiveSearchMatch={line.id === activeMatchLineId}
                     hasRhymeTags={(rhymeTagCountByLineId.get(line.id) ?? 0) > 0}
+                    hasReferences={(referenceCountByLineId.get(line.id) ?? 0) > 0}
+                    lineReferences={lineReferencesByLineId.get(line.id) ?? []}
+                    highlightReferences={highlightReferencesByLineId.get(line.id) ?? []}
+                    allLines={lines}
                     onToggleSelect={handleToggleSelect}
                     onOpenRhymes={(lineId) =>
                       handleOpenRhymes(lineId, virtualRow.index + 1)
+                    }
+                    onOpenReferences={(lineId) =>
+                      handleOpenReferences(lineId, virtualRow.index + 1)
                     }
                     onLineChange={handleLineChange}
                     onDelete={handleDeleteLine}
                     onTextKeyDown={handleTextKeyDown}
                     onTextPaste={handleTextPaste}
+                    onHighlightReferenceSave={handleHighlightReferenceSave}
+                    onHighlightReferenceRemove={handleHighlightReferenceRemove}
                     textInputId={getBlockTextInputId(line.id)}
                   />
                 </Box>
@@ -1158,11 +1289,13 @@ export function BlocksSyncEditorWorkspace({
       <VerseGroupsSidebar
         lines={lines}
         verseGroups={verseGroups}
+        references={references}
         hoveredGroupId={hoveredGroupId}
         activeGroupId={activeGroupId}
         onHoverGroup={setHoveredGroupId}
         onSelectGroup={handleSelectGroup}
         onEditGroup={(group) => setGroupModalState({ open: true, mode: 'edit', group })}
+        onOpenReferences={(group) => setVerseGroupReferenceModalGroup(group)}
         onDeleteGroup={handleDeleteVerseGroup}
       />
 
@@ -1196,6 +1329,42 @@ export function BlocksSyncEditorWorkspace({
             onRhymeTagsChange(tags);
           });
           commitHistory('rhymeTags.update');
+        }}
+      />
+
+      <LineReferencesModal
+        opened={referenceModalLineId !== null}
+        onClose={() => {
+          setReferenceModalLineId(null);
+          setReferenceModalDisplayIndex(null);
+        }}
+        line={referenceModalLine}
+        displayIndex={referenceModalDisplayIndex}
+        lines={lines}
+        verseGroups={verseGroups}
+        currentBattleId={battleId}
+        allReferences={references}
+        onChange={(nextReferences) => {
+          flushSync(() => {
+            onReferencesChange(nextReferences);
+          });
+          commitHistory('references.update');
+        }}
+      />
+
+      <VerseGroupReferencesModal
+        opened={verseGroupReferenceModalGroup !== null}
+        onClose={() => setVerseGroupReferenceModalGroup(null)}
+        group={verseGroupReferenceModalGroup}
+        lines={lines}
+        verseGroups={verseGroups}
+        currentBattleId={battleId}
+        allReferences={references}
+        onChange={(nextReferences) => {
+          flushSync(() => {
+            onReferencesChange(nextReferences);
+          });
+          commitHistory('references.update');
         }}
       />
 

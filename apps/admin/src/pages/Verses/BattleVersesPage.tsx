@@ -49,6 +49,13 @@ import {
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
 import {
+  mapApiReferences,
+  remapReferenceLineIds,
+  toReferenceInput,
+  isReferenceComplete,
+  type EditableVerseReference,
+} from '@/pages/Verses/lib/references';
+import {
   mapApiVerseGroups,
   remapVerseGroupLineIds,
   toVerseGroupInput,
@@ -68,6 +75,7 @@ export type { BattleVersesWorkspaceUiSnapshot } from '@/pages/Verses/lib/battle-
 function mapApiLines(
   verses: Array<{
     id: number;
+    uid?: string | null;
     timestamp: number;
     roundNumber?: number | null;
     speaker: string;
@@ -77,6 +85,7 @@ function mapApiLines(
   return sortVerseLines(
     (verses ?? []).map((line) => ({
       id: line.id,
+      uid: line.uid ?? undefined,
       timestamp: line.timestamp,
       roundNumber: line.roundNumber ?? null,
       speaker: line.speaker,
@@ -107,6 +116,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
   const [lines, setLines] = useState<EditableVerseLine[]>([]);
   const [verseGroups, setVerseGroups] = useState<EditableVerseGroup[]>([]);
   const [rhymeTags, setRhymeTags] = useState<EditableLineRhymeTag[]>([]);
+  const [references, setReferences] = useState<EditableVerseReference[]>([]);
   const [extraSpeakers, setExtraSpeakers] = useState<string[]>([]);
   const [removedSpeakers, setRemovedSpeakers] = useState<string[]>([]);
   const [extraRounds, setExtraRounds] = useState<number[]>([]);
@@ -142,6 +152,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       setLines(cached.lines);
       setVerseGroups(cached.verseGroups);
       setRhymeTags(cached.rhymeTags);
+      setReferences(cached.references ?? []);
       setExtraSpeakers(cached.extraSpeakers);
       setRemovedSpeakers(cached.removedSpeakers);
       setExtraRounds(cached.extraRounds ?? []);
@@ -160,10 +171,25 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         idMap,
       );
       const nextRhymeTags = remapRhymeTagLineIds(mapApiRhymeTags(battle.rhymeTags), idMap);
+      const nextReferences = remapReferenceLineIds(
+        mapApiReferences(battle.references).map((reference) => {
+          if (
+            (reference.kind === 'line-reference' || reference.kind === 'line-parody') &&
+            !reference.targetBattleId?.trim() &&
+            reference.targetLineId != null
+          ) {
+            return { ...reference, targetBattleId: battleId };
+          }
+
+          return reference;
+        }),
+        idMap,
+      );
 
       setLines(nextLines);
       setVerseGroups(nextVerseGroups);
       setRhymeTags(nextRhymeTags);
+      setReferences(nextReferences);
       setExtraSpeakers([]);
       setRemovedSpeakers([]);
       setExtraRounds([]);
@@ -178,6 +204,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         lines: nextLines,
         verseGroups: nextVerseGroups,
         rhymeTags: nextRhymeTags,
+        references: nextReferences,
         extraSpeakers: [],
         removedSpeakers: [],
         extraRounds: [],
@@ -197,6 +224,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     lines,
     verseGroups,
     rhymeTags,
+    references,
     extraSpeakers,
     removedSpeakers,
     extraRounds,
@@ -208,6 +236,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     lines,
     verseGroups,
     rhymeTags,
+    references,
     extraSpeakers,
     removedSpeakers,
     extraRounds,
@@ -222,6 +251,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         lines: data.lines,
         verseGroups: data.verseGroups,
         rhymeTags: data.rhymeTags,
+        references: data.references,
         extraSpeakers: data.extraSpeakers,
         removedSpeakers: data.removedSpeakers,
         extraRounds: data.extraRounds,
@@ -236,6 +266,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         setLines(snapshot.lines);
         setVerseGroups(snapshot.verseGroups);
         setRhymeTags(snapshot.rhymeTags);
+        setReferences(snapshot.references);
         setExtraSpeakers(snapshot.extraSpeakers);
         setRemovedSpeakers(snapshot.removedSpeakers);
         setExtraRounds(snapshot.extraRounds);
@@ -272,6 +303,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       lines,
       verseGroups,
       rhymeTags,
+      references,
       extraSpeakers,
       removedSpeakers,
       extraRounds,
@@ -289,6 +321,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     removedRounds,
     removedSpeakers,
     rhymeTags,
+    references,
     verseGroups,
   ]);
 
@@ -302,6 +335,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       lines,
       verseGroups,
       rhymeTags,
+      references,
       extraSpeakers,
       removedSpeakers,
       extraRounds,
@@ -321,6 +355,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     removedRounds,
     removedSpeakers,
     rhymeTags,
+    references,
     verseGroups,
   ]);
 
@@ -376,7 +411,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         return;
       }
 
-      const groupPayload = toVerseGroupInput(verseGroups);
+      const groupPayload = toVerseGroupInput(verseGroups, lines);
       if (
         groupPayload.some(
           (group) =>
@@ -408,11 +443,23 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         return;
       }
 
+      const referencePayload = toReferenceInput(references, lines, battleId);
+      if (references.some((reference) => !isReferenceComplete(reference))) {
+        notifications.show({
+          title: 'Validation',
+          message:
+            'Line references need both a target battle and target line before saving.',
+          color: 'red',
+        });
+        return;
+      }
+
       const result = await updateBattleVerses({
         id: battleId,
         verses: payload,
         verseGroups: groupPayload,
         rhymeTags: rhymePayload,
+        references: referencePayload,
       });
 
       if (result?.updateBattleVerses) {
@@ -423,7 +470,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         }
         notifications.show({
           title: 'Saved',
-          message: 'Verse lines, groups, and rhyme tags updated.',
+          message: 'Verse lines, groups, rhyme tags, and references updated.',
           color: 'green',
         });
       }
@@ -486,6 +533,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
             lines={lines}
             verseGroups={verseGroups}
             rhymeTags={rhymeTags}
+            references={references}
             emceeAliases={emceeAliases}
             extraSpeakers={extraSpeakers}
             removedSpeakers={removedSpeakers}
@@ -498,6 +546,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
             onLinesChange={setLines}
             onVerseGroupsChange={setVerseGroups}
             onRhymeTagsChange={setRhymeTags}
+            onReferencesChange={setReferences}
             onExtraSpeakersChange={setExtraSpeakers}
             onRemovedSpeakersChange={setRemovedSpeakers}
             onExtraRoundsChange={setExtraRounds}

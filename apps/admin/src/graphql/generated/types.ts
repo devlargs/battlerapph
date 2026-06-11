@@ -42,6 +42,7 @@ export type Battle = {
   matchedParagraph?: Maybe<Scalars['String']['output']>;
   name: Scalars['String']['output'];
   promo: Scalars['Boolean']['output'];
+  references?: Maybe<Array<VerseReference>>;
   relevanceScore?: Maybe<Scalars['Float']['output']>;
   rhymeTags?: Maybe<Array<LineRhymeTag>>;
   slug?: Maybe<Scalars['String']['output']>;
@@ -979,6 +980,7 @@ export type MutationUpdateBattleVerseArgs = {
 
 export type MutationUpdateBattleVersesArgs = {
   id: Scalars['String']['input'];
+  references?: InputMaybe<Array<VerseReferenceInput>>;
   rhymeTags?: InputMaybe<Array<LineRhymeTagInput>>;
   verseGroups?: InputMaybe<Array<VerseGroupInput>>;
   verses: Array<VerseLineInput>;
@@ -1118,6 +1120,7 @@ export type Query = {
   regions: Array<Region>;
   reppin: Reppin;
   reppins: ReppinConnection;
+  searchVerseGroups: Array<VerseGroup>;
   siteSetting: SiteSettings;
   siteSettings: Array<SiteSettings>;
   technique: Technique;
@@ -1299,6 +1302,12 @@ export type QueryReppinArgs = {
 
 export type QueryReppinsArgs = {
   filters?: InputMaybe<ReppinFilterInput>;
+};
+
+export type QuerySearchVerseGroupsArgs = {
+  battleId?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  query?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type QuerySiteSettingArgs = {
@@ -1656,24 +1665,30 @@ export type UserRoleResponse = {
 
 export type VerseGroup = {
   __typename?: 'VerseGroup';
+  battleId?: Maybe<Scalars['String']['output']>;
+  battleName?: Maybe<Scalars['String']['output']>;
   endLineId: Scalars['Int']['output'];
+  endLineUid?: Maybe<Scalars['String']['output']>;
   explanation?: Maybe<Scalars['String']['output']>;
   id: Scalars['String']['output'];
   label?: Maybe<Scalars['String']['output']>;
   roundNumber: Scalars['Int']['output'];
   speaker: Scalars['String']['output'];
   startLineId: Scalars['Int']['output'];
+  startLineUid?: Maybe<Scalars['String']['output']>;
   techniques: Array<Scalars['String']['output']>;
 };
 
 export type VerseGroupInput = {
   endLineId: Scalars['Int']['input'];
+  endLineUid?: InputMaybe<Scalars['String']['input']>;
   explanation?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['String']['input'];
   label?: InputMaybe<Scalars['String']['input']>;
   roundNumber: Scalars['Int']['input'];
   speaker: Scalars['String']['input'];
   startLineId: Scalars['Int']['input'];
+  startLineUid?: InputMaybe<Scalars['String']['input']>;
   techniques: Array<Scalars['String']['input']>;
 };
 
@@ -1695,6 +1710,68 @@ export type VerseLineInput = {
   timestamp: Scalars['Int']['input'];
   uid?: InputMaybe<Scalars['String']['input']>;
 };
+
+export type VerseReference = {
+  __typename?: 'VerseReference';
+  end?: Maybe<Scalars['Int']['output']>;
+  externalLabel?: Maybe<Scalars['String']['output']>;
+  externalUrl?: Maybe<Scalars['String']['output']>;
+  id: Scalars['String']['output'];
+  kind: VerseReferenceKind;
+  lineId?: Maybe<Scalars['Int']['output']>;
+  lineUid?: Maybe<Scalars['String']['output']>;
+  scope: VerseReferenceScope;
+  start?: Maybe<Scalars['Int']['output']>;
+  targetBattleId?: Maybe<Scalars['String']['output']>;
+  targetEmceeId?: Maybe<Scalars['String']['output']>;
+  targetEventId?: Maybe<Scalars['String']['output']>;
+  targetLeagueId?: Maybe<Scalars['String']['output']>;
+  targetLineId?: Maybe<Scalars['Int']['output']>;
+  targetLineUid?: Maybe<Scalars['String']['output']>;
+  targetVerseGroupId?: Maybe<Scalars['String']['output']>;
+  verseGroupId?: Maybe<Scalars['String']['output']>;
+};
+
+export type VerseReferenceInput = {
+  end?: InputMaybe<Scalars['Int']['input']>;
+  externalLabel?: InputMaybe<Scalars['String']['input']>;
+  externalUrl?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['String']['input'];
+  kind: VerseReferenceKind;
+  lineId?: InputMaybe<Scalars['Int']['input']>;
+  lineUid?: InputMaybe<Scalars['String']['input']>;
+  scope: VerseReferenceScope;
+  start?: InputMaybe<Scalars['Int']['input']>;
+  targetBattleId?: InputMaybe<Scalars['String']['input']>;
+  targetEmceeId?: InputMaybe<Scalars['String']['input']>;
+  targetEventId?: InputMaybe<Scalars['String']['input']>;
+  targetLeagueId?: InputMaybe<Scalars['String']['input']>;
+  targetLineId?: InputMaybe<Scalars['Int']['input']>;
+  targetLineUid?: InputMaybe<Scalars['String']['input']>;
+  targetVerseGroupId?: InputMaybe<Scalars['String']['input']>;
+  verseGroupId?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** What a verse reference points to */
+export enum VerseReferenceKind {
+  External = 'EXTERNAL',
+  HighlightBattle = 'HIGHLIGHT_BATTLE',
+  HighlightEmcee = 'HIGHLIGHT_EMCEE',
+  HighlightEvent = 'HIGHLIGHT_EVENT',
+  HighlightLeague = 'HIGHLIGHT_LEAGUE',
+  HighlightVerseGroup = 'HIGHLIGHT_VERSE_GROUP',
+  LineParody = 'LINE_PARODY',
+  LineReference = 'LINE_REFERENCE',
+  LineVerseGroup = 'LINE_VERSE_GROUP',
+  VerseGroupParody = 'VERSE_GROUP_PARODY',
+}
+
+/** Where a verse reference is attached */
+export enum VerseReferenceScope {
+  Highlight = 'HIGHLIGHT',
+  Line = 'LINE',
+  VerseGroup = 'VERSE_GROUP',
+}
 
 /** The status of the battle */
 export enum VerseStatus {
@@ -1757,6 +1834,7 @@ export type UpdateBattleVersesMutationVariables = Exact<{
   verses: Array<VerseLineInput> | VerseLineInput;
   verseGroups?: InputMaybe<Array<VerseGroupInput> | VerseGroupInput>;
   rhymeTags?: InputMaybe<Array<LineRhymeTagInput> | LineRhymeTagInput>;
+  references?: InputMaybe<Array<VerseReferenceInput> | VerseReferenceInput>;
 }>;
 
 export type UpdateBattleVersesMutation = { __typename?: 'Mutation'; updateBattleVerses: boolean };
@@ -2067,10 +2145,13 @@ export type GetBattleVersesQuery = {
     verseGroups?: Array<{
       __typename?: 'VerseGroup';
       id: string;
+      battleId?: string | null;
       roundNumber: number;
       speaker: string;
       startLineId: number;
       endLineId: number;
+      startLineUid?: string | null;
+      endLineUid?: string | null;
       label?: string | null;
       explanation?: string | null;
       techniques: Array<string>;
@@ -2086,6 +2167,26 @@ export type GetBattleVersesQuery = {
         start: number;
         end: number;
       }>;
+    }> | null;
+    references?: Array<{
+      __typename?: 'VerseReference';
+      id: string;
+      scope: VerseReferenceScope;
+      kind: VerseReferenceKind;
+      lineId?: number | null;
+      lineUid?: string | null;
+      verseGroupId?: string | null;
+      start?: number | null;
+      end?: number | null;
+      targetLineId?: number | null;
+      targetLineUid?: string | null;
+      targetVerseGroupId?: string | null;
+      targetEmceeId?: string | null;
+      targetLeagueId?: string | null;
+      targetBattleId?: string | null;
+      targetEventId?: string | null;
+      externalLabel?: string | null;
+      externalUrl?: string | null;
     }> | null;
     emcees: Array<{ __typename?: 'Emcee'; _id: string; alias: string }>;
   };
@@ -2719,6 +2820,31 @@ export type GetUserRoleQuery = {
   getUserRole: { __typename?: 'UserRoleResponse'; role: string };
 };
 
+export type SearchVerseGroupsQueryVariables = Exact<{
+  query?: InputMaybe<Scalars['String']['input']>;
+  battleId?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+export type SearchVerseGroupsQuery = {
+  __typename?: 'Query';
+  searchVerseGroups: Array<{
+    __typename?: 'VerseGroup';
+    id: string;
+    battleId?: string | null;
+    battleName?: string | null;
+    roundNumber: number;
+    speaker: string;
+    startLineId: number;
+    endLineId: number;
+    startLineUid?: string | null;
+    endLineUid?: string | null;
+    label?: string | null;
+    explanation?: string | null;
+    techniques: Array<string>;
+  }>;
+};
+
 export const LoginUserDocument = `
     mutation loginUser($input: LoginUserInput!) {
   loginUser(input: $input) {
@@ -2890,12 +3016,13 @@ export const useUpdateBattleVerseMutation = <TError = unknown, TContext = unknow
 useUpdateBattleVerseMutation.getKey = () => ['updateBattleVerse'];
 
 export const UpdateBattleVersesDocument = `
-    mutation updateBattleVerses($id: String!, $verses: [VerseLineInput!]!, $verseGroups: [VerseGroupInput!], $rhymeTags: [LineRhymeTagInput!]) {
+    mutation updateBattleVerses($id: String!, $verses: [VerseLineInput!]!, $verseGroups: [VerseGroupInput!], $rhymeTags: [LineRhymeTagInput!], $references: [VerseReferenceInput!]) {
   updateBattleVerses(
     id: $id
     verses: $verses
     verseGroups: $verseGroups
     rhymeTags: $rhymeTags
+    references: $references
   )
 }
     `;
@@ -3868,10 +3995,13 @@ export const GetBattleVersesDocument = `
     }
     verseGroups {
       id
+      battleId
       roundNumber
       speaker
       startLineId
       endLineId
+      startLineUid
+      endLineUid
       label
       explanation
       techniques
@@ -3885,6 +4015,25 @@ export const GetBattleVersesDocument = `
         start
         end
       }
+    }
+    references {
+      id
+      scope
+      kind
+      lineId
+      lineUid
+      verseGroupId
+      start
+      end
+      targetLineId
+      targetLineUid
+      targetVerseGroupId
+      targetEmceeId
+      targetLeagueId
+      targetBattleId
+      targetEventId
+      externalLabel
+      externalUrl
     }
     emcees {
       _id
@@ -4968,3 +5117,41 @@ export const useGetUserRoleQuery = <TData = GetUserRoleQuery, TError = unknown>(
 };
 
 useGetUserRoleQuery.getKey = (variables: GetUserRoleQueryVariables) => ['getUserRole', variables];
+
+export const SearchVerseGroupsDocument = `
+    query searchVerseGroups($query: String, $battleId: String, $limit: Int) {
+  searchVerseGroups(query: $query, battleId: $battleId, limit: $limit) {
+    id
+    battleId
+    battleName
+    roundNumber
+    speaker
+    startLineId
+    endLineId
+    startLineUid
+    endLineUid
+    label
+    explanation
+    techniques
+  }
+}
+    `;
+
+export const useSearchVerseGroupsQuery = <TData = SearchVerseGroupsQuery, TError = unknown>(
+  variables?: SearchVerseGroupsQueryVariables,
+  options?: Omit<UseQueryOptions<SearchVerseGroupsQuery, TError, TData>, 'queryKey'> & {
+    queryKey?: UseQueryOptions<SearchVerseGroupsQuery, TError, TData>['queryKey'];
+  }
+) => {
+  return useQuery<SearchVerseGroupsQuery, TError, TData>({
+    queryKey: variables === undefined ? ['searchVerseGroups'] : ['searchVerseGroups', variables],
+    queryFn: fetchGraphQL<SearchVerseGroupsQuery, SearchVerseGroupsQueryVariables>(
+      SearchVerseGroupsDocument,
+      variables
+    ),
+    ...options,
+  });
+};
+
+useSearchVerseGroupsQuery.getKey = (variables?: SearchVerseGroupsQueryVariables) =>
+  variables === undefined ? ['searchVerseGroups'] : ['searchVerseGroups', variables];

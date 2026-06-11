@@ -1,6 +1,7 @@
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 
 export const BATTLE_VERSES_HISTORY_LIMIT = 200;
 
@@ -14,6 +15,7 @@ export type BattleVersesHistoryLabel =
   | 'verseGroups.delete'
   | 'verseGroups.update'
   | 'rhymeTags.update'
+  | 'references.update'
   | 'speakers.manage'
   | 'rounds.manage'
   | 'ui.toggleTimestamps'
@@ -34,6 +36,7 @@ export type BattleVersesHistorySnapshot = {
   lines: EditableVerseLine[];
   verseGroups: EditableVerseGroup[];
   rhymeTags: EditableLineRhymeTag[];
+  references: EditableVerseReference[];
   extraSpeakers: string[];
   removedSpeakers: string[];
   extraRounds: number[];
@@ -55,6 +58,7 @@ export function cloneBattleVersesHistorySnapshot(
       ...tag,
       syllables: tag.syllables.map((syllable) => ({ ...syllable })),
     })),
+    references: snapshot.references.map((reference) => ({ ...reference })),
     extraSpeakers: [...snapshot.extraSpeakers],
     removedSpeakers: [...snapshot.removedSpeakers],
     extraRounds: [...snapshot.extraRounds],
@@ -77,6 +81,7 @@ const HISTORY_LABEL_MESSAGES: Record<BattleVersesHistoryLabel, string> = {
   'verseGroups.delete': 'Deleted verse group',
   'verseGroups.update': 'Updated verse group',
   'rhymeTags.update': 'Updated rhyme tags',
+  'references.update': 'Updated references',
   'speakers.manage': 'Updated speakers',
   'rounds.manage': 'Updated rounds',
   'ui.toggleTimestamps': 'Toggled timestamps',

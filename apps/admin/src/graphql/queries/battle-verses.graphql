@@ -14,10 +14,13 @@ query getBattleVerses($id: String!) {
     }
     verseGroups {
       id
+      battleId
       roundNumber
       speaker
       startLineId
       endLineId
+      startLineUid
+      endLineUid
       label
       explanation
       techniques
@@ -31,6 +34,25 @@ query getBattleVerses($id: String!) {
         start
         end
       }
+    }
+    references {
+      id
+      scope
+      kind
+      lineId
+      lineUid
+      verseGroupId
+      start
+      end
+      targetLineId
+      targetLineUid
+      targetVerseGroupId
+      targetEmceeId
+      targetLeagueId
+      targetBattleId
+      targetEventId
+      externalLabel
+      externalUrl
     }
     emcees {
       _id

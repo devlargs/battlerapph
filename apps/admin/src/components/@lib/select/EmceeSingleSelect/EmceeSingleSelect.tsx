@@ -10,6 +10,7 @@ interface EmceeSingleSelectProps extends Omit<CustomSelectProps, 'onChange' | 'v
   onChange: (value: string | null) => void;
   label?: string;
   placeholder?: string;
+  comboboxProps?: React.ComponentProps<typeof AsyncSelect>['comboboxProps'];
 }
 
 export const EmceeSingleSelect: FC<EmceeSingleSelectProps> = ({
@@ -22,6 +23,7 @@ export const EmceeSingleSelect: FC<EmceeSingleSelectProps> = ({
   disabled,
   label,
   placeholder,
+  comboboxProps,
 }) => {
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
@@ -115,6 +117,7 @@ export const EmceeSingleSelect: FC<EmceeSingleSelectProps> = ({
       data={options}
       searchValue={searchText}
       onSearchChange={handleSearchChange}
+      comboboxProps={comboboxProps}
     />
   );
 };

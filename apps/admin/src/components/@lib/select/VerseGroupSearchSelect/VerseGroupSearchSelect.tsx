@@ -1,0 +1,75 @@
+import { FC, useMemo, useState } from 'react';
+import { useDebouncedValue } from '@mantine/hooks';
+import { useSearchVerseGroupsQuery } from '@/graphql/generated/types';
+import { AsyncSelect } from '../AsyncSelect/AsyncSelect';
+
+type VerseGroupSearchSelectProps = {
+  value: string;
+  onChange: (value: string | null) => void;
+  label?: string;
+  placeholder?: string;
+  currentBattleId?: string;
+  localGroups?: Array<{ id: string; label: string }>;
+  comboboxProps?: React.ComponentProps<typeof AsyncSelect>['comboboxProps'];
+};
+
+export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
+  value,
+  onChange,
+  label = 'Target verse group',
+  placeholder = 'Search verse groups across battles',
+  currentBattleId,
+  localGroups = [],
+  comboboxProps,
+}) => {
+  const [searchText, setSearchText] = useState('');
+  const [debouncedSearchText] = useDebouncedValue(searchText, 300);
+
+  const { data } = useSearchVerseGroupsQuery(
+    {
+      query: debouncedSearchText || undefined,
+      limit: 20,
+    },
+    {
+      enabled: Boolean(debouncedSearchText) || Boolean(value),
+    },
+  );
+
+  const options = useMemo(() => {
+    const unique = new Map<string, string>();
+
+    for (const group of localGroups) {
+      unique.set(group.id, group.label);
+    }
+
+    for (const group of data?.searchVerseGroups ?? []) {
+      const groupLabel = group.label?.trim() || `Round ${group.roundNumber} · ${group.speaker}`;
+      const battleLabel = group.battleName?.trim() || group.battleId || 'Unknown battle';
+      const prefix =
+        currentBattleId && group.battleId === currentBattleId ? '' : `${battleLabel} · `;
+      unique.set(group.id, `${prefix}${groupLabel}`);
+    }
+
+    return Array.from(unique.entries()).map(([optionValue, optionLabel]) => ({
+      value: optionValue,
+      label: optionLabel,
+    }));
+  }, [currentBattleId, data?.searchVerseGroups, localGroups]);
+
+  return (
+    <AsyncSelect
+      label={label}
+      placeholder={placeholder}
+      name="targetVerseGroupId"
+      required={false}
+      error={undefined}
+      value={value}
+      onChange={onChange}
+      onBlur={() => {}}
+      data={options}
+      searchValue={searchText}
+      onSearchChange={setSearchText}
+      comboboxProps={comboboxProps}
+    />
+  );
+};

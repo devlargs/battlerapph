@@ -1,5 +1,6 @@
 export type EditableVerseLine = {
   id: number;
+  uid?: string;
   timestamp: number;
   roundNumber: number | null;
   speaker: string;
@@ -89,6 +90,7 @@ export function applyBulkRoundNumber(
 export function toVerseLineInput(lines: EditableVerseLine[]) {
   return sortVerseLines(lines).map((line) => ({
     id: line.id,
+    uid: line.uid?.trim() || undefined,
     timestamp: line.timestamp,
     roundNumber: line.roundNumber,
     speaker: line.speaker.trim(),

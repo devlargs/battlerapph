@@ -1,0 +1,334 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button, Group, Popover, Text, Textarea } from '@mantine/core';
+import { MdDelete, MdLink } from 'react-icons/md';
+import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import {
+  createReferenceId,
+  formatReferenceSummary,
+  REFERENCE_KIND_LABELS,
+  REFERENCE_KINDS_BY_SCOPE,
+  type EditableVerseReference,
+} from '@/pages/Verses/lib/references';
+import classes from './LineTextHighlightField.module.css';
+
+type LineTextHighlightFieldProps = {
+  line: EditableVerseLine;
+  textInputId: string;
+  currentBattleId?: string;
+  verseGroups: EditableVerseGroup[];
+  lines: EditableVerseLine[];
+  lineReferences: EditableVerseReference[];
+  highlightReferences: EditableVerseReference[];
+  onTextChange: (text: string) => void;
+  onTextKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+  onTextPaste: (event: React.ClipboardEvent<HTMLTextAreaElement>) => void;
+  onHighlightReferenceSave: (reference: EditableVerseReference) => void;
+  onHighlightReferenceRemove: (referenceId: string) => void;
+  onOpenLineReferences: () => void;
+};
+
+type SelectionState = {
+  start: number;
+  end: number;
+  text: string;
+};
+
+function isInsideHighlightReferenceUi(target: HTMLElement, textInputId: string) {
+  if (target.closest('[data-highlight-reference-popover]')) {
+    return true;
+  }
+
+  if (target.closest('[data-highlight-reference-chip]')) {
+    return true;
+  }
+
+  const textarea = document.getElementById(textInputId);
+  if (textarea?.contains(target)) {
+    return true;
+  }
+
+  return false;
+}
+
+export function LineTextHighlightField({
+  line,
+  textInputId,
+  currentBattleId,
+  verseGroups,
+  lines,
+  lineReferences,
+  highlightReferences,
+  onTextChange,
+  onTextKeyDown,
+  onTextPaste,
+  onHighlightReferenceSave,
+  onHighlightReferenceRemove,
+  onOpenLineReferences,
+}: LineTextHighlightFieldProps) {
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [selection, setSelection] = useState<SelectionState | null>(null);
+  const [popoverOpened, setPopoverOpened] = useState(false);
+  const [draftReference, setDraftReference] = useState<EditableVerseReference | null>(
+    null,
+  );
+  const [isEditing, setIsEditing] = useState(false);
+
+  const readSelection = useCallback(() => {
+    const element = textareaRef.current;
+    if (!element) {
+      return null;
+    }
+
+    const start = element.selectionStart;
+    const end = element.selectionEnd;
+    if (start === end) {
+      return null;
+    }
+
+    const text = line.text.slice(start, end);
+    if (!text.trim()) {
+      return null;
+    }
+
+    return { start, end, text };
+  }, [line.text]);
+
+  const openCreatePopover = useCallback(
+    (nextSelection: SelectionState) => {
+      setSelection(nextSelection);
+      setDraftReference({
+        id: createReferenceId(),
+        scope: 'highlight',
+        kind: REFERENCE_KINDS_BY_SCOPE.highlight[0],
+        lineId: line.id,
+        start: nextSelection.start,
+        end: nextSelection.end,
+      });
+      setIsEditing(false);
+      setPopoverOpened(true);
+    },
+    [line.id],
+  );
+
+  const openEditPopover = useCallback(
+    (reference: EditableVerseReference) => {
+      if (reference.start == null || reference.end == null) {
+        return;
+      }
+
+      setSelection({
+        start: reference.start,
+        end: reference.end,
+        text: line.text.slice(reference.start, reference.end),
+      });
+      setDraftReference({ ...reference });
+      setIsEditing(true);
+      setPopoverOpened(true);
+    },
+    [line.text],
+  );
+
+  const handleTextareaMouseUp = useCallback(() => {
+    if (popoverOpened) {
+      return;
+    }
+
+    const nextSelection = readSelection();
+    if (nextSelection) {
+      openCreatePopover(nextSelection);
+    }
+  }, [openCreatePopover, popoverOpened, readSelection]);
+
+  const closePopover = useCallback(() => {
+    setPopoverOpened(false);
+    setDraftReference(null);
+    setSelection(null);
+    setIsEditing(false);
+  }, []);
+
+  useEffect(() => {
+    if (!popoverOpened) {
+      return;
+    }
+
+    const handleDocumentMouseDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (isInsideHighlightReferenceUi(target, textInputId)) {
+        return;
+      }
+
+      closePopover();
+    };
+
+    document.addEventListener('mousedown', handleDocumentMouseDown);
+    return () => document.removeEventListener('mousedown', handleDocumentMouseDown);
+  }, [closePopover, popoverOpened, textInputId]);
+
+  const handleSaveReference = () => {
+    if (!draftReference) {
+      return;
+    }
+
+    onHighlightReferenceSave(draftReference);
+    closePopover();
+  };
+
+  const handleDeleteReference = () => {
+    if (!draftReference) {
+      return;
+    }
+
+    onHighlightReferenceRemove(draftReference.id);
+    closePopover();
+  };
+
+  return (
+    <div className={classes.wrap}>
+      <Popover
+        opened={popoverOpened && draftReference !== null}
+        position="top"
+        withArrow
+        shadow="md"
+        withinPortal
+        closeOnClickOutside={false}
+        trapFocus={false}
+      >
+        <Popover.Target>
+          <Textarea
+            ref={textareaRef}
+            id={textInputId}
+            size="sm"
+            variant="unstyled"
+            autosize
+            minRows={1}
+            value={line.text}
+            placeholder="Type lyrics..."
+            onChange={(event) => onTextChange(event.currentTarget.value)}
+            onKeyDown={onTextKeyDown}
+            onPaste={onTextPaste}
+            onMouseUp={handleTextareaMouseUp}
+            styles={{
+              input: {
+                fontWeight: 600,
+                letterSpacing: '0.02em',
+                paddingTop: 4,
+                paddingBottom: 4,
+              },
+            }}
+          />
+        </Popover.Target>
+
+        <Popover.Dropdown
+          data-highlight-reference-popover
+          p="sm"
+          maw={360}
+          onMouseDown={(event) => event.stopPropagation()}
+        >
+          {draftReference && selection ? (
+            <>
+              <Text size="sm" mb="sm">
+                {isEditing ? 'Edit highlight reference for ' : 'Add highlight reference for '}
+                <Text span fw={700}>
+                  “{selection.text}”
+                </Text>
+              </Text>
+              <ReferenceFormFields
+                reference={draftReference}
+                scope="highlight"
+                verseGroups={verseGroups}
+                lines={lines}
+                currentBattleId={currentBattleId}
+                embedDropdowns
+                onChange={(patch) =>
+                  setDraftReference((current) =>
+                    current ? { ...current, ...patch } : current,
+                  )
+                }
+              />
+              <Group gap="xs" mt="sm" grow>
+                {isEditing ? (
+                  <Button
+                    size="xs"
+                    variant="light"
+                    color="red"
+                    leftSection={<MdDelete size={14} />}
+                    onClick={handleDeleteReference}
+                  >
+                    Delete
+                  </Button>
+                ) : null}
+                <Button
+                  size="xs"
+                  leftSection={<MdLink size={14} />}
+                  onClick={handleSaveReference}
+                >
+                  {isEditing ? 'Save changes' : 'Add highlight reference'}
+                </Button>
+              </Group>
+            </>
+          ) : null}
+        </Popover.Dropdown>
+      </Popover>
+
+      {lineReferences.length > 0 ? (
+        <div className={classes.lineReferenceChips} data-row-control>
+          {lineReferences.map((reference) => (
+            <Button
+              key={reference.id}
+              size="compact-xs"
+              variant="light"
+              color="orange"
+              className={classes.lineReferenceChip}
+              data-line-reference-chip
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpenLineReferences();
+              }}
+            >
+              {REFERENCE_KIND_LABELS[reference.kind]} ·{' '}
+              {formatReferenceSummary(reference, {
+                lineLabel: (lineId) => {
+                  const index = lines.findIndex((item) => item.id === lineId);
+                  return index >= 0
+                    ? `Line ${String(index + 1).padStart(2, '0')}`
+                    : `Line ${lineId}`;
+                },
+                groupLabel: (groupId) => {
+                  const group = verseGroups.find((item) => item.id === groupId);
+                  return group?.label || groupId.slice(0, 8);
+                },
+              })}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+
+      {highlightReferences.length > 0 ? (
+        <div className={classes.highlightChips}>
+          {highlightReferences.map((reference) => {
+            const label =
+              reference.start != null && reference.end != null
+                ? line.text.slice(reference.start, reference.end)
+                : 'Highlight';
+
+            return (
+              <Button
+                key={reference.id}
+                size="compact-xs"
+                variant="light"
+                color="yellow"
+                className={classes.highlightChip}
+                data-highlight-reference-chip
+                onClick={() => openEditPopover(reference)}
+              >
+                {label} · {formatReferenceSummary(reference)}
+              </Button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}

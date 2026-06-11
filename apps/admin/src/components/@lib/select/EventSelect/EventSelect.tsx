@@ -1,9 +1,13 @@
 import { FC } from 'react';
-import { Select } from '@mantine/core';
+import { Select, type SelectProps } from '@mantine/core';
 import { useGetEventsQuery } from '@/graphql/generated/types';
 import { CustomSelectProps } from '@/types/select';
 
-export const EventSelect: FC<CustomSelectProps> = ({
+type EventSelectProps = CustomSelectProps & {
+  comboboxProps?: SelectProps['comboboxProps'];
+};
+
+export const EventSelect: FC<EventSelectProps> = ({
   required,
   value,
   onChange,
@@ -11,6 +15,7 @@ export const EventSelect: FC<CustomSelectProps> = ({
   name,
   error,
   disabled,
+  comboboxProps,
 }) => {
   const { data } = useGetEventsQuery();
 
@@ -34,6 +39,7 @@ export const EventSelect: FC<CustomSelectProps> = ({
       onBlur={onBlur}
       error={error}
       disabled={disabled}
+      comboboxProps={comboboxProps}
     />
   );
 };

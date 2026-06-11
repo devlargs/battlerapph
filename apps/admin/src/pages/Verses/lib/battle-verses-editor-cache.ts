@@ -2,10 +2,13 @@ import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 
+import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+
 export type BattleVersesEditorCache = {
   lines: EditableVerseLine[];
   verseGroups: EditableVerseGroup[];
   rhymeTags: EditableLineRhymeTag[];
+  references: EditableVerseReference[];
   extraSpeakers: string[];
   removedSpeakers: string[];
   extraRounds: number[];

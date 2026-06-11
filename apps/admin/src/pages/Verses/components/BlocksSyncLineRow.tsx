@@ -1,10 +1,12 @@
 import { memo, useMemo } from 'react';
-import { MdDelete, MdFormatColorText, MdLayers, MdPlayArrow } from 'react-icons/md';
-import { ActionIcon, Badge, Checkbox, Select, Textarea, TextInput, Tooltip } from '@mantine/core';
+import { MdDelete, MdFormatColorText, MdLayers, MdLink, MdPlayArrow } from 'react-icons/md';
+import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
+import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import { formatTimestamp } from '@/utils/formatTimestamp';
 import classes from './BlocksSyncLineRow.module.css';
 
@@ -18,6 +20,8 @@ type BlocksSyncLineRowProps = {
   speakerOptions: { value: string; label: string }[];
   roundOptions: { value: string; label: string }[];
   verseGroups: EditableVerseGroup[];
+  currentBattleId?: string;
+  allLines: EditableVerseLine[];
   showTimestamps: boolean;
   showSpeakers: boolean;
   showRounds: boolean;
@@ -26,8 +30,12 @@ type BlocksSyncLineRowProps = {
   isSearchMatch?: boolean;
   isActiveSearchMatch?: boolean;
   hasRhymeTags: boolean;
+  hasReferences: boolean;
+  lineReferences: EditableVerseReference[];
+  highlightReferences: EditableVerseReference[];
   onToggleSelect: (lineId: number, shiftKey: boolean) => void;
   onOpenRhymes: (lineId: number) => void;
+  onOpenReferences: (lineId: number) => void;
   onLineChange: (lineId: number, patch: Partial<EditableVerseLine>) => void;
   onDelete: (lineId: number) => void;
   onTextKeyDown: (
@@ -40,6 +48,8 @@ type BlocksSyncLineRowProps = {
     lineIndex: number,
     event: React.ClipboardEvent<HTMLTextAreaElement>
   ) => void;
+  onHighlightReferenceSave: (reference: EditableVerseReference) => void;
+  onHighlightReferenceRemove: (referenceId: string) => void;
   textInputId: string;
 };
 
@@ -51,6 +61,8 @@ export const BlocksSyncLineRow = memo(
     speakerOptions,
     roundOptions,
     verseGroups,
+    currentBattleId,
+    allLines,
     showTimestamps,
     showSpeakers,
     showRounds,
@@ -59,12 +71,18 @@ export const BlocksSyncLineRow = memo(
     isSearchMatch = false,
     isActiveSearchMatch = false,
     hasRhymeTags,
+    hasReferences,
+    lineReferences,
+    highlightReferences,
     onToggleSelect,
     onOpenRhymes,
+    onOpenReferences,
     onLineChange,
     onDelete,
     onTextKeyDown,
     onTextPaste,
+    onHighlightReferenceSave,
+    onHighlightReferenceRemove,
     textInputId,
   }: BlocksSyncLineRowProps) => {
     const { hasVideo, seekTo } = useBattleVersesYoutube();
@@ -202,25 +220,20 @@ export const BlocksSyncLineRow = memo(
         ) : null}
 
         <div className={classes.textWrap} data-row-control>
-          <Textarea
-            id={textInputId}
-            size="sm"
-            variant="unstyled"
-            autosize
-            minRows={1}
-            value={line.text}
-            placeholder="Type lyrics..."
-            onChange={(event) => onLineChange(line.id, { text: event.currentTarget.value })}
-            onKeyDown={(event) => onTextKeyDown(line.id, lineIndex, event)}
-            onPaste={(event) => onTextPaste(line.id, lineIndex, event)}
-            styles={{
-              input: {
-                fontWeight: 600,
-                letterSpacing: '0.02em',
-                paddingTop: 4,
-                paddingBottom: 4,
-              },
-            }}
+          <LineTextHighlightField
+            line={line}
+            textInputId={textInputId}
+            currentBattleId={currentBattleId}
+            verseGroups={verseGroups}
+            lines={allLines}
+            lineReferences={lineReferences}
+            highlightReferences={highlightReferences}
+            onTextChange={(text) => onLineChange(line.id, { text })}
+            onTextKeyDown={(event) => onTextKeyDown(line.id, lineIndex, event)}
+            onTextPaste={(event) => onTextPaste(line.id, lineIndex, event)}
+            onHighlightReferenceSave={onHighlightReferenceSave}
+            onHighlightReferenceRemove={onHighlightReferenceRemove}
+            onOpenLineReferences={() => onOpenReferences(line.id)}
           />
         </div>
 
@@ -237,6 +250,15 @@ export const BlocksSyncLineRow = memo(
         ) : null}
 
         <div className={classes.rowActions} data-row-control>
+          <ActionIcon
+            variant="subtle"
+            color={hasReferences ? 'yellow' : 'gray'}
+            size="sm"
+            aria-label="Edit line references"
+            onClick={() => onOpenReferences(line.id)}
+          >
+            <MdLink size={16} />
+          </ActionIcon>
           <ActionIcon
             variant="subtle"
             color={hasRhymeTags ? 'blue' : 'gray'}

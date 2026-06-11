@@ -1,9 +1,13 @@
 import { FC } from 'react';
-import { Select } from '@mantine/core';
+import { Select, type SelectProps } from '@mantine/core';
 import { useGetLeaguesQuery } from '@/graphql/generated/types';
 import { CustomSelectProps } from '@/types/select';
 
-export const LeagueSelect: FC<CustomSelectProps> = ({
+type LeagueSelectProps = CustomSelectProps & {
+  comboboxProps?: SelectProps['comboboxProps'];
+};
+
+export const LeagueSelect: FC<LeagueSelectProps> = ({
   required,
   error,
   value,
@@ -11,6 +15,7 @@ export const LeagueSelect: FC<CustomSelectProps> = ({
   onBlur,
   name,
   disabled,
+  comboboxProps,
 }) => {
   const { data } = useGetLeaguesQuery();
 
@@ -33,6 +38,7 @@ export const LeagueSelect: FC<CustomSelectProps> = ({
       error={error}
       required={required}
       disabled={disabled}
+      comboboxProps={comboboxProps}
     />
   );
 };

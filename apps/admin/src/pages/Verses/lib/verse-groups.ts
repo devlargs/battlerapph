@@ -6,6 +6,8 @@ export type EditableVerseGroup = {
   speaker: string;
   startLineId: number;
   endLineId: number;
+  startLineUid?: string;
+  endLineUid?: string;
   label: string;
   explanation: string;
   techniques: string[];
@@ -19,6 +21,8 @@ export function mapApiVerseGroups(
         speaker: string;
         startLineId: number;
         endLineId: number;
+        startLineUid?: string | null;
+        endLineUid?: string | null;
         label?: string | null;
         explanation?: string | null;
         techniques?: string[] | null;
@@ -32,19 +36,32 @@ export function mapApiVerseGroups(
     speaker: group.speaker,
     startLineId: group.startLineId,
     endLineId: group.endLineId,
+    startLineUid: group.startLineUid ?? undefined,
+    endLineUid: group.endLineUid ?? undefined,
     label: group.label ?? '',
     explanation: group.explanation ?? '',
     techniques: (group.techniques ?? []).filter(Boolean),
   }));
 }
 
-export function toVerseGroupInput(groups: EditableVerseGroup[]) {
+export function toVerseGroupInput(
+  groups: EditableVerseGroup[],
+  lines?: EditableVerseLine[],
+) {
+  const lineUidById = new Map(
+    (lines ?? []).map((line) => [line.id, line.uid?.trim()] as const),
+  );
+
   return groups.map((group) => ({
     id: group.id.trim(),
     roundNumber: group.roundNumber,
     speaker: group.speaker.trim(),
     startLineId: group.startLineId,
     endLineId: group.endLineId,
+    startLineUid:
+      (lineUidById.get(group.startLineId) ?? group.startLineUid?.trim()) || undefined,
+    endLineUid:
+      (lineUidById.get(group.endLineId) ?? group.endLineUid?.trim()) || undefined,
     label: group.label.trim() || null,
     explanation: group.explanation.trim() || null,
     techniques: group.techniques,

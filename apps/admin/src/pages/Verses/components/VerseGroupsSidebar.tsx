@@ -2,35 +2,46 @@ import {
   ActionIcon,
   Badge,
   Box,
+  Button,
   Group,
   Paper,
   ScrollArea,
   Stack,
   Text,
 } from '@mantine/core';
-import { MdDelete, MdEdit, MdLayers } from 'react-icons/md';
+import { MdDelete, MdEdit, MdLayers, MdLink } from 'react-icons/md';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import {
+  formatReferenceSummary,
+  getReferencesForVerseGroup,
+  REFERENCE_KIND_LABELS,
+  type EditableVerseReference,
+} from '@/pages/Verses/lib/references';
 
 type VerseGroupsSidebarProps = {
   lines: EditableVerseLine[];
   verseGroups: EditableVerseGroup[];
+  references: EditableVerseReference[];
   hoveredGroupId: string | null;
   activeGroupId: string | null;
   onHoverGroup: (groupId: string | null) => void;
   onSelectGroup: (group: EditableVerseGroup) => void;
   onEditGroup: (group: EditableVerseGroup) => void;
+  onOpenReferences: (group: EditableVerseGroup) => void;
   onDeleteGroup: (groupId: string) => void;
 };
 
 export function VerseGroupsSidebar({
   lines,
   verseGroups,
+  references,
   hoveredGroupId,
   activeGroupId,
   onHoverGroup,
   onSelectGroup,
   onEditGroup,
+  onOpenReferences,
   onDeleteGroup,
 }: VerseGroupsSidebarProps) {
   return (
@@ -63,6 +74,21 @@ export function VerseGroupsSidebar({
             {verseGroups.map((group, index) => {
               const startLineIdx = lines.findIndex((line) => line.id === group.startLineId);
               const endLineIdx = lines.findIndex((line) => line.id === group.endLineId);
+              const groupReferences = getReferencesForVerseGroup(references, group.id);
+              const groupReferenceCount = groupReferences.length;
+
+              const referenceSummaryOptions = {
+                lineLabel: (lineId: number) => {
+                  const lineIndex = lines.findIndex((line) => line.id === lineId);
+                  return lineIndex >= 0
+                    ? `Line ${String(lineIndex + 1).padStart(2, '0')}`
+                    : `Line ${lineId}`;
+                },
+                groupLabel: (groupId: string) => {
+                  const targetGroup = verseGroups.find((item) => item.id === groupId);
+                  return targetGroup?.label || groupId.slice(0, 8);
+                },
+              };
 
               return (
                 <Paper
@@ -92,6 +118,18 @@ export function VerseGroupsSidebar({
                       {group.label || `Group ${index + 1}`}
                     </Text>
                     <Group gap={4} wrap="nowrap">
+                      <ActionIcon
+                        variant="subtle"
+                        color={groupReferenceCount > 0 ? 'yellow' : 'gray'}
+                        size="sm"
+                        aria-label={`References for verse group ${group.label || index + 1}`}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onOpenReferences(group);
+                        }}
+                      >
+                        <MdLink size={16} />
+                      </ActionIcon>
                       <ActionIcon
                         variant="subtle"
                         size="sm"
@@ -149,6 +187,26 @@ export function VerseGroupsSidebar({
                         <Badge key={technique} size="xs" variant="dot">
                           {technique}
                         </Badge>
+                      ))}
+                    </Group>
+                  ) : null}
+
+                  {groupReferences.length > 0 ? (
+                    <Group gap={4} mt="xs">
+                      {groupReferences.map((reference) => (
+                        <Button
+                          key={reference.id}
+                          size="compact-xs"
+                          variant="light"
+                          color="orange"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onOpenReferences(group);
+                          }}
+                        >
+                          {REFERENCE_KIND_LABELS[reference.kind]} ·{' '}
+                          {formatReferenceSummary(reference, referenceSummaryOptions)}
+                        </Button>
                       ))}
                     </Group>
                   ) : null}
