@@ -5,5 +5,11 @@ export type BattleContext = {
   eventDate?: string
   leagueName?: string
   locationName?: string
+  leagueId?: string
+  leagueSlug?: string | null
+  eventId?: string
+  eventSlug?: string | null
+  emceeAliasesById?: Record<string, string>
+  emceeSlugsById?: Record<string, string>
   battleRecords?: unknown[]
 }

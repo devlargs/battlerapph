@@ -2,17 +2,21 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
 
+import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { TECHNIQUE_LABELS } from "#/lib/watch-sidebar/techniques";
 import { sidebarMcSpeaker, sidebarMutedText } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
+import type { ReferenceDisplayContext } from "#/lib/battle-lyrics/references";
 import type { Theme } from "#/hooks/watch/use-theme";
-import type { VerseGroup } from "#/types/watch/battle";
+import type { VerseGroup, VerseReference } from "#/types/watch/battle";
 
 interface VerseGroupCardProps {
   theme: Theme;
   group: VerseGroup;
   mcIndex: number | null;
   isActive: boolean;
+  groupReferences?: VerseReference[];
+  referenceContext?: ReferenceDisplayContext;
   children: ReactNode;
 }
 
@@ -21,6 +25,8 @@ export function VerseGroupCard({
   group,
   mcIndex,
   isActive,
+  groupReferences = [],
+  referenceContext,
   children,
 }: VerseGroupCardProps) {
   const explanationId = useId();
@@ -135,6 +141,15 @@ export function VerseGroupCard({
           >
             {group.explanation}
           </p>
+        ) : null}
+
+        {referenceContext && groupReferences.length > 0 ? (
+          <ReferenceChipList
+            theme={theme}
+            references={groupReferences}
+            context={referenceContext}
+            variant="verse-group"
+          />
         ) : null}
       </div>
 

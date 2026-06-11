@@ -31,12 +31,52 @@ export type VerseGroup = {
   techniques?: string[]
 }
 
+export type VerseReferenceScope = 'line' | 'verse-group' | 'highlight'
+
+export type VerseReferenceKind =
+  | 'line-reference'
+  | 'line-parody'
+  | 'line-verse-group'
+  | 'verse-group-parody'
+  | 'highlight-emcee'
+  | 'highlight-league'
+  | 'highlight-battle'
+  | 'highlight-event'
+  | 'highlight-verse-group'
+  | 'external'
+
+export type VerseReference = {
+  id: string
+  scope: VerseReferenceScope
+  kind: VerseReferenceKind
+  lineId?: number
+  lineUid?: string
+  verseGroupId?: string
+  start?: number
+  end?: number
+  targetLineId?: number
+  targetLineUid?: string
+  targetVerseGroupId?: string
+  targetEmceeId?: string
+  targetLeagueId?: string
+  targetBattleId?: string
+  targetBattleSlug?: string
+  linkBattleId?: string
+  targetTimestamp?: number
+  targetLineText?: string
+  linkBattleName?: string
+  targetEventId?: string
+  externalLabel?: string
+  externalUrl?: string
+}
+
 export type BattleLyricsVideo = {
   title: string
   artists: string[]
   lines: LyricLine[]
   verseGroups: VerseGroup[]
   rhymeTags?: LineRhymeTag[]
+  references?: VerseReference[]
 }
 
 export type BattleLyricsData = {

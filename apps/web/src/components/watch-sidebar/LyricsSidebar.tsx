@@ -51,6 +51,12 @@ import {
   isNewSpeakerTurn,
   type LineItem,
 } from "#/lib/battle-lyrics/verse-groups";
+import {
+  getHighlightReferencesForLine,
+  getLineScopedReferencesForLine,
+  getReferencesForVerseGroup,
+  type ReferenceDisplayContext,
+} from "#/lib/battle-lyrics/references";
 import { cn } from "#/lib/utils";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo } from "#/types/watch/battle";
@@ -74,6 +80,7 @@ interface WatchLyricsSidebarProps {
   onSeek: (seconds: number) => void;
   getCurrentTime: () => number;
   subscribeToTimeUpdates: (callback: (time: number) => void) => () => void;
+  isVideoPlaying: boolean;
 }
 
 export function WatchLyricsSidebar({
@@ -85,6 +92,7 @@ export function WatchLyricsSidebar({
   onSeek,
   getCurrentTime,
   subscribeToTimeUpdates,
+  isVideoPlaying,
 }: WatchLyricsSidebarProps) {
   const { theme, toggleTheme } = useTheme('light');
   const { fontScale, setFontScale } = useLyricsSize();
@@ -100,6 +108,37 @@ export function WatchLyricsSidebar({
     () => buildRhymeSyllablesByLineId(video.rhymeTags),
     [video.rhymeTags],
   );
+  const referenceContext = useMemo(
+    (): ReferenceDisplayContext => ({
+      lines: video.lines,
+      verseGroups: video.verseGroups,
+      currentBattleId: context.battleId,
+      battleSlug: context.slug,
+      emceeAliasesById: context.emceeAliasesById,
+      emceeSlugsById: context.emceeSlugsById,
+      leagueName: context.leagueName,
+      leagueId: context.leagueId,
+      leagueSlug: context.leagueSlug,
+      eventName: context.eventName,
+      eventId: context.eventId,
+      eventSlug: context.eventSlug,
+    }),
+    [
+      video.lines,
+      video.verseGroups,
+      context.battleId,
+      context.slug,
+      context.emceeAliasesById,
+      context.emceeSlugsById,
+      context.leagueName,
+      context.leagueId,
+      context.leagueSlug,
+      context.eventName,
+      context.eventId,
+      context.eventSlug,
+    ],
+  );
+  const battleReferences = video.references ?? [];
   const isPlainView = viewMode === "plain";
   const [currentTime, setCurrentTime] = useState(getCurrentTime);
   const [isUserScrolling, setIsUserScrolling] = useState(false);
@@ -162,7 +201,14 @@ export function WatchLyricsSidebar({
   }, [subscribeToTimeUpdates]);
 
   useEffect(() => {
-    if (isPlainView || isUserScrolling || effectiveActiveIndex === null) return;
+    if (
+      isPlainView ||
+      !isVideoPlaying ||
+      isUserScrolling ||
+      effectiveActiveIndex === null
+    ) {
+      return;
+    }
 
     const activeLine = video.lines[activeIndex];
     if (
@@ -181,6 +227,7 @@ export function WatchLyricsSidebar({
     activeIndex,
     effectiveActiveIndex,
     isPlainView,
+    isVideoPlaying,
     isUserScrolling,
     mcFilter,
     speakerMetaMap,
@@ -270,6 +317,9 @@ export function WatchLyricsSidebar({
             annotationCount={countForLine(line.id)}
             rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
             showRhymeHighlights={showRhymeHighlights}
+            lineReferences={getLineScopedReferencesForLine(battleReferences, line.id)}
+            highlightReferences={getHighlightReferencesForLine(battleReferences, line.id)}
+            referenceContext={referenceContext}
             lineRef={(el) => {
               if (el) lineRefs.current.set(index, el);
               else lineRefs.current.delete(index);
@@ -300,6 +350,8 @@ export function WatchLyricsSidebar({
       toggleAnnotation,
       rhymeSyllablesByLineId,
       showRhymeHighlights,
+      battleReferences,
+      referenceContext,
     ],
   );
 
@@ -320,6 +372,7 @@ export function WatchLyricsSidebar({
         <PlainLyricsContent
           theme={theme}
           video={video}
+          context={context}
           fontScale={fontScale}
           speakerMetaMap={speakerMetaMap}
           mcFilter={mcFilter}
@@ -384,6 +437,11 @@ export function WatchLyricsSidebar({
                   group={block.group}
                   mcIndex={mcIndex}
                   isActive={isActive}
+                  groupReferences={getReferencesForVerseGroup(
+                    battleReferences,
+                    block.group.id,
+                  )}
+                  referenceContext={referenceContext}
                 >
                   {block.items.map((item) => renderLineItem(item, true))}
                 </VerseGroupCard>

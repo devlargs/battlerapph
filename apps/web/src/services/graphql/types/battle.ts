@@ -59,6 +59,31 @@ export type BattleVerseGroup = {
   techniques: string[]
 }
 
+export type BattleVerseReference = {
+  id: string
+  scope: string
+  kind: string
+  lineId?: number | null
+  lineUid?: string | null
+  verseGroupId?: string | null
+  start?: number | null
+  end?: number | null
+  targetLineId?: number | null
+  targetLineUid?: string | null
+  targetVerseGroupId?: string | null
+  targetEmceeId?: string | null
+  targetLeagueId?: string | null
+  targetBattleId?: string | null
+  targetBattleSlug?: string | null
+  linkBattleId?: string | null
+  targetTimestamp?: number | null
+  targetLineText?: string | null
+  linkBattleName?: string | null
+  targetEventId?: string | null
+  externalLabel?: string | null
+  externalUrl?: string | null
+}
+
 export type BattleJudgingEntry = {
   content: string
   votedFor: string[]
@@ -81,6 +106,7 @@ export type BattleDetail = {
   verses?: BattleVerseLine[] | null
   rhymeTags?: BattleLineRhymeTag[] | null
   verseGroups?: BattleVerseGroup[] | null
+  references?: BattleVerseReference[] | null
   emcees: BattleDetailEmcee[]
   winners?: BattleDetailEmcee[] | null
   event: BattleDetailEvent

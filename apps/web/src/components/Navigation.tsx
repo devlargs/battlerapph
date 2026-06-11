@@ -94,6 +94,7 @@ export default function Navigation({
     { id: 'nav-emcees', mobId: 'mob-nav-emcees', to: '/emcees', label: 'Emcees' },
     { id: 'nav-battles', mobId: 'mob-nav-battles', to: '/battles', label: 'Battles' },
     { id: 'nav-events', mobId: 'mob-nav-events', to: '/events', label: 'Events' },
+    { id: 'nav-stats', mobId: 'mob-nav-stats', to: '/stats', label: 'Stats' },
     { id: 'nav-blog', mobId: 'mob-nav-blog', to: '/blog', label: 'Blog' },
   ] as const;
 

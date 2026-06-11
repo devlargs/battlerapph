@@ -1,5 +1,6 @@
 import { resolveBattleYoutubeId } from '#/services/graphql/battles'
 import type { BattleDetail } from '#/services/graphql/types/battle'
+import { mapApiReferences } from '#/lib/battle-lyrics/references'
 import type { BattleLyricsData, BattleLyricsVideo } from '#/lib/battle-lyrics/types'
 import type { BattleContext } from '#/types/watch/battle-context'
 
@@ -42,6 +43,7 @@ export function mapBattleDetailToLyricsData(
         end: syllable.end,
       })),
     })),
+    references: mapApiReferences(api.references),
   }
 
   return { youtubeId, video }
@@ -55,6 +57,16 @@ export function mapBattleDetailToWatchContext(api: BattleDetail): BattleContext 
     eventDate: api.event.date,
     leagueName: api.event.league?.name,
     locationName: api.event.location?.name,
+    leagueId: api.event.league?._id,
+    leagueSlug: api.event.league?.slug ?? api.event.league?._id,
+    eventId: api.event._id,
+    eventSlug: api.event.slug ?? api.event._id,
+    emceeAliasesById: Object.fromEntries(
+      api.emcees.map((emcee) => [emcee._id, emcee.alias]),
+    ),
+    emceeSlugsById: Object.fromEntries(
+      api.emcees.map((emcee) => [emcee._id, emcee.slug ?? emcee._id]),
+    ),
     battleRecords: [],
   }
 }

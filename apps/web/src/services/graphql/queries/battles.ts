@@ -36,6 +36,30 @@ const BATTLE_DETAIL_FIELDS = `
     endLineId
     techniques
   }
+  references {
+    id
+    scope
+    kind
+    lineId
+    lineUid
+    verseGroupId
+    start
+    end
+    targetLineId
+    targetLineUid
+    targetVerseGroupId
+    targetEmceeId
+    targetLeagueId
+    targetBattleId
+    targetBattleSlug
+    linkBattleId
+    targetTimestamp
+    targetLineText
+    linkBattleName
+    targetEventId
+    externalLabel
+    externalUrl
+  }
   emcees {
     _id
     alias

@@ -2,6 +2,7 @@ import { Fragment, useCallback, useMemo } from "react";
 import { Highlighter } from "lucide-react";
 
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
+import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
 import { Button } from "#/components/watch-sidebar/ui/button";
 import { VerseGroupCard } from "#/components/watch-sidebar/VerseGroupCard";
@@ -27,13 +28,21 @@ import {
   isNewSpeakerTurn,
   type LineItem,
 } from "#/lib/battle-lyrics/verse-groups";
+import {
+  getHighlightReferencesForLine,
+  getLineScopedReferencesForLine,
+  getReferencesForVerseGroup,
+  type ReferenceDisplayContext,
+} from "#/lib/battle-lyrics/references";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
+import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo, LyricLine } from "#/types/watch/battle";
 
 interface PlainLyricsContentProps {
   theme: Theme;
   video: BattleVideo;
+  context: BattleContext;
   fontScale: number;
   speakerMetaMap: Map<
     string,
@@ -54,6 +63,7 @@ function isNavSpeaker(speaker: string): boolean {
 export function PlainLyricsContent({
   theme,
   video,
+  context,
   fontScale,
   speakerMetaMap,
   mcFilter,
@@ -67,6 +77,37 @@ export function PlainLyricsContent({
     () => buildRhymeSyllablesByLineId(video.rhymeTags),
     [video.rhymeTags],
   );
+  const referenceContext = useMemo(
+    (): ReferenceDisplayContext => ({
+      lines: video.lines,
+      verseGroups: video.verseGroups,
+      currentBattleId: context.battleId,
+      battleSlug: context.slug,
+      emceeAliasesById: context.emceeAliasesById,
+      emceeSlugsById: context.emceeSlugsById,
+      leagueName: context.leagueName,
+      leagueId: context.leagueId,
+      leagueSlug: context.leagueSlug,
+      eventName: context.eventName,
+      eventId: context.eventId,
+      eventSlug: context.eventSlug,
+    }),
+    [
+      video.lines,
+      video.verseGroups,
+      context.battleId,
+      context.slug,
+      context.emceeAliasesById,
+      context.emceeSlugsById,
+      context.leagueName,
+      context.leagueId,
+      context.leagueSlug,
+      context.eventName,
+      context.eventId,
+      context.eventSlug,
+    ],
+  );
+  const battleReferences = video.references ?? [];
   const handleSeek = useCallback(
     (timestamp: number) => {
       onSeek(timestamp);
@@ -116,6 +157,8 @@ export function PlainLyricsContent({
       annotationCount === 1
         ? "1 annotation for this line"
         : `${annotationCount} annotations for this line`;
+    const lineReferences = getLineScopedReferencesForLine(battleReferences, line.id);
+    const highlightReferences = getHighlightReferencesForLine(battleReferences, line.id);
 
     return (
       <div key={line.id} data-line-id={line.id} className="relative flex flex-col">
@@ -168,6 +211,27 @@ export function PlainLyricsContent({
             />
           </span>
         </button>
+
+        {lineReferences.length > 0 ? (
+          <ReferenceChipList
+            theme={theme}
+            references={lineReferences}
+            context={referenceContext}
+            variant="line"
+            className="ml-1 mr-10"
+          />
+        ) : null}
+
+        {highlightReferences.length > 0 ? (
+          <ReferenceChipList
+            theme={theme}
+            references={highlightReferences}
+            context={referenceContext}
+            lineText={line.text}
+            variant="highlight"
+            className="ml-1 mr-10"
+          />
+        ) : null}
 
         {annotationCount > 0 ? (
           <button
@@ -246,6 +310,11 @@ export function PlainLyricsContent({
               group={block.group}
               mcIndex={mcIndex}
               isActive={false}
+              groupReferences={getReferencesForVerseGroup(
+                battleReferences,
+                block.group.id,
+              )}
+              referenceContext={referenceContext}
             >
               {block.items.map((item) => renderPlainLine(item, true))}
             </VerseGroupCard>

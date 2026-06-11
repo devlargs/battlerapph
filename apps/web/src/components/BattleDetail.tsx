@@ -218,7 +218,7 @@ function BattleDetailContent({
               params={{ battleId }}
               search={
                 initialTimestamp !== undefined && !Number.isNaN(initialTimestamp)
-                  ? { t: String(initialTimestamp) }
+                  ? { t: initialTimestamp }
                   : {}
               }
               className="px-4 py-2 bg-accent hover:bg-accent/90 text-black rounded-none text-[10px] uppercase tracking-widest font-black flex items-center gap-1.5 transition-colors"

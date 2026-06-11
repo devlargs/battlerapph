@@ -1,5 +1,6 @@
 import { Highlighter, PenLine } from "lucide-react";
 
+import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
 import { Button } from "#/components/watch-sidebar/ui/button";
@@ -19,7 +20,8 @@ import {
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
-import type { LyricLine, RhymeSyllable } from "#/types/watch/battle";
+import type { ReferenceDisplayContext } from "#/lib/battle-lyrics/references";
+import type { LyricLine, RhymeSyllable, VerseReference } from "#/types/watch/battle";
 
 interface LyricLineRowProps {
   theme: Theme;
@@ -34,6 +36,9 @@ interface LyricLineRowProps {
   annotationCount: number;
   rhymeSyllables?: RhymeSyllable[];
   showRhymeHighlights: boolean;
+  lineReferences?: VerseReference[];
+  highlightReferences?: VerseReference[];
+  referenceContext?: ReferenceDisplayContext;
   lineRef: (el: HTMLButtonElement | null) => void;
   onSeek: (timestamp: number) => void;
   onToggleCorrection: (line: LyricLine) => void;
@@ -53,6 +58,9 @@ export function LyricLineRow({
   annotationCount,
   rhymeSyllables,
   showRhymeHighlights,
+  lineReferences = [],
+  highlightReferences = [],
+  referenceContext,
   lineRef,
   onSeek,
   onToggleCorrection,
@@ -138,6 +146,27 @@ export function LyricLineRow({
           </span>
         ) : null}
       </button>
+
+      {referenceContext && lineReferences.length > 0 ? (
+        <ReferenceChipList
+          theme={theme}
+          references={lineReferences}
+          context={referenceContext}
+          variant="line"
+          className="ml-1 mr-[4.5rem] sm:mr-20"
+        />
+      ) : null}
+
+      {referenceContext && highlightReferences.length > 0 ? (
+        <ReferenceChipList
+          theme={theme}
+          references={highlightReferences}
+          context={referenceContext}
+          lineText={line.text}
+          variant="highlight"
+          className="ml-1 mr-[4.5rem] sm:mr-20"
+        />
+      ) : null}
 
       {annotationCount > 0 ? (
         <button

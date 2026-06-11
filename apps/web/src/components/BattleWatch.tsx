@@ -141,6 +141,7 @@ function BattleWatchPlayer({
         onSeek={player.seekTo}
         getCurrentTime={getCurrentTime}
         subscribeToTimeUpdates={player.subscribeToTimeUpdates}
+        isVideoPlaying={player.isPlaying}
       />
     </div>
   )

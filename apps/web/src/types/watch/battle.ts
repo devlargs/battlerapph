@@ -5,6 +5,7 @@ export type {
   LyricLine,
   RhymeSyllable,
   VerseGroup,
+  VerseReference,
 } from '#/lib/battle-lyrics/types'
 
 export type LineNoteKind = 'slang' | 'reference' | 'translation'
