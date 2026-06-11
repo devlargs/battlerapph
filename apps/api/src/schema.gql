@@ -20,6 +20,7 @@ type Battle {
   matchedParagraph: String
   name: String!
   promo: Boolean!
+  references: [VerseReference!]
   relevanceScore: Float
   rhymeTags: [LineRhymeTag!]
   slug: String
@@ -755,7 +756,7 @@ type Mutation {
   updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
   updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
   updateBattleVerse(id: String!, updatedBy: String, verse: String!): Boolean!
-  updateBattleVerses(id: String!, rhymeTags: [LineRhymeTagInput!], verseGroups: [VerseGroupInput!], verses: [VerseLineInput!]!): Boolean!
+  updateBattleVerses(id: String!, references: [VerseReferenceInput!], rhymeTags: [LineRhymeTagInput!], verseGroups: [VerseGroupInput!], verses: [VerseLineInput!]!): Boolean!
   updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
   updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
   updateEvent(id: String!, input: UpdateEventInput!): Event!
@@ -834,9 +835,11 @@ type Query {
   locations(filters: LocationFilterInput): LocationConnection!
   provinces: [Province!]!
   recentBattlesWithVerses(input: RecentBattlesWithVersesInput): [Battle!]!
+  referenceLeaderboards(limit: Int): ReferenceLeaderboards!
   regions: [Region!]!
   reppin(_id: String!): Reppin!
   reppins(filters: ReppinFilterInput): ReppinConnection!
+  searchVerseGroups(battleId: String, limit: Int, query: String): [VerseGroup!]!
   siteSetting(_id: String!): SiteSettings!
   siteSettings(filters: SiteSettingFilterInput): [SiteSettings!]!
   technique(_id: String!): Technique!
@@ -848,6 +851,35 @@ type Query {
 input RecentBattlesWithVersesInput {
   league: String
   limit: Int
+}
+
+type ReferenceLeaderboardEntry {
+  battleId: String
+  battleSlug: String
+  emceeId: String
+  emceeSlug: String
+  eventId: String
+  eventSlug: String
+  label: String!
+  leagueId: String
+  leagueSlug: String
+  lineId: Int
+  lineTimestamp: Int
+  lineUid: String
+  rank: Int!
+  referenceCount: Int!
+  subtitle: String
+  verseGroupId: String
+}
+
+type ReferenceLeaderboards {
+  parodiedLines: [ReferenceLeaderboardEntry!]!
+  parodiedVerseGroups: [ReferenceLeaderboardEntry!]!
+  referencedEmcees: [ReferenceLeaderboardEntry!]!
+  referencedEvents: [ReferenceLeaderboardEntry!]!
+  referencedLeagues: [ReferenceLeaderboardEntry!]!
+  referencedLines: [ReferenceLeaderboardEntry!]!
+  referencedVerseGroups: [ReferenceLeaderboardEntry!]!
 }
 
 type Region {
@@ -1161,24 +1193,30 @@ type UserRoleResponse {
 }
 
 type VerseGroup {
+  battleId: String
+  battleName: String
   endLineId: Int!
+  endLineUid: String
   explanation: String
   id: String!
   label: String
   roundNumber: Int!
   speaker: String!
   startLineId: Int!
+  startLineUid: String
   techniques: [String!]!
 }
 
 input VerseGroupInput {
   endLineId: Int!
+  endLineUid: String
   explanation: String
   id: String!
   label: String
   roundNumber: Int!
   speaker: String!
   startLineId: Int!
+  startLineUid: String
   techniques: [String!]!
 }
 
@@ -1198,6 +1236,72 @@ input VerseLineInput {
   text: String!
   timestamp: Int!
   uid: String
+}
+
+type VerseReference {
+  end: Int
+  externalLabel: String
+  externalUrl: String
+  id: String!
+  kind: VerseReferenceKind!
+  lineId: Int
+  lineUid: String
+  linkBattleId: String
+  linkBattleName: String
+  scope: VerseReferenceScope!
+  start: Int
+  targetBattleId: String
+  targetBattleSlug: String
+  targetEmceeId: String
+  targetEventId: String
+  targetLeagueId: String
+  targetLineId: Int
+  targetLineText: String
+  targetLineUid: String
+  targetTimestamp: Int
+  targetVerseGroupId: String
+  verseGroupId: String
+}
+
+input VerseReferenceInput {
+  end: Int
+  externalLabel: String
+  externalUrl: String
+  id: String!
+  kind: VerseReferenceKind!
+  lineId: Int
+  lineUid: String
+  scope: VerseReferenceScope!
+  start: Int
+  targetBattleId: String
+  targetEmceeId: String
+  targetEventId: String
+  targetLeagueId: String
+  targetLineId: Int
+  targetLineUid: String
+  targetVerseGroupId: String
+  verseGroupId: String
+}
+
+"""What a verse reference points to"""
+enum VerseReferenceKind {
+  EXTERNAL
+  HIGHLIGHT_BATTLE
+  HIGHLIGHT_EMCEE
+  HIGHLIGHT_EVENT
+  HIGHLIGHT_LEAGUE
+  HIGHLIGHT_VERSE_GROUP
+  LINE_PARODY
+  LINE_REFERENCE
+  LINE_VERSE_GROUP
+  VERSE_GROUP_PARODY
+}
+
+"""Where a verse reference is attached"""
+enum VerseReferenceScope {
+  HIGHLIGHT
+  LINE
+  VERSE_GROUP
 }
 
 """The status of the battle"""

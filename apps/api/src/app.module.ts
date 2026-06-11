@@ -41,6 +41,8 @@ import { S3Module } from './modules/s3/s3.module';
 import { SiteSettingsModule } from './modules/site-settings/site-settings.module';
 import { TechniqueModule } from './modules/technique/technique.module';
 import { UserModule } from './modules/user/user.module';
+import { VerseGroupModule } from './modules/verse-group/verse-group.module';
+import { VerseReferenceModule } from './modules/verse-reference/verse-reference.module';
 
 @Module({
   imports: [
@@ -86,6 +88,8 @@ import { UserModule } from './modules/user/user.module';
     TechniqueModule,
     UserModule,
     BattleRecordModule,
+    VerseGroupModule,
+    VerseReferenceModule,
     HttpAuthModule,
     HttpAnnotationsModule,
     HttpBattleModule,

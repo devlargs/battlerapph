@@ -33,10 +33,11 @@ import {
   LineRhymeTagInput,
   VerseGroupInput,
   VerseLineInput,
+  VerseReferenceInput,
 } from './battle.input';
 import { Battle, BattleDocument } from './battle.model';
 import { BattleService } from './battle.service';
-import { JudgingEntry } from './battle.type';
+import { JudgingEntry, VerseGroup, VerseReference } from './battle.type';
 
 @ObjectType()
 export class BattleEdge extends EdgeType(Battle) {}
@@ -138,6 +139,8 @@ export class BattleResolver {
     verseGroups?: VerseGroupInput[] | null,
     @Args('rhymeTags', { type: () => [LineRhymeTagInput], nullable: true })
     rhymeTags?: LineRhymeTagInput[] | null,
+    @Args('references', { type: () => [VerseReferenceInput], nullable: true })
+    references?: VerseReferenceInput[] | null,
   ) {
     return this.battleService.updateVerses(
       id,
@@ -145,6 +148,7 @@ export class BattleResolver {
       ctx.req.user.id,
       verseGroups,
       rhymeTags,
+      references,
     );
   }
 
@@ -274,5 +278,15 @@ export class BattleResolver {
   @ResolveField(() => Boolean)
   verseIsComplete(@Parent() battle: BattleDocument) {
     return battle.verseIsComplete ?? false;
+  }
+
+  @ResolveField(() => [VerseGroup], { nullable: true })
+  verseGroups(@Parent() battle: BattleDocument) {
+    return this.battleService.getVerseGroupsForBattle(battle._id);
+  }
+
+  @ResolveField(() => [VerseReference], { nullable: true })
+  references(@Parent() battle: BattleDocument) {
+    return this.battleService.getReferencesForBattle(battle._id);
   }
 }

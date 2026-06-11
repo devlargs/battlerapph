@@ -16,6 +16,8 @@ import { Reppin, ReppinSchema } from '../reppin/reppin.model';
 import { Technique, TechniqueSchema } from '../technique/technique.model';
 import { User, UserSchema } from '../user/user.model';
 import { S3Module } from '../s3/s3.module';
+import { VerseGroupModule } from '../verse-group/verse-group.module';
+import { VerseReferenceModule } from '../verse-reference/verse-reference.module';
 import { Battle, BattleSchema } from './battle.model';
 import { BattleResolver } from './battle.resolver';
 import { BattleService } from './battle.service';
@@ -42,6 +44,8 @@ import { YoutubeViews, YoutubeViewsSchema } from './youtube-views.model';
     forwardRef(() => EventModule),
     forwardRef(() => JudgeModule),
     S3Module,
+    VerseGroupModule,
+    VerseReferenceModule,
   ],
   providers: [
     BattleService,

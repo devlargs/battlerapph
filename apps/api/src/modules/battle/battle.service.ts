@@ -44,7 +44,12 @@ import { JudgeService } from '../judge/judge.service';
 import { League, LeagueDocument } from '../league/league.model';
 import { S3Service } from '../s3/s3.service';
 import { stripSensitiveUserFields } from 'src/utils/stripSensitiveUserFields';
-import { BattleType, VerseStatus } from './battle.enum';
+import {
+  BattleType,
+  VerseReferenceKind,
+  VerseReferenceScope,
+  VerseStatus,
+} from './battle.enum';
 import {
   BattleFilterInput,
   CreateBattleInput,
@@ -55,6 +60,7 @@ import {
   RHYME_TAG_COLORS,
   VerseGroupInput,
   VerseLineInput,
+  VerseReferenceInput,
 } from './battle.input';
 import { IBattleServiceHelpers } from './battle.interface';
 import {
@@ -64,7 +70,14 @@ import {
 } from './battle-by-youtube.types';
 import { Battle, BattleDocument, JudgingEntryDb } from './battle.model';
 import { BattleConnection } from './battle.resolver';
-import { JudgingEntry, LineRhymeTag, VerseGroup } from './battle.type';
+import {
+  JudgingEntry,
+  LineRhymeTag,
+  VerseGroup,
+  VerseReference,
+} from './battle.type';
+import { VerseGroupService } from '../verse-group/verse-group.service';
+import { VerseReferenceService } from '../verse-reference/verse-reference.service';
 import { YoutubeViews, YoutubeViewsDocument } from './youtube-views.model';
 
 const PUBLIC_USER_SELECT = '-password';
@@ -86,6 +99,8 @@ export class BattleService implements IBattleServiceHelpers {
     private roleService: RoleService,
     private judgeService: JudgeService,
     private httpService: HttpService,
+    private verseGroupService: VerseGroupService,
+    private verseReferenceService: VerseReferenceService,
   ) {}
 
   private validateInput(input: CreateBattleInput | UpdateBattleInput) {
@@ -349,6 +364,12 @@ export class BattleService implements IBattleServiceHelpers {
 
       // Delete associated battle records
       await this.battleRecordService.deleteByBattleId(_id.toString(), session);
+
+      await this.verseGroupService.deleteByBattleId(_id.toString(), session);
+      await this.verseReferenceService.deleteByBattleId(
+        _id.toString(),
+        session,
+      );
 
       const data = await this.battleModel.deleteOne({ _id }).session(session);
 
@@ -1025,6 +1046,7 @@ export class BattleService implements IBattleServiceHelpers {
     updatedBy: string,
     verseGroups?: VerseGroupInput[] | null,
     rhymeTags?: LineRhymeTagInput[] | null,
+    references?: VerseReferenceInput[] | null,
   ): Promise<boolean> {
     const existing = await this.battleModel.findById(id);
     if (!existing) {
@@ -1057,10 +1079,15 @@ export class BattleService implements IBattleServiceHelpers {
     }
 
     const lineIdSet = new Set(normalized.map((line) => line.id));
+    const lineUidById = new Map(
+      normalized.map((line) => [line.id, line.uid] as const),
+    );
     const normalizedGroups =
       verseGroups === undefined
         ? undefined
-        : this.normalizeVerseGroups(verseGroups, lineIdSet);
+        : verseGroups === null || verseGroups.length === 0
+          ? null
+          : this.normalizeVerseGroups(verseGroups, lineIdSet, lineUidById);
 
     const lineTextById = new Map(
       normalized.map((line) => [line.id, line.text] as const),
@@ -1070,14 +1097,31 @@ export class BattleService implements IBattleServiceHelpers {
         ? undefined
         : this.normalizeRhymeTags(rhymeTags, lineIdSet, lineTextById);
 
+    const localVerseGroupIdSet = new Set(
+      (normalizedGroups ?? []).map((group) => group.id),
+    );
+    const normalizedReferences =
+      references === undefined
+        ? undefined
+        : references === null || references.length === 0
+          ? null
+          : await this.normalizeReferences(
+              references,
+              id,
+              lineIdSet,
+              lineUidById,
+              localVerseGroupIdSet,
+              lineTextById,
+            );
+
+    const session = await this.connection.startSession();
+    session.startTransaction();
+
     try {
       await this.battleModel.findByIdAndUpdate(
         id,
         {
           verses: normalized,
-          ...(normalizedGroups !== undefined
-            ? { verseGroups: normalizedGroups }
-            : {}),
           ...(normalizedRhymeTags !== undefined
             ? { rhymeTags: normalizedRhymeTags }
             : {}),
@@ -1085,19 +1129,282 @@ export class BattleService implements IBattleServiceHelpers {
           status:
             normalized.length > 0 ? VerseStatus.IN_PROGRESS : VerseStatus.EMPTY,
         },
-        { new: true },
+        { new: true, session },
       );
+
+      if (normalizedGroups !== undefined) {
+        await this.verseGroupService.syncForBattle(
+          id,
+          verseGroups ?? [],
+          normalized,
+          updatedBy,
+          session,
+        );
+      }
+
+      if (normalizedReferences !== undefined) {
+        await this.verseReferenceService.syncForBattle(
+          id,
+          normalizedReferences ?? [],
+          updatedBy,
+          session,
+        );
+      }
+
+      await session.commitTransaction();
       return true;
     } catch (error) {
+      await session.abortTransaction();
       throw new ResourceUpdateError(
         `Failed to update battle verses: ${error.message}`,
       );
+    } finally {
+      session.endSession();
     }
+  }
+
+  async getVerseGroupsForBattle(battleId: string): Promise<VerseGroup[]> {
+    return this.verseGroupService.findByBattleId(battleId);
+  }
+
+  async getReferencesForBattle(battleId: string): Promise<VerseReference[]> {
+    const references =
+      await this.verseReferenceService.findByBattleId(battleId);
+    if (references.length === 0) {
+      return references;
+    }
+
+    const targetVerseGroupIds = [
+      ...new Set(
+        references
+          .map((reference) => reference.targetVerseGroupId?.trim())
+          .filter(Boolean) as string[],
+      ),
+    ];
+    const verseGroups =
+      targetVerseGroupIds.length > 0
+        ? await this.verseGroupService.findByIds(targetVerseGroupIds)
+        : [];
+    const groupById = new Map(verseGroups.map((group) => [group.id, group]));
+
+    const battleIds = new Set<string>([battleId]);
+    for (const reference of references) {
+      if (reference.targetBattleId?.trim()) {
+        battleIds.add(reference.targetBattleId.trim());
+      }
+    }
+    for (const group of verseGroups) {
+      if (group.battleId) {
+        battleIds.add(group.battleId);
+      }
+    }
+
+    const battles = await this.battleModel
+      .find({ _id: { $in: [...battleIds] } })
+      .select('_id slug name verses')
+      .lean()
+      .exec();
+
+    const slugByBattleId = new Map(
+      battles.map((battle) => [String(battle._id), battle.slug]),
+    );
+    const nameByBattleId = new Map(
+      battles.map((battle) => [String(battle._id), battle.name]),
+    );
+    const versesByBattleId = new Map(
+      battles.map((battle) => [String(battle._id), battle.verses ?? []]),
+    );
+
+    return references.map((reference) => {
+      const linkBattleId = this.resolveReferenceLinkBattleId(
+        reference,
+        battleId,
+        groupById,
+      );
+      const targetBattleSlug =
+        linkBattleId && linkBattleId !== battleId
+          ? slugByBattleId.get(linkBattleId)
+          : reference.targetBattleId
+            ? slugByBattleId.get(reference.targetBattleId)
+            : undefined;
+
+      return {
+        ...reference,
+        linkBattleId,
+        targetBattleSlug: targetBattleSlug ?? reference.targetBattleSlug,
+        linkBattleName:
+          linkBattleId && linkBattleId !== battleId
+            ? nameByBattleId.get(linkBattleId)
+            : undefined,
+        targetTimestamp: this.resolveReferenceTargetTimestamp(
+          reference,
+          battleId,
+          linkBattleId,
+          groupById,
+          versesByBattleId,
+        ),
+        targetLineText: this.resolveReferenceTargetLineText(
+          reference,
+          battleId,
+          linkBattleId,
+          groupById,
+          versesByBattleId,
+        ),
+      };
+    });
+  }
+
+  private resolveReferenceLinkBattleId(
+    reference: VerseReference,
+    sourceBattleId: string,
+    groupById: Map<string, VerseGroup>,
+  ): string | undefined {
+    if (reference.targetBattleId?.trim()) {
+      return reference.targetBattleId.trim();
+    }
+
+    if (reference.targetVerseGroupId) {
+      return (
+        groupById.get(reference.targetVerseGroupId)?.battleId ?? sourceBattleId
+      );
+    }
+
+    return sourceBattleId;
+  }
+
+  private resolveReferenceTargetTimestamp(
+    reference: VerseReference,
+    sourceBattleId: string,
+    linkBattleId: string | undefined,
+    groupById: Map<string, VerseGroup>,
+    versesByBattleId: Map<
+      string,
+      Array<{ id: number; uid?: string; timestamp: number }>
+    >,
+  ): number | undefined {
+    const battleId = linkBattleId ?? sourceBattleId;
+    const verses = versesByBattleId.get(battleId) ?? [];
+
+    if (
+      reference.kind === VerseReferenceKind.LINE_REFERENCE ||
+      reference.kind === VerseReferenceKind.LINE_PARODY
+    ) {
+      return this.lineTimestampFromVerses(
+        verses,
+        reference.targetLineId,
+        reference.targetLineUid,
+      );
+    }
+
+    if (
+      reference.kind === VerseReferenceKind.LINE_VERSE_GROUP ||
+      reference.kind === VerseReferenceKind.VERSE_GROUP_PARODY ||
+      reference.kind === VerseReferenceKind.HIGHLIGHT_VERSE_GROUP
+    ) {
+      const group = reference.targetVerseGroupId
+        ? groupById.get(reference.targetVerseGroupId)
+        : undefined;
+      if (!group) {
+        return undefined;
+      }
+
+      return this.lineTimestampFromVerses(
+        verses,
+        group.startLineId,
+        group.startLineUid,
+      );
+    }
+
+    return undefined;
+  }
+
+  private resolveReferenceTargetLineText(
+    reference: VerseReference,
+    sourceBattleId: string,
+    linkBattleId: string | undefined,
+    groupById: Map<string, VerseGroup>,
+    versesByBattleId: Map<
+      string,
+      Array<{ id: number; uid?: string; text: string; timestamp: number }>
+    >,
+  ): string | undefined {
+    const battleId = linkBattleId ?? sourceBattleId;
+    const verses = versesByBattleId.get(battleId) ?? [];
+
+    if (
+      reference.kind === VerseReferenceKind.LINE_REFERENCE ||
+      reference.kind === VerseReferenceKind.LINE_PARODY
+    ) {
+      return this.lineTextFromVerses(
+        verses,
+        reference.targetLineId,
+        reference.targetLineUid,
+      );
+    }
+
+    if (
+      reference.kind === VerseReferenceKind.LINE_VERSE_GROUP ||
+      reference.kind === VerseReferenceKind.VERSE_GROUP_PARODY ||
+      reference.kind === VerseReferenceKind.HIGHLIGHT_VERSE_GROUP
+    ) {
+      const group = reference.targetVerseGroupId
+        ? groupById.get(reference.targetVerseGroupId)
+        : undefined;
+      if (!group?.label?.trim()) {
+        return undefined;
+      }
+
+      return group.label.trim();
+    }
+
+    return undefined;
+  }
+
+  private lineTextFromVerses(
+    verses: Array<{ id: number; uid?: string; text: string }>,
+    lineId?: number,
+    lineUid?: string,
+  ): string | undefined {
+    if (lineUid?.trim()) {
+      const byUid = verses.find((line) => line.uid === lineUid.trim());
+      if (byUid?.text?.trim()) {
+        return byUid.text.trim();
+      }
+    }
+
+    if (lineId != null) {
+      const text = verses.find((line) => line.id === lineId)?.text?.trim();
+      if (text) {
+        return text;
+      }
+    }
+
+    return undefined;
+  }
+
+  private lineTimestampFromVerses(
+    verses: Array<{ id: number; uid?: string; timestamp: number }>,
+    lineId?: number,
+    lineUid?: string,
+  ): number | undefined {
+    if (lineUid?.trim()) {
+      const byUid = verses.find((line) => line.uid === lineUid.trim());
+      if (byUid) {
+        return byUid.timestamp;
+      }
+    }
+
+    if (lineId != null) {
+      return verses.find((line) => line.id === lineId)?.timestamp;
+    }
+
+    return undefined;
   }
 
   private normalizeVerseGroups(
     verseGroups: VerseGroupInput[],
     lineIds: Set<number>,
+    lineUidById: Map<number, string>,
   ): VerseGroup[] | null {
     if (verseGroups.length === 0) {
       return null;
@@ -1146,6 +1453,10 @@ export class BattleService implements IBattleServiceHelpers {
         speaker,
         startLineId: group.startLineId,
         endLineId: group.endLineId,
+        startLineUid:
+          lineUidById.get(group.startLineId) ?? group.startLineUid?.trim(),
+        endLineUid:
+          lineUidById.get(group.endLineId) ?? group.endLineUid?.trim(),
         label: group.label?.trim() || undefined,
         explanation: group.explanation?.trim() || undefined,
         techniques: (group.techniques ?? [])
@@ -1240,6 +1551,261 @@ export class BattleService implements IBattleServiceHelpers {
         id,
         lineId: tag.lineId,
         syllables,
+      };
+    });
+  }
+
+  private normalizeReferenceScope(scope: string): VerseReferenceScope {
+    const normalized = scope.trim().toLowerCase().replace(/_/g, '-');
+    if (
+      Object.values(VerseReferenceScope).includes(
+        normalized as VerseReferenceScope,
+      )
+    ) {
+      return normalized as VerseReferenceScope;
+    }
+
+    throw new ValidationError(`Invalid reference scope "${scope}"`);
+  }
+
+  private normalizeReferenceKind(kind: string): VerseReferenceKind {
+    const normalized = kind.trim().toLowerCase().replace(/_/g, '-');
+    if (
+      Object.values(VerseReferenceKind).includes(
+        normalized as VerseReferenceKind,
+      )
+    ) {
+      return normalized as VerseReferenceKind;
+    }
+
+    throw new ValidationError(`Invalid reference kind "${kind}"`);
+  }
+
+  private async normalizeReferences(
+    references: VerseReferenceInput[],
+    sourceBattleId: string,
+    lineIds: Set<number>,
+    lineUidById: Map<number, string>,
+    localVerseGroupIds: Set<string>,
+    lineTextById: Map<number, string>,
+  ): Promise<VerseReference[] | null> {
+    if (references.length === 0) {
+      return null;
+    }
+
+    const referenceIds = new Set<string>();
+    const lineScopeKinds = new Set<string>([
+      VerseReferenceKind.LINE_REFERENCE,
+      VerseReferenceKind.LINE_PARODY,
+      VerseReferenceKind.LINE_VERSE_GROUP,
+      VerseReferenceKind.EXTERNAL,
+    ]);
+    const verseGroupScopeKinds = new Set<string>([
+      VerseReferenceKind.VERSE_GROUP_PARODY,
+      VerseReferenceKind.EXTERNAL,
+    ]);
+    const highlightScopeKinds = new Set<string>([
+      VerseReferenceKind.HIGHLIGHT_EMCEE,
+      VerseReferenceKind.HIGHLIGHT_LEAGUE,
+      VerseReferenceKind.HIGHLIGHT_BATTLE,
+      VerseReferenceKind.HIGHLIGHT_EVENT,
+      VerseReferenceKind.HIGHLIGHT_VERSE_GROUP,
+      VerseReferenceKind.EXTERNAL,
+    ]);
+
+    const targetVerseGroupIds = [
+      ...new Set(
+        references
+          .map((reference) => reference.targetVerseGroupId?.trim())
+          .filter(Boolean) as string[],
+      ),
+    ];
+    const existingTargetVerseGroupIds =
+      await this.verseGroupService.findExistingIds(targetVerseGroupIds);
+
+    return references.map((reference) => {
+      const id = reference.id.trim();
+
+      if (!id) {
+        throw new ValidationError('Each reference requires an id');
+      }
+
+      if (referenceIds.has(id)) {
+        throw new ValidationError('Reference IDs must be unique');
+      }
+      referenceIds.add(id);
+
+      const scope = this.normalizeReferenceScope(String(reference.scope));
+      const kind = this.normalizeReferenceKind(String(reference.kind));
+      const lineUid =
+        reference.lineId != null
+          ? (lineUidById.get(reference.lineId) ?? reference.lineUid?.trim())
+          : reference.lineUid?.trim();
+
+      if (scope === VerseReferenceScope.LINE) {
+        if (!lineScopeKinds.has(kind)) {
+          throw new ValidationError(
+            `Reference "${id}" has invalid kind "${kind}" for line scope`,
+          );
+        }
+        if (reference.lineId == null || !lineIds.has(reference.lineId)) {
+          throw new ValidationError(
+            `Reference "${id}" requires a valid lineId for line scope`,
+          );
+        }
+      } else if (scope === VerseReferenceScope.VERSE_GROUP) {
+        if (!verseGroupScopeKinds.has(kind)) {
+          throw new ValidationError(
+            `Reference "${id}" has invalid kind "${kind}" for verse-group scope`,
+          );
+        }
+        const verseGroupId = reference.verseGroupId?.trim();
+        if (!verseGroupId || !localVerseGroupIds.has(verseGroupId)) {
+          throw new ValidationError(
+            `Reference "${id}" requires a valid verseGroupId for verse-group scope`,
+          );
+        }
+      } else if (scope === VerseReferenceScope.HIGHLIGHT) {
+        if (!highlightScopeKinds.has(kind)) {
+          throw new ValidationError(
+            `Reference "${id}" has invalid kind "${kind}" for highlight scope`,
+          );
+        }
+        if (reference.lineId == null || !lineIds.has(reference.lineId)) {
+          throw new ValidationError(
+            `Reference "${id}" requires a valid lineId for highlight scope`,
+          );
+        }
+        const lineText = lineTextById.get(reference.lineId) ?? '';
+        if (
+          reference.start == null ||
+          reference.end == null ||
+          reference.start < 0 ||
+          reference.end <= reference.start ||
+          reference.end > lineText.length
+        ) {
+          throw new ValidationError(
+            `Reference "${id}" has an invalid highlight span`,
+          );
+        }
+      } else {
+        throw new ValidationError(
+          `Reference "${id}" has invalid scope "${scope}"`,
+        );
+      }
+
+      let targetLineUid = reference.targetLineUid?.trim();
+      let targetBattleId = reference.targetBattleId?.trim();
+
+      if (
+        kind === VerseReferenceKind.LINE_REFERENCE ||
+        kind === VerseReferenceKind.LINE_PARODY
+      ) {
+        const inSourceBattle =
+          reference.targetLineId != null && lineIds.has(reference.targetLineId);
+        const crossBattle =
+          Boolean(targetBattleId) && targetBattleId !== sourceBattleId;
+
+        if (!inSourceBattle && !crossBattle) {
+          throw new ValidationError(
+            `Reference "${id}" requires a targetBattleId`,
+          );
+        }
+
+        if (crossBattle) {
+          if (!targetLineUid) {
+            throw new ValidationError(
+              `Reference "${id}" requires targetLineUid for cross-battle line targets`,
+            );
+          }
+        } else if (reference.targetLineId == null) {
+          throw new ValidationError(
+            `Reference "${id}" requires a valid targetLineId`,
+          );
+        } else {
+          targetLineUid =
+            lineUidById.get(reference.targetLineId) ?? targetLineUid;
+          targetBattleId = undefined;
+        }
+      }
+
+      if (
+        kind === VerseReferenceKind.LINE_VERSE_GROUP ||
+        kind === VerseReferenceKind.HIGHLIGHT_VERSE_GROUP ||
+        kind === VerseReferenceKind.VERSE_GROUP_PARODY
+      ) {
+        const targetVerseGroupId = reference.targetVerseGroupId?.trim();
+        if (
+          !targetVerseGroupId ||
+          !existingTargetVerseGroupIds.has(targetVerseGroupId)
+        ) {
+          throw new ValidationError(
+            `Reference "${id}" requires a valid targetVerseGroupId`,
+          );
+        }
+      }
+
+      if (kind === VerseReferenceKind.HIGHLIGHT_EMCEE) {
+        if (!reference.targetEmceeId?.trim()) {
+          throw new ValidationError(
+            `Reference "${id}" requires a targetEmceeId`,
+          );
+        }
+      }
+
+      if (kind === VerseReferenceKind.HIGHLIGHT_LEAGUE) {
+        if (!reference.targetLeagueId?.trim()) {
+          throw new ValidationError(
+            `Reference "${id}" requires a targetLeagueId`,
+          );
+        }
+      }
+
+      if (kind === VerseReferenceKind.HIGHLIGHT_BATTLE) {
+        if (!reference.targetBattleId?.trim()) {
+          throw new ValidationError(
+            `Reference "${id}" requires a targetBattleId`,
+          );
+        }
+      }
+
+      if (kind === VerseReferenceKind.HIGHLIGHT_EVENT) {
+        if (!reference.targetEventId?.trim()) {
+          throw new ValidationError(
+            `Reference "${id}" requires a targetEventId`,
+          );
+        }
+      }
+
+      if (kind === VerseReferenceKind.EXTERNAL) {
+        const externalLabel = reference.externalLabel?.trim();
+        const externalUrl = reference.externalUrl?.trim();
+        if (!externalLabel || !externalUrl) {
+          throw new ValidationError(
+            `Reference "${id}" requires externalLabel and externalUrl`,
+          );
+        }
+      }
+
+      return {
+        id,
+        scope,
+        kind,
+        lineId: reference.lineId ?? undefined,
+        lineUid,
+        verseGroupId: reference.verseGroupId?.trim() || undefined,
+        start: reference.start ?? undefined,
+        end: reference.end ?? undefined,
+        targetLineId: reference.targetLineId ?? undefined,
+        targetLineUid,
+        targetVerseGroupId: reference.targetVerseGroupId?.trim() || undefined,
+        targetEmceeId: reference.targetEmceeId?.trim() || undefined,
+        targetLeagueId: reference.targetLeagueId?.trim() || undefined,
+        targetBattleId:
+          targetBattleId || reference.targetBattleId?.trim() || undefined,
+        targetEventId: reference.targetEventId?.trim() || undefined,
+        externalLabel: reference.externalLabel?.trim() || undefined,
+        externalUrl: reference.externalUrl?.trim() || undefined,
       };
     });
   }

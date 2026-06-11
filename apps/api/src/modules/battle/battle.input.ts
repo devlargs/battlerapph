@@ -8,7 +8,12 @@ import {
   Min,
 } from 'class-validator';
 import { StringFilterInput } from 'src/types/filter.type';
-import { BattleType, VerseStatus } from './battle.enum';
+import {
+  BattleType,
+  VerseReferenceKind,
+  VerseReferenceScope,
+  VerseStatus,
+} from './battle.enum';
 
 @InputType()
 export class CreateBattleInput {
@@ -290,6 +295,14 @@ export class VerseGroupInput {
 
   @Field(() => String, { nullable: true })
   @IsOptional()
+  startLineUid?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  endLineUid?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
   label?: string;
 
   @Field(() => String, { nullable: true })
@@ -298,4 +311,87 @@ export class VerseGroupInput {
 
   @Field(() => [String])
   techniques: string[];
+}
+
+@InputType()
+export class VerseReferenceInput {
+  @Field(() => String)
+  @IsNotEmpty()
+  id: string;
+
+  @Field(() => VerseReferenceScope)
+  scope: VerseReferenceScope;
+
+  @Field(() => VerseReferenceKind)
+  kind: VerseReferenceKind;
+
+  @Field(() => Int, { nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  lineId?: number;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  lineUid?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsNotEmpty()
+  verseGroupId?: string;
+
+  @Field(() => Int, { nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  start?: number;
+
+  @Field(() => Int, { nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  end?: number;
+
+  @Field(() => Int, { nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  targetLineId?: number;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  targetLineUid?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsNotEmpty()
+  targetVerseGroupId?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsNotEmpty()
+  targetEmceeId?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsNotEmpty()
+  targetLeagueId?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsNotEmpty()
+  targetBattleId?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsNotEmpty()
+  targetEventId?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  externalLabel?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  externalUrl?: string;
 }

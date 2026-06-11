@@ -28,6 +28,7 @@
     "seed:admin": "ts-node -r tsconfig-paths/register scripts/seed-admin-user.ts",
     "import:battles": "ts-node -r tsconfig-paths/register scripts/import-scraped-battles.ts",
     "assign:verse-uids": "ts-node -r tsconfig-paths/register scripts/assign-verse-line-uids.ts",
+    "migrate:verse-groups-references": "ts-node -r tsconfig-paths/register scripts/migrate-verse-groups-and-references.ts",
     "update:emcee-images": "ts-node -r tsconfig-paths/register scripts/update-emcee-images.ts",
     "sync:meilisearch": "ts-node -r tsconfig-paths/register scripts/sync-meilisearch.ts",
     "clear:meilisearch": "ts-node -r tsconfig-paths/register scripts/clear-meilisearch.ts"

@@ -17,4 +17,6 @@ export const PREFIXES = {
   user: 'usr',
   lineAnnotation: 'ann',
   featuredBattle: 'fbt',
+  verseGroup: 'vgr',
+  verseReference: 'vrf',
 };

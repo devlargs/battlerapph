@@ -23,3 +23,32 @@ registerEnumType(VerseStatus, {
   name: 'VerseStatus',
   description: 'The status of the battle',
 });
+
+export enum VerseReferenceScope {
+  LINE = 'line',
+  VERSE_GROUP = 'verse-group',
+  HIGHLIGHT = 'highlight',
+}
+
+export enum VerseReferenceKind {
+  LINE_REFERENCE = 'line-reference',
+  LINE_PARODY = 'line-parody',
+  LINE_VERSE_GROUP = 'line-verse-group',
+  VERSE_GROUP_PARODY = 'verse-group-parody',
+  HIGHLIGHT_EMCEE = 'highlight-emcee',
+  HIGHLIGHT_LEAGUE = 'highlight-league',
+  HIGHLIGHT_BATTLE = 'highlight-battle',
+  HIGHLIGHT_EVENT = 'highlight-event',
+  HIGHLIGHT_VERSE_GROUP = 'highlight-verse-group',
+  EXTERNAL = 'external',
+}
+
+registerEnumType(VerseReferenceScope, {
+  name: 'VerseReferenceScope',
+  description: 'Where a verse reference is attached',
+});
+
+registerEnumType(VerseReferenceKind, {
+  name: 'VerseReferenceKind',
+  description: 'What a verse reference points to',
+});

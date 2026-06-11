@@ -12,6 +12,7 @@ import {
   LineRhymeTag,
   VerseGroup,
   VerseLine,
+  VerseReference,
 } from './battle.type';
 
 export interface JudgingEntryDb {
@@ -112,21 +113,6 @@ export class Battle extends BaseSchema {
   verses?: VerseLine[];
 
   @Field(() => [VerseGroup], { nullable: true })
-  @Prop({
-    type: [
-      {
-        id: { type: String, required: true },
-        roundNumber: { type: Number, required: true },
-        speaker: { type: String, required: true },
-        startLineId: { type: Number, required: true },
-        endLineId: { type: Number, required: true },
-        label: { type: String, default: null },
-        explanation: { type: String, default: null },
-        techniques: { type: [String], default: [] },
-      },
-    ],
-    default: null,
-  })
   verseGroups?: VerseGroup[];
 
   @Field(() => [LineRhymeTag], { nullable: true })
@@ -151,6 +137,9 @@ export class Battle extends BaseSchema {
     default: null,
   })
   rhymeTags?: LineRhymeTag[];
+
+  @Field(() => [VerseReference], { nullable: true })
+  references?: VerseReference[];
 
   // YouTube statistics from the first video URL
   @Field(() => Int, { nullable: true })
