@@ -185,7 +185,7 @@ export default function Emcees() {
                       )}
 
                       {/* Name sits on the scrim, poster-style */}
-                      <h2 className="absolute inset-x-0 bottom-0 z-[2] p-3 font-display text-lg text-fg sm:text-xl">
+                      <h2 className="on-art absolute inset-x-0 bottom-0 z-[2] p-3 font-display text-lg text-fg sm:text-xl">
                         <Link
                           to={emceePath(emcee)}
                           className="after:absolute after:inset-0 after:content-['']"

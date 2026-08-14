@@ -26,10 +26,16 @@
 
 /* `.keep-dark` and `.brp-theme-*` force a token set onto a subtree regardless
    of the document theme — used by the always-dark video surfaces and by the
-   watch sidebar, which has its own independent light/dark toggle. */
+   watch sidebar, which has its own independent light/dark toggle.
+
+   `.on-art` is the same scope for captions laid over a photograph. Artwork
+   scrims are dark in BOTH themes, so `text-fg` there must stay bone or the
+   caption disappears in light mode. Unlike the others it paints no background
+   (that would cover the image) — see styles.css. */
 :root,
 [data-theme='dark'],
 .keep-dark,
+.on-art,
 .brp-theme-dark {
   color-scheme: dark;
 
@@ -323,6 +329,7 @@
 [data-theme='dark'],
 [data-theme='light'],
 .keep-dark,
+.on-art,
 .brp-theme-dark,
 .brp-theme-light {
   --background: var(--bg);

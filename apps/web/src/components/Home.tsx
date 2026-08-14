@@ -426,7 +426,8 @@ export default function Home({ onNavigate }: HomeProps) {
           {isTopBattlesLoading ? (
             <LoadingGrid items={6} />
           ) : (
-            <ol className="rows border-y-2 border-fg">
+            /* border-b only: .section-head already closes with a 2px rule */
+            <ol className="rows border-b-2 border-fg">
               {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
                 const thumb = battleYoutubeThumbnail(battle.youtubeId);
                 return (
@@ -506,7 +507,7 @@ export default function Home({ onNavigate }: HomeProps) {
                         <User className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
                       </span>
                     )}
-                    <h3 className="absolute inset-x-0 bottom-0 z-[2] p-2 font-display text-sm text-fg sm:text-base">
+                    <h3 className="on-art absolute inset-x-0 bottom-0 z-[2] p-2 font-display text-sm text-fg sm:text-base">
                       <Link
                         to={emceePath(emcee)}
                         className="after:absolute after:inset-0 after:content-['']"
@@ -528,7 +529,7 @@ export default function Home({ onNavigate }: HomeProps) {
             kicker="Named in other emcees' bars"
             action={<BandLink to="/stats">Full leaderboards</BandLink>}
           >
-            <ol className="grid grid-cols-1 gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="grid grid-cols-1 gap-px border-x border-b border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
               {referencedEmcees.map((entry) => (
                 <li
                   key={`${entry.rank}-${entry.label}`}
@@ -641,7 +642,7 @@ export default function Home({ onNavigate }: HomeProps) {
                         <MapPin className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
                       </span>
                     )}
-                    <div className="absolute inset-x-0 bottom-0 z-[2] p-3">
+                    <div className="on-art absolute inset-x-0 bottom-0 z-[2] p-3">
                       <h3 className="font-display text-lg text-fg">
                         <Link
                           to={locationPath(venue)}
@@ -669,7 +670,7 @@ export default function Home({ onNavigate }: HomeProps) {
               <span className="label text-fg-subtle">By approved corrections</span>
             </div>
 
-            <ol className="rows border-y border-line">
+            <ol className="rows border-b border-line">
               {TOP_CONTRIBUTORS.map((contributor) => (
                 <li key={contributor.id} className="flex items-center gap-3 py-3">
                   <span

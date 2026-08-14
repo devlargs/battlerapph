@@ -215,13 +215,32 @@ body {
    ========================================================================== */
 
 /* Token sets for .keep-dark / .brp-theme-* live in tokens.css so there is
-   exactly one place a colour is defined. These only paint the subtree. */
+   exactly one place a colour is defined. These only paint the subtree.
+   Deliberately left unlayered so they keep winning over utilities — they are
+   theme scopes, not component styles. */
 .keep-dark,
 .brp-theme-dark,
 .brp-theme-light {
   background-color: var(--bg);
   color: var(--fg);
 }
+
+/* `.on-art` is the same idea without the paint: it re-scopes the token set to
+   dark for captions sitting on top of a photo, so `text-fg` stays bone in BOTH
+   themes. Painting a background here would cover the artwork, so it must not
+   be added to the rule above. */
+.on-art {
+  color: var(--fg);
+}
+
+/* --------------------------------------------------------------------------
+   Everything below is in `components` so Tailwind utilities — which cascade in
+   the later `utilities` layer — can override them per element. Without this,
+   `.label` (declared after Tailwind in source order, same 0-1-0 specificity)
+   silently beat every `text-*` class placed next to it.
+   -------------------------------------------------------------------------- */
+
+@layer components {
 
 /* Page shell — one gutter definition for every route. */
 .shell {
@@ -516,6 +535,8 @@ body {
     overflow-x: auto;
   }
 }
+
+} /* end @layer components */
 
 /* Search overlay backdrop treatment */
 body.search-open header,
