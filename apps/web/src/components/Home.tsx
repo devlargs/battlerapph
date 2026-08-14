@@ -7,19 +7,20 @@ import { Link } from '@tanstack/react-router';
 import {
   ArrowRight,
   Calendar,
-  Coffee,
+  // Coffee,        — section 10 (commented out below)
   Eye,
   ImageIcon,
   MapPin,
   Play,
   Quote,
   Search,
-  ShieldCheck,
+  // ShieldCheck,   — section 10 (commented out below)
   User,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
+// section 10 (commented out below)
+// import { KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
 import { useBlogPosts } from '#/hooks/use-blog-posts';
@@ -662,7 +663,13 @@ export default function Home({ onNavigate }: HomeProps) {
           </Band>
         ) : null}
 
-        {/* ═══ 10 · TWO-UP: CONTRIBUTORS + SUPPORT ════════════════════════ */}
+        {/* ═══ 10 · TWO-UP: CONTRIBUTORS + SUPPORT ════════════════════════
+            Hidden for now. Both halves are still driven by the placeholder
+            arrays in src/data.ts (TOP_CONTRIBUTORS, KOFI_DONORS) rather than
+            by the API, so the names and amounts on screen are not real.
+            To restore: un-comment this block plus the four imports marked
+            "section 10" at the top of the file.
+
         <div className="grid gap-10 pt-14 lg:grid-cols-2">
           <section className="min-w-0">
             <div className="section-head">
@@ -742,6 +749,7 @@ export default function Home({ onNavigate }: HomeProps) {
             </a>
           </section>
         </div>
+        */}
 
         {/* ═══ 11 · JOURNAL ═══════════════════════════════════════════════ */}
         {blogPosts.length > 0 ? (

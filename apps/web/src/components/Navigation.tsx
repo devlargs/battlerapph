@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@tanstack/react-router';
-import { Search, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import OmnisearchResultsPanel from '#/components/OmnisearchResults';
 import ThemeToggle from '#/components/ThemeToggle';
 import { useOmnisearch } from '#/hooks/use-omnisearch';
@@ -29,7 +29,10 @@ export default function Navigation({
 }: NavigationProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const overlayInputRef = useRef<HTMLInputElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
   const trimmedQuery = searchQuery.trim();
   const {
     data: searchResults,
@@ -58,15 +61,54 @@ export default function Navigation({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsSearchOpen(false);
+        // Send focus back to the trigger rather than stranding it on a hidden
+        // element — otherwise the next Tab restarts from the top of the page.
+        setIsMenuOpen((open) => {
+          if (open) menuButtonRef.current?.focus();
+          return false;
+        });
       }
       if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
+        setIsMenuOpen(false);
         setIsSearchOpen(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // A route change means the menu did its job — close it.
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [currentPath]);
+
+  // The menu and the search overlay must never be open together.
+  useEffect(() => {
+    if (isSearchOpen) setIsMenuOpen(false);
+  }, [isSearchOpen]);
+
+  // Lock the page behind the sheet, and move focus into it on open.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+
+    const firstLink = menuPanelRef.current?.querySelector<HTMLElement>(
+      'a, button',
+    );
+    firstLink?.focus();
+
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [isMenuOpen]);
+
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -111,11 +153,13 @@ export default function Navigation({
         : 'text-fg-muted hover:text-fg'
     }`;
 
+  // Stacked rows in the sheet: 44px minimum target, accent bar on the active
+  // item rather than an underline.
   const mobileNavClass = (path: string) =>
-    `whitespace-nowrap border-b-2 px-3 py-2.5 text-2xs font-bold uppercase tracking-label transition-colors ${
+    `flex min-h-[44px] items-center border-l-2 px-4 py-3 text-sm font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
       isActive(path)
-        ? 'border-accent text-fg'
-        : 'border-transparent text-fg-muted'
+        ? 'border-accent bg-accent-soft text-fg'
+        : 'border-transparent text-fg-muted hover:bg-surface hover:text-fg'
     }`;
 
   return (
@@ -240,12 +284,14 @@ export default function Navigation({
 
             <ThemeToggle />
 
+            {/* Auth is desktop-only in the bar; on mobile it lives in the sheet
+                so four controls plus the wordmark cannot overflow at 360px. */}
             {user ? (
-              <div className="flex items-center gap-2">
+              <div className="hidden items-center gap-2 lg:flex">
                 <Link
                   to="/account/settings"
                   onClick={closeSearch}
-                  className="hidden max-w-[10rem] truncate border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg sm:block"
+                  className="max-w-[10rem] truncate border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                 >
                   {user.name}
                 </Link>
@@ -260,34 +306,103 @@ export default function Navigation({
             ) : (
               <button
                 onClick={onLoginClick}
-                className="whitespace-nowrap bg-accent px-3 py-1.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
+                className="hidden whitespace-nowrap bg-accent px-3 py-1.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover lg:block"
               >
                 Log in
               </button>
             )}
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
+              className="flex h-8 w-8 items-center justify-center border border-line text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-line-strong hover:text-fg lg:hidden"
+            >
+              {isMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Mobile / tablet nav rail — scrolls horizontally rather than wrapping */}
-      <div className="border-t border-line lg:hidden">
-        <nav
-          aria-label="Primary"
-          className="scrollbar-thin flex overflow-x-auto px-2"
-        >
-          {navItems.map(({ mobId, to, label }) => (
-            <Link
-              key={mobId}
-              id={mobId}
-              to={to}
-              onClick={closeSearch}
-              className={mobileNavClass(to)}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      {/* Mobile / tablet sheet. Drops from under the bar; the scrim covers the
+          rest of the viewport so a tap anywhere outside dismisses it. */}
+      {isMenuOpen ? (
+        <>
+          <div
+            className="fixed inset-x-0 bottom-0 top-16 z-40 bg-overlay backdrop-blur-sm lg:hidden"
+            onClick={closeMenu}
+            aria-hidden="true"
+          />
+
+          <div
+            id="mobile-menu"
+            ref={menuPanelRef}
+            className="relative z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line-strong bg-bg lg:hidden"
+          >
+            <nav aria-label="Primary" className="shell flex flex-col py-2">
+              {navItems.map(({ mobId, to, label }) => (
+                <Link
+                  key={mobId}
+                  id={mobId}
+                  to={to}
+                  onClick={() => {
+                    closeSearch();
+                    setIsMenuOpen(false);
+                  }}
+                  className={mobileNavClass(to)}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="shell flex flex-col gap-2 border-t border-line py-4">
+              {user ? (
+                <>
+                  <Link
+                    to="/account/settings"
+                    onClick={() => {
+                      closeSearch();
+                      setIsMenuOpen(false);
+                    }}
+                    className="truncate border border-line px-4 py-3 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                  >
+                    {user.name}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onLogout();
+                    }}
+                    className="border border-line px-4 py-3 text-left text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onLoginClick();
+                  }}
+                  className="bg-accent px-4 py-3 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
+                >
+                  Log in
+                </button>
+              )}
+            </div>
+          </div>
+        </>
+      ) : null}
     </header>
   );
 }
