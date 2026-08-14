@@ -101,28 +101,28 @@ export function LineAnnotationsDrawer({
     (phrase.trim().length === 0 || resolvePhraseSpan(line.text, phrase) !== null)
 
   return (
-    <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex justify-center items-center p-4">
-      <div className="bg-[#0A0A0A] border border-white/15 rounded-none w-full max-w-md overflow-hidden shadow-2xl divide-y divide-white/10">
-        <div className="p-4 flex justify-between items-center bg-[#0d0d0f]">
-          <span className="font-serif italic font-bold text-sm text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md overflow-hidden border border-line-strong bg-surface shadow-lg divide-y divide-line">
+        <div className="flex items-center justify-between bg-bg-inset p-4">
+          <span className="text-base font-bold text-fg">
             {editingId ? 'Edit annotation' : 'Explain this line'}
           </span>
-          <button type="button" onClick={onClose} className="p-1 text-gray-500 hover:text-white">
+          <button type="button" onClick={onClose} className="p-1 text-fg-muted transition-colors hover:text-fg">
             <X className="w-5 h-5 text-accent" />
           </button>
         </div>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="p-5 space-y-4 font-sans text-xs">
-          <p className="font-mono text-[9px] text-gray-500 uppercase tracking-wider">
+          <p className="label text-fg-subtle">
             at {formatTimestamp(line.timestamp)} · saved to battlerapph
           </p>
 
-          <div className="p-3 bg-white/5 border border-white/5 text-gray-300 italic rounded-none font-serif">
+          <div className="border-l-2 border-line-strong bg-surface-2 p-3 text-sm leading-loose text-fg">
             {line.text}
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] text-[#888] font-mono uppercase tracking-wider block">
+            <label className="label block text-fg-subtle">
               Words or phrase
             </label>
             <input
@@ -134,12 +134,12 @@ export function LineAnnotationsDrawer({
               }}
               disabled={submitting}
               placeholder="Leave empty to explain the whole line"
-              className="w-full bg-black/40 border border-white/10 rounded-none p-2.5 text-white placeholder-gray-600 focus:outline-none focus:border-accent/40"
+              className="w-full border border-line bg-bg p-2.5 text-sm text-fg outline-none transition-colors focus:border-line-strong"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] text-[#888] font-mono uppercase tracking-wider block">
+            <label className="label block text-fg-subtle">
               Your explanation
             </label>
             <textarea
@@ -151,27 +151,27 @@ export function LineAnnotationsDrawer({
                 setFormError(null)
               }}
               disabled={submitting}
-              className="w-full bg-black/40 border border-white/10 rounded-none p-2.5 text-white placeholder-gray-600 focus:outline-none focus:border-accent/40 resize-none"
+              className="w-full resize-none border border-line bg-bg p-2.5 text-sm text-fg outline-none transition-colors focus:border-line-strong"
               placeholder="Break down slang, references, wordplay…"
             />
           </div>
 
           {formError === 'phrase_not_found' ? (
-            <p className="text-amber-400/90 text-[10px]">
+            <p className="text-2xs text-warn">
               Phrase not found in line. Check spelling or leave empty for the whole line.
             </p>
           ) : null}
           {formError === 'unauthorized' ? (
-            <p className="text-amber-400/90 text-[10px]">Log in to add annotations.</p>
+            <p className="text-2xs text-warn">Log in to add annotations.</p>
           ) : null}
           {formError === 'validation_error' ? (
-            <p className="text-amber-400/90 text-[10px]">
+            <p className="text-2xs text-warn">
               This line cannot be annotated yet.
             </p>
           ) : null}
 
           {lineAnnotations.length > 0 ? (
-            <ul className="space-y-3 border-t border-white/10 pt-4">
+            <ul className="space-y-3 border-t border-line pt-4">
               {lineAnnotations.map((annotation) => {
                 const fragment = getAnnotationFragment(
                   line.text,
@@ -181,22 +181,22 @@ export function LineAnnotationsDrawer({
                 return (
                   <li
                     key={annotation.id}
-                    className="bg-black/40 border border-white/10 p-3 rounded-none space-y-2"
+                    className="space-y-2 border border-line bg-bg-inset p-3"
                   >
-                    <p className="text-accent font-semibold italic text-[11px]">
+                    <p className="text-2xs font-semibold text-accent">
                       {fragment === line.text ? 'Whole line' : `“${fragment}”`}
                     </p>
-                    <p className="text-gray-300 font-serif italic leading-relaxed">
+                    <p className="text-sm leading-normal text-fg">
                       {annotation.body}
                     </p>
-                    <p className="text-[9px] text-gray-500 font-mono uppercase">
+                    <p className="label text-fg-subtle">
                       {annotation.author ?? 'Anonymous'}
                     </p>
                     <div className="flex gap-3">
                       <button
                         type="button"
                         onClick={() => startEdit(annotation)}
-                        className="text-gray-400 hover:text-accent flex items-center gap-1 text-[10px] uppercase font-bold"
+                        className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-accent"
                       >
                         <Pencil className="w-3 h-3" /> Edit
                       </button>
@@ -206,7 +206,7 @@ export function LineAnnotationsDrawer({
                           onDelete(annotation.id)
                           if (editingId === annotation.id) resetForm()
                         }}
-                        className="text-gray-400 hover:text-red-400 flex items-center gap-1 text-[10px] uppercase font-bold"
+                        className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-destructive"
                       >
                         <Trash2 className="w-3 h-3" /> Delete
                       </button>
@@ -236,7 +236,7 @@ export function LineAnnotationsDrawer({
             <button
               type="button"
               onClick={editingId ? resetForm : onClose}
-              className="px-4 py-2.5 bg-white/5 border border-white/10 text-gray-300 font-bold text-[10px] uppercase tracking-wider rounded-none"
+              className="whitespace-nowrap border border-line-strong px-4 py-2.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-accent hover:text-accent"
             >
               {editingId ? 'Cancel edit' : 'Close'}
             </button>

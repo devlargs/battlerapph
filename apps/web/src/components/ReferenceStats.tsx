@@ -3,11 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { BarChart3, ExternalLink, Loader2, Trophy } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 
 import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards'
 import type { ReferenceLeaderboardEntry } from '#/services/graphql/queries/reference-leaderboards'
 import { GraphQLError } from '#/utils/fetchGraphQL'
+import { ErrorState, LoadingRows } from '#/components/ui/state'
 
 function entryHref(entry: ReferenceLeaderboardEntry): string | null {
   if (entry.emceeSlug || entry.emceeId) {
@@ -46,20 +47,21 @@ function LeaderboardSection({
   emptyLabel: string
 }) {
   return (
-    <section className="border border-white/10 bg-[#0e0e11] p-5 sm:p-6">
-      <div className="mb-4 space-y-1 border-b border-white/10 pb-4">
-        <h2 className="font-serif italic text-xl font-bold text-white">{title}</h2>
-        <p className="text-[11px] font-mono uppercase tracking-wider text-gray-500">
-          {description}
-        </p>
+    <section className="min-w-0">
+      <div className="section-head">
+        <h2>{title}</h2>
+        <span className="tnum text-2xs uppercase tracking-label text-fg-subtle">
+          {entries.length}
+        </span>
       </div>
+      <p className="mb-3 text-xs leading-normal text-fg-muted">{description}</p>
 
       {entries.length === 0 ? (
-        <p className="py-6 text-center text-xs font-mono uppercase tracking-wider text-gray-500">
+        <p className="border border-dashed border-line-strong px-4 py-6 text-sm text-fg-subtle">
           {emptyLabel}
         </p>
       ) : (
-        <ol className="space-y-2">
+        <ol className="rows border-y border-line">
           {entries.map((entry) => {
             const href = entryHref(entry)
 
@@ -70,12 +72,12 @@ function LeaderboardSection({
                     href={href}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="group flex items-start gap-3 rounded-none border border-transparent px-2 py-2 transition-colors hover:border-white/10 hover:bg-white/[0.03]"
+                    className="group flex items-center gap-3 py-2.5 transition-colors duration-[--dur-fast] ease-out hover:bg-surface"
                   >
                     <LeaderboardRow entry={entry} linked />
                   </a>
                 ) : (
-                  <div className="flex items-start gap-3 px-2 py-2">
+                  <div className="flex items-center gap-3 py-2.5">
                     <LeaderboardRow entry={entry} linked={false} />
                   </div>
                 )}
@@ -97,25 +99,32 @@ function LeaderboardRow({
 }) {
   return (
     <>
-      <span className="mt-0.5 w-8 shrink-0 font-mono text-xs font-bold tabular-nums text-accent">
-        #{entry.rank}
+      <span
+        className={`tnum flex h-6 w-6 shrink-0 items-center justify-center text-2xs font-bold ${
+          entry.rank === 1
+            ? 'bg-accent text-accent-fg'
+            : 'border border-line text-fg-muted'
+        }`}
+      >
+        {entry.rank}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-white group-hover:text-accent transition-colors">
+        <p className="truncate text-sm font-medium text-fg transition-colors group-hover:text-accent">
           {entry.label}
         </p>
         {entry.subtitle ? (
-          <p className="truncate text-[11px] text-gray-500">{entry.subtitle}</p>
+          <p className="truncate text-2xs text-fg-subtle">{entry.subtitle}</p>
         ) : null}
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-gray-400">
-          {entry.referenceCount} ref{entry.referenceCount === 1 ? '' : 's'}
-        </span>
-        {linked ? (
-          <ExternalLink className="size-3.5 text-gray-500 group-hover:text-accent" />
-        ) : null}
-      </div>
+      <span className="tnum shrink-0 whitespace-nowrap text-2xs uppercase tracking-label text-fg-muted">
+        {entry.referenceCount} ref{entry.referenceCount === 1 ? '' : 's'}
+      </span>
+      {linked ? (
+        <ExternalLink
+          className="h-3.5 w-3.5 shrink-0 text-fg-subtle transition-colors group-hover:text-accent"
+          aria-hidden="true"
+        />
+      ) : null}
     </>
   )
 }
@@ -131,90 +140,77 @@ export default function ReferenceStats() {
         : 'Unable to load reference stats'
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <header className="space-y-3 border-b border-white/10 pb-8">
-        <div className="inline-flex items-center gap-2 border border-accent/20 bg-accent/5 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-accent">
-          <BarChart3 className="size-3.5" />
-          Reference analytics
-        </div>
-        <h1 className="font-serif italic text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Lyric Reference Leaderboards
+    <div className="shell py-8">
+      <header className="border-b border-line-strong pb-6">
+        <p className="label text-fg-subtle">Analytics</p>
+        <h1 className="mt-2 font-display text-display-s text-fg">
+          Reference leaderboards
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
-          Most-cited emcees, events, leagues, lines, and verse groups across the
-          archive — including parody callouts. Rankings are based on annotated
+        <p className="mt-3 max-w-measure text-sm leading-normal text-fg-muted">
+          Who gets cited most across the archive — emcees, events, leagues, lines
+          and verse groups, including parody callouts. Counts come from annotated
           references in battle transcripts.
         </p>
       </header>
 
-      {isLoading ? (
-        <div className="flex items-center justify-center gap-2 py-24 font-mono text-xs uppercase tracking-widest text-gray-500">
-          <Loader2 className="size-4 animate-spin text-accent" />
-          Loading leaderboards…
-        </div>
-      ) : null}
+      <div className="pt-8">
+        {isLoading ? (
+          <LoadingRows rows={12} height="h-12" />
+        ) : isError ? (
+          <ErrorState title="Could not load leaderboards" message={errorMessage} />
+        ) : data ? (
+          <>
+            <div className="grid grid-cols-1 gap-10 xl:grid-cols-2 xl:gap-x-12">
+              <LeaderboardSection
+                title="Emcees"
+                description="References pointing to an emcee."
+                entries={data.referencedEmcees}
+                emptyLabel="No emcee references yet."
+              />
+              <LeaderboardSection
+                title="Events"
+                description="References pointing to an event."
+                entries={data.referencedEvents}
+                emptyLabel="No event references yet."
+              />
+              <LeaderboardSection
+                title="Leagues"
+                description="References pointing to a league."
+                entries={data.referencedLeagues}
+                emptyLabel="No league references yet."
+              />
+              <LeaderboardSection
+                title="Lines"
+                description="Line-to-line references across battles."
+                entries={data.referencedLines}
+                emptyLabel="No line references yet."
+              />
+              <LeaderboardSection
+                title="Verse groups"
+                description="Lines or highlights citing a verse group."
+                entries={data.referencedVerseGroups}
+                emptyLabel="No verse group references yet."
+              />
+              <LeaderboardSection
+                title="Parodied lines"
+                description="Lines called out as parodies of another bar."
+                entries={data.parodiedLines}
+                emptyLabel="No parodied lines yet."
+              />
+              <LeaderboardSection
+                title="Parodied verse groups"
+                description="Verse groups referenced as parodies."
+                entries={data.parodiedVerseGroups}
+                emptyLabel="No parodied verse groups yet."
+              />
+            </div>
 
-      {isError ? (
-        <div className="border border-red-500/20 bg-red-500/5 px-4 py-8 text-center">
-          <p className="font-mono text-xs uppercase tracking-wider text-red-300">
-            {errorMessage}
-          </p>
-        </div>
-      ) : null}
-
-      {data ? (
-        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-          <LeaderboardSection
-            title="Most referenced emcees"
-            description="Highlight references pointing to an emcee"
-            entries={data.referencedEmcees}
-            emptyLabel="No emcee references yet"
-          />
-          <LeaderboardSection
-            title="Most referenced events"
-            description="Highlight references pointing to an event"
-            entries={data.referencedEvents}
-            emptyLabel="No event references yet"
-          />
-          <LeaderboardSection
-            title="Most referenced leagues"
-            description="Highlight references pointing to a league"
-            entries={data.referencedLeagues}
-            emptyLabel="No league references yet"
-          />
-          <LeaderboardSection
-            title="Most referenced lines"
-            description="Line-to-line references across battles"
-            entries={data.referencedLines}
-            emptyLabel="No line references yet"
-          />
-          <LeaderboardSection
-            title="Most referenced verse groups"
-            description="Lines or highlights citing a verse group"
-            entries={data.referencedVerseGroups}
-            emptyLabel="No verse group references yet"
-          />
-          <LeaderboardSection
-            title="Most parodied lines"
-            description="Lines called out as parodies of another bar"
-            entries={data.parodiedLines}
-            emptyLabel="No parodied lines yet"
-          />
-          <LeaderboardSection
-            title="Most parodied verse groups"
-            description="Verse groups referenced as parodies"
-            entries={data.parodiedVerseGroups}
-            emptyLabel="No parodied verse groups yet"
-          />
-        </div>
-      ) : null}
-
-      {!isLoading && !isError && data ? (
-        <p className="flex items-center gap-2 border-t border-white/10 pt-6 font-mono text-[10px] uppercase tracking-wider text-gray-600">
-          <Trophy className="size-3.5 text-accent/70" />
-          Counts reflect published references in the verse_references collection.
-        </p>
-      ) : null}
+            <p className="mt-10 border-t border-line pt-5 text-2xs uppercase tracking-label text-fg-subtle">
+              Counts reflect published references only.
+            </p>
+          </>
+        ) : null}
+      </div>
     </div>
   )
 }

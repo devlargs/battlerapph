@@ -3,17 +3,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
-import { 
-  MessageSquare, 
-  Sparkles, Share2, Play,
-  Star, Send, Loader2
+import {
+  ArrowLeft,
+  Check,
+  Gavel,
+  ImageIcon,
+  MessageSquare,
+  Play,
+  Send,
+  Share2,
+  Star,
+  User,
+  Users,
 } from 'lucide-react';
 import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
+import { EmptyState, ErrorState } from '#/components/ui/state';
 import type { BattleDetailViewModel } from '#/services/graphql/battles';
 import { GraphQLError } from '#/utils/fetchGraphQL';
 import type { Emcee } from '../types';
@@ -23,6 +32,14 @@ interface BattleDetailProps {
   onNavigate: (path: string) => void;
   initialTimestamp?: number;
 }
+
+const BATTLES_SEARCH = {
+  q: '',
+  page: 1,
+  sort: 'highest_viewed',
+  league: '',
+  event: '',
+} as const;
 
 export default function BattleDetail({ battleId, onNavigate, initialTimestamp }: BattleDetailProps) {
   const { data: apiBattle, viewModel, isLoading, isError, error } = useBattleDetail(battleId);
@@ -36,39 +53,46 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-gray-500 font-sans text-xs uppercase tracking-widest">
-        <Loader2 className="w-4 h-4 animate-spin text-accent" />
-        Loading battle…
+      <div className="shell py-10" role="status" aria-live="polite">
+        <span className="sr-only">Loading battle…</span>
+        <div className="h-3 w-28 animate-pulse bg-surface-2" />
+        <div className="mt-5 h-12 w-3/4 animate-pulse bg-surface-2 sm:h-16" />
+        <div className="mt-10 grid gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="aspect-video w-full animate-pulse bg-surface-2" />
+          </div>
+          <div className="space-y-3 lg:col-span-7">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-4 animate-pulse bg-surface-2"
+                style={{ width: `${88 - ((i * 11) % 40)}%` }}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
-  if (isError) {
+  if (isError || !apiBattle || !viewModel) {
     return (
-      <div className="max-w-xl mx-auto py-24 text-center space-y-4 font-sans">
-        <h2 className="font-serif italic text-xl font-bold text-white">Could not load battle</h2>
-        <p className="text-sm text-gray-500">{errorMessage}</p>
+      <div className="shell py-16">
+        {isError ? (
+          <ErrorState title="Could not load this battle" message={errorMessage} />
+        ) : (
+          <EmptyState
+            title="Battle not found"
+            hint="This battle is not in the archive, or the link is out of date."
+          />
+        )}
         <Link
           to="/battles"
-          search={{ q: '', page: 1, sort: 'highest_viewed', league: '', event: '' }}
-          className="inline-block px-4 py-2 bg-accent text-black uppercase text-xs font-bold rounded-none"
+          search={BATTLES_SEARCH}
+          className="mt-5 inline-flex items-center gap-2 whitespace-nowrap border border-line-strong px-3 py-2 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
         >
-          Back to Directory
-        </Link>
-      </div>
-    );
-  }
-
-  if (!apiBattle || !viewModel) {
-    return (
-      <div className="max-w-xl mx-auto py-24 text-center space-y-4 font-sans">
-        <h2 className="font-serif italic text-xl font-bold text-white">Battle not found</h2>
-        <Link
-          to="/battles"
-          search={{ q: '', page: 1, sort: 'highest_viewed', league: '', event: '' }}
-          className="inline-block px-4 py-2 bg-accent text-black uppercase text-xs font-bold rounded-none"
-        >
-          Back to Directory
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          All battles
         </Link>
       </div>
     );
@@ -81,6 +105,48 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
       onNavigate={onNavigate}
       initialTimestamp={initialTimestamp}
     />
+  );
+}
+
+/** Head-to-head cell. Only fields the API actually populates are shown. */
+function CornerCard({ emcee, align }: { emcee?: Emcee; align: 'left' | 'right' }) {
+  if (!emcee) return <div />;
+  return (
+    <div
+      className={`flex min-w-0 flex-col gap-2 ${
+        align === 'right' ? 'sm:items-end sm:text-right' : ''
+      }`}
+    >
+      <div className="h-14 w-14 shrink-0 overflow-hidden bg-bg-inset">
+        {emcee.avatar ? (
+          <img
+            src={emcee.avatar}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center">
+            <User className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+          </span>
+        )}
+      </div>
+      <Link
+        to="/emcees/$emceeId"
+        params={{ emceeId: emcee.slug ?? emcee.id }}
+        className="truncate font-display text-xl text-fg transition-colors hover:text-accent"
+      >
+        {emcee.name}
+      </Link>
+      <p className="tnum text-2xs uppercase tracking-label text-fg-subtle">
+        Record {emcee.stats.wins}–{emcee.stats.losses}
+      </p>
+      {emcee.bio ? (
+        <p className="line-clamp-3 max-w-[28ch] text-xs leading-normal text-fg-muted">
+          {emcee.bio}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -111,7 +177,6 @@ function BattleDetailContent({
 
   const getSpeaker = (speakerId: string) => emceeLookup.get(speakerId);
 
-  // Custom Editorial Toast alerts instead of window.alert()
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const showToastNotification = (msg: string) => {
     setToastMessage(msg);
@@ -190,309 +255,198 @@ function BattleDetailContent({
       ? battle.rounds.map((r) => r.number)
       : [1, 2, 3];
 
+  const totalVotes = communityVotes.emcee1 + communityVotes.emcee2;
+  const share1 = totalVotes ? Math.round((communityVotes.emcee1 / totalVotes) * 100) : 0;
+  const share2 = totalVotes ? Math.round((communityVotes.emcee2 / totalVotes) * 100) : 0;
+
+  const tabClass = (active: boolean) =>
+    `flex items-center gap-2 whitespace-nowrap border-b-2 px-3 pb-2.5 text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
+      active
+        ? 'border-accent text-fg'
+        : 'border-transparent text-fg-muted hover:text-fg'
+    }`;
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 animate-in fade-in duration-300">
-      
-      {/* Back button and page intro */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/10 pb-4">
-        <div className="space-y-1">
-          <button 
+    <div className="pb-16">
+
+      {/* ── Fight card header ──────────────────────────────────────────── */}
+      <header className="border-b border-line-strong bg-bg-inset">
+        <div className="shell py-6 sm:py-8">
+          <button
             id="back-to-battles"
             onClick={() => onNavigate('/battles')}
-            className="text-gray-400 hover:text-white text-xs flex items-center gap-1 cursor-pointer font-bold uppercase tracking-wider"
+            className="label inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent"
           >
-            &larr; Back to Battles
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            All battles
           </button>
-          <h1 className="font-serif italic text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            {battle.title}
-          </h1>
-          <p className="font-mono text-[9px] text-[#888] uppercase tracking-wider font-semibold">
-            {battle.league} • {battle.eventName} • {battle.date}
+
+          <p className="label mt-5 text-fg-subtle">
+            {battle.league} · {battle.eventName} · {battle.date}
           </p>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {lyricsData && battle.videoId ? (
-            <Link
-              to="/battles/$battleId/watch"
-              params={{ battleId }}
-              search={
-                initialTimestamp !== undefined && !Number.isNaN(initialTimestamp)
-                  ? { t: initialTimestamp }
-                  : {}
-              }
-              className="px-4 py-2 bg-accent hover:bg-accent/90 text-black rounded-none text-[10px] uppercase tracking-widest font-black flex items-center gap-1.5 transition-colors"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" /> Watch Mode
-            </Link>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => {
-              navigator.clipboard.writeText(window.location.href);
-              showToastNotification("Share link copied to clipboard successfully!");
-            }}
-            className="px-4 py-2 bg-black/40 hover:bg-white/5 border border-white/10 rounded-none text-[10px] uppercase tracking-widest font-black text-gray-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <Share2 className="w-3.5 h-3.5 text-accent" /> Share Analysis
-          </button>
-        </div>
-      </div>
+          <h1 className="mt-3 font-display text-display-s text-fg">
+            {emcee1 && emcee2 ? (
+              <>
+                {emcee1.name} <span className="text-accent">vs</span> {emcee2.name}
+              </>
+            ) : (
+              battle.title
+            )}
+          </h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* LEFT COLUMN: video, stats tape, related battles (Col span 5) */}
-        <div className="lg:col-span-5 space-y-8">
-          
-          {battle.videoId ? (
-            <BattleYoutubePlayer
-              player={{
-                containerId: youtubePlayer.containerId,
-                currentTime: youtubePlayer.currentTime,
-                duration: youtubePlayer.duration,
-                isPlaying: youtubePlayer.isPlaying,
-                isReady: youtubePlayer.isReady,
-                seekTo: youtubePlayer.seekTo,
-                togglePlay: youtubePlayer.togglePlay,
-                pause: youtubePlayer.pause,
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {lyricsData && battle.videoId ? (
+              <Link
+                to="/battles/$battleId/watch"
+                params={{ battleId }}
+                search={
+                  initialTimestamp !== undefined && !Number.isNaN(initialTimestamp)
+                    ? { t: initialTimestamp }
+                    : {}
+                }
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap bg-accent px-4 py-2.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
+              >
+                <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+                Watch mode
+              </Link>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText(window.location.href);
+                showToastNotification('Link copied to clipboard');
               }}
-            />
-          ) : (
-            <div className="bg-[#0f0f11] border border-white/10 p-8 text-center font-mono text-xs text-gray-500 uppercase">
-              No YouTube video linked
-            </div>
-          )}
+              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-4 py-2.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-accent hover:text-accent"
+            >
+              <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Copy link
+            </button>
+          </div>
+        </div>
+      </header>
 
-          {/* Tale of the Tape COMPARISON */}
-          <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-4">
-            <h3 className="font-serif italic font-bold text-base text-white border-b border-white/10 pb-2">
-              Tale of the Pen (Head-to-Head Stats)
-            </h3>
+      <div className="shell pt-8">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
 
-            <div className="space-y-4">
-              {/* Grid block side-by-side comparison */}
-              <div className="grid grid-cols-7 gap-1 text-center font-sans text-xs">
-                
-                {/* Emcee 1 */}
-                <div className="col-span-3 space-y-4">
-                  <div className="flex flex-col items-center">
-                    <img src={emcee1?.avatar} className="w-12 h-12 rounded-none object-cover border border-white/10" alt="" />
-                    {emcee1 ? (
-                      <Link
-                        to="/emcees/$emceeId"
-                        params={{ emceeId: emcee1.slug ?? emcee1.id }}
-                        className="font-bold text-white mt-1.5 truncate max-w-[100px] block text-[11px] uppercase tracking-wider hover:text-accent transition-colors"
-                      >
-                        {emcee1.name}
-                      </Link>
-                    ) : null}
-                  </div>
-                  
-                  <div className="space-y-3 bg-black/40 p-3 rounded-none border border-white/5">
-                    <div>
-                      <p className="text-white/40 text-[8px] font-mono leading-none uppercase">Record</p>
-                      <p className="font-mono text-[#38BDF8] font-bold mt-1 text-xs">{emcee1?.stats.wins}-{emcee1?.stats.losses}</p>
-                    </div>
-                    <div>
-                      <p className="text-white/40 text-[8px] font-mono leading-none uppercase">Flow Style</p>
-                      <p className="text-gray-300 font-semibold mt-1 text-[10px] uppercase truncate italic">{emcee1?.primaryStyle}</p>
-                    </div>
-                    <div>
-                      <p className="text-white/40 text-[8px] font-mono leading-none uppercase">Birth Age</p>
-                      <p className="text-gray-300 font-bold mt-1 text-xs">{emcee1?.stats.age} Yrs</p>
-                    </div>
-                  </div>
+          {/* ── Left column ─────────────────────────────────────────── */}
+          <div className="min-w-0 space-y-10 lg:col-span-5">
+
+            {battle.videoId ? (
+              <BattleYoutubePlayer
+                player={{
+                  containerId: youtubePlayer.containerId,
+                  currentTime: youtubePlayer.currentTime,
+                  duration: youtubePlayer.duration,
+                  isPlaying: youtubePlayer.isPlaying,
+                  isReady: youtubePlayer.isReady,
+                  seekTo: youtubePlayer.seekTo,
+                  togglePlay: youtubePlayer.togglePlay,
+                  pause: youtubePlayer.pause,
+                }}
+              />
+            ) : (
+              <EmptyState
+                title="No video linked"
+                hint="This battle has a transcript but no YouTube video attached yet."
+              />
+            )}
+
+            {/* Head to head */}
+            {emcee1 || emcee2 ? (
+              <section>
+                <div className="section-head">
+                  <h2>Head to head</h2>
                 </div>
-
-                {/* VS Center Pillar */}
-                <div className="col-span-1 flex flex-col justify-center items-center gap-12 font-mono text-[9px] text-[#555] uppercase font-black">
-                  <span className="w-6 h-6 flex items-center justify-center rounded-none bg-accent/10 text-accent border border-accent/25">
-                    VS
+                <div className="grid grid-cols-1 items-start gap-6 border-y border-line py-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+                  <CornerCard emcee={emcee1} align="left" />
+                  <span className="label hidden self-center border border-accent-line bg-accent-soft px-2 py-1 text-accent sm:block">
+                    vs
                   </span>
-                  
-                  <div className="space-y-7 py-3 leading-none tracking-widest">
-                    <div>W/l</div>
-                    <div>Type</div>
-                    <div>Age</div>
-                  </div>
+                  <CornerCard emcee={emcee2} align="right" />
                 </div>
+              </section>
+            ) : null}
 
-                {/* Emcee 2 */}
-                <div className="col-span-3 space-y-4">
-                  <div className="flex flex-col items-center">
-                    <img src={emcee2?.avatar} className="w-12 h-12 rounded-none object-cover border border-white/10" alt="" />
-                    {emcee2 ? (
-                      <Link
-                        to="/emcees/$emceeId"
-                        params={{ emceeId: emcee2.slug ?? emcee2.id }}
-                        className="font-bold text-white mt-1.5 truncate max-w-[100px] block text-[11px] uppercase tracking-wider hover:text-accent transition-colors"
-                      >
-                        {emcee2.name}
-                      </Link>
-                    ) : null}
-                  </div>
-                  
-                  <div className="space-y-3 bg-black/40 p-3 rounded-none border border-white/5">
-                    <div>
-                      <p className="text-white/40 text-[8px] font-mono leading-none uppercase">Record</p>
-                      <p className="font-mono text-[#38BDF8] font-bold mt-1 text-xs">{emcee2?.stats.wins}-{emcee2?.stats.losses}</p>
-                    </div>
-                    <div>
-                      <p className="text-white/40 text-[8px] font-mono leading-none uppercase">Flow Style</p>
-                      <p className="text-gray-300 font-semibold mt-1 text-[10px] uppercase truncate italic">{emcee2?.primaryStyle}</p>
-                    </div>
-                    <div>
-                      <p className="text-white/40 text-[8px] font-mono leading-none uppercase">Birth Age</p>
-                      <p className="text-gray-300 font-bold mt-1 text-xs">{emcee2?.stats.age} Yrs</p>
-                    </div>
-                  </div>
-                </div>
-
+            {/* Verdict */}
+            <section>
+              <div className="mb-4 flex overflow-x-auto border-b border-line-strong">
+                <button
+                  type="button"
+                  onClick={() => setActiveVerdictTab('community')}
+                  className={tabClass(activeVerdictTab === 'community')}
+                >
+                  <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Community
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveVerdictTab('official')}
+                  className={tabClass(activeVerdictTab === 'official')}
+                >
+                  <Gavel className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  Judges ({judging?.length ?? 0})
+                </button>
               </div>
 
-              {/* Strengths / Weaknesses comparison maps */}
-              <div className="grid grid-cols-2 gap-4 text-xs font-sans pt-3 border-t border-white/10">
-                <div className="space-y-2">
-                  <span className="text-accent font-bold block uppercase tracking-wider text-[9px]">{emcee1?.name} Strengths:</span>
-                  <ul className="space-y-1 list-none pl-1 text-[#aaa] text-[10px] uppercase tracking-wider leading-relaxed">
-                    {(emcee1?.strengths.length ? emcee1.strengths : emcee1?.bio ? [emcee1.bio] : ['—']).slice(0, 3).map((s, idx) => <li key={idx}>/ {s}</li>)}
-                  </ul>
-                </div>
-                <div className="space-y-2">
-                  <span className="text-accent font-bold block uppercase tracking-wider text-[9px]">{emcee2?.name} Strengths:</span>
-                  <ul className="space-y-1 list-none pl-1 text-[#aaa] text-[10px] uppercase tracking-wider leading-relaxed">
-                    {(emcee2?.strengths.length ? emcee2.strengths : emcee2?.bio ? [emcee2.bio] : ['—']).slice(0, 3).map((s, idx) => <li key={idx}>/ {s}</li>)}
-                  </ul>
-                </div>
-              </div>
+              {activeVerdictTab === 'community' ? (
+                <div className="space-y-4 animate-in fade-in duration-200">
+                  <div className="grid grid-cols-2 gap-px bg-line">
+                    {[
+                      { emcee: emcee1, votes: communityVotes.emcee1, share: share1, key: 'emcee1' as const },
+                      { emcee: emcee2, votes: communityVotes.emcee2, share: share2, key: 'emcee2' as const },
+                    ].map(({ emcee, votes, share, key }) => {
+                      const isVoted = userVotedFor === emcee?.id;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => {
+                            if (!emcee || userVotedFor === emcee.id) return;
+                            setUserVotedFor(emcee.id);
+                            setCommunityVotes((prev) => ({ ...prev, [key]: prev[key] + 1 }));
+                            showToastNotification(`Voted for ${emcee.name}`);
+                          }}
+                          aria-pressed={isVoted}
+                          className={`relative min-w-0 px-4 py-5 text-left transition-colors duration-[--dur-fast] ease-out ${
+                            isVoted ? 'bg-accent-soft' : 'bg-bg hover:bg-surface'
+                          }`}
+                        >
+                          {isVoted ? (
+                            <span className="absolute right-3 top-3 flex items-center gap-1 whitespace-nowrap text-2xs font-bold uppercase tracking-label text-accent">
+                              <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              Yours
+                            </span>
+                          ) : null}
+                          <p className="label truncate text-fg-muted">{emcee?.name ?? '—'}</p>
+                          <p className="tnum mt-2 text-3xl font-bold text-fg">{share}%</p>
+                          <p className="tnum mt-1 text-2xs text-fg-subtle">
+                            {votes.toLocaleString()} votes
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-            </div>
-          </section>
-
-          {/* COMMUNITY VERDICT & SCORECARD PANEL */}
-          <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-5">
-            
-            {/* Tab Headers */}
-            <div className="flex border-b border-white/10 mb-4 shrink-0 overflow-x-auto">
-              <button
-                type="button"
-                onClick={() => setActiveVerdictTab('community')}
-                className={`pb-2.5 px-3 text-xs font-mono font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                  activeVerdictTab === 'community'
-                    ? 'border-accent text-white'
-                    : 'border-transparent text-gray-400 hover:text-white'
-                }`}
-              >
-                📊 Community Verdict
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveVerdictTab('official')}
-                className={`pb-2.5 px-3 text-xs font-mono font-bold uppercase tracking-wider border-b-2 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
-                  activeVerdictTab === 'official'
-                    ? 'border-accent text-white'
-                    : 'border-transparent text-gray-400 hover:text-white'
-                }`}
-              >
-                ⚖️ Official Judges ({judging?.length ?? 0})
-              </button>
-            </div>
-
-            {activeVerdictTab === 'community' ? (
-              /* COMMUNITY VERDICT COMPONENT */
-              <div className="space-y-3.5 animate-in fade-in duration-200">
-                <span className="font-mono text-[9px] text-[#888] uppercase tracking-wider block font-semibold">
-                  OVERALL COMMUNITY VOTE
-                </span>
-                
-                <div className="grid grid-cols-2 gap-3">
-                  
-                  {/* Emcee 1 vote box */}
                   <div
-                    onClick={() => {
-                      if (userVotedFor !== emcee1?.id) {
-                        setUserVotedFor(emcee1?.id || null);
-                        setCommunityVotes(prev => ({ ...prev, emcee1: prev.emcee1 + 1 }));
-                        showToastNotification(`Voted for ${emcee1?.name}!`);
-                      }
-                    }}
-                    className={`relative p-5 bg-black/45 border text-center transition-all cursor-pointer select-none ${
-                      userVotedFor === emcee1?.id
-                        ? 'border-accent/60 ring-1 ring-accent/25 bg-black/60'
-                        : 'border-white/10 hover:border-white/20'
-                    }`}
+                    className="h-1.5 w-full overflow-hidden bg-surface-3"
+                    role="img"
+                    aria-label={`Vote split: ${share1}% to ${share2}%`}
                   >
-                    {userVotedFor === emcee1?.id && (
-                      <span className="absolute -top-2 right-2 bg-accent text-black text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 tracking-wider font-extrabold">
-                        YOUR VOTE
-                      </span>
-                    )}
-                    <p className="font-mono text-[10px] uppercase tracking-widest font-black text-accent mb-1">
-                      {emcee1?.name}
-                    </p>
-                    <p className="font-sans text-3xl font-black text-white">
-                      {communityVotes.emcee1 || communityVotes.emcee2 ? Math.round((communityVotes.emcee1 / (communityVotes.emcee1 + communityVotes.emcee2)) * 100) : 0}%
-                    </p>
-                    <p className="font-mono text-[9px] text-gray-500 mt-1">({communityVotes.emcee1} votes)</p>
+                    <div
+                      className="h-full bg-accent transition-[width] duration-[--dur-slow] ease-out"
+                      style={{ width: `${totalVotes ? share1 : 50}%` }}
+                    />
                   </div>
 
-                  {/* Emcee 2 vote box */}
-                  <div
-                    onClick={() => {
-                      if (userVotedFor !== emcee2?.id) {
-                        setUserVotedFor(emcee2?.id || null);
-                        setCommunityVotes(prev => ({ ...prev, emcee2: prev.emcee2 + 1 }));
-                        showToastNotification(`Voted for ${emcee2?.name}!`);
-                      }
-                    }}
-                    className={`relative p-5 bg-black/45 border text-center transition-all cursor-pointer select-none ${
-                      userVotedFor === emcee2?.id
-                        ? 'border-accent/60 ring-1 ring-accent/25 bg-black/60'
-                        : 'border-white/10 hover:border-white/20'
-                    }`}
-                  >
-                    {userVotedFor === emcee2?.id && (
-                      <span className="absolute -top-2 right-2 bg-accent text-black text-[8px] font-mono font-bold uppercase px-1.5 py-0.5 tracking-wider font-extrabold">
-                        YOUR VOTE
-                      </span>
-                    )}
-                    <p className="font-mono text-[10px] uppercase tracking-widest font-black text-gray-300 mb-1">
-                      {emcee2?.name}
-                    </p>
-                    <p className="font-sans text-3xl font-black text-white">
-                      {communityVotes.emcee1 || communityVotes.emcee2 ? Math.round((communityVotes.emcee2 / (communityVotes.emcee1 + communityVotes.emcee2)) * 100) : 0}%
-                    </p>
-                    <p className="font-mono text-[9px] text-gray-500 mt-1">({communityVotes.emcee2} votes)</p>
-                  </div>
-
+                  <p className="text-xs leading-normal text-fg-subtle">
+                    Voting is not yet connected to an account — your pick is kept on
+                    this device only and resets when you reload.
+                  </p>
                 </div>
-
-                {/* Custom styled blue split bar */}
-                <div className="w-full bg-accent/20 h-1.5 rounded-none overflow-hidden relative">
-                  <div
-                    className="bg-accent h-full transition-all duration-500"
-                    style={{
-                      width: `${communityVotes.emcee1 || communityVotes.emcee2 ? (communityVotes.emcee1 / (communityVotes.emcee1 + communityVotes.emcee2)) * 100 : 50}%`
-                    }}
-                  />
-                </div>
-
-                <p className="text-center font-mono text-[9px] text-accent font-bold uppercase tracking-wider py-0.5 select-none animate-pulse">
-                  Your overall vote has been logged! Support the culture.
-                </p>
-              </div>
-            ) : judging && judging.length > 0 ? (
-              /* OFFICIAL JUDGES PANEL */
-              <div className="space-y-3.5 animate-in fade-in duration-200">
-                <span className="font-mono text-[9px] text-[#888] uppercase tracking-wider block font-semibold">
-                  OFFICIAL DECISION BREAKDOWN ({judging.length} PANELIST{judging.length === 1 ? '' : 'S'})
-                </span>
-                <div className="bg-black/35 border border-white/5 p-4 space-y-3 rounded-none">
-                  <div className="flex justify-between items-center border-b border-white/15 pb-2">
-                    <span className="font-sans text-xs text-gray-400 font-bold uppercase tracking-wider">Panel Judges</span>
-                  </div>
-
-                  <div className="space-y-2.5 font-sans text-xs">
+              ) : judging && judging.length > 0 ? (
+                <div className="animate-in fade-in duration-200">
+                  <ul className="rows border-y border-line">
                     {judging.map((entry, index) => {
                       const votedNames = entry.votedFor
                         .map((id) => getSpeaker(id)?.name)
@@ -500,131 +454,111 @@ function BattleDetailContent({
                         .join(', ');
 
                       return (
-                        <div key={`${entry.judge.id}-${index}`} className="space-y-1.5 border-b border-white/5 pb-2 last:border-0">
-                          <div className="flex justify-between items-center gap-2">
-                            <span className="text-white font-semibold">
-                              {index + 1}. {entry.judge.alias}
+                        <li key={`${entry.judge.id}-${index}`} className="py-3">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="min-w-0 truncate text-sm font-semibold text-fg">
+                              <span className="tnum text-fg-subtle">
+                                {String(index + 1).padStart(2, '0')}
+                              </span>{' '}
+                              {entry.judge.alias}
                             </span>
                             {votedNames ? (
-                              <span className="font-mono bg-accent/15 text-accent border border-accent/25 px-2 py-0.5 text-[9px] uppercase font-bold shrink-0">
+                              <span className="shrink-0 whitespace-nowrap border border-accent-line bg-accent-soft px-2 py-0.5 text-2xs font-bold uppercase tracking-label text-accent">
                                 {votedNames}
                               </span>
                             ) : null}
                           </div>
                           {entry.content ? (
-                            <p className="text-gray-400 text-[10px] leading-relaxed font-serif italic">
+                            <p className="mt-2 border-l-2 border-line pl-3 text-sm leading-normal text-fg-muted">
                               {entry.content}
                             </p>
                           ) : null}
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </div>
-              </div>
-            ) : (
-              <p className="font-mono text-[10px] text-gray-500 uppercase tracking-wider">
-                No official judging recorded for this battle.
-              </p>
-            )}
+              ) : (
+                <EmptyState
+                  title="No official decision recorded"
+                  hint="Judge scorecards appear here once they are added to the archive."
+                />
+              )}
 
-            {/* Dynamic Round-by-Round Scorecard Sub-section */}
-            <div className="mt-5 border-t border-white/10 pt-5 space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="font-mono text-[10px] font-bold text-white uppercase tracking-wider">
-                  My Round-by-Round Scorecard
-                </h3>
-                <span className="flex items-center gap-1 bg-accent/10 border border-accent/20 text-accent px-2 py-0.5 font-mono text-[8px] font-black uppercase tracking-wider animate-pulse">
-                  ✨ Live Autosave
-                </span>
-              </div>
+              {/* Personal scorecard */}
+              <div className="mt-8">
+                <div className="section-head">
+                  <h3>Your scorecard</h3>
+                  <span className="label text-fg-subtle">This device only</span>
+                </div>
 
-              <div className="space-y-3">
-                {scorecardRounds.map((roundNum) => (
-                  <div key={roundNum} className="bg-black/30 border border-white/5 p-3.5 space-y-2.5 rounded-none">
-                    <div className="flex justify-between items-center">
-                      <span className="font-mono text-[9px] text-[#888] uppercase tracking-widest font-black">
-                        ROUND {roundNum} WINNER
-                      </span>
-                      <div className="flex bg-black/60 border border-white/15 rounded-none p-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setRoundWinners(prev => ({ ...prev, [roundNum]: emcee1?.id || '' }))}
-                          className={`px-2.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider rounded-none cursor-pointer transition-all ${
-                            roundWinners[roundNum] === emcee1?.id
-                              ? 'bg-accent text-black font-black'
-                              : 'text-gray-400 hover:text-white'
-                          }`}
-                        >
-                          {emcee1?.name}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setRoundWinners(prev => ({ ...prev, [roundNum]: emcee2?.id || '' }))}
-                          className={`px-2.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wider rounded-none cursor-pointer transition-all ${
-                            roundWinners[roundNum] === emcee2?.id
-                              ? 'bg-accent text-black font-black'
-                              : 'text-gray-400 hover:text-white'
-                          }`}
-                        >
-                          {emcee2?.name}
-                        </button>
+                <div className="rows border-y border-line">
+                  {scorecardRounds.map((roundNum) => (
+                    <div key={roundNum} className="space-y-2.5 py-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="label text-fg-subtle">Round {roundNum}</span>
+                        <div className="flex shrink-0 border border-line">
+                          {[emcee1, emcee2].map((corner, i) =>
+                            corner ? (
+                              <button
+                                key={corner.id}
+                                type="button"
+                                onClick={() =>
+                                  setRoundWinners((prev) => ({ ...prev, [roundNum]: corner.id }))
+                                }
+                                aria-pressed={roundWinners[roundNum] === corner.id}
+                                className={`max-w-[9rem] truncate whitespace-nowrap px-2.5 py-1 text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
+                                  i === 1 ? 'border-l border-line' : ''
+                                } ${
+                                  roundWinners[roundNum] === corner.id
+                                    ? 'bg-accent text-accent-fg'
+                                    : 'text-fg-muted hover:text-fg'
+                                }`}
+                              >
+                                {corner.name}
+                              </button>
+                            ) : null,
+                          )}
+                        </div>
                       </div>
+
+                      <input
+                        type="text"
+                        value={roundNotes[roundNum]}
+                        onChange={(e) =>
+                          setRoundNotes((prev) => ({ ...prev, [roundNum]: e.target.value }))
+                        }
+                        aria-label={`Notes for round ${roundNum}`}
+                        placeholder="Notes — rebuttals, flow, punches…"
+                        className="w-full border border-line bg-surface px-2.5 py-2 text-sm text-fg outline-none transition-colors focus:border-line-strong"
+                      />
                     </div>
-                    
-                    <input
-                      type="text"
-                      value={roundNotes[roundNum]}
-                      onChange={(e) => setRoundNotes(prev => ({ ...prev, [roundNum]: e.target.value }))}
-                      placeholder={`Your notes for Round ${roundNum} (e.g., rebuttals, flow, punches...)`}
-                      className="w-full bg-black/45 border border-white/15 rounded-none px-2.5 py-1.5 text-xs text-white placeholder-gray-650 focus:outline-none focus:border-accent/45 font-sans"
-                    />
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
 
-              {/* Dynamic computed verdict bar */}
-              <div className="bg-accent/15 border border-accent/25 text-accent p-3.5 text-center text-xs font-mono font-black uppercase tracking-widest leading-none">
-                {(() => {
-                  const e1Wins = Object.values(roundWinners).filter(id => id === emcee1?.id).length;
-                  const e2Wins = Object.values(roundWinners).filter(id => id === emcee2?.id).length;
-                  if (emcee1 && emcee2) {
-                    if (e1Wins >= e2Wins) {
-                      return `Personal Scorecard Verdict: ${emcee1.name} wins ${e1Wins}-${e2Wins}`;
-                    } else {
-                      return `Personal Scorecard Verdict: ${emcee2.name} wins ${e2Wins}-${e1Wins}`;
+                <p className="mt-4 border-l-2 border-accent bg-accent-soft px-4 py-3 text-sm font-semibold text-fg">
+                  {(() => {
+                    const e1Wins = Object.values(roundWinners).filter((id) => id === emcee1?.id).length;
+                    const e2Wins = Object.values(roundWinners).filter((id) => id === emcee2?.id).length;
+                    if (emcee1 && emcee2) {
+                      return e1Wins >= e2Wins
+                        ? `${emcee1.name} takes it ${e1Wins}–${e2Wins} on your card`
+                        : `${emcee2.name} takes it ${e2Wins}–${e1Wins} on your card`;
                     }
-                  }
-                  return 'Personal Scorecard Verdict: Under Evaluation';
-                })()}
+                    return 'Score the rounds to see your verdict';
+                  })()}
+                </p>
               </div>
+            </section>
 
-            </div>
-
-          </section>
-
-          {/* REVIEWS PANEL */}
-          <section className="bg-[#0f0f11] border border-white/10 p-5 space-y-5 rounded-none shadow-2xl">
-            
-            {/* Title & Description */}
-            <div className="space-y-1">
-              <h3 className="font-sans text-sm font-bold text-white flex items-center gap-2">
-                <span className="w-6 h-6 rounded-none bg-accent/10 border border-accent/25 flex items-center justify-center">
-                  <MessageSquare className="w-3.5 h-3.5 text-accent" />
+            {/* Reviews */}
+            <section>
+              <div className="section-head">
+                <h2>Reviews</h2>
+                <span className="tnum text-2xs uppercase tracking-label text-fg-subtle">
+                  {reviews.length}
                 </span>
-                Reviews ({reviews.length})
-              </h3>
-              <p className="font-sans text-[11px] text-gray-500 leading-normal">
-                Post your lyrical evaluation. What is your breakdown of the rounds and community outcome?
-              </p>
-            </div>
-
-            {/* Submission form */}
-            <div className="bg-black/30 border border-white/5 p-4 space-y-3.5 rounded-none font-sans">
-              
-              <span className="font-mono text-[9px] text-[#888] font-black uppercase tracking-widest block">
-                WRITE A REVIEW / FEEDBACK
-              </span>
+              </div>
 
               <form
                 onSubmit={(e) => {
@@ -632,7 +566,7 @@ function BattleDetailContent({
                   if (!reviewText.trim()) return;
                   const newReview = {
                     id: Date.now().toString(),
-                    author: reviewAuthor.trim() || 'Anonymous Critic',
+                    author: reviewAuthor.trim() || 'Anonymous',
                     rating: reviewRating,
                     text: reviewText.trim(),
                     createdAt: new Date().toLocaleString()
@@ -641,173 +575,182 @@ function BattleDetailContent({
                   setReviewAuthor('');
                   setReviewRating(5);
                   setReviewText('');
-                  showToastNotification("Lyrical evaluation logged on public list!");
+                  showToastNotification('Review added on this device');
                 }}
-                className="space-y-3 text-xs"
+                className="space-y-4 border border-line bg-surface p-4"
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-400 block uppercase tracking-wider">
-                      Name or Alias
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="review-author" className="label block text-fg-subtle">
+                      Name or alias
                     </label>
                     <input
+                      id="review-author"
                       type="text"
-                      placeholder="e.g., TondoLyrist"
+                      placeholder="Optional"
                       value={reviewAuthor}
                       onChange={(e) => setReviewAuthor(e.target.value)}
-                      className="w-full bg-black/45 border border-white/15 rounded-none p-2 text-white placeholder-gray-600 focus:outline-none focus:border-accent/40"
+                      className="mt-2 w-full border border-line bg-bg px-2.5 py-2 text-sm text-fg outline-none transition-colors focus:border-line-strong"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-400 block uppercase tracking-wider">
-                      Your Verdict/Rating (1-5 Stars)
-                    </label>
-                    <div className="flex gap-1 pt-0.5">
+                  <div>
+                    <span className="label block text-fg-subtle">Rating</span>
+                    <div className="mt-2 flex gap-1" role="group" aria-label="Rating out of 5">
                       {[1, 2, 3, 4, 5].map((starNum) => (
                         <button
                           type="button"
                           key={starNum}
                           onClick={() => setReviewRating(starNum)}
-                          className="cursor-pointer transition-transform duration-100 hover:scale-110"
+                          aria-label={`${starNum} star${starNum === 1 ? '' : 's'}`}
+                          aria-pressed={starNum === reviewRating}
+                          className="p-1 transition-transform duration-[--dur-fast] ease-out hover:scale-110"
                         >
                           <Star
-                            className={`w-4 h-4 ${
-                              starNum <= reviewRating ? 'text-accent fill-accent' : 'text-gray-600'
+                            className={`h-4 w-4 ${
+                              starNum <= reviewRating
+                                ? 'fill-accent text-accent'
+                                : 'text-fg-subtle'
                             }`}
+                            aria-hidden="true"
                           />
                         </button>
                       ))}
                     </div>
                   </div>
-
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-gray-400 block uppercase tracking-wider">
-                    Comments / Lyrical Analysis
+                <div>
+                  <label htmlFor="review-text" className="label block text-fg-subtle">
+                    Your read on the battle
                   </label>
                   <textarea
+                    id="review-text"
                     required
                     rows={3}
                     value={reviewText}
                     onChange={(e) => setReviewText(e.target.value)}
-                    placeholder="Share your perspectives, target punchlines, or reasons for your verdict..."
-                    className="w-full bg-black/45 border border-white/15 rounded-none p-2 p-2.5 text-white placeholder-gray-600 focus:outline-none focus:border-accent/40 resize-none font-sans"
+                    placeholder="Which bars landed, who took which round, and why…"
+                    className="mt-2 w-full resize-none border border-line bg-bg px-2.5 py-2 text-sm leading-normal text-fg outline-none transition-colors focus:border-line-strong"
                   />
                 </div>
 
-                <div className="flex justify-end pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-2xs text-fg-subtle">
+                    Not submitted to the archive yet — kept on this device.
+                  </p>
                   <button
                     type="submit"
-                    className="px-3 py-1.5 bg-accent hover:bg-accent/90 text-black font-mono font-bold uppercase tracking-wider rounded-none select-none flex items-center gap-1.5 transition-colors cursor-pointer text-[10px]"
+                    className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap bg-accent px-3 py-2 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
                   >
-                    <Send className="w-3 h-3" /> Submit Review
+                    <Send className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    Post review
                   </button>
                 </div>
-
               </form>
 
-            </div>
-
-            {/* Comment list */}
-            <div className="space-y-3 font-sans text-xs">
-              {reviews.map((r) => (
-                <div key={r.id} className="bg-black/35 border border-white/5 p-4 space-y-2 rounded-none animate-in fade-in">
-                  
-                  <div className="flex justify-between items-start gap-4">
-                    <div>
-                      <h4 className="font-bold text-white text-[11px] uppercase tracking-wide">{r.author}</h4>
-                      <span className="text-[9px] text-gray-500 uppercase tracking-widest block font-mono mt-0.5">
-                        {r.createdAt}
+              <ul className="rows mt-5 border-y border-line">
+                {reviews.map((r) => (
+                  <li key={r.id} className="py-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="min-w-0 truncate text-sm font-semibold text-fg">
+                        {r.author}
+                      </span>
+                      <span className="flex shrink-0 gap-0.5" aria-label={`${r.rating} out of 5`}>
+                        {[1, 2, 3, 4, 5].map((stIndex) => (
+                          <Star
+                            key={stIndex}
+                            className={`h-3 w-3 ${
+                              stIndex <= r.rating ? 'fill-accent text-accent' : 'text-fg-subtle'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        ))}
                       </span>
                     </div>
-
-                    {/* Stars container */}
-                    <div className="flex gap-0.5 shrink-0">
-                      {[1, 2, 3, 4, 5].map((stIndex) => (
-                        <Star
-                          key={stIndex}
-                          className={`w-3 h-3 ${
-                            stIndex <= r.rating ? 'text-accent fill-accent' : 'text-gray-600'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  <p className="text-gray-300 leading-relaxed text-[11px] font-serif italic pt-1 border-t border-white/5">
-                    {r.text}
-                  </p>
-
-                </div>
-              ))}
-            </div>
-
-          </section>
-
-          {/* Related Battles from this same Event */}
-          {relatedBattles.length > 0 && (
-            <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-3">
-              <h4 className="font-serif italic font-bold text-sm text-white">
-                More Battles from this Event ({battle.eventName})
-              </h4>
-              <div className="space-y-2">
-                {relatedBattles.map(rb => (
-                  <Link
-                    key={rb.id}
-                    to="/battles/$battleId"
-                    params={{ battleId: rb.id }}
-                    className="flex items-center gap-3 bg-black/40 hover:bg-white/5 border border-white/5 p-2 rounded-none cursor-pointer transition-colors"
-                  >
-                    <img src={rb.thumbnail} className="w-16 h-10 object-cover rounded-none border border-white/10" alt="" />
-                    <span className="font-sans text-xs text-gray-200 line-clamp-1 font-bold uppercase tracking-wider text-[9px]">{rb.title}</span>
-                  </Link>
+                    <p className="tnum mt-0.5 text-2xs text-fg-subtle">{r.createdAt}</p>
+                    <p className="mt-2 text-sm leading-normal text-fg-muted">{r.text}</p>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
-          )}
 
+            {/* Related */}
+            {relatedBattles.length > 0 ? (
+              <section>
+                <div className="section-head">
+                  <h2>More from {battle.eventName}</h2>
+                </div>
+                <ul className="rows border-y border-line">
+                  {relatedBattles.map((rb) => (
+                    <li key={rb.id}>
+                      <Link
+                        to="/battles/$battleId"
+                        params={{ battleId: rb.id }}
+                        className="group flex items-center gap-3 py-2.5 transition-colors duration-[--dur-fast] ease-out hover:bg-surface"
+                      >
+                        <div className="aspect-video w-20 shrink-0 overflow-hidden bg-bg-inset">
+                          {rb.thumbnail ? (
+                            <img
+                              src={rb.thumbnail}
+                              alt=""
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center">
+                              <ImageIcon className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+                            </span>
+                          )}
+                        </div>
+                        <span className="min-w-0 truncate text-sm text-fg transition-colors group-hover:text-accent">
+                          {rb.title}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+
+          {/* ── Right column · lyrics ───────────────────────────────── */}
+          <div className="min-w-0 lg:col-span-7">
+            {lyricsData ? (
+              <BattleLyricsPanel
+                lyricsData={lyricsData}
+                plainVerseHtml={plainVerseHtml}
+                onSeek={youtubePlayer.seekTo}
+              />
+            ) : plainVerseHtml ? (
+              <BattleLyricsPanel
+                lyricsData={{
+                  youtubeId: battle.videoId,
+                  video: { title: battle.title, artists: [], lines: [], verseGroups: [] },
+                }}
+                plainVerseHtml={plainVerseHtml}
+              />
+            ) : (
+              <EmptyState
+                title="No transcript yet"
+                hint="This battle has not been transcribed. Contributions are welcome — open a battle with a transcript to see how corrections work."
+              />
+            )}
+          </div>
         </div>
-
-        {/* RIGHT COLUMN: plain lyrics (synced nav + timing in Watch mode) */}
-        <div className="lg:col-span-7">
-          {lyricsData ? (
-            <BattleLyricsPanel
-              lyricsData={lyricsData}
-              plainVerseHtml={plainVerseHtml}
-              onSeek={youtubePlayer.seekTo}
-            />
-          ) : plainVerseHtml ? (
-            <BattleLyricsPanel
-              lyricsData={{
-                youtubeId: battle.videoId,
-                video: { title: battle.title, artists: [], lines: [], verseGroups: [] },
-              }}
-              plainVerseHtml={plainVerseHtml}
-            />
-          ) : (
-            <div className="bg-[#0f0f11] border border-white/10 p-12 text-center font-mono text-xs text-gray-500 uppercase">
-              No lyrics available yet.
-            </div>
-          )}
-        </div>
-
       </div>
 
-      {/* Share/Callback General Toast Overlay */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0c0c0e] border border-accent/40 text-white p-4 rounded-none shadow-2xl flex items-center gap-3 max-w-sm animate-in slide-in-from-right duration-250">
-          <div className="p-1.5 bg-accent/10 border border-accent/25 rounded-none shrink-0">
-            <Sparkles className="w-4 h-4 text-accent" />
-          </div>
-          <div>
-            <p className="font-serif italic font-bold text-xs text-white">{toastMessage}</p>
-          </div>
+      {/* Toast */}
+      {toastMessage ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-50 flex max-w-sm items-center gap-3 border border-accent-line bg-surface px-4 py-3 shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200"
+        >
+          <MessageSquare className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <p className="text-sm text-fg">{toastMessage}</p>
         </div>
-      )}
-
+      ) : null}
     </div>
   );
 }

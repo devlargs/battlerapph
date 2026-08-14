@@ -1,15 +1,28 @@
 import { useState } from 'react'
-import { ArrowLeft, EyeOff, Shield } from 'lucide-react'
+import { ArrowLeft, EyeOff, Monitor, Moon, Sun } from 'lucide-react'
+import { useTheme, type ThemePreference } from '#/hooks/use-theme'
 
 interface AccountSettingsProps {
   onNavigate: (path: string) => void
 }
+
+const THEME_OPTIONS: Array<{
+  value: ThemePreference
+  label: string
+  icon: typeof Sun
+}> = [
+  { value: 'system', label: 'System', icon: Monitor },
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+]
 
 export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
   const [hideResults, setHideResults] = useState(() => {
     if (typeof window === 'undefined') return false
     return localStorage.getItem('hideResults') === 'true'
   })
+
+  const { preference, resolved, setPreference } = useTheme()
 
   const handleToggle = () => {
     const next = !hideResults
@@ -18,67 +31,108 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 animate-in fade-in duration-300">
-      <button
-        type="button"
-        onClick={() => onNavigate('/')}
-        className="text-gray-400 hover:text-white text-xs flex items-center gap-1 cursor-pointer font-bold uppercase tracking-wider"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Home
-      </button>
+    <div className="shell py-8">
+      <div className="mx-auto max-w-2xl">
+        <button
+          type="button"
+          onClick={() => onNavigate('/')}
+          className="label inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Home
+        </button>
 
-      <div className="space-y-2 border-b border-white/10 pb-6">
-        <h1 className="font-serif italic text-3xl font-bold text-white tracking-tighter">
-          Account Settings
-        </h1>
-        <p className="font-sans text-white/50 text-[10px] uppercase tracking-wider max-w-xl leading-relaxed">
-          Manage spoiler preferences and viewing options for battle results.
-        </p>
-      </div>
-
-      <section className="bg-[#0f0f11] border border-white/10 rounded-none p-6 shadow-2xl space-y-6">
-        <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-          <Shield className="w-5 h-5 text-accent" />
-          <h2 className="font-serif italic font-bold text-lg text-white">
-            No Spoilers
-          </h2>
-        </div>
-
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <p className="font-sans font-semibold text-sm text-white flex items-center gap-2">
-              <EyeOff className="w-4 h-4 text-accent" /> Hide Results
-            </p>
-            <p className="font-sans text-xs text-gray-400 leading-relaxed">
-              When enabled, community verdicts, official judge scores, and battle
-              outcomes are hidden until you choose to reveal them.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={hideResults}
-            onClick={handleToggle}
-            className={`relative w-12 h-6 rounded-none border transition-colors shrink-0 cursor-pointer ${
-              hideResults
-                ? 'bg-accent border-accent'
-                : 'bg-black/40 border-white/20'
-            }`}
-          >
-            <span
-              className={`absolute top-0.5 w-5 h-5 bg-white transition-all ${
-                hideResults ? 'left-6' : 'left-0.5'
-              }`}
-            />
-          </button>
-        </div>
-
-        {hideResults && (
-          <p className="font-mono text-[9px] text-accent uppercase tracking-wider bg-accent/5 border border-accent/20 p-3">
-            Spoiler mode active — results are masked on battle detail pages.
+        <header className="mt-6 border-b border-line-strong pb-6">
+          <p className="label text-fg-subtle">Account</p>
+          <h1 className="mt-2 font-display text-display-s text-fg">Settings</h1>
+          <p className="mt-3 text-sm leading-normal text-fg-muted">
+            Preferences are stored in this browser.
           </p>
-        )}
-      </section>
+        </header>
+
+        {/* Appearance */}
+        <section className="mt-10">
+          <div className="section-head">
+            <h2>Appearance</h2>
+            <span className="label text-fg-subtle">Currently {resolved}</span>
+          </div>
+
+          <fieldset>
+            <legend className="sr-only">Theme</legend>
+            <div className="grid grid-cols-3 gap-px border border-line bg-line">
+              {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
+                const active = preference === value
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setPreference(value)}
+                    aria-pressed={active}
+                    className={`flex min-w-0 flex-col items-center gap-2 px-3 py-4 transition-colors duration-[--dur-fast] ease-out ${
+                      active
+                        ? 'bg-accent-soft text-accent'
+                        : 'bg-bg text-fg-muted hover:bg-surface hover:text-fg'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="whitespace-nowrap text-2xs font-bold uppercase tracking-label">
+                      {label}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+          <p className="mt-3 text-xs leading-normal text-fg-muted">
+            System follows your device setting and falls back to dark.
+          </p>
+        </section>
+
+        {/* Spoilers */}
+        <section className="mt-10">
+          <div className="section-head">
+            <h2>Spoilers</h2>
+          </div>
+
+          <div className="flex items-start justify-between gap-5 border-y border-line py-4">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-sm font-semibold text-fg">
+                <EyeOff className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                Hide results
+              </p>
+              <p className="mt-1.5 text-sm leading-normal text-fg-muted">
+                Community verdicts, judge scores, and battle outcomes stay hidden
+                until you choose to reveal them.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hideResults}
+              aria-label="Hide results"
+              onClick={handleToggle}
+              className={`relative h-6 w-11 shrink-0 border transition-colors duration-[--dur-fast] ease-out ${
+                hideResults
+                  ? 'border-accent bg-accent'
+                  : 'border-line-strong bg-surface-2'
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 h-5 w-5 transition-[left] duration-[--dur-fast] ease-out ${
+                  hideResults ? 'left-[1.375rem] bg-accent-fg' : 'left-0.5 bg-fg-muted'
+                }`}
+              />
+            </button>
+          </div>
+
+          {hideResults ? (
+            <p className="mt-3 border-l-2 border-accent bg-accent-soft px-4 py-3 text-sm text-fg">
+              Spoiler mode is on — results are masked on battle pages.
+            </p>
+          ) : null}
+        </section>
+      </div>
     </div>
   )
 }

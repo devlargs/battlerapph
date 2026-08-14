@@ -39,35 +39,23 @@ export function VerseGroupCard({
 
   const borderColor =
     mcIndex === 0
-      ? theme === "dark"
-        ? "border-amber-400/35"
-        : "border-amber-400/60"
+      ? "border-mc-1/50"
       : mcIndex === 1
-        ? theme === "dark"
-          ? "border-sky-400/35"
-          : "border-sky-400/60"
-        : theme === "dark"
-          ? "border-white/15"
-          : "border-zinc-200";
+        ? "border-mc-2/50"
+        : "border-line-strong";
 
   const activeBg =
     mcIndex === 0
-      ? theme === "dark"
-        ? "bg-amber-400/[0.06]"
-        : "bg-amber-50/80"
+      ? "bg-mc-1/[0.07]"
       : mcIndex === 1
-        ? theme === "dark"
-          ? "bg-sky-400/[0.06]"
-          : "bg-sky-50/80"
-        : theme === "dark"
-          ? "bg-white/[0.03]"
-          : "bg-zinc-50";
+        ? "bg-mc-2/[0.07]"
+        : "bg-surface-2";
 
   return (
     <section
       aria-label={group.label ?? "Verse group"}
       className={cn(
-        "rounded-2xl border border-l-4 px-3 py-3 transition-colors sm:px-4",
+        "rounded-none border border-l-4 px-3 py-3 transition-colors sm:px-4",
         borderColor,
         isActive && activeBg,
       )}
@@ -79,10 +67,8 @@ export function VerseGroupCard({
               <span
                 key={technique}
                 className={cn(
-                  "inline-flex rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide sm:text-sm",
-                  theme === "dark"
-                    ? "bg-white/10 text-white/80"
-                    : "bg-zinc-100 text-zinc-700",
+                  "inline-flex rounded-none px-3 py-1 text-2xs font-semibold uppercase tracking-label sm:text-xs",
+                  "bg-surface-3 text-fg-muted",
                 )}
               >
                 {TECHNIQUE_LABELS[technique]}
@@ -113,10 +99,8 @@ export function VerseGroupCard({
                 aria-controls={explanationId}
                 onClick={() => setIsExpanded((current) => !current)}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors",
-                  theme === "dark"
-                    ? "text-white/65 hover:bg-white/10 hover:text-white/90"
-                    : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-none px-2.5 py-1.5 text-sm font-medium transition-colors",
+                  "text-fg-muted hover:bg-surface-2 hover:text-fg",
                 )}
               >
                 {isExpanded ? "Hide" : "Explain"}

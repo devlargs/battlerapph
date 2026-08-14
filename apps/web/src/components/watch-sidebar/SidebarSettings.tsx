@@ -70,7 +70,7 @@ export function SidebarSettings({
         className={cn(
           "size-8",
           sidebarIconButton(theme),
-          open && (theme === "dark" ? "bg-white/10" : "bg-zinc-100"),
+          open && "bg-surface-2 text-fg",
         )}
       >
         <Settings className="size-4" />
@@ -79,10 +79,8 @@ export function SidebarSettings({
       {open ? (
         <div
           className={cn(
-            "battlerap-settings-panel absolute top-[calc(100%+0.375rem)] right-0 z-30 rounded-xl border shadow-xl backdrop-blur-xl",
-            theme === "dark"
-              ? "border-white/10 bg-zinc-900/95 text-white"
-              : "border-zinc-200 bg-white/95 text-zinc-900",
+            "battlerap-settings-panel absolute top-[calc(100%+0.375rem)] right-0 z-30 rounded-none border shadow-lg backdrop-blur-xl",
+            "border-line-strong bg-surface text-fg",
           )}
         >
           <div className="battlerap-settings-panel-body">
@@ -110,8 +108,8 @@ export function SidebarSettings({
 
             <div
               className={cn(
-                "battlerap-settings-segmented flex rounded-lg p-0.5",
-                theme === "dark" ? "bg-white/8" : "bg-zinc-100",
+                "battlerap-settings-segmented flex rounded-none p-0.5",
+                "bg-surface-2",
               )}
               role="radiogroup"
               aria-label="Lyrics view mode"
@@ -129,11 +127,9 @@ export function SidebarSettings({
                   aria-checked={viewMode === value}
                   onClick={() => onViewModeChange(value)}
                   className={cn(
-                    "flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                    "flex-1 rounded-none px-2 py-1 text-xs font-medium transition-colors",
                     viewMode === value
-                      ? theme === "dark"
-                        ? "bg-white/15 text-white shadow-sm"
-                        : "bg-white text-zinc-900 shadow-sm"
+                      ? "bg-accent text-accent-fg"
                       : sidebarMutedText(theme),
                   )}
                 >
@@ -158,8 +154,8 @@ export function SidebarSettings({
 
                 <div
                   className={cn(
-                    "battlerap-settings-segmented flex flex-wrap gap-0.5 rounded-lg p-0.5",
-                    theme === "dark" ? "bg-white/8" : "bg-zinc-100",
+                    "battlerap-settings-segmented flex flex-wrap gap-0.5 rounded-none p-0.5",
+                    "bg-surface-2",
                   )}
                   role="radiogroup"
                   aria-label="MC filter"
@@ -172,11 +168,9 @@ export function SidebarSettings({
                       aria-checked={mcFilter === value}
                       onClick={() => onMcFilterChange(value)}
                       className={cn(
-                        "min-w-0 flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                        "min-w-0 flex-1 rounded-none px-2 py-1 text-xs font-medium transition-colors",
                         mcFilter === value
-                          ? theme === "dark"
-                            ? "bg-white/15 text-white shadow-sm"
-                            : "bg-white text-zinc-900 shadow-sm"
+                          ? "bg-accent text-accent-fg"
                           : sidebarMutedText(theme),
                       )}
                     >
@@ -203,8 +197,8 @@ export function SidebarSettings({
 
             <div
               className={cn(
-                "battlerap-settings-segmented flex rounded-lg p-0.5",
-                theme === "dark" ? "bg-white/8" : "bg-zinc-100",
+                "battlerap-settings-segmented flex rounded-none p-0.5",
+                "bg-surface-2",
                 !hasRhymeTags && "pointer-events-none opacity-50",
               )}
               role="radiogroup"
@@ -224,11 +218,9 @@ export function SidebarSettings({
                   disabled={!hasRhymeTags}
                   onClick={() => onShowRhymeHighlightsChange(value)}
                   className={cn(
-                    "flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors",
+                    "flex-1 rounded-none px-2 py-1 text-xs font-medium transition-colors",
                     showRhymeHighlights === value
-                      ? theme === "dark"
-                        ? "bg-white/15 text-white shadow-sm"
-                        : "bg-white text-zinc-900 shadow-sm"
+                      ? "bg-accent text-accent-fg"
                       : sidebarMutedText(theme),
                   )}
                 >
@@ -263,7 +255,7 @@ export function SidebarSettings({
                 }
                 className={cn(
                   "battlerap-range w-full cursor-pointer appearance-none bg-transparent",
-                  theme === "dark" ? "accent-pink-400" : "accent-pink-600",
+                  "accent-accent text-accent",
                 )}
               />
 
@@ -283,9 +275,7 @@ export function SidebarSettings({
               onClick={() => onFontScaleChange(DEFAULT_LYRICS_SIZE)}
               className={cn(
                 "battlerap-settings-reset",
-                theme === "dark"
-                  ? "text-pink-300 hover:bg-white/10"
-                  : "text-pink-600 hover:bg-zinc-100",
+                "text-accent hover:bg-surface-2",
               )}
             >
               Reset to default

@@ -10,12 +10,22 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
+import { STORAGE } from '#/constants/storage'
 
 import type { QueryClient } from '@tanstack/react-query'
 
 interface MyRouterContext {
   queryClient: QueryClient
 }
+
+/**
+ * Runs before first paint, ahead of any bundle, so the correct theme is on
+ * <html> from the very first frame. Mirrors hooks/use-theme.ts: an explicit
+ * choice in localStorage wins, otherwise follow the OS, otherwise dark.
+ */
+const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
+  STORAGE.theme,
+)});var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   head: () => ({
@@ -28,7 +38,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Battle Rap PH — Premium Transcripts & Analytics',
+        title: 'Battle Rap PH — Battle Archive & Lyric Database',
       },
     ],
     links: [
@@ -43,13 +53,24 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="dark">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
         <HeadContent />
       </head>
-      <body className="dark bg-[#0A0A0A] text-white antialiased">
+      <body className="bg-bg text-fg antialiased">
         {children}
-        <Toaster />
+        <Toaster
+          toastOptions={{
+            style: {
+              background: 'var(--surface)',
+              color: 'var(--fg)',
+              border: '1px solid var(--line-strong)',
+              borderRadius: 'var(--r-xs)',
+              fontSize: 'var(--size-sm)',
+            },
+          }}
+        />
         <TanStackDevtools
           config={{
             position: 'bottom-right',

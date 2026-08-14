@@ -32,22 +32,22 @@ export function BattleYoutubePlayer({ player }: BattleYoutubePlayerProps) {
   const totalDuration = duration > 0 ? duration : Math.max(currentTime + 30, 120)
 
   return (
-    <div className="bg-[#0f0f11] border border-white/10 rounded-none overflow-hidden shadow-2xl relative">
-      <div className="aspect-video bg-black w-full relative">
+    <div className="keep-dark relative overflow-hidden border border-line">
+      <div className="relative aspect-video w-full bg-bg-inset">
         <div id={containerId} className="w-full h-full absolute top-0 left-0" />
         {!isReady ? (
-          <div className="absolute inset-0 flex items-center justify-center font-mono text-[10px] text-gray-500 uppercase tracking-widest">
+          <div role="status" className="label absolute inset-0 flex items-center justify-center text-fg-subtle">
             Loading player…
           </div>
         ) : null}
       </div>
 
-      <div className="p-4 bg-black/55 border-t border-white/10 space-y-3 relative">
+      <div className="relative space-y-3 border-t border-line bg-bg p-4">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[9px] bg-accent/10 text-accent border border-accent/25 px-2 py-0.5 rounded-none uppercase font-bold tracking-widest">
-            Synced Playback
+          <span className="label border border-accent-line bg-accent-soft px-2 py-1 text-accent">
+            Synced
           </span>
-          <span className="font-mono text-[10px] text-gray-400 font-bold uppercase">
+          <span className="tnum text-2xs text-fg-muted">
             {formatTimestamp(currentTime)} / {formatTimestamp(totalDuration)}
           </span>
         </div>
@@ -58,7 +58,8 @@ export function BattleYoutubePlayer({ player }: BattleYoutubePlayerProps) {
           max={totalDuration}
           value={currentTime}
           onChange={(e) => seekTo(parseInt(e.target.value, 10))}
-          className="w-full accent-accent bg-[#1c1c21] rounded-none h-1.5 cursor-pointer appearance-none"
+          aria-label="Seek"
+          className="h-1.5 w-full cursor-pointer appearance-none bg-surface-3 accent-accent"
         />
 
         <div className="flex items-center justify-between">
@@ -66,15 +67,16 @@ export function BattleYoutubePlayer({ player }: BattleYoutubePlayerProps) {
             <button
               type="button"
               onClick={togglePlay}
-              className="p-2 bg-accent hover:bg-accent/90 text-black font-bold rounded-none transition-colors cursor-pointer"
+              aria-label={isPlaying ? 'Pause' : 'Play'}
+              className="bg-accent p-2 text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
             >
               {isPlaying ? (
-                <Pause className="w-4 h-4 text-black" />
+                <Pause className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <Play className="w-4 h-4 text-black fill-current" />
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               )}
             </button>
-            <span className="font-mono text-[9px] uppercase tracking-wider text-gray-400">
+            <span className="label text-fg-subtle">
               {isPlaying ? 'Playing — lyrics follow video' : 'Click lyrics to seek'}
             </span>
           </div>
@@ -85,10 +87,11 @@ export function BattleYoutubePlayer({ player }: BattleYoutubePlayerProps) {
               seekTo(0)
               pause()
             }}
-            className="p-1.5 text-gray-500 hover:text-accent transition-colors cursor-pointer"
+            className="p-1.5 text-fg-subtle transition-colors hover:text-accent"
             title="Rewind to start"
+            aria-label="Rewind to start"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

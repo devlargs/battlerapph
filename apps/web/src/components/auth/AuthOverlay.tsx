@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Award } from 'lucide-react'
 import GoogleButton from '#/components/auth/GoogleButton'
 import LoginForm from '#/components/auth/LoginForm'
 import ReCaptcha from '#/components/auth/ReCaptcha'
@@ -57,50 +56,52 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
       }}
     >
       <DialogContent
-        overlayClassName="bg-black/95 backdrop-blur-sm"
-        className="sm:max-w-lg max-h-[90vh] overflow-y-auto scrollbar-thin gap-5 border border-white/10 bg-[#0e0e11] p-6 text-white ring-white/10 sm:p-8 [&_[data-slot=dialog-close]]:text-gray-400 [&_[data-slot=dialog-close]]:hover:text-white"
+        overlayClassName="bg-overlay backdrop-blur-sm"
+        className="scrollbar-thin max-h-[90vh] gap-5 overflow-y-auto rounded-none border border-line-strong bg-surface p-6 text-fg sm:max-w-lg sm:p-8 [&_[data-slot=dialog-close]]:text-fg-muted [&_[data-slot=dialog-close]]:hover:text-fg"
         showCloseButton
       >
-        <DialogHeader className="gap-3 border-b border-white/10 pb-3 pr-8">
-          <DialogTitle className="flex items-center gap-2 font-serif text-xl font-bold italic text-white">
-            <Award className="h-5 w-5 text-accent" />
-            Judge Archives
+        <DialogHeader className="gap-2 border-b border-line pb-4 pr-8 text-left">
+          <DialogTitle className="font-display text-2xl text-fg">
+            {activeTab === 'login' ? 'Sign in' : 'Create account'}
           </DialogTitle>
+          <p className="text-sm leading-normal text-fg-muted">
+            An account lets you submit transcript corrections and get credited
+            for approved fixes.
+          </p>
         </DialogHeader>
 
-        <div
-          className="flex w-full items-center rounded-none border border-white/10 bg-black/40 p-1"
-          role="tablist"
-        >
+        <div className="grid grid-cols-2 gap-px border border-line bg-line" role="tablist">
           <button
             type="button"
-            className={`flex-1 cursor-pointer py-2 text-center text-[10px] font-semibold uppercase tracking-wider ${
+            role="tab"
+            aria-selected={activeTab === 'login'}
+            className={`whitespace-nowrap py-2.5 text-center text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
               activeTab === 'login'
-                ? 'bg-accent font-black text-black'
-                : 'text-gray-400 hover:text-white'
+                ? 'bg-accent text-accent-fg'
+                : 'bg-surface text-fg-muted hover:text-fg'
             }`}
             onClick={() => setActiveTab('login')}
           >
-            Login
+            Sign in
           </button>
           <button
             type="button"
-            className={`flex-1 cursor-pointer py-2 text-center text-[10px] font-semibold uppercase tracking-wider ${
+            role="tab"
+            aria-selected={activeTab === 'create'}
+            className={`whitespace-nowrap py-2.5 text-center text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
               activeTab === 'create'
-                ? 'bg-accent font-black text-black'
-                : 'text-gray-400 hover:text-white'
+                ? 'bg-accent text-accent-fg'
+                : 'bg-surface text-fg-muted hover:text-fg'
             }`}
             onClick={() => setActiveTab('create')}
           >
-            Create Account
+            Create account
           </button>
         </div>
 
         {activeTab === 'login' ? (
           <div className="space-y-4">
-            <p className="font-mono text-[9px] uppercase tracking-wider text-gray-400">
-              Sign in via
-            </p>
+            <p className="label text-fg-subtle">Continue with</p>
             <GoogleButton
               variant="login"
               onSuccessClose={onClose}
@@ -110,12 +111,10 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
               onAuthStart={() => setIsAuthenticating(true)}
               onAuthEnd={() => setIsAuthenticating(false)}
             />
-            <div className="relative flex items-center py-1">
-              <div className="grow border-t border-white/10" />
-              <span className="mx-4 shrink font-mono text-[10px] uppercase text-gray-500">
-                Or
-              </span>
-              <div className="grow border-t border-white/10" />
+            <div className="flex items-center gap-4 py-1">
+              <span className="h-px grow bg-line" />
+              <span className="label shrink-0 text-fg-subtle">or</span>
+              <span className="h-px grow bg-line" />
             </div>
             <LoginForm
               onSuccess={onClose}
@@ -127,9 +126,7 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="font-mono text-[9px] uppercase tracking-wider text-gray-400">
-              Create your account
-            </p>
+            <p className="label text-fg-subtle">Continue with</p>
             <GoogleButton
               variant="signup"
               onSuccessClose={onClose}
@@ -139,12 +136,10 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
               onAuthStart={() => setIsAuthenticating(true)}
               onAuthEnd={() => setIsAuthenticating(false)}
             />
-            <div className="relative flex items-center py-1">
-              <div className="grow border-t border-white/10" />
-              <span className="mx-4 shrink font-mono text-[10px] uppercase text-gray-500">
-                Or
-              </span>
-              <div className="grow border-t border-white/10" />
+            <div className="flex items-center gap-4 py-1">
+              <span className="h-px grow bg-line" />
+              <span className="label shrink-0 text-fg-subtle">or</span>
+              <span className="h-px grow bg-line" />
             </div>
             <SignupForm
               onSuccess={onClose}
@@ -167,7 +162,7 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
           <button
             type="button"
             onClick={onClose}
-            className="w-full cursor-pointer border border-white/10 bg-white/5 py-2.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white transition-colors hover:bg-white/10"
+            className="w-full border border-line-strong py-2.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-accent hover:text-accent"
           >
             Close
           </button>

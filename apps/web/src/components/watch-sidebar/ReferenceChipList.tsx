@@ -23,8 +23,8 @@ function linkChipClass(theme: Theme, variant: ReferenceChipListProps['variant'])
   const base =
     variant === 'highlight'
       ? theme === 'dark'
-        ? 'bg-amber-400/12 text-amber-200/90 hover:bg-amber-400/20'
-        : 'bg-amber-100 text-amber-900 hover:bg-amber-200/80'
+        ? 'bg-mc-1/15 text-mc-1 hover:bg-mc-1/25'
+        : 'bg-mc-1/15 text-mc-1 hover:bg-mc-1/25'
       : variant === 'verse-group'
         ? theme === 'dark'
           ? 'bg-orange-400/12 text-orange-200/90 hover:bg-orange-400/20'
@@ -44,8 +44,8 @@ function linkChipClass(theme: Theme, variant: ReferenceChipListProps['variant'])
 function staticChipClass(theme: Theme, variant: ReferenceChipListProps['variant']) {
   if (variant === 'highlight') {
     return theme === 'dark'
-      ? 'bg-amber-400/12 text-amber-200/90'
-      : 'bg-amber-100 text-amber-900'
+      ? 'bg-mc-1/15 text-mc-1'
+      : 'bg-mc-1/15 text-mc-1'
   }
 
   if (variant === 'verse-group') {
@@ -88,7 +88,7 @@ export function ReferenceChipList({
               rel="noreferrer noopener"
               title={label}
               className={cn(
-                'inline-flex max-w-full items-center gap-1 rounded-full px-2.5 py-1 text-[0.68rem] font-semibold leading-snug sm:text-xs',
+                'inline-flex max-w-full items-center gap-1 rounded-none px-2.5 py-1 text-[0.68rem] font-semibold leading-snug sm:text-xs',
                 linkChipClass(theme, variant),
               )}
             >
@@ -106,7 +106,7 @@ export function ReferenceChipList({
           <span
             key={reference.id}
             className={cn(
-              'inline-flex max-w-full rounded-full px-2.5 py-1 text-[0.68rem] font-semibold leading-snug sm:text-xs',
+              'inline-flex max-w-full rounded-none px-2.5 py-1 text-[0.68rem] font-semibold leading-snug sm:text-xs',
               staticChipClass(theme, variant),
             )}
             title={label}

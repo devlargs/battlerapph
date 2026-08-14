@@ -289,7 +289,7 @@ export function WatchLyricsSidebar({
         <div
           key={line.id}
           className={cn(
-            "battlerap-line-row flex flex-col gap-2 rounded-2xl transition-shadow",
+            "battlerap-line-row flex flex-col gap-2 rounded-none transition-shadow",
             inVerseGroup && "gap-0",
           )}
         >
@@ -460,7 +460,7 @@ export function WatchLyricsSidebar({
           theme,
           cn(
             "battlerap-watch-header battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact relative flex shrink-0 items-center justify-between gap-2 overflow-visible border-b py-2 battlerap-sidebar-x-padding md:items-start md:border-l md:py-3",
-            theme === "dark" ? "border-white/10" : "border-zinc-200",
+            "border-line",
           ),
         )}
       >
@@ -545,7 +545,7 @@ export function WatchLyricsSidebar({
           theme,
           cn(
             "battlerap-watch-lyrics battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-docked-panel relative flex min-h-0 flex-col overflow-hidden backdrop-blur-2xl md:border-l",
-            theme === "dark" ? "border-white/10" : "border-zinc-200",
+            "border-line",
           ),
         )}
       >
@@ -583,7 +583,7 @@ export function WatchLyricsSidebar({
           theme,
           cn(
             "battlerap-watch-footer battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-x-padding hidden border-t py-5 text-sm md:block md:border-l",
-            theme === "dark" ? "border-white/10" : "border-zinc-200",
+            "border-line",
             sidebarMutedText(theme),
           ),
         )}

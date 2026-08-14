@@ -14,17 +14,15 @@ export function LineNoteBlock({ theme, note, className }: LineNoteBlockProps) {
   return (
     <div
       className={cn(
-        "battlerap-line-note mt-2 space-y-1 rounded-xl px-3 py-2",
-        theme === "dark" ? "bg-white/[0.06]" : "bg-zinc-100/90",
+        "battlerap-line-note mt-2 space-y-1 rounded-none border-l-2 border-line-strong px-3 py-2",
+        "bg-surface-2",
         className,
       )}
     >
       <span
         className={cn(
-          "inline-flex rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide",
-          theme === "dark"
-            ? "bg-violet-500/20 text-violet-200/90"
-            : "bg-violet-100 text-violet-800",
+          "inline-flex rounded-none px-2 py-0.5 text-2xs font-semibold uppercase tracking-label",
+          "bg-mc-3/15 text-mc-3",
         )}
       >
         {LINE_NOTE_LABELS[note.kind]}

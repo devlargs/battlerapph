@@ -6,8 +6,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@tanstack/react-router';
-import { Search, Swords } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import OmnisearchResultsPanel from '#/components/OmnisearchResults';
+import ThemeToggle from '#/components/ThemeToggle';
 import { useOmnisearch } from '#/hooks/use-omnisearch';
 import { OmnisearchError } from '#/services/meilisearch/omnisearch';
 
@@ -19,8 +20,8 @@ interface NavigationProps {
   onLogout: () => void;
 }
 
-export default function Navigation({ 
-  currentPath, 
+export default function Navigation({
+  currentPath,
   onNavigate,
   user,
   onLoginClick,
@@ -28,7 +29,10 @@ export default function Navigation({
 }: NavigationProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const overlayInputRef = useRef<HTMLInputElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
   const trimmedQuery = searchQuery.trim();
   const {
     data: searchResults,
@@ -52,16 +56,59 @@ export default function Navigation({
     };
   }, [isSearchOpen]);
 
-  // Escape key to close search
+  // Escape to close; ⌘K / Ctrl-K to open (the trigger advertises the shortcut)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsSearchOpen(false);
+        // Send focus back to the trigger rather than stranding it on a hidden
+        // element — otherwise the next Tab restarts from the top of the page.
+        setIsMenuOpen((open) => {
+          if (open) menuButtonRef.current?.focus();
+          return false;
+        });
+      }
+      if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setIsMenuOpen(false);
+        setIsSearchOpen(true);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // A route change means the menu did its job — close it.
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [currentPath]);
+
+  // The menu and the search overlay must never be open together.
+  useEffect(() => {
+    if (isSearchOpen) setIsMenuOpen(false);
+  }, [isSearchOpen]);
+
+  // Lock the page behind the sheet, and move focus into it on open.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+
+    const firstLink = menuPanelRef.current?.querySelector<HTMLElement>(
+      'a, button',
+    );
+    firstLink?.focus();
+
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [isMenuOpen]);
+
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -94,62 +141,71 @@ export default function Navigation({
     { id: 'nav-emcees', mobId: 'mob-nav-emcees', to: '/emcees', label: 'Emcees' },
     { id: 'nav-battles', mobId: 'mob-nav-battles', to: '/battles', label: 'Battles' },
     { id: 'nav-events', mobId: 'mob-nav-events', to: '/events', label: 'Events' },
-    { id: 'nav-stats', mobId: 'mob-nav-stats', to: '/stats', label: 'Stats' },
-    { id: 'nav-blog', mobId: 'mob-nav-blog', to: '/blog', label: 'Blog' },
+    { id: 'nav-locations', mobId: 'mob-nav-locations', to: '/locations', label: 'Locations' },
+    // /stats and /blog still exist as routes and are still linked from the
+    // footer and the homepage — they are just off the primary nav for now.
   ] as const;
 
   const desktopNavClass = (path: string) =>
-    `px-1 py-1 font-sans text-xs uppercase tracking-widest font-semibold transition-all ${
-      isActive(path) ? 'text-accent border-b-2 border-accent' : 'text-white/60 hover:text-white'
+    `relative whitespace-nowrap py-1 font-sans text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
+      isActive(path)
+        ? 'text-fg after:absolute after:-bottom-[calc(var(--space-sm)+1px)] after:left-0 after:h-[2px] after:w-full after:bg-accent'
+        : 'text-fg-muted hover:text-fg'
     }`;
 
+  // Stacked rows in the sheet: 44px minimum target, accent bar on the active
+  // item rather than an underline.
   const mobileNavClass = (path: string) =>
-    `flex-1 text-center py-2.5 text-[10px] uppercase tracking-wider font-semibold transition-colors ${
-      isActive(path) ? 'text-accent' : 'text-gray-400'
+    `flex min-h-[44px] items-center border-l-2 px-4 py-3 text-sm font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
+      isActive(path)
+        ? 'border-accent bg-accent-soft text-fg'
+        : 'border-transparent text-fg-muted hover:bg-surface hover:text-fg'
     }`;
 
   return (
-    <header className="keep-dark sticky top-0 z-50 bg-[#0A0A0A]/95 border-b border-white/10 backdrop-blur-md">
-      {/* Fullscreen Search Overlay with Blurred Backdrop rendered via Portal */}
+    <header className="sticky top-0 z-50 border-b border-line-strong bg-bg/95 backdrop-blur-md">
+      {/* Fullscreen search overlay, rendered via portal */}
       {isSearchOpen && createPortal(
-        <div 
-          className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-md flex flex-col pt-[12vh] px-4 animate-in fade-in duration-200 cursor-pointer keep-dark"
+        <div
+          className="fixed inset-0 z-[100] flex cursor-pointer flex-col bg-overlay px-4 pt-[10vh] backdrop-blur-md animate-in fade-in duration-200"
           onClick={() => setIsSearchOpen(false)}
         >
-          <div 
-            className="w-full max-w-2xl mx-auto flex flex-col max-h-[75vh] cursor-default"
+          <div
+            className="mx-auto flex max-h-[80vh] w-full max-w-3xl cursor-default flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Centered Large Input conforming to mockup */}
-            <div className="relative mb-6 shadow-2xl">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+            <div className="relative border border-line-strong bg-surface shadow-lg">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" aria-hidden="true" />
               <input
                 ref={overlayInputRef}
                 type="text"
-                placeholder="Search battle rap verses..."
+                aria-label="Search the archive"
+                placeholder="Search battles, emcees, events, verses…"
                 value={searchQuery}
                 onChange={handleSearchChange}
-                className="w-full bg-[#121214] border border-white/10 rounded-lg pl-12 pr-12 py-4 text-sm sm:text-base text-white placeholder-gray-500 focus:outline-none focus:border-accent/40 focus:ring-1 focus:ring-accent/40 transition-all font-sans"
+                className="w-full bg-transparent py-4 pl-11 pr-24 font-sans text-base text-fg outline-none"
               />
-              {searchQuery ? (
+              <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
+                {searchQuery ? (
+                  <button
+                    onClick={clearSearch}
+                    className="label text-fg-muted transition-colors hover:text-fg"
+                  >
+                    Clear
+                  </button>
+                ) : null}
                 <button
-                  onClick={clearSearch}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-mono text-gray-400 hover:text-white uppercase tracking-wider font-bold cursor-pointer"
+                  onClick={closeSearch}
+                  aria-label="Close search"
+                  className="flex h-7 w-7 items-center justify-center border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                 >
-                  Clear
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
-              ) : (
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                  <span className="text-[9px] font-mono text-gray-500 uppercase tracking-widest hidden sm:block">
-                    ESC to close
-                  </span>
-                </div>
-              )}
+              </div>
             </div>
 
-            {/* Dynamic Results inside Overlay - only displays if searchQuery is present */}
-            {trimmedQuery && (
-              <div className="flex-1 overflow-y-auto pr-2 divide-y divide-white/10 bg-[#0E0E11]/95 border border-white/10 p-4 sm:p-6 rounded-lg shadow-2xl animate-in slide-in-from-top-4 duration-200">
+            {trimmedQuery ? (
+              <div className="mt-3 flex-1 overflow-y-auto border border-line bg-surface shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
                 <OmnisearchResultsPanel
                   query={trimmedQuery}
                   results={searchResults}
@@ -160,37 +216,37 @@ export default function Navigation({
                   onClose={closeSearch}
                 />
               </div>
+            ) : (
+              <p className="label mt-3 text-fg-subtle">
+                Press Esc to close
+              </p>
             )}
           </div>
         </div>,
         document.body
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
-          
-          {/* Logo / Title Area */}
+      <div className="shell">
+        <div className="flex h-16 items-center gap-4">
+
+          {/* Wordmark */}
           <Link
             id="nav-logo-btn"
             to="/"
             onClick={closeSearch}
-            className="flex items-center gap-2 cursor-pointer focus:outline-none group text-left"
+            className="group shrink-0 text-left"
           >
-            <div className="p-2 bg-accent/5 rounded-none border border-accent/20 group-hover:bg-accent/20 transition-all">
-              <Swords className="w-5 h-5 text-accent" />
-            </div>
-            <div>
-              <span className="font-serif italic font-bold text-2xl tracking-tighter text-white block">
-                Battle Rap <span className="text-accent italic font-bold">PH</span>
-              </span>
-              <span className="font-mono text-[8px] tracking-widest text-[#888888] uppercase block leading-none">
-                Premium Transcripts & Analytics
-              </span>
-            </div>
+            {/* No fill, no box — one weight of type over a signal rule. */}
+            <span className="block border-b-2 border-accent pb-1 font-display text-xl leading-none text-fg sm:text-2xl">
+              Battle Rap PH
+            </span>
+            <span className="label mt-1.5 hidden leading-none text-fg-subtle sm:block">
+              Battle Archive &amp; Lyric Database
+            </span>
           </Link>
 
-          {/* Navigation Items */}
-          <nav className="hidden md:flex items-center gap-6">
+          {/* Primary nav */}
+          <nav aria-label="Primary" className="ml-auto hidden items-center gap-6 lg:flex">
             {navItems.map(({ id, to, label }) => (
               <Link
                 key={id}
@@ -204,72 +260,149 @@ export default function Navigation({
             ))}
           </nav>
 
-          {/* Omni Search & Action Controls Section */}
-          <div className="flex items-center gap-3">
-            {/* Search Icon Trigger for Fullscreen Blur Overlay */}
+          {/* Search trigger + controls */}
+          <div className="ml-auto flex items-center gap-2 lg:ml-0">
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="p-1.5 hover:bg-white/5 border border-transparent hover:border-white/10 rounded-none text-gray-400 hover:text-accent transition-all cursor-pointer"
-              title="Search Archives (Press Enter / Search)"
+              aria-label="Search the archive"
+              className="hidden items-center gap-2 border border-line bg-surface py-1.5 pl-3 pr-2 text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-line-strong hover:text-fg md:flex"
             >
-              <Search className="w-4 h-4 text-gray-400" />
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="text-xs">Search archive</span>
+              <kbd className="tnum ml-2 border border-line px-1.5 py-0.5 text-2xs text-fg-subtle">
+                ⌘K
+              </kbd>
             </button>
 
-            {/* User Session Buttons */}
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Search the archive"
+              className="flex h-8 w-8 items-center justify-center border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg md:hidden"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <ThemeToggle />
+
+            {/* Auth is desktop-only in the bar; on mobile it lives in the sheet
+                so four controls plus the wordmark cannot overflow at 360px. */}
             {user ? (
-              <div className="flex items-center gap-2">
-                <div className="hidden lg:flex flex-col items-end leading-none">
-                  <Link
-                    to="/account/settings"
-                    onClick={closeSearch}
-                    className="text-[9px] font-mono tracking-wider font-extrabold text-accent uppercase hover:underline cursor-pointer"
-                  >
-                    {user.name}
-                  </Link>
-                  <span className="text-[7px] font-sans text-gray-500 uppercase">Archive Judge</span>
-                </div>
+              <div className="hidden items-center gap-2 lg:flex">
                 <Link
                   to="/account/settings"
                   onClick={closeSearch}
-                  className="hidden sm:block px-2.5 py-1.5 bg-white/5 border border-white/10 hover:bg-white/10 hover:text-accent text-[9px] font-mono font-bold uppercase tracking-widest transition-colors cursor-pointer"
+                  className="max-w-[10rem] truncate border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                 >
-                  Settings
+                  {user.name}
                 </Link>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="px-2.5 py-1.5 bg-white/5 border border-white/10 hover:bg-white/10 hover:text-accent text-[9px] font-mono font-bold uppercase tracking-widest transition-colors cursor-pointer"
+                  className="whitespace-nowrap border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                 >
-                  Sign Out
+                  Sign out
                 </button>
               </div>
             ) : (
               <button
                 onClick={onLoginClick}
-                className="px-3 py-1.5 bg-accent text-black hover:bg-accent/90 text-[9px] font-sans font-black uppercase tracking-wider leading-none transition-all cursor-pointer shrink-0"
+                className="hidden whitespace-nowrap bg-accent px-3 py-1.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover lg:block"
               >
-                Log In
+                Log in
               </button>
             )}
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
+              className="flex h-8 w-8 items-center justify-center border border-line text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-line-strong hover:text-fg lg:hidden"
+            >
+              {isMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
-          
         </div>
       </div>
 
-      {/* Mobile nav indicator bar */}
-      <div className="flex md:hidden bg-[#0A0A0A] border-t border-white/10 divide-x divide-white/10">
-        {navItems.map(({ mobId, to, label }) => (
-          <Link
-            key={mobId}
-            id={mobId}
-            to={to}
-            onClick={closeSearch}
-            className={mobileNavClass(to)}
+      {/* Mobile / tablet sheet. Drops from under the bar; the scrim covers the
+          rest of the viewport so a tap anywhere outside dismisses it. */}
+      {isMenuOpen ? (
+        <>
+          <div
+            className="fixed inset-x-0 bottom-0 top-16 z-40 bg-overlay backdrop-blur-sm lg:hidden"
+            onClick={closeMenu}
+            aria-hidden="true"
+          />
+
+          <div
+            id="mobile-menu"
+            ref={menuPanelRef}
+            className="relative z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line-strong bg-bg lg:hidden"
           >
-            {label}
-          </Link>
-        ))}
-      </div>
+            <nav aria-label="Primary" className="shell flex flex-col py-2">
+              {navItems.map(({ mobId, to, label }) => (
+                <Link
+                  key={mobId}
+                  id={mobId}
+                  to={to}
+                  onClick={() => {
+                    closeSearch();
+                    setIsMenuOpen(false);
+                  }}
+                  className={mobileNavClass(to)}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+
+            <div className="shell flex flex-col gap-2 border-t border-line py-4">
+              {user ? (
+                <>
+                  <Link
+                    to="/account/settings"
+                    onClick={() => {
+                      closeSearch();
+                      setIsMenuOpen(false);
+                    }}
+                    className="truncate border border-line px-4 py-3 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                  >
+                    {user.name}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onLogout();
+                    }}
+                    className="border border-line px-4 py-3 text-left text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onLoginClick();
+                  }}
+                  className="bg-accent px-4 py-3 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
+                >
+                  Log in
+                </button>
+              )}
+            </div>
+          </div>
+        </>
+      ) : null}
     </header>
   );
 }

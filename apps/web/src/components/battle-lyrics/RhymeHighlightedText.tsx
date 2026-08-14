@@ -38,7 +38,7 @@ export function RhymeHighlightedText({
             className="mx-px inline-block rounded-none px-0.5 font-semibold"
             style={{
               color: hex,
-              backgroundColor: `${hex}33`,
+              backgroundColor: `color-mix(in oklab, ${hex} 20%, transparent)`,
               border: `1px solid ${hex}`,
             }}
           >
