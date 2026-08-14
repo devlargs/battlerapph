@@ -336,13 +336,7 @@ function BattleDetailContent({
               <BattleYoutubePlayer
                 player={{
                   containerId: youtubePlayer.containerId,
-                  currentTime: youtubePlayer.currentTime,
-                  duration: youtubePlayer.duration,
-                  isPlaying: youtubePlayer.isPlaying,
                   isReady: youtubePlayer.isReady,
-                  seekTo: youtubePlayer.seekTo,
-                  togglePlay: youtubePlayer.togglePlay,
-                  pause: youtubePlayer.pause,
                 }}
               />
             ) : (

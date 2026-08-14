@@ -12,10 +12,9 @@ import {
   ImageIcon,
   MapPin,
   Play,
-  Quote,
+  // Quote,         — section 7 (commented out below)
   Search,
   // ShieldCheck,   — section 10 (commented out below)
-  User,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -28,7 +27,8 @@ import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
 import { useLocations } from '#/hooks/use-locations';
-import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
+// section 7 (commented out below)
+// import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
 import CountUp from '#/components/ui/CountUp';
 import Waveform from '#/components/ui/Waveform';
@@ -66,9 +66,20 @@ const BATTLES_SEARCH = {
 } as const;
 
 const EMCEES_SEARCH = { q: '', page: 1, sort: 'alias_asc' } as const;
+
+/** Roster wall: how many tiles to show, and how deep to fish for them.
+ *  ~40% of emcees have a photo, so 60 reliably yields well over 16. */
+const ROSTER_SHOWN = 16;
+const ROSTER_POOL = 60;
 const EVENTS_SEARCH = { q: '', page: 1, sort: 'date_desc', league: '' } as const;
 
-/** Section wrapper — one rhythm for every band on the page. */
+/**
+ * Section wrapper — one rhythm for every band on the page.
+ *
+ * Note the absence of `first:pt-0`. The first band sits directly beneath the
+ * full-bleed stat band and its border, so it needs the same top rhythm as the
+ * rest; zeroing it there was what made that heading collide with the rule.
+ */
 function Band({
   title,
   kicker,
@@ -81,7 +92,7 @@ function Band({
   children: ReactNode;
 }) {
   return (
-    <section className="reveal pt-14 first:pt-0">
+    <section className="reveal pt-14">
       <div className="section-head">
         <h2>{title}</h2>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -124,10 +135,17 @@ export default function Home({ onNavigate }: HomeProps) {
     sortBy: 'highest_viewed',
     page: 1,
   });
+  /* The roster wall is a showcase, not a directory — a tile with no photo is
+     just a grey placeholder and there are a lot of them (only ~176 of 440
+     emcees carry an image). `imageSource` isn't filterable in Meilisearch, so
+     the filter has to happen client-side, which means pulling a pool large
+     enough that ROSTER_SHOWN survives it. The /emcees page is unaffected: a
+     directory must still list everyone. */
   const { data: roster } = useEmceesSearch({
     query: '',
     sortBy: 'alias_asc',
     page: 1,
+    limit: ROSTER_POOL,
   });
 
   /* The ticker rotates: a random page of the roster, shuffled, per reload — so
@@ -157,7 +175,8 @@ export default function Home({ onNavigate }: HomeProps) {
     page: 1,
   });
   const { data: venues } = useLocations();
-  const { data: leaderboards } = useReferenceLeaderboards(8);
+  // section 7 (commented out below)
+  // const { data: leaderboards } = useReferenceLeaderboards(8);
   const { data: blogPosts = [] } = useBlogPosts({ perPage: 3 });
 
   const featuredBattle = featured?.battle;
@@ -174,7 +193,13 @@ export default function Home({ onNavigate }: HomeProps) {
         ? homeBattlesError.message
         : 'Unable to load battles';
 
-  const rosterHits = roster?.hits ?? [];
+  const rosterHits = useMemo(
+    () =>
+      (roster?.hits ?? [])
+        .filter((emcee) => emcee.imageSource?.trim())
+        .slice(0, ROSTER_SHOWN),
+    [roster],
+  );
 
   /* Shuffled once per data change, not per render — otherwise the names would
      reorder on every unrelated state update while you are looking at them. */
@@ -182,7 +207,8 @@ export default function Home({ onNavigate }: HomeProps) {
     const names = (tickerRoster?.hits ?? []).map((e) => e.alias).filter(Boolean);
     return isMounted ? shuffle(names) : names;
   }, [tickerRoster, isMounted]);
-  const referencedEmcees = leaderboards?.referencedEmcees?.slice(0, 6) ?? [];
+  // section 7 (commented out below)
+  // const referencedEmcees = leaderboards?.referencedEmcees?.slice(0, 6) ?? [];
   const venueList = venues?.locations ?? [];
 
   return (
@@ -517,25 +543,27 @@ export default function Home({ onNavigate }: HomeProps) {
         {rosterHits.length > 0 ? (
           <Band
             title="The roster"
-            kicker={`${(stats?.emcees ?? rosterHits.length).toLocaleString()} emcees on file`}
+            /* Only the real archive total, never the tile count — rosterHits is
+               capped at ROSTER_SHOWN and would read as "16 emcees on file". */
+            kicker={
+              stats?.emcees
+                ? `${stats.emcees.toLocaleString()} emcees on file`
+                : undefined
+            }
             action={<BandLink to="/emcees">All emcees</BandLink>}
           >
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
-              {rosterHits.slice(0, 16).map((emcee) => (
+              {/* Already filtered to emcees with artwork, so there is no
+                  placeholder branch here by design. */}
+              {rosterHits.map((emcee) => (
                 <li key={emcee._id} className="tile reveal-up">
                   <div className="tile-art scrim aspect-[3/4]">
-                    {emcee.imageSource ? (
-                      <img
-                        src={emcee.imageSource}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <span className="flex h-full w-full items-center justify-center">
-                        <User className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
-                      </span>
-                    )}
+                    <img
+                      src={emcee.imageSource as string}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
                     <h3 className="on-art absolute inset-x-0 bottom-0 z-[2] p-2 font-display text-sm text-fg sm:text-base">
                       <Link
                         to={emceePath(emcee)}
@@ -551,7 +579,12 @@ export default function Home({ onNavigate }: HomeProps) {
           </Band>
         ) : null}
 
-        {/* ═══ 7 · MOST REFERENCED ════════════════════════════════════════ */}
+        {/* ═══ 7 · MOST REFERENCED ════════════════════════════════════════
+            Hidden for now. Unlike section 10 this one runs on REAL data
+            (referenceLeaderboards). To restore: un-comment this block, the
+            `Quote` import, the useReferenceLeaderboards import, and the two
+            `leaderboards` / `referencedEmcees` lines — all marked "section 7".
+
         {referencedEmcees.length > 0 ? (
           <Band
             title="Most referenced"
@@ -596,6 +629,7 @@ export default function Home({ onNavigate }: HomeProps) {
             </ol>
           </Band>
         ) : null}
+        */}
 
         {/* ═══ 8 · LATEST EVENTS ══════════════════════════════════════════ */}
         <Band
