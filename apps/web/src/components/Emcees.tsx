@@ -5,13 +5,13 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { ChevronRight, Instagram, Search, Twitter, User, Youtube } from 'lucide-react'
+import { Instagram, Search, Twitter, User, Youtube } from 'lucide-react'
 import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees'
 import { MeilisearchError } from '#/services/meilisearch/client'
 import { emceeDisplayName, emceePath } from '#/services/meilisearch/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
-import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 import type { EmceesSortOption } from '#/services/meilisearch/emcees'
 
 const emceesRoute = getRouteApi('/_app/emcees/')
@@ -74,10 +74,10 @@ export default function Emcees() {
 
   return (
     <div className="shell py-8">
-      <header className="border-b border-line-strong pb-6">
-        <p className="label text-fg-subtle">Directory</p>
-        <h1 className="mt-2 font-display text-display-s text-fg">Emcees</h1>
-        <p className="mt-3 max-w-measure text-sm leading-normal text-fg-muted">
+      <header className="border-b-2 border-fg pb-6">
+        <p className="label text-accent">Directory</p>
+        <h1 className="mt-3 font-display text-display-s text-fg">Emcees</h1>
+        <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
           Every emcee in the archive. Open a profile for their battles,
           transcripts, and rhyme breakdowns.
         </p>
@@ -130,7 +130,7 @@ export default function Emcees() {
         {isError ? (
           <ErrorState title="Could not load emcees" message={errorMessage} />
         ) : isLoading && !data ? (
-          <LoadingRows rows={10} height="h-16" />
+          <LoadingGrid items={12} />
         ) : emcees.length === 0 ? (
           <EmptyState
             title={q ? `No emcees match “${q}”` : 'No emcees yet'}
@@ -153,8 +153,10 @@ export default function Emcees() {
           />
         ) : (
           <>
+            {/* Portrait wall. Tighter tracks than the battle grid — emcee cards
+                carry one name, so they can sit four and five across. */}
             <ul
-              className={`rows border-y border-line transition-opacity duration-[--dur-fast] ${
+              className={`grid grid-cols-2 gap-3 transition-opacity duration-[--dur-fast] sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5 ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
@@ -167,58 +169,57 @@ export default function Emcees() {
                 ].filter((entry) => !!entry.href?.trim())
 
                 return (
-                  <li key={emcee._id} className="relative">
-                    <Link
-                      to={emceePath(emcee)}
-                      className="group flex items-center gap-3 py-3 transition-colors duration-[--dur-fast] ease-out hover:bg-surface sm:gap-4"
-                    >
-                      <div className="h-12 w-12 shrink-0 overflow-hidden bg-bg-inset sm:h-14 sm:w-14">
-                        {emcee.imageSource ? (
-                          <img
-                            src={emcee.imageSource}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-full w-full items-center justify-center">
-                            <User className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
-                          </span>
-                        )}
-                      </div>
+                  <li key={emcee._id} className="tile">
+                    <div className="tile-art scrim aspect-[3/4]">
+                      {emcee.imageSource ? (
+                        <img
+                          src={emcee.imageSource}
+                          alt=""
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center">
+                          <User className="h-8 w-8 text-fg-subtle" aria-hidden="true" />
+                        </span>
+                      )}
 
-                      <div className="min-w-0 flex-1">
-                        <h2 className="truncate font-display text-lg text-fg transition-colors group-hover:text-accent sm:text-xl">
+                      {/* Name sits on the scrim, poster-style */}
+                      <h2 className="absolute inset-x-0 bottom-0 z-[2] p-3 font-display text-lg text-fg sm:text-xl">
+                        <Link
+                          to={emceePath(emcee)}
+                          className="after:absolute after:inset-0 after:content-['']"
+                        >
                           <Highlight text={emceeDisplayName(emcee)} query={q} />
-                        </h2>
+                        </Link>
+                      </h2>
+                    </div>
+
+                    {emcee.shortDescription || socialEntries.length > 0 ? (
+                      <div className="flex flex-1 flex-col gap-3 p-3">
                         {emcee.shortDescription ? (
-                          <p className="mt-0.5 line-clamp-1 text-xs leading-normal text-fg-muted">
+                          <p className="line-clamp-2 text-xs leading-normal text-fg-muted">
                             <Highlight text={emcee.shortDescription} query={q} />
                           </p>
                         ) : null}
-                      </div>
 
-                      <ChevronRight
-                        className="h-4 w-4 shrink-0 text-fg-subtle transition-colors group-hover:text-accent"
-                        aria-hidden="true"
-                      />
-                    </Link>
-
-                    {socialEntries.length > 0 ? (
-                      <div className="pointer-events-none absolute inset-y-0 right-10 hidden items-center gap-1.5 sm:flex">
-                        {socialEntries.map(({ key, href, Icon, title }) => (
-                          <a
-                            key={key}
-                            href={href!}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title={title}
-                            aria-label={`${emceeDisplayName(emcee)} on ${title}`}
-                            className="pointer-events-auto flex h-7 w-7 items-center justify-center border border-line text-fg-subtle transition-colors hover:border-accent-line hover:text-accent"
-                          >
-                            <Icon className="h-3 w-3" aria-hidden="true" />
-                          </a>
-                        ))}
+                        {socialEntries.length > 0 ? (
+                          <div className="relative z-10 mt-auto flex items-center gap-1.5">
+                            {socialEntries.map(({ key, href, Icon, title }) => (
+                              <a
+                                key={key}
+                                href={href!}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={title}
+                                aria-label={`${emceeDisplayName(emcee)} on ${title}`}
+                                className="flex h-7 w-7 items-center justify-center border border-line text-fg-subtle transition-colors hover:border-accent-line hover:text-accent"
+                              >
+                                <Icon className="h-3 w-3" aria-hidden="true" />
+                              </a>
+                            ))}
+                          </div>
+                        ) : null}
                       </div>
                     ) : null}
                   </li>

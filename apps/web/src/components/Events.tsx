@@ -16,7 +16,7 @@ import { formatEventDate, type EventsSortOption } from '#/services/meilisearch/e
 import { eventPath } from '#/services/meilisearch/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
-import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 
 const eventsRoute = getRouteApi('/_app/events/')
 
@@ -83,10 +83,10 @@ function EventsList() {
 
   return (
     <div className="shell py-8">
-      <header className="border-b border-line-strong pb-6">
-        <p className="label text-fg-subtle">Directory</p>
-        <h1 className="mt-2 font-display text-display-s text-fg">Events</h1>
-        <p className="mt-3 max-w-measure text-sm leading-normal text-fg-muted">
+      <header className="border-b-2 border-fg pb-6">
+        <p className="label text-accent">Directory</p>
+        <h1 className="mt-3 font-display text-display-s text-fg">Events</h1>
+        <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
           Battle nights and tournament brackets across every league in the
           archive.
         </p>
@@ -166,7 +166,7 @@ function EventsList() {
         {isError ? (
           <ErrorState title="Could not load events" message={errorMessage} />
         ) : isLoading && !data ? (
-          <LoadingRows rows={10} height="h-16" />
+          <LoadingGrid items={9} />
         ) : events.length === 0 ? (
           <EmptyState
             title={q ? `No events match “${q}”` : 'No events found'}
@@ -193,49 +193,50 @@ function EventsList() {
         ) : (
           <>
             <ul
-              className={`rows border-y border-line transition-opacity duration-[--dur-fast] ${
+              className={`grid grid-cols-1 gap-4 transition-opacity duration-[--dur-fast] sm:grid-cols-2 xl:grid-cols-3 ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
               {events.map((event) => (
-                <li key={event._id}>
-                  <Link
-                    to={eventPath(event)}
-                    className="group flex items-center gap-3 py-3 transition-colors duration-[--dur-fast] ease-out hover:bg-surface sm:gap-4"
-                  >
-                    <div className="h-14 w-20 shrink-0 overflow-hidden bg-bg-inset sm:h-16 sm:w-24">
-                      {event.imageSource ? (
-                        <img
-                          src={event.imageSource}
-                          alt=""
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center">
-                          <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
-                        </span>
-                      )}
-                    </div>
+                <li key={event._id} className="tile">
+                  <div className="tile-art aspect-[16/9]">
+                    {event.imageSource ? (
+                      <img
+                        src={event.imageSource}
+                        alt=""
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center">
+                        <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
+                      </span>
+                    )}
 
-                    <div className="min-w-0 flex-1">
-                      {event.leagueName ? (
-                        <span className="label block truncate text-accent">
-                          {event.leagueName}
-                        </span>
-                      ) : null}
-                      <h2 className="mt-1 truncate font-display text-lg text-fg transition-colors group-hover:text-accent sm:text-xl">
+                    {event.leagueName ? (
+                      <span className="tag absolute left-0 top-0 z-[2] bg-accent-2 text-accent-2-fg">
+                        {event.leagueName}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-4">
+                    <h2 className="font-display text-xl text-fg sm:text-2xl">
+                      <Link
+                        to={eventPath(event)}
+                        className="after:absolute after:inset-0 after:content-['']"
+                      >
                         <Highlight text={event.name} query={q} />
-                      </h2>
-                    </div>
+                      </Link>
+                    </h2>
 
                     {event.date ? (
-                      <span className="tnum hidden shrink-0 items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle sm:flex">
+                      <span className="tnum mt-auto flex items-center gap-1.5 border-t border-line pt-3 text-2xs uppercase tracking-label text-fg-subtle">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                         {formatEventDate(event.date)}
                       </span>
                     ) : null}
-                  </Link>
+                  </div>
                 </li>
               ))}
             </ul>

@@ -203,3 +203,90 @@ Files prefixed with `demo` can be safely deleted. They are there to provide a st
 You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
 
 For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+
+---
+
+# Design system
+
+The entire visual layer resolves to one file: **`src/styles/tokens.css`**. Nothing
+else in the codebase should carry a raw colour value.
+
+## Swapping the palette
+
+Open `src/styles/tokens.css`. It has two colour blocks — one for dark, one for
+light — plus theme-independent blocks for type, spacing, radius and motion.
+
+To reskin the site, edit the semantic tokens in **both** colour blocks:
+
+| Token | What it paints |
+| --- | --- |
+| `--bg` · `--bg-inset` | Page ground, and recessed wells (video letterbox, code) |
+| `--surface` · `--surface-2` · `--surface-3` | Panels, hover, pressed/selected |
+| `--fg` · `--fg-muted` · `--fg-subtle` | Primary / secondary / tertiary text |
+| `--line` · `--line-strong` | Hairline rules, and emphasis rules + input borders |
+| `--accent` + `-hover` `-fg` `-soft` `-line` | The primary signal colour (orange) |
+| `--accent-2` + `-fg` `-soft` `-line` | The counter colour (cyan) — format chips, the "vs", live counts. Never body text |
+| `--scrim` · `--scrim-flat` | Gradient laid over artwork so display type stays legible |
+| `--hatch` · `--mesh` · `--grain-opacity` | The three surface textures |
+| `--elev-hot` | Tile hover: accent hairline + drop shadow |
+| `--destructive` · `--success` · `--warn` (+ `-soft`) | Status |
+| `--mark-bg` · `--mark-fg` · `--mark-line` | Search-term highlighting |
+| `--focus` | Keyboard focus ring |
+| `--mc-1` · `--mc-2` · `--mc-3` | Per-emcee identity colours |
+| `--rhyme-*` | The seven rhyme-scheme highlight hues |
+
+Colours are OKLCH — the first number is lightness, so `oklch(69% 0.2 45)` →
+`oklch(69% 0.2 210)` swings the accent from orange to blue at identical
+lightness, and contrast is preserved.
+
+**Two rules when changing an accent.** Keep it ≥ 4.5:1 against `--bg` in each
+block (the light block needs a *darker* accent than the dark block — compare
+`--accent-2` at 80% lightness in dark vs 44% in light), and set `--accent-fg` /
+`--accent-2-fg` to whichever of near-black / near-white reads on top of it.
+
+Type (`--face-*`, `--size-*`), spacing (`--space-*`, 4pt), radius (`--r-*`) and
+motion (`--dur-*`, `--curve-*`) live further down the same file. `--size-2xs`
+(11px) is the floor — nothing smaller should ship.
+
+`src/styles.css` maps every raw token onto a Tailwind utility in one
+`@theme inline` block, so `bg-surface`, `text-fg-muted`, `border-line`,
+`text-accent` etc. all follow the active theme with no rebuild.
+
+## Theming
+
+The active theme is `data-theme="dark" | "light"` on `<html>`.
+
+- `src/hooks/use-theme.ts` owns the preference (`system` | `light` | `dark`),
+  persisted to `localStorage` under `STORAGE.theme`. `system` follows
+  `prefers-color-scheme` and falls back to **dark**.
+- `src/components/ThemeToggle.tsx` is the control in the nav; the account
+  settings page has the explicit three-way picker.
+- `routes/__root.tsx` inlines a small bootstrap script in `<head>` that stamps
+  `data-theme` before first paint, so there is no flash of the wrong theme.
+
+Two escape hatches force a token set onto a subtree regardless of the document
+theme: `.keep-dark` (always-dark surfaces like the video player) and
+`.brp-theme-dark` / `.brp-theme-light` (the watch sidebar, which keeps its own
+independent light/dark toggle).
+
+## Conventions
+
+- Anton (`font-display`) is **reserved** for names, matchups and page titles.
+  Section headings are Inter 800 at small sizes — use the `.section-head` class.
+- `.label` is the single uppercase micro-type style. `.tnum` gives tabular
+  figures for any stat, count or duration.
+- `.shell` is the page gutter; `.rows` gives a hairline-separated list.
+- **`.tile` is the card primitive** used by every browse grid (Battles, Emcees,
+  Events, Locations, and the homepage bands). Structure is
+  `li.tile > div.tile-art > img` + a body `div`; make the whole card one hit
+  target by putting `after:absolute after:inset-0` on the `Link` inside the
+  heading. Anything else that must stay clickable inside the tile needs
+  `relative z-10`. `.tile-art` sets its own aspect ratio per grid — 16/9 for
+  video, 3/4 for portraits, 16/10 for venues. Add `.scrim` to `.tile-art` when
+  type sits on top of the image.
+- `.tag` is the corner chip on artwork; `.stat-figure` is the oversized display
+  numeral in the homepage stat band.
+- `.grain`, `.mesh` and `.hatch` are the surface textures. They render as
+  pointer-events-none overlays, so they never intercept a click — but `.grain`
+  and `.mesh` create a stacking context, so content inside needs `relative z-[1]`.
+- Radius is near-zero by design.

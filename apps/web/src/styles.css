@@ -67,6 +67,10 @@
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
   --color-accent-line: var(--accent-line);
+  --color-accent-2: var(--accent-2);
+  --color-accent-2-fg: var(--accent-2-fg);
+  --color-accent-2-soft: var(--accent-2-soft);
+  --color-accent-2-line: var(--accent-2-line);
   --color-destructive: var(--destructive);
   --color-destructive-fg: var(--destructive-fg);
   --color-destructive-soft: var(--destructive-soft);
@@ -114,6 +118,7 @@
   --shadow-md: var(--elev-md);
   --shadow-lg: var(--elev-lg);
   --shadow-poster: var(--elev-poster);
+  --shadow-hot: var(--elev-hot);
 
   /* Motion */
   --ease-out: var(--curve-out);
@@ -250,26 +255,49 @@ body {
   color: var(--fg-muted);
 }
 
-/* Section head: rule + Inter 800. Anton is reserved for names, never heads. */
+/* Section head: accent tick + rule + Inter 900 caps. Anton stays reserved for
+   names, never heads. Collapses to one column below 640px (gate 52). */
 .section-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-sm);
+  gap: var(--space-xs) var(--space-sm);
   flex-wrap: wrap;
-  padding-bottom: var(--space-xs);
-  border-bottom: var(--rule) solid var(--line-strong);
-  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: 2px solid var(--fg);
+  margin-bottom: var(--space-lg);
 }
 
 .section-head h2,
 .section-head h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
   font-family: var(--face-body);
-  font-weight: 800;
-  font-size: var(--size-lg);
+  font-weight: 900;
+  font-size: var(--size-xl);
+  text-transform: uppercase;
   letter-spacing: var(--track-tight);
   color: var(--fg);
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.section-head h2::before,
+.section-head h3::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--accent);
+}
+
+@media (max-width: 639px) {
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 /* Tabular figures for every stat, count and duration. */
@@ -282,6 +310,211 @@ body {
 /* Hairline data rows — the density primitive. */
 .rows > * + * {
   border-top: var(--rule) solid var(--line);
+}
+
+/* ==========================================================================
+   Surface treatments
+   Flat colour is what makes a dark UI read as unfinished. These three give
+   every large band something to catch the light on. All are ::after/::before
+   overlays with pointer-events off, so they never intercept a click.
+   ========================================================================== */
+
+/* Photographic grain. One inline SVG turbulence, no network request. */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Fine engineering grid, faded out at the edges so it never boxes the band. */
+.mesh {
+  position: relative;
+  isolation: isolate;
+}
+
+.mesh::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--mesh);
+  background-size: var(--mesh-size);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 78%);
+}
+
+/* Diagonal hazard hatch — section caps, empty wells, poster margins. */
+.hatch {
+  background-image: var(--hatch);
+}
+
+/* Scrim for display type sitting on artwork. */
+.scrim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--scrim);
+}
+
+/* ==========================================================================
+   Tile — the poster card primitive
+   Used by Battles, Events, Emcees, Locations and the homepage grids. The
+   whole tile is one hit target via the stretched link; artwork pushes in on
+   hover, and an accent rule wipes across the top edge.
+   ========================================================================== */
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: var(--rule) solid var(--line);
+  transition:
+    border-color var(--dur) var(--curve-out),
+    box-shadow var(--dur) var(--curve-out),
+    transform var(--dur) var(--curve-out);
+}
+
+.tile::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 2px;
+  z-index: 2;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur) var(--curve-out);
+}
+
+.tile:hover,
+.tile:focus-within {
+  border-color: var(--line-strong);
+  box-shadow: var(--elev-hot);
+  transform: translateY(-2px);
+}
+
+.tile:hover::before,
+.tile:focus-within::before {
+  transform: scaleX(1);
+}
+
+/* Artwork well. Always 16:9 for video, overridden per-grid where needed. */
+.tile-art {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-inset);
+  background-image: var(--hatch);
+}
+
+.tile-art img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition:
+    transform var(--dur-slow) var(--curve-out),
+    filter var(--dur-slow) var(--curve-out);
+}
+
+.tile:hover .tile-art img,
+.tile:focus-within .tile-art img {
+  transform: scale(1.045);
+  filter: saturate(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:hover,
+  .tile:focus-within {
+    transform: none;
+  }
+  .tile:hover .tile-art img,
+  .tile:focus-within .tile-art img {
+    transform: none;
+  }
+}
+
+/* Corner tag on artwork — "1V1 MATCH", league, date. */
+.tag {
+  font-family: var(--face-data);
+  font-size: var(--size-2xs);
+  line-height: 1;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+  padding: 0.375rem 0.5rem;
+}
+
+/* ==========================================================================
+   Stat band
+   ========================================================================== */
+
+.stat-figure {
+  font-family: var(--face-display);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 0.85;
+  letter-spacing: var(--track-poster);
+  font-size: clamp(2rem, 6vw, 3.75rem);
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Ticker — the scrolling alias strip under the hero.
+   Two identical tracks so the loop is seamless; halts for reduced motion.
+   ========================================================================== */
+
+.ticker {
+  display: flex;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.ticker-track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-lg);
+  padding-inline: var(--space-md);
+  min-width: 100%;
+  animation: ticker-scroll 42s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+  .ticker {
+    overflow-x: auto;
+  }
 }
 
 /* Search overlay backdrop treatment */

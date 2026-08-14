@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Outlet, useRouterState } from '@tanstack/react-router'
+import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { Coffee, X } from 'lucide-react'
 import AuthOverlay from '#/components/auth/AuthOverlay'
 import Navigation from '#/components/Navigation'
@@ -7,6 +7,15 @@ import { useAppAuth } from '#/hooks/useAppAuth'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
 
 type ModalId = 'about' | 'contact' | 'terms' | 'privacy' | null
+
+const FOOTER_BROWSE = [
+  { to: '/emcees', label: 'Emcees' },
+  { to: '/battles', label: 'Battles' },
+  { to: '/events', label: 'Events' },
+  { to: '/locations', label: 'Venues' },
+  { to: '/stats', label: 'Stats' },
+  { to: '/blog', label: 'Blog' },
+] as const
 
 const MODAL_COPY: Record<
   Exclude<ModalId, null>,
@@ -134,6 +143,23 @@ export default function AppShell() {
             </div>
 
             <div className="flex flex-col items-start gap-6 lg:items-end">
+              {/* Stats and Blog live here now that they are off the primary
+                  nav — the routes are unchanged, just less prominent. */}
+              <nav
+                aria-label="Browse"
+                className="flex flex-wrap gap-x-5 gap-y-2 lg:justify-end"
+              >
+                {FOOTER_BROWSE.map(({ to, label }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className="whitespace-nowrap text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-accent"
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+
               <a
                 href="https://ko-fi.com"
                 target="_blank"

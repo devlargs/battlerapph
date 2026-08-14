@@ -5,7 +5,7 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Calendar, Eye, ImageIcon, Search } from 'lucide-react'
+import { Calendar, Eye, ImageIcon, Search, User } from 'lucide-react'
 import { BATTLES_PAGE_SIZE, useBattlesSearch } from '#/hooks/use-battles'
 import {
   battleFormatLabel,
@@ -17,9 +17,41 @@ import { MeilisearchError } from '#/services/meilisearch/client'
 import { battlePath } from '#/services/meilisearch/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
-import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 
 const battlesRoute = getRouteApi('/_app/battles/')
+
+/** Overlapping avatar pair, as on the card face. Falls back to a glyph. */
+function EmceeFaces({ images, names }: { images: (string | null)[]; names: string[] }) {
+  const slots = names.slice(0, 2)
+  if (slots.length === 0) return null
+
+  return (
+    <span className="flex shrink-0 -space-x-2">
+      {slots.map((name, i) => {
+        const src = images[i]
+        return (
+          <span
+            key={`${name}-${i}`}
+            className="flex h-7 w-7 items-center justify-center overflow-hidden border border-line-strong bg-surface-2 ring-2 ring-surface"
+          >
+            {src ? (
+              <img
+                src={src}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <User className="h-3.5 w-3.5 text-fg-subtle" aria-hidden="true" />
+            )}
+          </span>
+        )
+      })}
+    </span>
+  )
+}
 
 export default function Battles() {
   const { q, page, sort: sortBy } = battlesRoute.useSearch()
@@ -77,10 +109,10 @@ export default function Battles() {
 
   return (
     <div className="shell py-8">
-      <header className="border-b border-line-strong pb-6">
-        <p className="label text-fg-subtle">Directory</p>
-        <h1 className="mt-2 font-display text-display-s text-fg">Battles</h1>
-        <p className="mt-3 max-w-measure text-sm leading-normal text-fg-muted">
+      <header className="border-b-2 border-fg pb-6">
+        <p className="label text-accent">Directory</p>
+        <h1 className="mt-3 font-display text-display-s text-fg">Battles</h1>
+        <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
           Every battle with a published transcript. Open one to read the bars
           in sync with the video.
         </p>
@@ -135,7 +167,7 @@ export default function Battles() {
         {isError ? (
           <ErrorState title="Could not load battles" message={errorMessage} />
         ) : isLoading && !data ? (
-          <LoadingRows rows={10} height="h-20" />
+          <LoadingGrid items={9} />
         ) : battles.length === 0 ? (
           <EmptyState
             title={q ? `No battles match “${q}”` : 'No battles yet'}
@@ -159,38 +191,42 @@ export default function Battles() {
         ) : (
           <>
             <ul
-              className={`rows border-y border-line transition-opacity duration-[--dur-fast] ${
+              className={`grid grid-cols-1 gap-4 transition-opacity duration-[--dur-fast] sm:grid-cols-2 xl:grid-cols-3 ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
               {battles.map((battle) => {
                 const thumbnail = battleYoutubeThumbnail(battle.youtubeId)
                 const emceeNames = battle.emceeAliases ?? []
+                const emceeImages = battle.emceeImageSources ?? []
 
                 return (
-                  <li
-                    key={battle._id}
-                    className="group relative flex items-center gap-3 py-3 transition-colors duration-[--dur-fast] ease-out hover:bg-surface sm:gap-4"
-                  >
-                    <div className="relative aspect-video w-24 shrink-0 overflow-hidden bg-bg-inset sm:w-36">
+                  <li key={battle._id} className="tile">
+                    <div className="tile-art aspect-video">
                       {thumbnail ? (
                         <img
                           src={thumbnail}
                           alt=""
+                          loading="lazy"
                           referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
                         />
                       ) : (
                         <span className="flex h-full w-full items-center justify-center">
-                          <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+                          <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
                         </span>
                       )}
-                      <span className="absolute left-0 top-0 bg-accent px-1.5 py-0.5 text-2xs font-black uppercase tracking-label text-accent-fg">
+
+                      <span className="tag absolute left-0 top-0 z-[2] bg-accent-2 text-accent-2-fg">
                         {battleFormatLabel(battle.type)}
+                      </span>
+
+                      <span className="tnum absolute bottom-2 right-2 z-[2] flex items-center gap-1.5 bg-bg-inset/85 px-2 py-1 text-2xs text-fg backdrop-blur-sm">
+                        <Eye className="h-3 w-3" aria-hidden="true" />
+                        {(battle.youtubeViews ?? 0).toLocaleString()}
                       </span>
                     </div>
 
-                    <div className="min-w-0 flex-1">
+                    <div className="flex flex-1 flex-col p-4">
                       {/* Sits above the stretched link so it stays clickable */}
                       {battle.eventId ? (
                         <button
@@ -201,17 +237,17 @@ export default function Battles() {
                               params: { eventId: battle.eventId as string },
                             })
                           }
-                          className="label relative z-10 max-w-full truncate text-left text-fg-subtle transition-colors hover:text-accent"
+                          className="label relative z-10 max-w-full self-start truncate border border-line px-2 py-1.5 text-left text-fg-muted transition-colors hover:border-accent-line hover:text-accent"
                         >
                           {battle.leagueName ?? 'League'} · {battle.eventName ?? 'Event'}
                         </button>
                       ) : (
-                        <span className="label block max-w-full truncate text-fg-subtle">
+                        <span className="label max-w-full self-start truncate border border-line px-2 py-1.5 text-fg-muted">
                           {battle.leagueName ?? 'League'} · {battle.eventName ?? 'Event'}
                         </span>
                       )}
 
-                      <h2 className="mt-1 truncate font-display text-lg text-fg transition-colors group-hover:text-accent sm:text-xl">
+                      <h2 className="mt-3 font-display text-xl text-fg sm:text-2xl">
                         <Link
                           to={battlePath(battle)}
                           className="after:absolute after:inset-0 after:content-['']"
@@ -220,30 +256,28 @@ export default function Battles() {
                         </Link>
                       </h2>
 
-                      <p className="mt-1 truncate text-xs text-fg-muted">
-                        {emceeNames.length >= 2 ? (
-                          <>
-                            <Highlight text={emceeNames[0]} query={q} />
-                            <span className="text-accent"> vs </span>
-                            <Highlight text={emceeNames[1]} query={q} />
-                          </>
-                        ) : emceeNames.length === 1 ? (
-                          <Highlight text={emceeNames[0]} query={q} />
-                        ) : (
-                          '—'
-                        )}
-                      </p>
-                    </div>
+                      <div className="mt-auto flex items-center gap-3 border-t border-line pt-3">
+                        <EmceeFaces images={emceeImages} names={emceeNames} />
 
-                    <div className="hidden shrink-0 flex-col items-end gap-1.5 text-fg-subtle sm:flex">
-                      <span className="tnum flex items-center gap-1.5 text-2xs uppercase tracking-label">
-                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                        {(battle.youtubeViews ?? 0).toLocaleString()}
-                      </span>
-                      <span className="tnum flex items-center gap-1.5 text-2xs uppercase tracking-label">
-                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                        {formatBattleDate(battle.updatedAt)}
-                      </span>
+                        <p className="min-w-0 flex-1 truncate text-xs font-semibold text-fg-muted">
+                          {emceeNames.length >= 2 ? (
+                            <>
+                              <Highlight text={emceeNames[0]} query={q} />
+                              <span className="text-accent"> vs </span>
+                              <Highlight text={emceeNames[1]} query={q} />
+                            </>
+                          ) : emceeNames.length === 1 ? (
+                            <Highlight text={emceeNames[0]} query={q} />
+                          ) : (
+                            '—'
+                          )}
+                        </p>
+
+                        <span className="tnum hidden shrink-0 items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle sm:flex">
+                          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                          {formatBattleDate(battle.updatedAt)}
+                        </span>
+                      </div>
                     </div>
                   </li>
                 )

@@ -99,8 +99,9 @@ export default function Navigation({
     { id: 'nav-emcees', mobId: 'mob-nav-emcees', to: '/emcees', label: 'Emcees' },
     { id: 'nav-battles', mobId: 'mob-nav-battles', to: '/battles', label: 'Battles' },
     { id: 'nav-events', mobId: 'mob-nav-events', to: '/events', label: 'Events' },
-    { id: 'nav-stats', mobId: 'mob-nav-stats', to: '/stats', label: 'Stats' },
-    { id: 'nav-blog', mobId: 'mob-nav-blog', to: '/blog', label: 'Blog' },
+    { id: 'nav-locations', mobId: 'mob-nav-locations', to: '/locations', label: 'Locations' },
+    // /stats and /blog still exist as routes and are still linked from the
+    // footer and the homepage — they are just off the primary nav for now.
   ] as const;
 
   const desktopNavClass = (path: string) =>
@@ -191,10 +192,15 @@ export default function Navigation({
             onClick={closeSearch}
             className="group shrink-0 text-left"
           >
-            <span className="block font-display text-xl leading-none text-fg sm:text-2xl">
-              Battle Rap <span className="text-accent">PH</span>
+            <span className="flex items-center gap-1.5">
+              <span className="block font-display text-xl leading-none text-fg sm:text-2xl">
+                Battle Rap
+              </span>
+              <span className="block bg-accent px-1.5 pb-1 pt-1.5 font-display text-xl leading-none text-accent-fg sm:text-2xl">
+                PH
+              </span>
             </span>
-            <span className="label mt-1 hidden leading-none text-fg-subtle sm:block">
+            <span className="label mt-1.5 hidden leading-none text-fg-subtle sm:block">
               Battle Archive &amp; Lyric Database
             </span>
           </Link>
