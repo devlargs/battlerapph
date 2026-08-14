@@ -1,12 +1,16 @@
-/* Hallmark · macrostructure: Poster Wall → Stat Band → Tile Grids · theme: Ink & Signal
+/* Hallmark · macrostructure: Bento Grid (was: uniform Tile Grids) · theme: Ink & Signal
  * tone: cool technical / high-contrast reference tool
  * paper: ink oklch(12% 0.015 260) · signal: electric blue oklch(66% 0.19 250)
  * ONE signal colour. Everything else is the cool greyscale ramp. Steel
  * (--accent-2) is a desaturated neutral, not a second hue — it must never
  * compete with the signal.
  * display: Anton (roman) · body: Inter · data: JetBrains Mono
+ * enrichment: E-svg waveform mark (Tier B, hand-built, data-seeded)
+ * motion: scroll-driven reveal (native view() timeline) · stat count-up
+ * imagery: duotone grade — scraped source art normalised to one hue,
+ *          full colour restored on hover. Authored artwork opts out via .no-duo
  * axes: cool paper-band / display-heavy / single-signal / grain
- * pre-emit critique: P5 H5 E5 S5 R5 V5
+ * pre-emit critique: P5 H5 E5 S4 R5 V5
  *
  * ─────────────────────────────────────────────────────────────────────────
  * SINGLE SOURCE OF TRUTH FOR THE ENTIRE SITE'S VISUAL LAYER.
@@ -138,6 +142,20 @@
     linear-gradient(90deg, oklch(100% 0 0 / 3.5%) 1px, transparent 1px);
   --mesh-size: 44px 44px;
   --grain-opacity: 0.055;
+
+  /* Duotone grading -------------------------------------------------------
+     Source artwork is scraped from a dozen places and has no consistent
+     grade — some B&W concert shots, some warm studio portraits. Desaturating
+     and re-tinting to one hue is what makes a wall of them read art-directed
+     instead of scraped. Full colour returns on hover as the reward. */
+  --duo-wash: linear-gradient(
+    155deg,
+    oklch(62% 0.17 250) 0%,
+    oklch(38% 0.12 262) 55%,
+    oklch(20% 0.06 268) 100%
+  );
+  --duo-strength: 0.82;
+  --duo-grade: grayscale(1) contrast(1.1) brightness(0.92);
 }
 
 /* ==========================================================================
@@ -231,6 +249,16 @@
     linear-gradient(90deg, oklch(18% 0.02 262 / 5%) 1px, transparent 1px);
   --mesh-size: 44px 44px;
   --grain-opacity: 0.03;
+
+  /* Lighter grade on paper — a heavy wash goes muddy against white. */
+  --duo-wash: linear-gradient(
+    155deg,
+    oklch(58% 0.15 250) 0%,
+    oklch(42% 0.13 258) 55%,
+    oklch(30% 0.09 265) 100%
+  );
+  --duo-strength: 0.72;
+  --duo-grade: grayscale(1) contrast(1.05) brightness(1.02);
 }
 
 /* ==========================================================================

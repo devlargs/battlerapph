@@ -278,12 +278,22 @@ body {
    names, never heads. Collapses to one column below 640px (gate 52). */
 .section-head {
   display: flex;
-  align-items: baseline;
+  /* `center`, not `baseline`: the accent tick is a ::before, which makes it the
+     h2's first flex item — and a flex container takes its baseline from that
+     item. Baseline alignment here would key off the tick's bottom edge rather
+     than the text baseline. Centring is predictable and needs no such caveat. */
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-xs) var(--space-sm);
   flex-wrap: wrap;
-  padding-bottom: var(--space-sm);
-  border-bottom: 2px solid var(--fg);
+  /* Real padding, not inherited leading. The heading sets line-height: 1, so
+     this value IS the visual gap to the rule — roughly 19px once the ~3px of
+     half-leading at that size is counted. */
+  padding-bottom: var(--space-md);
+  /* Hairline, not a slab. `--fg` is near-black on paper and a 2px rule in it
+     shouts louder than the heading. Emphasis is carried by the accent tick and
+     the 900-weight caps; the rule only needs to delimit. */
+  border-bottom: var(--rule) solid var(--line-strong);
   margin-bottom: var(--space-lg);
 }
 
@@ -295,6 +305,10 @@ body {
   font-family: var(--face-body);
   font-weight: 900;
   font-size: var(--size-xl);
+  /* Explicit, not inherited. These heads are single-line all-caps with no
+     descenders; the body's 1.5 wraps them in ~8px of half-leading that stacks
+     onto padding-bottom and pushes the rule visibly off the text. */
+  line-height: 1;
   text-transform: uppercase;
   letter-spacing: var(--track-tight);
   color: var(--fg);
@@ -432,27 +446,66 @@ body {
   transform: scaleX(1);
 }
 
-/* Artwork well. Always 16:9 for video, overridden per-grid where needed. */
+/* Artwork well. Always 16:9 for video, overridden per-grid where needed.
+   `isolation` keeps the duotone blend from reaching the page behind it. */
 .tile-art {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   background: var(--bg-inset);
   background-image: var(--hatch);
 }
 
 .tile-art img {
+  position: relative;
+  z-index: 0;
   height: 100%;
   width: 100%;
   object-fit: cover;
+  filter: var(--duo-grade);
   transition:
     transform var(--dur-slow) var(--curve-out),
     filter var(--dur-slow) var(--curve-out);
 }
 
+/* The tint half of the duotone. `::before` deliberately — `.scrim` owns
+   `::after`, and the two are used together on portrait tiles. */
+.tile-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--duo-wash);
+  mix-blend-mode: color;
+  opacity: var(--duo-strength);
+  transition: opacity var(--dur-slow) var(--curve-out);
+}
+
+/* Hover returns the photograph to full colour — the grade is what makes the
+   grid cohere, the release is what makes it feel alive. */
 .tile:hover .tile-art img,
 .tile:focus-within .tile-art img {
   transform: scale(1.045);
-  filter: saturate(1.12);
+  filter: saturate(1.06);
+}
+
+.tile:hover .tile-art::before,
+.tile:focus-within .tile-art::before {
+  opacity: 0;
+}
+
+/* Opt-out for artwork that must stay true to colour (event posters). */
+.tile-art.no-duo img {
+  filter: none;
+}
+
+.tile-art.no-duo::before {
+  display: none;
+}
+
+.scrim::after {
+  z-index: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -464,6 +517,99 @@ body {
   .tile:focus-within .tile-art img {
     transform: none;
   }
+}
+
+/* ==========================================================================
+   Scroll-driven reveal
+   Native CSS scroll timelines — no library, no observer, no JS on the main
+   thread. Everything is wrapped in @supports so that browsers without
+   `animation-timeline` simply render the content in its final state. The
+   fallback is "visible", never "hidden" — an unsupported browser must never
+   be shown a blank page.
+   ========================================================================== */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    .reveal-up {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Bento — the grid asymmetry primitive
+   A uniform grid of equal cells is the single loudest "generated" tell. These
+   let one item in a band carry more weight than its neighbours.
+   ========================================================================== */
+
+.bento {
+  display: grid;
+  grid-auto-flow: dense;
+  gap: var(--space-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 900px) {
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .bento > .span-2 {
+    grid-column: span 2;
+  }
+
+  .bento > .span-2-tall {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+
+/* Below 900px nothing spans — asymmetry at phone width is just chaos. */
+@media (max-width: 899px) {
+  .bento > .span-2,
+  .bento > .span-2-tall {
+    grid-column: span 2;
+  }
+}
+
+/* ==========================================================================
+   Waveform rule — the divider mark between bands
+   ========================================================================== */
+
+.waverule {
+  display: block;
+  width: 100%;
+  height: 28px;
+  color: var(--accent);
+  opacity: 0.5;
 }
 
 /* Corner tag on artwork — "1V1 MATCH", league, date. */

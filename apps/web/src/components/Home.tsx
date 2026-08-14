@@ -30,6 +30,8 @@ import { useHomeBattles } from '#/hooks/use-home-battles';
 import { useLocations } from '#/hooks/use-locations';
 import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
+import CountUp from '#/components/ui/CountUp';
+import Waveform from '#/components/ui/Waveform';
 import { randomPage, shuffle } from '#/lib/shuffle';
 import { locationPath } from '#/services/graphql/locations';
 import {
@@ -79,7 +81,7 @@ function Band({
   children: ReactNode;
 }) {
   return (
-    <section className="pt-14 first:pt-0">
+    <section className="reveal pt-14 first:pt-0">
       <div className="section-head">
         <h2>{title}</h2>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -272,7 +274,14 @@ export default function Home({ onNavigate }: HomeProps) {
                   )}
                 </h1>
 
-                <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
+                {/* Shape is derived from the battle id, so this matchup always
+                    draws the same waveform. */}
+                <Waveform
+                  seed={featuredBattle._id}
+                  className="waverule mt-8 max-w-lg"
+                />
+
+                <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                   <Link
                     to={homeBattlePath(featuredBattle)}
                     id="featured-play-btn"
@@ -339,15 +348,13 @@ export default function Home({ onNavigate }: HomeProps) {
       <section aria-label="Archive size" className="mesh border-b border-line">
         <div className="shell relative z-[1] grid grid-cols-2 gap-px py-10 sm:py-12 lg:grid-cols-4">
           {[
-            { label: 'Battles', value: stats?.battles, to: '/battles' },
-            { label: 'Emcees', value: stats?.emcees, to: '/emcees' },
-            { label: 'Events', value: stats?.events, to: '/events' },
-            { label: 'Venues', value: stats?.locations, to: '/locations' },
+            { label: 'Battles', value: stats?.battles },
+            { label: 'Emcees', value: stats?.emcees },
+            { label: 'Events', value: stats?.events },
+            { label: 'Venues', value: stats?.locations },
           ].map((stat) => (
             <div key={stat.label} className="min-w-0 px-1">
-              <p className="stat-figure">
-                {stat.value === undefined ? '—' : stat.value.toLocaleString()}
-              </p>
+              <CountUp value={stat.value} className="stat-figure" />
               <p className="label mt-3 text-fg-muted">{stat.label}</p>
             </div>
           ))}
@@ -372,12 +379,22 @@ export default function Home({ onNavigate }: HomeProps) {
               hint="Battles appear here once their verses are published."
             />
           ) : (
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {recentBattles.map((battle) => {
+            /* Bento: the newest transcript takes a 2×2 cell, the rest sit
+               small around it. One item carrying more weight than its
+               neighbours is what stops this reading as a CMS listing. */
+            <ul className="bento">
+              {recentBattles.map((battle, index) => {
                 const thumb = homeBattleThumbnail(battle);
+                const isLead = index === 0;
+
                 return (
-                  <li key={battle._id} className="tile">
-                    <div className="tile-art aspect-video">
+                  <li
+                    key={battle._id}
+                    className={`tile reveal-up ${isLead ? 'span-2-tall' : ''}`}
+                  >
+                    <div
+                      className={`tile-art ${isLead ? 'aspect-[16/10] lg:aspect-auto lg:flex-1' : 'aspect-video'}`}
+                    >
                       {thumb ? (
                         <img
                           src={thumb}
@@ -398,8 +415,10 @@ export default function Home({ onNavigate }: HomeProps) {
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col p-4">
-                      <h3 className="font-display text-lg text-fg">
+                    <div className="flex flex-col p-4">
+                      <h3
+                        className={`font-display text-fg ${isLead ? 'text-2xl sm:text-3xl' : 'text-lg'}`}
+                      >
                         <Link
                           to={homeBattlePath(battle)}
                           className="after:absolute after:inset-0 after:content-['']"
@@ -407,7 +426,16 @@ export default function Home({ onNavigate }: HomeProps) {
                           {battle.name}
                         </Link>
                       </h3>
-                      <p className="mt-auto truncate border-t border-line pt-3 text-xs text-fg-muted">
+
+                      {isLead ? (
+                        <Waveform
+                          seed={battle._id}
+                          bars={48}
+                          className="waverule mt-3 h-4"
+                        />
+                      ) : null}
+
+                      <p className="mt-3 truncate border-t border-line pt-3 text-xs text-fg-muted">
                         {homeEmceeMatchup(battle.emcees)}
                       </p>
                     </div>
@@ -427,8 +455,8 @@ export default function Home({ onNavigate }: HomeProps) {
           {isTopBattlesLoading ? (
             <LoadingGrid items={6} />
           ) : (
-            /* border-b only: .section-head already closes with a 2px rule */
-            <ol className="rows border-b-2 border-fg">
+            /* border-b only: .section-head already closes this band at the top */
+            <ol className="rows border-b border-line-strong">
               {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
                 const thumb = battleYoutubeThumbnail(battle.youtubeId);
                 return (
@@ -494,7 +522,7 @@ export default function Home({ onNavigate }: HomeProps) {
           >
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
               {rosterHits.slice(0, 16).map((emcee) => (
-                <li key={emcee._id} className="tile">
+                <li key={emcee._id} className="tile reveal-up">
                   <div className="tile-art scrim aspect-[3/4]">
                     {emcee.imageSource ? (
                       <img
@@ -580,8 +608,8 @@ export default function Home({ onNavigate }: HomeProps) {
           ) : (
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {(latestEvents?.hits ?? []).slice(0, 3).map((event) => (
-                <li key={event._id} className="tile">
-                  <div className="tile-art aspect-[16/9]">
+                <li key={event._id} className="tile reveal-up">
+                  <div className="tile-art no-duo aspect-[16/9]">
                     {event.imageSource ? (
                       <img
                         src={event.imageSource}
@@ -629,7 +657,7 @@ export default function Home({ onNavigate }: HomeProps) {
           >
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {venueList.slice(0, 4).map((venue) => (
-                <li key={venue._id} className="tile">
+                <li key={venue._id} className="tile reveal-up">
                   <div className="tile-art scrim aspect-[16/10]">
                     {venue.imageSource ? (
                       <img
@@ -760,8 +788,8 @@ export default function Home({ onNavigate }: HomeProps) {
           >
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {blogPosts.map((blog) => (
-                <li key={blog.slug} className="tile">
-                  <div className="tile-art aspect-[16/9]">
+                <li key={blog.slug} className="tile reveal-up">
+                  <div className="tile-art no-duo aspect-[16/9]">
                     <img
                       src={blog.image}
                       alt=""

@@ -169,7 +169,7 @@ export default function Emcees() {
                 ].filter((entry) => !!entry.href?.trim())
 
                 return (
-                  <li key={emcee._id} className="tile">
+                  <li key={emcee._id} className="tile reveal-up">
                     <div className="tile-art scrim aspect-[3/4]">
                       {emcee.imageSource ? (
                         <img

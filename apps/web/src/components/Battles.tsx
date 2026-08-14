@@ -201,7 +201,7 @@ export default function Battles() {
                 const emceeImages = battle.emceeImageSources ?? []
 
                 return (
-                  <li key={battle._id} className="tile">
+                  <li key={battle._id} className="tile reveal-up">
                     <div className="tile-art aspect-video">
                       {thumbnail ? (
                         <img
