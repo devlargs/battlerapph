@@ -108,7 +108,6 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
   );
 }
 
-/** Head-to-head cell. Only fields the API actually populates are shown. */
 function CornerCard({ emcee, align }: { emcee?: Emcee; align: 'left' | 'right' }) {
   if (!emcee) return <div />;
   return (
@@ -183,12 +182,10 @@ function BattleDetailContent({
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  // Verdict tabs and user votes
   const [activeVerdictTab, setActiveVerdictTab] = useState<'community' | 'official'>('community');
   const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
   const [communityVotes, setCommunityVotes] = useState({ emcee1: 981, emcee2: 440 });
 
-  // Scorecard state
   const [roundWinners, setRoundWinners] = useState<{ [roundNum: number]: string }>({
     1: '',
     2: '',
@@ -200,7 +197,6 @@ function BattleDetailContent({
     3: ''
   });
 
-  // Reviews state
   const [reviews, setReviews] = useState<Array<{
     id: string;
     author: string;
@@ -224,12 +220,10 @@ function BattleDetailContent({
     }
   ]);
 
-  // Form controls
   const [reviewAuthor, setReviewAuthor] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
 
-  // Sync state when battleId changes
   useEffect(() => {
     if (emcee1 && emcee2) {
       setUserVotedFor(emcee1.id);
@@ -269,7 +263,6 @@ function BattleDetailContent({
   return (
     <div className="pb-16">
 
-      {/* ── Fight card header ──────────────────────────────────────────── */}
       <header className="border-b border-line-strong bg-bg-inset">
         <div className="shell py-6 sm:py-8">
           <button
@@ -329,7 +322,6 @@ function BattleDetailContent({
       <div className="shell pt-8">
         <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
 
-          {/* ── Left column ─────────────────────────────────────────── */}
           <div className="min-w-0 space-y-10 lg:col-span-5">
 
             {battle.videoId ? (
@@ -346,7 +338,6 @@ function BattleDetailContent({
               />
             )}
 
-            {/* Head to head */}
             {emcee1 || emcee2 ? (
               <section>
                 <div className="section-head">
@@ -362,7 +353,6 @@ function BattleDetailContent({
               </section>
             ) : null}
 
-            {/* Verdict */}
             <section>
               <div className="mb-4 flex overflow-x-auto border-b border-line-strong">
                 <button
@@ -479,7 +469,6 @@ function BattleDetailContent({
                 />
               )}
 
-              {/* Personal scorecard */}
               <div className="mt-8">
                 <div className="section-head">
                   <h3>Your scorecard</h3>
@@ -545,7 +534,6 @@ function BattleDetailContent({
               </div>
             </section>
 
-            {/* Reviews */}
             <section>
               <div className="section-head">
                 <h2>Reviews</h2>
@@ -669,7 +657,6 @@ function BattleDetailContent({
               </ul>
             </section>
 
-            {/* Related */}
             {relatedBattles.length > 0 ? (
               <section>
                 <div className="section-head">
@@ -708,7 +695,6 @@ function BattleDetailContent({
             ) : null}
           </div>
 
-          {/* ── Right column · lyrics ───────────────────────────────── */}
           <div className="min-w-0 lg:col-span-7">
             {lyricsData ? (
               <BattleLyricsPanel
@@ -734,7 +720,6 @@ function BattleDetailContent({
         </div>
       </div>
 
-      {/* Toast */}
       {toastMessage ? (
         <div
           role="status"

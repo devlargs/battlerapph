@@ -51,7 +51,6 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
 
   return (
     <div className="pb-16">
-      {/* Identity block — artwork bleeds, name sits on the scrim */}
       <header className="keep-dark scrim relative isolate border-b border-line-strong">
         {location.imageSource ? (
           <div className="absolute inset-0 -z-10" aria-hidden="true">

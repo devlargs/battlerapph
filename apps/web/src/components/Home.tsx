@@ -67,19 +67,10 @@ const BATTLES_SEARCH = {
 
 const EMCEES_SEARCH = { q: '', page: 1, sort: 'alias_asc' } as const;
 
-/** Roster wall: how many tiles to show, and how deep to fish for them.
- *  ~40% of emcees have a photo, so 60 reliably yields well over 16. */
 const ROSTER_SHOWN = 16;
 const ROSTER_POOL = 60;
 const EVENTS_SEARCH = { q: '', page: 1, sort: 'date_desc', league: '' } as const;
 
-/**
- * Section wrapper — one rhythm for every band on the page.
- *
- * Note the absence of `first:pt-0`. The first band sits directly beneath the
- * full-bleed stat band and its border, so it needs the same top rhythm as the
- * rest; zeroing it there was what made that heading collide with the rule.
- */
 function Band({
   title,
   kicker,
@@ -135,12 +126,6 @@ export default function Home({ onNavigate }: HomeProps) {
     sortBy: 'highest_viewed',
     page: 1,
   });
-  /* The roster wall is a showcase, not a directory — a tile with no photo is
-     just a grey placeholder and there are a lot of them (only ~176 of 440
-     emcees carry an image). `imageSource` isn't filterable in Meilisearch, so
-     the filter has to happen client-side, which means pulling a pool large
-     enough that ROSTER_SHOWN survives it. The /emcees page is unaffected: a
-     directory must still list everyone. */
   const { data: roster } = useEmceesSearch({
     query: '',
     sortBy: 'alias_asc',
@@ -148,10 +133,6 @@ export default function Home({ onNavigate }: HomeProps) {
     limit: ROSTER_POOL,
   });
 
-  /* The ticker rotates: a random page of the roster, shuffled, per reload — so
-     every emcee gets a turn rather than the same alphabetical first 24 forever.
-     Randomisation must not run during SSR, hence the mounted gate; and the page
-     can only be picked once we know how many emcees there are. */
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
 
@@ -201,8 +182,6 @@ export default function Home({ onNavigate }: HomeProps) {
     [roster],
   );
 
-  /* Shuffled once per data change, not per render — otherwise the names would
-     reorder on every unrelated state update while you are looking at them. */
   const tickerNames = useMemo(() => {
     const names = (tickerRoster?.hits ?? []).map((e) => e.alias).filter(Boolean);
     return isMounted ? shuffle(names) : names;
@@ -214,7 +193,6 @@ export default function Home({ onNavigate }: HomeProps) {
   return (
     <div className="pb-20">
 
-      {/* ═══ 1 · MARQUEE ══════════════════════════════════════════════════ */}
       <section
         aria-label="Featured battle"
         className="keep-dark grain relative border-b-2 border-accent"
@@ -287,7 +265,6 @@ export default function Home({ onNavigate }: HomeProps) {
                   </span>
                 </div>
 
-                {/* Poster block — Anton is reserved for exactly this */}
                 <h1 className="mt-7 font-display text-display text-fg">
                   {featuredEmcees.length === 2 ? (
                     <>
@@ -300,8 +277,6 @@ export default function Home({ onNavigate }: HomeProps) {
                   )}
                 </h1>
 
-                {/* Shape is derived from the battle id, so this matchup always
-                    draws the same waveform. */}
                 <Waveform
                   seed={featuredBattle._id}
                   className="waverule mt-8 max-w-lg"
@@ -330,7 +305,6 @@ export default function Home({ onNavigate }: HomeProps) {
                 </div>
               </div>
 
-              {/* Poster plate — the artwork, framed rather than bled */}
               {featuredThumb ? (
                 <div className="relative hidden aspect-video w-full overflow-hidden border border-line-strong shadow-poster lg:block">
                   <img
@@ -346,7 +320,6 @@ export default function Home({ onNavigate }: HomeProps) {
         )}
       </section>
 
-      {/* ═══ 2 · TICKER ═══════════════════════════════════════════════════ */}
       {tickerNames.length > 6 ? (
         <div
           className="keep-dark border-b border-line bg-bg-inset py-3"
@@ -370,7 +343,6 @@ export default function Home({ onNavigate }: HomeProps) {
         </div>
       ) : null}
 
-      {/* ═══ 3 · STAT BAND ════════════════════════════════════════════════ */}
       <section aria-label="Archive size" className="mesh border-b border-line">
         <div className="shell relative z-[1] grid grid-cols-2 gap-px py-10 sm:py-12 lg:grid-cols-4">
           {[
@@ -389,7 +361,6 @@ export default function Home({ onNavigate }: HomeProps) {
 
       <div className="shell">
 
-        {/* ═══ 4 · LATEST TRANSCRIPTS ═════════════════════════════════════ */}
         <Band
           title="Freshly transcribed"
           kicker="Bar-for-bar, timestamped"
@@ -405,9 +376,6 @@ export default function Home({ onNavigate }: HomeProps) {
               hint="Battles appear here once their verses are published."
             />
           ) : (
-            /* Bento: the newest transcript takes a 2×2 cell, the rest sit
-               small around it. One item carrying more weight than its
-               neighbours is what stops this reading as a CMS listing. */
             <ul className="bento">
               {recentBattles.map((battle, index) => {
                 const thumb = homeBattleThumbnail(battle);
@@ -472,7 +440,6 @@ export default function Home({ onNavigate }: HomeProps) {
           )}
         </Band>
 
-        {/* ═══ 5 · MOST WATCHED ═══════════════════════════════════════════ */}
         <Band
           title="Most watched"
           kicker="By YouTube view count"
@@ -481,7 +448,6 @@ export default function Home({ onNavigate }: HomeProps) {
           {isTopBattlesLoading ? (
             <LoadingGrid items={6} />
           ) : (
-            /* border-b only: .section-head already closes this band at the top */
             <ol className="rows border-b border-line-strong">
               {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
                 const thumb = battleYoutubeThumbnail(battle.youtubeId);
@@ -539,12 +505,9 @@ export default function Home({ onNavigate }: HomeProps) {
           )}
         </Band>
 
-        {/* ═══ 6 · THE ROSTER ═════════════════════════════════════════════ */}
         {rosterHits.length > 0 ? (
           <Band
             title="The roster"
-            /* Only the real archive total, never the tile count — rosterHits is
-               capped at ROSTER_SHOWN and would read as "16 emcees on file". */
             kicker={
               stats?.emcees
                 ? `${stats.emcees.toLocaleString()} emcees on file`
@@ -553,8 +516,6 @@ export default function Home({ onNavigate }: HomeProps) {
             action={<BandLink to="/emcees">All emcees</BandLink>}
           >
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
-              {/* Already filtered to emcees with artwork, so there is no
-                  placeholder branch here by design. */}
               {rosterHits.map((emcee) => (
                 <li key={emcee._id} className="tile reveal-up">
                   <div className="tile-art scrim aspect-[3/4]">
@@ -631,7 +592,6 @@ export default function Home({ onNavigate }: HomeProps) {
         ) : null}
         */}
 
-        {/* ═══ 8 · LATEST EVENTS ══════════════════════════════════════════ */}
         <Band
           title="Latest events"
           kicker="Newest cards first"
@@ -682,7 +642,6 @@ export default function Home({ onNavigate }: HomeProps) {
           )}
         </Band>
 
-        {/* ═══ 9 · VENUES ═════════════════════════════════════════════════ */}
         {venueList.length > 0 ? (
           <Band
             title="Where it went down"
@@ -813,7 +772,6 @@ export default function Home({ onNavigate }: HomeProps) {
         </div>
         */}
 
-        {/* ═══ 11 · JOURNAL ═══════════════════════════════════════════════ */}
         {blogPosts.length > 0 ? (
           <Band
             title="Journal"
@@ -856,7 +814,6 @@ export default function Home({ onNavigate }: HomeProps) {
         ) : null}
       </div>
 
-      {/* ═══ 12 · CLOSING BAND ════════════════════════════════════════════ */}
       <section className="keep-dark mesh mt-16 border-y-2 border-accent">
         <div className="shell relative z-[1] py-14 sm:py-20">
           <p className="label text-accent">Search everything</p>

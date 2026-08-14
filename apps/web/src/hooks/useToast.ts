@@ -1,7 +1,6 @@
 import toast from 'react-hot-toast'
 import type { CSSProperties } from 'react'
 
-/** Shared toast shell — colours come from tokens.css, so toasts follow the theme. */
 const BASE: CSSProperties = {
   background: 'var(--surface)',
   color: 'var(--fg)',

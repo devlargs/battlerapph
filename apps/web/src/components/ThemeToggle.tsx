@@ -1,15 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '#/hooks/use-theme'
 
-/**
- * Straight light ⇄ dark switch.
- *
- * It reads the *resolved* theme rather than the stored preference, so a user
- * who is still on the `system` default (nothing in localStorage yet) sees the
- * icon for what is actually on screen, and one click commits the opposite as an
- * explicit choice. The three-way picker including `system` still lives on the
- * account settings page.
- */
 export default function ThemeToggle({ className = '' }: { className?: string }) {
   const { resolved, setPreference } = useTheme()
   const isDark = resolved === 'dark'

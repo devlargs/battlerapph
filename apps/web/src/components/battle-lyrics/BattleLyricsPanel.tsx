@@ -55,7 +55,6 @@ export function BattleLyricsPanel({
 
   return (
     <div>
-      {/* Reading controls */}
       <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-line-strong bg-bg/95 py-3 backdrop-blur-md">
         <div className="flex min-w-0 items-center gap-3">
           <label
@@ -82,7 +81,6 @@ export function BattleLyricsPanel({
         ) : null}
       </div>
 
-      {/* Transcript */}
       <div className="pt-2">
         {video.lines.map((line, index) => {
           const speakerLabel = getSpeakerDisplayName(line.speaker, speakerMetaMap)

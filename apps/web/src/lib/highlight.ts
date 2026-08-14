@@ -1,7 +1,3 @@
-/**
- * Pure search-term segmentation. No React, no DOM — components map the
- * segments onto <mark>. Used by every result list and by lyric search.
- */
 
 export type HighlightSegment = {
   text: string
@@ -12,11 +8,6 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-/**
- * Splits `text` into matched / unmatched runs against every whitespace-
- * separated term in `query`. Terms are matched case-insensitively and may
- * appear anywhere in the string.
- */
 export function highlightSegments(
   text: string,
   query: string,

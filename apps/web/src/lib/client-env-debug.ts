@@ -2,7 +2,6 @@ import { getMeilisearchConfig } from '#/config/meilisearch'
 import { env } from '#/lib/env'
 import { getWordPressUrl } from '#/config/wordpress'
 
-/** Vite exposes only `VITE_*` and `NEXT_PUBLIC_*` (see vite.config envPrefix). */
 export function getImportMetaEnvEntries(): Array<{ key: string; value: string }> {
   return Object.entries(import.meta.env)
     .filter((entry): entry is [string, string] => typeof entry[1] === 'string')

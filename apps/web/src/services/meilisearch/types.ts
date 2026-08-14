@@ -30,7 +30,6 @@ export type MeilisearchBattleHit = {
   leagueName?: string | null
   emceeIds?: string[]
   emceeAliases?: string[]
-  /** Parallel to emceeIds — emcee profile image URLs */
   emceeImageSources?: (string | null)[]
   updatedAt?: string | null
 }

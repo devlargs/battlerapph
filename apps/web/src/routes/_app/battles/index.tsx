@@ -25,15 +25,8 @@ function validateBattlesSearch(search: Record<string, unknown>): BattlesSearch {
   }
 
   const q = typeof search.q === 'string' ? search.q : ''
-  // League/event filters commented out in UI for now — ignore URL values
   // const league =
-  //   typeof search.league === 'string' && search.league !== 'all'
-  //     ? search.league
-  //     : ''
   // const event =
-  //   typeof search.event === 'string' && search.event !== 'all'
-  //     ? search.event
-  //     : ''
 
   return { q, page, sort, league: '', event: '' }
 }

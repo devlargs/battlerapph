@@ -32,7 +32,6 @@ function battleLeague(battle: EmceeBattle): string {
   return battle.event.league?.name ?? 'Unknown League'
 }
 
-/** One stat cell. Every value passed in is derived from the API, never invented. */
 function Stat({
   label,
   value,
@@ -160,7 +159,6 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
   return (
     <div className="pb-16">
-      {/* ── Identity block ─────────────────────────────────────────────── */}
       <section className="border-b border-line-strong bg-bg-inset">
         <div className="shell py-6 sm:py-8">
           <Link
@@ -230,7 +228,6 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
         </div>
       </section>
 
-      {/* ── Record ─────────────────────────────────────────────────────── */}
       <section className="border-b border-line" aria-label="Career record">
         <div className="shell">
           <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3 lg:grid-cols-5">
@@ -274,7 +271,6 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)] lg:gap-12">
           <div className="min-w-0 space-y-10">
 
-            {/* Battle history */}
             <section>
               <div className="section-head">
                 <h2>Battle history</h2>
@@ -421,7 +417,6 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
             </section>
           </div>
 
-          {/* ── Aside ───────────────────────────────────────────────────── */}
           <aside className="min-w-0 space-y-10">
             {emcee.accolades.length > 0 ? (
               <section>

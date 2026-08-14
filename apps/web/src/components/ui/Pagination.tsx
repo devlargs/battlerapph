@@ -3,10 +3,6 @@ import type { ReactNode } from 'react'
 const CONTROL =
   'whitespace-nowrap border border-line px-3 py-1.5 text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out'
 
-/**
- * Shared pager. The caller supplies the actual <Link> via `renderLink` so each
- * route keeps its own type-checked search params.
- */
 export default function Pagination({
   page,
   totalPages,

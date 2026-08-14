@@ -18,11 +18,6 @@ interface MyRouterContext {
   queryClient: QueryClient
 }
 
-/**
- * Runs before first paint, ahead of any bundle, so the correct theme is on
- * <html> from the very first frame. Mirrors hooks/use-theme.ts: an explicit
- * choice in localStorage wins, otherwise follow the OS, otherwise dark.
- */
 const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
   STORAGE.theme,
 )});var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`

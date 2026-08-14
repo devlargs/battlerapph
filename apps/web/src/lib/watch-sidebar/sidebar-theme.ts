@@ -1,12 +1,6 @@
 import type { Theme } from "#/hooks/watch/use-theme";
 import { cn } from "#/lib/utils";
 
-/**
- * The watch sidebar keeps its own light/dark toggle, independent of the app
- * theme. `sidebarThemeClass` stamps `.brp-theme-<theme>` on a panel root, which
- * re-scopes the whole token set from tokens.css onto that subtree — so every
- * helper below can use plain semantic tokens with no per-theme branching.
- */
 
 export function sidebarThemeClass(theme: Theme, ...classes: string[]) {
   return cn(
@@ -40,7 +34,6 @@ export function sidebarSpeaker(
   return cn(isActive ? "text-accent" : sidebarSubtleText(theme), ...classes);
 }
 
-/** Per-emcee identity colour. Slots are tokenised so both themes stay legible. */
 export function sidebarMcSpeaker(
   theme: Theme,
   mcIndex: number | null,

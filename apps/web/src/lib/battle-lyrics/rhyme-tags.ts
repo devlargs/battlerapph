@@ -1,10 +1,5 @@
 import type { LineRhymeTag, RhymeSyllable } from '#/lib/battle-lyrics/types'
 
-/**
- * Rhyme-scheme colours resolve to theme tokens (see styles/tokens.css) so the
- * same colour id stays legible on both the dark and light palettes. Values are
- * CSS colour strings, usable anywhere a colour is expected.
- */
 export const RHYME_COLOR_HEX: Record<string, string> = {
   red: 'var(--rhyme-red)',
   blue: 'var(--rhyme-blue)',

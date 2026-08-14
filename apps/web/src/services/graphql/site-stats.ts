@@ -1,10 +1,5 @@
 import { fetchGraphQL } from '#/utils/fetchGraphQL'
 
-/**
- * Collection counts straight off the API. These are the only numbers the
- * homepage stat band is allowed to show — nothing here is estimated or
- * hand-written.
- */
 
 export const SITE_STATS_QUERY = `
 query siteStats($collections: [String!]!) {

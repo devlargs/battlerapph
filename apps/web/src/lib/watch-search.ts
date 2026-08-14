@@ -2,10 +2,6 @@ export type TimestampSearch = {
   t?: number
 }
 
-/**
- * TanStack Router's default search parser coerces numeric query values (e.g. ?t=190)
- * to numbers. Accept both so timestamp deep links survive route validation.
- */
 export function validateTimestampSearch(
   search: Record<string, unknown>,
 ): TimestampSearch {

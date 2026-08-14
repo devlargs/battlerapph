@@ -1,4 +1,3 @@
-/** Shared form styling for the auth surfaces, so login and signup stay identical. */
 
 export const FIELD_LABEL = 'label block text-fg-subtle'
 

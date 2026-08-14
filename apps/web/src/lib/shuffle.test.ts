@@ -32,7 +32,7 @@ describe('shuffle', () => {
 describe('randomPage', () => {
   it('stays within 1..pageCount', () => {
     for (let i = 0; i < 200; i++) {
-      const page = randomPage(440, 24) // 19 pages
+      const page = randomPage(440, 24)
       expect(page).toBeGreaterThanOrEqual(1)
       expect(page).toBeLessThanOrEqual(19)
     }

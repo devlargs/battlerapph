@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- feat: browse the venues where battles were held, and see every event held at each one
+- feat: a fuller home page — featured battle, archive totals, newest transcripts, most watched, the roster, latest events and venues
+- feat: the emcee strip on the home page now shows a different set of names each visit
+- feat: emcees, battles and events are now browsable as picture cards instead of plain lists
+- feat: photos across the site share one consistent look, and show their original colour when you hover
+- fix: the lyrics page no longer crashes when opening a battle from a timestamped link
+- fix: emcee names on picture cards are now readable in light mode
+- fix: the menu on phones is now a tap-to-open menu instead of a sideways-scrolling strip
+- fix: the light and dark switch is now a simple two-way toggle
+- fix: removed the duplicate play controls under the battle video
+- misc: the home page only shows emcees that have a profile photo
+- misc: general clean-up behind the scenes
+
 ## v0.1.1 (08-15-2026 01:36)
 
 - misc: add CHANGELOG.md and the changelog-release GitHub Actions workflow

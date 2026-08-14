@@ -1,5 +1,3 @@
-/* WordPress article body. Every value resolves to a token from tokens.css,
-   so the article reads correctly in both themes. */
 
 .blog-wp-content {
   color: var(--fg-muted);

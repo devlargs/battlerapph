@@ -12,7 +12,6 @@ import type {
 
 const EMCEES_LIMIT = 4
 const BATTLES_LIMIT = 4
-/** User-facing minimum for events section */
 const EVENTS_LIMIT = 3
 const VERSES_LIMIT = 8
 

@@ -1,41 +1,5 @@
-/* Hallmark · macrostructure: Bento Grid (was: uniform Tile Grids) · theme: Ink & Signal
- * tone: cool technical / high-contrast reference tool
- * paper: ink oklch(12% 0.015 260) · signal: electric blue oklch(66% 0.19 250)
- * ONE signal colour. Everything else is the cool greyscale ramp. Steel
- * (--accent-2) is a desaturated neutral, not a second hue — it must never
- * compete with the signal.
- * display: Anton (roman) · body: Inter · data: JetBrains Mono
- * enrichment: E-svg waveform mark (Tier B, hand-built, data-seeded)
- * motion: scroll-driven reveal (native view() timeline) · stat count-up
- * imagery: duotone grade — scraped source art normalised to one hue,
- *          full colour restored on hover. Authored artwork opts out via .no-duo
- * axes: cool paper-band / display-heavy / single-signal / grain
- * pre-emit critique: P5 H5 E5 S4 R5 V5
- *
- * ─────────────────────────────────────────────────────────────────────────
- * SINGLE SOURCE OF TRUTH FOR THE ENTIRE SITE'S VISUAL LAYER.
- * Edit this file to reskin BattleRapPH. Nothing else should carry a raw
- * colour value. See README.md § "Swapping the palette".
- *
- * Raw tokens are deliberately namespaced away from Tailwind's own theme
- * namespaces (--color-*, --font-*, --text-*, --radius-*, --shadow-*,
- * --ease-*, --tracking-*, --leading-*). styles.css maps them across in one
- * `@theme inline` block so the utilities stay live through theme switches.
- * ─────────────────────────────────────────────────────────────────────────
- */
 
-/* ==========================================================================
-   1 · COLOUR — DARK THEME (default)
-   ========================================================================== */
 
-/* `.keep-dark` and `.brp-theme-*` force a token set onto a subtree regardless
-   of the document theme — used by the always-dark video surfaces and by the
-   watch sidebar, which has its own independent light/dark toggle.
-
-   `.on-art` is the same scope for captions laid over a photograph. Artwork
-   scrims are dark in BOTH themes, so `text-fg` there must stay bone or the
-   caption disappears in light mode. Unlike the others it paints no background
-   (that would cover the image) — see styles.css. */
 :root,
 [data-theme='dark'],
 .keep-dark,
@@ -43,39 +7,31 @@
 .brp-theme-dark {
   color-scheme: dark;
 
-  /* Ground — ink. The blue cast is what stops it reading as flat "grey UI". */
-  --bg: oklch(12% 0.015 260); /* page */
-  --bg-inset: oklch(8.5% 0.014 260); /* wells, video letterbox, code */
-  --surface: oklch(16% 0.016 260); /* cards, rows, panels */
-  --surface-2: oklch(20% 0.017 260); /* raised / hover */
-  --surface-3: oklch(25.5% 0.018 260); /* pressed / selected */
+  --bg: oklch(12% 0.015 260);
+  --bg-inset: oklch(8.5% 0.014 260);
+  --surface: oklch(16% 0.016 260);
+  --surface-2: oklch(20% 0.017 260);
+  --surface-3: oklch(25.5% 0.018 260);
 
-  /* Ink ------------------------------------------------------------------- */
-  --fg: oklch(96% 0.005 250); /* bone — primary text */
-  --fg-muted: oklch(72% 0.015 260); /* secondary  target: >=4.5:1 */
-  --fg-subtle: oklch(59% 0.016 260); /* tertiary   target: >=4.5:1 */
+  --fg: oklch(96% 0.005 250);
+  --fg-muted: oklch(72% 0.015 260);
+  --fg-subtle: oklch(59% 0.016 260);
   --fg-inverse: oklch(12% 0.015 260);
 
-  /* Rules ----------------------------------------------------------------- */
-  --line: oklch(100% 0 0 / 10%); /* hairline */
-  --line-strong: oklch(100% 0 0 / 24%); /* emphasis rule, input border */
+  --line: oklch(100% 0 0 / 10%);
+  --line-strong: oklch(100% 0 0 / 24%);
 
-  /* Signal — electric blue. The ONLY chromatic colour in the chrome. -------- */
-  --accent: oklch(66% 0.19 250); /* target: >=4.5:1 on --bg */
+  --accent: oklch(66% 0.19 250);
   --accent-hover: oklch(74% 0.17 252);
-  --accent-fg: oklch(12% 0.04 260); /* text ON accent */
-  --accent-soft: oklch(66% 0.19 250 / 15%); /* tinted fill */
-  --accent-line: oklch(66% 0.19 250 / 42%); /* tinted border */
+  --accent-fg: oklch(12% 0.04 260);
+  --accent-soft: oklch(66% 0.19 250 / 15%);
+  --accent-line: oklch(66% 0.19 250 / 42%);
 
-  /* Steel — a desaturated neutral, NOT a second hue. Quiet metadata chips
-     and secondary counts. If this ever reads as "another colour", drop its
-     chroma further rather than shifting its hue. */
-  --accent-2: oklch(76% 0.035 250); /* target: >=4.5:1 on --bg */
+  --accent-2: oklch(76% 0.035 250);
   --accent-2-fg: oklch(14% 0.02 260);
   --accent-2-soft: oklch(76% 0.035 250 / 14%);
   --accent-2-line: oklch(76% 0.035 250 / 40%);
 
-  /* Status ---------------------------------------------------------------- */
   --destructive: oklch(66% 0.21 25);
   --destructive-fg: oklch(14% 0.02 25);
   --destructive-soft: oklch(66% 0.21 25 / 12%);
@@ -84,26 +40,18 @@
   --warn: oklch(82% 0.15 85);
   --warn-soft: oklch(82% 0.15 85 / 12%);
 
-  /* Search-match highlight ------------------------------------------------ */
   --mark-bg: oklch(66% 0.19 250 / 26%);
   --mark-fg: oklch(90% 0.1 245);
   --mark-line: oklch(66% 0.19 250 / 58%);
 
-  /* Focus ring — clears 3:1 against every surface it lands on -------------- */
   --focus: oklch(82% 0.14 245);
 
-  /* Overlay / scrim ------------------------------------------------------- */
   --overlay: oklch(6% 0.012 260 / 82%);
 
-  /* Emcee identity slots — matchup blocks and the lyrics sidebar. These must
-     stay mutually distinguishable, so they span hues; all three sit on the
-     cool side of the wheel. */
-  --mc-1: oklch(80% 0.14 200); /* cyan    */
-  --mc-2: oklch(72% 0.16 285); /* violet  */
-  --mc-3: oklch(76% 0.15 330); /* magenta */
+  --mc-1: oklch(80% 0.14 200);
+  --mc-2: oklch(72% 0.16 285);
+  --mc-3: oklch(76% 0.15 330);
 
-  /* Rhyme-scheme palette. Seven distinguishable hues for multi-syllabic
-     highlighting; tuned per theme so every one clears text contrast. */
   --rhyme-red: oklch(71% 0.18 25);
   --rhyme-blue: oklch(71% 0.15 250);
   --rhyme-green: oklch(76% 0.16 150);
@@ -112,16 +60,12 @@
   --rhyme-orange: oklch(76% 0.16 60);
   --rhyme-pink: oklch(73% 0.18 350);
 
-  /* Elevation — rules do most of the work; shadows are a last resort ------- */
   --elev-sm: 0 1px 2px oklch(0% 0 0 / 30%);
   --elev-md: 0 4px 12px oklch(0% 0 0 / 35%);
   --elev-lg: 0 12px 40px oklch(0% 0 0 / 45%);
   --elev-poster: 0 24px 60px oklch(0% 0 0 / 55%);
-  /* Hover lift on tiles — a hairline of accent, not a coloured glow blob. */
   --elev-hot: 0 0 0 1px var(--accent-line), 0 18px 40px oklch(0% 0 0 / 55%);
 
-  /* Poster surfaces ------------------------------------------------------- */
-  /* Scrim laid over artwork so display type stays legible on any image. */
   --scrim: linear-gradient(
     to top,
     oklch(7% 0.014 260 / 96%) 0%,
@@ -130,24 +74,17 @@
     oklch(7% 0.014 260 / 0%) 100%
   );
   --scrim-flat: oklch(7% 0.014 260 / 62%);
-  /* Diagonal hazard hatch — section caps and empty wells. */
   --hatch: repeating-linear-gradient(
     -45deg,
     oklch(100% 0 0 / 5%) 0 1px,
     transparent 1px 9px
   );
-  /* Fine grid — hero and CTA bands. Stops flat colour reading as unfinished. */
   --mesh:
     linear-gradient(oklch(100% 0 0 / 3.5%) 1px, transparent 1px),
     linear-gradient(90deg, oklch(100% 0 0 / 3.5%) 1px, transparent 1px);
   --mesh-size: 44px 44px;
   --grain-opacity: 0.055;
 
-  /* Duotone grading -------------------------------------------------------
-     Source artwork is scraped from a dozen places and has no consistent
-     grade — some B&W concert shots, some warm studio portraits. Desaturating
-     and re-tinting to one hue is what makes a wall of them read art-directed
-     instead of scraped. Full colour returns on hover as the reward. */
   --duo-wash: linear-gradient(
     155deg,
     oklch(62% 0.17 250) 0%,
@@ -158,11 +95,6 @@
   --duo-grade: grayscale(1) contrast(1.1) brightness(0.92);
 }
 
-/* ==========================================================================
-   2 · COLOUR — LIGHT THEME
-   Inverted press, not a dimmer. Bone paper, near-black ink, deeper accent
-   so it clears 4.5:1 against light ground.
-   ========================================================================== */
 
 [data-theme='light'],
 .brp-theme-light {
@@ -182,14 +114,13 @@
   --line: oklch(18% 0.02 262 / 14%);
   --line-strong: oklch(18% 0.02 262 / 30%);
 
-  --accent: oklch(45% 0.19 255); /* target: >=4.5:1 on --bg */
+  --accent: oklch(45% 0.19 255);
   --accent-hover: oklch(39% 0.18 256);
   --accent-fg: oklch(99% 0 0);
   --accent-soft: oklch(45% 0.19 255 / 10%);
   --accent-line: oklch(45% 0.19 255 / 34%);
 
-  /* Steel darkens hard on paper — 76% L is invisible against white. */
-  --accent-2: oklch(44% 0.03 255); /* target: >=4.5:1 on --bg */
+  --accent-2: oklch(44% 0.03 255);
   --accent-2-fg: oklch(99% 0 0);
   --accent-2-soft: oklch(44% 0.03 255 / 11%);
   --accent-2-line: oklch(44% 0.03 255 / 36%);
@@ -228,8 +159,6 @@
   --elev-poster: 0 24px 60px oklch(18% 0.02 262 / 18%);
   --elev-hot: 0 0 0 1px var(--accent-line), 0 14px 30px oklch(18% 0.02 262 / 16%);
 
-  /* Artwork scrims stay dark in both themes — they sit on photographs, and a
-     pale scrim would make white display type unreadable. */
   --scrim: linear-gradient(
     to top,
     oklch(13% 0.02 262 / 94%) 0%,
@@ -250,7 +179,6 @@
   --mesh-size: 44px 44px;
   --grain-opacity: 0.03;
 
-  /* Lighter grade on paper — a heavy wash goes muddy against white. */
   --duo-wash: linear-gradient(
     155deg,
     oklch(58% 0.15 250) 0%,
@@ -261,28 +189,21 @@
   --duo-grade: grayscale(1) contrast(1.05) brightness(1.02);
 }
 
-/* ==========================================================================
-   3 · TYPOGRAPHY
-   Anton is RESERVED — emcee names, matchups, page titles. Never section
-   heads, never body. Section heads are Inter 800 at small sizes.
-   All display type is roman. Italic is body-copy emphasis only.
-   ========================================================================== */
 
 :root {
   --face-display: 'Anton', 'Archivo Black', ui-sans-serif, system-ui, sans-serif;
   --face-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --face-data: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
-  /* Scale — 11px floor. Nothing smaller ships. */
-  --size-2xs: 0.6875rem; /* 11px — labels, table micro-heads */
-  --size-xs: 0.75rem; /* 12px */
-  --size-sm: 0.8125rem; /* 13px — dense table body */
-  --size-base: 0.9375rem; /* 15px — prose */
-  --size-lg: 1.0625rem; /* 17px */
-  --size-xl: 1.25rem; /* 20px */
-  --size-2xl: 1.5rem; /* 24px */
-  --size-3xl: 1.875rem; /* 30px */
-  --size-4xl: 2.5rem; /* 40px */
+  --size-2xs: 0.6875rem;
+  --size-xs: 0.75rem;
+  --size-sm: 0.8125rem;
+  --size-base: 0.9375rem;
+  --size-lg: 1.0625rem;
+  --size-xl: 1.25rem;
+  --size-2xl: 1.5rem;
+  --size-3xl: 1.875rem;
+  --size-4xl: 2.5rem;
   --size-display-s: clamp(1.75rem, 5.5vw, 3.25rem);
   --size-display: clamp(2.25rem, 8vw, 5.5rem);
   --size-display-l: clamp(2.75rem, 11vw, 8rem);
@@ -298,30 +219,24 @@
   --track-label: 0.12em;
 }
 
-/* ==========================================================================
-   4 · SPACING — 4pt scale
-   ========================================================================== */
 
 :root {
-  --space-3xs: 0.125rem; /*  2 */
-  --space-2xs: 0.25rem; /*  4 */
-  --space-xs: 0.5rem; /*  8 */
-  --space-sm: 0.75rem; /* 12 */
-  --space-md: 1rem; /* 16 */
-  --space-lg: 1.5rem; /* 24 */
-  --space-xl: 2rem; /* 32 */
-  --space-2xl: 3rem; /* 48 */
-  --space-3xl: 4rem; /* 64 */
-  --space-4xl: 6rem; /* 96 */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
 
-  --measure: 68ch; /* prose max line length */
-  --shell: 88rem; /* page max width */
-  --rule: 1px; /* hairline width */
+  --measure: 68ch;
+  --shell: 88rem;
+  --rule: 1px;
 }
 
-/* ==========================================================================
-   5 · RADIUS — Ring Card is sharp. Boxes are boxes.
-   ========================================================================== */
 
 :root {
   --r-none: 0px;
@@ -333,9 +248,6 @@
   --r-full: 9999px;
 }
 
-/* ==========================================================================
-   6 · MOTION
-   ========================================================================== */
 
 :root {
   --dur-fast: 120ms;
@@ -346,12 +258,6 @@
   --curve-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* ==========================================================================
-   7 · shadcn/ui COMPATIBILITY ALIASES
-   ui/button.tsx and ui/dialog.tsx consume these names. Mapped onto the
-   semantic tokens above so they theme correctly and carry no palette of
-   their own.
-   ========================================================================== */
 
 :root,
 [data-theme='dark'],

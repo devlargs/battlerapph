@@ -61,7 +61,6 @@ import { cn } from "#/lib/utils";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo } from "#/types/watch/battle";
 
-/** UI-only stub until the correction API is wired up. */
 async function submitLineCorrectionStub(
   _payload: LineCorrectionPayload,
 ): Promise<void> {

@@ -41,7 +41,6 @@ export default function Navigation({
     error: searchError,
   } = useOmnisearch(searchQuery);
 
-  // Focus input and add body class when overlay opens
   useEffect(() => {
     if (isSearchOpen) {
       document.body.classList.add('search-open');
@@ -56,13 +55,10 @@ export default function Navigation({
     };
   }, [isSearchOpen]);
 
-  // Escape to close; ⌘K / Ctrl-K to open (the trigger advertises the shortcut)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsSearchOpen(false);
-        // Send focus back to the trigger rather than stranding it on a hidden
-        // element — otherwise the next Tab restarts from the top of the page.
         setIsMenuOpen((open) => {
           if (open) menuButtonRef.current?.focus();
           return false;
@@ -78,17 +74,14 @@ export default function Navigation({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // A route change means the menu did its job — close it.
   useEffect(() => {
     setIsMenuOpen(false);
   }, [currentPath]);
 
-  // The menu and the search overlay must never be open together.
   useEffect(() => {
     if (isSearchOpen) setIsMenuOpen(false);
   }, [isSearchOpen]);
 
-  // Lock the page behind the sheet, and move focus into it on open.
   useEffect(() => {
     if (!isMenuOpen) return;
 
@@ -153,8 +146,6 @@ export default function Navigation({
         : 'text-fg-muted hover:text-fg'
     }`;
 
-  // Stacked rows in the sheet: 44px minimum target, accent bar on the active
-  // item rather than an underline.
   const mobileNavClass = (path: string) =>
     `flex min-h-[44px] items-center border-l-2 px-4 py-3 text-sm font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
       isActive(path)
@@ -164,7 +155,6 @@ export default function Navigation({
 
   return (
     <header className="sticky top-0 z-50 border-b border-line-strong bg-bg/95 backdrop-blur-md">
-      {/* Fullscreen search overlay, rendered via portal */}
       {isSearchOpen && createPortal(
         <div
           className="fixed inset-0 z-[100] flex cursor-pointer flex-col bg-overlay px-4 pt-[10vh] backdrop-blur-md animate-in fade-in duration-200"
@@ -229,14 +219,12 @@ export default function Navigation({
       <div className="shell">
         <div className="flex h-16 items-center gap-4">
 
-          {/* Wordmark */}
           <Link
             id="nav-logo-btn"
             to="/"
             onClick={closeSearch}
             className="group shrink-0 text-left"
           >
-            {/* No fill, no box — one weight of type over a signal rule. */}
             <span className="block border-b-2 border-accent pb-1 font-display text-xl leading-none text-fg sm:text-2xl">
               Battle Rap PH
             </span>
@@ -245,7 +233,6 @@ export default function Navigation({
             </span>
           </Link>
 
-          {/* Primary nav */}
           <nav aria-label="Primary" className="ml-auto hidden items-center gap-6 lg:flex">
             {navItems.map(({ id, to, label }) => (
               <Link
@@ -260,7 +247,6 @@ export default function Navigation({
             ))}
           </nav>
 
-          {/* Search trigger + controls */}
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
             <button
               onClick={() => setIsSearchOpen(true)}
@@ -284,8 +270,6 @@ export default function Navigation({
 
             <ThemeToggle />
 
-            {/* Auth is desktop-only in the bar; on mobile it lives in the sheet
-                so four controls plus the wordmark cannot overflow at 360px. */}
             {user ? (
               <div className="hidden items-center gap-2 lg:flex">
                 <Link
@@ -331,8 +315,6 @@ export default function Navigation({
         </div>
       </div>
 
-      {/* Mobile / tablet sheet. Drops from under the bar; the scrim covers the
-          rest of the viewport so a tap anywhere outside dismisses it. */}
       {isMenuOpen ? (
         <>
           <div

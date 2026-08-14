@@ -7,14 +7,6 @@ interface BattleYoutubePlayerProps {
   player: BattleYoutubePlayerControls
 }
 
-/**
- * The embed, and nothing else.
- *
- * This used to carry its own transport bar — scrubber, play/pause, elapsed
- * time, rewind — which simply duplicated the controls the YouTube iframe
- * already draws over the video. Seeking from the transcript is unaffected:
- * BattleDetail wires `onSeek` straight to the player hook, not through here.
- */
 export function BattleYoutubePlayer({ player }: BattleYoutubePlayerProps) {
   const { containerId, isReady } = player
 

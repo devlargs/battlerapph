@@ -5,28 +5,18 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/jetbrains-mono';
 
-/* The single source of truth. Imported last so it wins over shadcn defaults. */
 @import './styles/tokens.css';
 
-/* Theme is driven by data-theme on <html>. See hooks/use-theme.ts. */
 @custom-variant dark ([data-theme='dark'] &);
 @custom-variant light ([data-theme='light'] &);
 
-/* ==========================================================================
-   Tailwind utility surface — every utility below resolves to a raw token
-   from tokens.css. `inline` keeps the var() references live, so switching
-   data-theme on <html> re-themes utilities without a rebuild.
-   ========================================================================== */
 
 @theme inline {
-  /* Type families */
   --font-display: var(--face-display);
   --font-sans: var(--face-body);
   --font-mono: var(--face-data);
-  /* legacy alias: `font-serif` in older markup resolves to the display face */
   --font-serif: var(--face-display);
 
-  /* Type scale */
   --text-2xs: var(--size-2xs);
   --text-xs: var(--size-xs);
   --text-sm: var(--size-sm);
@@ -40,7 +30,6 @@
   --text-display: var(--size-display);
   --text-display-l: var(--size-display-l);
 
-  /* Leading + tracking */
   --leading-tight: var(--lh-tight);
   --leading-snug: var(--lh-snug);
   --leading-normal: var(--lh-normal);
@@ -50,7 +39,6 @@
   --tracking-wide: var(--track-wide);
   --tracking-label: var(--track-label);
 
-  /* Semantic colours */
   --color-bg: var(--bg);
   --color-bg-inset: var(--bg-inset);
   --color-surface: var(--surface);
@@ -86,7 +74,6 @@
   --color-mc-2: var(--mc-2);
   --color-mc-3: var(--mc-3);
 
-  /* shadcn aliases — keep ui/button.tsx and ui/dialog.tsx working */
   --color-background: var(--bg);
   --color-foreground: var(--fg);
   --color-card: var(--surface);
@@ -104,7 +91,6 @@
   --color-input: var(--line-strong);
   --color-ring: var(--focus);
 
-  /* Radius */
   --radius-none: var(--r-none);
   --radius-xs: var(--r-xs);
   --radius-sm: var(--r-sm);
@@ -113,26 +99,20 @@
   --radius-xl: var(--r-xl);
   --radius-full: var(--r-full);
 
-  /* Elevation */
   --shadow-sm: var(--elev-sm);
   --shadow-md: var(--elev-md);
   --shadow-lg: var(--elev-lg);
   --shadow-poster: var(--elev-poster);
   --shadow-hot: var(--elev-hot);
 
-  /* Motion */
   --ease-out: var(--curve-out);
   --ease-in: var(--curve-in);
   --ease-in-out: var(--curve-in-out);
 
-  /* Layout */
   --spacing-shell: var(--shell);
   --spacing-measure: var(--measure);
 }
 
-/* ==========================================================================
-   Base
-   ========================================================================== */
 
 * {
   box-sizing: border-box;
@@ -168,8 +148,6 @@ body {
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Anton ships one weight and sits optically large — normalise it wherever
-     it's used so we never fight it inline. */
   .font-display,
   .font-serif {
     font-weight: 400;
@@ -177,12 +155,10 @@ body {
     letter-spacing: var(--track-poster);
     line-height: var(--lh-tight);
     text-transform: uppercase;
-    /* long emcee names must break rather than overflow at 360px */
     overflow-wrap: anywhere;
     min-width: 0;
   }
 
-  /* Never animate the ring's appearance — it must land instantly. */
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
@@ -198,7 +174,6 @@ body {
     color: var(--fg-subtle);
   }
 
-  /* Search-term highlighting. Used by result lists and lyric lines. */
   mark,
   .mark {
     background: var(--mark-bg);
@@ -210,14 +185,7 @@ body {
   }
 }
 
-/* ==========================================================================
-   Utilities
-   ========================================================================== */
 
-/* Token sets for .keep-dark / .brp-theme-* live in tokens.css so there is
-   exactly one place a colour is defined. These only paint the subtree.
-   Deliberately left unlayered so they keep winning over utilities — they are
-   theme scopes, not component styles. */
 .keep-dark,
 .brp-theme-dark,
 .brp-theme-light {
@@ -225,24 +193,13 @@ body {
   color: var(--fg);
 }
 
-/* `.on-art` is the same idea without the paint: it re-scopes the token set to
-   dark for captions sitting on top of a photo, so `text-fg` stays bone in BOTH
-   themes. Painting a background here would cover the artwork, so it must not
-   be added to the rule above. */
 .on-art {
   color: var(--fg);
 }
 
-/* --------------------------------------------------------------------------
-   Everything below is in `components` so Tailwind utilities — which cascade in
-   the later `utilities` layer — can override them per element. Without this,
-   `.label` (declared after Tailwind in source order, same 0-1-0 specificity)
-   silently beat every `text-*` class placed next to it.
-   -------------------------------------------------------------------------- */
 
 @layer components {
 
-/* Page shell — one gutter definition for every route. */
 .shell {
   width: 100%;
   max-width: var(--shell);
@@ -262,8 +219,6 @@ body {
   }
 }
 
-/* The one label style. Replaces the ad-hoc uppercase micro-type everywhere.
-   Floors at 11px — nothing smaller ships. */
 .label {
   font-family: var(--face-data);
   font-size: var(--size-2xs);
@@ -274,25 +229,13 @@ body {
   color: var(--fg-muted);
 }
 
-/* Section head: accent tick + rule + Inter 900 caps. Anton stays reserved for
-   names, never heads. Collapses to one column below 640px (gate 52). */
 .section-head {
   display: flex;
-  /* `center`, not `baseline`: the accent tick is a ::before, which makes it the
-     h2's first flex item — and a flex container takes its baseline from that
-     item. Baseline alignment here would key off the tick's bottom edge rather
-     than the text baseline. Centring is predictable and needs no such caveat. */
   align-items: center;
   justify-content: space-between;
   gap: var(--space-xs) var(--space-sm);
   flex-wrap: wrap;
-  /* Real padding, not inherited leading. The heading sets line-height: 1, so
-     this value IS the visual gap to the rule — roughly 19px once the ~3px of
-     half-leading at that size is counted. */
   padding-bottom: var(--space-md);
-  /* Hairline, not a slab. `--fg` is near-black on paper and a 2px rule in it
-     shouts louder than the heading. Emphasis is carried by the accent tick and
-     the 900-weight caps; the rule only needs to delimit. */
   border-bottom: var(--rule) solid var(--line-strong);
   margin-bottom: var(--space-lg);
 }
@@ -305,9 +248,6 @@ body {
   font-family: var(--face-body);
   font-weight: 900;
   font-size: var(--size-xl);
-  /* Explicit, not inherited. These heads are single-line all-caps with no
-     descenders; the body's 1.5 wraps them in ~8px of half-leading that stacks
-     onto padding-bottom and pushes the rule visibly off the text. */
   line-height: 1;
   text-transform: uppercase;
   letter-spacing: var(--track-tight);
@@ -333,26 +273,17 @@ body {
   }
 }
 
-/* Tabular figures for every stat, count and duration. */
 .tnum {
   font-family: var(--face-data);
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
 }
 
-/* Hairline data rows — the density primitive. */
 .rows > * + * {
   border-top: var(--rule) solid var(--line);
 }
 
-/* ==========================================================================
-   Surface treatments
-   Flat colour is what makes a dark UI read as unfinished. These three give
-   every large band something to catch the light on. All are ::after/::before
-   overlays with pointer-events off, so they never intercept a click.
-   ========================================================================== */
 
-/* Photographic grain. One inline SVG turbulence, no network request. */
 .grain {
   position: relative;
   isolation: isolate;
@@ -368,7 +299,6 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Fine engineering grid, faded out at the edges so it never boxes the band. */
 .mesh {
   position: relative;
   isolation: isolate;
@@ -386,12 +316,10 @@ body {
   mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 78%);
 }
 
-/* Diagonal hazard hatch — section caps, empty wells, poster margins. */
 .hatch {
   background-image: var(--hatch);
 }
 
-/* Scrim for display type sitting on artwork. */
 .scrim::after {
   content: '';
   position: absolute;
@@ -400,12 +328,6 @@ body {
   background: var(--scrim);
 }
 
-/* ==========================================================================
-   Tile — the poster card primitive
-   Used by Battles, Events, Emcees, Locations and the homepage grids. The
-   whole tile is one hit target via the stretched link; artwork pushes in on
-   hover, and an accent rule wipes across the top edge.
-   ========================================================================== */
 
 .tile {
   position: relative;
@@ -446,8 +368,6 @@ body {
   transform: scaleX(1);
 }
 
-/* Artwork well. Always 16:9 for video, overridden per-grid where needed.
-   `isolation` keeps the duotone blend from reaching the page behind it. */
 .tile-art {
   position: relative;
   overflow: hidden;
@@ -468,8 +388,6 @@ body {
     filter var(--dur-slow) var(--curve-out);
 }
 
-/* The tint half of the duotone. `::before` deliberately — `.scrim` owns
-   `::after`, and the two are used together on portrait tiles. */
 .tile-art::before {
   content: '';
   position: absolute;
@@ -482,8 +400,6 @@ body {
   transition: opacity var(--dur-slow) var(--curve-out);
 }
 
-/* Hover returns the photograph to full colour — the grade is what makes the
-   grid cohere, the release is what makes it feel alive. */
 .tile:hover .tile-art img,
 .tile:focus-within .tile-art img {
   transform: scale(1.045);
@@ -495,7 +411,6 @@ body {
   opacity: 0;
 }
 
-/* Opt-out for artwork that must stay true to colour (event posters). */
 .tile-art.no-duo img {
   filter: none;
 }
@@ -519,14 +434,6 @@ body {
   }
 }
 
-/* ==========================================================================
-   Scroll-driven reveal
-   Native CSS scroll timelines — no library, no observer, no JS on the main
-   thread. Everything is wrapped in @supports so that browsers without
-   `animation-timeline` simply render the content in its final state. The
-   fallback is "visible", never "hidden" — an unsupported browser must never
-   be shown a blank page.
-   ========================================================================== */
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -564,11 +471,6 @@ body {
   }
 }
 
-/* ==========================================================================
-   Bento — the grid asymmetry primitive
-   A uniform grid of equal cells is the single loudest "generated" tell. These
-   let one item in a band carry more weight than its neighbours.
-   ========================================================================== */
 
 .bento {
   display: grid;
@@ -592,7 +494,6 @@ body {
   }
 }
 
-/* Below 900px nothing spans — asymmetry at phone width is just chaos. */
 @media (max-width: 899px) {
   .bento > .span-2,
   .bento > .span-2-tall {
@@ -600,9 +501,6 @@ body {
   }
 }
 
-/* ==========================================================================
-   Waveform rule — the divider mark between bands
-   ========================================================================== */
 
 .waverule {
   display: block;
@@ -612,7 +510,6 @@ body {
   opacity: 0.5;
 }
 
-/* Corner tag on artwork — "1V1 MATCH", league, date. */
 .tag {
   font-family: var(--face-data);
   font-size: var(--size-2xs);
@@ -623,9 +520,6 @@ body {
   padding: 0.375rem 0.5rem;
 }
 
-/* ==========================================================================
-   Stat band
-   ========================================================================== */
 
 .stat-figure {
   font-family: var(--face-display);
@@ -638,10 +532,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==========================================================================
-   Ticker — the scrolling alias strip under the hero.
-   Two identical tracks so the loop is seamless; halts for reduced motion.
-   ========================================================================== */
 
 .ticker {
   display: flex;
@@ -682,9 +572,8 @@ body {
   }
 }
 
-} /* end @layer components */
+}
 
-/* Search overlay backdrop treatment */
 body.search-open header,
 body.search-open main,
 body.search-open footer {

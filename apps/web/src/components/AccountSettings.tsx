@@ -50,7 +50,6 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
           </p>
         </header>
 
-        {/* Appearance */}
         <section className="mt-10">
           <div className="section-head">
             <h2>Appearance</h2>
@@ -88,7 +87,6 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
           </p>
         </section>
 
-        {/* Spoilers */}
         <section className="mt-10">
           <div className="section-head">
             <h2>Spoilers</h2>

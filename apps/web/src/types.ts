@@ -43,10 +43,10 @@ export interface EmceeTopLine {
 
 export interface VerseSegment {
   id: string;
-  timestamp: number; // in seconds
+  timestamp: number;
   speakerId: string;
   text: string;
-  syllables?: RhymeSchemePart[]; // For color coding multi-syllabic rhymes
+  syllables?: RhymeSchemePart[];
   callback?: {
     battleId: string;
     targetTimestamp: number;
@@ -56,7 +56,7 @@ export interface VerseSegment {
 
 export interface RhymeSchemePart {
   text: string;
-  colorId: number; // 1 to 5 to map to a list of Tailwind color badges
+  colorId: number;
 }
 
 export interface TranscriptRound {
@@ -76,7 +76,7 @@ export interface VerseGroup {
 export interface Battle {
   id: string;
   title: string;
-  videoId: string; // YouTube ID
+  videoId: string;
   emcee1Id: string;
   emcee2Id: string;
   league: string;
@@ -139,7 +139,7 @@ export interface Event {
 
 export interface TournamentMatch {
   id: string;
-  roundName: string; // "Quarterfinals", "Semifinals", "Finals"
+  roundName: string;
   player1: string;
   player2: string;
   score1?: number;

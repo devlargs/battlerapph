@@ -1,10 +1,6 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle, SearchX } from 'lucide-react'
 
-/**
- * The three list states, defined once so every route renders them identically.
- * Density-matched: skeletons mirror the row height of the list they replace.
- */
 
 export function LoadingRows({
   rows = 6,

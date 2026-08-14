@@ -11,13 +11,7 @@ export function useEmceesSearch(options: {
   query: string
   sortBy: EmceesSortOption
   page: number
-  /** Defer the request — used by callers whose page depends on a prior query. */
   enabled?: boolean
-  /**
-   * Page size. Defaults to PAGE_SIZE so paginated callers are unaffected.
-   * Raise it when the caller filters the result down client-side and needs a
-   * bigger pool to draw from — only ~40% of emcees carry a profile image.
-   */
   limit?: number
 }) {
   const { isConfigured } = getMeilisearchConfig()
