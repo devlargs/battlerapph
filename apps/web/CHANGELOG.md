@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v0.1.1 (08-15-2026 01:36)
+
 - misc: add CHANGELOG.md and the changelog-release GitHub Actions workflow
 - misc: document the always-update-the-changelog rule in CLAUDE.md
 
