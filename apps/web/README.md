@@ -224,8 +224,8 @@ To reskin the site, edit the semantic tokens in **both** colour blocks:
 | `--surface` · `--surface-2` · `--surface-3` | Panels, hover, pressed/selected |
 | `--fg` · `--fg-muted` · `--fg-subtle` | Primary / secondary / tertiary text |
 | `--line` · `--line-strong` | Hairline rules, and emphasis rules + input borders |
-| `--accent` + `-hover` `-fg` `-soft` `-line` | The primary signal colour (orange) |
-| `--accent-2` + `-fg` `-soft` `-line` | The counter colour (cyan) — format chips, the "vs", live counts. Never body text |
+| `--accent` + `-hover` `-fg` `-soft` `-line` | The one signal colour (electric blue). Chips, the "vs", active states, links |
+| `--accent-2` + `-fg` `-soft` `-line` | **Steel** — a desaturated neutral, *not* a second hue. Quiet metadata counts only. Keep its chroma below ~0.05 or it starts competing with the signal |
 | `--scrim` · `--scrim-flat` | Gradient laid over artwork so display type stays legible |
 | `--hatch` · `--mesh` · `--grain-opacity` | The three surface textures |
 | `--elev-hot` | Tile hover: accent hairline + drop shadow |
@@ -239,10 +239,18 @@ Colours are OKLCH — the first number is lightness, so `oklch(69% 0.2 45)` →
 `oklch(69% 0.2 210)` swings the accent from orange to blue at identical
 lightness, and contrast is preserved.
 
-**Two rules when changing an accent.** Keep it ≥ 4.5:1 against `--bg` in each
-block (the light block needs a *darker* accent than the dark block — compare
-`--accent-2` at 80% lightness in dark vs 44% in light), and set `--accent-fg` /
-`--accent-2-fg` to whichever of near-black / near-white reads on top of it.
+**Three rules when changing the signal.** Keep it ≥ 4.5:1 against `--bg` in each
+block (the light block needs a *darker* signal than the dark block — 45% vs 66%
+lightness here); set `--accent-fg` to whichever of near-black / near-white reads
+on top of it; and **don't introduce a second hue**. This palette is deliberately
+single-signal — everything that isn't the signal is the cool greyscale ramp.
+
+The wordmark is set in one weight over a signal-colour rule. Do not put a filled
+colour block around part of it.
+
+Two colour groups are **functional, not brand**, and should survive a reskin
+unchanged: `--rhyme-*` (seven hues that must stay mutually distinguishable for
+rhyme-scheme highlighting) and `--destructive` / `--success` / `--warn`.
 
 Type (`--face-*`, `--size-*`), spacing (`--space-*`, 4pt), radius (`--r-*`) and
 motion (`--dur-*`, `--curve-*`) live further down the same file. `--size-2xs`

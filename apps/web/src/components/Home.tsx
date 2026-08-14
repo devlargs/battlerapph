@@ -224,7 +224,7 @@ export default function Home({ onNavigate }: HomeProps) {
                       {featuredMonthLabel}
                     </span>
                   ) : null}
-                  <span className="tag border border-accent-2-line text-accent-2">
+                  <span className="tag border border-line-strong text-fg-muted">
                     {homeBattleLeague(featuredBattle)}
                   </span>
                 </div>
@@ -234,7 +234,7 @@ export default function Home({ onNavigate }: HomeProps) {
                   {featuredEmcees.length === 2 ? (
                     <>
                       <span className="block">{featuredEmcees[0].alias}</span>
-                      <span className="block text-accent-2">vs</span>
+                      <span className="block text-accent">vs</span>
                       <span className="block">{featuredEmcees[1].alias}</span>
                     </>
                   ) : (
@@ -363,7 +363,7 @@ export default function Home({ onNavigate }: HomeProps) {
                           />
                         </span>
                       )}
-                      <span className="tag absolute left-0 top-0 z-[2] bg-accent-2 text-accent-2-fg">
+                      <span className="tag absolute left-0 top-0 z-[2] bg-accent text-accent-fg">
                         {homeBattleLeague(battle)}
                       </span>
                     </div>
@@ -564,7 +564,7 @@ export default function Home({ onNavigate }: HomeProps) {
                       </span>
                     )}
                     {event.leagueName ? (
-                      <span className="tag absolute left-0 top-0 z-[2] bg-accent-2 text-accent-2-fg">
+                      <span className="tag absolute left-0 top-0 z-[2] bg-accent text-accent-fg">
                         {event.leagueName}
                       </span>
                     ) : null}
@@ -759,7 +759,7 @@ export default function Home({ onNavigate }: HomeProps) {
       {/* ═══ 12 · CLOSING BAND ════════════════════════════════════════════ */}
       <section className="keep-dark mesh mt-16 border-y-2 border-accent">
         <div className="shell relative z-[1] py-14 sm:py-20">
-          <p className="label text-accent-2">Search everything</p>
+          <p className="label text-accent">Search everything</p>
           <h2 className="mt-4 max-w-[16ch] font-display text-display-s text-fg">
             Every bar in the archive is searchable
           </h2>

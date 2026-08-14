@@ -127,8 +127,8 @@ export default function AppShell() {
         <div className="shell py-12">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div>
-              <p className="font-display text-display-s text-fg">
-                Battle Rap <span className="text-accent">PH</span>
+              <p className="inline-block border-b-2 border-accent pb-2 font-display text-display-s text-fg">
+                Battle Rap PH
               </p>
               <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
                 An independent archive of Philippine battle rap — transcripts,

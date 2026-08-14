@@ -100,7 +100,7 @@ export default function Locations() {
                     </span>
                   )}
                   {location.region ? (
-                    <span className="tag absolute left-0 top-0 bg-accent-2 text-accent-2-fg">
+                    <span className="tag absolute left-0 top-0 bg-accent text-accent-fg">
                       {location.region}
                     </span>
                   ) : null}

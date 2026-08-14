@@ -216,7 +216,7 @@ export default function Battles() {
                         </span>
                       )}
 
-                      <span className="tag absolute left-0 top-0 z-[2] bg-accent-2 text-accent-2-fg">
+                      <span className="tag absolute left-0 top-0 z-[2] bg-accent text-accent-fg">
                         {battleFormatLabel(battle.type)}
                       </span>
 

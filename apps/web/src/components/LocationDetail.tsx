@@ -131,7 +131,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
                         </span>
                       )}
                       {event.league?.name ? (
-                        <span className="tag absolute left-0 top-0 bg-accent-2 text-accent-2-fg">
+                        <span className="tag absolute left-0 top-0 bg-accent text-accent-fg">
                           {event.league.name}
                         </span>
                       ) : null}

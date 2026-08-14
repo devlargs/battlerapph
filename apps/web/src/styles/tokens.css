@@ -1,10 +1,12 @@
-/* Hallmark · macrostructure: Poster Wall → Stat Band → Tile Grids · theme: Ring Card II
- * tone: fight-poster / high-contrast reference tool
- * paper: warm near-black oklch(10.5% 0.008 40) · accent: signal-orange oklch(70% 0.21 42)
- * counter: ring-cyan oklch(80% 0.15 200) — the "vs", the format chips, the data
+/* Hallmark · macrostructure: Poster Wall → Stat Band → Tile Grids · theme: Ink & Signal
+ * tone: cool technical / high-contrast reference tool
+ * paper: ink oklch(12% 0.015 260) · signal: electric blue oklch(66% 0.19 250)
+ * ONE signal colour. Everything else is the cool greyscale ramp. Steel
+ * (--accent-2) is a desaturated neutral, not a second hue — it must never
+ * compete with the signal.
  * display: Anton (roman) · body: Inter · data: JetBrains Mono
- * axes: dark paper-band / display-heavy / two-colour clash / grain
- * pre-emit critique: P5 H5 E5 S5 R4 V5
+ * axes: cool paper-band / display-heavy / single-signal / grain
+ * pre-emit critique: P5 H5 E5 S5 R5 V5
  *
  * ─────────────────────────────────────────────────────────────────────────
  * SINGLE SOURCE OF TRUTH FOR THE ENTIRE SITE'S VISUAL LAYER.
@@ -31,36 +33,37 @@
 .brp-theme-dark {
   color-scheme: dark;
 
-  /* Ground — warm near-black. The tint is what stops it reading as "grey UI". */
-  --bg: oklch(10.5% 0.008 40); /* page */
-  --bg-inset: oklch(7% 0.006 40); /* wells, video letterbox, code */
-  --surface: oklch(14.5% 0.008 40); /* cards, rows, panels */
-  --surface-2: oklch(18.5% 0.009 40); /* raised / hover */
-  --surface-3: oklch(24% 0.01 40); /* pressed / selected */
+  /* Ground — ink. The blue cast is what stops it reading as flat "grey UI". */
+  --bg: oklch(12% 0.015 260); /* page */
+  --bg-inset: oklch(8.5% 0.014 260); /* wells, video letterbox, code */
+  --surface: oklch(16% 0.016 260); /* cards, rows, panels */
+  --surface-2: oklch(20% 0.017 260); /* raised / hover */
+  --surface-3: oklch(25.5% 0.018 260); /* pressed / selected */
 
   /* Ink ------------------------------------------------------------------- */
-  --fg: oklch(96% 0.008 80); /* bone — primary text */
-  --fg-muted: oklch(72% 0.008 60); /* secondary  ~7:1 on --bg */
-  --fg-subtle: oklch(58% 0.008 50); /* tertiary   ~4.5:1 on --bg */
-  --fg-inverse: oklch(10.5% 0.008 40);
+  --fg: oklch(96% 0.005 250); /* bone — primary text */
+  --fg-muted: oklch(72% 0.015 260); /* secondary  target: >=4.5:1 */
+  --fg-subtle: oklch(59% 0.016 260); /* tertiary   target: >=4.5:1 */
+  --fg-inverse: oklch(12% 0.015 260);
 
   /* Rules ----------------------------------------------------------------- */
   --line: oklch(100% 0 0 / 10%); /* hairline */
   --line-strong: oklch(100% 0 0 / 24%); /* emphasis rule, input border */
 
-  /* Accent — signal orange ------------------------------------------------ */
-  --accent: oklch(70% 0.21 42); /* ~7:1 on --bg */
-  --accent-hover: oklch(77% 0.2 46);
-  --accent-fg: oklch(12% 0.03 42); /* text ON accent */
-  --accent-soft: oklch(70% 0.21 42 / 13%); /* tinted fill */
-  --accent-line: oklch(70% 0.21 42 / 40%); /* tinted border */
+  /* Signal — electric blue. The ONLY chromatic colour in the chrome. -------- */
+  --accent: oklch(66% 0.19 250); /* target: >=4.5:1 on --bg */
+  --accent-hover: oklch(74% 0.17 252);
+  --accent-fg: oklch(12% 0.04 260); /* text ON accent */
+  --accent-soft: oklch(66% 0.19 250 / 15%); /* tinted fill */
+  --accent-line: oklch(66% 0.19 250 / 42%); /* tinted border */
 
-  /* Counter accent — ring cyan. The second colour in the two-colour clash:
-     format chips, the "vs", live data. Never used for body text. */
-  --accent-2: oklch(80% 0.15 200); /* ~9:1 on --bg */
-  --accent-2-fg: oklch(13% 0.04 200);
-  --accent-2-soft: oklch(80% 0.15 200 / 14%);
-  --accent-2-line: oklch(80% 0.15 200 / 42%);
+  /* Steel — a desaturated neutral, NOT a second hue. Quiet metadata chips
+     and secondary counts. If this ever reads as "another colour", drop its
+     chroma further rather than shifting its hue. */
+  --accent-2: oklch(76% 0.035 250); /* target: >=4.5:1 on --bg */
+  --accent-2-fg: oklch(14% 0.02 260);
+  --accent-2-soft: oklch(76% 0.035 250 / 14%);
+  --accent-2-line: oklch(76% 0.035 250 / 40%);
 
   /* Status ---------------------------------------------------------------- */
   --destructive: oklch(66% 0.21 25);
@@ -72,19 +75,21 @@
   --warn-soft: oklch(82% 0.15 85 / 12%);
 
   /* Search-match highlight ------------------------------------------------ */
-  --mark-bg: oklch(69% 0.2 45 / 24%);
-  --mark-fg: oklch(92% 0.11 65);
-  --mark-line: oklch(69% 0.2 45 / 55%);
+  --mark-bg: oklch(66% 0.19 250 / 26%);
+  --mark-fg: oklch(90% 0.1 245);
+  --mark-line: oklch(66% 0.19 250 / 58%);
 
   /* Focus ring — clears 3:1 against every surface it lands on -------------- */
-  --focus: oklch(84% 0.16 62);
+  --focus: oklch(82% 0.14 245);
 
   /* Overlay / scrim ------------------------------------------------------- */
-  --overlay: oklch(0% 0 0 / 80%);
+  --overlay: oklch(6% 0.012 260 / 82%);
 
-  /* Emcee identity slots — matchup blocks and the lyrics sidebar ----------- */
-  --mc-1: oklch(80% 0.15 75); /* amber   */
-  --mc-2: oklch(75% 0.14 235); /* steel   */
+  /* Emcee identity slots — matchup blocks and the lyrics sidebar. These must
+     stay mutually distinguishable, so they span hues; all three sit on the
+     cool side of the wheel. */
+  --mc-1: oklch(80% 0.14 200); /* cyan    */
+  --mc-2: oklch(72% 0.16 285); /* violet  */
   --mc-3: oklch(76% 0.15 330); /* magenta */
 
   /* Rhyme-scheme palette. Seven distinguishable hues for multi-syllabic
@@ -109,12 +114,12 @@
   /* Scrim laid over artwork so display type stays legible on any image. */
   --scrim: linear-gradient(
     to top,
-    oklch(6% 0.006 40 / 96%) 0%,
-    oklch(6% 0.006 40 / 78%) 34%,
-    oklch(6% 0.006 40 / 18%) 72%,
-    oklch(6% 0.006 40 / 0%) 100%
+    oklch(7% 0.014 260 / 96%) 0%,
+    oklch(7% 0.014 260 / 78%) 34%,
+    oklch(7% 0.014 260 / 18%) 72%,
+    oklch(7% 0.014 260 / 0%) 100%
   );
-  --scrim-flat: oklch(6% 0.006 40 / 62%);
+  --scrim-flat: oklch(7% 0.014 260 / 62%);
   /* Diagonal hazard hatch — section caps and empty wells. */
   --hatch: repeating-linear-gradient(
     -45deg,
@@ -139,31 +144,31 @@
 .brp-theme-light {
   color-scheme: light;
 
-  --bg: oklch(97% 0.004 90);
-  --bg-inset: oklch(93.5% 0.005 90);
+  --bg: oklch(97% 0.004 250);
+  --bg-inset: oklch(93.5% 0.006 250);
   --surface: oklch(100% 0 0);
-  --surface-2: oklch(96.5% 0.004 90);
-  --surface-3: oklch(92.5% 0.006 90);
+  --surface-2: oklch(96.5% 0.005 250);
+  --surface-3: oklch(92.5% 0.008 250);
 
-  --fg: oklch(17% 0.01 60);
-  --fg-muted: oklch(42% 0.008 60);
-  --fg-subtle: oklch(52% 0.008 60);
-  --fg-inverse: oklch(98% 0.004 90);
+  --fg: oklch(18% 0.02 262);
+  --fg-muted: oklch(43% 0.02 262);
+  --fg-subtle: oklch(53% 0.02 262);
+  --fg-inverse: oklch(98% 0.004 250);
 
-  --line: oklch(17% 0.01 60 / 14%);
-  --line-strong: oklch(17% 0.01 60 / 30%);
+  --line: oklch(18% 0.02 262 / 14%);
+  --line-strong: oklch(18% 0.02 262 / 30%);
 
-  --accent: oklch(48% 0.19 38); /* ~4.6:1 on --bg */
-  --accent-hover: oklch(42% 0.18 36);
+  --accent: oklch(45% 0.19 255); /* target: >=4.5:1 on --bg */
+  --accent-hover: oklch(39% 0.18 256);
   --accent-fg: oklch(99% 0 0);
-  --accent-soft: oklch(48% 0.19 38 / 10%);
-  --accent-line: oklch(48% 0.19 38 / 34%);
+  --accent-soft: oklch(45% 0.19 255 / 10%);
+  --accent-line: oklch(45% 0.19 255 / 34%);
 
-  /* Counter accent darkens hard on paper — cyan at 80% L is invisible here. */
-  --accent-2: oklch(44% 0.12 218); /* ~5.4:1 on --bg */
+  /* Steel darkens hard on paper — 76% L is invisible against white. */
+  --accent-2: oklch(44% 0.03 255); /* target: >=4.5:1 on --bg */
   --accent-2-fg: oklch(99% 0 0);
-  --accent-2-soft: oklch(44% 0.12 218 / 11%);
-  --accent-2-line: oklch(44% 0.12 218 / 36%);
+  --accent-2-soft: oklch(44% 0.03 255 / 11%);
+  --accent-2-line: oklch(44% 0.03 255 / 36%);
 
   --destructive: oklch(48% 0.2 27);
   --destructive-fg: oklch(99% 0 0);
@@ -173,16 +178,16 @@
   --warn: oklch(52% 0.13 75);
   --warn-soft: oklch(52% 0.13 75 / 14%);
 
-  --mark-bg: oklch(48% 0.19 38 / 16%);
-  --mark-fg: oklch(38% 0.18 34);
-  --mark-line: oklch(48% 0.19 38 / 45%);
+  --mark-bg: oklch(45% 0.19 255 / 16%);
+  --mark-fg: oklch(36% 0.18 255);
+  --mark-line: oklch(45% 0.19 255 / 45%);
 
-  --focus: oklch(48% 0.19 38);
+  --focus: oklch(45% 0.19 255);
 
-  --overlay: oklch(17% 0.01 60 / 55%);
+  --overlay: oklch(18% 0.02 262 / 58%);
 
-  --mc-1: oklch(50% 0.14 70);
-  --mc-2: oklch(48% 0.15 240);
+  --mc-1: oklch(45% 0.12 205);
+  --mc-2: oklch(46% 0.18 288);
   --mc-3: oklch(48% 0.17 335);
 
   --rhyme-red: oklch(50% 0.19 25);
@@ -193,31 +198,31 @@
   --rhyme-orange: oklch(52% 0.16 55);
   --rhyme-pink: oklch(50% 0.19 350);
 
-  --elev-sm: 0 1px 2px oklch(17% 0.01 60 / 8%);
-  --elev-md: 0 4px 12px oklch(17% 0.01 60 / 10%);
-  --elev-lg: 0 12px 40px oklch(17% 0.01 60 / 14%);
-  --elev-poster: 0 24px 60px oklch(17% 0.01 60 / 18%);
-  --elev-hot: 0 0 0 1px var(--accent-line), 0 14px 30px oklch(17% 0.01 60 / 16%);
+  --elev-sm: 0 1px 2px oklch(18% 0.02 262 / 8%);
+  --elev-md: 0 4px 12px oklch(18% 0.02 262 / 10%);
+  --elev-lg: 0 12px 40px oklch(18% 0.02 262 / 14%);
+  --elev-poster: 0 24px 60px oklch(18% 0.02 262 / 18%);
+  --elev-hot: 0 0 0 1px var(--accent-line), 0 14px 30px oklch(18% 0.02 262 / 16%);
 
   /* Artwork scrims stay dark in both themes — they sit on photographs, and a
      pale scrim would make white display type unreadable. */
   --scrim: linear-gradient(
     to top,
-    oklch(12% 0.01 40 / 94%) 0%,
-    oklch(12% 0.01 40 / 74%) 34%,
-    oklch(12% 0.01 40 / 16%) 72%,
-    oklch(12% 0.01 40 / 0%) 100%
+    oklch(13% 0.02 262 / 94%) 0%,
+    oklch(13% 0.02 262 / 74%) 34%,
+    oklch(13% 0.02 262 / 16%) 72%,
+    oklch(13% 0.02 262 / 0%) 100%
   );
-  --scrim-flat: oklch(12% 0.01 40 / 58%);
+  --scrim-flat: oklch(13% 0.02 262 / 58%);
 
   --hatch: repeating-linear-gradient(
     -45deg,
-    oklch(17% 0.01 60 / 7%) 0 1px,
+    oklch(18% 0.02 262 / 7%) 0 1px,
     transparent 1px 9px
   );
   --mesh:
-    linear-gradient(oklch(17% 0.01 60 / 5%) 1px, transparent 1px),
-    linear-gradient(90deg, oklch(17% 0.01 60 / 5%) 1px, transparent 1px);
+    linear-gradient(oklch(18% 0.02 262 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(18% 0.02 262 / 5%) 1px, transparent 1px);
   --mesh-size: 44px 44px;
   --grain-opacity: 0.03;
 }

@@ -192,13 +192,9 @@ export default function Navigation({
             onClick={closeSearch}
             className="group shrink-0 text-left"
           >
-            <span className="flex items-center gap-1.5">
-              <span className="block font-display text-xl leading-none text-fg sm:text-2xl">
-                Battle Rap
-              </span>
-              <span className="block bg-accent px-1.5 pb-1 pt-1.5 font-display text-xl leading-none text-accent-fg sm:text-2xl">
-                PH
-              </span>
+            {/* No fill, no box — one weight of type over a signal rule. */}
+            <span className="block border-b-2 border-accent pb-1 font-display text-xl leading-none text-fg sm:text-2xl">
+              Battle Rap PH
             </span>
             <span className="label mt-1.5 hidden leading-none text-fg-subtle sm:block">
               Battle Archive &amp; Lyric Database
