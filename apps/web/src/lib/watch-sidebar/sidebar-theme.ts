@@ -1,56 +1,46 @@
 import type { Theme } from "#/hooks/watch/use-theme";
 import { cn } from "#/lib/utils";
 
+/**
+ * The watch sidebar keeps its own light/dark toggle, independent of the app
+ * theme. `sidebarThemeClass` stamps `.brp-theme-<theme>` on a panel root, which
+ * re-scopes the whole token set from tokens.css onto that subtree — so every
+ * helper below can use plain semantic tokens with no per-theme branching.
+ */
+
 export function sidebarThemeClass(theme: Theme, ...classes: string[]) {
   return cn(
-    theme === "dark"
-      ? "bg-black/85 text-white border-white/10"
-      : "bg-white/95 text-zinc-900 border-zinc-200",
+    `brp-theme-${theme}`,
+    "bg-surface/90 text-fg border-line",
     ...classes,
   );
 }
 
-export function sidebarMutedText(theme: Theme, ...classes: string[]) {
-  return cn(
-    theme === "dark" ? "text-white/50" : "text-zinc-500",
-    ...classes,
-  );
+export function sidebarMutedText(_theme: Theme, ...classes: string[]) {
+  return cn("text-fg-muted", ...classes);
 }
 
-export function sidebarSubtleText(theme: Theme, ...classes: string[]) {
-  return cn(
-    theme === "dark" ? "text-white/35" : "text-zinc-400",
-    ...classes,
-  );
+export function sidebarSubtleText(_theme: Theme, ...classes: string[]) {
+  return cn("text-fg-subtle", ...classes);
 }
 
-export function sidebarInactiveLine(theme: Theme, ...classes: string[]) {
-  return cn(
-    theme === "dark"
-      ? "text-white/45 hover:text-white/80"
-      : "text-zinc-400 hover:text-zinc-700",
-    ...classes,
-  );
+export function sidebarInactiveLine(_theme: Theme, ...classes: string[]) {
+  return cn("text-fg-subtle hover:text-fg-muted", ...classes);
 }
 
-export function sidebarActiveLine(theme: Theme, ...classes: string[]) {
-  return cn(
-    theme === "dark" ? "text-white" : "text-zinc-950",
-    ...classes,
-  );
+export function sidebarActiveLine(_theme: Theme, ...classes: string[]) {
+  return cn("text-fg", ...classes);
 }
 
-export function sidebarSpeaker(theme: Theme, isActive: boolean, ...classes: string[]) {
-  return cn(
-    isActive
-      ? theme === "dark"
-        ? "text-pink-400/90"
-        : "text-pink-600"
-      : sidebarSubtleText(theme),
-    ...classes,
-  );
+export function sidebarSpeaker(
+  theme: Theme,
+  isActive: boolean,
+  ...classes: string[]
+) {
+  return cn(isActive ? "text-accent" : sidebarSubtleText(theme), ...classes);
 }
 
+/** Per-emcee identity colour. Slots are tokenised so both themes stay legible. */
 export function sidebarMcSpeaker(
   theme: Theme,
   mcIndex: number | null,
@@ -58,46 +48,19 @@ export function sidebarMcSpeaker(
   ...classes: string[]
 ) {
   if (mcIndex === 0) {
-    return cn(
-      isActive
-        ? theme === "dark"
-          ? "text-amber-400"
-          : "text-amber-600"
-        : theme === "dark"
-          ? "text-amber-400/70"
-          : "text-amber-600/80",
-      ...classes,
-    );
+    return cn(isActive ? "text-mc-1" : "text-mc-1/70", ...classes);
   }
 
   if (mcIndex === 1) {
-    return cn(
-      isActive
-        ? theme === "dark"
-          ? "text-sky-400"
-          : "text-sky-600"
-        : theme === "dark"
-          ? "text-sky-400/70"
-          : "text-sky-600/80",
-      ...classes,
-    );
+    return cn(isActive ? "text-mc-2" : "text-mc-2/70", ...classes);
   }
 
-  return cn(
-    isActive
-      ? theme === "dark"
-        ? "text-white/80"
-        : "text-zinc-700"
-      : sidebarMutedText(theme),
-    ...classes,
-  );
+  return cn(isActive ? "text-fg" : sidebarMutedText(theme), ...classes);
 }
 
-export function sidebarIconButton(theme: Theme, ...classes: string[]) {
+export function sidebarIconButton(_theme: Theme, ...classes: string[]) {
   return cn(
-    theme === "dark"
-      ? "text-white/70 hover:bg-white/10 hover:text-white focus-visible:ring-white/30"
-      : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus-visible:ring-zinc-300",
+    "text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:ring-focus",
     ...classes,
   );
 }

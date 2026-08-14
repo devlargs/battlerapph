@@ -61,28 +61,28 @@ export function LineCorrectionDrawer({
   }, [canSubmit, line.id, line.text, onClose, onSubmit, trimmed, youtubeId])
 
   return (
-    <div className="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex justify-center items-center p-4">
-      <div className="bg-[#0A0A0A] border border-white/15 rounded-none w-full max-w-lg overflow-hidden shadow-2xl divide-y divide-white/10">
-        <div className="p-4 flex justify-between items-center bg-[#0d0d0f]">
-          <span className="font-serif italic font-bold text-sm text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm">
+      <div className="w-full max-w-lg overflow-hidden border border-line-strong bg-surface shadow-lg divide-y divide-line">
+        <div className="flex items-center justify-between bg-bg-inset p-4">
+          <span className="text-base font-bold text-fg">
             Suggest lyric correction
           </span>
-          <button type="button" onClick={onClose} className="p-1 text-gray-500 hover:text-white">
+          <button type="button" onClick={onClose} className="p-1 text-fg-muted transition-colors hover:text-fg">
             <X className="w-5 h-5 text-accent" />
           </button>
         </div>
 
         <div className="p-5 space-y-4 font-sans text-xs">
-          <p className="font-mono text-[9px] text-gray-500 uppercase tracking-wider">
+          <p className="label text-fg-subtle">
             at {formatTimestamp(line.timestamp)}
           </p>
 
-          <div className="p-3 bg-accent/5 border border-accent/15 text-gray-400 italic rounded-none font-serif">
+          <div className="border-l-2 border-accent bg-accent-soft p-3 text-sm leading-loose text-fg">
             &ldquo;{line.text}&rdquo;
           </div>
 
           <div className="space-y-1">
-            <label className="text-[9px] text-[#888] font-mono uppercase tracking-wider block">
+            <label className="label block text-fg-subtle">
               Proposed correction
             </label>
             <textarea
@@ -91,7 +91,7 @@ export function LineCorrectionDrawer({
               value={suggestedText}
               onChange={(e) => setSuggestedText(e.target.value)}
               disabled={submitting}
-              className="w-full bg-black/40 border border-white/10 rounded-none p-2.5 text-white focus:outline-none focus:border-accent/40 resize-none"
+              className="w-full resize-none border border-line bg-bg p-2.5 text-sm text-fg outline-none transition-colors focus:border-line-strong"
             />
           </div>
 
@@ -99,7 +99,7 @@ export function LineCorrectionDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 bg-white/5 border border-white/10 text-gray-300 font-bold uppercase text-[10px] tracking-wider rounded-none"
+              className="flex-1 whitespace-nowrap border border-line-strong py-2.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-accent hover:text-accent"
             >
               Cancel
             </button>

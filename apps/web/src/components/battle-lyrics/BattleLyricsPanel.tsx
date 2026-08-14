@@ -13,6 +13,14 @@ interface BattleLyricsPanelProps {
   onSeek?: (seconds: number) => void
 }
 
+function formatStamp(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '--:--'
+  const total = Math.floor(seconds)
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
 export function BattleLyricsPanel({
   lyricsData,
   plainVerseHtml,
@@ -28,9 +36,9 @@ export function BattleLyricsPanel({
 
   if (!video.lines.length && plainVerseHtml) {
     return (
-      <div className="bg-[#0f0f11] border border-white/10 rounded-none p-5 sm:p-6 shadow-2xl">
+      <div className="border border-line bg-surface p-5 sm:p-6">
         <div
-          className="prose prose-invert prose-sm max-w-none font-serif italic text-gray-300 leading-relaxed [&_p]:mb-3"
+          className="max-w-measure text-base leading-loose text-fg-muted [&_p+p]:mt-4"
           dangerouslySetInnerHTML={{ __html: plainVerseHtml }}
         />
       </div>
@@ -39,77 +47,88 @@ export function BattleLyricsPanel({
 
   if (!video.lines.length) {
     return (
-      <div className="bg-[#0f0f11] border border-white/10 rounded-none p-12 text-center text-white/40 font-mono text-xs uppercase shadow-2xl">
-        No lyrics available yet.
+      <div className="border border-dashed border-line-strong bg-surface px-5 py-10 text-sm text-fg-subtle">
+        No transcript available yet.
       </div>
     )
   }
 
   return (
-    <div className="space-y-4">
-      <div className="bg-[#0f0f11] border border-white/10 rounded-none p-4 sm:p-5 shadow-2xl">
-        <div className="space-y-1.5 max-w-xs">
-          <div className="flex justify-between items-center text-[9px] font-mono text-[#888] uppercase">
-            <span className="flex items-center gap-1 font-semibold">
-              <Type className="w-3.5 h-3.5" /> Lyrics Size
-            </span>
-            <span>Level {textSize}</span>
-          </div>
+    <div>
+      {/* Reading controls */}
+      <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-line-strong bg-bg/95 py-3 backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-3">
+          <label
+            htmlFor="lyrics-size"
+            className="label flex shrink-0 items-center gap-1.5 text-fg-subtle"
+          >
+            <Type className="h-3.5 w-3.5" aria-hidden="true" />
+            Size
+          </label>
           <input
+            id="lyrics-size"
             type="range"
             min={1}
             max={5}
             value={textSize}
             onChange={(e) => setTextSize(parseInt(e.target.value, 10))}
-            className="w-full accent-accent bg-[#1c1c21] rounded-none h-1 cursor-pointer appearance-none"
+            className="h-1 w-32 cursor-pointer appearance-none bg-surface-3 accent-accent"
           />
+          <span className="tnum shrink-0 text-2xs text-fg-subtle">{textSize}/5</span>
         </div>
+
+        {onSeek ? (
+          <p className="label text-fg-subtle">Tap a line to jump</p>
+        ) : null}
       </div>
 
-      <div className="bg-[#0f0f11] border border-white/10 rounded-none p-5 sm:p-6 shadow-2xl">
-        <div className="space-y-6 max-h-[70vh] overflow-y-auto">
-          {video.lines.map((line, index) => {
-            const speakerLabel = getSpeakerDisplayName(line.speaker, speakerMetaMap)
-            const showSpeaker =
-              index === 0 || video.lines[index - 1]?.speaker !== line.speaker
+      {/* Transcript */}
+      <div className="pt-2">
+        {video.lines.map((line, index) => {
+          const speakerLabel = getSpeakerDisplayName(line.speaker, speakerMetaMap)
+          const showSpeaker =
+            index === 0 || video.lines[index - 1]?.speaker !== line.speaker
 
-            const lineContent = (
-              <span
-                className={`font-serif ${textClass} text-gray-300 leading-relaxed italic ${
-                  onSeek ? 'hover:text-white transition-colors' : ''
-                }`}
-              >
-                {line.text}
-              </span>
-            )
+          const body = (
+            <span
+              className={`block max-w-measure ${textClass} leading-loose text-fg-muted transition-colors`}
+            >
+              {line.text}
+            </span>
+          )
 
-            return (
-              <div key={line.id}>
-                {showSpeaker && speakerLabel ? (
-                  <span className="font-mono text-[9px] text-accent font-black tracking-widest uppercase block mb-1">
-                    [{speakerLabel}]
+          return (
+            <div key={line.id}>
+              {showSpeaker && speakerLabel ? (
+                <p className="label mt-7 border-b border-line pb-1.5 text-accent first:mt-0">
+                  {speakerLabel}
+                </p>
+              ) : null}
+
+              {onSeek ? (
+                <button
+                  type="button"
+                  onClick={() => onSeek(line.timestamp)}
+                  className="group -mx-2 flex w-[calc(100%+1rem)] items-baseline gap-3 px-2 py-1 text-left transition-colors duration-[--dur-fast] ease-out hover:bg-surface"
+                >
+                  <span className="tnum w-11 shrink-0 text-2xs text-fg-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {formatStamp(line.timestamp)}
                   </span>
-                ) : null}
-                {onSeek ? (
-                  <button
-                    type="button"
-                    onClick={() => onSeek(line.timestamp)}
-                    className="text-left w-full cursor-pointer"
-                  >
-                    {lineContent}
-                  </button>
-                ) : (
-                  <div className="text-left w-full">{lineContent}</div>
-                )}
-              </div>
-            )
-          })}
-        </div>
+                  <span className="min-w-0 flex-1 group-hover:[&>span]:text-fg">
+                    {body}
+                  </span>
+                </button>
+              ) : (
+                <div className="py-1">{body}</div>
+              )}
+            </div>
+          )
+        })}
       </div>
 
       {onSeek ? (
-        <p className="font-mono text-[9px] text-gray-600 uppercase tracking-wider text-center">
-          Tap a line to jump in the video · use Watch mode for synced lyrics
+        <p className="mt-8 border-t border-line pt-4 text-2xs uppercase tracking-label text-fg-subtle">
+          Watch mode gives you synced lyrics, rhyme highlighting and annotations.
         </p>
       ) : null}
     </div>

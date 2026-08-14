@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Calendar, ExternalLink, Loader2, Swords, User } from 'lucide-react'
+import { Calendar, Quote, Swords, User } from 'lucide-react'
 import type { OmnisearchResults } from '#/services/meilisearch/types'
 import {
   battlePath,
@@ -14,6 +14,8 @@ import {
   formatViews,
   versePath,
 } from '#/services/meilisearch/omnisearch'
+import Highlight from '#/components/ui/Highlight'
+import { EmptyState, ErrorState } from '#/components/ui/state'
 
 type OmnisearchResultsProps = {
   query: string
@@ -24,6 +26,18 @@ type OmnisearchResultsProps = {
   onNavigate: (path: string) => void
   onClose: () => void
 }
+
+function GroupHead({ label, count }: { label: string; count: number }) {
+  return (
+    <div className="sticky top-0 z-10 flex items-baseline justify-between gap-2 border-b border-line bg-surface px-4 py-2">
+      <span className="label text-accent">{label}</span>
+      <span className="tnum text-2xs text-fg-subtle">{count}</span>
+    </div>
+  )
+}
+
+const ROW =
+  'group flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-[--dur-fast] ease-out hover:bg-surface-2'
 
 export default function OmnisearchResultsPanel({
   query,
@@ -47,26 +61,36 @@ export default function OmnisearchResultsPanel({
 
   if (isLoading && !results) {
     return (
-      <div className="flex items-center justify-center gap-2 py-12 text-gray-500 font-sans text-xs uppercase tracking-widest">
-        <Loader2 className="w-4 h-4 animate-spin text-accent" />
-        Searching…
+      <div className="p-4" role="status" aria-live="polite">
+        <span className="sr-only">Searching…</span>
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="flex items-center gap-3 py-2.5">
+            <div className="h-8 w-8 shrink-0 animate-pulse bg-surface-2" />
+            <div
+              className="h-3 animate-pulse bg-surface-2"
+              style={{ width: `${62 - ((i * 9) % 30)}%` }}
+            />
+          </div>
+        ))}
       </div>
     )
   }
 
   if (isError) {
     return (
-      <div className="py-12 text-center text-red-400/90 font-sans text-xs uppercase tracking-widest px-4">
-        {errorMessage ?? 'Search unavailable'}
+      <div className="p-4">
+        <ErrorState title="Search unavailable" message={errorMessage} />
       </div>
     )
   }
 
   if (!hasResults) {
     return (
-      <div className="py-12 text-center text-gray-500 font-sans text-xs uppercase tracking-widest">
-        No matches found for "
-        <span className="text-gray-300 font-semibold">{query}</span>"
+      <div className="p-4">
+        <EmptyState
+          title={`No matches for “${query}”`}
+          hint="Try an emcee alias, a league name, or a phrase from a verse."
+        />
       </div>
     )
   }
@@ -77,148 +101,132 @@ export default function OmnisearchResultsPanel({
   }
 
   return (
-    <div className="space-y-6">
-      {emcees.length > 0 && (
-        <section className="py-2 border-none">
-          <span className="font-mono text-[10px] tracking-widest text-accent uppercase px-1 mb-2 block font-extrabold">
-            Emcees ({emcees.length})
-          </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <div>
+      {emcees.length > 0 ? (
+        <section>
+          <GroupHead label="Emcees" count={emcees.length} />
+          <ul className="rows">
             {emcees.map((emcee) => (
-              <button
-                key={emcee._id}
-                type="button"
-                onClick={() => go(emceePath(emcee))}
-                className="w-full flex items-center gap-3 p-2 text-left bg-white/5 hover:bg-white/10 transition-colors group border border-white/5 cursor-pointer"
-              >
-                {emcee.imageSource ? (
-                  <img
-                    src={emcee.imageSource}
-                    alt={emceeDisplayName(emcee)}
-                    referrerPolicy="no-referrer"
-                    className="w-10 h-10 rounded-none object-cover border border-white/10 shrink-0"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-none bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
-                    <User className="w-4 h-4 text-white/30" />
+              <li key={emcee._id}>
+                <button type="button" onClick={() => go(emceePath(emcee))} className={ROW}>
+                  {emcee.imageSource ? (
+                    <img
+                      src={emcee.imageSource}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      className="h-9 w-9 shrink-0 object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-line">
+                      <User className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-display text-base text-fg transition-colors group-hover:text-accent">
+                      <Highlight text={emceeDisplayName(emcee)} query={query} />
+                    </p>
+                    {emcee.shortDescription ? (
+                      <p className="truncate text-xs text-fg-muted">
+                        <Highlight text={emcee.shortDescription} query={query} />
+                      </p>
+                    ) : null}
                   </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-sans font-semibold text-xs text-white group-hover:text-accent transition-colors truncate uppercase">
-                    {emceeDisplayName(emcee)}
-                  </p>
-                  <p className="font-mono text-[9px] text-white/40 uppercase truncate">
-                    {emcee.shortDescription ?? 'Battle emcee'}
-                  </p>
-                </div>
-                <User className="w-4 h-4 text-white/30 group-hover:text-white shrink-0" />
-              </button>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
-      )}
+      ) : null}
 
-      {battles.length > 0 && (
-        <section className="py-2 border-none">
-          <span className="font-mono text-[10px] tracking-widest text-accent uppercase px-1 mb-2 block font-extrabold">
-            Battles ({battles.length})
-          </span>
-          <div className="space-y-1">
+      {battles.length > 0 ? (
+        <section>
+          <GroupHead label="Battles" count={battles.length} />
+          <ul className="rows">
             {battles.map((battle) => (
-              <button
-                key={battle._id}
-                type="button"
-                onClick={() => go(battlePath(battle))}
-                className="w-full flex items-center justify-between gap-3 p-3 text-left bg-white/5 hover:bg-white/10 transition-colors group border border-white/5 cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-accent/5 border border-accent/25 flex items-center justify-center shrink-0">
-                    <Swords className="w-4 h-4 text-accent" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-sans font-semibold text-xs text-white group-hover:text-accent transition-colors truncate uppercase">
-                      {battle.name}
+              <li key={battle._id}>
+                <button type="button" onClick={() => go(battlePath(battle))} className={ROW}>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-accent-line bg-accent-soft">
+                    <Swords className="h-4 w-4 text-accent" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-fg transition-colors group-hover:text-accent">
+                      <Highlight text={battle.name} query={query} />
                     </p>
-                    <p className="font-mono text-[9px] text-white/40 truncate uppercase">
-                      {[battle.leagueName, battle.eventName]
-                        .filter(Boolean)
-                        .join(' • ') || 'Battle'}{' '}
-                      • {formatViews(battle.youtubeViews)}
+                    <p className="truncate text-2xs text-fg-subtle">
+                      {[battle.leagueName, battle.eventName].filter(Boolean).join(' · ') ||
+                        'Battle'}{' '}
+                      · {formatViews(battle.youtubeViews)}
                     </p>
                   </div>
-                </div>
-                <ExternalLink className="w-3.5 h-3.5 text-gray-500 group-hover:text-white shrink-0" />
-              </button>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
-      )}
+      ) : null}
 
-      {events.length > 0 && (
-        <section className="py-2 border-none">
-          <span className="font-mono text-[10px] tracking-widest text-accent uppercase px-1 mb-2 block font-extrabold">
-            Events ({events.length})
-          </span>
-          <div className="space-y-1">
+      {events.length > 0 ? (
+        <section>
+          <GroupHead label="Events" count={events.length} />
+          <ul className="rows">
             {events.map((ev) => (
-              <button
-                key={ev._id}
-                type="button"
-                onClick={() => go(eventPath(ev))}
-                className="w-full flex items-center justify-between gap-3 p-3 text-left bg-white/5 hover:bg-white/10 transition-colors group border border-white/5 cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-accent/5 border border-accent/25 flex items-center justify-center shrink-0">
-                    <Calendar className="w-4 h-4 text-accent" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-sans font-semibold text-xs text-white group-hover:text-accent transition-colors truncate uppercase">
-                      {ev.name}
+              <li key={ev._id}>
+                <button type="button" onClick={() => go(eventPath(ev))} className={ROW}>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-accent-line bg-accent-soft">
+                    <Calendar className="h-4 w-4 text-accent" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-fg transition-colors group-hover:text-accent">
+                      <Highlight text={ev.name} query={query} />
                     </p>
-                    <p className="font-mono text-[9px] text-white/40 uppercase truncate">
+                    <p className="truncate text-2xs text-fg-subtle">
                       {ev.leagueName ?? 'Event'}
                     </p>
                   </div>
-                </div>
-                <ExternalLink className="w-3.5 h-3.5 text-gray-500 group-hover:text-white shrink-0" />
-              </button>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
-      )}
+      ) : null}
 
-      {verses.length > 0 && (
-        <section className="py-2 border-none">
-          <span className="font-mono text-[10px] tracking-widest text-accent uppercase px-1 mb-2 block font-extrabold">
-            Lyrics Match ({verses.length})
-          </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      {verses.length > 0 ? (
+        <section>
+          <GroupHead label="Verses" count={verses.length} />
+          <ul className="rows">
             {verses.map((verse) => (
-              <button
-                key={verse._id}
-                type="button"
-                onClick={() => go(versePath(verse))}
-                className="w-full p-3 text-left bg-white/5 hover:bg-white/10 transition-colors border border-white/5 group block cursor-pointer"
-              >
-                <div className="flex justify-between items-center mb-1 gap-2">
-                  <span className="font-sans font-black text-[10px] text-accent uppercase truncate">
-                    {verse.speaker}
-                  </span>
-                  <span className="font-mono text-[8px] bg-white/5 px-1.5 py-0.5 rounded-none text-gray-400 group-hover:bg-accent/20 group-hover:text-white shrink-0">
-                    JUMP TO {formatTimestamp(verse.timestamp)}
-                  </span>
-                </div>
-                <p className="font-mono text-[8px] text-white/35 uppercase truncate mb-1">
-                  {verse.battleName}
-                </p>
-                <p className="font-sans text-xs text-gray-300 line-clamp-2 italic group-hover:text-white transition-colors">
-                  &ldquo;{verse.text}&rdquo;
-                </p>
-              </button>
+              <li key={verse._id}>
+                <button
+                  type="button"
+                  onClick={() => go(versePath(verse))}
+                  className="group flex w-full flex-col items-start gap-1.5 px-4 py-3 text-left transition-colors duration-[--dur-fast] ease-out hover:bg-surface-2"
+                >
+                  <div className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="label whitespace-nowrap text-accent">
+                      {verse.speaker}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-2xs text-fg-subtle">
+                      {verse.battleName}
+                    </span>
+                    <span className="tnum whitespace-nowrap border border-line px-1.5 py-0.5 text-2xs text-fg-muted transition-colors group-hover:border-accent-line group-hover:text-accent">
+                      {formatTimestamp(verse.timestamp)}
+                    </span>
+                  </div>
+                  {/* Lyric line — left rule, generous leading, matched terms marked */}
+                  <p className="border-l-2 border-line-strong pl-3 text-sm leading-loose text-fg-muted transition-colors group-hover:border-accent group-hover:text-fg">
+                    <Highlight text={verse.text} query={query} />
+                  </p>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
-      )}
+      ) : null}
+
+      <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-2xs text-fg-subtle">
+        <Quote className="h-3 w-3 shrink-0" aria-hidden="true" />
+        Verse matches jump straight to the timestamp.
+      </p>
     </div>
   )
 }

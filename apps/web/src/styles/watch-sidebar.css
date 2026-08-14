@@ -1,11 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark ([data-theme='dark'] &);
 
 @theme inline {
-  --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  --font-sans: var(--face-body);
+  --font-mono: var(--face-data);
 }
 
 :root {
@@ -116,12 +116,9 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   border-left-width: 1px;
 }
 
-.battlerap-lyrics-nav-speaking[data-theme="dark"] {
-  border-left-color: rgba(255, 255, 255, 0.1);
-}
-
+.battlerap-lyrics-nav-speaking[data-theme="dark"],
 .battlerap-lyrics-nav-speaking[data-theme="light"] {
-  border-left-color: #e4e4e7;
+  border-left-color: var(--line-strong);
 }
 
 .battlerap-lyrics-nav-verses {
@@ -132,7 +129,7 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
 
 .battlerap-lyrics-nav-verses[data-theme="dark"],
 .battlerap-lyrics-nav[data-theme="dark"] .battlerap-lyrics-nav-verses {
-  border-top-color: rgba(255, 255, 255, 0.1);
+  border-top-color: var(--line);
 }
 
 .battlerap-lyrics-nav-timeline {
@@ -267,7 +264,7 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
 }
 
 .battlerap-sidebar-floating-panel {
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--elev-lg);
 }
 
 .battlerap-reopen-fab {
@@ -289,116 +286,63 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   box-shadow: none;
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-dialog {
-  background-color: #18181b;
-  color: #fafafa;
+/* Correction / annotation portal.
+   The portal carries its own data-theme, so tokens.css re-scopes the whole
+   palette on it — these rules only need the semantic names. */
+.battlerap-correction-dialog {
+  background-color: var(--surface);
+  color: var(--fg);
 }
 
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-dialog {
-  background-color: #ffffff;
-  color: #09090b;
+.battlerap-correction-badge {
+  background-color: var(--accent-soft);
+  color: var(--accent);
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-badge {
-  background-color: #831843;
-  color: #fbcfe8;
+.battlerap-correction-description {
+  color: var(--fg-muted);
 }
 
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-badge {
-  background-color: #fce7f3;
-  color: #9d174d;
+.battlerap-correction-label {
+  color: var(--fg-muted);
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-description {
-  color: #a1a1aa;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-description {
-  color: #52525b;
-}
-
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-label {
-  color: #e4e4e7;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-label {
-  color: #3f3f46;
-}
-
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-current {
-  background-color: #27272a;
-  border: 1px solid #52525b;
-  color: #f4f4f5;
+.battlerap-correction-current {
+  background-color: var(--surface-2);
+  border: var(--rule) solid var(--line-strong);
+  color: var(--fg-muted);
   text-decoration: line-through;
-  text-decoration-color: #a1a1aa;
+  text-decoration-color: var(--fg-subtle);
   text-decoration-thickness: 2px;
 }
 
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-current {
-  background-color: #f4f4f5;
-  border: 1px solid #d4d4d8;
-  color: #27272a;
-  text-decoration: line-through;
-  text-decoration-color: #71717a;
-  text-decoration-thickness: 2px;
+.battlerap-correction-input {
+  background-color: var(--bg);
+  border: var(--rule) solid var(--line-strong);
+  color: var(--fg);
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-input {
-  background-color: #09090b;
-  border: 2px solid #71717a;
-  color: #fafafa;
+.battlerap-correction-input::placeholder {
+  color: var(--fg-subtle);
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-input::placeholder {
-  color: #71717a;
-}
-
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-input:focus {
-  border-color: #f472b6;
-  outline: 2px solid #f472b6;
+.battlerap-correction-input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 0;
 }
 
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-input {
-  background-color: #ffffff;
-  border: 2px solid #a1a1aa;
-  color: #09090b;
+.battlerap-correction-hint {
+  color: var(--warn);
 }
 
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-input::placeholder {
-  color: #71717a;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-input:focus {
-  border-color: #db2777;
-  outline: 2px solid #db2777;
-  outline-offset: 0;
-}
-
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-hint {
-  color: #fcd34d;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-hint {
-  color: #b45309;
-}
-
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-close {
-  color: #fafafa;
+.battlerap-correction-close {
+  color: var(--fg);
   background-color: transparent;
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-close:hover {
-  background-color: #3f3f46;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-close {
-  color: #18181b;
-  background-color: transparent;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-close:hover {
-  background-color: #f4f4f5;
+.battlerap-correction-close:hover {
+  background-color: var(--surface-2);
 }
 
 .battlerap-correction-close {
@@ -413,32 +357,18 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   cursor: pointer;
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-submit {
-  background-color: #ec4899;
-  color: #ffffff;
+.battlerap-correction-submit {
+  background-color: var(--accent);
+  color: var(--accent-fg);
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-submit:hover:not(:disabled) {
-  background-color: #f472b6;
+.battlerap-correction-submit:hover:not(:disabled) {
+  background-color: var(--accent-hover);
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-submit:disabled {
-  background-color: #52525b;
-  color: #e4e4e7;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-submit {
-  background-color: #db2777;
-  color: #ffffff;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-submit:hover:not(:disabled) {
-  background-color: #ec4899;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-submit:disabled {
-  background-color: #d4d4d8;
-  color: #52525b;
+.battlerap-correction-submit:disabled {
+  background-color: var(--surface-3);
+  color: var(--fg-subtle);
 }
 
 .battlerap-correction-submit {
@@ -451,8 +381,8 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   padding: 0 1.5rem;
   border: 0;
   border-radius: 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-size: var(--size-lg);
+  font-weight: 700;
   cursor: pointer;
   opacity: 1;
 }
@@ -462,20 +392,13 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   opacity: 1;
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-cancel {
-  color: #fafafa;
+.battlerap-correction-cancel {
+  color: var(--fg-muted);
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-correction-cancel:hover:not(:disabled) {
-  background-color: #3f3f46;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-cancel {
-  color: #27272a;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-correction-cancel:hover:not(:disabled) {
-  background-color: #f4f4f5;
+.battlerap-correction-cancel:hover:not(:disabled) {
+  background-color: var(--surface-2);
+  color: var(--fg);
 }
 
 .battlerap-correction-cancel {
@@ -486,7 +409,7 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   padding: 0 1.5rem;
   border: 0;
   border-radius: 0;
-  font-size: 1.0625rem;
+  font-size: var(--size-lg);
   font-weight: 500;
   background-color: transparent;
   cursor: pointer;
@@ -591,12 +514,8 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   text-transform: uppercase;
 }
 
-.battlerap-correction-portal[data-theme="dark"] .battlerap-annotation-list-heading {
-  color: #e4e4e7;
-}
-
-.battlerap-correction-portal[data-theme="light"] .battlerap-annotation-list-heading {
-  color: #3f3f46;
+.battlerap-annotation-list-heading {
+  color: var(--fg-muted);
 }
 
 .battlerap-annotation-list-phrase {

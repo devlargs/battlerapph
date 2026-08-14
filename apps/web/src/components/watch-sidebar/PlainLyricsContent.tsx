@@ -138,7 +138,7 @@ export function PlainLyricsContent({
           key={line.id}
           className={cn(
             "pt-8 pb-2 text-lg font-bold tracking-tight sm:text-xl",
-            theme === "dark" ? "text-white" : "text-zinc-900",
+            "text-fg",
           )}
         >
           {line.text}
@@ -177,17 +177,15 @@ export function PlainLyricsContent({
           type="button"
           onClick={() => handleSeek(line.timestamp)}
           className={cn(
-            "group w-full rounded-lg py-1 pr-10 text-left transition-colors",
-            theme === "dark" ? "hover:bg-white/5" : "hover:bg-zinc-100/80",
+            "group w-full rounded-none py-1 pr-10 text-left transition-colors",
+            "hover:bg-surface-2",
           )}
         >
           <span
             className={cn(
               "block font-mono",
               sidebarSubtleText(theme),
-              theme === "dark"
-                ? "group-hover:text-white/55"
-                : "group-hover:text-zinc-500",
+              "group-hover:text-fg-muted",
             )}
             style={{
               fontSize: getPlainTimestampFontSize(fontScale),
@@ -198,7 +196,7 @@ export function PlainLyricsContent({
           <span
             className={cn(
               "block font-medium leading-snug",
-              theme === "dark" ? "text-white/90" : "text-zinc-800",
+              "text-fg",
             )}
             style={{
               fontSize: getPlainLineFontSize(fontScale),
@@ -239,9 +237,7 @@ export function PlainLyricsContent({
             onClick={() => onToggleAnnotation(line)}
             className={cn(
               "py-1 text-left text-xs font-medium",
-              theme === "dark"
-                ? "text-amber-300/90 hover:text-amber-200"
-                : "text-amber-800 hover:text-amber-900",
+              "text-mc-1 hover:text-mc-1/80",
             )}
           >
             {annotationSummary}
@@ -263,10 +259,9 @@ export function PlainLyricsContent({
             onToggleAnnotation(line);
           }}
           className={cn(
-            "battlerap-line-annotate-btn absolute top-1 right-0 size-8 rounded-lg",
+            "battlerap-line-annotate-btn absolute top-1 right-0 size-8 rounded-none",
             sidebarIconButton(theme),
-            isAnnotating &&
-              (theme === "dark" ? "bg-amber-400/15" : "bg-amber-100"),
+            isAnnotating && "bg-mc-1/15 text-mc-1",
           )}
         >
           <Highlighter className="size-3.5" />

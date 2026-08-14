@@ -5,6 +5,12 @@ import { Eye, EyeOff } from 'lucide-react'
 import { z } from 'zod'
 import { useRegister } from '#/hooks/useRegister'
 import { useToast } from '#/hooks/useToast'
+import {
+  FIELD_ERROR,
+  FIELD_INPUT,
+  FIELD_LABEL,
+  SUBMIT_BUTTON,
+} from '#/components/auth/field'
 
 const signupSchema = z
   .object({
@@ -29,6 +35,9 @@ type SignupFormProps = {
   onAuthStart?: () => void
   onAuthEnd?: () => void
 }
+
+const REVEAL_BUTTON =
+  'absolute right-2 top-1/2 mt-1 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-fg-muted transition-colors hover:text-fg'
 
 export default function SignupForm({
   onSuccess,
@@ -71,101 +80,168 @@ export default function SignupForm({
     )
   }
 
-  const inputClass =
-    'w-full p-2.5 text-xs bg-black/40 border border-white/20 text-white placeholder-white/30 focus:outline-none focus:border-accent tracking-wide'
+  const isBusy = registerMutation.isPending || isDisabled
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-thin">
-      <div className="grid grid-cols-2 gap-2">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="scrollbar-thin max-h-[50vh] space-y-4 overflow-y-auto pr-1"
+    >
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
-            First Name
+          <label htmlFor="signup-first" className={FIELD_LABEL}>
+            First name
           </label>
-          <input type="text" disabled={isDisabled} className={inputClass} {...register('firstName')} />
-          {errors.firstName && (
-            <p className="mt-1 text-[10px] text-red-400">{errors.firstName.message}</p>
-          )}
+          <input
+            id="signup-first"
+            type="text"
+            autoComplete="given-name"
+            disabled={isDisabled}
+            aria-invalid={Boolean(errors.firstName)}
+            className={FIELD_INPUT}
+            {...register('firstName')}
+          />
+          {errors.firstName ? (
+            <p role="alert" className={FIELD_ERROR}>
+              {errors.firstName.message}
+            </p>
+          ) : null}
         </div>
         <div>
-          <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
-            Last Name
+          <label htmlFor="signup-last" className={FIELD_LABEL}>
+            Last name
           </label>
-          <input type="text" disabled={isDisabled} className={inputClass} {...register('lastName')} />
-          {errors.lastName && (
-            <p className="mt-1 text-[10px] text-red-400">{errors.lastName.message}</p>
-          )}
+          <input
+            id="signup-last"
+            type="text"
+            autoComplete="family-name"
+            disabled={isDisabled}
+            aria-invalid={Boolean(errors.lastName)}
+            className={FIELD_INPUT}
+            {...register('lastName')}
+          />
+          {errors.lastName ? (
+            <p role="alert" className={FIELD_ERROR}>
+              {errors.lastName.message}
+            </p>
+          ) : null}
         </div>
       </div>
+
       <div>
-        <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
+        <label htmlFor="signup-username" className={FIELD_LABEL}>
           Username
         </label>
-        <input type="text" disabled={isDisabled} className={`${inputClass} uppercase`} {...register('username')} />
-        {errors.username && (
-          <p className="mt-1 text-[10px] text-red-400">{errors.username.message}</p>
-        )}
+        <input
+          id="signup-username"
+          type="text"
+          autoComplete="username"
+          disabled={isDisabled}
+          aria-invalid={Boolean(errors.username)}
+          className={FIELD_INPUT}
+          {...register('username')}
+        />
+        {errors.username ? (
+          <p role="alert" className={FIELD_ERROR}>
+            {errors.username.message}
+          </p>
+        ) : null}
       </div>
+
       <div>
-        <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
-          Email
+        <label htmlFor="signup-email" className={FIELD_LABEL}>
+          Email address
         </label>
-        <input type="email" disabled={isDisabled} className={inputClass} {...register('email')} />
-        {errors.email && (
-          <p className="mt-1 text-[10px] text-red-400">{errors.email.message}</p>
-        )}
+        <input
+          id="signup-email"
+          type="email"
+          autoComplete="email"
+          disabled={isDisabled}
+          placeholder="you@example.com"
+          aria-invalid={Boolean(errors.email)}
+          className={FIELD_INPUT}
+          {...register('email')}
+        />
+        {errors.email ? (
+          <p role="alert" className={FIELD_ERROR}>
+            {errors.email.message}
+          </p>
+        ) : null}
       </div>
+
       <div>
-        <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
+        <label htmlFor="signup-password" className={FIELD_LABEL}>
           Password
         </label>
         <div className="relative">
           <input
+            id="signup-password"
             type={showPassword ? 'text' : 'password'}
+            autoComplete="new-password"
             disabled={isDisabled}
-            className={`${inputClass} pr-10`}
+            aria-invalid={Boolean(errors.password)}
+            className={`${FIELD_INPUT} pr-11`}
             {...register('password')}
           />
           <button
             type="button"
             onClick={() => setShowPassword((p) => !p)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className={REVEAL_BUTTON}
           >
-            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showPassword ? (
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
         </div>
-        {errors.password && (
-          <p className="mt-1 text-[10px] text-red-400">{errors.password.message}</p>
+        {errors.password ? (
+          <p role="alert" className={FIELD_ERROR}>
+            {errors.password.message}
+          </p>
+        ) : (
+          <p className="mt-1.5 text-2xs text-fg-subtle">At least 8 characters.</p>
         )}
       </div>
+
       <div>
-        <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
-          Confirm Password
+        <label htmlFor="signup-confirm" className={FIELD_LABEL}>
+          Confirm password
         </label>
         <div className="relative">
           <input
+            id="signup-confirm"
             type={showConfirmPassword ? 'text' : 'password'}
+            autoComplete="new-password"
             disabled={isDisabled}
-            className={`${inputClass} pr-10`}
+            aria-invalid={Boolean(errors.confirmPassword)}
+            className={`${FIELD_INPUT} pr-11`}
             {...register('confirmPassword')}
           />
           <button
             type="button"
             onClick={() => setShowConfirmPassword((p) => !p)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+            aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+            className={REVEAL_BUTTON}
           >
-            {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {showConfirmPassword ? (
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
         </div>
-        {errors.confirmPassword && (
-          <p className="mt-1 text-[10px] text-red-400">{errors.confirmPassword.message}</p>
-        )}
+        {errors.confirmPassword ? (
+          <p role="alert" className={FIELD_ERROR}>
+            {errors.confirmPassword.message}
+          </p>
+        ) : null}
       </div>
-      <button
-        type="submit"
-        disabled={registerMutation.isPending || isDisabled}
-        className="w-full py-2.5 bg-accent text-black hover:bg-accent/80 font-sans font-black uppercase text-xs tracking-wider transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {registerMutation.isPending || isDisabled ? 'Creating...' : 'Create Account'}
+
+      <button type="submit" disabled={isBusy} className={SUBMIT_BUTTON}>
+        {isBusy ? 'Creating account…' : 'Create account'}
       </button>
     </form>
   )

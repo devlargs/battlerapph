@@ -6,17 +6,13 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
-  MapPin,
-  Eye,
-  Swords,
-  TrendingUp,
-  Calendar,
   ArrowLeft,
-  Twitter,
+  Award,
   Instagram,
-  Youtube,
-  Loader2,
+  MapPin,
+  Twitter,
   User,
+  Youtube,
 } from 'lucide-react'
 import { useEmceeBattles, useEmceeDetail } from '#/hooks/use-emcee-detail'
 import {
@@ -26,46 +22,46 @@ import {
 } from '#/services/graphql/emcees'
 import type { EmceeBattle } from '#/services/graphql/types/emcee'
 import { GraphQLError } from '#/utils/fetchGraphQL'
+import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 
 interface EmceeDetailProps {
   emceeId: string
 }
 
-/** Placeholder profile fields until API exposes them */
-const STATIC_PROFILE = {
-  age: 28,
-  primaryStyle: 'Real Talk & Punchlines',
-  strengths: ['Authentic Delivery', 'Crowd Connection', 'Punchlines'],
-  weaknesses: ['Complex Wordplay', 'Speed Variation'],
-} as const
-
-const MOCK_UPCOMING = [
-  {
-    opponent: 'Daylyt',
-    event: 'Summer Madness XIV',
-    date: '2026-08-22',
-    location: 'Los Angeles, CA',
-    league: 'Ultimate Rap League (URL)',
-  },
-  {
-    opponent: 'Charron',
-    event: 'World Domination IX',
-    date: '2026-11-05',
-    location: 'Toronto, ON',
-    league: 'King of the Dot (KOTD)',
-  },
-]
-
 function battleLeague(battle: EmceeBattle): string {
   return battle.event.league?.name ?? 'Unknown League'
 }
 
-export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
-  const [battleSort, setBattleSort] = useState<'recent' | 'highest_viewed'>(
-    'recent',
+/** One stat cell. Every value passed in is derived from the API, never invented. */
+function Stat({
+  label,
+  value,
+  hint,
+  accent = false,
+}: {
+  label: string
+  value: string
+  hint?: string
+  accent?: boolean
+}) {
+  return (
+    <div className="min-w-0 px-4 py-3">
+      <p className="label text-fg-subtle">{label}</p>
+      <p
+        className={`tnum mt-1.5 truncate text-xl font-bold ${
+          accent ? 'text-accent' : 'text-fg'
+        }`}
+      >
+        {value}
+      </p>
+      {hint ? <p className="mt-0.5 truncate text-2xs text-fg-subtle">{hint}</p> : null}
+    </div>
   )
+}
+
+export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
+  const [battleSort, setBattleSort] = useState<'recent' | 'highest_viewed'>('recent')
   const [leagueFilter, setLeagueFilter] = useState('All')
-  const [historyTab, setHistoryTab] = useState<'all' | 'upcoming'>('all')
 
   const {
     data: emcee,
@@ -115,457 +111,369 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
   if (isEmceeLoading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-gray-500 font-sans text-xs uppercase tracking-widest">
-        <Loader2 className="w-4 h-4 animate-spin text-accent" />
-        Loading profile…
+      <div className="shell py-10" role="status" aria-live="polite">
+        <span className="sr-only">Loading profile…</span>
+        <div className="flex flex-col gap-6 sm:flex-row">
+          <div className="h-32 w-32 shrink-0 animate-pulse bg-surface-2 sm:h-40 sm:w-40" />
+          <div className="min-w-0 flex-1">
+            <div className="h-4 w-24 animate-pulse bg-surface-2" />
+            <div className="mt-4 h-10 w-2/3 animate-pulse bg-surface-2" />
+            <div className="mt-4 h-3 w-full animate-pulse bg-surface-2" />
+            <div className="mt-2 h-3 w-4/5 animate-pulse bg-surface-2" />
+          </div>
+        </div>
+        <div className="mt-10">
+          <LoadingRows rows={6} height="h-16" />
+        </div>
       </div>
     )
   }
 
   if (isEmceeError || !emcee) {
     return (
-      <div className="max-w-xl mx-auto py-24 text-center space-y-4 font-sans">
-        <h2 className="font-serif italic text-xl font-bold text-white">
-          {isEmceeError ? errorMessage : 'Emcee profile not found'}
-        </h2>
+      <div className="shell py-16">
+        <ErrorState
+          title={isEmceeError ? 'Could not load this profile' : 'Emcee not found'}
+          message={isEmceeError ? errorMessage : 'This profile is not in the archive.'}
+        />
         <Link
           to="/emcees"
-          search={{ page: 1, sort: 'alias_asc' }}
-          className="inline-block px-4 py-2 bg-accent text-black uppercase text-xs font-bold rounded-none"
+          search={{ q: '', page: 1, sort: 'alias_asc' }}
+          className="mt-5 inline-flex items-center gap-2 whitespace-nowrap border border-line-strong px-3 py-2 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
         >
-          Back to Directory
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          All emcees
         </Link>
       </div>
     )
   }
 
-  const location =
-    formatEmceeLocation(emcee.hometown) ?? 'Philippines'
+  const location = formatEmceeLocation(emcee.hometown)
   const avatarUrl = resolveEmceeImage(emcee)
   const bio = emcee.longDescription ?? emcee.shortDescription ?? ''
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
   const socialLinks = [
     { key: 'twitter', href: emcee.twitter, Icon: Twitter, label: 'Twitter' },
-    {
-      key: 'instagram',
-      href: emcee.instagram,
-      Icon: Instagram,
-      label: 'Instagram',
-    },
+    { key: 'instagram', href: emcee.instagram, Icon: Instagram, label: 'Instagram' },
     { key: 'youtube', href: emcee.youtube, Icon: Youtube, label: 'YouTube' },
   ].filter((link) => Boolean(link.href))
 
   return (
-    <div className="space-y-8 pb-16 animate-in fade-in duration-300">
-      <section className="border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="pt-4">
-            <Link
-              to="/emcees"
-              search={{ page: 1, sort: 'alias_asc' }}
-              className="inline-flex px-3 py-1.5 bg-white/5 border border-white/10 rounded-none text-[10px] uppercase tracking-wider text-gray-300 hover:text-white items-center gap-1 cursor-pointer font-bold"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Emcees
-            </Link>
-          </div>
+    <div className="pb-16">
+      {/* ── Identity block ─────────────────────────────────────────────── */}
+      <section className="border-b border-line-strong bg-bg-inset">
+        <div className="shell py-6 sm:py-8">
+          <Link
+            to="/emcees"
+            search={{ q: '', page: 1, sort: 'alias_asc' }}
+            className="label inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            All emcees
+          </Link>
 
-          <div className="flex flex-col sm:flex-row gap-6 items-start pt-6 pb-6 sm:pt-8 sm:pb-8">
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                alt={emcee.alias}
-                referrerPolicy="no-referrer"
-                className="w-32 h-32 sm:w-40 sm:h-40 rounded-none object-cover border border-white/10 shadow-2xl shrink-0"
-              />
-            ) : (
-              <div className="w-32 h-32 sm:w-40 sm:h-40 rounded-none border border-white/10 shadow-2xl shrink-0 bg-white/5 flex items-center justify-center">
-                <User className="w-12 h-12 text-white/20" />
-              </div>
-            )}
+          <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:gap-7">
+            <div className="h-28 w-28 shrink-0 overflow-hidden bg-surface sm:h-40 sm:w-40">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span className="flex h-full w-full items-center justify-center">
+                  <User className="h-10 w-10 text-fg-subtle" aria-hidden="true" />
+                </span>
+              )}
+            </div>
 
-            <div className="flex-1 min-w-0 space-y-3">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <h1 className="font-serif italic text-2xl sm:text-4xl font-bold text-white tracking-tight leading-none">
-                    {emcee.alias}
-                  </h1>
-                  {fullName && (
-                    <span className="font-sans text-[10px] text-gray-400 uppercase tracking-wider">
-                      {fullName}
-                    </span>
-                  )}
-                  <span className="font-mono text-[9px] font-semibold bg-accent/10 border border-accent/20 text-accent px-2.5 py-0.5 rounded-none uppercase tracking-wider">
-                    Active Competitor
+            <div className="min-w-0 flex-1">
+              <h1 className="font-display text-display-s text-fg">{emcee.alias}</h1>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                {fullName ? (
+                  <span className="text-sm text-fg-muted">{fullName}</span>
+                ) : null}
+                {location ? (
+                  <span className="flex items-center gap-1.5 text-sm text-fg-muted">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                    {location}
                   </span>
-                </div>
-                <p className="font-sans text-gray-400 text-xs sm:text-sm flex items-center gap-1.5 font-semibold uppercase tracking-wider">
-                  <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />{' '}
-                  {location}
-                </p>
+                ) : null}
               </div>
 
-              {bio && (
-                <p className="font-sans text-xs sm:text-sm text-gray-300 leading-relaxed border-t border-white/10 pt-3">
+              {bio ? (
+                <p className="mt-4 max-w-measure border-t border-line pt-4 text-sm leading-normal text-fg-muted">
                   {bio}
                 </p>
-              )}
+              ) : null}
 
-              {socialLinks.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap">
+              {socialLinks.length > 0 ? (
+                <div className="mt-4 flex flex-wrap items-center gap-2">
                   {socialLinks.map(({ key, href, Icon, label }) => (
                     <a
                       key={key}
                       href={href!}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1 px-2.5 bg-white/5 hover:bg-accent border border-white/10 hover:border-transparent text-gray-400 hover:text-black text-[9px] font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors duration-200 cursor-pointer"
-                      title={label}
+                      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-accent-line hover:text-accent"
                     >
-                      <Icon className="w-3 h-3" /> {label}
+                      <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                      {label}
                     </a>
                   ))}
                 </div>
-              )}
+              ) : null}
             </div>
           </div>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-4">
-              <h3 className="font-serif italic font-bold text-base text-white border-b border-white/10 pb-2">
-                Executive Career Audit
-              </h3>
+      {/* ── Record ─────────────────────────────────────────────────────── */}
+      <section className="border-b border-line" aria-label="Career record">
+        <div className="shell">
+          <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3 lg:grid-cols-5">
+            <div className="bg-bg">
+              <Stat
+                label="Record"
+                value={`${emcee.wins}–${emcee.losses}`}
+                hint="Wins–losses"
+                accent
+              />
+            </div>
+            <div className="bg-bg">
+              <Stat label="Win rate" value={`${emcee.winRate}%`} />
+            </div>
+            <div className="bg-bg">
+              <Stat
+                label="Battles"
+                value={battles.length.toLocaleString()}
+                hint="In the archive"
+              />
+            </div>
+            <div className="bg-bg">
+              <Stat
+                label="Total views"
+                value={totalViews.toLocaleString()}
+                hint="YouTube"
+              />
+            </div>
+            <div className="bg-bg">
+              <Stat
+                label="Avg / battle"
+                value={averageViews.toLocaleString()}
+                hint="Mean views"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="bg-black/30 border border-white/10 p-4 rounded-none text-center">
-                  <p className="font-mono text-[9px] text-[#888] uppercase leading-none">
-                    Total Views
-                  </p>
-                  <p className="font-sans font-black text-base sm:text-lg text-white mt-2">
-                    {totalViews.toLocaleString()}
-                  </p>
-                  <div className="text-[9px] font-mono text-white/40 mt-1.5 flex items-center justify-center gap-0.5 uppercase">
-                    <Eye className="w-3 h-3 text-accent" /> Youtube Standard
-                  </div>
-                </div>
+      <div className="shell pt-10">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)] lg:gap-12">
+          <div className="min-w-0 space-y-10">
 
-                <div className="bg-black/30 border border-white/10 p-4 rounded-none text-center">
-                  <p className="font-mono text-[9px] text-[#888] uppercase leading-none">
-                    Battles Logged
-                  </p>
-                  <p className="font-sans font-black text-base sm:text-lg text-white mt-2">
-                    {battles.length}
-                  </p>
-                  <div className="text-[9px] font-mono text-white/40 mt-1.5 flex items-center justify-center gap-0.5 uppercase">
-                    <Swords className="w-3 h-3 text-accent" /> Platform Total
-                  </div>
-                </div>
-
-                <div className="bg-black/30 border border-white/10 p-4 rounded-none text-center">
-                  <p className="font-mono text-[9px] text-[#888] uppercase leading-none">
-                    Average/Battle
-                  </p>
-                  <p className="font-sans font-black text-base sm:text-lg text-white mt-2">
-                    {averageViews.toLocaleString()}
-                  </p>
-                  <div className="text-[9px] font-mono text-white/40 mt-1.5 uppercase">
-                    Mean distribution
-                  </div>
-                </div>
-
-                <div className="bg-black/30 border border-white/10 p-4 rounded-none text-center">
-                  <p className="font-mono text-[9px] text-[#888] uppercase leading-none">
-                    W/L Standing
-                  </p>
-                  <p className="font-mono font-black text-base sm:text-lg text-accent mt-2">
-                    {emcee.wins} - {emcee.losses}
-                  </p>
-                  <span className="font-sans font-bold text-[9px] text-accent bg-accent/5 border border-accent/20 px-2 py-0.5 rounded-none inline-block mt-1.5 uppercase tracking-wider">
-                    {emcee.winRate}% WinRate
-                  </span>
-                </div>
+            {/* Battle history */}
+            <section>
+              <div className="section-head">
+                <h2>Battle history</h2>
+                <span className="tnum text-2xs uppercase tracking-label text-fg-subtle">
+                  {sortedBattles.length} of {battles.length}
+                </span>
               </div>
-            </section>
 
-            {emcee.accolades.length > 0 && (
-              <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-4">
-                <h3 className="font-serif italic font-bold text-base text-white border-b border-white/10 pb-2">
-                  Achievements
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {emcee.accolades.map((accolade) => (
-                    <span
-                      key={accolade}
-                      className="bg-accent/10 border border-accent/20 text-accent text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-none"
-                    >
-                      🏆 {accolade}
-                    </span>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/10 pb-3 gap-3">
-                <div className="flex items-center gap-1 bg-black/35 border border-white/10 rounded-none p-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setHistoryTab('all')}
-                    className={`px-3 py-1.5 rounded-none text-[10px] uppercase tracking-wider font-semibold cursor-pointer ${
-                      historyTab === 'all'
-                        ? 'bg-accent text-black font-black shadow-sm'
-                        : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    HISTORY ({battles.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHistoryTab('upcoming')}
-                    className={`px-3 py-1.5 rounded-none text-[10px] uppercase tracking-wider font-semibold cursor-pointer ${
-                      historyTab === 'upcoming'
-                        ? 'bg-accent text-black font-black shadow-sm'
-                        : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    UPCOMING ({MOCK_UPCOMING.length})
-                  </button>
-                </div>
-
-                {historyTab === 'all' && (
-                  <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+              {battles.length > 0 ? (
+                <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <div className="flex shrink-0 items-center gap-2">
+                    <label htmlFor="emcee-league-filter" className="label text-fg-subtle">
+                      League
+                    </label>
                     <select
                       id="emcee-league-filter"
                       value={leagueFilter}
                       onChange={(e) => setLeagueFilter(e.target.value)}
-                      className="bg-black/40 border border-white/10 rounded-none p-1.5 text-[10px] uppercase tracking-wider text-white focus:outline-none focus:border-accent/40 cursor-pointer"
+                      className="max-w-[11rem] cursor-pointer truncate border border-line bg-surface px-2 py-1.5 text-xs text-fg outline-none transition-colors focus:border-line-strong"
                     >
-                      <option value="All">All Leagues</option>
+                      <option value="All">All leagues</option>
                       {uniqueLeagues.map((league) => (
                         <option key={league} value={league}>
                           {league}
                         </option>
                       ))}
                     </select>
+                  </div>
 
+                  <div className="flex shrink-0 items-center gap-2">
+                    <label htmlFor="emcee-battle-sort" className="label text-fg-subtle">
+                      Sort
+                    </label>
                     <select
                       id="emcee-battle-sort"
                       value={battleSort}
                       onChange={(e) =>
-                        setBattleSort(
-                          e.target.value as 'recent' | 'highest_viewed',
-                        )
+                        setBattleSort(e.target.value as 'recent' | 'highest_viewed')
                       }
-                      className="bg-black/40 border border-white/10 rounded-none p-1.5 text-[10px] uppercase tracking-wider text-white focus:outline-none focus:border-accent/40 cursor-pointer"
+                      className="cursor-pointer border border-line bg-surface px-2 py-1.5 text-xs text-fg outline-none transition-colors focus:border-line-strong"
                     >
-                      <option value="recent">Most Recent Date</option>
-                      <option value="highest_viewed">Highest Views</option>
+                      <option value="recent">Most recent</option>
+                      <option value="highest_viewed">Most viewed</option>
                     </select>
                   </div>
-                )}
-              </div>
-
-              {historyTab === 'all' ? (
-                isBattlesLoading ? (
-                  <div className="flex items-center justify-center gap-2 py-12 text-gray-500 font-sans text-xs uppercase tracking-widest">
-                    <Loader2 className="w-4 h-4 animate-spin text-accent" />
-                    Loading battles…
-                  </div>
-                ) : sortedBattles.length === 0 ? (
-                  <div className="p-12 text-center text-white/40 text-xs font-mono uppercase tracking-widest">
-                    No battles found matching selected filters on this profile.
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {sortedBattles.map((battle) => {
-                      const opponent = battle.emcees.find(
-                        (entry) => entry._id !== emcee._id,
-                      )
-                      const opponentAvatar = opponent
-                        ? resolveEmceeImage(opponent)
-                        : null
-                      const opponentPath = opponent
-                        ? `/emcees/${opponent.slug ?? opponent._id}`
-                        : null
-                      const battlePath = `/battles/${battle.slug ?? battle._id}`
-
-                      return (
-                        <div
-                          key={battle._id}
-                          className="bg-black/20 hover:bg-black/40 border border-white/5 hover:border-accent/25 p-4 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all"
-                        >
-                          <div className="flex items-center gap-3">
-                            {opponentAvatar ? (
-                              <img
-                                src={opponentAvatar}
-                                alt={opponent?.alias}
-                                referrerPolicy="no-referrer"
-                                className="w-10 h-10 rounded-none object-cover border border-white/10"
-                              />
-                            ) : (
-                              <div className="w-10 h-10 rounded-none border border-white/10 bg-white/5 flex items-center justify-center">
-                                <User className="w-4 h-4 text-white/30" />
-                              </div>
-                            )}
-                            <div>
-                              <p className="font-sans font-bold text-sm text-white">
-                                vs.{' '}
-                                {opponentPath ? (
-                                  <Link
-                                    to={opponentPath}
-                                    className="text-accent hover:underline"
-                                  >
-                                    {opponent?.alias ?? 'Unknown'}
-                                  </Link>
-                                ) : (
-                                  <span className="text-accent">
-                                    {opponent?.alias ?? 'Unknown'}
-                                  </span>
-                                )}
-                              </p>
-                              <p className="font-mono text-[9px] text-[#777] uppercase mt-0.5">
-                                {battleLeague(battle)} • {battle.event.name}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between sm:justify-end gap-6 text-xs w-full sm:w-auto">
-                            <div className="text-left sm:text-right">
-                              <p className="font-mono text-gray-300 font-bold">
-                                {(battle.youtubeViews ?? 0).toLocaleString()} views
-                              </p>
-                              <p className="font-sans text-[10px] text-[#666]">
-                                {formatBattleDate(battle.event.date)}
-                              </p>
-                            </div>
-                            <Link
-                              to={battlePath}
-                              className="px-3 py-1.5 bg-accent/10 hover:bg-accent border border-accent/20 hover:border-transparent text-accent hover:text-black text-[10px] font-bold uppercase rounded-none transition-colors cursor-pointer tracking-wider"
-                            >
-                              Analyze Playback
-                            </Link>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                )
-              ) : (
-                <div className="space-y-3">
-                  {MOCK_UPCOMING.map((match) => (
-                    <div
-                      key={`${match.event}-${match.opponent}`}
-                      className="bg-black/20 border border-white/5 p-4 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-sans font-bold text-sm text-white">
-                            vs. {match.opponent}
-                          </span>
-                          <span className="font-mono text-[8px] bg-accent/15 border border-accent/20 text-accent px-2 py-0.5 rounded-none font-bold uppercase tracking-wide">
-                            Pending Contract
-                          </span>
-                        </div>
-                        <p className="font-mono text-[9px] text-gray-500 uppercase">
-                          {match.league} • {match.event}
-                        </p>
-                      </div>
-                      <div className="text-left sm:text-right text-xs">
-                        <p className="font-mono text-accent font-bold flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-accent animate-pulse" />{' '}
-                          {match.date}
-                        </p>
-                        <p className="font-sans text-[10px] text-gray-500 mt-0.5 font-semibold uppercase tracking-wider">
-                          {match.location}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
                 </div>
+              ) : null}
+
+              {isBattlesLoading ? (
+                <LoadingRows rows={6} height="h-16" />
+              ) : sortedBattles.length === 0 ? (
+                <EmptyState
+                  title={
+                    battles.length === 0
+                      ? 'No battles logged yet'
+                      : 'No battles in that league'
+                  }
+                  hint={
+                    battles.length === 0
+                      ? 'Battles appear here once they are added to the archive.'
+                      : 'Pick a different league to see more.'
+                  }
+                  action={
+                    battles.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => setLeagueFilter('All')}
+                        className="whitespace-nowrap border border-line-strong px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
+                      >
+                        All leagues
+                      </button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <ul className="rows border-y border-line">
+                  {sortedBattles.map((battle) => {
+                    const opponent = battle.emcees.find(
+                      (entry) => entry._id !== emcee._id,
+                    )
+                    const opponentAvatar = opponent ? resolveEmceeImage(opponent) : null
+                    const opponentPath = opponent
+                      ? `/emcees/${opponent.slug ?? opponent._id}`
+                      : null
+                    const battleHref = `/battles/${battle.slug ?? battle._id}`
+
+                    return (
+                      <li
+                        key={battle._id}
+                        className="group relative flex items-center gap-3 py-3 transition-colors duration-[--dur-fast] ease-out hover:bg-surface sm:gap-4"
+                      >
+                        <div className="h-11 w-11 shrink-0 overflow-hidden bg-bg-inset">
+                          {opponentAvatar ? (
+                            <img
+                              src={opponentAvatar}
+                              alt=""
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span className="flex h-full w-full items-center justify-center">
+                              <User className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-display text-base text-fg sm:text-lg">
+                            <span className="text-fg-subtle">vs </span>
+                            <Link
+                              to={battleHref}
+                              className="transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-accent"
+                            >
+                              {opponent?.alias ?? 'Unknown'}
+                            </Link>
+                          </p>
+                          <p className="mt-0.5 truncate text-2xs uppercase tracking-label text-fg-subtle">
+                            {battleLeague(battle)} · {battle.event.name}
+                          </p>
+                        </div>
+
+                        <div className="hidden shrink-0 flex-col items-end gap-0.5 sm:flex">
+                          <span className="tnum text-sm text-fg-muted">
+                            {(battle.youtubeViews ?? 0).toLocaleString()}
+                          </span>
+                          <span className="tnum text-2xs text-fg-subtle">
+                            {formatBattleDate(battle.event.date)}
+                          </span>
+                        </div>
+
+                        {opponentPath ? (
+                          <Link
+                            to={opponentPath}
+                            className="relative z-10 hidden shrink-0 whitespace-nowrap border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-accent hover:text-accent lg:block"
+                          >
+                            Profile
+                          </Link>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ul>
               )}
             </section>
           </div>
 
-          <div className="space-y-8">
-            <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-4">
-              <h3 className="font-serif italic font-bold text-base text-white border-b border-white/10 pb-2">
-                Emcee Profile Breakdown
-              </h3>
-
-              <div className="space-y-4 text-xs font-sans">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="bg-black/30 border border-white/10 p-3 rounded-none">
-                    <span className="text-[#888] block text-[9px] font-mono uppercase">
-                      Age
-                    </span>
-                    <span className="text-white font-bold text-xs mt-1 block uppercase">
-                      {STATIC_PROFILE.age} Years Old
-                    </span>
-                  </div>
-                  <div className="bg-black/30 border border-white/10 p-3 rounded-none">
-                    <span className="text-[#888] block text-[9px] font-mono uppercase">
-                      Primary Flow Style
-                    </span>
-                    <span className="text-accent font-bold text-xs mt-1 block truncate uppercase italic">
-                      {STATIC_PROFILE.primaryStyle}
-                    </span>
-                  </div>
+          {/* ── Aside ───────────────────────────────────────────────────── */}
+          <aside className="min-w-0 space-y-10">
+            {emcee.accolades.length > 0 ? (
+              <section>
+                <div className="section-head">
+                  <h2>Accolades</h2>
                 </div>
-
-                <div className="space-y-2">
-                  <span className="text-[#888] text-[9px] font-mono uppercase block">
-                    Key Strengths
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {STATIC_PROFILE.strengths.map((str) => (
-                      <span
-                        key={str}
-                        className="bg-accent/10 border border-accent/20 text-accent text-[9px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-none"
-                      >
-                        {str}
+                <ul className="rows border-y border-line">
+                  {emcee.accolades.map((accolade) => (
+                    <li key={accolade} className="flex items-start gap-2.5 py-2.5">
+                      <Award
+                        className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                        aria-hidden="true"
+                      />
+                      <span className="min-w-0 text-sm leading-normal text-fg">
+                        {accolade}
                       </span>
-                    ))}
-                  </div>
-                </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
 
-                <div className="space-y-2">
-                  <span className="text-[#888] text-[9px] font-mono uppercase block">
-                    Weakness Gaps
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {STATIC_PROFILE.weaknesses.map((weak) => (
-                      <span
-                        key={weak}
-                        className="bg-white/5 border border-white/10 text-gray-300 text-[9px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-none"
+            <section>
+              <div className="section-head">
+                <h2>Leagues</h2>
+              </div>
+              {uniqueLeagues.length === 0 ? (
+                <p className="text-xs leading-normal text-fg-muted">
+                  No league appearances recorded yet.
+                </p>
+              ) : (
+                <ul className="rows border-y border-line">
+                  {uniqueLeagues.map((league) => {
+                    const count = battles.filter(
+                      (b) => battleLeague(b) === league,
+                    ).length
+                    return (
+                      <li
+                        key={league}
+                        className="flex items-baseline justify-between gap-3 py-2.5"
                       >
-                        {weak}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
+                        <span className="min-w-0 truncate text-sm text-fg">{league}</span>
+                        <span className="tnum shrink-0 text-2xs text-fg-subtle">
+                          {count}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
             </section>
-
-            <section className="bg-[#0f0f11] border border-white/10 rounded-none p-5 shadow-2xl space-y-4">
-              <div className="flex items-center gap-1.5 border-b border-white/10 pb-2">
-                <TrendingUp className="w-4 h-4 text-accent" />
-                <h3 className="font-serif italic font-bold text-base text-white">
-                  Verse Analytics
-                </h3>
-              </div>
-              <p className="font-sans text-[10px] text-gray-400 uppercase tracking-wide leading-relaxed">
-                Top performing lines in battle history across annotations and
-                likes.
-              </p>
-
-              <div className="p-4 text-center text-white/40 text-[10px] font-mono uppercase tracking-widest">
-                No verse lines preseeded/analyzed for this profile yet.
-              </div>
-            </section>
-          </div>
+          </aside>
         </div>
       </div>
     </div>

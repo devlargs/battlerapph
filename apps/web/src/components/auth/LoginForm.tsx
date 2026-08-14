@@ -5,6 +5,12 @@ import { Eye, EyeOff } from 'lucide-react'
 import { z } from 'zod'
 import { useLogin } from '#/hooks/useLogin'
 import { useToast } from '#/hooks/useToast'
+import {
+  FIELD_ERROR,
+  FIELD_INPUT,
+  FIELD_LABEL,
+  SUBMIT_BUTTON,
+} from '#/components/auth/field'
 
 const loginSchema = z.object({
   emailAddress: z.string().email('Invalid email address'),
@@ -53,61 +59,70 @@ export default function LoginForm({
     )
   }
 
-  const inputClass =
-    'w-full p-2.5 text-xs bg-black/40 border border-white/20 text-white placeholder-white/30 focus:outline-none focus:border-accent uppercase tracking-wide'
+  const isBusy = loginMutation.isPending || isDisabled
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <div>
-        <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
-          Email Address
+        <label htmlFor="login-email" className={FIELD_LABEL}>
+          Email address
         </label>
         <input
+          id="login-email"
           type="email"
+          autoComplete="email"
           disabled={isDisabled}
           placeholder="you@example.com"
-          className={inputClass}
+          aria-invalid={Boolean(errors.emailAddress)}
+          aria-describedby={errors.emailAddress ? 'login-email-error' : undefined}
+          className={FIELD_INPUT}
           {...register('emailAddress')}
         />
-        {errors.emailAddress && (
-          <p className="mt-1 text-[10px] text-red-400">{errors.emailAddress.message}</p>
-        )}
+        {errors.emailAddress ? (
+          <p id="login-email-error" role="alert" className={FIELD_ERROR}>
+            {errors.emailAddress.message}
+          </p>
+        ) : null}
       </div>
+
       <div>
-        <label className="block text-[10px] font-mono text-gray-400 uppercase tracking-wide mb-1">
+        <label htmlFor="login-password" className={FIELD_LABEL}>
           Password
         </label>
         <div className="relative">
           <input
+            id="login-password"
             type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
             disabled={isDisabled}
             placeholder="••••••••"
-            className={`${inputClass} pr-10`}
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? 'login-password-error' : undefined}
+            className={`${FIELD_INPUT} pr-11`}
             {...register('password')}
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+            className="absolute right-2 top-1/2 mt-1 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-fg-muted transition-colors hover:text-fg"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
-              <EyeOff className="w-4 h-4" />
+              <EyeOff className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <Eye className="w-4 h-4" />
+              <Eye className="h-4 w-4" aria-hidden="true" />
             )}
           </button>
         </div>
-        {errors.password && (
-          <p className="mt-1 text-[10px] text-red-400">{errors.password.message}</p>
-        )}
+        {errors.password ? (
+          <p id="login-password-error" role="alert" className={FIELD_ERROR}>
+            {errors.password.message}
+          </p>
+        ) : null}
       </div>
-      <button
-        type="submit"
-        disabled={loginMutation.isPending || isDisabled}
-        className="w-full py-2.5 bg-accent text-black hover:bg-accent/80 font-sans font-black uppercase text-xs tracking-wider transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {loginMutation.isPending || isDisabled ? 'Logging in...' : 'Login'}
+
+      <button type="submit" disabled={isBusy} className={SUBMIT_BUTTON}>
+        {isBusy ? 'Signing in…' : 'Sign in'}
       </button>
     </form>
   )

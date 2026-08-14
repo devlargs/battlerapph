@@ -30,7 +30,7 @@ export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchP
 
   if (isLoading) {
     return (
-      <div className="flex h-full w-full items-center justify-center gap-2 bg-black text-gray-500 font-mono text-xs uppercase tracking-widest">
+      <div className="label flex h-full w-full items-center justify-center gap-2 bg-bg-inset text-fg-subtle">
         <Loader2 className="w-4 h-4 animate-spin text-accent" />
         Loading watch mode…
       </div>
@@ -39,12 +39,12 @@ export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchP
 
   if (isError || !apiBattle || !viewModel) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-black text-center">
-        <p className="font-serif italic text-lg text-white">{errorMessage}</p>
+      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-bg-inset px-6 text-center">
+        <p className="max-w-measure text-base leading-normal text-fg">{errorMessage}</p>
         <Link
           to="/battles/$battleId"
           params={{ battleId }}
-          className="px-4 py-2 bg-accent text-black text-xs font-bold uppercase tracking-widest"
+          className="whitespace-nowrap bg-accent px-4 py-2.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors hover:bg-accent-hover"
         >
           Back to battle
         </Link>
@@ -57,14 +57,14 @@ export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchP
 
   if (!lyricsData?.video.lines.length) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-black text-center px-6">
-        <p className="font-mono text-xs text-gray-500 uppercase tracking-widest">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-bg-inset px-6 text-center">
+        <p className="label text-fg-subtle">
           No synced lyrics for watch mode yet.
         </p>
         <Link
           to="/battles/$battleId"
           params={{ battleId }}
-          className="px-4 py-2 bg-accent text-black text-xs font-bold uppercase tracking-widest"
+          className="whitespace-nowrap bg-accent px-4 py-2.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors hover:bg-accent-hover"
         >
           Back to battle
         </Link>
@@ -105,7 +105,7 @@ function BattleWatchPlayer({
 
   if (!videoId) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-black font-mono text-xs text-gray-500 uppercase">
+      <div className="label flex h-full w-full items-center justify-center bg-bg-inset text-fg-subtle">
         No YouTube video linked
       </div>
     )
@@ -118,7 +118,7 @@ function BattleWatchPlayer({
         className="absolute inset-0 h-full w-full [&_iframe]:h-full [&_iframe]:w-full"
       />
       {!player.isReady ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-black font-mono text-[10px] text-gray-500 uppercase tracking-widest">
+        <div className="label absolute inset-0 flex items-center justify-center bg-bg-inset text-fg-subtle">
           Loading video…
         </div>
       ) : null}

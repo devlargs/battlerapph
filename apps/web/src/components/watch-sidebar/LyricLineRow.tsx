@@ -73,12 +73,8 @@ export function LyricLineRow({
   const rowRing =
     isCorrecting || isAnnotating
       ? isCorrecting
-        ? theme === "dark"
-          ? "rounded-2xl ring-2 ring-pink-500/40 ring-offset-2 ring-offset-black/85"
-          : "rounded-2xl ring-2 ring-pink-500/35 ring-offset-2 ring-offset-white/95"
-        : theme === "dark"
-          ? "rounded-2xl ring-2 ring-amber-400/40 ring-offset-2 ring-offset-black/85"
-          : "rounded-2xl ring-2 ring-amber-500/35 ring-offset-2 ring-offset-white/95"
+        ? "rounded-none ring-2 ring-accent/60 ring-offset-2 ring-offset-bg"
+        : "rounded-none ring-2 ring-mc-1/60 ring-offset-2 ring-offset-bg"
       : null;
 
   const annotationSummary =
@@ -93,7 +89,7 @@ export function LyricLineRow({
         type="button"
         onClick={() => onSeek(line.timestamp)}
         className={cn(
-          "group w-full rounded-2xl py-2.5 pr-[4.5rem] text-left transition-all duration-500 ease-out sm:py-3 sm:pr-20",
+          "group w-full rounded-none py-2.5 pr-[4.5rem] text-left transition-all duration-500 ease-out sm:py-3 sm:pr-20",
           isActive ? sidebarActiveLine(theme) : sidebarInactiveLine(theme),
         )}
         style={{
@@ -107,10 +103,7 @@ export function LyricLineRow({
             isActive
               ? sidebarMcSpeaker(theme, mcIndex, true)
               : sidebarSubtleText(theme),
-            !isActive &&
-              (theme === "dark"
-                ? "group-hover:text-white/45"
-                : "group-hover:text-zinc-500"),
+            !isActive && "group-hover:text-fg-muted",
           )}
           style={{
             fontSize: getTimestampFontSize(isActive, fontScale),
@@ -136,10 +129,8 @@ export function LyricLineRow({
         {isPendingReview ? (
           <span
             className={cn(
-              "mt-1.5 inline-flex items-center rounded-full px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide",
-              theme === "dark"
-                ? "bg-amber-500/15 text-amber-300/90"
-                : "bg-amber-100 text-amber-800",
+              "mt-1.5 inline-flex items-center rounded-none px-2 py-0.5 text-2xs font-semibold uppercase tracking-label",
+              "bg-warn-soft text-warn",
             )}
           >
             Pending review
@@ -176,10 +167,8 @@ export function LyricLineRow({
             onToggleAnnotation(line);
           }}
           className={cn(
-            "battlerap-line-annotation-summary ml-1 w-full max-w-[calc(100%-4.5rem)] rounded-lg py-1 text-left text-xs font-medium transition-colors sm:max-w-[calc(100%-5rem)]",
-            theme === "dark"
-              ? "text-amber-300/90 hover:bg-amber-400/10 hover:text-amber-200"
-              : "text-amber-800 hover:bg-amber-50 hover:text-amber-900",
+            "battlerap-line-annotation-summary ml-1 w-full max-w-[calc(100%-4.5rem)] rounded-none py-1 text-left text-xs font-medium transition-colors sm:max-w-[calc(100%-5rem)]",
+            "text-mc-1 hover:bg-mc-1/10",
           )}
         >
           {annotationSummary}
@@ -202,10 +191,9 @@ export function LyricLineRow({
           onToggleAnnotation(line);
         }}
         className={cn(
-          "battlerap-line-annotate-btn absolute top-2 right-10 size-9 rounded-xl sm:right-11",
+          "battlerap-line-annotate-btn absolute top-2 right-10 size-9 rounded-none sm:right-11",
           sidebarIconButton(theme),
-          isAnnotating &&
-            (theme === "dark" ? "bg-amber-400/15" : "bg-amber-100"),
+          isAnnotating && "bg-mc-1/15 text-mc-1",
         )}
       >
         <Highlighter className="size-4" />
@@ -223,10 +211,9 @@ export function LyricLineRow({
           onToggleCorrection(line);
         }}
         className={cn(
-          "battlerap-line-fix-btn absolute top-2 right-1 size-9 rounded-xl",
+          "battlerap-line-fix-btn absolute top-2 right-1 size-9 rounded-none",
           sidebarIconButton(theme),
-          isCorrecting &&
-            (theme === "dark" ? "bg-white/10" : "bg-zinc-100"),
+          isCorrecting && "bg-accent-soft text-accent",
         )}
       >
         <PenLine className="size-4" />

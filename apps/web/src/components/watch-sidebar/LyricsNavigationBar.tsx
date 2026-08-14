@@ -35,33 +35,22 @@ function getSpeakerPillStyles(
   if (isDisabled) {
     return cn(
       "cursor-not-allowed border-transparent opacity-40",
-      theme === "dark"
-        ? "bg-zinc-900/60 text-white/35"
-        : "bg-zinc-50 text-zinc-400",
+      "bg-surface-2 text-fg-subtle",
     );
   }
 
   if (isActive) {
     if (speaker.mcIndex === 0) {
-      return theme === "dark"
-        ? "border-amber-400/60 bg-amber-400/15 text-amber-300 shadow-[0_0_0_1px_rgba(251,191,36,0.25)]"
-        : "border-amber-500 bg-amber-50 text-amber-800 shadow-[0_0_0_1px_rgba(245,158,11,0.2)]";
+      return "border-mc-1 bg-mc-1/15 text-mc-1";
     }
     if (speaker.mcIndex === 1) {
-      return theme === "dark"
-        ? "border-sky-400/60 bg-sky-400/15 text-sky-300 shadow-[0_0_0_1px_rgba(56,189,248,0.25)]"
-        : "border-sky-500 bg-sky-50 text-sky-800 shadow-[0_0_0_1px_rgba(14,165,233,0.2)]";
+      return "border-mc-2 bg-mc-2/15 text-mc-2";
     }
-    return theme === "dark"
-      ? "border-white/30 bg-white/10 text-white"
-      : "border-zinc-400 bg-zinc-100 text-zinc-900";
+    return "border-line-strong bg-surface-3 text-fg";
   }
 
   return cn(
-    "border-transparent",
-    theme === "dark"
-      ? "bg-zinc-800/80 text-white/65 hover:bg-zinc-800 hover:text-white/90"
-      : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900",
+    "border-transparent bg-surface-2 hover:bg-surface-3",
     sidebarMcSpeaker(theme, speaker.mcIndex, false),
   );
 }
@@ -80,7 +69,7 @@ function renderSpeakerPill(
       aria-disabled={isDisabled}
       onClick={onClick}
       className={cn(
-        "min-w-[4.25rem] rounded-lg border px-2 py-1 text-xs font-semibold transition-all",
+        "min-w-[4.25rem] rounded-none border px-2 py-1 text-xs font-semibold transition-all",
         getSpeakerPillStyles(theme, speaker, isActive, isDisabled),
       )}
     >
@@ -166,16 +155,8 @@ export function LyricsNavigationBar({
         placement === "bottom"
           ? "border-t"
           : "border-b",
-        theme === "dark"
-          ? "border-white/10 bg-zinc-950"
-          : "border-zinc-200 bg-white",
-        placement === "bottom"
-          ? theme === "dark"
-            ? "shadow-[0_-8px_24px_rgba(0,0,0,0.45)]"
-            : "shadow-[0_-8px_24px_rgba(0,0,0,0.06)]"
-          : theme === "dark"
-            ? "shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
-            : "shadow-[0_8px_24px_rgba(0,0,0,0.06)]",
+        `brp-theme-${theme}`,
+        "border-line bg-bg",
       )}
     >
       <div className="battlerap-sidebar-x-padding">
@@ -201,14 +182,10 @@ export function LyricsNavigationBar({
                     type="button"
                     onClick={() => handleRoundClick(round)}
                     className={cn(
-                      "rounded-full px-2.5 py-1 text-xs font-bold transition-colors",
+                      "rounded-none px-2.5 py-1 text-xs font-bold transition-colors",
                       isActive
-                        ? theme === "dark"
-                          ? "bg-white text-black"
-                          : "bg-zinc-900 text-white"
-                        : theme === "dark"
-                          ? "bg-zinc-800 text-white/75 hover:bg-zinc-700 hover:text-white"
-                          : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900",
+                        ? "bg-accent text-accent-fg"
+                        : "bg-surface-2 text-fg-muted hover:bg-surface-3 hover:text-fg",
                     )}
                   >
                     {round.label}
@@ -243,10 +220,8 @@ export function LyricsNavigationBar({
                         : "Expand navigation"
                     }
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-md transition-colors",
-                      theme === "dark"
-                        ? "text-white/50 hover:bg-white/10 hover:text-white/80"
-                        : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700",
+                      "flex size-6 shrink-0 items-center justify-center rounded-none transition-colors",
+                      "text-fg-subtle hover:bg-surface-2 hover:text-fg",
                     )}
                   >
                     {isExpanded ? (
@@ -297,27 +272,21 @@ export function LyricsNavigationBar({
                             <div
                               className={cn(
                                 "flex items-center px-1.5 sm:px-2",
-                                theme === "dark"
-                                  ? "text-white/25"
-                                  : "text-zinc-300",
+                                "text-fg-subtle/60",
                               )}
                               aria-hidden
                             >
                               <div
                                 className={cn(
                                   "h-px w-4 sm:w-6",
-                                  theme === "dark"
-                                    ? "bg-white/20"
-                                    : "bg-zinc-300",
+                                  "bg-line-strong",
                                 )}
                               />
                               <ChevronRight className="size-4 shrink-0" />
                               <div
                                 className={cn(
                                   "h-px w-4 sm:w-6",
-                                  theme === "dark"
-                                    ? "bg-white/20"
-                                    : "bg-zinc-300",
+                                  "bg-line-strong",
                                 )}
                               />
                             </div>
@@ -365,14 +334,10 @@ export function LyricsNavigationBar({
                     onClick={() => handleVerseGroupClick(group.startLineId)}
                     title={group.label}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors",
+                      "rounded-none border px-2.5 py-1 text-xs font-semibold transition-colors",
                       isActive
-                        ? theme === "dark"
-                          ? "border-white/30 bg-white/10 text-white"
-                          : "border-zinc-400 bg-zinc-100 text-zinc-900"
-                        : theme === "dark"
-                          ? "border-transparent bg-zinc-800/80 text-white/65 hover:bg-zinc-800 hover:text-white/90"
-                          : "border-transparent bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900",
+                        ? "border-accent bg-accent-soft text-accent"
+                        : "border-transparent bg-surface-2 text-fg-muted hover:bg-surface-3 hover:text-fg",
                     )}
                   >
                     {group.label ?? `V${groupIndex + 1}`}

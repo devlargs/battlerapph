@@ -142,9 +142,7 @@ export function LineAnnotationsPanel({
               <span
                 className={cn(
                   "battlerap-correction-badge",
-                  theme === "dark"
-                    ? "bg-amber-500/25 text-amber-200"
-                    : "bg-amber-100 text-amber-900",
+                  "bg-mc-1/20 text-mc-1",
                 )}
               >
                 Annotate
@@ -275,19 +273,14 @@ export function LineAnnotationsPanel({
                         key={annotation.id}
                         className={cn(
                           "rounded-none border px-4 py-3",
-                          theme === "dark"
-                            ? "border-zinc-600 bg-zinc-800/80"
-                            : "border-zinc-300 bg-zinc-50",
-                          editingId === annotation.id &&
-                            (theme === "dark"
-                              ? "ring-2 ring-amber-400/50"
-                              : "ring-2 ring-amber-500/40"),
+                          "border-line-strong bg-surface-2",
+                          editingId === annotation.id && "ring-2 ring-mc-1/60",
                         )}
                       >
                         <p
                           className={cn(
-                            "battlerap-annotation-list-phrase font-semibold italic",
-                            theme === "dark" ? "text-amber-100" : "text-amber-900",
+                            "battlerap-annotation-list-phrase font-semibold",
+                            "text-mc-1",
                           )}
                         >
                           {isWholeLine ? "Whole line" : `“${fragment}”`}
@@ -295,7 +288,7 @@ export function LineAnnotationsPanel({
                         <p
                           className={cn(
                             "battlerap-annotation-list-body mt-2 leading-relaxed",
-                            theme === "dark" ? "text-zinc-200" : "text-zinc-700",
+                            "text-fg",
                           )}
                         >
                           {annotation.body}
@@ -303,7 +296,7 @@ export function LineAnnotationsPanel({
                         <p
                           className={cn(
                             "battlerap-annotation-list-meta mt-2",
-                            theme === "dark" ? "text-zinc-400" : "text-zinc-500",
+                            "text-fg-subtle",
                           )}
                         >
                           {annotation.author ?? "Anonymous"}
@@ -313,9 +306,7 @@ export function LineAnnotationsPanel({
                             type="button"
                             className={cn(
                               "battlerap-annotation-list-action inline-flex items-center gap-2 px-2 py-1.5 font-medium",
-                              theme === "dark"
-                                ? "text-zinc-200 hover:text-white"
-                                : "text-zinc-700 hover:text-zinc-900",
+                              "text-fg-muted hover:text-fg",
                             )}
                             onClick={() => startEdit(annotation)}
                           >
@@ -326,9 +317,7 @@ export function LineAnnotationsPanel({
                             type="button"
                             className={cn(
                               "battlerap-annotation-list-action inline-flex items-center gap-2 px-2 py-1.5 font-medium",
-                              theme === "dark"
-                                ? "text-red-300 hover:text-red-200"
-                                : "text-red-700 hover:text-red-800",
+                              "text-destructive hover:opacity-80",
                             )}
                             onClick={() => {
                               onDelete(annotation.id);
@@ -353,9 +342,6 @@ export function LineAnnotationsPanel({
               disabled={!canSubmit}
               className={cn(
                 "battlerap-correction-submit",
-                theme === "dark"
-                  ? "!bg-amber-500 hover:!bg-amber-400"
-                  : "!bg-amber-600 hover:!bg-amber-500",
               )}
             >
               {submitState === "submitting" ? (

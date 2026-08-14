@@ -37,12 +37,12 @@ export function RhymeHighlightedText({
           <span
             key={index}
             className={cn(
-              "mx-px inline-block rounded px-0.5 font-semibold",
+              "mx-px inline-block rounded-none px-0.5 font-semibold",
               "box-decoration-clone",
             )}
             style={{
               color: hex,
-              backgroundColor: `${hex}33`,
+              backgroundColor: `color-mix(in oklab, ${hex} 20%, transparent)`,
               border: `1px solid ${hex}`,
             }}
           >

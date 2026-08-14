@@ -1,0 +1,277 @@
+/* Hallmark · macrostructure: Marquee Hero → Stat-Led · theme: Ring Card
+ * tone: bold-editorial / high-contrast reference tool
+ * paper: dark oklch(12% 0 0) · accent: signal-orange oklch(69% 0.20 45)
+ * display: Anton (roman) · body: Inter · data: JetBrains Mono
+ * axes: dark paper-band / display-heavy / warm accent
+ * pre-emit critique: P5 H5 E4 S5 R4 V5
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * SINGLE SOURCE OF TRUTH FOR THE ENTIRE SITE'S VISUAL LAYER.
+ * Edit this file to reskin BattleRapPH. Nothing else should carry a raw
+ * colour value. See README.md § "Swapping the palette".
+ *
+ * Raw tokens are deliberately namespaced away from Tailwind's own theme
+ * namespaces (--color-*, --font-*, --text-*, --radius-*, --shadow-*,
+ * --ease-*, --tracking-*, --leading-*). styles.css maps them across in one
+ * `@theme inline` block so the utilities stay live through theme switches.
+ * ─────────────────────────────────────────────────────────────────────────
+ */
+
+/* ==========================================================================
+   1 · COLOUR — DARK THEME (default)
+   ========================================================================== */
+
+/* `.keep-dark` and `.brp-theme-*` force a token set onto a subtree regardless
+   of the document theme — used by the always-dark video surfaces and by the
+   watch sidebar, which has its own independent light/dark toggle. */
+:root,
+[data-theme='dark'],
+.keep-dark,
+.brp-theme-dark {
+  color-scheme: dark;
+
+  /* Ground ---------------------------------------------------------------- */
+  --bg: oklch(12% 0 0); /* page */
+  --bg-inset: oklch(8.5% 0 0); /* wells, video letterbox, code */
+  --surface: oklch(15.5% 0 0); /* cards, rows, panels */
+  --surface-2: oklch(19% 0 0); /* raised / hover */
+  --surface-3: oklch(24% 0 0); /* pressed / selected */
+
+  /* Ink ------------------------------------------------------------------- */
+  --fg: oklch(95% 0.006 90); /* bone — primary text */
+  --fg-muted: oklch(71% 0.005 90); /* secondary  ~7:1 on --bg */
+  --fg-subtle: oklch(58% 0.005 90); /* tertiary   ~4.5:1 on --bg */
+  --fg-inverse: oklch(12% 0 0);
+
+  /* Rules ----------------------------------------------------------------- */
+  --line: oklch(100% 0 0 / 11%); /* hairline */
+  --line-strong: oklch(100% 0 0 / 22%); /* emphasis rule, input border */
+
+  /* Accent — signal orange ------------------------------------------------ */
+  --accent: oklch(69% 0.2 45); /* ~6.9:1 on --bg */
+  --accent-hover: oklch(75% 0.19 48);
+  --accent-fg: oklch(14% 0.03 45); /* text ON accent */
+  --accent-soft: oklch(69% 0.2 45 / 12%); /* tinted fill */
+  --accent-line: oklch(69% 0.2 45 / 38%); /* tinted border */
+
+  /* Status ---------------------------------------------------------------- */
+  --destructive: oklch(66% 0.21 25);
+  --destructive-fg: oklch(14% 0.02 25);
+  --destructive-soft: oklch(66% 0.21 25 / 12%);
+  --success: oklch(74% 0.16 152);
+  --success-soft: oklch(74% 0.16 152 / 12%);
+  --warn: oklch(82% 0.15 85);
+  --warn-soft: oklch(82% 0.15 85 / 12%);
+
+  /* Search-match highlight ------------------------------------------------ */
+  --mark-bg: oklch(69% 0.2 45 / 24%);
+  --mark-fg: oklch(92% 0.11 65);
+  --mark-line: oklch(69% 0.2 45 / 55%);
+
+  /* Focus ring — clears 3:1 against every surface it lands on -------------- */
+  --focus: oklch(84% 0.16 62);
+
+  /* Overlay / scrim ------------------------------------------------------- */
+  --overlay: oklch(0% 0 0 / 80%);
+
+  /* Emcee identity slots — matchup blocks and the lyrics sidebar ----------- */
+  --mc-1: oklch(80% 0.15 75); /* amber   */
+  --mc-2: oklch(75% 0.14 235); /* steel   */
+  --mc-3: oklch(76% 0.15 330); /* magenta */
+
+  /* Rhyme-scheme palette. Seven distinguishable hues for multi-syllabic
+     highlighting; tuned per theme so every one clears text contrast. */
+  --rhyme-red: oklch(71% 0.18 25);
+  --rhyme-blue: oklch(71% 0.15 250);
+  --rhyme-green: oklch(76% 0.16 150);
+  --rhyme-purple: oklch(71% 0.17 305);
+  --rhyme-cyan: oklch(79% 0.13 200);
+  --rhyme-orange: oklch(76% 0.16 60);
+  --rhyme-pink: oklch(73% 0.18 350);
+
+  /* Elevation — rules do most of the work; shadows are a last resort ------- */
+  --elev-sm: 0 1px 2px oklch(0% 0 0 / 30%);
+  --elev-md: 0 4px 12px oklch(0% 0 0 / 35%);
+  --elev-lg: 0 12px 40px oklch(0% 0 0 / 45%);
+  --elev-poster: 0 24px 60px oklch(0% 0 0 / 55%);
+}
+
+/* ==========================================================================
+   2 · COLOUR — LIGHT THEME
+   Inverted press, not a dimmer. Bone paper, near-black ink, deeper accent
+   so it clears 4.5:1 against light ground.
+   ========================================================================== */
+
+[data-theme='light'],
+.brp-theme-light {
+  color-scheme: light;
+
+  --bg: oklch(97% 0.004 90);
+  --bg-inset: oklch(93.5% 0.005 90);
+  --surface: oklch(100% 0 0);
+  --surface-2: oklch(96.5% 0.004 90);
+  --surface-3: oklch(92.5% 0.006 90);
+
+  --fg: oklch(17% 0.01 60);
+  --fg-muted: oklch(42% 0.008 60);
+  --fg-subtle: oklch(52% 0.008 60);
+  --fg-inverse: oklch(98% 0.004 90);
+
+  --line: oklch(17% 0.01 60 / 14%);
+  --line-strong: oklch(17% 0.01 60 / 30%);
+
+  --accent: oklch(48% 0.19 38); /* ~4.6:1 on --bg */
+  --accent-hover: oklch(42% 0.18 36);
+  --accent-fg: oklch(99% 0 0);
+  --accent-soft: oklch(48% 0.19 38 / 10%);
+  --accent-line: oklch(48% 0.19 38 / 34%);
+
+  --destructive: oklch(48% 0.2 27);
+  --destructive-fg: oklch(99% 0 0);
+  --destructive-soft: oklch(48% 0.2 27 / 10%);
+  --success: oklch(45% 0.14 152);
+  --success-soft: oklch(45% 0.14 152 / 12%);
+  --warn: oklch(52% 0.13 75);
+  --warn-soft: oklch(52% 0.13 75 / 14%);
+
+  --mark-bg: oklch(48% 0.19 38 / 16%);
+  --mark-fg: oklch(38% 0.18 34);
+  --mark-line: oklch(48% 0.19 38 / 45%);
+
+  --focus: oklch(48% 0.19 38);
+
+  --overlay: oklch(17% 0.01 60 / 55%);
+
+  --mc-1: oklch(50% 0.14 70);
+  --mc-2: oklch(48% 0.15 240);
+  --mc-3: oklch(48% 0.17 335);
+
+  --rhyme-red: oklch(50% 0.19 25);
+  --rhyme-blue: oklch(48% 0.17 250);
+  --rhyme-green: oklch(45% 0.15 150);
+  --rhyme-purple: oklch(48% 0.19 305);
+  --rhyme-cyan: oklch(47% 0.12 200);
+  --rhyme-orange: oklch(52% 0.16 55);
+  --rhyme-pink: oklch(50% 0.19 350);
+
+  --elev-sm: 0 1px 2px oklch(17% 0.01 60 / 8%);
+  --elev-md: 0 4px 12px oklch(17% 0.01 60 / 10%);
+  --elev-lg: 0 12px 40px oklch(17% 0.01 60 / 14%);
+  --elev-poster: 0 24px 60px oklch(17% 0.01 60 / 18%);
+}
+
+/* ==========================================================================
+   3 · TYPOGRAPHY
+   Anton is RESERVED — emcee names, matchups, page titles. Never section
+   heads, never body. Section heads are Inter 800 at small sizes.
+   All display type is roman. Italic is body-copy emphasis only.
+   ========================================================================== */
+
+:root {
+  --face-display: 'Anton', 'Archivo Black', ui-sans-serif, system-ui, sans-serif;
+  --face-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --face-data: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Scale — 11px floor. Nothing smaller ships. */
+  --size-2xs: 0.6875rem; /* 11px — labels, table micro-heads */
+  --size-xs: 0.75rem; /* 12px */
+  --size-sm: 0.8125rem; /* 13px — dense table body */
+  --size-base: 0.9375rem; /* 15px — prose */
+  --size-lg: 1.0625rem; /* 17px */
+  --size-xl: 1.25rem; /* 20px */
+  --size-2xl: 1.5rem; /* 24px */
+  --size-3xl: 1.875rem; /* 30px */
+  --size-4xl: 2.5rem; /* 40px */
+  --size-display-s: clamp(1.75rem, 5.5vw, 3.25rem);
+  --size-display: clamp(2.25rem, 8vw, 5.5rem);
+  --size-display-l: clamp(2.75rem, 11vw, 8rem);
+
+  --lh-tight: 0.92;
+  --lh-snug: 1.15;
+  --lh-normal: 1.5;
+  --lh-loose: 1.7;
+
+  --track-poster: -0.02em;
+  --track-tight: -0.01em;
+  --track-wide: 0.06em;
+  --track-label: 0.12em;
+}
+
+/* ==========================================================================
+   4 · SPACING — 4pt scale
+   ========================================================================== */
+
+:root {
+  --space-3xs: 0.125rem; /*  2 */
+  --space-2xs: 0.25rem; /*  4 */
+  --space-xs: 0.5rem; /*  8 */
+  --space-sm: 0.75rem; /* 12 */
+  --space-md: 1rem; /* 16 */
+  --space-lg: 1.5rem; /* 24 */
+  --space-xl: 2rem; /* 32 */
+  --space-2xl: 3rem; /* 48 */
+  --space-3xl: 4rem; /* 64 */
+  --space-4xl: 6rem; /* 96 */
+
+  --measure: 68ch; /* prose max line length */
+  --shell: 88rem; /* page max width */
+  --rule: 1px; /* hairline width */
+}
+
+/* ==========================================================================
+   5 · RADIUS — Ring Card is sharp. Boxes are boxes.
+   ========================================================================== */
+
+:root {
+  --r-none: 0px;
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-xl: 10px;
+  --r-full: 9999px;
+}
+
+/* ==========================================================================
+   6 · MOTION
+   ========================================================================== */
+
+:root {
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 280ms;
+  --curve-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --curve-in: cubic-bezier(0.4, 0, 1, 1);
+  --curve-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ==========================================================================
+   7 · shadcn/ui COMPATIBILITY ALIASES
+   ui/button.tsx and ui/dialog.tsx consume these names. Mapped onto the
+   semantic tokens above so they theme correctly and carry no palette of
+   their own.
+   ========================================================================== */
+
+:root,
+[data-theme='dark'],
+[data-theme='light'],
+.keep-dark,
+.brp-theme-dark,
+.brp-theme-light {
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --popover: var(--surface);
+  --popover-foreground: var(--fg);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-fg);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--fg);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--fg-muted);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--focus);
+  --radius: var(--r-xs);
+}

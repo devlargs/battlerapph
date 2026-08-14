@@ -1,4 +1,24 @@
 import toast from 'react-hot-toast'
+import type { CSSProperties } from 'react'
+
+/** Shared toast shell — colours come from tokens.css, so toasts follow the theme. */
+const BASE: CSSProperties = {
+  background: 'var(--surface)',
+  color: 'var(--fg)',
+  borderRadius: 0,
+  padding: '12px 16px',
+  fontSize: 'var(--size-sm)',
+  fontWeight: 500,
+  boxShadow: 'var(--elev-md)',
+}
+
+const shell = (accent: string): CSSProperties => ({
+  ...BASE,
+  borderLeft: `2px solid ${accent}`,
+  border: '1px solid var(--line-strong)',
+  borderLeftWidth: '2px',
+  borderLeftColor: accent,
+})
 
 export function useToast() {
   const showSuccess = (message: string) => {
@@ -6,17 +26,7 @@ export function useToast() {
       id: 'toast',
       duration: 5000,
       position: 'bottom-right',
-      style: {
-        background: '#0f0f11',
-        color: '#38bdf8',
-        border: '1px solid rgba(56, 189, 248, 0.3)',
-        borderRadius: 0,
-        padding: '12px 16px',
-        fontSize: '12px',
-        fontWeight: 600,
-        textTransform: 'uppercase',
-        letterSpacing: '0.05em',
-      },
+      style: shell('var(--success)'),
     })
   }
 
@@ -25,15 +35,7 @@ export function useToast() {
       id: 'toast',
       duration: 5000,
       position: 'bottom-right',
-      style: {
-        background: '#0f0f11',
-        color: '#f87171',
-        border: '1px solid rgba(248, 113, 113, 0.3)',
-        borderRadius: 0,
-        padding: '12px 16px',
-        fontSize: '12px',
-        fontWeight: 600,
-      },
+      style: shell('var(--destructive)'),
     })
   }
 
@@ -42,15 +44,7 @@ export function useToast() {
       id: 'toast',
       duration: 5000,
       position: 'bottom-right',
-      style: {
-        background: '#0f0f11',
-        color: '#fbbf24',
-        border: '1px solid rgba(251, 191, 36, 0.3)',
-        borderRadius: 0,
-        padding: '12px 16px',
-        fontSize: '12px',
-        fontWeight: 600,
-      },
+      style: shell('var(--warn)'),
     })
   }
 

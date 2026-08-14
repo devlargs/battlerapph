@@ -1,12 +1,54 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useRouterState } from '@tanstack/react-router'
-import { Award, Coffee, Info, Mail, ShieldAlert, X } from 'lucide-react'
+import { Coffee, X } from 'lucide-react'
 import AuthOverlay from '#/components/auth/AuthOverlay'
 import Navigation from '#/components/Navigation'
 import { useAppAuth } from '#/hooks/useAppAuth'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
 
 type ModalId = 'about' | 'contact' | 'terms' | 'privacy' | null
+
+const MODAL_COPY: Record<
+  Exclude<ModalId, null>,
+  { title: string; body: Array<string>; callout?: string }
+> = {
+  about: {
+    title: 'About the archive',
+    body: [
+      'Battle Rap PH is an independent, community-maintained archive of Philippine battle rap — transcripts, multi-syllabic rhyme scheme breakdowns, annotations, and career records.',
+      'Transcriptions and corrections are contributed by listeners. Nothing here is official, and every entry can be corrected by anyone with an account.',
+    ],
+  },
+  contact: {
+    title: 'Submissions & contact',
+    body: [
+      'Corrections are submitted directly on any battle transcript — open a battle, click a line, and send a correction. Approved fixes are credited on the contributor board.',
+      'For anything else, email us.',
+    ],
+    callout: 'submissions@battlerapph.com',
+  },
+  terms: {
+    title: 'Terms & conditions',
+    body: [
+      'This archive exists for educational, academic, and non-commercial linguistic analysis.',
+      'Battle Rap PH claims no ownership of any performance audio, video recording, or lyric. All raps, lyrics, and league trademarks belong to their respective creators and owners.',
+    ],
+  },
+  privacy: {
+    title: 'Privacy policy',
+    body: [
+      'We do not sell tracking profiles and we do not run advertising cookies.',
+      'Accounts store an email address and a display name, used only to attribute your contributions.',
+    ],
+  },
+}
+
+const FOOTER_LINKS: Array<{ id: Exclude<ModalId, null>; label: string }> = [
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Submissions' },
+  { id: 'terms', label: 'Terms' },
+  { id: 'privacy', label: 'Privacy' },
+]
 
 export default function AppShell() {
   const onNavigate = useAppNavigate()
@@ -36,236 +78,137 @@ export default function AppShell() {
     }
   }, [isWatchMode])
 
+  // Escape closes the legal modals
+  useEffect(() => {
+    if (!activeModal) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveModal(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [activeModal])
+
   if (isWatchMode) {
     return (
-      <div className="fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden bg-black">
+      <div className="keep-dark fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden">
         <Outlet />
         <AuthOverlay isOpen={authOpen} onClose={() => setAuthOpen(false)} />
       </div>
     )
   }
 
+  const modal = activeModal ? MODAL_COPY[activeModal] : null
+
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col justify-between">
-      <div>
-        <Navigation
-          currentPath={currentPath}
-          onNavigate={onNavigate}
-          user={navUser}
-          onLoginClick={() => setAuthOpen(true)}
-          onLogout={handleLogout}
-        />
-        <main className="min-h-[calc(100vh-140px)]">
-          <Outlet />
-        </main>
-      </div>
+    <div className="flex min-h-screen flex-col bg-bg text-fg">
+      <Navigation
+        currentPath={currentPath}
+        onNavigate={onNavigate}
+        user={navUser}
+        onLoginClick={() => setAuthOpen(true)}
+        onLogout={handleLogout}
+      />
 
-      {!isWatchMode ? (
-      <footer className="bg-black border-t border-white/10 py-10 text-gray-400 font-sans mt-auto">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 space-y-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
-            <div className="space-y-3">
-              <span className="font-serif italic font-bold text-xl tracking-tighter text-white block">
-                Battle Rap <span className="text-accent italic font-bold">PH</span>
-              </span>
-              <p className="text-[11px] leading-relaxed text-gray-400">
-                Independent archive for community-contributed lyric transcriptions,
-                multi-syllabic rhyme scheme breakdowns, and career metrics.
+      <main className="flex-1">
+        <Outlet />
+      </main>
+
+      {/* Ft5 · Statement footer */}
+      <footer className="mt-auto border-t border-line-strong bg-bg-inset">
+        <div className="shell py-12">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <div>
+              <p className="font-display text-display-s text-fg">
+                Battle Rap <span className="text-accent">PH</span>
               </p>
-              <p className="text-[9px] leading-relaxed text-gray-500 font-mono uppercase tracking-wider">
-                Disclaimer: All raps, lyrics, slogans, and league trademarks belong
-                to their respective creators and owners. Content hosted strictly for
-                educational analysis and historical research.
+              <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
+                An independent archive of Philippine battle rap — transcripts,
+                rhyme scheme breakdowns, and career records, contributed and
+                corrected by listeners.
+              </p>
+              <p className="mt-4 max-w-measure text-xs leading-normal text-fg-subtle">
+                All raps, lyrics, and league trademarks belong to their
+                respective creators and owners. Hosted for educational analysis
+                and historical research.
               </p>
             </div>
 
-            <div className="space-y-3">
-              <h4 className="text-[10px] font-mono tracking-widest text-[#888888] uppercase font-bold">
-                Directory & Platform
-              </h4>
-              <ul className="space-y-2 text-xs">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal('about')}
-                    className="hover:text-accent font-medium transition-colors text-left uppercase text-[10px] tracking-wider block cursor-pointer"
-                  >
-                    &bull; About the Archive
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal('contact')}
-                    className="hover:text-accent font-medium transition-colors text-left uppercase text-[10px] tracking-wider block cursor-pointer"
-                  >
-                    &bull; Submissions & Contact
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal('terms')}
-                    className="hover:text-accent font-medium transition-colors text-left uppercase text-[10px] tracking-wider block cursor-pointer"
-                  >
-                    &bull; Terms & Conditions
-                  </button>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal('privacy')}
-                    className="hover:text-accent font-medium transition-colors text-left uppercase text-[10px] tracking-wider block cursor-pointer"
-                  >
-                    &bull; Privacy Policy
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-3">
-              <h4 className="text-[10px] font-mono tracking-widest text-[#888888] uppercase font-bold">
-                Keep the Servers Alive
-              </h4>
-              <p className="text-[11px] text-gray-400 leading-normal">
-                Battle Rap PH is built and funded by hip-hop purists. Support our
-                cloud hosting and detailed breakdown workflows by throwing us a coffee.
-              </p>
+            <div className="flex flex-col items-start gap-6 lg:items-end">
               <a
                 href="https://ko-fi.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-accent hover:bg-accent/90 text-black text-[10px] tracking-widest uppercase font-black font-sans leading-none transition-all shadow-md group shrink-0 rounded-none cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border border-accent-line bg-accent-soft px-4 py-2.5 text-2xs font-black uppercase tracking-label text-accent transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
               >
-                <Coffee className="w-4 h-4 fill-current group-hover:animate-bounce shrink-0" />{' '}
-                Buy Us a Coffee (Ko-fi)
+                <Coffee className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Support on Ko-fi
               </a>
+
+              <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+                {FOOTER_LINKS.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setActiveModal(id)}
+                    className="whitespace-nowrap text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-accent"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
             </div>
           </div>
 
-          <div className="border-t border-white/5 pt-6 flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-4">
-            <div>
-              <p className="text-[11px] text-gray-500 font-sans uppercase">
-                © 2026 Battle Rap PH Archive. All lyric structures rights reserved.
-              </p>
-              <p className="font-mono text-[9px] tracking-wider text-gray-600 uppercase mt-1">
-                DESIGNED WITH EDITORIAL SERIF TYPOGRAPHY AND HIGH-CONTRAST ACCENTS.
-              </p>
-            </div>
-            <div className="flex items-center gap-1 text-[10px] font-mono text-gray-500 uppercase">
-              <span>Host Region: PH-Asia-Southeast</span>
-              <span className="text-[#333]">&bull;</span>
-              <span>Build 1.2.6</span>
-            </div>
+          <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="label text-fg-subtle">
+              © {new Date().getFullYear()} Battle Rap PH
+            </p>
+            <p className="label text-fg-subtle">Community archive · Non-commercial</p>
           </div>
         </div>
       </footer>
-      ) : null}
 
       <AuthOverlay isOpen={authOpen} onClose={() => setAuthOpen(false)} />
 
-      {activeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-lg bg-[#0e0e11] border border-white/10 p-6 sm:p-8 space-y-6 relative rounded-none shadow-2xl">
+      {modal ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setActiveModal(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={modal.title}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg border border-line-strong bg-surface p-6 shadow-lg sm:p-8"
+          >
             <button
               type="button"
               onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors cursor-pointer"
+              aria-label="Close"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
             >
-              <X className="w-5 h-5" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            {activeModal === 'about' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 pb-2 border-b border-white/10 text-accent">
-                  <Info className="w-5 h-5" />
-                  <h3 className="font-serif italic font-bold text-xl text-white">
-                    About Battle Rap PH
-                  </h3>
-                </div>
-                <div className="text-xs text-gray-300 space-y-3 leading-relaxed font-sans uppercase tracking-wide">
-                  <p>
-                    Battle Rap PH is the premier interactive registry for Filipino
-                    and global battle rap transcripts, rhyme schemes, and emcee career
-                    analytics.
-                  </p>
-                  <p>
-                    We leverage detailed high-contrast visual breakdowns to display
-                    multi-syllabic rhyme flows, dynamic annotations, and metrics from
-                    leagues like FlipTop, URL, and Chrome 23.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {activeModal === 'contact' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 pb-2 border-b border-white/10 text-accent">
-                  <Mail className="w-5 h-5" />
-                  <h3 className="font-serif italic font-bold text-xl text-white">
-                    Submissions & Contact
-                  </h3>
-                </div>
-                <div className="text-xs text-gray-300 space-y-3 leading-relaxed font-sans uppercase tracking-wide">
-                  <p>
-                    Contributors can submit corrections directly on any active battle
-                    transcript screen inside our directory.
-                  </p>
-                  <div className="bg-black/40 border border-white/5 p-3 font-mono text-accent text-center text-[10px] tracking-wider py-2">
-                    SUBMISSIONS@BATTLERAPPH.COM
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeModal === 'terms' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 pb-2 border-b border-white/10 text-accent">
-                  <Award className="w-5 h-5" />
-                  <h3 className="font-serif italic font-bold text-xl text-white">
-                    Terms & Conditions
-                  </h3>
-                </div>
-                <div className="text-xs text-gray-200 max-h-60 overflow-y-auto pr-2 scrollbar-thin space-y-3 leading-relaxed font-sans uppercase tracking-wide">
-                  <p>
-                    All users access these syllable transcribing platforms strictly for
-                    educational, academic, and non-profit linguistic analysis.
-                  </p>
-                  <p>
-                    Battle Rap PH holds no ownership over the raw performance audio,
-                    video recordings, or lyrical copyright.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {activeModal === 'privacy' && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 pb-2 border-b border-white/10 text-accent">
-                  <ShieldAlert className="w-5 h-5" />
-                  <h3 className="font-serif italic font-bold text-xl text-white">
-                    Privacy Policy
-                  </h3>
-                </div>
-                <div className="text-xs text-gray-300 space-y-3 leading-relaxed font-sans uppercase tracking-wide">
-                  <p>
-                    At Battle Rap PH, we care about user privacy. We do not sell
-                    tracking profiles or use cookies for advertisements.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setActiveModal(null)}
-              className="w-full py-2.5 bg-white/5 border border-white/10 hover:bg-white/10 text-white text-[10px] uppercase font-bold font-mono transition-colors cursor-pointer"
-            >
-              Close Overlay
-            </button>
+            <h2 className="max-w-[calc(100%-3rem)] font-display text-2xl text-fg">
+              {modal.title}
+            </h2>
+            <div className="mt-5 space-y-3 border-t border-line pt-5">
+              {modal.body.map((paragraph) => (
+                <p key={paragraph} className="text-sm leading-normal text-fg-muted">
+                  {paragraph}
+                </p>
+              ))}
+              {modal.callout ? (
+                <p className="tnum border border-line bg-bg-inset px-3 py-2 text-sm text-accent">
+                  {modal.callout}
+                </p>
+              ) : null}
+            </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   )
 }

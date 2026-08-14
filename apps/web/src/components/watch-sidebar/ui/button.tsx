@@ -9,8 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-white/10 text-white hover:bg-white/20',
-        ghost: 'hover:bg-white/10 text-white/70 hover:text-white',
+        default: 'bg-surface-2 text-fg hover:bg-surface-3',
+        ghost: 'text-fg-muted hover:bg-surface-2 hover:text-fg',
       },
       size: {
         default: 'h-9 px-4 py-2',
