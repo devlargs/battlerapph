@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v0.2.0 (08-15-2026 07:56)
+
 - feat: browse the venues where battles were held, and see every event held at each one
 - feat: a fuller home page — featured battle, archive totals, newest transcripts, most watched, the roster, latest events and venues
 - feat: the emcee strip on the home page now shows a different set of names each visit
