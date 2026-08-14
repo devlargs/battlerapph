@@ -17,18 +17,19 @@ import {
   ShieldCheck,
   User,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
 import { useBlogPosts } from '#/hooks/use-blog-posts';
-import { useEmceesSearch } from '#/hooks/use-emcees';
+import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
 import { useLocations } from '#/hooks/use-locations';
 import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
+import { randomPage, shuffle } from '#/lib/shuffle';
 import { locationPath } from '#/services/graphql/locations';
 import {
   formatFeaturedMonthLabel,
@@ -125,6 +126,28 @@ export default function Home({ onNavigate }: HomeProps) {
     sortBy: 'alias_asc',
     page: 1,
   });
+
+  /* The ticker rotates: a random page of the roster, shuffled, per reload — so
+     every emcee gets a turn rather than the same alphabetical first 24 forever.
+     Randomisation must not run during SSR, hence the mounted gate; and the page
+     can only be picked once we know how many emcees there are. */
+  const [isMounted, setIsMounted] = useState(false);
+  useEffect(() => setIsMounted(true), []);
+
+  const emceeCount = stats?.emcees ?? 0;
+  const [tickerPage, setTickerPage] = useState(1);
+
+  useEffect(() => {
+    if (!emceeCount) return;
+    setTickerPage(randomPage(emceeCount, EMCEES_PAGE_SIZE));
+  }, [emceeCount]);
+
+  const { data: tickerRoster } = useEmceesSearch({
+    query: '',
+    sortBy: 'alias_asc',
+    page: tickerPage,
+    enabled: isMounted && emceeCount > 0,
+  });
   const { data: latestEvents, isLoading: isEventsLoading } = useEventsSearch({
     query: '',
     sortBy: 'date_desc',
@@ -149,7 +172,13 @@ export default function Home({ onNavigate }: HomeProps) {
         : 'Unable to load battles';
 
   const rosterHits = roster?.hits ?? [];
-  const tickerNames = rosterHits.map((e) => e.alias).filter(Boolean);
+
+  /* Shuffled once per data change, not per render — otherwise the names would
+     reorder on every unrelated state update while you are looking at them. */
+  const tickerNames = useMemo(() => {
+    const names = (tickerRoster?.hits ?? []).map((e) => e.alias).filter(Boolean);
+    return isMounted ? shuffle(names) : names;
+  }, [tickerRoster, isMounted]);
   const referencedEmcees = leaderboards?.referencedEmcees?.slice(0, 6) ?? [];
   const venueList = venues?.locations ?? [];
 
