@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v0.3.0 (08-15-2026 08:48)
+
 - feat: battles can now be found on Google by searching a line from the verse
 - feat: pages open with the lyrics already there, instead of a loading screen
 - feat: sharing any battle, emcee or event link now shows a proper title, description and picture
