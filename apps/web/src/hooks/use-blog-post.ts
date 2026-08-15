@@ -1,10 +1,9 @@
-import { fetchBlogPostBySlugOrId } from '#/services/wordpress/blog'
+import { blogPostQueryOptions } from '#/services/query-options/blog'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useBlogPost(slugOrId: string | undefined) {
   return useApiQuery({
-    queryKey: ['blog-post', slugOrId],
-    queryFn: () => fetchBlogPostBySlugOrId(slugOrId!),
+    ...blogPostQueryOptions(slugOrId ?? ''),
     enabled: Boolean(slugOrId?.trim()),
   })
 }

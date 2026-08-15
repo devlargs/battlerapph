@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- feat: battles can now be found on Google by searching a line from the verse
+- feat: pages open with the lyrics already there, instead of a loading screen
+- feat: sharing any battle, emcee or event link now shows a proper title, description and picture
+- fix: opening a battle that does not exist now shows a proper "not found" page instead of an error
 - fix: photos now show in their original colours everywhere, instead of being tinted blue
 - fix: removed the duplicate "Read the breakdown" link on the home page, which opened the same page as "Watch with transcript"
 

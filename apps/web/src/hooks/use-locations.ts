@@ -1,8 +1,8 @@
+import { fetchLocations } from '#/services/graphql/locations'
 import {
-  fetchEventsByLocation,
-  fetchLocation,
-  fetchLocations,
-} from '#/services/graphql/locations'
+  locationDetailQueryOptions,
+  locationEventsQueryOptions,
+} from '#/services/query-options/locations'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useLocations(limit = 100) {
@@ -14,16 +14,14 @@ export function useLocations(limit = 100) {
 
 export function useLocationDetail(handle: string) {
   const locationQuery = useApiQuery({
-    queryKey: ['location', handle],
-    queryFn: () => fetchLocation(handle),
+    ...locationDetailQueryOptions(handle),
     enabled: Boolean(handle),
   })
 
   const locationId = locationQuery.data?._id
 
   const eventsQuery = useApiQuery({
-    queryKey: ['location-events', locationId ?? ''],
-    queryFn: () => fetchEventsByLocation(locationId as string),
+    ...locationEventsQueryOptions(locationId),
     enabled: Boolean(locationId),
   })
 

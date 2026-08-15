@@ -11,6 +11,7 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 import { STORAGE } from '#/constants/storage'
+import { DEFAULT_DESCRIPTION } from '#/config/site'
 
 import type { QueryClient } from '@tanstack/react-query'
 
@@ -34,6 +35,22 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       {
         title: 'Battle Rap PH — Battle Archive & Lyric Database',
+      },
+      {
+        name: 'description',
+        content: DEFAULT_DESCRIPTION,
+      },
+      {
+        property: 'og:site_name',
+        content: 'Battle Rap PH',
+      },
+      {
+        property: 'og:type',
+        content: 'website',
+      },
+      {
+        name: 'twitter:card',
+        content: 'summary_large_image',
       },
     ],
     links: [

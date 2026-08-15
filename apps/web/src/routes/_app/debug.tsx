@@ -5,6 +5,9 @@ import {
 } from '#/lib/client-env-debug'
 
 export const Route = createFileRoute('/_app/debug')({
+  head: () => ({
+    meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+  }),
   component: DebugPage,
 })
 

@@ -82,9 +82,19 @@ TanStack Start (SSR React 19 + Nitro) frontend for Battle Rap PH. **This app has
 
 Meilisearch index names are environment-scoped — build them with `meilisearchIndexUid(environment, name)` from `src/config/meilisearch.ts`, never hardcode. Each search/WordPress config exposes an `isConfigured` guard; hooks pass it as React Query's `enabled` so missing env degrades gracefully instead of throwing.
 
-Only `slug` is filterable on the Meilisearch indexes. Anything else (e.g. an
+Filterable attributes differ per Meilisearch index — check before assuming:
+`battles` → `emceeIds, eventId, leagueId, promo, type` (no `slug`); `events` →
+`leagueId, locationId, slug`; `lines` → `battleId, eventId, leagueId,
+roundNumber, speaker`; `emcees` → `slug` only. Anything not listed (e.g. an
 emcee's `imageSource`) has to be filtered client-side after fetching a large
 enough pool.
+
+Every index caps `pagination.maxTotalHits` at 1000, so search can never page
+past the 1000th document. To enumerate a whole collection (sitemaps, exports),
+use the GraphQL `battles`/`emcees`/`events`/`locations` connections, which
+expose `pageInfo.totalCount` and real paging — see `services/graphql/sitemap.ts`.
+Note `battles.displayedAttributes` omits `verseClean`, so battle hits never
+carry verse text; only the `lines` index returns `text`.
 
 Env vars use two prefixes (both allowed by `envPrefix` in `vite.config.ts`): `NEXT_PUBLIC_*` (legacy, from the Next.js predecessor) and `VITE_*`. `NEXT_PUBLIC_*` values are read through the typed `src/lib/env.ts` object; `VITE_*` ones through the `src/config/` helpers. Because they are baked in at build time, `Dockerfile` must declare each one as an `ARG`+`ENV` — **adding a new public env var requires editing the Dockerfile too.**
 

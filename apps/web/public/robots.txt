@@ -1,3 +1,6 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /debug
+Disallow: /account/
+
+Sitemap: https://battlerapph.com/sitemap.xml
