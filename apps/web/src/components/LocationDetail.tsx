@@ -113,7 +113,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
               <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {events.map((event) => (
                   <li key={event._id} className="tile">
-                    <div className="tile-art no-duo aspect-[16/9]">
+                    <div className="tile-art aspect-[16/9]">
                       {event.imageSource ? (
                         <img
                           src={event.imageSource}

@@ -291,13 +291,6 @@ export default function Home({ onNavigate }: HomeProps) {
                     <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                     Watch with transcript
                   </Link>
-                  <Link
-                    to={homeBattlePath(featuredBattle)}
-                    id="featured-transcript-btn"
-                    className="label border-b border-line-strong pb-1 text-fg-muted transition-colors hover:border-accent hover:text-accent"
-                  >
-                    Read the breakdown
-                  </Link>
                   <span className="tnum flex items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle">
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     {(featuredBattle.youtubeViews ?? 0).toLocaleString()}
@@ -603,7 +596,7 @@ export default function Home({ onNavigate }: HomeProps) {
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {(latestEvents?.hits ?? []).slice(0, 3).map((event) => (
                 <li key={event._id} className="tile reveal-up">
-                  <div className="tile-art no-duo aspect-[16/9]">
+                  <div className="tile-art aspect-[16/9]">
                     {event.imageSource ? (
                       <img
                         src={event.imageSource}
@@ -781,7 +774,7 @@ export default function Home({ onNavigate }: HomeProps) {
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {blogPosts.map((blog) => (
                 <li key={blog.slug} className="tile reveal-up">
-                  <div className="tile-art no-duo aspect-[16/9]">
+                  <div className="tile-art aspect-[16/9]">
                     <img
                       src={blog.image}
                       alt=""

@@ -382,41 +382,12 @@ body {
   height: 100%;
   width: 100%;
   object-fit: cover;
-  filter: var(--duo-grade);
-  transition:
-    transform var(--dur-slow) var(--curve-out),
-    filter var(--dur-slow) var(--curve-out);
-}
-
-.tile-art::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: var(--duo-wash);
-  mix-blend-mode: color;
-  opacity: var(--duo-strength);
-  transition: opacity var(--dur-slow) var(--curve-out);
+  transition: transform var(--dur-slow) var(--curve-out);
 }
 
 .tile:hover .tile-art img,
 .tile:focus-within .tile-art img {
   transform: scale(1.045);
-  filter: saturate(1.06);
-}
-
-.tile:hover .tile-art::before,
-.tile:focus-within .tile-art::before {
-  opacity: 0;
-}
-
-.tile-art.no-duo img {
-  filter: none;
-}
-
-.tile-art.no-duo::before {
-  display: none;
 }
 
 .scrim::after {

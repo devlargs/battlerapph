@@ -294,12 +294,11 @@ independent light/dark toggle).
   type sits on top of the image.
 - `.tag` is the corner chip on artwork; `.stat-figure` is the oversized display
   numeral in the homepage stat band.
-- **Imagery is graded, not raw.** `.tile-art` desaturates its image and lays a
-  `--duo-wash` tint over it in `mix-blend-mode: color`, returning to full colour
-  on hover. Source artwork comes from a dozen places with no consistent grade,
-  and this is what makes a wall of it read art-directed instead of scraped. Add
-  `.no-duo` to `.tile-art` for **authored** artwork — event posters, blog heroes
-  — where the grade would destroy the original design.
+- **Imagery is shown as-is.** `.tile-art` applies no colour grading — artwork
+  renders in its original colour, and only scales slightly on hover. (An earlier
+  duotone treatment was removed; don't reintroduce a tint filter here.) Where
+  type sits on top of a photo, add `.scrim` for legibility rather than filtering
+  the image.
 - **`.reveal` / `.reveal-up`** are scroll-driven reveals built on the native
   `animation-timeline: view()` — no library, no observer. Both are wrapped in
   `@supports` and `prefers-reduced-motion: no-preference`, and neither sets a

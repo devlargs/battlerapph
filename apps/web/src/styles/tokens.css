@@ -85,14 +85,6 @@
   --mesh-size: 44px 44px;
   --grain-opacity: 0.055;
 
-  --duo-wash: linear-gradient(
-    155deg,
-    oklch(62% 0.17 250) 0%,
-    oklch(38% 0.12 262) 55%,
-    oklch(20% 0.06 268) 100%
-  );
-  --duo-strength: 0.82;
-  --duo-grade: grayscale(1) contrast(1.1) brightness(0.92);
 }
 
 
@@ -179,14 +171,6 @@
   --mesh-size: 44px 44px;
   --grain-opacity: 0.03;
 
-  --duo-wash: linear-gradient(
-    155deg,
-    oklch(58% 0.15 250) 0%,
-    oklch(42% 0.13 258) 55%,
-    oklch(30% 0.09 265) 100%
-  );
-  --duo-strength: 0.72;
-  --duo-grade: grayscale(1) contrast(1.05) brightness(1.02);
 }
 
 

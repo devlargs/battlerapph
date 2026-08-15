@@ -198,7 +198,7 @@ function EventsList() {
             >
               {events.map((event) => (
                 <li key={event._id} className="tile reveal-up">
-                  <div className="tile-art no-duo aspect-[16/9]">
+                  <div className="tile-art aspect-[16/9]">
                     {event.imageSource ? (
                       <img
                         src={event.imageSource}
