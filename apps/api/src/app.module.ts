@@ -16,6 +16,7 @@ import { HttpBattleModule } from './http/battles/battles.module';
 import { HttpContactModule } from './http/contact/contact.module';
 import { HttpFeedbackModule } from './http/feedback/feedback.module';
 import { HttpLeagueModule } from './http/league/league.module';
+import { HttpStatsModule } from './http/stats/stats.module';
 import { HttpUserModule } from './http/user/user.module';
 
 // GraphQL Modules
@@ -96,6 +97,7 @@ import { VerseReferenceModule } from './modules/verse-reference/verse-reference.
     HttpContactModule,
     HttpFeedbackModule,
     HttpLeagueModule,
+    HttpStatsModule,
     HttpUserModule,
   ],
   controllers: [],
