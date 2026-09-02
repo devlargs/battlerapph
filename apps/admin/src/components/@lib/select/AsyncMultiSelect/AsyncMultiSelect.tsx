@@ -1,5 +1,5 @@
 import { FC, useRef, useState } from 'react';
-import { MultiSelect } from '@mantine/core';
+import { Loader, MultiSelect } from '@mantine/core';
 import { CustomSelectProps } from '@/types/select';
 
 interface AsyncMultiSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'> {
@@ -11,6 +11,7 @@ interface AsyncMultiSelectProps extends Omit<CustomSelectProps, 'onChange' | 'va
   searchable?: boolean;
   onSearchChange?: (searchValue: string) => void;
   searchValue?: string;
+  loading?: boolean;
 }
 
 export const AsyncMultiSelect: FC<AsyncMultiSelectProps> = ({
@@ -27,6 +28,7 @@ export const AsyncMultiSelect: FC<AsyncMultiSelectProps> = ({
   searchable = true,
   onSearchChange,
   searchValue = '',
+  loading = false,
 }) => {
   const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
 
@@ -71,6 +73,8 @@ export const AsyncMultiSelect: FC<AsyncMultiSelectProps> = ({
       searchValue={localSearchText}
       onSearchChange={handleSearchChange}
       clearable
+      rightSection={loading ? <Loader size="xs" /> : undefined}
+      nothingFoundMessage={loading ? 'Searching...' : 'No results found'}
     />
   );
 };
