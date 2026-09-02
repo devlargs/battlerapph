@@ -21,7 +21,7 @@ export const FounderMultiSelect: FC<FounderMultiSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data: searchData } = useGetFoundersQuery(
+  const { data: searchData, isFetching } = useGetFoundersQuery(
     {
       filters: debouncedSearchText
         ? {
@@ -79,6 +79,8 @@ export const FounderMultiSelect: FC<FounderMultiSelectProps> = ({
     setSearchText(searchValue);
   };
 
+  const isSearching = isFetching || searchText !== debouncedSearchText;
+
   return (
     <AsyncMultiSelect
       placeholder="Search and select founders"
@@ -93,6 +95,7 @@ export const FounderMultiSelect: FC<FounderMultiSelectProps> = ({
       data={options}
       searchValue={searchText}
       onSearchChange={handleSearchChange}
+      loading={isSearching}
     />
   );
 };

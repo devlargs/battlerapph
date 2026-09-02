@@ -30,7 +30,7 @@ export const EmceeSingleSelect: FC<EmceeSingleSelectProps> = ({
 
   const setSelectedEmcees = useEmcee((e) => e.setSelectedEmcees);
 
-  const { data } = useGetEmceesQuery(
+  const { data, isFetching } = useGetEmceesQuery(
     {
       filters: debouncedSearchText
         ? {
@@ -103,6 +103,8 @@ export const EmceeSingleSelect: FC<EmceeSingleSelectProps> = ({
     setSearchText(searchValue);
   };
 
+  const isSearching = isFetching || searchText !== debouncedSearchText;
+
   return (
     <AsyncSelect
       placeholder={placeholder || 'Search and select emcee'}
@@ -118,6 +120,7 @@ export const EmceeSingleSelect: FC<EmceeSingleSelectProps> = ({
       searchValue={searchText}
       onSearchChange={handleSearchChange}
       comboboxProps={comboboxProps}
+      loading={isSearching}
     />
   );
 };

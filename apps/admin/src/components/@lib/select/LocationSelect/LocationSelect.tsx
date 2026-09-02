@@ -27,7 +27,7 @@ export const LocationSelect: FC<LocationSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data } = useGetLocationsQuery({
+  const { data, isFetching } = useGetLocationsQuery({
     filters: {
       limit: SEARCH_LIMIT,
       sortBy: 'name',
@@ -69,6 +69,8 @@ export const LocationSelect: FC<LocationSelectProps> = ({
     setSearchText(searchValue);
   };
 
+  const isSearching = isFetching || searchText !== debouncedSearchText;
+
   return (
     <AsyncSelect
       placeholder={placeholder || 'Search and select a location'}
@@ -84,6 +86,7 @@ export const LocationSelect: FC<LocationSelectProps> = ({
       searchValue={searchText}
       onSearchChange={handleSearchChange}
       comboboxProps={comboboxProps}
+      loading={isSearching}
     />
   );
 };

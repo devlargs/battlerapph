@@ -25,7 +25,7 @@ export const JudgeSingleSelect: FC<JudgeSingleSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data } = useGetJudgesQuery(
+  const { data, isFetching } = useGetJudgesQuery(
     {
       filters: debouncedSearchText
         ? {
@@ -78,6 +78,8 @@ export const JudgeSingleSelect: FC<JudgeSingleSelectProps> = ({
     setSearchText(searchValue);
   };
 
+  const isSearching = isFetching || searchText !== debouncedSearchText;
+
   return (
     <AsyncSelect
       placeholder={placeholder || 'Search and select judge'}
@@ -92,6 +94,7 @@ export const JudgeSingleSelect: FC<JudgeSingleSelectProps> = ({
       data={options}
       searchValue={searchText}
       onSearchChange={handleSearchChange}
+      loading={isSearching}
     />
   );
 };

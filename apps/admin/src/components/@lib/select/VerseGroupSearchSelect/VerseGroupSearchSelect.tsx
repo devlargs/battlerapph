@@ -25,7 +25,7 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data } = useSearchVerseGroupsQuery(
+  const { data, isFetching } = useSearchVerseGroupsQuery(
     {
       query: debouncedSearchText || undefined,
       limit: 20,
@@ -56,6 +56,8 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
     }));
   }, [currentBattleId, data?.searchVerseGroups, localGroups]);
 
+  const isSearching = isFetching || searchText !== debouncedSearchText;
+
   return (
     <AsyncSelect
       label={label}
@@ -70,6 +72,7 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
       searchValue={searchText}
       onSearchChange={setSearchText}
       comboboxProps={comboboxProps}
+      loading={isSearching}
     />
   );
 };

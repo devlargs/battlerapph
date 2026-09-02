@@ -24,7 +24,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
 
   const setSelectedEmcees = useEmcee((e) => e.setSelectedEmcees);
 
-  const { data } = useGetEmceesQuery(
+  const { data, isFetching } = useGetEmceesQuery(
     {
       filters: debouncedSearchText
         ? {
@@ -91,6 +91,8 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
     setSearchText(searchValue);
   };
 
+  const isSearching = isFetching || searchText !== debouncedSearchText;
+
   return (
     <AsyncMultiSelect
       placeholder="Search and select emcees"
@@ -105,6 +107,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
       data={options}
       searchValue={searchText}
       onSearchChange={handleSearchChange}
+      loading={isSearching}
     />
   );
 };

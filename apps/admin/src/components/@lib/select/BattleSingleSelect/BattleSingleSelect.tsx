@@ -27,7 +27,7 @@ export const BattleSingleSelect: FC<BattleSingleSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data: searchData } = useGetBattlesQuery(
+  const { data: searchData, isFetching } = useGetBattlesQuery(
     {
       filters: debouncedSearchText
         ? {
@@ -67,6 +67,8 @@ export const BattleSingleSelect: FC<BattleSingleSelectProps> = ({
     }));
   }, [battles, selectedBattleData?.battle?.name, value]);
 
+  const isSearching = isFetching || searchText !== debouncedSearchText;
+
   return (
     <AsyncSelect
       placeholder={placeholder || 'Search and select battle'}
@@ -82,6 +84,7 @@ export const BattleSingleSelect: FC<BattleSingleSelectProps> = ({
       searchValue={searchText}
       onSearchChange={setSearchText}
       comboboxProps={comboboxProps}
+      loading={isSearching}
     />
   );
 };
