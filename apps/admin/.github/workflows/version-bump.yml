@@ -28,8 +28,8 @@ jobs:
 
       - name: Configure Git
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
+          git config --local user.email "devlargs@gmail.com"
+          git config --local user.name "Ralph Largo"
 
       - name: Determine version bump type
         id: bump-type
