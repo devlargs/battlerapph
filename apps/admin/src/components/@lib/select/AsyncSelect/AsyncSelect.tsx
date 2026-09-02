@@ -1,5 +1,5 @@
 import { FC, useRef, useState } from 'react';
-import { Select } from '@mantine/core';
+import { Loader, Select } from '@mantine/core';
 import { CustomSelectProps } from '@/types/select';
 
 interface AsyncSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'> {
@@ -12,6 +12,7 @@ interface AsyncSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'>
   onSearchChange?: (searchValue: string) => void;
   searchValue?: string;
   comboboxProps?: React.ComponentProps<typeof Select>['comboboxProps'];
+  loading?: boolean;
 }
 
 export const AsyncSelect: FC<AsyncSelectProps> = ({
@@ -29,6 +30,7 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
   onSearchChange,
   searchValue = '',
   comboboxProps,
+  loading = false,
 }) => {
   const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
 
@@ -70,6 +72,8 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
       onSearchChange={handleSearchChange}
       clearable
       comboboxProps={comboboxProps}
+      rightSection={loading ? <Loader size="xs" /> : undefined}
+      nothingFoundMessage={loading ? 'Searching...' : 'No results found'}
     />
   );
 };
