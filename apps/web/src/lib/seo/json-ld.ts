@@ -8,22 +8,48 @@ export function safeJsonLd(value: unknown): string {
     .replace(/&/g, '\\u0026')
 }
 
-export function breadcrumbJsonLd(seo: BattleSeo, baseUrl: string) {
-  const items = [
-    { name: 'Home', item: baseUrl },
-    { name: 'Battles', item: `${baseUrl}/battles` },
-    { name: seo.name, item: `${baseUrl}${seo.canonicalPath}` },
-  ]
+export type Crumb = { name: string; path: string }
 
+export function ldScript(value: unknown) {
+  return { type: 'application/ld+json', children: safeJsonLd(value) }
+}
+
+export function breadcrumbJsonLd(crumbs: Crumb[], baseUrl: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: items.map((entry, index) => ({
+    itemListElement: crumbs.map((entry, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       name: entry.name,
-      item: entry.item,
+      item: `${baseUrl}${entry.path === '/' ? '' : entry.path}`,
     })),
+  }
+}
+
+export function organizationJsonLd(baseUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: baseUrl,
+  }
+}
+
+export function webSiteJsonLd(baseUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: baseUrl,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${baseUrl}/battles?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
   }
 }
 
@@ -68,17 +94,20 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
 export function battleJsonLdScripts(seo: BattleSeo, baseUrl: string) {
   const video = videoObjectJsonLd(seo, baseUrl)
   const scripts = [
-    {
-      type: 'application/ld+json',
-      children: safeJsonLd(breadcrumbJsonLd(seo, baseUrl)),
-    },
+    ldScript(
+      breadcrumbJsonLd(
+        [
+          { name: 'Home', path: '/' },
+          { name: 'Battles', path: '/battles' },
+          { name: seo.name, path: seo.canonicalPath },
+        ],
+        baseUrl,
+      ),
+    ),
   ]
 
   if (video) {
-    scripts.push({
-      type: 'application/ld+json',
-      children: safeJsonLd(video),
-    })
+    scripts.push(ldScript(video))
   }
 
   return scripts

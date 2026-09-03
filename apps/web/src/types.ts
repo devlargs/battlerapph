@@ -111,20 +111,6 @@ export interface SubmittedCorrection {
   createdAt: string;
 }
 
-export interface BlogPost {
-  id: string;
-  slug: string;
-  title: string;
-  excerpt: string;
-  contentHtml: string;
-  author: string;
-  date: string;
-  readTime: string;
-  category: string;
-  image: string;
-  wordpressLink?: string;
-}
-
 export interface Event {
   id: string;
   name: string;

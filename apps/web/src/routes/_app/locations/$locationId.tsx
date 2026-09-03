@@ -2,6 +2,8 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import LocationDetail from '#/components/LocationDetail'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
+import { placeJsonLd } from '#/lib/seo/entity-json-ld'
+import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
 import { truncate } from '#/lib/seo/text'
 import {
   locationDetailQueryOptions,
@@ -30,6 +32,14 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
       .join(', ')
 
     return {
+      jsonLd: {
+        place: placeJsonLd(location, siteUrl()),
+        crumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Venues', path: '/locations' },
+          { name: location.name, path: `/locations/${slug}` },
+        ],
+      },
       seo: {
         title: truncate(`${location.name} — Battle Rap Events`, 70),
         description: truncate(
@@ -43,7 +53,16 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
   },
   head: ({ loaderData }) => {
     if (!loaderData?.seo) return {}
-    return seoHead(loaderData.seo, siteUrl())
+
+    const base = siteUrl()
+
+    return {
+      ...seoHead(loaderData.seo, base),
+      scripts: [
+        ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
+        ldScript(loaderData.jsonLd.place),
+      ],
+    }
   },
   component: LocationDetailPage,
 })

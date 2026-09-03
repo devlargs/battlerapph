@@ -12,6 +12,10 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 import { STORAGE } from '#/constants/storage'
 import { DEFAULT_DESCRIPTION } from '#/config/site'
+import {
+  GoogleAnalyticsPageViews,
+  GoogleAnalyticsScripts,
+} from '#/components/GoogleAnalytics'
 
 import type { QueryClient } from '@tanstack/react-query'
 
@@ -52,11 +56,32 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         name: 'twitter:card',
         content: 'summary_large_image',
       },
+      {
+        name: 'theme-color',
+        content: '#0b0f19',
+      },
     ],
     links: [
       {
         rel: 'stylesheet',
         href: appCss,
+      },
+      {
+        rel: 'icon',
+        href: '/favicon.ico',
+        sizes: 'any',
+      },
+      {
+        rel: 'apple-touch-icon',
+        href: '/logo192.png',
+      },
+      {
+        rel: 'manifest',
+        href: '/manifest.json',
+      },
+      {
+        rel: 'preconnect',
+        href: 'https://img.youtube.com',
       },
     ],
   }),
@@ -68,10 +93,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="en" data-theme="dark">
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <GoogleAnalyticsScripts />
         <HeadContent />
       </head>
       <body className="bg-bg text-fg antialiased">
         {children}
+        <GoogleAnalyticsPageViews />
         <Toaster
           toastOptions={{
             style: {

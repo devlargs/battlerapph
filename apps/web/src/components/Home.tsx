@@ -22,7 +22,6 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 // import { KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
-import { useBlogPosts } from '#/hooks/use-blog-posts';
 import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
@@ -30,6 +29,7 @@ import { useLocations } from '#/hooks/use-locations';
 // section 7 (commented out below)
 // import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
+import { HOME_ROSTER_POOL as ROSTER_POOL } from '#/services/query-options/home';
 import CountUp from '#/components/ui/CountUp';
 import Waveform from '#/components/ui/Waveform';
 import { randomPage, shuffle } from '#/lib/shuffle';
@@ -53,10 +53,6 @@ import {
 } from '#/services/meilisearch/omnisearch';
 import { GraphQLError } from '#/utils/fetchGraphQL';
 
-interface HomeProps {
-  onNavigate: (path: string) => void;
-}
-
 const BATTLES_SEARCH = {
   q: '',
   page: 1,
@@ -68,7 +64,7 @@ const BATTLES_SEARCH = {
 const EMCEES_SEARCH = { q: '', page: 1, sort: 'alias_asc' } as const;
 
 const ROSTER_SHOWN = 16;
-const ROSTER_POOL = 60;
+
 const EVENTS_SEARCH = { q: '', page: 1, sort: 'date_desc', league: '' } as const;
 
 function Band({
@@ -110,7 +106,7 @@ function BandLink({ to, children }: { to: string; children: ReactNode }) {
   );
 }
 
-export default function Home({ onNavigate }: HomeProps) {
+export default function Home() {
   const {
     featured,
     recentBattles,
@@ -158,7 +154,6 @@ export default function Home({ onNavigate }: HomeProps) {
   const { data: venues } = useLocations();
   // section 7 (commented out below)
   // const { data: leaderboards } = useReferenceLeaderboards(8);
-  const { data: blogPosts = [] } = useBlogPosts({ perPage: 3 });
 
   const featuredBattle = featured?.battle;
   const featuredEmcees = featuredBattle?.emcees ?? [];
@@ -764,47 +759,6 @@ export default function Home({ onNavigate }: HomeProps) {
           </section>
         </div>
         */}
-
-        {blogPosts.length > 0 ? (
-          <Band
-            title="Journal"
-            kicker="Breakdowns and long reads"
-            action={<BandLink to="/blog">All posts</BandLink>}
-          >
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              {blogPosts.map((blog) => (
-                <li key={blog.slug} className="tile reveal-up">
-                  <div className="tile-art aspect-[16/9]">
-                    <img
-                      src={blog.image}
-                      alt=""
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <span className="label text-accent">{blog.category}</span>
-                      <span className="label text-fg-subtle">{blog.readTime}</span>
-                    </div>
-                    <h3 className="mt-2 line-clamp-2 text-base font-bold leading-snug text-fg">
-                      <button
-                        type="button"
-                        onClick={() => onNavigate(`/blog/${blog.slug}`)}
-                        className="text-left after:absolute after:inset-0 after:content-['']"
-                      >
-                        {blog.title}
-                      </button>
-                    </h3>
-                    <p className="mt-2 line-clamp-3 text-xs leading-normal text-fg-muted">
-                      {blog.excerpt}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Band>
-        ) : null}
       </div>
 
       <section className="keep-dark mesh mt-16 border-y-2 border-accent">

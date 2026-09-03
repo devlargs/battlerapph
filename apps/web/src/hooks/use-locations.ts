@@ -1,15 +1,12 @@
-import { fetchLocations } from '#/services/graphql/locations'
+import { locationsQueryOptions, LOCATIONS_DEFAULT_LIMIT } from '#/services/query-options/site'
 import {
   locationDetailQueryOptions,
   locationEventsQueryOptions,
 } from '#/services/query-options/locations'
 import { useApiQuery } from '#/utils/query-helpers'
 
-export function useLocations(limit = 100) {
-  return useApiQuery({
-    queryKey: ['locations', limit],
-    queryFn: () => fetchLocations(limit),
-  })
+export function useLocations(limit = LOCATIONS_DEFAULT_LIMIT) {
+  return useApiQuery(locationsQueryOptions(limit))
 }
 
 export function useLocationDetail(handle: string) {

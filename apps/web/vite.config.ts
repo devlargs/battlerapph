@@ -20,7 +20,6 @@ const config = defineConfig({
         '/emcees/**': { swr: 900 },
         '/events/**': { swr: 900 },
         '/locations/**': { swr: 900 },
-        '/blog/**': { swr: 900 },
         '/stats': { swr: 900 },
         '/sitemap.xml': { swr: 3600 },
         '/debug': { headers: { 'cache-control': 'no-store' } },
