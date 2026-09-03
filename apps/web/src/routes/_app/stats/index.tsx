@@ -1,7 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router'
 import ReferenceStats from '#/components/ReferenceStats'
+import { siteUrl } from '#/config/site'
+import { seoHead } from '#/lib/seo/head-tags'
 
 export const Route = createFileRoute('/_app/stats/')({
+  head: () =>
+    seoHead(
+      {
+        title: 'Stats — Most Referenced Emcees & Battles',
+        description:
+          'Leaderboards from the Battle Rap PH archive: who gets name-dropped most, and which battles get referenced again and again.',
+        canonicalPath: '/stats',
+      },
+      siteUrl(),
+    ),
   component: StatsPage,
 })
 

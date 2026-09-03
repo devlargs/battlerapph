@@ -11,20 +11,21 @@ export function useEmceesSearch(options: {
   query: string
   sortBy: EmceesSortOption
   page: number
-  /** Defer the request — used by callers whose page depends on a prior query. */
   enabled?: boolean
+  limit?: number
 }) {
   const { isConfigured } = getMeilisearchConfig()
   const query = options.query.trim()
+  const limit = options.limit ?? PAGE_SIZE
 
   return useApiQuery({
-    queryKey: ['emcees', query, options.sortBy, options.page],
+    queryKey: ['emcees', query, options.sortBy, options.page, limit],
     queryFn: () =>
       queryEmcees({
         query,
         sortBy: options.sortBy,
-        limit: PAGE_SIZE,
-        offset: (options.page - 1) * PAGE_SIZE,
+        limit,
+        offset: (options.page - 1) * limit,
       }),
     enabled: isConfigured && options.enabled !== false,
     placeholderData: (prev) => prev,

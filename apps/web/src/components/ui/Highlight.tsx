@@ -1,11 +1,6 @@
 import { Fragment } from 'react'
 import { highlightSegments } from '#/lib/highlight'
 
-/**
- * Renders `text` with every occurrence of a term from `query` wrapped in
- * <mark>. Mark styling is tokenised in styles.css so it reads identically in
- * both themes.
- */
 export default function Highlight({
   text,
   query,

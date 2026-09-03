@@ -21,7 +21,6 @@ import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 
 const battlesRoute = getRouteApi('/_app/battles/')
 
-/** Overlapping avatar pair, as on the card face. Falls back to a glyph. */
 function EmceeFaces({ images, names }: { images: (string | null)[]; names: string[] }) {
   const slots = names.slice(0, 2)
   if (slots.length === 0) return null
@@ -118,7 +117,6 @@ export default function Battles() {
         </p>
       </header>
 
-      {/* Toolbar */}
       <div className="sticky top-16 z-30 -mx-4 mb-px flex flex-col gap-3 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <Search
@@ -201,7 +199,7 @@ export default function Battles() {
                 const emceeImages = battle.emceeImageSources ?? []
 
                 return (
-                  <li key={battle._id} className="tile">
+                  <li key={battle._id} className="tile reveal-up">
                     <div className="tile-art aspect-video">
                       {thumbnail ? (
                         <img
@@ -227,7 +225,6 @@ export default function Battles() {
                     </div>
 
                     <div className="flex flex-1 flex-col p-4">
-                      {/* Sits above the stretched link so it stays clickable */}
                       {battle.eventId ? (
                         <button
                           type="button"

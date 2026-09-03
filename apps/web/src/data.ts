@@ -627,7 +627,6 @@ export const TOP_CONTRIBUTORS: TopContributor[] = [
   },
 ];
 
-// Initial preseeded annotations for segment IDs on the UI
 export const PRESEEDED_ANNOTATIONS: { [key: string]: Annotation[] } = {
   gotti_r1_s3: [
     {

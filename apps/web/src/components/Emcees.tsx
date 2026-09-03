@@ -83,7 +83,6 @@ export default function Emcees() {
         </p>
       </header>
 
-      {/* Toolbar */}
       <div className="sticky top-16 z-30 -mx-4 mb-px flex flex-col gap-3 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <Search
@@ -153,8 +152,6 @@ export default function Emcees() {
           />
         ) : (
           <>
-            {/* Portrait wall. Tighter tracks than the battle grid — emcee cards
-                carry one name, so they can sit four and five across. */}
             <ul
               className={`grid grid-cols-2 gap-3 transition-opacity duration-[--dur-fast] sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5 ${
                 isFetching ? 'opacity-60' : ''
@@ -169,7 +166,7 @@ export default function Emcees() {
                 ].filter((entry) => !!entry.href?.trim())
 
                 return (
-                  <li key={emcee._id} className="tile">
+                  <li key={emcee._id} className="tile reveal-up">
                     <div className="tile-art scrim aspect-[3/4]">
                       {emcee.imageSource ? (
                         <img
@@ -184,7 +181,6 @@ export default function Emcees() {
                         </span>
                       )}
 
-                      {/* Name sits on the scrim, poster-style */}
                       <h2 className="on-art absolute inset-x-0 bottom-0 z-[2] p-3 font-display text-lg text-fg sm:text-xl">
                         <Link
                           to={emceePath(emcee)}

@@ -3,6 +3,9 @@ import AccountSettings from '#/components/AccountSettings'
 import { useAppNavigate } from '#/hooks/use-app-navigate'
 
 export const Route = createFileRoute('/_app/account/settings')({
+  head: () => ({
+    meta: [{ name: 'robots', content: 'noindex, nofollow' }],
+  }),
   component: AccountSettingsPage,
 })
 

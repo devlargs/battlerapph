@@ -22,7 +22,6 @@ interface LyricsNavigationBarProps {
   activeIndex: number;
   mcFilter: McFilter;
   onSeek: (seconds: number) => void;
-  /** Desktop: below header. Mobile: pinned to bottom of watch layout. */
   placement?: "top" | "bottom";
 }
 

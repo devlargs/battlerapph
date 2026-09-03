@@ -11,6 +11,7 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 import { STORAGE } from '#/constants/storage'
+import { DEFAULT_DESCRIPTION } from '#/config/site'
 
 import type { QueryClient } from '@tanstack/react-query'
 
@@ -18,11 +19,6 @@ interface MyRouterContext {
   queryClient: QueryClient
 }
 
-/**
- * Runs before first paint, ahead of any bundle, so the correct theme is on
- * <html> from the very first frame. Mirrors hooks/use-theme.ts: an explicit
- * choice in localStorage wins, otherwise follow the OS, otherwise dark.
- */
 const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
   STORAGE.theme,
 )});var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`
@@ -39,6 +35,22 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
       {
         title: 'Battle Rap PH — Battle Archive & Lyric Database',
+      },
+      {
+        name: 'description',
+        content: DEFAULT_DESCRIPTION,
+      },
+      {
+        property: 'og:site_name',
+        content: 'Battle Rap PH',
+      },
+      {
+        property: 'og:type',
+        content: 'website',
+      },
+      {
+        name: 'twitter:card',
+        content: 'summary_large_image',
       },
     ],
     links: [

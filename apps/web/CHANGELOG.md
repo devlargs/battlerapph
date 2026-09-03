@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+## v0.3.0 (08-15-2026 08:48)
+
+- feat: battles can now be found on Google by searching a line from the verse
+- feat: pages open with the lyrics already there, instead of a loading screen
+- feat: sharing any battle, emcee or event link now shows a proper title, description and picture
+- fix: opening a battle that does not exist now shows a proper "not found" page instead of an error
+- fix: photos now show in their original colours everywhere, instead of being tinted blue
+- fix: removed the duplicate "Read the breakdown" link on the home page, which opened the same page as "Watch with transcript"
+
+## v0.2.0 (08-15-2026 07:56)
+
+- feat: browse the venues where battles were held, and see every event held at each one
+- feat: a fuller home page — featured battle, archive totals, newest transcripts, most watched, the roster, latest events and venues
+- feat: the emcee strip on the home page now shows a different set of names each visit
+- feat: emcees, battles and events are now browsable as picture cards instead of plain lists
+- fix: the lyrics page no longer crashes when opening a battle from a timestamped link
+- fix: emcee names on picture cards are now readable in light mode
+- fix: the menu on phones is now a tap-to-open menu instead of a sideways-scrolling strip
+- fix: the light and dark switch is now a simple two-way toggle
+- fix: removed the duplicate play controls under the battle video
+- misc: the home page only shows emcees that have a profile photo
+- misc: general clean-up behind the scenes
+
+## v0.1.1 (08-15-2026 01:36)
+
 - misc: add CHANGELOG.md and the changelog-release GitHub Actions workflow
 - misc: document the always-update-the-changelog rule in CLAUDE.md
 

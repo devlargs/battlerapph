@@ -12,10 +12,9 @@ import {
   ImageIcon,
   MapPin,
   Play,
-  Quote,
+  // Quote,         — section 7 (commented out below)
   Search,
   // ShieldCheck,   — section 10 (commented out below)
-  User,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -28,8 +27,11 @@ import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
 import { useLocations } from '#/hooks/use-locations';
-import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
+// section 7 (commented out below)
+// import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
+import CountUp from '#/components/ui/CountUp';
+import Waveform from '#/components/ui/Waveform';
 import { randomPage, shuffle } from '#/lib/shuffle';
 import { locationPath } from '#/services/graphql/locations';
 import {
@@ -64,9 +66,11 @@ const BATTLES_SEARCH = {
 } as const;
 
 const EMCEES_SEARCH = { q: '', page: 1, sort: 'alias_asc' } as const;
+
+const ROSTER_SHOWN = 16;
+const ROSTER_POOL = 60;
 const EVENTS_SEARCH = { q: '', page: 1, sort: 'date_desc', league: '' } as const;
 
-/** Section wrapper — one rhythm for every band on the page. */
 function Band({
   title,
   kicker,
@@ -79,7 +83,7 @@ function Band({
   children: ReactNode;
 }) {
   return (
-    <section className="pt-14 first:pt-0">
+    <section className="reveal pt-14">
       <div className="section-head">
         <h2>{title}</h2>
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -126,12 +130,9 @@ export default function Home({ onNavigate }: HomeProps) {
     query: '',
     sortBy: 'alias_asc',
     page: 1,
+    limit: ROSTER_POOL,
   });
 
-  /* The ticker rotates: a random page of the roster, shuffled, per reload — so
-     every emcee gets a turn rather than the same alphabetical first 24 forever.
-     Randomisation must not run during SSR, hence the mounted gate; and the page
-     can only be picked once we know how many emcees there are. */
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
 
@@ -155,7 +156,8 @@ export default function Home({ onNavigate }: HomeProps) {
     page: 1,
   });
   const { data: venues } = useLocations();
-  const { data: leaderboards } = useReferenceLeaderboards(8);
+  // section 7 (commented out below)
+  // const { data: leaderboards } = useReferenceLeaderboards(8);
   const { data: blogPosts = [] } = useBlogPosts({ perPage: 3 });
 
   const featuredBattle = featured?.battle;
@@ -172,21 +174,25 @@ export default function Home({ onNavigate }: HomeProps) {
         ? homeBattlesError.message
         : 'Unable to load battles';
 
-  const rosterHits = roster?.hits ?? [];
+  const rosterHits = useMemo(
+    () =>
+      (roster?.hits ?? [])
+        .filter((emcee) => emcee.imageSource?.trim())
+        .slice(0, ROSTER_SHOWN),
+    [roster],
+  );
 
-  /* Shuffled once per data change, not per render — otherwise the names would
-     reorder on every unrelated state update while you are looking at them. */
   const tickerNames = useMemo(() => {
     const names = (tickerRoster?.hits ?? []).map((e) => e.alias).filter(Boolean);
     return isMounted ? shuffle(names) : names;
   }, [tickerRoster, isMounted]);
-  const referencedEmcees = leaderboards?.referencedEmcees?.slice(0, 6) ?? [];
+  // section 7 (commented out below)
+  // const referencedEmcees = leaderboards?.referencedEmcees?.slice(0, 6) ?? [];
   const venueList = venues?.locations ?? [];
 
   return (
     <div className="pb-20">
 
-      {/* ═══ 1 · MARQUEE ══════════════════════════════════════════════════ */}
       <section
         aria-label="Featured battle"
         className="keep-dark grain relative border-b-2 border-accent"
@@ -259,7 +265,6 @@ export default function Home({ onNavigate }: HomeProps) {
                   </span>
                 </div>
 
-                {/* Poster block — Anton is reserved for exactly this */}
                 <h1 className="mt-7 font-display text-display text-fg">
                   {featuredEmcees.length === 2 ? (
                     <>
@@ -272,7 +277,12 @@ export default function Home({ onNavigate }: HomeProps) {
                   )}
                 </h1>
 
-                <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Waveform
+                  seed={featuredBattle._id}
+                  className="waverule mt-8 max-w-lg"
+                />
+
+                <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                   <Link
                     to={homeBattlePath(featuredBattle)}
                     id="featured-play-btn"
@@ -281,13 +291,6 @@ export default function Home({ onNavigate }: HomeProps) {
                     <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                     Watch with transcript
                   </Link>
-                  <Link
-                    to={homeBattlePath(featuredBattle)}
-                    id="featured-transcript-btn"
-                    className="label border-b border-line-strong pb-1 text-fg-muted transition-colors hover:border-accent hover:text-accent"
-                  >
-                    Read the breakdown
-                  </Link>
                   <span className="tnum flex items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle">
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                     {(featuredBattle.youtubeViews ?? 0).toLocaleString()}
@@ -295,7 +298,6 @@ export default function Home({ onNavigate }: HomeProps) {
                 </div>
               </div>
 
-              {/* Poster plate — the artwork, framed rather than bled */}
               {featuredThumb ? (
                 <div className="relative hidden aspect-video w-full overflow-hidden border border-line-strong shadow-poster lg:block">
                   <img
@@ -311,7 +313,6 @@ export default function Home({ onNavigate }: HomeProps) {
         )}
       </section>
 
-      {/* ═══ 2 · TICKER ═══════════════════════════════════════════════════ */}
       {tickerNames.length > 6 ? (
         <div
           className="keep-dark border-b border-line bg-bg-inset py-3"
@@ -335,19 +336,16 @@ export default function Home({ onNavigate }: HomeProps) {
         </div>
       ) : null}
 
-      {/* ═══ 3 · STAT BAND ════════════════════════════════════════════════ */}
       <section aria-label="Archive size" className="mesh border-b border-line">
         <div className="shell relative z-[1] grid grid-cols-2 gap-px py-10 sm:py-12 lg:grid-cols-4">
           {[
-            { label: 'Battles', value: stats?.battles, to: '/battles' },
-            { label: 'Emcees', value: stats?.emcees, to: '/emcees' },
-            { label: 'Events', value: stats?.events, to: '/events' },
-            { label: 'Venues', value: stats?.locations, to: '/locations' },
+            { label: 'Battles', value: stats?.battles },
+            { label: 'Emcees', value: stats?.emcees },
+            { label: 'Events', value: stats?.events },
+            { label: 'Venues', value: stats?.locations },
           ].map((stat) => (
             <div key={stat.label} className="min-w-0 px-1">
-              <p className="stat-figure">
-                {stat.value === undefined ? '—' : stat.value.toLocaleString()}
-              </p>
+              <CountUp value={stat.value} className="stat-figure" />
               <p className="label mt-3 text-fg-muted">{stat.label}</p>
             </div>
           ))}
@@ -356,7 +354,6 @@ export default function Home({ onNavigate }: HomeProps) {
 
       <div className="shell">
 
-        {/* ═══ 4 · LATEST TRANSCRIPTS ═════════════════════════════════════ */}
         <Band
           title="Freshly transcribed"
           kicker="Bar-for-bar, timestamped"
@@ -372,12 +369,19 @@ export default function Home({ onNavigate }: HomeProps) {
               hint="Battles appear here once their verses are published."
             />
           ) : (
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {recentBattles.map((battle) => {
+            <ul className="bento">
+              {recentBattles.map((battle, index) => {
                 const thumb = homeBattleThumbnail(battle);
+                const isLead = index === 0;
+
                 return (
-                  <li key={battle._id} className="tile">
-                    <div className="tile-art aspect-video">
+                  <li
+                    key={battle._id}
+                    className={`tile reveal-up ${isLead ? 'span-2-tall' : ''}`}
+                  >
+                    <div
+                      className={`tile-art ${isLead ? 'aspect-[16/10] lg:aspect-auto lg:flex-1' : 'aspect-video'}`}
+                    >
                       {thumb ? (
                         <img
                           src={thumb}
@@ -398,8 +402,10 @@ export default function Home({ onNavigate }: HomeProps) {
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col p-4">
-                      <h3 className="font-display text-lg text-fg">
+                    <div className="flex flex-col p-4">
+                      <h3
+                        className={`font-display text-fg ${isLead ? 'text-2xl sm:text-3xl' : 'text-lg'}`}
+                      >
                         <Link
                           to={homeBattlePath(battle)}
                           className="after:absolute after:inset-0 after:content-['']"
@@ -407,7 +413,16 @@ export default function Home({ onNavigate }: HomeProps) {
                           {battle.name}
                         </Link>
                       </h3>
-                      <p className="mt-auto truncate border-t border-line pt-3 text-xs text-fg-muted">
+
+                      {isLead ? (
+                        <Waveform
+                          seed={battle._id}
+                          bars={48}
+                          className="waverule mt-3 h-4"
+                        />
+                      ) : null}
+
+                      <p className="mt-3 truncate border-t border-line pt-3 text-xs text-fg-muted">
                         {homeEmceeMatchup(battle.emcees)}
                       </p>
                     </div>
@@ -418,7 +433,6 @@ export default function Home({ onNavigate }: HomeProps) {
           )}
         </Band>
 
-        {/* ═══ 5 · MOST WATCHED ═══════════════════════════════════════════ */}
         <Band
           title="Most watched"
           kicker="By YouTube view count"
@@ -427,8 +441,7 @@ export default function Home({ onNavigate }: HomeProps) {
           {isTopBattlesLoading ? (
             <LoadingGrid items={6} />
           ) : (
-            /* border-b only: .section-head already closes with a 2px rule */
-            <ol className="rows border-b-2 border-fg">
+            <ol className="rows border-b border-line-strong">
               {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
                 const thumb = battleYoutubeThumbnail(battle.youtubeId);
                 return (
@@ -485,29 +498,26 @@ export default function Home({ onNavigate }: HomeProps) {
           )}
         </Band>
 
-        {/* ═══ 6 · THE ROSTER ═════════════════════════════════════════════ */}
         {rosterHits.length > 0 ? (
           <Band
             title="The roster"
-            kicker={`${(stats?.emcees ?? rosterHits.length).toLocaleString()} emcees on file`}
+            kicker={
+              stats?.emcees
+                ? `${stats.emcees.toLocaleString()} emcees on file`
+                : undefined
+            }
             action={<BandLink to="/emcees">All emcees</BandLink>}
           >
             <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8">
-              {rosterHits.slice(0, 16).map((emcee) => (
-                <li key={emcee._id} className="tile">
+              {rosterHits.map((emcee) => (
+                <li key={emcee._id} className="tile reveal-up">
                   <div className="tile-art scrim aspect-[3/4]">
-                    {emcee.imageSource ? (
-                      <img
-                        src={emcee.imageSource}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <span className="flex h-full w-full items-center justify-center">
-                        <User className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
-                      </span>
-                    )}
+                    <img
+                      src={emcee.imageSource as string}
+                      alt=""
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
                     <h3 className="on-art absolute inset-x-0 bottom-0 z-[2] p-2 font-display text-sm text-fg sm:text-base">
                       <Link
                         to={emceePath(emcee)}
@@ -523,7 +533,12 @@ export default function Home({ onNavigate }: HomeProps) {
           </Band>
         ) : null}
 
-        {/* ═══ 7 · MOST REFERENCED ════════════════════════════════════════ */}
+        {/* ═══ 7 · MOST REFERENCED ════════════════════════════════════════
+            Hidden for now. Unlike section 10 this one runs on REAL data
+            (referenceLeaderboards). To restore: un-comment this block, the
+            `Quote` import, the useReferenceLeaderboards import, and the two
+            `leaderboards` / `referencedEmcees` lines — all marked "section 7".
+
         {referencedEmcees.length > 0 ? (
           <Band
             title="Most referenced"
@@ -568,8 +583,8 @@ export default function Home({ onNavigate }: HomeProps) {
             </ol>
           </Band>
         ) : null}
+        */}
 
-        {/* ═══ 8 · LATEST EVENTS ══════════════════════════════════════════ */}
         <Band
           title="Latest events"
           kicker="Newest cards first"
@@ -580,7 +595,7 @@ export default function Home({ onNavigate }: HomeProps) {
           ) : (
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {(latestEvents?.hits ?? []).slice(0, 3).map((event) => (
-                <li key={event._id} className="tile">
+                <li key={event._id} className="tile reveal-up">
                   <div className="tile-art aspect-[16/9]">
                     {event.imageSource ? (
                       <img
@@ -620,7 +635,6 @@ export default function Home({ onNavigate }: HomeProps) {
           )}
         </Band>
 
-        {/* ═══ 9 · VENUES ═════════════════════════════════════════════════ */}
         {venueList.length > 0 ? (
           <Band
             title="Where it went down"
@@ -629,7 +643,7 @@ export default function Home({ onNavigate }: HomeProps) {
           >
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {venueList.slice(0, 4).map((venue) => (
-                <li key={venue._id} className="tile">
+                <li key={venue._id} className="tile reveal-up">
                   <div className="tile-art scrim aspect-[16/10]">
                     {venue.imageSource ? (
                       <img
@@ -751,7 +765,6 @@ export default function Home({ onNavigate }: HomeProps) {
         </div>
         */}
 
-        {/* ═══ 11 · JOURNAL ═══════════════════════════════════════════════ */}
         {blogPosts.length > 0 ? (
           <Band
             title="Journal"
@@ -760,7 +773,7 @@ export default function Home({ onNavigate }: HomeProps) {
           >
             <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {blogPosts.map((blog) => (
-                <li key={blog.slug} className="tile">
+                <li key={blog.slug} className="tile reveal-up">
                   <div className="tile-art aspect-[16/9]">
                     <img
                       src={blog.image}
@@ -794,7 +807,6 @@ export default function Home({ onNavigate }: HomeProps) {
         ) : null}
       </div>
 
-      {/* ═══ 12 · CLOSING BAND ════════════════════════════════════════════ */}
       <section className="keep-dark mesh mt-16 border-y-2 border-accent">
         <div className="shell relative z-[1] py-14 sm:py-20">
           <p className="label text-accent">Search everything</p>

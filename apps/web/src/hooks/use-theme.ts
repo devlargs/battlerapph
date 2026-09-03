@@ -18,7 +18,6 @@ function readPreference(): ThemePreference {
 
 function systemTheme(): ResolvedTheme {
   if (typeof window === 'undefined') return 'dark'
-  // Falls back to dark when the OS gives no signal.
   return window.matchMedia('(prefers-color-scheme: light)').matches
     ? 'light'
     : 'dark'
@@ -46,14 +45,6 @@ function subscribe(onChange: () => void) {
   }
 }
 
-/**
- * Theme preference, persisted to localStorage and mirrored onto
- * `<html data-theme>`. The initial paint is handled by the inline script in
- * routes/__root.tsx — this hook only takes over once React hydrates, so there
- * is no flash of the wrong theme.
- *
- * SSR renders `dark` (the documented fallback) to keep markup deterministic.
- */
 export function useTheme() {
   const preference = useSyncExternalStore(
     subscribe,
@@ -67,7 +58,6 @@ export function useTheme() {
     () => 'dark' as ResolvedTheme,
   )
 
-  // Keep the attribute in sync when the OS preference changes under 'system'.
   useEffect(() => {
     applyTheme(preference)
   }, [preference, resolved])

@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import Events from '#/components/Events'
+import { siteUrl } from '#/config/site'
+import { seoHead } from '#/lib/seo/head-tags'
 import type { EventsSortOption } from '#/services/meilisearch/events'
 
 export type EventsSearch = {
@@ -35,6 +37,16 @@ function validateEventsSearch(search: Record<string, unknown>): EventsSearch {
 
 export const Route = createFileRoute('/_app/events/')({
   validateSearch: validateEventsSearch,
+  head: () =>
+    seoHead(
+      {
+        title: 'Events — Philippine Battle Rap Cards',
+        description:
+          'Every event in the Battle Rap PH archive, from Ahon to Isabuhay, with full line-ups and battle transcripts.',
+        canonicalPath: '/events',
+      },
+      siteUrl(),
+    ),
   component: EventsListPage,
 })
 

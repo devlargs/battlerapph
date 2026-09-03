@@ -212,7 +212,6 @@ export default function OmnisearchResultsPanel({
                       {formatTimestamp(verse.timestamp)}
                     </span>
                   </div>
-                  {/* Lyric line — left rule, generous leading, matched terms marked */}
                   <p className="border-l-2 border-line-strong pl-3 text-sm leading-loose text-fg-muted transition-colors group-hover:border-accent group-hover:text-fg">
                     <Highlight text={verse.text} query={query} />
                   </p>

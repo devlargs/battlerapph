@@ -7,6 +7,8 @@ declare global {
         elementId: string,
         options: {
           videoId: string
+          width?: string | number
+          height?: string | number
           playerVars?: Record<string, string | number>
           events?: {
             onReady?: (event: { target: YtPlayer }) => void
@@ -90,34 +92,35 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
 
   const seekTo = useCallback((seconds: number) => {
     const player = playerRef.current
-    if (!player) {
+    if (typeof player?.seekTo !== 'function') {
       setCurrentTime(seconds)
       notifySubscribers(seconds)
       return
     }
     player.seekTo(seconds, true)
-    player.playVideo()
+    player.playVideo?.()
     setCurrentTime(seconds)
     notifySubscribers(seconds)
   }, [notifySubscribers])
 
   const togglePlay = useCallback(() => {
     const player = playerRef.current
-    if (!player) return
+    if (typeof player?.getPlayerState !== 'function') return
 
     const state = player.getPlayerState()
     const playing = window.YT?.PlayerState.PLAYING
     if (state === playing) {
-      player.pauseVideo()
+      player.pauseVideo?.()
       setIsPlaying(false)
     } else {
-      player.playVideo()
+      player.playVideo?.()
       setIsPlaying(true)
     }
   }, [])
 
   const pause = useCallback(() => {
-    playerRef.current?.pauseVideo()
+    const player = playerRef.current
+    if (typeof player?.pauseVideo === 'function') player.pauseVideo()
     setIsPlaying(false)
   }, [])
 
@@ -133,7 +136,7 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
     void loadYoutubeIframeApi().then(() => {
       if (destroyed || !window.YT?.Player) return
 
-      playerRef.current?.destroy()
+      if (typeof playerRef.current?.destroy === 'function') playerRef.current.destroy()
 
       const player = new window.YT.Player(containerIdRef.current, {
         videoId,
@@ -145,7 +148,9 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
           rel: 0,
           modestbranding: 1,
           iv_load_policy: 3,
-          start: initialTime && initialTime > 0 ? Math.floor(initialTime) : undefined,
+          ...(initialTime && initialTime > 0
+            ? { start: Math.floor(initialTime) }
+            : {}),
         },
         events: {
           onReady: (event) => {
@@ -187,7 +192,7 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
     return () => {
       destroyed = true
       if (pollTimer) clearInterval(pollTimer)
-      playerRef.current?.destroy()
+      if (typeof playerRef.current?.destroy === 'function') playerRef.current.destroy()
       playerRef.current = null
       setIsReady(false)
     }

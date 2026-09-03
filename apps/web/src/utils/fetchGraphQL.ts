@@ -8,6 +8,11 @@ export class GraphQLError extends Error {
   }
 }
 
+export function isMissingRecordError(error: unknown): boolean {
+  if (!(error instanceof GraphQLError)) return false
+  return /cannot return null for non-nullable field/i.test(error.message)
+}
+
 function getAuthHeader(): Record<string, string> {
   if (typeof window === 'undefined') return {}
   try {

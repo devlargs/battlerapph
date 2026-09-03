@@ -85,7 +85,7 @@ export default function Locations() {
         ) : (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((location) => (
-              <li key={location._id} className="tile">
+              <li key={location._id} className="tile reveal-up">
                 <div className="tile-art aspect-[16/10]">
                   {location.imageSource ? (
                     <img

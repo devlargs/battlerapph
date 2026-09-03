@@ -22,7 +22,6 @@ export function isLineVisibleForMcFilter(
   return getLineMcIndex(line, speakerMetaMap) === mcFilter;
 }
 
-/** True when playback should jump away from this line (other MC, host, round marker). */
 export function shouldSkipLineForMcFilter(
   line: LyricLine,
   mcFilter: McFilter,

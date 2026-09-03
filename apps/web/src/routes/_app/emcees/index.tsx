@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import Emcees from '#/components/Emcees'
+import { siteUrl } from '#/config/site'
+import { seoHead } from '#/lib/seo/head-tags'
 import type { EmceesSortOption } from '#/services/meilisearch/emcees'
 
 export type EmceesSearch = {
@@ -29,6 +31,16 @@ function validateEmceesSearch(search: Record<string, unknown>): EmceesSearch {
 
 export const Route = createFileRoute('/_app/emcees/')({
   validateSearch: validateEmceesSearch,
+  head: () =>
+    seoHead(
+      {
+        title: 'Emcees — Philippine Battle Rap Roster',
+        description:
+          'Every emcee in the Battle Rap PH archive, with records, accolades and links to their full battle transcripts.',
+        canonicalPath: '/emcees',
+      },
+      siteUrl(),
+    ),
   component: EmceesPage,
 })
 

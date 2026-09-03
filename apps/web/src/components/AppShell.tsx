@@ -87,7 +87,6 @@ export default function AppShell() {
     }
   }, [isWatchMode])
 
-  // Escape closes the legal modals
   useEffect(() => {
     if (!activeModal) return
     const onKey = (e: KeyboardEvent) => {
@@ -122,7 +121,6 @@ export default function AppShell() {
         <Outlet />
       </main>
 
-      {/* Ft5 · Statement footer */}
       <footer className="mt-auto border-t border-line-strong bg-bg-inset">
         <div className="shell py-12">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -143,8 +141,6 @@ export default function AppShell() {
             </div>
 
             <div className="flex flex-col items-start gap-6 lg:items-end">
-              {/* Stats and Blog live here now that they are off the primary
-                  nav — the routes are unchanged, just less prominent. */}
               <nav
                 aria-label="Browse"
                 className="flex flex-wrap gap-x-5 gap-y-2 lg:justify-end"

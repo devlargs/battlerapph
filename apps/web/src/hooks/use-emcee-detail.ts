@@ -1,21 +1,19 @@
 import {
-  fetchEmceeBattles,
-  fetchEmceeBySlugOrId,
-} from '#/services/graphql/emcees'
+  emceeBattlesQueryOptions,
+  emceeDetailQueryOptions,
+} from '#/services/query-options/emcees'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useEmceeDetail(slugOrId: string) {
   return useApiQuery({
-    queryKey: ['emcee', slugOrId],
-    queryFn: () => fetchEmceeBySlugOrId(slugOrId),
+    ...emceeDetailQueryOptions(slugOrId),
     enabled: Boolean(slugOrId),
   })
 }
 
 export function useEmceeBattles(emceeId: string | undefined) {
   return useApiQuery({
-    queryKey: ['emcee-battles', emceeId],
-    queryFn: () => fetchEmceeBattles(emceeId!),
+    ...emceeBattlesQueryOptions(emceeId),
     enabled: Boolean(emceeId),
   })
 }

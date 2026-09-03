@@ -101,8 +101,8 @@ jobs:
         if: steps.bump.outputs.released == 'true'
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Ralph Largo"
+          git config user.email "devlargs@gmail.com"
           git add CHANGELOG.md package.json
           git commit -m "chore(release): v${{ steps.bump.outputs.version }} [skip ci]"
           git tag "v${{ steps.bump.outputs.version }}"

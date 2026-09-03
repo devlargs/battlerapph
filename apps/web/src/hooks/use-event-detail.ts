@@ -1,19 +1,17 @@
-import { fetchEventBattles } from '#/services/graphql/battles'
-import { fetchEventBySlugOrId } from '#/services/graphql/events'
+import { eventBattlesQueryOptions } from '#/services/query-options/battles'
+import { eventDetailQueryOptions } from '#/services/query-options/events'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useEventDetail(slugOrId: string) {
   const eventQuery = useApiQuery({
-    queryKey: ['event', slugOrId],
-    queryFn: () => fetchEventBySlugOrId(slugOrId),
+    ...eventDetailQueryOptions(slugOrId),
     enabled: Boolean(slugOrId),
   })
 
   const eventId = eventQuery.data?._id
 
   const battlesQuery = useApiQuery({
-    queryKey: ['event-battles', eventId],
-    queryFn: () => fetchEventBattles(eventId!),
+    ...eventBattlesQueryOptions(eventId),
     enabled: Boolean(eventId),
   })
 

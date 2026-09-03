@@ -1,5 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import Battles from '#/components/Battles'
+import { siteUrl } from '#/config/site'
+import { seoHead } from '#/lib/seo/head-tags'
 import type { BattlesSortOption } from '#/services/meilisearch/battles'
 
 export type BattlesSearch = {
@@ -25,21 +27,24 @@ function validateBattlesSearch(search: Record<string, unknown>): BattlesSearch {
   }
 
   const q = typeof search.q === 'string' ? search.q : ''
-  // League/event filters commented out in UI for now — ignore URL values
   // const league =
-  //   typeof search.league === 'string' && search.league !== 'all'
-  //     ? search.league
-  //     : ''
   // const event =
-  //   typeof search.event === 'string' && search.event !== 'all'
-  //     ? search.event
-  //     : ''
 
   return { q, page, sort, league: '', event: '' }
 }
 
 export const Route = createFileRoute('/_app/battles/')({
   validateSearch: validateBattlesSearch,
+  head: () =>
+    seoHead(
+      {
+        title: 'Battles — Every Philippine Battle Rap Transcript',
+        description:
+          'Browse the full Battle Rap PH archive: every battle with searchable lyrics, timestamps, rhyme breakdowns and annotations.',
+        canonicalPath: '/battles',
+      },
+      siteUrl(),
+    ),
   component: BattlesPage,
 })
 

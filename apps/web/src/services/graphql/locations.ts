@@ -38,7 +38,6 @@ export async function fetchLocations(limit = 100): Promise<LocationsResult> {
   }
 }
 
-/** Slugs are the canonical handle; ids are the fallback for un-slugged rows. */
 export async function fetchLocation(handle: string): Promise<LocationDetail | null> {
   if (handle.startsWith('loc_')) {
     const data = await fetchGraphQL<
@@ -69,7 +68,6 @@ export function locationPath(location: Pick<LocationSummary, '_id' | 'slug'>): s
   return `/locations/${location.slug ?? location._id}`
 }
 
-/** "Cebu City · Central Visayas" — drops either half when it is missing. */
 export function formatLocationPlace(
   location: Pick<LocationSummary, 'province' | 'region'>,
 ): string {

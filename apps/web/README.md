@@ -294,6 +294,21 @@ independent light/dark toggle).
   type sits on top of the image.
 - `.tag` is the corner chip on artwork; `.stat-figure` is the oversized display
   numeral in the homepage stat band.
+- **Imagery is shown as-is.** `.tile-art` applies no colour grading — artwork
+  renders in its original colour, and only scales slightly on hover. (An earlier
+  duotone treatment was removed; don't reintroduce a tint filter here.) Where
+  type sits on top of a photo, add `.scrim` for legibility rather than filtering
+  the image.
+- **`.reveal` / `.reveal-up`** are scroll-driven reveals built on the native
+  `animation-timeline: view()` — no library, no observer. Both are wrapped in
+  `@supports` and `prefers-reduced-motion: no-preference`, and neither sets a
+  default `opacity: 0`, so a browser without scroll timelines shows the finished
+  state rather than a blank page. Never add `opacity: 0` to their base rule.
+- **`.bento` + `.span-2` / `.span-2-tall`** give a band one item that outweighs
+  its neighbours. Spans only apply at ≥900px — asymmetry at phone width is noise.
+- `ui/Waveform.tsx` is the house mark. Bar heights come from a deterministic
+  hash of a seed string (never `Math.random`), so SSR and client agree and a
+  given battle always draws the same shape.
 - `.grain`, `.mesh` and `.hatch` are the surface textures. They render as
   pointer-events-none overlays, so they never intercept a click — but `.grain`
   and `.mesh` create a stacking context, so content inside needs `relative z-[1]`.
