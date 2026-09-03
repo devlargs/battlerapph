@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Input, Switch, Text, TextInput } from '@mantine/core';
@@ -16,6 +16,7 @@ import {
   useGetEventsQuery,
   useUpdateEventMutation,
 } from '@/graphql/generated/types';
+import { UploadResponse } from '@/hooks/useFileUpload';
 import styles from '@/styles/DatePicker.module.css';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
@@ -24,6 +25,7 @@ import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
+import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useEvent } from '../store/useEvent';
 
 export function EventFormDrawer() {
@@ -35,6 +37,8 @@ export function EventFormDrawer() {
   const reset = useEvent((e) => e.resetEventStore);
   const updateEventFormValues = useEvent((e) => e.updateEventFormValues);
   const setPage = useEvent((e) => e.setPage);
+
+  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Event`;
   const isSubmitting = createEventLoading || updateEventLoading;
@@ -72,7 +76,7 @@ export function EventFormDrawer() {
 
   const createEvent = async (input: CreateEventInput) => {
     await createEventAsync(
-      { input },
+      { input: withUploadedImage(input, uploadedImage) },
       {
         onSuccess: async () => {
           invalidateEventsQuery();
@@ -104,7 +108,7 @@ export function EventFormDrawer() {
 
     await updateEventAsync(
       {
-        input: changedFields,
+        input: withUploadedImage(changedFields, uploadedImage),
         id: updateEventFormValues._id,
       },
       {
@@ -168,6 +172,7 @@ export function EventFormDrawer() {
 
   const onDrawerClose = () => {
     reset();
+    setUploadedImage(null);
     form.reset(getInitialValues());
   };
 
@@ -301,7 +306,14 @@ export function EventFormDrawer() {
             validators={{
               onChange: ({ value }) => validateUrl(value),
             }}
-            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
+            children={(field) => (
+              <ImageSource
+                isSubmitting={isSubmitting}
+                field={field}
+                folder="event"
+                onUpload={setUploadedImage}
+              />
+            )}
           />
 
           <form.Field

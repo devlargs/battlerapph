@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug, isValidHttpUrl } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, Textarea, TextInput } from '@mantine/core';
@@ -10,12 +11,14 @@ import {
   useGetLeaguesQuery,
   useUpdateLeagueMutation,
 } from '@/graphql/generated/types';
+import { UploadResponse } from '@/hooks/useFileUpload';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useLeague } from '../store/useLeague';
 
 export function LeagueFormDrawer() {
@@ -29,6 +32,8 @@ export function LeagueFormDrawer() {
   const reset = useLeague((e) => e.resetLeagueStore);
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
   const setPage = useLeague((e) => e.setPage);
+
+  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
   const isSubmitting = createLeagueLoading || updateLeagueLoading;
@@ -57,7 +62,7 @@ export function LeagueFormDrawer() {
 
   const createLeague = async (input: CreateLeagueInput) => {
     await createLeagueAsync(
-      { input },
+      { input: withUploadedImage(input, uploadedImage) },
       {
         onSuccess: async () => {
           invalidateEmceeQuery();
@@ -88,7 +93,7 @@ export function LeagueFormDrawer() {
 
     await updateLeagueAsync(
       {
-        input: changedFields,
+        input: withUploadedImage(changedFields, uploadedImage),
         id: updateLeagueFormValues._id,
       },
       {
@@ -138,6 +143,7 @@ export function LeagueFormDrawer() {
 
   const onDrawerClose = () => {
     reset();
+    setUploadedImage(null);
     form.reset();
   };
 
@@ -272,7 +278,14 @@ export function LeagueFormDrawer() {
             validators={{
               onChange: ({ value }) => validateUrl(value),
             }}
-            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
+            children={(field) => (
+              <ImageSource
+                isSubmitting={isSubmitting}
+                field={field}
+                folder="league"
+                onUpload={setUploadedImage}
+              />
+            )}
           />
 
           <form.Field

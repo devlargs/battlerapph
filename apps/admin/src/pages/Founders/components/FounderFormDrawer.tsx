@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
 import ImageSource from '@/components/ImageSource';
@@ -9,11 +9,13 @@ import {
   useGetFoundersQuery,
   useUpdateFounderMutation,
 } from '@/graphql/generated/types';
+import { UploadResponse } from '@/hooks/useFileUpload';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useFounder } from '../store/useFounder';
 
 export function FounderFormDrawer() {
@@ -27,6 +29,8 @@ export function FounderFormDrawer() {
   const reset = useFounder((e) => e.resetFounderStore);
   const updateFounderFormValues = useFounder((e) => e.updateFounderFormValues);
   const setPage = useFounder((e) => e.setPage);
+
+  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Founder`;
   const isSubmitting = createFounderLoading || updateFounderLoading;
@@ -69,7 +73,7 @@ export function FounderFormDrawer() {
 
   const createFounder = async (input: CreateFounderInput) => {
     await createFounderAsync(
-      { input },
+      { input: withUploadedImage(input, uploadedImage) },
       {
         onSuccess: () => {
           invalidateFounderQuery();
@@ -92,7 +96,7 @@ export function FounderFormDrawer() {
 
     await updateFounderAsync(
       {
-        input: changedFields,
+        input: withUploadedImage(changedFields, uploadedImage),
         id: updateFounderFormValues._id,
       },
       {
@@ -146,6 +150,7 @@ export function FounderFormDrawer() {
 
   const onDrawerClose = () => {
     reset();
+    setUploadedImage(null);
     form.reset(getInitialValues());
   };
 
@@ -208,7 +213,14 @@ export function FounderFormDrawer() {
 
           <form.Field
             name="imageSource"
-            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
+            children={(field) => (
+              <ImageSource
+                isSubmitting={isSubmitting}
+                field={field}
+                folder="founder"
+                onUpload={setUploadedImage}
+              />
+            )}
           />
 
           <form.Field

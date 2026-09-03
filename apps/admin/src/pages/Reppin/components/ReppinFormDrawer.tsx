@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
 import ImageSource from '@/components/ImageSource';
@@ -8,11 +9,13 @@ import {
   useGetReppinsQuery,
   useUpdateReppinMutation,
 } from '@/graphql/generated/types';
+import { UploadResponse } from '@/hooks/useFileUpload';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useReppin } from '../store/useReppin';
 
 export function ReppinFormDrawer() {
@@ -26,6 +29,8 @@ export function ReppinFormDrawer() {
   const reset = useReppin((e) => e.resetReppinStore);
   const updateReppinFormValues = useReppin((e) => e.updateReppinFormValues);
   const setPage = useReppin((e) => e.setPage);
+
+  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Reppin`;
   const isSubmitting = createReppinLoading || updateReppinLoading;
@@ -48,7 +53,7 @@ export function ReppinFormDrawer() {
 
   const createReppin = async (input: CreateReppinInput) => {
     await createReppinAsync(
-      { input },
+      { input: withUploadedImage(input, uploadedImage) },
       {
         onSuccess: () => {
           invalidateReppinQuery();
@@ -70,7 +75,7 @@ export function ReppinFormDrawer() {
 
     await updateReppinAsync(
       {
-        input: changedFields,
+        input: withUploadedImage(changedFields, uploadedImage),
         id: updateReppinFormValues._id,
       },
       {
@@ -112,6 +117,7 @@ export function ReppinFormDrawer() {
 
   const onDrawerClose = () => {
     reset();
+    setUploadedImage(null);
     form.reset();
   };
 
@@ -146,7 +152,14 @@ export function ReppinFormDrawer() {
 
           <form.Field
             name="imageSource"
-            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
+            children={(field) => (
+              <ImageSource
+                isSubmitting={isSubmitting}
+                field={field}
+                folder="reppin"
+                onUpload={setUploadedImage}
+              />
+            )}
           />
 
           <Button

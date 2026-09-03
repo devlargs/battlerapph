@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, TextInput } from '@mantine/core';
@@ -10,6 +11,7 @@ import {
   useGetLocationsQuery,
   useUpdateLocationMutation,
 } from '@/graphql/generated/types';
+import { UploadResponse } from '@/hooks/useFileUpload';
 import { extractGoogleEmbedUrl } from '@/utils/extractGoogleEmbedUrl';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
@@ -19,6 +21,7 @@ import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateNotAllowed } from '@/utils/validateNotAllowed';
 import { validateUrl } from '@/utils/validateUrl';
+import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useLocation } from '../store/useLocation';
 
 export function LocationFormDrawer() {
@@ -32,6 +35,8 @@ export function LocationFormDrawer() {
   const reset = useLocation((e) => e.resetLocationStore);
   const updateLocationFormValues = useLocation((e) => e.updateLocationFormValues);
   const setPage = useLocation((e) => e.setPage);
+
+  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Location`;
   const isSubmitting = createLocationLoading || updateLocationLoading;
@@ -60,7 +65,7 @@ export function LocationFormDrawer() {
 
   const createLocation = async (input: CreateLocationInput) => {
     await createLocationAsync(
-      { input },
+      { input: withUploadedImage(input, uploadedImage) },
       {
         onSuccess: async () => {
           invalidateLocationQuery();
@@ -92,7 +97,7 @@ export function LocationFormDrawer() {
 
     await updateLocationAsync(
       {
-        input: changedFields,
+        input: withUploadedImage(changedFields, uploadedImage),
         id: updateLocationFormValues._id,
       },
       {
@@ -128,6 +133,7 @@ export function LocationFormDrawer() {
 
   const onDrawerClose = () => {
     reset();
+    setUploadedImage(null);
     form.reset();
   };
 
@@ -187,9 +193,7 @@ export function LocationFormDrawer() {
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
-                onChange={(e) =>
-                  field.handleChange(extractGoogleEmbedUrl(e.target.value))
-                }
+                onChange={(e) => field.handleChange(extractGoogleEmbedUrl(e.target.value))}
               />
             )}
           />
@@ -241,7 +245,14 @@ export function LocationFormDrawer() {
             validators={{
               onChange: ({ value }) => validateUrl(value),
             }}
-            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
+            children={(field) => (
+              <ImageSource
+                isSubmitting={isSubmitting}
+                field={field}
+                folder="location"
+                onUpload={setUploadedImage}
+              />
+            )}
           />
 
           <form.Field

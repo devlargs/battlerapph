@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, Textarea, TextInput } from '@mantine/core';
@@ -11,12 +11,14 @@ import {
   useGetEmceesQuery,
   useUpdateEmceeMutation,
 } from '@/graphql/generated/types';
+import { UploadResponse } from '@/hooks/useFileUpload';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleGraphQLError } from '@/utils/handleGraphqlError';
 import { queryClient } from '@/utils/queryClient';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useEmcee } from '../store/useEmcee';
 
 export function EmceeFormDrawer() {
@@ -28,6 +30,8 @@ export function EmceeFormDrawer() {
   const reset = useEmcee((e) => e.resetEmceeStore);
   const updateEmceeFormValues = useEmcee((e) => e.updateEmceeFormValues);
   const setPage = useEmcee((e) => e.setPage);
+
+  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Emcee`;
   const isSubmitting = createEmceeLoading || updateEmceeLoading;
@@ -82,7 +86,7 @@ export function EmceeFormDrawer() {
 
   const createEmcee = async (input: CreateEmceeInput) => {
     await createEmceeAsync(
-      { input },
+      { input: withUploadedImage(input, uploadedImage) },
       {
         onSuccess: async () => {
           await invalidateEmceeQuery();
@@ -114,7 +118,7 @@ export function EmceeFormDrawer() {
 
     await updateEmceeAsync(
       {
-        input: changedFields,
+        input: withUploadedImage(changedFields, uploadedImage),
         id: updateEmceeFormValues._id,
       },
       {
@@ -195,6 +199,7 @@ export function EmceeFormDrawer() {
 
   const onDrawerClose = () => {
     reset();
+    setUploadedImage(null);
     form.reset(getInitialValues());
   };
 
@@ -325,7 +330,14 @@ export function EmceeFormDrawer() {
 
           <form.Field
             name="imageSource"
-            children={(field) => <ImageSource isSubmitting={isSubmitting} field={field} />}
+            children={(field) => (
+              <ImageSource
+                isSubmitting={isSubmitting}
+                field={field}
+                folder="emcee"
+                onUpload={setUploadedImage}
+              />
+            )}
           />
 
           <form.Field

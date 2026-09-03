@@ -2,11 +2,23 @@ import { useMutation } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import { STORAGE } from '@/constants/storage';
 
-type FolderType = 'emcee' | 'location' | 'event' | 'user' | 'battle' | 'league' | 'test';
+export type FolderType =
+  | 'emcee'
+  | 'location'
+  | 'event'
+  | 'user'
+  | 'battle'
+  | 'league'
+  | 'reppin'
+  | 'founder'
+  | 'test';
 
 export interface UploadResponse {
+  /** S3 key of the uploaded image */
   image: string;
   imageBlurHash: string;
+  /** Publicly reachable URL of the uploaded image */
+  imageUrl: string;
 }
 
 export interface UploadFileOptions {

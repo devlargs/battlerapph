@@ -1,5 +1,21 @@
-import { useState } from 'react';
-import { Text, TextInput } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
+import { FiX } from 'react-icons/fi';
+import {
+  ActionIcon,
+  Box,
+  Button,
+  Group,
+  Input,
+  Loader,
+  Radio,
+  Text,
+  TextInput,
+} from '@mantine/core';
+import { Dropzone, FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone';
+import { FolderType, UploadResponse, useFileUpload } from '@/hooks/useFileUpload';
+import { showErrorToast } from '@/utils/showErrorToast';
+
+type ImageSourceMode = 'file' | 'link' | 'clipboard';
 
 interface Field<T> {
   name: string;
@@ -13,34 +29,236 @@ interface Field<T> {
 interface ImageSourceProps<T> {
   isSubmitting: boolean;
   field: Field<T>;
+  /** S3 folder the browsed/pasted image is uploaded to */
+  folder: FolderType;
+  /** Filename used for the uploaded image, defaults to the field name */
+  filename?: string;
+  /**
+   * Called with the result of a browse/clipboard upload so the form can submit the
+   * already uploaded image instead of making the API upload it a second time, and
+   * with null whenever the source no longer points at that upload.
+   */
+  onUpload?: (uploadResult: UploadResponse | null) => void;
 }
 
-const ImageSource = <T extends string>({ isSubmitting, field }: ImageSourceProps<T>) => {
+const stripExtension = (name: string) => name.replace(/\.[^.]+$/, '');
+
+const ImageSource = <T extends string>({
+  isSubmitting,
+  field,
+  folder,
+  filename,
+  onUpload,
+}: ImageSourceProps<T>) => {
+  const [mode, setMode] = useState<ImageSourceMode>('link');
   const [hasError, setHasError] = useState(false);
+  const openFileBrowser = useRef<() => void>(null);
+
+  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
+
+  const value = field.state.value ?? '';
+  const disabled = isSubmitting || isUploading;
+
+  const upload = async (file: File) => {
+    setHasError(false);
+
+    try {
+      const uploadResult = await uploadFileAsync({
+        file,
+        options: {
+          folder,
+          filename: filename || stripExtension(file.name) || field.name,
+        },
+      });
+
+      if (!uploadResult?.imageUrl) {
+        showErrorToast('Upload failed, no image URL was returned');
+        return;
+      }
+
+      onUpload?.(uploadResult);
+      field.handleChange(uploadResult.imageUrl as T);
+    } catch (error) {
+      showErrorToast(error instanceof Error ? error.message : 'Failed to upload image');
+    }
+  };
+
+  // Keeps the document-level paste handler pointing at the latest field/props
+  const uploadRef = useRef(upload);
+  uploadRef.current = upload;
+
+  const onDrop = (files: FileWithPath[]) => {
+    const file = files[0];
+    if (file) {
+      void upload(file);
+    }
+  };
+
+  useEffect(() => {
+    if (mode !== 'clipboard' || disabled) {
+      return;
+    }
+
+    const onPaste = (event: ClipboardEvent) => {
+      const file = Array.from(event.clipboardData?.files ?? []).find((item) =>
+        item.type.startsWith('image/')
+      );
+
+      if (file) {
+        event.preventDefault();
+        void uploadRef.current(file);
+      }
+    };
+
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [mode, disabled]);
+
+  const clearImage = () => {
+    setHasError(false);
+    onUpload?.(null);
+    field.handleChange('' as T);
+  };
+
+  const preview =
+    value && !hasError ? (
+      <Box mt="md" style={{ position: 'relative', pointerEvents: 'all' }}>
+        <img
+          src={value}
+          alt="Source"
+          style={{ display: 'block', maxWidth: '100%' }}
+          onError={() => setHasError(true)}
+        />
+        <ActionIcon
+          variant="filled"
+          color="red"
+          size="sm"
+          disabled={disabled}
+          style={{ position: 'absolute', top: 5, right: 5 }}
+          onClick={clearImage}
+        >
+          <FiX size={14} />
+        </ActionIcon>
+      </Box>
+    ) : null;
+
+  const placeholder = (message: string) => (
+    <Box
+      mih={120}
+      mt="md"
+      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+    >
+      {isUploading ? (
+        <Loader size="sm" />
+      ) : (
+        <Text size="sm" c="dimmed">
+          {message}
+        </Text>
+      )}
+    </Box>
+  );
+
+  const body = () => {
+    if (mode === 'link') {
+      return (
+        <TextInput
+          disabled={disabled}
+          id={field.name}
+          name={field.name}
+          value={value}
+          onBlur={field.handleBlur}
+          onChange={(e) => {
+            setHasError(false);
+            onUpload?.(null);
+            field.handleChange(e.target.value as T);
+          }}
+        />
+      );
+    }
+
+    if (mode === 'file') {
+      return (
+        <Dropzone
+          accept={IMAGE_MIME_TYPE}
+          activateOnClick={false}
+          disabled={disabled}
+          maxFiles={1}
+          multiple={false}
+          onDrop={onDrop}
+          onReject={() => showErrorToast('Only a single image file is allowed')}
+          openRef={openFileBrowser}
+          radius="md"
+          style={{ borderStyle: 'dashed' }}
+        >
+          <Group justify="space-between" align="flex-start" wrap="nowrap">
+            <Box>
+              <Text fw={700} size="sm">
+                Drag &amp; drop or browse files
+              </Text>
+              <Text size="xs" c="dimmed">
+                Only a single image can be added
+              </Text>
+            </Box>
+            <Button
+              size="xs"
+              disabled={disabled}
+              onClick={() => openFileBrowser.current?.()}
+              style={{ pointerEvents: 'all' }}
+            >
+              Browse
+            </Button>
+          </Group>
+          {preview ?? placeholder('No files added yet')}
+        </Dropzone>
+      );
+    }
+
+    return (
+      <Box
+        p="md"
+        style={{
+          border: '1px dashed var(--mantine-color-dimmed)',
+          borderRadius: 'var(--mantine-radius-md)',
+        }}
+      >
+        <Text fw={700} size="sm">
+          Press CTRL + V to paste
+        </Text>
+        <Text size="xs" c="dimmed">
+          Only a single image can be pasted
+        </Text>
+        {preview ?? placeholder('No images pasted yet')}
+      </Box>
+    );
+  };
 
   return (
-    <>
-      <TextInput
-        disabled={isSubmitting}
-        label="Image Source"
-        id={field.name}
-        name={field.name}
-        value={field.state.value ?? ''}
-        onBlur={field.handleBlur}
-        onChange={(e) => {
-          setHasError(false);
-          field.handleChange(e.target.value as T);
-        }}
-      />
-      {field.state.value && !hasError && (
-        <img src={field.state.value ?? ''} alt="Source" onError={() => setHasError(true)} />
-      )}
+    <Input.Wrapper label="Image Source" id={field.name}>
+      {body()}
+
+      {mode === 'link' && preview}
+
       {hasError && (
         <Text c="red" size="sm" mt="xs">
           Invalid Image URL
         </Text>
       )}
-    </>
+
+      <Radio.Group
+        mt="sm"
+        value={mode}
+        onChange={(nextMode) => {
+          setHasError(false);
+          setMode(nextMode as ImageSourceMode);
+        }}
+      >
+        <Group gap="lg">
+          <Radio value="file" label="Browse File" disabled={disabled} />
+          <Radio value="link" label="Via Link" disabled={disabled} />
+          <Radio value="clipboard" label="Clipboard" disabled={disabled} />
+        </Group>
+      </Radio.Group>
+    </Input.Wrapper>
   );
 };
 
