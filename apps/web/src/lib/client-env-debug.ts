@@ -28,6 +28,7 @@ export function getClientEnvDiagnostics() {
       graphqlUrl: env.graphqlUrl ?? null,
       httpUrl: env.httpUrl ?? null,
       googleClientIdSet: Boolean(env.googleClientId),
+      googleAnalyticsIdSet: Boolean(env.googleAnalyticsId),
       recaptchaSiteKeySet: Boolean(env.recaptchaSiteKey),
     },
     wordpressUrl: getWordPressUrl(),

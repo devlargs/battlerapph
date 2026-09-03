@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- misc: visits to the site are now counted, so we can see which battles and pages people actually use
+
 ## v0.3.0 (08-15-2026 08:48)
 
 - feat: battles can now be found on Google by searching a line from the verse

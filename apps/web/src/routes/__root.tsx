@@ -12,6 +12,10 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 import { STORAGE } from '#/constants/storage'
 import { DEFAULT_DESCRIPTION } from '#/config/site'
+import {
+  GoogleAnalyticsPageViews,
+  GoogleAnalyticsScripts,
+} from '#/components/GoogleAnalytics'
 
 import type { QueryClient } from '@tanstack/react-query'
 
@@ -68,10 +72,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <html lang="en" data-theme="dark">
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <GoogleAnalyticsScripts />
         <HeadContent />
       </head>
       <body className="bg-bg text-fg antialiased">
         {children}
+        <GoogleAnalyticsPageViews />
         <Toaster
           toastOptions={{
             style: {
