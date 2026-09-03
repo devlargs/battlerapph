@@ -98,10 +98,15 @@ describe('LeagueService', () => {
 
   describe('create', () => {
     it('should create a new league successfully with image', async () => {
+      const input = {
+        ...MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE,
+        image: undefined,
+        imageBlurHash: undefined,
+      };
       const mockSave = jest.fn().mockResolvedValue(MOCK_LEAGUE);
       MOCK_LEAGUE_MODEL.mockReturnValue({ save: mockSave });
 
-      const result = await service.create(MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE);
+      const result = await service.create(input);
 
       expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalledWith(
         'https://example.com/source-image.jpg',
@@ -109,7 +114,7 @@ describe('LeagueService', () => {
         'Test League',
       );
       expect(MOCK_LEAGUE_MODEL).toHaveBeenCalledWith({
-        ...MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE,
+        ...input,
         image: 'https://test-bucket.s3.amazonaws.com/test-image.jpg',
         imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
       });
@@ -140,7 +145,11 @@ describe('LeagueService', () => {
       MOCK_LEAGUE_MODEL.mockReturnValue({ save: mockSave });
 
       await expect(
-        service.create(MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE),
+        service.create({
+          ...MOCK_LEAGUE_INPUT_WITH_IMAGE_SOURCE,
+          image: undefined,
+          imageBlurHash: undefined,
+        }),
       ).rejects.toThrow('Duplicate key error');
 
       expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalled();

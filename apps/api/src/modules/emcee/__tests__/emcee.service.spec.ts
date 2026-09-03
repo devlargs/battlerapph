@@ -129,7 +129,34 @@ describe('EmceeService', () => {
       expect(result).toEqual(MOCK_EMCEE);
     });
 
+    it('should not re-upload an image that was already uploaded', async () => {
+      const input = {
+        ...MOCK_CREATE_EMCEE_INPUT,
+        image: 'test-bucket/emcee/already-uploaded--w=800--h=600.jpg',
+        imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
+      };
+      (createUniqueDocument as jest.Mock).mockResolvedValue(MOCK_EMCEE);
+
+      await service.create(input);
+
+      expect(MOCK_S3_SERVICE.uploadFileFromUrl).not.toHaveBeenCalled();
+      expect(createUniqueDocument).toHaveBeenCalledWith(
+        MOCK_EMCEE_MODEL,
+        expect.objectContaining({
+          image: 'test-bucket/emcee/already-uploaded--w=800--h=600.jpg',
+          imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
+        }),
+        'alias',
+        expect.any(Function),
+      );
+    });
+
     it('should create a new emcee with image source', async () => {
+      const input = {
+        ...MOCK_CREATE_EMCEE_INPUT,
+        image: undefined,
+        imageBlurHash: undefined,
+      };
       const uploadResult = {
         image: MOCK_IMAGE_URLS.EXAMPLE_IMAGE,
         imageBlurHash: MOCK_BLUR_HASHES.TEST_BLUR_HASH,
@@ -137,17 +164,17 @@ describe('EmceeService', () => {
       MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue(uploadResult);
       (createUniqueDocument as jest.Mock).mockResolvedValue(MOCK_EMCEE);
 
-      const result = await service.create(MOCK_CREATE_EMCEE_INPUT);
+      const result = await service.create(input);
 
       expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalledWith(
-        MOCK_CREATE_EMCEE_INPUT.imageSource,
+        input.imageSource,
         'emcee',
-        MOCK_CREATE_EMCEE_INPUT.alias,
+        input.alias,
       );
       expect(createUniqueDocument).toHaveBeenCalledWith(
         MOCK_EMCEE_MODEL,
         {
-          ...MOCK_CREATE_EMCEE_INPUT,
+          ...input,
           ...uploadResult,
           hometown: [
             {
@@ -789,7 +816,11 @@ describe('EmceeService', () => {
         },
       );
 
-      await service.create(MOCK_CREATE_EMCEE_INPUT);
+      await service.create({
+        ...MOCK_CREATE_EMCEE_INPUT,
+        image: undefined,
+        imageBlurHash: undefined,
+      });
 
       expect(MOCK_S3_SERVICE.deleteFile).toHaveBeenCalledWith(
         'emcee',

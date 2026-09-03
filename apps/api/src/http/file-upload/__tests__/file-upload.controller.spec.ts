@@ -46,7 +46,35 @@ describe('FileUploadController', () => {
         folder,
         filename,
       );
-      expect(result).toEqual(MOCK_IMAGE);
+      expect(result).toEqual({
+        ...MOCK_IMAGE,
+        imageUrl: MOCK_IMAGE.image,
+      });
+    });
+
+    it('should return the public image url built from the uploaded key', async () => {
+      const contentType = 'multipart/form-data';
+      mockS3Service.uploadFile.mockResolvedValue({
+        image: 'production/emcee/test-image--w=100--h=100.jpg',
+        imageBlurHash: 'data:image/jpeg;base64,test-blur-hash',
+      });
+      mockS3Service.buildPublicUrl.mockReturnValueOnce(
+        'https://cdn.test.net/production/emcee/test-image--w=100--h=100.jpg',
+      );
+
+      const result = await controller.uploadFile(
+        MOCK_UPLOAD_FILE,
+        contentType,
+        'emcee',
+        'test-image',
+      );
+
+      expect(mockS3Service.buildPublicUrl).toHaveBeenCalledWith(
+        'production/emcee/test-image--w=100--h=100.jpg',
+      );
+      expect(result.imageUrl).toBe(
+        'https://cdn.test.net/production/emcee/test-image--w=100--h=100.jpg',
+      );
     });
 
     it('should throw BadRequestException when content-type is not multipart/form-data', async () => {
@@ -142,7 +170,10 @@ describe('FileUploadController', () => {
           folder,
           filename,
         );
-        expect(result).toEqual(MOCK_IMAGE);
+        expect(result).toEqual({
+          ...MOCK_IMAGE,
+          imageUrl: MOCK_IMAGE.image,
+        });
       }
     });
 
@@ -165,7 +196,10 @@ describe('FileUploadController', () => {
           folder,
           filename,
         );
-        expect(result).toEqual(MOCK_IMAGE);
+        expect(result).toEqual({
+          ...MOCK_IMAGE,
+          imageUrl: MOCK_IMAGE.image,
+        });
       }
     });
   });

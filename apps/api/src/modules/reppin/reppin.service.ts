@@ -26,7 +26,8 @@ export class ReppinService {
 
   async create(input: CreateReppinInput) {
     let uploadResult: UploadResult | null;
-    if (input.imageSource) {
+    // An already uploaded image is passed through as is, no need to re-upload it
+    if (input.imageSource && !input.image) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
         input.imageSource,
         'reppin',

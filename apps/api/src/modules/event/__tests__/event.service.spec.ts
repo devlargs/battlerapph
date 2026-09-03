@@ -92,19 +92,23 @@ describe('EventService', () => {
       MOCK_LEAGUE_SERVICE.getById.mockResolvedValue(league);
       MOCK_LOCATION_SERVICE.getById.mockResolvedValue(location);
       MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue(uploadResult);
-      const result = await service.create(MOCK_CREATE_EVENT_INPUT);
-      expect(MOCK_LEAGUE_SERVICE.getById).toHaveBeenCalledWith(
-        MOCK_CREATE_EVENT_INPUT.league,
-        ['_id'],
-      );
+      const input = {
+        ...MOCK_CREATE_EVENT_INPUT,
+        image: undefined,
+        imageBlurHash: undefined,
+      };
+      const result = await service.create(input);
+      expect(MOCK_LEAGUE_SERVICE.getById).toHaveBeenCalledWith(input.league, [
+        '_id',
+      ]);
       expect(MOCK_LOCATION_SERVICE.getById).toHaveBeenCalledWith(
-        MOCK_CREATE_EVENT_INPUT.location,
+        input.location,
         ['_id'],
       );
       expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalledWith(
-        MOCK_CREATE_EVENT_INPUT.imageSource,
+        input.imageSource,
         'event',
-        MOCK_CREATE_EVENT_INPUT.name,
+        input.name,
       );
       if (typeof result.toObject === 'function') {
         expect(result.toObject()).toEqual(MOCK_EVENT);

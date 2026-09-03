@@ -12,6 +12,7 @@ import { readFileSync } from 'fs';
 import { generateSlug } from 'largs-utils';
 import { extname, join } from 'path';
 import { FileOperationError } from 'src/types/errors';
+import { buildImageUrl } from 'src/utils/buildImageUrl';
 import { UploadResult } from 'src/types/upload.type';
 import {
   FolderType,
@@ -103,6 +104,10 @@ export class S3Service {
     } catch (error) {
       throw new FileOperationError('Failed to delete file');
     }
+  }
+
+  buildPublicUrl(key: string | null | undefined) {
+    return buildImageUrl(key, this.configService);
   }
 
   async uploadFile(
@@ -230,7 +235,9 @@ export class S3Service {
           }
         }
 
-        if (input.imageSource && input.imageSource !== '') {
+        // An already uploaded image is passed through as is, no need to
+        // re-upload it from its own URL
+        if (input.imageSource && input.imageSource !== '' && !input.image) {
           uploadResult = await this.uploadFileFromUrl(
             input.imageSource,
             folder,

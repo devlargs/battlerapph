@@ -81,16 +81,22 @@ describe('ReppinService', () => {
       MOCK_S3_SERVICE.uploadFileFromUrl.mockResolvedValue(uploadResult);
       (createUniqueDocument as jest.Mock).mockResolvedValue(MOCK_REPPIN);
 
-      const result = await service.create(MOCK_CREATE_REPPIN_INPUT);
+      const input = {
+        ...MOCK_CREATE_REPPIN_INPUT,
+        image: undefined,
+        imageBlurHash: undefined,
+      };
+
+      const result = await service.create(input);
 
       expect(MOCK_S3_SERVICE.uploadFileFromUrl).toHaveBeenCalledWith(
-        MOCK_CREATE_REPPIN_INPUT.imageSource,
+        input.imageSource,
         'reppin',
-        MOCK_CREATE_REPPIN_INPUT.name,
+        input.name,
       );
       expect(createUniqueDocument).toHaveBeenCalledWith(
         MOCK_REPPIN_MODEL,
-        { ...MOCK_CREATE_REPPIN_INPUT, ...uploadResult },
+        { ...input, ...uploadResult },
         'name',
         expect.any(Function),
       );

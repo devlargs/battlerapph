@@ -52,7 +52,8 @@ export class EventService implements IEventServiceHelpers {
     }
 
     let uploadResult: UploadResult | null;
-    if (input.imageSource) {
+    // An already uploaded image is passed through as is, no need to re-upload it
+    if (input.imageSource && !input.image) {
       uploadResult = await this.s3Service.uploadFileFromUrl(
         input.imageSource,
         'event',
@@ -64,7 +65,7 @@ export class EventService implements IEventServiceHelpers {
       { ...input, ...(uploadResult ? uploadResult : {}) },
       'name',
       async () => {
-        if (uploadResult.image) {
+        if (uploadResult?.image) {
           await this.s3Service.deleteFile('event', uploadResult.image);
         }
       },

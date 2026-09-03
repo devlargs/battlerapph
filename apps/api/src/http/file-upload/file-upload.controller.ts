@@ -42,6 +42,15 @@ export class FileUploadController {
       throw new BadRequestException('Content-Type must be multipart/form-data');
     }
 
-    return this.s3Service.uploadFile(file, folder, filename);
+    const uploadResult = await this.s3Service.uploadFile(
+      file,
+      folder,
+      filename,
+    );
+
+    return {
+      ...uploadResult,
+      imageUrl: this.s3Service.buildPublicUrl(uploadResult.image),
+    };
   }
 }

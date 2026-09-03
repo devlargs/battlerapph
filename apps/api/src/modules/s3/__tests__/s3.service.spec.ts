@@ -282,6 +282,32 @@ describe('S3Service', () => {
       expect(mockS3Client.send).toHaveBeenCalled();
     });
 
+    it('should keep an already uploaded image instead of uploading it again', async () => {
+      const uploadFileFromUrl = jest.spyOn(service, 'uploadFileFromUrl');
+      const inputWithUploadedImage = {
+        ...mockInput,
+        image: 'test-bucket/user/already-uploaded--w=800--h=600.jpg',
+        imageBlurHash: 'data:image/jpeg;base64,already-uploaded',
+      };
+
+      const result = await service.transformUpdateInput(
+        inputWithUploadedImage,
+        MOCK_IMAGE_URLS.S3_USER_OLD_IMAGE,
+        'user',
+        'test-image',
+        MOCK_IMAGE_URLS.EXAMPLE_OLD_IMAGE,
+      );
+
+      expect(uploadFileFromUrl).not.toHaveBeenCalled();
+      expect(result.image).toBe(
+        'test-bucket/user/already-uploaded--w=800--h=600.jpg',
+      );
+      expect(result.imageBlurHash).toBe(
+        'data:image/jpeg;base64,already-uploaded',
+      );
+      uploadFileFromUrl.mockRestore();
+    });
+
     it('should not process image when imageSource is undefined', async () => {
       const inputWithoutImageSource = { name: MOCK_NAMES.UPDATED };
 
