@@ -135,8 +135,6 @@ export default function Navigation({
     { id: 'nav-battles', mobId: 'mob-nav-battles', to: '/battles', label: 'Battles' },
     { id: 'nav-events', mobId: 'mob-nav-events', to: '/events', label: 'Events' },
     { id: 'nav-locations', mobId: 'mob-nav-locations', to: '/locations', label: 'Locations' },
-    // /stats and /blog still exist as routes and are still linked from the
-    // footer and the homepage — they are just off the primary nav for now.
   ] as const;
 
   const desktopNavClass = (path: string) =>

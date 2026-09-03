@@ -99,8 +99,6 @@ function DebugPage() {
               <span className="text-destructive">(missing)</span>
             )}
           </dd>
-          <dt className="text-fg-subtle">WordPress URL</dt>
-          <dd className="break-all">{diagnostics.wordpressUrl}</dd>
         </dl>
       </section>
 

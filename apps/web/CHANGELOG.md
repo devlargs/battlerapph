@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- misc: removed the blog section, which had been showing errors since the service behind it was shut down
 - misc: visits to the site are now counted, so we can see which battles and pages people actually use
 
 ## v0.3.0 (08-15-2026 08:48)

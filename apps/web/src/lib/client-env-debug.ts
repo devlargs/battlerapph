@@ -1,6 +1,5 @@
 import { getMeilisearchConfig } from '#/config/meilisearch'
 import { env } from '#/lib/env'
-import { getWordPressUrl } from '#/config/wordpress'
 
 export function getImportMetaEnvEntries(): Array<{ key: string; value: string }> {
   return Object.entries(import.meta.env)
@@ -31,6 +30,5 @@ export function getClientEnvDiagnostics() {
       googleAnalyticsIdSet: Boolean(env.googleAnalyticsId),
       recaptchaSiteKeySet: Boolean(env.recaptchaSiteKey),
     },
-    wordpressUrl: getWordPressUrl(),
   }
 }

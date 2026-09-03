@@ -10,7 +10,6 @@ const STATIC_PATHS: SitemapEntry[] = [
   { path: '/emcees', changefreq: 'weekly', priority: 0.8 },
   { path: '/events', changefreq: 'weekly', priority: 0.7 },
   { path: '/locations', changefreq: 'monthly', priority: 0.5 },
-  { path: '/blog', changefreq: 'weekly', priority: 0.5 },
   { path: '/stats', changefreq: 'weekly', priority: 0.4 },
 ]
 
