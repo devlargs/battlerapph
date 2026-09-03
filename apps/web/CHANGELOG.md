@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- feat: every bar now has its own link, so you can share a battle at the exact line you mean
+- feat: lyrics are laid out by round, with the emcee's name above their verse and the timestamp beside every bar
+- feat: bar text can now be selected and copied straight from the page
+- feat: browse pages open with the battles, emcees, events and venues already on screen instead of a loading placeholder
+- fix: removed the sample reviews and vote counts that appeared on every battle page
+- misc: shared links now show a proper Battle Rap PH preview image
 - misc: removed the blog section, which had been showing errors since the service behind it was shut down
 - misc: visits to the site are now counted, so we can see which battles and pages people actually use
 

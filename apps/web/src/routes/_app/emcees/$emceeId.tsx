@@ -2,6 +2,8 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import EmceeDetail from '#/components/EmceeDetail'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
+import { personJsonLd } from '#/lib/seo/entity-json-ld'
+import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
 import { stripHtml, truncate } from '#/lib/seo/text'
 import {
   emceeBattlesQueryOptions,
@@ -28,6 +30,14 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
     const summary = emcee.shortDescription ?? emcee.longDescription ?? ''
 
     return {
+      jsonLd: {
+        person: personJsonLd(emcee, siteUrl()),
+        crumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Emcees', path: '/emcees' },
+          { name: emcee.alias, path: `/emcees/${slug}` },
+        ],
+      },
       seo: {
         title: truncate(`${emcee.alias} — Battle Rap Profile & Lyrics`, 70),
         description: truncate(
@@ -43,7 +53,16 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
   },
   head: ({ loaderData }) => {
     if (!loaderData?.seo) return {}
-    return seoHead({ ...loaderData.seo, type: 'profile' }, siteUrl())
+
+    const base = siteUrl()
+
+    return {
+      ...seoHead({ ...loaderData.seo, type: 'profile' }, base),
+      scripts: [
+        ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
+        ldScript(loaderData.jsonLd.person),
+      ],
+    }
   },
   component: EmceeDetailPage,
 })

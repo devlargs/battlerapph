@@ -29,6 +29,7 @@ import { useLocations } from '#/hooks/use-locations';
 // section 7 (commented out below)
 // import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
+import { HOME_ROSTER_POOL as ROSTER_POOL } from '#/services/query-options/home';
 import CountUp from '#/components/ui/CountUp';
 import Waveform from '#/components/ui/Waveform';
 import { randomPage, shuffle } from '#/lib/shuffle';
@@ -63,7 +64,7 @@ const BATTLES_SEARCH = {
 const EMCEES_SEARCH = { q: '', page: 1, sort: 'alias_asc' } as const;
 
 const ROSTER_SHOWN = 16;
-const ROSTER_POOL = 60;
+
 const EVENTS_SEARCH = { q: '', page: 1, sort: 'date_desc', league: '' } as const;
 
 function Band({

@@ -56,11 +56,32 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         name: 'twitter:card',
         content: 'summary_large_image',
       },
+      {
+        name: 'theme-color',
+        content: '#0b0f19',
+      },
     ],
     links: [
       {
         rel: 'stylesheet',
         href: appCss,
+      },
+      {
+        rel: 'icon',
+        href: '/favicon.ico',
+        sizes: 'any',
+      },
+      {
+        rel: 'apple-touch-icon',
+        href: '/logo192.png',
+      },
+      {
+        rel: 'manifest',
+        href: '/manifest.json',
+      },
+      {
+        rel: 'preconnect',
+        href: 'https://img.youtube.com',
       },
     ],
   }),

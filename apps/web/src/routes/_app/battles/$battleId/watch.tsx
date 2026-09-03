@@ -35,7 +35,7 @@ export const Route = createFileRoute('/_app/battles/$battleId/watch')({
       {
         title: `${loaderData.seo.name} — Watch with Transcript`,
         description: loaderData.seo.description,
-        canonicalPath: loaderData.seo.canonicalPath,
+        canonicalPath: `${loaderData.seo.canonicalPath}/watch`,
         imageUrl: loaderData.seo.imageUrl,
         type: 'video.other',
         noindex: true,

@@ -1,29 +1,19 @@
+import { currentMonthYear } from '#/services/graphql/home'
 import {
-  currentMonthYear,
-  fetchFeaturedBattleOfMonth,
-  fetchRecentBattlesWithVerses,
-} from '#/services/graphql/home'
+  HOME_RECENT_LIMIT,
+  featuredBattleQueryOptions,
+  recentBattlesQueryOptions,
+} from '#/services/query-options/home'
 import { useApiQuery } from '#/utils/query-helpers'
 
-const RECENT_LIMIT = 4
-
 export function useHomeBattles() {
-  const monthYear = currentMonthYear()
+  const featuredQuery = useApiQuery(
+    featuredBattleQueryOptions(currentMonthYear()),
+  )
 
-  const featuredQuery = useApiQuery({
-    queryKey: ['featuredBattleOfMonth', monthYear],
-    queryFn: () => fetchFeaturedBattleOfMonth(monthYear),
-    staleTime: 60_000,
-  })
-
-  const featuredBattleId = featuredQuery.data?.battle._id
-
-  const recentQuery = useApiQuery({
-    queryKey: ['recentBattlesWithVerses', RECENT_LIMIT, featuredBattleId ?? ''],
-    queryFn: () =>
-      fetchRecentBattlesWithVerses(RECENT_LIMIT, featuredBattleId),
-    staleTime: 60_000,
-  })
+  const recentQuery = useApiQuery(
+    recentBattlesQueryOptions(HOME_RECENT_LIMIT, featuredQuery.data?.battle._id),
+  )
 
   return {
     featured: featuredQuery.data,

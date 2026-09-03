@@ -1,3 +1,4 @@
+import { absoluteImageUrl, defaultOgImage } from '#/config/site'
 import { truncate } from '#/lib/seo/text'
 
 export const SITE_NAME = 'Battle Rap PH'
@@ -21,6 +22,8 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
   const url = `${baseUrl}${input.canonicalPath}`
   const description = truncate(input.description, 300)
 
+  const imageUrl = absoluteImageUrl(input.imageUrl) ?? defaultOgImage()
+
   const meta: Array<Record<string, string>> = [
     { title: input.title },
     { name: 'description', content: description },
@@ -29,18 +32,14 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
     { property: 'og:description', content: description },
     { property: 'og:url', content: url },
     { property: 'og:site_name', content: SITE_NAME },
-    {
-      name: 'twitter:card',
-      content: input.imageUrl ? 'summary_large_image' : 'summary',
-    },
+    { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: input.title },
     { name: 'twitter:description', content: description },
   ]
 
-  if (input.imageUrl) {
-    meta.push({ property: 'og:image', content: input.imageUrl })
-    meta.push({ name: 'twitter:image', content: input.imageUrl })
-  }
+  meta.push({ property: 'og:image', content: imageUrl })
+  meta.push({ property: 'og:image:alt', content: input.title })
+  meta.push({ name: 'twitter:image', content: imageUrl })
 
   if (input.publishedTime) {
     meta.push({ property: 'article:published_time', content: input.publishedTime })

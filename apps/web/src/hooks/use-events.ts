@@ -1,12 +1,11 @@
 import { getMeilisearchConfig } from '#/config/meilisearch'
-import { queryLeaguesForFilter } from '#/services/meilisearch/battle-filters'
+import type { EventsSortOption } from '#/services/meilisearch/events'
 import {
-  queryEvents,
-  type EventsSortOption,
-} from '#/services/meilisearch/events'
+  EVENTS_PAGE_SIZE,
+  eventFilterLeaguesQueryOptions,
+  eventsSearchQueryOptions,
+} from '#/services/query-options/search'
 import { useApiQuery } from '#/utils/query-helpers'
-
-const PAGE_SIZE = 24
 
 export function useEventsSearch(options: {
   query: string
@@ -15,24 +14,9 @@ export function useEventsSearch(options: {
   leagueId?: string
 }) {
   const { isConfigured } = getMeilisearchConfig()
-  const query = options.query.trim()
 
   return useApiQuery({
-    queryKey: [
-      'events',
-      query,
-      options.sortBy,
-      options.page,
-      options.leagueId ?? '',
-    ],
-    queryFn: () =>
-      queryEvents({
-        query,
-        sortBy: options.sortBy,
-        limit: PAGE_SIZE,
-        offset: (options.page - 1) * PAGE_SIZE,
-        leagueId: options.leagueId,
-      }),
+    ...eventsSearchQueryOptions(options),
     enabled: isConfigured,
     placeholderData: (prev) => prev,
   })
@@ -42,11 +26,9 @@ export function useEventLeagueFilterOptions() {
   const { isConfigured } = getMeilisearchConfig()
 
   return useApiQuery({
-    queryKey: ['event-filter-leagues'],
-    queryFn: () => queryLeaguesForFilter(),
+    ...eventFilterLeaguesQueryOptions(),
     enabled: isConfigured,
-    staleTime: 5 * 60 * 1000,
   })
 }
 
-export { PAGE_SIZE as EVENTS_PAGE_SIZE }
+export { EVENTS_PAGE_SIZE }

@@ -1,11 +1,10 @@
 import { getMeilisearchConfig } from '#/config/meilisearch'
+import type { EmceesSortOption } from '#/services/meilisearch/emcees'
 import {
-  queryEmcees,
-  type EmceesSortOption,
-} from '#/services/meilisearch/emcees'
+  EMCEES_PAGE_SIZE,
+  emceesSearchQueryOptions,
+} from '#/services/query-options/search'
 import { useApiQuery } from '#/utils/query-helpers'
-
-const PAGE_SIZE = 24
 
 export function useEmceesSearch(options: {
   query: string
@@ -15,21 +14,12 @@ export function useEmceesSearch(options: {
   limit?: number
 }) {
   const { isConfigured } = getMeilisearchConfig()
-  const query = options.query.trim()
-  const limit = options.limit ?? PAGE_SIZE
 
   return useApiQuery({
-    queryKey: ['emcees', query, options.sortBy, options.page, limit],
-    queryFn: () =>
-      queryEmcees({
-        query,
-        sortBy: options.sortBy,
-        limit,
-        offset: (options.page - 1) * limit,
-      }),
+    ...emceesSearchQueryOptions(options),
     enabled: isConfigured && options.enabled !== false,
     placeholderData: (prev) => prev,
   })
 }
 
-export { PAGE_SIZE as EMCEES_PAGE_SIZE }
+export { EMCEES_PAGE_SIZE }

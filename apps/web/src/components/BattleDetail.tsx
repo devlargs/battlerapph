@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
@@ -22,6 +22,8 @@ import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel'
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
+import { useHashAnchor } from '#/hooks/use-hash-anchor';
+import { findLineByAnchor } from '#/lib/battle-lyrics/line-anchor';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import type { BattleDetailViewModel } from '#/services/graphql/battles';
 import { GraphQLError } from '#/utils/fetchGraphQL';
@@ -164,9 +166,26 @@ function BattleDetailContent({
     viewModel;
 
   const youtubePlayer = useYoutubePlayer(battle.videoId, initialTimestamp);
+  const hashAnchor = useHashAnchor();
+  const anchoredLine = lyricsData
+    ? findLineByAnchor(lyricsData.video.lines, hashAnchor)
+    : null;
+  const seekedToAnchorRef = useRef(false);
+
+  useEffect(() => {
+    if (seekedToAnchorRef.current) return;
+    if (!anchoredLine || !youtubePlayer.isReady) return;
+    seekedToAnchorRef.current = true;
+    youtubePlayer.seekTo(anchoredLine.timestamp);
+  }, [anchoredLine, youtubePlayer.isReady, youtubePlayer.seekTo]);
 
   const emcee1 = emcees[0];
   const emcee2 = emcees[1];
+
+  const transcriptTitle =
+    emcee1 && emcee2
+      ? `${emcee1.name} vs ${emcee2.name} lyrics`
+      : `${battle.title} lyrics`;
 
   const emceeLookup = useMemo(() => {
     const map = new Map<string, Emcee>();
@@ -184,7 +203,7 @@ function BattleDetailContent({
 
   const [activeVerdictTab, setActiveVerdictTab] = useState<'community' | 'official'>('community');
   const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
-  const [communityVotes, setCommunityVotes] = useState({ emcee1: 981, emcee2: 440 });
+  const [communityVotes, setCommunityVotes] = useState({ emcee1: 0, emcee2: 0 });
 
   const [roundWinners, setRoundWinners] = useState<{ [roundNum: number]: string }>({
     1: '',
@@ -203,45 +222,17 @@ function BattleDetailContent({
     rating: number;
     text: string;
     createdAt: string;
-  }>>([
-    {
-      id: 'r_1',
-      author: 'HiphopHead_PH',
-      rating: 5,
-      text: 'Napakalupit na bakbakan! Ang bawat linya rito ay may bigat at saysay. Best battle sa kasaysayan ng rap battle sa Pinas!',
-      createdAt: '6/2/2026, 6:41:18 AM'
-    },
-    {
-      id: 'r_2',
-      author: 'Lirikal_Juan',
-      rating: 4,
-      text: 'Grabe ang rebuttals! Kitang kita ang sining sa pagsusulat. Sobrang solid ng performance ng magkabilang panig dito. Highly recommended panoorin!',
-      createdAt: '6/2/2026, 1:21:18 PM'
-    }
-  ]);
+  }>>([]);
 
   const [reviewAuthor, setReviewAuthor] = useState('');
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewText, setReviewText] = useState('');
 
   useEffect(() => {
-    if (emcee1 && emcee2) {
-      setUserVotedFor(emcee1.id);
-      setRoundWinners({
-        1: emcee1.id,
-        2: emcee1.id,
-        3: emcee1.id
-      });
-      setRoundNotes({
-        1: '',
-        2: '',
-        3: ''
-      });
-      setCommunityVotes({
-        emcee1: 981,
-        emcee2: 440
-      });
-    }
+    setUserVotedFor(null);
+    setRoundWinners({ 1: '', 2: '', 3: '' });
+    setRoundNotes({ 1: '', 2: '', 3: '' });
+    setCommunityVotes({ emcee1: 0, emcee2: 0 });
   }, [battleId, emcee1?.id, emcee2?.id]);
 
   const scorecardRounds =
@@ -631,7 +622,13 @@ function BattleDetailContent({
                 </div>
               </form>
 
-              <ul className="rows mt-5 border-y border-line">
+              {reviews.length === 0 ? (
+                <p className="mt-5 border-y border-line py-4 text-sm text-fg-subtle">
+                  No reviews yet. Be the first to break this one down.
+                </p>
+              ) : null}
+
+              <ul className={`rows mt-5 border-y border-line ${reviews.length === 0 ? 'hidden' : ''}`}>
                 {reviews.map((r) => (
                   <li key={r.id} className="py-3">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -700,6 +697,8 @@ function BattleDetailContent({
               <BattleLyricsPanel
                 lyricsData={lyricsData}
                 plainVerseHtml={plainVerseHtml}
+                title={transcriptTitle}
+                activeAnchor={hashAnchor}
                 onSeek={youtubePlayer.seekTo}
               />
             ) : plainVerseHtml ? (
@@ -709,6 +708,7 @@ function BattleDetailContent({
                   video: { title: battle.title, artists: [], lines: [], verseGroups: [] },
                 }}
                 plainVerseHtml={plainVerseHtml}
+                title={transcriptTitle}
               />
             ) : (
               <EmptyState

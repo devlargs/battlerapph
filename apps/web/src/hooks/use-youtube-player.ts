@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 declare global {
   interface Window {
@@ -69,7 +69,8 @@ function loadYoutubeIframeApi(): Promise<void> {
 }
 
 export function useYoutubePlayer(videoId: string, initialTime?: number) {
-  const containerIdRef = useRef(`yt-player-${Math.random().toString(36).slice(2)}`)
+  const reactId = useId()
+  const containerIdRef = useRef(`yt-player-${reactId.replace(/:/g, '')}`)
   const playerRef = useRef<YtPlayer | null>(null)
   const subscribersRef = useRef(new Set<(time: number) => void>())
   const [currentTime, setCurrentTime] = useState(initialTime ?? 0)
