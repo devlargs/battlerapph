@@ -14,6 +14,7 @@ import {
   emceesSearchQueryOptions,
 } from '#/services/query-options/search'
 import { prefetchForSsr } from '#/services/query-options/ssr'
+import { emceeImageMapQueryOptions } from '#/services/query-options/site'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { ldScript } from '#/lib/seo/json-ld'
 
@@ -50,6 +51,8 @@ export const Route = createFileRoute('/_app/emcees/')({
     sort: search.sort,
   }),
   loader: async ({ context, deps }) => {
+    await prefetchForSsr(context.queryClient, emceeImageMapQueryOptions())
+
     if (!getMeilisearchConfig().isConfigured) return
     if (!shouldSsrList(deps)) return
 

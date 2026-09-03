@@ -29,6 +29,7 @@ import { useLocations } from '#/hooks/use-locations';
 // section 7 (commented out below)
 // import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
+import { useEmceeImages } from '#/hooks/use-emcee-images';
 import { HOME_ROSTER_POOL as ROSTER_POOL } from '#/services/query-options/home';
 import CountUp from '#/components/ui/CountUp';
 import Waveform from '#/components/ui/Waveform';
@@ -169,12 +170,15 @@ export default function Home() {
         ? homeBattlesError.message
         : 'Unable to load battles';
 
+  const emceeImage = useEmceeImages();
+
   const rosterHits = useMemo(
     () =>
       (roster?.hits ?? [])
+        .map((emcee) => ({ ...emcee, imageSource: emceeImage(emcee) }))
         .filter((emcee) => emcee.imageSource?.trim())
         .slice(0, ROSTER_SHOWN),
-    [roster],
+    [roster, emceeImage],
   );
 
   const tickerNames = useMemo(() => {

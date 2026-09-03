@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 
+import { fetchEmceeImageMap } from '#/services/graphql/emcee-images'
 import { fetchLocations } from '#/services/graphql/locations'
 import { fetchReferenceLeaderboards } from '#/services/graphql/reference-leaderboards'
 import { fetchSiteStats } from '#/services/graphql/site-stats'
@@ -33,5 +34,14 @@ export function locationsQueryOptions(limit = LOCATIONS_DEFAULT_LIMIT) {
     ...apiQueryDefaults,
     queryKey: ['locations', limit],
     queryFn: () => fetchLocations(limit),
+  })
+}
+
+export function emceeImageMapQueryOptions() {
+  return queryOptions({
+    ...apiQueryDefaults,
+    queryKey: ['emceeImageMap'],
+    queryFn: fetchEmceeImageMap,
+    staleTime: 30 * 60 * 1000,
   })
 }

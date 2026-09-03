@@ -44,3 +44,19 @@ query getEmcee($id: String!) {
   }
 }
 `
+
+export const GET_EMCEE_IMAGES = `
+query emceeImages($filters: EmceeFilterInput) {
+  emcees(filters: $filters) {
+    pageInfo {
+      totalPages
+    }
+    edges {
+      node {
+        _id
+        imageSource
+      }
+    }
+  }
+}
+`

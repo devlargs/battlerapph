@@ -16,7 +16,11 @@ import {
   emceesSearchQueryOptions,
   eventsSearchQueryOptions,
 } from '#/services/query-options/search'
-import { locationsQueryOptions, siteStatsQueryOptions } from '#/services/query-options/site'
+import {
+  emceeImageMapQueryOptions,
+  locationsQueryOptions,
+  siteStatsQueryOptions,
+} from '#/services/query-options/site'
 import { prefetchForSsr } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/')({
@@ -64,6 +68,7 @@ export const Route = createFileRoute('/_app/')({
       ),
       prefetchForSsr(queryClient, siteStatsQueryOptions()),
       prefetchForSsr(queryClient, locationsQueryOptions()),
+      prefetchForSsr(queryClient, emceeImageMapQueryOptions()),
       ...searchPrefetches,
     ])
   },

@@ -8,6 +8,7 @@
 - feat: lyrics are laid out by round, with the emcee's name above their verse and the timestamp beside every bar
 - feat: bar text can now be selected and copied straight from the page
 - feat: browse pages open with the battles, emcees, events and venues already on screen instead of a loading placeholder
+- fix: an emcee's photo on the directory and home page now matches the one on their profile, instead of showing an older picture
 - fix: removed the sample reviews and vote counts that appeared on every battle page
 - misc: shared links now show a proper Battle Rap PH preview image
 - misc: removed the blog section, which had been showing errors since the service behind it was shut down
