@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v0.4.0 (09-04-2026 04:43)
+
 - feat: every bar now has its own link, so you can share a battle at the exact line you mean
 - feat: lyrics are laid out by round, with the emcee's name above their verse and the timestamp beside every bar
 - feat: bar text can now be selected and copied straight from the page
