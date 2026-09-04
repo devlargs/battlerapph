@@ -12,8 +12,31 @@ type ImageConnection = {
 
 const PAGE_SIZE = 500
 const MAX_PAGES = 10
+const CACHE_TTL_MS = 10 * 60 * 1000
+
+let cache: { value: EmceeImageMap; fetchedAt: number } | null = null
+let inFlight: Promise<EmceeImageMap> | null = null
 
 export async function fetchEmceeImageMap(): Promise<EmceeImageMap> {
+  if (cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS) {
+    return cache.value
+  }
+
+  if (inFlight) return inFlight
+
+  inFlight = loadEmceeImageMap()
+    .then((value) => {
+      cache = { value, fetchedAt: Date.now() }
+      return value
+    })
+    .finally(() => {
+      inFlight = null
+    })
+
+  return inFlight
+}
+
+async function loadEmceeImageMap(): Promise<EmceeImageMap> {
   const map: EmceeImageMap = {}
   let page = 1
   let totalPages = 1
