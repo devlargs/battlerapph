@@ -51,10 +51,15 @@ export const Route = createFileRoute('/_app/emcees/')({
     sort: search.sort,
   }),
   loader: async ({ context, deps }) => {
-    await prefetchForSsr(context.queryClient, emceeImageMapQueryOptions())
+    const images = prefetchForSsr(
+      context.queryClient,
+      emceeImageMapQueryOptions(),
+    )
 
-    if (!getMeilisearchConfig().isConfigured) return
-    if (!shouldSsrList(deps)) return
+    if (!getMeilisearchConfig().isConfigured || !shouldSsrList(deps)) {
+      await images
+      return
+    }
 
     const options = emceesSearchQueryOptions({
       query: deps.q,
@@ -62,7 +67,7 @@ export const Route = createFileRoute('/_app/emcees/')({
       page: deps.page,
     })
 
-    await prefetchForSsr(context.queryClient, options)
+    await Promise.all([images, prefetchForSsr(context.queryClient, options)])
 
     const result = context.queryClient.getQueryData(options.queryKey)
 
