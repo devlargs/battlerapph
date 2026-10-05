@@ -73,7 +73,7 @@ describe('CustomThrottlerGuard', () => {
   });
 
   describe('getTracker', () => {
-    it('should extract IP from request.ip', async () => {
+    it('should track by request.ip', async () => {
       const request = {
         ip: '192.168.1.1',
         headers: {},
@@ -84,74 +84,25 @@ describe('CustomThrottlerGuard', () => {
       expect(result).toBe('192.168.1.1');
     });
 
-    it('should extract IP from x-forwarded-for header', async () => {
+    it('should ignore client-supplied forwarding headers', async () => {
       const request = {
-        ip: undefined,
+        ip: '192.168.1.1',
         headers: {
-          'x-forwarded-for': '203.0.113.1, 198.51.100.1',
-        },
-      };
-
-      const result = await guard['getTracker'](request);
-
-      expect(result).toBe('203.0.113.1');
-    });
-
-    it('should extract IP from x-real-ip header', async () => {
-      const request = {
-        ip: undefined,
-        headers: {
+          'x-forwarded-for': '203.0.113.1',
           'x-real-ip': '203.0.113.5',
-        },
-      };
-
-      const result = await guard['getTracker'](request);
-
-      expect(result).toBe('203.0.113.5');
-    });
-
-    it('should extract IP from cf-connecting-ip header', async () => {
-      const request = {
-        ip: undefined,
-        headers: {
+          'x-client-ip': '203.0.113.6',
           'cf-connecting-ip': '203.0.113.10',
         },
       };
 
       const result = await guard['getTracker'](request);
 
-      expect(result).toBe('203.0.113.10');
+      expect(result).toBe('192.168.1.1');
     });
 
-    it('should return "unknown" when no valid IP is found', async () => {
+    it('should not fall back to headers when request.ip is missing', async () => {
       const request = {
         ip: undefined,
-        headers: {},
-      };
-
-      const result = await guard['getTracker'](request);
-
-      expect(result).toBe('unknown');
-    });
-
-    it('should handle array headers', async () => {
-      const request = {
-        ip: undefined,
-        headers: {
-          'x-forwarded-for': ['203.0.113.1', '198.51.100.1'],
-        },
-      };
-
-      const result = await guard['getTracker'](request);
-
-      expect(result).toBe('203.0.113.1');
-    });
-  });
-
-  describe('extractClientIp', () => {
-    it('should prioritize direct IP over headers', async () => {
-      const request = {
-        ip: '192.168.1.1',
         headers: {
           'x-forwarded-for': '203.0.113.1',
         },
@@ -159,21 +110,7 @@ describe('CustomThrottlerGuard', () => {
 
       const result = await guard['getTracker'](request);
 
-      expect(result).toBe('192.168.1.1');
-    });
-
-    it('should handle connection.remoteAddress', async () => {
-      const request = {
-        ip: undefined,
-        connection: {
-          remoteAddress: '192.168.1.5',
-        },
-        headers: {},
-      };
-
-      const result = await guard['getTracker'](request);
-
-      expect(result).toBe('192.168.1.5');
+      expect(result).toBe('unknown');
     });
   });
 });

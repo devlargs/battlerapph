@@ -52,8 +52,9 @@ import { VerseReferenceModule } from './modules/verse-reference/verse-reference.
     }),
     ThrottlerModule.forRoot([
       {
+        // Default for public reads; sensitive routes override via @Throttle
         ttl: 60000, // Time to live: 60 seconds
-        limit: 10, // Max 10 requests per ttl window
+        limit: 100, // Max 100 requests per ttl window
       },
     ]),
     GraphQLModule.forRoot<ApolloDriverConfig>({

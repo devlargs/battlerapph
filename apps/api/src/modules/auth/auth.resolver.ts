@@ -1,9 +1,11 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
+import { Throttle } from '@nestjs/throttler';
 import { ValidationError } from 'src/types/errors';
 import { AuthResponse } from './auth.dto';
 import { LoginUserInput } from './auth.input';
 import { AuthService } from './auth.service';
 
+@Throttle({ default: { ttl: 60000, limit: 10 } })
 @Resolver()
 export class AuthResolver {
   constructor(private readonly authService: AuthService) {}

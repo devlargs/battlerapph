@@ -5,6 +5,7 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { AuthResponse } from '../../modules/auth/auth.dto';
 import {
   LoginUserHttpInput,
@@ -14,6 +15,7 @@ import {
 import { AuthService } from '../../modules/auth/auth.service';
 import { ClientIp } from '../../modules/common/ip';
 
+@Throttle({ default: { ttl: 60000, limit: 10 } })
 @Controller('api/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
