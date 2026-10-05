@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v0.4.1 (10-06-2026 01:15)
+
 - misc: the site is temporarily showing a maintenance notice while we fix some issues behind the scenes
 
 ## v0.4.0 (09-04-2026 04:43)
