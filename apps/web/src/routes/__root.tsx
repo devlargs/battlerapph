@@ -2,6 +2,7 @@ import {
   HeadContent,
   Scripts,
   createRootRouteWithContext,
+  redirect,
 } from '@tanstack/react-router'
 import { Toaster } from 'react-hot-toast'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
@@ -11,7 +12,7 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 import { STORAGE } from '#/constants/storage'
-import { DEFAULT_DESCRIPTION } from '#/config/site'
+import { DEFAULT_DESCRIPTION, MAINTENANCE_MODE } from '#/config/site'
 import {
   GoogleAnalyticsPageViews,
   GoogleAnalyticsScripts,
@@ -28,6 +29,11 @@ const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.strin
 )});var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
+  beforeLoad: ({ location }) => {
+    if (MAINTENANCE_MODE && location.pathname !== '/maintenance') {
+      throw redirect({ to: '/maintenance' })
+    }
+  },
   head: () => ({
     meta: [
       {

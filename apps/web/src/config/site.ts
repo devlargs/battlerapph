@@ -18,3 +18,5 @@ export function absoluteImageUrl(value?: string | null): string | undefined {
 
 export const DEFAULT_DESCRIPTION =
   'The Philippine battle rap archive: searchable transcripts, verse-by-verse lyrics, emcee profiles, events and venues.'
+
+export const MAINTENANCE_MODE = true

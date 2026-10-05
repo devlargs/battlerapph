@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- misc: the site is temporarily showing a maintenance notice while we fix some issues behind the scenes
+
 ## v0.4.0 (09-04-2026 04:43)
 
 - feat: every bar now has its own link, so you can share a battle at the exact line you mean
