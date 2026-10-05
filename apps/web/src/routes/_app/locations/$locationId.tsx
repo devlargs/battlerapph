@@ -41,7 +41,7 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
         ],
       },
       seo: {
-        title: truncate(`${location.name} — Battle Rap Events`, 70),
+        title: truncate(`${location.name} | Battle Rap Events`, 70),
         description: truncate(
           `Battle rap events held at ${location.name}${place ? `, ${place}` : ''}. Browse the line-ups and full battle transcripts on Battle Rap PH.`,
           170,

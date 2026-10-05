@@ -393,7 +393,7 @@ function BattleDetailContent({
                               Yours
                             </span>
                           ) : null}
-                          <p className="label truncate text-fg-muted">{emcee?.name ?? '—'}</p>
+                          <p className="label truncate text-fg-muted">{emcee?.name ?? '-'}</p>
                           <p className="tnum mt-2 text-3xl font-bold text-fg">{share}%</p>
                           <p className="tnum mt-1 text-2xs text-fg-subtle">
                             {votes.toLocaleString()} votes
@@ -415,7 +415,7 @@ function BattleDetailContent({
                   </div>
 
                   <p className="text-xs leading-normal text-fg-subtle">
-                    Voting is not yet connected to an account — your pick is kept on
+                    Voting is not yet connected to an account, so your pick is kept on
                     this device only and resets when you reload.
                   </p>
                 </div>
@@ -503,7 +503,7 @@ function BattleDetailContent({
                           setRoundNotes((prev) => ({ ...prev, [roundNum]: e.target.value }))
                         }
                         aria-label={`Notes for round ${roundNum}`}
-                        placeholder="Notes — rebuttals, flow, punches…"
+                        placeholder="Notes: rebuttals, flow, punches…"
                         className="w-full border border-line bg-surface px-2.5 py-2 text-sm text-fg outline-none transition-colors focus:border-line-strong"
                       />
                     </div>
@@ -610,7 +610,7 @@ function BattleDetailContent({
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-2xs text-fg-subtle">
-                    Not submitted to the archive yet — kept on this device.
+                    Not submitted to the archive yet. Kept on this device.
                   </p>
                   <button
                     type="submit"
@@ -713,7 +713,7 @@ function BattleDetailContent({
             ) : (
               <EmptyState
                 title="No transcript yet"
-                hint="This battle has not been transcribed. Contributions are welcome — open a battle with a transcript to see how corrections work."
+                hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how corrections work."
               />
             )}
           </div>

@@ -221,7 +221,7 @@ export function mapBattleDetailToView(
 
   const verseGroups: VerseGroup[] = (api.verseGroups ?? []).map((group) => ({
     id: group.id,
-    name: group.label?.trim() || `Round ${group.roundNumber} — ${group.speaker}`,
+    name: group.label?.trim() || `Round ${group.roundNumber}: ${group.speaker}`,
     description: group.explanation?.trim() ?? '',
     schemesUsed: group.techniques ?? [],
     startSegmentId: String(group.startLineId),

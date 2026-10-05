@@ -74,7 +74,7 @@ export function homeEmceeAvatar(emcee: HomeBattle['emcees'][number]): string | u
 }
 
 export function homeEmceeMatchup(emcees: HomeBattle['emcees']): string {
-  if (emcees.length === 0) return '—'
+  if (emcees.length === 0) return '-'
   if (emcees.length === 1) return emcees[0].alias
   return `${emcees[0].alias} vs ${emcees[1].alias}`
 }

@@ -38,7 +38,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Battle Rap PH — Battle Archive & Lyric Database',
+        title: 'Battle Rap PH | Battle Archive & Lyric Database',
       },
       {
         name: 'description',

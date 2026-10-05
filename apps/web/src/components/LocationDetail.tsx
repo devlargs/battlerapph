@@ -98,7 +98,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
             <div className="section-head">
               <h2>Events held here</h2>
               <span className="tnum text-2xs uppercase tracking-label text-fg-subtle">
-                {isEventsLoading ? '—' : `${events.length} total`}
+                {isEventsLoading ? '-' : `${events.length} total`}
               </span>
             </div>
 

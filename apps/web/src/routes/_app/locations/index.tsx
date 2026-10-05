@@ -12,7 +12,7 @@ export const Route = createFileRoute('/_app/locations/')({
   head: () =>
     seoHead(
       {
-        title: 'Venues — Where Philippine Battle Rap Happens',
+        title: 'Venues | Where Philippine Battle Rap Happens',
         description:
           'The venues that hosted Philippine battle rap events, with every card held at each one.',
         canonicalPath: '/locations',

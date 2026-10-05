@@ -7,14 +7,14 @@ import { Link } from '@tanstack/react-router';
 import {
   ArrowRight,
   Calendar,
-  // Coffee,        — section 10 (commented out below)
+  // Coffee,        - section 10 (commented out below)
   Eye,
   ImageIcon,
   MapPin,
   Play,
-  // Quote,         — section 7 (commented out below)
+  // Quote,         - section 7 (commented out below)
   Search,
-  // ShieldCheck,   — section 10 (commented out below)
+  // ShieldCheck,   - section 10 (commented out below)
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -536,7 +536,7 @@ export default function Home() {
             Hidden for now. Unlike section 10 this one runs on REAL data
             (referenceLeaderboards). To restore: un-comment this block, the
             `Quote` import, the useReferenceLeaderboards import, and the two
-            `leaderboards` / `referencedEmcees` lines — all marked "section 7".
+            `leaderboards` / `referencedEmcees` lines, all marked "section 7".
 
         {referencedEmcees.length > 0 ? (
           <Band

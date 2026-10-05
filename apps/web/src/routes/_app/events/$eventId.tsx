@@ -56,7 +56,7 @@ export const Route = createFileRoute('/_app/events/$eventId')({
       },
       seo: {
         title: truncate(
-          `${event.name}${year ? ` (${year})` : ''} — Battles & Lyrics`,
+          `${event.name}${year ? ` (${year})` : ''} | Battles & Lyrics`,
           70,
         ),
         description: truncate(

@@ -23,14 +23,14 @@ const MODAL_COPY: Record<
   about: {
     title: 'About the archive',
     body: [
-      'Battle Rap PH is an independent, community-maintained archive of Philippine battle rap — transcripts, multi-syllabic rhyme scheme breakdowns, annotations, and career records.',
+      'Battle Rap PH is an independent, community-maintained archive of Philippine battle rap: transcripts, multi-syllabic rhyme scheme breakdowns, annotations, and career records.',
       'Transcriptions and corrections are contributed by listeners. Nothing here is official, and every entry can be corrected by anyone with an account.',
     ],
   },
   contact: {
     title: 'Submissions & contact',
     body: [
-      'Corrections are submitted directly on any battle transcript — open a battle, click a line, and send a correction. Approved fixes are credited on the contributor board.',
+      'Corrections are submitted directly on any battle transcript. Open a battle, click a line, and send a correction. Approved fixes are credited on the contributor board.',
       'For anything else, email us.',
     ],
     callout: 'submissions@battlerapph.com',
@@ -128,7 +128,7 @@ export default function AppShell() {
                 Battle Rap PH
               </p>
               <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
-                An independent archive of Philippine battle rap — transcripts,
+                An independent archive of Philippine battle rap: transcripts,
                 rhyme scheme breakdowns, and career records, contributed and
                 corrected by listeners.
               </p>

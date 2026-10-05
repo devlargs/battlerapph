@@ -171,7 +171,7 @@ export const TOP_LINES: EmceeTopLine[] = [
     emceeId: "viixen",
     battleId: "viixen_vs_casey",
     battleTitle: "Viixen vs. Casey Jay",
-    line: "They said Casey is the pen, she got the script designed? / Well, I brought the shredder to the stage—watch me rip apart her lines!",
+    line: "They said Casey is the pen, she got the script designed? / Well, I brought the shredder to the stage, watch me rip apart her lines!",
     context:
       "Viixen opens her first round by physically addressing Casey's nickname (The Pen).",
     likes: 215,
@@ -454,7 +454,7 @@ export const BATTLES: Battle[] = [
             id: "viixen_r1_s1",
             timestamp: 8,
             speakerId: "viixen",
-            text: "They said Casey is the pen, she got the script designed? Well, I brought the shredder to the stage—watch me rip apart her lines!",
+            text: "They said Casey is the pen, she got the script designed? Well, I brought the shredder to the stage, watch me rip apart her lines!",
             syllables: [
               { text: "script ", colorId: 1 },
               { text: "de-signed? ", colorId: 2 },
@@ -577,7 +577,7 @@ export const KOFI_DONORS: KofiDonor[] = [
     id: "3",
     name: "sana_potter",
     amount: 50.0,
-    message: "No Sana, no life — but yes annotations, yes life.",
+    message: "No Sana, no life, but yes annotations, yes life.",
     date: "2026-05-29",
   },
   {

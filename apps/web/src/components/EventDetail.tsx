@@ -36,7 +36,7 @@ function battleThumbnail(battle: EventBattleSummary): string | undefined {
 }
 
 function formatEmceeMatchup(emcees: EventBattleSummary['emcees']): string {
-  if (emcees.length === 0) return '—'
+  if (emcees.length === 0) return '-'
   if (emcees.length === 1) return emcees[0].alias
   return `${emcees[0].alias} vs ${emcees[1].alias}`
 }
@@ -158,7 +158,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                 <div className="min-w-0">
                   <dt className="label text-fg-subtle">Battles</dt>
                   <dd className="tnum mt-1.5 text-sm text-fg">
-                    {isBattlesLoading ? '—' : battles.length}
+                    {isBattlesLoading ? '-' : battles.length}
                   </dd>
                 </div>
               </dl>

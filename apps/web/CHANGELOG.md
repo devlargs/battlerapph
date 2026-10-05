@@ -26,7 +26,7 @@
 ## v0.2.0 (08-15-2026 07:56)
 
 - feat: browse the venues where battles were held, and see every event held at each one
-- feat: a fuller home page — featured battle, archive totals, newest transcripts, most watched, the roster, latest events and venues
+- feat: a fuller home page: featured battle, archive totals, newest transcripts, most watched, the roster, latest events and venues
 - feat: the emcee strip on the home page now shows a different set of names each visit
 - feat: emcees, battles and events are now browsable as picture cards instead of plain lists
 - fix: the lyrics page no longer crashes when opening a battle from a timestamped link

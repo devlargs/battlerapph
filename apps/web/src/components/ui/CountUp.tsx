@@ -45,7 +45,7 @@ export default function CountUp({
   if (value === undefined) {
     return (
       <p ref={ref} className={className}>
-        —
+        -
       </p>
     )
   }

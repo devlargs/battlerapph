@@ -44,7 +44,7 @@ export default function Locations() {
         <p className="label text-accent">Directory</p>
         <h1 className="mt-3 font-display text-display-s text-fg">Venues</h1>
         <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
-          Every room the archive has a card from — gyms, bars, convention halls
+          Every room the archive has a card from: gyms, bars, convention halls
           and open grounds. Open one for the events held there.
         </p>
       </header>

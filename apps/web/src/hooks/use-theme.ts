@@ -70,7 +70,7 @@ export function useTheme() {
         window.localStorage.setItem(STORAGE.theme, next)
       }
     } catch {
-      /* private mode — the attribute below still applies for this session */
+      /* private mode: the attribute below still applies for this session */
     }
     applyTheme(next)
     window.dispatchEvent(new Event(EVENT))

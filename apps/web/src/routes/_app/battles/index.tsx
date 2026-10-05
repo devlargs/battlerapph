@@ -80,7 +80,7 @@ export const Route = createFileRoute('/_app/battles/')({
     const head = seoHead(
       {
         title: listPageTitle(
-          'Battles — Every Philippine Battle Rap Transcript',
+          'Battles | Every Philippine Battle Rap Transcript',
           page,
         ),
         description:

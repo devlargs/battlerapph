@@ -68,7 +68,7 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
       : ''
 
   const title = truncate(
-    `${battle.name}${leagueName ? ` — ${leagueName}` : ''} Lyrics & Transcript`,
+    `${battle.name}${leagueName ? ` | ${leagueName}` : ''} Lyrics & Transcript`,
     70,
   )
 

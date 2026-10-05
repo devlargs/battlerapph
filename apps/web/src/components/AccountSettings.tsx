@@ -126,7 +126,7 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
 
           {hideResults ? (
             <p className="mt-3 border-l-2 border-accent bg-accent-soft px-4 py-3 text-sm text-fg">
-              Spoiler mode is on — results are masked on battle pages.
+              Spoiler mode is on. Results are masked on battle pages.
             </p>
           ) : null}
         </section>

@@ -37,7 +37,7 @@ export function resolveEventImage(
 
 export function formatEventDetailDate(date: string): string {
   const parsed = new Date(date)
-  if (Number.isNaN(parsed.getTime())) return '—'
+  if (Number.isNaN(parsed.getTime())) return '-'
   return parsed.toLocaleDateString('en-US', {
     month: 'short',
     day: '2-digit',

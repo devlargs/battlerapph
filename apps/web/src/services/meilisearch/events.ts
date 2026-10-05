@@ -78,8 +78,8 @@ export async function queryEvents(
 }
 
 export function formatEventDate(date?: string | null): string {
-  if (!date) return '—'
+  if (!date) return '-'
   const parsed = new Date(date)
-  if (Number.isNaN(parsed.getTime())) return '—'
+  if (Number.isNaN(parsed.getTime())) return '-'
   return parsed.toISOString().slice(0, 10)
 }

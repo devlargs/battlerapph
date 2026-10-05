@@ -78,7 +78,7 @@ export const Route = createFileRoute('/_app/')({
     return {
       ...seoHead(
         {
-          title: 'Battle Rap PH — Battle Archive & Lyric Database',
+          title: 'Battle Rap PH | Battle Archive & Lyric Database',
           description: DEFAULT_DESCRIPTION,
           canonicalPath: '/',
         },

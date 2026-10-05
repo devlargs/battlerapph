@@ -33,7 +33,7 @@ export const Route = createFileRoute('/_app/battles/$battleId/watch')({
 
     return seoHead(
       {
-        title: `${loaderData.seo.name} — Watch with Transcript`,
+        title: `${loaderData.seo.name} | Watch with Transcript`,
         description: loaderData.seo.description,
         canonicalPath: `${loaderData.seo.canonicalPath}/watch`,
         imageUrl: loaderData.seo.imageUrl,

@@ -87,7 +87,7 @@ export const Route = createFileRoute('/_app/events/')({
 
     const head = seoHead(
       {
-        title: listPageTitle('Events — Philippine Battle Rap Cards', page),
+        title: listPageTitle('Events | Philippine Battle Rap Cards', page),
         description:
           'Every event in the Battle Rap PH archive, from Ahon to Isabuhay, with full line-ups and battle transcripts.',
         canonicalPath: listCanonicalPath('/events', page),

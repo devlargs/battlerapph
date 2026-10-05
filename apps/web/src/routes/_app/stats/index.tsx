@@ -15,7 +15,7 @@ export const Route = createFileRoute('/_app/stats/')({
   head: () =>
     seoHead(
       {
-        title: 'Stats — Most Referenced Emcees & Battles',
+        title: 'Stats | Most Referenced Emcees & Battles',
         description:
           'Leaderboards from the Battle Rap PH archive: who gets name-dropped most, and which battles get referenced again and again.',
         canonicalPath: '/stats',

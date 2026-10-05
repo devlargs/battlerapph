@@ -9,5 +9,5 @@ export function listCanonicalPath(basePath: string, page: number): string {
 }
 
 export function listPageTitle(title: string, page: number): string {
-  return page > 1 ? `${title} — Page ${page}` : title
+  return page > 1 ? `${title} | Page ${page}` : title
 }

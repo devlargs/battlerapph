@@ -83,7 +83,7 @@ export const Route = createFileRoute('/_app/emcees/')({
 
     const head = seoHead(
       {
-        title: listPageTitle('Emcees — Philippine Battle Rap Roster', page),
+        title: listPageTitle('Emcees | Philippine Battle Rap Roster', page),
         description:
           'Every emcee in the Battle Rap PH archive, with records, accolades and links to their full battle transcripts.',
         canonicalPath: listCanonicalPath('/emcees', page),

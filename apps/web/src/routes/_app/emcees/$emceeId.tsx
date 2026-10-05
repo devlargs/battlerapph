@@ -39,11 +39,11 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
         ],
       },
       seo: {
-        title: truncate(`${emcee.alias} — Battle Rap Profile & Lyrics`, 70),
+        title: truncate(`${emcee.alias} | Battle Rap Profile & Lyrics`, 70),
         description: truncate(
           summary
             ? stripHtml(summary)
-            : `${emcee.alias} battle rap profile on Battle Rap PH — ${emcee.wins} wins, ${emcee.losses} losses, with full battle transcripts and lyrics.`,
+            : `${emcee.alias} battle rap profile on Battle Rap PH: ${emcee.wins} wins, ${emcee.losses} losses, with full battle transcripts and lyrics.`,
           170,
         ),
         canonicalPath: `/emcees/${slug}`,

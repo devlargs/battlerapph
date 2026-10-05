@@ -36,7 +36,7 @@ function DebugPage() {
           Railway variables without those prefixes never appear here.
         </p>
         <p className="mt-3 border-l-2 border-warn bg-warn-soft px-3 py-2 text-2xs uppercase tracking-label text-warn">
-          Do not share screenshots of this page — API keys are visible.
+          Do not share screenshots of this page. API keys are visible.
         </p>
       </div>
 

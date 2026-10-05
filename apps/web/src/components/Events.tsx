@@ -155,7 +155,7 @@ function EventsList() {
 
           <span className="tnum shrink-0 text-2xs uppercase tracking-label text-fg-subtle">
             {isLoading && !data
-              ? '—'
+              ? '-'
               : `${totalHits.toLocaleString()} result${totalHits === 1 ? '' : 's'}`}
           </span>
         </div>

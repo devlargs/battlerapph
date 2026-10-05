@@ -147,7 +147,7 @@ export default function ReferenceStats() {
           Reference leaderboards
         </h1>
         <p className="mt-3 max-w-measure text-sm leading-normal text-fg-muted">
-          Who gets cited most across the archive — emcees, events, leagues, lines
+          Who gets cited most across the archive: emcees, events, leagues, lines
           and verse groups, including parody callouts. Counts come from annotated
           references in battle transcripts.
         </p>

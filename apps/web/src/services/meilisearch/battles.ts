@@ -78,9 +78,9 @@ export function battleYoutubeThumbnail(youtubeId?: string | null): string | unde
 }
 
 export function formatBattleDate(updatedAt?: string | null): string {
-  if (!updatedAt) return '—'
+  if (!updatedAt) return '-'
   const date = new Date(updatedAt)
-  if (Number.isNaN(date.getTime())) return '—'
+  if (Number.isNaN(date.getTime())) return '-'
   return date.toISOString().slice(0, 10)
 }
 

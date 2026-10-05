@@ -60,7 +60,7 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
 
   const clips = seo.rounds.map((round) => ({
     '@type': 'Clip',
-    name: `Round ${round.roundNumber}${round.speaker ? ` — ${round.speaker}` : ''}`,
+    name: `Round ${round.roundNumber}${round.speaker ? `: ${round.speaker}` : ''}`,
     startOffset: Math.max(0, Math.floor(round.timestamp)),
     url: `${url}?t=${Math.max(0, Math.floor(round.timestamp))}`,
   }))
