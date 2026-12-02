@@ -2,33 +2,22 @@ import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, TextInput } from '@mantine/core';
+import { useSaveLocation } from '@/api/locations';
 import { ProvinceSelect } from '@/components/@lib/select/ProvinceSelect/ProvinceSelect';
 import ImageSource from '@/components/ImageSource';
-import {
-  CreateLocationInput,
-  UpdateLocationInput,
-  useCreateLocationMutation,
-  useGetLocationsQuery,
-  useUpdateLocationMutation,
-} from '@/graphql/generated/types';
-import { UploadResponse } from '@/hooks/useFileUpload';
+import type { UploadedImage } from '@/lib/images';
 import { extractGoogleEmbedUrl } from '@/utils/extractGoogleEmbedUrl';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateNotAllowed } from '@/utils/validateNotAllowed';
 import { validateUrl } from '@/utils/validateUrl';
-import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useLocation } from '../store/useLocation';
 
 export function LocationFormDrawer() {
-  const { mutateAsync: createLocationAsync, isPending: createLocationLoading } =
-    useCreateLocationMutation();
-  const { mutateAsync: updateLocationAsync, isPending: updateLocationLoading } =
-    useUpdateLocationMutation();
+  const { mutateAsync: saveLocationAsync, isPending: isSaving } = useSaveLocation();
 
   const opened = useLocation((e) => e.openDrawer);
   const drawerType = useLocation((e) => e.drawerType);
@@ -36,10 +25,10 @@ export function LocationFormDrawer() {
   const updateLocationFormValues = useLocation((e) => e.updateLocationFormValues);
   const setPage = useLocation((e) => e.setPage);
 
-  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<UploadedImage | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Location`;
-  const isSubmitting = createLocationLoading || updateLocationLoading;
+  const isSubmitting = isSaving;
 
   const values = {
     name: updateLocationFormValues?.name ?? '',
@@ -52,37 +41,28 @@ export function LocationFormDrawer() {
     isComplete: updateLocationFormValues?.isComplete ?? false,
   };
 
-  const invalidateLocationQuery = async () => {
-    await queryClient.invalidateQueries({
-      predicate: (query) => {
-        const baseKey = useGetLocationsQuery.getKey();
-        return query.queryKey[0] === baseKey[0];
-      },
-      type: 'all',
-    });
-    setPage(1);
-  };
+  type LocationFormValues = typeof values;
 
-  const createLocation = async (input: CreateLocationInput) => {
-    await createLocationAsync(
-      { input: withUploadedImage(input, uploadedImage) },
+  const createLocation = async ({ imageSource, ...input }: LocationFormValues) => {
+    await saveLocationAsync(
+      { input, image: { imageSource, uploaded: uploadedImage } },
       {
         onSuccess: async () => {
-          invalidateLocationQuery();
+          setPage(1);
           showSuccessToast('Location created successfully');
           onDrawerClose();
           await revalidateWebsite(['/', '/locations']);
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
 
-  const updateLocation = async (input: UpdateLocationInput) => {
+  const updateLocation = async (input: LocationFormValues) => {
     const initialValues = values;
-    const changedFields = getChangedFields(input, initialValues);
+    const { imageSource, ...changedFields } = getChangedFields(input, initialValues);
 
-    if (Object.keys(changedFields).length === 0) {
+    if (Object.keys(changedFields).length === 0 && imageSource === undefined && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
     }
@@ -95,19 +75,26 @@ export function LocationFormDrawer() {
       revalidatePaths.push(`/locations/${slug}`);
     }
 
-    await updateLocationAsync(
+    await saveLocationAsync(
       {
-        input: withUploadedImage(changedFields, uploadedImage),
-        id: updateLocationFormValues._id,
+        id: updateLocationFormValues.id,
+        input: changedFields,
+        image: {
+          imageSource: input.imageSource,
+          previousImageSource: initialValues.imageSource,
+          uploaded: uploadedImage,
+        },
+        currentName: initialValues.name,
+        currentImage: updateLocationFormValues.image,
       },
       {
         onSuccess: async () => {
-          invalidateLocationQuery();
+          setPage(1);
           showSuccessToast('Location updated successfully');
           onDrawerClose();
           await revalidateWebsite(revalidatePaths);
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };

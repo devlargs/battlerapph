@@ -1,6 +1,6 @@
 import { memo } from 'react';
-import { ActionIcon, Checkbox, Group, NumberInput, Text, TextInput } from '@mantine/core';
 import { MdDelete } from 'react-icons/md';
+import { ActionIcon, Checkbox, Group, NumberInput, Text, TextInput } from '@mantine/core';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import { formatTimestamp } from '@/utils/formatTimestamp';
 
@@ -15,6 +15,8 @@ type VerseLineRowProps = {
   onDelete: (lineId: number) => void;
 };
 
+// A named function keeps the component's display name in React DevTools.
+// eslint-disable-next-line prefer-arrow-callback
 export const VerseLineRow = memo(function VerseLineRow({
   line,
   selected,
@@ -65,17 +67,14 @@ export const VerseLineRow = memo(function VerseLineRow({
         value={line.roundNumber ?? ''}
         onChange={(value) =>
           onUpdate(line.id, {
-            roundNumber:
-              value === '' || value === null ? null : Number(value),
+            roundNumber: value === '' || value === null ? null : Number(value),
           })
         }
       />
       <TextInput
         size="xs"
         value={line.speaker}
-        onChange={(event) =>
-          onUpdate(line.id, { speaker: event.currentTarget.value })
-        }
+        onChange={(event) => onUpdate(line.id, { speaker: event.currentTarget.value })}
       />
       <TextInput
         size="xs"

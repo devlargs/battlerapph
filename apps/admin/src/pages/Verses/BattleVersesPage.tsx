@@ -1,47 +1,34 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import {
-  Anchor,
-  Box,
-  Button,
-  Group,
-  Loader,
-  Paper,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Anchor, Box, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { useBattleVersesQuery, useSaveBattleVerses, type BattleVerses } from '@/api/battles';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
 import { YoutubePlayerToggle } from '@/pages/Verses/components/YoutubePlayerToggle';
-import { BattleVersesEditorHistoryProvider } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
-import { useBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
+import {
+  BattleVersesEditorHistoryProvider,
+  useBattleVersesEditorHistory,
+} from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
 import {
   BattleVersesYoutubeProvider,
   useBattleVersesYoutube,
 } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import {
-  useGetBattleVersesQuery,
-  useGetVersesQuery,
-  useUpdateBattleVersesMutation,
-  type GetBattleVersesQuery,
-} from '@/graphql/generated/types';
+  clearBattleVersesEditorCache,
+  readBattleVersesEditorCache,
+  writeBattleVersesEditorCache,
+} from '@/pages/Verses/lib/battle-verses-editor-cache';
 import type {
   BattleVersesHistorySnapshot,
   BattleVersesWorkspaceUiSnapshot,
 } from '@/pages/Verses/lib/battle-verses-history';
-import { buildSpeakerPool, toSpeakerOptions } from '@/pages/Verses/lib/verse-speakers';
 import {
-  buildRoundPool,
-  DEFAULT_BATTLE_ROUNDS,
-  toRoundOptions,
-} from '@/pages/Verses/lib/verse-rounds';
-import {
-  renumberVerseLinesWithIdMap,
-  sortVerseLines,
-  toVerseLineInput,
-  type EditableVerseLine,
-} from '@/pages/Verses/lib/verse-lines';
+  isReferenceComplete,
+  mapApiReferences,
+  remapReferenceLineIds,
+  toReferenceInput,
+  type EditableVerseReference,
+} from '@/pages/Verses/lib/references';
 import {
   mapApiRhymeTags,
   remapRhymeTagLineIds,
@@ -49,38 +36,40 @@ import {
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
 import {
-  mapApiReferences,
-  remapReferenceLineIds,
-  toReferenceInput,
-  isReferenceComplete,
-  type EditableVerseReference,
-} from '@/pages/Verses/lib/references';
-import {
   mapApiVerseGroups,
   remapVerseGroupLineIds,
   toVerseGroupInput,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
 import {
-  clearBattleVersesEditorCache,
-  readBattleVersesEditorCache,
-  writeBattleVersesEditorCache,
-} from '@/pages/Verses/lib/battle-verses-editor-cache';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+  renumberVerseLinesWithIdMap,
+  sortVerseLines,
+  toVerseLineInput,
+  type EditableVerseLine,
+} from '@/pages/Verses/lib/verse-lines';
+import {
+  buildRoundPool,
+  DEFAULT_BATTLE_ROUNDS,
+  toRoundOptions,
+} from '@/pages/Verses/lib/verse-rounds';
+import { buildSpeakerPool, toSpeakerOptions } from '@/pages/Verses/lib/verse-speakers';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 export type { BattleVersesWorkspaceUiSnapshot } from '@/pages/Verses/lib/battle-verses-history';
 
 function mapApiLines(
-  verses: Array<{
-    id: number;
-    uid?: string | null;
-    timestamp: number;
-    roundNumber?: number | null;
-    speaker: string;
-    text: string;
-  }> | null | undefined,
+  verses:
+    | Array<{
+        id: number;
+        uid?: string | null;
+        timestamp: number;
+        roundNumber?: number | null;
+        speaker: string;
+        text: string;
+      }>
+    | null
+    | undefined
 ): EditableVerseLine[] {
   return sortVerseLines(
     (verses ?? []).map((line) => ({
@@ -90,28 +79,23 @@ function mapApiLines(
       roundNumber: line.roundNumber ?? null,
       speaker: line.speaker,
       text: line.text,
-    })),
+    }))
   );
 }
 
 type BattleVersesEditorShellProps = {
   battleId: string;
-  battle: NonNullable<GetBattleVersesQuery['battle']>;
+  battle: BattleVerses;
 };
 
 function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellProps) {
   const navigate = useNavigate();
-  const versesQueryKey = useGetVersesQuery.getKey();
   const history = useBattleVersesEditorHistory();
   const { isPlayerVisible, setPlayerVisible } = useBattleVersesYoutube();
 
-  const { mutateAsync: updateBattleVerses, isPending: isSaving } =
-    useUpdateBattleVersesMutation();
+  const { mutateAsync: saveBattleVerses, isPending: isSaving } = useSaveBattleVerses();
 
-  const initialCache = useMemo(
-    () => readBattleVersesEditorCache(battleId),
-    [battleId],
-  );
+  const initialCache = useMemo(() => readBattleVersesEditorCache(battleId), [battleId]);
 
   const [lines, setLines] = useState<EditableVerseLine[]>([]);
   const [verseGroups, setVerseGroups] = useState<EditableVerseGroup[]>([]);
@@ -130,9 +114,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     showRounds: initialCache?.showRounds ?? true,
     selectedLineIds: initialCache?.selectedLineIds ?? [],
   });
-  const workspaceApplyUiRef = useRef<(ui: BattleVersesWorkspaceUiSnapshot) => void>(
-    () => {},
-  );
+  const workspaceApplyUiRef = useRef<(ui: BattleVersesWorkspaceUiSnapshot) => void>(() => {});
 
   useEffect(() => {
     if (!battle || !battleId) {
@@ -166,10 +148,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     } else {
       const sortedLines = sortVerseLines(mapApiLines(battle.verses));
       const { lines: nextLines, idMap } = renumberVerseLinesWithIdMap(sortedLines);
-      const nextVerseGroups = remapVerseGroupLineIds(
-        mapApiVerseGroups(battle.verseGroups),
-        idMap,
-      );
+      const nextVerseGroups = remapVerseGroupLineIds(mapApiVerseGroups(battle.verseGroups), idMap);
       const nextRhymeTags = remapRhymeTagLineIds(mapApiRhymeTags(battle.rhymeTags), idMap);
       const nextReferences = remapReferenceLineIds(
         mapApiReferences(battle.references).map((reference) => {
@@ -183,7 +162,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
 
           return reference;
         }),
-        idMap,
+        idMap
       );
 
       setLines(nextLines);
@@ -284,7 +263,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
           showRounds: snapshot.showRounds,
           selectedLineIds: snapshot.selectedLineIds,
         };
-      },
+      }
     );
 
     return () => {
@@ -364,35 +343,23 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       battle?.emcees
         ?.map((emcee) => emcee.alias)
         .filter((alias): alias is string => Boolean(alias)) ?? [],
-    [battle?.emcees],
+    [battle?.emcees]
   );
 
   const speakerOptions = useMemo(
     () =>
       toSpeakerOptions(
-        buildSpeakerPool(
-          emceeAliases,
-          extraSpeakers,
-          removedSpeakers,
-          lines,
-          verseGroups,
-        ),
+        buildSpeakerPool(emceeAliases, extraSpeakers, removedSpeakers, lines, verseGroups)
       ),
-    [emceeAliases, extraSpeakers, lines, removedSpeakers, verseGroups],
+    [emceeAliases, extraSpeakers, lines, removedSpeakers, verseGroups]
   );
 
   const roundOptions = useMemo(
     () =>
       toRoundOptions(
-        buildRoundPool(
-          DEFAULT_BATTLE_ROUNDS,
-          extraRounds,
-          removedRounds,
-          lines,
-          verseGroups,
-        ),
+        buildRoundPool(DEFAULT_BATTLE_ROUNDS, extraRounds, removedRounds, lines, verseGroups)
       ),
-    [extraRounds, lines, removedRounds, verseGroups],
+    [extraRounds, lines, removedRounds, verseGroups]
   );
 
   const handleSave = async () => {
@@ -414,8 +381,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       const groupPayload = toVerseGroupInput(verseGroups, lines);
       if (
         groupPayload.some(
-          (group) =>
-            !group.id || !group.speaker || group.startLineId > group.endLineId,
+          (group) => !group.id || !group.speaker || group.startLineId > group.endLineId
         )
       ) {
         notifications.show({
@@ -430,9 +396,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       if (
         rhymePayload.some(
           (tag) =>
-            !tag.id ||
-            !tag.syllables.length ||
-            tag.syllables.some((syllable) => !syllable.word),
+            !tag.id || !tag.syllables.length || tag.syllables.some((syllable) => !syllable.word)
         )
       ) {
         notifications.show({
@@ -447,24 +411,24 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       if (references.some((reference) => !isReferenceComplete(reference))) {
         notifications.show({
           title: 'Validation',
-          message:
-            'Line references need both a target battle and target line before saving.',
+          message: 'Line references need both a target battle and target line before saving.',
           color: 'red',
         });
         return;
       }
 
-      const result = await updateBattleVerses({
-        id: battleId,
-        verses: payload,
-        verseGroups: groupPayload,
-        rhymeTags: rhymePayload,
-        references: referencePayload,
+      const saved = await saveBattleVerses({
+        battleId,
+        input: {
+          verses: payload,
+          verseGroups: groupPayload,
+          rhymeTags: rhymePayload,
+          references: referencePayload,
+        },
       });
 
-      if (result?.updateBattleVerses) {
+      if (saved) {
         clearBattleVersesEditorCache(battleId);
-        await queryClient.invalidateQueries({ queryKey: versesQueryKey });
         if (battle?.slug) {
           await revalidateWebsite([`/battles/${battle.slug}`]);
         }
@@ -475,13 +439,13 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         });
       }
     } catch (error) {
-      handleGraphQLError(error);
+      handleApiError(error);
     }
   };
 
   const lineCountLabel = useMemo(
     () => `${lines.length.toLocaleString()} line${lines.length === 1 ? '' : 's'}`,
-    [lines.length],
+    [lines.length]
   );
 
   if (!isHydrated) {
@@ -561,15 +525,9 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
 export function BattleVersesPage() {
   const { battleId = '' } = useParams();
 
-  const { data, isLoading } = useGetBattleVersesQuery(
-    { id: battleId },
-    {
-      enabled: Boolean(battleId),
-      refetchOnWindowFocus: false,
-    },
-  );
-
-  const battle = data?.battle;
+  const { data: battle, isLoading } = useBattleVersesQuery(battleId, {
+    enabled: Boolean(battleId),
+  });
 
   if (!battleId) {
     return (

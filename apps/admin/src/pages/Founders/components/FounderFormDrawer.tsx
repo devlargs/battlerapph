@@ -1,28 +1,28 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import { useSaveFounder } from '@/api/founders';
 import ImageSource from '@/components/ImageSource';
-import {
-  CreateFounderInput,
-  UpdateFounderInput,
-  useCreateFounderMutation,
-  useGetFoundersQuery,
-  useUpdateFounderMutation,
-} from '@/graphql/generated/types';
-import { UploadResponse } from '@/hooks/useFileUpload';
+import type { UploadedImage } from '@/lib/images';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useFounder } from '../store/useFounder';
 
+type FounderFormValues = {
+  alias: string;
+  firstName: string;
+  lastName: string;
+  imageSource: string;
+  facebook: string;
+  instagram: string;
+  twitter: string;
+  website: string;
+};
+
 export function FounderFormDrawer() {
-  const { mutateAsync: createFounderAsync, isPending: createFounderLoading } =
-    useCreateFounderMutation();
-  const { mutateAsync: updateFounderAsync, isPending: updateFounderLoading } =
-    useUpdateFounderMutation();
+  const { mutateAsync: saveFounderAsync, isPending: isSaving } = useSaveFounder();
 
   const opened = useFounder((e) => e.openDrawer);
   const drawerType = useFounder((e) => e.drawerType);
@@ -30,23 +30,12 @@ export function FounderFormDrawer() {
   const updateFounderFormValues = useFounder((e) => e.updateFounderFormValues);
   const setPage = useFounder((e) => e.setPage);
 
-  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<UploadedImage | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Founder`;
-  const isSubmitting = createFounderLoading || updateFounderLoading;
+  const isSubmitting = isSaving;
 
-  const invalidateFounderQuery = async () => {
-    await queryClient.invalidateQueries({
-      predicate: (query) => {
-        const baseKey = useGetFoundersQuery.getKey();
-        return query.queryKey[0] === baseKey[0];
-      },
-      type: 'all',
-    });
-    setPage(1);
-  };
-
-  const getInitialValues = () => {
+  const getInitialValues = (): FounderFormValues => {
     if (drawerType === 'create') {
       return {
         alias: '',
@@ -71,41 +60,48 @@ export function FounderFormDrawer() {
     };
   };
 
-  const createFounder = async (input: CreateFounderInput) => {
-    await createFounderAsync(
-      { input: withUploadedImage(input, uploadedImage) },
+  const createFounder = async ({ imageSource, ...input }: FounderFormValues) => {
+    await saveFounderAsync(
+      { input, image: { imageSource, uploaded: uploadedImage } },
       {
         onSuccess: () => {
-          invalidateFounderQuery();
+          setPage(1);
           showSuccessToast('Founder created successfully');
           onDrawerClose();
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
 
-  const updateFounder = async (input: UpdateFounderInput) => {
+  const updateFounder = async (input: FounderFormValues) => {
     const initialValues = getInitialValues();
-    const changedFields = getChangedFields(input, initialValues);
+    const { imageSource, ...changedFields } = getChangedFields(input, initialValues);
 
-    if (Object.keys(changedFields).length === 0) {
+    if (Object.keys(changedFields).length === 0 && imageSource === undefined && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
     }
 
-    await updateFounderAsync(
+    await saveFounderAsync(
       {
-        input: withUploadedImage(changedFields, uploadedImage),
-        id: updateFounderFormValues._id,
+        id: updateFounderFormValues.id,
+        input: changedFields,
+        image: {
+          imageSource: input.imageSource,
+          previousImageSource: initialValues.imageSource,
+          uploaded: uploadedImage,
+        },
+        currentName: initialValues.alias,
+        currentImage: updateFounderFormValues.image,
       },
       {
         onSuccess: () => {
-          invalidateFounderQuery();
+          setPage(1);
           showSuccessToast('Founder updated successfully');
           onDrawerClose();
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };

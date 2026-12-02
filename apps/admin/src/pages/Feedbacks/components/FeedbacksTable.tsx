@@ -1,28 +1,19 @@
-import PaginationControls from '@/components/PaginationControls/PaginationControls';
-import { Column, PaginatedTable as Table } from '@/components/Table/Table';
-import {
-  FeedbackStatus,
-  GetFeedbacksQuery,
-  useGetFeedbacksQuery,
-  useUpdateFeedbackStatusMutation,
-} from '@/graphql/generated/types';
-import { formatDate } from '@/utils/global';
-import { queryClient } from '@/utils/queryClient';
-import { showErrorToast } from '@/utils/showErrorToast';
-import { showSuccessToast } from '@/utils/showSuccessToast';
+import { useEffect, useMemo } from 'react';
+import { unslugify } from 'largs-utils';
+import { LuGlobe, LuUser } from 'react-icons/lu';
 import { Badge, Box, Button, Group, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { unslugify } from 'largs-utils';
-import { useEffect, useMemo } from 'react';
-import { LuGlobe, LuUser } from 'react-icons/lu';
+import { useFeedbacksQuery, useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
+import PaginationControls from '@/components/PaginationControls/PaginationControls';
+import { Column, PaginatedTable as Table } from '@/components/Table/Table';
+import type { FeedbackPage, FeedbackStatus } from '@/types/database';
+import { formatDate } from '@/utils/global';
+import { handleApiError } from '@/utils/handleApiError';
+import { showSuccessToast } from '@/utils/showSuccessToast';
 import { FeedbackSortBy, useFeedback } from '../store/useFeedback';
 import { FeedbackModal } from './FeedbackModal';
 
-type FeedbackNode = NonNullable<
-  NonNullable<GetFeedbacksQuery['feedbacks']>['edges'][number]['node']
-> & {
-  field?: string | null;
-};
+type FeedbackNode = Feedback;
 
 export function FeedbacksTable() {
   const limit = useFeedback((e) => e.limit);
@@ -38,27 +29,20 @@ export function FeedbacksTable() {
   const setOpenModal = useFeedback((e) => e.setOpenModal);
   const setSelectedFeedback = useFeedback((e) => e.setSelectedFeedback);
 
-  const filters = {
+  const { data, isLoading, isFetching } = useFeedbacksQuery({
     limit,
     page,
-    ...(pageFilter && {
-      pageFilter: pageFilter as any,
-    }),
-    ...(statusFilter && {
-      status: statusFilter,
-    }),
+    pageFilter: (pageFilter || undefined) as FeedbackPage | undefined,
+    createdBy: userFilter || undefined,
+    status: statusFilter || undefined,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetFeedbacksQuery({
-    filters,
   });
 
-  const { mutateAsync: updateStatusMutation } = useUpdateFeedbackStatusMutation();
+  const { mutateAsync: updateStatusMutation } = useUpdateFeedbackStatus();
 
-  const feedbacks = data?.feedbacks ? data?.feedbacks.edges.map((q) => q.node) : [];
-  const pageInfo = data?.feedbacks.pageInfo;
+  const feedbacks = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
   const getUserDisplayName = (createdBy: FeedbackNode['createdBy']) => {
     if (!createdBy) return 'Anonymous';
@@ -77,11 +61,11 @@ export function FeedbacksTable() {
 
   const getStatusBadgeColor = (status: FeedbackStatus) => {
     switch (status) {
-      case FeedbackStatus.Pending:
+      case 'pending':
         return 'yellow';
-      case FeedbackStatus.Approved:
+      case 'approved':
         return 'green';
-      case FeedbackStatus.Rejected:
+      case 'rejected':
         return 'red';
       default:
         return 'gray';
@@ -102,18 +86,11 @@ export function FeedbacksTable() {
         try {
           await updateStatusMutation({
             id,
-            status: FeedbackStatus.Rejected,
-          });
-          await queryClient.invalidateQueries({
-            predicate: (query) => {
-              const baseKey = useGetFeedbacksQuery.getKey();
-              return query.queryKey[0] === baseKey[0];
-            },
-            type: 'all',
+            status: 'rejected',
           });
           showSuccessToast('Feedback rejected successfully');
         } catch (error) {
-          showErrorToast('Error rejecting feedback');
+          handleApiError(error, 'Error rejecting feedback');
         }
       },
     });
@@ -192,8 +169,8 @@ export function FeedbacksTable() {
       accessor: 'actions',
       render: (row) => (
         <Box display="flex" style={{ gap: '0.5rem' }}>
-          {row.status !== FeedbackStatus.Rejected && (
-            <Button size="compact-xs" color="red" onClick={() => handleRejectFeedback(row._id)}>
+          {row.status !== 'rejected' && (
+            <Button size="compact-xs" color="red" onClick={() => handleRejectFeedback(row.id)}>
               Reject
             </Button>
           )}

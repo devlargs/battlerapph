@@ -1,5 +1,5 @@
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 export type SpeakerUsage = {
   lineCount: number;
@@ -14,7 +14,7 @@ export function normalizeSpeakerName(name: string): string | null {
 export function getSpeakerUsage(
   speaker: string,
   lines: EditableVerseLine[],
-  verseGroups: EditableVerseGroup[],
+  verseGroups: EditableVerseGroup[]
 ): SpeakerUsage {
   let lineCount = 0;
   let groupCount = 0;
@@ -43,7 +43,7 @@ export function buildSpeakerPool(
   extraSpeakers: string[],
   removedSpeakers: string[],
   lines: EditableVerseLine[],
-  verseGroups: EditableVerseGroup[],
+  verseGroups: EditableVerseGroup[]
 ): string[] {
   const removed = new Set(removedSpeakers);
   const speakers = new Set<string>();
@@ -83,7 +83,7 @@ export function addSpeakerToRegistry(
   name: string,
   pool: string[],
   extraSpeakers: string[],
-  removedSpeakers: string[],
+  removedSpeakers: string[]
 ): { extraSpeakers: string[]; removedSpeakers: string[] } | null {
   const normalized = normalizeSpeakerName(name);
   if (!normalized) {
@@ -97,7 +97,7 @@ export function addSpeakerToRegistry(
   return {
     extraSpeakers: [...extraSpeakers, normalized],
     removedSpeakers: removedSpeakers.filter(
-      (speaker) => speaker.toLowerCase() !== normalized.toLowerCase(),
+      (speaker) => speaker.toLowerCase() !== normalized.toLowerCase()
     ),
   };
 }
@@ -107,7 +107,7 @@ export function removeSpeakerFromRegistry(
   emceeAliases: string[],
   extraSpeakers: string[],
   removedSpeakers: string[],
-  usage: SpeakerUsage,
+  usage: SpeakerUsage
 ): { extraSpeakers: string[]; removedSpeakers: string[] } | null {
   if (isSpeakerInUse(usage)) {
     return null;

@@ -14,11 +14,14 @@ import '@mantine/tiptap/styles.css';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { RouterProvider } from 'react-router-dom';
+import { useAuthSession } from './api/auth';
 import { ConfirmDeleteModal } from './components/ConfirmDeleteModal/ConfirmDeleteModal';
 import { router } from './Router';
 import { theme } from './theme';
 
 export default function App() {
+  useAuthSession();
+
   return (
     <QueryClientProvider client={queryClient}>
       <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />

@@ -15,8 +15,8 @@ import { Reppin } from './pages/Reppin';
 import { SiteSettings } from './pages/SiteSettings';
 import { Techniques } from './pages/Techniques';
 import { Users } from './pages/Users';
-import { BattleVersesPage } from './pages/Verses/BattleVersesPage';
 import { Verses } from './pages/Verses';
+import { BattleVersesPage } from './pages/Verses/BattleVersesPage';
 
 export const router = createBrowserRouter([
   {

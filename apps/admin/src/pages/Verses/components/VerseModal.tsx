@@ -3,19 +3,16 @@ import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Button, Flex, Modal } from '@mantine/core';
 import { RichTextEditor } from '@mantine/tiptap';
-import { useGetVersesQuery, useUpdateBattleVerseMutation } from '@/graphql/generated/types';
+import { useUpdateBattleFlags } from '@/api/battles';
 import { useVerse } from '@/pages/Verses/store/useVerse';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 export function VerseModal() {
   const opened = useVerse((e) => e.openModal);
   const updateVerseFormValues = useVerse((e) => e.updateVerseFormValues);
   const reset = useVerse((e) => e.resetVerseStore);
-  const { mutateAsync, isPending } = useUpdateBattleVerseMutation();
-
-  const queryKey = useGetVersesQuery.getKey();
+  const { mutateAsync, isPending } = useUpdateBattleFlags();
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -25,21 +22,18 @@ export function VerseModal() {
   const handleSave = async () => {
     try {
       if (editor?.getHTML()) {
-        const data = await mutateAsync({
-          id: updateVerseFormValues._id,
-          verse: editor.getHTML(),
+        await mutateAsync({
+          id: updateVerseFormValues.id,
+          input: { verse: editor.getHTML() },
         });
 
-        if (data?.updateBattleVerse) {
-          await queryClient.invalidateQueries({ queryKey });
-          if (updateVerseFormValues.slug) {
-            await revalidateWebsite([`/battles/${updateVerseFormValues.slug}`]);
-          }
-          reset();
+        if (updateVerseFormValues.slug) {
+          await revalidateWebsite([`/battles/${updateVerseFormValues.slug}`]);
         }
+        reset();
       }
     } catch (ex) {
-      handleGraphQLError(ex);
+      handleApiError(ex);
     }
   };
 

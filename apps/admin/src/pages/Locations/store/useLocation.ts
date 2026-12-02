@@ -1,21 +1,32 @@
 import { create } from 'zustand';
-import { UpdateLocationInput } from '@/graphql/generated/types';
+import type { LocationSortBy } from '@/api/locations';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-export type UpdateLocationFormInput = UpdateLocationInput & { _id: string };
+export type UpdateLocationFormInput = {
+  id: string;
+  name: string;
+  address: string;
+  imageSource: string;
+  image?: string | null;
+  phone: string;
+  email: string;
+  googleEmbedUrl: string;
+  province: string;
+  isComplete: boolean;
+};
 
 type UseLocationStoreProps = CommonPaginationStoreProps & {
   updateLocationFormValues: UpdateLocationFormInput;
   setUpdateLocationFormValues: (values: UpdateLocationFormInput) => void;
   resetLocationStore: () => void;
-  sortBy?: string;
-  setSortBy: (value?: string) => void;
+  sortBy?: LocationSortBy;
+  setSortBy: (value?: LocationSortBy) => void;
   isCompleteFilter?: boolean;
   setIsCompleteFilter: (value?: boolean) => void;
 };
 
-const initialValues = {
-  _id: '',
+const initialValues: UpdateLocationFormInput = {
+  id: '',
   name: '',
   address: '',
   imageSource: '',
@@ -34,9 +45,6 @@ export const useLocation = create<UseLocationStoreProps>((set) => {
     setDrawerType: (type: DrawerType) => set({ drawerType: type }),
     updateLocationFormValues: initialValues,
     setUpdateLocationFormValues: (values: UpdateLocationFormInput) => {
-      const newValues = { ...values };
-      delete newValues?.updatedBy;
-
       set({ updateLocationFormValues: values });
     },
     resetLocationStore: () => {
@@ -56,7 +64,7 @@ export const useLocation = create<UseLocationStoreProps>((set) => {
     sortOrder: undefined,
     setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
     sortBy: undefined,
-    setSortBy: (sortBy?: string) => set({ sortBy }),
+    setSortBy: (sortBy?: LocationSortBy) => set({ sortBy }),
     isCompleteFilter: undefined,
     setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
   };

@@ -131,3 +131,4 @@ codegen-logs.txt
 .cursor
 
 *.env.*
+!.env.example

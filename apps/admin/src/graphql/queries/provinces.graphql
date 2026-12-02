@@ -1,7 +1,0 @@
-query getAllProvinces {
-  provinces {
-    name
-    region
-    id
-  }
-}

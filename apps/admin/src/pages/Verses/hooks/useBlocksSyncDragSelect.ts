@@ -44,7 +44,7 @@ export function useBlocksSyncDragSelect({
       });
 
       onSelectedLineIdsChange((prev) =>
-        event.shiftKey ? new Set([...prev, ...idsInRect]) : new Set(idsInRect),
+        event.shiftKey ? new Set([...prev, ...idsInRect]) : new Set(idsInRect)
       );
     };
 
@@ -89,7 +89,7 @@ export function useBlocksSyncDragSelect({
       setDragStart({ x: event.clientX, y: event.clientY });
       setDragEnd({ x: event.clientX, y: event.clientY });
     },
-    [onSelectedLineIdsChange],
+    [onSelectedLineIdsChange]
   );
 
   return {

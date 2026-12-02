@@ -1,6 +1,6 @@
 import { FC, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useGetBattlesQuery, useGetBattleVersesQuery } from '@/graphql/generated/types';
+import { useBattleOptionsQuery, useBattleQuery } from '@/api/battles';
 import { CustomSelectProps } from '@/types/select';
 import { AsyncSelect } from '../AsyncSelect';
 
@@ -27,45 +27,30 @@ export const BattleSingleSelect: FC<BattleSingleSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data: searchData, isFetching } = useGetBattlesQuery(
-    {
-      filters: debouncedSearchText
-        ? {
-            name: {
-              contains: debouncedSearchText,
-            },
-            limit: 20,
-          }
-        : { limit: 20 },
-    },
-    {
-      enabled: Boolean(debouncedSearchText) || Boolean(value),
-    },
-  );
+  const { data: searchData, isFetching } = useBattleOptionsQuery(debouncedSearchText, 20, {
+    enabled: Boolean(debouncedSearchText) || Boolean(value),
+  });
 
-  const { data: selectedBattleData } = useGetBattleVersesQuery(
-    { id: value },
-    { enabled: Boolean(value) },
-  );
+  const { data: selectedBattle } = useBattleQuery(value, { enabled: Boolean(value) });
 
-  const battles = searchData?.battles.edges.map((edge) => edge.node) || [];
+  const battles = useMemo(() => searchData ?? [], [searchData]);
 
   const options = useMemo(() => {
     const unique = new Map<string, string>();
 
-    if (value && selectedBattleData?.battle?.name) {
-      unique.set(value, selectedBattleData.battle.name);
+    if (value && selectedBattle?.name) {
+      unique.set(value, selectedBattle.name);
     }
 
     battles.forEach((battle) => {
-      unique.set(battle._id, battle.name);
+      unique.set(battle.id, battle.name);
     });
 
     return Array.from(unique.entries()).map(([battleValue, battleLabel]) => ({
       value: battleValue,
       label: battleLabel,
     }));
-  }, [battles, selectedBattleData?.battle?.name, value]);
+  }, [battles, selectedBattle?.name, value]);
 
   const isSearching = isFetching || searchText !== debouncedSearchText;
 

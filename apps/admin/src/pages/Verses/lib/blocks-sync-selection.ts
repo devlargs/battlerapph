@@ -11,7 +11,7 @@ export type ConsecutiveSelectionResult = {
 
 export function checkConsecutiveSelection(
   lines: EditableVerseLine[],
-  selectedLineIds: Set<number>,
+  selectedLineIds: Set<number>
 ): ConsecutiveSelectionResult {
   if (selectedLineIds.size < 2) {
     return {
@@ -67,7 +67,7 @@ export function checkConsecutiveSelection(
 export function getLineIdsInIndexRange(
   lines: EditableVerseLine[],
   startIdx: number,
-  endIdx: number,
+  endIdx: number
 ): number[] {
   const start = Math.min(startIdx, endIdx);
   const end = Math.max(startIdx, endIdx);
@@ -85,7 +85,7 @@ export function applyCheckboxSelection(
   selectedLineIds: Set<number>,
   lineId: number,
   shiftKey: boolean,
-  anchorLineId: number | null,
+  anchorLineId: number | null
 ): CheckboxSelectionResult {
   const clickedIdx = lines.findIndex((line) => line.id === lineId);
   if (clickedIdx === -1) {

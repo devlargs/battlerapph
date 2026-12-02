@@ -1,7 +1,7 @@
 import { Modal, Text } from '@mantine/core';
 import { RhymeTagsEditor } from '@/pages/Verses/components/RhymeTagsEditor';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type LineRhymeTagsModalProps = {
   opened: boolean;
@@ -28,11 +28,7 @@ export function LineRhymeTagsModal({
   };
 
   const titleIndex =
-    displayIndex != null
-      ? String(displayIndex).padStart(2, '0')
-      : line
-        ? String(line.id)
-        : '';
+    displayIndex != null ? String(displayIndex).padStart(2, '0') : line ? String(line.id) : '';
 
   return (
     <Modal

@@ -40,7 +40,7 @@ export function mapApiRhymeTags(
         }>;
       }>
     | null
-    | undefined,
+    | undefined
 ): EditableLineRhymeTag[] {
   return (rhymeTags ?? []).map((tag) => ({
     id: tag.id,
@@ -77,7 +77,7 @@ export function parseHyphenPhrase(phrase: string): string[] {
 /** Resolve syllable spans left-to-right in line text (case-insensitive). */
 export function resolveSyllableSpans(
   lineText: string,
-  parts: string[],
+  parts: string[]
 ): EditableRhymeSyllable[] | null {
   if (parts.length === 0) {
     return null;
@@ -111,7 +111,7 @@ export function getRhymeColorHex(colorId: string): string {
 
 export function remapRhymeTagLineIds(
   tags: EditableLineRhymeTag[],
-  idMap: Map<number, number>,
+  idMap: Map<number, number>
 ): EditableLineRhymeTag[] {
   return tags.map((tag) => ({
     ...tag,
@@ -121,7 +121,7 @@ export function remapRhymeTagLineIds(
 
 export function removeRhymeTagsForLineIds(
   tags: EditableLineRhymeTag[],
-  lineIds: Set<number>,
+  lineIds: Set<number>
 ): EditableLineRhymeTag[] {
   return tags.filter((tag) => !lineIds.has(tag.lineId));
 }

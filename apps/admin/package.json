@@ -17,12 +17,9 @@
     "vitest:watch": "vitest",
     "test": "npm run typecheck && npm run prettier && npm run lint && npm run vitest && npm run build",
     "storybook": "storybook dev -p 6006",
-    "storybook:build": "storybook build",
-    "generate": "npx graphql-codegen --config codegen.ts",
-    "generate:debug": "npx graphql-codegen --config codegen.ts > codegen-logs.txt 2>&1"
+    "storybook:build": "storybook build"
   },
   "dependencies": {
-    "@graphql-codegen/typescript-react-query": "^6.1.0",
     "@mantine/charts": "^8.0.0",
     "@mantine/core": "^8.0.0",
     "@mantine/dates": "^8.0.0",
@@ -31,6 +28,7 @@
     "@mantine/modals": "^8.0.0",
     "@mantine/notifications": "^8.0.0",
     "@mantine/tiptap": "^8.0.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-form": "^1.7.0",
     "@tanstack/react-query": "^5.74.4",
     "@tanstack/react-query-devtools": "^5.74.6",
@@ -40,10 +38,8 @@
     "@tiptap/pm": "^2.12.0",
     "@tiptap/react": "^2.12.0",
     "@tiptap/starter-kit": "^2.12.0",
+    "blurhash": "^2.0.5",
     "dayjs": "^1.11.13",
-    "graphql": "^16.10.0",
-    "graphql-request": "^7.1.2",
-    "jwt-decode": "^4.0.0",
     "largs-utils": "^0.16.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -53,10 +49,7 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
-    "@0no-co/graphqlsp": "^1.12.16",
     "@eslint/js": "^9.18.0",
-    "@graphql-codegen/cli": "^5.0.5",
-    "@graphql-codegen/schema-ast": "^4.1.0",
     "@ianvs/prettier-plugin-sort-imports": "^4.4.1",
     "@parcel/watcher": "^2.5.1",
     "@storybook/react": "^8.5.0",

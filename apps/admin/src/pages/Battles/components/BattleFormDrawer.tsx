@@ -2,34 +2,47 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { extractYouTubeVideoID, generateSlug, getYoutubeThumbnail } from 'largs-utils';
 import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
+import { useSaveBattle, type BattleInput } from '@/api/battles';
+import { useEmceesByIdsQuery } from '@/api/emcees';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
 import { EmceeSelect } from '@/components/@lib/select/EmceeSelect/EmceeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
 import { YOUTUBE_VIDEO_URL_FORMAT } from '@/constants/youtube';
-import {
-  BattleType,
-  CreateBattleInput,
-  UpdateBattleInput,
-  useCreateBattleMutation,
-  useGetBattlesQuery,
-  useGetEmceesByIdQuery,
-  useUpdateBattleMutation,
-} from '@/graphql/generated/types';
 import { useEmcee } from '@/pages/Emcees/store/useEmcee';
+import type { BattleType } from '@/types/database';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useBattle } from '../store/useBattle';
 
+interface BattleFormValues {
+  name: string;
+  type: BattleType;
+  event: string;
+  emcees: string[];
+  winners: string[];
+  youtubeVideoUrls: string[];
+  promo: boolean;
+  isComplete: boolean;
+}
+
+/** Form field names -> BattleInput keys (the form calls the event id `event`). */
+const toBattleInput = (values: Partial<BattleFormValues>): Partial<BattleInput> => {
+  const input: Partial<BattleInput> = {};
+  if (values.name !== undefined) input.name = values.name;
+  if (values.type !== undefined) input.type = values.type;
+  if (values.event !== undefined) input.eventId = values.event || null;
+  if (values.youtubeVideoUrls !== undefined) input.youtubeVideoUrls = values.youtubeVideoUrls;
+  if (values.promo !== undefined) input.promo = values.promo;
+  if (values.isComplete !== undefined) input.isComplete = values.isComplete;
+  return input;
+};
+
 export function BattleFormDrawer() {
-  const { mutateAsync: createBattleAsync, isPending: createBattleLoading } =
-    useCreateBattleMutation();
-  const { mutateAsync: updateBattleAsync, isPending: updateBattleLoading } =
-    useUpdateBattleMutation();
+  const { mutateAsync: saveBattleAsync, isPending: isSaving } = useSaveBattle();
 
   const opened = useBattle((e) => e.openDrawer);
   const drawerType = useBattle((e) => e.drawerType);
@@ -46,12 +59,9 @@ export function BattleFormDrawer() {
   const setSelectedEmcees = useEmcee((e) => e.setSelectedEmcees);
   const resetEmceeStore = useEmcee((e) => e.resetEmceeStore);
 
-  const { data: initialEmceesData } = useGetEmceesByIdQuery(
-    { ids: updateBattleFormValues?.emcees || [] },
-    {
-      enabled: !!updateBattleFormValues?.emcees?.length,
-    }
-  );
+  const { data: initialEmceesData } = useEmceesByIdsQuery(updateBattleFormValues?.emcees || [], {
+    enabled: !!updateBattleFormValues?.emcees?.length,
+  });
 
   useEffect(() => {
     if (updateBattleFormValues?.emcees) {
@@ -60,9 +70,9 @@ export function BattleFormDrawer() {
   }, [updateBattleFormValues]);
 
   useEffect(() => {
-    if (initialEmceesData?.getEmceesById) {
-      const emceeOptions = initialEmceesData.getEmceesById.map((emcee) => ({
-        value: emcee._id,
+    if (initialEmceesData) {
+      const emceeOptions = initialEmceesData.map((emcee) => ({
+        value: emcee.id,
         label: emcee.alias,
       }));
       setSelectedEmcees(emceeOptions);
@@ -70,13 +80,13 @@ export function BattleFormDrawer() {
   }, [initialEmceesData, setSelectedEmcees]);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Battle`;
-  const isSubmitting = createBattleLoading || updateBattleLoading;
+  const isSubmitting = isSaving;
 
-  const getInitialValues = () => {
+  const getInitialValues = (): BattleFormValues => {
     if (drawerType === 'create') {
       return {
         name: '',
-        type: BattleType.OneVsOne,
+        type: 'ONE_VS_ONE',
         event: '',
         emcees: [],
         winners: [],
@@ -87,7 +97,7 @@ export function BattleFormDrawer() {
     }
     return {
       name: updateBattleFormValues?.name ?? '',
-      type: updateBattleFormValues?.type ?? BattleType.OneVsOne,
+      type: updateBattleFormValues?.type ?? 'ONE_VS_ONE',
       event: updateBattleFormValues?.event ?? '',
       emcees: updateBattleFormValues?.emcees ?? [],
       winners: updateBattleFormValues?.winners ?? [],
@@ -97,35 +107,25 @@ export function BattleFormDrawer() {
     };
   };
 
-  const invalidateBattleQuery = async () => {
-    await queryClient.invalidateQueries({
-      predicate: (query) => {
-        const baseKey = useGetBattlesQuery.getKey();
-        return query.queryKey[0] === baseKey[0];
-      },
-      type: 'all',
-    });
-    setPage(1);
+  const createBattle = async (values: BattleFormValues) => {
+    try {
+      await saveBattleAsync({
+        input: toBattleInput(values),
+        emceeIds: values.emcees,
+        winnerIds: values.promo ? [] : values.winners,
+      });
+      setPage(1);
+      showSuccessToast('Battle created successfully');
+      onDrawerClose();
+      await revalidateWebsite(['/', '/battles']);
+    } catch (error) {
+      handleApiError(error);
+    }
   };
 
-  const createBattle = async (input: CreateBattleInput) => {
-    await createBattleAsync(
-      { input },
-      {
-        onSuccess: async () => {
-          invalidateBattleQuery();
-          showSuccessToast('Battle created successfully');
-          onDrawerClose();
-          await revalidateWebsite(['/', '/battles']);
-        },
-        onError: (error) => handleGraphQLError(error),
-      }
-    );
-  };
-
-  const updateBattle = async (input: UpdateBattleInput) => {
+  const updateBattle = async (values: BattleFormValues) => {
     const initialValues = getInitialValues();
-    const changedFields = getChangedFields(input, initialValues);
+    const changedFields = getChangedFields(values, initialValues);
 
     if (Object.keys(changedFields).length === 0) {
       showInfoToast('No changes detected');
@@ -140,21 +140,25 @@ export function BattleFormDrawer() {
       revalidatePaths.push(`/battles/${slug}`);
     }
 
-    await updateBattleAsync(
-      {
-        input: changedFields,
-        id: updateBattleFormValues._id,
-      },
-      {
-        onSuccess: async () => {
-          invalidateBattleQuery();
-          showSuccessToast('Battle updated successfully');
-          onDrawerClose();
-          await revalidateWebsite(revalidatePaths);
+    try {
+      await saveBattleAsync({
+        id: updateBattleFormValues.id,
+        input: toBattleInput(changedFields),
+        emceeIds: values.emcees,
+        winnerIds: values.promo ? [] : values.winners,
+        current: {
+          name: updateBattleFormValues.name,
+          youtubeVideoUrls: updateBattleFormValues.youtubeVideoUrls,
+          image: updateBattleFormValues.image,
         },
-        onError: (error) => handleGraphQLError(error),
-      }
-    );
+      });
+      setPage(1);
+      showSuccessToast('Battle updated successfully');
+      onDrawerClose();
+      await revalidateWebsite(revalidatePaths);
+    } catch (error) {
+      handleApiError(error);
+    }
   };
 
   const form = useForm({

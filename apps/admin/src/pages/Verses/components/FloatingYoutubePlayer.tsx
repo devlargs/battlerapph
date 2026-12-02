@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ActionIcon, Text, Tooltip } from '@mantine/core';
 import { MdClose, MdDragIndicator } from 'react-icons/md';
+import { ActionIcon, Text, Tooltip } from '@mantine/core';
 import { useYoutubePlayer } from '@/hooks/useYoutubePlayer';
 import classes from './FloatingYoutubePlayer.module.css';
 
@@ -34,16 +34,12 @@ function getDefaultPosition(): DockedPosition {
 }
 
 function clampY(y: number) {
-  const maxY = Math.max(
-    EDGE_MARGIN,
-    window.innerHeight - PLAYER_HEIGHT - EDGE_MARGIN,
-  );
+  const maxY = Math.max(EDGE_MARGIN, window.innerHeight - PLAYER_HEIGHT - EDGE_MARGIN);
   return Math.max(EDGE_MARGIN, Math.min(y, maxY));
 }
 
 function snapToEdge(x: number, y: number): DockedPosition {
-  const edge: DockEdge =
-    x + PLAYER_WIDTH / 2 < window.innerWidth / 2 ? 'left' : 'right';
+  const edge: DockEdge = x + PLAYER_WIDTH / 2 < window.innerWidth / 2 ? 'left' : 'right';
 
   return {
     edge,

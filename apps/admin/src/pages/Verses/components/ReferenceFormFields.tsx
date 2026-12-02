@@ -3,10 +3,8 @@ import { BattleSingleSelect } from '@/components/@lib/select/BattleSingleSelect/
 import { EmceeSingleSelect } from '@/components/@lib/select/EmceeSingleSelect/EmceeSingleSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
-import { TargetLineReferenceFields } from '@/pages/Verses/components/TargetLineReferenceFields';
 import { VerseGroupSearchSelect } from '@/components/@lib/select/VerseGroupSearchSelect/VerseGroupSearchSelect';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import { TargetLineReferenceFields } from '@/pages/Verses/components/TargetLineReferenceFields';
 import {
   REFERENCE_KIND_LABELS,
   REFERENCE_KINDS_BY_SCOPE,
@@ -14,6 +12,8 @@ import {
   type VerseReferenceKind,
   type VerseReferenceScope,
 } from '@/pages/Verses/lib/references';
+import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type ReferenceFormFieldsProps = {
   reference: EditableVerseReference;
@@ -157,9 +157,7 @@ export function ReferenceFormFields({
             label="Label"
             placeholder="e.g. Original song, news article..."
             value={reference.externalLabel ?? ''}
-            onChange={(event) =>
-              onChange({ externalLabel: event.currentTarget.value })
-            }
+            onChange={(event) => onChange({ externalLabel: event.currentTarget.value })}
           />
           <TextInput
             label="URL"

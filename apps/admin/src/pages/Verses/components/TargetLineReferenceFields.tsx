@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { Select, type SelectProps } from '@mantine/core';
+import { useBattleVersesQuery } from '@/api/battles';
 import { BattleSingleSelect } from '@/components/@lib/select/BattleSingleSelect/BattleSingleSelect';
-import { useGetBattleVersesQuery } from '@/graphql/generated/types';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type TargetLineReferenceFieldsProps = {
   reference: EditableVerseReference;
@@ -14,7 +14,7 @@ type TargetLineReferenceFieldsProps = {
 };
 
 function buildLineOptions(
-  verses: Array<{ id: number; text: string }>,
+  verses: Array<{ id: number; text: string }>
 ): { value: string; label: string }[] {
   return verses.map((line, index) => ({
     value: String(line.id),
@@ -32,13 +32,12 @@ export function TargetLineReferenceFields({
   const selectedBattleId = reference.targetBattleId?.trim() ?? '';
 
   const isCurrentBattle = Boolean(
-    currentBattleId && selectedBattleId && selectedBattleId === currentBattleId,
+    currentBattleId && selectedBattleId && selectedBattleId === currentBattleId
   );
 
-  const { data, isLoading } = useGetBattleVersesQuery(
-    { id: selectedBattleId },
-    { enabled: Boolean(selectedBattleId) && !isCurrentBattle },
-  );
+  const { data, isLoading } = useBattleVersesQuery(selectedBattleId, {
+    enabled: Boolean(selectedBattleId) && !isCurrentBattle,
+  });
 
   const targetLines = useMemo(() => {
     if (!selectedBattleId) {
@@ -53,12 +52,12 @@ export function TargetLineReferenceFields({
       }));
     }
 
-    return (data?.battle?.verses ?? []).map((line) => ({
+    return (data?.verses ?? []).map((line) => ({
       id: line.id,
       uid: line.uid ?? undefined,
       text: line.text,
     }));
-  }, [data?.battle?.verses, isCurrentBattle, localLines, selectedBattleId]);
+  }, [data?.verses, isCurrentBattle, localLines, selectedBattleId]);
 
   const lineOptions = buildLineOptions(targetLines);
   const linesLoading = Boolean(selectedBattleId) && !isCurrentBattle && isLoading;

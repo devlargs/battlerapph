@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Modal, Text, TextInput } from '@mantine/core';
-import { currentMonthYear, useSetFeaturedBattle } from '@/services/featuredBattles';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { currentMonthYear, useSetFeaturedBattle } from '@/api/featuredBattles';
+import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 type SetFeaturedBattleModalProps = {
@@ -34,21 +33,15 @@ export function SetFeaturedBattleModal({
 
     try {
       await mutateAsync({ monthYear: monthYear.trim(), battleId: battleId.trim() });
-      await queryClient.invalidateQueries({ queryKey: ['featuredBattles'] });
       showSuccessToast('Featured battle saved');
       onClose();
     } catch (error) {
-      handleGraphQLError(error);
+      handleApiError(error);
     }
   };
 
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title="Set Featured Battle of the Month"
-      centered
-    >
+    <Modal opened={opened} onClose={onClose} title="Set Featured Battle of the Month" centered>
       <div className="space-y-4">
         {battleName ? (
           <Text size="sm" c="dimmed">

@@ -1,2 +1,1 @@
 export { JudgeSingleSelect } from './JudgeSingleSelect';
-

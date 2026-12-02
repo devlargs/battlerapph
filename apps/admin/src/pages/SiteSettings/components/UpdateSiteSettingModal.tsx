@@ -3,15 +3,10 @@ import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Button, Flex, Modal } from '@mantine/core';
 import { RichTextEditor } from '@mantine/tiptap';
-import {
-  SiteSettingsType,
-  useGetAllSiteSettingsQuery,
-  useUpdateSiteSettingsMutation,
-} from '@/graphql/generated/types';
+import { useUpdateSiteSetting } from '@/api/siteSettings';
 import { useSiteSettings } from '@/store/useSiteSettingsData';
 import { formatSettingName } from '@/utils/formatSettingName';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
@@ -19,9 +14,7 @@ export function UpdateSiteSettingModal() {
   const opened = useSiteSettings((e) => e.openUpdateModal);
   const selectedSiteSetting = useSiteSettings((e) => e.selectedSiteSetting);
   const reset = useSiteSettings((e) => e.resetSiteSettingsStore);
-  const { mutateAsync, isPending } = useUpdateSiteSettingsMutation();
-
-  const queryKey = useGetAllSiteSettingsQuery.getKey();
+  const { mutateAsync, isPending } = useUpdateSiteSetting();
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -30,39 +23,31 @@ export function UpdateSiteSettingModal() {
 
   const handleSave = async () => {
     try {
-      if (editor?.getHTML() && selectedSiteSetting?._id) {
-        const data = await mutateAsync({
-          id: selectedSiteSetting._id,
-          input: {
-            content: editor.getHTML(),
-          },
-        });
+      if (editor?.getHTML() && selectedSiteSetting?.id) {
+        await mutateAsync({ id: selectedSiteSetting.id, content: editor.getHTML() });
 
-        if (data?.updateSiteSetting) {
-          switch (selectedSiteSetting.type) {
-            case SiteSettingsType.About:
-              await revalidateWebsite(['/about']);
-              break;
-            case SiteSettingsType.PrivacyPolicy:
-              await revalidateWebsite(['/privacy-policy']);
-              break;
-            case SiteSettingsType.TermsAndConditions:
-              await revalidateWebsite(['/terms-and-conditions']);
-              break;
-            case SiteSettingsType.CopyrightDisclaimer:
-              await revalidateWebsite(['/']);
-              break;
-            default:
-              break;
-          }
-
-          await queryClient.invalidateQueries({ queryKey });
-          showSuccessToast('Site setting updated successfully');
-          reset();
+        switch (selectedSiteSetting.type) {
+          case 'ABOUT':
+            await revalidateWebsite(['/about']);
+            break;
+          case 'PRIVACY_POLICY':
+            await revalidateWebsite(['/privacy-policy']);
+            break;
+          case 'TERMS_AND_CONDITIONS':
+            await revalidateWebsite(['/terms-and-conditions']);
+            break;
+          case 'COPYRIGHT_DISCLAIMER':
+            await revalidateWebsite(['/']);
+            break;
+          default:
+            break;
         }
+
+        showSuccessToast('Site setting updated successfully');
+        reset();
       }
     } catch (ex) {
-      handleGraphQLError(ex);
+      handleApiError(ex);
     }
   };
 

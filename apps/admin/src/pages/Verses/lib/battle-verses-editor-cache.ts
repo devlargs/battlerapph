@@ -1,8 +1,7 @@
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
-
-import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 export type BattleVersesEditorCache = {
   lines: EditableVerseLine[];
@@ -22,22 +21,20 @@ export type BattleVersesEditorCache = {
 
 const editorCache = new Map<string, BattleVersesEditorCache>();
 
-export function readBattleVersesEditorCache(
-  battleId: string,
-): BattleVersesEditorCache | undefined {
+export function readBattleVersesEditorCache(battleId: string): BattleVersesEditorCache | undefined {
   return editorCache.get(battleId);
 }
 
 export function writeBattleVersesEditorCache(
   battleId: string,
-  cache: BattleVersesEditorCache,
+  cache: BattleVersesEditorCache
 ): void {
   editorCache.set(battleId, cache);
 }
 
 export function patchBattleVersesEditorCache(
   battleId: string,
-  patch: Partial<BattleVersesEditorCache>,
+  patch: Partial<BattleVersesEditorCache>
 ): void {
   const current = editorCache.get(battleId);
   if (!current) {

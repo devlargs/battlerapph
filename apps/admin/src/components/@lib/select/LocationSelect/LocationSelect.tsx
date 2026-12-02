@@ -1,6 +1,6 @@
 import { FC, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useGetLocationByIdQuery, useGetLocationsQuery } from '@/graphql/generated/types';
+import { useLocationQuery, useLocationsQuery } from '@/api/locations';
 import { CustomSelectProps } from '@/types/select';
 import { AsyncSelect } from '../AsyncSelect';
 
@@ -27,36 +27,29 @@ export const LocationSelect: FC<LocationSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data, isFetching } = useGetLocationsQuery({
-    filters: {
-      limit: SEARCH_LIMIT,
-      sortBy: 'name',
-      ...(debouncedSearchText ? { name: { contains: debouncedSearchText } } : {}),
-    },
+  const { data, isFetching } = useLocationsQuery({
+    limit: SEARCH_LIMIT,
+    sortBy: 'name',
+    search: debouncedSearchText || undefined,
   });
 
-  const searchLocations = data?.locations.edges.map((edge) => edge.node) || [];
+  const searchLocations = useMemo(() => data?.items ?? [], [data]);
 
-  const isSelectedInSearch = searchLocations.some((location) => location._id === value);
+  const isSelectedInSearch = searchLocations.some((location) => location.id === value);
 
-  const { data: selectedLocationData } = useGetLocationByIdQuery(
-    { id: value },
-    {
-      enabled: !!value && !isSelectedInSearch,
-    }
-  );
-
-  const selectedLocation = selectedLocationData?.location;
+  const { data: selectedLocation } = useLocationQuery(value, {
+    enabled: !!value && !isSelectedInSearch,
+  });
 
   const options = useMemo(() => {
     const uniqueLocations = new Map<string, string>();
 
     searchLocations.forEach((location) => {
-      uniqueLocations.set(location._id, location.name);
+      uniqueLocations.set(location.id, location.name);
     });
 
-    if (selectedLocation && !uniqueLocations.has(selectedLocation._id)) {
-      uniqueLocations.set(selectedLocation._id, selectedLocation.name);
+    if (selectedLocation && !uniqueLocations.has(selectedLocation.id)) {
+      uniqueLocations.set(selectedLocation.id, selectedLocation.name);
     }
 
     return Array.from(uniqueLocations, ([optionValue, optionLabel]) => ({

@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { FloatingYoutubePlayer } from '@/pages/Verses/components/FloatingYoutubePlayer';
 import { useOptionalBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
@@ -110,7 +103,7 @@ export function BattleVersesYoutubeProvider({
         history?.commitHistory('ui.toggleVideo');
       }
     },
-    [history],
+    [history]
   );
 
   const seekTo = useCallback(
@@ -118,7 +111,7 @@ export function BattleVersesYoutubeProvider({
       setIsPlayerVisible(true);
       playerApi?.seekTo(seconds);
     },
-    [playerApi],
+    [playerApi]
   );
 
   const value = useMemo(
@@ -131,15 +124,7 @@ export function BattleVersesYoutubeProvider({
       setPlayerVisible,
       seekTo,
     }),
-    [
-      hasVideo,
-      hidePlayer,
-      isPlayerVisible,
-      seekTo,
-      setPlayerVisible,
-      showPlayer,
-      togglePlayer,
-    ],
+    [hasVideo, hidePlayer, isPlayerVisible, seekTo, setPlayerVisible, showPlayer, togglePlayer]
   );
 
   return (

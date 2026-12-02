@@ -1,6 +1,6 @@
 import { FC, useCallback, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useGetFoundersQuery } from '@/graphql/generated/types';
+import { useFoundersQuery } from '@/api/founders';
 import { CustomSelectProps } from '@/types/select';
 import { AsyncMultiSelect } from '../AsyncMultiSelect';
 
@@ -21,42 +21,26 @@ export const FounderMultiSelect: FC<FounderMultiSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data: searchData, isFetching } = useGetFoundersQuery(
-    {
-      filters: debouncedSearchText
-        ? {
-            alias: {
-              contains: debouncedSearchText,
-            },
-          }
-        : undefined,
-    },
-    {
-      enabled: !!debouncedSearchText,
-    }
+  const { data: searchData, isFetching } = useFoundersQuery(
+    { search: debouncedSearchText || undefined },
+    { enabled: !!debouncedSearchText }
   );
 
-  const { data: initialData } = useGetFoundersQuery(
-    {
-      filters: {
-        limit: 100,
-      },
-    },
-    {
-      enabled: value.length > 0 && !debouncedSearchText,
-    }
+  const { data: initialData } = useFoundersQuery(
+    { limit: 100 },
+    { enabled: value.length > 0 && !debouncedSearchText }
   );
 
-  const searchFounders = searchData?.founders.edges.map((edge) => edge.node) || [];
-  const initialFounders = initialData?.founders.edges.map((edge) => edge.node) || [];
+  const searchFounders = searchData?.items ?? [];
+  const initialFounders = initialData?.items ?? [];
 
   const founders = useMemo(() => {
     const allFounders = [...searchFounders, ...initialFounders];
     const uniqueFounders = new Map();
 
     allFounders.forEach((founder) => {
-      if (!uniqueFounders.has(founder._id)) {
-        uniqueFounders.set(founder._id, founder);
+      if (!uniqueFounders.has(founder.id)) {
+        uniqueFounders.set(founder.id, founder);
       }
     });
 
@@ -71,7 +55,7 @@ export const FounderMultiSelect: FC<FounderMultiSelectProps> = ({
   );
 
   const options = founders.map((founder) => ({
-    value: founder._id,
+    value: founder.id,
     label: founder.alias,
   }));
 

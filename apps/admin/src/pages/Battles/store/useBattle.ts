@@ -1,9 +1,26 @@
 import { create } from 'zustand';
-import { UpdateBattleInput } from '@/graphql/generated/types';
+import type { BattleType } from '@/types/database';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
 export type BattleSortBy = 'createdAt' | 'name' | 'event';
-export type UpdateBattleFormInput = UpdateBattleInput & { _id: string };
+
+/** The battle being edited, as the form needs it (plus what saving compares against). */
+export interface UpdateBattleFormInput {
+  id: string;
+  name: string;
+  type: BattleType;
+  /** Event id. */
+  event: string;
+  /** Emcee ids in battle order. */
+  emcees: string[];
+  /** Winner emcee ids. */
+  winners: string[];
+  youtubeVideoUrls: string[];
+  promo: boolean;
+  isComplete: boolean;
+  /** Current thumbnail URL, removed from storage when the first video changes. */
+  image: string | null;
+}
 
 type UseBattleStoreProps = CommonPaginationStoreProps & {
   updateBattleFormValues: UpdateBattleFormInput;
@@ -16,7 +33,10 @@ type UseBattleStoreProps = CommonPaginationStoreProps & {
 };
 
 const initialValues: UpdateBattleFormInput = {
-  _id: '',
+  id: '',
+  name: '',
+  type: 'ONE_VS_ONE',
+  image: null,
   emcees: [],
   event: '',
   promo: false,
@@ -33,9 +53,6 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
     setDrawerType: (type: DrawerType) => set({ drawerType: type }),
     updateBattleFormValues: initialValues,
     setUpdateBattleFormValues: (values: UpdateBattleFormInput) => {
-      const newValues = { ...values };
-      delete newValues?.updatedBy;
-
       set({ updateBattleFormValues: values });
     },
     resetBattleStore: () => {

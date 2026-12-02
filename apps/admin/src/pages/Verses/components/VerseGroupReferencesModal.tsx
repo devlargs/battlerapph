@@ -1,8 +1,8 @@
 import { Modal, Text } from '@mantine/core';
 import { ReferencesEditor } from '@/pages/Verses/components/ReferencesEditor';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type VerseGroupReferencesModalProps = {
   opened: boolean;

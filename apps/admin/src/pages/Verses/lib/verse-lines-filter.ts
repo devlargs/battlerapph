@@ -6,10 +6,7 @@ export type VerseLinesFilter = {
   speaker: string;
 };
 
-export function getSearchMatchingLineIds(
-  lines: EditableVerseLine[],
-  search: string,
-): number[] {
+export function getSearchMatchingLineIds(lines: EditableVerseLine[], search: string): number[] {
   if (!search.trim()) {
     return [];
   }
@@ -19,7 +16,7 @@ export function getSearchMatchingLineIds(
 
 export function filterVerseLines(
   lines: EditableVerseLine[],
-  filter: VerseLinesFilter,
+  filter: VerseLinesFilter
 ): EditableVerseLine[] {
   const search = filter.search.trim().toLowerCase();
   const round = filter.round.trim();
@@ -58,7 +55,7 @@ export function getUniqueRounds(lines: EditableVerseLine[]): string[] {
 
 export function getUniqueSpeakers(
   lines: EditableVerseLine[],
-  emceeAliases: string[] = [],
+  emceeAliases: string[] = []
 ): string[] {
   const speakers = new Set(emceeAliases.filter(Boolean));
   for (const line of lines) {

@@ -12,13 +12,10 @@ import {
   TextInput,
 } from '@mantine/core';
 import {
-  createVerseGroupId,
-  type EditableVerseGroup,
-} from '@/pages/Verses/lib/verse-groups';
-import {
   useTechniqueOptions,
   withSelectedTechniqueOptions,
 } from '@/pages/Verses/lib/useTechniqueOptions';
+import { createVerseGroupId, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 
 type VerseGroupModalProps = {
   opened: boolean;
@@ -83,15 +80,7 @@ export function VerseGroupModal({
     setLabel('');
     setExplanation('');
     setTechniques([]);
-  }, [
-    opened,
-    mode,
-    group,
-    defaultSpeaker,
-    defaultRoundNumber,
-    startLineId,
-    endLineId,
-  ]);
+  }, [opened, mode, group, defaultSpeaker, defaultRoundNumber, startLineId, endLineId]);
 
   const handleSave = () => {
     if (!label.trim() || !speaker.trim()) {
@@ -124,8 +113,8 @@ export function VerseGroupModal({
         {mode === 'create' ? (
           <Text size="sm" c="dimmed">
             Grouping {selectedLineCount} consecutive lines (
-            {String(startDisplayIndex).padStart(2, '0')}–
-            {String(endDisplayIndex).padStart(2, '0')}, IDs {startLineId}–{endLineId})
+            {String(startDisplayIndex).padStart(2, '0')}–{String(endDisplayIndex).padStart(2, '0')},
+            IDs {startLineId}–{endLineId})
           </Text>
         ) : null}
 
@@ -153,17 +142,13 @@ export function VerseGroupModal({
               label="Start line ID"
               min={0}
               value={lineStartId}
-              onChange={(value) =>
-                setLineStartId(typeof value === 'number' ? value : 0)
-              }
+              onChange={(value) => setLineStartId(typeof value === 'number' ? value : 0)}
             />
             <NumberInput
               label="End line ID"
               min={0}
               value={lineEndId}
-              onChange={(value) =>
-                setLineEndId(typeof value === 'number' ? value : 0)
-              }
+              onChange={(value) => setLineEndId(typeof value === 'number' ? value : 0)}
             />
           </Group>
         ) : null}
@@ -198,10 +183,7 @@ export function VerseGroupModal({
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button
-            onClick={handleSave}
-            disabled={!label.trim() || !speaker.trim() || !isValidRange}
-          >
+          <Button onClick={handleSave} disabled={!label.trim() || !speaker.trim() || !isValidRange}>
             {mode === 'create' ? 'Create group' : 'Save changes'}
           </Button>
         </Group>

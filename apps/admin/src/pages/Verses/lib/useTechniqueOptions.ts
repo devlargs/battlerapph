@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useGetTechniquesQuery } from '@/graphql/generated/types';
+import { useTechniquesQuery } from '@/api/techniques';
 
 export type TechniqueOption = { value: string; label: string };
 
@@ -12,14 +12,12 @@ export function useTechniqueOptions(): {
   options: TechniqueOption[];
   isLoading: boolean;
 } {
-  const { data, isLoading } = useGetTechniquesQuery({
-    filters: { limit: 1000, page: 1 },
-  });
+  const { data, isLoading } = useTechniquesQuery({ limit: 1000, page: 1 });
 
   const options = useMemo<TechniqueOption[]>(() => {
-    const nodes = data?.techniques?.edges ?? [];
-    return nodes
-      .map(({ node }) => ({ value: node.name, label: node.name }))
+    const techniques = data?.items ?? [];
+    return techniques
+      .map((technique) => ({ value: technique.name, label: technique.name }))
       .sort((a, b) => a.label.localeCompare(b.label));
   }, [data]);
 
@@ -32,7 +30,7 @@ export function useTechniqueOptions(): {
  */
 export function withSelectedTechniqueOptions(
   options: TechniqueOption[],
-  selected: string[],
+  selected: string[]
 ): TechniqueOption[] {
   const known = new Set(options.map((option) => option.value));
   const extras = selected

@@ -1,20 +1,16 @@
 import { useEffect, useMemo } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
+import { useDeleteLeague, useLeaguesQuery, type League } from '@/api/leagues';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { SocialMediaLinks } from '@/components/SocialMediaLinks';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { TruncatedText } from '@/components/TruncatedText';
-import {
-  GetLeaguesQuery,
-  useDeleteLeagueMutation,
-  useGetLeaguesQuery,
-} from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { LeagueSortBy, useLeague } from '../store/useLeague';
 
-type LeagueNode = NonNullable<NonNullable<GetLeaguesQuery['leagues']>['edges'][number]['node']>;
+type LeagueNode = League;
 
 export function LeaguesTable() {
   const setOpenDrawer = useLeague((e) => e.setOpenDrawer);
@@ -31,36 +27,35 @@ export function LeaguesTable() {
   const setSortOrder = useLeague((e) => e.setSortOrder);
   const isCompleteFilter = useLeague((e) => e.isCompleteFilter);
 
-  const queryKey = useGetLeaguesQuery.getKey();
-
-  const filters = {
-    limit,
+  const { data, isLoading, isFetching } = useLeaguesQuery({
     page,
-    ...(searchText && {
-      name: {
-        contains: searchText,
-      },
-    }),
-    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
+    limit,
+    search: searchText || undefined,
+    isComplete: isCompleteFilter,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetLeaguesQuery({
-    filters,
   });
 
-  const { mutateAsync: deleteMutation } = useDeleteLeagueMutation();
+  const { mutateAsync: deleteMutation } = useDeleteLeague();
 
-  const leagues = data?.leagues ? data?.leagues.edges.map((q) => q.node) : [];
-  const pageInfo = data?.leagues.pageInfo;
+  const leagues = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
   const onUpdate = (league: LeagueNode) => {
     setOpenDrawer(true);
     setDrawerType('update');
     setUpdateLeagueFormValues({
-      ...league,
-      founder: league.founder?.map((f) => f._id) ?? [],
+      id: league.id,
+      name: league.name,
+      about: league.about ?? '',
+      facebook: league.facebook ?? '',
+      twitter: league.twitter ?? '',
+      instagram: league.instagram ?? '',
+      website: league.website ?? '',
+      imageSource: league.imageSource ?? '',
+      image: league.image,
+      founderIds: league.founders.map((founder) => founder.id),
+      isComplete: league.isComplete,
     });
   };
 
@@ -73,11 +68,9 @@ export function LeaguesTable() {
     },
     {
       title: 'Founders',
-      accessor: 'founder',
+      accessor: 'founders',
       render: (row) => (
-        <Box>
-          {row.founder && row.founder.length > 0 ? row.founder.map((f) => f.alias).join(', ') : '-'}
-        </Box>
+        <Box>{row.founders.length > 0 ? row.founders.map((f) => f.alias).join(', ') : '-'}</Box>
       ),
     },
     {
@@ -110,9 +103,8 @@ export function LeaguesTable() {
             onClick={() =>
               confirmDelete({
                 name: 'League',
-                id: row._id,
+                id: row.id,
                 deleteMutation,
-                queryKey,
                 successCallback: async () => await revalidateWebsite(['/', '/leagues']),
               })
             }

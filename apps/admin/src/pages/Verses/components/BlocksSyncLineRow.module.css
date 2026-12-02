@@ -35,10 +35,11 @@
     color-mix(in srgb, var(--mantine-color-dark-5) 90%, var(--mantine-color-blue-9))
   );
   border-color: light-dark(var(--mantine-color-blue-3), var(--mantine-color-blue-8));
-  box-shadow: 0 0 0 1px light-dark(
-    color-mix(in srgb, var(--mantine-color-blue-4) 35%, transparent),
-    color-mix(in srgb, var(--mantine-color-blue-7) 35%, transparent)
-  );
+  box-shadow: 0 0 0 1px
+    light-dark(
+      color-mix(in srgb, var(--mantine-color-blue-4) 35%, transparent),
+      color-mix(in srgb, var(--mantine-color-blue-7) 35%, transparent)
+    );
 }
 
 .rowGroupHover {
@@ -59,10 +60,11 @@
     color-mix(in srgb, var(--mantine-color-yellow-9) 20%, var(--mantine-color-dark-7))
   );
   border-color: light-dark(var(--mantine-color-yellow-5), var(--mantine-color-yellow-6));
-  box-shadow: 0 0 0 1px light-dark(
-    color-mix(in srgb, var(--mantine-color-yellow-5) 35%, transparent),
-    color-mix(in srgb, var(--mantine-color-yellow-6) 35%, transparent)
-  );
+  box-shadow: 0 0 0 1px
+    light-dark(
+      color-mix(in srgb, var(--mantine-color-yellow-5) 35%, transparent),
+      color-mix(in srgb, var(--mantine-color-yellow-6) 35%, transparent)
+    );
 }
 
 .lineIndex {

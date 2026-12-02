@@ -11,8 +11,8 @@ import {
   Text,
   UnstyledButton,
 } from '@mantine/core';
+import type { PageInfo } from '@/api/client';
 import { LegacyPagination } from '@/components/LegacyPagination/LegacyPagination';
-import { PageInfo } from '@/graphql/generated/types';
 
 export interface Column<T> {
   title: string;
@@ -66,7 +66,7 @@ export function PaginatedTable<T>({
   onSort,
 }: PaginatedTableProps<T>) {
   const rows = data.map((row, index) => (
-    <Table.Tr key={(row as { _id: string })._id || index}>
+    <Table.Tr key={(row as { id?: string }).id || index}>
       {columns.map((col) => (
         <Table.Td key={col.accessor as string}>
           {col.render ? col.render(row) : (row[col.accessor as keyof T] as React.ReactNode)}

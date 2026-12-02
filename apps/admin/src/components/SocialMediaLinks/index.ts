@@ -1,2 +1,1 @@
 export { SocialMediaLinks } from './SocialMediaLinks';
-

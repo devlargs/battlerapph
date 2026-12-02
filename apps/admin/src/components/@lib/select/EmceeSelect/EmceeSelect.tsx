@@ -1,6 +1,6 @@
 import { FC, useCallback, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useGetEmceesByIdQuery, useGetEmceesQuery } from '@/graphql/generated/types';
+import { useEmceeOptionsQuery, useEmceesByIdsQuery, type EmceeOption } from '@/api/emcees';
 import { useEmcee } from '@/pages/Emcees/store/useEmcee';
 import { CustomSelectProps } from '@/types/select';
 import { AsyncMultiSelect } from '../AsyncMultiSelect';
@@ -24,44 +24,30 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
 
   const setSelectedEmcees = useEmcee((e) => e.setSelectedEmcees);
 
-  const { data, isFetching } = useGetEmceesQuery(
-    {
-      filters: debouncedSearchText
-        ? {
-            alias: {
-              contains: debouncedSearchText,
-            },
-          }
-        : undefined,
-    },
-    {
-      enabled: !!debouncedSearchText,
-    }
-  );
+  const { data, isFetching } = useEmceeOptionsQuery(debouncedSearchText, 10, {
+    enabled: !!debouncedSearchText,
+  });
 
-  const searchEmcees = data?.emcees.edges.map((edge) => edge.node) || [];
+  const searchEmcees = useMemo(() => data ?? [], [data]);
 
   const missingEmceeIds = useMemo(() => {
-    const searchEmceeIds = new Set(searchEmcees.map((emcee) => emcee._id));
+    const searchEmceeIds = new Set(searchEmcees.map((emcee) => emcee.id));
     return value.filter((id) => !searchEmceeIds.has(id));
   }, [value, searchEmcees]);
 
-  const { data: missingEmceesData } = useGetEmceesByIdQuery(
-    { ids: missingEmceeIds },
-    {
-      enabled: missingEmceeIds.length > 0,
-    }
-  );
+  const { data: missingEmceesData } = useEmceesByIdsQuery(missingEmceeIds, {
+    enabled: missingEmceeIds.length > 0,
+  });
 
-  const missingEmcees = missingEmceesData?.getEmceesById || [];
+  const missingEmcees = useMemo(() => missingEmceesData ?? [], [missingEmceesData]);
 
   const emcees = useMemo(() => {
     const allEmcees = [...searchEmcees, ...missingEmcees];
-    const uniqueEmcees = new Map();
+    const uniqueEmcees = new Map<string, EmceeOption>();
 
     allEmcees.forEach((emcee) => {
-      if (!uniqueEmcees.has(emcee._id)) {
-        uniqueEmcees.set(emcee._id, emcee);
+      if (!uniqueEmcees.has(emcee.id)) {
+        uniqueEmcees.set(emcee.id, emcee);
       }
     });
 
@@ -70,10 +56,10 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
 
   const handleChange = useCallback(
     (newValue: string[]) => {
-      const selectedEmceesData = emcees.filter((emcee) => newValue.includes(emcee._id));
+      const selectedEmceesData = emcees.filter((emcee) => newValue.includes(emcee.id));
       setSelectedEmcees(
         selectedEmceesData.map((emcee) => ({
-          value: emcee._id,
+          value: emcee.id,
           label: emcee.alias,
         }))
       );
@@ -83,7 +69,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
   );
 
   const options = emcees.map((emcee) => ({
-    value: emcee._id,
+    value: emcee.id,
     label: emcee.alias,
   }));
 

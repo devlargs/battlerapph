@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Select, type SelectProps } from '@mantine/core';
-import { useGetEventsQuery } from '@/graphql/generated/types';
+import { useEventsQuery } from '@/api/events';
 import { CustomSelectProps } from '@/types/select';
 
 type EventSelectProps = CustomSelectProps & {
@@ -17,13 +17,13 @@ export const EventSelect: FC<EventSelectProps> = ({
   disabled,
   comboboxProps,
 }) => {
-  const { data } = useGetEventsQuery();
+  const { data } = useEventsQuery({ limit: 1000, sortBy: 'name', sortOrder: 'asc' });
 
   const options =
-    data?.events.edges.map((edge) => ({
-      value: edge.node._id,
-      label: edge.node.name,
-    })) || [];
+    data?.items.map((event) => ({
+      value: event.id,
+      label: event.name,
+    })) ?? [];
 
   return (
     <Select

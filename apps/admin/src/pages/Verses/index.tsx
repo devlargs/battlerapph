@@ -37,11 +37,7 @@ export function Verses() {
   );
 
   const verseIsCompleteFilterValue =
-    verseIsCompleteFilter === undefined
-      ? 'all'
-      : verseIsCompleteFilter
-        ? 'complete'
-        : 'incomplete';
+    verseIsCompleteFilter === undefined ? 'all' : verseIsCompleteFilter ? 'complete' : 'incomplete';
 
   return (
     <>

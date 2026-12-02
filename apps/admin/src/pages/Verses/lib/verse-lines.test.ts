@@ -6,7 +6,6 @@ import {
   getNextVerseLineId,
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
-  sortVerseLines,
   toVerseLineInput,
 } from './verse-lines';
 
@@ -33,11 +32,7 @@ describe('verse-lines', () => {
   });
 
   it('splits pasted text into non-empty trimmed lines', () => {
-    expect(parsePastedLineBlocks('one\ntwo\n\n  three  \r\n')).toEqual([
-      'one',
-      'two',
-      'three',
-    ]);
+    expect(parsePastedLineBlocks('one\ntwo\n\n  three  \r\n')).toEqual(['one', 'two', 'three']);
     expect(parsePastedLineBlocks('single line')).toEqual(['single line']);
   });
 

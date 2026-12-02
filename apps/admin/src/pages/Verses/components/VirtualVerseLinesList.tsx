@@ -1,7 +1,11 @@
 import { useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Box, Checkbox, Table, Text } from '@mantine/core';
-import { VerseLineRow, VERSE_LINE_ROW_HEIGHT, VERSE_LINE_TIME_COLUMN_WIDTH } from '@/pages/Verses/components/VerseLineRow';
+import {
+  VERSE_LINE_ROW_HEIGHT,
+  VERSE_LINE_TIME_COLUMN_WIDTH,
+  VerseLineRow,
+} from '@/pages/Verses/components/VerseLineRow';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type VirtualVerseLinesListProps = {

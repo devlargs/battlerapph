@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Group, Popover, Text, Textarea } from '@mantine/core';
 import { MdDelete, MdLink } from 'react-icons/md';
+import { Button, Group, Popover, Text, Textarea } from '@mantine/core';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import {
   createReferenceId,
   formatReferenceSummary,
@@ -11,6 +9,8 @@ import {
   REFERENCE_KINDS_BY_SCOPE,
   type EditableVerseReference,
 } from '@/pages/Verses/lib/references';
+import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import classes from './LineTextHighlightField.module.css';
 
 type LineTextHighlightFieldProps = {
@@ -70,9 +70,7 @@ export function LineTextHighlightField({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [selection, setSelection] = useState<SelectionState | null>(null);
   const [popoverOpened, setPopoverOpened] = useState(false);
-  const [draftReference, setDraftReference] = useState<EditableVerseReference | null>(
-    null,
-  );
+  const [draftReference, setDraftReference] = useState<EditableVerseReference | null>(null);
   const [isEditing, setIsEditing] = useState(false);
 
   const readSelection = useCallback(() => {
@@ -109,7 +107,7 @@ export function LineTextHighlightField({
       setIsEditing(false);
       setPopoverOpened(true);
     },
-    [line.id],
+    [line.id]
   );
 
   const openEditPopover = useCallback(
@@ -127,7 +125,7 @@ export function LineTextHighlightField({
       setIsEditing(true);
       setPopoverOpened(true);
     },
-    [line.text],
+    [line.text]
   );
 
   const handleTextareaMouseUp = useCallback(() => {
@@ -242,9 +240,7 @@ export function LineTextHighlightField({
                 currentBattleId={currentBattleId}
                 embedDropdowns
                 onChange={(patch) =>
-                  setDraftReference((current) =>
-                    current ? { ...current, ...patch } : current,
-                  )
+                  setDraftReference((current) => (current ? { ...current, ...patch } : current))
                 }
               />
               <Group gap="xs" mt="sm" grow>
@@ -259,11 +255,7 @@ export function LineTextHighlightField({
                     Delete
                   </Button>
                 ) : null}
-                <Button
-                  size="xs"
-                  leftSection={<MdLink size={14} />}
-                  onClick={handleSaveReference}
-                >
+                <Button size="xs" leftSection={<MdLink size={14} />} onClick={handleSaveReference}>
                   {isEditing ? 'Save changes' : 'Add highlight reference'}
                 </Button>
               </Group>

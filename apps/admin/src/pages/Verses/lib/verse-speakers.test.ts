@@ -27,15 +27,18 @@ const groups = [
 
 describe('verse-speakers', () => {
   it('builds speaker pool from emcees, extras, lines, and groups', () => {
-    expect(
-      buildSpeakerPool(['Damsa', 'Towpher'], ['Host'], [], lines, groups),
-    ).toEqual(['Damsa', 'Host', 'Towpher']);
+    expect(buildSpeakerPool(['Damsa', 'Towpher'], ['Host'], [], lines, groups)).toEqual([
+      'Damsa',
+      'Host',
+      'Towpher',
+    ]);
   });
 
   it('keeps assigned speakers even when removed from emcee pool', () => {
-    expect(
-      buildSpeakerPool(['Damsa', 'Towpher'], [], ['Towpher'], lines, groups),
-    ).toEqual(['Damsa', 'Towpher']);
+    expect(buildSpeakerPool(['Damsa', 'Towpher'], [], ['Towpher'], lines, groups)).toEqual([
+      'Damsa',
+      'Towpher',
+    ]);
   });
 
   it('tracks speaker usage across lines and groups', () => {
@@ -56,16 +59,12 @@ describe('verse-speakers', () => {
 
   it('blocks removing speakers assigned to lines or groups', () => {
     const usage = getSpeakerUsage('Towpher', lines, groups);
-    expect(
-      removeSpeakerFromRegistry('Towpher', ['Towpher'], [], [], usage),
-    ).toBeNull();
+    expect(removeSpeakerFromRegistry('Towpher', ['Towpher'], [], [], usage)).toBeNull();
   });
 
   it('removes unused extra speakers and hides unused emcees', () => {
     const usage = getSpeakerUsage('Host', lines, groups);
-    expect(
-      removeSpeakerFromRegistry('Host', ['Damsa'], ['Host'], [], usage),
-    ).toEqual({
+    expect(removeSpeakerFromRegistry('Host', ['Damsa'], ['Host'], [], usage)).toEqual({
       extraSpeakers: [],
       removedSpeakers: [],
     });
@@ -74,7 +73,7 @@ describe('verse-speakers', () => {
       removeSpeakerFromRegistry('Damsa', ['Damsa', 'Towpher'], [], [], {
         lineCount: 0,
         groupCount: 0,
-      }),
+      })
     ).toEqual({
       extraSpeakers: [],
       removedSpeakers: ['Damsa'],

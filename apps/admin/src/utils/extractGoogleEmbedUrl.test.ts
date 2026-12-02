@@ -7,17 +7,14 @@ describe('extractGoogleEmbedUrl', () => {
       '<iframe src="https://www.google.com/maps/embed?pb=!1m18!2sMakati%20Central%20Square" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
 
     expect(extractGoogleEmbedUrl(iframe)).toBe(
-      'https://www.google.com/maps/embed?pb=!1m18!2sMakati%20Central%20Square',
+      'https://www.google.com/maps/embed?pb=!1m18!2sMakati%20Central%20Square'
     );
   });
 
   it('handles single-quoted src attributes', () => {
-    const iframe =
-      "<iframe src='https://www.google.com/maps/embed?pb=abc' width='600'></iframe>";
+    const iframe = "<iframe src='https://www.google.com/maps/embed?pb=abc' width='600'></iframe>";
 
-    expect(extractGoogleEmbedUrl(iframe)).toBe(
-      'https://www.google.com/maps/embed?pb=abc',
-    );
+    expect(extractGoogleEmbedUrl(iframe)).toBe('https://www.google.com/maps/embed?pb=abc');
   });
 
   it('returns a raw url unchanged', () => {
@@ -26,9 +23,7 @@ describe('extractGoogleEmbedUrl', () => {
   });
 
   it('trims surrounding whitespace', () => {
-    expect(extractGoogleEmbedUrl('  https://example.com  ')).toBe(
-      'https://example.com',
-    );
+    expect(extractGoogleEmbedUrl('  https://example.com  ')).toBe('https://example.com');
   });
 
   it('returns an empty string for empty input', () => {

@@ -1,0 +1,663 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { blurHashFromUrl, removeStoredImage } from '@/lib/images';
+import { supabase } from '@/lib/supabase';
+import type {
+  BattleRow,
+  BattleType,
+  JudgingJson,
+  LineRhymeTagJson,
+  VerseGroupRow,
+  VerseLineJson,
+  VerseReferenceRow,
+  VerseStatus,
+} from '@/types/database';
+import { queryClient } from '@/utils/queryClient';
+import {
+  expectRows,
+  invokeFunction,
+  pageRange,
+  quotedContainsPattern,
+  resolveOrder,
+  toPageInfo,
+  unwrap,
+  type ListParams,
+  type Paginated,
+} from './client';
+import {
+  buildSaveBattleVersesArgs,
+  referencedVerseGroupIds,
+  type BattleVersesSave,
+} from './verse-normalization';
+
+interface Ref {
+  id: string;
+  name: string;
+}
+
+export interface BattleEmcee {
+  id: string;
+  alias: string;
+}
+
+export interface Battle {
+  id: string;
+  name: string;
+  slug: string | null;
+  type: BattleType;
+  promo: boolean;
+  image: string | null;
+  youtubeId: string | null;
+  youtubeVideoUrls: string[];
+  youtubeViews: number;
+  youtubeLikes: number;
+  hashtags: string[];
+  isComplete: boolean;
+  status: VerseStatus;
+  verse: string | null;
+  verseIsComplete: boolean;
+  /** Participants in battle order (the first half of a team battle is one side). */
+  emcees: BattleEmcee[];
+  winners: BattleEmcee[];
+  event: (Ref & { league: Ref | null }) | null;
+  judging: JudgingJson[];
+  createdAt: string;
+  updatedAt: string;
+  createdBy: { email: string } | null;
+  updatedBy: { email: string } | null;
+}
+
+export type BattleSortBy = 'createdAt' | 'updatedAt' | 'name' | 'event' | 'status';
+
+export interface BattleListParams extends ListParams<BattleSortBy> {
+  isComplete?: boolean;
+  verseIsComplete?: boolean;
+  status?: VerseStatus;
+}
+
+export const battleKeys = {
+  all: ['battles'] as const,
+  list: (params: BattleListParams) => ['battles', 'list', params] as const,
+  options: (search: string, limit: number) => ['battles', 'options', search, limit] as const,
+  detail: (id: string) => ['battles', 'detail', id] as const,
+  verses: (id: string) => ['battles', 'verses', id] as const,
+  verseGroupSearch: (query: string, battleId: string | undefined, limit: number) =>
+    ['battles', 'verseGroupSearch', query, battleId ?? '', limit] as const,
+};
+
+const invalidateBattles = () => queryClient.invalidateQueries({ queryKey: battleKeys.all });
+
+type BattleEmceeLink = {
+  position: number;
+  is_winner: boolean;
+  emcee: BattleEmcee | null;
+};
+
+type BattleWithRelations = BattleRow & {
+  battle_emcees: BattleEmceeLink[];
+  event: (Ref & { league: Ref | null }) | null;
+  creator: { email: string } | null;
+  updater: { email: string } | null;
+};
+
+const BATTLE_SELECT = [
+  'id, name, slug, type, promo, image, youtube_id, youtube_video_urls, youtube_views,',
+  'youtube_likes, hashtags, is_complete, status, verse, verse_is_complete, judging,',
+  'created_at, updated_at,',
+  'battle_emcees(position, is_winner, emcee:emcees(id, alias)),',
+  'event:events(id, name, league:leagues(id, name)),',
+  'creator:profiles!battles_created_by_fkey(email),',
+  'updater:profiles!battles_updated_by_fkey(email)',
+].join(' ');
+
+const orderedLinks = (links: BattleEmceeLink[] | null | undefined) =>
+  [...(links ?? [])].sort((a, b) => a.position - b.position);
+
+const toBattle = (row: BattleWithRelations): Battle => {
+  const links = orderedLinks(row.battle_emcees);
+  const emceesOf = (list: BattleEmceeLink[]) =>
+    list.flatMap((link) => (link.emcee ? [link.emcee] : []));
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    type: row.type,
+    promo: row.promo,
+    image: row.image,
+    youtubeId: row.youtube_id,
+    youtubeVideoUrls: row.youtube_video_urls ?? [],
+    youtubeViews: Number(row.youtube_views ?? 0),
+    youtubeLikes: Number(row.youtube_likes ?? 0),
+    hashtags: row.hashtags ?? [],
+    isComplete: row.is_complete,
+    status: row.status,
+    verse: row.verse,
+    verseIsComplete: row.verse_is_complete,
+    emcees: emceesOf(links),
+    winners: emceesOf(links.filter((link) => link.is_winner)),
+    event: row.event ?? null,
+    judging: row.judging ?? [],
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    createdBy: row.creator ?? null,
+    updatedBy: row.updater ?? null,
+  };
+};
+
+export async function fetchBattles(params: BattleListParams): Promise<Paginated<Battle>> {
+  const { page = 1, limit = 10, search, isComplete, verseIsComplete, status } = params;
+  const order = resolveOrder(
+    params,
+    {
+      createdAt: 'created_at',
+      updatedAt: 'updated_at',
+      name: 'name',
+      event: 'event_id',
+      status: 'status',
+    },
+    'name'
+  );
+  let query = supabase.from('battles').select(BATTLE_SELECT, { count: 'exact' });
+  if (search?.trim()) {
+    const pattern = quotedContainsPattern(search);
+    query = query.or(`name.ilike.${pattern},youtube_id.ilike.${pattern}`);
+  }
+  if (isComplete !== undefined) {
+    query = query.eq('is_complete', isComplete);
+  }
+  if (verseIsComplete !== undefined) {
+    query = query.eq('verse_is_complete', verseIsComplete);
+  }
+  if (status) {
+    query = query.eq('status', status);
+  }
+  const { data, count, error } = await query
+    .order(order.column, { ascending: order.ascending })
+    .range(...pageRange(page, limit));
+  const rows = unwrap({ data, error }) as unknown as BattleWithRelations[];
+  return { items: rows.map(toBattle), pageInfo: toPageInfo(count ?? 0, page, limit) };
+}
+
+export function useBattlesQuery(params: BattleListParams, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: battleKeys.list(params),
+    queryFn: () => fetchBattles(params),
+    ...options,
+  });
+}
+
+export interface BattleOption {
+  id: string;
+  name: string;
+  slug: string | null;
+}
+
+/** Light id/name list for the battle pickers (matches the name or the YouTube id). */
+export async function fetchBattleOptions(search: string, limit = 20): Promise<BattleOption[]> {
+  let query = supabase.from('battles').select('id, name, slug');
+  if (search.trim()) {
+    const pattern = quotedContainsPattern(search);
+    query = query.or(`name.ilike.${pattern},youtube_id.ilike.${pattern}`);
+  }
+  return unwrap(
+    await query
+      .order(search.trim() ? 'name' : 'created_at', { ascending: Boolean(search.trim()) })
+      .limit(limit)
+  ) as BattleOption[];
+}
+
+export function useBattleOptionsQuery(search: string, limit = 20, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: battleKeys.options(search, limit),
+    queryFn: () => fetchBattleOptions(search, limit),
+    ...options,
+  });
+}
+
+export async function fetchBattle(id: string): Promise<Battle | null> {
+  const row = unwrap(
+    await supabase.from('battles').select(BATTLE_SELECT).eq('id', id).maybeSingle()
+  );
+  return row ? toBattle(row as unknown as BattleWithRelations) : null;
+}
+
+export function useBattleQuery(id: string, options?: { enabled?: boolean }) {
+  return useQuery({ queryKey: battleKeys.detail(id), queryFn: () => fetchBattle(id), ...options });
+}
+
+// YouTube -------------------------------------------------------------------------
+
+/** Total views and likes of all of a battle's videos (the `youtube` edge function). */
+export async function fetchYoutubeStats(videoUrls: string[]) {
+  return invokeFunction<{ views: number; likes: number }>('youtube', {
+    action: 'stats',
+    videoUrls,
+  });
+}
+
+/** Stores the video's thumbnail in the images bucket and returns its URL and blurhash. */
+export async function storeYoutubeThumbnail(videoUrl: string, name: string) {
+  const { image, imageBlurHash } = await invokeFunction<{
+    image: string;
+    imageBlurHash: string | null;
+  }>('youtube', { action: 'thumbnail', videoUrl, name });
+  return { image, imageBlurHash: imageBlurHash ?? (await blurHashFromUrl(image)) };
+}
+
+// Saving --------------------------------------------------------------------------
+
+export interface BattleInput {
+  name: string;
+  type: BattleType;
+  promo: boolean;
+  eventId: string | null;
+  youtubeVideoUrls: string[];
+  hashtags: string[];
+  isComplete: boolean;
+}
+
+export interface SaveBattleVariables {
+  /** Absent when creating. */
+  id?: string;
+  /** The battle columns that changed (all of them when creating). */
+  input: Partial<BattleInput>;
+  /** Participants in order; save_battle always replaces them. */
+  emceeIds: string[];
+  winnerIds: string[];
+  /** The battle as it was, when updating. */
+  current?: Pick<Battle, 'name' | 'youtubeVideoUrls' | 'image'>;
+}
+
+/**
+ * Creates or updates a battle through `save_battle`, which checks the battle
+ * rules and replaces its participants in one transaction. A new first video
+ * gets a new thumbnail; the YouTube totals are refreshed on every save.
+ */
+export async function saveBattle({ id, input, emceeIds, winnerIds, current }: SaveBattleVariables) {
+  const pBattle: Record<string, unknown> = {};
+  if (input.name !== undefined) pBattle.name = input.name.trim();
+  if (input.type !== undefined) pBattle.type = input.type;
+  if (input.promo !== undefined) pBattle.promo = input.promo;
+  if (input.eventId !== undefined) pBattle.event_id = input.eventId || null;
+  if (input.youtubeVideoUrls !== undefined) {
+    pBattle.youtube_video_urls = input.youtubeVideoUrls.map((url) => url.trim()).filter(Boolean);
+  }
+  if (input.hashtags !== undefined) pBattle.hashtags = input.hashtags;
+  if (input.isComplete !== undefined) pBattle.is_complete = input.isComplete;
+
+  const videoUrls =
+    (pBattle.youtube_video_urls as string[] | undefined) ?? current?.youtubeVideoUrls ?? [];
+  const firstVideo = videoUrls[0];
+  const needsThumbnail =
+    Boolean(firstVideo) && (!id || firstVideo !== current?.youtubeVideoUrls[0]);
+  const name = input.name ?? current?.name ?? '';
+
+  if (needsThumbnail) {
+    const thumbnail = await storeYoutubeThumbnail(firstVideo, name);
+    pBattle.image = thumbnail.image;
+    pBattle.image_blur_hash = thumbnail.imageBlurHash;
+  }
+
+  if (videoUrls.length > 0) {
+    try {
+      const { views, likes } = await fetchYoutubeStats(videoUrls);
+      // Keep the stored totals when the lookup came back empty.
+      if (views > 0 || likes > 0) {
+        pBattle.youtube_views = views;
+        pBattle.youtube_likes = likes;
+        pBattle.youtube_stats_updated_at = new Date().toISOString();
+      }
+    } catch {
+      // Statistics are best effort, as they were in the API.
+    }
+  }
+
+  let saved: BattleRow;
+  try {
+    saved = unwrap(
+      await supabase
+        .rpc('save_battle', {
+          p_id: id ?? null,
+          p_battle: pBattle,
+          p_emcee_ids: emceeIds,
+          p_winner_ids: winnerIds,
+        })
+        .single()
+    ) as BattleRow;
+  } catch (error) {
+    if (needsThumbnail) {
+      void removeStoredImage(pBattle.image as string);
+    }
+    throw error;
+  }
+
+  // save_battle's insert does not take is_complete.
+  if (!id && input.isComplete) {
+    unwrap(await supabase.from('battles').update({ is_complete: true }).eq('id', saved.id));
+  }
+
+  if (id && needsThumbnail && current?.image && current.image !== pBattle.image) {
+    void removeStoredImage(current.image);
+  }
+
+  return saved;
+}
+
+export function useSaveBattle() {
+  return useMutation({ mutationFn: saveBattle, onSuccess: invalidateBattles });
+}
+
+export async function deleteBattle(id: string) {
+  const rows = expectRows(
+    unwrap(await supabase.from('battles').delete().eq('id', id).select('id, image')),
+    'delete the battle'
+  );
+  void removeStoredImage(rows[0].image);
+}
+
+export function useDeleteBattle() {
+  return useMutation({ mutationFn: deleteBattle, onSuccess: invalidateBattles });
+}
+
+/**
+ * Single-column changes from the verses screens (publish state, the legacy
+ * rich-text verse, completeness). These touch no participant, so they are a
+ * plain update instead of a full `save_battle`.
+ */
+export interface BattleFlagsInput {
+  status?: VerseStatus;
+  verse?: string;
+  verseIsComplete?: boolean;
+  isComplete?: boolean;
+}
+
+export async function updateBattleFlags(id: string, input: BattleFlagsInput) {
+  const values: Record<string, unknown> = {};
+  if (input.status !== undefined) values.status = input.status;
+  if (input.verse !== undefined) {
+    values.verse = input.verse;
+    if (input.status === undefined) {
+      values.status = input.verse ? 'IN_PROGRESS' : 'EMPTY';
+    }
+  }
+  if (input.verseIsComplete !== undefined) values.verse_is_complete = input.verseIsComplete;
+  if (input.isComplete !== undefined) values.is_complete = input.isComplete;
+  expectRows(
+    unwrap(await supabase.from('battles').update(values).eq('id', id).select('id')),
+    'update the battle'
+  );
+}
+
+export function useUpdateBattleFlags() {
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: BattleFlagsInput }) =>
+      updateBattleFlags(id, input),
+    onSuccess: invalidateBattles,
+  });
+}
+
+// Judging ---------------------------------------------------------------------------
+
+export interface JudgingEntryInput {
+  /** emc_… or jdg_…; null creates a judge named `alias`. */
+  judgeId: string | null;
+  alias: string;
+  content: string;
+  votedFor: string[];
+}
+
+/** Replaces a battle's judging (`save_battle_judging`), creating new judges by name. */
+export async function saveBattleJudging(battleId: string, judging: JudgingEntryInput[]) {
+  unwrap(
+    await supabase.rpc('save_battle_judging', {
+      p_battle_id: battleId,
+      p_judging: judging.map((entry) => ({
+        judgeId: entry.judgeId,
+        name: entry.alias,
+        content: entry.content,
+        votedFor: entry.votedFor,
+      })),
+    })
+  );
+}
+
+export function useSaveBattleJudging() {
+  return useMutation({
+    mutationFn: ({ battleId, judging }: { battleId: string; judging: JudgingEntryInput[] }) =>
+      saveBattleJudging(battleId, judging),
+    onSuccess: async () => {
+      await invalidateBattles();
+      await queryClient.invalidateQueries({ queryKey: ['judges'] });
+    },
+  });
+}
+
+/** Display names of judges, who are either emcees (emc_) or judges (jdg_). */
+export async function fetchJudgeNames(ids: string[]): Promise<Map<string, string>> {
+  const emceeIds = ids.filter((id) => id.startsWith('emc_'));
+  const judgeIds = ids.filter((id) => !id.startsWith('emc_'));
+  const [emcees, judges] = await Promise.all([
+    emceeIds.length
+      ? supabase.from('emcees').select('id, alias').in('id', emceeIds)
+      : Promise.resolve({ data: [], error: null }),
+    judgeIds.length
+      ? supabase.from('judges').select('id, name').in('id', judgeIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const names = new Map<string, string>();
+  for (const row of (unwrap(emcees) ?? []) as { id: string; alias: string }[]) {
+    names.set(row.id, row.alias);
+  }
+  for (const row of (unwrap(judges) ?? []) as { id: string; name: string }[]) {
+    names.set(row.id, row.name);
+  }
+  return names;
+}
+
+// Verses --------------------------------------------------------------------------------
+
+export interface VerseGroup {
+  id: string;
+  battleId: string;
+  battleName?: string | null;
+  roundNumber: number;
+  speaker: string;
+  startLineId: number;
+  endLineId: number;
+  startLineUid: string | null;
+  endLineUid: string | null;
+  label: string | null;
+  explanation: string | null;
+  techniques: string[];
+}
+
+export interface VerseReference {
+  id: string;
+  scope: string;
+  kind: string;
+  lineId: number | null;
+  lineUid: string | null;
+  verseGroupId: string | null;
+  start: number | null;
+  end: number | null;
+  targetLineId: number | null;
+  targetLineUid: string | null;
+  targetVerseGroupId: string | null;
+  targetEmceeId: string | null;
+  targetLeagueId: string | null;
+  targetBattleId: string | null;
+  targetEventId: string | null;
+  externalLabel: string | null;
+  externalUrl: string | null;
+}
+
+export interface BattleVerses {
+  id: string;
+  name: string;
+  slug: string | null;
+  youtubeId: string | null;
+  verses: VerseLineJson[];
+  verseGroups: VerseGroup[];
+  rhymeTags: LineRhymeTagJson[];
+  references: VerseReference[];
+  emcees: BattleEmcee[];
+}
+
+export const toVerseGroup = (
+  row: VerseGroupRow & { battle?: { name: string } | null }
+): VerseGroup => ({
+  id: row.id,
+  battleId: row.battle_id,
+  battleName: row.battle?.name ?? null,
+  roundNumber: row.round_number,
+  speaker: row.speaker,
+  startLineId: row.start_line_id,
+  endLineId: row.end_line_id,
+  startLineUid: row.start_line_uid,
+  endLineUid: row.end_line_uid,
+  label: row.label,
+  explanation: row.explanation,
+  techniques: row.techniques ?? [],
+});
+
+const toVerseReference = (row: VerseReferenceRow): VerseReference => ({
+  id: row.id,
+  scope: row.scope,
+  kind: row.kind,
+  lineId: row.line_id,
+  lineUid: row.line_uid,
+  verseGroupId: row.verse_group_id,
+  start: row.start_index,
+  end: row.end_index,
+  targetLineId: row.target_line_id,
+  targetLineUid: row.target_line_uid,
+  targetVerseGroupId: row.target_verse_group_id,
+  targetEmceeId: row.target_emcee_id,
+  targetLeagueId: row.target_league_id,
+  targetBattleId: row.target_battle_id,
+  targetEventId: row.target_event_id,
+  externalLabel: row.external_label,
+  externalUrl: row.external_url,
+});
+
+type BattleVersesRow = Pick<
+  BattleRow,
+  'id' | 'name' | 'slug' | 'youtube_id' | 'verses' | 'rhyme_tags'
+> & {
+  battle_emcees: BattleEmceeLink[];
+  verse_groups: VerseGroupRow[];
+  verse_references: VerseReferenceRow[];
+};
+
+export async function fetchBattleVerses(id: string): Promise<BattleVerses | null> {
+  const row = unwrap(
+    await supabase
+      .from('battles')
+      .select(
+        'id, name, slug, youtube_id, verses, rhyme_tags, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
+      )
+      .eq('id', id)
+      .maybeSingle()
+  ) as unknown as BattleVersesRow | null;
+  if (!row) {
+    return null;
+  }
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    youtubeId: row.youtube_id,
+    verses: row.verses ?? [],
+    rhymeTags: row.rhyme_tags ?? [],
+    verseGroups: [...(row.verse_groups ?? [])]
+      .sort((a, b) => a.start_line_id - b.start_line_id || a.id.localeCompare(b.id))
+      .map(toVerseGroup),
+    references: (row.verse_references ?? []).map(toVerseReference),
+    emcees: orderedLinks(row.battle_emcees).flatMap((link) => (link.emcee ? [link.emcee] : [])),
+  };
+}
+
+export function useBattleVersesQuery(id: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: battleKeys.verses(id),
+    queryFn: () => fetchBattleVerses(id),
+    ...options,
+  });
+}
+
+/**
+ * Normalises and validates the lines, groups, rhyme tags and references the
+ * way the API did, then stores them with `save_battle_verses`.
+ */
+export async function saveBattleVerses(battleId: string, input: BattleVersesSave) {
+  const [{ data: battle, error: battleError }, { data: groups, error: groupsError }] =
+    await Promise.all([
+      supabase.from('battles').select('id, verses').eq('id', battleId).maybeSingle(),
+      supabase.from('verse_groups').select('id').eq('battle_id', battleId),
+    ]);
+  if (battleError || groupsError) {
+    throw battleError ?? groupsError;
+  }
+  if (!battle) {
+    throw new Error('Battle not found.');
+  }
+
+  const targets = input.references ? referencedVerseGroupIds(input.references) : [];
+  const external = targets.length
+    ? ((unwrap(
+        await supabase
+          .from('verse_groups')
+          .select('id')
+          .in('id', targets)
+          .neq('battle_id', battleId)
+      ) ?? []) as { id: string }[])
+    : [];
+
+  const args = buildSaveBattleVersesArgs(
+    battleId,
+    input,
+    ((battle as { verses: VerseLineJson[] | null }).verses ?? []) as VerseLineJson[],
+    new Set(external.map((group) => group.id)),
+    new Set(((groups ?? []) as { id: string }[]).map((group) => group.id))
+  );
+
+  unwrap(await supabase.rpc('save_battle_verses', args));
+  return true;
+}
+
+export function useSaveBattleVerses() {
+  return useMutation({
+    mutationFn: ({ battleId, input }: { battleId: string; input: BattleVersesSave }) =>
+      saveBattleVerses(battleId, input),
+    onSuccess: invalidateBattles,
+  });
+}
+
+/** Verse groups by label, newest first, with their battle's name (reference pickers). */
+export async function searchVerseGroups(params: {
+  query?: string;
+  battleId?: string;
+  limit?: number;
+}): Promise<VerseGroup[]> {
+  let query = supabase.from('verse_groups').select('*, battle:battles(name)');
+  if (params.battleId) {
+    query = query.eq('battle_id', params.battleId);
+  }
+  if (params.query?.trim()) {
+    query = query.ilike('label', `%${params.query.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+  }
+  const rows = unwrap(
+    await query.order('updated_at', { ascending: false }).limit(params.limit ?? 20)
+  ) as unknown as (VerseGroupRow & { battle: { name: string } | null })[];
+  return rows.map(toVerseGroup);
+}
+
+export function useSearchVerseGroupsQuery(
+  params: { query?: string; battleId?: string; limit?: number },
+  options?: { enabled?: boolean }
+) {
+  return useQuery({
+    queryKey: battleKeys.verseGroupSearch(params.query ?? '', params.battleId, params.limit ?? 20),
+    queryFn: () => searchVerseGroups(params),
+    ...options,
+  });
+}

@@ -55,9 +55,7 @@ export function Emcees() {
             value={isCompleteFilterValue}
             onChange={(value) => {
               setPage(1);
-              setIsCompleteFilter(
-                value === 'all' ? undefined : value === 'complete'
-              );
+              setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
             }}
             data={[
               { label: 'All', value: 'all' },

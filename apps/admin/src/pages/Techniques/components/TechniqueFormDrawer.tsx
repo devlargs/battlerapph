@@ -1,24 +1,14 @@
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
-import {
-  CreateTechniqueInput,
-  UpdateTechniqueInput,
-  useCreateTechniqueMutation,
-  useGetTechniquesQuery,
-  useUpdateTechniqueMutation,
-} from '@/graphql/generated/types';
+import { useSaveTechnique, type TechniqueInput } from '@/api/techniques';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useTechnique } from '../store/useTechnique';
 
 export function TechniqueFormDrawer() {
-  const { mutateAsync: createTechniqueAsync, isPending: createTechniqueLoading } =
-    useCreateTechniqueMutation();
-  const { mutateAsync: updateTechniqueAsync, isPending: updateTechniqueLoading } =
-    useUpdateTechniqueMutation();
+  const { mutateAsync: saveTechniqueAsync, isPending: isSaving } = useSaveTechnique();
 
   const opened = useTechnique((e) => e.openDrawer);
   const drawerType = useTechnique((e) => e.drawerType);
@@ -27,38 +17,25 @@ export function TechniqueFormDrawer() {
   const setPage = useTechnique((e) => e.setPage);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Technique`;
-  const isSubmitting = createTechniqueLoading || updateTechniqueLoading;
+  const isSubmitting = isSaving;
 
-  const values: CreateTechniqueInput | UpdateTechniqueInput = updateTechniqueFormValues ?? {
-    name: '',
-  };
+  const values: TechniqueInput = { name: updateTechniqueFormValues?.name ?? '' };
 
-  const invalidateTechniqueQuery = async () => {
-    await queryClient.invalidateQueries({
-      predicate: (query) => {
-        const baseKey = useGetTechniquesQuery.getKey();
-        return query.queryKey[0] === baseKey[0];
-      },
-      type: 'all',
-    });
-    setPage(1);
-  };
-
-  const createTechnique = async (input: CreateTechniqueInput) => {
-    await createTechniqueAsync(
+  const createTechnique = async (input: TechniqueInput) => {
+    await saveTechniqueAsync(
       { input },
       {
         onSuccess: () => {
-          invalidateTechniqueQuery();
+          setPage(1);
           showSuccessToast('Technique created successfully');
           onDrawerClose();
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
 
-  const updateTechnique = async (input: UpdateTechniqueInput) => {
+  const updateTechnique = async (input: TechniqueInput) => {
     const changedFields = getChangedFields(input, values);
 
     if (Object.keys(changedFields).length === 0) {
@@ -66,18 +43,18 @@ export function TechniqueFormDrawer() {
       return;
     }
 
-    await updateTechniqueAsync(
+    await saveTechniqueAsync(
       {
         input: changedFields,
-        id: updateTechniqueFormValues._id,
+        id: updateTechniqueFormValues.id,
       },
       {
         onSuccess: async () => {
-          invalidateTechniqueQuery();
+          setPage(1);
           showSuccessToast('Technique updated successfully');
           onDrawerClose();
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
@@ -85,23 +62,11 @@ export function TechniqueFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const formValue = { ...values.value };
-
-      const inputWithoutId =
-        '_id' in formValue
-          ? (() => {
-              const { _id, ...rest } = formValue;
-              return rest;
-            })()
-          : formValue;
-
-      if (!inputWithoutId.name) {
+      if (!values.value.name) {
         return;
       }
 
-      const input = {
-        name: inputWithoutId.name,
-      };
+      const input = { name: values.value.name };
 
       drawerType === 'create' ? createTechnique(input) : updateTechnique(input);
     },

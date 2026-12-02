@@ -9,8 +9,7 @@ import { MdLocationOn } from 'react-icons/md';
 import { PiUsersThreeFill } from 'react-icons/pi';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Box, NavLink, Tooltip } from '@mantine/core';
-import { useGetUserRoleQuery } from '@/graphql/generated/types';
-import { useLoginStore } from '@/pages/Auth/store/useLogin';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { useSettings } from '@/pages/SiteSettings/store/useSiteSettings';
 
 const data = [
@@ -39,8 +38,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const menuCollapsed = useSettings((e) => e.menuCollapsed);
-  const currentUser = useLoginStore((e) => e.currentUser);
-  const { data: userRole } = useGetUserRoleQuery({ id: currentUser?.id ?? '' });
+  const role = useCurrentUserRole();
 
   useEffect(() => {
     const currentPath = location.pathname;
@@ -56,7 +54,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
   }, [location.pathname]);
 
   const items = data.map((item, index) => {
-    if (item.label === 'Dev Stats' && userRole?.getUserRole?.role !== 'superadmin') {
+    if (item.label === 'Dev Stats' && role !== 'superadmin') {
       return null;
     }
 

@@ -1,67 +1,54 @@
 import { useState } from 'react';
 import { Badge, Box, Button, Loader } from '@mantine/core';
+import { useDeleteUser, useUsersQuery, type User } from '@/api/users';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
-import {
-  GetAllUsersQuery,
-  useDeleteUserMutation,
-  useGetAllUsersQuery,
-  useGetUserRoleQuery,
-} from '@/graphql/generated/types';
-import { useLoginStore } from '@/pages/Auth/store/useLogin';
+import { useCurrentUserRole, useLoginStore } from '@/pages/Auth/store/useLogin';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getRoleColor, Roles } from '@/utils/getRoleColor';
-import { UpdateUserFormInput, useUser } from '../store/useUser';
-
-type UserNode = NonNullable<NonNullable<GetAllUsersQuery['users']>['edges'][number]['node']>;
+import { useUser } from '../store/useUser';
 
 export function UsersTable() {
   const setOpenDrawer = useUser((e) => e.setOpenDrawer);
   const setDrawerType = useUser((e) => e.setDrawerType);
   const setUpdateUserFormValues = useUser((e) => e.setUpdateUserFormValues);
   const [limit, setLimit] = useState(10);
-  const [afterCursor, setAfterCursor] = useState<string | null>(null);
-  const [beforeCursor, setBeforeCursor] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const currentUser = useLoginStore((e) => e.currentUser);
-  const { data: userRole } = useGetUserRoleQuery({ id: currentUser?.id ?? '' });
-  const currentUserRole = userRole?.getUserRole?.role ?? 'user';
+  const currentUserRole = useCurrentUserRole() ?? 'user';
 
-  const queryKey = useGetAllUsersQuery.getKey();
+  const { data, isLoading } = useUsersQuery({ page, limit });
+  const { mutateAsync: deleteMutation } = useDeleteUser();
 
-  const paginationParams = beforeCursor
-    ? { last: limit, before: beforeCursor }
-    : { first: limit, ...(afterCursor ? { after: afterCursor } : {}) };
-
-  const { data, isLoading } = useGetAllUsersQuery({
-    filterInput: paginationParams,
-  });
+  const users = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
   const onNextPage = () => {
-    if (pageInfo?.hasNextPage && pageInfo.endCursor) {
-      setBeforeCursor(null);
-      setAfterCursor(pageInfo.endCursor);
+    if (pageInfo?.hasNextPage) {
+      setPage(page + 1);
     }
   };
 
   const onPrevPage = () => {
-    if (pageInfo?.hasPreviousPage && pageInfo.startCursor) {
-      setAfterCursor(null);
-      setBeforeCursor(pageInfo.startCursor);
+    if (pageInfo?.hasPreviousPage) {
+      setPage(page - 1);
     }
   };
 
-  const { mutateAsync: deleteMutation } = useDeleteUserMutation();
-
-  const users = data?.users ? data?.users.edges.map((q) => q.node) : [];
-  const pageInfo = data?.users.pageInfo;
-
-  const onUpdate = (user: Omit<UpdateUserFormInput, 'updatedBy'>) => {
+  const onUpdate = (user: User) => {
     setOpenDrawer(true);
     setDrawerType('update');
-    setUpdateUserFormValues(user);
+    setUpdateUserFormValues({
+      id: user.id,
+      username: user.username,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      emailAddress: user.emailAddress,
+      role: user.role,
+    });
   };
 
-  const columns: Column<UserNode>[] = [
+  const columns: Column<User>[] = [
     { title: 'Email Address', accessor: 'emailAddress' },
     { title: 'Username', accessor: 'username' },
     { title: 'First Name', accessor: 'firstName' },
@@ -90,13 +77,11 @@ export function UsersTable() {
 
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>
-            {currentUser?.id !== row._id && (
+            {currentUser?.id !== row.id && (
               <Button
                 size="compact-xs"
                 color="red"
-                onClick={() =>
-                  confirmDelete({ name: 'User', id: row._id, deleteMutation, queryKey })
-                }
+                onClick={() => confirmDelete({ name: 'User', id: row.id, deleteMutation })}
               >
                 Delete
               </Button>
@@ -123,8 +108,7 @@ export function UsersTable() {
       limit={limit}
       onRowsPerPageChange={(e) => {
         if (e) {
-          setAfterCursor(null);
-          setBeforeCursor(null);
+          setPage(1);
           setLimit(+e);
         }
       }}

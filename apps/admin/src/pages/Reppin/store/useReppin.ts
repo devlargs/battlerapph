@@ -1,9 +1,14 @@
 import { create } from 'zustand';
-import { UpdateReppinInput } from '@/graphql/generated/types';
+import type { ReppinSortBy } from '@/api/reppins';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-export type UpdateReppinFormInput = UpdateReppinInput & { _id: string };
-export type ReppinSortBy = 'createdAt' | 'name';
+export type { ReppinSortBy };
+export type UpdateReppinFormInput = {
+  id: string;
+  name: string;
+  imageSource: string;
+  image?: string | null;
+};
 
 type UseReppinStoreProps = CommonPaginationStoreProps & {
   updateReppinFormValues: UpdateReppinFormInput;
@@ -13,8 +18,8 @@ type UseReppinStoreProps = CommonPaginationStoreProps & {
   setSortBy: (value?: ReppinSortBy) => void;
 };
 
-const values = {
-  _id: '',
+const values: UpdateReppinFormInput = {
+  id: '',
   name: '',
   imageSource: '',
 };

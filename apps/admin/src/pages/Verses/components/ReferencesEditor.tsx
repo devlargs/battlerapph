@@ -1,14 +1,6 @@
-import {
-  ActionIcon,
-  Button,
-  Group,
-  Stack,
-  Text,
-} from '@mantine/core';
 import { MdAdd, MdDelete } from 'react-icons/md';
+import { ActionIcon, Button, Group, Stack, Text } from '@mantine/core';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import {
   createReferenceId,
   formatReferenceSummary,
@@ -17,6 +9,8 @@ import {
   type EditableVerseReference,
   type VerseReferenceScope,
 } from '@/pages/Verses/lib/references';
+import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type ReferencesEditorProps = {
   scope: VerseReferenceScope;
@@ -78,8 +72,8 @@ export function ReferencesEditor({
   const updateReference = (referenceId: string, patch: Partial<EditableVerseReference>) => {
     onChange(
       references.map((reference) =>
-        reference.id === referenceId ? { ...reference, ...patch } : reference,
-      ),
+        reference.id === referenceId ? { ...reference, ...patch } : reference
+      )
     );
   };
 

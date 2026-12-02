@@ -2,28 +2,36 @@ import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, Textarea, TextInput } from '@mantine/core';
+import { useSaveEmcee } from '@/api/emcees';
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
 import ImageSource from '@/components/ImageSource';
-import {
-  CreateEmceeInput,
-  UpdateEmceeInput,
-  useCreateEmceeMutation,
-  useGetEmceesQuery,
-  useUpdateEmceeMutation,
-} from '@/graphql/generated/types';
-import { UploadResponse } from '@/hooks/useFileUpload';
+import type { UploadedImage } from '@/lib/images';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useEmcee } from '../store/useEmcee';
 
+type EmceeFormValues = {
+  alias: string;
+  firstName: string;
+  lastName: string;
+  shortDescription: string;
+  longDescription: string;
+  accolades: string[];
+  otherAliases: string[];
+  imageSource: string;
+  facebook: string;
+  instagram: string;
+  spotify: string;
+  twitter: string;
+  youtube: string;
+  isComplete: boolean;
+};
+
 export function EmceeFormDrawer() {
-  const { mutateAsync: createEmceeAsync, isPending: createEmceeLoading } = useCreateEmceeMutation();
-  const { mutateAsync: updateEmceeAsync, isPending: updateEmceeLoading } = useUpdateEmceeMutation();
+  const { mutateAsync: saveEmceeAsync, isPending: isSaving } = useSaveEmcee();
 
   const opened = useEmcee((e) => e.openDrawer);
   const drawerType = useEmcee((e) => e.drawerType);
@@ -31,23 +39,12 @@ export function EmceeFormDrawer() {
   const updateEmceeFormValues = useEmcee((e) => e.updateEmceeFormValues);
   const setPage = useEmcee((e) => e.setPage);
 
-  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<UploadedImage | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Emcee`;
-  const isSubmitting = createEmceeLoading || updateEmceeLoading;
+  const isSubmitting = isSaving;
 
-  const invalidateEmceeQuery = async () => {
-    await queryClient.invalidateQueries({
-      predicate: (query) => {
-        const baseKey = useGetEmceesQuery.getKey();
-        return query.queryKey[0] === baseKey[0];
-      },
-      refetchType: 'active',
-    });
-    setPage(1);
-  };
-
-  const getInitialValues = () => {
+  const getInitialValues = (): EmceeFormValues => {
     if (drawerType === 'create') {
       return {
         alias: '',
@@ -84,26 +81,26 @@ export function EmceeFormDrawer() {
     };
   };
 
-  const createEmcee = async (input: CreateEmceeInput) => {
-    await createEmceeAsync(
-      { input: withUploadedImage(input, uploadedImage) },
+  const createEmcee = async ({ imageSource, ...input }: EmceeFormValues) => {
+    await saveEmceeAsync(
+      { input, image: { imageSource, uploaded: uploadedImage } },
       {
         onSuccess: async () => {
-          await invalidateEmceeQuery();
+          setPage(1);
           showSuccessToast('Emcee created successfully');
           onDrawerClose();
           void revalidateWebsite(['/', '/emcees']);
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
 
-  const updateEmcee = async (input: UpdateEmceeInput) => {
+  const updateEmcee = async (input: EmceeFormValues) => {
     const initialValues = getInitialValues();
-    const changedFields = getChangedFields(input, initialValues);
+    const { imageSource, ...changedFields } = getChangedFields(input, initialValues);
 
-    if (Object.keys(changedFields).length === 0) {
+    if (Object.keys(changedFields).length === 0 && imageSource === undefined && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
     }
@@ -116,19 +113,26 @@ export function EmceeFormDrawer() {
       revalidatePaths.push(`/emcees/${slug}`);
     }
 
-    await updateEmceeAsync(
+    await saveEmceeAsync(
       {
-        input: withUploadedImage(changedFields, uploadedImage),
-        id: updateEmceeFormValues._id,
+        id: updateEmceeFormValues.id,
+        input: changedFields,
+        image: {
+          imageSource: input.imageSource,
+          previousImageSource: initialValues.imageSource,
+          uploaded: uploadedImage,
+        },
+        currentName: initialValues.alias,
+        currentImage: updateEmceeFormValues.image,
       },
       {
         onSuccess: async () => {
-          await invalidateEmceeQuery();
+          setPage(1);
           showSuccessToast('Emcee updated successfully');
           onDrawerClose();
           void revalidateWebsite(revalidatePaths);
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };

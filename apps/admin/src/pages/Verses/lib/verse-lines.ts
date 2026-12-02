@@ -43,7 +43,7 @@ export function getNextVerseLineId(lines: EditableVerseLine[]): number {
 export function getLineIdsInRange(
   lines: EditableVerseLine[],
   startId: number,
-  endId: number,
+  endId: number
 ): Set<number> {
   const lo = Math.min(startId, endId);
   const hi = Math.max(startId, endId);
@@ -61,30 +61,26 @@ export function getLineIdsInRange(
 export function applyBulkSpeaker(
   lines: EditableVerseLine[],
   selectedIds: Set<number>,
-  speaker: string,
+  speaker: string
 ): EditableVerseLine[] {
   const trimmed = speaker.trim();
   if (!trimmed || selectedIds.size === 0) {
     return lines;
   }
 
-  return lines.map((line) =>
-    selectedIds.has(line.id) ? { ...line, speaker: trimmed } : line,
-  );
+  return lines.map((line) => (selectedIds.has(line.id) ? { ...line, speaker: trimmed } : line));
 }
 
 export function applyBulkRoundNumber(
   lines: EditableVerseLine[],
   selectedIds: Set<number>,
-  roundNumber: number | null,
+  roundNumber: number | null
 ): EditableVerseLine[] {
   if (selectedIds.size === 0) {
     return lines;
   }
 
-  return lines.map((line) =>
-    selectedIds.has(line.id) ? { ...line, roundNumber } : line,
-  );
+  return lines.map((line) => (selectedIds.has(line.id) ? { ...line, roundNumber } : line));
 }
 
 export function toVerseLineInput(lines: EditableVerseLine[]) {

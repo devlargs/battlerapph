@@ -1,9 +1,9 @@
 import { create } from 'zustand';
-import { UpdateTechniqueInput } from '@/graphql/generated/types';
+import type { TechniqueInput, TechniqueSortBy } from '@/api/techniques';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-export type UpdateTechniqueFormInput = UpdateTechniqueInput & { _id: string };
-export type TechniqueSortBy = 'createdAt' | 'name';
+export type { TechniqueSortBy };
+export type UpdateTechniqueFormInput = TechniqueInput & { id: string };
 
 type UseTechniqueStoreProps = CommonPaginationStoreProps & {
   updateTechniqueFormValues: UpdateTechniqueFormInput;
@@ -14,7 +14,7 @@ type UseTechniqueStoreProps = CommonPaginationStoreProps & {
 };
 
 const values = {
-  _id: '',
+  id: '',
   name: '',
 };
 

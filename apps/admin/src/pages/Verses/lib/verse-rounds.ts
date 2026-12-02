@@ -1,5 +1,5 @@
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 export const DEFAULT_BATTLE_ROUNDS = [1, 2, 3, 4, 5] as const;
 
@@ -20,7 +20,7 @@ export function normalizeRoundNumber(value: number | string): number | null {
 export function getRoundUsage(
   roundNumber: number,
   lines: EditableVerseLine[],
-  verseGroups: EditableVerseGroup[],
+  verseGroups: EditableVerseGroup[]
 ): RoundUsage {
   let lineCount = 0;
   let groupCount = 0;
@@ -49,7 +49,7 @@ export function buildRoundPool(
   extraRounds: number[],
   removedRounds: number[],
   lines: EditableVerseLine[],
-  verseGroups: EditableVerseGroup[],
+  verseGroups: EditableVerseGroup[]
 ): number[] {
   const removed = new Set(removedRounds);
   const rounds = new Set<number>();
@@ -88,7 +88,7 @@ export function addRoundToRegistry(
   value: number | string,
   pool: number[],
   extraRounds: number[],
-  removedRounds: number[],
+  removedRounds: number[]
 ): { extraRounds: number[]; removedRounds: number[] } | null {
   const normalized = normalizeRoundNumber(value);
   if (normalized === null) {
@@ -110,7 +110,7 @@ export function removeRoundFromRegistry(
   defaultRounds: readonly number[],
   extraRounds: number[],
   removedRounds: number[],
-  usage: RoundUsage,
+  usage: RoundUsage
 ): { extraRounds: number[]; removedRounds: number[] } | null {
   if (isRoundInUse(usage)) {
     return null;

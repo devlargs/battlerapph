@@ -63,7 +63,8 @@ a push to `main` that touches its folder:
 Each releases only when its own `CHANGELOG.md` has an `## [Unreleased]`
 entry, and sizes the bump from commits touching its own folder. The release
 workflows only tag; they do not deploy. Admin and web deploy on Railway from
-their own folder (root directory `apps/admin` / `apps/web`); their
+their own folder (root directory `apps/admin` / `apps/web`). The lockfile is at
+the repo root, so those builds run `npm install` without it; their
 `VITE_SUPABASE_*` values are Railway service variables baked in at build time.
 Migrations and edge functions are deployed with the Supabase CLI by hand (see
 `supabase/CLAUDE.md`).

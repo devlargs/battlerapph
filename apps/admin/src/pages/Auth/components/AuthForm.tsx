@@ -1,40 +1,27 @@
 import { useForm } from '@tanstack/react-form';
-import { jwtDecode } from 'jwt-decode';
+import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Anchor, Box, Button, Paper, PasswordInput, Text, TextInput, Title } from '@mantine/core';
-import { STORAGE } from '@/constants/storage';
-import { LoginUserInput, useLoginUserMutation } from '@/graphql/generated/types';
-import { DecodedToken } from '@/types/token';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
+import { signIn } from '@/api/auth';
+import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { useLoginStore } from '../store/useLogin';
 
 export function AuthForm() {
-  const { mutateAsync, isPending } = useLoginUserMutation();
+  const { mutateAsync, isPending } = useMutation({
+    mutationFn: ({ emailAddress, password }: { emailAddress: string; password: string }) =>
+      signIn(emailAddress, password),
+  });
   const navigate = useNavigate();
-  const setCurrentUser = useLoginStore((state) => state.setCurrentUser);
-
-  const loginUserInput: LoginUserInput = {
-    emailAddress: '',
-    password: '',
-  };
 
   const form = useForm({
-    defaultValues: loginUserInput,
+    defaultValues: { emailAddress: '', password: '' },
     onSubmit: async ({ value }) => {
       try {
-        const data = await mutateAsync({
-          input: value,
-        });
-        const token = data.loginUser.token;
-        const { name, email, role, id } = jwtDecode<DecodedToken>(token);
-
-        setCurrentUser({ name, email, role, id });
-        localStorage.setItem(STORAGE.accessToken, token);
+        await mutateAsync(value);
         showSuccessToast('Login Successful');
         navigate('/admin');
       } catch (error) {
-        handleGraphQLError(error);
+        handleApiError(error);
       }
     },
   });

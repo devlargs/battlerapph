@@ -1,8 +1,0 @@
-mutation UpdateSiteSettings($id: String!, $input: UpdateSiteSettingInput!) {
-  updateSiteSetting(id: $id, input: $input) {
-    _id
-    content
-    type
-    updatedAt
-  }
-}

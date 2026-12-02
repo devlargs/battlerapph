@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { Select } from '@mantine/core';
-import { useGetAllProvincesQuery } from '@/graphql/generated/types';
+import { PROVINCE_LIST } from '@/constants/philippines';
 import { CustomSelectProps } from '@/types/select';
 
 export const ProvinceSelect: FC<CustomSelectProps> = ({
@@ -12,13 +12,10 @@ export const ProvinceSelect: FC<CustomSelectProps> = ({
   name,
   disabled,
 }) => {
-  const { data } = useGetAllProvincesQuery();
-
-  const options =
-    data?.provinces.map((province) => ({
-      value: province.name,
-      label: province.name,
-    })) || [];
+  const options = PROVINCE_LIST.map((province) => ({
+    value: province.name,
+    label: province.name,
+  }));
 
   return (
     <Select

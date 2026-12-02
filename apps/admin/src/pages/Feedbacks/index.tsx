@@ -1,6 +1,6 @@
 import { Select } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
-import { FeedbackStatus } from '@/graphql/generated/types';
+import type { FeedbackStatus } from '@/types/database';
 import { FeedbacksTable } from './components/FeedbacksTable';
 import { useFeedback } from './store/useFeedback';
 
@@ -23,7 +23,7 @@ export function Feedbacks() {
     setPage(1);
     setSortBy(undefined);
     setSortOrder(undefined);
-    setStatusFilter(FeedbackStatus.Pending);
+    setStatusFilter('pending');
   };
 
   const onRowsPerPageChange = (limit: number) => {
@@ -32,14 +32,14 @@ export function Feedbacks() {
   };
 
   const hasFilters = Boolean(
-    sortBy || sortOrder || pageFilter || userFilter || statusFilter !== FeedbackStatus.Pending
+    sortBy || sortOrder || pageFilter || userFilter || statusFilter !== 'pending'
   );
 
   const statusOptions = [
     { value: '', label: 'All' },
-    { value: FeedbackStatus.Pending, label: 'Pending' },
-    { value: FeedbackStatus.Rejected, label: 'Rejected' },
-    { value: FeedbackStatus.Approved, label: 'Approved' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'rejected', label: 'Rejected' },
+    { value: 'approved', label: 'Approved' },
   ];
 
   return (

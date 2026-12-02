@@ -5,11 +5,8 @@ import ImageSource from './ImageSource';
 const mockUploadFileAsync = vi.fn();
 const mockShowErrorToast = vi.fn();
 
-vi.mock('@/hooks/useFileUpload', () => ({
-  useFileUpload: () => ({
-    mutateAsync: mockUploadFileAsync,
-    isPending: false,
-  }),
+vi.mock('@/lib/images', () => ({
+  uploadImage: (...args: unknown[]) => mockUploadFileAsync(...args),
 }));
 
 vi.mock('@/utils/showErrorToast', () => ({
@@ -75,9 +72,8 @@ describe('ImageSource', () => {
   it('uploads a browsed file and uses the url from the response', async () => {
     const { handleChange, onUpload } = renderImageSource();
     mockUploadFileAsync.mockResolvedValue({
-      image: 'production/emcee/my-photo.jpg',
-      imageBlurHash: 'blur',
-      imageUrl: 'https://cdn.test.net/production/emcee/my-photo.jpg',
+      image: 'https://project.supabase.co/storage/v1/object/public/images/emcee/my-photo-1.webp',
+      imageBlurHash: 'LEHV6nWB2yk8',
     });
 
     fireEvent.click(screen.getByRole('radio', { name: 'Browse File' }));
@@ -85,27 +81,22 @@ describe('ImageSource', () => {
 
     await waitFor(() =>
       expect(handleChange).toHaveBeenCalledWith(
-        'https://cdn.test.net/production/emcee/my-photo.jpg'
+        'https://project.supabase.co/storage/v1/object/public/images/emcee/my-photo-1.webp'
       )
     );
-    expect(mockUploadFileAsync).toHaveBeenCalledWith({
-      file: expect.any(File),
-      options: { folder: 'emcee', filename: 'my-photo' },
-    });
-    // The form submits this so the API stores the image as is instead of re-uploading it
+    expect(mockUploadFileAsync).toHaveBeenCalledWith(expect.any(File), 'emcee', 'my-photo');
+    // The form saves this as is instead of downloading the image again from its URL
     expect(onUpload).toHaveBeenCalledWith({
-      image: 'production/emcee/my-photo.jpg',
-      imageBlurHash: 'blur',
-      imageUrl: 'https://cdn.test.net/production/emcee/my-photo.jpg',
+      image: 'https://project.supabase.co/storage/v1/object/public/images/emcee/my-photo-1.webp',
+      imageBlurHash: 'LEHV6nWB2yk8',
     });
   });
 
   it('uploads a single pasted image and uses the url from the response', async () => {
     const { handleChange } = renderImageSource();
     mockUploadFileAsync.mockResolvedValue({
-      image: 'production/emcee/pasted.png',
-      imageBlurHash: 'blur',
-      imageUrl: 'https://cdn.test.net/production/emcee/pasted.png',
+      image: 'https://project.supabase.co/storage/v1/object/public/images/emcee/pasted-1.webp',
+      imageBlurHash: null,
     });
 
     fireEvent.click(screen.getByRole('radio', { name: 'Clipboard' }));
@@ -122,22 +113,21 @@ describe('ImageSource', () => {
     });
 
     await waitFor(() => expect(mockUploadFileAsync).toHaveBeenCalledTimes(1));
-    expect(mockUploadFileAsync).toHaveBeenCalledWith({
-      file: files[0],
-      options: { folder: 'emcee', filename: 'pasted' },
-    });
-    expect(handleChange).toHaveBeenCalledWith('https://cdn.test.net/production/emcee/pasted.png');
+    expect(mockUploadFileAsync).toHaveBeenCalledWith(files[0], 'emcee', 'pasted');
+    expect(handleChange).toHaveBeenCalledWith(
+      'https://project.supabase.co/storage/v1/object/public/images/emcee/pasted-1.webp'
+    );
   });
 
-  it('reports an error when the upload returns no url', async () => {
+  it('reports an error when the upload fails', async () => {
     const { handleChange } = renderImageSource();
-    mockUploadFileAsync.mockResolvedValue({ image: '', imageBlurHash: '', imageUrl: '' });
+    mockUploadFileAsync.mockRejectedValue(new Error('Upload failed: Payload too large'));
 
     fireEvent.click(screen.getByRole('radio', { name: 'Browse File' }));
     fireEvent.click(screen.getByTestId('dropzone'));
 
     await waitFor(() =>
-      expect(mockShowErrorToast).toHaveBeenCalledWith('Upload failed, no image URL was returned')
+      expect(mockShowErrorToast).toHaveBeenCalledWith('Upload failed: Payload too large')
     );
     expect(handleChange).not.toHaveBeenCalled();
   });

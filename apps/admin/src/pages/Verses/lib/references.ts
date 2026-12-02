@@ -1,8 +1,4 @@
-import {
-  VerseReferenceKind as GraphqlVerseReferenceKind,
-  VerseReferenceScope as GraphqlVerseReferenceScope,
-  type VerseReferenceInput,
-} from '@/graphql/generated/types';
+import type { VerseReferenceInput } from '@/api/verse-normalization';
 
 export const VERSE_REFERENCE_SCOPES = ['line', 'verse-group', 'highlight'] as const;
 
@@ -43,10 +39,7 @@ export type EditableVerseReference = {
   externalUrl?: string;
 };
 
-export const REFERENCE_KINDS_BY_SCOPE: Record<
-  VerseReferenceScope,
-  VerseReferenceKind[]
-> = {
+export const REFERENCE_KINDS_BY_SCOPE: Record<VerseReferenceScope, VerseReferenceKind[]> = {
   line: ['line-reference', 'line-parody', 'line-verse-group', 'external'],
   'verse-group': ['verse-group-parody', 'external'],
   highlight: [
@@ -76,32 +69,14 @@ export function createReferenceId(): string {
   return crypto.randomUUID();
 }
 
-const SCOPE_TO_GRAPHQL: Record<VerseReferenceScope, GraphqlVerseReferenceScope> = {
-  line: GraphqlVerseReferenceScope.Line,
-  'verse-group': GraphqlVerseReferenceScope.VerseGroup,
-  highlight: GraphqlVerseReferenceScope.Highlight,
-};
-
-const KIND_TO_GRAPHQL: Record<VerseReferenceKind, GraphqlVerseReferenceKind> = {
-  'line-reference': GraphqlVerseReferenceKind.LineReference,
-  'line-parody': GraphqlVerseReferenceKind.LineParody,
-  'line-verse-group': GraphqlVerseReferenceKind.LineVerseGroup,
-  'verse-group-parody': GraphqlVerseReferenceKind.VerseGroupParody,
-  'highlight-emcee': GraphqlVerseReferenceKind.HighlightEmcee,
-  'highlight-league': GraphqlVerseReferenceKind.HighlightLeague,
-  'highlight-battle': GraphqlVerseReferenceKind.HighlightBattle,
-  'highlight-event': GraphqlVerseReferenceKind.HighlightEvent,
-  'highlight-verse-group': GraphqlVerseReferenceKind.HighlightVerseGroup,
-  external: GraphqlVerseReferenceKind.External,
-};
-
-const GRAPHQL_TO_SCOPE = {
+/** Upper-case names the retired NestJS API used, still accepted when reading. */
+const LEGACY_TO_SCOPE = {
   LINE: 'line',
   VERSE_GROUP: 'verse-group',
   HIGHLIGHT: 'highlight',
 } as const satisfies Record<string, VerseReferenceScope>;
 
-const GRAPHQL_TO_KIND = {
+const LEGACY_TO_KIND = {
   LINE_REFERENCE: 'line-reference',
   LINE_PARODY: 'line-parody',
   LINE_VERSE_GROUP: 'line-verse-group',
@@ -115,8 +90,8 @@ const GRAPHQL_TO_KIND = {
 } as const satisfies Record<string, VerseReferenceKind>;
 
 function normalizeScopeFromApi(scope: string): VerseReferenceScope {
-  if (scope in GRAPHQL_TO_SCOPE) {
-    return GRAPHQL_TO_SCOPE[scope as keyof typeof GRAPHQL_TO_SCOPE];
+  if (scope in LEGACY_TO_SCOPE) {
+    return LEGACY_TO_SCOPE[scope as keyof typeof LEGACY_TO_SCOPE];
   }
 
   if ((VERSE_REFERENCE_SCOPES as readonly string[]).includes(scope)) {
@@ -127,8 +102,8 @@ function normalizeScopeFromApi(scope: string): VerseReferenceScope {
 }
 
 function normalizeKindFromApi(kind: string): VerseReferenceKind {
-  if (kind in GRAPHQL_TO_KIND) {
-    return GRAPHQL_TO_KIND[kind as keyof typeof GRAPHQL_TO_KIND];
+  if (kind in LEGACY_TO_KIND) {
+    return LEGACY_TO_KIND[kind as keyof typeof LEGACY_TO_KIND];
   }
 
   if ((VERSE_REFERENCE_KINDS as readonly string[]).includes(kind)) {
@@ -160,7 +135,7 @@ export function mapApiReferences(
         externalUrl?: string | null;
       }>
     | null
-    | undefined,
+    | undefined
 ): EditableVerseReference[] {
   return (references ?? []).map((reference) => ({
     id: reference.id,
@@ -186,16 +161,13 @@ export function mapApiReferences(
 export function toReferenceInput(
   references: EditableVerseReference[],
   lines?: Array<{ id: number; uid?: string }>,
-  sourceBattleId?: string,
+  sourceBattleId?: string
 ): VerseReferenceInput[] {
-  const lineUidById = new Map(
-    (lines ?? []).map((line) => [line.id, line.uid?.trim()] as const),
-  );
+  const lineUidById = new Map((lines ?? []).map((line) => [line.id, line.uid?.trim()] as const));
 
   return references.map((reference) => {
     const targetBattleId = reference.targetBattleId?.trim();
-    const isLineTarget =
-      reference.kind === 'line-reference' || reference.kind === 'line-parody';
+    const isLineTarget = reference.kind === 'line-reference' || reference.kind === 'line-parody';
     const isCrossBattleLineTarget =
       isLineTarget &&
       Boolean(targetBattleId) &&
@@ -204,8 +176,8 @@ export function toReferenceInput(
 
     return {
       id: reference.id.trim(),
-      scope: SCOPE_TO_GRAPHQL[reference.scope],
-      kind: KIND_TO_GRAPHQL[reference.kind],
+      scope: reference.scope,
+      kind: reference.kind,
       lineId: reference.lineId,
       lineUid:
         reference.lineId != null
@@ -218,8 +190,7 @@ export function toReferenceInput(
       targetLineUid: isCrossBattleLineTarget
         ? reference.targetLineUid?.trim() || undefined
         : reference.targetLineId != null
-          ? (lineUidById.get(reference.targetLineId) ??
-              reference.targetLineUid?.trim()) ||
+          ? (lineUidById.get(reference.targetLineId) ?? reference.targetLineUid?.trim()) ||
             undefined
           : reference.targetLineUid?.trim() || undefined,
       targetVerseGroupId: reference.targetVerseGroupId?.trim() || undefined,
@@ -235,14 +206,12 @@ export function toReferenceInput(
 
 export function remapReferenceLineIds(
   references: EditableVerseReference[],
-  idMap: Map<number, number>,
+  idMap: Map<number, number>
 ): EditableVerseReference[] {
   return references.map((reference) => ({
     ...reference,
     lineId:
-      reference.lineId != null
-        ? (idMap.get(reference.lineId) ?? reference.lineId)
-        : undefined,
+      reference.lineId != null ? (idMap.get(reference.lineId) ?? reference.lineId) : undefined,
     targetLineId:
       reference.targetLineId != null
         ? (idMap.get(reference.targetLineId) ?? reference.targetLineId)
@@ -252,7 +221,7 @@ export function remapReferenceLineIds(
 
 export function removeReferencesForLineIds(
   references: EditableVerseReference[],
-  lineIds: Set<number>,
+  lineIds: Set<number>
 ): EditableVerseReference[] {
   return references.filter(
     (reference) =>
@@ -260,13 +229,13 @@ export function removeReferencesForLineIds(
         (reference.scope === 'line' || reference.scope === 'highlight') &&
         reference.lineId != null &&
         lineIds.has(reference.lineId)
-      ),
+      )
   );
 }
 
 export function removeReferencesForVerseGroupIds(
   references: EditableVerseReference[],
-  groupIds: Set<string>,
+  groupIds: Set<string>
 ): EditableVerseReference[] {
   return references.filter((reference) => {
     if (reference.scope === 'verse-group' && reference.verseGroupId) {
@@ -281,40 +250,39 @@ export function removeReferencesForVerseGroupIds(
 
 export function getLineScopedReferencesForLine(
   references: EditableVerseReference[],
-  lineId: number,
+  lineId: number
 ): EditableVerseReference[] {
   return references.filter(
-    (reference) => reference.scope === 'line' && reference.lineId === lineId,
+    (reference) => reference.scope === 'line' && reference.lineId === lineId
   );
 }
 
 export function getReferencesForLine(
   references: EditableVerseReference[],
-  lineId: number,
+  lineId: number
 ): EditableVerseReference[] {
   return references.filter(
     (reference) =>
       (reference.scope === 'line' && reference.lineId === lineId) ||
-      (reference.scope === 'highlight' && reference.lineId === lineId),
+      (reference.scope === 'highlight' && reference.lineId === lineId)
   );
 }
 
 export function getReferencesForVerseGroup(
   references: EditableVerseReference[],
-  verseGroupId: string,
+  verseGroupId: string
 ): EditableVerseReference[] {
   return references.filter(
-    (reference) =>
-      reference.scope === 'verse-group' && reference.verseGroupId === verseGroupId,
+    (reference) => reference.scope === 'verse-group' && reference.verseGroupId === verseGroupId
   );
 }
 
 export function getHighlightReferencesForLine(
   references: EditableVerseReference[],
-  lineId: number,
+  lineId: number
 ): EditableVerseReference[] {
   return references.filter(
-    (reference) => reference.scope === 'highlight' && reference.lineId === lineId,
+    (reference) => reference.scope === 'highlight' && reference.lineId === lineId
   );
 }
 
@@ -323,7 +291,7 @@ export function formatReferenceSummary(
   options?: {
     lineLabel?: (lineId: number) => string;
     groupLabel?: (groupId: string) => string;
-  },
+  }
 ): string {
   const lineLabel = options?.lineLabel ?? ((id) => `Line ${id}`);
   const groupLabel = options?.groupLabel ?? ((id) => `Group ${id.slice(0, 8)}`);

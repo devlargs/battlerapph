@@ -1,0 +1,302 @@
+/**
+ * Hand-written mirror of the Supabase tables the admin console reads and writes.
+ * The source of truth is `supabase/supabase/migrations/*.sql`; keep this in step
+ * with it. Rows are snake_case exactly as PostgREST returns them.
+ */
+
+export type UserRole = 'user' | 'admin' | 'superadmin';
+export type SignedInVia = 'DEFAULT' | 'GOOGLE' | 'REDDIT' | 'FACEBOOK';
+export type BattleType =
+  'ONE_VS_ONE' | 'TWO_VS_TWO' | 'THREE_VS_THREE' | 'FIVE_VS_FIVE' | 'ROYAL_RUMBLE';
+export type VerseStatus = 'EMPTY' | 'IN_PROGRESS' | 'PUBLISHED';
+export type FeedbackPage = 'emcee' | 'battle' | 'verse' | 'league' | 'location';
+export type FeedbackStatus = 'pending' | 'rejected' | 'approved';
+export type FeedbackField =
+  | 'alias'
+  | 'firstName'
+  | 'lastName'
+  | 'shortDescription'
+  | 'location'
+  | 'longDescription'
+  | 'hometown'
+  | 'facebook'
+  | 'instagram'
+  | 'twitter'
+  | 'youtube'
+  | 'spotify'
+  | 'about'
+  | 'phone'
+  | 'address'
+  | 'email';
+export type SiteSettingsType =
+  'PRIVACY_POLICY' | 'TERMS_AND_CONDITIONS' | 'COPYRIGHT_DISCLAIMER' | 'ABOUT';
+export type VerseReferenceScope = 'line' | 'verse-group' | 'highlight';
+export type VerseReferenceKind =
+  | 'line-reference'
+  | 'line-parody'
+  | 'line-verse-group'
+  | 'verse-group-parody'
+  | 'highlight-emcee'
+  | 'highlight-league'
+  | 'highlight-battle'
+  | 'highlight-event'
+  | 'highlight-verse-group'
+  | 'external';
+
+interface Audited {
+  created_by: string | null;
+  updated_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface WithImage {
+  image: string | null;
+  image_blur_hash: string | null;
+}
+
+export interface ProfileRow {
+  id: string;
+  legacy_id: string | null;
+  email: string;
+  username: string;
+  first_name: string | null;
+  last_name: string | null;
+  image: string | null;
+  image_blur_hash: string | null;
+  role: UserRole;
+  signed_in_via: SignedInVia;
+  ip_address: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FounderRow extends Audited, WithImage {
+  id: string;
+  alias: string;
+  slug: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  image_source: string | null;
+  facebook: string | null;
+  instagram: string | null;
+  twitter: string | null;
+  website: string | null;
+}
+
+export interface LeagueRow extends Audited, WithImage {
+  id: string;
+  name: string;
+  slug: string | null;
+  about: string | null;
+  facebook: string | null;
+  instagram: string | null;
+  twitter: string | null;
+  website: string | null;
+  image_source: string | null;
+  is_complete: boolean;
+}
+
+export interface LeagueFounderRow {
+  league_id: string;
+  founder_id: string;
+  position: number;
+}
+
+export interface LocationRow extends Audited, WithImage {
+  id: string;
+  name: string;
+  slug: string | null;
+  address: string;
+  email: string | null;
+  phone: string | null;
+  google_embed_url: string | null;
+  province: string | null;
+  region: string | null;
+  image_source: string | null;
+  is_complete: boolean;
+}
+
+export interface EventRow extends Audited, WithImage {
+  id: string;
+  name: string;
+  slug: string | null;
+  location_id: string | null;
+  league_id: string | null;
+  date: string | null;
+  image_source: string | null;
+  is_complete: boolean;
+}
+
+export interface ReppinRow extends Audited, WithImage {
+  id: string;
+  name: string;
+  slug: string | null;
+  image_source: string | null;
+}
+
+export interface TechniqueRow extends Audited {
+  id: string;
+  name: string;
+  slug: string | null;
+}
+
+export interface JudgeRow extends Audited {
+  id: string;
+  name: string;
+  slug: string | null;
+}
+
+export interface Hometown {
+  city: string | null;
+  province: string;
+  region: string;
+}
+
+export interface EmceeRow extends Audited, WithImage {
+  id: string;
+  alias: string;
+  slug: string | null;
+  first_name: string | null;
+  last_name: string | null;
+  short_description: string | null;
+  long_description: string | null;
+  other_aliases: string[];
+  accolades: string[];
+  hometown: Hometown[];
+  facebook: string | null;
+  instagram: string | null;
+  twitter: string | null;
+  youtube: string | null;
+  spotify: string | null;
+  image_source: string | null;
+  is_complete: boolean;
+}
+
+/** One line of `battles.verses`. JSON keeps the API's camelCase names. */
+export interface VerseLineJson {
+  id: number;
+  uid: string;
+  timestamp: number;
+  roundNumber: number | null;
+  speaker: string;
+  text: string;
+}
+
+export interface RhymeSyllableJson {
+  word: string;
+  color: string;
+  start: number;
+  end: number;
+}
+
+/** One entry of `battles.rhyme_tags`. */
+export interface LineRhymeTagJson {
+  id: string;
+  lineId: number;
+  syllables: RhymeSyllableJson[];
+}
+
+/** One entry of `battles.judging`. */
+export interface JudgingJson {
+  judgeId: string;
+  content: string;
+  votedFor: string[];
+}
+
+export interface BattleRow extends Audited, WithImage {
+  id: string;
+  name: string;
+  slug: string | null;
+  type: BattleType;
+  promo: boolean;
+  event_id: string | null;
+  youtube_video_urls: string[];
+  youtube_id: string | null;
+  youtube_views: number;
+  youtube_likes: number;
+  youtube_stats_updated_at: string | null;
+  hashtags: string[];
+  verse: string | null;
+  verse_clean: string | null;
+  verses: VerseLineJson[] | null;
+  rhyme_tags: LineRhymeTagJson[] | null;
+  judging: JudgingJson[];
+  status: VerseStatus;
+  is_complete: boolean;
+  verse_is_complete: boolean;
+}
+
+export interface BattleEmceeRow {
+  battle_id: string;
+  emcee_id: string;
+  position: number;
+  is_winner: boolean;
+}
+
+export interface VerseGroupRow extends Audited {
+  id: string;
+  battle_id: string;
+  round_number: number;
+  speaker: string;
+  start_line_id: number;
+  end_line_id: number;
+  start_line_uid: string | null;
+  end_line_uid: string | null;
+  label: string | null;
+  explanation: string | null;
+  techniques: string[];
+}
+
+export interface VerseReferenceRow extends Audited {
+  id: string;
+  source_battle_id: string;
+  scope: VerseReferenceScope;
+  kind: VerseReferenceKind;
+  line_id: number | null;
+  line_uid: string | null;
+  verse_group_id: string | null;
+  start_index: number | null;
+  end_index: number | null;
+  target_line_id: number | null;
+  target_line_uid: string | null;
+  target_verse_group_id: string | null;
+  target_emcee_id: string | null;
+  target_league_id: string | null;
+  target_battle_id: string | null;
+  target_event_id: string | null;
+  external_label: string | null;
+  external_url: string | null;
+}
+
+export interface FeaturedBattleRow extends Audited {
+  id: string;
+  month_year: string;
+  battle_id: string;
+}
+
+export interface ContactRow extends Audited {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  concern: string;
+  archived: boolean;
+  ip_address: string | null;
+}
+
+export interface FeedbackRow extends Audited {
+  id: string;
+  page: FeedbackPage;
+  page_id: string;
+  content: string;
+  field: FeedbackField | null;
+  ip_address: string;
+  status: FeedbackStatus;
+}
+
+export interface SiteSettingRow extends Audited {
+  id: string;
+  type: SiteSettingsType;
+  content: string;
+}

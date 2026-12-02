@@ -17,12 +17,15 @@ vi.mock('@/pages/SiteSettings/store/useSiteSettings', () => ({
   useSettings: vi.fn(),
 }));
 
-vi.mock('@/graphql/generated/types', () => ({
-  useGetUserRoleQuery: () => ({
-    data: { getUserRole: { role: 'ADMIN' } },
-    isLoading: false,
-    error: null,
-  }),
+vi.mock('@/lib/supabase', () => ({
+  IMAGES_BUCKET: 'images',
+  supabase: {
+    auth: {
+      getSession: vi.fn().mockResolvedValue({ data: { session: null } }),
+      onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),
+      signOut: vi.fn().mockResolvedValue({ error: null }),
+    },
+  },
 }));
 
 vi.mock('react-icons/lu', () => ({

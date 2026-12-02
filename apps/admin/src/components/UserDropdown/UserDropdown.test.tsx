@@ -1,6 +1,6 @@
 import { MantineProvider } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { STORAGE } from '@/constants/storage';
+import { signOut } from '@/api/auth';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
 
 import '@testing-library/jest-dom';
@@ -9,14 +9,10 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { UserDropdown } from './UserDropdown';
 
 const mockNavigate = vi.fn();
-const mockRemoveItem = vi.fn();
 
-Object.defineProperty(window, 'localStorage', {
-  value: {
-    removeItem: mockRemoveItem,
-  },
-  writable: true,
-});
+vi.mock('@/api/auth', () => ({
+  signOut: vi.fn().mockResolvedValue(undefined),
+}));
 
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
@@ -110,9 +106,8 @@ describe('UserDropdown', () => {
       fireEvent.click(logoutButton);
     });
 
-    expect(mockRemoveItem).toHaveBeenCalledWith(STORAGE.accessToken);
-    expect(mockSetCurrentUser).toHaveBeenCalledWith(null);
-    expect(mockNavigate).toHaveBeenCalledWith('/');
+    expect(signOut).toHaveBeenCalled();
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/'));
   });
 
   it('renders avatar with empty initials when no user name is provided', () => {

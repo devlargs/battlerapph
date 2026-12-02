@@ -5,32 +5,32 @@ import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Input, Switch, Text, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { modals } from '@mantine/modals';
+import { useSaveEvent } from '@/api/events';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
 import ImageSource from '@/components/ImageSource';
 import { DATE_FORMAT } from '@/constants/formats';
-import {
-  CreateEventInput,
-  UpdateEventInput,
-  useCreateEventMutation,
-  useGetEventsQuery,
-  useUpdateEventMutation,
-} from '@/graphql/generated/types';
-import { UploadResponse } from '@/hooks/useFileUpload';
+import type { UploadedImage } from '@/lib/images';
 import styles from '@/styles/DatePicker.module.css';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
-import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useEvent } from '../store/useEvent';
 
+type EventFormValues = {
+  name: string;
+  date: string;
+  league?: string;
+  location: string;
+  imageSource: string;
+  isComplete: boolean;
+};
+
 export function EventFormDrawer() {
-  const { mutateAsync: createEventAsync, isPending: createEventLoading } = useCreateEventMutation();
-  const { mutateAsync: updateEventAsync, isPending: updateEventLoading } = useUpdateEventMutation();
+  const { mutateAsync: saveEventAsync, isPending: isSaving } = useSaveEvent();
 
   const opened = useEvent((e) => e.openDrawer);
   const drawerType = useEvent((e) => e.drawerType);
@@ -38,12 +38,12 @@ export function EventFormDrawer() {
   const updateEventFormValues = useEvent((e) => e.updateEventFormValues);
   const setPage = useEvent((e) => e.setPage);
 
-  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<UploadedImage | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Event`;
-  const isSubmitting = createEventLoading || updateEventLoading;
+  const isSubmitting = isSaving;
 
-  const getInitialValues = () => {
+  const getInitialValues = (): EventFormValues => {
     if (drawerType === 'create') {
       return {
         name: '',
@@ -56,44 +56,42 @@ export function EventFormDrawer() {
     }
     return {
       name: updateEventFormValues?.name ?? '',
-      date: updateEventFormValues?.date ?? [],
+      date: updateEventFormValues?.date ?? '',
       location: updateEventFormValues?.location ?? '',
       imageSource: updateEventFormValues?.imageSource ?? '',
       isComplete: updateEventFormValues?.isComplete ?? false,
     };
   };
 
-  const invalidateEventsQuery = async () => {
-    await queryClient.invalidateQueries({
-      predicate: (query) => {
-        const baseKey = useGetEventsQuery.getKey();
-        return query.queryKey[0] === baseKey[0];
+  const createEvent = async (input: EventFormValues) => {
+    await saveEventAsync(
+      {
+        input: {
+          name: input.name,
+          date: input.date || null,
+          leagueId: input.league || null,
+          locationId: input.location || null,
+          isComplete: input.isComplete,
+        },
+        image: { imageSource: input.imageSource, uploaded: uploadedImage },
       },
-      type: 'all',
-    });
-    setPage(1);
-  };
-
-  const createEvent = async (input: CreateEventInput) => {
-    await createEventAsync(
-      { input: withUploadedImage(input, uploadedImage) },
       {
         onSuccess: async () => {
-          invalidateEventsQuery();
+          setPage(1);
           showSuccessToast('Event created successfully');
           onDrawerClose();
           await revalidateWebsite(['/', '/events']);
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
 
-  const updateEvent = async (input: UpdateEventInput) => {
+  const updateEvent = async (input: EventFormValues) => {
     const initialValues = getInitialValues();
     const changedFields = getChangedFields(input, initialValues);
 
-    if (Object.keys(changedFields).length === 0) {
+    if (Object.keys(changedFields).length === 0 && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
     }
@@ -106,19 +104,32 @@ export function EventFormDrawer() {
       revalidatePaths.push(`/events/${slug}`);
     }
 
-    await updateEventAsync(
+    await saveEventAsync(
       {
-        input: withUploadedImage(changedFields, uploadedImage),
-        id: updateEventFormValues._id,
+        id: updateEventFormValues.id,
+        input: {
+          name: changedFields.name,
+          date: changedFields.date === undefined ? undefined : changedFields.date || null,
+          locationId:
+            changedFields.location === undefined ? undefined : changedFields.location || null,
+          isComplete: changedFields.isComplete,
+        },
+        image: {
+          imageSource: input.imageSource,
+          previousImageSource: initialValues.imageSource,
+          uploaded: uploadedImage,
+        },
+        currentName: initialValues.name,
+        currentImage: updateEventFormValues.image,
       },
       {
         onSuccess: async () => {
-          invalidateEventsQuery();
+          setPage(1);
           showSuccessToast('Event updated successfully');
           onDrawerClose();
           await revalidateWebsite(revalidatePaths);
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
@@ -147,7 +158,7 @@ export function EventFormDrawer() {
               date,
               location,
               imageSource,
-              league: league!,
+              league,
               isComplete,
             });
           },
@@ -259,7 +270,7 @@ export function EventFormDrawer() {
                       value={field.state.value ?? ''}
                       onChange={(value) => {
                         if (!isSubmitting) {
-                          field.handleChange(value);
+                          field.handleChange(value ?? '');
                         }
                       }}
                       onBlur={field.handleBlur}

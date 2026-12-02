@@ -1,30 +1,18 @@
 import { useState } from 'react';
-import {
-  ActionIcon,
-  Badge,
-  Button,
-  Group,
-  Loader,
-  Paper,
-  Table,
-  Text,
-  Title,
-} from '@mantine/core';
+import { ActionIcon, Badge, Button, Group, Loader, Paper, Table, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import {
   formatMonthYearLabel,
   useDeleteFeaturedBattle,
   useFeaturedBattles,
-} from '@/services/featuredBattles';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+} from '@/api/featuredBattles';
+import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 
 export function FeaturedBattlesSection() {
   const { data = [], isLoading } = useFeaturedBattles();
-  const { mutateAsync: deleteFeatured, isPending: isDeleting } =
-    useDeleteFeaturedBattle();
+  const { mutateAsync: deleteFeatured, isPending: isDeleting } = useDeleteFeaturedBattle();
   const [modalOpen, setModalOpen] = useState(false);
 
   const handleDelete = (id: string, label: string) => {
@@ -40,10 +28,9 @@ export function FeaturedBattlesSection() {
       onConfirm: async () => {
         try {
           await deleteFeatured(id);
-          await queryClient.invalidateQueries({ queryKey: ['featuredBattles'] });
           showSuccessToast('Featured battle removed');
         } catch (error) {
-          handleGraphQLError(error);
+          handleApiError(error);
         }
       },
     });
@@ -62,8 +49,8 @@ export function FeaturedBattlesSection() {
         </Group>
 
         <Text size="xs" c="dimmed" mb="sm">
-          One featured battle per calendar month. Shown on the public homepage as
-          &quot;Featured Battle of the Month&quot;.
+          One featured battle per calendar month. Shown on the public homepage as &quot;Featured
+          Battle of the Month&quot;.
         </Text>
 
         {isLoading ? (
@@ -84,15 +71,15 @@ export function FeaturedBattlesSection() {
             </Table.Thead>
             <Table.Tbody>
               {data.map((row) => (
-                <Table.Tr key={row._id}>
+                <Table.Tr key={row.id}>
                   <Table.Td>
                     <Badge variant="outline">{formatMonthYearLabel(row.monthYear)}</Badge>
                     <Text size="xs" c="dimmed" mt={4}>
                       {row.monthYear}
                     </Text>
                   </Table.Td>
-                  <Table.Td>{row.battle.name}</Table.Td>
-                  <Table.Td>{row.battle.event.league?.name ?? '—'}</Table.Td>
+                  <Table.Td>{row.battle?.name ?? '—'}</Table.Td>
+                  <Table.Td>{row.battle?.event?.league?.name ?? '—'}</Table.Td>
                   <Table.Td>
                     <ActionIcon
                       variant="subtle"
@@ -101,8 +88,8 @@ export function FeaturedBattlesSection() {
                       loading={isDeleting}
                       onClick={() =>
                         handleDelete(
-                          row._id,
-                          `${formatMonthYearLabel(row.monthYear)} — ${row.battle.name}`,
+                          row.id,
+                          `${formatMonthYearLabel(row.monthYear)} — ${row.battle?.name ?? 'Unknown battle'}`
                         )
                       }
                     >

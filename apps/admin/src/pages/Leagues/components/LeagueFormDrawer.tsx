@@ -2,30 +2,31 @@ import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { generateSlug, isValidHttpUrl } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, Textarea, TextInput } from '@mantine/core';
+import { useSaveLeague } from '@/api/leagues';
 import { FounderMultiSelect } from '@/components/@lib/select/FounderMultiSelect';
 import ImageSource from '@/components/ImageSource';
-import {
-  CreateLeagueInput,
-  UpdateLeagueInput,
-  useCreateLeagueMutation,
-  useGetLeaguesQuery,
-  useUpdateLeagueMutation,
-} from '@/graphql/generated/types';
-import { UploadResponse } from '@/hooks/useFileUpload';
+import type { UploadedImage } from '@/lib/images';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useLeague } from '../store/useLeague';
 
+type LeagueFormValues = {
+  name: string;
+  about: string;
+  facebook: string;
+  twitter: string;
+  instagram: string;
+  website: string;
+  imageSource: string;
+  founderIds: string[];
+  isComplete: boolean;
+};
+
 export function LeagueFormDrawer() {
-  const { mutateAsync: createLeagueAsync, isPending: createLeagueLoading } =
-    useCreateLeagueMutation();
-  const { mutateAsync: updateLeagueAsync, isPending: updateLeagueLoading } =
-    useUpdateLeagueMutation();
+  const { mutateAsync: saveLeagueAsync, isPending: isSaving } = useSaveLeague();
 
   const opened = useLeague((e) => e.openDrawer);
   const drawerType = useLeague((e) => e.drawerType);
@@ -33,52 +34,42 @@ export function LeagueFormDrawer() {
   const updateLeagueFormValues = useLeague((e) => e.updateLeagueFormValues);
   const setPage = useLeague((e) => e.setPage);
 
-  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<UploadedImage | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} League`;
-  const isSubmitting = createLeagueLoading || updateLeagueLoading;
+  const isSubmitting = isSaving;
 
-  const values: CreateLeagueInput | UpdateLeagueInput = updateLeagueFormValues ?? {
-    name: '',
-    about: '',
-    facebook: '',
-    twitter: '',
-    instagram: '',
-    website: '',
-    founder: [],
-    isComplete: false,
+  const values: LeagueFormValues = {
+    name: updateLeagueFormValues?.name ?? '',
+    about: updateLeagueFormValues?.about ?? '',
+    facebook: updateLeagueFormValues?.facebook ?? '',
+    twitter: updateLeagueFormValues?.twitter ?? '',
+    instagram: updateLeagueFormValues?.instagram ?? '',
+    website: updateLeagueFormValues?.website ?? '',
+    imageSource: updateLeagueFormValues?.imageSource ?? '',
+    founderIds: updateLeagueFormValues?.founderIds ?? [],
+    isComplete: updateLeagueFormValues?.isComplete ?? false,
   };
 
-  const invalidateEmceeQuery = async () => {
-    await queryClient.invalidateQueries({
-      predicate: (query) => {
-        const baseKey = useGetLeaguesQuery.getKey();
-        return query.queryKey[0] === baseKey[0];
-      },
-      type: 'all',
-    });
-    setPage(1);
-  };
-
-  const createLeague = async (input: CreateLeagueInput) => {
-    await createLeagueAsync(
-      { input: withUploadedImage(input, uploadedImage) },
+  const createLeague = async ({ imageSource, ...input }: LeagueFormValues) => {
+    await saveLeagueAsync(
+      { input, image: { imageSource, uploaded: uploadedImage } },
       {
         onSuccess: async () => {
-          invalidateEmceeQuery();
+          setPage(1);
           showSuccessToast('League created successfully');
           onDrawerClose();
           await revalidateWebsite(['/', '/leagues']);
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
 
-  const updateLeague = async (input: UpdateLeagueInput) => {
-    const changedFields = getChangedFields(input, values);
+  const updateLeague = async (input: LeagueFormValues) => {
+    const { imageSource, ...changedFields } = getChangedFields(input, values);
 
-    if (Object.keys(changedFields).length === 0) {
+    if (Object.keys(changedFields).length === 0 && imageSource === undefined && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
     }
@@ -91,19 +82,26 @@ export function LeagueFormDrawer() {
       revalidatePaths.push(`/leagues/${slug}`);
     }
 
-    await updateLeagueAsync(
+    await saveLeagueAsync(
       {
-        input: withUploadedImage(changedFields, uploadedImage),
-        id: updateLeagueFormValues._id,
+        id: updateLeagueFormValues.id,
+        input: changedFields,
+        image: {
+          imageSource: input.imageSource,
+          previousImageSource: values.imageSource,
+          uploaded: uploadedImage,
+        },
+        currentName: values.name,
+        currentImage: updateLeagueFormValues.image,
       },
       {
         onSuccess: async () => {
-          invalidateEmceeQuery();
+          setPage(1);
           showSuccessToast('League updated successfully');
           onDrawerClose();
           await revalidateWebsite(revalidatePaths);
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
@@ -111,15 +109,7 @@ export function LeagueFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const formValue = { ...values.value };
-
-      const inputWithoutId =
-        '_id' in formValue
-          ? (() => {
-              const { _id, ...rest } = formValue;
-              return rest;
-            })()
-          : formValue;
+      const inputWithoutId = values.value;
 
       if (!inputWithoutId.name) {
         return;
@@ -133,7 +123,7 @@ export function LeagueFormDrawer() {
         instagram: inputWithoutId.instagram ?? '',
         website: inputWithoutId.website ?? '',
         imageSource: inputWithoutId.imageSource ?? '',
-        founder: inputWithoutId.founder ?? [],
+        founderIds: inputWithoutId.founderIds ?? [],
         isComplete: inputWithoutId.isComplete ?? false,
       };
 
@@ -289,7 +279,7 @@ export function LeagueFormDrawer() {
           />
 
           <form.Field
-            name="founder"
+            name="founderIds"
             children={(field) => (
               <FounderMultiSelect
                 disabled={isSubmitting}

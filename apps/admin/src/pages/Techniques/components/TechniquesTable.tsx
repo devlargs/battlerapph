@@ -1,18 +1,12 @@
 import { useEffect, useMemo } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
+import { useDeleteTechnique, useTechniquesQuery, type Technique } from '@/api/techniques';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
-import {
-  GetTechniquesQuery,
-  useDeleteTechniqueMutation,
-  useGetTechniquesQuery,
-} from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { TechniqueSortBy, useTechnique } from '../store/useTechnique';
 
-type TechniqueNode = NonNullable<
-  NonNullable<GetTechniquesQuery['techniques']>['edges'][number]['node']
->;
+type TechniqueNode = Technique;
 
 export function TechniquesTable() {
   const setOpenDrawer = useTechnique((e) => e.setOpenDrawer);
@@ -28,34 +22,24 @@ export function TechniquesTable() {
   const setSortBy = useTechnique((e) => e.setSortBy);
   const setSortOrder = useTechnique((e) => e.setSortOrder);
 
-  const queryKey = useGetTechniquesQuery.getKey();
-
-  const filters = {
-    limit,
+  const { data, isLoading, isFetching } = useTechniquesQuery({
     page,
-    ...(searchText && {
-      name: {
-        contains: searchText,
-      },
-    }),
+    limit,
+    search: searchText || undefined,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetTechniquesQuery({
-    filters,
   });
 
-  const { mutateAsync: deleteMutation } = useDeleteTechniqueMutation();
+  const { mutateAsync: deleteMutation } = useDeleteTechnique();
 
-  const techniques = data?.techniques ? data?.techniques.edges.map((q) => q.node) : [];
-  const pageInfo = data?.techniques.pageInfo;
+  const techniques = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
   const onUpdate = (technique: TechniqueNode) => {
     setOpenDrawer(true);
     setDrawerType('update');
     setUpdateTechniqueFormValues({
-      _id: technique._id,
+      id: technique.id,
       name: technique.name,
     });
   };
@@ -70,9 +54,7 @@ export function TechniquesTable() {
           <Button
             size="compact-xs"
             color="red"
-            onClick={() =>
-              confirmDelete({ name: 'Technique', id: row._id, deleteMutation, queryKey })
-            }
+            onClick={() => confirmDelete({ name: 'Technique', id: row.id, deleteMutation })}
           >
             Delete
           </Button>

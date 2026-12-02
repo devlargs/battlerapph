@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PageInfo } from '@/graphql/generated/types';
+import type { PageInfo } from '@/api/client';
 import { fireEvent, render, screen } from '@/test-utils';
 import { Column, PaginatedTable } from './Table';
 
 interface TestData {
-  _id?: string;
+  id?: string;
   name?: string | null;
   email?: string | null;
   age?: number;
@@ -12,9 +12,9 @@ interface TestData {
 }
 
 const mockData: TestData[] = [
-  { _id: '1', name: 'John Doe', email: 'john@example.com', age: 30, isActive: true },
-  { _id: '2', name: 'Jane Smith', email: 'jane@example.com', age: 25, isActive: false },
-  { _id: '3', name: 'Bob Johnson', email: 'bob@example.com', age: 35, isActive: true },
+  { id: '1', name: 'John Doe', email: 'john@example.com', age: 30, isActive: true },
+  { id: '2', name: 'Jane Smith', email: 'jane@example.com', age: 25, isActive: false },
+  { id: '3', name: 'Bob Johnson', email: 'bob@example.com', age: 35, isActive: true },
 ];
 
 const basicColumns: Column<TestData>[] = [
@@ -34,8 +34,9 @@ const sortableColumns: Column<TestData>[] = [
 const mockPageInfo: PageInfo = {
   hasNextPage: true,
   hasPreviousPage: false,
-  startCursor: 'cursor1',
-  endCursor: 'cursor2',
+  totalCount: 30,
+  totalPages: 3,
+  currentPage: 1,
 };
 
 describe('PaginatedTable', () => {
@@ -71,7 +72,7 @@ describe('PaginatedTable', () => {
           title: 'Status',
           accessor: 'isActive',
           render: (row) => (
-            <span data-testid={`status-${row._id}`}>{row.isActive ? 'Active' : 'Inactive'}</span>
+            <span data-testid={`status-${row.id}`}>{row.isActive ? 'Active' : 'Inactive'}</span>
           ),
         },
       ];
@@ -321,7 +322,7 @@ describe('PaginatedTable', () => {
       expect(rows).toHaveLength(4);
     });
 
-    it('uses _id as key when available', () => {
+    it('uses id as key when available', () => {
       render(
         <PaginatedTable
           columns={basicColumns}
@@ -335,7 +336,7 @@ describe('PaginatedTable', () => {
       expect(rows).toHaveLength(4);
     });
 
-    it('uses index as key when _id is not available', () => {
+    it('uses index as key when id is not available', () => {
       const dataWithoutId: TestData[] = [
         { name: 'John', email: 'john@example.com', age: 30, isActive: true },
         { name: 'Jane', email: 'jane@example.com', age: 25, isActive: false },
@@ -383,8 +384,8 @@ describe('PaginatedTable', () => {
 
     it('handles data with missing properties', () => {
       const incompleteData: TestData[] = [
-        { _id: '1', name: 'John' },
-        { _id: '2', email: 'jane@example.com' },
+        { id: '1', name: 'John' },
+        { id: '2', email: 'jane@example.com' },
       ];
 
       render(
@@ -402,8 +403,8 @@ describe('PaginatedTable', () => {
 
     it('handles null or undefined values in data', () => {
       const dataWithNulls: TestData[] = [
-        { _id: '1', name: null, email: 'john@example.com', age: 30, isActive: true },
-        { _id: '2', name: 'Jane', email: undefined, age: 25, isActive: false },
+        { id: '1', name: null, email: 'john@example.com', age: 30, isActive: true },
+        { id: '2', name: 'Jane', email: undefined, age: 25, isActive: false },
       ];
 
       render(

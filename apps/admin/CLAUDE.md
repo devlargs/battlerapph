@@ -1,0 +1,81 @@
+# CLAUDE.md
+
+## What this app is
+
+The Battle Rap PH admin console (`battlerapph-admin`): Vite + React 19 +
+Mantine 8 + TanStack Query/Form + zustand. Admins manage emcees, leagues,
+locations, events, battles (verses, judging, featured battles), reppins,
+techniques, founders, users, feedback, contacts and site settings. It talks to
+**Supabase only** (supabase-js against Postgres + RLS, Storage and edge
+functions); the NestJS/GraphQL API is gone. The schema, RLS and SQL functions
+live in `supabase/supabase/migrations` (see `supabase/CLAUDE.md`).
+
+## Commands
+
+Run from `apps/admin` (or with `-w battlerapph-admin` from the root):
+
+```bash
+npm run dev          # Vite dev server
+npm run typecheck    # tsc --noEmit
+npm run lint         # eslint + stylelint
+npm run prettier     # prettier --check (prettier:write to fix)
+npm run vitest       # unit tests (jsdom)
+npm run test         # typecheck + prettier + lint + vitest + build (what CI runs)
+```
+
+## Environment
+
+Copy `.env.example` to `.env`:
+
+- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — the Supabase project.
+- `VITE_WEBSITE_REVALIDATE_URL`, `VITE_WEBSITE_REVALIDATE_SECRET` — optional;
+  after a save the console asks the public site to revalidate pages
+  (`src/utils/revalidateWebsite.ts`).
+
+## Data layer
+
+- `src/lib/supabase.ts` is the one client. Never call `fetch` against an API.
+- `src/api/<entity>.ts` holds everything that touches the database for one
+  entity: camelCase domain types (ids are `id`, never `_id`), row mappers,
+  `fetchX` functions and small TanStack Query hooks (`useXQuery`, `useSaveX`,
+  `useDeleteX`). Each module exports `xKeys`; mutation hooks invalidate their
+  own `xKeys.all`. Components never import `supabase` directly.
+- `src/types/database.ts` mirrors the tables by hand (snake_case rows, enums as
+  string unions). Update it with every migration the admin reads.
+- `src/api/client.ts`: `unwrap` (throw the supabase error), page-based
+  `ListParams` / `PageInfo` / `toPageInfo`, `resolveOrder` (chosen column, else
+  the searched column, else newest first), `containsPattern` for `ilike`,
+  `expectRows` (an update/delete that reached no row means RLS said no — always
+  `.select('id')` and check), `invokeFunction` for edge functions.
+- Writes that must be atomic go through RPCs: `save_battle` (battles and their
+  participants), `save_battle_verses` (after `src/api/verse-normalization.ts`
+  ports the API's validation), `save_battle_judging`, `set_league_founders`,
+  `set_emcee_links`. `created_by`/`updated_by` and `slug` are set by triggers —
+  never send them.
+- Errors: show with `handleApiError` (`src/utils/handleApiError.ts`), which maps
+  `battle_*` keys and Postgres codes to sentences.
+- Edge functions: `youtube` (`thumbnail`, `stats`) on battle save;
+  `admin-users` (`create`, `delete`) for auth users. Role changes are a plain
+  `profiles` update (superadmin only, never your own).
+
+## Auth
+
+Supabase Auth email/password (`src/api/auth.ts`). `useAuthSession` (mounted in
+`App`) restores the session and keeps `useLoginStore` in step; only profiles
+with role `admin`/`superadmin` are let in. That check is UX — RLS is the real
+guard. Read the role with `useCurrentUserRole()`.
+
+## Images
+
+`src/lib/images.ts`: pictures are converted to webp and blurhashed in the
+browser, uploaded to the public `images` bucket at
+`<entity>/<slug>-<timestamp>.<ext>`, and the row stores the full public URL in
+`image` plus `image_blur_hash`. `ImageSource` uploads browsed/pasted files
+immediately; a pasted link is downloaded in the browser on save
+(`resolveImageColumns`), which fails for sites that block CORS. Old rows may
+still hold CloudFront URLs — render whatever URL is there.
+
+## Tests
+
+Vitest + Testing Library. `src/test-utils` mocks `@/lib/supabase`; mock the
+`@/api/*` module a component uses rather than the network.

@@ -1,28 +1,17 @@
 import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
+import { useSaveReppin } from '@/api/reppins';
 import ImageSource from '@/components/ImageSource';
-import {
-  CreateReppinInput,
-  UpdateReppinInput,
-  useCreateReppinMutation,
-  useGetReppinsQuery,
-  useUpdateReppinMutation,
-} from '@/graphql/generated/types';
-import { UploadResponse } from '@/hooks/useFileUpload';
+import type { UploadedImage } from '@/lib/images';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { withUploadedImage } from '@/utils/withUploadedImage';
 import { useReppin } from '../store/useReppin';
 
 export function ReppinFormDrawer() {
-  const { mutateAsync: createReppinAsync, isPending: createReppinLoading } =
-    useCreateReppinMutation();
-  const { mutateAsync: updateReppinAsync, isPending: updateReppinLoading } =
-    useUpdateReppinMutation();
+  const { mutateAsync: saveReppinAsync, isPending: isSaving } = useSaveReppin();
 
   const opened = useReppin((e) => e.openDrawer);
   const drawerType = useReppin((e) => e.drawerType);
@@ -30,61 +19,62 @@ export function ReppinFormDrawer() {
   const updateReppinFormValues = useReppin((e) => e.updateReppinFormValues);
   const setPage = useReppin((e) => e.setPage);
 
-  const [uploadedImage, setUploadedImage] = useState<UploadResponse | null>(null);
+  const [uploadedImage, setUploadedImage] = useState<UploadedImage | null>(null);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Reppin`;
-  const isSubmitting = createReppinLoading || updateReppinLoading;
+  const isSubmitting = isSaving;
 
-  const values: CreateReppinInput | UpdateReppinInput = updateReppinFormValues ?? {
-    name: '',
-    imageSource: '',
+  type ReppinFormValues = { name: string; imageSource: string };
+
+  const values: ReppinFormValues = {
+    name: updateReppinFormValues?.name ?? '',
+    imageSource: updateReppinFormValues?.imageSource ?? '',
   };
 
-  const invalidateReppinQuery = async () => {
-    await queryClient.invalidateQueries({
-      predicate: (query) => {
-        const baseKey = useGetReppinsQuery.getKey();
-        return query.queryKey[0] === baseKey[0];
+  const createReppin = async (input: ReppinFormValues) => {
+    await saveReppinAsync(
+      {
+        input: { name: input.name },
+        image: { imageSource: input.imageSource, uploaded: uploadedImage },
       },
-      type: 'all',
-    });
-    setPage(1);
-  };
-
-  const createReppin = async (input: CreateReppinInput) => {
-    await createReppinAsync(
-      { input: withUploadedImage(input, uploadedImage) },
       {
         onSuccess: () => {
-          invalidateReppinQuery();
+          setPage(1);
           showSuccessToast('Reppin created successfully');
           onDrawerClose();
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
 
-  const updateReppin = async (input: UpdateReppinInput) => {
+  const updateReppin = async (input: ReppinFormValues) => {
     const changedFields = getChangedFields(input, values);
 
-    if (Object.keys(changedFields).length === 0) {
+    if (Object.keys(changedFields).length === 0 && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
     }
 
-    await updateReppinAsync(
+    await saveReppinAsync(
       {
-        input: withUploadedImage(changedFields, uploadedImage),
-        id: updateReppinFormValues._id,
+        id: updateReppinFormValues.id,
+        input: { name: changedFields.name },
+        image: {
+          imageSource: input.imageSource,
+          previousImageSource: values.imageSource,
+          uploaded: uploadedImage,
+        },
+        currentName: values.name,
+        currentImage: updateReppinFormValues.image,
       },
       {
         onSuccess: async () => {
-          invalidateReppinQuery();
+          setPage(1);
           showSuccessToast('Reppin updated successfully');
           onDrawerClose();
         },
-        onError: (error) => handleGraphQLError(error),
+        onError: (error) => handleApiError(error),
       }
     );
   };
@@ -92,23 +82,13 @@ export function ReppinFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const formValue = { ...values.value };
-
-      const inputWithoutId =
-        '_id' in formValue
-          ? (() => {
-              const { _id, ...rest } = formValue;
-              return rest;
-            })()
-          : formValue;
-
-      if (!inputWithoutId.name) {
+      if (!values.value.name) {
         return;
       }
 
       const input = {
-        name: inputWithoutId.name,
-        imageSource: inputWithoutId.imageSource,
+        name: values.value.name,
+        imageSource: values.value.imageSource ?? '',
       };
 
       drawerType === 'create' ? createReppin(input) : updateReppin(input);

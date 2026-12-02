@@ -1,45 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, PasswordInput, Select, TextInput } from '@mantine/core';
-import { FileWithPath } from '@mantine/dropzone';
-import { ImageUpload } from '@/components/ImageUpload/ImageUpload';
-import {
-  CreateUserInput,
-  UpdateUserInput,
-  useCreateUserMutation,
-  useGetAllUsersQuery,
-  useUpdateUserMutation,
-} from '@/graphql/generated/types';
-import { useFileUpload } from '@/hooks/useFileUpload';
+import { useCreateUser, useUpdateUser } from '@/api/users';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { useUser } from '@/pages/Users/store/useUser';
+import type { UserRole } from '@/types/database';
 import { getChangedFields } from '@/utils/getChangedFields';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
+import { showErrorToast } from '@/utils/showErrorToast';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function UserFormDrawer() {
-  const { mutateAsync: createUserAsync, isPending: createUserLoading } = useCreateUserMutation();
-  const { mutateAsync: updateUserAsync, isPending: updateUserLoading } = useUpdateUserMutation();
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
+  const { mutateAsync: createUserAsync, isPending: createUserLoading } = useCreateUser();
+  const { mutateAsync: updateUserAsync, isPending: updateUserLoading } = useUpdateUser();
 
-  const queryKey = useGetAllUsersQuery.getKey();
   const opened = useUser((e) => e.openDrawer);
   const drawerType = useUser((e) => e.drawerType);
   const reset = useUser((e) => e.resetUserStore);
   const updateUserFormValues = useUser((e) => e.updateUserFormValues);
-
-  const [files, setFiles] = useState<FileWithPath[]>([]);
-  const [existingImage, setExistingImage] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (updateUserFormValues?.image) {
-      setExistingImage(updateUserFormValues.image);
-    }
-  }, [updateUserFormValues]);
+  const currentUserId = useLoginStore((e) => e.currentUser?.id);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} User`;
-  const isSubmitting = createUserLoading || updateUserLoading || isUploading;
+  const isSubmitting = createUserLoading || updateUserLoading;
+  // RLS forbids changing your own role.
+  const isSelf = drawerType === 'update' && updateUserFormValues.id === currentUserId;
 
   const getInitialValues = () => {
     if (drawerType === 'create') {
@@ -64,43 +49,41 @@ export function UserFormDrawer() {
     };
   };
 
-  const createUser = async (input: CreateUserInput) => {
-    if (files.length > 0) {
-      const uploadResult = await uploadFileAsync({
-        file: files[0],
-        options: { folder: 'user', filename: input.emailAddress },
-      });
-      input.image = uploadResult.image;
-      input.imageBlurHash = uploadResult.imageBlurHash;
+  type FormValues = ReturnType<typeof getInitialValues>;
+
+  const createUser = async (input: FormValues) => {
+    if (input.password !== input.confirmPassword) {
+      showErrorToast('Passwords do not match');
+      return;
     }
 
-    await createUserAsync(
-      { input },
-      {
-        onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey });
-          showSuccessToast('User created successfully');
-          onDrawerClose();
-        },
-        onError: (error) => handleGraphQLError(error),
-      }
-    );
+    try {
+      await createUserAsync({
+        email: input.emailAddress,
+        password: input.password,
+        firstName: input.firstName,
+        lastName: input.lastName,
+        role: (input.role || 'user') as UserRole,
+        username: input.username,
+      });
+      showSuccessToast('User created successfully');
+      onDrawerClose();
+    } catch (error) {
+      handleApiError(error);
+    }
   };
 
-  const updateUser = async (input: UpdateUserInput) => {
+  const updateUser = async (input: FormValues) => {
     const initialValues = getInitialValues();
-    const changedFields = getChangedFields(input, initialValues);
-
-    if (files.length > 0) {
-      const uploadResult = await uploadFileAsync({
-        file: files[0],
-        options: { folder: 'user', filename: input.emailAddress! },
-      });
-      changedFields.image = uploadResult.image;
-      changedFields.imageBlurHash = uploadResult.imageBlurHash;
-    } else if (updateUserFormValues?.image && !existingImage) {
-      changedFields.image = null;
-      changedFields.imageBlurHash = null;
+    const pick = (values: FormValues) => ({
+      username: values.username,
+      firstName: values.firstName,
+      lastName: values.lastName,
+      role: values.role,
+    });
+    const changedFields = getChangedFields(pick(input), pick(initialValues));
+    if (isSelf) {
+      delete changedFields.role;
     }
 
     if (Object.keys(changedFields).length === 0) {
@@ -108,46 +91,30 @@ export function UserFormDrawer() {
       return;
     }
 
-    await updateUserAsync(
-      {
-        input: changedFields,
-        id: updateUserFormValues._id,
-      },
-      {
-        onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey });
-          showSuccessToast('User updated successfully');
-          onDrawerClose();
+    try {
+      await updateUserAsync({
+        id: updateUserFormValues.id,
+        input: {
+          username: changedFields.username,
+          firstName: changedFields.firstName,
+          lastName: changedFields.lastName,
+          role: changedFields.role ? (changedFields.role as UserRole) : undefined,
         },
-        onError: (error) => handleGraphQLError(error),
-      }
-    );
+      });
+      showSuccessToast('User updated successfully');
+      onDrawerClose();
+    } catch (error) {
+      handleApiError(error);
+    }
   };
 
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { username, firstName, lastName, role, emailAddress, password, confirmPassword } =
-        values.value;
-
       if (drawerType === 'create') {
-        createUser({
-          username,
-          firstName,
-          lastName,
-          role,
-          emailAddress,
-          password,
-          confirmPassword,
-        });
+        createUser(values.value);
       } else {
-        updateUser({
-          username,
-          firstName,
-          lastName,
-          role,
-          emailAddress,
-        });
+        updateUser(values.value);
       }
     },
   });
@@ -161,8 +128,6 @@ export function UserFormDrawer() {
   const onDrawerClose = () => {
     reset();
     form.reset(getInitialValues());
-    setFiles([]);
-    setExistingImage(undefined);
   };
 
   return (
@@ -179,7 +144,7 @@ export function UserFormDrawer() {
             name="emailAddress"
             children={(field) => (
               <TextInput
-                disabled={isSubmitting}
+                disabled={isSubmitting || drawerType === 'update'}
                 label="Email Address"
                 required
                 description=""
@@ -246,7 +211,7 @@ export function UserFormDrawer() {
             name="role"
             children={(field) => (
               <Select
-                disabled={isSubmitting}
+                disabled={isSubmitting || isSelf}
                 required
                 label="Role"
                 description=""
@@ -256,6 +221,7 @@ export function UserFormDrawer() {
                 onBlur={field.handleBlur}
                 onChange={(value) => field.handleChange(value ?? '')}
                 data={[
+                  { value: 'superadmin', label: 'Superadmin' },
                   { value: 'admin', label: 'Admin' },
                   { value: 'user', label: 'User' },
                 ]}
@@ -300,14 +266,6 @@ export function UserFormDrawer() {
               />
             </>
           )}
-
-          <ImageUpload
-            onFilesChange={setFiles}
-            onExistingImageChange={setExistingImage}
-            existingImage={existingImage}
-            label="Drop User Image Here"
-            disabled={isSubmitting}
-          />
 
           <Button
             type="submit"

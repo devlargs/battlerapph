@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { FiX } from 'react-icons/fi';
 import {
   ActionIcon,
@@ -12,7 +13,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { Dropzone, FileWithPath, IMAGE_MIME_TYPE } from '@mantine/dropzone';
-import { FolderType, UploadResponse, useFileUpload } from '@/hooks/useFileUpload';
+import { uploadImage, type ImageEntity, type UploadedImage } from '@/lib/images';
 import { showErrorToast } from '@/utils/showErrorToast';
 
 type ImageSourceMode = 'file' | 'link' | 'clipboard';
@@ -29,16 +30,16 @@ interface Field<T> {
 interface ImageSourceProps<T> {
   isSubmitting: boolean;
   field: Field<T>;
-  /** S3 folder the browsed/pasted image is uploaded to */
-  folder: FolderType;
-  /** Filename used for the uploaded image, defaults to the field name */
+  /** Folder of the images bucket the browsed/pasted image is uploaded to */
+  folder: ImageEntity;
+  /** Name the uploaded file is slugged from, defaults to the file name */
   filename?: string;
   /**
-   * Called with the result of a browse/clipboard upload so the form can submit the
-   * already uploaded image instead of making the API upload it a second time, and
+   * Called with the result of a browse/clipboard upload so the form saves the
+   * already uploaded image instead of downloading it again from its URL, and
    * with null whenever the source no longer points at that upload.
    */
-  onUpload?: (uploadResult: UploadResponse | null) => void;
+  onUpload?: (uploadResult: UploadedImage | null) => void;
 }
 
 const stripExtension = (name: string) => name.replace(/\.[^.]+$/, '');
@@ -54,7 +55,9 @@ const ImageSource = <T extends string>({
   const [hasError, setHasError] = useState(false);
   const openFileBrowser = useRef<() => void>(null);
 
-  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useFileUpload();
+  const { mutateAsync: uploadFileAsync, isPending: isUploading } = useMutation({
+    mutationFn: ({ file, name }: { file: File; name: string }) => uploadImage(file, folder, name),
+  });
 
   const value = field.state.value ?? '';
   const disabled = isSubmitting || isUploading;
@@ -65,19 +68,11 @@ const ImageSource = <T extends string>({
     try {
       const uploadResult = await uploadFileAsync({
         file,
-        options: {
-          folder,
-          filename: filename || stripExtension(file.name) || field.name,
-        },
+        name: filename || stripExtension(file.name) || field.name,
       });
 
-      if (!uploadResult?.imageUrl) {
-        showErrorToast('Upload failed, no image URL was returned');
-        return;
-      }
-
       onUpload?.(uploadResult);
-      field.handleChange(uploadResult.imageUrl as T);
+      field.handleChange(uploadResult.image as T);
     } catch (error) {
       showErrorToast(error instanceof Error ? error.message : 'Failed to upload image');
     }

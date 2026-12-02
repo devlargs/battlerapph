@@ -1,6 +1,6 @@
 import { FC, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useGetJudgesByIdQuery, useGetJudgesQuery } from '@/graphql/generated/types';
+import { useJudgesByIdsQuery, useJudgesQuery } from '@/api/judges';
 import { CustomSelectProps } from '@/types/select';
 import { AsyncSelect } from '../AsyncSelect';
 
@@ -25,44 +25,31 @@ export const JudgeSingleSelect: FC<JudgeSingleSelectProps> = ({
   const [searchText, setSearchText] = useState<string>('');
   const [debouncedSearchText] = useDebouncedValue(searchText, 300);
 
-  const { data, isFetching } = useGetJudgesQuery(
-    {
-      filters: debouncedSearchText
-        ? {
-            name: {
-              contains: debouncedSearchText,
-            },
-          }
-        : undefined,
-    },
-    {
-      enabled: !!debouncedSearchText,
-    }
+  const { data, isFetching } = useJudgesQuery(
+    { search: debouncedSearchText, limit: 20 },
+    { enabled: !!debouncedSearchText }
   );
 
-  const searchJudges = data?.judges.edges.map((edge) => edge.node) || [];
+  const searchJudges = useMemo(() => data?.items ?? [], [data]);
 
   const missingJudgeIds = useMemo(() => {
-    const searchJudgeIds = new Set(searchJudges.map((judge) => judge._id));
+    const searchJudgeIds = new Set(searchJudges.map((judge) => judge.id));
     return value && !searchJudgeIds.has(value) ? [value] : [];
   }, [value, searchJudges]);
 
-  const { data: missingJudgesData } = useGetJudgesByIdQuery(
-    { ids: missingJudgeIds },
-    {
-      enabled: missingJudgeIds.length > 0,
-    }
-  );
+  const { data: missingJudgesData } = useJudgesByIdsQuery(missingJudgeIds, {
+    enabled: missingJudgeIds.length > 0,
+  });
 
-  const missingJudges = missingJudgesData?.getJudgesById || [];
+  const missingJudges = useMemo(() => missingJudgesData ?? [], [missingJudgesData]);
 
   const judges = useMemo(() => {
     const allJudges = [...searchJudges, ...missingJudges];
     const uniqueJudges = new Map();
 
     allJudges.forEach((judge) => {
-      if (!uniqueJudges.has(judge._id)) {
-        uniqueJudges.set(judge._id, judge);
+      if (!uniqueJudges.has(judge.id)) {
+        uniqueJudges.set(judge.id, judge);
       }
     });
 
@@ -70,7 +57,7 @@ export const JudgeSingleSelect: FC<JudgeSingleSelectProps> = ({
   }, [searchJudges, missingJudges]);
 
   const options = judges.map((judge) => ({
-    value: judge._id,
+    value: judge.id,
     label: judge.name,
   }));
 

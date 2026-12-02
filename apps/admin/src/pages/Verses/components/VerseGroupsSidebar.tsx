@@ -1,3 +1,4 @@
+import { MdDelete, MdEdit, MdLayers, MdLink } from 'react-icons/md';
 import {
   ActionIcon,
   Badge,
@@ -9,15 +10,14 @@ import {
   Stack,
   Text,
 } from '@mantine/core';
-import { MdDelete, MdEdit, MdLayers, MdLink } from 'react-icons/md';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import {
   formatReferenceSummary,
   getReferencesForVerseGroup,
   REFERENCE_KIND_LABELS,
   type EditableVerseReference,
 } from '@/pages/Verses/lib/references';
+import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type VerseGroupsSidebarProps = {
   lines: EditableVerseLine[];

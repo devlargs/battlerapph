@@ -1,18 +1,14 @@
 import { useEffect, useMemo } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
+import { useDeleteFounder, useFoundersQuery, type Founder } from '@/api/founders';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls';
 import { SocialMediaLinks } from '@/components/SocialMediaLinks';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
-import {
-  GetFoundersQuery,
-  useDeleteFounderMutation,
-  useGetFoundersQuery,
-} from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { FounderSortBy, UpdateFounderFormInput, useFounder } from '../store/useFounder';
 
-type FounderNode = NonNullable<NonNullable<GetFoundersQuery['founders']>['edges'][number]['node']>;
+type FounderNode = Founder;
 
 export function FoundersTable() {
   const setOpenDrawer = useFounder((e) => e.setOpenDrawer);
@@ -28,30 +24,20 @@ export function FoundersTable() {
   const setSortBy = useFounder((e) => e.setSortBy);
   const setSortOrder = useFounder((e) => e.setSortOrder);
 
-  const queryKey = useGetFoundersQuery.getKey();
-
-  const filters = {
-    limit,
+  const { data, isLoading, isFetching } = useFoundersQuery({
     page,
-    ...(searchText && {
-      alias: {
-        contains: searchText,
-      },
-    }),
+    limit,
+    search: searchText || undefined,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetFoundersQuery({
-    filters,
   });
 
-  const { mutateAsync: deleteMutation } = useDeleteFounderMutation();
+  const { mutateAsync: deleteMutation } = useDeleteFounder();
 
-  const founders = data?.founders ? data?.founders.edges.map((q) => q.node) : [];
-  const pageInfo = data?.founders.pageInfo;
+  const founders = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
-  const onUpdate = (founder: Omit<UpdateFounderFormInput, 'updatedBy'>) => {
+  const onUpdate = (founder: UpdateFounderFormInput) => {
     setOpenDrawer(true);
     setDrawerType('update');
     setUpdateFounderFormValues(founder);
@@ -88,9 +74,7 @@ export function FoundersTable() {
           <Button
             size="compact-xs"
             color="red"
-            onClick={() =>
-              confirmDelete({ name: 'Founder', id: row._id, deleteMutation, queryKey })
-            }
+            onClick={() => confirmDelete({ name: 'Founder', id: row.id, deleteMutation })}
           >
             Delete
           </Button>

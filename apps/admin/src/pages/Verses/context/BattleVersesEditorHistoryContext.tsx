@@ -19,9 +19,7 @@ import { DoublyLinkedHistoryList } from '@/pages/Verses/lib/doubly-linked-histor
 
 type BattleVersesEditorHistoryContextValue = {
   registerSnapshotGetter: (getter: () => BattleVersesHistorySnapshot) => () => void;
-  registerSnapshotApplier: (
-    applier: (snapshot: BattleVersesHistorySnapshot) => void,
-  ) => () => void;
+  registerSnapshotApplier: (applier: (snapshot: BattleVersesHistorySnapshot) => void) => () => void;
   resetHistory: (snapshot: BattleVersesHistorySnapshot) => void;
   commitHistory: (label: BattleVersesHistoryLabel) => void;
   commitDebouncedHistory: (label: BattleVersesHistoryLabel) => void;
@@ -56,27 +54,22 @@ function showHistoryToast(kind: 'undo' | 'redo', label: string | undefined) {
 
 export function BattleVersesEditorHistoryProvider({ children }: { children: ReactNode }) {
   const historyRef = useRef(
-    new DoublyLinkedHistoryList<BattleVersesHistorySnapshot>(BATTLE_VERSES_HISTORY_LIMIT),
+    new DoublyLinkedHistoryList<BattleVersesHistorySnapshot>(BATTLE_VERSES_HISTORY_LIMIT)
   );
   const getSnapshotRef = useRef<(() => BattleVersesHistorySnapshot) | null>(null);
-  const applySnapshotRef = useRef<
-    ((snapshot: BattleVersesHistorySnapshot) => void) | null
-  >(null);
+  const applySnapshotRef = useRef<((snapshot: BattleVersesHistorySnapshot) => void) | null>(null);
   const isApplyingHistoryRef = useRef(false);
   const debounceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [historyVersion, syncHistoryState] = useReducer((count: number) => count + 1, 0);
 
-  const registerSnapshotGetter = useCallback(
-    (getter: () => BattleVersesHistorySnapshot) => {
-      getSnapshotRef.current = getter;
-      return () => {
-        if (getSnapshotRef.current === getter) {
-          getSnapshotRef.current = null;
-        }
-      };
-    },
-    [],
-  );
+  const registerSnapshotGetter = useCallback((getter: () => BattleVersesHistorySnapshot) => {
+    getSnapshotRef.current = getter;
+    return () => {
+      if (getSnapshotRef.current === getter) {
+        getSnapshotRef.current = null;
+      }
+    };
+  }, []);
 
   const registerSnapshotApplier = useCallback(
     (applier: (snapshot: BattleVersesHistorySnapshot) => void) => {
@@ -87,7 +80,7 @@ export function BattleVersesEditorHistoryProvider({ children }: { children: Reac
         }
       };
     },
-    [],
+    []
   );
 
   const readSnapshot = useCallback(() => {
@@ -109,7 +102,7 @@ export function BattleVersesEditorHistoryProvider({ children }: { children: Reac
       historyRef.current.reset(cloneBattleVersesHistorySnapshot(snapshot), 'initial');
       syncHistoryState();
     },
-    [syncHistoryState],
+    [syncHistoryState]
   );
 
   const commitHistory = useCallback(
@@ -126,7 +119,7 @@ export function BattleVersesEditorHistoryProvider({ children }: { children: Reac
       historyRef.current.push(readSnapshot(), label);
       syncHistoryState();
     },
-    [readSnapshot, syncHistoryState],
+    [readSnapshot, syncHistoryState]
   );
 
   const commitDebouncedHistory = useCallback(
@@ -149,7 +142,7 @@ export function BattleVersesEditorHistoryProvider({ children }: { children: Reac
         syncHistoryState();
       }, LINE_EDIT_DEBOUNCE_MS);
     },
-    [readSnapshot, syncHistoryState],
+    [readSnapshot, syncHistoryState]
   );
 
   const undo = useCallback(() => {
@@ -215,7 +208,7 @@ export function BattleVersesEditorHistoryProvider({ children }: { children: Reac
       registerSnapshotGetter,
       resetHistory,
       undo,
-    ],
+    ]
   );
 
   return (
@@ -230,7 +223,7 @@ export function useBattleVersesEditorHistory() {
 
   if (!context) {
     throw new Error(
-      'useBattleVersesEditorHistory must be used within BattleVersesEditorHistoryProvider',
+      'useBattleVersesEditorHistory must be used within BattleVersesEditorHistoryProvider'
     );
   }
 

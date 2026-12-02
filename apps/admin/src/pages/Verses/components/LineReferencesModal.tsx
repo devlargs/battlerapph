@@ -1,8 +1,11 @@
 import { Modal, Stack, Text } from '@mantine/core';
 import { ReferencesEditor } from '@/pages/Verses/components/ReferencesEditor';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import {
+  getHighlightReferencesForLine,
+  type EditableVerseReference,
+} from '@/pages/Verses/lib/references';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
-import { getHighlightReferencesForLine, type EditableVerseReference } from '@/pages/Verses/lib/references';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type LineReferencesModalProps = {
   opened: boolean;
@@ -28,15 +31,9 @@ export function LineReferencesModal({
   onChange,
 }: LineReferencesModalProps) {
   const titleIndex =
-    displayIndex != null
-      ? String(displayIndex).padStart(2, '0')
-      : line
-        ? String(line.id)
-        : '';
+    displayIndex != null ? String(displayIndex).padStart(2, '0') : line ? String(line.id) : '';
 
-  const highlightReferences = line
-    ? getHighlightReferencesForLine(allReferences, line.id)
-    : [];
+  const highlightReferences = line ? getHighlightReferencesForLine(allReferences, line.id) : [];
 
   return (
     <Modal

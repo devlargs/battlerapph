@@ -1,21 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatNumber } from 'largs-utils';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
+import { useBattlesQuery, useDeleteBattle, type Battle } from '@/api/battles';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
-import {
-  GetBattlesQuery,
-  useDeleteBattleMutation,
-  useGetBattlesQuery,
-} from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
-import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
+import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 
-type BattleNode = NonNullable<NonNullable<GetBattlesQuery['battles']>['edges'][number]['node']>;
+type BattleNode = Battle;
 
 export function BattlesTable() {
   const [featureModal, setFeatureModal] = useState<{
@@ -37,41 +33,31 @@ export function BattlesTable() {
   const setSortOrder = useBattle((e) => e.setSortOrder);
   const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
 
-  const queryKey = useGetBattlesQuery.getKey();
-
-  const filters = {
-    limit,
+  const { data, isLoading, isFetching } = useBattlesQuery({
     page,
-    ...(searchText && {
-      name: {
-        contains: searchText,
-      },
-    }),
-    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
+    limit,
+    search: searchText || undefined,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetBattlesQuery({
-    filters,
+    isComplete: isCompleteFilter,
   });
 
-  const { mutateAsync: deleteMutation } = useDeleteBattleMutation();
+  const { mutateAsync: deleteMutation } = useDeleteBattle();
 
-  const battles = data?.battles ? data?.battles.edges.map((q: { node: BattleNode }) => q.node) : [];
-  const pageInfo = data?.battles.pageInfo;
+  const battles = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
   const onUpdate = (battle: BattleNode) => {
-    const updateBattleFormInput: Omit<UpdateBattleFormInput, 'updatedBy'> = {
-      _id: battle._id,
+    const updateBattleFormInput: UpdateBattleFormInput = {
+      id: battle.id,
       name: battle.name,
       type: battle.type,
-      event: battle.event._id,
-      emcees: battle.emcees.map((emcee) => emcee._id),
-      winners: battle.winners?.map((winner) => winner._id) || [],
+      event: battle.event?.id ?? '',
+      emcees: battle.emcees.map((emcee) => emcee.id),
+      winners: battle.winners.map((winner) => winner.id),
       promo: battle.promo,
       youtubeVideoUrls: battle.youtubeVideoUrls,
-      image: battle.image || '',
+      image: battle.image,
       isComplete: battle.isComplete,
     };
 
@@ -99,23 +85,23 @@ export function BattlesTable() {
     {
       title: 'League',
       accessor: 'league',
-      render: (row) => row.event.league?.name || 'N/A',
+      render: (row) => row.event?.league?.name || 'N/A',
     },
     {
       title: 'Emcees',
       accessor: 'emcees',
       render: (row) => (
         <Box style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          {row.emcees.map((emcee: { _id: string; alias: string }) => (
+          {row.emcees.map((emcee) => (
             <Tooltip
-              key={emcee._id}
-              label={row.winners?.some((winner) => winner._id === emcee._id) ? 'Winner' : 'Loser'}
+              key={emcee.id}
+              label={row.winners?.some((winner) => winner.id === emcee.id) ? 'Winner' : 'Loser'}
               transitionProps={{ transition: 'scale-x', duration: 300 }}
             >
               <Badge
-                key={emcee._id}
+                key={emcee.id}
                 size="sm"
-                color={row.winners?.some((winner) => winner._id === emcee._id) ? 'green' : 'red'}
+                color={row.winners?.some((winner) => winner.id === emcee.id) ? 'green' : 'red'}
               >
                 {emcee.alias}
               </Badge>
@@ -159,9 +145,8 @@ export function BattlesTable() {
             onClick={() =>
               confirmDelete({
                 name: 'Battle',
-                id: row._id,
+                id: row.id,
                 deleteMutation,
-                queryKey,
                 successCallback: async () => await revalidateWebsite(['/', '/battles']),
               })
             }
@@ -177,7 +162,7 @@ export function BattlesTable() {
             onClick={() =>
               setFeatureModal({
                 open: true,
-                battleId: row._id,
+                battleId: row.id,
                 battleName: row.name,
               })
             }

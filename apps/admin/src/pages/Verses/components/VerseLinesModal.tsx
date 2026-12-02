@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MdPlaylistAdd } from 'react-icons/md';
 import {
   Box,
   Button,
@@ -16,16 +17,21 @@ import {
   Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { MdPlaylistAdd } from 'react-icons/md';
-import { VirtualVerseLinesList } from '@/pages/Verses/components/VirtualVerseLinesList';
+import { useBattleVersesQuery, useSaveBattleVerses } from '@/api/battles';
 import { RhymeTagsEditor } from '@/pages/Verses/components/RhymeTagsEditor';
 import { VerseGroupsEditor } from '@/pages/Verses/components/VerseGroupsEditor';
+import { VirtualVerseLinesList } from '@/pages/Verses/components/VirtualVerseLinesList';
 import {
-  useGetBattleVersesQuery,
-  useGetVersesQuery,
-  useUpdateBattleVersesMutation,
-} from '@/graphql/generated/types';
-import { getUniqueSpeakers } from '@/pages/Verses/lib/verse-lines-filter';
+  mapApiRhymeTags,
+  removeRhymeTagsForLineIds,
+  toRhymeTagInput,
+  type EditableLineRhymeTag,
+} from '@/pages/Verses/lib/rhyme-tags';
+import {
+  mapApiVerseGroups,
+  toVerseGroupInput,
+  type EditableVerseGroup,
+} from '@/pages/Verses/lib/verse-groups';
 import {
   applyBulkRoundNumber,
   applyBulkSpeaker,
@@ -35,30 +41,22 @@ import {
   toVerseLineInput,
   type EditableVerseLine,
 } from '@/pages/Verses/lib/verse-lines';
-import {
-  mapApiVerseGroups,
-  toVerseGroupInput,
-  type EditableVerseGroup,
-} from '@/pages/Verses/lib/verse-groups';
-import {
-  mapApiRhymeTags,
-  removeRhymeTagsForLineIds,
-  toRhymeTagInput,
-  type EditableLineRhymeTag,
-} from '@/pages/Verses/lib/rhyme-tags';
+import { getUniqueSpeakers } from '@/pages/Verses/lib/verse-lines-filter';
 import { useVerse } from '@/pages/Verses/store/useVerse';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 function mapApiLines(
-  verses: Array<{
-    id: number;
-    timestamp: number;
-    roundNumber?: number | null;
-    speaker: string;
-    text: string;
-  }> | null | undefined,
+  verses:
+    | Array<{
+        id: number;
+        timestamp: number;
+        roundNumber?: number | null;
+        speaker: string;
+        text: string;
+      }>
+    | null
+    | undefined
 ): EditableVerseLine[] {
   return sortVerseLines(
     (verses ?? []).map((line) => ({
@@ -67,7 +65,7 @@ function mapApiLines(
       roundNumber: line.roundNumber ?? null,
       speaker: line.speaker,
       text: line.text,
-    })),
+    }))
   );
 }
 
@@ -76,14 +74,11 @@ export function VerseLinesModal() {
   const verseLinesBattle = useVerse((e) => e.verseLinesBattle);
   const resetLinesModal = useVerse((e) => e.resetLinesModal);
 
-  const versesQueryKey = useGetVersesQuery.getKey();
-  const { mutateAsync: updateBattleVerses, isPending: isSaving } =
-    useUpdateBattleVersesMutation();
+  const { mutateAsync: saveBattleVerses, isPending: isSaving } = useSaveBattleVerses();
 
-  const { data, isLoading, isFetching } = useGetBattleVersesQuery(
-    { id: verseLinesBattle._id },
-    { enabled: opened && Boolean(verseLinesBattle._id) },
-  );
+  const { data, isLoading, isFetching } = useBattleVersesQuery(verseLinesBattle.id, {
+    enabled: opened && Boolean(verseLinesBattle.id),
+  });
 
   const [lines, setLines] = useState<EditableVerseLine[]>([]);
   const [verseGroups, setVerseGroups] = useState<EditableVerseGroup[]>([]);
@@ -93,11 +88,9 @@ export function VerseLinesModal() {
   const [bulkRound, setBulkRound] = useState<number | string>('');
   const [rangeStartId, setRangeStartId] = useState<number | string>('');
   const [rangeEndId, setRangeEndId] = useState<number | string>('');
-  const [speakerOptions, setSpeakerOptions] = useState<{ value: string; label: string }[]>(
-    [],
-  );
+  const [speakerOptions, setSpeakerOptions] = useState<{ value: string; label: string }[]>([]);
 
-  const battle = data?.battle;
+  const battle = data;
 
   useEffect(() => {
     if (!opened || !battle) {
@@ -113,20 +106,17 @@ export function VerseLinesModal() {
     setRangeStartId('');
     setRangeEndId('');
     setSpeakerOptions(
-      getUniqueSpeakers(
-        mapped,
-        battle.emcees?.map((emcee) => emcee.alias) ?? [],
-      ).map((value) => ({ value, label: value })),
+      getUniqueSpeakers(mapped, battle.emcees?.map((emcee) => emcee.alias) ?? []).map((value) => ({
+        value,
+        label: value,
+      }))
     );
-  }, [opened, battle?._id, battle?.verses, battle?.verseGroups, battle?.rhymeTags, battle?.emcees]);
+  }, [opened, battle?.id, battle?.verses, battle?.verseGroups, battle?.rhymeTags, battle?.emcees]);
 
-  const selectedLineId =
-    selectedIds.size === 1 ? [...selectedIds][0]! : null;
+  const selectedLineId = selectedIds.size === 1 ? [...selectedIds][0]! : null;
 
-  const allVisibleSelected =
-    lines.length > 0 && lines.every((line) => selectedIds.has(line.id));
-  const someVisibleSelected =
-    lines.some((line) => selectedIds.has(line.id)) && !allVisibleSelected;
+  const allVisibleSelected = lines.length > 0 && lines.every((line) => selectedIds.has(line.id));
+  const someVisibleSelected = lines.some((line) => selectedIds.has(line.id)) && !allVisibleSelected;
 
   const toggleSelectAllVisible = useCallback(() => {
     if (allVisibleSelected) {
@@ -145,8 +135,7 @@ export function VerseLinesModal() {
   }, []);
 
   const resolveRangeIds = useCallback((): Set<number> | null => {
-    const start =
-      rangeStartId === '' || rangeStartId === null ? null : Number(rangeStartId);
+    const start = rangeStartId === '' || rangeStartId === null ? null : Number(rangeStartId);
     const end = rangeEndId === '' || rangeEndId === null ? null : Number(rangeEndId);
 
     if (start === null || end === null || Number.isNaN(start) || Number.isNaN(end)) {
@@ -198,8 +187,7 @@ export function VerseLinesModal() {
     }
 
     const hasSpeaker = bulkSpeaker.trim().length > 0;
-    const roundValue =
-      bulkRound === '' || bulkRound === null ? null : Number(bulkRound);
+    const roundValue = bulkRound === '' || bulkRound === null ? null : Number(bulkRound);
     const hasRound = roundValue !== null && !Number.isNaN(roundValue);
 
     if (!hasSpeaker && !hasRound) {
@@ -245,27 +233,24 @@ export function VerseLinesModal() {
     });
   }, []);
 
-  const updateLine = useCallback(
-    (lineId: number, patch: Partial<EditableVerseLine>) => {
-      setLines((current) => {
-        const index = current.findIndex((line) => line.id === lineId);
-        if (index === -1) {
-          return current;
-        }
-        const existing = current[index];
-        const hasChange = (Object.keys(patch) as (keyof EditableVerseLine)[]).some(
-          (key) => existing[key] !== patch[key],
-        );
-        if (!hasChange) {
-          return current;
-        }
-        const next = current.slice();
-        next[index] = { ...existing, ...patch };
-        return next;
-      });
-    },
-    [],
-  );
+  const updateLine = useCallback((lineId: number, patch: Partial<EditableVerseLine>) => {
+    setLines((current) => {
+      const index = current.findIndex((line) => line.id === lineId);
+      if (index === -1) {
+        return current;
+      }
+      const existing = current[index];
+      const hasChange = (Object.keys(patch) as (keyof EditableVerseLine)[]).some(
+        (key) => existing[key] !== patch[key]
+      );
+      if (!hasChange) {
+        return current;
+      }
+      const next = current.slice();
+      next[index] = { ...existing, ...patch };
+      return next;
+    });
+  }, []);
 
   const deleteLine = useCallback((lineId: number) => {
     setLines((current) => current.filter((line) => line.id !== lineId));
@@ -282,8 +267,7 @@ export function VerseLinesModal() {
     if (bulkSpeaker.trim()) {
       next = applyBulkSpeaker(next, selectedIds, bulkSpeaker);
     }
-    const roundValue =
-      bulkRound === '' || bulkRound === null ? null : Number(bulkRound);
+    const roundValue = bulkRound === '' || bulkRound === null ? null : Number(bulkRound);
     if (roundValue !== null && !Number.isNaN(roundValue)) {
       next = applyBulkRoundNumber(next, selectedIds, roundValue);
     }
@@ -333,16 +317,12 @@ export function VerseLinesModal() {
       const groupPayload = toVerseGroupInput(verseGroups);
       if (
         groupPayload.some(
-          (group) =>
-            !group.id ||
-            !group.speaker ||
-            group.startLineId > group.endLineId,
+          (group) => !group.id || !group.speaker || group.startLineId > group.endLineId
         )
       ) {
         notifications.show({
           title: 'Validation',
-          message:
-            'Each verse group needs an id, speaker, and a valid line id range.',
+          message: 'Each verse group needs an id, speaker, and a valid line id range.',
           color: 'red',
         });
         return;
@@ -352,9 +332,7 @@ export function VerseLinesModal() {
       if (
         rhymePayload.some(
           (tag) =>
-            !tag.id ||
-            !tag.syllables.length ||
-            tag.syllables.some((syllable) => !syllable.word),
+            !tag.id || !tag.syllables.length || tag.syllables.some((syllable) => !syllable.word)
         )
       ) {
         notifications.show({
@@ -365,15 +343,16 @@ export function VerseLinesModal() {
         return;
       }
 
-      const result = await updateBattleVerses({
-        id: verseLinesBattle._id,
-        verses: payload,
-        verseGroups: groupPayload,
-        rhymeTags: rhymePayload,
+      const saved = await saveBattleVerses({
+        battleId: verseLinesBattle.id,
+        input: {
+          verses: payload,
+          verseGroups: groupPayload,
+          rhymeTags: rhymePayload,
+        },
       });
 
-      if (result?.updateBattleVerses) {
-        await queryClient.invalidateQueries({ queryKey: versesQueryKey });
+      if (saved) {
         if (verseLinesBattle.slug) {
           await revalidateWebsite([`/battles/${verseLinesBattle.slug}`]);
         }
@@ -385,7 +364,7 @@ export function VerseLinesModal() {
         resetLinesModal();
       }
     } catch (error) {
-      handleGraphQLError(error);
+      handleApiError(error);
     }
   };
 
@@ -432,8 +411,8 @@ export function VerseLinesModal() {
             <Stack gap="md" pr="xs">
               {largeBattle ? (
                 <Text size="xs" c="dimmed">
-                  Large battle ({lines.length.toLocaleString()} lines) — bulk-edit on the
-                  left; line table on the right.
+                  Large battle ({lines.length.toLocaleString()} lines) — bulk-edit on the left; line
+                  table on the right.
                 </Text>
               ) : null}
 
@@ -570,7 +549,9 @@ export function VerseLinesModal() {
             </Stack>
           </ScrollArea>
 
-          <Box style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <Box
+            style={{ flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' }}
+          >
             <Text size="sm" fw={600} mb="xs">
               Lines
             </Text>
@@ -595,7 +576,11 @@ export function VerseLinesModal() {
           </Box>
         </Flex>
 
-        <Group justify="flex-end" pt="xs" style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}>
+        <Group
+          justify="flex-end"
+          pt="xs"
+          style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
+        >
           <Button variant="default" onClick={resetLinesModal} disabled={isSaving}>
             Cancel
           </Button>

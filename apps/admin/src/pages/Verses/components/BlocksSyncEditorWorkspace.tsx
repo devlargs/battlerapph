@@ -9,8 +9,19 @@ import {
   type KeyboardEvent,
   type MutableRefObject,
 } from 'react';
-import { flushSync } from 'react-dom';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { flushSync } from 'react-dom';
+import {
+  MdClose,
+  MdDelete,
+  MdInfo,
+  MdKeyboardArrowDown,
+  MdKeyboardArrowUp,
+  MdLayers,
+  MdRedo,
+  MdSearch,
+  MdUndo,
+} from 'react-icons/md';
 import {
   ActionIcon,
   Box,
@@ -24,40 +35,29 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
-import { MdClose, MdDelete, MdInfo, MdKeyboardArrowDown, MdKeyboardArrowUp, MdLayers, MdRedo, MdSearch, MdUndo } from 'react-icons/md';
-import type { BattleVersesWorkspaceUiSnapshot } from '@/pages/Verses/lib/battle-verses-history';
-import { useBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
 import {
   BLOCKS_SYNC_LINE_ROW_GAP,
   BLOCKS_SYNC_LINE_ROW_HEIGHT,
   BlocksSyncLineRow,
 } from '@/pages/Verses/components/BlocksSyncLineRow';
-import { LineRhymeTagsModal } from '@/pages/Verses/components/LineRhymeTagsModal';
 import { LineReferencesModal } from '@/pages/Verses/components/LineReferencesModal';
-import { VerseGroupReferencesModal } from '@/pages/Verses/components/VerseGroupReferencesModal';
+import { LineRhymeTagsModal } from '@/pages/Verses/components/LineRhymeTagsModal';
 import { RoundsManagerModal } from '@/pages/Verses/components/RoundsManagerModal';
 import { SpeakersManagerModal } from '@/pages/Verses/components/SpeakersManagerModal';
 import { VerseGroupModal } from '@/pages/Verses/components/VerseGroupModal';
+import { VerseGroupReferencesModal } from '@/pages/Verses/components/VerseGroupReferencesModal';
 import { VerseGroupsSidebar } from '@/pages/Verses/components/VerseGroupsSidebar';
+import { useBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
 import { useBlocksSyncDragSelect } from '@/pages/Verses/hooks/useBlocksSyncDragSelect';
-import {
-  applyCheckboxSelection,
-  checkConsecutiveSelection,
-} from '@/pages/Verses/lib/blocks-sync-selection';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import {
-  parsePastedLineBlocks,
-  renumberVerseLinesWithIdMap,
-} from '@/pages/Verses/lib/verse-lines';
-import {
-  remapRhymeTagLineIds,
-  removeRhymeTagsForLineIds,
-  type EditableLineRhymeTag,
-} from '@/pages/Verses/lib/rhyme-tags';
 import {
   patchBattleVersesEditorCache,
   readBattleVersesEditorCache,
 } from '@/pages/Verses/lib/battle-verses-editor-cache';
+import type { BattleVersesWorkspaceUiSnapshot } from '@/pages/Verses/lib/battle-verses-history';
+import {
+  applyCheckboxSelection,
+  checkConsecutiveSelection,
+} from '@/pages/Verses/lib/blocks-sync-selection';
 import {
   remapReferenceLineIds,
   removeReferencesForLineIds,
@@ -65,13 +65,24 @@ import {
   type EditableVerseReference,
 } from '@/pages/Verses/lib/references';
 import {
+  remapRhymeTagLineIds,
+  removeRhymeTagsForLineIds,
+  type EditableLineRhymeTag,
+} from '@/pages/Verses/lib/rhyme-tags';
+import {
   getLineIdsForVerseGroup,
   getVerseGroupLineRange,
   isLineInVerseGroup,
   remapVerseGroupLineIds,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
+import {
+  parsePastedLineBlocks,
+  renumberVerseLinesWithIdMap,
+  type EditableVerseLine,
+} from '@/pages/Verses/lib/verse-lines';
 import { getSearchMatchingLineIds } from '@/pages/Verses/lib/verse-lines-filter';
+
 type BlocksSyncEditorWorkspaceProps = {
   battleId: string;
   lines: EditableVerseLine[];
@@ -128,25 +139,16 @@ export function BlocksSyncEditorWorkspace({
   onExtraRoundsChange,
   onRemovedRoundsChange,
 }: BlocksSyncEditorWorkspaceProps) {
-  const {
-    commitHistory,
-    commitDebouncedHistory,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
-  } = useBattleVersesEditorHistory();
-  const initialCache = useMemo(
-    () => readBattleVersesEditorCache(battleId),
-    [battleId],
-  );
+  const { commitHistory, commitDebouncedHistory, undo, redo, canUndo, canRedo } =
+    useBattleVersesEditorHistory();
+  const initialCache = useMemo(() => readBattleVersesEditorCache(battleId), [battleId]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const selectionAnchorRef = useRef<number | null>(null);
   const pendingScrollTopRef = useRef(initialCache?.scrollTop ?? 0);
   const hasRestoredScrollRef = useRef(false);
   const [selectedLineIds, setSelectedLineIds] = useState<Set<number>>(
-    () => new Set(initialCache?.selectedLineIds ?? []),
+    () => new Set(initialCache?.selectedLineIds ?? [])
   );
   const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
@@ -156,17 +158,13 @@ export function BlocksSyncEditorWorkspace({
     mode: 'create' | 'edit';
     group?: EditableVerseGroup;
   }>({ open: false, mode: 'create' });
-  const [showTimestamps, setShowTimestamps] = useState(
-    initialCache?.showTimestamps ?? true,
-  );
+  const [showTimestamps, setShowTimestamps] = useState(initialCache?.showTimestamps ?? true);
   const [showSpeakers, setShowSpeakers] = useState(initialCache?.showSpeakers ?? true);
   const [showRounds, setShowRounds] = useState(initialCache?.showRounds ?? true);
   const [rhymeModalLineId, setRhymeModalLineId] = useState<number | null>(null);
   const [rhymeModalDisplayIndex, setRhymeModalDisplayIndex] = useState<number | null>(null);
   const [referenceModalLineId, setReferenceModalLineId] = useState<number | null>(null);
-  const [referenceModalDisplayIndex, setReferenceModalDisplayIndex] = useState<number | null>(
-    null,
-  );
+  const [referenceModalDisplayIndex, setReferenceModalDisplayIndex] = useState<number | null>(null);
   const [verseGroupReferenceModalGroup, setVerseGroupReferenceModalGroup] =
     useState<EditableVerseGroup | null>(null);
   const [speakersManagerOpen, setSpeakersManagerOpen] = useState(false);
@@ -181,7 +179,7 @@ export function BlocksSyncEditorWorkspace({
         ...patch,
       };
     },
-    [workspaceUiRef],
+    [workspaceUiRef]
   );
 
   useEffect(() => {
@@ -201,22 +199,13 @@ export function BlocksSyncEditorWorkspace({
       showRounds,
       selectedLineIds: [...selectedLineIds],
     });
-  }, [
-    selectedLineIds,
-    showRounds,
-    showSpeakers,
-    showTimestamps,
-    syncWorkspaceUiRef,
-  ]);
+  }, [selectedLineIds, showRounds, showSpeakers, showTimestamps, syncWorkspaceUiRef]);
 
   const matchingLineIds = useMemo(
     () => getSearchMatchingLineIds(lines, searchQuery),
-    [lines, searchQuery],
+    [lines, searchQuery]
   );
-  const matchingLineIdSet = useMemo(
-    () => new Set(matchingLineIds),
-    [matchingLineIds],
-  );
+  const matchingLineIdSet = useMemo(() => new Set(matchingLineIds), [matchingLineIds]);
   const activeMatchLineId = matchingLineIds[activeMatchIndex] ?? null;
   const hasSearchQuery = searchQuery.trim().length > 0;
   const matchPositionLabel =
@@ -236,7 +225,7 @@ export function BlocksSyncEditorWorkspace({
         return next;
       });
     },
-    [],
+    []
   );
 
   const clearSelection = useCallback(() => {
@@ -287,12 +276,12 @@ export function BlocksSyncEditorWorkspace({
         virtualizer.scrollToIndex(range.startIndex, { align: 'start' });
       }
     },
-    [activeGroupId, clearSelection, lines, updateSelectedLineIds, virtualizer],
+    [activeGroupId, clearSelection, lines, updateSelectedLineIds, virtualizer]
   );
 
   const selectionResult = useMemo(
     () => checkConsecutiveSelection(lines, selectedLineIds),
-    [lines, selectedLineIds],
+    [lines, selectedLineIds]
   );
 
   const rhymeTagCountByLineId = useMemo(() => {
@@ -350,12 +339,12 @@ export function BlocksSyncEditorWorkspace({
 
   const rhymeModalLine = useMemo(
     () => lines.find((line) => line.id === rhymeModalLineId) ?? null,
-    [lines, rhymeModalLineId],
+    [lines, rhymeModalLineId]
   );
 
   const referenceModalLine = useMemo(
     () => lines.find((line) => line.id === referenceModalLineId) ?? null,
-    [lines, referenceModalLineId],
+    [lines, referenceModalLineId]
   );
 
   const selectionDefaults = useMemo(() => {
@@ -371,7 +360,7 @@ export function BlocksSyncEditorWorkspace({
       flushSync(() => {
         if (groupModalState.mode === 'edit') {
           onVerseGroupsChange(
-            verseGroups.map((existing) => (existing.id === group.id ? group : existing)),
+            verseGroups.map((existing) => (existing.id === group.id ? group : existing))
           );
           return;
         }
@@ -380,20 +369,16 @@ export function BlocksSyncEditorWorkspace({
         clearSelection();
       });
 
-      commitHistory(
-        groupModalState.mode === 'edit' ? 'verseGroups.update' : 'verseGroups.add',
-      );
+      commitHistory(groupModalState.mode === 'edit' ? 'verseGroups.update' : 'verseGroups.add');
     },
-    [clearSelection, commitHistory, groupModalState.mode, onVerseGroupsChange, verseGroups],
+    [clearSelection, commitHistory, groupModalState.mode, onVerseGroupsChange, verseGroups]
   );
 
   const handleDeleteVerseGroup = useCallback(
     (groupId: string) => {
       flushSync(() => {
         onVerseGroupsChange(verseGroups.filter((group) => group.id !== groupId));
-        onReferencesChange(
-          removeReferencesForVerseGroupIds(references, new Set([groupId])),
-        );
+        onReferencesChange(removeReferencesForVerseGroupIds(references, new Set([groupId])));
         if (hoveredGroupId === groupId) {
           setHoveredGroupId(null);
         }
@@ -414,7 +399,7 @@ export function BlocksSyncEditorWorkspace({
       onVerseGroupsChange,
       references,
       verseGroups,
-    ],
+    ]
   );
 
   const applyOrderedLinesChange = useCallback(
@@ -425,7 +410,7 @@ export function BlocksSyncEditorWorkspace({
         focusLineId?: number;
         removedLineIds?: Set<number>;
         historyLabel?: 'lines.add' | 'lines.delete' | 'lines.batch' | 'lines.paste';
-      },
+      }
     ) => {
       flushSync(() => {
         const tagsAfterRemoval = options?.removedLineIds
@@ -504,7 +489,7 @@ export function BlocksSyncEditorWorkspace({
       rhymeTags,
       updateSelectedLineIds,
       verseGroups,
-    ],
+    ]
   );
 
   const handleOpenReferences = useCallback((lineId: number, displayIndex: number) => {
@@ -521,13 +506,11 @@ export function BlocksSyncEditorWorkspace({
           return;
         }
 
-        onReferencesChange(
-          references.map((item) => (item.id === reference.id ? reference : item)),
-        );
+        onReferencesChange(references.map((item) => (item.id === reference.id ? reference : item)));
       });
       commitHistory('references.update');
     },
-    [commitHistory, onReferencesChange, references],
+    [commitHistory, onReferencesChange, references]
   );
 
   const handleHighlightReferenceRemove = useCallback(
@@ -537,19 +520,17 @@ export function BlocksSyncEditorWorkspace({
       });
       commitHistory('references.update');
     },
-    [commitHistory, onReferencesChange, references],
+    [commitHistory, onReferencesChange, references]
   );
 
   const handleLineChange = useCallback(
     (lineId: number, patch: Partial<EditableVerseLine>) => {
       flushSync(() => {
-        onLinesChange(
-          lines.map((line) => (line.id === lineId ? { ...line, ...patch } : line)),
-        );
+        onLinesChange(lines.map((line) => (line.id === lineId ? { ...line, ...patch } : line)));
       });
       commitDebouncedHistory('lines.update');
     },
-    [commitDebouncedHistory, lines, onLinesChange],
+    [commitDebouncedHistory, lines, onLinesChange]
   );
 
   const handleToggleSelect = useCallback(
@@ -561,13 +542,13 @@ export function BlocksSyncEditorWorkspace({
           prev,
           lineId,
           shiftKey,
-          selectionAnchorRef.current,
+          selectionAnchorRef.current
         );
         selectionAnchorRef.current = result.anchorLineId;
         return result.selectedLineIds;
       });
     },
-    [lines, updateSelectedLineIds],
+    [lines, updateSelectedLineIds]
   );
 
   const handleDeleteLine = useCallback(
@@ -581,10 +562,10 @@ export function BlocksSyncEditorWorkspace({
           removedLineIds: new Set([lineId]),
           focusLineId: prevLine?.id,
           historyLabel: 'lines.delete',
-        },
+        }
       );
     },
-    [applyOrderedLinesChange, lines],
+    [applyOrderedLinesChange, lines]
   );
 
   const handleDeleteSelected = useCallback(() => {
@@ -594,7 +575,7 @@ export function BlocksSyncEditorWorkspace({
 
     applyOrderedLinesChange(
       lines.filter((line) => !selectedLineIds.has(line.id)),
-      { removedLineIds: selectedLineIds, historyLabel: 'lines.delete' },
+      { removedLineIds: selectedLineIds, historyLabel: 'lines.delete' }
     );
     clearSelection();
   }, [applyOrderedLinesChange, clearSelection, lines, selectedLineIds]);
@@ -612,14 +593,12 @@ export function BlocksSyncEditorWorkspace({
 
       flushSync(() => {
         onLinesChange(
-          lines.map((line) =>
-            selectedLineIds.has(line.id) ? { ...line, speaker } : line,
-          ),
+          lines.map((line) => (selectedLineIds.has(line.id) ? { ...line, speaker } : line))
         );
       });
       commitHistory('bulk.speaker');
     },
-    [commitHistory, lines, onLinesChange, selectedLineIds],
+    [commitHistory, lines, onLinesChange, selectedLineIds]
   );
 
   const applyBulkRound = useCallback(
@@ -630,18 +609,16 @@ export function BlocksSyncEditorWorkspace({
 
       flushSync(() => {
         onLinesChange(
-          lines.map((line) =>
-            selectedLineIds.has(line.id) ? { ...line, roundNumber } : line,
-          ),
+          lines.map((line) => (selectedLineIds.has(line.id) ? { ...line, roundNumber } : line))
         );
       });
       commitHistory('bulk.round');
     },
-    [commitHistory, lines, onLinesChange, selectedLineIds],
+    [commitHistory, lines, onLinesChange, selectedLineIds]
   );
 
   const handleTextPaste = useCallback(
-    (lineId: number, lineIndex: number, event: ClipboardEvent<HTMLTextAreaElement>) => {
+    (_lineId: number, lineIndex: number, event: ClipboardEvent<HTMLTextAreaElement>) => {
       const pastedLines = parsePastedLineBlocks(event.clipboardData.getData('text'));
       if (pastedLines.length <= 1) {
         return;
@@ -676,7 +653,7 @@ export function BlocksSyncEditorWorkspace({
         historyLabel: 'lines.paste',
       });
     },
-    [applyOrderedLinesChange, lines],
+    [applyOrderedLinesChange, lines]
   );
 
   const handleTextKeyDown = useCallback(
@@ -705,11 +682,14 @@ export function BlocksSyncEditorWorkspace({
         }
 
         const prevLine = lines[lineIndex - 1];
-        applyOrderedLinesChange(lines.filter((line) => line.id !== lineId), {
-          removedLineIds: new Set([lineId]),
-          focusLineId: prevLine?.id,
-          historyLabel: 'lines.delete',
-        });
+        applyOrderedLinesChange(
+          lines.filter((line) => line.id !== lineId),
+          {
+            removedLineIds: new Set([lineId]),
+            focusLineId: prevLine?.id,
+            historyLabel: 'lines.delete',
+          }
+        );
         return;
       }
 
@@ -730,7 +710,7 @@ export function BlocksSyncEditorWorkspace({
         }
       }
     },
-    [applyOrderedLinesChange, lines, speakerOptions],
+    [applyOrderedLinesChange, lines, speakerOptions]
   );
 
   const persistEditorUi = useCallback(
@@ -741,11 +721,11 @@ export function BlocksSyncEditorWorkspace({
         showTimestamps: boolean;
         showSpeakers: boolean;
         showRounds: boolean;
-      }>,
+      }>
     ) => {
       patchBattleVersesEditorCache(battleId, patch);
     },
-    [battleId],
+    [battleId]
   );
 
   useLayoutEffect(() => {
@@ -757,12 +737,7 @@ export function BlocksSyncEditorWorkspace({
     const scrollTop = pendingScrollTopRef.current;
     const scrollElement = scrollRef.current;
 
-    if (
-      hasRestoredScrollRef.current ||
-      scrollTop <= 0 ||
-      !scrollElement ||
-      lines.length === 0
-    ) {
+    if (hasRestoredScrollRef.current || scrollTop <= 0 || !scrollElement || lines.length === 0) {
       return;
     }
 
@@ -827,7 +802,7 @@ export function BlocksSyncEditorWorkspace({
 
     requestAnimationFrame(() => {
       const element = document.getElementById(
-        getBlockTextInputId(pendingFocusLineId),
+        getBlockTextInputId(pendingFocusLineId)
       ) as HTMLTextAreaElement | null;
 
       if (element) {
@@ -894,7 +869,7 @@ export function BlocksSyncEditorWorkspace({
     }
 
     setActiveMatchIndex(
-      (current) => (current - 1 + matchingLineIds.length) % matchingLineIds.length,
+      (current) => (current - 1 + matchingLineIds.length) % matchingLineIds.length
     );
   }, [matchingLineIds.length]);
 
@@ -928,7 +903,7 @@ export function BlocksSyncEditorWorkspace({
         }
       });
     },
-    [commitHistory],
+    [commitHistory]
   );
 
   useEffect(() => {
@@ -1127,15 +1102,10 @@ export function BlocksSyncEditorWorkspace({
               />
 
               <Tooltip label={EDITOR_TIPS} multiline w={280} withArrow>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="sm"
-                aria-label="Editor tips"
-              >
-                <MdInfo size={16} />
-              </ActionIcon>
-            </Tooltip>
+                <ActionIcon variant="subtle" color="gray" size="sm" aria-label="Editor tips">
+                  <MdInfo size={16} />
+                </ActionIcon>
+              </Tooltip>
             </Group>
           </Group>
         </Paper>
@@ -1164,8 +1134,7 @@ export function BlocksSyncEditorWorkspace({
               const line = lines[virtualRow.index]!;
               const isSelected = selectedLineIds.has(line.id);
               const isGroupHovered =
-                focusedGroup != null &&
-                isLineInVerseGroup(virtualRow.index, lines, focusedGroup);
+                focusedGroup != null && isLineInVerseGroup(virtualRow.index, lines, focusedGroup);
 
               return (
                 <Box
@@ -1201,9 +1170,7 @@ export function BlocksSyncEditorWorkspace({
                     highlightReferences={highlightReferencesByLineId.get(line.id) ?? []}
                     allLines={lines}
                     onToggleSelect={handleToggleSelect}
-                    onOpenRhymes={(lineId) =>
-                      handleOpenRhymes(lineId, virtualRow.index + 1)
-                    }
+                    onOpenRhymes={(lineId) => handleOpenRhymes(lineId, virtualRow.index + 1)}
                     onOpenReferences={(lineId) =>
                       handleOpenReferences(lineId, virtualRow.index + 1)
                     }

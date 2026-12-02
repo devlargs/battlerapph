@@ -1,3 +1,4 @@
+import { MdAdd, MdDelete } from 'react-icons/md';
 import {
   ActionIcon,
   Box,
@@ -11,15 +12,11 @@ import {
   Textarea,
   TextInput,
 } from '@mantine/core';
-import { MdAdd, MdDelete } from 'react-icons/md';
-import {
-  createEmptyVerseGroup,
-  type EditableVerseGroup,
-} from '@/pages/Verses/lib/verse-groups';
 import {
   useTechniqueOptions,
   withSelectedTechniqueOptions,
 } from '@/pages/Verses/lib/useTechniqueOptions';
+import { createEmptyVerseGroup, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 
 type VerseGroupsEditorProps = {
   groups: EditableVerseGroup[];
@@ -27,18 +24,12 @@ type VerseGroupsEditorProps = {
   onChange: (groups: EditableVerseGroup[]) => void;
 };
 
-export function VerseGroupsEditor({
-  groups,
-  speakerOptions,
-  onChange,
-}: VerseGroupsEditorProps) {
+export function VerseGroupsEditor({ groups, speakerOptions, onChange }: VerseGroupsEditorProps) {
   const { options: techniqueOptions } = useTechniqueOptions();
 
   const updateGroup = (index: number, patch: Partial<EditableVerseGroup>) => {
     onChange(
-      groups.map((group, groupIndex) =>
-        groupIndex === index ? { ...group, ...patch } : group,
-      ),
+      groups.map((group, groupIndex) => (groupIndex === index ? { ...group, ...patch } : group))
     );
   };
 
@@ -104,8 +95,7 @@ export function VerseGroupsEditor({
                 value={group.roundNumber}
                 onChange={(value) =>
                   updateGroup(index, {
-                    roundNumber:
-                      typeof value === 'number' && !Number.isNaN(value) ? value : 1,
+                    roundNumber: typeof value === 'number' && !Number.isNaN(value) ? value : 1,
                   })
                 }
               />
@@ -146,9 +136,7 @@ export function VerseGroupsEditor({
               label="Label"
               placeholder="Baliktaran flip"
               value={group.label}
-              onChange={(event) =>
-                updateGroup(index, { label: event.currentTarget.value })
-              }
+              onChange={(event) => updateGroup(index, { label: event.currentTarget.value })}
             />
 
             <Textarea
@@ -156,23 +144,16 @@ export function VerseGroupsEditor({
               minRows={2}
               autosize
               value={group.explanation}
-              onChange={(event) =>
-                updateGroup(index, { explanation: event.currentTarget.value })
-              }
+              onChange={(event) => updateGroup(index, { explanation: event.currentTarget.value })}
             />
 
             <MultiSelect
               label="Techniques"
-              data={withSelectedTechniqueOptions(
-                techniqueOptions,
-                group.techniques,
-              )}
+              data={withSelectedTechniqueOptions(techniqueOptions, group.techniques)}
               value={group.techniques}
               searchable
               clearable
-              onChange={(value) =>
-                updateGroup(index, { techniques: value })
-              }
+              onChange={(value) => updateGroup(index, { techniques: value })}
             />
           </Stack>
         </Box>

@@ -28,15 +28,13 @@ const groups = [
 
 describe('verse-rounds', () => {
   it('builds round pool from defaults, extras, lines, and groups', () => {
-    expect(
-      buildRoundPool(DEFAULT_BATTLE_ROUNDS, [6], [], lines, groups),
-    ).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(buildRoundPool(DEFAULT_BATTLE_ROUNDS, [6], [], lines, groups)).toEqual([
+      1, 2, 3, 4, 5, 6,
+    ]);
   });
 
   it('keeps assigned rounds even when removed from defaults', () => {
-    expect(
-      buildRoundPool(DEFAULT_BATTLE_ROUNDS, [], [1], lines, groups),
-    ).toEqual([1, 2, 3, 4, 5]);
+    expect(buildRoundPool(DEFAULT_BATTLE_ROUNDS, [], [1], lines, groups)).toEqual([1, 2, 3, 4, 5]);
   });
 
   it('tracks round usage across lines and groups', () => {
@@ -57,16 +55,12 @@ describe('verse-rounds', () => {
 
   it('blocks removing rounds assigned to lines or groups', () => {
     const usage = getRoundUsage(1, lines, groups);
-    expect(
-      removeRoundFromRegistry(1, DEFAULT_BATTLE_ROUNDS, [], [], usage),
-    ).toBeNull();
+    expect(removeRoundFromRegistry(1, DEFAULT_BATTLE_ROUNDS, [], [], usage)).toBeNull();
   });
 
   it('removes unused extra rounds and hides unused defaults', () => {
     const usage = getRoundUsage(6, lines, groups);
-    expect(
-      removeRoundFromRegistry(6, DEFAULT_BATTLE_ROUNDS, [6], [], usage),
-    ).toEqual({
+    expect(removeRoundFromRegistry(6, DEFAULT_BATTLE_ROUNDS, [6], [], usage)).toEqual({
       extraRounds: [],
       removedRounds: [],
     });
@@ -75,7 +69,7 @@ describe('verse-rounds', () => {
       removeRoundFromRegistry(5, DEFAULT_BATTLE_ROUNDS, [], [], {
         lineCount: 0,
         groupCount: 0,
-      }),
+      })
     ).toEqual({
       extraRounds: [],
       removedRounds: [5],

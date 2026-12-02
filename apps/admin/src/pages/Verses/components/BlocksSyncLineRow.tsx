@@ -3,10 +3,10 @@ import { MdDelete, MdFormatColorText, MdLayers, MdLink, MdPlayArrow } from 'reac
 import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
 import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
+import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import { formatTimestamp } from '@/utils/formatTimestamp';
 import classes from './BlocksSyncLineRow.module.css';
 
@@ -128,9 +128,12 @@ export const BlocksSyncLineRow = memo(
     };
 
     return (
+      // Drag-select surface; each control inside stays keyboard reachable.
+      // eslint-disable-next-line jsx-a11y/no-static-element-interactions
       <div className={rowClassName} data-line-id={line.id} onMouseDown={handleRowMouseDown}>
         <span className={classes.lineIndex}>{String(displayIndex).padStart(2, '0')}</span>
 
+        {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
         <div
           className={classes.checkboxWrap}
           data-row-control

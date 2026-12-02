@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MdDelete } from 'react-icons/md';
 import {
   ActionIcon,
   Badge,
@@ -11,9 +12,8 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { MdDelete } from 'react-icons/md';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import {
   addRoundToRegistry,
   buildRoundPool,
@@ -47,24 +47,12 @@ export function RoundsManagerModal({
   const [newRoundNumber, setNewRoundNumber] = useState<number | string>('');
 
   const rounds = useMemo(
-    () =>
-      buildRoundPool(
-        DEFAULT_BATTLE_ROUNDS,
-        extraRounds,
-        removedRounds,
-        lines,
-        verseGroups,
-      ),
-    [extraRounds, lines, removedRounds, verseGroups],
+    () => buildRoundPool(DEFAULT_BATTLE_ROUNDS, extraRounds, removedRounds, lines, verseGroups),
+    [extraRounds, lines, removedRounds, verseGroups]
   );
 
   const handleAddRound = () => {
-    const result = addRoundToRegistry(
-      newRoundNumber,
-      rounds,
-      extraRounds,
-      removedRounds,
-    );
+    const result = addRoundToRegistry(newRoundNumber, rounds, extraRounds, removedRounds);
 
     if (!result) {
       notifications.show({
@@ -87,7 +75,7 @@ export function RoundsManagerModal({
       DEFAULT_BATTLE_ROUNDS,
       extraRounds,
       removedRounds,
-      usage,
+      usage
     );
 
     if (!result) {
@@ -175,11 +163,7 @@ export function RoundsManagerModal({
                     )}
 
                     <Tooltip
-                      label={
-                        inUse
-                          ? 'Assigned to lines or verse groups'
-                          : 'Remove round'
-                      }
+                      label={inUse ? 'Assigned to lines or verse groups' : 'Remove round'}
                       withArrow
                     >
                       <ActionIcon

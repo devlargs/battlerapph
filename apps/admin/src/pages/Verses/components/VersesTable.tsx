@@ -1,27 +1,19 @@
 import dayjs from 'dayjs';
 import { useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { notifications } from '@mantine/notifications';
+import { fetchJudgeNames, useBattlesQuery, useUpdateBattleFlags, type Battle } from '@/api/battles';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
-import {
-  GetVersesQuery,
-  useGenerateBattleVerseMutation,
-  useGetVersesQuery,
-  useUpdateBattleMutation,
-  useUpdateBattleStatusMutation,
-  VerseStatus,
-} from '@/graphql/generated/types';
 import { useJudging } from '@/pages/Verses/store/useJudging';
 import { useVerse, VerseSortBy } from '@/pages/Verses/store/useVerse';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
-type VerseNode = NonNullable<NonNullable<GetVersesQuery['battles']>['edges'][number]['node']>;
+type VerseNode = Battle;
 
 export function VersesTable() {
   const navigate = useNavigate();
@@ -29,11 +21,7 @@ export function VersesTable() {
   const setVerseLinesBattle = useVerse((e) => e.setVerseLinesBattle);
   const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
   const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
-  const { mutateAsync } = useUpdateBattleStatusMutation();
-  const { mutateAsync: updateBattle } = useUpdateBattleMutation();
-  const { mutateAsync: generateVerse, isPending: isGeneratingVerse } =
-    useGenerateBattleVerseMutation();
-  const queryKey = useGetVersesQuery.getKey();
+  const { mutateAsync: updateBattleFlags } = useUpdateBattleFlags();
 
   const searchText = useVerse((e) => e.searchValue);
   const limit = useVerse((e) => e.limit);
@@ -45,33 +33,36 @@ export function VersesTable() {
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
 
-  const filters = {
+  const { data, isLoading, isFetching } = useBattlesQuery({
     limit,
     page,
-    ...(searchText && {
-      name: {
-        contains: searchText,
-      },
-    }),
-    ...(verseIsCompleteFilter !== undefined && { verseIsComplete: verseIsCompleteFilter }),
+    search: searchText || undefined,
+    verseIsComplete: verseIsCompleteFilter,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetVersesQuery({
-    filters,
   });
 
-  const verses = data?.battles ? data?.battles.edges.map((q) => q.node) : [];
-  const pageInfo = data?.battles.pageInfo;
+  const verses = useMemo(() => data?.items ?? [], [data]);
+  const pageInfo = data?.pageInfo;
+
+  const judgeIds = useMemo(
+    () =>
+      [...new Set(verses.flatMap((verse) => verse.judging.map((entry) => entry.judgeId)))].sort(),
+    [verses]
+  );
+  const { data: judgeNames } = useQuery({
+    queryKey: ['judgeNames', judgeIds],
+    queryFn: () => fetchJudgeNames(judgeIds),
+    enabled: judgeIds.length > 0,
+  });
 
   const handleUpdate = (verse: VerseNode) => {
-    navigate(`/admin/battles/${verse._id}/verses`);
+    navigate(`/admin/battles/${verse.id}/verses`);
   };
 
   const handleEditLines = (verse: VerseNode) => {
     setVerseLinesBattle({
-      _id: verse._id,
+      id: verse.id,
       name: verse.name,
       slug: verse.slug || null,
     });
@@ -79,7 +70,7 @@ export function VersesTable() {
   };
 
   const handlePublish = (publish: boolean, id: string, slug: string | null | undefined) => {
-    const status = !publish ? VerseStatus.Published : VerseStatus.InProgress;
+    const status = !publish ? 'PUBLISHED' : 'IN_PROGRESS';
 
     modals.openConfirmModal({
       title: 'Confirm',
@@ -92,12 +83,13 @@ export function VersesTable() {
       },
       confirmProps: { color: !publish ? 'green' : 'blue' },
       onConfirm: async () => {
-        const data = await mutateAsync({ id, status });
-        if (data?.updateBattleStatus) {
+        try {
+          await updateBattleFlags({ id, input: { status } });
           if (slug) {
             await revalidateWebsite([`/battles/${slug}`]);
           }
-          await queryClient.invalidateQueries({ queryKey });
+        } catch (error) {
+          handleApiError(error);
         }
       },
     });
@@ -119,32 +111,13 @@ export function VersesTable() {
       },
       confirmProps: { color: nextValue ? 'green' : 'gray' },
       onConfirm: async () => {
-        const data = await updateBattle({
-          id: verse._id,
-          input: { verseIsComplete: nextValue },
-        });
-        if (data?.updateBattle) {
-          await queryClient.invalidateQueries({ queryKey });
+        try {
+          await updateBattleFlags({ id: verse.id, input: { verseIsComplete: nextValue } });
+        } catch (error) {
+          handleApiError(error);
         }
       },
     });
-  };
-
-  const handleGenerateVerse = async (id: string) => {
-    generateVerse(
-      { id },
-      {
-        onError: (error) => handleGraphQLError(error),
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey });
-          notifications.show({
-            title: 'Success',
-            message: 'Verse generated successfully',
-            color: 'green',
-          });
-        },
-      }
-    );
   };
 
   const handleJudging = (verse: VerseNode) => {
@@ -153,17 +126,17 @@ export function VersesTable() {
     // Convert existing judging data to our store format
     const existingJudges =
       verse.judging?.map((judgingItem) => ({
-        judgeId: judgingItem.judge?.id || null,
-        alias: judgingItem.judge?.alias || '',
+        judgeId: judgingItem.judgeId || null,
+        alias: judgeNames?.get(judgingItem.judgeId) || '',
         content: judgingItem.content || '',
         votedFor: judgingItem.votedFor || [],
       })) || [];
 
     setJudgingFormValues({
-      _id: verse._id,
-      battleId: verse._id, // The verse ID is the battle ID
+      id: verse.id,
+      battleId: verse.id, // The verse ID is the battle ID
       judges: existingJudges,
-      battleEmceeIds: verse.emcees?.map((emcee) => emcee._id) || [],
+      battleEmceeIds: verse.emcees?.map((emcee) => emcee.id) || [],
     });
   };
 
@@ -179,9 +152,9 @@ export function VersesTable() {
       accessor: 'status',
       render: (row) => {
         switch (row.status) {
-          case VerseStatus.Empty:
+          case 'EMPTY':
             return <Badge color="gray">Empty</Badge>;
-          case VerseStatus.InProgress:
+          case 'IN_PROGRESS':
             return <Badge color="blue">In Progress</Badge>;
           default:
             return <Badge color="green">Published</Badge>;
@@ -192,7 +165,7 @@ export function VersesTable() {
     {
       title: 'Created By',
       accessor: 'createdBy',
-      render: (row) => row.createdBy?.emailAddress,
+      render: (row) => row.createdBy?.email,
     },
     {
       title: 'Created At',
@@ -202,7 +175,7 @@ export function VersesTable() {
     {
       title: 'Updated By',
       accessor: 'updatedBy',
-      render: (row) => row.updatedBy?.emailAddress,
+      render: (row) => row.updatedBy?.email,
     },
     {
       title: 'Updated At',
@@ -214,66 +187,37 @@ export function VersesTable() {
       title: 'Verse',
       accessor: 'verse',
       render: (row) => {
-        const isPublished = row.status === VerseStatus.Published;
+        const isPublished = row.status === 'PUBLISHED';
 
         return (
           <Flex gap="md" wrap="wrap">
-            <Button
-              size="compact-xs"
-              color="cyan"
-              onClick={() => handleEditLines(row)}
-              disabled={isGeneratingVerse}
-            >
+            <Button size="compact-xs" color="cyan" onClick={() => handleEditLines(row)}>
               Lines
             </Button>
-            <Button
-              size="compact-xs"
-              color="yellow"
-              onClick={() => handleUpdate(row)}
-              disabled={isGeneratingVerse}
-            >
+            <Button size="compact-xs" color="yellow" onClick={() => handleUpdate(row)}>
               Update
             </Button>
             <Button
               size="compact-xs"
               color={row.verseIsComplete ? 'gray' : 'green'}
               onClick={() => handleToggleVerseComplete(row)}
-              disabled={isGeneratingVerse}
             >
               {row.verseIsComplete ? 'Mark Incomplete' : 'Mark Complete'}
             </Button>
             {!row.promo && (
-              <Button
-                size="compact-xs"
-                color="red"
-                onClick={() => handleJudging(row)}
-                disabled={isGeneratingVerse}
-              >
+              <Button size="compact-xs" color="red" onClick={() => handleJudging(row)}>
                 Judging
               </Button>
             )}
-            {row.status !== VerseStatus.Empty ? (
+            {row.status !== 'EMPTY' ? (
               <Button
                 size="compact-xs"
                 color={isPublished ? 'blue' : 'green'}
-                onClick={() => handlePublish(isPublished, row._id, row.slug)}
-                disabled={isGeneratingVerse}
+                onClick={() => handlePublish(isPublished, row.id, row.slug)}
               >
                 {isPublished ? 'Unpublish' : 'Publish'}
               </Button>
             ) : null}
-            {row.status === VerseStatus.Empty &&
-              import.meta.env.VITE_ALLOW_VERSE_GENERATION === 'true' && (
-                <Button
-                  size="compact-xs"
-                  color="grape"
-                  onClick={() => handleGenerateVerse(row._id)}
-                  loading={isGeneratingVerse}
-                  disabled={isGeneratingVerse}
-                >
-                  Generate
-                </Button>
-              )}
           </Flex>
         );
       },

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MdDelete } from 'react-icons/md';
 import {
   ActionIcon,
   Badge,
@@ -11,9 +12,8 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { MdDelete } from 'react-icons/md';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import {
   addSpeakerToRegistry,
   buildSpeakerPool,
@@ -48,18 +48,12 @@ export function SpeakersManagerModal({
   const [newSpeakerName, setNewSpeakerName] = useState('');
 
   const speakers = useMemo(
-    () =>
-      buildSpeakerPool(emceeAliases, extraSpeakers, removedSpeakers, lines, verseGroups),
-    [emceeAliases, extraSpeakers, lines, removedSpeakers, verseGroups],
+    () => buildSpeakerPool(emceeAliases, extraSpeakers, removedSpeakers, lines, verseGroups),
+    [emceeAliases, extraSpeakers, lines, removedSpeakers, verseGroups]
   );
 
   const handleAddSpeaker = () => {
-    const result = addSpeakerToRegistry(
-      newSpeakerName,
-      speakers,
-      extraSpeakers,
-      removedSpeakers,
-    );
+    const result = addSpeakerToRegistry(newSpeakerName, speakers, extraSpeakers, removedSpeakers);
 
     if (!result) {
       notifications.show({
@@ -82,7 +76,7 @@ export function SpeakersManagerModal({
       emceeAliases,
       extraSpeakers,
       removedSpeakers,
-      usage,
+      usage
     );
 
     if (!result) {
@@ -169,11 +163,7 @@ export function SpeakersManagerModal({
                     )}
 
                     <Tooltip
-                      label={
-                        inUse
-                          ? 'Assigned to lines or verse groups'
-                          : 'Remove speaker'
-                      }
+                      label={inUse ? 'Assigned to lines or verse groups' : 'Remove speaker'}
                       withArrow
                     >
                       <ActionIcon

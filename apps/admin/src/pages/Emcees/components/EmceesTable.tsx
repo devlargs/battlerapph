@@ -1,18 +1,14 @@
 import { useEffect, useMemo } from 'react';
 import { Badge, Box, Button, Loader } from '@mantine/core';
+import { useDeleteEmcee, useEmceesQuery, type EmceeListItem } from '@/api/emcees';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
-import {
-  GetEmceesQuery,
-  useDeleteEmceeMutation,
-  useGetEmceesQuery,
-} from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '../store/useEmcee';
 
-type EmceeNode = NonNullable<NonNullable<GetEmceesQuery['emcees']>['edges'][number]['node']>;
+type EmceeNode = EmceeListItem;
 
 export function EmceesTable() {
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
@@ -29,31 +25,21 @@ export function EmceesTable() {
   const setSortOrder = useEmcee((e) => e.setSortOrder);
   const isCompleteFilter = useEmcee((e) => e.isCompleteFilter);
 
-  const queryKey = useGetEmceesQuery.getKey();
-
-  const filters = {
-    limit,
+  const { data, isLoading, isFetching } = useEmceesQuery({
     page,
-    ...(searchText && {
-      alias: {
-        contains: searchText,
-      },
-    }),
-    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
+    limit,
+    search: searchText || undefined,
+    isComplete: isCompleteFilter,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetEmceesQuery({
-    filters,
   });
 
-  const { mutateAsync: deleteMutation } = useDeleteEmceeMutation();
+  const { mutateAsync: deleteMutation } = useDeleteEmcee();
 
-  const emcees = data?.emcees ? data?.emcees.edges.map((q) => q.node) : [];
-  const pageInfo = data?.emcees.pageInfo;
+  const emcees = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
-  const onUpdate = (emcee: Omit<UpdateEmceeFormInput, 'updatedBy'>) => {
+  const onUpdate = (emcee: UpdateEmceeFormInput) => {
     setOpenDrawer(true);
     setDrawerType('update');
     setUpdateEmceeFormValues(emcee);
@@ -120,9 +106,8 @@ export function EmceesTable() {
             onClick={() =>
               confirmDelete({
                 name: 'Emcee',
-                id: row._id,
+                id: row.id,
                 deleteMutation,
-                queryKey,
                 successCallback: async () => await revalidateWebsite(['/', '/emcees']),
               })
             }

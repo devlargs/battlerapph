@@ -8,7 +8,7 @@ export type Judge = {
 };
 
 export type JudgingFormInput = {
-  _id: string;
+  id: string;
   battleId: string;
   judges: Judge[];
   battleEmceeIds: string[];
@@ -23,7 +23,7 @@ type UseJudgingStoreProps = {
 };
 
 const initialValues: JudgingFormInput = {
-  _id: '',
+  id: '',
   battleId: '',
   judges: [],
   battleEmceeIds: [],

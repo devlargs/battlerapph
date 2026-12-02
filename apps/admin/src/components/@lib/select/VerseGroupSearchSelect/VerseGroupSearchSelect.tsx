@@ -1,6 +1,6 @@
 import { FC, useMemo, useState } from 'react';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useSearchVerseGroupsQuery } from '@/graphql/generated/types';
+import { useSearchVerseGroupsQuery } from '@/api/battles';
 import { AsyncSelect } from '../AsyncSelect/AsyncSelect';
 
 type VerseGroupSearchSelectProps = {
@@ -32,7 +32,7 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
     },
     {
       enabled: Boolean(debouncedSearchText) || Boolean(value),
-    },
+    }
   );
 
   const options = useMemo(() => {
@@ -42,7 +42,7 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
       unique.set(group.id, group.label);
     }
 
-    for (const group of data?.searchVerseGroups ?? []) {
+    for (const group of data ?? []) {
       const groupLabel = group.label?.trim() || `Round ${group.roundNumber} · ${group.speaker}`;
       const battleLabel = group.battleName?.trim() || group.battleId || 'Unknown battle';
       const prefix =
@@ -54,7 +54,7 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
       value: optionValue,
       label: optionLabel,
     }));
-  }, [currentBattleId, data?.searchVerseGroups, localGroups]);
+  }, [currentBattleId, data, localGroups]);
 
   const isSearching = isFetching || searchText !== debouncedSearchText;
 

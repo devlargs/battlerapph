@@ -1,7 +1,7 @@
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
-import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 export const BATTLE_VERSES_HISTORY_LIMIT = 200;
 
@@ -49,7 +49,7 @@ export type BattleVersesHistorySnapshot = {
 };
 
 export function cloneBattleVersesHistorySnapshot(
-  snapshot: BattleVersesHistorySnapshot,
+  snapshot: BattleVersesHistorySnapshot
 ): BattleVersesHistorySnapshot {
   return {
     lines: snapshot.lines.map((line) => ({ ...line })),
@@ -92,9 +92,7 @@ const HISTORY_LABEL_MESSAGES: Record<BattleVersesHistoryLabel, string> = {
   'bulk.round': 'Bulk round change',
 };
 
-export function formatBattleVersesHistoryLabel(
-  label: string | undefined,
-): string | null {
+export function formatBattleVersesHistoryLabel(label: string | undefined): string | null {
   if (!label || label === 'initial') {
     return null;
   }

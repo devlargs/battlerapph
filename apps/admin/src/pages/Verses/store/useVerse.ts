@@ -1,13 +1,13 @@
 import { create } from 'zustand';
 
 export type UpdateVerseFormInput = {
-  _id: string;
+  id: string;
   verse: string;
   slug: string | null;
 };
 
 export type VerseLinesBattleInput = {
-  _id: string;
+  id: string;
   name: string;
   slug: string | null;
 };
@@ -42,13 +42,13 @@ type UseVerseStoreProps = {
 };
 
 const initialValues: UpdateVerseFormInput = {
-  _id: '',
+  id: '',
   verse: '',
   slug: null,
 };
 
 const initialLinesBattle: VerseLinesBattleInput = {
-  _id: '',
+  id: '',
   name: '',
   slug: null,
 };

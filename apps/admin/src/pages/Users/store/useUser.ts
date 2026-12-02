@@ -1,8 +1,16 @@
 import { create } from 'zustand';
-import { UpdateUserInput } from '@/graphql/generated/types';
+import type { UserRole } from '@/types/database';
 
 type DrawerType = 'create' | 'update';
-export type UpdateUserFormInput = UpdateUserInput & { _id: string };
+
+export interface UpdateUserFormInput {
+  id: string;
+  username: string;
+  firstName: string | null;
+  lastName: string | null;
+  emailAddress: string;
+  role: UserRole | '';
+}
 
 type UseUserStoreProps = {
   openDrawer: boolean;
@@ -17,11 +25,10 @@ type UseUserStoreProps = {
 };
 
 const initialValues: UpdateUserFormInput = {
-  _id: '',
+  id: '',
   username: '',
   firstName: '',
   lastName: '',
-  image: '',
   role: '',
   emailAddress: '',
 };
@@ -34,9 +41,7 @@ export const useUser = create<UseUserStoreProps>((set) => {
     setDrawerType: (drawerType: DrawerType) => set({ drawerType }),
     updateUserFormValues: { ...initialValues },
     setUpdateUserFormValues: (values: UpdateUserFormInput) => {
-      const newValues = { ...values };
-      delete newValues?.updatedBy;
-      set({ updateUserFormValues: newValues });
+      set({ updateUserFormValues: { ...values } });
     },
     resetUserStore: () => {
       set({

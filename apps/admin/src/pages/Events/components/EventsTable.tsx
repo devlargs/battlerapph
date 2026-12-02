@@ -1,20 +1,16 @@
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
+import { useDeleteEvent, useEventsQuery, type Event } from '@/api/events';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
-import {
-  GetEventsQuery,
-  useDeleteEventMutation,
-  useGetEventsQuery,
-} from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { EventSortBy, useEvent } from '../store/useEvent';
 
-type EventNode = NonNullable<NonNullable<GetEventsQuery['events']>['edges'][number]['node']>;
+type EventNode = Event;
 
 export function EventsTable() {
   const setOpenDrawer = useEvent((e) => e.setOpenDrawer);
@@ -30,39 +26,30 @@ export function EventsTable() {
   const setSortOrder = useEvent((e) => e.setSortOrder);
   const isCompleteFilter = useEvent((e) => e.isCompleteFilter);
 
-  const queryKey = useGetEventsQuery.getKey();
-
-  const filters = {
-    limit,
+  const { data, isLoading, isFetching } = useEventsQuery({
     page,
-    ...(searchText && {
-      name: {
-        contains: searchText,
-      },
-    }),
-    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
+    limit,
+    search: searchText || undefined,
+    isComplete: isCompleteFilter,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetEventsQuery({
-    filters,
   });
 
-  const { mutateAsync: deleteMutation } = useDeleteEventMutation();
+  const { mutateAsync: deleteMutation } = useDeleteEvent();
 
-  const events = data?.events ? data?.events.edges.map((q) => q.node) : [];
-  const pageInfo = data?.events.pageInfo;
+  const events = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
   const onUpdate = (event: EventNode) => {
     setOpenDrawer(true);
     setDrawerType('update');
     setUpdateEventFormValues({
-      _id: event._id,
+      id: event.id,
       name: event.name,
-      date: event.date,
-      location: event.location?._id || '',
+      date: event.date ?? '',
+      location: event.location?.id || '',
       imageSource: event.imageSource || '',
+      image: event.image,
       isComplete: event.isComplete,
     });
   };
@@ -105,9 +92,8 @@ export function EventsTable() {
             onClick={() =>
               confirmDelete({
                 name: 'Event',
-                id: row._id,
+                id: row.id,
                 deleteMutation,
-                queryKey,
                 successCallback: async () => await revalidateWebsite(['/', '/events']),
               })
             }

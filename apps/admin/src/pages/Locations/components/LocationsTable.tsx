@@ -1,20 +1,19 @@
 import { useEffect } from 'react';
 import { Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
+import {
+  useDeleteLocation,
+  useLocationsQuery,
+  type Location,
+  type LocationSortBy,
+} from '@/api/locations';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
-import {
-  GetLocationsQuery,
-  useDeleteLocationMutation,
-  useGetLocationsQuery,
-} from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { UpdateLocationFormInput, useLocation } from '../store/useLocation';
 
-type LocationNode = NonNullable<
-  NonNullable<GetLocationsQuery['locations']>['edges'][number]['node']
->;
+type LocationNode = Location;
 
 export function LocationsTable() {
   const setOpenDrawer = useLocation((e) => e.setOpenDrawer);
@@ -30,34 +29,36 @@ export function LocationsTable() {
   const setSortOrder = useLocation((e) => e.setSortOrder);
   const isCompleteFilter = useLocation((e) => e.isCompleteFilter);
 
-  const queryKey = useGetLocationsQuery.getKey();
-
-  const filters = {
-    limit,
+  const { data, isLoading, isFetching } = useLocationsQuery({
     page,
-    ...(searchText && {
-      name: {
-        contains: searchText,
-      },
-    }),
-    ...(isCompleteFilter !== undefined && { isComplete: isCompleteFilter }),
+    limit,
+    search: searchText || undefined,
+    isComplete: isCompleteFilter,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetLocationsQuery({
-    filters,
   });
 
-  const { mutateAsync: deleteMutation } = useDeleteLocationMutation();
+  const { mutateAsync: deleteMutation } = useDeleteLocation();
 
-  const locations = data?.locations ? data?.locations.edges.map((q) => q.node) : [];
-  const pageInfo = data?.locations.pageInfo;
+  const locations = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
-  const onUpdate = (loc: Omit<UpdateLocationFormInput, 'updatedBy'>) => {
+  const onUpdate = (loc: LocationNode) => {
+    const values: UpdateLocationFormInput = {
+      id: loc.id,
+      name: loc.name,
+      address: loc.address ?? '',
+      imageSource: loc.imageSource ?? '',
+      image: loc.image,
+      phone: loc.phone ?? '',
+      email: loc.email ?? '',
+      googleEmbedUrl: loc.googleEmbedUrl ?? '',
+      province: loc.province ?? '',
+      isComplete: loc.isComplete,
+    };
     setOpenDrawer(true);
     setDrawerType('update');
-    setUpdateLocationFormValues(loc);
+    setUpdateLocationFormValues(values);
   };
 
   const columns: Column<LocationNode>[] = [
@@ -113,12 +114,12 @@ export function LocationsTable() {
     {
       title: 'Created By',
       accessor: 'createdBy',
-      render: (row) => row.createdBy?.emailAddress,
+      render: (row) => row.createdBy?.email,
     },
     {
       title: 'Updated By',
       accessor: 'updatedBy',
-      render: (row) => row.updatedBy?.emailAddress,
+      render: (row) => row.updatedBy?.email,
     },
     {
       title: 'Image',
@@ -138,7 +139,7 @@ export function LocationsTable() {
               src={row.googleEmbedUrl!}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
-              title={row._id}
+              title={row.id}
             />
           </Popover.Dropdown>
         </Popover>
@@ -155,9 +156,8 @@ export function LocationsTable() {
             onClick={() =>
               confirmDelete({
                 name: 'Location',
-                id: row._id,
+                id: row.id,
                 deleteMutation,
-                queryKey,
                 successCallback: async () => await revalidateWebsite(['/', '/locations']),
               })
             }
@@ -192,7 +192,7 @@ export function LocationsTable() {
           sortDirection={sortOrder}
           onSort={(key) => {
             setPage(1);
-            setSortBy(key);
+            setSortBy(key as LocationSortBy);
             setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
           }}
         />

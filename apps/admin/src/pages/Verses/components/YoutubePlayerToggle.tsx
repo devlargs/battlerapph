@@ -1,5 +1,5 @@
-import { Button } from '@mantine/core';
 import { MdOndemandVideo, MdVideocamOff } from 'react-icons/md';
+import { Button } from '@mantine/core';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 
 export function YoutubePlayerToggle() {
@@ -13,9 +13,7 @@ export function YoutubePlayerToggle() {
     <Button
       size="xs"
       variant={isPlayerVisible ? 'light' : 'default'}
-      leftSection={
-        isPlayerVisible ? <MdVideocamOff size={14} /> : <MdOndemandVideo size={14} />
-      }
+      leftSection={isPlayerVisible ? <MdVideocamOff size={14} /> : <MdOndemandVideo size={14} />}
       onClick={togglePlayer}
     >
       {isPlayerVisible ? 'Hide video' : 'Show video'}

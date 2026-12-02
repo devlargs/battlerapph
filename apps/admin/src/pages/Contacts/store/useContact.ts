@@ -1,7 +1,8 @@
 import { create } from 'zustand';
+import type { Contact, ContactSortBy } from '@/api/contacts';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-export type ContactSortBy = 'createdAt' | 'firstName' | 'lastName' | 'emailAddress';
+export type { ContactSortBy };
 
 type UseContactStoreProps = CommonPaginationStoreProps & {
   sortBy?: ContactSortBy;
@@ -10,8 +11,8 @@ type UseContactStoreProps = CommonPaginationStoreProps & {
   setArchivedFilter: (value?: boolean) => void;
   openModal: boolean;
   setOpenModal: (openModal: boolean) => void;
-  selectedContact: any;
-  setSelectedContact: (contact: any) => void;
+  selectedContact: Contact | null;
+  setSelectedContact: (contact: Contact | null) => void;
   resetContactStore: () => void;
 };
 
@@ -36,7 +37,7 @@ export const useContact = create<UseContactStoreProps>((set) => {
     openModal: false,
     setOpenModal: (openModal: boolean) => set({ openModal }),
     selectedContact: null,
-    setSelectedContact: (contact: any) => set({ selectedContact: contact }),
+    setSelectedContact: (contact: Contact | null) => set({ selectedContact: contact }),
     resetContactStore: () => {
       set({
         searchValue: '',

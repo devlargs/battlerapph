@@ -1,9 +1,0 @@
-query GetAllSiteSettings {
-  siteSettings {
-    _id
-    content
-    type
-    createdAt
-    updatedAt
-  }
-}

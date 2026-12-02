@@ -85,7 +85,7 @@ begin
   if p_id is null then
     insert into public.battles (
       id, name, type, promo, event_id, youtube_video_urls, youtube_views, youtube_likes,
-      youtube_stats_updated_at, image, image_blur_hash, hashtags, verse, status
+      youtube_stats_updated_at, image, image_blur_hash, hashtags, verse, status, is_complete, verse_is_complete
     )
     values (
       coalesce(merged ->> 'id', public.prefixed_id('btl')),
@@ -101,7 +101,9 @@ begin
       merged ->> 'image_blur_hash',
       coalesce(array(select jsonb_array_elements_text(merged -> 'hashtags')), '{}'),
       merged ->> 'verse',
-      coalesce((merged ->> 'status')::public.verse_status, 'EMPTY')
+      coalesce((merged ->> 'status')::public.verse_status, 'EMPTY'),
+      coalesce((merged ->> 'is_complete')::boolean, false),
+      coalesce((merged ->> 'verse_is_complete')::boolean, false)
     )
     returning * into result;
   else

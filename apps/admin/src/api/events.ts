@@ -1,0 +1,166 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { removeStoredImage } from '@/lib/images';
+import { supabase } from '@/lib/supabase';
+import type { EventRow } from '@/types/database';
+import { queryClient } from '@/utils/queryClient';
+import {
+  compact,
+  containsPattern,
+  expectRows,
+  pageRange,
+  resolveOrder,
+  toPageInfo,
+  unwrap,
+  type ListParams,
+  type Paginated,
+} from './client';
+import { imageColumns, type ImageChange } from './images';
+
+interface NamedRef {
+  id: string;
+  name: string;
+}
+
+export interface Event {
+  id: string;
+  name: string;
+  slug: string | null;
+  date: string | null;
+  image: string | null;
+  imageSource: string | null;
+  isComplete: boolean;
+  league: NamedRef | null;
+  location: NamedRef | null;
+  createdAt: string;
+}
+
+export interface EventInput {
+  name: string;
+  /** ISO timestamp. */
+  date: string | null;
+  leagueId: string | null;
+  locationId: string | null;
+  isComplete: boolean;
+}
+
+export type EventSortBy = 'createdAt' | 'name' | 'date' | 'location' | 'league';
+
+export interface EventListParams extends ListParams<EventSortBy> {
+  isComplete?: boolean;
+  leagueId?: string;
+}
+
+export const eventKeys = {
+  all: ['events'] as const,
+  list: (params: EventListParams) => ['events', 'list', params] as const,
+};
+
+type EventWithRefs = EventRow & { league: NamedRef | null; location: NamedRef | null };
+
+const EVENT_SELECT = '*, league:leagues(id, name), location:locations(id, name)';
+
+const toEvent = (row: EventWithRefs): Event => ({
+  id: row.id,
+  name: row.name,
+  slug: row.slug,
+  date: row.date,
+  image: row.image,
+  imageSource: row.image_source,
+  isComplete: row.is_complete,
+  league: row.league ?? null,
+  location: row.location ?? null,
+  createdAt: row.created_at,
+});
+
+export async function fetchEvents(params: EventListParams): Promise<Paginated<Event>> {
+  const { page = 1, limit = 10, search, isComplete, leagueId } = params;
+  const order = resolveOrder(
+    params,
+    {
+      createdAt: 'created_at',
+      name: 'name',
+      date: 'date',
+      location: 'location_id',
+      league: 'league_id',
+    },
+    'name'
+  );
+  let query = supabase.from('events').select(EVENT_SELECT, { count: 'exact' });
+  if (search?.trim()) {
+    query = query.ilike('name', containsPattern(search));
+  }
+  if (isComplete !== undefined) {
+    query = query.eq('is_complete', isComplete);
+  }
+  if (leagueId) {
+    query = query.eq('league_id', leagueId);
+  }
+  const { data, count, error } = await query
+    .order(order.column, { ascending: order.ascending, nullsFirst: false })
+    .range(...pageRange(page, limit));
+  const rows = unwrap({ data, error }) as unknown as EventWithRefs[];
+  return { items: rows.map(toEvent), pageInfo: toPageInfo(count ?? 0, page, limit) };
+}
+
+export function useEventsQuery(params: EventListParams, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: eventKeys.list(params),
+    queryFn: () => fetchEvents(params),
+    ...options,
+  });
+}
+
+const invalidate = () => queryClient.invalidateQueries({ queryKey: eventKeys.all });
+
+export interface SaveEventVariables {
+  id?: string;
+  input: Partial<EventInput>;
+  image?: ImageChange;
+  currentName?: string;
+  currentImage?: string | null;
+}
+
+export async function saveEvent({
+  id,
+  input,
+  image,
+  currentName,
+  currentImage,
+}: SaveEventVariables) {
+  const imageValues = await imageColumns(image, 'event', input.name ?? currentName ?? '');
+  const values = compact({
+    name: input.name?.trim(),
+    date: input.date === undefined ? undefined : input.date || null,
+    league_id: input.leagueId === undefined ? undefined : input.leagueId || null,
+    location_id: input.locationId === undefined ? undefined : input.locationId || null,
+    is_complete: input.isComplete,
+    ...imageValues,
+  });
+  if (id) {
+    expectRows(
+      unwrap(await supabase.from('events').update(values).eq('id', id).select('id')),
+      'update the event'
+    );
+    if (imageValues && imageValues.image !== currentImage) {
+      void removeStoredImage(currentImage);
+    }
+    return id;
+  }
+  return unwrap(await supabase.from('events').insert(values).select('id').single()).id as string;
+}
+
+export function useSaveEvent() {
+  return useMutation({ mutationFn: saveEvent, onSuccess: invalidate });
+}
+
+export async function deleteEvent(id: string) {
+  const rows = expectRows(
+    unwrap(await supabase.from('events').delete().eq('id', id).select('id, image')),
+    'delete the event'
+  );
+  void removeStoredImage(rows[0].image);
+}
+
+export function useDeleteEvent() {
+  return useMutation({ mutationFn: deleteEvent, onSuccess: invalidate });
+}

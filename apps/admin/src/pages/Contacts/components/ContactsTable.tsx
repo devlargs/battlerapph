@@ -2,22 +2,21 @@ import { useEffect, useMemo } from 'react';
 import { LuMail, LuUser } from 'react-icons/lu';
 import { Badge, Box, Button, Group, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
+import {
+  useArchiveContact,
+  useContactsQuery,
+  useDeleteContact,
+  type Contact,
+} from '@/api/contacts';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
-import {
-  GetContactsQuery,
-  useArchiveContactMutation,
-  useDeleteContactMutation,
-  useGetContactsQuery,
-} from '@/graphql/generated/types';
 import { ContactSortBy, useContact } from '@/pages/Contacts/store/useContact';
 import { formatDate } from '@/utils/global';
-import { queryClient } from '@/utils/queryClient';
-import { showErrorToast } from '@/utils/showErrorToast';
+import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { ContactModal } from './ContactModal';
 
-type ContactNode = NonNullable<NonNullable<GetContactsQuery['contacts']>['edges'][number]['node']>;
+type ContactNode = Contact;
 
 export function ContactsTable() {
   const limit = useContact((e) => e.limit);
@@ -31,25 +30,19 @@ export function ContactsTable() {
   const setOpenModal = useContact((e) => e.setOpenModal);
   const setSelectedContact = useContact((e) => e.setSelectedContact);
 
-  const filters = {
+  const { data, isLoading, isFetching } = useContactsQuery({
     limit,
     page,
-    ...(archivedFilter !== undefined && {
-      archived: archivedFilter,
-    }),
+    archived: archivedFilter,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetContactsQuery({
-    filters,
   });
 
-  const { mutateAsync: archiveContactMutation } = useArchiveContactMutation();
-  const { mutateAsync: deleteContactMutation } = useDeleteContactMutation();
+  const { mutateAsync: archiveContactMutation } = useArchiveContact();
+  const { mutateAsync: deleteContactMutation } = useDeleteContact();
 
-  const contacts = data?.contacts ? data?.contacts.edges.map((q) => q.node) : [];
-  const pageInfo = data?.contacts.pageInfo;
+  const contacts = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
   const getFullName = (contact: ContactNode) => {
     return `${contact.firstName} ${contact.lastName}`.trim();
@@ -73,10 +66,9 @@ export function ContactsTable() {
       onConfirm: async () => {
         try {
           await archiveContactMutation({ id });
-          await queryClient.invalidateQueries({ queryKey: ['getContacts'] });
           showSuccessToast('Contact archived successfully');
         } catch (error) {
-          showErrorToast('Error archiving contact');
+          handleApiError(error, 'Error archiving contact');
         }
       },
     });
@@ -94,11 +86,10 @@ export function ContactsTable() {
       confirmProps: { color: 'red' },
       onConfirm: async () => {
         try {
-          await deleteContactMutation({ id });
-          await queryClient.invalidateQueries({ queryKey: ['getContacts'] });
+          await deleteContactMutation(id);
           showSuccessToast('Contact deleted successfully');
         } catch (error) {
-          showErrorToast('Error deleting contact');
+          handleApiError(error, 'Error deleting contact');
         }
       },
     });
@@ -173,11 +164,11 @@ export function ContactsTable() {
             View
           </Button>
           {!row.archived && (
-            <Button size="compact-xs" color="orange" onClick={() => handleArchiveContact(row._id)}>
+            <Button size="compact-xs" color="orange" onClick={() => handleArchiveContact(row.id)}>
               Archive
             </Button>
           )}
-          <Button size="compact-xs" color="red" onClick={() => handleDeleteContact(row._id)}>
+          <Button size="compact-xs" color="red" onClick={() => handleDeleteContact(row.id)}>
             Delete
           </Button>
         </Box>

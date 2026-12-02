@@ -1,17 +1,13 @@
 import { useEffect, useMemo } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
+import { useDeleteReppin, useReppinsQuery, type Reppin } from '@/api/reppins';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
-import {
-  GetReppinsQuery,
-  useDeleteReppinMutation,
-  useGetReppinsQuery,
-} from '@/graphql/generated/types';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { ReppinSortBy, useReppin } from '../store/useReppin';
 
-type ReppinNode = NonNullable<NonNullable<GetReppinsQuery['reppins']>['edges'][number]['node']>;
+type ReppinNode = Reppin;
 
 export function ReppinTable() {
   const setOpenDrawer = useReppin((e) => e.setOpenDrawer);
@@ -27,36 +23,27 @@ export function ReppinTable() {
   const setSortBy = useReppin((e) => e.setSortBy);
   const setSortOrder = useReppin((e) => e.setSortOrder);
 
-  const queryKey = useGetReppinsQuery.getKey();
-
-  const filters = {
-    limit,
+  const { data, isLoading, isFetching } = useReppinsQuery({
     page,
-    ...(searchText && {
-      name: {
-        contains: searchText,
-      },
-    }),
+    limit,
+    search: searchText || undefined,
     sortBy,
     sortOrder,
-  };
-
-  const { data, isLoading, isFetching } = useGetReppinsQuery({
-    filters,
   });
 
-  const { mutateAsync: deleteMutation } = useDeleteReppinMutation();
+  const { mutateAsync: deleteMutation } = useDeleteReppin();
 
-  const reppins = data?.reppins ? data?.reppins.edges.map((q) => q.node) : [];
-  const pageInfo = data?.reppins.pageInfo;
+  const reppins = data?.items ?? [];
+  const pageInfo = data?.pageInfo;
 
   const onUpdate = (reppin: ReppinNode) => {
     setOpenDrawer(true);
     setDrawerType('update');
     setUpdateReppinFormValues({
-      _id: reppin._id,
+      id: reppin.id,
       name: reppin.name,
-      imageSource: reppin.imageSource,
+      imageSource: reppin.imageSource ?? '',
+      image: reppin.image,
     });
   };
 
@@ -65,7 +52,10 @@ export function ReppinTable() {
     {
       title: 'Image',
       accessor: 'imageSource',
-      render: (row) => (row.imageSource ? <ImageCardHover src={row.imageSource} /> : null),
+      render: (row) =>
+        row.image || row.imageSource ? (
+          <ImageCardHover src={(row.image || row.imageSource) as string} />
+        ) : null,
     },
     {
       title: 'Actions',
@@ -75,7 +65,7 @@ export function ReppinTable() {
           <Button
             size="compact-xs"
             color="red"
-            onClick={() => confirmDelete({ name: 'Reppin', id: row._id, deleteMutation, queryKey })}
+            onClick={() => confirmDelete({ name: 'Reppin', id: row.id, deleteMutation })}
           >
             Delete
           </Button>

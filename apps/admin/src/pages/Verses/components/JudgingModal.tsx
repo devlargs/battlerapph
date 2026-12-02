@@ -16,16 +16,12 @@ import {
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { RichTextEditor } from '@mantine/tiptap';
+import { useSaveBattleJudging } from '@/api/battles';
+import { useEmceesByIdsQuery } from '@/api/emcees';
+import { useJudgesByIdsQuery } from '@/api/judges';
 import { EmceeSingleSelect } from '@/components/@lib/select/EmceeSingleSelect/EmceeSingleSelect';
 import { JudgeSingleSelect } from '@/components/@lib/select/JudgeSingleSelect/JudgeSingleSelect';
-import {
-  useGetEmceesByIdQuery,
-  useGetJudgesByIdQuery,
-  useGetVersesQuery,
-  useUpdateBattleJudgesMutation,
-} from '@/graphql/generated/types';
-import { handleGraphQLError } from '@/utils/handleGraphqlError';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { Judge, useJudging } from '../store/useJudging';
 
@@ -36,11 +32,7 @@ export function JudgingModal() {
   const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
   const reset = useJudging((e) => e.resetJudgingStore);
 
-  const { mutateAsync: updateBattleJudges, isPending: isUpdating } =
-    useUpdateBattleJudgesMutation();
-
-  // Get query key for cache invalidation - invalidate all verses queries
-  const versesQueryKey = useGetVersesQuery.getKey();
+  const { mutateAsync: saveBattleJudging, isPending: isUpdating } = useSaveBattleJudging();
 
   const [currentJudge, setCurrentJudge] = useState<{
     id: string;
@@ -111,22 +103,15 @@ export function JudgingModal() {
   const judgeIds = allJudgeIds.filter((id) => id.startsWith('jdg'));
 
   // Get emcee data for emcee judges
-  const { data: emceesData } = useGetEmceesByIdQuery(
-    { ids: emceeIds },
-    { enabled: emceeIds.length > 0 }
-  );
+  const { data: emceesData } = useEmceesByIdsQuery(emceeIds, { enabled: emceeIds.length > 0 });
 
   // Get judge data for non-emcee judges
-  const { data: judgesData } = useGetJudgesByIdQuery(
-    { ids: judgeIds },
-    { enabled: judgeIds.length > 0 }
-  );
+  const { data: judgesData } = useJudgesByIdsQuery(judgeIds, { enabled: judgeIds.length > 0 });
 
   // Get battle emcees data for "Voted For" buttons
-  const { data: battleEmceesData } = useGetEmceesByIdQuery(
-    { ids: battleEmceeIds },
-    { enabled: battleEmceeIds.length > 0 }
-  );
+  const { data: battleEmceesData } = useEmceesByIdsQuery(battleEmceeIds, {
+    enabled: battleEmceeIds.length > 0,
+  });
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -282,9 +267,9 @@ export function JudgingModal() {
         ? currentJudge.emceeId || null
         : currentJudge.judgeId || null,
       alias: currentJudge.isEmceeJudge
-        ? emceesData?.getEmceesById?.find((e) => e._id === currentJudge.emceeId)?.alias || ''
+        ? emceesData?.find((e) => e.id === currentJudge.emceeId)?.alias || ''
         : currentJudge.judgeId
-          ? judgesData?.getJudgesById?.find((j) => j._id === currentJudge.judgeId)?.name || ''
+          ? judgesData?.find((j) => j.id === currentJudge.judgeId)?.name || ''
           : currentJudge.name || '',
       content,
       votedFor: currentJudge.votedFor || [],
@@ -338,9 +323,9 @@ export function JudgingModal() {
           ? currentJudge.emceeId || null
           : currentJudge.judgeId || null,
         alias: currentJudge.isEmceeJudge
-          ? emceesData?.getEmceesById?.find((e) => e._id === currentJudge.emceeId)?.alias || ''
+          ? emceesData?.find((e) => e.id === currentJudge.emceeId)?.alias || ''
           : currentJudge.judgeId
-            ? judgesData?.getJudgesById?.find((j) => j._id === currentJudge.judgeId)?.name || ''
+            ? judgesData?.find((j) => j.id === currentJudge.judgeId)?.name || ''
             : currentJudge.name || '',
         content,
         votedFor: currentJudge.votedFor || [],
@@ -354,34 +339,15 @@ export function JudgingModal() {
       });
     }
 
-    const input = {
-      battleId: judgingFormValues.battleId,
-      judging: judgesToSend,
-    };
-
-    await updateBattleJudges(
-      { input },
-      {
-        onSuccess: async () => {
-          showSuccessToast('Judges updated successfully!');
-          resetCurrentJudgeForm();
-          reset();
-          // Invalidate all verses queries to refetch updated data
-          await queryClient.invalidateQueries({
-            queryKey: versesQueryKey,
-            exact: false,
-          });
-          // Also invalidate any battle-specific queries
-          await queryClient.invalidateQueries({
-            queryKey: ['getVerses'],
-            exact: false,
-          });
-        },
-        onError: (error: unknown) => {
-          handleGraphQLError(error);
-        },
-      }
-    );
+    // The battles queries (and the verses table) are refreshed by the hook.
+    try {
+      await saveBattleJudging({ battleId: judgingFormValues.battleId, judging: judgesToSend });
+      showSuccessToast('Judges updated successfully!');
+      resetCurrentJudgeForm();
+      reset();
+    } catch (error) {
+      handleApiError(error);
+    }
   };
 
   const removeJudge = (judgeId: string) => {
@@ -398,12 +364,12 @@ export function JudgingModal() {
     if (judge.judgeId !== null) {
       // Check if it's an emcee judge (emc prefix)
       if (judge.judgeId.startsWith('emc')) {
-        const emcee = emceesData?.getEmceesById?.find((e) => e._id === judge.judgeId);
+        const emcee = emceesData?.find((e) => e.id === judge.judgeId);
         return emcee?.alias || 'Unknown Emcee';
       }
       // Check if it's a non-emcee judge (jdg prefix)
       if (judge.judgeId.startsWith('jdg')) {
-        const judgeData = judgesData?.getJudgesById?.find((j) => j._id === judge.judgeId);
+        const judgeData = judgesData?.find((j) => j.id === judge.judgeId);
         return judgeData?.name || 'Unknown Judge';
       }
     }
@@ -413,7 +379,7 @@ export function JudgingModal() {
   const getVotedForName = (judge: Judge): string => {
     if (judge.votedFor && judge.votedFor.length > 0) {
       const votedEmcees = judge.votedFor
-        .map((emceeId) => battleEmceesData?.getEmceesById?.find((e) => e._id === emceeId)?.alias)
+        .map((emceeId) => battleEmceesData?.find((e) => e.id === emceeId)?.alias)
         .filter(Boolean);
       return votedEmcees.length > 0 ? votedEmcees.join(', ') : 'Unknown';
     }
@@ -543,13 +509,13 @@ export function JudgingModal() {
               battle
             </Text>
             <Flex gap="sm" wrap="wrap">
-              {battleEmceesData?.getEmceesById?.map((emcee) => {
-                const isSelected = currentJudge.votedFor?.includes(emcee._id) || false;
+              {battleEmceesData?.map((emcee) => {
+                const isSelected = currentJudge.votedFor?.includes(emcee.id) || false;
                 const canSelect = !isSelected && (currentJudge.votedFor?.length || 0) < maxVotes;
 
                 return (
                   <Button
-                    key={emcee._id}
+                    key={emcee.id}
                     size="sm"
                     variant={isSelected ? 'filled' : 'outline'}
                     color={isSelected ? 'blue' : canSelect ? 'gray' : 'red'}
@@ -559,13 +525,13 @@ export function JudgingModal() {
                         // Remove from selection
                         setCurrentJudge({
                           ...currentJudge,
-                          votedFor: currentJudge.votedFor?.filter((id) => id !== emcee._id) || [],
+                          votedFor: currentJudge.votedFor?.filter((id) => id !== emcee.id) || [],
                         });
                       } else if (canSelect) {
                         // Add to selection
                         setCurrentJudge({
                           ...currentJudge,
-                          votedFor: [...(currentJudge.votedFor || []), emcee._id],
+                          votedFor: [...(currentJudge.votedFor || []), emcee.id],
                         });
                       }
                     }}

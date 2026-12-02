@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MdAdd, MdCheck, MdDelete } from 'react-icons/md';
 import {
   ActionIcon,
   Box,
@@ -10,8 +11,6 @@ import {
   TextInput,
   UnstyledButton,
 } from '@mantine/core';
-import { MdAdd, MdCheck, MdDelete } from 'react-icons/md';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import {
   createRhymeTagId,
   getRhymeColorHex,
@@ -22,6 +21,7 @@ import {
   type EditableRhymeSyllable,
   type RhymeColorId,
 } from '@/pages/Verses/lib/rhyme-tags';
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 type RhymeTagsEditorProps = {
   lines: EditableVerseLine[];
@@ -71,9 +71,7 @@ function SyllableColorPicker({
                   ? '2px solid var(--mantine-color-white)'
                   : '1px solid var(--mantine-color-default-border)',
               boxShadow:
-                syllable.color === color.id
-                  ? '0 0 0 1px var(--mantine-color-dark-4)'
-                  : undefined,
+                syllable.color === color.id ? '0 0 0 1px var(--mantine-color-dark-4)' : undefined,
             }}
           />
         ))}
@@ -82,17 +80,10 @@ function SyllableColorPicker({
   );
 }
 
-export function RhymeTagsEditor({
-  lines,
-  tags,
-  selectedLineId,
-  onChange,
-}: RhymeTagsEditorProps) {
+export function RhymeTagsEditor({ lines, tags, selectedLineId, onChange }: RhymeTagsEditorProps) {
   const [targetLineId, setTargetLineId] = useState<number | string>('');
   const [phraseInput, setPhraseInput] = useState('');
-  const [draftSyllables, setDraftSyllables] = useState<EditableRhymeSyllable[] | null>(
-    null,
-  );
+  const [draftSyllables, setDraftSyllables] = useState<EditableRhymeSyllable[] | null>(null);
 
   const effectiveLineId = useMemo(() => {
     if (selectedLineId !== null) {
@@ -107,7 +98,7 @@ export function RhymeTagsEditor({
 
   const targetLine = useMemo(
     () => lines.find((line) => line.id === effectiveLineId) ?? null,
-    [effectiveLineId, lines],
+    [effectiveLineId, lines]
   );
 
   const handleParsePhrase = () => {
@@ -149,8 +140,8 @@ export function RhymeTagsEditor({
     }
     setDraftSyllables(
       draftSyllables.map((syllable, syllableIndex) =>
-        syllableIndex === index ? { ...syllable, color } : syllable,
-      ),
+        syllableIndex === index ? { ...syllable, color } : syllable
+      )
     );
   };
 

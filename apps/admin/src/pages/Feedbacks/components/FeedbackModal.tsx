@@ -1,87 +1,95 @@
 import { useEffect, useRef } from 'react';
-import { generateSlug, unslugify } from 'largs-utils';
+import { unslugify } from 'largs-utils';
 import { Box, Button, Grid, Group, Loader, Modal, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import {
-  FeedbackStatus,
-  UpdateEmceeInput,
-  UpdateLeagueInput,
-  UpdateLocationInput,
-  useGetBattleByIdQuery,
-  useGetEmceeByIdQuery,
-  useGetLeagueByIdQuery,
-  useGetLocationByIdQuery,
-  useUpdateBattleVerseMutation,
-  useUpdateEmceeMutation,
-  useUpdateLeagueMutation,
-  useUpdateLocationMutation,
-  useUpdateFeedbackStatusMutation,
-} from '@/graphql/generated/types';
+import { useBattleQuery, useUpdateBattleFlags } from '@/api/battles';
+import { useEmceeQuery, useSaveEmcee, type EmceeInput } from '@/api/emcees';
+import { useUpdateFeedbackStatus } from '@/api/feedbacks';
+import { useLeagueQuery, useSaveLeague, type LeagueInput } from '@/api/leagues';
+import { useLocationQuery, useSaveLocation, type LocationInput } from '@/api/locations';
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
 import { getTextDifferences } from '@/utils/getTextDifferences';
-import { queryClient } from '@/utils/queryClient';
+import { handleApiError } from '@/utils/handleApiError';
 import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+
+/** Feedback fields are stored camelCase (`shortDescription`); legacy rows may be SHORT_DESCRIPTION. */
+const feedbackFieldToKey = (field: string) =>
+  field.includes('_') || field === field.toUpperCase()
+    ? field.toLowerCase().replace(/_([a-z])/g, (_: string, c: string) => c.toUpperCase())
+    : field;
+
+const feedbackFieldToLabel = (field: string) => {
+  const words = feedbackFieldToKey(field)
+    .replace(/([A-Z])/g, ' $1')
+    .trim()
+    .split(' ');
+  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+};
+
+/**
+ * The column a suggestion replaces. Emcee hometowns arrive as JSON
+ * (`[{ city, province }]`); the region is derived from the province on save.
+ */
+const toFieldInput = (fieldKey: string, content: string) => {
+  if (fieldKey === 'hometown') {
+    const parsed = JSON.parse(content);
+    return { hometown: Array.isArray(parsed) ? parsed : [parsed] };
+  }
+  return { [fieldKey]: content };
+};
 
 export function FeedbackModal() {
   const opened = useFeedback((e) => e.openModal);
   const selectedFeedback = useFeedback((e) => e.selectedFeedback);
   const reset = useFeedback((e) => e.resetFeedbackStore);
 
-  const shouldFetchBattle = Boolean(
-    selectedFeedback?.page?.toLowerCase() === 'battle' && selectedFeedback?.pageId
-  );
+  const pageId = selectedFeedback?.pageId || '';
+  const page = selectedFeedback?.page?.toLowerCase();
 
-  const shouldFetchEmcee = Boolean(
-    selectedFeedback?.page?.toLowerCase() === 'emcee' && selectedFeedback?.pageId
-  );
+  const { data: battle, isLoading: isBattleLoading } = useBattleQuery(pageId, {
+    enabled: page === 'battle' && Boolean(pageId),
+  });
 
-  const shouldFetchLeague = Boolean(
-    selectedFeedback?.page?.toLowerCase() === 'league' && selectedFeedback?.pageId
-  );
+  const { data: emceeDetails, isLoading: isEmceeLoading } = useEmceeQuery(pageId, {
+    enabled: page === 'emcee' && Boolean(pageId),
+  });
 
-  const shouldFetchLocation = Boolean(
-    selectedFeedback?.page?.toLowerCase() === 'location' && selectedFeedback?.pageId
-  );
+  const { data: leagueDetails, isLoading: isLeagueLoading } = useLeagueQuery(pageId, {
+    enabled: page === 'league' && Boolean(pageId),
+  });
 
-  const { data: battleData, isLoading: isBattleLoading } = useGetBattleByIdQuery(
-    { id: selectedFeedback?.pageId || '' },
-    { enabled: shouldFetchBattle }
-  );
+  const { data: locationDetails, isLoading: isLocationLoading } = useLocationQuery(pageId, {
+    enabled: page === 'location' && Boolean(pageId),
+  });
 
-  const { data: emceeData, isLoading: isEmceeLoading } = useGetEmceeByIdQuery(
-    { id: selectedFeedback?.pageId || '' },
-    { enabled: shouldFetchEmcee }
-  );
+  const { mutateAsync: updateBattleFlags, isPending: isUpdatingVerse } = useUpdateBattleFlags();
+  const { mutateAsync: saveEmcee, isPending: isUpdatingEmcee } = useSaveEmcee();
+  const { mutateAsync: saveLeague, isPending: isUpdatingLeague } = useSaveLeague();
+  const { mutateAsync: saveLocation, isPending: isUpdatingLocation } = useSaveLocation();
+  const { mutateAsync: updateFeedbackStatus, isPending: isUpdatingStatus } =
+    useUpdateFeedbackStatus();
 
-  const { data: leagueData, isLoading: isLeagueLoading } = useGetLeagueByIdQuery(
-    { id: selectedFeedback?.pageId || '' },
-    { enabled: shouldFetchLeague }
-  );
+  // The API credited the feedback's author as `updatedBy`; audit columns are now
+  // stamped from the signed-in admin by trigger, so the admin is recorded instead.
 
-  const { data: locationData, isLoading: isLocationLoading } = useGetLocationByIdQuery(
-    { id: selectedFeedback?.pageId || '' },
-    { enabled: shouldFetchLocation }
-  );
-
-  const { mutateAsync: updateBattleVerseMutation, isPending: isUpdatingVerse } =
-    useUpdateBattleVerseMutation();
-  const { mutateAsync: updateEmceeMutation, isPending: isUpdatingEmcee } =
-    useUpdateEmceeMutation();
-  const { mutateAsync: updateLeagueMutation, isPending: isUpdatingLeague } =
-    useUpdateLeagueMutation();
-  const { mutateAsync: updateLocationMutation, isPending: isUpdatingLocation } =
-    useUpdateLocationMutation();
-  const { mutateAsync: updateFeedbackStatusMutation, isPending: isUpdatingStatus } =
-    useUpdateFeedbackStatusMutation();
+  const approve = async (apply: () => Promise<void>) => {
+    if (!selectedFeedback) {
+      return;
+    }
+    try {
+      await apply();
+      await updateFeedbackStatus({ id: selectedFeedback.id, status: 'approved' });
+      showSuccessToast('Feedback approved and changes applied successfully');
+      reset();
+    } catch (error) {
+      handleApiError(error, 'Error approving feedback and applying changes');
+    }
+  };
 
   const handleApproveAndApplyChanges = () => {
-    if (
-      !selectedFeedback?.pageId ||
-      !selectedFeedback?.content ||
-      !selectedFeedback?.createdBy?._id
-    ) {
+    if (!selectedFeedback?.pageId || !selectedFeedback?.content) {
       showErrorToast('Missing required feedback data');
       return;
     }
@@ -96,103 +104,54 @@ export function FeedbackModal() {
       ),
       labels: { confirm: 'Approve and Apply', cancel: 'Cancel' },
       confirmProps: { color: 'green' },
-      onConfirm: async () => {
-        try {
-          if (selectedFeedback?.page?.toLowerCase() === 'battle') {
-            await updateBattleVerseMutation({
-              id: selectedFeedback.pageId,
-              verse: selectedFeedback.content,
-              updatedBy: selectedFeedback.createdBy._id,
-            });
-
-            await queryClient.invalidateQueries({ queryKey: ['getBattleById'] });
-            if (battleData?.battle?.name) {
-              await revalidateWebsite([`/battles/${generateSlug(battleData?.battle?.name)}`]);
-            }
-          }
-
-          await updateFeedbackStatusMutation({
-            id: selectedFeedback._id,
-            status: FeedbackStatus.Approved,
+      onConfirm: () =>
+        approve(async () => {
+          await updateBattleFlags({
+            id: selectedFeedback.pageId,
+            input: { verse: selectedFeedback.content },
           });
-
-          await queryClient.invalidateQueries({ queryKey: ['getFeedbacks'] });
-
-          showSuccessToast('Feedback approved and changes applied successfully');
-          reset();
-        } catch (error) {
-          showErrorToast('Error approving feedback and applying changes');
-        }
-      },
+          if (battle?.slug) {
+            await revalidateWebsite([`/battles/${battle.slug}`]);
+          }
+        }),
     });
   };
 
-  const feedbackFieldToKey = (field: string) =>
-    field.toLowerCase().replace(/_([a-z])/g, (_: string, c: string) => c.toUpperCase());
-
-  const feedbackFieldToLabel = (field: string) =>
-    field
-      .split('_')
-      .map((w: string) => w.charAt(0) + w.slice(1).toLowerCase())
-      .join(' ');
-
   const handleApproveAndApplyEmceeChanges = () => {
-    if (
-      !selectedFeedback?.pageId ||
-      !selectedFeedback?.content ||
-      !selectedFeedback?.field
-    ) {
+    if (!selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field) {
       showErrorToast('Missing required feedback data');
       return;
     }
+    const field = selectedFeedback.field;
 
     modals.openConfirmModal({
       title: 'Approve and Apply Changes',
       children: (
         <Text size="sm">
           Are you sure you want to approve this feedback and apply the changes to the emcee&apos;s{' '}
-          {feedbackFieldToLabel(selectedFeedback.field)} field? This action will update the emcee
-          profile and mark the feedback as approved.
+          {feedbackFieldToLabel(field)} field? This action will update the emcee profile and mark
+          the feedback as approved.
         </Text>
       ),
       labels: { confirm: 'Approve and Apply', cancel: 'Cancel' },
       confirmProps: { color: 'green' },
-      onConfirm: async () => {
-        try {
-          const fieldKey = feedbackFieldToKey(selectedFeedback.field);
-          const emceeInput: UpdateEmceeInput = {
-            [fieldKey]: selectedFeedback.content,
-            updatedBy: selectedFeedback.createdBy?._id,
-          };
-
-          await updateEmceeMutation({
+      onConfirm: () =>
+        approve(async () => {
+          await saveEmcee({
             id: selectedFeedback.pageId,
-            input: emceeInput,
+            input: toFieldInput(
+              feedbackFieldToKey(field),
+              selectedFeedback.content
+            ) as Partial<EmceeInput>,
           });
-
-          await queryClient.invalidateQueries({ queryKey: ['getEmceeById'] });
-
-          if (selectedFeedback?.slug) {
+          if (selectedFeedback.slug) {
             await revalidateWebsite([`/emcees/${selectedFeedback.slug}`]);
           }
-
-          await updateFeedbackStatusMutation({
-            id: selectedFeedback._id,
-            status: FeedbackStatus.Approved,
-          });
-
-          await queryClient.invalidateQueries({ queryKey: ['getFeedbacks'] });
-
-          showSuccessToast('Feedback approved and changes applied successfully');
-          reset();
-        } catch (error) {
-          showErrorToast('Error approving feedback and applying changes');
-        }
-      },
+        }),
     });
   };
 
-  const previousVersion = battleData?.battle?.verse || '';
+  const previousVersion = battle?.verse || '';
   const suggestedVersion = selectedFeedback?.content || '';
 
   const { originalText: highlightedPrevious, newText: highlightedSuggested } = getTextDifferences(
@@ -205,45 +164,32 @@ export function FeedbackModal() {
       showErrorToast('Missing required feedback data');
       return;
     }
+    const field = selectedFeedback.field;
 
     modals.openConfirmModal({
       title: 'Approve and Apply Changes',
       children: (
         <Text size="sm">
           Are you sure you want to approve this feedback and apply the changes to the league&apos;s{' '}
-          {feedbackFieldToLabel(selectedFeedback.field)} field? This action will update the league
-          and mark the feedback as approved.
+          {feedbackFieldToLabel(field)} field? This action will update the league and mark the
+          feedback as approved.
         </Text>
       ),
       labels: { confirm: 'Approve and Apply', cancel: 'Cancel' },
       confirmProps: { color: 'green' },
-      onConfirm: async () => {
-        try {
-          const fieldKey = feedbackFieldToKey(selectedFeedback.field);
-          const leagueInput: UpdateLeagueInput = {
-            [fieldKey]: selectedFeedback.content,
-            updatedBy: selectedFeedback.createdBy?._id,
-          };
-
-          await updateLeagueMutation({ id: selectedFeedback.pageId, input: leagueInput });
-          await queryClient.invalidateQueries({ queryKey: ['getLeagueById'] });
-
-          if (selectedFeedback?.slug) {
+      onConfirm: () =>
+        approve(async () => {
+          await saveLeague({
+            id: selectedFeedback.pageId,
+            input: toFieldInput(
+              feedbackFieldToKey(field),
+              selectedFeedback.content
+            ) as Partial<LeagueInput>,
+          });
+          if (selectedFeedback.slug) {
             await revalidateWebsite([`/leagues/${selectedFeedback.slug}`]);
           }
-
-          await updateFeedbackStatusMutation({
-            id: selectedFeedback._id,
-            status: FeedbackStatus.Approved,
-          });
-
-          await queryClient.invalidateQueries({ queryKey: ['getFeedbacks'] });
-          showSuccessToast('Feedback approved and changes applied successfully');
-          reset();
-        } catch {
-          showErrorToast('Error approving feedback and applying changes');
-        }
-      },
+        }),
     });
   };
 
@@ -252,45 +198,32 @@ export function FeedbackModal() {
       showErrorToast('Missing required feedback data');
       return;
     }
+    const field = selectedFeedback.field;
 
     modals.openConfirmModal({
       title: 'Approve and Apply Changes',
       children: (
         <Text size="sm">
-          Are you sure you want to approve this feedback and apply the changes to the location&apos;s{' '}
-          {feedbackFieldToLabel(selectedFeedback.field)} field? This action will update the location
+          Are you sure you want to approve this feedback and apply the changes to the
+          location&apos;s {feedbackFieldToLabel(field)} field? This action will update the location
           and mark the feedback as approved.
         </Text>
       ),
       labels: { confirm: 'Approve and Apply', cancel: 'Cancel' },
       confirmProps: { color: 'green' },
-      onConfirm: async () => {
-        try {
-          const fieldKey = feedbackFieldToKey(selectedFeedback.field);
-          const locationInput: UpdateLocationInput = {
-            [fieldKey]: selectedFeedback.content,
-            updatedBy: selectedFeedback.createdBy?._id,
-          };
-
-          await updateLocationMutation({ id: selectedFeedback.pageId, input: locationInput });
-          await queryClient.invalidateQueries({ queryKey: ['getLocationById'] });
-
-          if (selectedFeedback?.slug) {
+      onConfirm: () =>
+        approve(async () => {
+          await saveLocation({
+            id: selectedFeedback.pageId,
+            input: toFieldInput(
+              feedbackFieldToKey(field),
+              selectedFeedback.content
+            ) as Partial<LocationInput>,
+          });
+          if (selectedFeedback.slug) {
             await revalidateWebsite([`/locations/${selectedFeedback.slug}`]);
           }
-
-          await updateFeedbackStatusMutation({
-            id: selectedFeedback._id,
-            status: FeedbackStatus.Approved,
-          });
-
-          await queryClient.invalidateQueries({ queryKey: ['getFeedbacks'] });
-          showSuccessToast('Feedback approved and changes applied successfully');
-          reset();
-        } catch {
-          showErrorToast('Error approving feedback and applying changes');
-        }
-      },
+        }),
     });
   };
 
@@ -299,10 +232,9 @@ export function FeedbackModal() {
     ? feedbackFieldToLabel(selectedFeedback.field)
     : 'Unknown Field';
 
-  const emceeDetails = emceeData?.getEmceeById;
   const rawPreviousEmceeValue =
     emceeFieldKey && emceeDetails
-      ? (emceeDetails as Record<string, unknown>)[emceeFieldKey]
+      ? (emceeDetails as unknown as Record<string, unknown>)[emceeFieldKey]
       : null;
   const previousEmceeValue =
     rawPreviousEmceeValue != null
@@ -316,14 +248,12 @@ export function FeedbackModal() {
     getTextDifferences(previousEmceeValue, suggestedEmceeValue);
 
   // League diff
-  const leagueDetails = leagueData?.league;
   const previousLeagueValue = leagueDetails?.about ?? '';
   const suggestedLeagueValue = selectedFeedback?.content || '';
   const { originalText: highlightedLeaguePrevious, newText: highlightedLeagueSuggested } =
     getTextDifferences(previousLeagueValue, suggestedLeagueValue);
 
   // Location diff
-  const locationDetails = locationData?.location;
   const locationFieldKey = selectedFeedback?.field
     ? feedbackFieldToKey(selectedFeedback.field)
     : '';
@@ -332,7 +262,7 @@ export function FeedbackModal() {
     : 'Unknown Field';
   const rawPreviousLocationValue =
     locationFieldKey && locationDetails
-      ? (locationDetails as Record<string, unknown>)[locationFieldKey]
+      ? (locationDetails as unknown as Record<string, unknown>)[locationFieldKey]
       : null;
   const previousLocationValue =
     rawPreviousLocationValue != null ? String(rawPreviousLocationValue) : '';
@@ -384,7 +314,17 @@ export function FeedbackModal() {
 
     const cleanup = setupScrollSync();
     return cleanup;
-  }, [opened, highlightedPrevious, highlightedSuggested, highlightedEmceePrevious, highlightedEmceeSuggested, highlightedLeaguePrevious, highlightedLeagueSuggested, highlightedLocationPrevious, highlightedLocationSuggested]);
+  }, [
+    opened,
+    highlightedPrevious,
+    highlightedSuggested,
+    highlightedEmceePrevious,
+    highlightedEmceeSuggested,
+    highlightedLeaguePrevious,
+    highlightedLeagueSuggested,
+    highlightedLocationPrevious,
+    highlightedLocationSuggested,
+  ]);
 
   return (
     <Modal
@@ -552,9 +492,7 @@ export function FeedbackModal() {
               onClick={handleApproveAndApplyEmceeChanges}
               loading={isUpdatingEmcee || isUpdatingStatus}
               disabled={
-                !selectedFeedback?.pageId ||
-                !selectedFeedback?.content ||
-                !selectedFeedback?.field
+                !selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field
               }
             >
               Approve and Apply Changes

@@ -14,7 +14,7 @@ declare global {
             onReady?: (event: { target: YtPlayer }) => void;
             onStateChange?: (event: { data: number; target: YtPlayer }) => void;
           };
-        },
+        }
       ) => YtPlayer;
       PlayerState: {
         PLAYING: number;

@@ -2,13 +2,12 @@ import { TbLogout2 } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, Box, Divider, Menu, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { STORAGE } from '@/constants/storage';
+import { signOut } from '@/api/auth';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { getUserInitials } from '@/utils/getUserInitials';
 
 export const UserDropdown = () => {
   const currentUser = useLoginStore((state) => state.currentUser);
-  const setCurrentUser = useLoginStore((state) => state.setCurrentUser);
   const navigate = useNavigate();
 
   return (
@@ -32,9 +31,8 @@ export const UserDropdown = () => {
               children: <Box>Are you sure you want to logout?</Box>,
               confirmProps: { color: 'red' },
               labels: { confirm: 'Yes', cancel: 'No' },
-              onConfirm: () => {
-                localStorage.removeItem(STORAGE.accessToken);
-                setCurrentUser(null);
+              onConfirm: async () => {
+                await signOut();
                 navigate('/');
               },
               withCloseButton: false,

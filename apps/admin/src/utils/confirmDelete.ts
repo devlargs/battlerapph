@@ -1,35 +1,38 @@
+import type { QueryKey } from '@tanstack/react-query';
 import { modals } from '@mantine/modals';
-import { handleGraphQLError } from './handleGraphqlError';
+import { handleApiError } from './handleApiError';
 import { queryClient } from './queryClient';
 import { showSuccessToast } from './showSuccessToast';
 
 interface ConfirmDeleteProps {
   name:
-  | 'Emcee'
-  | 'League'
-  | 'Location'
-  | 'User'
-  | 'Event'
-  | 'Battle'
-  | 'Verse'
-  | 'Technique'
-  | 'Reppin'
-  | 'Feedback'
-  | 'Founder';
+    | 'Emcee'
+    | 'League'
+    | 'Location'
+    | 'User'
+    | 'Event'
+    | 'Battle'
+    | 'Verse'
+    | 'Technique'
+    | 'Reppin'
+    | 'Feedback'
+    | 'Founder'
+    | 'Contact';
   id: string;
-  deleteMutation: any; // TODO - Typecheck this one better. The delete mutateAsync function
-  // queryKey: (
-  //   | string
-  //   | Exact<{
-  //       filterInput?: InputMaybe<FilterInput>;
-  //     }>
-  // )[];
-  // TODO - Typecheck this one better. The queryKey is a string[]
-  queryKey: any;
-  successCallback?: () => Promise<void>;
+  /** Deletes the row; throws when nothing was deleted (no permission or already gone). */
+  deleteMutation: (id: string) => Promise<unknown>;
+  /** Queries to refresh afterwards (the delete hooks already refresh their own entity). */
+  queryKey?: QueryKey;
+  successCallback?: () => Promise<void> | void;
 }
 
-export const confirmDelete = ({ name, id, deleteMutation, queryKey, successCallback }: ConfirmDeleteProps) => {
+export const confirmDelete = ({
+  name,
+  id,
+  deleteMutation,
+  queryKey,
+  successCallback,
+}: ConfirmDeleteProps) => {
   const modalId = modals.openContextModal({
     modal: 'confirmDeleteModal',
     title: `Delete ${name} Confirmation`,
@@ -50,14 +53,14 @@ export const confirmDelete = ({ name, id, deleteMutation, queryKey, successCallb
         });
 
         try {
-          const data = await deleteMutation({ id });
-          if (data[`delete${name}`]) {
+          await deleteMutation(id);
+          if (queryKey) {
             await queryClient.invalidateQueries({ queryKey });
-            showSuccessToast(`${name} deleted successfully`);
-            successCallback?.()
           }
-        } catch (ex) {
-          handleGraphQLError(ex);
+          showSuccessToast(`${name} deleted successfully`);
+          await successCallback?.();
+        } catch (error) {
+          handleApiError(error);
         } finally {
           modals.closeAll();
         }

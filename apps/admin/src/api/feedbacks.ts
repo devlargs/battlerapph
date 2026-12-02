@@ -1,0 +1,169 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+import type { FeedbackField, FeedbackPage, FeedbackRow, FeedbackStatus } from '@/types/database';
+import { queryClient } from '@/utils/queryClient';
+import {
+  expectRows,
+  pageRange,
+  resolveOrder,
+  toPageInfo,
+  unwrap,
+  type ListParams,
+  type Paginated,
+} from './client';
+
+export const FEEDBACK_STATUSES: FeedbackStatus[] = ['pending', 'approved', 'rejected'];
+
+export interface Feedback {
+  id: string;
+  page: FeedbackPage;
+  pageId: string;
+  /** Slug of the emcee/battle/league/location the feedback is about. */
+  slug: string | null;
+  content: string;
+  field: FeedbackField | null;
+  status: FeedbackStatus;
+  ipAddress: string;
+  createdBy: { id: string; firstName: string | null; lastName: string | null } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type FeedbackSortBy = 'createdAt' | 'page' | 'pageId' | 'content' | 'status';
+
+export interface FeedbackListParams extends ListParams<FeedbackSortBy> {
+  status?: FeedbackStatus;
+  pageFilter?: FeedbackPage;
+  /** Profile id of the author. */
+  createdBy?: string;
+}
+
+export const feedbackKeys = {
+  all: ['feedbacks'] as const,
+  list: (params: FeedbackListParams) => ['feedbacks', 'list', params] as const,
+};
+
+const SLUG_TABLES: Record<FeedbackPage, string> = {
+  emcee: 'emcees',
+  battle: 'battles',
+  verse: 'battles',
+  league: 'leagues',
+  location: 'locations',
+};
+
+/** page -> (id -> slug) for the rows on screen. */
+async function fetchSlugs(rows: FeedbackRow[]): Promise<Map<string, string | null>> {
+  const idsByTable = new Map<string, Set<string>>();
+  for (const row of rows) {
+    const table = SLUG_TABLES[row.page];
+    if (table && row.page_id) {
+      idsByTable.set(table, (idsByTable.get(table) ?? new Set()).add(row.page_id));
+    }
+  }
+  const slugs = new Map<string, string | null>();
+  await Promise.all(
+    [...idsByTable].map(async ([table, ids]) => {
+      const found = unwrap(
+        await supabase
+          .from(table)
+          .select('id, slug')
+          .in('id', [...ids])
+      ) as { id: string; slug: string | null }[];
+      for (const item of found) {
+        slugs.set(item.id, item.slug);
+      }
+    })
+  );
+  return slugs;
+}
+
+type FeedbackWithAuthor = FeedbackRow & {
+  author: { id: string; first_name: string | null; last_name: string | null } | null;
+};
+
+export async function fetchFeedbacks(params: FeedbackListParams): Promise<Paginated<Feedback>> {
+  const { page = 1, limit = 10, status, pageFilter, createdBy } = params;
+  const order = resolveOrder(params, {
+    createdAt: 'created_at',
+    page: 'page',
+    pageId: 'page_id',
+    content: 'content',
+    status: 'status',
+  });
+  let query = supabase
+    .from('feedbacks')
+    .select('*, author:profiles!feedbacks_created_by_fkey(id, first_name, last_name)', {
+      count: 'exact',
+    });
+  if (status) query = query.eq('status', status);
+  if (pageFilter) query = query.eq('page', pageFilter);
+  if (createdBy) query = query.eq('created_by', createdBy);
+  const { data, count, error } = await query
+    .order(order.column, { ascending: order.ascending })
+    .range(...pageRange(page, limit));
+  const rows = unwrap({ data, error }) as unknown as FeedbackWithAuthor[];
+  const slugs = await fetchSlugs(rows);
+  return {
+    items: rows.map((row) => ({
+      id: row.id,
+      page: row.page,
+      pageId: row.page_id,
+      slug: slugs.get(row.page_id) ?? null,
+      content: row.content,
+      field: row.field,
+      status: row.status,
+      ipAddress: row.ip_address,
+      createdBy: row.author
+        ? { id: row.author.id, firstName: row.author.first_name, lastName: row.author.last_name }
+        : null,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    })),
+    pageInfo: toPageInfo(count ?? 0, page, limit),
+  };
+}
+
+export function useFeedbacksQuery(params: FeedbackListParams) {
+  return useQuery({ queryKey: feedbackKeys.list(params), queryFn: () => fetchFeedbacks(params) });
+}
+
+const invalidate = () => queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
+
+export function useUpdateFeedbackStatus() {
+  return useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: FeedbackStatus }) => {
+      expectRows(
+        unwrap(await supabase.from('feedbacks').update({ status }).eq('id', id).select('id')),
+        'update the feedback'
+      );
+    },
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteFeedback() {
+  return useMutation({
+    mutationFn: async (id: string) => {
+      expectRows(
+        unwrap(await supabase.from('feedbacks').delete().eq('id', id).select('id')),
+        'delete the feedback'
+      );
+    },
+    onSuccess: invalidate,
+  });
+}
+
+/** Counts per status (client-side head counts). */
+export async function fetchFeedbackStats(): Promise<Record<FeedbackStatus, number>> {
+  const counts = await Promise.all(
+    FEEDBACK_STATUSES.map(async (status) => {
+      const { count, error } = await supabase
+        .from('feedbacks')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', status);
+      if (error) throw error;
+      return [status, count ?? 0] as const;
+    })
+  );
+  return Object.fromEntries(counts) as Record<FeedbackStatus, number>;
+}

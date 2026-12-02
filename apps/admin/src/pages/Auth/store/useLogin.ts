@@ -1,18 +1,27 @@
 import { create } from 'zustand';
+import type { UserRole } from '@/types/database';
 
-interface CurrentUser {
-    name: string;
-    email: string;
-    id: string;
-    role: string;
+export interface CurrentUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
 }
 
+export type AuthStatus = 'loading' | 'signed-in' | 'signed-out';
+
 interface LoginStore {
-    currentUser: CurrentUser | null;
-    setCurrentUser: (user: CurrentUser | null) => void;
+  status: AuthStatus;
+  currentUser: CurrentUser | null;
+  setCurrentUser: (user: CurrentUser | null) => void;
 }
 
 export const useLoginStore = create<LoginStore>((set) => ({
-    currentUser: null,
-    setCurrentUser: (currentUser) => set({ currentUser }),
+  status: 'loading',
+  currentUser: null,
+  setCurrentUser: (currentUser) =>
+    set({ currentUser, status: currentUser ? 'signed-in' : 'signed-out' }),
 }));
+
+/** The signed-in admin's role, or undefined before the session is known. */
+export const useCurrentUserRole = () => useLoginStore((state) => state.currentUser?.role);

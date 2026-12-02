@@ -28,7 +28,7 @@ export function mapApiVerseGroups(
         techniques?: string[] | null;
       }>
     | null
-    | undefined,
+    | undefined
 ): EditableVerseGroup[] {
   return (verseGroups ?? []).map((group) => ({
     id: group.id,
@@ -44,13 +44,8 @@ export function mapApiVerseGroups(
   }));
 }
 
-export function toVerseGroupInput(
-  groups: EditableVerseGroup[],
-  lines?: EditableVerseLine[],
-) {
-  const lineUidById = new Map(
-    (lines ?? []).map((line) => [line.id, line.uid?.trim()] as const),
-  );
+export function toVerseGroupInput(groups: EditableVerseGroup[], lines?: EditableVerseLine[]) {
+  const lineUidById = new Map((lines ?? []).map((line) => [line.id, line.uid?.trim()] as const));
 
   return groups.map((group) => ({
     id: group.id.trim(),
@@ -58,10 +53,8 @@ export function toVerseGroupInput(
     speaker: group.speaker.trim(),
     startLineId: group.startLineId,
     endLineId: group.endLineId,
-    startLineUid:
-      (lineUidById.get(group.startLineId) ?? group.startLineUid?.trim()) || undefined,
-    endLineUid:
-      (lineUidById.get(group.endLineId) ?? group.endLineUid?.trim()) || undefined,
+    startLineUid: (lineUidById.get(group.startLineId) ?? group.startLineUid?.trim()) || undefined,
+    endLineUid: (lineUidById.get(group.endLineId) ?? group.endLineUid?.trim()) || undefined,
     label: group.label.trim() || null,
     explanation: group.explanation.trim() || null,
     techniques: group.techniques,
@@ -74,7 +67,7 @@ export function createVerseGroupId(): string {
 
 export function getVerseGroupLineRange(
   lines: EditableVerseLine[],
-  group: EditableVerseGroup,
+  group: EditableVerseGroup
 ): { startIndex: number; endIndex: number } | null {
   const startIndex = lines.findIndex((line) => line.id === group.startLineId);
   const endIndex = lines.findIndex((line) => line.id === group.endLineId);
@@ -91,21 +84,19 @@ export function getVerseGroupLineRange(
 
 export function getLineIdsForVerseGroup(
   lines: EditableVerseLine[],
-  group: EditableVerseGroup,
+  group: EditableVerseGroup
 ): number[] {
   const range = getVerseGroupLineRange(lines, group);
   if (!range) {
     return [];
   }
 
-  return lines
-    .slice(range.startIndex, range.endIndex + 1)
-    .map((line) => line.id);
+  return lines.slice(range.startIndex, range.endIndex + 1).map((line) => line.id);
 }
 
 export function remapVerseGroupLineIds(
   groups: EditableVerseGroup[],
-  idMap: Map<number, number>,
+  idMap: Map<number, number>
 ): EditableVerseGroup[] {
   return groups.map((group) => ({
     ...group,
@@ -117,7 +108,7 @@ export function remapVerseGroupLineIds(
 export function isLineInVerseGroup(
   lineIndex: number,
   lines: EditableVerseLine[],
-  group: EditableVerseGroup,
+  group: EditableVerseGroup
 ): boolean {
   const range = getVerseGroupLineRange(lines, group);
   if (!range) {
@@ -129,19 +120,14 @@ export function isLineInVerseGroup(
 
 export function getGroupsForLine(
   lineId: number,
-  groups: EditableVerseGroup[],
+  groups: EditableVerseGroup[]
 ): Array<{ group: EditableVerseGroup; displayIndex: number }> {
   return groups
     .map((group, index) => ({ group, displayIndex: index + 1 }))
-    .filter(
-      ({ group }) => lineId >= group.startLineId && lineId <= group.endLineId,
-    );
+    .filter(({ group }) => lineId >= group.startLineId && lineId <= group.endLineId);
 }
 
-export function createEmptyVerseGroup(
-  speaker = '',
-  roundNumber = 1,
-): EditableVerseGroup {
+export function createEmptyVerseGroup(speaker = '', roundNumber = 1): EditableVerseGroup {
   return {
     id: createVerseGroupId(),
     roundNumber,
