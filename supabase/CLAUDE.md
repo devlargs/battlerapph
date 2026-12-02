@@ -1,0 +1,142 @@
+# CLAUDE.md
+
+## What this folder is
+
+The Battle Rap PH backend: `supabase/config.toml`, forward-only SQL
+migrations, and the edge functions that need a secret the clients cannot hold.
+It replaced the NestJS + MongoDB API (and Meilisearch) in December 2026. Two
+clients depend on it: `apps/web` (public site, anon key + user sessions) and
+`apps/admin` (admin console, admin sessions).
+
+## Commands
+
+Run from this folder (`supabase/`):
+
+```bash
+npx supabase login                          # once per machine
+npx supabase link --project-ref <ref>       # link to the hosted project
+npx supabase migration list                 # what is applied vs pending
+npx supabase db push                        # apply pending migrations
+
+npx supabase start                          # local stack in Docker
+npx supabase db reset                       # replay every migration locally
+
+npx supabase functions deploy submit
+npx supabase functions deploy youtube
+npx supabase functions deploy admin-users
+npx supabase secrets set RECAPTCHA_SECRET_KEY=<key> YOUTUBE_API_KEY=<key>
+```
+
+`npm run test` at the repo root replays every migration into PGlite with
+Supabase stubs (`tools/src/verify-migrations.mjs`) and runs the RLS and
+function checks there — that is the gate CI uses, no Docker needed. Add a
+check (in `tools/src/verify-migrations.mjs` or a file in
+`tools/src/migration-checks/`) for every schema change. Migrations and
+functions deploy separately: `db push` does not carry a function change.
+
+## Migrations
+
+Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
+**append-only**: never edit one that has been pushed; add a new one and
+`create or replace` functions there.
+
+## Data model
+
+- **Ids keep the Mongo shape**: text `<prefix>_<uuid>` (`btl_`, `emc_`, `evt_`,
+  `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `cre_`, `vgr_`, `vrf_`,
+  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`) via `public.prefixed_id(prefix)`, so
+  every URL and stored reference from the Mongo era still resolves. Users are
+  the exception: `profiles.id` is the `auth.users` uuid and `legacy_id` keeps
+  the old `usr_` id.
+- **Columns are snake_case**; both clients map rows by hand. JSON inside
+  `battles.verses`, `rhyme_tags`, `judging` and the `save_battle_verses`
+  arguments keeps the API's camelCase field names.
+- **Slugs are set by trigger** (`sync_slug`, same rule as largs-utils
+  `generateSlug`) from `name` / `alias`; an insert that brings its own slug
+  keeps it (the import).
+- **`created_by` / `updated_by` are stamped by trigger** (`stamp_audit`) from
+  `auth.uid()`. A client cannot spoof them; with no caller (service role, the
+  import) the supplied values are kept.
+- **Battle participants live in `battle_emcees`** (`position`, `is_winner`).
+  Write a battle only through `save_battle(p_id, p_battle, p_emcee_ids,
+  p_winner_ids)`, which validates the type's emcee/winner counts, promo rules,
+  YouTube links and name uniqueness, and replaces the participants in the same
+  transaction. Errors start with a stable `battle_*` key.
+- **`battle_records` is a view**, not a table: every participant of a
+  non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
+  (the API's `emceeStats` JSON shape is preserved).
+- **Verses**: `battles.verses` (jsonb array) is the source of truth;
+  `battle_lines` is rebuilt from it by trigger and is what line search reads
+  (`search` tsvector with the `simple` config, plus a trigram index on `text`).
+  Never write `battle_lines` directly. `save_battle_verses` replaces lines and,
+  when given, rhyme tags, verse groups and references atomically; the admin
+  console normalises them first. `verse_clean` is derived from `verse`.
+- `set_emcee_links` and `set_league_founders` replace an emcee's reppins and
+  techniques, and a league's founders, atomically.
+- **Images**: the `image` column holds a full URL. Rows imported from Mongo
+  either keep the old CloudFront URL or point at the `images` bucket after
+  `--copy-images`. New uploads go to the public `images` bucket keyed
+  `<entity>/<file>` (admin write only) with `image_blur_hash` computed in the
+  browser. User pictures go to `avatars` keyed `<user id>/<file>`.
+
+## Security invariants
+
+- **RLS is the security boundary.** Content tables are readable by `anon`.
+  Insert/update need `is_admin()` (role `admin` or `superadmin`); deleting
+  content is `is_superadmin()` only, as it was in the API. Join tables and
+  `verse_groups` / `verse_references` / `featured_battles` follow admin for
+  every write.
+- **Roles cannot be self-assigned.** `handle_new_user` always creates a `user`
+  profile. `profiles_guard_update` lets only a superadmin change `role`,
+  `email` or `signed_in_via`, and never their own role. Role lookups in
+  policies go through the `SECURITY DEFINER` helpers `is_admin()`,
+  `is_superadmin()` and `current_user_role()` so `profiles` policies never
+  recurse.
+- **`profiles` is owner-or-admin to read.** What anyone may see of a user
+  (annotation and edit bylines) goes through `public_profiles(uuid[])`, which
+  names its columns; adding one publishes it to everyone.
+- **Contacts and feedback have no insert policy.** They arrive through the
+  `submit` function (reCAPTCHA, IP, rate limit), which inserts with the service
+  role. Admins read/update them; superadmins delete.
+- **Annotations** are written by any signed-in user as themselves; the owner
+  or an admin edits or deletes.
+
+## Edge functions
+
+All share `functions/_shared/http.ts` (CORS, JSON, caller and role checks).
+
+| Function | verify_jwt | Who | What |
+| --- | --- | --- | --- |
+| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
+| `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: anyone | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message }`, at most once a day per battle. Secret: `YOUTUBE_API_KEY`. |
+| `admin-users` | true | superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`. |
+
+Errors are non-2xx with `{ error: string }`. The service role key is used only
+inside these functions; each re-checks the caller's `profiles.role` itself.
+
+## Auth
+
+Email/password and Google (`[auth.external.google]`, credentials from
+`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET`). Email confirmation is
+off (`enable_confirmations = false`); switch it off on the hosted project too
+(Authentication → Sign In / Providers → Email) or sign-ups stall. Add the
+production web and admin URLs to the redirect allow-list on the hosted project.
+`config.toml` is committed, so it never carries a secret.
+
+## Moving the data over
+
+`tools/src/import-from-mongo.mjs` copies the Mongo database once (re-runnable:
+upserts on id, users matched by email). Users keep their passwords — the
+bcrypt hashes move into Supabase Auth via `password_hash` — and a Google user
+signing in with the same verified email is linked to their imported account.
+`--copy-images` also moves every picture from CloudFront into the `images`
+bucket. Run `--dry-run` first.
+
+`tools/src/generate-verse.mjs` replaces the API's "generate verse" mutation
+(yt-dlp + ffmpeg + Whisper on your machine, service role key).
+
+## Releases
+
+A push to `main` that touches `supabase/` runs
+`.github/workflows/release-supabase.yml`: it tags `supabase-v<x.y.z>` when
+`supabase/CHANGELOG.md` has an `## [Unreleased]` entry. It does not deploy.
