@@ -409,6 +409,12 @@ verify_jwt = false
 enabled = true
 verify_jwt = false
 
+# Creating and deleting auth users from the admin console. verify_jwt only
+# proves the caller is signed in; the function re-checks they are a superadmin.
+[functions.admin-users]
+enabled = true
+verify_jwt = true
+
 [analytics]
 enabled = true
 port = 54327
