@@ -1,0 +1,180 @@
+name: Release admin
+
+on:
+  push:
+    branches: [main]
+    # Only this app's folder (and this file) releases it.
+    paths:
+      - 'apps/admin/**'
+      - '.github/workflows/release-admin.yml'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Override the bump the commit messages imply
+        type: choice
+        required: false
+        default: auto
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+
+# One release at a time: two overlapping runs would race on the tag and on the
+# push to main.
+concurrency:
+  group: release-admin
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # Never react to the release commit this workflow pushes itself.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      !startsWith(github.event.head_commit.message, 'chore: release')
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The tag history has to be present for the release to be created.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The release rewrites package-lock.json, so it has to use the npm the repo
+      # pins: an older npm drops fields (like libc) and churns the lockfile.
+      - name: Use the repo's npm
+        run: npm install -g "$(node -p "require('./package.json').packageManager")"
+
+      # A push with nothing user-facing in it is normal, so an empty section
+      # skips the release quietly instead of failing the run.
+      - name: Check there is something to release
+        id: notes
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs')
+
+          const lines = fs.readFileSync('apps/admin/CHANGELOG.md', 'utf8').split('\n')
+          const start = lines.findIndex((line) => /^##\s*\[Unreleased\]/i.test(line))
+
+          if (start === -1) {
+            console.error('No "## [Unreleased]" heading in apps/admin/CHANGELOG.md.')
+            process.exit(1)
+          }
+
+          let end = lines.length
+          for (let i = start + 1; i < lines.length; i += 1) {
+            if (/^##\s/.test(lines[i])) {
+              end = i
+              break
+            }
+          }
+
+          const notes = lines.slice(start + 1, end).join('\n').trim()
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `release=${notes ? 'yes' : 'no'}\n`)
+
+          if (!notes) {
+            console.log('The [Unreleased] section is empty — nothing to release.')
+          } else {
+            fs.writeFileSync(`${process.env.RUNNER_TEMP}/release-notes.md`, `${notes}\n`)
+          }
+          EOF
+
+      # Conventional commits decide the size of the bump: a breaking marker wins,
+      # then any feat, and anything else is a patch.
+      - name: Work out the bump
+        if: steps.notes.outputs.release == 'yes'
+        env:
+          REQUESTED: ${{ inputs.bump || 'auto' }}
+        run: |
+          PREVIOUS="$(git tag --list 'admin-v*' --sort=-v:refname | head -n 1)"
+          echo "Previous tag: ${PREVIOUS:-none}"
+          echo "PREVIOUS=${PREVIOUS}" >> "$GITHUB_ENV"
+
+          if [ "$REQUESTED" != "auto" ]; then
+            echo "BUMP=${REQUESTED}" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          if [ -n "$PREVIOUS" ]; then
+            SUBJECTS="$(git log "${PREVIOUS}..HEAD" --format='%s%n%b' -- apps/admin)"
+          else
+            SUBJECTS="$(git log --format='%s%n%b' -- apps/admin)"
+          fi
+
+          if printf '%s' "$SUBJECTS" | grep -qE '^BREAKING[ -]CHANGE|^[a-z]+(\(.+\))?!:'; then
+            BUMP=major
+          elif printf '%s' "$SUBJECTS" | grep -qE '^feat(\(.+\))?:'; then
+            BUMP=minor
+          else
+            BUMP=patch
+          fi
+
+          echo "Bump: ${BUMP}"
+          echo "BUMP=${BUMP}" >> "$GITHUB_ENV"
+
+      - name: Bump the version
+        if: steps.notes.outputs.release == 'yes'
+        run: |
+          npm version "$BUMP" --no-git-tag-version --workspace apps/admin
+          echo "VERSION=$(node -p "require('./apps/admin/package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Move [Unreleased] into the new version
+        if: steps.notes.outputs.release == 'yes'
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs')
+
+          const version = process.env.VERSION
+          const date = new Date().toISOString().slice(0, 10)
+
+          const lines = fs.readFileSync('apps/admin/CHANGELOG.md', 'utf8').split('\n')
+          const start = lines.findIndex((line) => /^##\s*\[Unreleased\]/i.test(line))
+
+          // Rename the existing heading, then open a fresh empty section above
+          // it. Every other line is left exactly as it was.
+          lines[start] = `## [${version}] (${date})`
+          lines.splice(start, 0, '## [Unreleased]', '')
+
+          fs.writeFileSync('apps/admin/CHANGELOG.md', lines.join('\n'))
+          EOF
+
+      - name: Commit and tag
+        if: steps.notes.outputs.release == 'yes'
+        run: |
+          git config user.name 'Ralph Largo'
+          git config user.email 'devlargs@gmail.com'
+          git add apps/admin/package.json package-lock.json apps/admin/CHANGELOG.md
+          git commit -m "chore: release admin v${VERSION}"
+          # The other release workflows run at the same time and push to main too,
+          # so a push can lose the race. Rebase onto the new main and retry.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then
+              break
+            fi
+            if [ "$attempt" = 5 ]; then
+              echo "Could not push to main after $attempt attempts."
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
+          # Tag only once the commit is on main, so a failed push never leaves a
+          # tag pointing at a commit main does not have.
+          git tag -a "admin-v${VERSION}" -m "Admin v${VERSION}"
+          git push origin "admin-v${VERSION}"
+
+      - name: Publish the GitHub release
+        if: steps.notes.outputs.release == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "admin-v${VERSION}" \
+            --title "Admin v${VERSION}" \
+            --notes-file "${RUNNER_TEMP}/release-notes.md"

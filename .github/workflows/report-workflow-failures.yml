@@ -1,0 +1,88 @@
+# Opens an issue when another workflow fails on `main` or `staging`, linking the
+# failed run and its failed jobs. One open issue per workflow + branch: a repeat
+# failure comments on it instead of opening a duplicate.
+#
+# `workflow_run` only fires from the copy of this file on the default branch
+# (`main`), and only for the workflows named below — add new workflows here.
+name: Report workflow failures
+
+on:
+  workflow_run:
+    workflows:
+      - CI
+      - Release admin
+      - Release supabase
+      - Release web
+      - Keep Supabase awake
+    types: [completed]
+    branches: [main, staging]
+
+permissions:
+  actions: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      contains(fromJSON('["failure","timed_out","startup_failure"]'),
+      github.event.workflow_run.conclusion)
+    steps:
+      - name: Open or update the failure issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW: ${{ github.event.workflow_run.name }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          COMMIT_MSG: ${{ github.event.workflow_run.head_commit.message }}
+        run: |
+          set -euo pipefail
+          LABEL="ci-failure"
+          gh label create "$LABEL" --color B60205 \
+            --description "A GitHub Actions workflow failed" 2>/dev/null || true
+
+          # Links to each failed job (and its first failed step) in this run.
+          JOBS=$(gh api --paginate \
+            "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" \
+            --jq '.jobs[]
+              | select(.conclusion == "failure" or .conclusion == "timed_out")
+              | "- [\(.name)](\(.html_url))"
+                + ( [.steps[]? | select(.conclusion == "failure") | .name][0]
+                    // "" | if . == "" then "" else " — failed step: `\(.)`" end )')
+          [ -n "$JOBS" ] || JOBS="- (no job details; see the run)"
+
+          SHORT_SHA="${SHA:0:7}"
+          SUBJECT="${COMMIT_MSG%%$'\n'*}"
+          TITLE="CI failure: $WORKFLOW on $BRANCH"
+          BODY=$(cat <<EOF
+          **$WORKFLOW** ended with \`$CONCLUSION\` on \`$BRANCH\`.
+
+          - Run: [#$RUN_NUMBER (attempt $RUN_ATTEMPT)]($RUN_URL)
+          - Commit: [\`$SHORT_SHA\`](https://github.com/$GH_REPO/commit/$SHA) — $SUBJECT
+          - Trigger: \`$EVENT\`
+
+          ### Failed jobs
+          $JOBS
+          EOF
+          )
+
+          EXISTING=$(gh issue list --state open --label "$LABEL" \
+            --search "\"$TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body "Failed again.
+
+          $BODY"
+            echo "Commented on #$EXISTING"
+          else
+            gh issue create --title "$TITLE" --label "$LABEL" --body "$BODY"
+          fi
