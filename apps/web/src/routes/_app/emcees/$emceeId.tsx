@@ -9,16 +9,11 @@ import {
   emceeBattlesQueryOptions,
   emceeDetailQueryOptions,
 } from '#/services/query-options/emcees'
-import { isMissingRecordError } from '#/utils/fetchGraphQL'
 
 export const Route = createFileRoute('/_app/emcees/$emceeId')({
   loader: async ({ context, params }) => {
     const emcee = await context.queryClient
       .ensureQueryData(emceeDetailQueryOptions(params.emceeId))
-      .catch((error: unknown) => {
-        if (isMissingRecordError(error)) return null
-        throw error
-      })
 
     if (!emcee) throw notFound()
 

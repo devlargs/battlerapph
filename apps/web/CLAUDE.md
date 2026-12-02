@@ -55,48 +55,79 @@ scenes`.
 npm run dev        # Vite dev server on port 3000
 npm run build      # Production build (Nitro output in .output/)
 npm run start      # Serve the built output: node .output/server/index.mjs
-npm run test       # Vitest (run mode)
+npm run test       # Vitest (run mode, uses vitest.config.ts, not the app's Vite plugins)
+npm run typecheck  # tsc --noEmit
 npx vitest run src/lib/battle-lyrics/lyrics-structure.test.ts   # single test file
 npx vitest -t "name of test"                                    # single test by name
-npx tsc --noEmit   # typecheck (no lint script exists in this repo)
 ```
 
 There is no ESLint/Prettier setup. `tsconfig.json` is strict and includes `noUnusedLocals`/`noUnusedParameters`, so unused imports are type errors.
 
-`npx tsc --noEmit` has a standing baseline of pre-existing errors (watch-sidebar
-`note`/`techniques`, `references.ts`, `router.tsx`). Compare against the baseline
-count rather than expecting zero.
+`npm run typecheck` is clean; keep it that way.
+
+Tests run under `vitest.config.ts`, which loads only the React plugin. The
+TanStack Start / Nitro plugins in `vite.config.ts` are for the app build; tests
+belong in `lib/` and must not need them.
 
 ## Architecture
 
-TanStack Start (SSR React 19 + Nitro) frontend for Battle Rap PH. **This app has no backend of its own** — it is a pure client of four external services. All data access goes through `src/services/`, never directly from components.
+TanStack Start (SSR React 19 + Nitro) frontend for Battle Rap PH. **This app has no backend of its own** — it reads and writes Supabase (Postgres + RLS, Auth, Edge Functions) with the public anon key. The schema, RLS rules and every SQL function it calls live in `supabase/` at the repo root (see `supabase/CLAUDE.md`). All data access goes through `src/services/`, never directly from components.
 
-### Data sources (one folder per transport under `src/services/`)
+### Data sources
 
 | Folder | Transport | Used for |
 |---|---|---|
-| `graphql/` | POST to `NEXT_PUBLIC_API_URL` via `utils/fetchGraphQL.ts` | Canonical battle/emcee/event/location detail, verses, verse groups, rhyme tags, references, leaderboards, collection counts |
-| `meilisearch/` | POST to `VITE_MEILISEARCH_HOST` via `meilisearch/client.ts` | All list/browse/search screens and omnisearch |
-| `http/` | REST to `NEXT_PUBLIC_HTTP_URL` via `utils/requestApi.ts` | Auth, users, line annotations |
-| `wordpress/` | WP REST v2 (`VITE_WORDPRESS_URL`) | Blog |
+| `services/supabase/` | `supabase-js` via `getSupabase()` / `callRpc()` in `client.ts` | Everything: detail pages, browse/search lists, omnisearch, leaderboards, site stats, sitemap, annotations, auth, the signed-in user's profile |
 
-Meilisearch index names are environment-scoped — build them with `meilisearchIndexUid(environment, name)` from `src/config/meilisearch.ts`, never hardcode. Each search/WordPress config exposes an `isConfigured` guard; hooks pass it as React Query's `enabled` so missing env degrades gracefully instead of throwing.
+Reads go through `web_*` SQL functions (migration
+`supabase/supabase/migrations/20261202000300_web_functions.sql`). Each returns
+JSON already in the view-model shape the components use (camelCase, `_id`,
+the old field names), so the service layer only types and forwards it:
 
-Filterable attributes differ per Meilisearch index — check before assuming:
-`battles` → `emceeIds, eventId, leagueId, promo, type` (no `slug`); `events` →
-`leagueId, locationId, slug`; `lines` → `battleId, eventId, leagueId,
-roundNumber, speaker`; `emcees` → `slug` only. Anything not listed (e.g. an
-emcee's `imageSource`) has to be filtered client-side after fetching a large
-enough pool.
+- Detail: `web_battle_detail`, `web_emcee_detail`, `web_event_detail`,
+  `web_location_detail` take an id **or** a slug and return `null` when nothing
+  matches — loaders turn `null` into `notFound()`.
+- Lists: `web_emcee_battles`, `web_event_battles`, `web_location_events`,
+  `web_locations`, `web_recent_battles`, `web_featured_battle`.
+- Search: `web_search_battles` / `web_search_emcees` / `web_search_events` /
+  `web_search_lines` return `{ hits, totalHits, limit, offset }` with real
+  totals (no 1000-hit cap); `web_omnisearch` returns a few of each in one call;
+  `web_filter_leagues` / `web_filter_events` feed the filter dropdowns.
+  Matching is trigram `ILIKE` + word similarity on names/aliases and prefix
+  full text on verse lines (`battle_lines.search`); better matches rank first
+  and the chosen sort orders within a rank.
+- `web_reference_leaderboards`, `web_site_stats`, `web_sitemap_page` (paged,
+  `{ items, totalCount }`), `web_battle_annotations`, `web_previous_editors`.
 
-Every index caps `pagination.maxTotalHits` at 1000, so search can never page
-past the 1000th document. To enumerate a whole collection (sitemaps, exports),
-use the GraphQL `battles`/`emcees`/`events`/`locations` connections, which
-expose `pageInfo.totalCount` and real paging — see `services/graphql/sitemap.ts`.
-Note `battles.displayedAttributes` omits `verseClean`, so battle hits never
-carry verse text; only the `lines` index returns `text`.
+Functions returning JSON are not capped by PostgREST's max rows; prefer that
+over set-returning functions for anything that can grow. Adding a function
+means a new migration plus a check in `tools/src/migration-checks/web.mjs`
+(`npm run test -w battlerapph-tools` from the repo root).
 
-Env vars use two prefixes (both allowed by `envPrefix` in `vite.config.ts`): `NEXT_PUBLIC_*` (legacy, from the Next.js predecessor) and `VITE_*`. `NEXT_PUBLIC_*` values are read through the typed `src/lib/env.ts` object; `VITE_*` ones through the `src/config/` helpers. Because they are baked in at build time, `Dockerfile` must declare each one as an `ARG`+`ENV` — **adding a new public env var requires editing the Dockerfile too.**
+Writes the site makes directly: `line_annotations` inserts (RLS stamps
+`created_by`) and the user's own `profiles` row. Contact and page feedback go
+through the `submit` edge function, YouTube view refreshes through `youtube`
+(contracts in `supabase/CLAUDE.md`).
+
+Images are stored as full public URLs (`image`, falling back to
+`image_source`); render them as is.
+
+`isSupabaseConfigured()` (`src/config/supabase.ts`) is the guard hooks pass as
+React Query's `enabled`, so missing env degrades gracefully instead of throwing.
+
+### Environment
+
+| Variable | Used for |
+|---|---|
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
+| `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
+| `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` | Analytics (legacy prefix, read through `src/lib/env.ts`) |
+
+`apps/web/.env.example` lists them. They are baked in at build time, so the
+`Dockerfile` must declare each one as an `ARG`+`ENV` — **adding a new public
+env var requires editing the Dockerfile too.** Both `VITE_` and `NEXT_PUBLIC_`
+prefixes are exposed (`envPrefix` in `vite.config.ts`).
 
 ### Layering
 
@@ -115,7 +146,7 @@ File-based routing; `src/routeTree.gen.ts` is generated by the Vite plugin — n
 
 This is the most involved part of the codebase and spans four directories:
 
-- `lib/battle-lyrics/` — pure domain. `map-battle-lyrics.ts` converts the GraphQL `BattleDetail` into the `BattleLyricsData` view model; `lyrics-structure.ts` derives round → speaker → line sections from flat verse lines (round markers are parsed out of the text itself, and speakers are matched back to emcee aliases); `rhyme-tags.ts` turns syllable ranges into renderable text segments; `annotation-span.ts`/`annotation-segments.ts` do the same for annotation offsets; `verse-groups.ts`, `mc-filter.ts`, `references.ts` cover the rest. `types.ts` here is the source of truth for lyric types.
+- `lib/battle-lyrics/` — pure domain. `map-battle-lyrics.ts` converts the `BattleDetail` returned by `web_battle_detail` into the `BattleLyricsData` view model; `lyrics-structure.ts` derives round → speaker → line sections from flat verse lines (round markers are parsed out of the text itself, and speakers are matched back to emcee aliases); `rhyme-tags.ts` turns syllable ranges into renderable text segments; `annotation-span.ts`/`annotation-segments.ts` do the same for annotation offsets; `verse-groups.ts`, `mc-filter.ts`, `references.ts` cover the rest. `types.ts` here is the source of truth for lyric types.
 - `hooks/watch/` — one hook per piece of UI state (view mode, size, theme, MC filter, rhyme highlights, nav expansion), each persisted through `use-watch-storage.ts` (localStorage, SSR-safe).
 - `components/watch-sidebar/` — the sidebar UI. It has its own local `ui/` primitives and its own light/dark theming via `lib/watch-sidebar/sidebar-theme.ts` helpers (`sidebarThemeClass(theme, ...)`), because the sidebar can be light while the rest of the app is always dark.
 - `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation/correction drawers). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
@@ -129,7 +160,22 @@ ref is not proof the player is callable — probe for the specific method
 
 ### Auth
 
-Token-only JWT flow. The access token lives in localStorage under an obfuscated key from `src/constants/storage.ts` (`STORAGE.accessToken` — the literal values are intentionally opaque strings; always go through this constant). Both `fetchGraphQL` and `requestApi` read it themselves. A 401 on an authenticated `requestApi` call clears the token and dispatches a global `auth:logout` window event, which `useAppAuth` listens for to reset the Zustand store in `store/useAuthStore.ts`. The user object is rehydrated by decoding the user id out of the token (`utils/jwt.ts`) and refetching.
+Supabase Auth. `getSupabase()` returns a browser client (created lazily on
+first use, session persisted in localStorage, PKCE, picks up the OAuth
+`?code=` on return) or, on the server, one anon client with no session — SSR
+never sees a user. Email/password sign-in and sign-up and Google
+(`signInWithOAuth`, redirecting back to the current page) live in
+`services/supabase/auth.ts`. Sign-up passes `first_name`/`last_name` as user
+metadata; the database trigger creates the `profiles` row, then the chosen
+username is written to it (if taken, the generated one stays and the user is
+told). Email confirmation is off on the project, so sign-up signs in at once.
+
+`useAppAuth` subscribes to `onAuthStateChange` and keeps the Zustand store in
+`store/useAuthStore.ts` (`userId`, `user`) in step; the user object is the
+caller's own `profiles` row (`services/supabase/profiles.ts`). Requests made
+through the browser client carry the session automatically — never handle
+tokens by hand. The production URL must be on the project's auth redirect
+allow-list for Google sign-in to return.
 
 ### Styling
 
@@ -147,4 +193,4 @@ silently beats every `text-*` utility placed next to it.
 
 ### Deployment
 
-Railway. `nixpacks.toml` builds and runs `npm run start`; the `Dockerfile` is the alternative path and needs build args for every public env var (see above).
+Railway. `nixpacks.toml` builds and runs `npm run start`; the `Dockerfile` is the alternative path and needs build args for every public env var (see Environment). Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.

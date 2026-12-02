@@ -9,16 +9,11 @@ import {
   locationDetailQueryOptions,
   locationEventsQueryOptions,
 } from '#/services/query-options/locations'
-import { isMissingRecordError } from '#/utils/fetchGraphQL'
 
 export const Route = createFileRoute('/_app/locations/$locationId')({
   loader: async ({ context, params }) => {
     const location = await context.queryClient
       .ensureQueryData(locationDetailQueryOptions(params.locationId))
-      .catch((error: unknown) => {
-        if (isMissingRecordError(error)) return null
-        throw error
-      })
 
     if (!location) throw notFound()
 

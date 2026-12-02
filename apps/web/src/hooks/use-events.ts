@@ -1,5 +1,5 @@
-import { getMeilisearchConfig } from '#/config/meilisearch'
-import type { EventsSortOption } from '#/services/meilisearch/events'
+import { isSupabaseConfigured } from '#/config/supabase'
+import type { EventsSortOption } from '#/services/supabase/events'
 import {
   EVENTS_PAGE_SIZE,
   eventFilterLeaguesQueryOptions,
@@ -13,7 +13,7 @@ export function useEventsSearch(options: {
   page: number
   leagueId?: string
 }) {
-  const { isConfigured } = getMeilisearchConfig()
+  const isConfigured = isSupabaseConfigured()
 
   return useApiQuery({
     ...eventsSearchQueryOptions(options),
@@ -23,7 +23,7 @@ export function useEventsSearch(options: {
 }
 
 export function useEventLeagueFilterOptions() {
-  const { isConfigured } = getMeilisearchConfig()
+  const isConfigured = isSupabaseConfigured()
 
   return useApiQuery({
     ...eventFilterLeaguesQueryOptions(),

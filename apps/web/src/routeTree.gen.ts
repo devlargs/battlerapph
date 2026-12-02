@@ -9,27 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as MaintenanceRouteImport } from './routes/maintenance'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDebugRouteImport } from './routes/_app/debug'
-import { Route as AppStatsIndexRouteImport } from './routes/_app/stats/index'
-import { Route as AppLocationsIndexRouteImport } from './routes/_app/locations/index'
-import { Route as AppEventsIndexRouteImport } from './routes/_app/events/index'
-import { Route as AppEmceesIndexRouteImport } from './routes/_app/emcees/index'
-import { Route as AppBattlesIndexRouteImport } from './routes/_app/battles/index'
-import { Route as AppLocationsLocationIdRouteImport } from './routes/_app/locations/$locationId'
-import { Route as AppEventsEventIdRouteImport } from './routes/_app/events/$eventId'
-import { Route as AppEmceesEmceeIdRouteImport } from './routes/_app/emcees/$emceeId'
-import { Route as AppBattlesBattleIdRouteImport } from './routes/_app/battles/$battleId'
 import { Route as AppAccountSettingsRouteImport } from './routes/_app/account/settings'
+import { Route as AppBattlesIndexRouteImport } from './routes/_app/battles/index'
+import { Route as AppBattlesBattleIdRouteImport } from './routes/_app/battles/$battleId'
+import { Route as AppEmceesIndexRouteImport } from './routes/_app/emcees/index'
+import { Route as AppEmceesEmceeIdRouteImport } from './routes/_app/emcees/$emceeId'
+import { Route as AppEventsIndexRouteImport } from './routes/_app/events/index'
+import { Route as AppEventsEventIdRouteImport } from './routes/_app/events/$eventId'
+import { Route as AppLocationsIndexRouteImport } from './routes/_app/locations/index'
+import { Route as AppLocationsLocationIdRouteImport } from './routes/_app/locations/$locationId'
+import { Route as AppStatsIndexRouteImport } from './routes/_app/stats/index'
 import { Route as AppBattlesBattleIdIndexRouteImport } from './routes/_app/battles/$battleId/index'
 import { Route as AppBattlesBattleIdWatchRouteImport } from './routes/_app/battles/$battleId/watch'
 
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MaintenanceRoute = MaintenanceRouteImport.update({
@@ -37,8 +36,9 @@ const MaintenanceRoute = MaintenanceRouteImport.update({
   path: '/maintenance',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -51,24 +51,9 @@ const AppDebugRoute = AppDebugRouteImport.update({
   path: '/debug',
   getParentRoute: () => AppRoute,
 } as any)
-const AppStatsIndexRoute = AppStatsIndexRouteImport.update({
-  id: '/stats/',
-  path: '/stats/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLocationsIndexRoute = AppLocationsIndexRouteImport.update({
-  id: '/locations/',
-  path: '/locations/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEventsIndexRoute = AppEventsIndexRouteImport.update({
-  id: '/events/',
-  path: '/events/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppEmceesIndexRoute = AppEmceesIndexRouteImport.update({
-  id: '/emcees/',
-  path: '/emcees/',
+const AppAccountSettingsRoute = AppAccountSettingsRouteImport.update({
+  id: '/account/settings',
+  path: '/account/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBattlesIndexRoute = AppBattlesIndexRouteImport.update({
@@ -76,14 +61,14 @@ const AppBattlesIndexRoute = AppBattlesIndexRouteImport.update({
   path: '/battles/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppLocationsLocationIdRoute = AppLocationsLocationIdRouteImport.update({
-  id: '/locations/$locationId',
-  path: '/locations/$locationId',
+const AppBattlesBattleIdRoute = AppBattlesBattleIdRouteImport.update({
+  id: '/battles/$battleId',
+  path: '/battles/$battleId',
   getParentRoute: () => AppRoute,
 } as any)
-const AppEventsEventIdRoute = AppEventsEventIdRouteImport.update({
-  id: '/events/$eventId',
-  path: '/events/$eventId',
+const AppEmceesIndexRoute = AppEmceesIndexRouteImport.update({
+  id: '/emcees/',
+  path: '/emcees/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppEmceesEmceeIdRoute = AppEmceesEmceeIdRouteImport.update({
@@ -91,14 +76,29 @@ const AppEmceesEmceeIdRoute = AppEmceesEmceeIdRouteImport.update({
   path: '/emcees/$emceeId',
   getParentRoute: () => AppRoute,
 } as any)
-const AppBattlesBattleIdRoute = AppBattlesBattleIdRouteImport.update({
-  id: '/battles/$battleId',
-  path: '/battles/$battleId',
+const AppEventsIndexRoute = AppEventsIndexRouteImport.update({
+  id: '/events/',
+  path: '/events/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAccountSettingsRoute = AppAccountSettingsRouteImport.update({
-  id: '/account/settings',
-  path: '/account/settings',
+const AppEventsEventIdRoute = AppEventsEventIdRouteImport.update({
+  id: '/events/$eventId',
+  path: '/events/$eventId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLocationsIndexRoute = AppLocationsIndexRouteImport.update({
+  id: '/locations/',
+  path: '/locations/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLocationsLocationIdRoute = AppLocationsLocationIdRouteImport.update({
+  id: '/locations/$locationId',
+  path: '/locations/$locationId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStatsIndexRoute = AppStatsIndexRouteImport.update({
+  id: '/stats/',
+  path: '/stats/',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBattlesBattleIdIndexRoute = AppBattlesBattleIdIndexRouteImport.update({
@@ -232,11 +232,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maintenance': {
@@ -246,11 +246,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MaintenanceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app': {
-      id: '/_app'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AppRouteImport
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -267,32 +267,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDebugRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/stats/': {
-      id: '/_app/stats/'
-      path: '/stats'
-      fullPath: '/stats/'
-      preLoaderRoute: typeof AppStatsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/locations/': {
-      id: '/_app/locations/'
-      path: '/locations'
-      fullPath: '/locations/'
-      preLoaderRoute: typeof AppLocationsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/events/': {
-      id: '/_app/events/'
-      path: '/events'
-      fullPath: '/events/'
-      preLoaderRoute: typeof AppEventsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/emcees/': {
-      id: '/_app/emcees/'
-      path: '/emcees'
-      fullPath: '/emcees/'
-      preLoaderRoute: typeof AppEmceesIndexRouteImport
+    '/_app/account/settings': {
+      id: '/_app/account/settings'
+      path: '/account/settings'
+      fullPath: '/account/settings'
+      preLoaderRoute: typeof AppAccountSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/battles/': {
@@ -302,18 +281,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBattlesIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/locations/$locationId': {
-      id: '/_app/locations/$locationId'
-      path: '/locations/$locationId'
-      fullPath: '/locations/$locationId'
-      preLoaderRoute: typeof AppLocationsLocationIdRouteImport
+    '/_app/battles/$battleId': {
+      id: '/_app/battles/$battleId'
+      path: '/battles/$battleId'
+      fullPath: '/battles/$battleId'
+      preLoaderRoute: typeof AppBattlesBattleIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/events/$eventId': {
-      id: '/_app/events/$eventId'
-      path: '/events/$eventId'
-      fullPath: '/events/$eventId'
-      preLoaderRoute: typeof AppEventsEventIdRouteImport
+    '/_app/emcees/': {
+      id: '/_app/emcees/'
+      path: '/emcees'
+      fullPath: '/emcees/'
+      preLoaderRoute: typeof AppEmceesIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/emcees/$emceeId': {
@@ -323,18 +302,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEmceesEmceeIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/battles/$battleId': {
-      id: '/_app/battles/$battleId'
-      path: '/battles/$battleId'
-      fullPath: '/battles/$battleId'
-      preLoaderRoute: typeof AppBattlesBattleIdRouteImport
+    '/_app/events/': {
+      id: '/_app/events/'
+      path: '/events'
+      fullPath: '/events/'
+      preLoaderRoute: typeof AppEventsIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/account/settings': {
-      id: '/_app/account/settings'
-      path: '/account/settings'
-      fullPath: '/account/settings'
-      preLoaderRoute: typeof AppAccountSettingsRouteImport
+    '/_app/events/$eventId': {
+      id: '/_app/events/$eventId'
+      path: '/events/$eventId'
+      fullPath: '/events/$eventId'
+      preLoaderRoute: typeof AppEventsEventIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/locations/': {
+      id: '/_app/locations/'
+      path: '/locations'
+      fullPath: '/locations/'
+      preLoaderRoute: typeof AppLocationsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/locations/$locationId': {
+      id: '/_app/locations/$locationId'
+      path: '/locations/$locationId'
+      fullPath: '/locations/$locationId'
+      preLoaderRoute: typeof AppLocationsLocationIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stats/': {
+      id: '/_app/stats/'
+      path: '/stats'
+      fullPath: '/stats/'
+      preLoaderRoute: typeof AppStatsIndexRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/battles/$battleId/': {

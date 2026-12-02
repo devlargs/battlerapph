@@ -1,15 +1,13 @@
-import {
-  GET_FEATURED_BATTLE_OF_MONTH,
-  GET_RECENT_BATTLES_WITH_VERSES,
-} from '#/services/graphql/queries/home'
 import type {
   FeaturedBattleOfMonth,
   HomeBattle,
-} from '#/services/graphql/types/home'
-import { resolveEmceeImage } from '#/services/graphql/emcees'
-import { extractYoutubeVideoId } from '#/services/graphql/battles'
-import { battleYoutubeThumbnail } from '#/services/meilisearch/battles'
-import { fetchGraphQL } from '#/utils/fetchGraphQL'
+} from '#/services/supabase/types/home'
+import {
+  battleYoutubeThumbnail,
+  extractYoutubeVideoId,
+} from '#/services/supabase/battles'
+import { callRpc } from '#/services/supabase/client'
+import { resolveEmceeImage } from '#/services/supabase/emcees'
 
 export function currentMonthYear(): string {
   const now = new Date()
@@ -27,27 +25,20 @@ export function formatFeaturedMonthLabel(monthYear: string): string {
 export async function fetchFeaturedBattleOfMonth(
   monthYear?: string,
 ): Promise<FeaturedBattleOfMonth | null> {
-  const data = await fetchGraphQL<
-    { featuredBattleOfMonth: FeaturedBattleOfMonth | null },
-    { monthYear?: string }
-  >(GET_FEATURED_BATTLE_OF_MONTH, { monthYear })
-
-  return data.featuredBattleOfMonth ?? null
+  return callRpc<FeaturedBattleOfMonth | null>('web_featured_battle', {
+    p_month_year: monthYear ?? null,
+  })
 }
 
 export async function fetchRecentBattlesWithVerses(
   limit = 4,
   excludeBattleId?: string,
 ): Promise<HomeBattle[]> {
-  const data = await fetchGraphQL<
-    { recentBattlesWithVerses: HomeBattle[] },
-    { input: { limit: number } }
-  >(GET_RECENT_BATTLES_WITH_VERSES, { input: { limit: limit + (excludeBattleId ? 1 : 0) } })
-
-  const battles = data.recentBattlesWithVerses ?? []
-  if (!excludeBattleId) return battles.slice(0, limit)
-
-  return battles.filter((b) => b._id !== excludeBattleId).slice(0, limit)
+  const battles = await callRpc<HomeBattle[] | null>('web_recent_battles', {
+    p_limit: limit,
+    p_exclude_battle_id: excludeBattleId ?? null,
+  })
+  return battles ?? []
 }
 
 export function homeBattlePath(battle: HomeBattle): string {

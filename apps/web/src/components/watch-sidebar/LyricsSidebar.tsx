@@ -154,7 +154,7 @@ export function WatchLyricsSidebar({
   const { addAnnotation, updateAnnotation, removeAnnotation, countForLine, getForLine } =
     useAnnotations({
       lines: video.lines,
-      youtubeId,
+      battleId: context.battleId,
     });
 
   const toggleAnnotation = useCallback((line: (typeof video.lines)[number]) => {

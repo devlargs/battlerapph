@@ -6,8 +6,8 @@
 import { ExternalLink } from 'lucide-react'
 
 import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards'
-import type { ReferenceLeaderboardEntry } from '#/services/graphql/queries/reference-leaderboards'
-import { GraphQLError } from '#/utils/fetchGraphQL'
+import type { ReferenceLeaderboardEntry } from '#/services/supabase/types/leaderboards'
+import { DataError } from '#/services/supabase/client'
 import { ErrorState, LoadingRows } from '#/components/ui/state'
 
 function entryHref(entry: ReferenceLeaderboardEntry): string | null {
@@ -133,7 +133,7 @@ export default function ReferenceStats() {
   const { data, isLoading, isError, error } = useReferenceLeaderboards(20)
 
   const errorMessage =
-    error instanceof GraphQLError
+    error instanceof DataError
       ? error.message
       : error instanceof Error
         ? error.message

@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react'
 
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 import { useLocations } from '#/hooks/use-locations'
-import { locationPath } from '#/services/graphql/locations'
-import { GraphQLError } from '#/utils/fetchGraphQL'
+import { locationPath } from '#/services/supabase/locations'
+import { DataError } from '#/services/supabase/client'
 
 const ALL_REGIONS = '__all__'
 
@@ -32,7 +32,7 @@ export default function Locations() {
   )
 
   const errorMessage =
-    error instanceof GraphQLError
+    error instanceof DataError
       ? error.message
       : error instanceof Error
         ? error.message

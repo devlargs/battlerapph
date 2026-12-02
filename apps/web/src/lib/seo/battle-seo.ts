@@ -1,4 +1,4 @@
-import type { BattleDetail } from '#/services/graphql/types/battle'
+import type { BattleDetail } from '#/services/supabase/types/battle'
 import { mapBattleDetailToLyricsData } from '#/lib/battle-lyrics/map-battle-lyrics'
 import { groupLinesIntoRounds } from '#/lib/battle-lyrics/lyrics-structure'
 import { truncate } from '#/lib/seo/text'

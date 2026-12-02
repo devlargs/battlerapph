@@ -203,7 +203,6 @@ function resolveReferenceWatchBattleKey(
 
 function resolveReferenceWatchTimestamp(
   reference: VerseReference,
-  context: ReferenceDisplayContext,
   localTimestamp?: number,
 ): number | undefined {
   if (
@@ -241,7 +240,7 @@ function resolveVerseGroupWatchHref(
 
   return battleWatchHref(
     battleKey,
-    resolveReferenceWatchTimestamp(reference, context, localTimestamp),
+    resolveReferenceWatchTimestamp(reference, localTimestamp),
   )
 }
 
@@ -267,7 +266,7 @@ function resolveLineWatchHref(
 
   return battleWatchHref(
     battleKey,
-    resolveReferenceWatchTimestamp(reference, context, localTimestamp),
+    resolveReferenceWatchTimestamp(reference, localTimestamp),
   )
 }
 

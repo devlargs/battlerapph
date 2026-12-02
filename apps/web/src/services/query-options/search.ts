@@ -3,13 +3,13 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   queryEventsForFilter,
   queryLeaguesForFilter,
-} from '#/services/meilisearch/battle-filters'
+} from '#/services/supabase/filters'
 import {
   queryBattles,
   type BattlesSortOption,
-} from '#/services/meilisearch/battles'
-import { queryEmcees, type EmceesSortOption } from '#/services/meilisearch/emcees'
-import { queryEvents, type EventsSortOption } from '#/services/meilisearch/events'
+} from '#/services/supabase/battles'
+import { queryEmcees, type EmceesSortOption } from '#/services/supabase/emcees'
+import { queryEvents, type EventsSortOption } from '#/services/supabase/events'
 import { apiQueryDefaults } from '#/services/query-options/defaults'
 
 export const BATTLES_PAGE_SIZE = 24

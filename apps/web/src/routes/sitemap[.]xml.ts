@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { siteUrl } from '#/config/site'
 import { buildSitemapXml, type SitemapEntry } from '#/lib/seo/sitemap'
-import { fetchSitemapRefs } from '#/services/graphql/sitemap'
+import { fetchSitemapRefs } from '#/services/supabase/sitemap'
 
 const STATIC_PATHS: SitemapEntry[] = [
   { path: '/', changefreq: 'daily', priority: 1 },

@@ -1,4 +1,4 @@
-import { getMeilisearchConfig } from '#/config/meilisearch'
+import { getSupabaseConfig } from '#/config/supabase'
 import { env } from '#/lib/env'
 
 export function getImportMetaEnvEntries(): Array<{ key: string; value: string }> {
@@ -9,26 +9,21 @@ export function getImportMetaEnvEntries(): Array<{ key: string; value: string }>
 }
 
 export function getClientEnvDiagnostics() {
-  const meili = getMeilisearchConfig()
+  const supabase = getSupabaseConfig()
   return {
     mode: import.meta.env.MODE,
     dev: import.meta.env.DEV,
     prod: import.meta.env.PROD,
     ssr: import.meta.env.SSR,
     baseUrl: import.meta.env.BASE_URL,
-    meilisearch: {
-      host: meili.host ?? null,
-      environment: meili.environment,
-      apiKeySet: Boolean(meili.apiKey),
-      apiKeyLength: meili.apiKey?.length ?? 0,
-      isConfigured: meili.isConfigured,
+    supabase: {
+      url: supabase.url ?? null,
+      anonKeySet: Boolean(supabase.anonKey),
+      anonKeyLength: supabase.anonKey?.length ?? 0,
+      isConfigured: supabase.isConfigured,
     },
     appEnv: {
-      graphqlUrl: env.graphqlUrl ?? null,
-      httpUrl: env.httpUrl ?? null,
-      googleClientIdSet: Boolean(env.googleClientId),
       googleAnalyticsIdSet: Boolean(env.googleAnalyticsId),
-      recaptchaSiteKeySet: Boolean(env.recaptchaSiteKey),
     },
   }
 }

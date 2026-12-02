@@ -1,54 +1,30 @@
-import {
-  GET_BATTLE_BY_ID,
-  GET_BATTLE_BY_SLUG,
-  GET_EVENT_BATTLES,
-} from '#/services/graphql/queries/battles'
-import { resolveEmceeImage } from '#/services/graphql/emcees'
+import { mapBattleDetailToLyricsData } from '#/lib/battle-lyrics/map-battle-lyrics'
+import type { BattleLyricsData } from '#/lib/battle-lyrics/types'
+import { callRpc } from '#/services/supabase/client'
+import { resolveEmceeImage } from '#/services/supabase/emcees'
 import type {
   BattleDetail,
   BattleDetailEmcee,
   BattleLineRhymeTag,
   BattleVerseLine,
   EventBattleSummary,
-} from '#/services/graphql/types/battle'
-import { mapBattleDetailToLyricsData } from '#/lib/battle-lyrics/map-battle-lyrics'
-import type { BattleLyricsData } from '#/lib/battle-lyrics/types'
-import { battleFormatLabel, battleYoutubeThumbnail } from '#/services/meilisearch/battles'
+} from '#/services/supabase/types/battle'
+import type { BattleHit } from '#/services/supabase/types/search'
 import type { Battle, Emcee, TranscriptRound, VerseGroup } from '#/types'
-import { fetchGraphQL } from '#/utils/fetchGraphQL'
-
-function isBattleId(value: string): boolean {
-  return value.startsWith('btl_')
-}
 
 export async function fetchBattleBySlugOrId(
   slugOrId: string,
 ): Promise<BattleDetail | null> {
-  if (isBattleId(slugOrId)) {
-    const data = await fetchGraphQL<{ battle: BattleDetail }, { id: string }>(
-      GET_BATTLE_BY_ID,
-      { id: slugOrId },
-    )
-    return data.battle ?? null
-  }
-
-  const data = await fetchGraphQL<
-    { getBattleBySlug: BattleDetail },
-    { slug: string }
-  >(GET_BATTLE_BY_SLUG, { slug: slugOrId })
-
-  return data.getBattleBySlug ?? null
+  return callRpc<BattleDetail | null>('web_battle_detail', { p_handle: slugOrId })
 }
 
 export async function fetchEventBattles(
   eventId: string,
 ): Promise<EventBattleSummary[]> {
-  const data = await fetchGraphQL<
-    { getEventBattles: EventBattleSummary[] },
-    { eventId: string }
-  >(GET_EVENT_BATTLES, { eventId })
-
-  return data.getEventBattles ?? []
+  const battles = await callRpc<EventBattleSummary[] | null>('web_event_battles', {
+    p_event_id: eventId,
+  })
+  return battles ?? []
 }
 
 export function extractYoutubeVideoId(url: string): string | null {
@@ -276,4 +252,75 @@ export function mapBattleDetailToView(
     plainVerseHtml: rounds.length === 0 ? api.verse ?? undefined : undefined,
     relatedBattles: related,
   }
+}
+
+export type BattlesSortOption = 'highest_viewed' | 'recent'
+
+export type BattlesSearchParams = {
+  query?: string
+  limit?: number
+  offset?: number
+  sortBy?: BattlesSortOption
+  leagueId?: string
+  eventId?: string
+  emceeId?: string
+}
+
+export type BattlesSearchResult = {
+  hits: BattleHit[]
+  totalHits: number
+  limit: number
+  offset: number
+}
+
+const DEFAULT_LIMIT = 24
+
+export async function queryBattles(
+  params: BattlesSearchParams = {},
+): Promise<BattlesSearchResult> {
+  return callRpc<BattlesSearchResult>('web_search_battles', {
+    p_query: params.query?.trim() ?? '',
+    p_sort: params.sortBy ?? 'highest_viewed',
+    p_league_id: params.leagueId || null,
+    p_event_id: params.eventId || null,
+    p_emcee_id: params.emceeId || null,
+    p_limit: params.limit ?? DEFAULT_LIMIT,
+    p_offset: params.offset ?? 0,
+  })
+}
+
+export function battleYoutubeThumbnail(youtubeId?: string | null): string | undefined {
+  if (!youtubeId) return undefined
+  return `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
+}
+
+export function formatBattleDate(updatedAt?: string | null): string {
+  if (!updatedAt) return '-'
+  const date = new Date(updatedAt)
+  if (Number.isNaN(date.getTime())) return '-'
+  return date.toISOString().slice(0, 10)
+}
+
+const BATTLE_TYPE_LABELS: Record<string, string> = {
+  ONE_VS_ONE: '1v1',
+  TWO_VS_TWO: '2v2',
+  THREE_VS_THREE: '3v3',
+  FIVE_VS_FIVE: '5v5',
+  ROYAL_RUMBLE: 'Royal Rumble',
+}
+
+export function battleFormatLabel(type?: string | null): string {
+  if (!type) return '1v1'
+  if (BATTLE_TYPE_LABELS[type]) return BATTLE_TYPE_LABELS[type]
+
+  const normalized = type.toLowerCase().replace(/_/g, '')
+  if (normalized.includes('onevsone') || normalized === '1v1') return '1v1'
+  if (normalized.includes('twovstwo') || normalized.includes('2v2') || normalized.includes('2on2')) {
+    return '2v2'
+  }
+  if (normalized.includes('threevsthree') || normalized.includes('3v3')) return '3v3'
+  if (normalized.includes('fivevsfive') || normalized.includes('5v5')) return '5v5'
+  if (normalized.includes('rumble')) return 'Royal Rumble'
+
+  return type.replace(/_/g, ' ')
 }

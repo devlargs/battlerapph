@@ -1,0 +1,208 @@
+const rpc = async (db, fn, args = []) => {
+  const placeholders = args.map((_, index) => `$${index + 1}`).join(', ')
+  return (await db.query(`select public.${fn}(${placeholders}) as r`, args)).rows[0].r
+}
+
+export default async ({ db, as, check, rejects, equal, one, users }) => {
+  const ids = {}
+  const month = new Date().toISOString().slice(0, 7)
+
+  await check('web: seed a battle with verses, groups, references and judging', () =>
+    as('authenticated', users.admin, async () => {
+      ids.league = (await one(`insert into public.leagues (name) values ('Web League') returning id`)).id
+      ids.location = (await one(`insert into public.locations (name, address, province, region, image) values ('Web Venue', 'Makati', 'Metro Manila', 'NCR', 'https://cdn.example.com/venue.webp') returning id`)).id
+      ids.event = (await one(`insert into public.events (name, league_id, location_id, date) values ('Web Event', $1, $2, now()) returning id`, [ids.league, ids.location])).id
+      ids.alpha = (await one(`insert into public.emcees (alias, first_name, image, other_aliases) values ('WebAlpha', 'Juan', 'https://cdn.example.com/alpha.webp', '{Alfa}') returning id`)).id
+      ids.bravo = (await one(`insert into public.emcees (alias, short_description) values ('WebBravo', 'Kilala sa punchline') returning id`)).id
+      ids.judge = (await one(`insert into public.judges (name) values ('Web Judge') returning id`)).id
+      const battle = await one(`select * from public.save_battle(null, $1, $2, $3)`, [
+        JSON.stringify({
+          name: 'WebAlpha vs WebBravo',
+          type: 'ONE_VS_ONE',
+          promo: false,
+          event_id: ids.event,
+          youtube_video_urls: ['https://www.youtube.com/watch?v=webwebweb01'],
+          verse: '<p>Kanta</p>',
+        }),
+        [ids.alpha, ids.bravo],
+        [ids.alpha],
+      ])
+      ids.battle = battle.id
+      const verses = [
+        { id: 1, uid: 'wln_1', timestamp: 10, roundNumber: 1, speaker: 'WebAlpha', text: 'Bumabagsak ang ulan sa kalsada' },
+        { id: 2, uid: 'wln_2', timestamp: 14, roundNumber: 1, speaker: 'WebAlpha', text: 'Tumatama ang tugma sa entablado' },
+        { id: 3, uid: 'wln_3', timestamp: 20, roundNumber: 1, speaker: 'WebBravo', text: 'Sagot ko sa ulan ay payong' },
+      ]
+      const tags = [{ id: 'rt_1', lineId: 1, syllables: [{ word: 'ulan', color: '#38bdf8', start: 15, end: 19 }] }]
+      const groups = [{ id: 'vgr_web', roundNumber: 1, speaker: 'WebAlpha', startLineId: 1, endLineId: 2, startLineUid: 'wln_1', endLineUid: 'wln_2', label: 'Ulan scheme', techniques: ['multis'] }]
+      const references = [
+        { id: 'vrf_web1', scope: 'line', kind: 'line-reference', lineId: 3, lineUid: 'wln_3', targetLineId: 1, targetLineUid: 'wln_1' },
+        { id: 'vrf_web2', scope: 'line', kind: 'line-reference', lineId: 3, lineUid: 'wln_3', targetLineId: 1, targetLineUid: 'wln_1' },
+        { id: 'vrf_web3', scope: 'highlight', kind: 'highlight-emcee', lineId: 2, lineUid: 'wln_2', targetEmceeId: ids.bravo },
+        { id: 'vrf_web4', scope: 'verse-group', kind: 'verse-group-parody', lineId: 3, lineUid: 'wln_3', targetVerseGroupId: 'vgr_web' },
+      ]
+      await db.query(`select public.save_battle_verses($1, $2, $3, $4, $5)`, [ids.battle, JSON.stringify(verses), JSON.stringify(tags), JSON.stringify(groups), JSON.stringify(references)])
+      await db.query(`update public.battles set status = 'PUBLISHED', youtube_views = 5000, judging = $2 where id = $1`, [
+        ids.battle,
+        JSON.stringify([{ judgeId: ids.judge, content: 'Alpha took it', votedFor: [ids.alpha] }, { judgeId: ids.bravo, content: 'Close', votedFor: [ids.alpha] }]),
+      ])
+      await db.query(`insert into public.featured_battles (month_year, battle_id) values ($1, $2)`, [month, ids.battle])
+    }),
+  )
+
+  await check('web: battle detail by slug and by id, in the API shape', () =>
+    as('anon', null, async () => {
+      const bySlug = await rpc(db, 'web_battle_detail', ['webalpha-vs-webbravo'])
+      const byId = await rpc(db, 'web_battle_detail', [ids.battle])
+      equal(bySlug._id, ids.battle, 'by slug')
+      equal(byId.slug, 'webalpha-vs-webbravo', 'by id')
+      equal(bySlug.youtubeId, 'webwebweb01', 'youtubeId')
+      equal(bySlug.emcees.map((e) => [e._id, e.wins, e.losses]), [[ids.alpha, 1, 0], [ids.bravo, 0, 1]], 'emcees with records')
+      equal(bySlug.emcees[0].image, 'https://cdn.example.com/alpha.webp', 'image url as stored')
+      equal(bySlug.winners.map((e) => e._id), [ids.alpha], 'winners')
+      equal([bySlug.event._id, bySlug.event.league.name, bySlug.event.location.name], [ids.event, 'Web League', 'Web Venue'], 'event')
+      equal(bySlug.verses.length, 3, 'verses')
+      equal(bySlug.rhymeTags[0].lineId, 1, 'rhyme tags')
+      equal(bySlug.verseGroups[0], { id: 'vgr_web', label: 'Ulan scheme', explanation: null, roundNumber: 1, speaker: 'WebAlpha', startLineId: 1, endLineId: 2, techniques: ['multis'] }, 'verse group')
+      const line = bySlug.references.find((r) => r.id === 'vrf_web1')
+      equal([line.targetTimestamp, line.targetLineText, line.linkBattleId, line.linkBattleName], [10, 'Bumabagsak ang ulan sa kalsada', ids.battle, null], 'line reference resolved')
+      const parody = bySlug.references.find((r) => r.id === 'vrf_web4')
+      equal([parody.targetTimestamp, parody.targetLineText], [10, 'Ulan scheme'], 'group reference resolved')
+      equal(bySlug.judging.map((j) => j.judge.alias), ['Web Judge', 'WebBravo'], 'judges resolved')
+      equal(await rpc(db, 'web_battle_detail', ['no-such-battle']), null, 'missing battle is null')
+    }),
+  )
+
+  await check('web: emcee, event and location pages', () =>
+    as('anon', null, async () => {
+      const emcee = await rpc(db, 'web_emcee_detail', ['webalpha'])
+      equal([emcee._id, emcee.wins, emcee.losses, emcee.winRate, emcee.updatedBy.username.length > 0], [ids.alpha, 1, 0, 100, true], 'emcee detail')
+      equal(await rpc(db, 'web_emcee_detail', ['nobody']), null, 'missing emcee')
+      const battles = await rpc(db, 'web_emcee_battles', [ids.bravo])
+      equal(battles.map((b) => [b._id, b.winners[0]._id, b.event.league.name]), [[ids.battle, ids.alpha, 'Web League']], 'emcee battles')
+      const event = await rpc(db, 'web_event_detail', ['web-event'])
+      equal([event._id, event.league.slug, event.location.slug], [ids.event, 'web-league', 'web-venue'], 'event detail')
+      equal((await rpc(db, 'web_event_battles', [ids.event])).map((b) => b.name), ['WebAlpha vs WebBravo'], 'event battles')
+      const location = await rpc(db, 'web_location_detail', [ids.location])
+      equal([location.slug, location.imageSource, location.province], ['web-venue', 'https://cdn.example.com/venue.webp', 'Metro Manila'], 'location detail')
+      equal((await rpc(db, 'web_location_events', [ids.location])).map((e) => e._id), [ids.event], 'location events')
+      const locations = await rpc(db, 'web_locations', [100, 0])
+      if (!locations.locations.some((l) => l._id === ids.location)) throw new Error('location missing from list')
+      equal(locations.totalCount, locations.locations.length, 'location total')
+    }),
+  )
+
+  await check('web: home, stats and featured battle', () =>
+    as('anon', null, async () => {
+      const recent = await rpc(db, 'web_recent_battles', [4, null, null])
+      equal(recent.map((b) => b._id), [ids.battle], 'only published battles with verses')
+      equal(await rpc(db, 'web_recent_battles', [4, ids.battle, null]), [], 'excluded battle')
+      equal((await rpc(db, 'web_recent_battles', [4, null, ids.league])).length, 1, 'league filter')
+      const featured = await rpc(db, 'web_featured_battle', [month])
+      equal([featured.monthYear, featured.battle._id], [month, ids.battle], 'featured')
+      equal(await rpc(db, 'web_featured_battle', ['1999-01']), null, 'no feature that month')
+      const stats = await rpc(db, 'web_site_stats')
+      const battles = Number((await one(`select count(*) as n from public.battles`)).n)
+      equal(stats.battles, battles, 'battle count')
+      if (!(stats.emcees >= 2 && stats.leagues >= 1 && stats.locations >= 1 && stats.events >= 1)) throw new Error('counts')
+    }),
+  )
+
+  await check('web: browse and search battles', () =>
+    as('anon', null, async () => {
+      const all = await rpc(db, 'web_search_battles', ['', 'highest_viewed', null, null, null, 24, 0])
+      equal(all.hits[0]._id, ids.battle, 'most viewed first')
+      equal(all.totalHits, Number((await one(`select count(*) as n from public.battles`)).n), 'total')
+      const hit = all.hits[0]
+      equal([hit.eventName, hit.leagueId, hit.emceeAliases, hit.emceeImageSources[0]], ['Web Event', ids.league, ['WebAlpha', 'WebBravo'], 'https://cdn.example.com/alpha.webp'], 'hit shape')
+      equal((await rpc(db, 'web_search_battles', ['webbravo', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [ids.battle], 'by alias')
+      equal((await rpc(db, 'web_search_battles', ['entabla', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [ids.battle], 'by verse prefix')
+      equal((await rpc(db, 'web_search_battles', ['WebAlfa vs', 'recent', null, null, null, 24, 0])).totalHits >= 1, true, 'typo tolerant')
+      equal((await rpc(db, 'web_search_battles', ['', 'recent', ids.league, null, null, 24, 0])).totalHits, 1, 'league filter')
+      equal((await rpc(db, 'web_search_battles', ['', 'recent', null, ids.event, ids.bravo, 24, 0])).totalHits, 1, 'event and emcee filter')
+      const paged = await rpc(db, 'web_search_battles', ['', 'recent', null, null, null, 1, 1])
+      equal([paged.hits.length, paged.limit, paged.offset], [1, 1, 1], 'paging')
+      equal((await rpc(db, 'web_search_battles', ['zzqqxx', 'recent', null, null, null, 24, 0])).totalHits, 0, 'no match')
+      equal((await rpc(db, 'web_search_battles', ['100%_', 'recent', null, null, null, 24, 0])).totalHits, 0, 'wildcards are literal')
+    }),
+  )
+
+  await check('web: emcees, events, lines and the search box', () =>
+    as('anon', null, async () => {
+      const emcees = await rpc(db, 'web_search_emcees', ['web', 'alias_desc', 24, 0])
+      equal(emcees.hits.map((h) => h.alias), ['WebBravo', 'WebAlpha'], 'alias desc')
+      equal((await rpc(db, 'web_search_emcees', ['alfa', 'alias_asc', 24, 0])).hits[0]._id, ids.alpha, 'other aliases')
+      equal((await rpc(db, 'web_search_emcees', ['punchline', 'alias_asc', 24, 0])).hits[0]._id, ids.bravo, 'descriptions')
+      equal(emcees.hits[1].socials.facebook, null, 'socials')
+      const events = await rpc(db, 'web_search_events', ['web ev', 'name_asc', ids.league, null, 24, 0])
+      equal([events.totalHits, events.hits[0].leagueName], [1, 'Web League'], 'events')
+      equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, ids.location, 24, 0])).totalHits, 1, 'location filter')
+      const lines = await rpc(db, 'web_search_lines', ['ulan', null, 8, 0])
+      equal(lines.totalHits, 2, 'line matches')
+      equal(lines.hits[0]._id.startsWith(`${ids.battle}_wln_`), true, 'line id shape')
+      equal((await rpc(db, 'web_search_lines', ['tugma', ids.battle, 8, 0])).hits.map((h) => [h.lineId, h.timestamp, h.battleSlug]), [[2, 14, 'webalpha-vs-webbravo']], 'line hit')
+      equal((await rpc(db, 'web_search_lines', ['', null, 8, 0])).totalHits, 0, 'empty query')
+      const omni = await rpc(db, 'web_omnisearch', ['webalpha'])
+      equal([omni.emcees[0]._id, omni.battles[0]._id, omni.verses[0].speaker], [ids.alpha, ids.battle, 'WebAlpha'], 'omnisearch')
+      equal(await rpc(db, 'web_omnisearch', ['  ']), { emcees: [], battles: [], events: [], verses: [] }, 'blank omnisearch')
+      if (!(await rpc(db, 'web_filter_leagues')).some((l) => l._id === ids.league)) throw new Error('filter leagues')
+      equal((await rpc(db, 'web_filter_events', [ids.league])).map((e) => e._id), [ids.event], 'filter events')
+    }),
+  )
+
+  await check('web: reference leaderboards', () =>
+    as('anon', null, async () => {
+      const boards = await rpc(db, 'web_reference_leaderboards', [20])
+      const line = boards.referencedLines.find((entry) => entry.battleId === ids.battle)
+      equal([line.referenceCount, line.label, line.lineTimestamp, line.battleSlug], [2, 'Bumabagsak ang ulan sa kalsada', 10, 'webalpha-vs-webbravo'], 'referenced line')
+      const emcee = boards.referencedEmcees.find((entry) => entry.emceeId === ids.bravo)
+      equal([emcee.label, emcee.emceeSlug, emcee.rank], ['WebBravo', 'webbravo', 1], 'referenced emcee')
+      const parody = boards.parodiedVerseGroups.find((entry) => entry.verseGroupId === 'vgr_web')
+      equal([parody.label, parody.subtitle, parody.lineTimestamp], ['Ulan scheme', 'WebAlpha vs WebBravo', 10], 'parodied group')
+      equal((await rpc(db, 'web_reference_leaderboards', [1])).referencedLines.length <= 1, true, 'limit')
+    }),
+  )
+
+  await check('web: sitemap pages', () =>
+    as('anon', null, async () => {
+      const first = await rpc(db, 'web_sitemap_page', ['battles', 1, 0])
+      const total = Number((await one(`select count(*) as n from public.battles`)).n)
+      equal([first.items.length, first.totalCount], [1, total], 'battles page')
+      const emcees = await rpc(db, 'web_sitemap_page', ['emcees', 1000, 0])
+      if (!emcees.items.some((item) => item.handle === 'webalpha' && item.updatedAt)) throw new Error('emcee handle')
+      if (!(await rpc(db, 'web_sitemap_page', ['locations', 1000, 0])).items.some((item) => item.handle === 'web-venue')) throw new Error('location handle')
+      equal((await rpc(db, 'web_sitemap_page', ['events', 1000, 0])).totalCount >= 1, true, 'events')
+      await rejects(rpc(db, 'web_sitemap_page', ['users', 10, 0]), 'web_sitemap_kind')
+    }),
+  )
+
+  await check('web: annotations list with author bylines', async () => {
+    await as('authenticated', users.fan, () =>
+      db.query(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body) values ($1, 'wln_1', 1, 0, 10, 'Rain bars')`, [ids.battle]),
+    )
+    const fanName = (await one(`select username from public.profiles where id = $1`, [users.fan])).username
+    await as('anon', null, async () => {
+      const notes = await rpc(db, 'web_battle_annotations', [ids.battle])
+      equal(notes.map((n) => [n.lineId, n.start, n.end, n.body, n.author.username]), [[1, 0, 10, 'Rain bars', fanName]], 'annotations')
+    })
+  })
+
+  await check('web: previous editors names only approving admins, skipping the newest', async () => {
+    const insert = (status, updatedBy, minutesAgo) =>
+      as('service_role', null, () => db.query(
+        `insert into public.feedbacks (page, page_id, content, status, created_by, updated_by, created_at) values ('emcee', $1, 'fix', $2, $3, $4, now() - make_interval(mins => $5))`,
+        [ids.alpha, status, users.fan, updatedBy, minutesAgo],
+      ))
+    await insert('approved', users.superadmin, 1)
+    await insert('approved', users.admin, 2)
+    await insert('approved', users.admin, 3)
+    await insert('pending', users.superadmin, 4)
+    await insert('approved', users.superadmin, 5)
+    await as('anon', null, async () => {
+      const rows = (await db.query(`select * from public.web_previous_editors($1)`, [ids.alpha])).rows
+      equal(rows.map((r) => r.id), [users.admin, users.superadmin], 'editors')
+      equal(Object.keys(rows[0]).sort(), ['id', 'username'], 'only id and username')
+      equal((await db.query(`select id from public.feedbacks`)).rows.length, 0, 'anon still cannot read feedback')
+    })
+  })
+}

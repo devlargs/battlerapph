@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import Emcees from '#/components/Emcees'
-import { getMeilisearchConfig } from '#/config/meilisearch'
+import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import {
@@ -8,13 +8,12 @@ import {
   listPageTitle,
   shouldSsrList,
 } from '#/lib/seo/list-search'
-import type { EmceesSortOption } from '#/services/meilisearch/emcees'
+import type { EmceesSortOption } from '#/services/supabase/emcees'
 import {
   EMCEES_PAGE_SIZE,
   emceesSearchQueryOptions,
 } from '#/services/query-options/search'
 import { prefetchForSsr } from '#/services/query-options/ssr'
-import { emceeImageMapQueryOptions } from '#/services/query-options/site'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { ldScript } from '#/lib/seo/json-ld'
 
@@ -51,15 +50,7 @@ export const Route = createFileRoute('/_app/emcees/')({
     sort: search.sort,
   }),
   loader: async ({ context, deps }) => {
-    const images = prefetchForSsr(
-      context.queryClient,
-      emceeImageMapQueryOptions(),
-    )
-
-    if (!getMeilisearchConfig().isConfigured || !shouldSsrList(deps)) {
-      await images
-      return
-    }
+    if (!isSupabaseConfigured() || !shouldSsrList(deps)) return
 
     const options = emceesSearchQueryOptions({
       query: deps.q,
@@ -67,7 +58,7 @@ export const Route = createFileRoute('/_app/emcees/')({
       page: deps.page,
     })
 
-    await Promise.all([images, prefetchForSsr(context.queryClient, options)])
+    await prefetchForSsr(context.queryClient, options)
 
     const result = context.queryClient.getQueryData(options.queryKey)
 

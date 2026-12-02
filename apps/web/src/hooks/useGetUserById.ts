@@ -1,4 +1,4 @@
-import { getUserById } from '#/services/http/users'
+import { fetchOwnProfile } from '#/services/supabase/profiles'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useGetUserById(
@@ -7,7 +7,7 @@ export function useGetUserById(
 ) {
   return useApiQuery({
     queryKey: ['getUserById', userId],
-    queryFn: () => getUserById({ id: userId! }),
+    queryFn: () => fetchOwnProfile(userId!),
     enabled: enabled && !!userId,
   })
 }

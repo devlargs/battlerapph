@@ -25,10 +25,10 @@ create table auth.users (
   created_at timestamptz default now()
 );
 create function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid
+  select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid
 $$;
 create function auth.role() returns text language sql stable as $$
-  select current_setting('request.jwt.claims', true)::jsonb ->> 'role'
+  select nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role'
 $$;
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 

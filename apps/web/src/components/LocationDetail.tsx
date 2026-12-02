@@ -3,16 +3,16 @@ import { Calendar, ImageIcon, MapPin } from 'lucide-react'
 
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 import { useLocationDetail } from '#/hooks/use-locations'
-import { formatLocationPlace } from '#/services/graphql/locations'
-import { formatEventDate } from '#/services/meilisearch/events'
-import { GraphQLError } from '#/utils/fetchGraphQL'
+import { formatLocationPlace } from '#/services/supabase/locations'
+import { formatEventDate } from '#/services/supabase/events'
+import { DataError } from '#/services/supabase/client'
 
 export default function LocationDetail({ locationId }: { locationId: string }) {
   const { location, events, isLoading, isEventsLoading, isError, error } =
     useLocationDetail(locationId)
 
   const errorMessage =
-    error instanceof GraphQLError
+    error instanceof DataError
       ? error.message
       : error instanceof Error
         ? error.message

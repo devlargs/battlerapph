@@ -9,7 +9,7 @@ import {
   mapBattleDetailToLyricsData,
   mapBattleDetailToWatchContext,
 } from '#/lib/battle-lyrics/map-battle-lyrics'
-import { GraphQLError } from '#/utils/fetchGraphQL'
+import { DataError } from '#/services/supabase/client'
 
 import '#/styles/watch-sidebar.css'
 
@@ -22,7 +22,7 @@ export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchP
   const { data: apiBattle, viewModel, isLoading, isError, error } = useBattleDetail(battleId)
 
   const errorMessage =
-    error instanceof GraphQLError
+    error instanceof DataError
       ? error.message
       : error instanceof Error
         ? error.message

@@ -1,9 +1,10 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_MEILISEARCH_HOST?: string
-  readonly VITE_MEILISEARCH_API_KEY?: string
-  readonly VITE_MEILISEARCH_ENVIRONMENT?: string
+  readonly VITE_SUPABASE_URL?: string
+  readonly VITE_SUPABASE_ANON_KEY?: string
+  readonly VITE_SITE_URL?: string
+  readonly NEXT_PUBLIC_GOOGLE_ANALYTICS_ID?: string
 }
 
 interface ImportMeta {

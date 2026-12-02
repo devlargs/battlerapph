@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { STORAGE } from '#/constants/storage'
 
 export type AuthUser = {
   _id: string
@@ -14,28 +13,18 @@ export type AuthUser = {
 }
 
 type AuthState = {
-  token: string | null
+  userId: string | null
   user: AuthUser | null
-  setToken: (token: string | null) => void
+  setUserId: (userId: string | null) => void
   setUser: (user: AuthUser | null) => void
-  logout: () => void
+  reset: () => void
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
-  token: null,
+  userId: null,
   user: null,
-  setToken: (token) => set({ token }),
+  setUserId: (userId) =>
+    set((state) => (state.userId === userId ? state : { userId, user: userId ? state.user : null })),
   setUser: (user) => set({ user }),
-  logout: () =>
-    set(() => {
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.removeItem(STORAGE.accessToken)
-          localStorage.removeItem('user')
-        } catch {
-          // ignore
-        }
-      }
-      return { token: null, user: null }
-    }),
+  reset: () => set({ userId: null, user: null }),
 }))

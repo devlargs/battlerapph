@@ -1,5 +1,5 @@
-import { getMeilisearchConfig } from '#/config/meilisearch'
-import type { BattlesSortOption } from '#/services/meilisearch/battles'
+import { isSupabaseConfigured } from '#/config/supabase'
+import type { BattlesSortOption } from '#/services/supabase/battles'
 import {
   BATTLES_PAGE_SIZE,
   battleFilterEventsQueryOptions,
@@ -15,7 +15,7 @@ export function useBattlesSearch(options: {
   leagueId?: string
   eventId?: string
 }) {
-  const { isConfigured } = getMeilisearchConfig()
+  const isConfigured = isSupabaseConfigured()
 
   return useApiQuery({
     ...battlesSearchQueryOptions(options),
@@ -25,7 +25,7 @@ export function useBattlesSearch(options: {
 }
 
 export function useBattleFilterOptions(leagueId?: string) {
-  const { isConfigured } = getMeilisearchConfig()
+  const isConfigured = isSupabaseConfigured()
 
   const leaguesQuery = useApiQuery({
     ...battleFilterLeaguesQueryOptions(),

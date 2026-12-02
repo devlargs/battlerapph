@@ -1,5 +1,5 @@
-import { getMeilisearchConfig } from '#/config/meilisearch'
-import type { EmceesSortOption } from '#/services/meilisearch/emcees'
+import { isSupabaseConfigured } from '#/config/supabase'
+import type { EmceesSortOption } from '#/services/supabase/emcees'
 import {
   EMCEES_PAGE_SIZE,
   emceesSearchQueryOptions,
@@ -13,7 +13,7 @@ export function useEmceesSearch(options: {
   enabled?: boolean
   limit?: number
 }) {
-  const { isConfigured } = getMeilisearchConfig()
+  const isConfigured = isSupabaseConfigured()
 
   return useApiQuery({
     ...emceesSearchQueryOptions(options),

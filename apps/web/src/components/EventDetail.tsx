@@ -9,10 +9,10 @@ import { useEventDetail } from '#/hooks/use-event-detail'
 import {
   formatEventDetailDate,
   resolveEventImage,
-} from '#/services/graphql/events'
-import type { EventBattleSummary } from '#/services/graphql/types/battle'
-import { battleYoutubeThumbnail } from '#/services/meilisearch/battles'
-import { GraphQLError } from '#/utils/fetchGraphQL'
+} from '#/services/supabase/events'
+import type { EventBattleSummary } from '#/services/supabase/types/battle'
+import { battleYoutubeThumbnail } from '#/services/supabase/battles'
+import { DataError } from '#/services/supabase/client'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 
 const EVENTS_LIST_SEARCH = {
@@ -59,7 +59,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
     useEventDetail(eventId)
 
   const errorMessage =
-    error instanceof GraphQLError
+    error instanceof DataError
       ? error.message
       : error instanceof Error
         ? error.message

@@ -19,9 +19,9 @@ import {
   formatBattleDate,
   formatEmceeLocation,
   resolveEmceeImage,
-} from '#/services/graphql/emcees'
-import type { EmceeBattle } from '#/services/graphql/types/emcee'
-import { GraphQLError } from '#/utils/fetchGraphQL'
+} from '#/services/supabase/emcees'
+import type { EmceeBattle } from '#/services/supabase/types/emcee'
+import { DataError } from '#/services/supabase/client'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 
 interface EmceeDetailProps {
@@ -102,7 +102,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
     battles.length > 0 ? Math.round(totalViews / battles.length) : 0
 
   const errorMessage =
-    emceeError instanceof GraphQLError
+    emceeError instanceof DataError
       ? emceeError.message
       : emceeError instanceof Error
         ? emceeError.message

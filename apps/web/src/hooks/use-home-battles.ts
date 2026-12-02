@@ -1,4 +1,4 @@
-import { currentMonthYear } from '#/services/graphql/home'
+import { currentMonthYear } from '#/services/supabase/home'
 import {
   HOME_RECENT_LIMIT,
   featuredBattleQueryOptions,

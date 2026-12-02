@@ -61,7 +61,7 @@ export function VerseGroupCard({
       )}
     >
       <div className="mb-3 space-y-3">
-        {group.techniques.length > 0 ? (
+        {group.techniques?.length ? (
           <div className="flex flex-wrap gap-2">
             {group.techniques.map((technique) => (
               <span

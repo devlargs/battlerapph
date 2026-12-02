@@ -3,7 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   fetchBattleBySlugOrId,
   fetchEventBattles,
-} from '#/services/graphql/battles'
+} from '#/services/supabase/battles'
 import { apiQueryDefaults } from '#/services/query-options/defaults'
 
 export function battleDetailQueryOptions(slugOrId: string) {

@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 import Home from '#/components/Home'
-import { getMeilisearchConfig } from '#/config/meilisearch'
+import { isSupabaseConfigured } from '#/config/supabase'
 import { DEFAULT_DESCRIPTION, siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { ldScript, organizationJsonLd, webSiteJsonLd } from '#/lib/seo/json-ld'
-import { currentMonthYear } from '#/services/graphql/home'
+import { currentMonthYear } from '#/services/supabase/home'
 import {
   HOME_RECENT_LIMIT,
   HOME_ROSTER_POOL,
@@ -17,7 +17,6 @@ import {
   eventsSearchQueryOptions,
 } from '#/services/query-options/search'
 import {
-  emceeImageMapQueryOptions,
   locationsQueryOptions,
   siteStatsQueryOptions,
 } from '#/services/query-options/site'
@@ -31,7 +30,7 @@ export const Route = createFileRoute('/_app/')({
       .ensureQueryData(featuredBattleQueryOptions(currentMonthYear()))
       .catch(() => null)
 
-    const searchPrefetches = getMeilisearchConfig().isConfigured
+    const searchPrefetches = isSupabaseConfigured()
       ? [
           prefetchForSsr(
             queryClient,
@@ -68,7 +67,6 @@ export const Route = createFileRoute('/_app/')({
       ),
       prefetchForSsr(queryClient, siteStatsQueryOptions()),
       prefetchForSsr(queryClient, locationsQueryOptions()),
-      prefetchForSsr(queryClient, emceeImageMapQueryOptions()),
       ...searchPrefetches,
     ])
   },

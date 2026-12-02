@@ -3,7 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   fetchEmceeBattles,
   fetchEmceeBySlugOrId,
-} from '#/services/graphql/emcees'
+} from '#/services/supabase/emcees'
 import { apiQueryDefaults } from '#/services/query-options/defaults'
 
 export function emceeDetailQueryOptions(slugOrId: string) {

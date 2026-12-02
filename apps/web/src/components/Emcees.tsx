@@ -7,13 +7,12 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Instagram, Search, Twitter, User, Youtube } from 'lucide-react'
 import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees'
-import { useEmceeImages } from '#/hooks/use-emcee-images'
-import { MeilisearchError } from '#/services/meilisearch/client'
-import { emceeDisplayName, emceePath } from '#/services/meilisearch/omnisearch'
+import { DataError } from '#/services/supabase/client'
+import { emceeDisplayName, emceePath } from '#/services/supabase/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
-import type { EmceesSortOption } from '#/services/meilisearch/emcees'
+import type { EmceesSortOption } from '#/services/supabase/emcees'
 
 const emceesRoute = getRouteApi('/_app/emcees/')
 
@@ -22,7 +21,6 @@ export default function Emcees() {
   const navigate = emceesRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
-  const emceeImage = useEmceeImages()
   const { data, isLoading, isFetching, isError, error } = useEmceesSearch({
     query: q,
     sortBy,
@@ -34,7 +32,7 @@ export default function Emcees() {
   const totalPages = Math.max(1, Math.ceil(totalHits / EMCEES_PAGE_SIZE))
 
   const errorMessage =
-    error instanceof MeilisearchError
+    error instanceof DataError
       ? error.message
       : error instanceof Error
         ? error.message
@@ -167,7 +165,7 @@ export default function Emcees() {
                   { key: 'youtube', href: socials?.youtube, Icon: Youtube, title: 'YouTube' },
                 ].filter((entry) => !!entry.href?.trim())
 
-                const imageSource = emceeImage(emcee)
+                const imageSource = emcee.imageSource
 
                 return (
                   <li key={emcee._id} className="tile reveal-up">

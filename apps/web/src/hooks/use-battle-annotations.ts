@@ -5,8 +5,8 @@ import { resolvePhraseSpan } from '#/lib/battle-lyrics/annotation-span'
 import type { LineAnnotation, LyricLine } from '#/lib/battle-lyrics/types'
 import {
   createAnnotation,
-  fetchAnnotationsByYoutubeId,
-} from '#/services/http/annotations'
+  fetchBattleAnnotations,
+} from '#/services/supabase/annotations'
 
 export type AnnotationSaveResult =
   | 'ok'
@@ -18,10 +18,10 @@ export type AnnotationSaveResult =
 
 export function useBattleAnnotations({
   lines,
-  youtubeId,
+  battleId,
 }: {
   lines: LyricLine[]
-  youtubeId: string
+  battleId: string
 }) {
   const [annotations, setAnnotations] = useState<LineAnnotation[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -30,7 +30,7 @@ export function useBattleAnnotations({
     let cancelled = false
     setIsLoading(true)
 
-    void fetchAnnotationsByYoutubeId(youtubeId).then((items) => {
+    void fetchBattleAnnotations(battleId).then((items) => {
       if (!cancelled) {
         setAnnotations(items)
         setIsLoading(false)
@@ -40,7 +40,7 @@ export function useBattleAnnotations({
     return () => {
       cancelled = true
     }
-  }, [youtubeId])
+  }, [battleId])
 
   const addAnnotation = useCallback(
     async (
@@ -57,7 +57,7 @@ export function useBattleAnnotations({
       if (!line?.uid) return 'validation_error'
 
       const result = await createAnnotation({
-        youtubeId,
+        battleId,
         lineUid: line.uid,
         lineId: line.id,
         start: span.start,
@@ -70,7 +70,7 @@ export function useBattleAnnotations({
       setAnnotations((prev) => [...prev, result.annotation])
       return 'ok'
     },
-    [lines, youtubeId],
+    [lines, battleId],
   )
 
   const updateAnnotation = useCallback(

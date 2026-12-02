@@ -1,4 +1,4 @@
-export type MeilisearchEmceeSocials = {
+export type EmceeSocials = {
   facebook?: string | null
   instagram?: string | null
   twitter?: string | null
@@ -6,7 +6,7 @@ export type MeilisearchEmceeSocials = {
   spotify?: string | null
 }
 
-export type MeilisearchEmceeHit = {
+export type EmceeHit = {
   _id: string
   alias: string
   slug?: string | null
@@ -14,10 +14,10 @@ export type MeilisearchEmceeHit = {
   lastName?: string | null
   shortDescription?: string | null
   imageSource?: string | null
-  socials?: MeilisearchEmceeSocials | null
+  socials?: EmceeSocials | null
 }
 
-export type MeilisearchBattleHit = {
+export type BattleHit = {
   _id: string
   name: string
   slug?: string | null
@@ -34,13 +34,13 @@ export type MeilisearchBattleHit = {
   updatedAt?: string | null
 }
 
-export type MeilisearchLeagueHit = {
+export type LeagueOption = {
   _id: string
   name: string
   slug?: string | null
 }
 
-export type MeilisearchEventFilterHit = {
+export type EventFilterOption = {
   _id: string
   name: string
   slug?: string | null
@@ -48,7 +48,7 @@ export type MeilisearchEventFilterHit = {
   leagueName?: string | null
 }
 
-export type MeilisearchEventHit = {
+export type EventHit = {
   _id: string
   name: string
   slug?: string | null
@@ -60,7 +60,7 @@ export type MeilisearchEventHit = {
   updatedAt?: string | null
 }
 
-export type MeilisearchLineHit = {
+export type LineHit = {
   _id: string
   battleId: string
   battleName: string
@@ -72,8 +72,8 @@ export type MeilisearchLineHit = {
 }
 
 export type OmnisearchResults = {
-  emcees: MeilisearchEmceeHit[]
-  battles: MeilisearchBattleHit[]
-  events: MeilisearchEventHit[]
-  verses: MeilisearchLineHit[]
+  emcees: EmceeHit[]
+  battles: BattleHit[]
+  events: EventHit[]
+  verses: LineHit[]
 }

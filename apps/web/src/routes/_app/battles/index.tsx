@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import Battles from '#/components/Battles'
-import { getMeilisearchConfig } from '#/config/meilisearch'
+import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import {
@@ -8,7 +8,7 @@ import {
   listPageTitle,
   shouldSsrList,
 } from '#/lib/seo/list-search'
-import type { BattlesSortOption } from '#/services/meilisearch/battles'
+import type { BattlesSortOption } from '#/services/supabase/battles'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { ldScript } from '#/lib/seo/json-ld'
 import {
@@ -54,7 +54,7 @@ export const Route = createFileRoute('/_app/battles/')({
     sort: search.sort,
   }),
   loader: async ({ context, deps }) => {
-    if (!getMeilisearchConfig().isConfigured) return
+    if (!isSupabaseConfigured()) return
     if (!shouldSsrList(deps)) return
 
     const options = battlesSearchQueryOptions({

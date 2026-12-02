@@ -3,7 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   fetchEventsByLocation,
   fetchLocation,
-} from '#/services/graphql/locations'
+} from '#/services/supabase/locations'
 import { apiQueryDefaults } from '#/services/query-options/defaults'
 
 export function locationDetailQueryOptions(handle: string) {

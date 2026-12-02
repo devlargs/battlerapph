@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import Events from '#/components/Events'
-import { getMeilisearchConfig } from '#/config/meilisearch'
+import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import {
@@ -8,7 +8,7 @@ import {
   listPageTitle,
   shouldSsrList,
 } from '#/lib/seo/list-search'
-import type { EventsSortOption } from '#/services/meilisearch/events'
+import type { EventsSortOption } from '#/services/supabase/events'
 import {
   EVENTS_PAGE_SIZE,
   eventFilterLeaguesQueryOptions,
@@ -58,7 +58,7 @@ export const Route = createFileRoute('/_app/events/')({
     league: search.league,
   }),
   loader: async ({ context, deps }) => {
-    if (!getMeilisearchConfig().isConfigured) return
+    if (!isSupabaseConfigured()) return
 
     await prefetchForSsr(context.queryClient, eventFilterLeaguesQueryOptions())
 

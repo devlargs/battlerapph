@@ -3,7 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   fetchFeaturedBattleOfMonth,
   fetchRecentBattlesWithVerses,
-} from '#/services/graphql/home'
+} from '#/services/supabase/home'
 import { apiQueryDefaults } from '#/services/query-options/defaults'
 
 export const HOME_RECENT_LIMIT = 4

@@ -8,16 +8,11 @@ import { truncate } from '#/lib/seo/text'
 import { eventBattlesQueryOptions } from '#/services/query-options/battles'
 import { eventDetailQueryOptions } from '#/services/query-options/events'
 import { locationDetailQueryOptions } from '#/services/query-options/locations'
-import { isMissingRecordError } from '#/utils/fetchGraphQL'
 
 export const Route = createFileRoute('/_app/events/$eventId')({
   loader: async ({ context, params }) => {
     const event = await context.queryClient
       .ensureQueryData(eventDetailQueryOptions(params.eventId))
-      .catch((error: unknown) => {
-        if (isMissingRecordError(error)) return null
-        throw error
-      })
 
     if (!event) throw notFound()
 

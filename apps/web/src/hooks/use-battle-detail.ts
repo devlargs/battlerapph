@@ -1,7 +1,7 @@
 import {
   mapBattleDetailToView,
   type BattleDetailViewModel,
-} from '#/services/graphql/battles'
+} from '#/services/supabase/battles'
 import {
   battleDetailQueryOptions,
   eventBattlesQueryOptions,

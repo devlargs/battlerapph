@@ -1,0 +1,37 @@
+import { DataError, getSupabase } from '#/services/supabase/client'
+import type { AuthUser } from '#/store/useAuthStore'
+
+type ProfileRow = {
+  id: string
+  email: string
+  username: string
+  first_name: string | null
+  last_name: string | null
+  image: string | null
+  image_blur_hash: string | null
+  role: string
+  signed_in_via: string
+}
+
+export async function fetchOwnProfile(userId: string): Promise<AuthUser | null> {
+  const { data, error } = await getSupabase()
+    .from('profiles')
+    .select('id, email, username, first_name, last_name, image, image_blur_hash, role, signed_in_via')
+    .eq('id', userId)
+    .maybeSingle<ProfileRow>()
+
+  if (error) throw new DataError(error.message)
+  if (!data) return null
+
+  return {
+    _id: data.id,
+    firstName: data.first_name ?? '',
+    lastName: data.last_name ?? '',
+    emailAddress: data.email,
+    username: data.username,
+    image: data.image,
+    imageBlurHash: data.image_blur_hash,
+    role: data.role,
+    signedInVia: data.signed_in_via,
+  }
+}

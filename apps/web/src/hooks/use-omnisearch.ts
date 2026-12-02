@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { getMeilisearchConfig } from '#/config/meilisearch'
-import { queryOmnisearch } from '#/services/meilisearch/omnisearch'
+import { isSupabaseConfigured } from '#/config/supabase'
+import { queryOmnisearch } from '#/services/supabase/omnisearch'
 
 const DEBOUNCE_MS = 300
 
 export function useOmnisearch(query: string) {
   const [debouncedQuery, setDebouncedQuery] = useState('')
-  const { isConfigured } = getMeilisearchConfig()
+  const isConfigured = isSupabaseConfigured()
 
   useEffect(() => {
     const trimmed = query.trim()

@@ -63,41 +63,27 @@ function DebugPage() {
           Derived checks
         </h2>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 tnum text-sm">
-          <dt className="text-fg-subtle">Meilisearch configured</dt>
+          <dt className="text-fg-subtle">Database configured</dt>
           <dd
             className={
-              diagnostics.meilisearch.isConfigured
+              diagnostics.supabase.isConfigured
                 ? 'text-success'
                 : 'text-destructive'
             }
           >
-            {String(diagnostics.meilisearch.isConfigured)}
+            {String(diagnostics.supabase.isConfigured)}
           </dd>
-          <dt className="text-fg-subtle">Meilisearch host</dt>
+          <dt className="text-fg-subtle">Database URL</dt>
           <dd className="break-all">
-            {diagnostics.meilisearch.host ?? (
+            {diagnostics.supabase.url ?? (
               <span className="text-destructive">(missing)</span>
             )}
           </dd>
-          <dt className="text-fg-subtle">Meilisearch environment</dt>
-          <dd>{diagnostics.meilisearch.environment}</dd>
-          <dt className="text-fg-subtle">Meilisearch API key</dt>
+          <dt className="text-fg-subtle">Public key</dt>
           <dd>
-            {diagnostics.meilisearch.apiKeySet
-              ? `set (${diagnostics.meilisearch.apiKeyLength} chars)`
+            {diagnostics.supabase.anonKeySet
+              ? `set (${diagnostics.supabase.anonKeyLength} chars)`
               : '(missing)'}
-          </dd>
-          <dt className="text-fg-subtle">GraphQL URL</dt>
-          <dd className="break-all">
-            {diagnostics.appEnv.graphqlUrl ?? (
-              <span className="text-destructive">(missing)</span>
-            )}
-          </dd>
-          <dt className="text-fg-subtle">HTTP URL</dt>
-          <dd className="break-all">
-            {diagnostics.appEnv.httpUrl ?? (
-              <span className="text-destructive">(missing)</span>
-            )}
           </dd>
         </dl>
       </section>

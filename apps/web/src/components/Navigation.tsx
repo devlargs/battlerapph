@@ -10,7 +10,7 @@ import { Menu, Search, X } from 'lucide-react';
 import OmnisearchResultsPanel from '#/components/OmnisearchResults';
 import ThemeToggle from '#/components/ThemeToggle';
 import { useOmnisearch } from '#/hooks/use-omnisearch';
-import { OmnisearchError } from '#/services/meilisearch/omnisearch';
+import { DataError } from '#/services/supabase/client';
 
 interface NavigationProps {
   currentPath: string;
@@ -117,7 +117,7 @@ export default function Navigation({
   };
 
   const searchErrorMessage =
-    searchError instanceof OmnisearchError
+    searchError instanceof DataError
       ? searchError.message
       : searchError instanceof Error
         ? searchError.message

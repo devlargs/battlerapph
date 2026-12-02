@@ -11,9 +11,9 @@ import {
   useEventLeagueFilterOptions,
   useEventsSearch,
 } from '#/hooks/use-events'
-import { MeilisearchError } from '#/services/meilisearch/client'
-import { formatEventDate, type EventsSortOption } from '#/services/meilisearch/events'
-import { eventPath } from '#/services/meilisearch/omnisearch'
+import { DataError } from '#/services/supabase/client'
+import { formatEventDate, type EventsSortOption } from '#/services/supabase/events'
+import { eventPath } from '#/services/supabase/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
@@ -39,7 +39,7 @@ function EventsList() {
   const totalPages = Math.max(1, Math.ceil(totalHits / EVENTS_PAGE_SIZE))
 
   const errorMessage =
-    error instanceof MeilisearchError
+    error instanceof DataError
       ? error.message
       : error instanceof Error
         ? error.message

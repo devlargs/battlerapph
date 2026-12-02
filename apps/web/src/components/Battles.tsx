@@ -12,9 +12,9 @@ import {
   battleYoutubeThumbnail,
   formatBattleDate,
   type BattlesSortOption,
-} from '#/services/meilisearch/battles'
-import { MeilisearchError } from '#/services/meilisearch/client'
-import { battlePath } from '#/services/meilisearch/omnisearch'
+} from '#/services/supabase/battles'
+import { DataError } from '#/services/supabase/client'
+import { battlePath } from '#/services/supabase/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
@@ -68,7 +68,7 @@ export default function Battles() {
   const totalPages = Math.max(1, Math.ceil(totalHits / BATTLES_PAGE_SIZE))
 
   const errorMessage =
-    error instanceof MeilisearchError
+    error instanceof DataError
       ? error.message
       : error instanceof Error
         ? error.message

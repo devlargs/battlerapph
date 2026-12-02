@@ -1,5 +1,5 @@
-import { resolveBattleYoutubeId } from '#/services/graphql/battles'
-import type { BattleDetail } from '#/services/graphql/types/battle'
+import { resolveBattleYoutubeId } from '#/services/supabase/battles'
+import type { BattleDetail } from '#/services/supabase/types/battle'
 import { mapApiReferences } from '#/lib/battle-lyrics/references'
 import type { BattleLyricsData, BattleLyricsVideo } from '#/lib/battle-lyrics/types'
 import type { BattleContext } from '#/types/watch/battle-context'

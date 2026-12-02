@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import GoogleButton from '#/components/auth/GoogleButton'
 import LoginForm from '#/components/auth/LoginForm'
-import ReCaptcha from '#/components/auth/ReCaptcha'
 import SignupForm from '#/components/auth/SignupForm'
 import {
   Dialog,
@@ -10,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useToast } from '#/hooks/useToast'
 
 type AuthOverlayProps = {
   isOpen: boolean
@@ -18,28 +16,8 @@ type AuthOverlayProps = {
 }
 
 export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
-  const { showError } = useToast()
   const [activeTab, setActiveTab] = useState<'login' | 'create'>('login')
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
-  const [isGoogleLoaded, setIsGoogleLoaded] = useState(false)
   const [isAuthenticating, setIsAuthenticating] = useState(false)
-
-  useEffect(() => {
-    if (!isOpen) return
-    const existing = document.querySelector('script[data-google-gsi]')
-    if (existing) {
-      setIsGoogleLoaded(true)
-      return
-    }
-    const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client'
-    script.async = true
-    script.defer = true
-    script.dataset.googleGsi = 'true'
-    script.onload = () => setIsGoogleLoaded(true)
-    script.onerror = () => showError('Failed to load Google Sign-In')
-    document.head.appendChild(script)
-  }, [isOpen, showError])
 
   useEffect(() => {
     if (!isOpen) {
@@ -104,12 +82,8 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
             <p className="label text-fg-subtle">Continue with</p>
             <GoogleButton
               variant="login"
-              onSuccessClose={onClose}
               className="w-full"
-              isGoogleLoaded={isGoogleLoaded}
               isDisabled={isAuthenticating}
-              onAuthStart={() => setIsAuthenticating(true)}
-              onAuthEnd={() => setIsAuthenticating(false)}
             />
             <div className="flex items-center gap-4 py-1">
               <span className="h-px grow bg-line" />
@@ -118,7 +92,6 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
             </div>
             <LoginForm
               onSuccess={onClose}
-              captchaToken={captchaToken}
               isDisabled={isAuthenticating}
               onAuthStart={() => setIsAuthenticating(true)}
               onAuthEnd={() => setIsAuthenticating(false)}
@@ -129,12 +102,8 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
             <p className="label text-fg-subtle">Continue with</p>
             <GoogleButton
               variant="signup"
-              onSuccessClose={onClose}
               className="w-full"
-              isGoogleLoaded={isGoogleLoaded}
               isDisabled={isAuthenticating}
-              onAuthStart={() => setIsAuthenticating(true)}
-              onAuthEnd={() => setIsAuthenticating(false)}
             />
             <div className="flex items-center gap-4 py-1">
               <span className="h-px grow bg-line" />
@@ -143,20 +112,12 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
             </div>
             <SignupForm
               onSuccess={onClose}
-              captchaToken={captchaToken}
               isDisabled={isAuthenticating}
               onAuthStart={() => setIsAuthenticating(true)}
               onAuthEnd={() => setIsAuthenticating(false)}
             />
           </div>
         )}
-
-        <div className="hidden">
-          <ReCaptcha
-            onVerify={setCaptchaToken}
-            onError={() => setCaptchaToken(null)}
-          />
-        </div>
 
         <DialogFooter className="sm:justify-stretch">
           <button

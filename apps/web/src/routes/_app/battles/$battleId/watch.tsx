@@ -8,17 +8,12 @@ import {
   battleDetailQueryOptions,
   eventBattlesQueryOptions,
 } from '#/services/query-options/battles'
-import { isMissingRecordError } from '#/utils/fetchGraphQL'
 
 export const Route = createFileRoute('/_app/battles/$battleId/watch')({
   validateSearch: validateTimestampSearch,
   loader: async ({ context, params }) => {
     const battle = await context.queryClient
       .ensureQueryData(battleDetailQueryOptions(params.battleId))
-      .catch((error: unknown) => {
-        if (isMissingRecordError(error)) return null
-        throw error
-      })
 
     if (!battle) throw notFound()
 

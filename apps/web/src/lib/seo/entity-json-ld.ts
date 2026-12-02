@@ -1,8 +1,8 @@
 import { SITE_NAME } from '#/lib/seo/head-tags'
 import { stripHtml, truncate } from '#/lib/seo/text'
-import type { EmceeDetail } from '#/services/graphql/types/emcee'
-import type { EventDetail } from '#/services/graphql/types/event'
-import type { LocationDetail } from '#/services/graphql/types/location'
+import type { EmceeDetail } from '#/services/supabase/types/emcee'
+import type { EventDetail } from '#/services/supabase/types/event'
+import type { LocationDetail } from '#/services/supabase/types/location'
 
 function compact<T extends Record<string, unknown>>(value: T): T {
   return Object.fromEntries(

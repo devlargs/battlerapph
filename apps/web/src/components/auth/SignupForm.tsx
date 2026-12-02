@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff } from 'lucide-react'
 import { z } from 'zod'
 import { useRegister } from '#/hooks/useRegister'
-import { useToast } from '#/hooks/useToast'
 import {
   FIELD_ERROR,
   FIELD_INPUT,
@@ -30,7 +29,6 @@ type SignupFormValues = z.infer<typeof signupSchema>
 
 type SignupFormProps = {
   onSuccess?: () => void
-  captchaToken: string | null
   isDisabled?: boolean
   onAuthStart?: () => void
   onAuthEnd?: () => void
@@ -41,13 +39,11 @@ const REVEAL_BUTTON =
 
 export default function SignupForm({
   onSuccess,
-  captchaToken,
   isDisabled = false,
   onAuthStart,
   onAuthEnd,
 }: SignupFormProps) {
   const registerMutation = useRegister(onSuccess)
-  const { showError } = useToast()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
@@ -60,11 +56,6 @@ export default function SignupForm({
   })
 
   const onSubmit = (values: SignupFormValues) => {
-    if (!captchaToken) {
-      showError('Please wait for the security verification to complete.')
-      return
-    }
-
     onAuthStart?.()
     registerMutation.mutate(
       {
@@ -73,8 +64,6 @@ export default function SignupForm({
         firstName: values.firstName,
         lastName: values.lastName,
         password: values.password,
-        confirmPassword: values.confirmPassword,
-        captchaToken,
       },
       { onSettled: () => onAuthEnd?.() },
     )

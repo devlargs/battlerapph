@@ -1,5 +1,8 @@
+import type { LineNote } from '#/types/watch/battle'
+
 export type LyricLine = {
   id: number
+  note?: LineNote
   uid?: string | null
   timestamp: number
   roundNumber?: number | null

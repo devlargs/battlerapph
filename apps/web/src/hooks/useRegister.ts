@@ -1,33 +1,18 @@
-import { STORAGE } from '#/constants/storage'
-import { register, type RegisterParams } from '#/services/http/auth'
-import { useAuthStore } from '#/store/useAuthStore'
+import { signUp, type SignUpParams, type SignUpResult } from '#/services/supabase/auth'
 import { useApiMutation } from '#/utils/query-helpers'
-import { ApiError } from '#/utils/requestApi'
 import { useToast } from '#/hooks/useToast'
 
 export function useRegister(onSuccess?: () => void) {
-  const setToken = useAuthStore((s) => s.setToken)
-  const { showSuccess, showError } = useToast()
+  const { showSuccess, showWarning, showError } = useToast()
 
-  return useApiMutation<string, Error, RegisterParams>({
-    mutationFn: async (params) => {
-      try {
-        const data = await register(params)
-        return data.token
-      } catch (error: unknown) {
-        if (error instanceof ApiError) {
-          const details = error.details as { message?: string } | undefined
-          throw new Error(details?.message || 'Registration failed')
-        }
-        throw error
+  return useApiMutation<SignUpResult, Error, SignUpParams>({
+    mutationFn: signUp,
+    onSuccess: (result) => {
+      if (result.usernameTaken) {
+        showWarning('Account created. That username was taken, so we picked one for you.')
+      } else {
+        showSuccess('Account created successfully')
       }
-    },
-    onSuccess: (token) => {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(STORAGE.accessToken, token)
-      }
-      setToken(token)
-      showSuccess('Account created successfully')
       onSuccess?.()
     },
     onError: (error) => {

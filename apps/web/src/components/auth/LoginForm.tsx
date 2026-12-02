@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff } from 'lucide-react'
 import { z } from 'zod'
 import { useLogin } from '#/hooks/useLogin'
-import { useToast } from '#/hooks/useToast'
 import {
   FIELD_ERROR,
   FIELD_INPUT,
@@ -21,7 +20,6 @@ type LoginFormValues = z.infer<typeof loginSchema>
 
 type LoginFormProps = {
   onSuccess?: () => void
-  captchaToken: string | null
   isDisabled?: boolean
   onAuthStart?: () => void
   onAuthEnd?: () => void
@@ -29,13 +27,11 @@ type LoginFormProps = {
 
 export default function LoginForm({
   onSuccess,
-  captchaToken,
   isDisabled = false,
   onAuthStart,
   onAuthEnd,
 }: LoginFormProps) {
   const loginMutation = useLogin(onSuccess)
-  const { showError } = useToast()
   const [showPassword, setShowPassword] = useState(false)
 
   const {
@@ -47,14 +43,9 @@ export default function LoginForm({
   })
 
   const onSubmit = (values: LoginFormValues) => {
-    if (!captchaToken) {
-      showError('Please wait for the security verification to complete.')
-      return
-    }
-
     onAuthStart?.()
     loginMutation.mutate(
-      { ...values, captchaToken },
+      values,
       { onSettled: () => onAuthEnd?.() },
     )
   }

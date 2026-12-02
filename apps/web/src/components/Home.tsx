@@ -29,30 +29,29 @@ import { useLocations } from '#/hooks/use-locations';
 // section 7 (commented out below)
 // import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
-import { useEmceeImages } from '#/hooks/use-emcee-images';
 import { HOME_ROSTER_POOL as ROSTER_POOL } from '#/services/query-options/home';
 import CountUp from '#/components/ui/CountUp';
 import Waveform from '#/components/ui/Waveform';
 import { randomPage, shuffle } from '#/lib/shuffle';
-import { locationPath } from '#/services/graphql/locations';
+import { locationPath } from '#/services/supabase/locations';
 import {
   formatFeaturedMonthLabel,
   homeBattleLeague,
   homeBattlePath,
   homeBattleThumbnail,
   homeEmceeMatchup,
-} from '#/services/graphql/home';
+} from '#/services/supabase/home';
 import {
   battleFormatLabel,
   battleYoutubeThumbnail,
-} from '#/services/meilisearch/battles';
-import { formatEventDate } from '#/services/meilisearch/events';
+} from '#/services/supabase/battles';
+import { formatEventDate } from '#/services/supabase/events';
 import {
   battlePath,
   emceePath,
   eventPath,
-} from '#/services/meilisearch/omnisearch';
-import { GraphQLError } from '#/utils/fetchGraphQL';
+} from '#/services/supabase/omnisearch';
+import { DataError } from '#/services/supabase/client';
 
 const BATTLES_SEARCH = {
   q: '',
@@ -164,21 +163,18 @@ export default function Home() {
   const featuredThumb = featuredBattle ? homeBattleThumbnail(featuredBattle) : null;
 
   const homeBattlesErrorMessage =
-    homeBattlesError instanceof GraphQLError
+    homeBattlesError instanceof DataError
       ? homeBattlesError.message
       : homeBattlesError instanceof Error
         ? homeBattlesError.message
         : 'Unable to load battles';
 
-  const emceeImage = useEmceeImages();
-
   const rosterHits = useMemo(
     () =>
       (roster?.hits ?? [])
-        .map((emcee) => ({ ...emcee, imageSource: emceeImage(emcee) }))
         .filter((emcee) => emcee.imageSource?.trim())
         .slice(0, ROSTER_SHOWN),
-    [roster, emceeImage],
+    [roster],
   );
 
   const tickerNames = useMemo(() => {

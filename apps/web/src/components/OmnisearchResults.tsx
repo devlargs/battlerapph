@@ -4,7 +4,7 @@
  */
 
 import { Calendar, Quote, Swords, User } from 'lucide-react'
-import type { OmnisearchResults } from '#/services/meilisearch/types'
+import type { OmnisearchResults } from '#/services/supabase/types/search'
 import {
   battlePath,
   emceeDisplayName,
@@ -13,7 +13,7 @@ import {
   formatTimestamp,
   formatViews,
   versePath,
-} from '#/services/meilisearch/omnisearch'
+} from '#/services/supabase/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import { EmptyState, ErrorState } from '#/components/ui/state'
 
