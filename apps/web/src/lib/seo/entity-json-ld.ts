@@ -1,0 +1,113 @@
+import { SITE_NAME } from '#/lib/seo/head-tags'
+import { stripHtml, truncate } from '#/lib/seo/text'
+import type { EmceeDetail } from '#/services/graphql/types/emcee'
+import type { EventDetail } from '#/services/graphql/types/event'
+import type { LocationDetail } from '#/services/graphql/types/location'
+
+function compact<T extends Record<string, unknown>>(value: T): T {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => {
+      if (entry === undefined || entry === null || entry === '') return false
+      if (Array.isArray(entry) && entry.length === 0) return false
+      return true
+    }),
+  ) as T
+}
+
+function locationAddress(location: {
+  address?: string | null
+  province?: string | null
+  region?: string | null
+}) {
+  const address = compact({
+    '@type': 'PostalAddress',
+    streetAddress: location.address ?? undefined,
+    addressLocality: location.province ?? undefined,
+    addressRegion: location.region ?? undefined,
+    addressCountry: 'PH',
+  })
+
+  return Object.keys(address).length > 2 ? address : undefined
+}
+
+export function personJsonLd(emcee: EmceeDetail, baseUrl: string) {
+  const slug = emcee.slug ?? emcee._id
+  const summary = emcee.shortDescription ?? emcee.longDescription ?? ''
+  const hometown = emcee.hometown?.[0]
+
+  return compact({
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: emcee.alias,
+    alternateName: emcee.otherAliases ?? undefined,
+    url: `${baseUrl}/emcees/${slug}`,
+    image: emcee.imageSource ?? emcee.image ?? undefined,
+    description: summary ? truncate(stripHtml(summary), 300) : undefined,
+    award: emcee.accolades,
+    jobTitle: 'Battle Rapper',
+    homeLocation: hometown
+      ? compact({
+          '@type': 'Place',
+          address: compact({
+            '@type': 'PostalAddress',
+            addressLocality: hometown.city ?? undefined,
+            addressRegion: hometown.province,
+            addressCountry: 'PH',
+          }),
+        })
+      : undefined,
+    sameAs: [
+      emcee.twitter,
+      emcee.youtube,
+      emcee.facebook,
+      emcee.spotify,
+      emcee.instagram,
+    ].filter((entry): entry is string => Boolean(entry)),
+  })
+}
+
+export function eventJsonLd(
+  event: EventDetail,
+  performers: string[],
+  place: LocationDetail | null,
+  baseUrl: string,
+) {
+  const slug = event.slug ?? event._id
+
+  return compact({
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: event.name,
+    url: `${baseUrl}/events/${slug}`,
+    startDate: event.date ? event.date.slice(0, 10) : undefined,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    image: event.imageSource ?? event.image ?? undefined,
+    location: place
+      ? compact({
+          '@type': 'Place',
+          name: place.name,
+          address: locationAddress(place),
+        })
+      : event.location
+        ? { '@type': 'Place', name: event.location.name }
+        : undefined,
+    organizer: event.league
+      ? { '@type': 'Organization', name: event.league.name }
+      : { '@type': 'Organization', name: SITE_NAME, url: baseUrl },
+    performer: performers.map((name) => ({ '@type': 'Person', name })),
+  })
+}
+
+export function placeJsonLd(location: LocationDetail, baseUrl: string) {
+  const slug = location.slug ?? location._id
+
+  return compact({
+    '@context': 'https://schema.org',
+    '@type': 'Place',
+    name: location.name,
+    url: `${baseUrl}/locations/${slug}`,
+    image: location.imageSource ?? undefined,
+    address: locationAddress(location),
+  })
+}

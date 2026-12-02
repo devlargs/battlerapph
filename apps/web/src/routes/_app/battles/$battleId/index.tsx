@@ -1,0 +1,65 @@
+import { createFileRoute, notFound } from '@tanstack/react-router'
+import BattleDetail from '#/components/BattleDetail'
+import { useAppNavigate } from '#/hooks/use-app-navigate'
+import { validateTimestampSearch } from '#/lib/watch-search'
+import { siteUrl } from '#/config/site'
+import { toBattleSeo } from '#/lib/seo/battle-seo'
+import { seoHead } from '#/lib/seo/head-tags'
+import { battleJsonLdScripts } from '#/lib/seo/json-ld'
+import {
+  battleDetailQueryOptions,
+  eventBattlesQueryOptions,
+} from '#/services/query-options/battles'
+import { isMissingRecordError } from '#/utils/fetchGraphQL'
+
+export const Route = createFileRoute('/_app/battles/$battleId/')({
+  validateSearch: validateTimestampSearch,
+  loader: async ({ context, params }) => {
+    const battle = await context.queryClient
+      .ensureQueryData(battleDetailQueryOptions(params.battleId))
+      .catch((error: unknown) => {
+        if (isMissingRecordError(error)) return null
+        throw error
+      })
+
+    if (!battle) throw notFound()
+
+    await context.queryClient
+      .ensureQueryData(eventBattlesQueryOptions(battle.event._id))
+      .catch(() => undefined)
+
+    return { seo: toBattleSeo(battle) }
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData?.seo) return {}
+
+    const base = siteUrl()
+    const head = seoHead(
+      {
+        title: loaderData.seo.title,
+        description: loaderData.seo.description,
+        canonicalPath: loaderData.seo.canonicalPath,
+        imageUrl: loaderData.seo.imageUrl,
+        type: 'video.other',
+      },
+      base,
+    )
+
+    return { ...head, scripts: battleJsonLdScripts(loaderData.seo, base) }
+  },
+  component: BattleDetailPage,
+})
+
+function BattleDetailPage() {
+  const { battleId } = Route.useParams()
+  const { t: initialTimestamp } = Route.useSearch()
+  const onNavigate = useAppNavigate()
+
+  return (
+    <BattleDetail
+      battleId={battleId}
+      onNavigate={onNavigate}
+      initialTimestamp={initialTimestamp}
+    />
+  )
+}

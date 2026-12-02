@@ -1,0 +1,135 @@
+import {
+  HeadContent,
+  Scripts,
+  createRootRouteWithContext,
+  redirect,
+} from '@tanstack/react-router'
+import { Toaster } from 'react-hot-toast'
+import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { TanStackDevtools } from '@tanstack/react-devtools'
+
+import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
+
+import appCss from '../styles.css?url'
+import { STORAGE } from '#/constants/storage'
+import { DEFAULT_DESCRIPTION, MAINTENANCE_MODE } from '#/config/site'
+import {
+  GoogleAnalyticsPageViews,
+  GoogleAnalyticsScripts,
+} from '#/components/GoogleAnalytics'
+
+import type { QueryClient } from '@tanstack/react-query'
+
+interface MyRouterContext {
+  queryClient: QueryClient
+}
+
+const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
+  STORAGE.theme,
+)});var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`
+
+export const Route = createRootRouteWithContext<MyRouterContext>()({
+  beforeLoad: ({ location }) => {
+    if (MAINTENANCE_MODE && location.pathname !== '/maintenance') {
+      throw redirect({ to: '/maintenance' })
+    }
+  },
+  head: () => ({
+    meta: [
+      {
+        charSet: 'utf-8',
+      },
+      {
+        name: 'viewport',
+        content: 'width=device-width, initial-scale=1',
+      },
+      {
+        title: 'Battle Rap PH | Battle Archive & Lyric Database',
+      },
+      {
+        name: 'description',
+        content: DEFAULT_DESCRIPTION,
+      },
+      {
+        property: 'og:site_name',
+        content: 'Battle Rap PH',
+      },
+      {
+        property: 'og:type',
+        content: 'website',
+      },
+      {
+        name: 'twitter:card',
+        content: 'summary_large_image',
+      },
+      {
+        name: 'theme-color',
+        content: '#0b0f19',
+      },
+    ],
+    links: [
+      {
+        rel: 'stylesheet',
+        href: appCss,
+      },
+      {
+        rel: 'icon',
+        href: '/favicon.ico',
+        sizes: 'any',
+      },
+      {
+        rel: 'apple-touch-icon',
+        href: '/logo192.png',
+      },
+      {
+        rel: 'manifest',
+        href: '/manifest.json',
+      },
+      {
+        rel: 'preconnect',
+        href: 'https://img.youtube.com',
+      },
+    ],
+  }),
+  shellComponent: RootDocument,
+})
+
+function RootDocument({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-theme="dark">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+        <GoogleAnalyticsScripts />
+        <HeadContent />
+      </head>
+      <body className="bg-bg text-fg antialiased">
+        {children}
+        <GoogleAnalyticsPageViews />
+        <Toaster
+          toastOptions={{
+            style: {
+              background: 'var(--surface)',
+              color: 'var(--fg)',
+              border: '1px solid var(--line-strong)',
+              borderRadius: 'var(--r-xs)',
+              fontSize: 'var(--size-sm)',
+            },
+          }}
+        />
+        <TanStackDevtools
+          config={{
+            position: 'bottom-right',
+          }}
+          plugins={[
+            {
+              name: 'Tanstack Router',
+              render: <TanStackRouterDevtoolsPanel />,
+            },
+            TanStackQueryDevtools,
+          ]}
+        />
+        <Scripts />
+      </body>
+    </html>
+  )
+}

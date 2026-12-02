@@ -1,0 +1,68 @@
+# Changelog
+
+## [Unreleased]
+
+## v0.4.1 (10-06-2026 01:15)
+
+- misc: the site is temporarily showing a maintenance notice while we fix some issues behind the scenes
+
+## v0.4.0 (09-04-2026 04:43)
+
+- feat: every bar now has its own link, so you can share a battle at the exact line you mean
+- feat: lyrics are laid out by round, with the emcee's name above their verse and the timestamp beside every bar
+- feat: bar text can now be selected and copied straight from the page
+- feat: browse pages open with the battles, emcees, events and venues already on screen instead of a loading placeholder
+- fix: an emcee's photo on the directory and home page now matches the one on their profile, instead of showing an older picture
+- fix: removed the sample reviews and vote counts that appeared on every battle page
+- misc: shared links now show a proper Battle Rap PH preview image
+- misc: removed the blog section, which had been showing errors since the service behind it was shut down
+- misc: visits to the site are now counted, so we can see which battles and pages people actually use
+
+## v0.3.0 (08-15-2026 08:48)
+
+- feat: battles can now be found on Google by searching a line from the verse
+- feat: pages open with the lyrics already there, instead of a loading screen
+- feat: sharing any battle, emcee or event link now shows a proper title, description and picture
+- fix: opening a battle that does not exist now shows a proper "not found" page instead of an error
+- fix: photos now show in their original colours everywhere, instead of being tinted blue
+- fix: removed the duplicate "Read the breakdown" link on the home page, which opened the same page as "Watch with transcript"
+
+## v0.2.0 (08-15-2026 07:56)
+
+- feat: browse the venues where battles were held, and see every event held at each one
+- feat: a fuller home page: featured battle, archive totals, newest transcripts, most watched, the roster, latest events and venues
+- feat: the emcee strip on the home page now shows a different set of names each visit
+- feat: emcees, battles and events are now browsable as picture cards instead of plain lists
+- fix: the lyrics page no longer crashes when opening a battle from a timestamped link
+- fix: emcee names on picture cards are now readable in light mode
+- fix: the menu on phones is now a tap-to-open menu instead of a sideways-scrolling strip
+- fix: the light and dark switch is now a simple two-way toggle
+- fix: removed the duplicate play controls under the battle video
+- misc: the home page only shows emcees that have a profile photo
+- misc: general clean-up behind the scenes
+
+## v0.1.1 (08-15-2026 01:36)
+
+- misc: add CHANGELOG.md and the changelog-release GitHub Actions workflow
+- misc: document the always-update-the-changelog rule in CLAUDE.md
+
+## v0.1.0 (08-15-2026 01:17)
+
+- initial commit
+- initial wiring to api
+- misc: sync package lock
+- misc: add dockerfile
+- misc: add debug page
+- misc: update dockerfile to add env
+- fix: lyrics sidebar padding
+- fix: speaker not showing correctly
+- feat: add basic mobile responsiveness for watch view
+- fix: remove thick horizontal scrollbars on timeline
+- feat: add references
+- github: updated gitignore
+- feat: redesign battle rap ph
+- feat: updated visuals
+- feat: updated sites color scheme
+- feat: shuffle emcees on each marquee
+- feat: homepage redesign
+- feat: remove unnecessary sections for now

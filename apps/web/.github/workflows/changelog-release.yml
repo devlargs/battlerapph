@@ -1,0 +1,109 @@
+name: Changelog Release
+
+# On every push to main, promote the `## [Unreleased]` section of CHANGELOG.md
+# into a bumped version heading, then commit and tag it back to main.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: changelog-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # Avoid reacting to this workflow's own commit.
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Promote [Unreleased] to a new version
+        id: bump
+        run: |
+          set -euo pipefail
+
+          if [ ! -f CHANGELOG.md ]; then
+            echo "No CHANGELOG.md, nothing to do."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Body of the [Unreleased] section (up to the next "## " heading).
+          UNRELEASED="$(awk '
+            /^## \[Unreleased\]/ { grab=1; next }
+            grab && /^## / { exit }
+            grab { print }
+          ' CHANGELOG.md)"
+
+          if [ -z "$(printf '%s' "$UNRELEASED" | tr -d '[:space:]')" ]; then
+            echo "[Unreleased] is empty, nothing to release."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Latest released version already in the changelog (defaults to 0.0.0).
+          LATEST="$(grep -m1 -oE '^## v[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | sed 's/^## v//' || true)"
+          LATEST="${LATEST:-0.0.0}"
+          MAJOR="${LATEST%%.*}"
+          REST="${LATEST#*.}"
+          MINOR="${REST%%.*}"
+          PATCH="${REST#*.}"
+
+          # Bump rule: BREAKING -> major, feat -> minor, otherwise patch.
+          if printf '%s' "$UNRELEASED" | grep -qiE 'breaking'; then
+            MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0
+          elif printf '%s' "$UNRELEASED" | grep -qiE '(^|[^a-z])feat'; then
+            MINOR=$((MINOR + 1)); PATCH=0
+          else
+            PATCH=$((PATCH + 1))
+          fi
+
+          VERSION="${MAJOR}.${MINOR}.${PATCH}"
+          STAMP="$(TZ=Asia/Manila date '+%m-%d-%Y %H:%M')"
+          echo "Releasing v${VERSION} (${STAMP})"
+
+          # Replace the [Unreleased] heading with the version heading and
+          # start a fresh, empty [Unreleased] section above it.
+          python3 - "$VERSION" "$STAMP" <<'PY'
+          import sys, pathlib
+          version, stamp = sys.argv[1], sys.argv[2]
+          path = pathlib.Path("CHANGELOG.md")
+          text = path.read_text(encoding="utf-8")
+          old = "## [Unreleased]"
+          new = f"## [Unreleased]\n\n## v{version} ({stamp})"
+          path.write_text(text.replace(old, new, 1), encoding="utf-8")
+          PY
+
+          # Keep package.json in sync when it declares a version.
+          if grep -q '"version"' package.json 2>/dev/null; then
+            python3 - "$VERSION" <<'PY'
+          import json, re, sys, pathlib
+          version = sys.argv[1]
+          path = pathlib.Path("package.json")
+          text = path.read_text(encoding="utf-8")
+          path.write_text(
+              re.sub(r'("version"\s*:\s*")[^"]*(")', rf'\g<1>{version}\g<2>', text, count=1),
+              encoding="utf-8",
+          )
+          PY
+          fi
+
+          echo "released=true" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and tag
+        if: steps.bump.outputs.released == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "Ralph Largo"
+          git config user.email "devlargs@gmail.com"
+          git add CHANGELOG.md package.json
+          git commit -m "chore(release): v${{ steps.bump.outputs.version }} [skip ci]"
+          git tag "v${{ steps.bump.outputs.version }}"
+          git push origin HEAD:main --follow-tags

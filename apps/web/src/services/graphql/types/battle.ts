@@ -1,0 +1,123 @@
+export type BattleDetailEmcee = {
+  _id: string
+  alias: string
+  slug?: string | null
+  image?: string | null
+  imageSource?: string | null
+  wins?: number
+  losses?: number
+  shortDescription?: string | null
+}
+
+export type BattleDetailEvent = {
+  _id: string
+  name: string
+  slug?: string | null
+  date: string
+  league?: {
+    _id: string
+    name: string
+    slug?: string | null
+  } | null
+  location?: {
+    _id: string
+    name: string
+    slug?: string | null
+  } | null
+}
+
+export type BattleVerseLine = {
+  id: number
+  roundNumber?: number | null
+  speaker: string
+  text: string
+  timestamp: number
+  uid?: string | null
+}
+
+export type BattleRhymeSyllable = {
+  color: string
+  start: number
+  end: number
+  word: string
+}
+
+export type BattleLineRhymeTag = {
+  id: string
+  lineId: number
+  syllables: BattleRhymeSyllable[]
+}
+
+export type BattleVerseGroup = {
+  id: string
+  label?: string | null
+  explanation?: string | null
+  roundNumber: number
+  speaker: string
+  startLineId: number
+  endLineId: number
+  techniques: string[]
+}
+
+export type BattleVerseReference = {
+  id: string
+  scope: string
+  kind: string
+  lineId?: number | null
+  lineUid?: string | null
+  verseGroupId?: string | null
+  start?: number | null
+  end?: number | null
+  targetLineId?: number | null
+  targetLineUid?: string | null
+  targetVerseGroupId?: string | null
+  targetEmceeId?: string | null
+  targetLeagueId?: string | null
+  targetBattleId?: string | null
+  targetBattleSlug?: string | null
+  linkBattleId?: string | null
+  targetTimestamp?: number | null
+  targetLineText?: string | null
+  linkBattleName?: string | null
+  targetEventId?: string | null
+  externalLabel?: string | null
+  externalUrl?: string | null
+}
+
+export type BattleJudgingEntry = {
+  content: string
+  votedFor: string[]
+  judge: {
+    id: string
+    alias: string
+  }
+}
+
+export type BattleDetail = {
+  _id: string
+  slug?: string | null
+  name: string
+  type: string
+  promo: boolean
+  verse?: string | null
+  youtubeId?: string | null
+  youtubeViews?: number | null
+  youtubeVideoUrls: string[]
+  verses?: BattleVerseLine[] | null
+  rhymeTags?: BattleLineRhymeTag[] | null
+  verseGroups?: BattleVerseGroup[] | null
+  references?: BattleVerseReference[] | null
+  emcees: BattleDetailEmcee[]
+  winners?: BattleDetailEmcee[] | null
+  event: BattleDetailEvent
+  judging?: BattleJudgingEntry[] | null
+}
+
+export type EventBattleSummary = {
+  _id: string
+  name: string
+  slug?: string | null
+  youtubeId?: string | null
+  youtubeViews?: number | null
+  emcees: Pick<BattleDetailEmcee, '_id' | 'alias'>[]
+}

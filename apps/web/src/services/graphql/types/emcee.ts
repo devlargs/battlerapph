@@ -1,0 +1,59 @@
+export type EmceeHometown = {
+  city?: string | null
+  province: string
+}
+
+export type EmceeDetail = {
+  _id: string
+  alias: string
+  firstName?: string | null
+  lastName?: string | null
+  image?: string | null
+  imageSource?: string | null
+  imageBlurHash?: string | null
+  slug?: string | null
+  shortDescription?: string | null
+  longDescription?: string | null
+  wins: number
+  losses: number
+  winRate: number
+  accolades: string[]
+  otherAliases?: string[] | null
+  twitter?: string | null
+  youtube?: string | null
+  facebook?: string | null
+  spotify?: string | null
+  instagram?: string | null
+  hometown?: EmceeHometown[] | null
+  updatedAt: string
+  updatedBy?: { username?: string | null } | null
+}
+
+export type EmceeBattleEmcee = {
+  _id: string
+  alias: string
+  slug?: string | null
+  image?: string | null
+  imageSource?: string | null
+}
+
+export type EmceeBattle = {
+  _id: string
+  name: string
+  slug?: string | null
+  promo: boolean
+  youtubeViews?: number | null
+  winners?: EmceeBattleEmcee[] | null
+  emcees: EmceeBattleEmcee[]
+  event: {
+    _id: string
+    name: string
+    slug?: string | null
+    date: string
+    league?: {
+      _id: string
+      name: string
+      slug?: string | null
+    } | null
+  }
+}
