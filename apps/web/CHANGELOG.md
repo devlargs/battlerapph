@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.0] (2026-12-02)
+
 - misc: the site now runs on a new database, so searching, browsing and signing in are faster and more reliable; search also finds names even with small typos
 
 ## v0.4.1 (10-06-2026 01:15)
