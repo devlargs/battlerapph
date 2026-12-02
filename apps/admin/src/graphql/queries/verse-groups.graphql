@@ -1,0 +1,16 @@
+query searchVerseGroups($query: String, $battleId: String, $limit: Int) {
+  searchVerseGroups(query: $query, battleId: $battleId, limit: $limit) {
+    id
+    battleId
+    battleName
+    roundNumber
+    speaker
+    startLineId
+    endLineId
+    startLineUid
+    endLineUid
+    label
+    explanation
+    techniques
+  }
+}

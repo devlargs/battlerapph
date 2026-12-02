@@ -1,0 +1,156 @@
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.rowDefault {
+  background: light-dark(
+    color-mix(in srgb, var(--mantine-color-gray-0) 80%, transparent),
+    color-mix(in srgb, var(--mantine-color-dark-7) 55%, transparent)
+  );
+}
+
+.rowDefault:hover {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+  border-color: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+}
+
+.rowSelected {
+  background: light-dark(
+    color-mix(in srgb, var(--mantine-color-blue-1) 70%, white),
+    color-mix(in srgb, var(--mantine-color-dark-5) 90%, var(--mantine-color-blue-9))
+  );
+  border-color: light-dark(var(--mantine-color-blue-3), var(--mantine-color-blue-8));
+  box-shadow: 0 0 0 1px light-dark(
+    color-mix(in srgb, var(--mantine-color-blue-4) 35%, transparent),
+    color-mix(in srgb, var(--mantine-color-blue-7) 35%, transparent)
+  );
+}
+
+.rowGroupHover {
+  background: light-dark(
+    color-mix(in srgb, var(--mantine-color-blue-0) 80%, white),
+    color-mix(in srgb, var(--mantine-color-blue-9) 25%, var(--mantine-color-dark-7))
+  );
+  border-color: light-dark(var(--mantine-color-blue-4), var(--mantine-color-blue-7));
+}
+
+.rowSearchMatch {
+  border-color: light-dark(var(--mantine-color-yellow-4), var(--mantine-color-yellow-7));
+}
+
+.rowActiveSearchMatch {
+  background: light-dark(
+    color-mix(in srgb, var(--mantine-color-yellow-1) 80%, white),
+    color-mix(in srgb, var(--mantine-color-yellow-9) 20%, var(--mantine-color-dark-7))
+  );
+  border-color: light-dark(var(--mantine-color-yellow-5), var(--mantine-color-yellow-6));
+  box-shadow: 0 0 0 1px light-dark(
+    color-mix(in srgb, var(--mantine-color-yellow-5) 35%, transparent),
+    color-mix(in srgb, var(--mantine-color-yellow-6) 35%, transparent)
+  );
+}
+
+.lineIndex {
+  width: 24px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-family: var(--mantine-font-family-monospace);
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-dimmed);
+  text-align: right;
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.row:hover .lineIndex {
+  opacity: 1;
+}
+
+.checkboxWrap {
+  width: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  cursor: default;
+}
+
+.timestampWrap {
+  width: 104px;
+  flex-shrink: 0;
+  cursor: default;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.timestampWrap :global(.mantine-TextInput-root) {
+  flex: 1;
+  min-width: 0;
+}
+
+.speakerWrap {
+  width: 132px;
+  flex-shrink: 0;
+  cursor: default;
+}
+
+.roundWrap {
+  width: 64px;
+  flex-shrink: 0;
+  cursor: default;
+}
+
+.textWrap {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  cursor: text;
+}
+
+.textWrap :global(.mantine-Textarea-input) {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  overflow-x: hidden;
+  line-height: 1.4;
+}
+
+.groupBadge {
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-top: 4px;
+  cursor: default;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.row:hover .rowActions,
+.row:focus-within .rowActions {
+  opacity: 1;
+  pointer-events: auto;
+}

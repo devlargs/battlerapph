@@ -1,0 +1,25 @@
+query getJudgesById($ids: [String!]!) {
+  getJudgesById(ids: $ids) {
+    name
+    _id
+  }
+}
+
+query getJudges($filters: JudgeFilterInput) {
+  judges(filters: $filters) {
+    edges {
+      node {
+        _id
+        name
+      }
+    }
+    pageInfo {
+      endCursor
+      startCursor
+      hasNextPage
+      hasPreviousPage
+      totalPages
+      totalCount
+    }
+  }
+}

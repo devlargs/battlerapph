@@ -1,0 +1,46 @@
+query getDevStats {
+  devStats {
+    emcees {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    events {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    locations {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    users {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    leagues {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+    battles {
+      imagesCount {
+        mongodb
+        s3
+        tally
+      }
+    }
+  }
+}

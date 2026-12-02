@@ -1,0 +1,22 @@
+.wrap {
+  width: 100%;
+}
+
+.highlightChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.lineReferenceChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.highlightChip,
+.lineReferenceChip {
+  cursor: pointer;
+}
