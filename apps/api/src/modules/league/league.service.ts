@@ -1,0 +1,161 @@
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+
+import {
+  ForbiddenError,
+  ResourceDeletionError,
+  ResourceInUseError,
+  ResourceNotFoundError,
+  ResourceUpdateError,
+} from 'src/types/errors';
+import { UploadResult } from 'src/types/upload.type';
+import { createUniqueDocument } from 'src/utils/createUniqueDocument';
+import { paginateWithFilters } from 'src/utils/paginateWithFilters';
+import { RoleService } from '../common/role/role.service';
+import { IEventServiceHelpers } from '../event/event.interface';
+import { S3Service } from '../s3/s3.service';
+import {
+  CreateLeagueInput,
+  LeagueFilterInput,
+  UpdateLeagueInput,
+} from './league.input';
+import { ILeagueServiceHelpers } from './league.interface';
+import { League, LeagueDocument } from './league.model';
+import { LeagueConnection } from './league.resolver';
+
+@Injectable()
+export class LeagueService implements ILeagueServiceHelpers {
+  constructor(
+    @InjectModel(League.name) private leagueModel: Model<LeagueDocument>,
+    private readonly s3Service: S3Service,
+    @Inject(forwardRef(() => 'EventServiceHelpers'))
+    private readonly eventServiceHelpers: IEventServiceHelpers,
+    private roleService: RoleService,
+  ) {}
+
+  async create(input: CreateLeagueInput) {
+    let uploadResult: UploadResult | null;
+
+    // An already uploaded image is passed through as is, no need to re-upload it
+    if (input.imageSource && !input.image) {
+      uploadResult = await this.s3Service.uploadFileFromUrl(
+        input.imageSource,
+        'league',
+        input.name,
+      );
+    }
+
+    return createUniqueDocument(
+      this.leagueModel,
+      { ...input, ...(uploadResult ? uploadResult : {}) },
+      'name',
+      async () => {
+        if (uploadResult?.image) {
+          await this.s3Service.deleteFile('league', uploadResult.image);
+        }
+      },
+    );
+  }
+
+  getById(_id: string, select?: string[]) {
+    return this.leagueModel
+      .findById(_id)
+      .select(select || '')
+      .exec();
+  }
+
+  async getAllLeagues() {
+    const leagues = await this.leagueModel
+      .find()
+      .select(['name', 'slug'])
+      .collation({ locale: 'en', strength: 1 })
+      .sort({ name: 1 })
+      .exec();
+    return leagues;
+  }
+
+  async delete(_id: string, userEmail: string) {
+    const league = await this.getById(_id, ['image']);
+
+    const isSuperAdmin = await this.roleService.isSuperAdmin(userEmail);
+    if (!isSuperAdmin) {
+      throw new ForbiddenError(
+        'You do not have permission to delete this league',
+      );
+    }
+
+    if (!league) {
+      throw new ResourceNotFoundError('League not found');
+    }
+
+    const hasEvent = await this.eventServiceHelpers.leagueHasEvent(_id);
+
+    if (hasEvent) {
+      throw new ResourceInUseError('League is associated with an event');
+    }
+
+    if (league.image) {
+      await this.s3Service.deleteFile('league', league.image);
+    }
+
+    try {
+      const data = await this.leagueModel.deleteOne({ _id });
+      return Boolean(data.deletedCount);
+    } catch (error) {
+      throw new ResourceDeletionError('Failed to delete league');
+    }
+  }
+
+  async list(filters: LeagueFilterInput): Promise<LeagueConnection> {
+    const customQuery =
+      filters?.isComplete === true
+        ? { isComplete: true }
+        : filters?.isComplete === false
+          ? { $or: [{ isComplete: false }, { isComplete: { $exists: false } }] }
+          : {};
+
+    return paginateWithFilters(this.leagueModel, {
+      ...filters,
+      customQuery,
+    });
+  }
+
+  async update(input: UpdateLeagueInput, _id: string) {
+    const league = await this.getById(_id, ['image', 'imageSource']);
+
+    if (!league) {
+      throw new ResourceNotFoundError('League not found');
+    }
+
+    const updatedData =
+      await this.s3Service.transformUpdateInput<UpdateLeagueInput>(
+        input,
+        league.image,
+        'league',
+        input.name,
+        league.imageSource,
+      );
+
+    try {
+      return this.leagueModel.findOneAndUpdate({ _id }, updatedData, {
+        new: true,
+      });
+    } catch (ex) {
+      if (updatedData) {
+        await this.s3Service.deleteFile('league', updatedData.image);
+      }
+      throw new ResourceUpdateError('Failed to update league');
+    }
+  }
+
+  async countDocuments(withImage?: boolean) {
+    return this.leagueModel.countDocuments({
+      ...(withImage && { image: { $exists: true, $nin: [null, ''] } }),
+    });
+  }
+
+  async getBySlug(slug: string) {
+    return this.leagueModel.findOne({ slug }).exec();
+  }
+}

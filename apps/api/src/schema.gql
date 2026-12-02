@@ -1,0 +1,1312 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthResponse {
+  token: String!
+}
+
+type Battle {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  emcees: [Emcee!]!
+  event: Event!
+  hashtags: [String!]
+  image: String
+  imageBlurHash: String
+  isComplete: Boolean!
+  judging: [JudgingEntry!]
+  matchedParagraph: String
+  name: String!
+  promo: Boolean!
+  references: [VerseReference!]
+  relevanceScore: Float
+  rhymeTags: [LineRhymeTag!]
+  slug: String
+  status: VerseStatus!
+  type: BattleType!
+  updatedAt: DateTime!
+  updatedBy: User
+  verse: String
+  verseClean: String
+  verseGroups: [VerseGroup!]
+  verseIsComplete: Boolean!
+  verses: [VerseLine!]
+  winners: [Emcee!]
+  youtubeId: String
+  youtubeLikes: Int
+  youtubeVideoUrls: [String!]!
+  youtubeViews: Int
+}
+
+type BattleConnection {
+  edges: [BattleEdge!]!
+  pageInfo: PageInfo!
+}
+
+type BattleEdge {
+  node: Battle!
+}
+
+input BattleFilterInput {
+  isComplete: Boolean
+  league: String
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+  status: VerseStatus
+  verseIsComplete: Boolean
+  verseSearch: String
+}
+
+type BattleStats {
+  losses: Int!
+  total: Int!
+  winRate: Float!
+  wins: Int!
+}
+
+"""The type of battle"""
+enum BattleType {
+  FIVE_VS_FIVE
+  ONE_VS_ONE
+  ROYAL_RUMBLE
+  THREE_VS_THREE
+  TWO_VS_TWO
+}
+
+type City {
+  name: String!
+  province: String!
+  region: String!
+}
+
+type CollectionStats {
+  collectionCount: Int!
+  imagesCount: ImageCount!
+}
+
+type Contact {
+  _id: String!
+  archived: Boolean!
+  concern: String!
+  createdAt: DateTime!
+  createdBy: User
+  emailAddress: String!
+  firstName: String!
+  ipAddress: String
+  lastName: String!
+  updatedAt: DateTime!
+}
+
+type ContactConnection {
+  edges: [ContactEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ContactEdge {
+  node: Contact!
+}
+
+input ContactFilterInput {
+  archived: Boolean
+  limit: Int
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type ContactSuccessResponse {
+  success: Boolean!
+}
+
+input CreateBattleInput {
+  createdBy: String
+  emcees: [String!]!
+  event: String!
+  hashtags: [String!]
+  image: String
+  imageBlurHash: String
+  isComplete: Boolean = false
+  name: String!
+  promo: Boolean
+  type: BattleType!
+  verseIsComplete: Boolean = false
+  winners: [String!]
+  youtubeVideoUrls: [String!]!
+}
+
+input CreateContactInput {
+  captchaToken: String!
+  concern: String!
+  createdBy: String
+  emailAddress: String!
+  firstName: String!
+  lastName: String!
+}
+
+input CreateCreatorInput {
+  createdBy: String
+  description: String
+  firstName: String!
+  image: String
+  imageBlurHash: String
+  lastName: String!
+  title: [String!]!
+}
+
+input CreateEmceeInput {
+  accolades: [String!]! = []
+  alias: String!
+  createdBy: String
+  facebook: String
+  firstName: String
+  hometown: [HometownInput!]
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  isComplete: Boolean = false
+  lastName: String
+  longDescription: String
+  otherAliases: [String!]! = []
+  reppin: [String!]
+  shortDescription: String
+  spotify: String
+  techniques: [String!]
+  twitter: String
+  youtube: String
+}
+
+input CreateEventInput {
+  createdBy: String
+  date: DateTime!
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  isComplete: Boolean = false
+  league: String!
+  location: String!
+  name: String!
+}
+
+input CreateFeedbackInput {
+  captchaToken: String!
+  content: String!
+  createdBy: String
+  field: FeedbackField
+  page: FeedbackPage!
+  pageId: String!
+}
+
+input CreateFounderInput {
+  alias: String!
+  createdBy: String
+  facebook: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  lastName: String
+  twitter: String
+  website: String
+}
+
+input CreateJudgeInput {
+  name: String!
+}
+
+input CreateLeagueInput {
+  about: String
+  createdBy: String
+  facebook: String
+  founder: [String!]
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  isComplete: Boolean = false
+  name: String!
+  twitter: String
+  website: String
+}
+
+input CreateLocationInput {
+  address: String!
+  createdBy: String
+  email: String
+  googleEmbedUrl: String!
+  image: String
+  imageBlurHash: String
+  imageSource: String!
+  isComplete: Boolean = false
+  name: String!
+  phone: String
+  province: String!
+}
+
+input CreateReppinInput {
+  createdBy: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String!
+}
+
+input CreateTechniqueInput {
+  createdBy: String
+  name: String!
+}
+
+input CreateUserInput {
+  confirmPassword: String!
+  createdBy: String
+  emailAddress: String!
+  firstName: String!
+  image: String
+  imageBlurHash: String
+  lastName: String!
+  password: String!
+  role: String! = "user"
+  username: String
+}
+
+type Creator {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  description: String
+  firstName: String!
+  image: String
+  imageBlurHash: String
+  lastName: String!
+  title: [String!]!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type CreatorConnection {
+  edges: [CreatorEdge!]!
+  pageInfo: PageInfo!
+}
+
+type CreatorEdge {
+  node: Creator!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type DevStats {
+  battles: CollectionStats!
+  emcees: CollectionStats!
+  events: CollectionStats!
+  leagues: CollectionStats!
+  locations: CollectionStats!
+  users: CollectionStats!
+}
+
+type Emcee {
+  _id: String!
+  accolades: [String!]!
+
+  """Emcee Alias - e.g. Loonie"""
+  alias: String!
+  createdAt: DateTime!
+  createdBy: User!
+  facebook: String
+  firstName: String
+  hometown: [Hometown!]
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  isComplete: Boolean!
+  lastName: String
+  longDescription: String
+  losses: Int!
+  otherAliases: [String!]
+  reppin: [Reppin!]
+  shortDescription: String
+  slug: String
+  spotify: String
+  techniques: [Technique!]
+  twitter: String
+  updatedAt: DateTime!
+  updatedBy: User
+  winRate: Int!
+  wins: Int!
+  youtube: String
+}
+
+type EmceeConnection {
+  edges: [EmceeEdge!]!
+  pageInfo: PageInfo!
+}
+
+type EmceeDetails {
+  hometown: [Hometown!]
+  longDescription: String
+  shortDescription: String
+}
+
+type EmceeEdge {
+  node: Emcee!
+}
+
+input EmceeFilterInput {
+  alias: StringFilterInput
+  isComplete: Boolean
+  limit: Int
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type EmceeLeagueStats {
+  byType: TypeStats!
+  overall: BattleStats!
+}
+
+type EmceeStats {
+  byLeague: [LeagueStats!]!
+  byType: TypeStats!
+  overall: BattleStats!
+}
+
+type EmceeTypeStats {
+  byLeague: [LeagueStats!]!
+  overall: BattleStats!
+}
+
+type Event {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  date: DateTime!
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  isComplete: Boolean!
+  league: League
+  location: Location
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type EventConnection {
+  edges: [EventEdge!]!
+  pageInfo: PageInfo!
+}
+
+type EventEdge {
+  node: Event!
+}
+
+input EventFilterInput {
+  isComplete: Boolean
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type EventSelect {
+  _id: String!
+  name: String!
+}
+
+type FeaturedBattle {
+  _id: String!
+  battle: Battle!
+  createdAt: DateTime!
+  createdBy: User!
+  monthYear: String!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type Feedback {
+  _id: String!
+  content: String!
+  createdAt: DateTime!
+  createdBy: User
+  field: FeedbackField
+  ipAddress: String!
+  page: FeedbackPage!
+  pageId: String!
+  slug: String
+  status: FeedbackStatus!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type FeedbackConnection {
+  edges: [FeedbackEdge!]!
+  pageInfo: PageInfo!
+}
+
+type FeedbackEdge {
+  node: Feedback!
+}
+
+"""Valid fields for page-specific feedback"""
+enum FeedbackField {
+  ABOUT
+  ADDRESS
+  ALIAS
+  EMAIL
+  FACEBOOK
+  FIRST_NAME
+  HOMETOWN
+  INSTAGRAM
+  LAST_NAME
+  LOCATION
+  LONG_DESCRIPTION
+  PHONE
+  SHORT_DESCRIPTION
+  SPOTIFY
+  TWITTER
+  YOUTUBE
+}
+
+input FeedbackFilterInput {
+  limit: Int
+  page: Int
+  sortBy: String
+  sortOrder: String
+  status: FeedbackStatus
+}
+
+"""The page where feedback was submitted"""
+enum FeedbackPage {
+  BATTLE
+  EMCEE
+  LEAGUE
+  LOCATION
+  VERSE
+}
+
+type FeedbackStatsResponse {
+  battle: Int!
+  emcee: Int!
+  league: Int!
+  location: Int!
+  total: Int!
+  verse: Int!
+}
+
+"""The status of the feedback"""
+enum FeedbackStatus {
+  APPROVED
+  PENDING
+  REJECTED
+}
+
+type FeedbackSuccessResponse {
+  success: Boolean!
+}
+
+input FilterInput {
+  after: String
+  before: String
+  first: Int
+  last: Int
+  queryField: String
+  searchText: String
+}
+
+type Founder {
+  _id: String!
+  alias: String!
+  createdAt: DateTime!
+  createdBy: User!
+  facebook: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  lastName: String
+  slug: String
+  twitter: String
+  updatedAt: DateTime!
+  updatedBy: User
+  website: String
+}
+
+type FounderConnection {
+  edges: [FounderEdge!]!
+  pageInfo: PageInfo!
+}
+
+type FounderEdge {
+  node: Founder!
+}
+
+input FounderFilterInput {
+  alias: StringFilterInput
+  limit: Int
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type Hometown {
+  city: String
+  province: String!
+  region: String!
+}
+
+input HometownInput {
+  city: String
+  province: String!
+}
+
+type ImageCount {
+  mongodb: Int!
+  s3: Int!
+  tally: Boolean!
+}
+
+type Judge {
+  _id: String!
+  createdAt: DateTime!
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+}
+
+type JudgeConnection {
+  edges: [JudgeEdge!]!
+  pageInfo: PageInfo!
+}
+
+type JudgeEdge {
+  node: Judge!
+}
+
+input JudgeFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type JudgeRef {
+  alias: String!
+  id: String!
+}
+
+type JudgingEntry {
+  content: String!
+  judge: JudgeRef!
+  votedFor: [String!]!
+}
+
+type League {
+  _id: String!
+  about: String
+  createdAt: DateTime!
+  createdBy: User!
+  facebook: String
+  founder: [Founder!]
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  isComplete: Boolean!
+  name: String!
+  slug: String
+  twitter: String
+  updatedAt: DateTime!
+  updatedBy: User
+  website: String
+}
+
+type LeagueConnection {
+  edges: [LeagueEdge!]!
+  pageInfo: PageInfo!
+}
+
+type LeagueEdge {
+  node: League!
+}
+
+input LeagueFilterInput {
+  isComplete: Boolean
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type LeagueStats {
+  leagueId: String!
+  leagueName: String!
+  stats: LeagueTypeStats!
+}
+
+type LeagueTypeStats {
+  FIVE_VS_FIVE: BattleStats!
+  ONE_VS_ONE: BattleStats!
+  ROYAL_RUMBLE: BattleStats!
+  THREE_VS_THREE: BattleStats!
+  TWO_VS_TWO: BattleStats!
+}
+
+type LineRhymeTag {
+  id: String!
+  lineId: Int!
+  syllables: [RhymeSyllable!]!
+}
+
+input LineRhymeTagInput {
+  id: String!
+  lineId: Int!
+  syllables: [RhymeSyllableInput!]!
+}
+
+type Location {
+  _id: String!
+  address: String!
+  createdAt: DateTime!
+  createdBy: User!
+  email: String
+  googleEmbedUrl: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  isComplete: Boolean!
+  name: String!
+  phone: String
+  province: String!
+  region: String!
+  slug: String
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type LocationConnection {
+  edges: [LocationEdge!]!
+  pageInfo: PageInfo!
+}
+
+type LocationEdge {
+  node: Location!
+}
+
+input LocationFilterInput {
+  isComplete: Boolean
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+input LoginUserInput {
+  emailAddress: String!
+  password: String!
+}
+
+type Mutation {
+  archiveContact(id: String!): Contact!
+  createBattle(input: CreateBattleInput!): Battle!
+  createContact(input: CreateContactInput!): ContactSuccessResponse!
+  createCreator(input: CreateCreatorInput!): Creator!
+  createEmcee(input: CreateEmceeInput!): Emcee!
+  createEvent(input: CreateEventInput!): Event!
+  createFeedback(input: CreateFeedbackInput!): FeedbackSuccessResponse!
+  createFounder(input: CreateFounderInput!): Founder!
+  createJudge(input: CreateJudgeInput!): Judge!
+  createLeague(input: CreateLeagueInput!): League!
+  createLocation(input: CreateLocationInput!): Location!
+  createReppin(input: CreateReppinInput!): Reppin!
+  createTechnique(input: CreateTechniqueInput!): Technique!
+  createUser(input: CreateUserInput!): User!
+  deleteBattle(id: String!): Boolean!
+  deleteContact(id: String!): Boolean!
+  deleteCreator(id: String!): Boolean!
+  deleteEmcee(id: String!): Boolean!
+  deleteEvent(id: String!): Boolean!
+  deleteFeaturedBattle(id: String!): Boolean!
+  deleteFeedback(id: String!): Boolean!
+  deleteFounder(id: String!): Boolean!
+  deleteLeague(id: String!): Boolean!
+  deleteLocation(id: String!): Boolean!
+  deleteReppin(id: String!): Boolean!
+  deleteTechnique(id: String!): Boolean!
+  deleteUser(id: String!): Boolean!
+  generateVerse(id: String!): Boolean!
+  loginUser(input: LoginUserInput!): AuthResponse!
+  setFeaturedBattle(input: SetFeaturedBattleInput!): FeaturedBattle!
+  updateBattle(id: String!, input: UpdateBattleInput!): Battle!
+  updateBattleJudges(input: UpdateBattleJudgesInput!): Boolean!
+  updateBattleStatus(id: String!, status: VerseStatus!): Boolean!
+  updateBattleVerse(id: String!, updatedBy: String, verse: String!): Boolean!
+  updateBattleVerses(id: String!, references: [VerseReferenceInput!], rhymeTags: [LineRhymeTagInput!], verseGroups: [VerseGroupInput!], verses: [VerseLineInput!]!): Boolean!
+  updateCreator(id: String!, input: UpdateCreatorInput!): Creator!
+  updateEmcee(id: String!, input: UpdateEmceeInput!): Emcee!
+  updateEvent(id: String!, input: UpdateEventInput!): Event!
+  updateFeedback(id: String!, input: UpdateFeedbackInput!): Feedback!
+  updateFeedbackStatus(id: String!, status: FeedbackStatus!): Feedback!
+  updateFounder(id: String!, input: UpdateFounderInput!): Founder!
+  updateJudge(id: String!, input: UpdateJudgeInput!): Judge!
+  updateLeague(id: String!, input: UpdateLeagueInput!): League!
+  updateLocation(id: String!, input: UpdateLocationInput!): Location!
+  updateReppin(id: String!, input: UpdateReppinInput!): Reppin!
+  updateSiteSetting(id: String!, input: UpdateSiteSettingInput!): SiteSettings!
+  updateTechnique(id: String!, input: UpdateTechniqueInput!): Technique!
+  updateUser(id: String!, input: UpdateUserInput!): User!
+}
+
+type PageInfo {
+  currentPage: Int
+  endCursor: String
+  hasNextPage: Boolean!
+  hasPreviousPage: Boolean!
+  startCursor: String
+  totalCount: Int
+  totalPages: Int
+}
+
+type Province {
+  id: String!
+  name: String!
+  region: String!
+}
+
+type Query {
+  battle(_id: String!): Battle!
+  battles(filters: BattleFilterInput): BattleConnection!
+  cities: [City!]!
+  contact(_id: String!): Contact!
+  contacts(filters: ContactFilterInput): ContactConnection!
+  creator(_id: String!): Creator!
+  creators(filters: FilterInput): CreatorConnection!
+  devStats(collections: [String!]): DevStats!
+  emcee(_id: String!): Emcee!
+  emceeLeagueStats(leagueId: String!, participantId: String!): EmceeLeagueStats!
+  emceeStats(participantId: String!): EmceeStats!
+  emceeTypeStats(participantId: String!, type: BattleType!): EmceeTypeStats!
+  emcees(filters: EmceeFilterInput): EmceeConnection!
+  event(_id: String!): Event!
+  events(filters: EventFilterInput): EventConnection!
+  featuredBattleOfMonth(monthYear: String): FeaturedBattle
+  featuredBattles: [FeaturedBattle!]!
+  feedback(_id: String!): Feedback!
+  feedbacks(filters: FeedbackFilterInput): FeedbackConnection!
+  founder(_id: String!): Founder!
+  founders(filters: FounderFilterInput): FounderConnection!
+  getAllEvents: [EventSelect!]!
+  getBattleBySlug(slug: String!): Battle!
+  getEmceeBattles(emceeId: String!): [Battle!]!
+  getEmceeById(id: String!): EmceeDetails!
+  getEmceeBySlug(slug: String!): Emcee!
+  getEmceesById(ids: [String!]!): [Emcee!]!
+  getEventBattles(eventId: String!): [Battle!]!
+  getEventByLeague(filters: EventFilterInput, leagueId: String!): EventConnection!
+  getEventByLocation(locationId: String!): [Event!]!
+  getEventBySlug(slug: String!): Event!
+  getFeedbackStats: FeedbackStatsResponse!
+  getFounderBySlug(slug: String!): Founder!
+  getJudgesById(ids: [String!]!): [Judge!]!
+  getLeagueBySlug(slug: String!): League!
+  getReppinBySlug(slug: String!): Reppin!
+  getTechniqueBySlug(slug: String!): Technique!
+  getUserRole(id: String!): UserRoleResponse!
+  judges(filters: JudgeFilterInput): JudgeConnection!
+  league(_id: String!): League!
+  leagues(filters: LeagueFilterInput): LeagueConnection!
+  location(_id: String!): Location!
+  locationBySlug(slug: String!): Location!
+  locations(filters: LocationFilterInput): LocationConnection!
+  provinces: [Province!]!
+  recentBattlesWithVerses(input: RecentBattlesWithVersesInput): [Battle!]!
+  referenceLeaderboards(limit: Int): ReferenceLeaderboards!
+  regions: [Region!]!
+  reppin(_id: String!): Reppin!
+  reppins(filters: ReppinFilterInput): ReppinConnection!
+  searchVerseGroups(battleId: String, limit: Int, query: String): [VerseGroup!]!
+  siteSetting(_id: String!): SiteSettings!
+  siteSettings(filters: SiteSettingFilterInput): [SiteSettings!]!
+  technique(_id: String!): Technique!
+  techniques(filters: TechniqueFilterInput): TechniqueConnection!
+  user(id: String!): User!
+  users(filters: FilterInput): UserConnection!
+}
+
+input RecentBattlesWithVersesInput {
+  league: String
+  limit: Int
+}
+
+type ReferenceLeaderboardEntry {
+  battleId: String
+  battleSlug: String
+  emceeId: String
+  emceeSlug: String
+  eventId: String
+  eventSlug: String
+  label: String!
+  leagueId: String
+  leagueSlug: String
+  lineId: Int
+  lineTimestamp: Int
+  lineUid: String
+  rank: Int!
+  referenceCount: Int!
+  subtitle: String
+  verseGroupId: String
+}
+
+type ReferenceLeaderboards {
+  parodiedLines: [ReferenceLeaderboardEntry!]!
+  parodiedVerseGroups: [ReferenceLeaderboardEntry!]!
+  referencedEmcees: [ReferenceLeaderboardEntry!]!
+  referencedEvents: [ReferenceLeaderboardEntry!]!
+  referencedLeagues: [ReferenceLeaderboardEntry!]!
+  referencedLines: [ReferenceLeaderboardEntry!]!
+  referencedVerseGroups: [ReferenceLeaderboardEntry!]!
+}
+
+type Region {
+  id: String!
+  label: String!
+  name: String!
+}
+
+type Reppin {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type ReppinConnection {
+  edges: [ReppinEdge!]!
+  pageInfo: PageInfo!
+}
+
+type ReppinEdge {
+  node: Reppin!
+}
+
+input ReppinFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type RhymeSyllable {
+  color: String!
+  end: Int!
+  start: Int!
+  word: String!
+}
+
+input RhymeSyllableInput {
+  color: String!
+  end: Int!
+  start: Int!
+  word: String!
+}
+
+input SetFeaturedBattleInput {
+  battleId: String!
+  monthYear: String!
+}
+
+input SiteSettingFilterInput {
+  sortBy: String
+  sortOrder: String
+  type: String
+}
+
+type SiteSettings {
+  _id: String!
+  content: String!
+  createdAt: DateTime!
+  createdBy: User
+  type: SiteSettingsType!
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+enum SiteSettingsType {
+  ABOUT
+  COPYRIGHT_DISCLAIMER
+  PRIVACY_POLICY
+  TERMS_AND_CONDITIONS
+}
+
+input StringFilterInput {
+  contains: String
+  endsWith: String
+  equals: String
+  notContains: String
+  startsWith: String
+}
+
+type Technique {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User!
+  name: String!
+  slug: String
+  updatedAt: DateTime!
+  updatedBy: User
+}
+
+type TechniqueConnection {
+  edges: [TechniqueEdge!]!
+  pageInfo: PageInfo!
+}
+
+type TechniqueEdge {
+  node: Technique!
+}
+
+input TechniqueFilterInput {
+  limit: Int
+  name: StringFilterInput
+  page: Int
+  sortBy: String
+  sortOrder: String
+}
+
+type TypeStats {
+  FIVE_VS_FIVE: BattleStats!
+  ONE_VS_ONE: BattleStats!
+  ROYAL_RUMBLE: BattleStats!
+  THREE_VS_THREE: BattleStats!
+  TWO_VS_TWO: BattleStats!
+}
+
+input UpdateBattleInput {
+  emcees: [String!]
+  event: String
+  hashtags: [String!]
+  image: String
+  imageBlurHash: String
+  isComplete: Boolean
+  name: String
+  promo: Boolean
+  type: BattleType
+  updatedBy: String
+  verseIsComplete: Boolean
+  winners: [String!]
+  youtubeVideoUrls: [String!]
+}
+
+input UpdateBattleJudgeInput {
+  alias: String!
+  content: String!
+  judgeId: String
+  votedFor: [String!]!
+}
+
+input UpdateBattleJudgesInput {
+  battleId: String!
+  judging: [UpdateBattleJudgeInput!]!
+}
+
+input UpdateCreatorInput {
+  description: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  lastName: String
+  title: [String!]
+  updatedBy: String
+}
+
+input UpdateEmceeInput {
+  accolades: [String!]
+  alias: String
+  facebook: String
+  firstName: String
+  hometown: [HometownInput!]
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  isComplete: Boolean
+  lastName: String
+  longDescription: String
+  otherAliases: [String!]
+  reppin: [String!]
+  shortDescription: String
+  spotify: String
+  techniques: [String!]
+  twitter: String
+  updatedBy: String
+  youtube: String
+}
+
+input UpdateEventInput {
+  date: DateTime
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  isComplete: Boolean
+  location: String
+  name: String
+  updatedBy: String
+}
+
+input UpdateFeedbackInput {
+  content: String
+  page: FeedbackPage
+  pageId: String
+  updatedBy: String
+}
+
+input UpdateFounderInput {
+  alias: String
+  facebook: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  lastName: String
+  twitter: String
+  updatedBy: String
+  website: String
+}
+
+input UpdateJudgeInput {
+  name: String
+  updatedBy: String
+}
+
+input UpdateLeagueInput {
+  about: String
+  facebook: String
+  founder: [String!]
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  instagram: String
+  isComplete: Boolean
+  name: String
+  twitter: String
+  updatedBy: String
+  website: String
+}
+
+input UpdateLocationInput {
+  address: String
+  email: String
+  googleEmbedUrl: String
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  isComplete: Boolean
+  name: String
+  phone: String
+  province: String
+  region: String
+  updatedBy: String
+}
+
+input UpdateReppinInput {
+  image: String
+  imageBlurHash: String
+  imageSource: String
+  name: String
+  updatedBy: String
+}
+
+input UpdateSiteSettingInput {
+  content: String!
+  updatedBy: String
+}
+
+input UpdateTechniqueInput {
+  name: String
+  updatedBy: String
+}
+
+input UpdateUserInput {
+  emailAddress: String
+  firstName: String
+  image: String
+  imageBlurHash: String
+  lastName: String
+  role: String
+  updatedBy: String
+  username: String
+}
+
+type User {
+  _id: String!
+  createdAt: DateTime!
+  createdBy: User
+  emailAddress: String!
+  emailVerified: Boolean!
+  firstName: String!
+  image: String
+  imageBlurHash: String
+  ipAddress: String
+  lastName: String!
+  password: String!
+  role: String!
+  signedInVia: String!
+  updatedAt: DateTime!
+  updatedBy: User
+  username: String!
+}
+
+type UserConnection {
+  edges: [UserEdge!]!
+  pageInfo: PageInfo!
+}
+
+type UserEdge {
+  node: User!
+}
+
+type UserRoleResponse {
+  role: String!
+}
+
+type VerseGroup {
+  battleId: String
+  battleName: String
+  endLineId: Int!
+  endLineUid: String
+  explanation: String
+  id: String!
+  label: String
+  roundNumber: Int!
+  speaker: String!
+  startLineId: Int!
+  startLineUid: String
+  techniques: [String!]!
+}
+
+input VerseGroupInput {
+  endLineId: Int!
+  endLineUid: String
+  explanation: String
+  id: String!
+  label: String
+  roundNumber: Int!
+  speaker: String!
+  startLineId: Int!
+  startLineUid: String
+  techniques: [String!]!
+}
+
+type VerseLine {
+  id: Int!
+  roundNumber: Int
+  speaker: String!
+  text: String!
+  timestamp: Int!
+  uid: String
+}
+
+input VerseLineInput {
+  id: Int!
+  roundNumber: Int
+  speaker: String!
+  text: String!
+  timestamp: Int!
+  uid: String
+}
+
+type VerseReference {
+  end: Int
+  externalLabel: String
+  externalUrl: String
+  id: String!
+  kind: VerseReferenceKind!
+  lineId: Int
+  lineUid: String
+  linkBattleId: String
+  linkBattleName: String
+  scope: VerseReferenceScope!
+  start: Int
+  targetBattleId: String
+  targetBattleSlug: String
+  targetEmceeId: String
+  targetEventId: String
+  targetLeagueId: String
+  targetLineId: Int
+  targetLineText: String
+  targetLineUid: String
+  targetTimestamp: Int
+  targetVerseGroupId: String
+  verseGroupId: String
+}
+
+input VerseReferenceInput {
+  end: Int
+  externalLabel: String
+  externalUrl: String
+  id: String!
+  kind: VerseReferenceKind!
+  lineId: Int
+  lineUid: String
+  scope: VerseReferenceScope!
+  start: Int
+  targetBattleId: String
+  targetEmceeId: String
+  targetEventId: String
+  targetLeagueId: String
+  targetLineId: Int
+  targetLineUid: String
+  targetVerseGroupId: String
+  verseGroupId: String
+}
+
+"""What a verse reference points to"""
+enum VerseReferenceKind {
+  EXTERNAL
+  HIGHLIGHT_BATTLE
+  HIGHLIGHT_EMCEE
+  HIGHLIGHT_EVENT
+  HIGHLIGHT_LEAGUE
+  HIGHLIGHT_VERSE_GROUP
+  LINE_PARODY
+  LINE_REFERENCE
+  LINE_VERSE_GROUP
+  VERSE_GROUP_PARODY
+}
+
+"""Where a verse reference is attached"""
+enum VerseReferenceScope {
+  HIGHLIGHT
+  LINE
+  VERSE_GROUP
+}
+
+"""The status of the battle"""
+enum VerseStatus {
+  EMPTY
+  IN_PROGRESS
+  PUBLISHED
+}

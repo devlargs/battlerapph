@@ -1,0 +1,11 @@
+[setup]
+nixPkgs = ["nodejs_20", "python312", "python312Packages.pip"]
+
+[phases.setup]
+cmds = ["python3 -m pip install --break-system-packages yt-dlp"]
+
+[phases.build]
+cmds = ["yarn install --frozen-lockfile", "yarn build"]
+
+[start]
+cmd = "yarn start:prod"
