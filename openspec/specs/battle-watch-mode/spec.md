@@ -1,0 +1,55 @@
+# battle-watch-mode Specification
+
+## Purpose
+Defines watch mode: a full-screen player with lyrics that follow the video, for reading a battle bar by bar.
+
+## Requirements
+
+### Requirement: Full-screen layout
+`/battles/<id or slug>/watch` SHALL show the video and a lyrics sidebar with no site header or footer, accept `t` for the start time, and ask search engines not to index it.
+
+#### Scenario: Opening watch mode
+- **WHEN** a visitor opens a battle's watch address
+- **THEN** only the player and lyrics sidebar are shown
+
+### Requirement: Missing content states
+Watch mode SHALL say "No synced lyrics for watch mode yet." when the battle has no timed lyrics, and "No YouTube video linked" when it has no video.
+
+#### Scenario: Battle without timed lyrics
+- **WHEN** a visitor opens watch mode for a battle without timed lyrics
+- **THEN** the "No synced lyrics" message is shown
+
+### Requirement: Lyrics follow playback
+In synced view the line being spoken SHALL be highlighted and kept centred while playing, pausing the auto-scroll for 2.5 seconds after the visitor scrolls. Clicking a line SHALL jump to it and play.
+
+#### Scenario: Manual scroll
+- **WHEN** a visitor scrolls the lyrics during playback
+- **THEN** auto-scroll stops for 2.5 seconds before resuming
+
+### Requirement: Reading settings
+The settings panel SHALL offer: synced or plain view; all emcees or one emcee; rhyme highlights on or off (or "No rhyme tags on this battle yet."); and text size 85–160% in steps of 5, default 100%.
+
+#### Scenario: Larger text
+- **WHEN** a visitor raises text size to 120%
+- **THEN** the lyrics are drawn at 120%
+
+### Requirement: Single-emcee filter
+Choosing one emcee SHALL hide the other emcees' lines and skip playback past them.
+
+#### Scenario: Following one emcee
+- **WHEN** a visitor picks one emcee and playback reaches another emcee's verse
+- **THEN** playback skips ahead to the chosen emcee's next line
+
+### Requirement: Remembered preferences
+View, text size, sidebar light/dark theme (default light, separate from the site theme), emcee filter, rhyme highlights (default on) and navigation expanded state SHALL be remembered on the device.
+
+#### Scenario: Returning to watch mode
+- **WHEN** a visitor who chose plain view opens watch mode again
+- **THEN** it opens in plain view
+
+### Requirement: Verse groups and references
+Verse groups SHALL be shown as cards with an "Explain"/"Hide" toggle for their explanation, and references SHALL be shown as chips on their lines.
+
+#### Scenario: Explaining a verse group
+- **WHEN** a visitor clicks "Explain" on a verse group
+- **THEN** the group's explanation is shown

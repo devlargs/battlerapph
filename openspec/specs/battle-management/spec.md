@@ -1,0 +1,69 @@
+# battle-management Specification
+
+## Purpose
+Defines how admins record battles (participants, winners, videos) and choose the featured battle of each month, and the rules every saved battle must meet.
+
+## Requirements
+
+### Requirement: Battle list
+The Battles page SHALL search by name or YouTube id, filter by completeness, sort by name, and show format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture.
+
+#### Scenario: Search by video id
+- **WHEN** an admin searches a battle's YouTube id
+- **THEN** that battle is listed
+
+### Requirement: Battle form
+The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format, event and promo SHALL be set only when creating. Winners SHALL be hidden and cleared when promo is on.
+
+#### Scenario: Turning on promo
+- **WHEN** an admin switches promo on with winners chosen
+- **THEN** the winners are cleared
+
+### Requirement: Participant counts per format
+A saved battle SHALL have exactly 2 emcees for 1v1, 4 for 2v2, 6 for 3v3, 10 for 5v5 and 5 for Royal Rumble, with no emcee repeated; otherwise the save fails with `battle_emcee_count` or `battle_emcee_duplicate`.
+
+#### Scenario: Too few emcees
+- **WHEN** a 2v2 battle is saved with 3 emcees
+- **THEN** the save fails with `battle_emcee_count`
+
+### Requirement: Winners
+A non-promo battle SHALL have 1 winner (1v1, Royal Rumble), 2 (2v2), 3 (3v3) or 5 (5v5), each one of its emcees; a promo battle SHALL have none. Violations fail with `battle_winner_count`, `battle_winner_not_emcee` or `battle_promo_winners`.
+
+#### Scenario: Promo with a winner
+- **WHEN** a promo battle is saved with a winner
+- **THEN** the save fails with `battle_promo_winners`
+
+### Requirement: Battle names
+A battle SHALL have a non-blank name, stored trimmed, that no other battle has ignoring case and surrounding spaces; otherwise the save fails with `battle_name_required` or `battle_name_taken`.
+
+#### Scenario: Same name in capitals
+- **WHEN** a battle is saved as "LOONIE VS ABRA " while "Loonie vs Abra" exists
+- **THEN** the save fails with `battle_name_taken`
+
+### Requirement: YouTube links
+A battle SHALL have at least one YouTube link, each starting `https://www.youtube.com/watch?v=` followed by an 11-character id; otherwise the save fails with `battle_youtube_required` or `battle_youtube_invalid`. The console SHALL rewrite links to that form and drop links it cannot read.
+
+#### Scenario: Short link through the API
+- **WHEN** a battle is saved through the API with a youtu.be link
+- **THEN** the save fails with `battle_youtube_invalid`
+
+### Requirement: Partial updates
+Updating a battle SHALL keep any field not sent, and SHALL replace its participants and winners in the same step.
+
+#### Scenario: Renaming only
+- **WHEN** a battle is updated with only a new name
+- **THEN** its other fields stay unchanged
+
+### Requirement: Thumbnail and counts on save
+When a battle is created or its first video changes, the console SHALL set the battle's picture to that video's thumbnail. On every save with videos it SHALL store the combined views and likes when YouTube returns any.
+
+#### Scenario: New battle
+- **WHEN** an admin creates a battle with one video
+- **THEN** the battle's picture is that video's thumbnail
+
+### Requirement: Featured battle of the month
+Admins SHALL be able to feature a battle for a month (default the current month). Each month has at most one featured battle; featuring another for the same month SHALL replace it.
+
+#### Scenario: Replacing a month's feature
+- **WHEN** an admin features a second battle for a month that already has one
+- **THEN** the second battle is that month's feature

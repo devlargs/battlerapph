@@ -1,0 +1,66 @@
+# battle-detail Specification
+
+## Purpose
+Defines the battle page: the video, who battled, the official judges' decision, related battles and the transcript.
+
+## Requirements
+
+### Requirement: Battle page address
+`/battles/<id or slug>` SHALL show the battle, accept an optional `t` (seconds, 0 or more) for the video start, and show a not-found page when no battle matches.
+
+#### Scenario: Unknown battle
+- **WHEN** a visitor opens a battle address that matches nothing
+- **THEN** a not-found page is shown
+
+### Requirement: Battle header
+The page SHALL show league, event and date, the heading "A vs B" (or the battle name when there are not exactly two emcees), a link back to all battles, and a "Copy link" button that copies the address and confirms "Link copied to clipboard".
+
+#### Scenario: Copying the link
+- **WHEN** a visitor clicks "Copy link"
+- **THEN** the page address is copied and the confirmation toast appears
+
+### Requirement: Video
+The page SHALL embed the battle's YouTube video without autoplay, starting at `t` when given, or show "No video linked" when there is none.
+
+#### Scenario: Shared timestamp
+- **WHEN** a visitor opens the battle with `?t=90`
+- **THEN** the video starts at 1:30
+
+### Requirement: Emcee cards
+The page SHALL show each emcee with picture, name linking to their profile, their overall win–loss record and short description.
+
+#### Scenario: Visiting an emcee
+- **WHEN** a visitor clicks an emcee's name
+- **THEN** that emcee's profile opens
+
+### Requirement: Judges' decision
+The page SHALL list each official judge with their name, who they voted for and their comment, or "No official decision recorded" when there are none.
+
+#### Scenario: Battle without judging
+- **WHEN** a battle has no judges recorded
+- **THEN** the judges tab says "No official decision recorded"
+
+### Requirement: Transcript
+The page SHALL show the lyrics grouped by round and speaker, each line with its MM:SS time and its own link anchor. Clicking a line SHALL jump the video to it; opening the page with a line anchor SHALL jump there once the video is ready. Without lyrics the panel SHALL say "No transcript yet".
+
+#### Scenario: Clicking a line
+- **WHEN** a visitor clicks a transcript line
+- **THEN** the video jumps to that line's time
+
+#### Scenario: Shared line link
+- **WHEN** a visitor opens a link ending in a line anchor
+- **THEN** the video jumps to that line once ready
+
+### Requirement: Watch mode entry
+When the battle has both lyrics and a video, the page SHALL offer a "Watch mode" button that opens watch mode at the same start time.
+
+#### Scenario: No lyrics
+- **WHEN** a battle has a video but no lyrics
+- **THEN** no "Watch mode" button is shown
+
+### Requirement: More from the event
+The page SHALL list the other battles from the same event.
+
+#### Scenario: Event with several battles
+- **WHEN** a battle's event has other battles
+- **THEN** they appear under "More from" the event name

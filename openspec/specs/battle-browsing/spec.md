@@ -1,0 +1,55 @@
+# battle-browsing Specification
+
+## Purpose
+Defines the `/battles` list where visitors find battles by text, sort them and page through results.
+
+## Requirements
+
+### Requirement: Battle list parameters
+`/battles` SHALL read `q` (text, default empty), `page` (whole number from 1, default 1) and `sort` (`highest_viewed` default, or `recent`; anything else means `highest_viewed`) from the URL, and show 24 battles per page.
+
+#### Scenario: Unknown sort value
+- **WHEN** a visitor opens `/battles?sort=oldest`
+- **THEN** battles are sorted by most viewed
+
+### Requirement: Filter box
+Typing in the filter box SHALL update `q` after 300 ms and return to page 1.
+
+#### Scenario: Typing a filter
+- **WHEN** a visitor types an emcee alias on page 3
+- **THEN** the list shows matching battles from page 1
+
+### Requirement: Matching and ranking
+Battles SHALL match on battle name, slug, YouTube id, hashtag, participant alias, close spellings of name or alias, or verse text, and better matches SHALL rank before weaker ones. Within a rank, `highest_viewed` orders by YouTube views and `recent` by last update.
+
+#### Scenario: Searching by emcee
+- **WHEN** a visitor searches for an emcee's alias
+- **THEN** battles featuring that emcee are listed before battles that only mention the alias in their lyrics
+
+### Requirement: Sort choice
+Visitors SHALL be able to choose "Most viewed" or "Most recent"; changing it SHALL return to page 1.
+
+#### Scenario: Switching sort
+- **WHEN** a visitor picks "Most recent"
+- **THEN** the URL sort becomes `recent` and page 1 is shown
+
+### Requirement: Battle cards
+Each result SHALL show the video thumbnail, the format (1v1, 2v2, 3v3, 5v5 or Royal Rumble), view count, league and event linking to the event, the battle name with the query highlighted, and up to two emcees.
+
+#### Scenario: Card links to event
+- **WHEN** a visitor clicks the league and event label on a card
+- **THEN** the event page opens
+
+### Requirement: Empty and error states
+With no query and no results the list SHALL say "No battles yet"; with a query and no results it SHALL say "No battles match" the query and offer "Clear filter"; on failure it SHALL say "Could not load battles".
+
+#### Scenario: No matches
+- **WHEN** the filter matches no battle
+- **THEN** the empty message and a "Clear filter" button are shown
+
+### Requirement: Pagination
+When results span more than one page the list SHALL show Prev and Next controls with the current and total page count.
+
+#### Scenario: Single page
+- **WHEN** all results fit on one page
+- **THEN** no pagination controls are shown

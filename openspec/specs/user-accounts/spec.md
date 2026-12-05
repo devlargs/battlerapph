@@ -1,0 +1,88 @@
+# user-accounts Specification
+
+## Purpose
+Defines how people create accounts, sign in and out of the public site, and what the system stores and shows about them.
+
+## Requirements
+
+### Requirement: Account dialog
+Signed-out visitors SHALL be able to open an account dialog from the header "Log in" button, with "Sign in" and "Create account" tabs, each offering Google and email/password.
+
+#### Scenario: Opening the dialog
+- **WHEN** a signed-out visitor clicks "Log in"
+- **THEN** the account dialog opens on the sign-in tab
+
+### Requirement: Email sign-in
+Visitors SHALL be able to sign in with email and password. A valid email and a non-empty password are required before submitting.
+
+#### Scenario: Successful sign-in
+- **WHEN** a visitor submits correct credentials
+- **THEN** they are signed in and see "Successfully logged in"
+
+#### Scenario: Wrong password
+- **WHEN** a visitor submits a wrong password
+- **THEN** they stay signed out and see an error message
+
+### Requirement: Email sign-up
+Visitors SHALL be able to create an account with first name, last name, username, email, password (at least 8 characters) and matching confirmation, and SHALL be signed in immediately with no email confirmation step.
+
+#### Scenario: Successful sign-up
+- **WHEN** a visitor submits a valid form with an unused username
+- **THEN** they are signed in and see "Account created successfully"
+
+#### Scenario: Mismatched passwords
+- **WHEN** the password and confirmation differ
+- **THEN** the form shows "Passwords do not match" and does not submit
+
+### Requirement: Taken username fallback
+When the chosen username is already taken, sign-up SHALL still succeed, keeping a generated username, and SHALL tell the user so.
+
+#### Scenario: Username taken
+- **WHEN** a visitor signs up with a username someone else has
+- **THEN** the account is created and the visitor sees "Account created. That username was taken, so we picked one for you."
+
+### Requirement: Generated usernames
+Every new account SHALL get a generated username: the email's local part reduced to lowercase letters and digits, at most 10 characters (or "battlerapper" when that leaves fewer than 3), followed by three digits, made unique.
+
+#### Scenario: Short email
+- **WHEN** an account is created for `fan@example.com`
+- **THEN** its generated username is "fan" followed by three digits
+
+### Requirement: Google sign-in
+Visitors SHALL be able to sign in or sign up with Google and return to the page they started from, with their name and picture taken from the Google profile.
+
+#### Scenario: Google user returns
+- **WHEN** a visitor completes Google sign-in
+- **THEN** they are back on the page they left, signed in
+
+### Requirement: New accounts are plain users
+Every new account SHALL get the role `user`, whatever the sign-up request contains.
+
+#### Scenario: Sign-up claims admin
+- **WHEN** a sign-up request includes a role of admin in its metadata
+- **THEN** the created profile has role `user`
+
+### Requirement: Profile privacy and edits
+A user SHALL be able to read and update only their own profile, but SHALL NOT change their id, role, email or sign-in method. Others SHALL see only a user's username, names and picture.
+
+#### Scenario: User changes own role
+- **WHEN** a user updates their own role to admin
+- **THEN** the update fails with `profile_role_locked`
+
+#### Scenario: User changes own first name
+- **WHEN** a user updates their own first name
+- **THEN** the change is stored
+
+### Requirement: Signed-in header
+When signed in, the header SHALL show the user's display name in capitals (username, else full name, else email) linking to account settings, plus a "Sign out" button.
+
+#### Scenario: Sign out
+- **WHEN** a signed-in user clicks "Sign out"
+- **THEN** they are signed out and see "Successfully logged out"
+
+### Requirement: Account settings page
+`/account/settings` SHALL let the visitor pick the site theme (System, Light or Dark), where System follows the device and falls back to dark.
+
+#### Scenario: Choosing light
+- **WHEN** the visitor chooses Light
+- **THEN** the site switches to the light theme and keeps it on later visits
