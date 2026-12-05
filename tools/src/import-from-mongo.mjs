@@ -112,18 +112,29 @@ async function collection(db, ...names) {
   return db.collection(name).find({}).toArray()
 }
 
-async function upsert(table, rows, onConflict = 'id') {
+async function upsert(table, rows, onConflict = 'id', batchSize = 200) {
   if (rows.length === 0) return
   if (dryRun) {
     console.log(`  would upsert ${rows.length} ${table}`)
     return
   }
-  for (let start = 0; start < rows.length; start += 200) {
-    const chunk = rows.slice(start, start + 200)
-    const { error } = await supabase.from(table).upsert(chunk, { onConflict })
-    if (error) throw new Error(`${table}: ${error.message}`)
+  for (let start = 0; start < rows.length; start += batchSize) {
+    const chunk = rows.slice(start, start + batchSize)
+    await upsertChunk(table, chunk, onConflict)
   }
   console.log(`  ${rows.length} ${table}`)
+}
+
+async function upsertChunk(table, chunk, onConflict, attempt = 1) {
+  const { error } = await supabase.from(table).upsert(chunk, { onConflict })
+  if (!error) return
+  if (!/statement timeout/i.test(error.message) || attempt > 3) throw new Error(`${table}: ${error.message}`)
+  if (chunk.length > 1) {
+    for (const row of chunk) await upsertChunk(table, [row], onConflict, attempt)
+    return
+  }
+  await new Promise((resolve) => setTimeout(resolve, 2000 * attempt))
+  await upsertChunk(table, chunk, onConflict, attempt + 1)
 }
 
 async function replaceLinks(table, parentColumn, parentIds, rows) {
@@ -300,7 +311,7 @@ async function run() {
     judging: list(doc.judging).map((entry) => ({ judgeId: entry.judgeId, content: entry.content ?? '', votedFor: list(entry.votedFor) })),
     status: ['EMPTY', 'IN_PROGRESS', 'PUBLISHED'].includes(doc.status) ? doc.status : 'EMPTY',
     is_complete: Boolean(doc.isComplete), verse_is_complete: Boolean(doc.verseIsComplete), ...audit(doc),
-  })))
+  })), 'id', 10)
   await replaceLinks('battle_emcees', 'battle_id', battles.map((doc) => String(doc._id)), battles.flatMap((doc) => {
     const winners = new Set(list(doc.winners).map(ref))
     return [...new Set(list(doc.emcees).map(ref))]

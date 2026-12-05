@@ -10,3 +10,4 @@ Changes that span the whole repository rather than one app. Each app and
 - misc: planned five follow-up fixes: the featured battle follows Philippine time, old links keep working after a rename, stricter checks on judges, credit only for admins, and removal of two unused parts of the database
 - fix: the one-time copy from the old database no longer stops partway when it reaches links between records
 - fix: the one-time copy from the old database now also moves people's profile pictures
+- fix: the one-time copy from the old database keeps going when the new database is briefly slow
