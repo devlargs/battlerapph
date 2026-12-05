@@ -123,6 +123,7 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
 | `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` | Analytics (legacy prefix, read through `src/lib/env.ts`) |
+| `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) keeps every page redirecting to `/maintenance` |
 
 `apps/web/.env.example` lists them. They are baked in at build time, so the
 `Dockerfile` must declare each one as an `ARG`+`ENV` — **adding a new public

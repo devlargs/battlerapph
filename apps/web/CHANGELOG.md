@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- misc: the maintenance notice can now be switched on or off separately for each copy of the site, such as a test copy
+
 ## [0.5.0] (2026-12-02)
 
 - misc: the site now runs on a new database, so searching, browsing and signing in are faster and more reliable; search also finds names even with small typos

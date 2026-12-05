@@ -1,9 +1,20 @@
 # maintenance-mode Specification
 
 ## Purpose
-Lets the public site be taken offline behind a maintenance notice. The switch is set in the site's code and is currently on.
+Lets the public site be taken offline behind a maintenance notice. Each deployment chooses with a build setting, and maintenance is on unless that setting turns it off.
 
 ## Requirements
+
+### Requirement: Maintenance switch per deployment
+Maintenance mode SHALL be off only when the deployment's `VITE_MAINTENANCE_MODE` setting is `false` (ignoring case and surrounding spaces); when the setting is missing or has any other value, maintenance mode SHALL be on.
+
+#### Scenario: Staging with maintenance off
+- **WHEN** a deployment is built with `VITE_MAINTENANCE_MODE=false`
+- **THEN** its pages are served normally
+
+#### Scenario: Setting missing
+- **WHEN** a deployment is built without `VITE_MAINTENANCE_MODE`
+- **THEN** every page redirects to `/maintenance`
 
 ### Requirement: All pages redirect while in maintenance
 While maintenance mode is on, every public page other than `/maintenance` SHALL redirect to `/maintenance`.
