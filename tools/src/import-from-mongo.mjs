@@ -180,22 +180,23 @@ async function importUsers(db) {
     userIdByLegacyId.set(String(user._id), id)
   }
 
-  const profiles = users
-    .filter((user) => userIdByLegacyId.has(String(user._id)))
-    .map((user) => ({
+  const profiles = await mapAll(
+    users.filter((user) => userIdByLegacyId.has(String(user._id))),
+    async (user) => ({
       id: userIdByLegacyId.get(String(user._id)),
       legacy_id: String(user._id),
       email: String(user.emailAddress).trim().toLowerCase(),
       username: text(user.username) ?? `user${String(user._id).slice(-6)}`,
       first_name: text(user.firstName),
       last_name: text(user.lastName),
-      image: legacyImageUrl(text(user.image)),
+      image: await image(user.image),
       image_blur_hash: text(user.imageBlurHash),
       role: ['user', 'admin', 'superadmin'].includes(user.role) ? user.role : 'user',
       signed_in_via: ['DEFAULT', 'GOOGLE', 'REDDIT', 'FACEBOOK'].includes(user.signedInVia) ? user.signedInVia : 'DEFAULT',
       ip_address: text(user.ipAddress),
       created_at: iso(user.createdAt) ?? new Date().toISOString(),
-    }))
+    }),
+  )
   await upsert('profiles', profiles)
 }
 
