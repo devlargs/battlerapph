@@ -5,7 +5,6 @@ import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { confirmDelete } from '@/utils/confirmDelete';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '../store/useEmcee';
 
 type EmceeNode = EmceeListItem;
@@ -108,7 +107,6 @@ export function EmceesTable() {
                 name: 'Emcee',
                 id: row.id,
                 deleteMutation,
-                successCallback: async () => await revalidateWebsite(['/', '/emcees']),
               })
             }
           >

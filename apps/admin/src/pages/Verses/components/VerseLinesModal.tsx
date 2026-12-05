@@ -44,7 +44,6 @@ import {
 import { getUniqueSpeakers } from '@/pages/Verses/lib/verse-lines-filter';
 import { useVerse } from '@/pages/Verses/store/useVerse';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 function mapApiLines(
   verses:
@@ -353,9 +352,6 @@ export function VerseLinesModal() {
       });
 
       if (saved) {
-        if (verseLinesBattle.slug) {
-          await revalidateWebsite([`/battles/${verseLinesBattle.slug}`]);
-        }
         notifications.show({
           title: 'Saved',
           message: 'Synced verse lines, groups, and rhyme tags updated.',

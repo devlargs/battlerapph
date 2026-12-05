@@ -1,0 +1,80 @@
+# verse-editing Specification
+
+## Purpose
+Defines how admins transcribe battle lyrics as timed lines, group them into explained verses, tag rhymes, record references, and publish the result.
+
+## Requirements
+
+### Requirement: Verses list
+The Verses page SHALL list battles with search by name or YouTube id, a verse-completeness filter, sorting by battle, status or update time, and a status of Empty, In Progress or Published.
+
+#### Scenario: Status shown
+- **WHEN** a battle has lines but is not published
+- **THEN** its status reads In Progress
+
+### Requirement: Publishing
+Admins SHALL be able to publish a battle that has lines (status Published) and unpublish it (status In Progress), each after confirmation. Saving lines SHALL set the status to In Progress, or Empty when there are no lines.
+
+#### Scenario: Publishing
+- **WHEN** an admin publishes a battle and confirms
+- **THEN** its status becomes Published
+
+#### Scenario: Saving lines
+- **WHEN** lines are saved for a battle
+- **THEN** its status becomes In Progress
+
+### Requirement: Marking verses complete
+Admins SHALL be able to mark a battle's verses complete or incomplete after confirmation.
+
+#### Scenario: Mark complete
+- **WHEN** an admin marks a battle's verses complete and confirms
+- **THEN** the battle is listed as complete
+
+### Requirement: Line rules
+Every line SHALL have a unique id, a speaker and text (both trimmed); otherwise saving fails with a message such as "Verse line IDs must be unique" or "Every line needs a speaker and text before saving." Each line keeps a stable identifier across edits.
+
+#### Scenario: Line without speaker
+- **WHEN** an admin saves a line with no speaker
+- **THEN** nothing is saved and an error is shown
+
+### Requirement: Verse group rules
+Each verse group SHALL have a unique id, a speaker and a start and end line where start ≤ end and every line in between exists; otherwise saving fails with a message naming the problem.
+
+#### Scenario: Group over a missing line
+- **WHEN** a verse group's range covers a line id that does not exist
+- **THEN** saving fails with a message naming the missing line
+
+### Requirement: Rhyme tag rules
+Each rhyme tag SHALL have a unique id, an existing line and at least one syllable, each with a word, a colour (red, blue, green, purple, cyan, orange or pink) and a position inside the line whose text matches the word ignoring case.
+
+#### Scenario: Syllable out of place
+- **WHEN** a syllable's position does not cover its word in the line
+- **THEN** saving fails with an error
+
+### Requirement: Reference rules
+Each reference SHALL use an allowed kind for its scope (line, verse group or highlight) and point at targets that exist: a line, a verse group, an emcee, league, battle or event, a line in another battle, or an external label and URL.
+
+#### Scenario: Line reference without a target line
+- **WHEN** a line reference names a target battle but no target line
+- **THEN** saving fails with "Line references need both a target battle and target line before saving."
+
+### Requirement: Saving is all-or-nothing
+Saving lines with their groups, rhyme tags and references SHALL replace them together in one step; a part left out SHALL stay unchanged and an empty list SHALL clear it.
+
+#### Scenario: Rhyme tags omitted
+- **WHEN** lines are saved without sending rhyme tags
+- **THEN** the battle's rhyme tags stay as they were
+
+### Requirement: Lyrics search follows saves
+Saved lines SHALL become searchable in verse search immediately.
+
+#### Scenario: New line searchable
+- **WHEN** a line containing a new word is saved
+- **THEN** verse search for that word finds the line
+
+### Requirement: Line editor
+The editor page SHALL offer adding lines (Ctrl+Enter), deleting empty lines with Backspace (keeping the last line), pasting several lines at once, undo/redo up to 200 steps, search, a video player, speaker and round managers (rounds 1–5 by default), and verse groups over consecutive selected lines. Unsaved edits SHALL survive leaving the page until reload.
+
+#### Scenario: Pasting several lines
+- **WHEN** an admin pastes three lines of text
+- **THEN** three lines are created

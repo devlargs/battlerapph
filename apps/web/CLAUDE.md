@@ -123,11 +123,13 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
 | `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` | Analytics (legacy prefix, read through `src/lib/env.ts`) |
+| `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) keeps every page redirecting to `/maintenance` |
 
-`apps/web/.env.example` lists them. They are baked in at build time, so the
-`Dockerfile` must declare each one as an `ARG`+`ENV` — **adding a new public
-env var requires editing the Dockerfile too.** Both `VITE_` and `NEXT_PUBLIC_`
-prefixes are exposed (`envPrefix` in `vite.config.ts`).
+`apps/web/.env.example` lists them. They are baked in at build time: Railway
+passes the service's variables to the build, so a new variable only needs
+adding on the service (and to `.env.example`), followed by a redeploy. Both
+`VITE_` and `NEXT_PUBLIC_` prefixes are exposed (`envPrefix` in
+`vite.config.ts`).
 
 ### Layering
 
@@ -193,4 +195,7 @@ silently beats every `text-*` utility placed next to it.
 
 ### Deployment
 
-Railway. `nixpacks.toml` builds and runs `npm run start`; the `Dockerfile` is the alternative path and needs build args for every public env var (see Environment). Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.
+Railway, with its automatic Node build (no Dockerfile): root directory
+`apps/web`, it runs `npm run build` and then `npm run start`, on the Node
+version in `package.json` `engines`. `railway.json` only limits which file
+changes trigger a rebuild. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.

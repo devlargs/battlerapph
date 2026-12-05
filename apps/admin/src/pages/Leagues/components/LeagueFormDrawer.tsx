@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { generateSlug, isValidHttpUrl } from 'largs-utils';
+import { isValidHttpUrl } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, Textarea, TextInput } from '@mantine/core';
 import { useSaveLeague } from '@/api/leagues';
 import { FounderMultiSelect } from '@/components/@lib/select/FounderMultiSelect';
@@ -8,7 +8,6 @@ import ImageSource from '@/components/ImageSource';
 import type { UploadedImage } from '@/lib/images';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useLeague } from '../store/useLeague';
@@ -59,7 +58,6 @@ export function LeagueFormDrawer() {
           setPage(1);
           showSuccessToast('League created successfully');
           onDrawerClose();
-          await revalidateWebsite(['/', '/leagues']);
         },
         onError: (error) => handleApiError(error),
       }
@@ -72,14 +70,6 @@ export function LeagueFormDrawer() {
     if (Object.keys(changedFields).length === 0 && imageSource === undefined && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
-    }
-
-    const nameHasNotChanged = !('name' in changedFields);
-    const revalidatePaths = ['/', '/leagues'];
-
-    if (nameHasNotChanged && values.name) {
-      const slug = generateSlug(values.name);
-      revalidatePaths.push(`/leagues/${slug}`);
     }
 
     await saveLeagueAsync(
@@ -99,7 +89,6 @@ export function LeagueFormDrawer() {
           setPage(1);
           showSuccessToast('League updated successfully');
           onDrawerClose();
-          await revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleApiError(error),
       }

@@ -10,7 +10,6 @@ import { useLocationQuery, useSaveLocation, type LocationInput } from '@/api/loc
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
 import { getTextDifferences } from '@/utils/getTextDifferences';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
@@ -110,9 +109,6 @@ export function FeedbackModal() {
             id: selectedFeedback.pageId,
             input: { verse: selectedFeedback.content },
           });
-          if (battle?.slug) {
-            await revalidateWebsite([`/battles/${battle.slug}`]);
-          }
         }),
     });
   };
@@ -144,9 +140,6 @@ export function FeedbackModal() {
               selectedFeedback.content
             ) as Partial<EmceeInput>,
           });
-          if (selectedFeedback.slug) {
-            await revalidateWebsite([`/emcees/${selectedFeedback.slug}`]);
-          }
         }),
     });
   };
@@ -186,9 +179,6 @@ export function FeedbackModal() {
               selectedFeedback.content
             ) as Partial<LeagueInput>,
           });
-          if (selectedFeedback.slug) {
-            await revalidateWebsite([`/leagues/${selectedFeedback.slug}`]);
-          }
         }),
     });
   };
@@ -220,9 +210,6 @@ export function FeedbackModal() {
               selectedFeedback.content
             ) as Partial<LocationInput>,
           });
-          if (selectedFeedback.slug) {
-            await revalidateWebsite([`/locations/${selectedFeedback.slug}`]);
-          }
         }),
     });
   };

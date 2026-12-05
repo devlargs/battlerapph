@@ -1,3 +1,5 @@
+import { isMaintenanceMode } from '#/lib/maintenance'
+
 const DEFAULT_SITE_URL = 'https://battlerapph.com'
 
 export function siteUrl(): string {
@@ -19,4 +21,6 @@ export function absoluteImageUrl(value?: string | null): string | undefined {
 export const DEFAULT_DESCRIPTION =
   'The Philippine battle rap archive: searchable transcripts, verse-by-verse lyrics, emcee profiles, events and venues.'
 
-export const MAINTENANCE_MODE = true
+export const MAINTENANCE_MODE = isMaintenanceMode(
+  import.meta.env.VITE_MAINTENANCE_MODE as string | undefined,
+)
