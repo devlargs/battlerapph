@@ -41,14 +41,13 @@ If you prefer not to use Tailwind CSS:
 
 ## Deploy to Railway
 
-This project ships with `nixpacks.toml` so Railway detects the build automatically:
+Railway builds this app automatically; there is no Dockerfile.
 
-1. Push this repo to GitHub
-2. Visit https://railway.com/new and create a project from your repo
-3. In the **Variables** tab, add the entries from `.env.example` with their production values
-4. Railway runs `vite build` and serves from `dist/client`
+1. Create a service from the `devlargs/battlerapph` repo and set its root directory to `apps/web`
+2. In the **Variables** tab, add the entries from `.env.example` with their values
+3. Railway runs `npm run build`, then `npm run start` (the server in `.output/`)
 
-Need a database? Click **+ New** in your project to provision Postgres, MySQL, or Redis directly into the same environment — the connection string is auto-injected as `DATABASE_URL`.
+Variables are read at build time, so redeploy after changing one.
 
 
 

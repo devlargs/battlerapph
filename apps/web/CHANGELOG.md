@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- misc: simpler set-up for publishing the site, so new settings only need to be added in one place
+
 - misc: the maintenance notice can now be switched on or off separately for each copy of the site, such as a test copy
 
 ## [0.5.0] (2026-12-02)
