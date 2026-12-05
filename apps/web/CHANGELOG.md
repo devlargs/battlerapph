@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- misc: the site is only rebuilt when its own files change
+
 ## [0.6.0] (2026-12-05)
 
 - misc: simpler set-up for publishing the site, so new settings only need to be added in one place

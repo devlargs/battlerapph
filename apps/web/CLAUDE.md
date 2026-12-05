@@ -197,5 +197,6 @@ silently beats every `text-*` utility placed next to it.
 
 Railway, with its automatic Node build (no Dockerfile): root directory
 `apps/web`, it runs `npm run build` and then `npm run start`, on the Node
-version in `package.json` `engines`. `railway.json` only limits which file
-changes trigger a rebuild. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.
+version in `package.json` `engines`. Its watch path (a service setting on
+Railway, not a file) is `/apps/web/**`, so only changes in this folder
+rebuild it. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.

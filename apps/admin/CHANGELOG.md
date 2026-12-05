@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- misc: the admin console is only rebuilt when its own files change
+
 ## [0.1.1] (2026-12-05)
 
 - misc: removed a leftover step that tried to refresh the old website after every save
