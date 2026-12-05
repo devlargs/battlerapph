@@ -13,11 +13,15 @@ The home page SHALL show the battle featured for the current month (by the datab
 - **THEN** the home page says "No featured battle this month"
 
 ### Requirement: Site counts
-The home page SHALL show the total number of battles, emcees, events and venues in the database.
+The home page SHALL show the total number of battles, emcees, events and venues in the database, counting promo and incomplete records too.
 
 #### Scenario: Counts shown
 - **WHEN** a visitor opens the home page
 - **THEN** the four totals are shown
+
+#### Scenario: Promo battle counted
+- **WHEN** a promo battle is added
+- **THEN** the battle total goes up by one
 
 ### Requirement: Freshly transcribed
 "Freshly transcribed" SHALL show the 4 most recently created published battles that have lyrics, excluding the featured battle.

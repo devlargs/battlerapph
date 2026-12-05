@@ -7,3 +7,4 @@ Changes that span the whole repository rather than one app. Each app and
 
 - misc: set up OpenSpec so planned changes are written down and reviewed before they are built
 - misc: wrote down how the website, admin console and database behave today, as a baseline for future changes
+- misc: planned five follow-up fixes: the featured battle follows Philippine time, old links keep working after a rename, stricter checks on judges, credit only for admins, and removal of two unused parts of the database

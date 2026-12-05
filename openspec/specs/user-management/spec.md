@@ -24,11 +24,15 @@ A superadmin SHALL be able to create an account with email, password (8–200 ch
 - **THEN** the request is refused
 
 ### Requirement: Deleting accounts
-A superadmin SHALL be able to delete any other account; deleting one's own account SHALL be refused. The console SHALL not offer Delete on your own row.
+A superadmin SHALL be able to delete any other account, including other superadmins; deleting one's own account SHALL be refused. The console SHALL not offer Delete on your own row.
 
 #### Scenario: Deleting yourself
 - **WHEN** a superadmin asks to delete their own account
 - **THEN** the request is refused with a 400 error
+
+#### Scenario: Deleting another superadmin
+- **WHEN** a superadmin deletes another superadmin's account
+- **THEN** the account is deleted
 
 ### Requirement: Changing roles
 Only a superadmin SHALL be able to change an account's role or email, and never their own role ("You cannot change your own role.").
