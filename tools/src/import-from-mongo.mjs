@@ -131,11 +131,15 @@ async function replaceLinks(table, parentColumn, parentIds, rows) {
     console.log(`  would replace ${rows.length} ${table}`)
     return
   }
-  for (let start = 0; start < parentIds.length; start += 200) {
-    const { error } = await supabase.from(table).delete().in(parentColumn, parentIds.slice(start, start + 200))
+  for (let start = 0; start < parentIds.length; start += 50) {
+    const { error } = await supabase.from(table).delete().in(parentColumn, parentIds.slice(start, start + 50))
     if (error) throw new Error(`${table}: ${error.message}`)
   }
-  await upsert(table, rows, undefined)
+  for (let start = 0; start < rows.length; start += 200) {
+    const { error } = await supabase.from(table).insert(rows.slice(start, start + 200))
+    if (error) throw new Error(`${table}: ${error.message}`)
+  }
+  if (rows.length > 0) console.log(`  ${rows.length} ${table}`)
 }
 
 async function mapAll(docs, fn) {
