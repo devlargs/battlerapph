@@ -1,7 +1,7 @@
 # admin-content-lists Specification
 
 ## Purpose
-Defines the behaviour shared by the admin console's list pages and edit drawers: search, sorting, paging, saving, deleting, errors and refreshing the public site.
+Defines the behaviour shared by the admin console's list pages and edit drawers: search, sorting, paging, saving, deleting and errors.
 
 ## Requirements
 
@@ -53,10 +53,3 @@ Picture fields SHALL accept a link (default), a browsed file or a pasted image. 
 #### Scenario: Link from a site that blocks downloads
 - **WHEN** an admin saves with a picture link the browser cannot download
 - **THEN** the save stops with a message to save the picture and use "Browse File" instead
-
-### Requirement: Refreshing the public site
-After saving or deleting emcees, leagues, locations, events and battles, and after publishing verses, the console SHALL ask the public site to refresh the affected pages, when a refresh address is configured; failures SHALL be ignored.
-
-#### Scenario: Refresh not configured
-- **WHEN** no refresh address is configured and an admin saves a battle
-- **THEN** the save succeeds without contacting the public site

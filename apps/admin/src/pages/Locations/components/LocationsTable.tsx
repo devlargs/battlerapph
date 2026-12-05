@@ -10,7 +10,6 @@ import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { confirmDelete } from '@/utils/confirmDelete';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { UpdateLocationFormInput, useLocation } from '../store/useLocation';
 
 type LocationNode = Location;
@@ -158,7 +157,6 @@ export function LocationsTable() {
                 name: 'Location',
                 id: row.id,
                 deleteMutation,
-                successCallback: async () => await revalidateWebsite(['/', '/locations']),
               })
             }
           >

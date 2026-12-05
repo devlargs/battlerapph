@@ -7,7 +7,6 @@ import { SocialMediaLinks } from '@/components/SocialMediaLinks';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { TruncatedText } from '@/components/TruncatedText';
 import { confirmDelete } from '@/utils/confirmDelete';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { LeagueSortBy, useLeague } from '../store/useLeague';
 
 type LeagueNode = League;
@@ -105,7 +104,6 @@ export function LeaguesTable() {
                 name: 'League',
                 id: row.id,
                 deleteMutation,
-                successCallback: async () => await revalidateWebsite(['/', '/leagues']),
               })
             }
           >

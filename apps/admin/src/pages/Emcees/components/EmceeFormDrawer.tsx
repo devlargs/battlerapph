@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, Textarea, TextInput } from '@mantine/core';
 import { useSaveEmcee } from '@/api/emcees';
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
@@ -8,7 +7,6 @@ import ImageSource from '@/components/ImageSource';
 import type { UploadedImage } from '@/lib/images';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useEmcee } from '../store/useEmcee';
@@ -89,7 +87,6 @@ export function EmceeFormDrawer() {
           setPage(1);
           showSuccessToast('Emcee created successfully');
           onDrawerClose();
-          void revalidateWebsite(['/', '/emcees']);
         },
         onError: (error) => handleApiError(error),
       }
@@ -103,14 +100,6 @@ export function EmceeFormDrawer() {
     if (Object.keys(changedFields).length === 0 && imageSource === undefined && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
-    }
-
-    const aliasHasNotChanged = !('alias' in changedFields);
-    const revalidatePaths = ['/', '/emcees'];
-
-    if (aliasHasNotChanged && initialValues.alias) {
-      const slug = generateSlug(initialValues.alias);
-      revalidatePaths.push(`/emcees/${slug}`);
     }
 
     await saveEmceeAsync(
@@ -130,7 +119,6 @@ export function EmceeFormDrawer() {
           setPage(1);
           showSuccessToast('Emcee updated successfully');
           onDrawerClose();
-          void revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleApiError(error),
       }

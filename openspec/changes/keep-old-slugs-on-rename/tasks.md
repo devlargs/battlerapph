@@ -12,12 +12,7 @@
 - [ ] 2.1 In the battle detail and watch, emcee, event and location route loaders, redirect (301) to the current slug when the handle is neither the record's id nor its slug, keeping search params; cover the handle comparison with a unit test in `src/lib/`; verify with `npm run test -w webapp`
 - [ ] 2.2 Add a `fix:` line under `## [Unreleased]` in `apps/web/CHANGELOG.md` (old links keep working after a rename)
 
-## 3. Admin console
+## 3. Verify
 
-- [ ] 3.1 When an emcee, battle, event, location or league is renamed, also refresh its old path on the site; verify with a unit test of the path list
-- [ ] 3.2 Add a `fix:` line under `## [Unreleased]` in `apps/admin/CHANGELOG.md`
-
-## 4. Verify
-
-- [ ] 4.1 Run `npm run typecheck` and `npm run test` from the root; both pass
-- [ ] 4.2 Locally (`npx supabase start`), rename an emcee in the admin and open its old address on the site; it redirects to the new one
+- [ ] 3.1 Run `npm run typecheck` and `npm run test` from the root; both pass
+- [ ] 3.2 Locally (`npx supabase start`), rename an emcee in the admin and open its old address on the site; it redirects to the new one

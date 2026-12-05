@@ -6,7 +6,6 @@ import { RichTextEditor } from '@mantine/tiptap';
 import { useUpdateBattleFlags } from '@/api/battles';
 import { useVerse } from '@/pages/Verses/store/useVerse';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 export function VerseModal() {
   const opened = useVerse((e) => e.openModal);
@@ -27,9 +26,6 @@ export function VerseModal() {
           input: { verse: editor.getHTML() },
         });
 
-        if (updateVerseFormValues.slug) {
-          await revalidateWebsite([`/battles/${updateVerseFormValues.slug}`]);
-        }
         reset();
       }
     } catch (ex) {

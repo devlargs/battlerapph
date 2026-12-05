@@ -7,7 +7,6 @@ import { useUpdateSiteSetting } from '@/api/siteSettings';
 import { useSiteSettings } from '@/store/useSiteSettingsData';
 import { formatSettingName } from '@/utils/formatSettingName';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 export function UpdateSiteSettingModal() {
@@ -25,23 +24,6 @@ export function UpdateSiteSettingModal() {
     try {
       if (editor?.getHTML() && selectedSiteSetting?.id) {
         await mutateAsync({ id: selectedSiteSetting.id, content: editor.getHTML() });
-
-        switch (selectedSiteSetting.type) {
-          case 'ABOUT':
-            await revalidateWebsite(['/about']);
-            break;
-          case 'PRIVACY_POLICY':
-            await revalidateWebsite(['/privacy-policy']);
-            break;
-          case 'TERMS_AND_CONDITIONS':
-            await revalidateWebsite(['/terms-and-conditions']);
-            break;
-          case 'COPYRIGHT_DISCLAIMER':
-            await revalidateWebsite(['/']);
-            break;
-          default:
-            break;
-        }
 
         showSuccessToast('Site setting updated successfully');
         reset();

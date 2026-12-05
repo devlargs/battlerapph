@@ -54,7 +54,6 @@ import {
 } from '@/pages/Verses/lib/verse-rounds';
 import { buildSpeakerPool, toSpeakerOptions } from '@/pages/Verses/lib/verse-speakers';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 export type { BattleVersesWorkspaceUiSnapshot } from '@/pages/Verses/lib/battle-verses-history';
 
@@ -429,9 +428,6 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
 
       if (saved) {
         clearBattleVersesEditorCache(battleId);
-        if (battle?.slug) {
-          await revalidateWebsite([`/battles/${battle.slug}`]);
-        }
         notifications.show({
           title: 'Saved',
           message: 'Verse lines, groups, rhyme tags, and references updated.',

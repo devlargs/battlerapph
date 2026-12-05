@@ -28,9 +28,9 @@ npm run test         # typecheck + prettier + lint + vitest + build (what CI run
 Copy `.env.example` to `.env`:
 
 - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — the Supabase project.
-- `VITE_WEBSITE_REVALIDATE_URL`, `VITE_WEBSITE_REVALIDATE_SECRET` — optional;
-  after a save the console asks the public site to revalidate pages
-  (`src/utils/revalidateWebsite.ts`).
+
+The public site renders every page on request, so saves show up there
+without any refresh step.
 
 ## Data layer
 

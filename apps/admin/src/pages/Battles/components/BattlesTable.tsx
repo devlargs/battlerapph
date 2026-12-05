@@ -7,7 +7,6 @@ import PaginationControls from '@/components/PaginationControls/PaginationContro
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
 import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 
@@ -147,7 +146,6 @@ export function BattlesTable() {
                 name: 'Battle',
                 id: row.id,
                 deleteMutation,
-                successCallback: async () => await revalidateWebsite(['/', '/battles']),
               })
             }
           >

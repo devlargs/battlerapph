@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Switch, TextInput } from '@mantine/core';
 import { useSaveLocation } from '@/api/locations';
 import { ProvinceSelect } from '@/components/@lib/select/ProvinceSelect/ProvinceSelect';
@@ -9,7 +8,6 @@ import type { UploadedImage } from '@/lib/images';
 import { extractGoogleEmbedUrl } from '@/utils/extractGoogleEmbedUrl';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateNotAllowed } from '@/utils/validateNotAllowed';
@@ -51,7 +49,6 @@ export function LocationFormDrawer() {
           setPage(1);
           showSuccessToast('Location created successfully');
           onDrawerClose();
-          await revalidateWebsite(['/', '/locations']);
         },
         onError: (error) => handleApiError(error),
       }
@@ -65,14 +62,6 @@ export function LocationFormDrawer() {
     if (Object.keys(changedFields).length === 0 && imageSource === undefined && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
-    }
-
-    const nameHasNotChanged = !('name' in changedFields);
-    const revalidatePaths = ['/', '/locations'];
-
-    if (nameHasNotChanged && initialValues.name) {
-      const slug = generateSlug(initialValues.name);
-      revalidatePaths.push(`/locations/${slug}`);
     }
 
     await saveLocationAsync(
@@ -92,7 +81,6 @@ export function LocationFormDrawer() {
           setPage(1);
           showSuccessToast('Location updated successfully');
           onDrawerClose();
-          await revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleApiError(error),
       }

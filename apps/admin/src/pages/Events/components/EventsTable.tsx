@@ -7,7 +7,6 @@ import PaginationControls from '@/components/PaginationControls/PaginationContro
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
 import { confirmDelete } from '@/utils/confirmDelete';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { EventSortBy, useEvent } from '../store/useEvent';
 
 type EventNode = Event;
@@ -94,7 +93,6 @@ export function EventsTable() {
                 name: 'Event',
                 id: row.id,
                 deleteMutation,
-                successCallback: async () => await revalidateWebsite(['/', '/events']),
               })
             }
           >

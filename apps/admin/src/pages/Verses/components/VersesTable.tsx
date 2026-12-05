@@ -11,7 +11,6 @@ import { DATE_FORMAT } from '@/constants/formats';
 import { useJudging } from '@/pages/Verses/store/useJudging';
 import { useVerse, VerseSortBy } from '@/pages/Verses/store/useVerse';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 
 type VerseNode = Battle;
 
@@ -69,7 +68,7 @@ export function VersesTable() {
     setOpenLinesModal(true);
   };
 
-  const handlePublish = (publish: boolean, id: string, slug: string | null | undefined) => {
+  const handlePublish = (publish: boolean, id: string) => {
     const status = !publish ? 'PUBLISHED' : 'IN_PROGRESS';
 
     modals.openConfirmModal({
@@ -85,9 +84,6 @@ export function VersesTable() {
       onConfirm: async () => {
         try {
           await updateBattleFlags({ id, input: { status } });
-          if (slug) {
-            await revalidateWebsite([`/battles/${slug}`]);
-          }
         } catch (error) {
           handleApiError(error);
         }
@@ -213,7 +209,7 @@ export function VersesTable() {
               <Button
                 size="compact-xs"
                 color={isPublished ? 'blue' : 'green'}
-                onClick={() => handlePublish(isPublished, row.id, row.slug)}
+                onClick={() => handlePublish(isPublished, row.id)}
               >
                 {isPublished ? 'Unpublish' : 'Publish'}
               </Button>

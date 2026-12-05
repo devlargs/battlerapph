@@ -26,10 +26,10 @@ Slugs are set by the `sync_slug` trigger (migration `20261202000000_core_schema.
 
 - [A former slug of a deleted record could later belong to nothing] → Removed with the record by the delete trigger.
 - [Redirect loops] → A redirect only happens when the handle is neither the id nor the current slug, and its target is the current slug, so it cannot loop.
-- [Cached pages at the old address] → The admin refreshes the old path after a rename.
+- [Cached pages at the old address] → None: the site renders every page on request, so the redirect applies at once.
 
 ## Migration Plan
 
 1. Push the migration (`npx supabase db push`). Old site builds keep working: the functions' signatures are unchanged.
-2. Deploy the site with the redirect, then the admin with the old-path refresh.
+2. Deploy the site with the redirect.
 3. Rollback: a follow-up migration restoring the previous lookup functions; the history table can stay.

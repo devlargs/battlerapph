@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { extractYouTubeVideoID, generateSlug, getYoutubeThumbnail } from 'largs-utils';
+import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
 import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
 import { useSaveBattle, type BattleInput } from '@/api/battles';
 import { useEmceesByIdsQuery } from '@/api/emcees';
@@ -13,7 +13,6 @@ import { useEmcee } from '@/pages/Emcees/store/useEmcee';
 import type { BattleType } from '@/types/database';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useBattle } from '../store/useBattle';
@@ -117,7 +116,6 @@ export function BattleFormDrawer() {
       setPage(1);
       showSuccessToast('Battle created successfully');
       onDrawerClose();
-      await revalidateWebsite(['/', '/battles']);
     } catch (error) {
       handleApiError(error);
     }
@@ -130,14 +128,6 @@ export function BattleFormDrawer() {
     if (Object.keys(changedFields).length === 0) {
       showInfoToast('No changes detected');
       return;
-    }
-
-    const nameHasNotChanged = !('name' in changedFields);
-    const revalidatePaths = ['/', '/battles'];
-
-    if (nameHasNotChanged && initialValues.name) {
-      const slug = generateSlug(initialValues.name);
-      revalidatePaths.push(`/battles/${slug}`);
     }
 
     try {
@@ -155,7 +145,6 @@ export function BattleFormDrawer() {
       setPage(1);
       showSuccessToast('Battle updated successfully');
       onDrawerClose();
-      await revalidateWebsite(revalidatePaths);
     } catch (error) {
       handleApiError(error);
     }

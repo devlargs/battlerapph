@@ -1,7 +1,6 @@
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { generateSlug } from 'largs-utils';
 import { Button, Drawer, Flex, Input, Switch, Text, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { modals } from '@mantine/modals';
@@ -14,7 +13,6 @@ import type { UploadedImage } from '@/lib/images';
 import styles from '@/styles/DatePicker.module.css';
 import { getChangedFields } from '@/utils/getChangedFields';
 import { handleApiError } from '@/utils/handleApiError';
-import { revalidateWebsite } from '@/utils/revalidateWebsite';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
@@ -80,7 +78,6 @@ export function EventFormDrawer() {
           setPage(1);
           showSuccessToast('Event created successfully');
           onDrawerClose();
-          await revalidateWebsite(['/', '/events']);
         },
         onError: (error) => handleApiError(error),
       }
@@ -94,14 +91,6 @@ export function EventFormDrawer() {
     if (Object.keys(changedFields).length === 0 && !uploadedImage) {
       showInfoToast('No changes detected');
       return;
-    }
-
-    const nameHasNotChanged = !('name' in changedFields);
-    const revalidatePaths = ['/', '/events'];
-
-    if (nameHasNotChanged && initialValues.name) {
-      const slug = generateSlug(initialValues.name);
-      revalidatePaths.push(`/events/${slug}`);
     }
 
     await saveEventAsync(
@@ -127,7 +116,6 @@ export function EventFormDrawer() {
           setPage(1);
           showSuccessToast('Event updated successfully');
           onDrawerClose();
-          await revalidateWebsite(revalidatePaths);
         },
         onError: (error) => handleApiError(error),
       }
