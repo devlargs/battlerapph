@@ -6,7 +6,7 @@ import {
   macroCaseToTitle,
   stripHtml,
   truncate,
-} from './index';
+} from '../index';
 
 describe('collapseWhitespace', () => {
   it('collapses runs and trims', () => {

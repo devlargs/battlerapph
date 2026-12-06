@@ -5,7 +5,7 @@ import {
   formatMonthYearLabel,
   formatShortDate,
   formatTimestamp,
-} from './index';
+} from '../index';
 
 describe('formatTimestamp', () => {
   it.each([

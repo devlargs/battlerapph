@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const sourceDir = fileURLToPath(new URL('.', import.meta.url));
+const sourceDir = fileURLToPath(new URL('..', import.meta.url));
 const sourceFiles = readdirSync(sourceDir).filter(
   (name) => name.endsWith('.ts') && !name.endsWith('.test.ts')
 );

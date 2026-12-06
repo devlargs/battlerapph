@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { containsPattern, pageRange, quotedContainsPattern, toPageInfo } from './index';
+import { containsPattern, pageRange, quotedContainsPattern, toPageInfo } from '../index';
 
 describe('search patterns', () => {
   it('wraps a term in wildcards', () => {

@@ -9,13 +9,14 @@ console (`apps/admin`) and the planned mobile app. The contract is
 - Platform-neutral only: no React, no DOM (`window`, `document`,
   `localStorage`), no Node APIs, no `process.env`/`import.meta.env`, no
   third-party runtime dependencies. `tsconfig.json` has no DOM lib, and
-  `src/platform-neutral.test.ts` fails on non-relative imports or those
+  `src/__tests__/platform-neutral.test.ts` fails on non-relative imports or those
   globals.
 - No build step: `main`/`types`/`exports` point at `src/index.ts`, and each
   app's bundler compiles it. Every module is re-exported from `src/index.ts`;
   apps import from `@battlerapph/utils` only, never deep paths.
 - One module per topic (`youtube`, `time`, `battle`, `numbers`, `text`,
-  `random`, `query`), each with a `*.test.ts` beside it.
+  `random`, `query`), each tested by a `*.test.ts`
+  of the same name in `src/__tests__/` (they import from `../index`).
 - No comments, single quotes, semicolons, printWidth 100.
 - Changing a helper changes both apps: run the root `npm run typecheck` and
   `npm run test`, not just this package's.

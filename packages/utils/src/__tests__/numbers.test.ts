@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatViewCount } from './index';
+import { formatViewCount } from '../index';
 
 describe('formatViewCount', () => {
   it.each([

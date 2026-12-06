@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { randomPage, shuffle } from './index';
+import { randomPage, shuffle } from '../index';
 
 afterEach(() => {
   vi.restoreAllMocks();

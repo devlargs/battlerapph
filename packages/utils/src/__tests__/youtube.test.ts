@@ -4,7 +4,7 @@ import {
   YOUTUBE_WATCH_URL_PREFIX,
   youtubeThumbnailUrl,
   youtubeWatchUrl,
-} from './index';
+} from '../index';
 
 describe('extractYoutubeVideoId', () => {
   it.each([

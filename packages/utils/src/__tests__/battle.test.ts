@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BATTLE_TYPES, battleTypeLabel, battleTypeLongLabel, isBattleType } from './index';
+import { BATTLE_TYPES, battleTypeLabel, battleTypeLongLabel, isBattleType } from '../index';
 
 describe('battle formats', () => {
   it('lists every format', () => {
