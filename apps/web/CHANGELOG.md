@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- misc: general clean-up behind the scenes, so the site and the future app load battles, emcees, events, lyrics and annotations the same way
+
 ## [0.7.0] (2026-12-06)
 
 - fix: the site is better protected against harmful scripts and against other sites showing it inside their own pages, so your sign-in stays safe
