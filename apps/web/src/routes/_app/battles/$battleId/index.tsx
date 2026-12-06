@@ -1,6 +1,5 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import BattleDetail from '#/components/BattleDetail'
-import { useAppNavigate } from '#/hooks/use-app-navigate'
 import { validateTimestampSearch } from '#/lib/watch-search'
 import { siteUrl } from '#/config/site'
 import { toBattleSeo } from '#/lib/seo/battle-seo'
@@ -59,12 +58,10 @@ export const Route = createFileRoute('/_app/battles/$battleId/')({
 function BattleDetailPage() {
   const { battleId } = Route.useParams()
   const { t: initialTimestamp } = Route.useSearch()
-  const onNavigate = useAppNavigate()
 
   return (
     <BattleDetail
       battleId={battleId}
-      onNavigate={onNavigate}
       initialTimestamp={initialTimestamp}
     />
   )

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: on a battle page, the league, event and emcee names at the top now take you to their pages, and each event page links to its venue
 - misc: test copies of the site are kept out of search results, so only the real site shows up in searches
 - fix: the battles, emcees and events lists keep a short, clean web address instead of filling it with default settings, so search engines find them more easily
 - fix: the battles, emcees and events lists open again when you visit them directly or from a search engine, instead of showing a "too many redirects" error

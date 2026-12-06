@@ -1,5 +1,6 @@
 import { mapBattleDetailToLyricsData } from '#/lib/battle-lyrics/map-battle-lyrics'
 import type { BattleLyricsData } from '#/lib/battle-lyrics/types'
+import { battleContextLinks } from '#/lib/battle-context-links'
 import { callRpc } from '#/services/supabase/client'
 import { resolveEmceeImage } from '#/services/supabase/emcees'
 import type {
@@ -196,6 +197,7 @@ export function mapBattleDetailToView(
     emcee1Id: emcees[0]?.id ?? '',
     emcee2Id: emcees[1]?.id ?? '',
     league,
+    ...battleContextLinks(api.event),
     eventId: api.event._id,
     eventName: api.event.name,
     date: eventDate,

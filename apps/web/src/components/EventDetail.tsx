@@ -101,7 +101,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
   const poster = resolveEventImage(event)
   const leagueName = event.league?.name
-  const locationName = event.location?.name
+  const location = event.location
   const formattedDate = formatShortDate(event.date)
 
   return (
@@ -143,12 +143,18 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                     {formattedDate}
                   </dd>
                 </div>
-                {locationName ? (
+                {location?.name ? (
                   <div className="min-w-0">
                     <dt className="label text-fg-subtle">Location</dt>
                     <dd className="mt-1.5 flex items-center gap-2 text-sm text-fg">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-                      {locationName}
+                      <Link
+                        to="/locations/$locationId"
+                        params={{ locationId: location.slug ?? location._id }}
+                        className="transition-colors hover:text-accent"
+                      >
+                        {location.name}
+                      </Link>
                     </dd>
                   </div>
                 ) : null}
