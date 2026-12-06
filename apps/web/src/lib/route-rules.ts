@@ -1,3 +1,5 @@
+import { securityHeaders } from './security-headers'
+
 const FIFTEEN_MINUTES = 900
 
 const cachedWithQuery = (swr: number) => ({
@@ -6,6 +8,7 @@ const cachedWithQuery = (swr: number) => ({
 })
 
 export const routeRules = {
+  '/**': { headers: securityHeaders },
   '/': { swr: 300 },
   '/battles/**': cachedWithQuery(FIFTEEN_MINUTES),
   '/emcees/**': cachedWithQuery(FIFTEEN_MINUTES),

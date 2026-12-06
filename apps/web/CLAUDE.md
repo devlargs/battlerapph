@@ -194,6 +194,25 @@ through the browser client carry the session automatically — never handle
 tokens by hand. The production URL must be on the project's auth redirect
 allow-list for Google sign-in to return.
 
+### Security headers
+
+Every response gets the static headers in `securityHeaders`
+(`src/lib/security-headers.ts`: HSTS, `nosniff`, `Referrer-Policy`,
+`X-Frame-Options: DENY`, `Permissions-Policy`) through the `'/**'` entry in
+`src/lib/route-rules.ts`. HTML pages also get a nonce-based
+`Content-Security-Policy`: the request middleware in `src/start.ts` makes a
+nonce per render and sets the header (production only; `vite dev` sends no
+CSP), and `getRouter()` hands the nonce to the router, which stamps it on its
+own scripts and on `HeadContent`. Any inline `<script>` you render yourself
+needs `nonce={useRouter().options.ssr?.nonce}` and `suppressHydrationWarning`
+(see `RootDocument`). JSON-LD blocks need nothing. Nitro's SWR cache stores
+the header with the body, so a cached page keeps a matching nonce. A new
+third-party script, frame, image host or API origin has to be added to
+`contentSecurityPolicy()`; check a production build (`npm run build && npm
+run start`) for violations in the browser console. Zod runs with
+`jitless` (`src/integrations/zod/jitless.ts`, imported first by the router)
+because its eval probe is a CSP violation.
+
 ### Styling
 
 Tailwind v4 (CSS-first, configured in `src/styles.css` — there is no `tailwind.config.js` despite `components.json` referencing one). shadcn is configured with the `radix-lyra` style and Phosphor icons, though existing code mostly imports `lucide-react`. Feature-scoped CSS (`styles/watch-sidebar.css`, `styles/blog-content.css`) is imported directly by the component that needs it.

@@ -3,6 +3,7 @@ import {
   Scripts,
   createRootRouteWithContext,
   redirect,
+  useRouter,
 } from '@tanstack/react-router'
 import { Toaster } from 'react-hot-toast'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
@@ -131,11 +132,17 @@ function FramedError(props: ErrorComponentProps) {
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const nonce = useRouter().options.ssr?.nonce
+
   return (
     <html lang="en" data-theme="dark">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
-        <GoogleAnalyticsScripts />
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}
+        />
+        <GoogleAnalyticsScripts nonce={nonce} />
         <HeadContent />
       </head>
       <body className="bg-bg text-fg antialiased">

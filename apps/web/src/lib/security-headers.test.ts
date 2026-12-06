@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import {
+  contentSecurityPolicy,
+  createNonce,
+  securityHeaders,
+} from './security-headers'
+
+function directive(policy: string, name: string): Array<string> {
+  const entry = policy
+    .split('; ')
+    .find((part) => part.split(' ')[0] === name)
+  return entry ? entry.split(' ').slice(1) : []
+}
+
+describe('contentSecurityPolicy', () => {
+  const policy = contentSecurityPolicy({
+    nonce: 'abc123',
+    supabaseUrl: 'https://project.supabase.co/',
+  })
+
+  it('allows inline scripts only through the nonce', () => {
+    const scripts = directive(policy, 'script-src')
+    expect(scripts).toContain("'nonce-abc123'")
+    expect(scripts).toContain("'self'")
+    expect(scripts).not.toContain("'unsafe-inline'")
+    expect(scripts).not.toContain("'unsafe-eval'")
+  })
+
+  it('connects only to the configured supabase project and analytics', () => {
+    const connect = directive(policy, 'connect-src')
+    expect(connect).toContain('https://project.supabase.co')
+    expect(connect).toContain('wss://project.supabase.co')
+    expect(connect).not.toContain('https://*.supabase.co')
+    expect(connect).not.toContain('https:')
+  })
+
+  it('falls back to any supabase project when the url is missing or invalid', () => {
+    for (const supabaseUrl of [undefined, 'not a url']) {
+      const connect = directive(
+        contentSecurityPolicy({ nonce: 'n', supabaseUrl }),
+        'connect-src',
+      )
+      expect(connect).toContain('https://*.supabase.co')
+      expect(connect).toContain('wss://*.supabase.co')
+    }
+  })
+
+  it('cannot be framed and blocks plugins and base hijacking', () => {
+    expect(directive(policy, 'frame-ancestors')).toEqual(["'none'"])
+    expect(directive(policy, 'object-src')).toEqual(["'none'"])
+    expect(directive(policy, 'base-uri')).toEqual(["'self'"])
+    expect(directive(policy, 'default-src')).toEqual(["'self'"])
+  })
+
+  it('frames only youtube and google maps', () => {
+    expect(directive(policy, 'frame-src')).toEqual([
+      'https://www.youtube.com',
+      'https://www.youtube-nocookie.com',
+      'https://www.google.com',
+    ])
+  })
+})
+
+describe('createNonce', () => {
+  it('returns a different base64 value each time', () => {
+    const first = createNonce()
+    expect(first).toMatch(/^[A-Za-z0-9+/]{22}==$/)
+    expect(createNonce()).not.toBe(first)
+  })
+})
+
+describe('securityHeaders', () => {
+  it('sends hsts, nosniff, referrer policy and frame denial', () => {
+    expect(securityHeaders).toMatchObject({
+      'strict-transport-security': 'max-age=31536000; includeSubDomains',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'x-frame-options': 'DENY',
+    })
+  })
+})

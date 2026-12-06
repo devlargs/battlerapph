@@ -7,13 +7,20 @@ import {
   trackPageView,
 } from '#/lib/analytics'
 
-export function GoogleAnalyticsScripts() {
+export function GoogleAnalyticsScripts({ nonce }: { nonce?: string }) {
   if (!googleAnalyticsId) return null
 
   return (
     <>
-      <script async src={googleTagSrc(googleAnalyticsId)} />
       <script
+        async
+        nonce={nonce}
+        suppressHydrationWarning
+        src={googleTagSrc(googleAnalyticsId)}
+      />
+      <script
+        nonce={nonce}
+        suppressHydrationWarning
         dangerouslySetInnerHTML={{
           __html: googleTagBootstrap(googleAnalyticsId),
         }}

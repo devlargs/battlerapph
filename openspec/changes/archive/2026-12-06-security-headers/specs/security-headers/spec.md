@@ -1,0 +1,53 @@
+# Spec Delta
+
+## Purpose
+
+Defines the HTTP security headers the public site and the admin console send,
+so injected scripts cannot run or exfiltrate a session and the apps cannot be
+framed by other sites.
+
+## ADDED Requirements
+
+### Requirement: Site pages send a nonce-based Content-Security-Policy
+Every HTML page the public site serves in production SHALL carry a `Content-Security-Policy` header whose `script-src` allows only `'self'`, a per-render nonce, Google Tag Manager and YouTube, and never `'unsafe-inline'` or `'unsafe-eval'`. Every inline script the site renders SHALL carry that same nonce.
+
+#### Scenario: Page and header share one nonce
+- **WHEN** a browser requests any site page
+- **THEN** the response has a `Content-Security-Policy` header with `script-src 'self' 'nonce-<value>'` and every inline `<script>` in the HTML has `nonce="<value>"`
+
+#### Scenario: Injected inline script is blocked
+- **WHEN** markup without the nonce, such as `<img onerror>` or `<script>` without a nonce, ends up in a page
+- **THEN** the browser refuses to run it
+
+#### Scenario: Normal pages raise no violations
+- **WHEN** a visitor opens the home, a battle, a battle's watch mode or the sign-in screen
+- **THEN** the browser console reports no Content-Security-Policy violations
+
+### Requirement: Site CSP limits connections, frames and embedding
+The site's CSP SHALL set `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`; allow connections only to its own origin, the configured Supabase project (https and wss) and Google Analytics; allow frames only from YouTube and Google Maps; allow images from any https source.
+
+#### Scenario: Other sites cannot frame the site
+- **WHEN** another origin puts a site page in an iframe
+- **THEN** the browser refuses to render it
+
+#### Scenario: Exfiltration by fetch is blocked
+- **WHEN** a script on the page calls `fetch` to an origin that is not the site, Supabase or Google Analytics
+- **THEN** the browser blocks the request
+
+### Requirement: Site responses send transport and sniffing headers
+Every response from the public site SHALL send `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` and a `Permissions-Policy` that disables camera, microphone and geolocation.
+
+#### Scenario: Headers on a page response
+- **WHEN** `curl -I` is run against the site's home page
+- **THEN** the response lists all five headers with those values
+
+### Requirement: Admin console sends security headers
+Every response from the admin console's server SHALL send a `Content-Security-Policy` with `script-src 'self'` plus YouTube, `object-src 'none'`, `base-uri 'self'` and `frame-ancestors 'none'`, along with the same HSTS, `nosniff`, `Referrer-Policy`, `X-Frame-Options` and `Permissions-Policy` headers as the site. Paths the SPA routes on the client SHALL still fall back to `index.html`.
+
+#### Scenario: Headers on the admin
+- **WHEN** `curl -I` is run against the admin's home page or a deep link such as `/battles`
+- **THEN** the response is the app's `index.html` with all six headers
+
+#### Scenario: Admin works under its policy
+- **WHEN** an admin signs in, opens lists, previews a picked image, plays a battle video and saves a pasted image link
+- **THEN** the browser console reports no Content-Security-Policy violations

@@ -85,6 +85,19 @@ in memory until reload. It is written only after a real edit and tagged with
 the revision the edits started from; `takeBattleVersesEditorCache` drops it
 when the server's revision has moved on, so an outdated copy is never shown.
 
+## Hosting and security headers
+
+Railway's Railpack serves `dist` with Caddy. `Caddyfile.template` replaces
+Railpack's default template (`{{.DIST_DIR}}`, `{{.IndexFallback}}` are filled
+in at build time); it keeps the default serving rules (health route,
+compression, SPA fallback to `index.html`) and adds the security headers:
+CSP (`script-src 'self'` plus YouTube, `frame-ancestors 'none'`;
+`connect-src` allows any https origin because pasted image links are
+downloaded in the browser), HSTS, `nosniff`, `Referrer-Policy`,
+`X-Frame-Options` and `Permissions-Policy`. A new third-party script or frame
+host has to be added to its CSP. Check a change by rendering the template by
+hand and running `caddy run` against `dist`.
+
 ## Tests
 
 Vitest + Testing Library. `src/test-utils` mocks `@/lib/supabase`; mock the

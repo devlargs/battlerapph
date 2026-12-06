@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { routeRules } from './route-rules'
+import { securityHeaders } from './security-headers'
 
 type Rule = { swr?: number; cache?: { allowQuery?: unknown } }
 
@@ -17,4 +18,9 @@ describe('routeRules', () => {
       }
     },
   )
+
+  it('sends the security headers on every path', () => {
+    const catchAll = (routeRules as Record<string, { headers?: unknown }>)['/**']
+    expect(catchAll.headers).toEqual(securityHeaders)
+  })
 })
