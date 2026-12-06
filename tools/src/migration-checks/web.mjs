@@ -195,17 +195,18 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     })
   })
 
-  await check('web: previous editors names only approving admins, skipping the newest', async () => {
+  await check('web: previous editors names only approvers who are still admins, skipping the newest', async () => {
     const insert = (status, updatedBy, minutesAgo) =>
       as('service_role', null, () => db.query(
         `insert into public.feedbacks (page, page_id, content, status, created_by, updated_by, created_at) values ('emcee', $1, 'fix', $2, $3, $4, now() - make_interval(mins => $5))`,
         [ids.alpha, status, users.fan, updatedBy, minutesAgo],
       ))
     await insert('approved', users.superadmin, 1)
-    await insert('approved', users.admin, 2)
+    await insert('approved', users.fan, 2)
     await insert('approved', users.admin, 3)
-    await insert('pending', users.superadmin, 4)
-    await insert('approved', users.superadmin, 5)
+    await insert('approved', users.admin, 4)
+    await insert('pending', users.superadmin, 5)
+    await insert('approved', users.superadmin, 6)
     await as('anon', null, async () => {
       const rows = (await db.query(`select * from public.web_previous_editors($1)`, [ids.alpha])).rows
       equal(rows.map((r) => r.id), [users.admin, users.superadmin], 'editors')
