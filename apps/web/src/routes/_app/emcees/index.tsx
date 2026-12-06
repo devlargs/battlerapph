@@ -10,6 +10,7 @@ import { seoHead } from '#/lib/seo/head-tags'
 import {
   listCanonicalPath,
   listPageTitle,
+  shouldNoindexList,
   shouldSsrList,
 } from '#/lib/seo/list-search'
 import {
@@ -59,7 +60,7 @@ export const Route = createFileRoute('/_app/emcees/')({
         description:
           'Every emcee in the Battle Rap PH archive, with records, accolades and links to their full battle transcripts.',
         canonicalPath: listCanonicalPath('/emcees', page),
-        noindex: q !== '',
+        noindex: shouldNoindexList({ q, page }),
       },
       siteUrl(),
     )

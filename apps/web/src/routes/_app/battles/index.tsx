@@ -10,6 +10,7 @@ import { seoHead } from '#/lib/seo/head-tags'
 import {
   listCanonicalPath,
   listPageTitle,
+  shouldNoindexList,
   shouldSsrList,
 } from '#/lib/seo/list-search'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
@@ -63,7 +64,7 @@ export const Route = createFileRoute('/_app/battles/')({
         description:
           'Browse the full Battle Rap PH archive: every battle with searchable lyrics, timestamps, rhyme breakdowns and annotations.',
         canonicalPath: listCanonicalPath('/battles', page),
-        noindex: q !== '',
+        noindex: shouldNoindexList({ q, page }),
       },
       siteUrl(),
     )

@@ -10,6 +10,7 @@ import { seoHead } from '#/lib/seo/head-tags'
 import {
   listCanonicalPath,
   listPageTitle,
+  shouldNoindexList,
   shouldSsrList,
 } from '#/lib/seo/list-search'
 import {
@@ -66,7 +67,7 @@ export const Route = createFileRoute('/_app/events/')({
         description:
           'Every event in the Battle Rap PH archive, from Ahon to Isabuhay, with full line-ups and battle transcripts.',
         canonicalPath: listCanonicalPath('/events', page),
-        noindex: q !== '',
+        noindex: shouldNoindexList({ q, page }),
       },
       siteUrl(),
     )
