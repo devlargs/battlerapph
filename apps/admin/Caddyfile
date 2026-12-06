@@ -29,7 +29,7 @@
 		-Server
 	}
 
-	root * {{.DIST_DIR}}
+	root * /srv
 
 	file_server {
 		hide .git
@@ -41,5 +41,5 @@
 		zstd
 	}
 
-	try_files {path} {path}.html {path}/index.html{{if .IndexFallback}} /index.html{{end}}
+	try_files {path} {path}.html {path}/index.html /index.html
 }

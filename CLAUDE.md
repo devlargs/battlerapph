@@ -84,20 +84,26 @@ rebase conflicts. The run then steps aside without failing, and the run queued
 by that push releases everything. `tools/src/workflow-checks/release.test.mjs`
 replays these cases against a throwaway git repo as part of `npm run test`.
 
-The release workflows only tag; they do not deploy. Admin and web deploy on Railway from
-their own folder (root directory `apps/admin` / `apps/web`, watch path
-`/apps/admin/**` / `/apps/web/**`), so a push rebuilds only the app it
-touches. The `staging` environment deploys the `staging` branch. Build
-settings live on the Railway services; there is no `railway.json`. The lockfile is at
-the repo root, so those builds run `npm install` without it; their
-`VITE_SUPABASE_*` values are Railway service variables baked in at build time.
+The release workflows only tag; they do not deploy. Railway project
+`battlerapph` has two environments: `production` (services `web`, `admin`,
+branch `main`) and `staging` (services `web-staging`, `admin-staging`, branch
+`staging`). Every service builds from the **repo root** (no root directory),
+so the root lockfile and `packages/utils` are in the build. Build settings
+live on the Railway services; there is no `railway.json`.
+
+| Service | Build | Watch paths |
+| --- | --- | --- |
+| web, web-staging | Railpack, `npm run build -w webapp`, start `npm run start -w webapp`, `RAILPACK_NODE_VERSION=25` | `/apps/web/**`, `/packages/utils/**`, `/package.json`, `/package-lock.json` |
+| admin, admin-staging | `apps/admin/Dockerfile` (Node build, then Caddy serving `dist`) | `/apps/admin/**`, `/packages/utils/**`, `/package.json`, `/package-lock.json` |
+
+Both listen on `PORT=8080` (set on the service; domains target 8080).
+`VITE_*` values are Railway service variables baked in at build time (the
+admin Dockerfile declares them as `ARG`s). There is one Supabase project for
+now, so both environments use the same `VITE_SUPABASE_*` values; production
+web also sets `VITE_SITE_URL`, `VITE_MAINTENANCE_MODE=false` and
+`VITE_INDEXABLE=true`, staging web sets its own `VITE_SITE_URL`.
 Migrations and edge functions are deployed with the Supabase CLI by hand (see
 `supabase/CLAUDE.md`).
-
-**Not yet set up:** with per-app root directories Railway cannot see
-`packages/`, so a deploy of code that imports `@battlerapph/utils` fails until
-both services build from the repo root (`npm run build -w <package>`, watch
-paths that include `/packages/utils/**`).
 
 `keep-supabase-awake.yml` pings Supabase weekly (repo secrets `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`). `report-workflow-failures.yml` opens a `ci-failure`

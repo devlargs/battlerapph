@@ -87,16 +87,18 @@ when the server's revision has moved on, so an outdated copy is never shown.
 
 ## Hosting and security headers
 
-Railway's Railpack serves `dist` with Caddy. `Caddyfile.template` replaces
-Railpack's default template (`{{.DIST_DIR}}`, `{{.IndexFallback}}` are filled
-in at build time); it keeps the default serving rules (health route,
-compression, SPA fallback to `index.html`) and adds the security headers:
+Railway builds `Dockerfile` from the repo root (so the root lockfile and
+`packages/utils` are included): a Node 22 stage runs `npm ci -w
+battlerapph-admin` and `npm run build -w battlerapph-admin` with the
+`VITE_SUPABASE_*` build args, then a Caddy stage serves `dist` from `/srv`
+using `Caddyfile` (health route, compression, SPA fallback to `index.html`,
+listening on `$PORT`) plus the security headers:
 CSP (`script-src 'self'` plus YouTube, `frame-ancestors 'none'`;
 `connect-src` allows any https origin because pasted image links are
 downloaded in the browser), HSTS, `nosniff`, `Referrer-Policy`,
 `X-Frame-Options` and `Permissions-Policy`. A new third-party script or frame
-host has to be added to its CSP. Check a change by rendering the template by
-hand and running `caddy run` against `dist`.
+host has to be added to its CSP. Check a change with `docker build -f apps/admin/Dockerfile .` from the repo
+root and running the image, or `caddy validate --config apps/admin/Caddyfile`.
 
 ## Tests
 

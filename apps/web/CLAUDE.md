@@ -229,8 +229,9 @@ silently beats every `text-*` utility placed next to it.
 
 ### Deployment
 
-Railway, with its automatic Node build (no Dockerfile): root directory
-`apps/web`, it runs `npm run build` and then `npm run start`, on the Node
-version in `package.json` `engines`. Its watch path (a service setting on
-Railway, not a file) is `/apps/web/**`, so only changes in this folder
-rebuild it. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.
+Railway, with its automatic Node build (Railpack, no Dockerfile) from the
+repo root: build `npm run build -w webapp`, start `npm run start -w webapp`,
+Node from `RAILPACK_NODE_VERSION=25` (matches `engines`). Watch paths (a
+service setting on Railway, not a file) are `/apps/web/**`,
+`/packages/utils/**` and the root `package.json` / `package-lock.json`. See
+the root `CLAUDE.md` for the services and variables. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.
