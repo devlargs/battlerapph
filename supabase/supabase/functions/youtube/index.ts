@@ -1,49 +1,26 @@
 // YouTube work the browser cannot do with the API key hidden: importing a
-// battle's thumbnail into Storage, totalling view/like counts, and the
-// website's once-a-day refresh of a battle's counts (which also records the
+// battle's thumbnail into Storage, totalling view/like counts, and a
+// once-a-day refresh of a battle's counts (which also records the
 // first video's publish time and duration for the page's structured data).
 //
 // thumbnail / stats: admins only (re-checked against profiles.role).
-// refresh: anyone; the 24-hour limit is enforced by the conditional update.
+// refresh: admins or the project's secret key (the backfill tool); the
+// 24-hour limit per battle is enforced by the conditional update (issue #18).
 
 import {
   json,
   readBody,
   RequestError,
+  requireAdminOrSecretKey,
   requireRole,
   requireString,
   serve,
   serviceClient,
 } from '../_shared/http.ts'
-
-const VIDEO_ID = /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
-
-function videoId(url: string): string | null {
-  return url.match(VIDEO_ID)?.[1] ?? null
-}
+import { statsFor, statsIds, videoId } from './videos.ts'
 
 function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'battle'
-}
-
-async function statsFor(ids: string[]): Promise<{ views: number; likes: number }> {
-  const key = Deno.env.get('YOUTUBE_API_KEY')
-  if (!key || ids.length === 0) return { views: 0, likes: 0 }
-  const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics&id=${ids.join(',')}&key=${key}`
-  try {
-    const response = await fetch(url)
-    if (!response.ok) return { views: 0, likes: 0 }
-    const data = await response.json()
-    let views = 0
-    let likes = 0
-    for (const item of data.items ?? []) {
-      views += Number(item.statistics?.viewCount ?? 0)
-      likes += Number(item.statistics?.likeCount ?? 0)
-    }
-    return { views, likes }
-  } catch {
-    return { views: 0, likes: 0 }
-  }
 }
 
 // "PT1H2M3S" / "P1DT2M" -> seconds; null for anything else (live streams
@@ -114,12 +91,13 @@ serve(async (request) => {
 
   if (action === 'stats') {
     await requireRole(request, service, ['admin', 'superadmin'])
-    const urls = Array.isArray(body.videoUrls) ? body.videoUrls.filter((url): url is string => typeof url === 'string') : []
-    const ids = [...new Set(urls.map(videoId).filter((id): id is string => Boolean(id)))]
-    return json(await statsFor(ids))
+    const parsed = statsIds(body.videoUrls)
+    if ('error' in parsed) throw new RequestError(parsed.error)
+    return json(await statsFor(parsed.ids, Deno.env.get('YOUTUBE_API_KEY'), fetch))
   }
 
   if (action === 'refresh') {
+    await requireAdminOrSecretKey(request, service, ['admin', 'superadmin'])
     const slug = requireString(body, 'battleSlug', 300)
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
     const { data: claimed, error } = await service

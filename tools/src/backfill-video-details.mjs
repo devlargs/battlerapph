@@ -1,17 +1,18 @@
 // One-off: fill battles.youtube_published_at / youtube_duration_seconds for
 // battles that have none, by clearing each one's 24-hour refresh lock and
-// calling the public `youtube` refresh (which also updates the counts).
+// calling the `youtube` refresh with the secret key (which also updates the
+// counts). The refresh refuses the anon key (issue #18).
 // Needs YOUTUBE_API_KEY set on the Supabase project.
 //
 //   npm run backfill:video-details -w battlerapph-tools            # count only
 //   npm run backfill:video-details -w battlerapph-tools -- run     # do it
 //
-// tools/.env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_ANON_KEY.
+// tools/.env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from '@supabase/supabase-js'
 
-const { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: secret, SUPABASE_ANON_KEY: anon } = process.env
-if (!url || !secret || !anon) {
-  console.error('Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and SUPABASE_ANON_KEY in tools/.env')
+const { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: secret } = process.env
+if (!url || !secret) {
+  console.error('Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in tools/.env')
   process.exit(1)
 }
 const db = createClient(url, secret, { auth: { persistSession: false } })
@@ -39,7 +40,7 @@ for (const [index, row] of rows.entries()) {
   if (error) throw error
   const response = await fetch(`${url}/functions/v1/youtube`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${anon}`, apikey: anon },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}`, apikey: secret },
     body: JSON.stringify({ action: 'refresh', battleSlug: row.slug }),
   })
   const body = await response.json().catch(() => ({}))

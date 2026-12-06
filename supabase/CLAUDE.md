@@ -145,8 +145,10 @@ All share `functions/_shared/http.ts` (CORS, JSON, caller and role checks).
 | Function | verify_jwt | Who | What |
 | --- | --- | --- | --- |
 | `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
-| `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: anyone | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message }`, at most once a day per battle; also stores the first video's `youtube_published_at` / `youtube_duration_seconds` (cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). Secret: `YOUTUBE_API_KEY`. |
+| `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: admin or the secret key | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message }`, at most once a day per battle (a visitor gets 401, issue #18; no site page calls it); also stores the first video's `youtube_published_at` / `youtube_duration_seconds` (cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). Secret: `YOUTUBE_API_KEY`. |
 | `admin-users` | true | superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`. |
+
+The pure helpers in `youtube/videos.ts` have no imports so `tools/src/function-checks/*.test.mjs` can run them under Node (`npm run test`).
 
 Errors are non-2xx with `{ error: string }`. The service role key is used only
 inside these functions; each re-checks the caller's `profiles.role` itself.
