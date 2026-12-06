@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] (2026-12-06)
+
 - fix: saving a battle's verses is refused when someone else saved them after the editor opened, so newer transcription work can no longer be overwritten
 - fix: a battle's annotation list now says who wrote each annotation, so the site offers Edit and Delete only to the author
 - fix: only admins can trigger a battle's daily YouTube count refresh, so outsiders can no longer use up the YouTube quota; YouTube totals for more than 50 videos now add up correctly instead of showing zero
