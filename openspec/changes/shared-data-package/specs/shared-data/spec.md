@@ -25,7 +25,7 @@ The data layer SHALL NOT create a database connection itself. Each app SHALL sup
 - **THEN** it fails with a data error saying the data layer is not configured, and no request is sent
 
 ### Requirement: One copy of the public data calls
-The website's queries, row mappers, query keys, lyric mapping and annotation rules SHALL exist only in the shared data layer, and the website SHALL use them from there. Website-only pieces (client creation, server-rendering prefetch, sitemap queries) SHALL stay in the website.
+The website's queries, row mappers, query keys, lyric mapping and annotation rules SHALL exist only in the shared data layer, and the website SHALL use them from there. Website-only pieces (client creation, server-rendering prefetch, sitemap queries, mapping rows to the website's own view model) SHALL stay in the website.
 
 #### Scenario: Website behaviour unchanged
 - **WHEN** the website's pages are loaded after the move

@@ -3,7 +3,7 @@
 > **Planned on 2026-12-06.** First step of the mobile app: it ships before
 > phase A (the read-only Expo app), so A starts with the website's data
 > calls ready to use. Website behaviour does not change. `design.md` and
-> `tasks.md` are still to be written.
+> `tasks.md` were written on 2026-12-07.
 
 ## Why
 
@@ -16,7 +16,8 @@ Every query the website makes (battles, emcees, events, locations, search, leade
   - `services/supabase/*`: every query and mutation, the `DataError` type, `callRpc`, the response types and the row mappers. `sitemap.ts` is SEO-only, so it stays in the website.
   - `services/query-options/*` (except the SSR prefetch helper): query keys and `queryOptions`, so both apps cache under the same keys. `@tanstack/react-query` becomes a peer dependency.
   - `lib/battle-lyrics/*` and `lib/battle-context-links.ts`: lyric mapping, references, verse groups and the annotation permission, span and error rules. These are pure logic.
-  - The signed-in user type that `profiles.ts` currently imports from the website's store.
+  - The signed-in user type that `profiles.ts` currently imports from the website's store, the lyric types it borrows from `src/types/watch`, and `leagueEventsHref` (the app uses the website's URL paths).
+  - Not moved: the mappers that build the website's legacy view model from `src/types` (`mapBattleDetailToView`, `mapApiEmceeToView`). They are website UI code and move to `apps/web/src/lib`.
 - The package does not create a Supabase client. Each app supplies one once at startup (the website keeps picking a browser or server-rendering client per call; the app will pass its own). Calling the data layer before that SHALL fail with a clear error.
 - The website imports from `@battlerapph/data` and deletes its local copies. Client creation, `VITE_*` config, the SSR prefetch helper and `sitemap.ts` stay in `apps/web`.
 - The admin console is out of scope: its `src/api` layer is separate and write-heavy, and the mobile app does not need it.
