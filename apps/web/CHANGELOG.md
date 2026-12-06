@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+- fix: the site is better protected against harmful scripts and against other sites showing it inside their own pages, so your sign-in stays safe
+- fix: battle pages stay smooth and use less battery while a video plays, especially on phones
+- fix: when the archive is having trouble, pages now show a friendly "try again" message with the menu still in place instead of a technical error, and missing pages show a proper "Page not found" page
+- fix: event dates on every page show the day of the event in Philippine time, instead of the day before in lists and a date that could change after the page loaded
+- fix: editing or deleting your annotation is now saved and stays after a reload, Edit and Delete only appear on your own annotations, and the lyric correction button is gone until corrections can really be sent
+- fix: annotation explanations can be up to 1,000 characters, and you are told when you have added too many annotations for now
+- fix: search engines are told when every battle, emcee, event, venue and list page last changed, and the site map keeps working however much content is added
+- fix: search engines no longer list empty later pages of the battles, emcees and events lists; every battle, emcee and event can still be found
+- fix: battle videos tell search engines when the video was actually published and how long it is, and always include a date, so they can appear as video results
+- fix: search results and shared links show cleaner battle descriptions, a proper "Not found" title for missing pages, and preview pictures right away; transcripts are now recognised as Filipino
+- feat: on a battle page, the league, event and emcee names at the top now take you to their pages, and each event page links to its venue
+- misc: test copies of the site are kept out of search results, so only the real site shows up in searches
+- fix: the battles, emcees and events lists keep a short, clean web address instead of filling it with default settings, so search engines find them more easily
+- fix: the battles, emcees and events lists open again when you visit them directly or from a search engine, instead of showing a "too many redirects" error
+- fix: old links to an emcee, battle, event or venue keep working after it is renamed, and take you to its new address
+- fix: the featured battle now changes at midnight Philippine time instead of 8 hours later
+- misc: the site is only rebuilt when its own files change
+- misc: general clean-up behind the scenes, so the site, the admin console and the future app show dates, times and video details the same way
+
 ## [0.6.0] (2026-12-05)
 
 - misc: simpler set-up for publishing the site, so new settings only need to be added in one place

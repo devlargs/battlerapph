@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { highlightSegments } from '#/lib/highlight'
+import { highlightSegments } from '@battlerapph/utils'
 
 export default function Highlight({
   text,

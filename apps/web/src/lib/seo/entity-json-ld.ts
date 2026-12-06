@@ -1,8 +1,8 @@
 import { SITE_NAME } from '#/lib/seo/head-tags'
-import { stripHtml, truncate } from '#/lib/seo/text'
 import type { EmceeDetail } from '#/services/supabase/types/emcee'
 import type { EventDetail } from '#/services/supabase/types/event'
 import type { LocationDetail } from '#/services/supabase/types/location'
+import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
 
 function compact<T extends Record<string, unknown>>(value: T): T {
   return Object.fromEntries(
@@ -79,7 +79,7 @@ export function eventJsonLd(
     '@type': 'Event',
     name: event.name,
     url: `${baseUrl}/events/${slug}`,
-    startDate: event.date ? event.date.slice(0, 10) : undefined,
+    startDate: event.date ? formatIsoDate(event.date) : undefined,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     image: event.imageSource ?? event.image ?? undefined,

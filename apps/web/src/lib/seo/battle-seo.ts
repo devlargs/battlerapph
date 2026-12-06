@@ -1,7 +1,12 @@
 import type { BattleDetail } from '#/services/supabase/types/battle'
 import { mapBattleDetailToLyricsData } from '#/lib/battle-lyrics/map-battle-lyrics'
 import { groupLinesIntoRounds } from '#/lib/battle-lyrics/lyrics-structure'
-import { truncate } from '#/lib/seo/text'
+import {
+  extractYoutubeVideoId,
+  formatIsoDate,
+  truncate,
+  youtubeThumbnailUrl,
+} from '@battlerapph/utils'
 
 export type BattleSeo = {
   slug: string
@@ -15,6 +20,11 @@ export type BattleSeo = {
   eventDate?: string
   leagueName?: string
   youtubeId?: string
+  /** When the video was published on YouTube, if known. */
+  youtubePublishedAt?: string
+  youtubeDurationSeconds?: number
+  /** When the battle was added to the site. */
+  createdAt?: string
   lineCount: number
   rounds: Array<{ roundNumber: number; speaker: string; timestamp: number }>
 }
@@ -23,12 +33,8 @@ function extractYoutubeId(battle: BattleDetail): string | undefined {
   if (battle.youtubeId) return battle.youtubeId
 
   for (const url of battle.youtubeVideoUrls ?? []) {
-    const match = url
-      .trim()
-      .match(
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-      )
-    if (match?.[1]) return match[1]
+    const videoId = extractYoutubeVideoId(url)
+    if (videoId) return videoId
   }
 
   return undefined
@@ -53,19 +59,33 @@ function roundClips(battle: BattleDetail) {
     .slice(0, 10)
 }
 
+function nameSet(names: string[]): string {
+  return names
+    .map((name) => name.trim().replace(/\s+/g, ' ').toLowerCase())
+    .filter(Boolean)
+    .sort()
+    .join('\n')
+}
+
+export function matchupSuffix(battleName: string, emcees: string[]): string {
+  if (!emcees.length) return ''
+  const namedInTitle = battleName.split(/\s+vs\.?\s+/i)
+  if (nameSet(namedInTitle) === nameSet(emcees)) return ''
+  return ` (${emcees.join(' vs ')})`
+}
+
+function philippineYear(date: string | null | undefined): number | undefined {
+  const isoDate = formatIsoDate(date)
+  return isoDate === '-' ? undefined : Number(isoDate.slice(0, 4))
+}
+
 export function toBattleSeo(battle: BattleDetail): BattleSeo {
   const slug = battle.slug ?? battle._id
   const emcees = battle.emcees.map((emcee) => emcee.alias).filter(Boolean)
   const leagueName = battle.event.league?.name ?? undefined
-  const year = battle.event.date
-    ? new Date(battle.event.date).getFullYear()
-    : undefined
+  const year = philippineYear(battle.event.date)
   const lineCount = battle.verses?.length ?? 0
-  const matchup = emcees.length ? emcees.join(' vs ') : ''
-  const matchupSuffix =
-    matchup && matchup.toLowerCase() !== battle.name.toLowerCase()
-      ? ` (${matchup})`
-      : ''
+  const suffix = matchupSuffix(battle.name, emcees)
 
   const title = truncate(
     `${battle.name}${leagueName ? ` | ${leagueName}` : ''} Lyrics & Transcript`,
@@ -74,8 +94,8 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
 
   const description = truncate(
     lineCount > 0
-      ? `Full lyrics and transcript for ${battle.name}${matchupSuffix} at ${battle.event.name}${year ? `, ${year}` : ''}. ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
-      : `${battle.name}${matchupSuffix} at ${battle.event.name}${year ? `, ${year}` : ''}. Watch the battle on Battle Rap PH.`,
+      ? `Full lyrics and transcript for ${battle.name}${suffix} at ${battle.event.name}${year ? `, ${year}` : ''}. ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
+      : `${battle.name}${suffix} at ${battle.event.name}${year ? `, ${year}` : ''}. Watch the battle on Battle Rap PH.`,
     170,
   )
 
@@ -86,15 +106,16 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
     title,
     description,
     canonicalPath: `/battles/${slug}`,
-    imageUrl: youtubeId
-      ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
-      : undefined,
+    imageUrl: youtubeThumbnailUrl(youtubeId),
     name: battle.name,
     emcees,
     eventName: battle.event.name,
     eventDate: battle.event.date ?? undefined,
     leagueName,
     youtubeId,
+    youtubePublishedAt: battle.youtubePublishedAt ?? undefined,
+    youtubeDurationSeconds: battle.youtubeDurationSeconds ?? undefined,
+    createdAt: battle.createdAt ?? undefined,
     lineCount,
     rounds: roundClips(battle),
   }

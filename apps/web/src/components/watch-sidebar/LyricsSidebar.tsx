@@ -10,12 +10,10 @@ import {
 } from "react";
 
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
-import {
-  LineCorrectionPanel,
-  type LineCorrectionPayload,
-} from "#/components/watch-sidebar/LineCorrectionPanel";
 import { LyricLineRow } from "#/components/watch-sidebar/LyricLineRow";
 import { useAnnotations } from "#/hooks/watch/use-watch-annotations";
+import { canManageAnnotation } from "#/lib/battle-lyrics/annotation-permissions";
+import { useAuthStore } from "#/store/useAuthStore";
 import { LyricsNavigationBar } from "#/components/watch-sidebar/LyricsNavigationBar";
 import { PlainLyricsContent } from "#/components/watch-sidebar/PlainLyricsContent";
 import { SidebarSettings } from "#/components/watch-sidebar/SidebarSettings";
@@ -61,18 +59,11 @@ import { cn } from "#/lib/utils";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo } from "#/types/watch/battle";
 
-async function submitLineCorrectionStub(
-  _payload: LineCorrectionPayload,
-): Promise<void> {
-  await new Promise((resolve) => window.setTimeout(resolve, 600));
-}
-
 const MOBILE_WATCH_MEDIA = "(max-width: 767px)";
 const MOBILE_LYRICS_SCALE = 0.72;
 
 interface WatchLyricsSidebarProps {
   video: BattleVideo;
-  youtubeId: string;
   context: BattleContext;
   videoSlot: ReactNode;
   onBack: () => void;
@@ -84,7 +75,6 @@ interface WatchLyricsSidebarProps {
 
 export function WatchLyricsSidebar({
   video,
-  youtubeId,
   context,
   videoSlot,
   onBack,
@@ -141,12 +131,8 @@ export function WatchLyricsSidebar({
   const isPlainView = viewMode === "plain";
   const [currentTime, setCurrentTime] = useState(getCurrentTime);
   const [isUserScrolling, setIsUserScrolling] = useState(false);
-  const [correctingLine, setCorrectingLine] = useState<
-    (typeof video.lines)[number] | null
-  >(null);
-  const [pendingLineIds, setPendingLineIds] = useState<Set<number>>(
-    () => new Set(),
-  );
+  const userId = useAuthStore((state) => state.userId);
+  const user = useAuthStore((state) => state.user);
   const [annotatingLine, setAnnotatingLine] = useState<
     (typeof video.lines)[number] | null
   >(null);
@@ -158,7 +144,6 @@ export function WatchLyricsSidebar({
     });
 
   const toggleAnnotation = useCallback((line: (typeof video.lines)[number]) => {
-    setCorrectingLine(null);
     setAnnotatingLine((current) => (current?.id === line.id ? null : line));
   }, []);
 
@@ -260,14 +245,6 @@ export function WatchLyricsSidebar({
     }, 2500);
   }, []);
 
-  const handleCorrectionSubmit = useCallback(
-    async (payload: LineCorrectionPayload) => {
-      await submitLineCorrectionStub(payload);
-      setPendingLineIds((prev) => new Set(prev).add(payload.lineId));
-    },
-    [],
-  );
-
   const renderLineItem = useCallback(
     ({ line, index }: LineItem, inVerseGroup = false) => {
       if (!isLineVisibleForMcFilter(line, mcFilter, speakerMetaMap)) {
@@ -280,9 +257,7 @@ export function WatchLyricsSidebar({
         !inVerseGroup &&
         speakerLabel &&
         isNewSpeakerTurn(video.lines, index);
-      const isCorrecting = correctingLine?.id === line.id;
       const isAnnotating = annotatingLine?.id === line.id;
-      const isPendingReview = pendingLineIds.has(line.id);
 
       return (
         <div
@@ -310,8 +285,6 @@ export function WatchLyricsSidebar({
             activeIndex={effectiveActiveIndex}
             fontScale={lyricsFontScale}
             mcIndex={mcIndex}
-            isPendingReview={isPendingReview}
-            isCorrecting={isCorrecting}
             isAnnotating={isAnnotating}
             annotationCount={countForLine(line.id)}
             rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
@@ -324,12 +297,6 @@ export function WatchLyricsSidebar({
               else lineRefs.current.delete(index);
             }}
             onSeek={handleSeek}
-            onToggleCorrection={(target) => {
-              setAnnotatingLine(null);
-              setCorrectingLine((current) =>
-                current?.id === target.id ? null : target,
-              );
-            }}
             onToggleAnnotation={toggleAnnotation}
           />
         </div>
@@ -337,13 +304,11 @@ export function WatchLyricsSidebar({
     },
     [
       annotatingLine?.id,
-      correctingLine?.id,
       countForLine,
       effectiveActiveIndex,
       lyricsFontScale,
       handleSeek,
       mcFilter,
-      pendingLineIds,
       speakerMetaMap,
       theme,
       toggleAnnotation,
@@ -382,7 +347,7 @@ export function WatchLyricsSidebar({
           showRhymeHighlights={showRhymeHighlights}
         />
       ) : (
-        <div className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-3 py-12">
+        <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-3 py-12">
           {filteredContentBlocks.length === 0 ? (
             <p
               className={cn(
@@ -555,16 +520,6 @@ export function WatchLyricsSidebar({
         <LyricsNavigationBar {...navBarProps} placement="bottom" />
       </div>
 
-      {correctingLine ? (
-        <LineCorrectionPanel
-          theme={theme}
-          youtubeId={youtubeId}
-          line={correctingLine}
-          onClose={() => setCorrectingLine(null)}
-          onSubmit={handleCorrectionSubmit}
-        />
-      ) : null}
-
       {annotatingLine ? (
         <LineAnnotationsPanel
           theme={theme}
@@ -574,6 +529,9 @@ export function WatchLyricsSidebar({
           onAdd={(input) => addAnnotation(annotatingLine.text, input)}
           onUpdate={(input) => updateAnnotation(annotatingLine.text, input)}
           onDelete={removeAnnotation}
+          canManage={(annotation) =>
+            canManageAnnotation(annotation, { userId, role: user?.role })
+          }
         />
       ) : null}
 
@@ -587,9 +545,7 @@ export function WatchLyricsSidebar({
           ),
         )}
       >
-        {isPlainView
-          ? "Tap a line to jump · highlighter to annotate"
-          : "Tap a line to jump · highlighter to annotate · pen for corrections"}
+        Tap a line to jump · highlighter to annotate
       </footer>
     </>
   );

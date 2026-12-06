@@ -101,7 +101,7 @@ type BattleWithRelations = BattleRow & {
 
 const BATTLE_SELECT = [
   'id, name, slug, type, promo, image, youtube_id, youtube_video_urls, youtube_views,',
-  'youtube_likes, hashtags, is_complete, status, verse, verse_is_complete, judging,',
+  'youtube_likes, hashtags, is_complete, status, verse_is_complete, judging,',
   'created_at, updated_at,',
   'battle_emcees(position, is_winner, emcee:emcees(id, alias)),',
   'event:events(id, name, league:leagues(id, name)),',
@@ -143,6 +143,34 @@ const toBattle = (row: BattleWithRelations): Battle => {
   };
 };
 
+type BattleTextColumn = 'verse' | 'verses' | 'rhyme_tags';
+type BattleTexts = Pick<BattleRow, 'id' | 'verse' | 'verses' | 'rhyme_tags'>;
+
+/**
+ * Lyric columns are not readable from the battles table (they are large), so
+ * admins read them through `admin_battle_texts`, at most 100 battles a call.
+ */
+export async function fetchBattleTexts(
+  ids: string[],
+  columns: BattleTextColumn[]
+): Promise<Map<string, Partial<BattleTexts>>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  const rows = unwrap(
+    await supabase.rpc('admin_battle_texts', { p_ids: ids }).select(['id', ...columns].join(', '))
+  ) as unknown as Partial<BattleTexts>[];
+  return new Map((rows ?? []).map((row) => [row.id as string, row]));
+}
+
+const withTranscripts = async (rows: BattleWithRelations[]) => {
+  const texts = await fetchBattleTexts(
+    rows.map((row) => row.id),
+    ['verse']
+  );
+  return rows.map((row) => ({ ...row, verse: texts.get(row.id)?.verse ?? null }));
+};
+
 export async function fetchBattles(params: BattleListParams): Promise<Paginated<Battle>> {
   const { page = 1, limit = 10, search, isComplete, verseIsComplete, status } = params;
   const order = resolveOrder(
@@ -173,7 +201,7 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending })
     .range(...pageRange(page, limit));
-  const rows = unwrap({ data, error }) as unknown as BattleWithRelations[];
+  const rows = await withTranscripts(unwrap({ data, error }) as unknown as BattleWithRelations[]);
   return { items: rows.map(toBattle), pageInfo: toPageInfo(count ?? 0, page, limit) };
 }
 
@@ -217,7 +245,11 @@ export async function fetchBattle(id: string): Promise<Battle | null> {
   const row = unwrap(
     await supabase.from('battles').select(BATTLE_SELECT).eq('id', id).maybeSingle()
   );
-  return row ? toBattle(row as unknown as BattleWithRelations) : null;
+  if (!row) {
+    return null;
+  }
+  const [withVerse] = await withTranscripts([row as unknown as BattleWithRelations]);
+  return toBattle(withVerse);
 }
 
 export function useBattleQuery(id: string, options?: { enabled?: boolean }) {
@@ -500,6 +532,8 @@ export interface BattleVerses {
   rhymeTags: LineRhymeTagJson[];
   references: VerseReference[];
   emcees: BattleEmcee[];
+  /** Bumped by every verse save; send it back as `expectedRevision`. */
+  versesRevision: number;
 }
 
 export const toVerseGroup = (
@@ -541,7 +575,7 @@ const toVerseReference = (row: VerseReferenceRow): VerseReference => ({
 
 type BattleVersesRow = Pick<
   BattleRow,
-  'id' | 'name' | 'slug' | 'youtube_id' | 'verses' | 'rhyme_tags'
+  'id' | 'name' | 'slug' | 'youtube_id' | 'verses_revision'
 > & {
   battle_emcees: BattleEmceeLink[];
   verse_groups: VerseGroupRow[];
@@ -553,7 +587,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
     await supabase
       .from('battles')
       .select(
-        'id, name, slug, youtube_id, verses, rhyme_tags, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
+        'id, name, slug, youtube_id, verses_revision, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
       )
       .eq('id', id)
       .maybeSingle()
@@ -561,22 +595,27 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
   if (!row) {
     return null;
   }
+  const texts = (await fetchBattleTexts([row.id], ['verses', 'rhyme_tags'])).get(row.id);
   return {
     id: row.id,
     name: row.name,
     slug: row.slug,
     youtubeId: row.youtube_id,
-    verses: row.verses ?? [],
-    rhymeTags: row.rhyme_tags ?? [],
+    verses: texts?.verses ?? [],
+    rhymeTags: texts?.rhyme_tags ?? [],
     verseGroups: [...(row.verse_groups ?? [])]
       .sort((a, b) => a.start_line_id - b.start_line_id || a.id.localeCompare(b.id))
       .map(toVerseGroup),
     references: (row.verse_references ?? []).map(toVerseReference),
     emcees: orderedLinks(row.battle_emcees).flatMap((link) => (link.emcee ? [link.emcee] : [])),
+    versesRevision: row.verses_revision,
   };
 }
 
-export function useBattleVersesQuery(id: string, options?: { enabled?: boolean }) {
+export function useBattleVersesQuery(
+  id: string,
+  options?: { enabled?: boolean; refetchOnMount?: boolean | 'always' }
+) {
   return useQuery({
     queryKey: battleKeys.verses(id),
     queryFn: () => fetchBattleVerses(id),
@@ -589,14 +628,14 @@ export function useBattleVersesQuery(id: string, options?: { enabled?: boolean }
  * way the API did, then stores them with `save_battle_verses`.
  */
 export async function saveBattleVerses(battleId: string, input: BattleVersesSave) {
-  const [{ data: battle, error: battleError }, { data: groups, error: groupsError }] =
-    await Promise.all([
-      supabase.from('battles').select('id, verses').eq('id', battleId).maybeSingle(),
-      supabase.from('verse_groups').select('id').eq('battle_id', battleId),
-    ]);
-  if (battleError || groupsError) {
-    throw battleError ?? groupsError;
+  const [texts, { data: groups, error: groupsError }] = await Promise.all([
+    fetchBattleTexts([battleId], ['verses']),
+    supabase.from('verse_groups').select('id').eq('battle_id', battleId),
+  ]);
+  if (groupsError) {
+    throw groupsError;
   }
+  const battle = texts.get(battleId);
   if (!battle) {
     throw new Error('Battle not found.');
   }
@@ -615,13 +654,13 @@ export async function saveBattleVerses(battleId: string, input: BattleVersesSave
   const args = buildSaveBattleVersesArgs(
     battleId,
     input,
-    ((battle as { verses: VerseLineJson[] | null }).verses ?? []) as VerseLineJson[],
+    (battle.verses ?? []) as VerseLineJson[],
     new Set(external.map((group) => group.id)),
     new Set(((groups ?? []) as { id: string }[]).map((group) => group.id))
   );
 
-  unwrap(await supabase.rpc('save_battle_verses', args));
-  return true;
+  /** The battle's new `versesRevision`. */
+  return unwrap(await supabase.rpc('save_battle_verses', args)) as number;
 }
 
 export function useSaveBattleVerses() {

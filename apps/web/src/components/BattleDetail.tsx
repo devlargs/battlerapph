@@ -27,11 +27,11 @@ import { findLineByAnchor } from '#/lib/battle-lyrics/line-anchor';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import type { BattleDetailViewModel } from '#/services/supabase/battles';
 import { DataError } from '#/services/supabase/client';
+import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import type { Emcee } from '../types';
 
 interface BattleDetailProps {
   battleId: string;
-  onNavigate: (path: string) => void;
   initialTimestamp?: number;
 }
 
@@ -43,7 +43,7 @@ const BATTLES_SEARCH = {
   event: '',
 } as const;
 
-export default function BattleDetail({ battleId, onNavigate, initialTimestamp }: BattleDetailProps) {
+export default function BattleDetail({ battleId, initialTimestamp }: BattleDetailProps) {
   const { data: apiBattle, viewModel, isLoading, isError, error } = useBattleDetail(battleId);
 
   const errorMessage =
@@ -104,7 +104,6 @@ export default function BattleDetail({ battleId, onNavigate, initialTimestamp }:
     <BattleDetailContent
       battleId={battleId}
       viewModel={viewModel}
-      onNavigate={onNavigate}
       initialTimestamp={initialTimestamp}
     />
   );
@@ -151,15 +150,25 @@ function CornerCard({ emcee, align }: { emcee?: Emcee; align: 'left' | 'right' }
   );
 }
 
+function EmceeNameLink({ emcee }: { emcee: Emcee }) {
+  return (
+    <Link
+      to="/emcees/$emceeId"
+      params={{ emceeId: emcee.slug ?? emcee.id }}
+      className="transition-colors hover:text-accent"
+    >
+      {emcee.name}
+    </Link>
+  );
+}
+
 function BattleDetailContent({
   battleId,
   viewModel,
-  onNavigate,
   initialTimestamp,
 }: {
   battleId: string;
   viewModel: BattleDetailViewModel;
-  onNavigate: (path: string) => void;
   initialTimestamp?: number;
 }) {
   const { battle, emcees, judging, plainVerseHtml, relatedBattles, lyricsData } =
@@ -256,23 +265,46 @@ function BattleDetailContent({
 
       <header className="border-b border-line-strong bg-bg-inset">
         <div className="shell py-6 sm:py-8">
-          <button
+          <Link
             id="back-to-battles"
-            onClick={() => onNavigate('/battles')}
+            to="/battles"
+            search={BATTLES_SEARCH}
+            activeOptions={{ exact: true }}
             className="label inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             All battles
-          </button>
+          </Link>
 
           <p className="label mt-5 text-fg-subtle">
-            {battle.league} · {battle.eventName} · {battle.date}
+            {battle.leagueId ? (
+              <Link
+                to="/events"
+                search={{ ...EVENTS_SEARCH_DEFAULTS, league: battle.leagueId }}
+                className="transition-colors hover:text-accent"
+              >
+                {battle.league}
+              </Link>
+            ) : (
+              battle.league
+            )}{' '}
+            ·{' '}
+            <Link
+              to="/events/$eventId"
+              params={{ eventId: battle.eventHandle }}
+              className="transition-colors hover:text-accent"
+            >
+              {battle.eventName}
+            </Link>{' '}
+            · {battle.date}
           </p>
 
           <h1 className="mt-3 font-display text-display-s text-fg">
             {emcee1 && emcee2 ? (
               <>
-                {emcee1.name} <span className="text-accent">vs</span> {emcee2.name}
+                <EmceeNameLink emcee={emcee1} />{' '}
+                <span className="text-accent">vs</span>{' '}
+                <EmceeNameLink emcee={emcee2} />
               </>
             ) : (
               battle.title
@@ -657,7 +689,15 @@ function BattleDetailContent({
             {relatedBattles.length > 0 ? (
               <section>
                 <div className="section-head">
-                  <h2>More from {battle.eventName}</h2>
+                  <h2>
+                    <Link
+                      to="/events/$eventId"
+                      params={{ eventId: battle.eventHandle }}
+                      className="transition-colors hover:text-accent"
+                    >
+                      More from {battle.eventName}
+                    </Link>
+                  </h2>
                 </div>
                 <ul className="rows border-y border-line">
                   {relatedBattles.map((rb) => (
@@ -713,7 +753,7 @@ function BattleDetailContent({
             ) : (
               <EmptyState
                 title="No transcript yet"
-                hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how corrections work."
+                hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how annotations work."
               />
             )}
           </div>

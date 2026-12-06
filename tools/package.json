@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node src/verify-migrations.mjs",
+    "test": "node src/verify-migrations.mjs && node --test src/function-checks/youtube.test.mjs src/workflow-checks/release.test.mjs",
     "verify:migrations": "node src/verify-migrations.mjs",
     "import:mongo": "node --env-file=.env src/import-from-mongo.mjs",
-    "generate:verse": "node --env-file=.env src/generate-verse.mjs"
+    "generate:verse": "node --env-file=.env src/generate-verse.mjs",
+    "backfill:video-details": "node --env-file=.env src/backfill-video-details.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",

@@ -199,7 +199,13 @@ describe('buildSaveBattleVersesArgs', () => {
   it('maps undefined to "leave alone" and empty lists to "clear"', () => {
     const args = buildSaveBattleVersesArgs(
       'btl_1',
-      { verses: lines, verseGroups: [], rhymeTags: undefined, references: null },
+      {
+        verses: lines,
+        verseGroups: [],
+        rhymeTags: undefined,
+        references: null,
+        expectedRevision: 4,
+      },
       [],
       new Set()
     );
@@ -208,6 +214,7 @@ describe('buildSaveBattleVersesArgs', () => {
     expect(args.p_verse_groups).toEqual([]);
     expect(args.p_rhyme_tags).toBeNull();
     expect(args.p_references).toEqual([]);
+    expect(args.p_expected_revision).toBe(4);
   });
 
   it('lets a reference target a verse group saved in the same call', () => {
@@ -215,6 +222,7 @@ describe('buildSaveBattleVersesArgs', () => {
       'btl_1',
       {
         verses: lines,
+        expectedRevision: 0,
         verseGroups: [
           { id: 'vgr_new', roundNumber: 1, speaker: 'Loonie', startLineId: 1, endLineId: 2 },
         ],

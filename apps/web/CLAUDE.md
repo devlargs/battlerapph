@@ -89,15 +89,25 @@ the old field names), so the service layer only types and forwards it:
   matches — loaders turn `null` into `notFound()`.
 - Lists: `web_emcee_battles`, `web_event_battles`, `web_location_events`,
   `web_locations`, `web_recent_battles`, `web_featured_battle`.
-- Search: `web_search_battles` / `web_search_emcees` / `web_search_events` /
-  `web_search_lines` return `{ hits, totalHits, limit, offset }` with real
-  totals (no 1000-hit cap); `web_omnisearch` returns a few of each in one call;
+- Search: `web_search_battles` / `web_search_emcees` / `web_search_events`
+  return `{ hits, totalHits, limit, offset }` with real totals (no 1000-hit
+  cap); `web_omnisearch` returns a few of each in one call;
   `web_filter_leagues` / `web_filter_events` feed the filter dropdowns.
-  Matching is trigram `ILIKE` + word similarity on names/aliases and prefix
-  full text on verse lines (`battle_lines.search`); better matches rank first
-  and the chosen sort orders within a rank.
-- `web_reference_leaderboards`, `web_site_stats`, `web_sitemap_page` (paged,
-  `{ items, totalCount }`), `web_battle_annotations`, `web_previous_editors`.
+  Matching is trigram `ILIKE` + word similarity on names/aliases; better
+  matches rank first and the chosen sort orders within a rank. Every public
+  search does bounded work per call (issue #14): the box's verses come from
+  `web_quick_search_lines` (a capped candidate set, no total, nothing under 2
+  characters), and battle search matches lyrics through the word index only
+  for 3+ characters (every query word starts a word anywhere in the lyrics).
+  `web_search_lines` (full scan and count) is not callable with the anon key;
+  do not build a client feature on it.
+- `web_reference_leaderboards`, `web_site_stats`, `web_battle_annotations`,
+  `web_previous_editors`.
+- Sitemap: `/sitemap.xml` is an index built from `web_sitemap_index(p_chunk)`
+  (per kind, the latest update of each 10,000-row slice); `/sitemaps/pages.xml`
+  and `/sitemaps/<kind>[-<n>].xml` render one slice each from
+  `web_sitemap_page` (paged `{ items, totalCount }`, ordered by creation so
+  slices stay stable; venues dated by their latest event).
 
 Functions returning JSON are not capped by PostgREST's max rows; prefer that
 over set-returning functions for anything that can grow. Adding a function
@@ -105,7 +115,11 @@ means a new migration plus a check in `tools/src/migration-checks/web.mjs`
 (`npm run test -w battlerapph-tools` from the repo root).
 
 Writes the site makes directly: `line_annotations` inserts (RLS stamps
-`created_by`) and the user's own `profiles` row. Contact and page feedback go
+`created_by`), updates and deletes (owner or admin by RLS; a refused write
+matches zero rows, so the service selects `id` and treats an empty result as
+`unauthorized`), and the user's own `profiles` row. Lyric line corrections
+are not offered: `submit` needs a reCAPTCHA token and the site has no
+reCAPTCHA yet. Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).
 
@@ -138,6 +152,7 @@ adding on the service (and to `.env.example`), followed by a redeploy. Both
 - **Routes are thin.** A file in `src/routes/` parses params/search and renders a component from `src/components/`; it holds no data logic. Search params are validated with a zod-backed validator (e.g. `lib/watch-search.ts`).
 - **Hooks own fetching.** Every query goes through `useApiQuery`/`useApiMutation` in `utils/query-helpers.ts`, which apply the shared 5-min staleTime / 30-min gcTime / no-refetch-on-focus defaults. Don't call `useQuery` directly.
 - **`lib/` is pure.** No React, no fetch — transformation, parsing, and derivation only. This is where tests belong.
+- **Cross-app helpers live in `@battlerapph/utils`** (`packages/utils`): YouTube ids and URLs, `m:ss` timestamps, dates and the featured month, battle-format labels, view counts, text (truncate, strip HTML, search highlights), shuffle, search patterns and paging. Import from there instead of writing a local copy, and put a new helper there when the admin or the mobile app could use it too.
 - Imports use the `#/*` alias for `src/*` (`@/*` also resolves, but `#/` is the convention in existing code).
 
 ### Routing
@@ -179,6 +194,25 @@ through the browser client carry the session automatically — never handle
 tokens by hand. The production URL must be on the project's auth redirect
 allow-list for Google sign-in to return.
 
+### Security headers
+
+Every response gets the static headers in `securityHeaders`
+(`src/lib/security-headers.ts`: HSTS, `nosniff`, `Referrer-Policy`,
+`X-Frame-Options: DENY`, `Permissions-Policy`) through the `'/**'` entry in
+`src/lib/route-rules.ts`. HTML pages also get a nonce-based
+`Content-Security-Policy`: the request middleware in `src/start.ts` makes a
+nonce per render and sets the header (production only; `vite dev` sends no
+CSP), and `getRouter()` hands the nonce to the router, which stamps it on its
+own scripts and on `HeadContent`. Any inline `<script>` you render yourself
+needs `nonce={useRouter().options.ssr?.nonce}` and `suppressHydrationWarning`
+(see `RootDocument`). JSON-LD blocks need nothing. Nitro's SWR cache stores
+the header with the body, so a cached page keeps a matching nonce. A new
+third-party script, frame, image host or API origin has to be added to
+`contentSecurityPolicy()`; check a production build (`npm run build && npm
+run start`) for violations in the browser console. Zod runs with
+`jitless` (`src/integrations/zod/jitless.ts`, imported first by the router)
+because its eval probe is a CSP violation.
+
 ### Styling
 
 Tailwind v4 (CSS-first, configured in `src/styles.css` — there is no `tailwind.config.js` despite `components.json` referencing one). shadcn is configured with the `radix-lyra` style and Phosphor icons, though existing code mostly imports `lucide-react`. Feature-scoped CSS (`styles/watch-sidebar.css`, `styles/blog-content.css`) is imported directly by the component that needs it.
@@ -197,5 +231,6 @@ silently beats every `text-*` utility placed next to it.
 
 Railway, with its automatic Node build (no Dockerfile): root directory
 `apps/web`, it runs `npm run build` and then `npm run start`, on the Node
-version in `package.json` `engines`. `railway.json` only limits which file
-changes trigger a rebuild. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.
+version in `package.json` `engines`. Its watch path (a service setting on
+Railway, not a file) is `/apps/web/**`, so only changes in this folder
+rebuild it. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.

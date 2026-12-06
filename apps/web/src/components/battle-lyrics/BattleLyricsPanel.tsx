@@ -64,6 +64,7 @@ export function BattleLyricsPanel({
         <TranscriptHeading id="battle-transcript" title={title} />
         <div className="border border-line bg-surface p-5 sm:p-6">
           <div
+            lang="fil"
             className="max-w-measure text-base leading-loose text-fg-muted [&_p+p]:mt-4"
             dangerouslySetInnerHTML={{ __html: plainVerseHtml }}
           />
@@ -127,7 +128,7 @@ export function BattleLyricsPanel({
         ) : null}
       </div>
 
-      <div className="pt-2">
+      <div lang="fil" className="pt-2">
         {outline.rounds.map((round) => (
           <section
             key={round.key}

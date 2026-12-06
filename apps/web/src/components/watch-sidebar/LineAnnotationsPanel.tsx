@@ -6,14 +6,21 @@ import {
   getAnnotationFragment,
   resolvePhraseSpan,
 } from "#/lib/battle-lyrics/annotation-span";
-import { formatTimestamp } from "#/lib/battle-lyrics/lyrics";
 import { cn } from "#/lib/utils";
 import type { AnnotationSaveResult } from "#/hooks/watch/use-watch-annotations";
+import { ANNOTATION_BODY_MAX_LENGTH } from "#/lib/battle-lyrics/annotation-errors";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { Annotation } from "#/types/watch/annotation";
 import type { LyricLine } from "#/types/watch/battle";
+import { formatTimestamp } from "@battlerapph/utils";
 
 const PORTAL_ROOT_ID = "battlerap-lyrics-root";
+const OWN_ANNOTATIONS_ONLY = "You can only change your own annotations.";
+
+function deleteErrorMessage(result: AnnotationSaveResult): string {
+  if (result === "unauthorized") return OWN_ANNOTATIONS_ONLY;
+  return "Could not delete the annotation. Check your connection and try again.";
+}
 
 type SubmitState = "idle" | "submitting";
 
@@ -29,11 +36,11 @@ interface LineAnnotationsPanelProps {
   }) => Promise<AnnotationSaveResult>;
   onUpdate: (input: {
     id: string;
-    lineId: number;
     phrase: string;
     body: string;
-  }) => AnnotationSaveResult;
-  onDelete: (id: string) => void;
+  }) => Promise<AnnotationSaveResult>;
+  onDelete: (id: string) => Promise<AnnotationSaveResult>;
+  canManage: (annotation: Annotation) => boolean;
 }
 
 function getPortalRoot(): HTMLElement {
@@ -48,12 +55,18 @@ export function LineAnnotationsPanel({
   onAdd,
   onUpdate,
   onDelete,
+  canManage,
 }: LineAnnotationsPanelProps) {
   const [phrase, setPhrase] = useState("");
   const [body, setBody] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [submitState, setSubmitState] = useState<SubmitState>("idle");
   const [formError, setFormError] = useState<AnnotationSaveResult | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [listError, setListError] = useState<{
+    id: string;
+    result: AnnotationSaveResult;
+  } | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const resetForm = useCallback(() => {
@@ -88,15 +101,8 @@ export function LineAnnotationsPanel({
       setSubmitState("submitting");
       setFormError(null);
 
-      await new Promise((resolve) => window.setTimeout(resolve, 200));
-
       const result = editingId
-        ? onUpdate({
-            id: editingId,
-            lineId: line.id,
-            phrase,
-            body,
-          })
+        ? await onUpdate({ id: editingId, phrase, body })
         : await onAdd({ lineId: line.id, phrase, body });
 
       setSubmitState("idle");
@@ -109,6 +115,21 @@ export function LineAnnotationsPanel({
       setFormError(result);
     },
     [body, editingId, line.id, onAdd, onUpdate, phrase, resetForm],
+  );
+
+  const handleDelete = useCallback(
+    async (id: string) => {
+      setDeletingId(id);
+      setListError(null);
+      const result = await onDelete(id);
+      setDeletingId(null);
+      if (result !== "ok") {
+        setListError({ id, result });
+        return;
+      }
+      if (editingId === id) resetForm();
+    },
+    [editingId, onDelete, resetForm],
   );
 
   const trimmedBody = body.trim();
@@ -216,6 +237,7 @@ export function LineAnnotationsPanel({
                 ref={bodyRef}
                 id={`annotation-body-${line.id}`}
                 rows={5}
+                maxLength={ANNOTATION_BODY_MAX_LENGTH}
                 value={body}
                 onChange={(event) => {
                   setBody(event.target.value);
@@ -238,12 +260,25 @@ export function LineAnnotationsPanel({
               ) : null}
               {formError === "unauthorized" ? (
                 <p className="battlerap-correction-hint">
-                  Log in on battlerapph.com to add annotations.
+                  {editingId
+                    ? OWN_ANNOTATIONS_ONLY
+                    : "Log in on battlerapph.com to add annotations."}
                 </p>
               ) : null}
               {formError === "network_error" ? (
                 <p className="battlerap-correction-hint">
                   Could not reach the API. Check your connection and try again.
+                </p>
+              ) : null}
+              {formError === "rate_limited" ? (
+                <p className="battlerap-correction-hint">
+                  You have added a lot of annotations in the last hour. Try
+                  again later.
+                </p>
+              ) : null}
+              {formError === "limit_reached" ? (
+                <p className="battlerap-correction-hint">
+                  You have reached the annotation limit for your account.
                 </p>
               ) : null}
               {formError === "validation_error" ? (
@@ -301,33 +336,43 @@ export function LineAnnotationsPanel({
                         >
                           {annotation.author ?? "Anonymous"}
                         </p>
-                        <div className="mt-3 flex gap-3">
-                          <button
-                            type="button"
-                            className={cn(
-                              "battlerap-annotation-list-action inline-flex items-center gap-2 px-2 py-1.5 font-medium",
-                              "text-fg-muted hover:text-fg",
-                            )}
-                            onClick={() => startEdit(annotation)}
-                          >
-                            <Pencil className="size-4 shrink-0" aria-hidden />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className={cn(
-                              "battlerap-annotation-list-action inline-flex items-center gap-2 px-2 py-1.5 font-medium",
-                              "text-destructive hover:opacity-80",
-                            )}
-                            onClick={() => {
-                              onDelete(annotation.id);
-                              if (editingId === annotation.id) resetForm();
-                            }}
-                          >
-                            <Trash2 className="size-4 shrink-0" aria-hidden />
-                            Delete
-                          </button>
-                        </div>
+                        {canManage(annotation) ? (
+                          <div className="mt-3 flex gap-3">
+                            <button
+                              type="button"
+                              disabled={deletingId === annotation.id}
+                              className={cn(
+                                "battlerap-annotation-list-action inline-flex items-center gap-2 px-2 py-1.5 font-medium",
+                                "text-fg-muted hover:text-fg",
+                              )}
+                              onClick={() => startEdit(annotation)}
+                            >
+                              <Pencil className="size-4 shrink-0" aria-hidden />
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingId === annotation.id}
+                              className={cn(
+                                "battlerap-annotation-list-action inline-flex items-center gap-2 px-2 py-1.5 font-medium",
+                                "text-destructive hover:opacity-80",
+                              )}
+                              onClick={() => void handleDelete(annotation.id)}
+                            >
+                              {deletingId === annotation.id ? (
+                                <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+                              ) : (
+                                <Trash2 className="size-4 shrink-0" aria-hidden />
+                              )}
+                              Delete
+                            </button>
+                          </div>
+                        ) : null}
+                        {listError?.id === annotation.id ? (
+                          <p className="battlerap-correction-hint mt-2">
+                            {deleteErrorMessage(listError.result)}
+                          </p>
+                        ) : null}
                       </li>
                     );
                   })}

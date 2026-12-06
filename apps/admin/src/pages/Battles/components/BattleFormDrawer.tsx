@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { YOUTUBE_WATCH_URL_PREFIX } from '@battlerapph/utils';
 import { useForm } from '@tanstack/react-form';
 import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
 import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
@@ -8,7 +9,6 @@ import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/Batt
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
 import { EmceeSelect } from '@/components/@lib/select/EmceeSelect/EmceeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
-import { YOUTUBE_VIDEO_URL_FORMAT } from '@/constants/youtube';
 import { useEmcee } from '@/pages/Emcees/store/useEmcee';
 import type { BattleType } from '@/types/database';
 import { getChangedFields } from '@/utils/getChangedFields';
@@ -327,7 +327,7 @@ export function BattleFormDrawer() {
                   onBlur={field.handleBlur}
                   onChange={(value) => {
                     const newValue = value
-                      .map((url) => YOUTUBE_VIDEO_URL_FORMAT + extractYouTubeVideoID(url))
+                      .map((url) => YOUTUBE_WATCH_URL_PREFIX + extractYouTubeVideoID(url))
                       .filter((url) => !url.includes('null'));
                     field.handleChange(newValue);
                   }}

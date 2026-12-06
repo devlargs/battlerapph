@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { currentMonthYear } from '@battlerapph/utils';
 import { Button, Modal, Text, TextInput } from '@mantine/core';
-import { currentMonthYear, useSetFeaturedBattle } from '@/api/featuredBattles';
+import { useSetFeaturedBattle } from '@/api/featuredBattles';
 import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 

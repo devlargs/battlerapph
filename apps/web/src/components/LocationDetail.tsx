@@ -4,8 +4,8 @@ import { Calendar, ImageIcon, MapPin } from 'lucide-react'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 import { useLocationDetail } from '#/hooks/use-locations'
 import { formatLocationPlace } from '#/services/supabase/locations'
-import { formatEventDate } from '#/services/supabase/events'
 import { DataError } from '#/services/supabase/client'
+import { formatIsoDate } from '@battlerapph/utils'
 
 export default function LocationDetail({ locationId }: { locationId: string }) {
   const { location, events, isLoading, isEventsLoading, isError, error } =
@@ -148,7 +148,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
                       </h3>
                       <span className="tnum flex items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                        {formatEventDate(event.date)}
+                        {formatIsoDate(event.date)}
                       </span>
                     </div>
                   </li>

@@ -16,6 +16,7 @@ import {
 import {
   clearBattleVersesEditorCache,
   readBattleVersesEditorCache,
+  takeBattleVersesEditorCache,
   writeBattleVersesEditorCache,
 } from '@/pages/Verses/lib/battle-verses-editor-cache';
 import type {
@@ -106,6 +107,21 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
   const [removedRounds, setRemovedRounds] = useState<number[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
   const hydratedBattleIdRef = useRef<string | null>(null);
+  // The battle's versesRevision the current edits are based on; sent with the
+  // save so it is rejected if another save landed in between.
+  const baseRevisionRef = useRef(battle.versesRevision);
+  // The state as loaded from the server (or last saved). While the editor
+  // still holds exactly these arrays nothing was edited and no cache is kept.
+  const baselineRef = useRef<{
+    lines: EditableVerseLine[];
+    verseGroups: EditableVerseGroup[];
+    rhymeTags: EditableLineRhymeTag[];
+    references: EditableVerseReference[];
+    extraSpeakers: string[];
+    removedSpeakers: string[];
+    extraRounds: number[];
+    removedRounds: number[];
+  } | null>(null);
   const historyInitializedRef = useRef(false);
   const workspaceUiRef = useRef<BattleVersesWorkspaceUiSnapshot>({
     showTimestamps: initialCache?.showTimestamps ?? true,
@@ -127,9 +143,11 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
 
     hydratedBattleIdRef.current = battleId;
     historyInitializedRef.current = false;
-    const cached = readBattleVersesEditorCache(battleId);
+    const cached = takeBattleVersesEditorCache(battleId, battle.versesRevision);
+    baseRevisionRef.current = cached?.revision ?? battle.versesRevision;
 
     if (cached) {
+      baselineRef.current = null;
       setLines(cached.lines);
       setVerseGroups(cached.verseGroups);
       setRhymeTags(cached.rhymeTags);
@@ -164,21 +182,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         idMap
       );
 
-      setLines(nextLines);
-      setVerseGroups(nextVerseGroups);
-      setRhymeTags(nextRhymeTags);
-      setReferences(nextReferences);
-      setExtraSpeakers([]);
-      setRemovedSpeakers([]);
-      setExtraRounds([]);
-      setRemovedRounds([]);
-      workspaceUiRef.current = {
-        showTimestamps: true,
-        showSpeakers: true,
-        showRounds: true,
-        selectedLineIds: [],
-      };
-      writeBattleVersesEditorCache(battleId, {
+      const baseline = {
         lines: nextLines,
         verseGroups: nextVerseGroups,
         rhymeTags: nextRhymeTags,
@@ -187,12 +191,22 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         removedSpeakers: [],
         extraRounds: [],
         removedRounds: [],
-        scrollTop: 0,
-        selectedLineIds: [],
+      };
+      baselineRef.current = baseline;
+      setLines(baseline.lines);
+      setVerseGroups(baseline.verseGroups);
+      setRhymeTags(baseline.rhymeTags);
+      setReferences(baseline.references);
+      setExtraSpeakers(baseline.extraSpeakers);
+      setRemovedSpeakers(baseline.removedSpeakers);
+      setExtraRounds(baseline.extraRounds);
+      setRemovedRounds(baseline.removedRounds);
+      workspaceUiRef.current = {
         showTimestamps: true,
         showSpeakers: true,
         showRounds: true,
-      });
+        selectedLineIds: [],
+      };
     }
 
     setIsHydrated(true);
@@ -308,8 +322,24 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       return;
     }
 
+    const baseline = baselineRef.current;
+    if (
+      baseline &&
+      baseline.lines === lines &&
+      baseline.verseGroups === verseGroups &&
+      baseline.rhymeTags === rhymeTags &&
+      baseline.references === references &&
+      baseline.extraSpeakers === extraSpeakers &&
+      baseline.removedSpeakers === removedSpeakers &&
+      baseline.extraRounds === extraRounds &&
+      baseline.removedRounds === removedRounds
+    ) {
+      return;
+    }
+
     const existing = readBattleVersesEditorCache(battleId);
     writeBattleVersesEditorCache(battleId, {
+      revision: baseRevisionRef.current,
       lines,
       verseGroups,
       rhymeTags,
@@ -416,24 +446,34 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         return;
       }
 
-      const saved = await saveBattleVerses({
+      const revision = await saveBattleVerses({
         battleId,
         input: {
           verses: payload,
           verseGroups: groupPayload,
           rhymeTags: rhymePayload,
           references: referencePayload,
+          expectedRevision: baseRevisionRef.current,
         },
       });
 
-      if (saved) {
-        clearBattleVersesEditorCache(battleId);
-        notifications.show({
-          title: 'Saved',
-          message: 'Verse lines, groups, rhyme tags, and references updated.',
-          color: 'green',
-        });
-      }
+      baseRevisionRef.current = revision;
+      baselineRef.current = {
+        lines,
+        verseGroups,
+        rhymeTags,
+        references,
+        extraSpeakers,
+        removedSpeakers,
+        extraRounds,
+        removedRounds,
+      };
+      clearBattleVersesEditorCache(battleId);
+      notifications.show({
+        title: 'Saved',
+        message: 'Verse lines, groups, rhyme tags, and references updated.',
+        color: 'green',
+      });
     } catch (error) {
       handleApiError(error);
     }
@@ -521,8 +561,11 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
 export function BattleVersesPage() {
   const { battleId = '' } = useParams();
 
-  const { data: battle, isLoading } = useBattleVersesQuery(battleId, {
+  // Always refetch on open: the editor decides between unsaved edits and the
+  // server copy by revision, so it must not decide on a cached older copy.
+  const { data: battle, isFetchedAfterMount } = useBattleVersesQuery(battleId, {
     enabled: Boolean(battleId),
+    refetchOnMount: 'always',
   });
 
   if (!battleId) {
@@ -536,7 +579,7 @@ export function BattleVersesPage() {
     );
   }
 
-  if (isLoading) {
+  if (!isFetchedAfterMount) {
     return <Loader mt="md" size="sm" />;
   }
 

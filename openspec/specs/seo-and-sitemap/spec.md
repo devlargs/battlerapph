@@ -6,18 +6,26 @@ Defines what the public site tells search engines and link previews: page titles
 ## Requirements
 
 ### Requirement: Page metadata
-Every page SHALL have a title, a description of at most 300 characters, social preview tags with an image (a default image when the page has none) and a canonical address on the configured site URL (default `https://battlerapph.com`).
+Every page SHALL have a title, a description of at most 300 characters, social preview tags with an image (a default image when the page has none) and a canonical address on the configured site URL (default `https://battlerapph.com`). When the preview image is the default image, the page SHALL also state its width (1200) and height (630).
 
 #### Scenario: Page without its own image
 - **WHEN** a page has no picture of its own
-- **THEN** its preview image is the site's default image
+- **THEN** its preview image is the site's default image, with width 1200 and height 630
 
 ### Requirement: List page indexing
-On list pages, page numbers above 1 SHALL appear in the canonical address and title ("| Page N"), and any page with a text query SHALL ask search engines not to index it.
+On list pages, page numbers above 1 SHALL appear in the canonical address and title ("| Page N"). A page with a text query, or with a page number above the last page whose results are server-rendered (page 20), SHALL ask search engines not to index it while still following its links (`noindex, follow`).
 
 #### Scenario: Filtered list
 - **WHEN** a search engine opens `/battles?q=abra`
 - **THEN** the page is marked not to be indexed
+
+#### Scenario: Last server-rendered page
+- **WHEN** a search engine opens `/battles?page=20`
+- **THEN** the page lists its results and is not marked `noindex`
+
+#### Scenario: Page beyond the server-rendered limit
+- **WHEN** a search engine opens `/emcees?page=21`
+- **THEN** the page is marked `noindex, follow`
 
 ### Requirement: Structured data
 Battle pages SHALL describe the video with up to 10 round clips; emcee pages a person, event pages an event and venue pages a place, each with breadcrumbs; the home page the organisation and a site search pointing at `/battles?q=`.
@@ -27,15 +35,113 @@ Battle pages SHALL describe the video with up to 10 round clips; emcee pages a p
 - **THEN** it finds a video description with three clips
 
 ### Requirement: Sitemap
-`/sitemap.xml` SHALL list the home, battles, emcees, events, locations and stats pages, plus every battle, emcee, event and venue by slug (or id when it has none) with its last update where known. The response SHALL be cacheable for one hour.
+`/sitemap.xml` SHALL be a sitemap index listing one sitemap for the site's pages and one per kind of content (battles, emcees, events, venues). Each kind's sitemap SHALL hold at most 10,000 addresses; a kind with more SHALL be split into numbered files (`/sitemaps/battles.xml`, `/sitemaps/battles-2.xml`, …), and a kind with nothing in it SHALL be left out. Together the files SHALL list the home, battles, emcees, events, locations and stats pages, plus every battle, emcee, event and venue by slug (or id when it has none), with no upper limit on how many. Every address SHALL carry a last-modified date: content its last update, a venue the later of its own last update and its latest event's, the battles, emcees, events and locations pages their latest item's, and the home and stats pages the latest across all content. Each index entry SHALL carry the latest date among the addresses in that file. A sitemap file that does not exist SHALL answer 404. Every response SHALL be cacheable for one hour.
 
 #### Scenario: New battle in the sitemap
 - **WHEN** a battle is added and the cached sitemap expires
-- **THEN** the sitemap includes the battle's address
+- **THEN** the battles sitemap includes the battle's address with its last update
+
+#### Scenario: Sitemap index
+- **WHEN** a crawler reads `/sitemap.xml`
+- **THEN** it gets a sitemap index pointing at the pages, battles, emcees, events and locations sitemaps, each with a last-modified date
+
+#### Scenario: More battles than one file holds
+- **WHEN** there are 10,001 battles
+- **THEN** the index lists `/sitemaps/battles.xml` with 10,000 battles and `/sitemaps/battles-2.xml` with the last one
+
+#### Scenario: Venue date follows its events
+- **WHEN** an event held at a venue is edited
+- **THEN** the venue's sitemap entry shows the event's update date
+
+#### Scenario: Unknown sitemap file
+- **WHEN** a crawler asks for `/sitemaps/battles-9.xml` and there are fewer than 80,001 battles
+- **THEN** the response is 404
 
 ### Requirement: Robots rules
-`robots.txt` SHALL disallow `/debug` and `/account/`.
+The site SHALL be indexable only when its build is configured with the indexable setting equal to `true`; any other value, or none, SHALL make it not indexable. When indexable, `robots.txt` SHALL disallow `/debug` and `/account/` and point at the sitemap. When not indexable, `robots.txt` SHALL disallow everything for every crawler and SHALL NOT mention the sitemap, and every page SHALL ask search engines not to index it or follow its links.
 
 #### Scenario: Crawling account pages
-- **WHEN** a crawler reads robots.txt
-- **THEN** `/account/` is disallowed
+- **WHEN** a crawler reads robots.txt on the production site
+- **THEN** `/account/` is disallowed and the sitemap is listed
+
+#### Scenario: Crawling the staging site
+- **WHEN** a crawler reads robots.txt on a copy built without the indexable setting
+- **THEN** every path is disallowed and no sitemap is listed
+
+#### Scenario: Staging page opened directly
+- **WHEN** a search engine opens any page on a copy built without the indexable setting
+- **THEN** the page is marked `noindex, nofollow`
+
+### Requirement: Crawlable list pages
+Server requests for `/battles`, `/emcees` and `/events` SHALL answer 200 without a redirect when the address carries no search settings or only non-default ones. Search settings equal to their default (empty `q`, `page` 1, the default `sort`, empty filters) SHALL be left out of the address; an address that spells them out SHALL be redirected once to the address without them, keeping every non-default setting. Cached copies of a page SHALL NOT be shared between different query strings.
+
+#### Scenario: Bare list address
+- **WHEN** a crawler requests `/emcees` from the server
+- **THEN** it receives the page with status 200 and no redirect
+
+#### Scenario: Pagination survives
+- **WHEN** a crawler requests `/battles?page=2`
+- **THEN** it receives page 2 with status 200 and the address still has `page=2`
+
+#### Scenario: Spelled-out defaults are cleaned
+- **WHEN** a crawler requests `/battles?q=&page=1&sort=highest_viewed&league=&event=`
+- **THEN** it is redirected once to `/battles`, which answers 200
+
+#### Scenario: Changing a setting back to its default
+- **WHEN** a visitor on `/events?sort=name_asc` picks "Newest first"
+- **THEN** the address becomes `/events`
+
+#### Scenario: Query strings are cached separately
+- **WHEN** `/battles?page=2` is cached and then `/battles?page=3` is requested
+- **THEN** the response is page 3, not the cached page 2
+
+### Requirement: Watch page canonical
+The watch page of a battle SHALL name the battle's page (`/battles/<slug>`) as its canonical address and SHALL be marked not to be indexed.
+
+#### Scenario: Watch page head
+- **WHEN** a search engine reads `/battles/plazma-vs-hallucinate/watch`
+- **THEN** its canonical address is `/battles/plazma-vs-hallucinate` and it is marked `noindex`
+
+### Requirement: Not-found page metadata
+A page that answers "not found" SHALL have the title "Not found | Battle Rap PH" and SHALL be marked not to be indexed.
+
+#### Scenario: Missing battle
+- **WHEN** a visitor opens `/battles/does-not-exist`
+- **THEN** the page answers 404, its title is "Not found | Battle Rap PH" and it is marked `noindex`
+
+### Requirement: Battle description match-up
+A battle's description SHALL add the emcees' match-up ("A vs B") after the battle name only when the battle name does not already name the same emcees, compared without regard to order or letter case.
+
+#### Scenario: Name lists emcees in another order
+- **WHEN** the battle "Plazma vs Hallucinate" has emcees Hallucinate and Plazma
+- **THEN** its description reads "…for Plazma vs Hallucinate at …" with no match-up in brackets
+
+#### Scenario: Name differs from the emcees
+- **WHEN** the battle "Title Match" has emcees Plazma and Hallucinate
+- **THEN** its description includes "(Plazma vs Hallucinate)"
+
+### Requirement: Transcript language
+The transcript text on the battle page and the watch page SHALL be marked as Filipino (`lang="fil"`), while the rest of the page stays English.
+
+#### Scenario: Battle page transcript
+- **WHEN** a search engine reads a battle page with a transcript
+- **THEN** the transcript's container carries `lang="fil"`
+
+### Requirement: Battle video upload date and duration
+The battle video description SHALL always include an upload date: the video's YouTube publish time when known, otherwise the battle's event date, otherwise when the battle was added to the site. It SHALL include the video's duration in ISO 8601 form when known and omit it otherwise.
+
+#### Scenario: Publish time known
+- **WHEN** a battle's video has a known publish time and the event has a date
+- **THEN** the upload date is the publish time, not the event date
+
+#### Scenario: Publish time unknown
+- **WHEN** a battle's video has no known publish time and the event has a date
+- **THEN** the upload date is the event date
+
+#### Scenario: No publish time and no event date
+- **WHEN** neither the publish time nor the event date is known
+- **THEN** the upload date is when the battle was added
+
+#### Scenario: Duration known
+- **WHEN** the video is 12 minutes 5 seconds long
+- **THEN** the description's duration is `PT12M5S`

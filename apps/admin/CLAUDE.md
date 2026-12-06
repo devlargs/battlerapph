@@ -49,9 +49,12 @@ without any refresh step.
   `.select('id')` and check), `invokeFunction` for edge functions.
 - Writes that must be atomic go through RPCs: `save_battle` (battles and their
   participants), `save_battle_verses` (after `src/api/verse-normalization.ts`
-  ports the API's validation), `save_battle_judging`, `set_league_founders`,
+  ports the API's validation; always send the `versesRevision` the edits
+  started from as `expectedRevision`, and keep the revision it returns),
+  `save_battle_judging`, `set_league_founders`,
   `set_emcee_links`. `created_by`/`updated_by` and `slug` are set by triggers —
   never send them.
+- Pure helpers shared with the website and the future mobile app (YouTube ids and URLs, `m:ss` timestamps, the featured month, battle-format labels and the `BattleType` union, search patterns, paging, text and name formatting) live in `@battlerapph/utils` (`packages/utils`). `src/api/client.ts` re-exports the paging and search ones. Import from the package instead of adding a local copy; keep Mantine-specific bits (badge colours) here.
 - Errors: show with `handleApiError` (`src/utils/handleApiError.ts`), which maps
   `battle_*` keys and Postgres codes to sentences.
 - Edge functions: `youtube` (`thumbnail`, `stats`) on battle save;
@@ -74,6 +77,26 @@ browser, uploaded to the public `images` bucket at
 immediately; a pasted link is downloaded in the browser on save
 (`resolveImageColumns`), which fails for sites that block CORS. Old rows may
 still hold CloudFront URLs — render whatever URL is there.
+
+## Verse editor
+
+`pages/Verses/lib/battle-verses-editor-cache.ts` keeps unsaved editor state
+in memory until reload. It is written only after a real edit and tagged with
+the revision the edits started from; `takeBattleVersesEditorCache` drops it
+when the server's revision has moved on, so an outdated copy is never shown.
+
+## Hosting and security headers
+
+Railway's Railpack serves `dist` with Caddy. `Caddyfile.template` replaces
+Railpack's default template (`{{.DIST_DIR}}`, `{{.IndexFallback}}` are filled
+in at build time); it keeps the default serving rules (health route,
+compression, SPA fallback to `index.html`) and adds the security headers:
+CSP (`script-src 'self'` plus YouTube, `frame-ancestors 'none'`;
+`connect-src` allows any https origin because pasted image links are
+downloaded in the browser), HSTS, `nosniff`, `Referrer-Policy`,
+`X-Frame-Options` and `Permissions-Policy`. A new third-party script or frame
+host has to be added to its CSP. Check a change by rendering the template by
+hand and running `caddy run` against `dist`.
 
 ## Tests
 

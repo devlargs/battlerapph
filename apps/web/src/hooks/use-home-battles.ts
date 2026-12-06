@@ -1,10 +1,10 @@
-import { currentMonthYear } from '#/services/supabase/home'
 import {
   HOME_RECENT_LIMIT,
   featuredBattleQueryOptions,
   recentBattlesQueryOptions,
 } from '#/services/query-options/home'
 import { useApiQuery } from '#/utils/query-helpers'
+import { currentMonthYear } from '@battlerapph/utils'
 
 export function useHomeBattles() {
   const featuredQuery = useApiQuery(

@@ -10,7 +10,6 @@ import {
   getPlainLineFontSize,
   getPlainTimestampFontSize,
 } from "#/hooks/watch/use-lyrics-size";
-import { formatTimestamp } from "#/lib/battle-lyrics/lyrics";
 import { isRoundMarker } from "#/lib/battle-lyrics/lyrics-structure";
 import {
   filterContentBlocks,
@@ -38,6 +37,7 @@ import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo, LyricLine } from "#/types/watch/battle";
+import { formatTimestamp } from "@battlerapph/utils";
 
 interface PlainLyricsContentProps {
   theme: Theme;
@@ -271,7 +271,7 @@ export function PlainLyricsContent({
   };
 
   return (
-    <div className="battlerap-sidebar-x-padding battlerap-lyrics-content battlerap-plain-lyrics flex flex-col gap-1 py-12 text-sm leading-relaxed sm:text-base">
+    <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content battlerap-plain-lyrics flex flex-col gap-1 py-12 text-sm leading-relaxed sm:text-base">
       {filteredBlocks.map((block) => {
         if (block.kind === "ungrouped") {
           return block.items.map((item) => renderPlainLine(item));

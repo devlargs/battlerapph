@@ -33,14 +33,6 @@ export function formatEmceeLocation(
   return primary.province
 }
 
-export function formatBattleDate(date: string): string {
-  return new Date(date).toLocaleDateString('en-US', {
-    month: 'short',
-    day: '2-digit',
-    year: 'numeric',
-  })
-}
-
 export type EmceesSortOption = 'alias_asc' | 'alias_desc'
 
 export type EmceesSearchParams = {

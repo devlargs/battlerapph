@@ -1,3 +1,4 @@
+import { leagueEventsHref } from '#/lib/league-links'
 import type { LyricLine, VerseGroup, VerseReference } from '#/lib/battle-lyrics/types'
 
 export type ReferenceDisplayContext = {
@@ -145,13 +146,6 @@ function emceeHref(emceeId: string, context: ReferenceDisplayContext): string {
   return `/emcees/${slug ?? emceeId}`
 }
 
-function leagueHref(leagueId: string, context: ReferenceDisplayContext): string {
-  if (leagueId === context.leagueId && context.leagueSlug) {
-    return `/leagues/${context.leagueSlug}`
-  }
-
-  return `/leagues/${leagueId}`
-}
 
 function eventHref(eventId: string, context: ReferenceDisplayContext): string {
   if (eventId === context.eventId && context.eventSlug) {
@@ -281,7 +275,7 @@ export function resolveReferenceHref(
         : null
     case 'highlight-league':
       return reference.targetLeagueId
-        ? leagueHref(reference.targetLeagueId, context)
+        ? leagueEventsHref(reference.targetLeagueId)
         : null
     case 'highlight-event':
       return reference.targetEventId

@@ -1,6 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
-import { useCallback, useRef } from 'react'
 
 import { WatchLyricsSidebar } from '#/components/watch-sidebar/LyricsSidebar'
 import { useBattleDetail } from '#/hooks/use-battle-detail'
@@ -98,11 +97,6 @@ function BattleWatchPlayer({
 }) {
   const navigate = useNavigate()
   const player = useYoutubePlayer(videoId, initialTimestamp)
-  const currentTimeRef = useRef(player.currentTime)
-  currentTimeRef.current = player.currentTime
-
-  const getCurrentTime = useCallback(() => currentTimeRef.current, [])
-
   if (!videoId) {
     return (
       <div className="label flex h-full w-full items-center justify-center bg-bg-inset text-fg-subtle">
@@ -132,14 +126,13 @@ function BattleWatchPlayer({
     >
       <WatchLyricsSidebar
         video={lyricsData.video}
-        youtubeId={lyricsData.youtubeId}
         context={context}
         videoSlot={videoSlot}
         onBack={() => {
           void navigate({ to: '/battles/$battleId', params: { battleId } })
         }}
         onSeek={player.seekTo}
-        getCurrentTime={getCurrentTime}
+        getCurrentTime={player.getCurrentTime}
         subscribeToTimeUpdates={player.subscribeToTimeUpdates}
         isVideoPlaying={player.isPlaying}
       />

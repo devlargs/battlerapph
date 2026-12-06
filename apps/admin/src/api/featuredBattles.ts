@@ -23,19 +23,6 @@ export interface FeaturedBattle {
 
 export const featuredBattleKeys = { all: ['featuredBattles'] as const };
 
-export function currentMonthYear(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  return `${now.getFullYear()}-${month}`;
-}
-
-export function formatMonthYearLabel(monthYear: string): string {
-  const [year, month] = monthYear.split('-');
-  const date = new Date(Number(year), Number(month) - 1, 1);
-  if (Number.isNaN(date.getTime())) return monthYear;
-  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-}
-
 export async function fetchFeaturedBattles(): Promise<FeaturedBattle[]> {
   const rows = unwrap(
     await supabase

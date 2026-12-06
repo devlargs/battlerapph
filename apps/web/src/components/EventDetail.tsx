@@ -6,14 +6,11 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, Calendar, Eye, ImageIcon, MapPin } from 'lucide-react'
 import { useEventDetail } from '#/hooks/use-event-detail'
-import {
-  formatEventDetailDate,
-  resolveEventImage,
-} from '#/services/supabase/events'
+import { resolveEventImage } from '#/services/supabase/events'
 import type { EventBattleSummary } from '#/services/supabase/types/battle'
-import { battleYoutubeThumbnail } from '#/services/supabase/battles'
 import { DataError } from '#/services/supabase/client'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
 
 const EVENTS_LIST_SEARCH = {
   q: '',
@@ -32,7 +29,7 @@ function battleCardPath(battle: EventBattleSummary): string {
 
 function battleThumbnail(battle: EventBattleSummary): string | undefined {
   const ytId = battle.youtubeId ?? null
-  return battleYoutubeThumbnail(ytId) ?? undefined
+  return youtubeThumbnailUrl(ytId) ?? undefined
 }
 
 function formatEmceeMatchup(emcees: EventBattleSummary['emcees']): string {
@@ -104,8 +101,8 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
   const poster = resolveEventImage(event)
   const leagueName = event.league?.name
-  const locationName = event.location?.name
-  const formattedDate = formatEventDetailDate(event.date)
+  const location = event.location
+  const formattedDate = formatShortDate(event.date)
 
   return (
     <div className="pb-16">
@@ -146,12 +143,18 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                     {formattedDate}
                   </dd>
                 </div>
-                {locationName ? (
+                {location?.name ? (
                   <div className="min-w-0">
                     <dt className="label text-fg-subtle">Location</dt>
                     <dd className="mt-1.5 flex items-center gap-2 text-sm text-fg">
                       <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-                      {locationName}
+                      <Link
+                        to="/locations/$locationId"
+                        params={{ locationId: location.slug ?? location._id }}
+                        className="transition-colors hover:text-accent"
+                      >
+                        {location.name}
+                      </Link>
                     </dd>
                   </div>
                 ) : null}

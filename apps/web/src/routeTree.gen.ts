@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDebugRouteImport } from './routes/_app/debug'
+import { Route as SitemapsFileRouteImport } from './routes/sitemaps/$file'
 import { Route as AppAccountSettingsRouteImport } from './routes/_app/account/settings'
 import { Route as AppBattlesIndexRouteImport } from './routes/_app/battles/index'
 import { Route as AppBattlesBattleIdRouteImport } from './routes/_app/battles/$battleId'
@@ -36,6 +38,11 @@ const MaintenanceRoute = MaintenanceRouteImport.update({
   path: '/maintenance',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -50,6 +57,11 @@ const AppDebugRoute = AppDebugRouteImport.update({
   id: '/debug',
   path: '/debug',
   getParentRoute: () => AppRoute,
+} as any)
+const SitemapsFileRoute = SitemapsFileRouteImport.update({
+  id: '/sitemaps/$file',
+  path: '/sitemaps/$file',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppAccountSettingsRoute = AppAccountSettingsRouteImport.update({
   id: '/account/settings',
@@ -115,8 +127,10 @@ const AppBattlesBattleIdWatchRoute = AppBattlesBattleIdWatchRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/maintenance': typeof MaintenanceRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/debug': typeof AppDebugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
@@ -132,8 +146,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/maintenance': typeof MaintenanceRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/debug': typeof AppDebugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/': typeof AppIndexRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
@@ -151,8 +167,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/maintenance': typeof MaintenanceRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_app/debug': typeof AppDebugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/_app/': typeof AppIndexRoute
   '/_app/account/settings': typeof AppAccountSettingsRoute
   '/_app/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
@@ -172,8 +190,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/maintenance'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/debug'
+    | '/sitemaps/$file'
     | '/account/settings'
     | '/battles/$battleId'
     | '/emcees/$emceeId'
@@ -189,8 +209,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/maintenance'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/debug'
+    | '/sitemaps/$file'
     | '/'
     | '/account/settings'
     | '/emcees/$emceeId'
@@ -207,8 +229,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/maintenance'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/_app/debug'
+    | '/sitemaps/$file'
     | '/_app/'
     | '/_app/account/settings'
     | '/_app/battles/$battleId'
@@ -227,7 +251,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   MaintenanceRoute: typeof MaintenanceRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SitemapsFileRoute: typeof SitemapsFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -244,6 +270,13 @@ declare module '@tanstack/react-router' {
       path: '/maintenance'
       fullPath: '/maintenance'
       preLoaderRoute: typeof MaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -266,6 +299,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/debug'
       preLoaderRoute: typeof AppDebugRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/sitemaps/$file': {
+      id: '/sitemaps/$file'
+      path: '/sitemaps/$file'
+      fullPath: '/sitemaps/$file'
+      preLoaderRoute: typeof SitemapsFileRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/account/settings': {
       id: '/_app/account/settings'
@@ -402,7 +442,9 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   MaintenanceRoute: MaintenanceRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SitemapsFileRoute: SitemapsFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

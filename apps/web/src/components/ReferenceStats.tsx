@@ -7,33 +7,9 @@ import { ExternalLink } from 'lucide-react'
 
 import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards'
 import type { ReferenceLeaderboardEntry } from '#/services/supabase/types/leaderboards'
+import { leaderboardEntryHref } from '#/lib/reference-leaderboard-links'
 import { DataError } from '#/services/supabase/client'
 import { ErrorState, LoadingRows } from '#/components/ui/state'
-
-function entryHref(entry: ReferenceLeaderboardEntry): string | null {
-  if (entry.emceeSlug || entry.emceeId) {
-    return `/emcees/${entry.emceeSlug ?? entry.emceeId}`
-  }
-
-  if (entry.eventSlug || entry.eventId) {
-    return `/events/${entry.eventSlug ?? entry.eventId}`
-  }
-
-  if (entry.leagueSlug || entry.leagueId) {
-    return `/leagues/${entry.leagueSlug ?? entry.leagueId}`
-  }
-
-  if (entry.battleSlug || entry.battleId) {
-    const battle = entry.battleSlug ?? entry.battleId
-    if (entry.lineTimestamp != null && !Number.isNaN(entry.lineTimestamp)) {
-      return `/battles/${battle}/watch?t=${Math.floor(entry.lineTimestamp)}`
-    }
-
-    return `/battles/${battle}`
-  }
-
-  return null
-}
 
 function LeaderboardSection({
   title,
@@ -63,7 +39,7 @@ function LeaderboardSection({
       ) : (
         <ol className="rows border-y border-line">
           {entries.map((entry) => {
-            const href = entryHref(entry)
+            const href = leaderboardEntryHref(entry)
 
             return (
               <li key={`${title}-${entry.rank}-${entry.label}`}>

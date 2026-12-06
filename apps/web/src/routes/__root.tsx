@@ -3,16 +3,26 @@ import {
   Scripts,
   createRootRouteWithContext,
   redirect,
+  useRouter,
 } from '@tanstack/react-router'
 import { Toaster } from 'react-hot-toast'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
+import type { ErrorComponentProps } from '@tanstack/react-router'
+import AppShell from '#/components/AppShell'
+import { NotFoundPage, RouteError } from '#/components/RouteFallback'
+
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 import { STORAGE } from '#/constants/storage'
-import { DEFAULT_DESCRIPTION, MAINTENANCE_MODE } from '#/config/site'
+import {
+  DEFAULT_DESCRIPTION,
+  INDEXABLE,
+  MAINTENANCE_MODE,
+} from '#/config/site'
+import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
 import {
   GoogleAnalyticsPageViews,
   GoogleAnalyticsScripts,
@@ -34,72 +44,105 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       throw redirect({ to: '/maintenance' })
     }
   },
-  head: () => ({
-    meta: [
-      {
-        charSet: 'utf-8',
-      },
-      {
-        name: 'viewport',
-        content: 'width=device-width, initial-scale=1',
-      },
-      {
-        title: 'Battle Rap PH | Battle Archive & Lyric Database',
-      },
-      {
-        name: 'description',
-        content: DEFAULT_DESCRIPTION,
-      },
-      {
-        property: 'og:site_name',
-        content: 'Battle Rap PH',
-      },
-      {
-        property: 'og:type',
-        content: 'website',
-      },
-      {
-        name: 'twitter:card',
-        content: 'summary_large_image',
-      },
-      {
-        name: 'theme-color',
-        content: '#0b0f19',
-      },
-    ],
-    links: [
-      {
-        rel: 'stylesheet',
-        href: appCss,
-      },
-      {
-        rel: 'icon',
-        href: '/favicon.ico',
-        sizes: 'any',
-      },
-      {
-        rel: 'apple-touch-icon',
-        href: '/logo192.png',
-      },
-      {
-        rel: 'manifest',
-        href: '/manifest.json',
-      },
-      {
-        rel: 'preconnect',
-        href: 'https://img.youtube.com',
-      },
-    ],
-  }),
+  head: ({ matches }) => {
+    const isNotFound = matches.some(
+      (match) => match.status === 'notFound' || match._notFound,
+    )
+
+    return {
+      meta: [
+        {
+          charSet: 'utf-8',
+        },
+        {
+          name: 'viewport',
+          content: 'width=device-width, initial-scale=1',
+        },
+        {
+          title: 'Battle Rap PH | Battle Archive & Lyric Database',
+        },
+        {
+          name: 'description',
+          content: DEFAULT_DESCRIPTION,
+        },
+        {
+          property: 'og:site_name',
+          content: 'Battle Rap PH',
+        },
+        {
+          property: 'og:type',
+          content: 'website',
+        },
+        {
+          name: 'twitter:card',
+          content: 'summary_large_image',
+        },
+        {
+          name: 'theme-color',
+          content: '#0b0f19',
+        },
+        ...(INDEXABLE ? [] : [{ name: 'robots', content: 'noindex, nofollow' }]),
+        ...(isNotFound && INDEXABLE ? notFoundHead().meta : []),
+        ...(isNotFound && !INDEXABLE ? [{ title: NOT_FOUND_TITLE }] : []),
+      ],
+      links: [
+        {
+          rel: 'stylesheet',
+          href: appCss,
+        },
+        {
+          rel: 'icon',
+          href: '/favicon.ico',
+          sizes: 'any',
+        },
+        {
+          rel: 'apple-touch-icon',
+          href: '/logo192.png',
+        },
+        {
+          rel: 'manifest',
+          href: '/manifest.json',
+        },
+        {
+          rel: 'preconnect',
+          href: 'https://img.youtube.com',
+        },
+      ],
+    }
+  },
   shellComponent: RootDocument,
+  notFoundComponent: FramedNotFound,
+  errorComponent: FramedError,
 })
 
+function FramedNotFound() {
+  return (
+    <AppShell>
+      <NotFoundPage />
+    </AppShell>
+  )
+}
+
+function FramedError(props: ErrorComponentProps) {
+  return (
+    <AppShell>
+      <RouteError {...props} />
+    </AppShell>
+  )
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const nonce = useRouter().options.ssr?.nonce
+
   return (
     <html lang="en" data-theme="dark">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
-        <GoogleAnalyticsScripts />
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}
+        />
+        <GoogleAnalyticsScripts nonce={nonce} />
         <HeadContent />
       </head>
       <body className="bg-bg text-fg antialiased">

@@ -5,7 +5,7 @@ import { notifications } from '@mantine/notifications';
  * (`raise exception '<key>: …'`). Anything not listed falls back to the text
  * after the key.
  */
-const ERROR_KEYS: Record<string, string> = {
+const ERROR_KEYS: Record<string, string | ((detail: string) => string)> = {
   battle_not_found: 'Battle not found.',
   battle_name_required: 'A battle needs a name.',
   battle_name_taken: 'A battle with that name already exists.',
@@ -17,8 +17,21 @@ const ERROR_KEYS: Record<string, string> = {
   battle_youtube_required: 'A battle needs at least one YouTube video.',
   battle_youtube_invalid: 'Use YouTube links of the form https://www.youtube.com/watch?v=…',
   battle_verses_invalid: 'The verse lines are invalid.',
+  battle_verses_stale:
+    'These verses were changed somewhere else since you opened them. Reload to get the latest version.',
   battle_judging_promo: 'Promo battles cannot have judging.',
   battle_judging_invalid: 'The judging entries are invalid.',
+  battle_judging_content: 'Please enter judge content',
+  battle_judging_vote_count: (detail) => {
+    const votes = Number(detail.match(/exactly (\d+)/)?.[1]);
+    if (!votes) {
+      return 'Please select the right number of emcees';
+    }
+    return `Please select exactly ${votes} ${votes === 1 ? 'emcee' : 'emcees'}`;
+  },
+  battle_judging_battler: 'Judge cannot be the same as battler',
+  battle_judging_duplicate: 'This judge is already added',
+  battle_judging_unknown_judge: 'Please select a judge or enter judge name',
   profile_role_locked: 'Only a superadmin may change a role.',
   profile_role_self: 'You cannot change your own role.',
   profile_locked: 'This profile cannot be changed that way.',
@@ -66,7 +79,11 @@ export function getErrorMessage(error: unknown, fallback = 'Something went wrong
 
   const keyMatch = text.match(/^([a-z]+(?:_[a-z]+)+):\s*(.*)$/s);
   if (keyMatch) {
-    return ERROR_KEYS[keyMatch[1]] ?? keyMatch[2] ?? fallback;
+    const sentence = ERROR_KEYS[keyMatch[1]];
+    if (typeof sentence === 'function') {
+      return sentence(keyMatch[2] ?? '');
+    }
+    return sentence ?? keyMatch[2] ?? fallback;
   }
 
   switch (code) {

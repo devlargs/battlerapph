@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import {
+  BATTLES_SEARCH_DEFAULTS,
+  EMCEES_SEARCH_DEFAULTS,
+  EVENTS_SEARCH_DEFAULTS,
+  parsePage,
+  validateBattlesSearch,
+  validateEmceesSearch,
+  validateEventsSearch,
+} from './list-search-params'
+
+const lists = [
+  { name: 'battles', validate: validateBattlesSearch, defaults: BATTLES_SEARCH_DEFAULTS },
+  { name: 'emcees', validate: validateEmceesSearch, defaults: EMCEES_SEARCH_DEFAULTS },
+  { name: 'events', validate: validateEventsSearch, defaults: EVENTS_SEARCH_DEFAULTS },
+]
+
+describe.each(lists)('$name search', ({ validate, defaults }) => {
+  it('equals the defaults when the address has no query', () => {
+    expect(validate({})).toEqual(defaults)
+  })
+
+  it('equals the defaults when the address spells them out', () => {
+    const spelledOut = Object.fromEntries(
+      Object.entries(defaults).map(([key, value]) => [key, String(value)]),
+    )
+    expect(validate(spelledOut)).toEqual(defaults)
+  })
+
+  it('falls back to the default sort for an unknown sort', () => {
+    expect(validate({ sort: 'nonsense' }).sort).toBe(defaults.sort)
+  })
+
+  it('keeps the page and text query', () => {
+    expect(validate({ page: '3', q: 'loonie' })).toMatchObject({ page: 3, q: 'loonie' })
+  })
+})
+
+describe('parsePage', () => {
+  it.each([
+    [undefined, 1],
+    ['', 1],
+    ['0', 1],
+    [-2, 1],
+    ['abc', 1],
+    [2.7, 2],
+    ['4', 4],
+    [5, 5],
+  ])('reads %j as page %i', (raw, page) => {
+    expect(parsePage(raw)).toBe(page)
+  })
+})
+
+describe('sort options', () => {
+  it('reads each list’s other sorts', () => {
+    expect(validateBattlesSearch({ sort: 'recent' }).sort).toBe('recent')
+    expect(validateEmceesSearch({ sort: 'alias_desc' }).sort).toBe('alias_desc')
+    expect(validateEventsSearch({ sort: 'name_asc' }).sort).toBe('name_asc')
+    expect(validateEventsSearch({ league: 'lg_1' }).league).toBe('lg_1')
+  })
+})

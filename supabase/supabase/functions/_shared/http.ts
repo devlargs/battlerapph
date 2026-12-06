@@ -93,7 +93,42 @@ export async function requireRole(request: Request, service: SupabaseClient, rol
   return userId
 }
 
+function bearer(request: Request): string {
+  return (request.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+}
+
+// True when the token is one of the project's secret (service-role) keys,
+// legacy JWT or sb_secret_…: only those may call the Auth admin API. The
+// function env's SUPABASE_SERVICE_ROLE_KEY may be the other form, so a string
+// compare is not enough.
+export async function isSecretKey(token: string): Promise<boolean> {
+  if (!token || token === Deno.env.get('SUPABASE_ANON_KEY')) return false
+  if (token === Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')) return true
+  const probe = createClient(Deno.env.get('SUPABASE_URL')!, token, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  const { error } = await probe.auth.admin.listUsers({ page: 1, perPage: 1 })
+  return !error
+}
+
+// An admin session, or a caller holding the project's secret key (scripts).
+export async function requireAdminOrSecretKey(request: Request, service: SupabaseClient, roles: string[]): Promise<void> {
+  const userId = await callerId(request, service)
+  if (userId) {
+    const role = await callerRole(service, userId)
+    if (!role || !roles.includes(role)) throw new RequestError('You do not have permission to do that.', 403)
+    return
+  }
+  if (await isSecretKey(bearer(request))) return
+  throw new RequestError('Sign in first.', 401)
+}
+
+// The hosted gateway sets cf-connecting-ip and sb-forwarded-for itself and a
+// client cannot supply them (checked 2026-12-06, issue #16). x-forwarded-for
+// and x-real-ip are only a fallback for the local stack.
 export function clientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip') || ''
+  const header = (name: string) => request.headers.get(name)?.split(',')[0]?.trim() || ''
+  return (
+    header('cf-connecting-ip') || header('sb-forwarded-for') || header('x-forwarded-for') || header('x-real-ip')
+  )
 }

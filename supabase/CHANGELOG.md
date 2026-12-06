@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+- fix: saving a battle's verses is refused when someone else saved them after the editor opened, so newer transcription work can no longer be overwritten
+- fix: a battle's annotation list now says who wrote each annotation, so the site offers Edit and Delete only to the author
+- fix: only admins can trigger a battle's daily YouTube count refresh, so outsiders can no longer use up the YouTube quota; YouTube totals for more than 50 videos now add up correctly instead of showing zero
+- fix: feedback is limited to 10 an hour per account and 30 per connection, and contact messages and feedback over the limit are turned away before the captcha check
+- fix: sign-up and password changes now need at least 8 characters on the server too, not just in the form
+- perf: site search answers short and common queries in well under a second instead of timing out; verse results in the search box come from the best few hundred candidates, need 2+ characters, and battle search matches lyrics (3+ characters) through a small word index
+- perf: lyric line search takes about 105 MB less database space (a stored search column and an unused index are gone) with the same results
+- fix: battle lyrics can no longer be downloaded in bulk with the public key; the site and the admin console still get them one battle (or one page of search results) at a time
+- fix: annotations must belong to a real lyric line, explanations are capped at 1,000 characters, and each account can add up to 30 an hour and 500 in total
+- fix: the site map lists venues with the date of their latest event and splits into smaller files as content grows
+- feat: battles remember when their YouTube video was published and how long it is, filled in by the daily view refresh and cleared when the video is replaced
+- misc: removed the unused user picture storage and the unused creators list
+- feat: renaming an emcee, battle, event or venue keeps its old address working
+- misc: the previous editors credit on a page only lists people who are still admins
+- fix: judging can only be saved when every judge has a comment, votes for the right number of different emcees, is not one of the battlers, appears once and exists, whoever saves it
+- fix: the featured battle of the month now changes at midnight Philippine time instead of 8 hours later
+
 ## [0.1.0] (2026-12-02)
 
 - feat: the Battle Rap PH database, logins, picture storage and site functions now run on Supabase

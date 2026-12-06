@@ -302,6 +302,9 @@ export function VerseLinesModal() {
   };
 
   const handleSave = async () => {
+    if (!battle) {
+      return;
+    }
     try {
       const payload = toVerseLineInput(lines);
       if (payload.some((line) => !line.speaker || !line.text)) {
@@ -342,23 +345,22 @@ export function VerseLinesModal() {
         return;
       }
 
-      const saved = await saveBattleVerses({
+      await saveBattleVerses({
         battleId: verseLinesBattle.id,
         input: {
           verses: payload,
           verseGroups: groupPayload,
           rhymeTags: rhymePayload,
+          expectedRevision: battle.versesRevision,
         },
       });
 
-      if (saved) {
-        notifications.show({
-          title: 'Saved',
-          message: 'Synced verse lines, groups, and rhyme tags updated.',
-          color: 'green',
-        });
-        resetLinesModal();
-      }
+      notifications.show({
+        title: 'Saved',
+        message: 'Synced verse lines, groups, and rhyme tags updated.',
+        color: 'green',
+      });
+      resetLinesModal();
     } catch (error) {
       handleApiError(error);
     }

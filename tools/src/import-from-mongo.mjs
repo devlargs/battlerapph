@@ -258,7 +258,7 @@ async function run() {
     is_complete: Boolean(doc.isComplete), ...audit(doc),
   })))
 
-  console.log('reppins, techniques, judges, creators')
+  console.log('reppins, techniques, judges')
   const reppins = await collection(db, 'reppins')
   await upsert('reppins', await mapAll(reppins, async (doc) => ({
     id: String(doc._id), name: doc.name, slug: text(doc.slug), image: await image(doc.image),
@@ -267,10 +267,6 @@ async function run() {
   const techniques = await collection(db, 'techniques')
   await upsert('techniques', techniques.map((doc) => ({ id: String(doc._id), name: doc.name, slug: text(doc.slug), ...audit(doc) })))
   await upsert('judges', (await collection(db, 'judges')).map((doc) => ({ id: String(doc._id), name: doc.name, slug: text(doc.slug), ...audit(doc) })))
-  await upsert('creators', await mapAll(await collection(db, 'creators'), async (doc) => ({
-    id: String(doc._id), first_name: doc.firstName ?? '', last_name: doc.lastName ?? '', description: text(doc.description),
-    title: list(doc.title), image: await image(doc.image), image_blur_hash: text(doc.imageBlurHash), ...audit(doc),
-  })))
 
   console.log('emcees')
   const emcees = await collection(db, 'emcees')

@@ -94,16 +94,19 @@ async function check(name, fn) {
   }
 }
 
+// Every caller names the error it expects, so an unrelated failure (a typo in
+// the SQL, a missing column) cannot pass as "access denied".
 async function rejects(promise, key) {
+  if (typeof key !== 'string' || key === '') throw new Error('rejects() needs the expected error text')
   try {
     await promise
   } catch (error) {
-    if (key && !String(error.message).includes(key)) {
+    if (!String(error.message).includes(key)) {
       throw new Error(`expected "${key}", got "${error.message}"`)
     }
     return
   }
-  throw new Error(`expected an error${key ? ` (${key})` : ''}`)
+  throw new Error(`expected an error (${key})`)
 }
 
 function canonical(value) {
@@ -149,11 +152,11 @@ await check('a user can rename themselves', () =>
 )
 
 await check('anon cannot write content', () =>
-  as('anon', null, () => rejects(db.query(`insert into public.leagues (name) values ('Nope')`))),
+  as('anon', null, () => rejects(db.query(`insert into public.leagues (name) values ('Nope')`), 'row-level security')),
 )
 
 await check('a plain user cannot write content', () =>
-  as('authenticated', fan, () => rejects(db.query(`insert into public.leagues (name) values ('Nope')`))),
+  as('authenticated', fan, () => rejects(db.query(`insert into public.leagues (name) values ('Nope')`), 'row-level security')),
 )
 
 let ids = {}
@@ -243,32 +246,34 @@ await check('emcee_stats and emcee_records match the API shape', async () => {
   equal(records.length, 2, 'records rows')
 })
 
-await check('save_battle_verses stores lines and keeps battle_lines in step', () =>
-  as('authenticated', admin, async () => {
-    const verses = [
-      { id: 1, uid: 'vln_1', timestamp: 1.5, roundNumber: 1, speaker: 'Loonie', text: 'Unang linya ng tugma' },
-      { id: 2, uid: 'vln_2', timestamp: 4, roundNumber: 1, speaker: 'Loonie', text: 'Pangalawang bara' },
-    ]
-    const groups = [{ id: 'vgr_a', roundNumber: 1, speaker: 'Loonie', startLineId: 1, endLineId: 2, label: 'Opening', techniques: ['multis'] }]
-    const references = [{ scope: 'line', kind: 'highlight-emcee', lineId: 1, lineUid: 'vln_1', targetEmceeId: ids.emcees[1] }]
+await check('save_battle_verses stores lines and keeps battle_lines in step', async () => {
+  const verses = [
+    { id: 1, uid: 'vln_1', timestamp: 1.5, roundNumber: 1, speaker: 'Loonie', text: 'Unang linya ng tugma' },
+    { id: 2, uid: 'vln_2', timestamp: 4, roundNumber: 1, speaker: 'Loonie', text: 'Pangalawang bara' },
+  ]
+  const groups = [{ id: 'vgr_a', roundNumber: 1, speaker: 'Loonie', startLineId: 1, endLineId: 2, label: 'Opening', techniques: ['multis'] }]
+  const references = [{ scope: 'line', kind: 'highlight-emcee', lineId: 1, lineUid: 'vln_1', targetEmceeId: ids.emcees[1] }]
+  await as('authenticated', admin, async () => {
     await db.query(`select public.save_battle_verses($1, $2, $3, $4, $5)`, [ids.battle, JSON.stringify(verses), '[]', JSON.stringify(groups), JSON.stringify(references)])
-    const lines = (await db.query(`select line_id, text from public.battle_lines where battle_id = $1 order by line_id`, [ids.battle])).rows
-    equal(lines.length, 2, 'lines')
     equal((await one(`select status from public.battles where id = $1`, [ids.battle])).status, 'IN_PROGRESS', 'status')
     equal((await one(`select count(*)::int as n from public.verse_groups where battle_id = $1`, [ids.battle])).n, 1, 'groups')
     equal((await one(`select count(*)::int as n from public.verse_references where source_battle_id = $1`, [ids.battle])).n, 1, 'references')
+  })
+  const lines = (await db.query(`select line_id, text from public.battle_lines where battle_id = $1 order by line_id`, [ids.battle])).rows
+  equal(lines.length, 2, 'lines')
+  await as('authenticated', admin, async () => {
     await db.query(`select public.save_battle_verses($1, $2)`, [ids.battle, JSON.stringify(verses.slice(0, 1))])
     equal((await one(`select count(*)::int as n from public.verse_groups where battle_id = $1`, [ids.battle])).n, 1, 'groups untouched by null')
-    equal((await one(`select count(*)::int as n from public.battle_lines where battle_id = $1`, [ids.battle])).n, 1, 'lines replaced')
-    const hit = await one(`select battle_id from public.battle_lines where search @@ plainto_tsquery('simple', 'tugma')`)
-    equal(hit?.battle_id, ids.battle, 'full-text hit')
-  }),
-)
+  })
+  equal((await one(`select count(*)::int as n from public.battle_lines where battle_id = $1`, [ids.battle])).n, 1, 'lines replaced')
+  const hit = await one(`select battle_id from public.battle_lines where to_tsvector('simple', speaker || ' ' || text) @@ plainto_tsquery('simple', 'tugma')`)
+  equal(hit?.battle_id, ids.battle, 'full-text hit')
+})
 
 await check('a plain user cannot save verses', () =>
   as('authenticated', fan, async () => {
-    const changed = await db.query(`select public.save_battle_verses($1, '[]')`, [ids.battle]).catch((error) => error)
-    if (!(changed instanceof Error)) throw new Error('expected battle_not_found because RLS hides the row from update')
+    // RLS hides the row from the update, so the function reports it missing.
+    await rejects(db.query(`select public.save_battle_verses($1, '[]')`, [ids.battle]), 'battle_not_found')
   }),
 )
 
@@ -283,28 +288,54 @@ await check('an admin cannot delete a battle, a superadmin can', async () => {
   equal((await one(`select count(*)::int as n from public.battle_lines where battle_id = $1`, [ids.battle])).n, 0, 'lines cascade')
 })
 
-await check('annotations: signed-in users write as themselves', () =>
-  as('authenticated', fan, async () => {
-    const battleId = (await one(`select id from public.battles limit 1`)).id
-    await db.query(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, 'vln_x', 1, 0, 4, 'Nice', $2)`, [battleId, fan])
-    const spoof = await one(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, 'vln_x', 1, 0, 4, 'Spoof', $2) returning created_by`, [battleId, admin])
+await check('annotations: signed-in users write as themselves', async () => {
+  await db.query(`update public.battles set verses = '[{"id":1,"uid":"vln_x","timestamp":1,"roundNumber":1,"speaker":"A","text":"Nice line"}]' where id = (select id from public.battles order by id limit 1)`)
+  const line = await one(`select battle_id, uid, line_id from public.battle_lines where uid = 'vln_x'`)
+  await as('authenticated', fan, async () => {
+    await db.query(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, $2, $3, 0, 4, 'Nice', $4)`, [line.battle_id, line.uid, line.line_id, fan])
+    const spoof = await one(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, $2, $3, 0, 4, 'Spoof', $4) returning created_by`, [line.battle_id, line.uid, line.line_id, admin])
     equal(spoof.created_by, fan, 'created_by is forced to the caller')
-  }),
-)
+  })
+})
+
+// Seed the inbox as service_role (what the submit edge function uses) so the
+// read checks below can actually see a leak: an empty table hides nothing.
+const inbox = await as('service_role', null, async () => ({
+  contact: (await one(`insert into public.contacts (first_name, last_name, email, concern, ip_address) values ('Juan', 'Cruz', 'juan@example.com', 'Hello', '192.0.2.10') returning id`)).id,
+  feedback: (await one(`insert into public.feedbacks (page, page_id, content, ip_address, created_by) values ('battle', 'btl_x', 'Typo in round 2', '192.0.2.10', $1) returning id`, [admin])).id,
+}))
+const inboxRows = async () => [
+  (await db.query(`select id from public.contacts where id = $1`, [inbox.contact])).rows.length,
+  (await db.query(`select id from public.feedbacks where id = $1`, [inbox.feedback])).rows.length,
+]
 
 await check('anon reads public content but not the inbox', () =>
   as('anon', null, async () => {
     if ((await db.query(`select id from public.battles`)).rows.length === 0) throw new Error('no battles visible')
-    equal((await db.query(`select id from public.contacts`)).rows.length, 0, 'contacts')
+    equal(await inboxRows(), [0, 0], 'anon sees [contacts, feedbacks]')
     equal((await db.query(`select type from public.site_settings`)).rows.length, 4, 'site settings')
   }),
 )
 
-await check('storage: admins write images, owners write their avatar folder', async () => {
+await check('a plain user cannot read the inbox or other users feedback', () =>
+  as('authenticated', fan, async () => equal(await inboxRows(), [0, 0], 'fan sees [contacts, feedbacks]')),
+)
+
+await check('an admin reads the inbox', () =>
+  as('authenticated', admin, async () => equal(await inboxRows(), [1, 1], 'admin sees [contacts, feedbacks]')),
+)
+
+await check('storage: admins write images, no one writes avatars', async () => {
   await as('authenticated', admin, () => db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/loonie.webp')`))
-  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/x.webp')`)))
-  await as('authenticated', fan, () => db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${fan}/me.webp')`))
-  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${admin}/me.webp')`)))
+  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/x.webp')`), 'row-level security'))
+  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${fan}/me.webp')`), 'row-level security'))
+})
+
+await check('the avatars bucket and the creators table are gone', async () => {
+  equal((await db.query(`select id from storage.buckets where id = 'avatars'`)).rows.length, 0, 'avatars bucket')
+  equal((await db.query(`select id from storage.buckets where id = 'images'`)).rows.length, 1, 'images bucket')
+  equal((await one(`select to_regclass('public.creators') as t`)).t, null, 'creators table')
+  equal((await db.query(`select policyname from pg_policies where schemaname = 'storage' and policyname like 'avatars:%'`)).rows.length, 0, 'avatars policies')
 })
 
 const extraChecks = join(dirname(fileURLToPath(import.meta.url)), 'migration-checks')

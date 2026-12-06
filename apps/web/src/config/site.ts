@@ -1,3 +1,4 @@
+import { isIndexable } from '#/lib/indexing'
 import { isMaintenanceMode } from '#/lib/maintenance'
 
 const DEFAULT_SITE_URL = 'https://battlerapph.com'
@@ -23,4 +24,8 @@ export const DEFAULT_DESCRIPTION =
 
 export const MAINTENANCE_MODE = isMaintenanceMode(
   import.meta.env.VITE_MAINTENANCE_MODE as string | undefined,
+)
+
+export const INDEXABLE = isIndexable(
+  import.meta.env.VITE_INDEXABLE as string | undefined,
 )

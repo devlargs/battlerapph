@@ -43,7 +43,7 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 ## Data model
 
 - **Ids keep the Mongo shape**: text `<prefix>_<uuid>` (`btl_`, `emc_`, `evt_`,
-  `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `cre_`, `vgr_`, `vrf_`,
+  `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `vgr_`, `vrf_`,
   `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`) via `public.prefixed_id(prefix)`, so
   every URL and stored reference from the Mongo era still resolves. Users are
   the exception: `profiles.id` is the `auth.users` uuid and `legacy_id` keeps
@@ -67,17 +67,29 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   (the API's `emceeStats` JSON shape is preserved).
 - **Verses**: `battles.verses` (jsonb array) is the source of truth;
   `battle_lines` is rebuilt from it by trigger and is what line search reads
-  (`search` tsvector with the `simple` config, plus a trigram index on `text`).
+  (a GIN index on `to_tsvector('simple', speaker || ' ' || text)`, plus a
+  trigram index on `text`; match on that exact expression so the index is used).
+  It is most of the database, so it stores no tsvector and has no `uid` index
+  (uid lookups go through the primary key with `battle_id`); size any new
+  per-line table against the 500 MB Free-plan cap first (issue #13).
+  Battle search matches lyrics through a compact word index kept by the same
+  trigger: `lyric_words` (each distinct word once, `collate "C"`, int id) and
+  `battle_lyric_words` (per battle, the int array of its word ids, GIN). Look
+  prefixes up with an explicit range (`word >= w and word < w || chr(1114111)`),
+  not `like w || '%'`, which the planner cannot index (issue #14).
   Never write `battle_lines` directly. `save_battle_verses` replaces lines and,
   when given, rhyme tags, verse groups and references atomically; the admin
-  console normalises them first. `verse_clean` is derived from `verse`.
+  console normalises them first. Each save bumps `battles.verses_revision` and
+  returns it; given `p_expected_revision`, a save based on an older revision
+  raises `battle_verses_stale` (issue #21). `verse_clean` is derived from `verse`.
 - `set_emcee_links` and `set_league_founders` replace an emcee's reppins and
   techniques, and a league's founders, atomically.
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
   either keep the old CloudFront URL or point at the `images` bucket after
   `--copy-images`. New uploads go to the public `images` bucket keyed
   `<entity>/<file>` (admin write only) with `image_blur_hash` computed in the
-  browser. User pictures go to `avatars` keyed `<user id>/<file>`.
+  browser. There is no user picture bucket: `profiles.image` is a link (for
+  example the Google picture).
 
 ## Security invariants
 
@@ -86,6 +98,19 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   content is `is_superadmin()` only, as it was in the API. Join tables and
   `verse_groups` / `verse_references` / `featured_battles` follow admin for
   every write.
+- **Lyrics are not bulk-readable** (issue #12). `anon` and `authenticated`
+  have column-level `select` on `battles` without `verses`, `rhyme_tags`,
+  `verse` and `verse_clean`, and no access to `battle_lines` or the word index. A column added
+  to `battles` later is **not** readable by clients until a migration grants
+  it (`lyric-reads.mjs` fails if one is missing). The site reads lyrics only
+  through `security definer` `web_*` functions that return one battle or a
+  clamped page and do bounded work per call (`web_battle_detail`, `web_recent_battles`, `web_search_*`,
+  `web_omnisearch`, `web_quick_search_lines`, `web_find_line`; `web_search_lines`
+  counts every match, so only the owner may run it); any new function that reads those
+  columns or `battle_lines` for the site must be `security definer` too, with
+  bounded output. Admins read them through `admin_battle_texts(ids)` (at most
+  100 ids). `save_battle` is `security definer` with its own `is_admin()`
+  check because it reads and returns whole rows.
 - **Roles cannot be self-assigned.** `handle_new_user` always creates a `user`
   profile. `profiles_guard_update` lets only a superadmin change `role`,
   `email` or `signed_in_via`, and never their own role. Role lookups in
@@ -96,10 +121,26 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   (annotation and edit bylines) goes through `public_profiles(uuid[])`, which
   names its columns; adding one publishes it to everyone.
 - **Contacts and feedback have no insert policy.** They arrive through the
-  `submit` function (reCAPTCHA, IP, rate limit), which inserts with the service
-  role. Admins read/update them; superadmins delete.
+  `submit` function, which inserts with the service role. Admins read/update
+  them; superadmins delete. Limits (issue #16): contact 5 an hour per IP;
+  feedback 10 an hour per user and 30 an hour per IP. The function validates
+  the body and asks `submission_limit(kind, ip, user)` (service role only)
+  **before** reCAPTCHA, so rejected requests never cost a siteverify call; the
+  `submissions_guard` insert trigger enforces the same limits under an advisory
+  lock (SQLSTATE 54000, answered as 429). `clientIp` reads `cf-connecting-ip`,
+  then `sb-forwarded-for`: on the hosted project the gateway sets both and a
+  client cannot (a supplied `x-forwarded-for` is overwritten, a supplied
+  `cf-connecting-ip` is refused by Cloudflare). There is no retention purge of
+  old inbox rows yet.
 - **Annotations** are written by any signed-in user as themselves; the owner
-  or an admin edits or deletes.
+  or an admin edits or deletes. The `line_annotations_guard` trigger rejects a line
+  the battle does not have or a span past the end of the line (offsets are
+  UTF-16 units, as the browser counts them), and limits each non-admin user to
+  30 annotations an hour and 500 in total (`annotation_hourly_limit` /
+  `annotation_total_limit`, SQLSTATE 54000). Explanations are 1 to 1,000
+  characters. `web_battle_annotations` returns at most the 500 newest, each with
+  `authorId` (the author's profile uuid) so the site shows Edit/Delete only to
+  the author or an admin.
 
 ## Edge functions
 
@@ -108,8 +149,10 @@ All share `functions/_shared/http.ts` (CORS, JSON, caller and role checks).
 | Function | verify_jwt | Who | What |
 | --- | --- | --- | --- |
 | `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
-| `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: anyone | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message }`, at most once a day per battle. Secret: `YOUTUBE_API_KEY`. |
+| `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: admin or the secret key | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message }`, at most once a day per battle (a visitor gets 401, issue #18; no site page calls it); also stores the first video's `youtube_published_at` / `youtube_duration_seconds` (cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). Secret: `YOUTUBE_API_KEY`. |
 | `admin-users` | true | superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`. |
+
+The pure helpers in `youtube/videos.ts` have no imports so `tools/src/function-checks/*.test.mjs` can run them under Node (`npm run test`).
 
 Errors are non-2xx with `{ error: string }`. The service role key is used only
 inside these functions; each re-checks the caller's `profiles.role` itself.
@@ -117,9 +160,17 @@ inside these functions; each re-checks the caller's `profiles.role` itself.
 ## Auth
 
 Email/password and Google (`[auth.external.google]`, credentials from
-`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET`). Email confirmation is
-off (`enable_confirmations = false`); switch it off on the hosted project too
-(Authentication → Sign In / Providers → Email) or sign-ups stall. Add the
+`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET`). Passwords must be at
+least 8 characters (`minimum_password_length`, the same on the hosted project;
+`tools/src/migration-checks/auth-config.mjs` keeps it there), because a
+scripted sign-up skips the form's own rule (issue #15). Email confirmation is
+off in `config.toml` (`enable_confirmations = false`, as the `user-accounts`
+spec wants), but as of 2026-12-06 it is **on** in the hosted project, so a new
+email account there gets no session until it confirms. There is no sign-up
+CAPTCHA yet (issue #15). To change one hosted auth setting without touching the
+rest, run `supabase config push --remote=<ref>` from a scratch folder whose
+`supabase/config.toml` declares only that setting: undeclared ones are left
+alone. Run `supabase config diff` first. Add the
 production web and admin URLs to the redirect allow-list on the hosted project.
 `config.toml` is committed, so it never carries a secret.
 
@@ -134,6 +185,61 @@ bucket. Run `--dry-run` first.
 
 `tools/src/generate-verse.mjs` replaces the API's "generate verse" mutation
 (yt-dlp + ffmpeg + Whisper on your machine, service role key).
+
+## Judging audit
+
+`save_battle_judging` rejects judging that breaks the console's rules
+(comment, vote count, battler, duplicate or unknown judge). Judging stored
+before those rules can break them, and the console cannot re-save such a
+battle until it is fixed. This read-only query lists those battles with the
+`battle_judging_*` keys each one breaks; run it in the SQL editor and fix
+what it finds in the console. `tools/src/migration-checks/admin.mjs` runs the
+block below, so keep the marker.
+
+<!-- judging-audit -->
+```sql
+with entries as (
+  select
+    b.id,
+    b.promo,
+    b.type,
+    e.entry ->> 'judgeId' as judge_id,
+    coalesce(e.entry ->> 'content', '') as content,
+    case when jsonb_typeof(e.entry -> 'votedFor') = 'array'
+      then array(select jsonb_array_elements_text(e.entry -> 'votedFor')) else '{}' end as voted,
+    array(select be.emcee_id from public.battle_emcees be where be.battle_id = b.id) as emcee_ids
+  from public.battles b
+  cross join jsonb_array_elements(b.judging) as e(entry)
+),
+problems as (
+  select id, 'battle_judging_promo' as problem from entries where promo
+  union all
+  select id, 'battle_judging_invalid' from entries
+  where coalesce(judge_id, '') !~ '^(emc|jdg)_'
+     or exists (select 1 from unnest(voted) v where not v = any(emcee_ids))
+  union all
+  select id, 'battle_judging_unknown_judge' from entries
+  where judge_id ~ '^(emc|jdg)_'
+    and not exists (select 1 from public.emcees x where x.id = judge_id)
+    and not exists (select 1 from public.judges x where x.id = judge_id)
+  union all
+  select id, 'battle_judging_battler' from entries where judge_id = any(emcee_ids)
+  union all
+  select id, 'battle_judging_duplicate' from entries group by id, judge_id having count(*) > 1
+  union all
+  select id, 'battle_judging_content' from entries
+  where regexp_replace(regexp_replace(content, '<[^>]*>', '', 'g'), '&nbsp;|\s', '', 'g') = ''
+  union all
+  select id, 'battle_judging_vote_count' from entries
+  where cardinality(voted) <> (select s.winners from public.battle_type_shape(type) s)
+     or cardinality(voted) <> (select count(distinct v) from unnest(voted) v)
+)
+select b.id, b.name, array_agg(distinct p.problem order by p.problem) as problems
+from problems p
+join public.battles b on b.id = p.id
+group by b.id, b.name
+order by b.name;
+```
 
 ## Releases
 

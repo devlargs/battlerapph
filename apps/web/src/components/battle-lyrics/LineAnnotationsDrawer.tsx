@@ -2,12 +2,13 @@ import { Loader2, Pencil, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { AnnotationSaveResult } from '#/hooks/use-battle-annotations'
+import { ANNOTATION_BODY_MAX_LENGTH } from '#/lib/battle-lyrics/annotation-errors'
 import {
   getAnnotationFragment,
   resolvePhraseSpan,
 } from '#/lib/battle-lyrics/annotation-span'
-import { formatTimestamp } from '#/lib/battle-lyrics/lyrics'
 import type { LineAnnotation, LyricLine } from '#/lib/battle-lyrics/types'
+import { formatTimestamp } from '@battlerapph/utils'
 
 interface LineAnnotationsDrawerProps {
   line: LyricLine
@@ -145,6 +146,7 @@ export function LineAnnotationsDrawer({
             <textarea
               ref={bodyRef}
               rows={4}
+              maxLength={ANNOTATION_BODY_MAX_LENGTH}
               value={body}
               onChange={(e) => {
                 setBody(e.target.value)
@@ -163,6 +165,16 @@ export function LineAnnotationsDrawer({
           ) : null}
           {formError === 'unauthorized' ? (
             <p className="text-2xs text-warn">Log in to add annotations.</p>
+          ) : null}
+          {formError === 'rate_limited' ? (
+            <p className="text-2xs text-warn">
+              You have added a lot of annotations in the last hour. Try again later.
+            </p>
+          ) : null}
+          {formError === 'limit_reached' ? (
+            <p className="text-2xs text-warn">
+              You have reached the annotation limit for your account.
+            </p>
           ) : null}
           {formError === 'validation_error' ? (
             <p className="text-2xs text-warn">

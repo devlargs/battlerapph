@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
+import { macroCaseToTitle } from '@battlerapph/utils';
 import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Button, Flex, Modal } from '@mantine/core';
 import { RichTextEditor } from '@mantine/tiptap';
 import { useUpdateSiteSetting } from '@/api/siteSettings';
 import { useSiteSettings } from '@/store/useSiteSettingsData';
-import { formatSettingName } from '@/utils/formatSettingName';
 import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
@@ -53,7 +53,7 @@ export function UpdateSiteSettingModal() {
       size="xl"
       radius={0}
       transitionProps={{ transition: 'fade', duration: 200 }}
-      title={`Update ${formatSettingName(selectedSiteSetting.type)} Setting`}
+      title={`Update ${macroCaseToTitle(selectedSiteSetting.type)} Setting`}
     >
       <RichTextEditor editor={editor}>
         <RichTextEditor.Toolbar sticky>

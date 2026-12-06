@@ -12,11 +12,12 @@ import {
   useEventsSearch,
 } from '#/hooks/use-events'
 import { DataError } from '#/services/supabase/client'
-import { formatEventDate, type EventsSortOption } from '#/services/supabase/events'
+import { type EventsSortOption } from '#/services/supabase/events'
 import { eventPath } from '#/services/supabase/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
+import { formatIsoDate } from '@battlerapph/utils'
 
 const eventsRoute = getRouteApi('/_app/events/')
 
@@ -232,7 +233,7 @@ function EventsList() {
                     {event.date ? (
                       <span className="tnum mt-auto flex items-center gap-1.5 border-t border-line pt-3 text-2xs uppercase tracking-label text-fg-subtle">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                        {formatEventDate(event.date)}
+                        {formatIsoDate(event.date)}
                       </span>
                     ) : null}
                   </div>

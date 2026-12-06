@@ -4,10 +4,11 @@
  * with it. Rows are snake_case exactly as PostgREST returns them.
  */
 
+import type { BattleType as SharedBattleType } from '@battlerapph/utils';
+
 export type UserRole = 'user' | 'admin' | 'superadmin';
 export type SignedInVia = 'DEFAULT' | 'GOOGLE' | 'REDDIT' | 'FACEBOOK';
-export type BattleType =
-  'ONE_VS_ONE' | 'TWO_VS_TWO' | 'THREE_VS_THREE' | 'FIVE_VS_FIVE' | 'ROYAL_RUMBLE';
+export type BattleType = SharedBattleType;
 export type VerseStatus = 'EMPTY' | 'IN_PROGRESS' | 'PUBLISHED';
 export type FeedbackPage = 'emcee' | 'battle' | 'verse' | 'league' | 'location';
 export type FeedbackStatus = 'pending' | 'rejected' | 'approved';
@@ -225,6 +226,8 @@ export interface BattleRow extends Audited, WithImage {
   status: VerseStatus;
   is_complete: boolean;
   verse_is_complete: boolean;
+  /** Counts verse saves; save_battle_verses rejects a save based on an older one. */
+  verses_revision: number;
 }
 
 export interface BattleEmceeRow {

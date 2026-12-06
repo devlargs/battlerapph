@@ -5,7 +5,11 @@ const rpc = async (db, fn, args = []) => {
 
 export default async ({ db, as, check, rejects, equal, one, users }) => {
   const ids = {}
-  const month = new Date().toISOString().slice(0, 7)
+  const manilaMonth = (date) => {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' }).formatToParts(date)
+    return `${parts.find((p) => p.type === 'year').value}-${parts.find((p) => p.type === 'month').value}`
+  }
+  const month = manilaMonth(new Date())
 
   await check('web: seed a battle with verses, groups, references and judging', () =>
     as('authenticated', users.admin, async () => {
@@ -73,6 +77,20 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
+  await check('web: battle video publish time and duration', async () => {
+    await db.query(`update public.battles set youtube_published_at = '2012-03-04T05:06:07Z', youtube_duration_seconds = 725 where id = $1`, [ids.battle])
+    const detail = await as('anon', null, () => rpc(db, 'web_battle_detail', [ids.battle]))
+    equal(new Date(detail.youtubePublishedAt).toISOString(), '2012-03-04T05:06:07.000Z', 'publish time')
+    equal(detail.youtubeDurationSeconds, 725, 'duration')
+    if (!detail.createdAt) throw new Error('createdAt missing')
+    await db.query(`update public.battles set youtube_views = 6000 where id = $1`, [ids.battle])
+    equal((await one(`select youtube_duration_seconds as d from public.battles where id = $1`, [ids.battle])).d, 725, 'kept when the video is unchanged')
+    await db.query(`update public.battles set youtube_video_urls = array['https://www.youtube.com/watch?v=webwebweb02'] where id = $1`, [ids.battle])
+    const row = await one(`select youtube_published_at, youtube_duration_seconds from public.battles where id = $1`, [ids.battle])
+    equal([row.youtube_published_at, row.youtube_duration_seconds], [null, null], 'cleared when the first video changes')
+    await db.query(`update public.battles set youtube_video_urls = array['https://www.youtube.com/watch?v=webwebweb01'] where id = $1`, [ids.battle])
+  })
+
   await check('web: emcee, event and location pages', () =>
     as('anon', null, async () => {
       const emcee = await rpc(db, 'web_emcee_detail', ['webalpha'])
@@ -101,6 +119,10 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       const featured = await rpc(db, 'web_featured_battle', [month])
       equal([featured.monthYear, featured.battle._id], [month, ids.battle], 'featured')
       equal(await rpc(db, 'web_featured_battle', ['1999-01']), null, 'no feature that month')
+      equal((await rpc(db, 'web_featured_battle', [null])).monthYear, month, 'defaults to the Philippine month')
+      const definition = (await one(`select pg_get_functiondef('public.web_featured_battle(text)'::regprocedure) as d`)).d
+      if (!definition.includes(`'Asia/Manila'`)) throw new Error(`featured month not in Asia/Manila: ${definition}`)
+      equal((await one(`select to_char(timestamptz '2026-02-28 19:00:00+00' at time zone 'Asia/Manila', 'YYYY-MM') as m`)).m, '2026-03', 'Manila month at 03:00 on 1 March')
       const stats = await rpc(db, 'web_site_stats')
       const battles = Number((await one(`select count(*) as n from public.battles`)).n)
       equal(stats.battles, battles, 'battle count')
@@ -137,11 +159,10 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       const events = await rpc(db, 'web_search_events', ['web ev', 'name_asc', ids.league, null, 24, 0])
       equal([events.totalHits, events.hits[0].leagueName], [1, 'Web League'], 'events')
       equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, ids.location, 24, 0])).totalHits, 1, 'location filter')
-      const lines = await rpc(db, 'web_search_lines', ['ulan', null, 8, 0])
-      equal(lines.totalHits, 2, 'line matches')
-      equal(lines.hits[0]._id.startsWith(`${ids.battle}_wln_`), true, 'line id shape')
-      equal((await rpc(db, 'web_search_lines', ['tugma', ids.battle, 8, 0])).hits.map((h) => [h.lineId, h.timestamp, h.battleSlug]), [[2, 14, 'webalpha-vs-webbravo']], 'line hit')
-      equal((await rpc(db, 'web_search_lines', ['', null, 8, 0])).totalHits, 0, 'empty query')
+      const lines = await rpc(db, 'web_quick_search_lines', ['ulan', 8])
+      equal(lines.length, 2, 'line matches')
+      equal(lines[0]._id.startsWith(`${ids.battle}_wln_`), true, 'line id shape')
+      equal((await rpc(db, 'web_quick_search_lines', ['tugma', 8])).filter((h) => h.battleId === ids.battle).map((h) => [h.lineId, h.timestamp, h.battleSlug]), [[2, 14, 'webalpha-vs-webbravo']], 'line hit')
       const omni = await rpc(db, 'web_omnisearch', ['webalpha'])
       equal([omni.emcees[0]._id, omni.battles[0]._id, omni.verses[0].speaker], [ids.alpha, ids.battle, 'WebAlpha'], 'omnisearch')
       equal(await rpc(db, 'web_omnisearch', ['  ']), { emcees: [], battles: [], events: [], verses: [] }, 'blank omnisearch')
@@ -149,6 +170,14 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal((await rpc(db, 'web_filter_events', [ids.league])).map((e) => e._id), [ids.event], 'filter events')
     }),
   )
+
+  // web_search_lines is not callable by clients (issue #14); it still works for the owner.
+  await check('web: full line search for the owner', async () => {
+    const lines = await rpc(db, 'web_search_lines', ['ulan', null, 8, 0])
+    equal(lines.totalHits, 2, 'line matches')
+    equal((await rpc(db, 'web_search_lines', ['tugma', ids.battle, 8, 0])).hits.map((h) => [h.lineId, h.timestamp, h.battleSlug]), [[2, 14, 'webalpha-vs-webbravo']], 'line hit')
+    equal((await rpc(db, 'web_search_lines', ['', null, 8, 0])).totalHits, 0, 'empty query')
+  })
 
   await check('web: reference leaderboards', () =>
     as('anon', null, async () => {
@@ -176,6 +205,33 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
+  await check('web: sitemap venue dates follow their events and the index lists one date per slice', async () => {
+    await db.query(`set session_replication_role = replica`)
+    await db.query(`update public.locations set updated_at = '2026-01-01T00:00:00Z' where id = $1`, [ids.location])
+    await db.query(`update public.events set updated_at = '2026-03-04T00:00:00Z' where id = $1`, [ids.event])
+    await db.query(`set session_replication_role = origin`)
+    await as('anon', null, async () => {
+      const venue = (await rpc(db, 'web_sitemap_page', ['locations', 1000, 0])).items.find((item) => item.handle === 'web-venue')
+      equal(new Date(venue.updatedAt).toISOString(), '2026-03-04T00:00:00.000Z', 'venue date is its latest event')
+
+      const battleCount = Number((await one(`select count(*) as n from public.battles`)).n)
+      const sliced = await rpc(db, 'web_sitemap_index', [1])
+      equal(Object.keys(sliced).sort(), ['battles', 'emcees', 'events', 'locations'], 'index kinds')
+      equal(sliced.battles.length, battleCount, 'one slice per battle at chunk 1')
+      const whole = await rpc(db, 'web_sitemap_index', [10000])
+      equal(whole.battles.length, battleCount > 0 ? 1 : 0, 'one slice at chunk 10000')
+      const latest = (await one(`select max(updated_at) as m from public.battles`)).m
+      equal(new Date(whole.battles[0]).getTime(), new Date(latest).getTime(), 'slice date is the latest update')
+
+      const pages = []
+      for (let offset = 0; offset < battleCount; offset += 1) {
+        pages.push((await rpc(db, 'web_sitemap_page', ['battles', 1, offset])).items[0].handle)
+      }
+      equal(new Set(pages).size, battleCount, 'paging covers every battle once')
+      equal((await rpc(db, 'web_sitemap_index', [0])).battles.length, battleCount, 'chunk below 1 is treated as 1')
+    })
+  })
+
   await check('web: annotations list with author bylines', async () => {
     await as('authenticated', users.fan, () =>
       db.query(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body) values ($1, 'wln_1', 1, 0, 10, 'Rain bars')`, [ids.battle]),
@@ -187,22 +243,55 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     })
   })
 
-  await check('web: previous editors names only approving admins, skipping the newest', async () => {
+  await check('web: previous editors names only approvers who are still admins, skipping the newest', async () => {
     const insert = (status, updatedBy, minutesAgo) =>
       as('service_role', null, () => db.query(
         `insert into public.feedbacks (page, page_id, content, status, created_by, updated_by, created_at) values ('emcee', $1, 'fix', $2, $3, $4, now() - make_interval(mins => $5))`,
         [ids.alpha, status, users.fan, updatedBy, minutesAgo],
       ))
     await insert('approved', users.superadmin, 1)
-    await insert('approved', users.admin, 2)
+    await insert('approved', users.fan, 2)
     await insert('approved', users.admin, 3)
-    await insert('pending', users.superadmin, 4)
-    await insert('approved', users.superadmin, 5)
+    await insert('approved', users.admin, 4)
+    await insert('pending', users.superadmin, 5)
+    await insert('approved', users.superadmin, 6)
     await as('anon', null, async () => {
       const rows = (await db.query(`select * from public.web_previous_editors($1)`, [ids.alpha])).rows
       equal(rows.map((r) => r.id), [users.admin, users.superadmin], 'editors')
       equal(Object.keys(rows[0]).sort(), ['id', 'username'], 'only id and username')
       equal((await db.query(`select id from public.feedbacks`)).rows.length, 0, 'anon still cannot read feedback')
     })
+  })
+  await check('web: renamed records keep their former slugs', async () => {
+    const slugs = {}
+    const history = async (id) => (await db.query(`select slug from public.slug_history where record_id = $1 order by slug`, [id])).rows.map((r) => r.slug)
+    await as('authenticated', users.admin, async () => {
+      slugs.a = (await one(`insert into public.emcees (alias) values ('Slug Old') returning id`)).id
+      await db.query(`update public.emcees set alias = 'Slug New' where id = $1`, [slugs.a])
+      slugs.loc = (await one(`insert into public.locations (name) values ('Old Venue') returning id`)).id
+      await db.query(`update public.locations set name = 'New Venue' where id = $1`, [slugs.loc])
+    })
+    await as('anon', null, async () => {
+      const emcee = await rpc(db, 'web_emcee_detail', ['slug-old'])
+      equal([emcee._id, emcee.slug], [slugs.a, 'slug-new'], 'renamed emcee found by old slug')
+      equal((await rpc(db, 'web_location_detail', ['old-venue']))?.slug, 'new-venue', 'renamed location found by old slug')
+      equal(await rpc(db, 'web_event_detail', ['old-venue']), null, 'former slugs are per table')
+      await rejects(db.query(`insert into public.slug_history (table_name, slug, record_id) values ('emcees', 'hijack', $1)`, [ids.alpha]), 'row-level security')
+    })
+    await as('authenticated', users.admin, async () => {
+      await rejects(db.query(`insert into public.slug_history (table_name, slug, record_id) values ('emcees', 'hijack', $1)`, [ids.alpha]), 'row-level security')
+      await db.query(`update public.emcees set alias = 'Slug Old' where id = $1`, [slugs.a])
+      equal(await history(slugs.a), ['slug-new'], 'renaming back restores the slug')
+      await db.query(`update public.emcees set alias = 'Slug Third' where id = $1`, [slugs.a])
+      equal(await history(slugs.a), ['slug-new', 'slug-old'], 'both former slugs kept')
+      slugs.b = (await one(`insert into public.emcees (alias) values ('Slug Old') returning id`)).id
+    })
+    await as('anon', null, async () => {
+      equal((await rpc(db, 'web_emcee_detail', ['slug-old']))._id, slugs.b, 'current slug beats a former one')
+      equal((await rpc(db, 'web_emcee_detail', ['slug-new']))._id, slugs.a, 'other former slug still resolves')
+    })
+    await as('authenticated', users.superadmin, () => db.query(`delete from public.emcees where id = $1`, [slugs.a]))
+    equal(await history(slugs.a), [], 'deleting the record removes its history')
+    await as('anon', null, async () => equal(await rpc(db, 'web_emcee_detail', ['slug-new']), null, 'deleted record no longer resolves'))
   })
 }

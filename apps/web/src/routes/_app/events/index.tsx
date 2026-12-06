@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import {
+  EVENTS_SEARCH_DEFAULTS,
+  validateEventsSearch,
+} from '#/lib/list-search-params'
 import Events from '#/components/Events'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
@@ -6,9 +10,9 @@ import { seoHead } from '#/lib/seo/head-tags'
 import {
   listCanonicalPath,
   listPageTitle,
+  shouldNoindexList,
   shouldSsrList,
 } from '#/lib/seo/list-search'
-import type { EventsSortOption } from '#/services/supabase/events'
 import {
   EVENTS_PAGE_SIZE,
   eventFilterLeaguesQueryOptions,
@@ -18,39 +22,11 @@ import { prefetchForSsr } from '#/services/query-options/ssr'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { ldScript } from '#/lib/seo/json-ld'
 
-export type EventsSearch = {
-  q: string
-  page: number
-  sort: EventsSortOption
-  league: string
-}
-
-function validateEventsSearch(search: Record<string, unknown>): EventsSearch {
-  const sort: EventsSortOption =
-    search.sort === 'date_asc' ||
-    search.sort === 'name_asc' ||
-    search.sort === 'name_desc'
-      ? search.sort
-      : 'date_desc'
-
-  let page = 1
-  if (typeof search.page === 'number' && search.page >= 1) {
-    page = Math.floor(search.page)
-  } else if (typeof search.page === 'string' && search.page !== '') {
-    const parsed = Number.parseInt(search.page, 10)
-    if (Number.isFinite(parsed) && parsed >= 1) {
-      page = parsed
-    }
-  }
-
-  const q = typeof search.q === 'string' ? search.q : ''
-  const league = typeof search.league === 'string' ? search.league : ''
-
-  return { q, page, sort, league }
-}
-
 export const Route = createFileRoute('/_app/events/')({
   validateSearch: validateEventsSearch,
+  search: {
+    middlewares: [stripSearchParams(EVENTS_SEARCH_DEFAULTS)],
+  },
   loaderDeps: ({ search }) => ({
     q: search.q,
     page: search.page,
@@ -91,7 +67,7 @@ export const Route = createFileRoute('/_app/events/')({
         description:
           'Every event in the Battle Rap PH archive, from Ahon to Isabuhay, with full line-ups and battle transcripts.',
         canonicalPath: listCanonicalPath('/events', page),
-        noindex: q !== '',
+        noindex: shouldNoindexList({ q, page }),
       },
       siteUrl(),
     )

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { Coffee, X } from 'lucide-react'
 import AuthOverlay from '#/components/auth/AuthOverlay'
@@ -24,13 +25,13 @@ const MODAL_COPY: Record<
     title: 'About the archive',
     body: [
       'Battle Rap PH is an independent, community-maintained archive of Philippine battle rap: transcripts, multi-syllabic rhyme scheme breakdowns, annotations, and career records.',
-      'Transcriptions and corrections are contributed by listeners. Nothing here is official, and every entry can be corrected by anyone with an account.',
+      'Transcriptions and annotations are contributed by listeners. Nothing here is official.',
     ],
   },
   contact: {
     title: 'Submissions & contact',
     body: [
-      'Corrections are submitted directly on any battle transcript. Open a battle, click a line, and send a correction. Approved fixes are credited on the contributor board.',
+      'Spot a wrong bar in a transcript? Email us the battle and the line, and we will fix it.',
       'For anything else, email us.',
     ],
     callout: 'submissions@battlerapph.com',
@@ -58,7 +59,7 @@ const FOOTER_LINKS: Array<{ id: Exclude<ModalId, null>; label: string }> = [
   { id: 'privacy', label: 'Privacy' },
 ]
 
-export default function AppShell() {
+export default function AppShell({ children }: { children?: ReactNode }) {
   const onNavigate = useAppNavigate()
   const currentPath = useNormalizedPath()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -98,7 +99,7 @@ export default function AppShell() {
   if (isWatchMode) {
     return (
       <div className="keep-dark fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden">
-        <Outlet />
+        {children ?? <Outlet />}
         <AuthOverlay isOpen={authOpen} onClose={() => setAuthOpen(false)} />
       </div>
     )
@@ -117,7 +118,7 @@ export default function AppShell() {
       />
 
       <main className="flex-1">
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
 
       <footer className="mt-auto border-t border-line-strong bg-bg-inset">
