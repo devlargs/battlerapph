@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the battles, emcees and events lists open again when you visit them directly or from a search engine, instead of showing a "too many redirects" error
 - fix: old links to an emcee, battle, event or venue keep working after it is renamed, and take you to its new address
 - fix: the featured battle now changes at midnight Philippine time instead of 8 hours later
 - misc: the site is only rebuilt when its own files change
