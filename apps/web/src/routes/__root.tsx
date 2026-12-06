@@ -8,6 +8,10 @@ import { Toaster } from 'react-hot-toast'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
+import type { ErrorComponentProps } from '@tanstack/react-router'
+import AppShell from '#/components/AppShell'
+import { NotFoundPage, RouteError } from '#/components/RouteFallback'
+
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
@@ -106,7 +110,25 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     }
   },
   shellComponent: RootDocument,
+  notFoundComponent: FramedNotFound,
+  errorComponent: FramedError,
 })
+
+function FramedNotFound() {
+  return (
+    <AppShell>
+      <NotFoundPage />
+    </AppShell>
+  )
+}
+
+function FramedError(props: ErrorComponentProps) {
+  return (
+    <AppShell>
+      <RouteError {...props} />
+    </AppShell>
+  )
+}
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
