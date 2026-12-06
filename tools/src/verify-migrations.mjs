@@ -243,27 +243,29 @@ await check('emcee_stats and emcee_records match the API shape', async () => {
   equal(records.length, 2, 'records rows')
 })
 
-await check('save_battle_verses stores lines and keeps battle_lines in step', () =>
-  as('authenticated', admin, async () => {
-    const verses = [
-      { id: 1, uid: 'vln_1', timestamp: 1.5, roundNumber: 1, speaker: 'Loonie', text: 'Unang linya ng tugma' },
-      { id: 2, uid: 'vln_2', timestamp: 4, roundNumber: 1, speaker: 'Loonie', text: 'Pangalawang bara' },
-    ]
-    const groups = [{ id: 'vgr_a', roundNumber: 1, speaker: 'Loonie', startLineId: 1, endLineId: 2, label: 'Opening', techniques: ['multis'] }]
-    const references = [{ scope: 'line', kind: 'highlight-emcee', lineId: 1, lineUid: 'vln_1', targetEmceeId: ids.emcees[1] }]
+await check('save_battle_verses stores lines and keeps battle_lines in step', async () => {
+  const verses = [
+    { id: 1, uid: 'vln_1', timestamp: 1.5, roundNumber: 1, speaker: 'Loonie', text: 'Unang linya ng tugma' },
+    { id: 2, uid: 'vln_2', timestamp: 4, roundNumber: 1, speaker: 'Loonie', text: 'Pangalawang bara' },
+  ]
+  const groups = [{ id: 'vgr_a', roundNumber: 1, speaker: 'Loonie', startLineId: 1, endLineId: 2, label: 'Opening', techniques: ['multis'] }]
+  const references = [{ scope: 'line', kind: 'highlight-emcee', lineId: 1, lineUid: 'vln_1', targetEmceeId: ids.emcees[1] }]
+  await as('authenticated', admin, async () => {
     await db.query(`select public.save_battle_verses($1, $2, $3, $4, $5)`, [ids.battle, JSON.stringify(verses), '[]', JSON.stringify(groups), JSON.stringify(references)])
-    const lines = (await db.query(`select line_id, text from public.battle_lines where battle_id = $1 order by line_id`, [ids.battle])).rows
-    equal(lines.length, 2, 'lines')
     equal((await one(`select status from public.battles where id = $1`, [ids.battle])).status, 'IN_PROGRESS', 'status')
     equal((await one(`select count(*)::int as n from public.verse_groups where battle_id = $1`, [ids.battle])).n, 1, 'groups')
     equal((await one(`select count(*)::int as n from public.verse_references where source_battle_id = $1`, [ids.battle])).n, 1, 'references')
+  })
+  const lines = (await db.query(`select line_id, text from public.battle_lines where battle_id = $1 order by line_id`, [ids.battle])).rows
+  equal(lines.length, 2, 'lines')
+  await as('authenticated', admin, async () => {
     await db.query(`select public.save_battle_verses($1, $2)`, [ids.battle, JSON.stringify(verses.slice(0, 1))])
     equal((await one(`select count(*)::int as n from public.verse_groups where battle_id = $1`, [ids.battle])).n, 1, 'groups untouched by null')
-    equal((await one(`select count(*)::int as n from public.battle_lines where battle_id = $1`, [ids.battle])).n, 1, 'lines replaced')
-    const hit = await one(`select battle_id from public.battle_lines where search @@ plainto_tsquery('simple', 'tugma')`)
-    equal(hit?.battle_id, ids.battle, 'full-text hit')
-  }),
-)
+  })
+  equal((await one(`select count(*)::int as n from public.battle_lines where battle_id = $1`, [ids.battle])).n, 1, 'lines replaced')
+  const hit = await one(`select battle_id from public.battle_lines where search @@ plainto_tsquery('simple', 'tugma')`)
+  equal(hit?.battle_id, ids.battle, 'full-text hit')
+})
 
 await check('a plain user cannot save verses', () =>
   as('authenticated', fan, async () => {
@@ -285,8 +287,8 @@ await check('an admin cannot delete a battle, a superadmin can', async () => {
 
 await check('annotations: signed-in users write as themselves', async () => {
   await db.query(`update public.battles set verses = '[{"id":1,"uid":"vln_x","timestamp":1,"roundNumber":1,"speaker":"A","text":"Nice line"}]' where id = (select id from public.battles order by id limit 1)`)
+  const line = await one(`select battle_id, uid, line_id from public.battle_lines where uid = 'vln_x'`)
   await as('authenticated', fan, async () => {
-    const line = await one(`select battle_id, uid, line_id from public.battle_lines where uid = 'vln_x'`)
     await db.query(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, $2, $3, 0, 4, 'Nice', $4)`, [line.battle_id, line.uid, line.line_id, fan])
     const spoof = await one(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, $2, $3, 0, 4, 'Spoof', $4) returning created_by`, [line.battle_id, line.uid, line.line_id, admin])
     equal(spoof.created_by, fan, 'created_by is forced to the caller')

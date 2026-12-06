@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: battle lyrics can no longer be downloaded in bulk with the public key; the site and the admin console still get them one battle (or one page of search results) at a time
 - fix: annotations must belong to a real lyric line, explanations are capped at 1,000 characters, and each account can add up to 30 an hour and 500 in total
 - fix: the site map lists venues with the date of their latest event and splits into smaller files as content grows
 - feat: battles remember when their YouTube video was published and how long it is, filled in by the daily view refresh and cleared when the video is replaced

@@ -87,6 +87,18 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   content is `is_superadmin()` only, as it was in the API. Join tables and
   `verse_groups` / `verse_references` / `featured_battles` follow admin for
   every write.
+- **Lyrics are not bulk-readable** (issue #12). `anon` and `authenticated`
+  have column-level `select` on `battles` without `verses`, `rhyme_tags`,
+  `verse` and `verse_clean`, and no access to `battle_lines`. A column added
+  to `battles` later is **not** readable by clients until a migration grants
+  it (`lyric-reads.mjs` fails if one is missing). The site reads lyrics only
+  through `security definer` `web_*` functions that return one battle or a
+  clamped page (`web_battle_detail`, `web_recent_battles`, `web_search_*`,
+  `web_omnisearch`, `web_find_line`); any new function that reads those
+  columns or `battle_lines` for the site must be `security definer` too, with
+  bounded output. Admins read them through `admin_battle_texts(ids)` (at most
+  100 ids). `save_battle` is `security definer` with its own `is_admin()`
+  check because it reads and returns whole rows.
 - **Roles cannot be self-assigned.** `handle_new_user` always creates a `user`
   profile. `profiles_guard_update` lets only a superadmin change `role`,
   `email` or `signed_in_via`, and never their own role. Role lookups in
