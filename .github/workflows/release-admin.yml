@@ -21,7 +21,9 @@ on:
           - major
 
 # One release at a time: two overlapping runs would race on the tag and on the
-# push to main.
+# push to main. A queued run starts from the latest main (see the checkout), so
+# it already has the release commit of the run before it. GitHub keeps only the
+# newest pending run per group; that is fine, since it releases everything.
 concurrency:
   group: release-admin
   cancel-in-progress: false
@@ -40,6 +42,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # The latest main, not the commit that triggered this run: a run queued
+          # behind another must see that run's release commit, or it bumps to the
+          # same version again. If the run before already released this push's
+          # notes, [Unreleased] is empty and this run skips.
+          ref: main
           # The tag history has to be present for the release to be created.
           fetch-depth: 0
 
@@ -146,6 +153,7 @@ jobs:
           EOF
 
       - name: Commit and tag
+        id: commit
         if: steps.notes.outputs.release == 'yes'
         run: |
           git config user.name 'Ralph Largo'
@@ -155,7 +163,22 @@ jobs:
           # The other release workflows run at the same time and push to main too,
           # so a push can lose the race. Rebase onto the new main and retry.
           for attempt in 1 2 3 4 5; do
-            git pull --rebase origin main
+            git fetch origin main
+            BASE="$(git merge-base HEAD origin/main)"
+            if ! git rebase origin/main; then
+              git rebase --abort
+              # A push that landed on main after this run started changed the
+              # same lines. If it touched apps/admin, it queued its own run,
+              # which starts from that main and releases everything in
+              # [Unreleased], so step aside instead of failing.
+              if ! git diff --quiet "$BASE" origin/main -- apps/admin; then
+                echo "main changed apps/admin during this run; the run queued behind it will release."
+                echo "released=no" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo "Could not rebase the release commit onto main."
+              exit 1
+            fi
             if git push origin HEAD:main; then
               break
             fi
@@ -169,9 +192,10 @@ jobs:
           # tag pointing at a commit main does not have.
           git tag -a "admin-v${VERSION}" -m "Admin v${VERSION}"
           git push origin "admin-v${VERSION}"
+          echo "released=yes" >> "$GITHUB_OUTPUT"
 
       - name: Publish the GitHub release
-        if: steps.notes.outputs.release == 'yes'
+        if: steps.notes.outputs.release == 'yes' && steps.commit.outputs.released == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
