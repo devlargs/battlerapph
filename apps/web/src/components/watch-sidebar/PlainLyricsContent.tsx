@@ -271,7 +271,7 @@ export function PlainLyricsContent({
   };
 
   return (
-    <div className="battlerap-sidebar-x-padding battlerap-lyrics-content battlerap-plain-lyrics flex flex-col gap-1 py-12 text-sm leading-relaxed sm:text-base">
+    <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content battlerap-plain-lyrics flex flex-col gap-1 py-12 text-sm leading-relaxed sm:text-base">
       {filteredBlocks.map((block) => {
         if (block.kind === "ungrouped") {
           return block.items.map((item) => renderPlainLine(item));

@@ -49,6 +49,21 @@ function roundClips(battle: BattleDetail) {
     .slice(0, 10)
 }
 
+function nameSet(names: string[]): string {
+  return names
+    .map((name) => name.trim().replace(/\s+/g, ' ').toLowerCase())
+    .filter(Boolean)
+    .sort()
+    .join('\n')
+}
+
+export function matchupSuffix(battleName: string, emcees: string[]): string {
+  if (!emcees.length) return ''
+  const namedInTitle = battleName.split(/\s+vs\.?\s+/i)
+  if (nameSet(namedInTitle) === nameSet(emcees)) return ''
+  return ` (${emcees.join(' vs ')})`
+}
+
 export function toBattleSeo(battle: BattleDetail): BattleSeo {
   const slug = battle.slug ?? battle._id
   const emcees = battle.emcees.map((emcee) => emcee.alias).filter(Boolean)
@@ -57,11 +72,7 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
     ? new Date(battle.event.date).getFullYear()
     : undefined
   const lineCount = battle.verses?.length ?? 0
-  const matchup = emcees.length ? emcees.join(' vs ') : ''
-  const matchupSuffix =
-    matchup && matchup.toLowerCase() !== battle.name.toLowerCase()
-      ? ` (${matchup})`
-      : ''
+  const suffix = matchupSuffix(battle.name, emcees)
 
   const title = truncate(
     `${battle.name}${leagueName ? ` | ${leagueName}` : ''} Lyrics & Transcript`,
@@ -70,8 +81,8 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
 
   const description = truncate(
     lineCount > 0
-      ? `Full lyrics and transcript for ${battle.name}${matchupSuffix} at ${battle.event.name}${year ? `, ${year}` : ''}. ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
-      : `${battle.name}${matchupSuffix} at ${battle.event.name}${year ? `, ${year}` : ''}. Watch the battle on Battle Rap PH.`,
+      ? `Full lyrics and transcript for ${battle.name}${suffix} at ${battle.event.name}${year ? `, ${year}` : ''}. ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
+      : `${battle.name}${suffix} at ${battle.event.name}${year ? `, ${year}` : ''}. Watch the battle on Battle Rap PH.`,
     170,
   )
 

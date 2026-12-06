@@ -3,6 +3,10 @@ import { truncate } from '@battlerapph/utils'
 
 export const SITE_NAME = 'Battle Rap PH'
 
+export const NOT_FOUND_TITLE = `Not found | ${SITE_NAME}`
+
+const DEFAULT_OG_IMAGE_SIZE = { width: 1200, height: 630 }
+
 export type SeoInput = {
   title: string
   description: string
@@ -22,7 +26,8 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
   const url = `${baseUrl}${input.canonicalPath}`
   const description = truncate(input.description, 300)
 
-  const imageUrl = absoluteImageUrl(input.imageUrl) ?? defaultOgImage()
+  const pageImage = absoluteImageUrl(input.imageUrl)
+  const imageUrl = pageImage ?? defaultOgImage()
 
   const meta: Array<Record<string, string>> = [
     { title: input.title },
@@ -38,6 +43,10 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
   ]
 
   meta.push({ property: 'og:image', content: imageUrl })
+  if (!pageImage) {
+    meta.push({ property: 'og:image:width', content: String(DEFAULT_OG_IMAGE_SIZE.width) })
+    meta.push({ property: 'og:image:height', content: String(DEFAULT_OG_IMAGE_SIZE.height) })
+  }
   meta.push({ property: 'og:image:alt', content: input.title })
   meta.push({ name: 'twitter:image', content: imageUrl })
 
@@ -50,4 +59,13 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
   }
 
   return { meta, links: [{ rel: 'canonical', href: url }] }
+}
+
+export function notFoundHead(): Pick<SeoHead, 'meta'> {
+  return {
+    meta: [
+      { title: NOT_FOUND_TITLE },
+      { name: 'robots', content: 'noindex, follow' },
+    ],
+  }
 }

@@ -382,7 +382,7 @@ export function WatchLyricsSidebar({
           showRhymeHighlights={showRhymeHighlights}
         />
       ) : (
-        <div className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-3 py-12">
+        <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-3 py-12">
           {filteredContentBlocks.length === 0 ? (
             <p
               className={cn(
