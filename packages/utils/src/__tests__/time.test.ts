@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   currentMonthYear,
   formatIsoDate,
@@ -52,8 +52,13 @@ describe('formatMonthYearLabel', () => {
 
 describe('formatShortDate', () => {
   it('formats a date', () => {
-    expect(formatShortDate('2026-03-05T12:00:00')).toBe('Mar 05, 2026');
-    expect(formatShortDate(new Date(2026, 2, 5))).toBe('Mar 05, 2026');
+    expect(formatShortDate('2026-03-05T04:00:00Z')).toBe('Mar 05, 2026');
+    expect(formatShortDate(new Date(Date.UTC(2026, 2, 5)))).toBe('Mar 05, 2026');
+  });
+
+  it('gives the calendar day in Philippine time', () => {
+    expect(formatShortDate('2024-03-09T16:00:00Z')).toBe('Mar 10, 2024');
+    expect(formatShortDate('2024-03-09T15:59:59Z')).toBe('Mar 09, 2024');
   });
 
   it.each(['not a date', '', null, undefined])('shows - for %s', (value) => {
@@ -62,11 +67,43 @@ describe('formatShortDate', () => {
 });
 
 describe('formatIsoDate', () => {
-  it('gives the UTC calendar date', () => {
-    expect(formatIsoDate('2026-03-05T23:30:00Z')).toBe('2026-03-05');
+  it('gives the calendar date in Philippine time', () => {
+    expect(formatIsoDate('2024-03-09T16:00:00Z')).toBe('2024-03-10');
+    expect(formatIsoDate('2026-03-05T00:00:00Z')).toBe('2026-03-05');
+    expect(formatIsoDate('2026-03-05T23:30:00Z')).toBe('2026-03-06');
+    expect(formatIsoDate('2026-12-31T16:00:00Z')).toBe('2027-01-01');
   });
 
   it.each(['not a date', '', null, undefined])('shows - for %s', (value) => {
     expect(formatIsoDate(value)).toBe('-');
   });
+});
+
+describe('device time zone', () => {
+  const originalZone = process.env.TZ;
+
+  afterEach(() => {
+    if (originalZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalZone;
+  });
+
+  const render = () => ({
+    month: currentMonthYear(new Date('2026-11-30T17:00:00Z')),
+    label: formatMonthYearLabel('2026-03'),
+    short: formatShortDate('2024-03-09T16:00:00Z'),
+    iso: formatIsoDate('2024-03-09T16:00:00Z'),
+  });
+
+  it.each(['UTC', 'Asia/Manila', 'America/Los_Angeles', 'Pacific/Kiritimati'])(
+    'gives the same output under TZ=%s',
+    (zone) => {
+      process.env.TZ = zone;
+      expect(render()).toEqual({
+        month: '2026-12',
+        label: 'March 2026',
+        short: 'Mar 10, 2024',
+        iso: '2024-03-10',
+      });
+    }
+  );
 });

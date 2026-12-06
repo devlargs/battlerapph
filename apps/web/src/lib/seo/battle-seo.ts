@@ -1,7 +1,12 @@
 import type { BattleDetail } from '#/services/supabase/types/battle'
 import { mapBattleDetailToLyricsData } from '#/lib/battle-lyrics/map-battle-lyrics'
 import { groupLinesIntoRounds } from '#/lib/battle-lyrics/lyrics-structure'
-import { extractYoutubeVideoId, truncate, youtubeThumbnailUrl } from '@battlerapph/utils'
+import {
+  extractYoutubeVideoId,
+  formatIsoDate,
+  truncate,
+  youtubeThumbnailUrl,
+} from '@battlerapph/utils'
 
 export type BattleSeo = {
   slug: string
@@ -69,13 +74,16 @@ export function matchupSuffix(battleName: string, emcees: string[]): string {
   return ` (${emcees.join(' vs ')})`
 }
 
+function philippineYear(date: string | null | undefined): number | undefined {
+  const isoDate = formatIsoDate(date)
+  return isoDate === '-' ? undefined : Number(isoDate.slice(0, 4))
+}
+
 export function toBattleSeo(battle: BattleDetail): BattleSeo {
   const slug = battle.slug ?? battle._id
   const emcees = battle.emcees.map((emcee) => emcee.alias).filter(Boolean)
   const leagueName = battle.event.league?.name ?? undefined
-  const year = battle.event.date
-    ? new Date(battle.event.date).getFullYear()
-    : undefined
+  const year = philippineYear(battle.event.date)
   const lineCount = battle.verses?.length ?? 0
   const suffix = matchupSuffix(battle.name, emcees)
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: event dates on every page show the day of the event in Philippine time, instead of the day before in lists and a date that could change after the page loaded
 - fix: editing or deleting your annotation is now saved and stays after a reload, Edit and Delete only appear on your own annotations, and the lyric correction button is gone until corrections can really be sent
 - fix: annotation explanations can be up to 1,000 characters, and you are told when you have added too many annotations for now
 - fix: search engines are told when every battle, emcee, event, venue and list page last changed, and the site map keeps working however much content is added

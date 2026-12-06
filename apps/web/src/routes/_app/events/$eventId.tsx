@@ -7,7 +7,7 @@ import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
 import { eventBattlesQueryOptions } from '#/services/query-options/battles'
 import { eventDetailQueryOptions } from '#/services/query-options/events'
 import { locationDetailQueryOptions } from '#/services/query-options/locations'
-import { truncate } from '@battlerapph/utils'
+import { formatIsoDate, truncate } from '@battlerapph/utils'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/events/$eventId')({
@@ -47,7 +47,8 @@ export const Route = createFileRoute('/_app/events/$eventId')({
     ]
 
     const slug = event.slug ?? event._id
-    const year = event.date ? new Date(event.date).getFullYear() : undefined
+    const isoDate = formatIsoDate(event.date)
+    const year = isoDate === '-' ? undefined : Number(isoDate.slice(0, 4))
     const league = event.league?.name
     const place = event.location?.name
 
