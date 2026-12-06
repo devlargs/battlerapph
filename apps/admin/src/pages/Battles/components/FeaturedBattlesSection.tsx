@@ -1,11 +1,8 @@
 import { useState } from 'react';
+import { formatMonthYearLabel } from '@battlerapph/utils';
 import { ActionIcon, Badge, Button, Group, Loader, Paper, Table, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import {
-  formatMonthYearLabel,
-  useDeleteFeaturedBattle,
-  useFeaturedBattles,
-} from '@/api/featuredBattles';
+import { useDeleteFeaturedBattle, useFeaturedBattles } from '@/api/featuredBattles';
 import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';

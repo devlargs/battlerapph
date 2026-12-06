@@ -6,8 +6,8 @@ import {
   getAnnotationFragment,
   resolvePhraseSpan,
 } from '#/lib/battle-lyrics/annotation-span'
-import { formatTimestamp } from '#/lib/battle-lyrics/lyrics'
 import type { LineAnnotation, LyricLine } from '#/lib/battle-lyrics/types'
+import { formatTimestamp } from '@battlerapph/utils'
 
 interface LineAnnotationsDrawerProps {
   line: LyricLine

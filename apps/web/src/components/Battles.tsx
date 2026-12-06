@@ -7,17 +7,13 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Calendar, Eye, ImageIcon, Search, User } from 'lucide-react'
 import { BATTLES_PAGE_SIZE, useBattlesSearch } from '#/hooks/use-battles'
-import {
-  battleFormatLabel,
-  battleYoutubeThumbnail,
-  formatBattleDate,
-  type BattlesSortOption,
-} from '#/services/supabase/battles'
+import { type BattlesSortOption } from '#/services/supabase/battles'
 import { DataError } from '#/services/supabase/client'
 import { battlePath } from '#/services/supabase/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
+import { battleTypeLabel, formatIsoDate, youtubeThumbnailUrl } from '@battlerapph/utils'
 
 const battlesRoute = getRouteApi('/_app/battles/')
 
@@ -194,7 +190,7 @@ export default function Battles() {
               }`}
             >
               {battles.map((battle) => {
-                const thumbnail = battleYoutubeThumbnail(battle.youtubeId)
+                const thumbnail = youtubeThumbnailUrl(battle.youtubeId)
                 const emceeNames = battle.emceeAliases ?? []
                 const emceeImages = battle.emceeImageSources ?? []
 
@@ -215,7 +211,7 @@ export default function Battles() {
                       )}
 
                       <span className="tag absolute left-0 top-0 z-[2] bg-accent text-accent-fg">
-                        {battleFormatLabel(battle.type)}
+                        {battleTypeLabel(battle.type)}
                       </span>
 
                       <span className="tnum absolute bottom-2 right-2 z-[2] flex items-center gap-1.5 bg-bg-inset/85 px-2 py-1 text-2xs text-fg backdrop-blur-sm">
@@ -272,7 +268,7 @@ export default function Battles() {
 
                         <span className="tnum hidden shrink-0 items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle sm:flex">
                           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                          {formatBattleDate(battle.updatedAt)}
+                          {formatIsoDate(battle.updatedAt)}
                         </span>
                       </div>
                     </div>

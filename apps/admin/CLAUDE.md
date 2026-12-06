@@ -52,6 +52,7 @@ without any refresh step.
   ports the API's validation), `save_battle_judging`, `set_league_founders`,
   `set_emcee_links`. `created_by`/`updated_by` and `slug` are set by triggers —
   never send them.
+- Pure helpers shared with the website and the future mobile app (YouTube ids and URLs, `m:ss` timestamps, the featured month, battle-format labels and the `BattleType` union, search patterns, paging, text and name formatting) live in `@battlerapph/utils` (`packages/utils`). `src/api/client.ts` re-exports the paging and search ones. Import from the package instead of adding a local copy; keep Mantine-specific bits (badge colours) here.
 - Errors: show with `handleApiError` (`src/utils/handleApiError.ts`), which maps
   `battle_*` keys and Postgres codes to sentences.
 - Edge functions: `youtube` (`thumbnail`, `stats`) on battle save;

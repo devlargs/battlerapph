@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { battleTypeLabel } from '@battlerapph/utils';
 import { formatNumber } from 'largs-utils';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { useBattlesQuery, useDeleteBattle, type Battle } from '@/api/battles';
@@ -6,7 +7,7 @@ import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { confirmDelete } from '@/utils/confirmDelete';
-import { getBattleTypeColor, getBattleTypeLabel } from '@/utils/getBattleTypeUtils';
+import { getBattleTypeColor } from '@/utils/getBattleTypeUtils';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
 import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 
@@ -72,7 +73,7 @@ export function BattlesTable() {
       accessor: 'type',
       render: (row) => (
         <Badge size="sm" bg={getBattleTypeColor(row.type)}>
-          {getBattleTypeLabel(row.type)}
+          {battleTypeLabel(row.type)}
         </Badge>
       ),
     },

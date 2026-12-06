@@ -1,7 +1,7 @@
 import type { BattleDetail } from '#/services/supabase/types/battle'
 import { mapBattleDetailToLyricsData } from '#/lib/battle-lyrics/map-battle-lyrics'
 import { groupLinesIntoRounds } from '#/lib/battle-lyrics/lyrics-structure'
-import { truncate } from '#/lib/seo/text'
+import { extractYoutubeVideoId, truncate, youtubeThumbnailUrl } from '@battlerapph/utils'
 
 export type BattleSeo = {
   slug: string
@@ -23,12 +23,8 @@ function extractYoutubeId(battle: BattleDetail): string | undefined {
   if (battle.youtubeId) return battle.youtubeId
 
   for (const url of battle.youtubeVideoUrls ?? []) {
-    const match = url
-      .trim()
-      .match(
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-      )
-    if (match?.[1]) return match[1]
+    const videoId = extractYoutubeVideoId(url)
+    if (videoId) return videoId
   }
 
   return undefined
@@ -86,9 +82,7 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
     title,
     description,
     canonicalPath: `/battles/${slug}`,
-    imageUrl: youtubeId
-      ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
-      : undefined,
+    imageUrl: youtubeThumbnailUrl(youtubeId),
     name: battle.name,
     emcees,
     eventName: battle.event.name,

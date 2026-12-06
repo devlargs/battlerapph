@@ -6,14 +6,11 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, Calendar, Eye, ImageIcon, MapPin } from 'lucide-react'
 import { useEventDetail } from '#/hooks/use-event-detail'
-import {
-  formatEventDetailDate,
-  resolveEventImage,
-} from '#/services/supabase/events'
+import { resolveEventImage } from '#/services/supabase/events'
 import type { EventBattleSummary } from '#/services/supabase/types/battle'
-import { battleYoutubeThumbnail } from '#/services/supabase/battles'
 import { DataError } from '#/services/supabase/client'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
 
 const EVENTS_LIST_SEARCH = {
   q: '',
@@ -32,7 +29,7 @@ function battleCardPath(battle: EventBattleSummary): string {
 
 function battleThumbnail(battle: EventBattleSummary): string | undefined {
   const ytId = battle.youtubeId ?? null
-  return battleYoutubeThumbnail(ytId) ?? undefined
+  return youtubeThumbnailUrl(ytId) ?? undefined
 }
 
 function formatEmceeMatchup(emcees: EventBattleSummary['emcees']): string {
@@ -105,7 +102,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
   const poster = resolveEventImage(event)
   const leagueName = event.league?.name
   const locationName = event.location?.name
-  const formattedDate = formatEventDetailDate(event.date)
+  const formattedDate = formatShortDate(event.date)
 
   return (
     <div className="pb-16">

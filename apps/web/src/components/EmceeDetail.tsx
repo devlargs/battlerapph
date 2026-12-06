@@ -15,14 +15,11 @@ import {
   Youtube,
 } from 'lucide-react'
 import { useEmceeBattles, useEmceeDetail } from '#/hooks/use-emcee-detail'
-import {
-  formatBattleDate,
-  formatEmceeLocation,
-  resolveEmceeImage,
-} from '#/services/supabase/emcees'
+import { formatEmceeLocation, resolveEmceeImage } from '#/services/supabase/emcees'
 import type { EmceeBattle } from '#/services/supabase/types/emcee'
 import { DataError } from '#/services/supabase/client'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { formatShortDate } from '@battlerapph/utils'
 
 interface EmceeDetailProps {
   emceeId: string
@@ -397,7 +394,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                             {(battle.youtubeViews ?? 0).toLocaleString()}
                           </span>
                           <span className="tnum text-2xs text-fg-subtle">
-                            {formatBattleDate(battle.event.date)}
+                            {formatShortDate(battle.event.date)}
                           </span>
                         </div>
 

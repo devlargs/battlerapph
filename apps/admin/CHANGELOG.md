@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - misc: the admin console is only rebuilt when its own files change
+- misc: general clean-up behind the scenes, so the admin console, the site and the future app show dates, times and video details the same way
 
 ## [0.1.1] (2026-12-05)
 

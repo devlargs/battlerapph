@@ -1,8 +1,8 @@
+import { macroCaseToTitle } from '@battlerapph/utils';
 import { Box, Button, Group, Loader, Text } from '@mantine/core';
 import { useSiteSettingsQuery, type SiteSetting } from '@/api/siteSettings';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { useSiteSettings } from '@/store/useSiteSettingsData';
-import { formatSettingName } from '@/utils/formatSettingName';
 import { formatDate } from '@/utils/global';
 
 type SiteSettingNode = SiteSetting;
@@ -32,7 +32,7 @@ export function SiteSettingsTable() {
       render: (row) => (
         <Group gap={6}>
           <Text size="sm" fw={500}>
-            {formatSettingName(row.type)}
+            {macroCaseToTitle(row.type)}
           </Text>
         </Group>
       ),

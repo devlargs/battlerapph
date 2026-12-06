@@ -1,8 +1,8 @@
 import { SITE_NAME } from '#/lib/seo/head-tags'
-import { stripHtml, truncate } from '#/lib/seo/text'
 import type { EmceeDetail } from '#/services/supabase/types/emcee'
 import type { EventDetail } from '#/services/supabase/types/event'
 import type { LocationDetail } from '#/services/supabase/types/location'
+import { stripHtml, truncate } from '@battlerapph/utils'
 
 function compact<T extends Record<string, unknown>>(value: T): T {
   return Object.fromEntries(

@@ -2,25 +2,9 @@ import type {
   FeaturedBattleOfMonth,
   HomeBattle,
 } from '#/services/supabase/types/home'
-import {
-  battleYoutubeThumbnail,
-  extractYoutubeVideoId,
-} from '#/services/supabase/battles'
 import { callRpc } from '#/services/supabase/client'
 import { resolveEmceeImage } from '#/services/supabase/emcees'
-
-export function currentMonthYear(): string {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  return `${now.getFullYear()}-${month}`
-}
-
-export function formatFeaturedMonthLabel(monthYear: string): string {
-  const [year, month] = monthYear.split('-')
-  const date = new Date(Number(year), Number(month) - 1, 1)
-  if (Number.isNaN(date.getTime())) return monthYear
-  return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-}
+import { extractYoutubeVideoId, youtubeThumbnailUrl } from '@battlerapph/utils'
 
 export async function fetchFeaturedBattleOfMonth(
   monthYear?: string,
@@ -53,7 +37,7 @@ export function homeBattleThumbnail(battle: HomeBattle): string | undefined {
     typeof ytId === 'string' && ytId.includes('http')
       ? extractYoutubeVideoId(ytId)
       : ytId ?? null
-  return battleYoutubeThumbnail(resolved) ?? undefined
+  return youtubeThumbnailUrl(resolved) ?? undefined
 }
 
 export function homeBattleLeague(battle: HomeBattle): string {

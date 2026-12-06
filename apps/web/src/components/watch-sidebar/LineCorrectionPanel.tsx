@@ -3,8 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { Theme } from "#/hooks/watch/use-theme";
-import { formatTimestamp } from "#/lib/battle-lyrics/lyrics";
 import type { LyricLine } from "#/types/watch/battle";
+import { formatTimestamp } from "@battlerapph/utils";
 
 export interface LineCorrectionPayload {
   youtubeId: string;

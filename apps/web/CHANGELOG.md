@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - misc: the site is only rebuilt when its own files change
+- misc: general clean-up behind the scenes, so the site, the admin console and the future app show dates, times and video details the same way
 
 ## [0.6.0] (2026-12-05)
 

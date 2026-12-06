@@ -1,8 +1,8 @@
 import { Loader2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { formatTimestamp } from '#/lib/battle-lyrics/lyrics'
 import type { LyricLine } from '#/lib/battle-lyrics/types'
+import { formatTimestamp } from '@battlerapph/utils'
 
 export interface LineCorrectionPayload {
   youtubeId: string

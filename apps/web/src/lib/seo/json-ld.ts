@@ -1,5 +1,6 @@
 import type { BattleSeo } from '#/lib/seo/battle-seo'
 import { SITE_NAME } from '#/lib/seo/head-tags'
+import { youtubeThumbnailUrl } from '@battlerapph/utils'
 
 export function safeJsonLd(value: unknown): string {
   return JSON.stringify(value)
@@ -70,7 +71,7 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
     '@type': 'VideoObject',
     name: seo.name,
     description: seo.description,
-    thumbnailUrl: [`https://img.youtube.com/vi/${seo.youtubeId}/hqdefault.jpg`],
+    thumbnailUrl: [youtubeThumbnailUrl(seo.youtubeId)],
     ...(seo.eventDate ? { uploadDate: new Date(seo.eventDate).toISOString() } : {}),
     embedUrl: `https://www.youtube.com/embed/${seo.youtubeId}`,
     url,

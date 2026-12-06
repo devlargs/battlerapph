@@ -10,7 +10,6 @@ import {
   getTimestampFontSize,
   getTimestampTypographyClasses,
 } from "#/hooks/watch/use-lyrics-size";
-import { formatTimestamp } from "#/lib/battle-lyrics/lyrics";
 import {
   sidebarActiveLine,
   sidebarIconButton,
@@ -22,6 +21,7 @@ import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { ReferenceDisplayContext } from "#/lib/battle-lyrics/references";
 import type { LyricLine, RhymeSyllable, VerseReference } from "#/types/watch/battle";
+import { formatTimestamp } from "@battlerapph/utils";
 
 interface LyricLineRowProps {
   theme: Theme;

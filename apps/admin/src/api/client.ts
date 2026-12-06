@@ -1,21 +1,16 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 
+export {
+  containsPattern,
+  pageRange,
+  quotedContainsPattern,
+  toPageInfo,
+  type PageInfo,
+  type Paginated,
+} from '@battlerapph/utils';
+
 export type SortOrder = 'asc' | 'desc';
-
-/** What every paginated admin table shows under its rows. */
-export interface PageInfo {
-  totalCount: number;
-  totalPages: number;
-  currentPage: number;
-  hasNextPage: boolean;
-  hasPreviousPage: boolean;
-}
-
-export interface Paginated<T> {
-  items: T[];
-  pageInfo: PageInfo;
-}
 
 /** Filters shared by the list tables: page-based, one search box, one sort column. */
 export interface ListParams<SortBy extends string = string> {
@@ -32,36 +27,6 @@ export function unwrap<T>({ data, error }: { data: T; error: unknown }): NonNull
     throw error;
   }
   return data as NonNullable<T>;
-}
-
-/** The inclusive row range PostgREST wants for a page. */
-export function pageRange(page = 1, limit = 10): [number, number] {
-  const from = (Math.max(page, 1) - 1) * limit;
-  return [from, from + limit - 1];
-}
-
-export function toPageInfo(totalCount: number, page = 1, limit = 10): PageInfo {
-  const totalPages = Math.ceil(totalCount / limit);
-  return {
-    totalCount,
-    totalPages,
-    currentPage: page,
-    hasNextPage: page < totalPages,
-    hasPreviousPage: page > 1,
-  };
-}
-
-/** A case-insensitive "contains" pattern for `ilike`, with the wildcards escaped. */
-export function containsPattern(term: string): string {
-  return `%${term.trim().replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
-}
-
-/**
- * The same pattern quoted for use inside a PostgREST `or=(…)` filter, where
- * commas and parentheses would otherwise end the value.
- */
-export function quotedContainsPattern(term: string): string {
-  return `"${containsPattern(term).replace(/["\\]/g, (char) => `\\${char}`)}"`;
 }
 
 /**

@@ -1,8 +1,8 @@
 import { memo } from 'react';
+import { formatTimestamp } from '@battlerapph/utils';
 import { MdDelete } from 'react-icons/md';
 import { ActionIcon, Checkbox, Group, NumberInput, Text, TextInput } from '@mantine/core';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import { formatTimestamp } from '@/utils/formatTimestamp';
 
 export const VERSE_LINE_ROW_HEIGHT = 44;
 export const VERSE_LINE_TIME_COLUMN_WIDTH = 120;

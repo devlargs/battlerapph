@@ -6,12 +6,12 @@ import {
   getAnnotationFragment,
   resolvePhraseSpan,
 } from "#/lib/battle-lyrics/annotation-span";
-import { formatTimestamp } from "#/lib/battle-lyrics/lyrics";
 import { cn } from "#/lib/utils";
 import type { AnnotationSaveResult } from "#/hooks/watch/use-watch-annotations";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { Annotation } from "#/types/watch/annotation";
 import type { LyricLine } from "#/types/watch/battle";
+import { formatTimestamp } from "@battlerapph/utils";
 
 const PORTAL_ROOT_ID = "battlerap-lyrics-root";
 

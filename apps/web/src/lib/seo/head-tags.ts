@@ -1,5 +1,5 @@
 import { absoluteImageUrl, defaultOgImage } from '#/config/site'
-import { truncate } from '#/lib/seo/text'
+import { truncate } from '@battlerapph/utils'
 
 export const SITE_NAME = 'Battle Rap PH'
 

@@ -4,11 +4,11 @@ import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { placeJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import { truncate } from '#/lib/seo/text'
 import {
   locationDetailQueryOptions,
   locationEventsQueryOptions,
 } from '#/services/query-options/locations'
+import { truncate } from '@battlerapph/utils'
 
 export const Route = createFileRoute('/_app/locations/$locationId')({
   loader: async ({ context, params }) => {

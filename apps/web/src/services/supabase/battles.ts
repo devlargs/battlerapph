@@ -11,6 +11,12 @@ import type {
 } from '#/services/supabase/types/battle'
 import type { BattleHit } from '#/services/supabase/types/search'
 import type { Battle, Emcee, TranscriptRound, VerseGroup } from '#/types'
+import {
+  battleTypeLabel,
+  extractYoutubeVideoId,
+  formatShortDate,
+  youtubeThumbnailUrl,
+} from '@battlerapph/utils'
 
 export async function fetchBattleBySlugOrId(
   slugOrId: string,
@@ -25,23 +31,6 @@ export async function fetchEventBattles(
     p_event_id: eventId,
   })
   return battles ?? []
-}
-
-export function extractYoutubeVideoId(url: string): string | null {
-  const trimmed = url.trim()
-  if (!trimmed) return null
-
-  const patterns = [
-    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
-    /^([a-zA-Z0-9_-]{11})$/,
-  ]
-
-  for (const pattern of patterns) {
-    const match = trimmed.match(pattern)
-    if (match?.[1]) return match[1]
-  }
-
-  return null
 }
 
 export function resolveBattleYoutubeId(battle: BattleDetail): string | null {
@@ -189,11 +178,7 @@ export function mapBattleDetailToView(
   const rounds = versesToRounds(api.verses, api.rhymeTags, api.emcees)
   const videoId = resolveBattleYoutubeId(api) ?? ''
   const league = api.event.league?.name ?? 'Unknown League'
-  const eventDate = new Date(api.event.date).toLocaleDateString('en-US', {
-    month: 'short',
-    day: '2-digit',
-    year: 'numeric',
-  })
+  const eventDate = formatShortDate(api.event.date)
 
   const verseGroups: VerseGroup[] = (api.verseGroups ?? []).map((group) => ({
     id: group.id,
@@ -216,9 +201,9 @@ export function mapBattleDetailToView(
     date: eventDate,
     views: api.youtubeViews ?? 0,
     thumbnail:
-      battleYoutubeThumbnail(videoId) ??
+      youtubeThumbnailUrl(videoId) ??
       'https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=800&h=450&fit=crop',
-    format: battleFormatLabel(api.type) as Battle['format'],
+    format: battleTypeLabel(api.type) as Battle['format'],
     rounds,
     verseGroups,
   }
@@ -238,7 +223,7 @@ export function mapBattleDetailToView(
         id: item.slug ?? item._id,
         title: item.name,
         thumbnail:
-          battleYoutubeThumbnail(ytId) ??
+          youtubeThumbnailUrl(ytId) ??
           'https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=400&h=225&fit=crop',
         eventId: api.event._id,
       }
@@ -289,38 +274,3 @@ export async function queryBattles(
   })
 }
 
-export function battleYoutubeThumbnail(youtubeId?: string | null): string | undefined {
-  if (!youtubeId) return undefined
-  return `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg`
-}
-
-export function formatBattleDate(updatedAt?: string | null): string {
-  if (!updatedAt) return '-'
-  const date = new Date(updatedAt)
-  if (Number.isNaN(date.getTime())) return '-'
-  return date.toISOString().slice(0, 10)
-}
-
-const BATTLE_TYPE_LABELS: Record<string, string> = {
-  ONE_VS_ONE: '1v1',
-  TWO_VS_TWO: '2v2',
-  THREE_VS_THREE: '3v3',
-  FIVE_VS_FIVE: '5v5',
-  ROYAL_RUMBLE: 'Royal Rumble',
-}
-
-export function battleFormatLabel(type?: string | null): string {
-  if (!type) return '1v1'
-  if (BATTLE_TYPE_LABELS[type]) return BATTLE_TYPE_LABELS[type]
-
-  const normalized = type.toLowerCase().replace(/_/g, '')
-  if (normalized.includes('onevsone') || normalized === '1v1') return '1v1'
-  if (normalized.includes('twovstwo') || normalized.includes('2v2') || normalized.includes('2on2')) {
-    return '2v2'
-  }
-  if (normalized.includes('threevsthree') || normalized.includes('3v3')) return '3v3'
-  if (normalized.includes('fivevsfive') || normalized.includes('5v5')) return '5v5'
-  if (normalized.includes('rumble')) return 'Royal Rumble'
-
-  return type.replace(/_/g, ' ')
-}

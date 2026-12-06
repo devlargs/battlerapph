@@ -4,10 +4,10 @@ import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { eventJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import { truncate } from '#/lib/seo/text'
 import { eventBattlesQueryOptions } from '#/services/query-options/battles'
 import { eventDetailQueryOptions } from '#/services/query-options/events'
 import { locationDetailQueryOptions } from '#/services/query-options/locations'
+import { truncate } from '@battlerapph/utils'
 
 export const Route = createFileRoute('/_app/events/$eventId')({
   loader: async ({ context, params }) => {

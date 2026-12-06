@@ -138,6 +138,7 @@ adding on the service (and to `.env.example`), followed by a redeploy. Both
 - **Routes are thin.** A file in `src/routes/` parses params/search and renders a component from `src/components/`; it holds no data logic. Search params are validated with a zod-backed validator (e.g. `lib/watch-search.ts`).
 - **Hooks own fetching.** Every query goes through `useApiQuery`/`useApiMutation` in `utils/query-helpers.ts`, which apply the shared 5-min staleTime / 30-min gcTime / no-refetch-on-focus defaults. Don't call `useQuery` directly.
 - **`lib/` is pure.** No React, no fetch — transformation, parsing, and derivation only. This is where tests belong.
+- **Cross-app helpers live in `@battlerapph/utils`** (`packages/utils`): YouTube ids and URLs, `m:ss` timestamps, dates and the featured month, battle-format labels, view counts, text (truncate, strip HTML, search highlights), shuffle, search patterns and paging. Import from there instead of writing a local copy, and put a new helper there when the admin or the mobile app could use it too.
 - Imports use the `#/*` alias for `src/*` (`@/*` also resolves, but `#/` is the convention in existing code).
 
 ### Routing

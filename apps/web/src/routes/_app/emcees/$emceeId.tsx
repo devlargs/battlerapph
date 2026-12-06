@@ -4,11 +4,11 @@ import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { personJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import { stripHtml, truncate } from '#/lib/seo/text'
 import {
   emceeBattlesQueryOptions,
   emceeDetailQueryOptions,
 } from '#/services/query-options/emcees'
+import { stripHtml, truncate } from '@battlerapph/utils'
 
 export const Route = createFileRoute('/_app/emcees/$emceeId')({
   loader: async ({ context, params }) => {

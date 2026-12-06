@@ -7,6 +7,7 @@ read the one for the folder you are working in.
 | --- | --- | --- |
 | `apps/web` | Public website (TanStack Start, SSR), hosted on Railway | `apps/web/CLAUDE.md` |
 | `apps/admin` | Admin console (Vite + React + Mantine), hosted on Railway | `apps/admin/CLAUDE.md` |
+| `packages/utils` | `@battlerapph/utils`: pure TypeScript helpers shared by web, admin and the future mobile app | `packages/utils/CLAUDE.md` |
 | `supabase` | Schema, migrations, storage, edge functions | `supabase/CLAUDE.md`; run the Supabase CLI from this folder |
 | `tools` | Scripts run by hand (Mongo import, verse generator) and the migration replay used by `npm run test` | `tools/package.json` |
 
@@ -32,7 +33,13 @@ npm run admin       # admin dev server only (port 5173)
 npx turbo run typecheck --filter=webapp   # one app (package name)
 ```
 
-Package names: `webapp` (web), `battlerapph-admin`, `battlerapph-tools`.
+Package names: `webapp` (web), `battlerapph-admin`, `@battlerapph/utils`,
+`battlerapph-tools`.
+
+A helper that more than one app can use (no React, DOM, Node or env access)
+goes in `packages/utils`, not in an app. Apps import it as
+`@battlerapph/utils`; it has no build step.
+
 `supabase/` is not an npm workspace — it is SQL and Deno.
 
 - **One lockfile, at the root.** npm ignores lockfiles inside a workspace.
@@ -76,6 +83,11 @@ the repo root, so those builds run `npm install` without it; their
 `VITE_SUPABASE_*` values are Railway service variables baked in at build time.
 Migrations and edge functions are deployed with the Supabase CLI by hand (see
 `supabase/CLAUDE.md`).
+
+**Not yet set up:** with per-app root directories Railway cannot see
+`packages/`, so a deploy of code that imports `@battlerapph/utils` fails until
+both services build from the repo root (`npm run build -w <package>`, watch
+paths that include `/packages/utils/**`).
 
 `keep-supabase-awake.yml` pings Supabase weekly (repo secrets `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`). `report-workflow-failures.yml` opens a `ci-failure`

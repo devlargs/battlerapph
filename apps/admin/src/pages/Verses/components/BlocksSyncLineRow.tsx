@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react';
+import { formatTimestamp } from '@battlerapph/utils';
 import { MdDelete, MdFormatColorText, MdLayers, MdLink, MdPlayArrow } from 'react-icons/md';
 import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
 import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
@@ -7,7 +8,6 @@ import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import { formatTimestamp } from '@/utils/formatTimestamp';
 import classes from './BlocksSyncLineRow.module.css';
 
 export const BLOCKS_SYNC_LINE_ROW_HEIGHT = 44;

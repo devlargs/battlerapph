@@ -1,6 +1,6 @@
+import { macroCaseToTitle } from '@battlerapph/utils';
 import { Box, Group, Modal, Text } from '@mantine/core';
 import { useSiteSettings } from '@/store/useSiteSettingsData';
-import { formatSettingName } from '@/utils/formatSettingName';
 import { formatDate } from '@/utils/global';
 
 export function ViewSiteSettingModal() {
@@ -26,7 +26,7 @@ export function ViewSiteSettingModal() {
             Type
           </Text>
           <Text size="sm" c="dimmed">
-            {formatSettingName(selectedSiteSetting.type) || 'N/A'}
+            {macroCaseToTitle(selectedSiteSetting.type) || 'N/A'}
           </Text>
         </Box>
 

@@ -15,16 +15,6 @@ export function resolveEventImage(
   return url || null
 }
 
-export function formatEventDetailDate(date: string): string {
-  const parsed = new Date(date)
-  if (Number.isNaN(parsed.getTime())) return '-'
-  return parsed.toLocaleDateString('en-US', {
-    month: 'short',
-    day: '2-digit',
-    year: 'numeric',
-  })
-}
-
 export type EventsSortOption = 'date_desc' | 'date_asc' | 'name_asc' | 'name_desc'
 
 export type EventsSearchParams = {
@@ -58,9 +48,3 @@ export async function queryEvents(
   })
 }
 
-export function formatEventDate(date?: string | null): string {
-  if (!date) return '-'
-  const parsed = new Date(date)
-  if (Number.isNaN(parsed.getTime())) return '-'
-  return parsed.toISOString().slice(0, 10)
-}

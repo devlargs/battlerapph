@@ -32,26 +32,27 @@ import { useSiteStats } from '#/hooks/use-site-stats';
 import { HOME_ROSTER_POOL as ROSTER_POOL } from '#/services/query-options/home';
 import CountUp from '#/components/ui/CountUp';
 import Waveform from '#/components/ui/Waveform';
-import { randomPage, shuffle } from '#/lib/shuffle';
 import { locationPath } from '#/services/supabase/locations';
 import {
-  formatFeaturedMonthLabel,
   homeBattleLeague,
   homeBattlePath,
   homeBattleThumbnail,
   homeEmceeMatchup,
 } from '#/services/supabase/home';
 import {
-  battleFormatLabel,
-  battleYoutubeThumbnail,
-} from '#/services/supabase/battles';
-import { formatEventDate } from '#/services/supabase/events';
-import {
   battlePath,
   emceePath,
   eventPath,
 } from '#/services/supabase/omnisearch';
 import { DataError } from '#/services/supabase/client';
+import {
+  battleTypeLabel,
+  formatIsoDate,
+  formatMonthYearLabel,
+  randomPage,
+  shuffle,
+  youtubeThumbnailUrl,
+} from '@battlerapph/utils';
 
 const BATTLES_SEARCH = {
   q: '',
@@ -158,7 +159,7 @@ export default function Home() {
   const featuredBattle = featured?.battle;
   const featuredEmcees = featuredBattle?.emcees ?? [];
   const featuredMonthLabel = featured?.monthYear
-    ? formatFeaturedMonthLabel(featured.monthYear)
+    ? formatMonthYearLabel(featured.monthYear)
     : null;
   const featuredThumb = featuredBattle ? homeBattleThumbnail(featuredBattle) : null;
 
@@ -438,7 +439,7 @@ export default function Home() {
           ) : (
             <ol className="rows border-b border-line-strong">
               {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
-                const thumb = battleYoutubeThumbnail(battle.youtubeId);
+                const thumb = youtubeThumbnailUrl(battle.youtubeId);
                 return (
                   <li
                     key={battle._id}
@@ -470,7 +471,7 @@ export default function Home() {
                     <div className="min-w-0 flex-1">
                       <span className="label block truncate text-fg-subtle">
                         {battle.leagueName ?? 'League'} ·{' '}
-                        {battleFormatLabel(battle.type)}
+                        {battleTypeLabel(battle.type)}
                       </span>
                       <h3 className="mt-1.5 truncate font-display text-lg text-fg sm:text-xl">
                         <Link
@@ -621,7 +622,7 @@ export default function Home() {
                     </h3>
                     <span className="tnum mt-auto flex items-center gap-1.5 border-t border-line pt-3 text-2xs uppercase tracking-label text-fg-subtle">
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      {formatEventDate(event.date)}
+                      {formatIsoDate(event.date)}
                     </span>
                   </div>
                 </li>

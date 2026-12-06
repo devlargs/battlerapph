@@ -10,12 +10,11 @@ import {
   emceeDisplayName,
   emceePath,
   eventPath,
-  formatTimestamp,
-  formatViews,
   versePath,
 } from '#/services/supabase/omnisearch'
 import Highlight from '#/components/ui/Highlight'
 import { EmptyState, ErrorState } from '#/components/ui/state'
+import { formatTimestamp, formatViewCount } from '@battlerapph/utils'
 
 type OmnisearchResultsProps = {
   query: string
@@ -155,7 +154,7 @@ export default function OmnisearchResultsPanel({
                     <p className="truncate text-2xs text-fg-subtle">
                       {[battle.leagueName, battle.eventName].filter(Boolean).join(' · ') ||
                         'Battle'}{' '}
-                      · {formatViews(battle.youtubeViews)}
+                      · {formatViewCount(battle.youtubeViews)}
                     </p>
                   </div>
                 </button>

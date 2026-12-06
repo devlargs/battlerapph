@@ -1,10 +1,10 @@
+import { initials } from '@battlerapph/utils';
 import { TbLogout2 } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, Box, Divider, Menu, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { signOut } from '@/api/auth';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
-import { getUserInitials } from '@/utils/getUserInitials';
 
 export const UserDropdown = () => {
   const currentUser = useLoginStore((state) => state.currentUser);
@@ -14,7 +14,7 @@ export const UserDropdown = () => {
     <Menu width={200} shadow="md">
       <Menu.Target>
         <Avatar data-testid="user-avatar" radius="xl" color="cyan" style={{ cursor: 'pointer' }}>
-          {getUserInitials(currentUser?.name || '')}
+          {initials(currentUser?.name || '')}
         </Avatar>
       </Menu.Target>
 
