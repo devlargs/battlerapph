@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { useGetUserById } from '#/hooks/useGetUserById'
 import { useToast } from '#/hooks/useToast'
-import { signOut, subscribeToAuth } from '#/services/supabase/auth'
+import { signOut, subscribeToAuth } from '@battlerapph/data'
 import { useAuthStore } from '#/store/useAuthStore'
 
 export type NavUser = {

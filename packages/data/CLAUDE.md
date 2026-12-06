@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+`@battlerapph/data`: the public data layer shared by the website (`apps/web`)
+and the planned mobile app. Every Supabase query and mutation the public
+clients make, their row types, the TanStack Query keys and options, and the
+lyric and annotation rules. The contract is
+`openspec/specs/shared-data/spec.md`. The admin console does not use it.
+
+## Client
+
+The package never creates a Supabase client. Each app calls
+`configureData({ getClient })` once at startup; every query calls `getClient()`
+again, so the website can return a server client during SSR and a browser
+client afterwards. A query run before `configureData` rejects with
+`DataError('The data layer is not configured. Call configureData() first.')`
+and sends nothing. Every failed call rejects with `DataError` carrying the
+server's message; apps check `instanceof DataError` against this one class.
+
+The website configures it in `getRouter()` (`apps/web/src/router.tsx`, via
+`configureWebData()` in `apps/web/src/services/supabase/client.ts`).
+
+## Layout
+
+| Folder | What |
+| --- | --- |
+| `src/client.ts` | `configureData`, `client()`, `callRpc`, `DataError` |
+| `src/queries/` | One file per area: battles, emcees, events, locations, home, omnisearch, filters, leaderboards, site stats, annotations, auth, profiles |
+| `src/types/` | Row types returned by the `web_*` SQL functions |
+| `src/query-options/` | `queryOptions` and query keys; `defaults.ts` holds the shared stale/gc times |
+| `src/lyrics/` | Lyric mapping, references, verse groups, rhyme tags, annotation span/permission/error rules |
+| `src/links.ts` | Website URL paths that the app shares |
+
+## Rules
+
+- Platform-neutral: no React components or hooks, no DOM, no Node APIs, no
+  `process.env`/`import.meta.env`. Allowed packages: `@battlerapph/utils`,
+  `@tanstack/react-query` and `@supabase/supabase-js` (type imports only);
+  the last two are peer dependencies. `tsconfig.json` has no DOM lib, and
+  `src/__tests__/platform-neutral.test.ts` enforces the rest.
+- No build step: `exports` points at `src/index.ts`, which re-exports every
+  module. Apps import from `@battlerapph/data` only, never deep paths.
+- Tests live in `src/__tests__/` and import from `../index`. Fake the database
+  with `configureData({ getClient: () => fakeClient })`, not `vi.mock`.
+- Mapping rows to one app's own view model stays in that app (the website's is
+  `apps/web/src/lib/battle-view.ts`); so do the sitemap queries and SSR
+  prefetching.
+- Changing a query or key changes the website and the app: run the root
+  `npm run typecheck` and `npm run test`.
+
+## Commands
+
+```bash
+npm run test -w @battlerapph/data       # vitest
+npm run typecheck -w @battlerapph/data  # source without DOM, then tests
+```

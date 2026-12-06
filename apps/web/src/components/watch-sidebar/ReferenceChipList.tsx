@@ -3,10 +3,10 @@ import { ArrowUpRight, ExternalLink } from 'lucide-react'
 import {
   formatReferenceChipLabel,
   isExternalReferenceHref,
-  resolveReferenceHref,
   type ReferenceDisplayContext,
-} from '#/lib/battle-lyrics/references'
-import type { VerseReference } from '#/lib/battle-lyrics/types'
+  resolveReferenceHref,
+  type VerseReference,
+} from '@battlerapph/data'
 import { cn } from '#/lib/utils'
 import type { Theme } from '#/hooks/watch/use-theme'
 

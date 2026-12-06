@@ -4,10 +4,7 @@ import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { placeJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import {
-  locationDetailQueryOptions,
-  locationEventsQueryOptions,
-} from '#/services/query-options/locations'
+import { locationDetailQueryOptions, locationEventsQueryOptions } from '@battlerapph/data'
 import { truncate } from '@battlerapph/utils'
 import { formerSlugRedirect } from '#/lib/former-slug'
 

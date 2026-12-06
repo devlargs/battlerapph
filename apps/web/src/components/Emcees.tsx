@@ -7,12 +7,10 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Instagram, Search, Twitter, User, Youtube } from 'lucide-react'
 import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees'
-import { DataError } from '#/services/supabase/client'
-import { emceeDisplayName, emceePath } from '#/services/supabase/omnisearch'
+import { DataError, emceeDisplayName, emceePath, type EmceesSortOption } from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
-import type { EmceesSortOption } from '#/services/supabase/emcees'
 
 const emceesRoute = getRouteApi('/_app/emcees/')
 

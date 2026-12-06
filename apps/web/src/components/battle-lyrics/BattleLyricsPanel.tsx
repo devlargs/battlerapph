@@ -1,9 +1,12 @@
 import { Type } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { lineAnchorId } from '#/lib/battle-lyrics/line-anchor'
-import { buildTranscriptOutline } from '#/lib/battle-lyrics/transcript-outline'
-import type { BattleLyricsData, LyricLine } from '#/lib/battle-lyrics/types'
+import {
+  type BattleLyricsData,
+  buildTranscriptOutline,
+  lineAnchorId,
+  type LyricLine,
+} from '@battlerapph/data'
 
 interface BattleLyricsPanelProps {
   lyricsData: BattleLyricsData

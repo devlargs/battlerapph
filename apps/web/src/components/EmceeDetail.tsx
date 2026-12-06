@@ -15,9 +15,12 @@ import {
   Youtube,
 } from 'lucide-react'
 import { useEmceeBattles, useEmceeDetail } from '#/hooks/use-emcee-detail'
-import { formatEmceeLocation, resolveEmceeImage } from '#/services/supabase/emcees'
-import type { EmceeBattle } from '#/services/supabase/types/emcee'
-import { DataError } from '#/services/supabase/client'
+import {
+  DataError,
+  type EmceeBattle,
+  formatEmceeLocation,
+  resolveEmceeImage,
+} from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { formatShortDate } from '@battlerapph/utils'
 

@@ -1,5 +1,4 @@
-import { leagueEventsHref } from '#/lib/league-links'
-import type { ReferenceLeaderboardEntry } from '#/services/supabase/types/leaderboards'
+import { leagueEventsHref, type ReferenceLeaderboardEntry } from '@battlerapph/data'
 
 export function leaderboardEntryHref(entry: ReferenceLeaderboardEntry): string | null {
   if (entry.emceeSlug || entry.emceeId) {

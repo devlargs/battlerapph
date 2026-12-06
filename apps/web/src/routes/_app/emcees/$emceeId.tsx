@@ -4,10 +4,7 @@ import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { personJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import {
-  emceeBattlesQueryOptions,
-  emceeDetailQueryOptions,
-} from '#/services/query-options/emcees'
+import { emceeBattlesQueryOptions, emceeDetailQueryOptions } from '@battlerapph/data'
 import { stripHtml, truncate } from '@battlerapph/utils'
 import { formerSlugRedirect } from '#/lib/former-slug'
 

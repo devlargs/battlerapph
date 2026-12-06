@@ -11,9 +11,7 @@ import {
   useEventLeagueFilterOptions,
   useEventsSearch,
 } from '#/hooks/use-events'
-import { DataError } from '#/services/supabase/client'
-import { type EventsSortOption } from '#/services/supabase/events'
-import { eventPath } from '#/services/supabase/omnisearch'
+import { DataError, eventPath, type EventsSortOption } from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'

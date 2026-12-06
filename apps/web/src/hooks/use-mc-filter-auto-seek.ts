@@ -3,11 +3,11 @@ import { useEffect, useRef } from 'react'
 import {
   findNearestMcLineIndex,
   findNextMcLineIndex,
-  shouldSkipLineForMcFilter,
+  type LyricLine,
   type McFilter,
-} from '#/lib/battle-lyrics/mc-filter'
-import type { SpeakerMeta } from '#/lib/battle-lyrics/lyrics-structure'
-import type { LyricLine } from '#/lib/battle-lyrics/types'
+  shouldSkipLineForMcFilter,
+  type SpeakerMeta,
+} from '@battlerapph/data'
 
 export function useMcFilterAutoSeek({
   lines,

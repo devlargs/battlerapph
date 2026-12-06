@@ -1,7 +1,4 @@
-import {
-  LEADERBOARDS_DEFAULT_LIMIT,
-  referenceLeaderboardsQueryOptions,
-} from '#/services/query-options/site'
+import { LEADERBOARDS_DEFAULT_LIMIT, referenceLeaderboardsQueryOptions } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useReferenceLeaderboards(limit = LEADERBOARDS_DEFAULT_LIMIT) {

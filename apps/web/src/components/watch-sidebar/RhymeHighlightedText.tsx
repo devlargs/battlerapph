@@ -1,7 +1,4 @@
-import {
-  buildRhymeHighlightSegments,
-  getRhymeColorHex,
-} from "#/lib/battle-lyrics/rhyme-tags";
+import { buildRhymeHighlightSegments, getRhymeColorHex } from '@battlerapph/data'
 import { cn } from "#/lib/utils";
 import type { RhymeSyllable } from "#/types/watch/battle";
 

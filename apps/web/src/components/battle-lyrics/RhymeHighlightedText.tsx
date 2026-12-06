@@ -1,8 +1,8 @@
 import {
   buildRhymeHighlightSegments,
   getRhymeColorHex,
-} from '#/lib/battle-lyrics/rhyme-tags'
-import type { RhymeSyllable } from '#/lib/battle-lyrics/types'
+  type RhymeSyllable,
+} from '@battlerapph/data'
 
 interface RhymeHighlightedTextProps {
   text: string

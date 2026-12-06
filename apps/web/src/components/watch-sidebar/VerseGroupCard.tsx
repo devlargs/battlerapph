@@ -6,7 +6,7 @@ import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList"
 import { TECHNIQUE_LABELS } from "#/lib/watch-sidebar/techniques";
 import { sidebarMcSpeaker, sidebarMutedText } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
-import type { ReferenceDisplayContext } from "#/lib/battle-lyrics/references";
+import type { ReferenceDisplayContext } from '@battlerapph/data'
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { VerseGroup, VerseReference } from "#/types/watch/battle";
 

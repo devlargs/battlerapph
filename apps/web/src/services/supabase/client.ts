@@ -1,13 +1,7 @@
+import { configureData, DataError } from '@battlerapph/data'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 import { getSupabaseConfig } from '#/config/supabase'
-
-export class DataError extends Error {
-  constructor(message: string) {
-    super(message)
-    this.name = 'DataError'
-  }
-}
 
 let browserClient: SupabaseClient | null = null
 let serverClient: SupabaseClient | null = null
@@ -36,11 +30,6 @@ export function getSupabase(): SupabaseClient {
   return browserClient
 }
 
-export async function callRpc<T>(
-  fn: string,
-  args?: Record<string, unknown>,
-): Promise<T> {
-  const { data, error } = await getSupabase().rpc(fn, args)
-  if (error) throw new DataError(error.message)
-  return data as T
+export function configureWebData(): void {
+  configureData({ getClient: getSupabase })
 }

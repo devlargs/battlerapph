@@ -1,6 +1,4 @@
-import type { BattlesSortOption } from '#/services/supabase/battles'
-import type { EmceesSortOption } from '#/services/supabase/emcees'
-import type { EventsSortOption } from '#/services/supabase/events'
+import type { BattlesSortOption, EmceesSortOption, EventsSortOption } from '@battlerapph/data'
 
 type RawSearch = Record<string, unknown>
 

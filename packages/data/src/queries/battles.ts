@@ -1,0 +1,65 @@
+import { callRpc } from '../client'
+import type {
+  BattleDetail,
+  EventBattleSummary,
+} from '../types/battle'
+import type { BattleHit } from '../types/search'
+import { extractYoutubeVideoId } from '@battlerapph/utils'
+
+export async function fetchBattleBySlugOrId(
+  slugOrId: string,
+): Promise<BattleDetail | null> {
+  return callRpc<BattleDetail | null>('web_battle_detail', { p_handle: slugOrId })
+}
+
+export async function fetchEventBattles(
+  eventId: string,
+): Promise<EventBattleSummary[]> {
+  const battles = await callRpc<EventBattleSummary[] | null>('web_event_battles', {
+    p_event_id: eventId,
+  })
+  return battles ?? []
+}
+
+export function resolveBattleYoutubeId(battle: BattleDetail): string | null {
+  if (battle.youtubeId) return battle.youtubeId
+  const firstUrl = battle.youtubeVideoUrls[0]
+  if (!firstUrl) return null
+  return extractYoutubeVideoId(firstUrl)
+}
+
+export type BattlesSortOption = 'highest_viewed' | 'recent'
+
+export type BattlesSearchParams = {
+  query?: string
+  limit?: number
+  offset?: number
+  sortBy?: BattlesSortOption
+  leagueId?: string
+  eventId?: string
+  emceeId?: string
+}
+
+export type BattlesSearchResult = {
+  hits: BattleHit[]
+  totalHits: number
+  limit: number
+  offset: number
+}
+
+const DEFAULT_LIMIT = 24
+
+export async function queryBattles(
+  params: BattlesSearchParams = {},
+): Promise<BattlesSearchResult> {
+  return callRpc<BattlesSearchResult>('web_search_battles', {
+    p_query: params.query?.trim() ?? '',
+    p_sort: params.sortBy ?? 'highest_viewed',
+    p_league_id: params.leagueId || null,
+    p_event_id: params.eventId || null,
+    p_emcee_id: params.emceeId || null,
+    p_limit: params.limit ?? DEFAULT_LIMIT,
+    p_offset: params.offset ?? 0,
+  })
+}
+

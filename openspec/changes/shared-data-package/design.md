@@ -63,7 +63,7 @@ The package never calls `createClient`; it only needs the `SupabaseClient` type,
 
 - `AuthUser` becomes the package's `SignedInUser` type returned by `fetchOwnProfile`; `useAuthStore` imports it and keeps `AuthUser` as an alias so the website's components do not change.
 - `LineNote`/`LineNoteKind` and `BattleContext` move into the package's lyric types. `#/types/watch/*` re-export them so the website's existing imports still resolve.
-- `leagueEventsHref` moves into the package (`links.ts`), next to the inline `/emcees`, `/events`, `/battles` builders in `references.ts`. The app uses the website's URL paths (mobile-app-browse decision), so these are shared routes, not website details. `apps/web/src/lib/league-links.ts` re-exports it for `reference-leaderboard-links.ts`; its test moves to the package.
+- `leagueEventsHref` moves into the package (`links.ts`), next to the inline `/emcees`, `/events`, `/battles` builders in `references.ts`. The app uses the website's URL paths (mobile-app-browse decision), so these are shared routes, not website details. `reference-leaderboard-links.ts`, its only other user, imports it from the package; `league-links.ts` and its test move to the package.
 
 ### 7. Layout and one entry point
 

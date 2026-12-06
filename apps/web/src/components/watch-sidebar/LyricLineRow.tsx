@@ -19,7 +19,7 @@ import {
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
-import type { ReferenceDisplayContext } from "#/lib/battle-lyrics/references";
+import type { ReferenceDisplayContext } from '@battlerapph/data'
 import type { LyricLine, RhymeSyllable, VerseReference } from "#/types/watch/battle";
 import { formatTimestamp } from "@battlerapph/utils";
 

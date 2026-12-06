@@ -6,9 +6,7 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, Calendar, Eye, ImageIcon, MapPin } from 'lucide-react'
 import { useEventDetail } from '#/hooks/use-event-detail'
-import { resolveEventImage } from '#/services/supabase/events'
-import type { EventBattleSummary } from '#/services/supabase/types/battle'
-import { DataError } from '#/services/supabase/client'
+import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
 

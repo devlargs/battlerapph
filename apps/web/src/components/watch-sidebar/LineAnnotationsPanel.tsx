@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
+  ANNOTATION_BODY_MAX_LENGTH,
   getAnnotationFragment,
   resolvePhraseSpan,
-} from "#/lib/battle-lyrics/annotation-span";
+} from '@battlerapph/data'
 import { cn } from "#/lib/utils";
 import type { AnnotationSaveResult } from "#/hooks/watch/use-watch-annotations";
-import { ANNOTATION_BODY_MAX_LENGTH } from "#/lib/battle-lyrics/annotation-errors";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { Annotation } from "#/types/watch/annotation";
 import type { LyricLine } from "#/types/watch/battle";

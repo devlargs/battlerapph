@@ -9,7 +9,7 @@ import {
   MIN_LYRICS_SIZE,
 } from "#/hooks/watch/use-lyrics-size";
 import type { LyricsViewMode } from "#/hooks/watch/use-lyrics-view-mode";
-import type { McFilter } from "#/lib/battle-lyrics/mc-filter";
+import type { McFilter } from '@battlerapph/data'
 import type { Theme } from "#/hooks/watch/use-theme";
 import { sidebarIconButton, sidebarMutedText } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";

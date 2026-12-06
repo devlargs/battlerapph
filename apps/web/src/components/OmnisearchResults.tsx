@@ -4,14 +4,14 @@
  */
 
 import { Calendar, Quote, Swords, User } from 'lucide-react'
-import type { OmnisearchResults } from '#/services/supabase/types/search'
 import {
   battlePath,
   emceeDisplayName,
   emceePath,
   eventPath,
+  type OmnisearchResults,
   versePath,
-} from '#/services/supabase/omnisearch'
+} from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
 import { EmptyState, ErrorState } from '#/components/ui/state'
 import { formatTimestamp, formatViewCount } from '@battlerapph/utils'

@@ -4,8 +4,7 @@ import { useMemo, useState } from 'react'
 
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 import { useLocations } from '#/hooks/use-locations'
-import { locationPath } from '#/services/supabase/locations'
-import { DataError } from '#/services/supabase/client'
+import { DataError, locationPath } from '@battlerapph/data'
 
 const ALL_REGIONS = '__all__'
 

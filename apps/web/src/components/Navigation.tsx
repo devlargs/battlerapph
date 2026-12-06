@@ -10,7 +10,7 @@ import { Menu, Search, X } from 'lucide-react';
 import OmnisearchResultsPanel from '#/components/OmnisearchResults';
 import ThemeToggle from '#/components/ThemeToggle';
 import { useOmnisearch } from '#/hooks/use-omnisearch';
-import { DataError } from '#/services/supabase/client';
+import { DataError } from '@battlerapph/data';
 
 interface NavigationProps {
   currentPath: string;

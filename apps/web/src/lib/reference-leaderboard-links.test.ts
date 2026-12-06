@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { leaderboardEntryHref } from '#/lib/reference-leaderboard-links'
-import type { ReferenceLeaderboardEntry } from '#/services/supabase/types/leaderboards'
+import type { ReferenceLeaderboardEntry } from '@battlerapph/data'
 
 const base: ReferenceLeaderboardEntry = { rank: 1, referenceCount: 3, label: 'X' }
 

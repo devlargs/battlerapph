@@ -23,10 +23,9 @@ import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePla
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
-import { findLineByAnchor } from '#/lib/battle-lyrics/line-anchor';
+import { DataError, findLineByAnchor } from '@battlerapph/data';
+import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
-import type { BattleDetailViewModel } from '#/services/supabase/battles';
-import { DataError } from '#/services/supabase/client';
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import type { Emcee } from '../types';
 

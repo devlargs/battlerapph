@@ -8,6 +8,7 @@ read the one for the folder you are working in.
 | `apps/web` | Public website (TanStack Start, SSR), hosted on Railway | `apps/web/CLAUDE.md` |
 | `apps/admin` | Admin console (Vite + React + Mantine), hosted on Railway | `apps/admin/CLAUDE.md` |
 | `packages/utils` | `@battlerapph/utils`: pure TypeScript helpers shared by web, admin and the future mobile app | `packages/utils/CLAUDE.md` |
+| `packages/data` | `@battlerapph/data`: the public data layer (Supabase queries, query options, lyric and annotation rules) shared by web and the future mobile app | `packages/data/CLAUDE.md` |
 | `supabase` | Schema, migrations, storage, edge functions | `supabase/CLAUDE.md`; run the Supabase CLI from this folder |
 | `tools` | Scripts run by hand (Mongo import, verse generator) and the migration replay used by `npm run test` | `tools/package.json` |
 
@@ -34,11 +35,14 @@ npx turbo run typecheck --filter=webapp   # one app (package name)
 ```
 
 Package names: `webapp` (web), `battlerapph-admin`, `@battlerapph/utils`,
-`battlerapph-tools`.
+`@battlerapph/data`, `battlerapph-tools`.
 
 A helper that more than one app can use (no React, DOM, Node or env access)
 goes in `packages/utils`, not in an app. Apps import it as
-`@battlerapph/utils`; it has no build step.
+`@battlerapph/utils`; it has no build step. A query, query option or lyric
+rule the website and the mobile app share goes in `packages/data`
+(`@battlerapph/data`, same rules, no build step); the admin console keeps its
+own `src/api`.
 
 `supabase/` is not an npm workspace — it is SQL and Deno.
 
@@ -88,12 +92,12 @@ The release workflows only tag; they do not deploy. Railway project
 `battlerapph` has two environments: `production` (services `web`, `admin`,
 branch `main`) and `staging` (services `web-staging`, `admin-staging`, branch
 `staging`). Every service builds from the **repo root** (no root directory),
-so the root lockfile and `packages/utils` are in the build. Build settings
+so the root lockfile and `packages/*` are in the build. Build settings
 live on the Railway services; there is no `railway.json`.
 
 | Service | Build | Watch paths |
 | --- | --- | --- |
-| web, web-staging | Railpack, `npm run build -w webapp`, start `npm run start -w webapp`, `RAILPACK_NODE_VERSION=25` | `/apps/web/**`, `/packages/utils/**`, `/package.json`, `/package-lock.json` |
+| web, web-staging | Railpack, `npm run build -w webapp`, start `npm run start -w webapp`, `RAILPACK_NODE_VERSION=25` | `/apps/web/**`, `/packages/utils/**`, `/packages/data/**`, `/package.json`, `/package-lock.json` |
 | admin, admin-staging | `apps/admin/Dockerfile` (Node build, then Caddy serving `dist`) | `/apps/admin/**`, `/packages/utils/**`, `/package.json`, `/package-lock.json` |
 
 Both listen on `PORT=8080` (set on the service; domains target 8080).

@@ -1,18 +1,13 @@
 export type {
   BattleLyricsData,
   BattleLyricsVideo as BattleVideo,
+  LineAnnotation as Annotation,
   LineRhymeTag,
   LyricLine,
   RhymeSyllable,
   VerseGroup,
   VerseReference,
-} from '#/lib/battle-lyrics/types'
+} from '@battlerapph/data'
 
-export type LineNoteKind = 'slang' | 'reference' | 'translation'
+export type { LineNote, LineNoteKind } from '@battlerapph/data'
 
-export interface LineNote {
-  kind: LineNoteKind
-  text: string
-}
-
-export type { LineAnnotation as Annotation } from '#/lib/battle-lyrics/types'

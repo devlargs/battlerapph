@@ -1,7 +1,7 @@
 import { Loader2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { LyricLine } from '#/lib/battle-lyrics/types'
+import type { LyricLine } from '@battlerapph/data'
 import { formatTimestamp } from '@battlerapph/utils'
 
 export interface LineCorrectionPayload {

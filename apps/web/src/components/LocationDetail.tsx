@@ -3,8 +3,7 @@ import { Calendar, ImageIcon, MapPin } from 'lucide-react'
 
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 import { useLocationDetail } from '#/hooks/use-locations'
-import { formatLocationPlace } from '#/services/supabase/locations'
-import { DataError } from '#/services/supabase/client'
+import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { formatIsoDate } from '@battlerapph/utils'
 
 export default function LocationDetail({ locationId }: { locationId: string }) {

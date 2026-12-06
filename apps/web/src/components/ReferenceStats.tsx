@@ -6,9 +6,8 @@
 import { ExternalLink } from 'lucide-react'
 
 import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards'
-import type { ReferenceLeaderboardEntry } from '#/services/supabase/types/leaderboards'
+import { DataError, type ReferenceLeaderboardEntry } from '@battlerapph/data'
 import { leaderboardEntryHref } from '#/lib/reference-leaderboard-links'
-import { DataError } from '#/services/supabase/client'
 import { ErrorState, LoadingRows } from '#/components/ui/state'
 
 function LeaderboardSection({

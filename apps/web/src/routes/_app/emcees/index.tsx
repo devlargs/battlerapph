@@ -13,10 +13,7 @@ import {
   shouldNoindexList,
   shouldSsrList,
 } from '#/lib/seo/list-search'
-import {
-  EMCEES_PAGE_SIZE,
-  emceesSearchQueryOptions,
-} from '#/services/query-options/search'
+import { EMCEES_PAGE_SIZE, emceesSearchQueryOptions } from '@battlerapph/data'
 import { prefetchForSsr } from '#/services/query-options/ssr'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { ldScript } from '#/lib/seo/json-ld'

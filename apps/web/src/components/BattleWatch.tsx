@@ -5,10 +5,10 @@ import { WatchLyricsSidebar } from '#/components/watch-sidebar/LyricsSidebar'
 import { useBattleDetail } from '#/hooks/use-battle-detail'
 import { useYoutubePlayer } from '#/hooks/use-youtube-player'
 import {
+  DataError,
   mapBattleDetailToLyricsData,
   mapBattleDetailToWatchContext,
-} from '#/lib/battle-lyrics/map-battle-lyrics'
-import { DataError } from '#/services/supabase/client'
+} from '@battlerapph/data'
 
 import '#/styles/watch-sidebar.css'
 

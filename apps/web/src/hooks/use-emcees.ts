@@ -1,9 +1,9 @@
 import { isSupabaseConfigured } from '#/config/supabase'
-import type { EmceesSortOption } from '#/services/supabase/emcees'
 import {
   EMCEES_PAGE_SIZE,
   emceesSearchQueryOptions,
-} from '#/services/query-options/search'
+  type EmceesSortOption,
+} from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useEmceesSearch(options: {

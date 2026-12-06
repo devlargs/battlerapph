@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { getAnnotationsForLine } from '#/lib/battle-lyrics/annotation-segments'
-import { resolvePhraseSpan } from '#/lib/battle-lyrics/annotation-span'
-import type { LineAnnotation, LyricLine } from '#/lib/battle-lyrics/types'
 import {
   applyAnnotationPatch,
-  planAnnotationEdit,
-  withoutAnnotation,
-} from '#/lib/battle-lyrics/annotation-edits'
-import {
   createAnnotation,
   deleteAnnotation,
   fetchBattleAnnotations,
+  getAnnotationsForLine,
+  type LineAnnotation,
+  type LyricLine,
+  planAnnotationEdit,
+  resolvePhraseSpan,
   updateAnnotation as saveAnnotationEdit,
-} from '#/services/supabase/annotations'
+  withoutAnnotation,
+} from '@battlerapph/data'
 
 export type AnnotationSaveResult =
   | 'ok'

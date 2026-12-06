@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { battleContextLinks } from '#/lib/battle-context-links'
+import { battleContextLinks } from '@battlerapph/data'
 
 const event = {
   _id: 'ev_1',

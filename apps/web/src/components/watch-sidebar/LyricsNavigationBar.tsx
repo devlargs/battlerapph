@@ -1,13 +1,13 @@
 import {
   getActiveLyricsContext,
   getGlobalLineIndex,
+  getVerseGroupsForRound,
   groupLinesIntoRounds,
+  type McFilter,
   type RoundSection,
   type SpeakerSection,
-} from "#/lib/battle-lyrics/lyrics-structure";
+} from '@battlerapph/data'
 import { sidebarMcSpeaker, sidebarMutedText } from "#/lib/watch-sidebar/sidebar-theme";
-import type { McFilter } from "#/lib/battle-lyrics/mc-filter";
-import { getVerseGroupsForRound } from "#/lib/battle-lyrics/verse-groups";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { BattleVideo } from "#/types/watch/battle";

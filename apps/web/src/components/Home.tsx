@@ -29,22 +29,20 @@ import { useLocations } from '#/hooks/use-locations';
 // section 7 (commented out below)
 // import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
-import { HOME_ROSTER_POOL as ROSTER_POOL } from '#/services/query-options/home';
-import CountUp from '#/components/ui/CountUp';
-import Waveform from '#/components/ui/Waveform';
-import { locationPath } from '#/services/supabase/locations';
 import {
+  battlePath,
+  DataError,
+  emceePath,
+  eventPath,
+  HOME_ROSTER_POOL as ROSTER_POOL,
   homeBattleLeague,
   homeBattlePath,
   homeBattleThumbnail,
   homeEmceeMatchup,
-} from '#/services/supabase/home';
-import {
-  battlePath,
-  emceePath,
-  eventPath,
-} from '#/services/supabase/omnisearch';
-import { DataError } from '#/services/supabase/client';
+  locationPath,
+} from '@battlerapph/data';
+import CountUp from '#/components/ui/CountUp';
+import Waveform from '#/components/ui/Waveform';
 import {
   battleTypeLabel,
   formatIsoDate,

@@ -1,10 +1,10 @@
 import { isSupabaseConfigured } from '#/config/supabase'
-import type { EventsSortOption } from '#/services/supabase/events'
 import {
-  EVENTS_PAGE_SIZE,
   eventFilterLeaguesQueryOptions,
+  EVENTS_PAGE_SIZE,
   eventsSearchQueryOptions,
-} from '#/services/query-options/search'
+  type EventsSortOption,
+} from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useEventsSearch(options: {

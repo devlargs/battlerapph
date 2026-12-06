@@ -10,29 +10,25 @@ import {
   getPlainLineFontSize,
   getPlainTimestampFontSize,
 } from "#/hooks/watch/use-lyrics-size";
-import { isRoundMarker } from "#/lib/battle-lyrics/lyrics-structure";
 import {
+  buildContentBlocks,
+  buildRhymeSyllablesByLineId,
   filterContentBlocks,
+  getHighlightReferencesForLine,
+  getLineScopedReferencesForLine,
+  getReferencesForVerseGroup,
+  isNewSpeakerTurn,
+  isRoundMarker,
+  type LineItem,
   type McFilter,
-} from "#/lib/battle-lyrics/mc-filter";
+  type ReferenceDisplayContext,
+} from '@battlerapph/data'
 import {
   sidebarIconButton,
   sidebarMcSpeaker,
   sidebarMutedText,
   sidebarSubtleText,
 } from "#/lib/watch-sidebar/sidebar-theme";
-import { buildRhymeSyllablesByLineId } from "#/lib/battle-lyrics/rhyme-tags";
-import {
-  buildContentBlocks,
-  isNewSpeakerTurn,
-  type LineItem,
-} from "#/lib/battle-lyrics/verse-groups";
-import {
-  getHighlightReferencesForLine,
-  getLineScopedReferencesForLine,
-  getReferencesForVerseGroup,
-  type ReferenceDisplayContext,
-} from "#/lib/battle-lyrics/references";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { BattleContext } from "#/types/watch/battle-context";

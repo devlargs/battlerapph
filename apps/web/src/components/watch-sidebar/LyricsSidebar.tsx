@@ -12,7 +12,24 @@ import {
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
 import { LyricLineRow } from "#/components/watch-sidebar/LyricLineRow";
 import { useAnnotations } from "#/hooks/watch/use-watch-annotations";
-import { canManageAnnotation } from "#/lib/battle-lyrics/annotation-permissions";
+import {
+  buildContentBlocks,
+  buildRhymeSyllablesByLineId,
+  buildSpeakerMetaMap,
+  canManageAnnotation,
+  filterContentBlocks,
+  getActiveLineIndex,
+  getEffectiveActiveIndex,
+  getHighlightReferencesForLine,
+  getLineScopedReferencesForLine,
+  getReferencesForVerseGroup,
+  getSpeakerDisplayName,
+  isLineVisibleForMcFilter,
+  isNewSpeakerTurn,
+  type LineItem,
+  type McFilter,
+  type ReferenceDisplayContext,
+} from '@battlerapph/data'
 import { useAuthStore } from "#/store/useAuthStore";
 import { LyricsNavigationBar } from "#/components/watch-sidebar/LyricsNavigationBar";
 import { PlainLyricsContent } from "#/components/watch-sidebar/PlainLyricsContent";
@@ -26,35 +43,12 @@ import { useRhymeHighlights } from "#/hooks/watch/use-rhyme-highlights";
 import { useMcFilter } from "#/hooks/watch/use-mc-filter";
 import { useMcFilterAutoSeek } from "#/hooks/use-mc-filter-auto-seek";
 import { useTheme } from "#/hooks/watch/use-theme";
-import { getActiveLineIndex } from "#/lib/battle-lyrics/lyrics";
-import {
-  filterContentBlocks,
-  getEffectiveActiveIndex,
-  isLineVisibleForMcFilter,
-  type McFilter,
-} from "#/lib/battle-lyrics/mc-filter";
-import {
-  buildSpeakerMetaMap,
-  getSpeakerDisplayName,
-} from "#/lib/battle-lyrics/lyrics-structure";
 import {
   sidebarIconButton,
   sidebarMcSpeaker,
   sidebarMutedText,
   sidebarThemeClass,
 } from "#/lib/watch-sidebar/sidebar-theme";
-import { buildRhymeSyllablesByLineId } from "#/lib/battle-lyrics/rhyme-tags";
-import {
-  buildContentBlocks,
-  isNewSpeakerTurn,
-  type LineItem,
-} from "#/lib/battle-lyrics/verse-groups";
-import {
-  getHighlightReferencesForLine,
-  getLineScopedReferencesForLine,
-  getReferencesForVerseGroup,
-  type ReferenceDisplayContext,
-} from "#/lib/battle-lyrics/references";
 import { cn } from "#/lib/utils";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo } from "#/types/watch/battle";

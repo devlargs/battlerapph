@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { isSupabaseConfigured } from '#/config/supabase'
-import { queryOmnisearch } from '#/services/supabase/omnisearch'
+import { queryOmnisearch } from '@battlerapph/data'
 
 const DEBOUNCE_MS = 300
 

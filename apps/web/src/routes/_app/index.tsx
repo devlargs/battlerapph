@@ -5,20 +5,16 @@ import { DEFAULT_DESCRIPTION, siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { ldScript, organizationJsonLd, webSiteJsonLd } from '#/lib/seo/json-ld'
 import {
-  HOME_RECENT_LIMIT,
-  HOME_ROSTER_POOL,
-  featuredBattleQueryOptions,
-  recentBattlesQueryOptions,
-} from '#/services/query-options/home'
-import {
   battlesSearchQueryOptions,
   emceesSearchQueryOptions,
   eventsSearchQueryOptions,
-} from '#/services/query-options/search'
-import {
+  featuredBattleQueryOptions,
+  HOME_RECENT_LIMIT,
+  HOME_ROSTER_POOL,
   locationsQueryOptions,
+  recentBattlesQueryOptions,
   siteStatsQueryOptions,
-} from '#/services/query-options/site'
+} from '@battlerapph/data'
 import { prefetchForSsr } from '#/services/query-options/ssr'
 import { currentMonthYear } from '@battlerapph/utils'
 

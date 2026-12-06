@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import ReferenceStats from '#/components/ReferenceStats'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
-import { referenceLeaderboardsQueryOptions } from '#/services/query-options/site'
+import { referenceLeaderboardsQueryOptions } from '@battlerapph/data'
 import { prefetchForSsr } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/stats/')({

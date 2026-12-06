@@ -2,12 +2,13 @@ import { Loader2, Pencil, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { AnnotationSaveResult } from '#/hooks/use-battle-annotations'
-import { ANNOTATION_BODY_MAX_LENGTH } from '#/lib/battle-lyrics/annotation-errors'
 import {
+  ANNOTATION_BODY_MAX_LENGTH,
   getAnnotationFragment,
+  type LineAnnotation,
+  type LyricLine,
   resolvePhraseSpan,
-} from '#/lib/battle-lyrics/annotation-span'
-import type { LineAnnotation, LyricLine } from '#/lib/battle-lyrics/types'
+} from '@battlerapph/data'
 import { formatTimestamp } from '@battlerapph/utils'
 
 interface LineAnnotationsDrawerProps {
