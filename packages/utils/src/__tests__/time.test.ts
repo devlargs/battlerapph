@@ -25,8 +25,14 @@ describe('formatTimestamp', () => {
 
 describe('currentMonthYear', () => {
   it('gives the month as YYYY-MM', () => {
-    expect(currentMonthYear(new Date(2026, 2, 15))).toBe('2026-03');
-    expect(currentMonthYear(new Date(2026, 11, 31))).toBe('2026-12');
+    expect(currentMonthYear(new Date('2026-03-15T04:00:00Z'))).toBe('2026-03');
+    expect(currentMonthYear(new Date('2026-12-31T08:00:00Z'))).toBe('2026-12');
+  });
+
+  it('follows Philippine time, not the device time zone', () => {
+    expect(currentMonthYear(new Date('2026-02-28T19:00:00Z'))).toBe('2026-03');
+    expect(currentMonthYear(new Date('2026-02-28T15:59:59Z'))).toBe('2026-02');
+    expect(currentMonthYear(new Date('2026-12-31T16:00:00Z'))).toBe('2027-01');
   });
 
   it('defaults to now', () => {

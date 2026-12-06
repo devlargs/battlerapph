@@ -5,7 +5,11 @@ const rpc = async (db, fn, args = []) => {
 
 export default async ({ db, as, check, rejects, equal, one, users }) => {
   const ids = {}
-  const month = new Date().toISOString().slice(0, 7)
+  const manilaMonth = (date) => {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' }).formatToParts(date)
+    return `${parts.find((p) => p.type === 'year').value}-${parts.find((p) => p.type === 'month').value}`
+  }
+  const month = manilaMonth(new Date())
 
   await check('web: seed a battle with verses, groups, references and judging', () =>
     as('authenticated', users.admin, async () => {
@@ -101,6 +105,10 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       const featured = await rpc(db, 'web_featured_battle', [month])
       equal([featured.monthYear, featured.battle._id], [month, ids.battle], 'featured')
       equal(await rpc(db, 'web_featured_battle', ['1999-01']), null, 'no feature that month')
+      equal((await rpc(db, 'web_featured_battle', [null])).monthYear, month, 'defaults to the Philippine month')
+      const definition = (await one(`select pg_get_functiondef('public.web_featured_battle(text)'::regprocedure) as d`)).d
+      if (!definition.includes(`'Asia/Manila'`)) throw new Error(`featured month not in Asia/Manila: ${definition}`)
+      equal((await one(`select to_char(timestamptz '2026-02-28 19:00:00+00' at time zone 'Asia/Manila', 'YYYY-MM') as m`)).m, '2026-03', 'Manila month at 03:00 on 1 March')
       const stats = await rpc(db, 'web_site_stats')
       const battles = Number((await one(`select count(*) as n from public.battles`)).n)
       equal(stats.battles, battles, 'battle count')
