@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- misc: removed an unused picture folder for creators
 - fix: when the database turns judging down, the console now says why (missing comment, wrong number of votes, a battler or repeated judge, or an unknown judge)
 - fix: setting a featured battle now defaults to the current month in Philippine time, wherever your computer is set
 - misc: the admin console is only rebuilt when its own files change

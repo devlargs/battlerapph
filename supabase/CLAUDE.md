@@ -43,7 +43,7 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 ## Data model
 
 - **Ids keep the Mongo shape**: text `<prefix>_<uuid>` (`btl_`, `emc_`, `evt_`,
-  `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `cre_`, `vgr_`, `vrf_`,
+  `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `vgr_`, `vrf_`,
   `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`) via `public.prefixed_id(prefix)`, so
   every URL and stored reference from the Mongo era still resolves. Users are
   the exception: `profiles.id` is the `auth.users` uuid and `legacy_id` keeps
@@ -77,7 +77,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   either keep the old CloudFront URL or point at the `images` bucket after
   `--copy-images`. New uploads go to the public `images` bucket keyed
   `<entity>/<file>` (admin write only) with `image_blur_hash` computed in the
-  browser. User pictures go to `avatars` keyed `<user id>/<file>`.
+  browser. There is no user picture bucket: `profiles.image` is a link (for
+  example the Google picture).
 
 ## Security invariants
 

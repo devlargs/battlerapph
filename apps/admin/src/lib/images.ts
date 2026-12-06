@@ -4,7 +4,7 @@ import { IMAGES_BUCKET, supabase } from '@/lib/supabase';
 
 /** Top-level folders of the `images` bucket, one per entity. */
 export type ImageEntity =
-  'battle' | 'emcee' | 'event' | 'league' | 'location' | 'reppin' | 'founder' | 'creator';
+  'battle' | 'emcee' | 'event' | 'league' | 'location' | 'reppin' | 'founder';
 
 /** What an uploaded picture adds to its row: `image` is the full public URL. */
 export interface UploadedImage {

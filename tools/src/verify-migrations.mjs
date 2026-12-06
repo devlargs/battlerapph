@@ -300,11 +300,17 @@ await check('anon reads public content but not the inbox', () =>
   }),
 )
 
-await check('storage: admins write images, owners write their avatar folder', async () => {
+await check('storage: admins write images, no one writes avatars', async () => {
   await as('authenticated', admin, () => db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/loonie.webp')`))
   await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/x.webp')`)))
-  await as('authenticated', fan, () => db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${fan}/me.webp')`))
-  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${admin}/me.webp')`)))
+  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${fan}/me.webp')`)))
+})
+
+await check('the avatars bucket and the creators table are gone', async () => {
+  equal((await db.query(`select id from storage.buckets where id = 'avatars'`)).rows.length, 0, 'avatars bucket')
+  equal((await db.query(`select id from storage.buckets where id = 'images'`)).rows.length, 1, 'images bucket')
+  equal((await one(`select to_regclass('public.creators') as t`)).t, null, 'creators table')
+  equal((await db.query(`select policyname from pg_policies where schemaname = 'storage' and policyname like 'avatars:%'`)).rows.length, 0, 'avatars policies')
 })
 
 const extraChecks = join(dirname(fileURLToPath(import.meta.url)), 'migration-checks')
