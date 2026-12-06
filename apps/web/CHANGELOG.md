@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: battle videos tell search engines when the video was actually published and how long it is, and always include a date, so they can appear as video results
 - fix: search results and shared links show cleaner battle descriptions, a proper "Not found" title for missing pages, and preview pictures right away; transcripts are now recognised as Filipino
 - feat: on a battle page, the league, event and emcee names at the top now take you to their pages, and each event page links to its venue
 - misc: test copies of the site are kept out of search results, so only the real site shows up in searches

@@ -103,6 +103,9 @@ export type BattleDetail = {
   youtubeId?: string | null
   youtubeViews?: number | null
   youtubeVideoUrls: string[]
+  youtubePublishedAt?: string | null
+  youtubeDurationSeconds?: number | null
+  createdAt?: string | null
   verses?: BattleVerseLine[] | null
   rhymeTags?: BattleLineRhymeTag[] | null
   verseGroups?: BattleVerseGroup[] | null

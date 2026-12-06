@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: battles remember when their YouTube video was published and how long it is, filled in by the daily view refresh and cleared when the video is replaced
 - misc: removed the unused user picture storage and the unused creators list
 - feat: renaming an emcee, battle, event or venue keeps its old address working
 - misc: the previous editors credit on a page only lists people who are still admins

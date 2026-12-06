@@ -15,6 +15,11 @@ export type BattleSeo = {
   eventDate?: string
   leagueName?: string
   youtubeId?: string
+  /** When the video was published on YouTube, if known. */
+  youtubePublishedAt?: string
+  youtubeDurationSeconds?: number
+  /** When the battle was added to the site. */
+  createdAt?: string
   lineCount: number
   rounds: Array<{ roundNumber: number; speaker: string; timestamp: number }>
 }
@@ -100,6 +105,9 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
     eventDate: battle.event.date ?? undefined,
     leagueName,
     youtubeId,
+    youtubePublishedAt: battle.youtubePublishedAt ?? undefined,
+    youtubeDurationSeconds: battle.youtubeDurationSeconds ?? undefined,
+    createdAt: battle.createdAt ?? undefined,
     lineCount,
     rounds: roundClips(battle),
   }

@@ -54,10 +54,36 @@ export function webSiteJsonLd(baseUrl: string) {
   }
 }
 
+function isoDate(value: string | undefined): string | undefined {
+  if (!value) return undefined
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+}
+
+// Google requires uploadDate: the YouTube publish time, else the event date
+// (when the battle happened), else when the battle was added to the site.
+export function videoUploadDate(
+  seo: Pick<BattleSeo, 'youtubePublishedAt' | 'eventDate' | 'createdAt'>,
+): string | undefined {
+  return isoDate(seo.youtubePublishedAt) ?? isoDate(seo.eventDate) ?? isoDate(seo.createdAt)
+}
+
+// Seconds -> ISO 8601 duration ("PT1H2M3S"); undefined when unknown.
+export function isoDuration(seconds: number | undefined): string | undefined {
+  if (seconds === undefined || !Number.isFinite(seconds) || seconds <= 0) return undefined
+  const total = Math.round(seconds)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s ? `${s}S` : ''}`
+}
+
 export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
   if (!seo.youtubeId) return null
 
   const url = `${baseUrl}${seo.canonicalPath}`
+  const uploadDate = videoUploadDate(seo)
+  const duration = isoDuration(seo.youtubeDurationSeconds)
 
   const clips = seo.rounds.map((round) => ({
     '@type': 'Clip',
@@ -72,7 +98,8 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
     name: seo.name,
     description: seo.description,
     thumbnailUrl: [youtubeThumbnailUrl(seo.youtubeId)],
-    ...(seo.eventDate ? { uploadDate: new Date(seo.eventDate).toISOString() } : {}),
+    ...(uploadDate ? { uploadDate } : {}),
+    ...(duration ? { duration } : {}),
     embedUrl: `https://www.youtube.com/embed/${seo.youtubeId}`,
     url,
     publisher: {

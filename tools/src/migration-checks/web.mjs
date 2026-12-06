@@ -77,6 +77,20 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
+  await check('web: battle video publish time and duration', async () => {
+    await db.query(`update public.battles set youtube_published_at = '2012-03-04T05:06:07Z', youtube_duration_seconds = 725 where id = $1`, [ids.battle])
+    const detail = await as('anon', null, () => rpc(db, 'web_battle_detail', [ids.battle]))
+    equal(new Date(detail.youtubePublishedAt).toISOString(), '2012-03-04T05:06:07.000Z', 'publish time')
+    equal(detail.youtubeDurationSeconds, 725, 'duration')
+    if (!detail.createdAt) throw new Error('createdAt missing')
+    await db.query(`update public.battles set youtube_views = 6000 where id = $1`, [ids.battle])
+    equal((await one(`select youtube_duration_seconds as d from public.battles where id = $1`, [ids.battle])).d, 725, 'kept when the video is unchanged')
+    await db.query(`update public.battles set youtube_video_urls = array['https://www.youtube.com/watch?v=webwebweb02'] where id = $1`, [ids.battle])
+    const row = await one(`select youtube_published_at, youtube_duration_seconds from public.battles where id = $1`, [ids.battle])
+    equal([row.youtube_published_at, row.youtube_duration_seconds], [null, null], 'cleared when the first video changes')
+    await db.query(`update public.battles set youtube_video_urls = array['https://www.youtube.com/watch?v=webwebweb01'] where id = $1`, [ids.battle])
+  })
+
   await check('web: emcee, event and location pages', () =>
     as('anon', null, async () => {
       const emcee = await rpc(db, 'web_emcee_detail', ['webalpha'])
