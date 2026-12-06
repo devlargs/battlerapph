@@ -1,3 +1,8 @@
+import {
+  SITEMAP_CHUNK_SIZE,
+  type SitemapKind,
+  type SitemapSlices,
+} from '#/lib/seo/sitemap'
 import { callRpc } from '#/services/supabase/client'
 
 export type SitemapRef = {
@@ -5,34 +10,39 @@ export type SitemapRef = {
   updatedAt?: string
 }
 
-export type SitemapRefs = {
-  battles: SitemapRef[]
-  emcees: SitemapRef[]
-  events: SitemapRef[]
-  locations: SitemapRef[]
-}
-
-type SitemapKind = keyof SitemapRefs
-
 type SitemapPage = {
-  items: SitemapRef[]
+  items: { handle: string; updatedAt?: string | null }[]
   totalCount: number
 }
 
 const PAGE_SIZE = 1000
-const MAX_PAGES = 20
 const CACHE_TTL_MS = 60 * 60 * 1000
 
-let cache: { value: SitemapRefs; fetchedAt: number } | null = null
+const cache = new Map<string, { value: unknown; fetchedAt: number }>()
 
-async function fetchAll(kind: SitemapKind): Promise<SitemapRef[]> {
+async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key)
+  if (hit && Date.now() - hit.fetchedAt < CACHE_TTL_MS) return hit.value as T
+  const value = await load()
+  cache.set(key, { value, fetchedAt: Date.now() })
+  return value
+}
+
+export function fetchSitemapIndex(): Promise<SitemapSlices> {
+  return cached('index', () =>
+    callRpc<SitemapSlices>('web_sitemap_index', { p_chunk: SITEMAP_CHUNK_SIZE }),
+  )
+}
+
+async function loadChunk(kind: SitemapKind, page: number): Promise<SitemapRef[]> {
+  const start = (page - 1) * SITEMAP_CHUNK_SIZE
   const refs: SitemapRef[] = []
 
-  for (let page = 0; page < MAX_PAGES; page += 1) {
+  while (refs.length < SITEMAP_CHUNK_SIZE) {
     const result = await callRpc<SitemapPage>('web_sitemap_page', {
       p_kind: kind,
-      p_limit: PAGE_SIZE,
-      p_offset: page * PAGE_SIZE,
+      p_limit: Math.min(PAGE_SIZE, SITEMAP_CHUNK_SIZE - refs.length),
+      p_offset: start + refs.length,
     })
     refs.push(
       ...result.items.map((item) => ({
@@ -40,26 +50,12 @@ async function fetchAll(kind: SitemapKind): Promise<SitemapRef[]> {
         updatedAt: item.updatedAt ?? undefined,
       })),
     )
-    if (refs.length >= result.totalCount || result.items.length < PAGE_SIZE) break
+    if (result.items.length < PAGE_SIZE) break
   }
 
   return refs
 }
 
-export async function fetchSitemapRefs(): Promise<SitemapRefs> {
-  if (cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS) {
-    return cache.value
-  }
-
-  const [battles, emcees, events, locations] = await Promise.all([
-    fetchAll('battles'),
-    fetchAll('emcees'),
-    fetchAll('events'),
-    fetchAll('locations'),
-  ])
-
-  const value = { battles, emcees, events, locations }
-  cache = { value, fetchedAt: Date.now() }
-
-  return value
+export function fetchSitemapChunk(kind: SitemapKind, page: number): Promise<SitemapRef[]> {
+  return cached(`${kind}:${page}`, () => loadChunk(kind, page))
 }

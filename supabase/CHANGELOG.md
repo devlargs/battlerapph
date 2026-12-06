@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the site map lists venues with the date of their latest event and splits into smaller files as content grows
 - feat: battles remember when their YouTube video was published and how long it is, filled in by the daily view refresh and cleared when the video is replaced
 - misc: removed the unused user picture storage and the unused creators list
 - feat: renaming an emcee, battle, event or venue keeps its old address working

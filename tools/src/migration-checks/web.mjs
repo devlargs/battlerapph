@@ -198,6 +198,33 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
+  await check('web: sitemap venue dates follow their events and the index lists one date per slice', async () => {
+    await db.query(`set session_replication_role = replica`)
+    await db.query(`update public.locations set updated_at = '2026-01-01T00:00:00Z' where id = $1`, [ids.location])
+    await db.query(`update public.events set updated_at = '2026-03-04T00:00:00Z' where id = $1`, [ids.event])
+    await db.query(`set session_replication_role = origin`)
+    await as('anon', null, async () => {
+      const venue = (await rpc(db, 'web_sitemap_page', ['locations', 1000, 0])).items.find((item) => item.handle === 'web-venue')
+      equal(new Date(venue.updatedAt).toISOString(), '2026-03-04T00:00:00.000Z', 'venue date is its latest event')
+
+      const battleCount = Number((await one(`select count(*) as n from public.battles`)).n)
+      const sliced = await rpc(db, 'web_sitemap_index', [1])
+      equal(Object.keys(sliced).sort(), ['battles', 'emcees', 'events', 'locations'], 'index kinds')
+      equal(sliced.battles.length, battleCount, 'one slice per battle at chunk 1')
+      const whole = await rpc(db, 'web_sitemap_index', [10000])
+      equal(whole.battles.length, battleCount > 0 ? 1 : 0, 'one slice at chunk 10000')
+      const latest = (await one(`select max(updated_at) as m from public.battles`)).m
+      equal(new Date(whole.battles[0]).getTime(), new Date(latest).getTime(), 'slice date is the latest update')
+
+      const pages = []
+      for (let offset = 0; offset < battleCount; offset += 1) {
+        pages.push((await rpc(db, 'web_sitemap_page', ['battles', 1, offset])).items[0].handle)
+      }
+      equal(new Set(pages).size, battleCount, 'paging covers every battle once')
+      equal((await rpc(db, 'web_sitemap_index', [0])).battles.length, battleCount, 'chunk below 1 is treated as 1')
+    })
+  })
+
   await check('web: annotations list with author bylines', async () => {
     await as('authenticated', users.fan, () =>
       db.query(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body) values ($1, 'wln_1', 1, 0, 10, 'Rain bars')`, [ids.battle]),

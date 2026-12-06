@@ -1,9 +1,17 @@
 export type SitemapEntry = {
   path: string
   lastmod?: string
-  changefreq?: 'daily' | 'weekly' | 'monthly'
-  priority?: number
 }
+
+export const SITEMAP_KINDS = ['battles', 'emcees', 'events', 'locations'] as const
+
+export type SitemapKind = (typeof SITEMAP_KINDS)[number]
+
+export type SitemapFile = { kind: 'pages' } | { kind: SitemapKind; page: number }
+
+export type SitemapSlices = Record<SitemapKind, (string | null)[]>
+
+export const SITEMAP_CHUNK_SIZE = 10000
 
 export function escapeXml(value: string): string {
   return value
@@ -14,30 +22,48 @@ export function escapeXml(value: string): string {
     .replace(/'/g, '&apos;')
 }
 
-export function toLastmod(value?: string): string | undefined {
+export function toLastmod(value?: string | null): string | undefined {
   if (!value) return undefined
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return undefined
   return date.toISOString().slice(0, 10)
 }
 
-export function buildSitemapXml(
-  entries: SitemapEntry[],
-  baseUrl: string,
-): string {
+export function latestOf(values: (string | null | undefined)[]): string | undefined {
+  let latest: { value: string; time: number } | undefined
+  for (const value of values) {
+    if (!value) continue
+    const time = new Date(value).getTime()
+    if (Number.isNaN(time)) continue
+    if (!latest || time > latest.time) latest = { value, time }
+  }
+  return latest?.value
+}
+
+export function sitemapFileName(file: SitemapFile): string {
+  if (file.kind === 'pages' || file.page === 1) return `${file.kind}.xml`
+  return `${file.kind}-${file.page}.xml`
+}
+
+export function parseSitemapFile(name: string): SitemapFile | null {
+  if (name === 'pages.xml') return { kind: 'pages' }
+  const match = /^([a-z]+)(?:-([2-9]|[1-9]\d+))?\.xml$/.exec(name)
+  if (!match) return null
+  const kind = SITEMAP_KINDS.find((candidate) => candidate === match[1])
+  if (!kind) return null
+  return { kind, page: match[2] ? Number(match[2]) : 1 }
+}
+
+function wrapLoc(tag: 'url' | 'sitemap', loc: string, lastmod?: string | null): string {
+  const date = toLastmod(lastmod)
+  const parts = [`    <loc>${escapeXml(loc)}</loc>`]
+  if (date) parts.push(`    <lastmod>${date}</lastmod>`)
+  return `  <${tag}>\n${parts.join('\n')}\n  </${tag}>`
+}
+
+export function buildSitemapXml(entries: SitemapEntry[], baseUrl: string): string {
   const urls = entries
-    .map((entry) => {
-      const lastmod = toLastmod(entry.lastmod)
-      const parts = [`    <loc>${escapeXml(`${baseUrl}${entry.path}`)}</loc>`]
-      if (lastmod) parts.push(`    <lastmod>${lastmod}</lastmod>`)
-      if (entry.changefreq) {
-        parts.push(`    <changefreq>${entry.changefreq}</changefreq>`)
-      }
-      if (entry.priority !== undefined) {
-        parts.push(`    <priority>${entry.priority.toFixed(1)}</priority>`)
-      }
-      return `  <url>\n${parts.join('\n')}\n  </url>`
-    })
+    .map((entry) => wrapLoc('url', `${baseUrl}${entry.path}`, entry.lastmod))
     .join('\n')
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -45,4 +71,43 @@ export function buildSitemapXml(
 ${urls}
 </urlset>
 `
+}
+
+export function sitemapIndexEntries(slices: SitemapSlices): SitemapEntry[] {
+  const pages: SitemapEntry = {
+    path: `/sitemaps/${sitemapFileName({ kind: 'pages' })}`,
+    lastmod: latestOf(SITEMAP_KINDS.flatMap((kind) => slices[kind])),
+  }
+  const kinds = SITEMAP_KINDS.flatMap((kind) =>
+    slices[kind].map((lastmod, index) => ({
+      path: `/sitemaps/${sitemapFileName({ kind, page: index + 1 })}`,
+      lastmod: lastmod ?? undefined,
+    })),
+  )
+  return [pages, ...kinds]
+}
+
+export function buildSitemapIndexXml(slices: SitemapSlices, baseUrl: string): string {
+  const sitemaps = sitemapIndexEntries(slices)
+    .map((entry) => wrapLoc('sitemap', `${baseUrl}${entry.path}`, entry.lastmod))
+    .join('\n')
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemaps}
+</sitemapindex>
+`
+}
+
+export function staticPageEntries(slices: SitemapSlices): SitemapEntry[] {
+  const latest = (kind: SitemapKind) => latestOf(slices[kind])
+  const overall = latestOf(SITEMAP_KINDS.flatMap((kind) => slices[kind]))
+  return [
+    { path: '/', lastmod: overall },
+    { path: '/battles', lastmod: latest('battles') },
+    { path: '/emcees', lastmod: latest('emcees') },
+    { path: '/events', lastmod: latest('events') },
+    { path: '/locations', lastmod: latest('locations') },
+    { path: '/stats', lastmod: overall },
+  ]
 }

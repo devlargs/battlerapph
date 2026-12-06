@@ -96,8 +96,13 @@ the old field names), so the service layer only types and forwards it:
   Matching is trigram `ILIKE` + word similarity on names/aliases and prefix
   full text on verse lines (`battle_lines.search`); better matches rank first
   and the chosen sort orders within a rank.
-- `web_reference_leaderboards`, `web_site_stats`, `web_sitemap_page` (paged,
-  `{ items, totalCount }`), `web_battle_annotations`, `web_previous_editors`.
+- `web_reference_leaderboards`, `web_site_stats`, `web_battle_annotations`,
+  `web_previous_editors`.
+- Sitemap: `/sitemap.xml` is an index built from `web_sitemap_index(p_chunk)`
+  (per kind, the latest update of each 10,000-row slice); `/sitemaps/pages.xml`
+  and `/sitemaps/<kind>[-<n>].xml` render one slice each from
+  `web_sitemap_page` (paged `{ items, totalCount }`, ordered by creation so
+  slices stay stable; venues dated by their latest event).
 
 Functions returning JSON are not capped by PostgREST's max rows; prefer that
 over set-returning functions for anything that can grow. Adding a function

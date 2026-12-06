@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: search engines are told when every battle, emcee, event, venue and list page last changed, and the site map keeps working however much content is added
 - fix: search engines no longer list empty later pages of the battles, emcees and events lists; every battle, emcee and event can still be found
 - fix: battle videos tell search engines when the video was actually published and how long it is, and always include a date, so they can appear as video results
 - fix: search results and shared links show cleaner battle descriptions, a proper "Not found" title for missing pages, and preview pictures right away; transcripts are now recognised as Filipino
