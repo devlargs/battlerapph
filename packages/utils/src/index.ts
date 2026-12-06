@@ -1,3 +1,4 @@
+export * from './app-links';
 export * from './battle';
 export * from './numbers';
 export * from './query';

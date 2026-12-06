@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@battlerapph/data": "*",
+    "@battlerapph/tokens": "*",
     "@battlerapph/utils": "*",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@hookform/resolvers": "^5.4.0",

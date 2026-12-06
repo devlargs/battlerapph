@@ -23,6 +23,7 @@ import {
   MAINTENANCE_MODE,
 } from '#/config/site'
 import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
+import { redirectsToMaintenance } from '#/lib/maintenance'
 import {
   GoogleAnalyticsPageViews,
   GoogleAnalyticsScripts,
@@ -40,7 +41,7 @@ const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.strin
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: ({ location }) => {
-    if (MAINTENANCE_MODE && location.pathname !== '/maintenance') {
+    if (redirectsToMaintenance(location.pathname, MAINTENANCE_MODE)) {
       throw redirect({ to: '/maintenance' })
     }
   },

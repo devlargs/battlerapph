@@ -7,7 +7,7 @@ import Navigation from '#/components/Navigation'
 import { useAppAuth } from '#/hooks/useAppAuth'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
 
-type ModalId = 'about' | 'contact' | 'terms' | 'privacy' | null
+type ModalId = 'about' | 'contact' | null
 
 const FOOTER_BROWSE = [
   { to: '/emcees', label: 'Emcees' },
@@ -36,28 +36,20 @@ const MODAL_COPY: Record<
     ],
     callout: 'submissions@battlerapph.com',
   },
-  terms: {
-    title: 'Terms & conditions',
-    body: [
-      'This archive exists for educational, academic, and non-commercial linguistic analysis.',
-      'Battle Rap PH claims no ownership of any performance audio, video recording, or lyric. All raps, lyrics, and league trademarks belong to their respective creators and owners.',
-    ],
-  },
-  privacy: {
-    title: 'Privacy policy',
-    body: [
-      'We do not sell tracking profiles and we do not run advertising cookies.',
-      'Accounts store an email address and a display name, used only to attribute your contributions.',
-    ],
-  },
 }
 
-const FOOTER_LINKS: Array<{ id: Exclude<ModalId, null>; label: string }> = [
+const FOOTER_DIALOGS: Array<{ id: Exclude<ModalId, null>; label: string }> = [
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Submissions' },
-  { id: 'terms', label: 'Terms' },
-  { id: 'privacy', label: 'Privacy' },
 ]
+
+const FOOTER_PAGES = [
+  { to: '/terms', label: 'Terms' },
+  { to: '/privacy', label: 'Privacy' },
+] as const
+
+const FOOTER_LINK_CLASS =
+  'whitespace-nowrap text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-accent'
 
 export default function AppShell({ children }: { children?: ReactNode }) {
   const onNavigate = useAppNavigate()
@@ -167,15 +159,20 @@ export default function AppShell({ children }: { children?: ReactNode }) {
               </a>
 
               <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-                {FOOTER_LINKS.map(({ id, label }) => (
+                {FOOTER_DIALOGS.map(({ id, label }) => (
                   <button
                     key={id}
                     type="button"
                     onClick={() => setActiveModal(id)}
-                    className="whitespace-nowrap text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-accent"
+                    className={FOOTER_LINK_CLASS}
                   >
                     {label}
                   </button>
+                ))}
+                {FOOTER_PAGES.map(({ to, label }) => (
+                  <Link key={to} to={to} className={FOOTER_LINK_CLASS}>
+                    {label}
+                  </Link>
                 ))}
               </nav>
             </div>

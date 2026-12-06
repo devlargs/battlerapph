@@ -13,8 +13,12 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known/apple-app-site-association'
+import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known/assetlinks[.]json'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppDebugRouteImport } from './routes/_app/debug'
+import { Route as AppPrivacyRouteImport } from './routes/_app/privacy'
+import { Route as AppTermsRouteImport } from './routes/_app/terms'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps/$file'
 import { Route as AppAccountSettingsRouteImport } from './routes/_app/account/settings'
 import { Route as AppBattlesIndexRouteImport } from './routes/_app/battles/index'
@@ -48,6 +52,18 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAppleAppSiteAssociationRoute =
+  DotwellKnownAppleAppSiteAssociationRouteImport.update({
+    id: '/.well-known/apple-app-site-association',
+    path: '/.well-known/apple-app-site-association',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownAssetlinksDotjsonRoute =
+  DotwellKnownAssetlinksDotjsonRouteImport.update({
+    id: '/.well-known/assetlinks.json',
+    path: '/.well-known/assetlinks.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -56,6 +72,16 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppDebugRoute = AppDebugRouteImport.update({
   id: '/debug',
   path: '/debug',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPrivacyRoute = AppPrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTermsRoute = AppTermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => AppRoute,
 } as any)
 const SitemapsFileRoute = SitemapsFileRouteImport.update({
@@ -129,7 +155,11 @@ export interface FileRoutesByFullPath {
   '/maintenance': typeof MaintenanceRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/debug': typeof AppDebugRoute
+  '/privacy': typeof AppPrivacyRoute
+  '/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
@@ -148,7 +178,11 @@ export interface FileRoutesByTo {
   '/maintenance': typeof MaintenanceRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/debug': typeof AppDebugRoute
+  '/privacy': typeof AppPrivacyRoute
+  '/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/': typeof AppIndexRoute
   '/account/settings': typeof AppAccountSettingsRoute
@@ -169,7 +203,11 @@ export interface FileRoutesById {
   '/maintenance': typeof MaintenanceRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/_app/debug': typeof AppDebugRoute
+  '/_app/privacy': typeof AppPrivacyRoute
+  '/_app/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/_app/': typeof AppIndexRoute
   '/_app/account/settings': typeof AppAccountSettingsRoute
@@ -192,7 +230,11 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/.well-known/apple-app-site-association'
+    | '/.well-known/assetlinks.json'
     | '/debug'
+    | '/privacy'
+    | '/terms'
     | '/sitemaps/$file'
     | '/account/settings'
     | '/battles/$battleId'
@@ -211,7 +253,11 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/.well-known/apple-app-site-association'
+    | '/.well-known/assetlinks.json'
     | '/debug'
+    | '/privacy'
+    | '/terms'
     | '/sitemaps/$file'
     | '/'
     | '/account/settings'
@@ -231,7 +277,11 @@ export interface FileRouteTypes {
     | '/maintenance'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/.well-known/apple-app-site-association'
+    | '/.well-known/assetlinks.json'
     | '/_app/debug'
+    | '/_app/privacy'
+    | '/_app/terms'
     | '/sitemaps/$file'
     | '/_app/'
     | '/_app/account/settings'
@@ -253,6 +303,8 @@ export interface RootRouteChildren {
   MaintenanceRoute: typeof MaintenanceRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
+  DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   SitemapsFileRoute: typeof SitemapsFileRoute
 }
 
@@ -286,6 +338,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/apple-app-site-association': {
+      id: '/.well-known/apple-app-site-association'
+      path: '/.well-known/apple-app-site-association'
+      fullPath: '/.well-known/apple-app-site-association'
+      preLoaderRoute: typeof DotwellKnownAppleAppSiteAssociationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/assetlinks.json': {
+      id: '/.well-known/assetlinks.json'
+      path: '/.well-known/assetlinks.json'
+      fullPath: '/.well-known/assetlinks.json'
+      preLoaderRoute: typeof DotwellKnownAssetlinksDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/': {
       id: '/_app/'
       path: '/'
@@ -298,6 +364,20 @@ declare module '@tanstack/react-router' {
       path: '/debug'
       fullPath: '/debug'
       preLoaderRoute: typeof AppDebugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/privacy': {
+      id: '/_app/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof AppPrivacyRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/terms': {
+      id: '/_app/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof AppTermsRouteImport
       parentRoute: typeof AppRoute
     }
     '/sitemaps/$file': {
@@ -409,6 +489,8 @@ const AppBattlesBattleIdRouteWithChildren =
 
 interface AppRouteChildren {
   AppDebugRoute: typeof AppDebugRoute
+  AppPrivacyRoute: typeof AppPrivacyRoute
+  AppTermsRoute: typeof AppTermsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAccountSettingsRoute: typeof AppAccountSettingsRoute
   AppBattlesBattleIdRoute: typeof AppBattlesBattleIdRouteWithChildren
@@ -424,6 +506,8 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppDebugRoute: AppDebugRoute,
+  AppPrivacyRoute: AppPrivacyRoute,
+  AppTermsRoute: AppTermsRoute,
   AppIndexRoute: AppIndexRoute,
   AppAccountSettingsRoute: AppAccountSettingsRoute,
   AppBattlesBattleIdRoute: AppBattlesBattleIdRouteWithChildren,
@@ -444,6 +528,9 @@ const rootRouteChildren: RootRouteChildren = {
   MaintenanceRoute: MaintenanceRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  DotwellKnownAppleAppSiteAssociationRoute:
+    DotwellKnownAppleAppSiteAssociationRoute,
+  DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
   SitemapsFileRoute: SitemapsFileRoute,
 }
 export const routeTree = rootRouteImport

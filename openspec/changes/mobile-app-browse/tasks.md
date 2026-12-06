@@ -4,17 +4,17 @@ Prerequisite: `shared-data-package` is archived and `@battlerapph/data` is in us
 
 ## 1. Website: legal pages and maintenance exemptions
 
-- [ ] 1.1 Add `/privacy` and `/terms` routes rendering the policy and terms inside the site layout, with titles; the privacy text states that the app collects no analytics. Verify with a route test that both return 200 and show their headings.
-- [ ] 1.2 Change the footer's Terms and Privacy buttons to links to the new pages and drop their dialogs. Verify with a test that clicking Privacy navigates to `/privacy` and Submissions still opens its dialog.
-- [ ] 1.3 Add `/privacy` and `/terms` to the static pages sitemap. Verify the sitemap test lists both.
-- [ ] 1.4 Exempt `/privacy`, `/terms` and `/.well-known/*` from the maintenance redirect. Verify with tests that `/battles` still redirects and the exempt paths do not, with maintenance on.
+- [x] 1.1 Add `/privacy` and `/terms` routes rendering the policy and terms inside the site layout, with titles; the privacy text states that the app collects no analytics. Verify with a route test that both return 200 and show their headings.
+- [x] 1.2 Change the footer's Terms and Privacy buttons to links to the new pages and drop their dialogs. Verify with a test that clicking Privacy navigates to `/privacy` and Submissions still opens its dialog.
+- [x] 1.3 Add `/privacy` and `/terms` to the static pages sitemap. Verify the sitemap test lists both.
+- [x] 1.4 Exempt `/privacy`, `/terms` and `/.well-known/*` from the maintenance redirect. Verify with tests that `/battles` still redirects and the exempt paths do not, with maintenance on.
 - [ ] 1.5 Add `apps/web/CHANGELOG.md` `[Unreleased]` lines, update `openspec/specs` via the deltas, and confirm `npm run test` and `npm run typecheck` pass.
 
 ## 2. Shared palette
 
-- [ ] 2.1 Create `packages/tokens` (`@battlerapph/tokens`, source-only like `packages/utils`) exporting light and dark colour objects with the names used in `apps/web/src/styles/tokens.css`. Verify `npx turbo run typecheck --filter=@battlerapph/tokens` passes.
-- [ ] 2.2 Add a test in `apps/web` that parses `tokens.css` colour variables for both themes and compares them to `@battlerapph/tokens`. Verify it passes, and fails when one value is changed by hand.
-- [ ] 2.3 Add `packages/tokens/CLAUDE.md`, list the package in the root `CLAUDE.md`, and add `/packages/tokens/**` to the web services' Railway watch paths (note the manual Railway step in the commit's changelog line).
+- [x] 2.1 Create `packages/tokens` (`@battlerapph/tokens`, source-only like `packages/utils`) exporting light and dark colour objects with the names used in `apps/web/src/styles/tokens.css`. Verify `npx turbo run typecheck --filter=@battlerapph/tokens` passes.
+- [x] 2.2 Add a test in `apps/web` that parses `tokens.css` colour variables for both themes and compares them to `@battlerapph/tokens`. Verify it passes, and fails when one value is changed by hand.
+- [x] 2.3 Add `packages/tokens/CLAUDE.md`, list the package in the root `CLAUDE.md`, and add `/packages/tokens/**` to the web services' Railway watch paths (note the manual Railway step in the commit's changelog line).
 
 ## 3. App scaffold
 

@@ -219,7 +219,9 @@ because its eval probe is a CSP violation.
 Tailwind v4 (CSS-first, configured in `src/styles.css` — there is no `tailwind.config.js` despite `components.json` referencing one). shadcn is configured with the `radix-lyra` style and Phosphor icons, though existing code mostly imports `lucide-react`. Feature-scoped CSS (`styles/watch-sidebar.css`, `styles/blog-content.css`) is imported directly by the component that needs it.
 
 `src/styles/tokens.css` is the single source of truth for every colour, type,
-spacing, radius and motion value. Nothing else should carry a raw colour. Both
+spacing, radius and motion value. Its colours are mirrored in
+`@battlerapph/tokens` for the mobile app; `lib/palette-parity.test.ts` fails
+if the two differ, so change a colour in both. Nothing else should carry a raw colour. Both
 themes are driven by `data-theme` on `<html>`; see the "Design system" section
 of `README.md` for how to swap the palette and what `.tile`, `.label`,
 `.on-art`, `.reveal` and `.bento` are for.
@@ -234,5 +236,5 @@ Railway, with its automatic Node build (Railpack, no Dockerfile) from the
 repo root: build `npm run build -w webapp`, start `npm run start -w webapp`,
 Node from `RAILPACK_NODE_VERSION=25` (matches `engines`). Watch paths (a
 service setting on Railway, not a file) are `/apps/web/**`,
-`/packages/utils/**` and the root `package.json` / `package-lock.json`. See
+`/packages/utils/**`, `/packages/data/**`, `/packages/tokens/**` and the root `package.json` / `package-lock.json`. See
 the root `CLAUDE.md` for the services and variables. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` on the service; the database migrations and edge functions deploy separately from `supabase/`, and a site build that calls a new `web_*` function needs that migration pushed first.

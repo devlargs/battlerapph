@@ -118,6 +118,8 @@ describe('staticPageEntries', () => {
       { path: '/events', lastmod: '2026-03-01T10:00:00Z' },
       { path: '/locations', lastmod: undefined },
       { path: '/stats', lastmod: '2026-06-02T10:00:00Z' },
+      { path: '/privacy' },
+      { path: '/terms' },
     ])
   })
 })

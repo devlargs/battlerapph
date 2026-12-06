@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: the privacy policy and the terms now have their own pages, linked from the bottom of every page and reachable even while the site is under maintenance
+- misc: the site is ready to open its links in the upcoming Battle Rap PH phone app
 - misc: general clean-up behind the scenes, so the site and the future app load battles, emcees, events, lyrics and annotations the same way
 
 ## [0.7.0] (2026-12-06)

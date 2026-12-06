@@ -5,7 +5,26 @@ import { fileURLToPath } from 'node:url'
 
 const MAX_REDIRECTS = 5
 
-const checks = [
+const alwaysReachable = [
+  { path: '/privacy', maxHops: 0, contentType: 'text/html', contains: 'Privacy policy' },
+  { path: '/terms', maxHops: 0, contentType: 'text/html', contains: 'Terms &amp; conditions' },
+  {
+    path: '/.well-known/apple-app-site-association',
+    maxHops: 0,
+    contentType: 'application/json',
+    contains: '"/battles/*"',
+  },
+  {
+    path: '/.well-known/assetlinks.json',
+    maxHops: 0,
+    contentType: 'application/json',
+    contains: 'com.battlerapph.app',
+  },
+]
+
+const maintenanceMode = process.argv.includes('--maintenance')
+
+const browseChecks = [
   { path: '/battles', maxHops: 0 },
   { path: '/battles?page=2', page: '2', maxHops: 0 },
   { path: '/battles?sort=recent', maxHops: 0 },
@@ -16,6 +35,16 @@ const checks = [
   { path: '/events', maxHops: 0 },
   { path: '/events?page=2', page: '2', maxHops: 0 },
   { path: '/events?q=&page=1&sort=date_desc&league=', finalUrl: '/events' },
+]
+
+const maintenanceChecks = [
+  { path: '/battles', finalUrl: '/maintenance' },
+  { path: '/', finalUrl: '/maintenance' },
+]
+
+const checks = [
+  ...alwaysReachable,
+  ...(maintenanceMode ? maintenanceChecks : browseChecks),
 ]
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -54,7 +83,13 @@ async function follow(origin, startPath) {
     const response = await fetch(url, { redirect: 'manual' })
     const location = response.headers.get('location')
     if (response.status < 300 || response.status >= 400 || !location) {
-      return { status: response.status, url, hops }
+      return {
+        status: response.status,
+        url,
+        hops,
+        contentType: response.headers.get('content-type') ?? '',
+        body: await response.text(),
+      }
     }
     const next = new URL(location, url)
     if (next.href === url.href) {
@@ -90,6 +125,12 @@ try {
       }
       if (check.finalUrl && `${result.url.pathname}${result.url.search}` !== check.finalUrl) {
         throw new Error(`${check.path} ended at ${result.url.pathname}${result.url.search}, expected ${check.finalUrl}`)
+      }
+      if (check.contentType && !result.contentType.includes(check.contentType)) {
+        throw new Error(`${check.path} answered ${result.contentType}, expected ${check.contentType}`)
+      }
+      if (check.contains && !result.body.includes(check.contains)) {
+        throw new Error(`${check.path} does not contain ${check.contains}`)
       }
       console.log(`ok   ${check.path} -> 200 after ${result.hops} redirect(s)`)
     } catch (error) {
