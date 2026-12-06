@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import BattleDetail from '#/components/BattleDetail'
 import { useAppNavigate } from '#/hooks/use-app-navigate'
 import { validateTimestampSearch } from '#/lib/watch-search'
@@ -10,14 +10,25 @@ import {
   battleDetailQueryOptions,
   eventBattlesQueryOptions,
 } from '#/services/query-options/battles'
+import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/battles/$battleId/')({
   validateSearch: validateTimestampSearch,
-  loader: async ({ context, params }) => {
+  loader: async ({ context, params, location }) => {
     const battle = await context.queryClient
       .ensureQueryData(battleDetailQueryOptions(params.battleId))
 
     if (!battle) throw notFound()
+
+    const currentSlug = formerSlugRedirect(params.battleId, battle)
+    if (currentSlug) {
+      throw redirect({
+        to: '/battles/$battleId',
+        params: { battleId: currentSlug },
+        search: location.search,
+        statusCode: 301,
+      })
+    }
 
     await context.queryClient
       .ensureQueryData(eventBattlesQueryOptions(battle.event._id))

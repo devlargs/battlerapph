@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: old links to an emcee, battle, event or venue keep working after it is renamed, and take you to its new address
 - fix: the featured battle now changes at midnight Philippine time instead of 8 hours later
 - misc: the site is only rebuilt when its own files change
 - misc: general clean-up behind the scenes, so the site, the admin console and the future app show dates, times and video details the same way

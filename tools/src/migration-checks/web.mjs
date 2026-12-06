@@ -214,4 +214,36 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal((await db.query(`select id from public.feedbacks`)).rows.length, 0, 'anon still cannot read feedback')
     })
   })
+  await check('web: renamed records keep their former slugs', async () => {
+    const slugs = {}
+    const history = async (id) => (await db.query(`select slug from public.slug_history where record_id = $1 order by slug`, [id])).rows.map((r) => r.slug)
+    await as('authenticated', users.admin, async () => {
+      slugs.a = (await one(`insert into public.emcees (alias) values ('Slug Old') returning id`)).id
+      await db.query(`update public.emcees set alias = 'Slug New' where id = $1`, [slugs.a])
+      slugs.loc = (await one(`insert into public.locations (name) values ('Old Venue') returning id`)).id
+      await db.query(`update public.locations set name = 'New Venue' where id = $1`, [slugs.loc])
+    })
+    await as('anon', null, async () => {
+      const emcee = await rpc(db, 'web_emcee_detail', ['slug-old'])
+      equal([emcee._id, emcee.slug], [slugs.a, 'slug-new'], 'renamed emcee found by old slug')
+      equal((await rpc(db, 'web_location_detail', ['old-venue']))?.slug, 'new-venue', 'renamed location found by old slug')
+      equal(await rpc(db, 'web_event_detail', ['old-venue']), null, 'former slugs are per table')
+      await rejects(db.query(`insert into public.slug_history (table_name, slug, record_id) values ('emcees', 'hijack', $1)`, [ids.alpha]))
+    })
+    await as('authenticated', users.admin, async () => {
+      await rejects(db.query(`insert into public.slug_history (table_name, slug, record_id) values ('emcees', 'hijack', $1)`, [ids.alpha]))
+      await db.query(`update public.emcees set alias = 'Slug Old' where id = $1`, [slugs.a])
+      equal(await history(slugs.a), ['slug-new'], 'renaming back restores the slug')
+      await db.query(`update public.emcees set alias = 'Slug Third' where id = $1`, [slugs.a])
+      equal(await history(slugs.a), ['slug-new', 'slug-old'], 'both former slugs kept')
+      slugs.b = (await one(`insert into public.emcees (alias) values ('Slug Old') returning id`)).id
+    })
+    await as('anon', null, async () => {
+      equal((await rpc(db, 'web_emcee_detail', ['slug-old']))._id, slugs.b, 'current slug beats a former one')
+      equal((await rpc(db, 'web_emcee_detail', ['slug-new']))._id, slugs.a, 'other former slug still resolves')
+    })
+    await as('authenticated', users.superadmin, () => db.query(`delete from public.emcees where id = $1`, [slugs.a]))
+    equal(await history(slugs.a), [], 'deleting the record removes its history')
+    await as('anon', null, async () => equal(await rpc(db, 'web_emcee_detail', ['slug-new']), null, 'deleted record no longer resolves'))
+  })
 }

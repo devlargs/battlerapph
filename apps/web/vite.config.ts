@@ -16,7 +16,7 @@ const config = defineConfig({
       rollupConfig: { external: [/^@sentry\//] },
       routeRules: {
         '/': { swr: 300 },
-        '/battles/**': { swr: 900 },
+        '/battles/**': { swr: 900, cache: { allowQuery: ['t'] } },
         '/emcees/**': { swr: 900 },
         '/events/**': { swr: 900 },
         '/locations/**': { swr: 900 },

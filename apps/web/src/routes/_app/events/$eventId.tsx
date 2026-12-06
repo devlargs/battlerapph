@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import EventDetail from '#/components/EventDetail'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
@@ -8,13 +8,24 @@ import { eventBattlesQueryOptions } from '#/services/query-options/battles'
 import { eventDetailQueryOptions } from '#/services/query-options/events'
 import { locationDetailQueryOptions } from '#/services/query-options/locations'
 import { truncate } from '@battlerapph/utils'
+import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/events/$eventId')({
-  loader: async ({ context, params }) => {
+  loader: async ({ context, params, location }) => {
     const event = await context.queryClient
       .ensureQueryData(eventDetailQueryOptions(params.eventId))
 
     if (!event) throw notFound()
+
+    const currentSlug = formerSlugRedirect(params.eventId, event)
+    if (currentSlug) {
+      throw redirect({
+        to: '/events/$eventId',
+        params: { eventId: currentSlug },
+        search: location.search,
+        statusCode: 301,
+      })
+    }
 
     const battles = await context.queryClient
       .ensureQueryData(eventBattlesQueryOptions(event._id))

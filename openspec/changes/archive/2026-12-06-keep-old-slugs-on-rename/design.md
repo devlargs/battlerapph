@@ -26,7 +26,8 @@ Slugs are set by the `sync_slug` trigger (migration `20261202000000_core_schema.
 
 - [A former slug of a deleted record could later belong to nothing] → Removed with the record by the delete trigger.
 - [Redirect loops] → A redirect only happens when the handle is neither the id nor the current slug, and its target is the current slug, so it cannot loop.
-- [Cached pages at the old address] → None: the site renders every page on request, so the redirect applies at once.
+- [Cached pages at the old address] → Detail pages are cached for up to 15 minutes (`swr` route rules), so an old address can show the old page that long after a rename before it starts redirecting.
+- [Query string lost in the redirect] → The `swr` route rules drop the query string before the page renders. The battle rule now lets `t` through (`cache.allowQuery`) so `?t=` survives the redirect; other query values on detail pages are not used by the server and are not carried.
 
 ## Migration Plan
 

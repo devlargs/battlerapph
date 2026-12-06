@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import LocationDetail from '#/components/LocationDetail'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
@@ -9,13 +9,24 @@ import {
   locationEventsQueryOptions,
 } from '#/services/query-options/locations'
 import { truncate } from '@battlerapph/utils'
+import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/locations/$locationId')({
-  loader: async ({ context, params }) => {
+  loader: async ({ context, params, location: address }) => {
     const location = await context.queryClient
       .ensureQueryData(locationDetailQueryOptions(params.locationId))
 
     if (!location) throw notFound()
+
+    const currentSlug = formerSlugRedirect(params.locationId, location)
+    if (currentSlug) {
+      throw redirect({
+        to: '/locations/$locationId',
+        params: { locationId: currentSlug },
+        search: address.search,
+        statusCode: 301,
+      })
+    }
 
     await context.queryClient
       .ensureQueryData(locationEventsQueryOptions(location._id))
