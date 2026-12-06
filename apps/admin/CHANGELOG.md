@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.2] (2026-12-06)
+
 - fix: the admin console is better protected against harmful scripts and cannot be shown inside other sites' pages, keeping your sign-in safe
 - fix: the verse editor no longer brings back an old copy of a battle's verses after they were saved elsewhere, and saving over newer verses is refused with a message to reload instead of silently replacing them
 - fix: the battle list, battle details, feedback review and verse editor read lyrics through a new admin-only route, since lyrics are no longer open to direct reads
