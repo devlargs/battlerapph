@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import {
+  EMCEES_SEARCH_DEFAULTS,
+  validateEmceesSearch,
+} from '#/lib/list-search-params'
 import Emcees from '#/components/Emcees'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
@@ -8,7 +12,6 @@ import {
   listPageTitle,
   shouldSsrList,
 } from '#/lib/seo/list-search'
-import type { EmceesSortOption } from '#/services/supabase/emcees'
 import {
   EMCEES_PAGE_SIZE,
   emceesSearchQueryOptions,
@@ -17,33 +20,11 @@ import { prefetchForSsr } from '#/services/query-options/ssr'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { ldScript } from '#/lib/seo/json-ld'
 
-export type EmceesSearch = {
-  q: string
-  page: number
-  sort: EmceesSortOption
-}
-
-function validateEmceesSearch(search: Record<string, unknown>): EmceesSearch {
-  const sort: EmceesSortOption =
-    search.sort === 'alias_desc' ? 'alias_desc' : 'alias_asc'
-
-  let page = 1
-  if (typeof search.page === 'number' && search.page >= 1) {
-    page = Math.floor(search.page)
-  } else if (typeof search.page === 'string' && search.page !== '') {
-    const parsed = Number.parseInt(search.page, 10)
-    if (Number.isFinite(parsed) && parsed >= 1) {
-      page = parsed
-    }
-  }
-
-  const q = typeof search.q === 'string' ? search.q : ''
-
-  return { q, page, sort }
-}
-
 export const Route = createFileRoute('/_app/emcees/')({
   validateSearch: validateEmceesSearch,
+  search: {
+    middlewares: [stripSearchParams(EMCEES_SEARCH_DEFAULTS)],
+  },
   loaderDeps: ({ search }) => ({
     q: search.q,
     page: search.page,

@@ -6,13 +6,16 @@ import { fileURLToPath } from 'node:url'
 const MAX_REDIRECTS = 5
 
 const checks = [
-  { path: '/battles' },
-  { path: '/battles?page=2', page: '2' },
-  { path: '/battles?q=&page=1&sort=highest_viewed&league=&event=' },
-  { path: '/emcees' },
-  { path: '/emcees?page=2', page: '2' },
-  { path: '/events' },
-  { path: '/events?page=2', page: '2' },
+  { path: '/battles', maxHops: 0 },
+  { path: '/battles?page=2', page: '2', maxHops: 0 },
+  { path: '/battles?sort=recent', maxHops: 0 },
+  { path: '/battles?q=&page=1&sort=highest_viewed&league=&event=', finalUrl: '/battles' },
+  { path: '/emcees', maxHops: 0 },
+  { path: '/emcees?page=2', page: '2', maxHops: 0 },
+  { path: '/emcees?q=&page=1&sort=alias_asc', finalUrl: '/emcees' },
+  { path: '/events', maxHops: 0 },
+  { path: '/events?page=2', page: '2', maxHops: 0 },
+  { path: '/events?q=&page=1&sort=date_desc&league=', finalUrl: '/events' },
 ]
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -81,6 +84,12 @@ try {
       }
       if (check.page && result.url.searchParams.get('page') !== check.page) {
         throw new Error(`${check.path} lost page=${check.page} (ended at ${result.url.pathname}${result.url.search})`)
+      }
+      if (check.maxHops !== undefined && result.hops > check.maxHops) {
+        throw new Error(`${check.path} redirected ${result.hops} time(s) to ${result.url.pathname}${result.url.search}`)
+      }
+      if (check.finalUrl && `${result.url.pathname}${result.url.search}` !== check.finalUrl) {
+        throw new Error(`${check.path} ended at ${result.url.pathname}${result.url.search}, expected ${check.finalUrl}`)
       }
       console.log(`ok   ${check.path} -> 200 after ${result.hops} redirect(s)`)
     } catch (error) {

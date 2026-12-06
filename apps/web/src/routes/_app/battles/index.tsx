@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import {
+  BATTLES_SEARCH_DEFAULTS,
+  validateBattlesSearch,
+} from '#/lib/list-search-params'
 import Battles from '#/components/Battles'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
@@ -8,7 +12,6 @@ import {
   listPageTitle,
   shouldSsrList,
 } from '#/lib/seo/list-search'
-import type { BattlesSortOption } from '#/services/supabase/battles'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { ldScript } from '#/lib/seo/json-ld'
 import {
@@ -17,37 +20,11 @@ import {
 } from '#/services/query-options/search'
 import { prefetchForSsr } from '#/services/query-options/ssr'
 
-export type BattlesSearch = {
-  q: string
-  page: number
-  sort: BattlesSortOption
-  league: string
-  event: string
-}
-
-function validateBattlesSearch(search: Record<string, unknown>): BattlesSearch {
-  const sort: BattlesSortOption =
-    search.sort === 'recent' ? 'recent' : 'highest_viewed'
-
-  let page = 1
-  if (typeof search.page === 'number' && search.page >= 1) {
-    page = Math.floor(search.page)
-  } else if (typeof search.page === 'string' && search.page !== '') {
-    const parsed = Number.parseInt(search.page, 10)
-    if (Number.isFinite(parsed) && parsed >= 1) {
-      page = parsed
-    }
-  }
-
-  const q = typeof search.q === 'string' ? search.q : ''
-  // const league =
-  // const event =
-
-  return { q, page, sort, league: '', event: '' }
-}
-
 export const Route = createFileRoute('/_app/battles/')({
   validateSearch: validateBattlesSearch,
+  search: {
+    middlewares: [stripSearchParams(BATTLES_SEARCH_DEFAULTS)],
+  },
   loaderDeps: ({ search }) => ({
     q: search.q,
     page: search.page,
