@@ -135,6 +135,61 @@ bucket. Run `--dry-run` first.
 `tools/src/generate-verse.mjs` replaces the API's "generate verse" mutation
 (yt-dlp + ffmpeg + Whisper on your machine, service role key).
 
+## Judging audit
+
+`save_battle_judging` rejects judging that breaks the console's rules
+(comment, vote count, battler, duplicate or unknown judge). Judging stored
+before those rules can break them, and the console cannot re-save such a
+battle until it is fixed. This read-only query lists those battles with the
+`battle_judging_*` keys each one breaks; run it in the SQL editor and fix
+what it finds in the console. `tools/src/migration-checks/admin.mjs` runs the
+block below, so keep the marker.
+
+<!-- judging-audit -->
+```sql
+with entries as (
+  select
+    b.id,
+    b.promo,
+    b.type,
+    e.entry ->> 'judgeId' as judge_id,
+    coalesce(e.entry ->> 'content', '') as content,
+    case when jsonb_typeof(e.entry -> 'votedFor') = 'array'
+      then array(select jsonb_array_elements_text(e.entry -> 'votedFor')) else '{}' end as voted,
+    array(select be.emcee_id from public.battle_emcees be where be.battle_id = b.id) as emcee_ids
+  from public.battles b
+  cross join jsonb_array_elements(b.judging) as e(entry)
+),
+problems as (
+  select id, 'battle_judging_promo' as problem from entries where promo
+  union all
+  select id, 'battle_judging_invalid' from entries
+  where coalesce(judge_id, '') !~ '^(emc|jdg)_'
+     or exists (select 1 from unnest(voted) v where not v = any(emcee_ids))
+  union all
+  select id, 'battle_judging_unknown_judge' from entries
+  where judge_id ~ '^(emc|jdg)_'
+    and not exists (select 1 from public.emcees x where x.id = judge_id)
+    and not exists (select 1 from public.judges x where x.id = judge_id)
+  union all
+  select id, 'battle_judging_battler' from entries where judge_id = any(emcee_ids)
+  union all
+  select id, 'battle_judging_duplicate' from entries group by id, judge_id having count(*) > 1
+  union all
+  select id, 'battle_judging_content' from entries
+  where regexp_replace(regexp_replace(content, '<[^>]*>', '', 'g'), '&nbsp;|\s', '', 'g') = ''
+  union all
+  select id, 'battle_judging_vote_count' from entries
+  where cardinality(voted) <> (select s.winners from public.battle_type_shape(type) s)
+     or cardinality(voted) <> (select count(distinct v) from unnest(voted) v)
+)
+select b.id, b.name, array_agg(distinct p.problem order by p.problem) as problems
+from problems p
+join public.battles b on b.id = p.id
+group by b.id, b.name
+order by b.name;
+```
+
 ## Releases
 
 A push to `main` that touches `supabase/` runs

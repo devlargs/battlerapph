@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: when the database turns judging down, the console now says why (missing comment, wrong number of votes, a battler or repeated judge, or an unknown judge)
 - fix: setting a featured battle now defaults to the current month in Philippine time, wherever your computer is set
 - misc: the admin console is only rebuilt when its own files change
 - misc: general clean-up behind the scenes, so the admin console, the site and the future app show dates, times and video details the same way

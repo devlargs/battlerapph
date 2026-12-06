@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: judging can only be saved when every judge has a comment, votes for the right number of different emcees, is not one of the battlers, appears once and exists, whoever saves it
 - fix: the featured battle of the month now changes at midnight Philippine time instead of 8 hours later
 
 ## [0.1.0] (2026-12-02)
