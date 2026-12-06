@@ -12,7 +12,11 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 import { STORAGE } from '#/constants/storage'
-import { DEFAULT_DESCRIPTION, MAINTENANCE_MODE } from '#/config/site'
+import {
+  DEFAULT_DESCRIPTION,
+  INDEXABLE,
+  MAINTENANCE_MODE,
+} from '#/config/site'
 import {
   GoogleAnalyticsPageViews,
   GoogleAnalyticsScripts,
@@ -66,6 +70,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         name: 'theme-color',
         content: '#0b0f19',
       },
+      ...(INDEXABLE ? [] : [{ name: 'robots', content: 'noindex, nofollow' }]),
     ],
     links: [
       {

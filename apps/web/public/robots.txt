@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /debug
-Disallow: /account/
-
-Sitemap: https://battlerapph.com/sitemap.xml
