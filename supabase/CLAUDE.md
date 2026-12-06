@@ -119,8 +119,17 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   (annotation and edit bylines) goes through `public_profiles(uuid[])`, which
   names its columns; adding one publishes it to everyone.
 - **Contacts and feedback have no insert policy.** They arrive through the
-  `submit` function (reCAPTCHA, IP, rate limit), which inserts with the service
-  role. Admins read/update them; superadmins delete.
+  `submit` function, which inserts with the service role. Admins read/update
+  them; superadmins delete. Limits (issue #16): contact 5 an hour per IP;
+  feedback 10 an hour per user and 30 an hour per IP. The function validates
+  the body and asks `submission_limit(kind, ip, user)` (service role only)
+  **before** reCAPTCHA, so rejected requests never cost a siteverify call; the
+  `submissions_guard` insert trigger enforces the same limits under an advisory
+  lock (SQLSTATE 54000, answered as 429). `clientIp` reads `cf-connecting-ip`,
+  then `sb-forwarded-for`: on the hosted project the gateway sets both and a
+  client cannot (a supplied `x-forwarded-for` is overwritten, a supplied
+  `cf-connecting-ip` is refused by Cloudflare). There is no retention purge of
+  old inbox rows yet.
 - **Annotations** are written by any signed-in user as themselves; the owner
   or an admin edits or deletes. The `line_annotations_guard` trigger rejects a line
   the battle does not have or a span past the end of the line (offsets are

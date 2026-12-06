@@ -93,7 +93,12 @@ export async function requireRole(request: Request, service: SupabaseClient, rol
   return userId
 }
 
+// The hosted gateway sets cf-connecting-ip and sb-forwarded-for itself and a
+// client cannot supply them (checked 2026-12-06, issue #16). x-forwarded-for
+// and x-real-ip are only a fallback for the local stack.
 export function clientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return forwarded || request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip') || ''
+  const header = (name: string) => request.headers.get(name)?.split(',')[0]?.trim() || ''
+  return (
+    header('cf-connecting-ip') || header('sb-forwarded-for') || header('x-forwarded-for') || header('x-real-ip')
+  )
 }

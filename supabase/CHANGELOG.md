@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: feedback is limited to 10 an hour per account and 30 per connection, and contact messages and feedback over the limit are turned away before the captcha check
 - fix: sign-up and password changes now need at least 8 characters on the server too, not just in the form
 - perf: site search answers short and common queries in well under a second instead of timing out; verse results in the search box come from the best few hundred candidates, need 2+ characters, and battle search matches lyrics (3+ characters) through a small word index
 - perf: lyric line search takes about 105 MB less database space (a stored search column and an unused index are gone) with the same results
