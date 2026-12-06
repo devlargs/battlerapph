@@ -159,11 +159,10 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       const events = await rpc(db, 'web_search_events', ['web ev', 'name_asc', ids.league, null, 24, 0])
       equal([events.totalHits, events.hits[0].leagueName], [1, 'Web League'], 'events')
       equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, ids.location, 24, 0])).totalHits, 1, 'location filter')
-      const lines = await rpc(db, 'web_search_lines', ['ulan', null, 8, 0])
-      equal(lines.totalHits, 2, 'line matches')
-      equal(lines.hits[0]._id.startsWith(`${ids.battle}_wln_`), true, 'line id shape')
-      equal((await rpc(db, 'web_search_lines', ['tugma', ids.battle, 8, 0])).hits.map((h) => [h.lineId, h.timestamp, h.battleSlug]), [[2, 14, 'webalpha-vs-webbravo']], 'line hit')
-      equal((await rpc(db, 'web_search_lines', ['', null, 8, 0])).totalHits, 0, 'empty query')
+      const lines = await rpc(db, 'web_quick_search_lines', ['ulan', 8])
+      equal(lines.length, 2, 'line matches')
+      equal(lines[0]._id.startsWith(`${ids.battle}_wln_`), true, 'line id shape')
+      equal((await rpc(db, 'web_quick_search_lines', ['tugma', 8])).filter((h) => h.battleId === ids.battle).map((h) => [h.lineId, h.timestamp, h.battleSlug]), [[2, 14, 'webalpha-vs-webbravo']], 'line hit')
       const omni = await rpc(db, 'web_omnisearch', ['webalpha'])
       equal([omni.emcees[0]._id, omni.battles[0]._id, omni.verses[0].speaker], [ids.alpha, ids.battle, 'WebAlpha'], 'omnisearch')
       equal(await rpc(db, 'web_omnisearch', ['  ']), { emcees: [], battles: [], events: [], verses: [] }, 'blank omnisearch')
@@ -171,6 +170,14 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal((await rpc(db, 'web_filter_events', [ids.league])).map((e) => e._id), [ids.event], 'filter events')
     }),
   )
+
+  // web_search_lines is not callable by clients (issue #14); it still works for the owner.
+  await check('web: full line search for the owner', async () => {
+    const lines = await rpc(db, 'web_search_lines', ['ulan', null, 8, 0])
+    equal(lines.totalHits, 2, 'line matches')
+    equal((await rpc(db, 'web_search_lines', ['tugma', ids.battle, 8, 0])).hits.map((h) => [h.lineId, h.timestamp, h.battleSlug]), [[2, 14, 'webalpha-vs-webbravo']], 'line hit')
+    equal((await rpc(db, 'web_search_lines', ['', null, 8, 0])).totalHits, 0, 'empty query')
+  })
 
   await check('web: reference leaderboards', () =>
     as('anon', null, async () => {

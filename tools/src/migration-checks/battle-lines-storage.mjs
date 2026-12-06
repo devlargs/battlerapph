@@ -22,7 +22,7 @@ export default async ({ db, as, check, equal, one, rejects, users }) => {
     if (!/using gin \(to_tsvector\('simple'::regconfig, \(\(speaker \|\| ' '::text\) \|\| text\)\)\)/i.test(indexes.battle_lines_search_expr_idx)) {
       throw new Error(`unexpected expression index: ${indexes.battle_lines_search_expr_idx}`)
     }
-    for (const fn of ['web_search_battles', 'web_search_lines']) {
+    for (const fn of ['web_quick_search_lines', 'web_search_lines']) {
       const row = await one(`select prosecdef, prosrc from pg_proc where oid = to_regproc('public.${fn}')`)
       equal(row.prosecdef, true, `${fn} security definer`)
       if (!row.prosrc.includes(`to_tsvector('simple'::regconfig, bl.speaker || ' ' || bl.text)`)) {
@@ -49,10 +49,10 @@ export default async ({ db, as, check, equal, one, rejects, users }) => {
       await db.query(`update public.battles set status = 'PUBLISHED' where id = $1`, [ids.battle])
     })
     await as('anon', null, async () => {
-      const prefix = await rpc(db, 'web_search_lines', ['bulala', null, 8, 0])
-      equal(prefix.hits.map((hit) => hit.lineUid), ['slm_1'], 'word-prefix line search')
-      const speaker = await rpc(db, 'web_search_lines', ['slimbravo', ids.battle, 8, 0])
-      equal(speaker.hits.map((hit) => hit.lineUid), ['slm_2'], 'speaker is searchable')
+      const prefix = await rpc(db, 'web_quick_search_lines', ['bulala', 8])
+      equal(prefix.map((hit) => hit.lineUid), ['slm_1'], 'word-prefix line search')
+      const speaker = await rpc(db, 'web_quick_search_lines', ['slimbravo', 8])
+      equal(speaker.map((hit) => hit.lineUid), ['slm_2'], 'speaker is searchable')
       const battles = await rpc(db, 'web_search_battles', ['tahimik ilog', 'highest_viewed', null, null, null, 24, 0])
       equal(battles.hits.map((hit) => hit._id), [ids.battle], 'battle search by lyric')
       const found = await one(`select uid, text from public.web_find_line($1, 0, 'slm_2')`, [ids.battle])

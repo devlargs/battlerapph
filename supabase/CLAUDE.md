@@ -72,6 +72,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   It is most of the database, so it stores no tsvector and has no `uid` index
   (uid lookups go through the primary key with `battle_id`); size any new
   per-line table against the 500 MB Free-plan cap first (issue #13).
+  Battle search matches lyrics through a compact word index kept by the same
+  trigger: `lyric_words` (each distinct word once, `collate "C"`, int id) and
+  `battle_lyric_words` (per battle, the int array of its word ids, GIN). Look
+  prefixes up with an explicit range (`word >= w and word < w || chr(1114111)`),
+  not `like w || '%'`, which the planner cannot index (issue #14).
   Never write `battle_lines` directly. `save_battle_verses` replaces lines and,
   when given, rhyme tags, verse groups and references atomically; the admin
   console normalises them first. `verse_clean` is derived from `verse`.
@@ -93,12 +98,13 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   every write.
 - **Lyrics are not bulk-readable** (issue #12). `anon` and `authenticated`
   have column-level `select` on `battles` without `verses`, `rhyme_tags`,
-  `verse` and `verse_clean`, and no access to `battle_lines`. A column added
+  `verse` and `verse_clean`, and no access to `battle_lines` or the word index. A column added
   to `battles` later is **not** readable by clients until a migration grants
   it (`lyric-reads.mjs` fails if one is missing). The site reads lyrics only
   through `security definer` `web_*` functions that return one battle or a
-  clamped page (`web_battle_detail`, `web_recent_battles`, `web_search_*`,
-  `web_omnisearch`, `web_find_line`); any new function that reads those
+  clamped page and do bounded work per call (`web_battle_detail`, `web_recent_battles`, `web_search_*`,
+  `web_omnisearch`, `web_quick_search_lines`, `web_find_line`; `web_search_lines`
+  counts every match, so only the owner may run it); any new function that reads those
   columns or `battle_lines` for the site must be `security definer` too, with
   bounded output. Admins read them through `admin_battle_texts(ids)` (at most
   100 ids). `save_battle` is `security definer` with its own `is_admin()`

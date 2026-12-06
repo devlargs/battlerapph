@@ -1,0 +1,119 @@
+// Public search does a bounded amount of work per call (issue #14).
+// The search box ranks a capped set of candidate lines, battle search matches
+// lyrics through the compact word index (lyric_words + battle_lyric_words)
+// instead of reading battle_lines, and the unbounded web_search_lines is not
+// callable with the public key.
+const rpc = async (db, fn, args = []) => {
+  const placeholders = args.map((_, index) => `$${index + 1}`).join(', ')
+  return (await db.query(`select public.${fn}(${placeholders}) as r`, args)).rows[0].r
+}
+
+const battleSearch = (db, query) => rpc(db, 'web_search_battles', [query, 'highest_viewed', null, null, null, 24, 0])
+const hitIds = (result) => result.hits.map((hit) => hit._id)
+
+export default async ({ db, as, check, rejects, equal, one, users }) => {
+  const ids = {}
+  const words = async () =>
+    (
+      await db.query(
+        `select lw.word from public.battle_lyric_words b cross join unnest(b.word_ids) i join public.lyric_words lw on lw.id = i where b.battle_id = $1 order by 1`,
+        [ids.battle],
+      )
+    ).rows.map((row) => row.word)
+
+  await check('site search: seed a battle whose name says nothing about its lyrics', () =>
+    as('authenticated', users.admin, async () => {
+      const alpha = (await one(`insert into public.emcees (alias) values ('QsAlpha') returning id`)).id
+      const bravo = (await one(`insert into public.emcees (alias) values ('QsBravo') returning id`)).id
+      const battle = await one(`select * from public.save_battle(null, $1, $2, $3)`, [
+        JSON.stringify({ name: 'QsAlpha vs QsBravo', type: 'ONE_VS_ONE', promo: false, youtube_video_urls: ['https://www.youtube.com/watch?v=qsqsqsqsq01'] }),
+        [alpha, bravo],
+        [alpha],
+      ])
+      ids.battle = battle.id
+      const verses = [
+        { id: 1, uid: 'qs_1', timestamp: 1, roundNumber: 1, speaker: 'QsAlpha', text: 'Malakas ang ulan ngayon' },
+        { id: 2, uid: 'qs_2', timestamp: 2, roundNumber: 1, speaker: 'QsBravo', text: 'Dala ko ang payong' },
+        { id: 3, uid: 'qs_3', timestamp: 3, roundNumber: 1, speaker: 'QsAlpha', text: 'Kumukulot ang buhok' },
+      ]
+      await db.query(`select public.save_battle_verses($1, $2)`, [ids.battle, JSON.stringify(verses)])
+      await db.query(`update public.battles set status = 'PUBLISHED' where id = $1`, [ids.battle])
+    }),
+  )
+
+  await check('site search: the word index holds each battle word once and is closed to clients', async () => {
+    equal(await words(), ['ang', 'buhok', 'dala', 'ko', 'kumukulot', 'malakas', 'ngayon', 'payong', 'qsalpha', 'qsbravo', 'ulan'], 'battle words')
+    const collation = await one(`select collation_name from information_schema.columns where table_schema = 'public' and table_name = 'lyric_words' and column_name = 'word'`)
+    equal(collation.collation_name, 'C', 'C collation for prefix range scans')
+    for (const [role, user] of [['anon', null], ['authenticated', users.fan]]) {
+      await as(role, user, async () => {
+        for (const table of ['lyric_words', 'battle_lyric_words']) {
+          await rejects(db.query(`select count(*) from public.${table}`), 'permission denied')
+        }
+      })
+    }
+  })
+
+  await check('site search: battle lyric matching uses the word index, 3+ characters, any line', () =>
+    as('anon', null, async () => {
+      equal(hitIds(await battleSearch(db, 'ulan payong')), [ids.battle], 'words from different lines')
+      equal(hitIds(await battleSearch(db, 'kumuk')), [ids.battle], 'word prefix')
+      equal(hitIds(await battleSearch(db, 'ulan zzqq')), [], 'every word must match')
+      equal(hitIds(await battleSearch(db, 'ul')), [], 'short query skips lyrics')
+      equal(hitIds(await battleSearch(db, 'qsalpha')).includes(ids.battle), true, 'name still matches')
+      const source = (await one(`select prosrc from pg_proc where oid = to_regproc('public.web_search_battles')`)).prosrc
+      if (source.includes('battle_lines')) throw new Error('web_search_battles still reads battle_lines')
+      // A LIKE with a computed pattern cannot use the btree, so each prefix
+      // lookup has to be an explicit range (it timed out on live otherwise).
+      if (/lw\.word\s+like/i.test(source)) throw new Error('web_search_battles matches prefixes with a computed LIKE')
+      if (!source.includes('lw.word >= qw.word collate "C"')) throw new Error('web_search_battles prefix lookup is not a range scan')
+    }),
+  )
+
+  await check('site search: the search box ranks a bounded candidate set', () =>
+    as('anon', null, async () => {
+      const mine = (hits) => hits.filter((hit) => hit.battleId === ids.battle).map((hit) => hit.lineUid)
+      const lines = await rpc(db, 'web_quick_search_lines', ['ulan', 8])
+      equal(lines.map((hit) => [hit.lineUid, hit.battleSlug, hit.timestamp]), [['qs_1', 'qsalpha-vs-qsbravo', 1]], 'line hit shape')
+      equal((await rpc(db, 'web_quick_search_lines', ['ulan', 1000])).length, 1, 'limit is clamped, not an error')
+      const ul = await rpc(db, 'web_omnisearch', ['ul'])
+      equal(mine(ul.verses), ['qs_1'], 'two letters match word prefixes only (not kumukULot)')
+      equal(mine((await rpc(db, 'web_omnisearch', ['ulo'])).verses), ['qs_3'], 'three letters add substrings')
+      const one_ = await rpc(db, 'web_omnisearch', ['q'])
+      equal(one_.verses, [], 'one letter returns no verses')
+      equal(one_.battles.some((hit) => hit._id === ids.battle), true, 'one letter still finds battles')
+      equal(await rpc(db, 'web_quick_search_lines', ['   ', 8]), [], 'blank query')
+      equal(await rpc(db, 'web_quick_search_lines', ['%_', 8]), [], 'wildcards only')
+      const fn = await one(`select prosecdef from pg_proc where oid = to_regproc('public.web_quick_search_lines')`)
+      equal(fn.prosecdef, true, 'security definer')
+    }),
+  )
+
+  await check('site search: the unbounded line search is not callable with the public key', async () => {
+    for (const [role, user] of [['anon', null], ['authenticated', users.fan]]) {
+      await as(role, user, () => rejects(rpc(db, 'web_search_lines', ['ulan', null, 8, 0]), 'permission denied'))
+    }
+    const capped = await rpc(db, 'web_search_lines', ['ulan', null, 8, 5000])
+    equal(capped.offset, 1000, 'offset capped')
+  })
+
+  await check('site search: the word index follows verse edits and deletes', async () => {
+    await as('authenticated', users.admin, async () => {
+      await db.query(`select public.save_battle_verses($1, $2)`, [
+        ids.battle,
+        JSON.stringify([{ id: 1, uid: 'qs_9', timestamp: 1, roundNumber: 1, speaker: 'QsBravo', text: 'Bagong taludtod' }]),
+      ])
+    })
+    equal(await words(), ['bagong', 'qsbravo', 'taludtod'], 'words replaced')
+    await as('anon', null, async () => {
+      equal(hitIds(await battleSearch(db, 'ulan payong')), [], 'old words gone')
+      equal(hitIds(await battleSearch(db, 'talud')), [ids.battle], 'new words found')
+    })
+    await as('authenticated', users.admin, () => db.query(`update public.battles set verses = null where id = $1`, [ids.battle]))
+    equal((await one(`select count(*)::int as n from public.battle_lyric_words where battle_id = $1`, [ids.battle])).n, 0, 'cleared verses drop the row')
+    await as('authenticated', users.admin, () => db.query(`select public.save_battle_verses($1, $2)`, [ids.battle, JSON.stringify([{ id: 1, uid: 'qs_1', speaker: 'QsAlpha', text: 'Ulan' }])]))
+    // Leave no published battle behind for the later home-page checks.
+    await as('authenticated', users.superadmin, () => db.query(`delete from public.battles where id = $1`, [ids.battle]))
+    equal((await one(`select count(*)::int as n from public.battle_lyric_words where battle_id = $1`, [ids.battle])).n, 0, 'row goes with the battle')
+  })
+}

@@ -89,13 +89,18 @@ the old field names), so the service layer only types and forwards it:
   matches — loaders turn `null` into `notFound()`.
 - Lists: `web_emcee_battles`, `web_event_battles`, `web_location_events`,
   `web_locations`, `web_recent_battles`, `web_featured_battle`.
-- Search: `web_search_battles` / `web_search_emcees` / `web_search_events` /
-  `web_search_lines` return `{ hits, totalHits, limit, offset }` with real
-  totals (no 1000-hit cap); `web_omnisearch` returns a few of each in one call;
+- Search: `web_search_battles` / `web_search_emcees` / `web_search_events`
+  return `{ hits, totalHits, limit, offset }` with real totals (no 1000-hit
+  cap); `web_omnisearch` returns a few of each in one call;
   `web_filter_leagues` / `web_filter_events` feed the filter dropdowns.
-  Matching is trigram `ILIKE` + word similarity on names/aliases and prefix
-  full text on verse lines (`battle_lines.search`); better matches rank first
-  and the chosen sort orders within a rank.
+  Matching is trigram `ILIKE` + word similarity on names/aliases; better
+  matches rank first and the chosen sort orders within a rank. Every public
+  search does bounded work per call (issue #14): the box's verses come from
+  `web_quick_search_lines` (a capped candidate set, no total, nothing under 2
+  characters), and battle search matches lyrics through the word index only
+  for 3+ characters (every query word starts a word anywhere in the lyrics).
+  `web_search_lines` (full scan and count) is not callable with the anon key;
+  do not build a client feature on it.
 - `web_reference_leaderboards`, `web_site_stats`, `web_battle_annotations`,
   `web_previous_editors`.
 - Sitemap: `/sitemap.xml` is an index built from `web_sitemap_index(p_chunk)`
