@@ -111,7 +111,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
   )
 
   await check('a plain user cannot save judging', () =>
-    as('authenticated', fan, () => rejects(db.query(`select public.save_battle_judging($1, '[]')`, [ids.battle]))),
+    as('authenticated', fan, () => rejects(db.query(`select public.save_battle_judging($1, '[]')`, [ids.battle]), 'battle_not_found')),
   )
 
   await check('admin_dev_stats counts rows, pictures and stored pictures', () =>
@@ -130,8 +130,8 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
 
   await check('anon cannot call the admin functions', () =>
     as('anon', null, async () => {
-      await rejects(db.query(`select * from public.admin_dev_stats()`))
-      await rejects(db.query(`select public.save_battle_judging($1, '[]')`, [ids.battle]))
+      await rejects(db.query(`select * from public.admin_dev_stats()`), 'permission denied')
+      await rejects(db.query(`select public.save_battle_judging($1, '[]')`, [ids.battle]), 'permission denied')
     }),
   )
 }

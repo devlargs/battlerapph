@@ -94,16 +94,19 @@ async function check(name, fn) {
   }
 }
 
+// Every caller names the error it expects, so an unrelated failure (a typo in
+// the SQL, a missing column) cannot pass as "access denied".
 async function rejects(promise, key) {
+  if (typeof key !== 'string' || key === '') throw new Error('rejects() needs the expected error text')
   try {
     await promise
   } catch (error) {
-    if (key && !String(error.message).includes(key)) {
+    if (!String(error.message).includes(key)) {
       throw new Error(`expected "${key}", got "${error.message}"`)
     }
     return
   }
-  throw new Error(`expected an error${key ? ` (${key})` : ''}`)
+  throw new Error(`expected an error (${key})`)
 }
 
 function canonical(value) {
@@ -149,11 +152,11 @@ await check('a user can rename themselves', () =>
 )
 
 await check('anon cannot write content', () =>
-  as('anon', null, () => rejects(db.query(`insert into public.leagues (name) values ('Nope')`))),
+  as('anon', null, () => rejects(db.query(`insert into public.leagues (name) values ('Nope')`), 'row-level security')),
 )
 
 await check('a plain user cannot write content', () =>
-  as('authenticated', fan, () => rejects(db.query(`insert into public.leagues (name) values ('Nope')`))),
+  as('authenticated', fan, () => rejects(db.query(`insert into public.leagues (name) values ('Nope')`), 'row-level security')),
 )
 
 let ids = {}
@@ -269,8 +272,8 @@ await check('save_battle_verses stores lines and keeps battle_lines in step', as
 
 await check('a plain user cannot save verses', () =>
   as('authenticated', fan, async () => {
-    const changed = await db.query(`select public.save_battle_verses($1, '[]')`, [ids.battle]).catch((error) => error)
-    if (!(changed instanceof Error)) throw new Error('expected battle_not_found because RLS hides the row from update')
+    // RLS hides the row from the update, so the function reports it missing.
+    await rejects(db.query(`select public.save_battle_verses($1, '[]')`, [ids.battle]), 'battle_not_found')
   }),
 )
 
@@ -295,18 +298,37 @@ await check('annotations: signed-in users write as themselves', async () => {
   })
 })
 
+// Seed the inbox as service_role (what the submit edge function uses) so the
+// read checks below can actually see a leak: an empty table hides nothing.
+const inbox = await as('service_role', null, async () => ({
+  contact: (await one(`insert into public.contacts (first_name, last_name, email, concern, ip_address) values ('Juan', 'Cruz', 'juan@example.com', 'Hello', '192.0.2.10') returning id`)).id,
+  feedback: (await one(`insert into public.feedbacks (page, page_id, content, ip_address, created_by) values ('battle', 'btl_x', 'Typo in round 2', '192.0.2.10', $1) returning id`, [admin])).id,
+}))
+const inboxRows = async () => [
+  (await db.query(`select id from public.contacts where id = $1`, [inbox.contact])).rows.length,
+  (await db.query(`select id from public.feedbacks where id = $1`, [inbox.feedback])).rows.length,
+]
+
 await check('anon reads public content but not the inbox', () =>
   as('anon', null, async () => {
     if ((await db.query(`select id from public.battles`)).rows.length === 0) throw new Error('no battles visible')
-    equal((await db.query(`select id from public.contacts`)).rows.length, 0, 'contacts')
+    equal(await inboxRows(), [0, 0], 'anon sees [contacts, feedbacks]')
     equal((await db.query(`select type from public.site_settings`)).rows.length, 4, 'site settings')
   }),
 )
 
+await check('a plain user cannot read the inbox or other users feedback', () =>
+  as('authenticated', fan, async () => equal(await inboxRows(), [0, 0], 'fan sees [contacts, feedbacks]')),
+)
+
+await check('an admin reads the inbox', () =>
+  as('authenticated', admin, async () => equal(await inboxRows(), [1, 1], 'admin sees [contacts, feedbacks]')),
+)
+
 await check('storage: admins write images, no one writes avatars', async () => {
   await as('authenticated', admin, () => db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/loonie.webp')`))
-  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/x.webp')`)))
-  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${fan}/me.webp')`)))
+  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/x.webp')`), 'row-level security'))
+  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${fan}/me.webp')`), 'row-level security'))
 })
 
 await check('the avatars bucket and the creators table are gone', async () => {

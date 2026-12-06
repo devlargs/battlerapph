@@ -276,10 +276,10 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal([emcee._id, emcee.slug], [slugs.a, 'slug-new'], 'renamed emcee found by old slug')
       equal((await rpc(db, 'web_location_detail', ['old-venue']))?.slug, 'new-venue', 'renamed location found by old slug')
       equal(await rpc(db, 'web_event_detail', ['old-venue']), null, 'former slugs are per table')
-      await rejects(db.query(`insert into public.slug_history (table_name, slug, record_id) values ('emcees', 'hijack', $1)`, [ids.alpha]))
+      await rejects(db.query(`insert into public.slug_history (table_name, slug, record_id) values ('emcees', 'hijack', $1)`, [ids.alpha]), 'row-level security')
     })
     await as('authenticated', users.admin, async () => {
-      await rejects(db.query(`insert into public.slug_history (table_name, slug, record_id) values ('emcees', 'hijack', $1)`, [ids.alpha]))
+      await rejects(db.query(`insert into public.slug_history (table_name, slug, record_id) values ('emcees', 'hijack', $1)`, [ids.alpha]), 'row-level security')
       await db.query(`update public.emcees set alias = 'Slug Old' where id = $1`, [slugs.a])
       equal(await history(slugs.a), ['slug-new'], 'renaming back restores the slug')
       await db.query(`update public.emcees set alias = 'Slug Third' where id = $1`, [slugs.a])
