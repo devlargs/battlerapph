@@ -1,3 +1,7 @@
+import {
+  annotationWriteFailure,
+  type AnnotationWriteFailure,
+} from '#/lib/battle-lyrics/annotation-errors'
 import type { LineAnnotation } from '#/lib/battle-lyrics/types'
 import { callRpc, getSupabase } from '#/services/supabase/client'
 
@@ -49,7 +53,7 @@ export type CreateAnnotationInput = {
 
 export type CreateAnnotationResult =
   | { ok: true; annotation: LineAnnotation }
-  | { ok: false; reason: 'unauthorized' | 'network_error' | 'validation_error' }
+  | { ok: false; reason: AnnotationWriteFailure }
 
 async function authorName(userId: string | null): Promise<string> {
   if (!userId) return 'You'
@@ -80,13 +84,7 @@ export async function createAnnotation(
       .select('id, line_id, start_index, end_index, body, created_at, created_by')
       .single()
 
-    if (error) {
-      if (error.code === '42501') return { ok: false, reason: 'unauthorized' }
-      if (error.code === '23514' || error.code === '23503') {
-        return { ok: false, reason: 'validation_error' }
-      }
-      return { ok: false, reason: 'network_error' }
-    }
+    if (error) return { ok: false, reason: annotationWriteFailure(error) }
 
     return {
       ok: true,

@@ -8,6 +8,7 @@ import {
 } from "#/lib/battle-lyrics/annotation-span";
 import { cn } from "#/lib/utils";
 import type { AnnotationSaveResult } from "#/hooks/watch/use-watch-annotations";
+import { ANNOTATION_BODY_MAX_LENGTH } from "#/lib/battle-lyrics/annotation-errors";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { Annotation } from "#/types/watch/annotation";
 import type { LyricLine } from "#/types/watch/battle";
@@ -216,6 +217,7 @@ export function LineAnnotationsPanel({
                 ref={bodyRef}
                 id={`annotation-body-${line.id}`}
                 rows={5}
+                maxLength={ANNOTATION_BODY_MAX_LENGTH}
                 value={body}
                 onChange={(event) => {
                   setBody(event.target.value);
@@ -244,6 +246,17 @@ export function LineAnnotationsPanel({
               {formError === "network_error" ? (
                 <p className="battlerap-correction-hint">
                   Could not reach the API. Check your connection and try again.
+                </p>
+              ) : null}
+              {formError === "rate_limited" ? (
+                <p className="battlerap-correction-hint">
+                  You have added a lot of annotations in the last hour. Try
+                  again later.
+                </p>
+              ) : null}
+              {formError === "limit_reached" ? (
+                <p className="battlerap-correction-hint">
+                  You have reached the annotation limit for your account.
                 </p>
               ) : null}
               {formError === "validation_error" ? (

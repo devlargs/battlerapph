@@ -15,6 +15,8 @@ export type AnnotationSaveResult =
   | 'unauthorized'
   | 'network_error'
   | 'validation_error'
+  | 'rate_limited'
+  | 'limit_reached'
 
 export function useBattleAnnotations({
   lines,

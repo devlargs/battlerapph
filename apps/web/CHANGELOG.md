@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: annotation explanations can be up to 1,000 characters, and you are told when you have added too many annotations for now
 - fix: search engines are told when every battle, emcee, event, venue and list page last changed, and the site map keeps working however much content is added
 - fix: search engines no longer list empty later pages of the battles, emcees and events lists; every battle, emcee and event can still be found
 - fix: battle videos tell search engines when the video was actually published and how long it is, and always include a date, so they can appear as video results

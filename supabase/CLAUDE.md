@@ -100,7 +100,12 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   `submit` function (reCAPTCHA, IP, rate limit), which inserts with the service
   role. Admins read/update them; superadmins delete.
 - **Annotations** are written by any signed-in user as themselves; the owner
-  or an admin edits or deletes.
+  or an admin edits or deletes. The `line_annotations_guard` trigger rejects a line
+  the battle does not have or a span past the end of the line (offsets are
+  UTF-16 units, as the browser counts them), and limits each non-admin user to
+  30 annotations an hour and 500 in total (`annotation_hourly_limit` /
+  `annotation_total_limit`, SQLSTATE 54000). Explanations are 1 to 1,000
+  characters. `web_battle_annotations` returns at most the 500 newest.
 
 ## Edge functions
 

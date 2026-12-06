@@ -283,14 +283,15 @@ await check('an admin cannot delete a battle, a superadmin can', async () => {
   equal((await one(`select count(*)::int as n from public.battle_lines where battle_id = $1`, [ids.battle])).n, 0, 'lines cascade')
 })
 
-await check('annotations: signed-in users write as themselves', () =>
-  as('authenticated', fan, async () => {
-    const battleId = (await one(`select id from public.battles limit 1`)).id
-    await db.query(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, 'vln_x', 1, 0, 4, 'Nice', $2)`, [battleId, fan])
-    const spoof = await one(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, 'vln_x', 1, 0, 4, 'Spoof', $2) returning created_by`, [battleId, admin])
+await check('annotations: signed-in users write as themselves', async () => {
+  await db.query(`update public.battles set verses = '[{"id":1,"uid":"vln_x","timestamp":1,"roundNumber":1,"speaker":"A","text":"Nice line"}]' where id = (select id from public.battles order by id limit 1)`)
+  await as('authenticated', fan, async () => {
+    const line = await one(`select battle_id, uid, line_id from public.battle_lines where uid = 'vln_x'`)
+    await db.query(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, $2, $3, 0, 4, 'Nice', $4)`, [line.battle_id, line.uid, line.line_id, fan])
+    const spoof = await one(`insert into public.line_annotations (battle_id, line_uid, line_id, start_index, end_index, body, created_by) values ($1, $2, $3, 0, 4, 'Spoof', $4) returning created_by`, [line.battle_id, line.uid, line.line_id, admin])
     equal(spoof.created_by, fan, 'created_by is forced to the caller')
-  }),
-)
+  })
+})
 
 await check('anon reads public content but not the inbox', () =>
   as('anon', null, async () => {
