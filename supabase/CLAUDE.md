@@ -145,9 +145,17 @@ inside these functions; each re-checks the caller's `profiles.role` itself.
 ## Auth
 
 Email/password and Google (`[auth.external.google]`, credentials from
-`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET`). Email confirmation is
-off (`enable_confirmations = false`); switch it off on the hosted project too
-(Authentication → Sign In / Providers → Email) or sign-ups stall. Add the
+`SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` / `_SECRET`). Passwords must be at
+least 8 characters (`minimum_password_length`, the same on the hosted project;
+`tools/src/migration-checks/auth-config.mjs` keeps it there), because a
+scripted sign-up skips the form's own rule (issue #15). Email confirmation is
+off in `config.toml` (`enable_confirmations = false`, as the `user-accounts`
+spec wants), but as of 2026-12-06 it is **on** in the hosted project, so a new
+email account there gets no session until it confirms. There is no sign-up
+CAPTCHA yet (issue #15). To change one hosted auth setting without touching the
+rest, run `supabase config push --remote=<ref>` from a scratch folder whose
+`supabase/config.toml` declares only that setting: undeclared ones are left
+alone. Run `supabase config diff` first. Add the
 production web and admin URLs to the redirect allow-list on the hosted project.
 `config.toml` is committed, so it never carries a secret.
 
