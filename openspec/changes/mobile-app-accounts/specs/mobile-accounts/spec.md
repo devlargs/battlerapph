@@ -104,3 +104,25 @@ The app SHALL let anyone, signed in or not, choose System, Light or Dark. System
 #### Scenario: Following the device
 - **WHEN** the choice is System and the device switches to dark mode
 - **THEN** the app switches to the dark theme
+
+### Requirement: Apple sign-in on iOS
+On iOS the sign-in screen SHALL offer Sign in with Apple wherever it offers Google, using the device's native Apple sign-in. It SHALL create or reuse the same account as Apple sign-in on the website.
+
+#### Scenario: Apple user on iPhone
+- **WHEN** a user on iOS completes Sign in with Apple
+- **THEN** they are signed in, on the screen they left
+
+#### Scenario: Same account as the website
+- **WHEN** a person who signed up with Apple on the website signs in with Apple in the iOS app
+- **THEN** they are signed in as the same user
+
+### Requirement: Deleting the account in the app
+The account screen SHALL let a signed-in user delete their account, with the same confirmation, rules and results as the website's account deletion. After deletion the app SHALL remove the stored session and return to the signed-out state.
+
+#### Scenario: Confirmed deletion
+- **WHEN** a signed-in user types their username and confirms deletion in the app
+- **THEN** the account is deleted, the app is signed out, and the user sees "Your account has been deleted"
+
+#### Scenario: Admin in the app
+- **WHEN** an admin confirms deleting their own account in the app
+- **THEN** nothing is deleted and they see "Ask a superadmin to change your role before deleting your account."
