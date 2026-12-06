@@ -4,8 +4,15 @@ import { getAnnotationsForLine } from '#/lib/battle-lyrics/annotation-segments'
 import { resolvePhraseSpan } from '#/lib/battle-lyrics/annotation-span'
 import type { LineAnnotation, LyricLine } from '#/lib/battle-lyrics/types'
 import {
+  applyAnnotationPatch,
+  planAnnotationEdit,
+  withoutAnnotation,
+} from '#/lib/battle-lyrics/annotation-edits'
+import {
   createAnnotation,
+  deleteAnnotation,
   fetchBattleAnnotations,
+  updateAnnotation as saveAnnotationEdit,
 } from '#/services/supabase/annotations'
 
 export type AnnotationSaveResult =
@@ -76,42 +83,32 @@ export function useBattleAnnotations({
   )
 
   const updateAnnotation = useCallback(
-    (
+    async (
       lineText: string,
-      input: {
-        id: string
-        lineId: number
-        phrase: string
-        body: string
-      },
-    ): AnnotationSaveResult => {
-      const trimmedBody = input.body.trim()
-      if (!trimmedBody) return 'empty'
+      input: { id: string; phrase: string; body: string },
+    ): Promise<AnnotationSaveResult> => {
+      const plan = planAnnotationEdit(lineText, input)
+      if (!plan.ok) return plan.reason
 
-      const span = resolvePhraseSpan(lineText, input.phrase)
-      if (!span) return 'phrase_not_found'
+      const result = await saveAnnotationEdit(plan.patch)
+      if (!result.ok) return result.reason
 
-      setAnnotations((prev) =>
-        prev.map((annotation) =>
-          annotation.id === input.id
-            ? {
-                ...annotation,
-                lineId: input.lineId,
-                start: span.start,
-                end: span.end,
-                body: trimmedBody,
-              }
-            : annotation,
-        ),
-      )
+      setAnnotations((prev) => applyAnnotationPatch(prev, plan.patch))
       return 'ok'
     },
     [],
   )
 
-  const removeAnnotation = useCallback((id: string) => {
-    setAnnotations((prev) => prev.filter((annotation) => annotation.id !== id))
-  }, [])
+  const removeAnnotation = useCallback(
+    async (id: string): Promise<AnnotationSaveResult> => {
+      const result = await deleteAnnotation(id)
+      if (!result.ok) return result.reason
+
+      setAnnotations((prev) => withoutAnnotation(prev, id))
+      return 'ok'
+    },
+    [],
+  )
 
   const countForLine = useCallback(
     (lineId: number) => getAnnotationsForLine(annotations, lineId).length,

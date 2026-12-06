@@ -12,6 +12,7 @@ type AnnotationRow = {
   end: number
   body: string
   createdAt: string
+  authorId?: string | null
   author: { username: string }
 }
 
@@ -25,6 +26,7 @@ export function mapAnnotation(item: AnnotationRow): LineAnnotation {
     end: item.end,
     body: item.body,
     author: item.author.username,
+    authorId: item.authorId ?? undefined,
     createdAt: new Date(item.createdAt).getTime(),
   }
 }
@@ -95,9 +97,67 @@ export async function createAnnotation(
         end: data.end_index,
         body: data.body,
         createdAt: data.created_at,
+        authorId: data.created_by,
         author: { username: await authorName(data.created_by) },
       }),
     }
+  } catch {
+    return { ok: false, reason: 'network_error' }
+  }
+}
+
+export type AnnotationChangeResult =
+  | { ok: true }
+  | { ok: false; reason: AnnotationWriteFailure }
+
+export type UpdateAnnotationInput = {
+  id: string
+  start: number
+  end: number
+  body: string
+}
+
+type ChangeResponse = {
+  data: { id: string }[] | null
+  error: { code?: string; message?: string } | null
+}
+
+function changeOutcome({ data, error }: ChangeResponse): AnnotationChangeResult {
+  if (error) return { ok: false, reason: annotationWriteFailure(error) }
+  if (!data || data.length === 0) return { ok: false, reason: 'unauthorized' }
+  return { ok: true }
+}
+
+async function hasSession(): Promise<boolean> {
+  const { data } = await getSupabase().auth.getSession()
+  return Boolean(data.session)
+}
+
+export async function updateAnnotation(
+  input: UpdateAnnotationInput,
+): Promise<AnnotationChangeResult> {
+  try {
+    if (!(await hasSession())) return { ok: false, reason: 'unauthorized' }
+    const response = await getSupabase()
+      .from('line_annotations')
+      .update({ start_index: input.start, end_index: input.end, body: input.body })
+      .eq('id', input.id)
+      .select('id')
+    return changeOutcome(response)
+  } catch {
+    return { ok: false, reason: 'network_error' }
+  }
+}
+
+export async function deleteAnnotation(id: string): Promise<AnnotationChangeResult> {
+  try {
+    if (!(await hasSession())) return { ok: false, reason: 'unauthorized' }
+    const response = await getSupabase()
+      .from('line_annotations')
+      .delete()
+      .eq('id', id)
+      .select('id')
+    return changeOutcome(response)
   } catch {
     return { ok: false, reason: 'network_error' }
   }

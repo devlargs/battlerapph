@@ -115,7 +115,11 @@ means a new migration plus a check in `tools/src/migration-checks/web.mjs`
 (`npm run test -w battlerapph-tools` from the repo root).
 
 Writes the site makes directly: `line_annotations` inserts (RLS stamps
-`created_by`) and the user's own `profiles` row. Contact and page feedback go
+`created_by`), updates and deletes (owner or admin by RLS; a refused write
+matches zero rows, so the service selects `id` and treats an empty result as
+`unauthorized`), and the user's own `profiles` row. Lyric line corrections
+are not offered: `submit` needs a reCAPTCHA token and the site has no
+reCAPTCHA yet. Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).
 

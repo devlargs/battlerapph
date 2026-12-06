@@ -1,4 +1,4 @@
-import { Highlighter, PenLine } from "lucide-react";
+import { Highlighter } from "lucide-react";
 
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
@@ -30,8 +30,6 @@ interface LyricLineRowProps {
   activeIndex: number | null;
   fontScale: number;
   mcIndex: number | null;
-  isPendingReview: boolean;
-  isCorrecting: boolean;
   isAnnotating: boolean;
   annotationCount: number;
   rhymeSyllables?: RhymeSyllable[];
@@ -41,7 +39,6 @@ interface LyricLineRowProps {
   referenceContext?: ReferenceDisplayContext;
   lineRef: (el: HTMLButtonElement | null) => void;
   onSeek: (timestamp: number) => void;
-  onToggleCorrection: (line: LyricLine) => void;
   onToggleAnnotation: (line: LyricLine) => void;
 }
 
@@ -52,8 +49,6 @@ export function LyricLineRow({
   activeIndex,
   fontScale,
   mcIndex,
-  isPendingReview,
-  isCorrecting,
   isAnnotating,
   annotationCount,
   rhymeSyllables,
@@ -63,19 +58,15 @@ export function LyricLineRow({
   referenceContext,
   lineRef,
   onSeek,
-  onToggleCorrection,
   onToggleAnnotation,
 }: LyricLineRowProps) {
   const isActive = activeIndex !== null && index === activeIndex;
   const distance =
     activeIndex === null ? 99 : Math.abs(index - activeIndex);
 
-  const rowRing =
-    isCorrecting || isAnnotating
-      ? isCorrecting
-        ? "rounded-none ring-2 ring-accent/60 ring-offset-2 ring-offset-bg"
-        : "rounded-none ring-2 ring-mc-1/60 ring-offset-2 ring-offset-bg"
-      : null;
+  const rowRing = isAnnotating
+    ? "rounded-none ring-2 ring-mc-1/60 ring-offset-2 ring-offset-bg"
+    : null;
 
   const annotationSummary =
     annotationCount === 1
@@ -126,16 +117,6 @@ export function LyricLineRow({
             enabled={showRhymeHighlights}
           />
         </span>
-        {isPendingReview ? (
-          <span
-            className={cn(
-              "mt-1.5 inline-flex items-center rounded-none px-2 py-0.5 text-2xs font-semibold uppercase tracking-label",
-              "bg-warn-soft text-warn",
-            )}
-          >
-            Pending review
-          </span>
-        ) : null}
       </button>
 
       {referenceContext && lineReferences.length > 0 ? (
@@ -191,7 +172,7 @@ export function LyricLineRow({
           onToggleAnnotation(line);
         }}
         className={cn(
-          "battlerap-line-annotate-btn absolute top-2 right-10 size-9 rounded-none sm:right-11",
+          "battlerap-line-annotate-btn absolute top-2 right-1 size-9 rounded-none",
           sidebarIconButton(theme),
           isAnnotating && "bg-mc-1/15 text-mc-1",
         )}
@@ -199,25 +180,6 @@ export function LyricLineRow({
         <Highlighter className="size-4" />
       </Button>
 
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        data-active={isCorrecting ? "true" : undefined}
-        aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
-        aria-expanded={isCorrecting}
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggleCorrection(line);
-        }}
-        className={cn(
-          "battlerap-line-fix-btn absolute top-2 right-1 size-9 rounded-none",
-          sidebarIconButton(theme),
-          isCorrecting && "bg-accent-soft text-accent",
-        )}
-      >
-        <PenLine className="size-4" />
-      </Button>
     </div>
   );
 }

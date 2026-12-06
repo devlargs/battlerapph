@@ -753,7 +753,7 @@ function BattleDetailContent({
             ) : (
               <EmptyState
                 title="No transcript yet"
-                hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how corrections work."
+                hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how annotations work."
               />
             )}
           </div>

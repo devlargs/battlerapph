@@ -94,5 +94,6 @@ export type LineAnnotation = {
   end: number
   body: string
   author?: string
+  authorId?: string
   createdAt: number
 }

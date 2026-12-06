@@ -40,6 +40,31 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     })
   })
 
+  await check('annotations: only the author or an admin edits or deletes, and the list names the author', async () => {
+    const author = await newUser('ann-owner@example.com')
+    const other = await newUser('ann-other@example.com')
+    const note = await as('authenticated', author, () => one(`${insertSql}`, [ids.battle, 'aln_1', 1, 0, 4, 'Mine']))
+    await as('authenticated', other, async () => {
+      equal((await db.query(`update public.line_annotations set body = 'Hijack' where id = $1 returning id`, [note.id])).rows.length, 0, 'other user update')
+      equal((await db.query(`delete from public.line_annotations where id = $1 returning id`, [note.id])).rows.length, 0, 'other user delete')
+    })
+    await as('authenticated', author, async () => {
+      equal((await db.query(`update public.line_annotations set body = 'Edited', start_index = 0, end_index = 5 where id = $1 returning id`, [note.id])).rows.length, 1, 'author update')
+    })
+    await as('anon', null, async () => {
+      const notes = (await db.query(`select public.web_battle_annotations($1) as r`, [ids.battle])).rows[0].r
+      const listed = notes.find((n) => n._id === note.id)
+      equal(listed.authorId, author, 'authorId')
+      equal(listed.body, 'Edited', 'edited body')
+    })
+    await as('authenticated', users.admin, async () => {
+      equal((await db.query(`update public.line_annotations set body = 'Admin edit' where id = $1 returning id`, [note.id])).rows.length, 1, 'admin update')
+    })
+    await as('authenticated', author, async () => {
+      equal((await db.query(`delete from public.line_annotations where id = $1 returning id`, [note.id])).rows.length, 1, 'author delete')
+    })
+  })
+
   await check('annotations: at most 30 an hour per user', async () => {
     const spammer = await newUser('ann-hourly@example.com')
     await as('authenticated', spammer, async () => {

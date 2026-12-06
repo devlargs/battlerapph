@@ -132,7 +132,6 @@ function BattleWatchPlayer({
     >
       <WatchLyricsSidebar
         video={lyricsData.video}
-        youtubeId={lyricsData.youtubeId}
         context={context}
         videoSlot={videoSlot}
         onBack={() => {

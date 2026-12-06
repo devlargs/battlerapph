@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: editing or deleting your annotation is now saved and stays after a reload, Edit and Delete only appear on your own annotations, and the lyric correction button is gone until corrections can really be sent
 - fix: annotation explanations can be up to 1,000 characters, and you are told when you have added too many annotations for now
 - fix: search engines are told when every battle, emcee, event, venue and list page last changed, and the site map keeps working however much content is added
 - fix: search engines no longer list empty later pages of the battles, emcees and events lists; every battle, emcee and event can still be found

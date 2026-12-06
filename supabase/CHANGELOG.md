@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: a battle's annotation list now says who wrote each annotation, so the site offers Edit and Delete only to the author
 - fix: only admins can trigger a battle's daily YouTube count refresh, so outsiders can no longer use up the YouTube quota; YouTube totals for more than 50 videos now add up correctly instead of showing zero
 - fix: feedback is limited to 10 an hour per account and 30 per connection, and contact messages and feedback over the limit are turned away before the captcha check
 - fix: sign-up and password changes now need at least 8 characters on the server too, not just in the form

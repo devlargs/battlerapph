@@ -136,7 +136,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   UTF-16 units, as the browser counts them), and limits each non-admin user to
   30 annotations an hour and 500 in total (`annotation_hourly_limit` /
   `annotation_total_limit`, SQLSTATE 54000). Explanations are 1 to 1,000
-  characters. `web_battle_annotations` returns at most the 500 newest.
+  characters. `web_battle_annotations` returns at most the 500 newest, each with
+  `authorId` (the author's profile uuid) so the site shows Edit/Delete only to
+  the author or an admin.
 
 ## Edge functions
 

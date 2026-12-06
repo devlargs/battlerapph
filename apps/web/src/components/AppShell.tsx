@@ -24,13 +24,13 @@ const MODAL_COPY: Record<
     title: 'About the archive',
     body: [
       'Battle Rap PH is an independent, community-maintained archive of Philippine battle rap: transcripts, multi-syllabic rhyme scheme breakdowns, annotations, and career records.',
-      'Transcriptions and corrections are contributed by listeners. Nothing here is official, and every entry can be corrected by anyone with an account.',
+      'Transcriptions and annotations are contributed by listeners. Nothing here is official.',
     ],
   },
   contact: {
     title: 'Submissions & contact',
     body: [
-      'Corrections are submitted directly on any battle transcript. Open a battle, click a line, and send a correction. Approved fixes are credited on the contributor board.',
+      'Spot a wrong bar in a transcript? Email us the battle and the line, and we will fix it.',
       'For anything else, email us.',
     ],
     callout: 'submissions@battlerapph.com',
