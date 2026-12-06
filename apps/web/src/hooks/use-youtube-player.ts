@@ -73,12 +73,22 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
   const containerIdRef = useRef(`yt-player-${reactId.replace(/:/g, '')}`)
   const playerRef = useRef<YtPlayer | null>(null)
   const subscribersRef = useRef(new Set<(time: number) => void>())
-  const [currentTime, setCurrentTime] = useState(initialTime ?? 0)
+  const currentTimeRef = useRef(initialTime ?? 0)
   const [duration, setDuration] = useState(0)
+  const durationRef = useRef(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isReady, setIsReady] = useState(false)
 
+  const updateDuration = useCallback((next: number) => {
+    if (next <= 0 || next === durationRef.current) return
+    durationRef.current = next
+    setDuration(next)
+  }, [])
+
+  const getCurrentTime = useCallback(() => currentTimeRef.current, [])
+
   const notifySubscribers = useCallback((time: number) => {
+    currentTimeRef.current = time
     for (const callback of subscribersRef.current) {
       callback(time)
     }
@@ -93,14 +103,10 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
 
   const seekTo = useCallback((seconds: number) => {
     const player = playerRef.current
-    if (typeof player?.seekTo !== 'function') {
-      setCurrentTime(seconds)
-      notifySubscribers(seconds)
-      return
+    if (typeof player?.seekTo === 'function') {
+      player.seekTo(seconds, true)
+      player.playVideo?.()
     }
-    player.seekTo(seconds, true)
-    player.playVideo?.()
-    setCurrentTime(seconds)
     notifySubscribers(seconds)
   }, [notifySubscribers])
 
@@ -158,11 +164,9 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
             if (destroyed) return
             playerRef.current = event.target
             setIsReady(true)
-            const dur = event.target.getDuration()
-            if (dur > 0) setDuration(dur)
+            updateDuration(event.target.getDuration())
             if (initialTime && initialTime > 0) {
               event.target.seekTo(initialTime, true)
-              setCurrentTime(initialTime)
               notifySubscribers(initialTime)
             }
           },
@@ -182,11 +186,8 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
       pollTimer = setInterval(() => {
         const p = playerRef.current
         if (!p?.getCurrentTime) return
-        const time = p.getCurrentTime()
-        setCurrentTime(time)
-        notifySubscribers(time)
-        const dur = p.getDuration()
-        if (dur > 0) setDuration(dur)
+        notifySubscribers(p.getCurrentTime())
+        updateDuration(p.getDuration())
       }, 250)
     })
 
@@ -197,18 +198,17 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
       playerRef.current = null
       setIsReady(false)
     }
-  }, [videoId, initialTime, notifySubscribers])
+  }, [videoId, initialTime, notifySubscribers, updateDuration])
 
   return {
     containerId: containerIdRef.current,
-    currentTime,
     duration,
+    getCurrentTime,
     isPlaying,
     isReady,
     seekTo,
     togglePlay,
     pause,
-    setCurrentTime: seekTo,
     subscribeToTimeUpdates,
   }
 }

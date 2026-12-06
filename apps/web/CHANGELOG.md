@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: battle pages stay smooth and use less battery while a video plays, especially on phones
 - fix: when the archive is having trouble, pages now show a friendly "try again" message with the menu still in place instead of a technical error, and missing pages show a proper "Page not found" page
 - fix: event dates on every page show the day of the event in Philippine time, instead of the day before in lists and a date that could change after the page loaded
 - fix: editing or deleting your annotation is now saved and stays after a reload, Edit and Delete only appear on your own annotations, and the lyric correction button is gone until corrections can really be sent
