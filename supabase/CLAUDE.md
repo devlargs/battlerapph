@@ -67,7 +67,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   (the API's `emceeStats` JSON shape is preserved).
 - **Verses**: `battles.verses` (jsonb array) is the source of truth;
   `battle_lines` is rebuilt from it by trigger and is what line search reads
-  (`search` tsvector with the `simple` config, plus a trigram index on `text`).
+  (a GIN index on `to_tsvector('simple', speaker || ' ' || text)`, plus a
+  trigram index on `text`; match on that exact expression so the index is used).
+  It is most of the database, so it stores no tsvector and has no `uid` index
+  (uid lookups go through the primary key with `battle_id`); size any new
+  per-line table against the 500 MB Free-plan cap first (issue #13).
   Never write `battle_lines` directly. `save_battle_verses` replaces lines and,
   when given, rhyme tags, verse groups and references atomically; the admin
   console normalises them first. `verse_clean` is derived from `verse`.

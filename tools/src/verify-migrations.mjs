@@ -263,7 +263,7 @@ await check('save_battle_verses stores lines and keeps battle_lines in step', as
     equal((await one(`select count(*)::int as n from public.verse_groups where battle_id = $1`, [ids.battle])).n, 1, 'groups untouched by null')
   })
   equal((await one(`select count(*)::int as n from public.battle_lines where battle_id = $1`, [ids.battle])).n, 1, 'lines replaced')
-  const hit = await one(`select battle_id from public.battle_lines where search @@ plainto_tsquery('simple', 'tugma')`)
+  const hit = await one(`select battle_id from public.battle_lines where to_tsvector('simple', speaker || ' ' || text) @@ plainto_tsquery('simple', 'tugma')`)
   equal(hit?.battle_id, ids.battle, 'full-text hit')
 })
 
