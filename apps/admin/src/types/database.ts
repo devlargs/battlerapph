@@ -226,6 +226,8 @@ export interface BattleRow extends Audited, WithImage {
   status: VerseStatus;
   is_complete: boolean;
   verse_is_complete: boolean;
+  /** Counts verse saves; save_battle_verses rejects a save based on an older one. */
+  verses_revision: number;
 }
 
 export interface BattleEmceeRow {

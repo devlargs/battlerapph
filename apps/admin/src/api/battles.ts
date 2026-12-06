@@ -532,6 +532,8 @@ export interface BattleVerses {
   rhymeTags: LineRhymeTagJson[];
   references: VerseReference[];
   emcees: BattleEmcee[];
+  /** Bumped by every verse save; send it back as `expectedRevision`. */
+  versesRevision: number;
 }
 
 export const toVerseGroup = (
@@ -571,7 +573,10 @@ const toVerseReference = (row: VerseReferenceRow): VerseReference => ({
   externalUrl: row.external_url,
 });
 
-type BattleVersesRow = Pick<BattleRow, 'id' | 'name' | 'slug' | 'youtube_id'> & {
+type BattleVersesRow = Pick<
+  BattleRow,
+  'id' | 'name' | 'slug' | 'youtube_id' | 'verses_revision'
+> & {
   battle_emcees: BattleEmceeLink[];
   verse_groups: VerseGroupRow[];
   verse_references: VerseReferenceRow[];
@@ -582,7 +587,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
     await supabase
       .from('battles')
       .select(
-        'id, name, slug, youtube_id, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
+        'id, name, slug, youtube_id, verses_revision, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
       )
       .eq('id', id)
       .maybeSingle()
@@ -603,10 +608,14 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
       .map(toVerseGroup),
     references: (row.verse_references ?? []).map(toVerseReference),
     emcees: orderedLinks(row.battle_emcees).flatMap((link) => (link.emcee ? [link.emcee] : [])),
+    versesRevision: row.verses_revision,
   };
 }
 
-export function useBattleVersesQuery(id: string, options?: { enabled?: boolean }) {
+export function useBattleVersesQuery(
+  id: string,
+  options?: { enabled?: boolean; refetchOnMount?: boolean | 'always' }
+) {
   return useQuery({
     queryKey: battleKeys.verses(id),
     queryFn: () => fetchBattleVerses(id),
@@ -650,8 +659,8 @@ export async function saveBattleVerses(battleId: string, input: BattleVersesSave
     new Set(((groups ?? []) as { id: string }[]).map((group) => group.id))
   );
 
-  unwrap(await supabase.rpc('save_battle_verses', args));
-  return true;
+  /** The battle's new `versesRevision`. */
+  return unwrap(await supabase.rpc('save_battle_verses', args)) as number;
 }
 
 export function useSaveBattleVerses() {

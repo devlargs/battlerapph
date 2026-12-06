@@ -79,7 +79,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   not `like w || '%'`, which the planner cannot index (issue #14).
   Never write `battle_lines` directly. `save_battle_verses` replaces lines and,
   when given, rhyme tags, verse groups and references atomically; the admin
-  console normalises them first. `verse_clean` is derived from `verse`.
+  console normalises them first. Each save bumps `battles.verses_revision` and
+  returns it; given `p_expected_revision`, a save based on an older revision
+  raises `battle_verses_stale` (issue #21). `verse_clean` is derived from `verse`.
 - `set_emcee_links` and `set_league_founders` replace an emcee's reppins and
   techniques, and a league's founders, atomically.
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the verse editor no longer brings back an old copy of a battle's verses after they were saved elsewhere, and saving over newer verses is refused with a message to reload instead of silently replacing them
 - fix: the battle list, battle details, feedback review and verse editor read lyrics through a new admin-only route, since lyrics are no longer open to direct reads
 - misc: removed an unused picture folder for creators
 - fix: when the database turns judging down, the console now says why (missing comment, wrong number of votes, a battler or repeated judge, or an unknown judge)

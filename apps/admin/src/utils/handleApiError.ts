@@ -17,6 +17,8 @@ const ERROR_KEYS: Record<string, string | ((detail: string) => string)> = {
   battle_youtube_required: 'A battle needs at least one YouTube video.',
   battle_youtube_invalid: 'Use YouTube links of the form https://www.youtube.com/watch?v=…',
   battle_verses_invalid: 'The verse lines are invalid.',
+  battle_verses_stale:
+    'These verses were changed somewhere else since you opened them. Reload to get the latest version.',
   battle_judging_promo: 'Promo battles cannot have judging.',
   battle_judging_invalid: 'The judging entries are invalid.',
   battle_judging_content: 'Please enter judge content',

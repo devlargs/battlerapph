@@ -484,6 +484,11 @@ export interface BattleVersesSave {
   rhymeTags?: LineRhymeTagInput[] | null;
   /** undefined leaves the references alone; null or [] clears them. */
   references?: VerseReferenceInput[] | null;
+  /**
+   * The battle's `versesRevision` the edits started from. The save fails with
+   * `battle_verses_stale` when another save landed since.
+   */
+  expectedRevision: number;
 }
 
 /** The `save_battle_verses` arguments (null = leave alone, [] = clear). */
@@ -493,6 +498,7 @@ export interface SaveBattleVersesArgs {
   p_rhyme_tags: LineRhymeTagJson[] | null;
   p_verse_groups: VerseGroupJson[] | null;
   p_references: VerseReferenceJson[] | null;
+  p_expected_revision: number;
 }
 
 /**
@@ -551,5 +557,6 @@ export function buildSaveBattleVersesArgs(
     p_rhyme_tags: rhymeTags,
     p_verse_groups: verseGroups,
     p_references: references,
+    p_expected_revision: input.expectedRevision,
   };
 }
