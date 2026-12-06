@@ -49,6 +49,11 @@ Run `npm run test` and `npm run typecheck` from the root; both must pass,
 because CI (`.github/workflows/ci.yml`) runs the same two on every push to
 `main`.
 
+On `staging` (pushes and PRs into it), `.github/workflows/ci-staging.yml`
+merges `main` into the commit and runs typecheck, test, lint and build on the
+result, so a staging → main merge is unlikely to break anything. Railway's
+"Wait for CI" is on, so a failing run there also holds the staging deploy.
+
 ## Releases
 
 Each releasable part has its own workflow in `.github/workflows/`, triggered by

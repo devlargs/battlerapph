@@ -1,0 +1,63 @@
+# Checks `staging` the way `main` will look once staging is merged into it, so
+# a staging -> main merge is unlikely to break CI or the Railway builds there.
+#
+# Railway's "Wait for CI" holds a staging deploy until every workflow on the
+# commit passes, so a failure here also stops the staging deploy.
+#
+# Stricter than ci.yml: it also runs lint and the production build (which
+# Railway runs on deploy), on the result of merging `main` into the branch.
+name: CI staging
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+    branches: [staging]
+
+concurrency:
+  group: ci-staging-${{ github.event.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # A conflict here would also block the staging -> main merge.
+      - name: Merge main into the checked-out commit
+        run: |
+          git config user.name "ci"
+          git config user.email "ci@users.noreply.github.com"
+          if ! git merge --no-edit origin/main; then
+            echo "::error::staging does not merge cleanly into main. Merge main into staging and resolve the conflicts."
+            git merge --abort
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Use the repo's npm
+        run: npm install -g "$(node -p "require('./package.json').packageManager")"
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Every app's tests, plus a replay of every Supabase migration (tools).
+      - name: Test
+        run: npm run test
+
+      - name: Lint
+        run: npm run lint
+
+      # The same build Railway runs; it needs no env vars to succeed.
+      - name: Build
+        run: npm run build

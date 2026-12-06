@@ -10,6 +10,7 @@ on:
   workflow_run:
     workflows:
       - CI
+      - CI staging
       - Release admin
       - Release supabase
       - Release web
