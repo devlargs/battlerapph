@@ -8,7 +8,7 @@ Prerequisite: `shared-data-package` is archived and `@battlerapph/data` is in us
 - [x] 1.2 Change the footer's Terms and Privacy buttons to links to the new pages and drop their dialogs. Verify with a test that clicking Privacy navigates to `/privacy` and Submissions still opens its dialog.
 - [x] 1.3 Add `/privacy` and `/terms` to the static pages sitemap. Verify the sitemap test lists both.
 - [x] 1.4 Exempt `/privacy`, `/terms` and `/.well-known/*` from the maintenance redirect. Verify with tests that `/battles` still redirects and the exempt paths do not, with maintenance on.
-- [ ] 1.5 Add `apps/web/CHANGELOG.md` `[Unreleased]` lines, update `openspec/specs` via the deltas, and confirm `npm run test` and `npm run typecheck` pass.
+- [x] 1.5 Add `apps/web/CHANGELOG.md` `[Unreleased]` lines, update `openspec/specs` via the deltas, and confirm `npm run test` and `npm run typecheck` pass.
 
 ## 2. Shared palette
 

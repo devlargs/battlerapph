@@ -13,11 +13,15 @@ The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles,
 - **THEN** the Emcees link is marked active
 
 ### Requirement: Footer
-The footer SHALL link to Emcees, Battles, Events, Venues and Stats, and offer About, Submissions, Terms and Privacy buttons that open text dialogs closable with Esc or a backdrop click.
+The footer SHALL link to Emcees, Battles, Events, Venues and Stats, offer About and Submissions buttons that open text dialogs closable with Esc or a backdrop click, and link to the `/terms` and `/privacy` pages.
 
 #### Scenario: Opening Submissions
 - **WHEN** a visitor clicks Submissions in the footer
 - **THEN** a dialog opens showing the submissions email address
+
+#### Scenario: Opening Privacy
+- **WHEN** a visitor clicks Privacy in the footer
+- **THEN** the `/privacy` page opens
 
 ### Requirement: Theme toggle
 Visitors SHALL be able to switch between light and dark themes. The choice SHALL be remembered on the device and applied before the page is drawn; with no saved choice the site SHALL follow the device preference, falling back to dark.
