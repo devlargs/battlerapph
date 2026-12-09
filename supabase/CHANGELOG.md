@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: accounts that sign in with Apple are recorded as Apple accounts
 - feat: an account can be deleted by its owner, which removes their sign-in, profile and annotations, keeps their feedback without their name or IP address, and refuses admins and superadmins
 
 ## [0.2.0] (2026-12-06)

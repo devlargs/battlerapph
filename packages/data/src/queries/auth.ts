@@ -61,6 +61,14 @@ export async function signInWithGoogle(redirectTo: string): Promise<void> {
   if (error) throw new DataError(error.message || 'Google sign-in failed')
 }
 
+export async function signInWithApple(redirectTo: string): Promise<void> {
+  const { error } = await client().auth.signInWithOAuth({
+    provider: 'apple',
+    options: { redirectTo },
+  })
+  if (error) throw new DataError(error.message || 'Apple sign-in failed')
+}
+
 export const ACCOUNT_DELETE_STAFF = 'account_delete_staff'
 
 // The typed confirmation must equal the username exactly; an empty username
