@@ -1,0 +1,106 @@
+{
+  "expo": {
+    "name": "Battle Rap PH",
+    "slug": "battlerapph",
+    "scheme": "battlerapph",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.battlerapph.app",
+      "supportsTablet": false,
+      "associatedDomains": [
+        "applinks:battlerapph.com"
+      ],
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.battlerapph.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0b0f19",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "path": "/"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "path": "/battles"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "path": "/emcees"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "path": "/events"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "path": "/locations"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "path": "/stats"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "pathPattern": "/battles/.*"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "pathPattern": "/emcees/.*"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "pathPattern": "/events/.*"
+            },
+            {
+              "scheme": "https",
+              "host": "battlerapph.com",
+              "pathPattern": "/locations/.*"
+            }
+          ]
+        }
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "DEFAULT"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
