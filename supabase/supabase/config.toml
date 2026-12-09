@@ -416,6 +416,12 @@ verify_jwt = false
 enabled = true
 verify_jwt = true
 
+# Self-service account deletion from /account/settings. verify_jwt only proves
+# the caller is signed in; the function deletes that caller and nobody else.
+[functions.delete-account]
+enabled = true
+verify_jwt = true
+
 [analytics]
 enabled = true
 port = 54327

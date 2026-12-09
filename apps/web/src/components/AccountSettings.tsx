@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, EyeOff, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme, type ThemePreference } from '#/hooks/use-theme'
+import DeleteAccountSection from '#/components/DeleteAccountSection'
 
 interface AccountSettingsProps {
   onNavigate: (path: string) => void
@@ -130,6 +131,8 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
             </p>
           ) : null}
         </section>
+
+        <DeleteAccountSection />
       </div>
     </div>
   )

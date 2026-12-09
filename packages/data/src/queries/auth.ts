@@ -61,6 +61,37 @@ export async function signInWithGoogle(redirectTo: string): Promise<void> {
   if (error) throw new DataError(error.message || 'Google sign-in failed')
 }
 
+export const ACCOUNT_DELETE_STAFF = 'account_delete_staff'
+
+// The typed confirmation must equal the username exactly; an empty username
+// never confirms.
+export function isUsernameConfirmed(typed: string, username: string): boolean {
+  return username !== '' && typed === username
+}
+
+async function functionErrorKey(error: unknown): Promise<string | null> {
+  const context = (error as { context?: { json?: () => Promise<unknown> } } | null)?.context
+  if (typeof context?.json !== 'function') return null
+  try {
+    const body = (await context.json()) as { error?: unknown }
+    return typeof body.error === 'string' ? body.error : null
+  } catch {
+    return null
+  }
+}
+
+// Deletes the signed-in account, then signs out on this device only: the auth
+// user is gone, so a global sign-out has nothing left to revoke.
+export async function deleteAccount(username: string): Promise<void> {
+  const supabase = client()
+  const { error } = await supabase.functions.invoke('delete-account', { body: { username } })
+  if (error) {
+    const message = (await functionErrorKey(error)) ?? 'Could not delete your account. Please try again.'
+    throw new DataError(message)
+  }
+  await supabase.auth.signOut({ scope: 'local' })
+}
+
 export async function signOut(): Promise<void> {
   const { error } = await client().auth.signOut()
   if (error) throw new DataError(error.message)

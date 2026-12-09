@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: an account can be deleted by its owner, which removes their sign-in, profile and annotations, keeps their feedback without their name or IP address, and refuses admins and superadmins
+
 ## [0.2.0] (2026-12-06)
 
 - fix: saving a battle's verses is refused when someone else saved them after the editor opened, so newer transcription work can no longer be overwritten
