@@ -11,6 +11,8 @@
     "dev": "turbo run dev",
     "web": "npm run dev -w webapp",
     "admin": "npm run dev -w battlerapph-admin",
+    "ios": "npm run ios -w battlerapph-mobile",
+    "android": "npm run android -w battlerapph-mobile",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

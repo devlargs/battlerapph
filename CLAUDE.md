@@ -32,6 +32,8 @@ npm run build       # turbo: build admin and web
 npm run dev         # turbo: every app's dev server
 npm run web         # web dev server only (port 3000)
 npm run admin       # admin dev server only (port 5173)
+npm run ios         # mobile app: Expo dev server, opens the iOS simulator
+npm run android     # mobile app: Expo dev server, opens the Android emulator
 npx turbo run typecheck --filter=webapp   # one app (package name)
 ```
 
