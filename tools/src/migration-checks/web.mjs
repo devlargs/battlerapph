@@ -299,4 +299,29 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     equal(await history(slugs.a), [], 'deleting the record removes its history')
     await as('anon', null, async () => equal(await rpc(db, 'web_emcee_detail', ['slug-new']), null, 'deleted record no longer resolves'))
   })
+
+  await check('web: most recent battles follow the event date, not the last edit', async () => {
+    const recent = {}
+    await as('authenticated', users.admin, async () => {
+      recent.league = (await one(`insert into public.leagues (name) values ('Recent League') returning id`)).id
+      const event = async (name, date) => (await one(`insert into public.events (name, league_id, date) values ($1, $2, $3) returning id`, [name, recent.league, date])).id
+      recent.oldEvent = await event('Recent Old Event', '2020-01-01')
+      recent.newEvent = await event('Recent New Event', '2024-01-01')
+      recent.undated = await event('Recent Undated Event', null)
+      const battle = async (name, eventId) => (await one(`insert into public.battles (name, type, promo, event_id) values ($1, 'ONE_VS_ONE', false, $2) returning id`, [name, eventId])).id
+      recent.newBattle = await battle('Recent New Battle', recent.newEvent)
+      recent.undatedBattle = await battle('Recent Undated Battle', recent.undated)
+      recent.oldBattle = await battle('Recent Old Battle', recent.oldEvent)
+      await db.query(`update public.battles set updated_at = now() + interval '1 day', verse = '<p>Edited</p>' where id = $1`, [recent.oldBattle])
+    })
+    await as('anon', null, async () => {
+      const page = await rpc(db, 'web_search_battles', ['', 'recent', recent.league, null, null, 24, 0])
+      equal(page.hits.map((h) => h._id), [recent.newBattle, recent.oldBattle, recent.undatedBattle], 'newest event first, undated last, edits ignored')
+    })
+    await as('authenticated', users.superadmin, async () => {
+      await db.query(`delete from public.battles where id = any($1)`, [[recent.newBattle, recent.oldBattle, recent.undatedBattle]])
+      await db.query(`delete from public.events where id = any($1)`, [[recent.oldEvent, recent.newEvent, recent.undated]])
+      await db.query(`delete from public.leagues where id = $1`, [recent.league])
+    })
+  })
 }

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: "Most recent" on the battles page now lists battles by when their event happened, so editing an old battle no longer moves it to the top
 - fix: the bracket's champion now shows as a larger picture with the name on one line underneath, so short and long names both read clearly
 - fix: the champion's name under the bracket is no longer cut off at the bottom
 - fix: a zoomed-out tournament bracket no longer cuts off its right edge or the champion's name

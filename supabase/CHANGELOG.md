@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the battles search's "Most recent" order now follows each battle's event date (newest first, undated last) instead of when the battle was last edited
 - feat: tournaments can store the year they commenced (optional), and the website's tournament list and tournament page return it
 - feat: the website's tournament list and tournament page return each champion's and entrant's picture
 - feat: the website can read tournaments: a list with each tournament's league, dates (from its battles' events) and champion, filtered by league and year, and each tournament's full bracket
