@@ -63,6 +63,16 @@ without any refresh step.
   superadmins any account but their own. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
+## Tournaments
+
+`pages/Tournaments`: single-elimination brackets (1v1/2v2, 4–32 entrants).
+Every match row exists from creation; only opening-round sides are stored
+(`tournament_entrants`), a later side is always the winner of the match that
+feeds it (`lib/bracket.ts` mirrors the SQL `tournament_side_emcees`). Every
+match write goes through the `set_tournament_match` RPC (sides, battle and
+winner at once), which enforces the rules and locks a match once the next
+round has a battle or winner.
+
 ## Live battle updates
 
 `src/api/battleLive.ts`: the Battles, Verses and verse editor pages join the

@@ -10,6 +10,7 @@ import { useLeague } from './Leagues/store/useLeague';
 import { useLocation } from './Locations/store/useLocation';
 import { useReppin } from './Reppin/store/useReppin';
 import { useTechnique } from './Techniques/store/useTechnique';
+import { useTournament } from './Tournaments/store/useTournament';
 import { useUser } from './Users/store/useUser';
 
 type AnyStore = UseBoundStore<StoreApi<Record<string, unknown>>>;
@@ -48,6 +49,7 @@ const cases: Case[] = [
   drawerCase('locations', useLocation, 'resetLocationStore', { isCompleteFilter: true }),
   drawerCase('reppin', useReppin, 'resetReppinStore'),
   drawerCase('techniques', useTechnique, 'resetTechniqueStore'),
+  drawerCase('tournaments', useTournament, 'resetTournamentStore'),
   drawerCase('users', useUser, 'resetUserStore'),
   {
     name: 'contacts',

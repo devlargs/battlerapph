@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: tournaments: a league's single-elimination bracket (1v1 or 2v2, 4 to 32 entrants) can be stored with its opening-round entrants, the battle that settled each match and its winner; winners move on to the next round by themselves up to the champion, and a match cannot change once the next round has used its winner
 - refactor: the YouTube thumbnail import no longer returns an empty blurred-placeholder field
 - feat: an emcee's record and win rate now count only one-on-one battles in FlipTop; dos por dos, royal rumbles and other leagues no longer add to it
 - feat: battle changes made in the admin console are sent live to the other signed-in admins (only the battle id, the kind of change and who made it, never lyrics), and admins can see who else has a battle open

@@ -241,6 +241,35 @@ export interface BattleEmceeRow {
   is_winner: boolean;
 }
 
+export interface TournamentRow extends Audited {
+  id: string;
+  name: string;
+  slug: string | null;
+  league_id: string;
+  type: BattleType;
+  size: number;
+  image: string | null;
+  image_source: string | null;
+  is_complete: boolean;
+}
+
+export interface TournamentMatchRow {
+  tournament_id: string;
+  round: number;
+  position: number;
+  battle_id: string | null;
+  winner_side: 1 | 2 | null;
+  updated_at: string;
+}
+
+export interface TournamentEntrantRow {
+  tournament_id: string;
+  emcee_id: string;
+  position: number;
+  side: 1 | 2;
+  slot: number;
+}
+
 export interface VerseGroupRow extends Audited {
   id: string;
   battle_id: string;
