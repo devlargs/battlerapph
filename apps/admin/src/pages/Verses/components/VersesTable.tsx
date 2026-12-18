@@ -17,8 +17,6 @@ type VerseNode = Battle;
 
 export function VersesTable() {
   const navigate = useNavigate();
-  const setOpenLinesModal = useVerse((e) => e.setOpenLinesModal);
-  const setVerseLinesBattle = useVerse((e) => e.setVerseLinesBattle);
   const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
   const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
   const { mutateAsync: updateBattleFlags } = useUpdateBattleFlags();
@@ -56,17 +54,8 @@ export function VersesTable() {
     enabled: judgeIds.length > 0,
   });
 
-  const handleUpdate = (verse: VerseNode) => {
+  const handleEditVerses = (verse: VerseNode) => {
     navigate(`/admin/battles/${verse.id}/verses`);
-  };
-
-  const handleEditLines = (verse: VerseNode) => {
-    setVerseLinesBattle({
-      id: verse.id,
-      name: verse.name,
-      slug: verse.slug || null,
-    });
-    setOpenLinesModal(true);
   };
 
   const handlePublish = (publish: boolean, id: string) => {
@@ -193,11 +182,8 @@ export function VersesTable() {
 
         return (
           <Flex gap="md" wrap="wrap">
-            <Button size="compact-xs" color="cyan" onClick={() => handleEditLines(row)}>
-              Lines
-            </Button>
-            <Button size="compact-xs" color="yellow" onClick={() => handleUpdate(row)}>
-              Update
+            <Button size="compact-xs" color="cyan" onClick={() => handleEditVerses(row)}>
+              Edit verses
             </Button>
             <Button
               size="compact-xs"

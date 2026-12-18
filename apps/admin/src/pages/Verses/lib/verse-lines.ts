@@ -32,57 +32,6 @@ export function parsePastedLineBlocks(text: string): string[] {
     .filter((line) => line.length > 0);
 }
 
-export function getNextVerseLineId(lines: EditableVerseLine[]): number {
-  if (lines.length === 0) {
-    return 0;
-  }
-  return Math.max(...lines.map((line) => line.id)) + 1;
-}
-
-/** Inclusive range on line `id` (not array index). */
-export function getLineIdsInRange(
-  lines: EditableVerseLine[],
-  startId: number,
-  endId: number
-): Set<number> {
-  const lo = Math.min(startId, endId);
-  const hi = Math.max(startId, endId);
-  const ids = new Set<number>();
-
-  for (const line of lines) {
-    if (line.id >= lo && line.id <= hi) {
-      ids.add(line.id);
-    }
-  }
-
-  return ids;
-}
-
-export function applyBulkSpeaker(
-  lines: EditableVerseLine[],
-  selectedIds: Set<number>,
-  speaker: string
-): EditableVerseLine[] {
-  const trimmed = speaker.trim();
-  if (!trimmed || selectedIds.size === 0) {
-    return lines;
-  }
-
-  return lines.map((line) => (selectedIds.has(line.id) ? { ...line, speaker: trimmed } : line));
-}
-
-export function applyBulkRoundNumber(
-  lines: EditableVerseLine[],
-  selectedIds: Set<number>,
-  roundNumber: number | null
-): EditableVerseLine[] {
-  if (selectedIds.size === 0) {
-    return lines;
-  }
-
-  return lines.map((line) => (selectedIds.has(line.id) ? { ...line, roundNumber } : line));
-}
-
 export function toVerseLineInput(lines: EditableVerseLine[]) {
   return sortVerseLines(lines).map((line) => ({
     id: line.id,

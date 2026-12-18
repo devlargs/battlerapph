@@ -1,32 +1,8 @@
 import { create } from 'zustand';
 
-export type UpdateVerseFormInput = {
-  id: string;
-  verse: string;
-  slug: string | null;
-};
-
-export type VerseLinesBattleInput = {
-  id: string;
-  name: string;
-  slug: string | null;
-};
-
 export type VerseSortBy = 'createdAt' | 'name' | 'status' | 'updatedAt';
 
 type UseVerseStoreProps = {
-  openModal: boolean;
-  setOpenModal: (open: boolean) => void;
-  updateVerseFormValues: UpdateVerseFormInput;
-  setUpdateVerseFormValues: (values: UpdateVerseFormInput) => void;
-  resetVerseStore: () => void;
-
-  openLinesModal: boolean;
-  setOpenLinesModal: (open: boolean) => void;
-  verseLinesBattle: VerseLinesBattleInput;
-  setVerseLinesBattle: (values: VerseLinesBattleInput) => void;
-  resetLinesModal: () => void;
-
   limit: number;
   setLimit: (value: number) => void;
   page: number;
@@ -41,44 +17,8 @@ type UseVerseStoreProps = {
   setVerseIsCompleteFilter: (value?: boolean) => void;
 };
 
-const initialValues: UpdateVerseFormInput = {
-  id: '',
-  verse: '',
-  slug: null,
-};
-
-const initialLinesBattle: VerseLinesBattleInput = {
-  id: '',
-  name: '',
-  slug: null,
-};
-
 export const useVerse = create<UseVerseStoreProps>((set) => {
   return {
-    openModal: false,
-    setOpenModal: (open: boolean) => set({ openModal: open }),
-    updateVerseFormValues: initialValues,
-    setUpdateVerseFormValues: (values: UpdateVerseFormInput) => {
-      set({ updateVerseFormValues: values });
-    },
-    resetVerseStore: () => {
-      set({
-        openModal: false,
-        updateVerseFormValues: initialValues,
-      });
-    },
-    openLinesModal: false,
-    setOpenLinesModal: (open: boolean) => set({ openLinesModal: open }),
-    verseLinesBattle: initialLinesBattle,
-    setVerseLinesBattle: (values: VerseLinesBattleInput) => {
-      set({ verseLinesBattle: values });
-    },
-    resetLinesModal: () => {
-      set({
-        openLinesModal: false,
-        verseLinesBattle: initialLinesBattle,
-      });
-    },
     limit: 10,
     setLimit: (value: number) => set({ limit: value }),
     page: 1,

@@ -517,47 +517,43 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       </Group>
       <BattleLiveNotice battleId={battleId} verses onReload={() => window.location.reload()} />
 
-      {lines.length === 0 ? (
-        <Text c="dimmed">No synced lines yet. Add lines from the verses table first.</Text>
-      ) : (
-        <Paper
-          withBorder
-          radius="md"
-          p={0}
-          style={{
-            flex: 1,
-            minHeight: 0,
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <BlocksSyncEditorWorkspace
-            battleId={battleId}
-            lines={lines}
-            verseGroups={verseGroups}
-            rhymeTags={rhymeTags}
-            references={references}
-            emceeAliases={emceeAliases}
-            extraSpeakers={extraSpeakers}
-            removedSpeakers={removedSpeakers}
-            extraRounds={extraRounds}
-            removedRounds={removedRounds}
-            speakerOptions={speakerOptions}
-            roundOptions={roundOptions}
-            workspaceUiRef={workspaceUiRef}
-            workspaceApplyUiRef={workspaceApplyUiRef}
-            onLinesChange={setLines}
-            onVerseGroupsChange={setVerseGroups}
-            onRhymeTagsChange={setRhymeTags}
-            onReferencesChange={setReferences}
-            onExtraSpeakersChange={setExtraSpeakers}
-            onRemovedSpeakersChange={setRemovedSpeakers}
-            onExtraRoundsChange={setExtraRounds}
-            onRemovedRoundsChange={setRemovedRounds}
-          />
-        </Paper>
-      )}
+      <Paper
+        withBorder
+        radius="md"
+        p={0}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <BlocksSyncEditorWorkspace
+          battleId={battleId}
+          lines={lines}
+          verseGroups={verseGroups}
+          rhymeTags={rhymeTags}
+          references={references}
+          emceeAliases={emceeAliases}
+          extraSpeakers={extraSpeakers}
+          removedSpeakers={removedSpeakers}
+          extraRounds={extraRounds}
+          removedRounds={removedRounds}
+          speakerOptions={speakerOptions}
+          roundOptions={roundOptions}
+          workspaceUiRef={workspaceUiRef}
+          workspaceApplyUiRef={workspaceApplyUiRef}
+          onLinesChange={setLines}
+          onVerseGroupsChange={setVerseGroups}
+          onRhymeTagsChange={setRhymeTags}
+          onReferencesChange={setReferences}
+          onExtraSpeakersChange={setExtraSpeakers}
+          onRemovedSpeakersChange={setRemovedSpeakers}
+          onExtraRoundsChange={setExtraRounds}
+          onRemovedRoundsChange={setRemovedRounds}
+        />
+      </Paper>
     </Stack>
   );
 }

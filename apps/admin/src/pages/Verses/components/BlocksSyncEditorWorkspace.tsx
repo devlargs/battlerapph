@@ -18,6 +18,7 @@ import {
   MdKeyboardArrowDown,
   MdKeyboardArrowUp,
   MdLayers,
+  MdPlaylistAdd,
   MdRedo,
   MdSearch,
   MdUndo,
@@ -113,7 +114,7 @@ function getBlockTextInputId(lineId: number) {
 }
 
 const EDITOR_TIPS =
-  'Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. Select text in a line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. Select text in a line to add highlight references, or use the link icon for line-level references.';
 
 export function BlocksSyncEditorWorkspace({
   battleId,
@@ -580,6 +581,21 @@ export function BlocksSyncEditorWorkspace({
     clearSelection();
   }, [applyOrderedLinesChange, clearSelection, lines, selectedLineIds]);
 
+  const handleAddLine = useCallback(() => {
+    const last = lines[lines.length - 1];
+    const newLine: EditableVerseLine = {
+      id: -1,
+      timestamp: last?.timestamp ?? 0,
+      roundNumber: last?.roundNumber ?? 1,
+      speaker: last?.speaker ?? speakerOptions[0]?.value ?? '',
+      text: '',
+    };
+    applyOrderedLinesChange([...lines, newLine], {
+      focusIndex: lines.length,
+      historyLabel: 'lines.add',
+    });
+  }, [applyOrderedLinesChange, lines, speakerOptions]);
+
   const handleOpenRhymes = useCallback((lineId: number, displayIndex: number) => {
     setRhymeModalLineId(lineId);
     setRhymeModalDisplayIndex(displayIndex);
@@ -1001,6 +1017,14 @@ export function BlocksSyncEditorWorkspace({
             </Group>
 
             <Group gap="sm" wrap="nowrap" align="center">
+              <Button
+                size="compact-xs"
+                variant="light"
+                leftSection={<MdPlaylistAdd size={14} />}
+                onClick={handleAddLine}
+              >
+                Add line
+              </Button>
               <Tooltip label="Undo (Ctrl+Z)" withArrow>
                 <ActionIcon
                   variant="subtle"
@@ -1123,6 +1147,11 @@ export function BlocksSyncEditorWorkspace({
             padding: '8px 10px',
           }}
         >
+          {lines.length === 0 ? (
+            <Text ta="center" py="xl" c="dimmed" size="sm">
+              No lines yet. Click Add line, then paste or type the lyrics.
+            </Text>
+          ) : null}
           <Box
             style={{
               height: virtualizer.getTotalSize(),

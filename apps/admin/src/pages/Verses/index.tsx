@@ -2,7 +2,6 @@ import { SegmentedControl } from '@mantine/core';
 import { useBattleLiveUpdates } from '@/api/battleLive';
 import { PageHeader } from '@/components/PageHeader';
 import { JudgingModal } from './components/JudgingModal';
-import { VerseLinesModal } from './components/VerseLinesModal';
 import { VersesTable } from './components/VersesTable';
 import { useVerse } from './store/useVerse';
 
@@ -43,7 +42,6 @@ export function Verses() {
 
   return (
     <>
-      <VerseLinesModal />
       <JudgingModal />
       <PageHeader
         title="Verses"

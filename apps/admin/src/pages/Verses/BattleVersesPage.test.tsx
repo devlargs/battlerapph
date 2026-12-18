@@ -123,4 +123,16 @@ describe('BattleVersesPage unsaved edits', () => {
     expect(saveMock.mock.calls.map(([args]) => args.input.expectedRevision)).toEqual([5, 6]);
     expect(saveMock.mock.calls[1][0].input.verses[0].text).toBe('Version five!!');
   });
+
+  it('opens the editor for a battle with no lines and can save it empty', async () => {
+    server.battle = { ...battleAt(3, ''), verses: [] };
+    openEditor();
+    expect(await screen.findByText('edit')).toBeInTheDocument();
+    saveMock.mockResolvedValueOnce(4);
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })));
+
+    expect(saveMock).toHaveBeenCalledTimes(1);
+    expect(saveMock.mock.calls[0][0].input.verses).toEqual([]);
+  });
 });
