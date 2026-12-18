@@ -35,9 +35,12 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
     return value.filter((id) => !searchEmceeIds.has(id));
   }, [value, searchEmcees]);
 
-  const { data: missingEmceesData } = useEmceesByIdsQuery(missingEmceeIds, {
-    enabled: missingEmceeIds.length > 0,
-  });
+  const { data: missingEmceesData, isLoading: isResolvingSelected } = useEmceesByIdsQuery(
+    missingEmceeIds,
+    {
+      enabled: missingEmceeIds.length > 0,
+    }
+  );
 
   const missingEmcees = useMemo(() => missingEmceesData ?? [], [missingEmceesData]);
 
@@ -94,6 +97,7 @@ export const EmceeSelect: FC<EmceeSelectProps> = ({
       searchValue={searchText}
       onSearchChange={handleSearchChange}
       loading={isSearching}
+      resolving={isResolvingSelected}
     />
   );
 };

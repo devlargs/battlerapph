@@ -13,6 +13,7 @@ interface AsyncSelectProps extends Omit<CustomSelectProps, 'onChange' | 'value'>
   searchValue?: string;
   comboboxProps?: React.ComponentProps<typeof Select>['comboboxProps'];
   loading?: boolean;
+  resolving?: boolean;
 }
 
 export const AsyncSelect: FC<AsyncSelectProps> = ({
@@ -31,6 +32,7 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
   searchValue = '',
   comboboxProps,
   loading = false,
+  resolving = false,
 }) => {
   const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
 
@@ -50,10 +52,29 @@ export const AsyncSelect: FC<AsyncSelectProps> = ({
     });
   }
 
+  const isResolving = resolving && !!value && !cachedLabel;
+
   const handleSearchChange = (searchValue: string) => {
     setLocalSearchText(searchValue);
     onSearchChange?.(searchValue);
   };
+
+  if (isResolving) {
+    return (
+      <Select
+        placeholder="Loading…"
+        label={label}
+        data={[]}
+        name={name}
+        required={required}
+        error={error}
+        value={null}
+        disabled
+        rightSection={<Loader size="xs" />}
+        aria-busy
+      />
+    );
+  }
 
   return (
     <Select

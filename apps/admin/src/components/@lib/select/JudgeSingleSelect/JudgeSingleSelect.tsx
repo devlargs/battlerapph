@@ -37,9 +37,12 @@ export const JudgeSingleSelect: FC<JudgeSingleSelectProps> = ({
     return value && !searchJudgeIds.has(value) ? [value] : [];
   }, [value, searchJudges]);
 
-  const { data: missingJudgesData } = useJudgesByIdsQuery(missingJudgeIds, {
-    enabled: missingJudgeIds.length > 0,
-  });
+  const { data: missingJudgesData, isLoading: isResolvingSelected } = useJudgesByIdsQuery(
+    missingJudgeIds,
+    {
+      enabled: missingJudgeIds.length > 0,
+    }
+  );
 
   const missingJudges = useMemo(() => missingJudgesData ?? [], [missingJudgesData]);
 
@@ -82,6 +85,7 @@ export const JudgeSingleSelect: FC<JudgeSingleSelectProps> = ({
       searchValue={searchText}
       onSearchChange={handleSearchChange}
       loading={isSearching}
+      resolving={isResolvingSelected}
     />
   );
 };

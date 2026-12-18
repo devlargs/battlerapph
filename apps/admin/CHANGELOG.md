@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: opening a battle to update it no longer flashes the emcees' internal ids (like `emc_…`) in the Emcee field; the field shows a loading indicator until their names load, and the single emcee and judge pickers do the same
 - feat: the Event field is now available when updating a battle, so a battle saved under the wrong event can be moved without recreating it; its emcees, winners, verses and judging stay. The event picker is also searchable now. A later part cannot move away from its part 1's event, and a part 1 with linked parts cannot move until they are unlinked
 - perf: saving a battle with a new video is quicker, because the console no longer downloads the new thumbnail a second time to make a blurred placeholder that nothing showed; uploading a picture skips that step too
 - style: every sortable column header uses the same up/down sort icon; on the sorted column the arrow for the current direction is solid and the other is dimmed, instead of switching to a single chevron
