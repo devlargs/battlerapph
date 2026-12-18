@@ -3,6 +3,7 @@ import { battleTypeLabel } from '@battlerapph/utils';
 import { formatNumber } from 'largs-utils';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { useBattlesQuery, useDeleteBattle, type Battle } from '@/api/battles';
+import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
@@ -77,11 +78,14 @@ export function BattlesTable() {
       accessor: 'name',
       sortable: true,
       render: (row) => (
-        <BattleNameLink
-          name={row.name}
-          youtubeVideoUrls={row.youtubeVideoUrls}
-          youtubeId={row.youtubeId}
-        />
+        <>
+          <BattleNameLink
+            name={row.name}
+            youtubeVideoUrls={row.youtubeVideoUrls}
+            youtubeId={row.youtubeId}
+          />
+          <BattleEditorsBadge battleId={row.id} />
+        </>
       ),
     },
     {

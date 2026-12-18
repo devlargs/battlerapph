@@ -1,4 +1,5 @@
 import { Group, SegmentedControl, Switch } from '@mantine/core';
+import { useBattleLiveUpdates } from '@/api/battleLive';
 import { PageHeader } from '@/components/PageHeader';
 import { BattleFormDrawer } from './components/BattleFormDrawer';
 import { BattlesTable } from './components/BattlesTable';
@@ -6,6 +7,7 @@ import { BattlesTable } from './components/BattlesTable';
 import { useBattle } from './store/useBattle';
 
 export function Battles() {
+  useBattleLiveUpdates();
   const limit = useBattle((e) => e.limit);
   const sortBy = useBattle((e) => e.sortBy);
   const searchValue = useBattle((e) => e.searchValue);

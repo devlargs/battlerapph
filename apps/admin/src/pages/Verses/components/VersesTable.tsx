@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { fetchJudgeNames, useBattlesQuery, useUpdateBattleFlags, type Battle } from '@/api/battles';
+import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
@@ -140,7 +141,12 @@ export function VersesTable() {
     {
       title: 'Battle',
       accessor: 'name',
-      render: (row) => row.name,
+      render: (row) => (
+        <>
+          {row.name}
+          <BattleEditorsBadge battleId={row.id} />
+        </>
+      ),
       sortable: true,
     },
     {

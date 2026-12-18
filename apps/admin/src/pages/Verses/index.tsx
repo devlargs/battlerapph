@@ -1,4 +1,5 @@
 import { SegmentedControl } from '@mantine/core';
+import { useBattleLiveUpdates } from '@/api/battleLive';
 import { PageHeader } from '@/components/PageHeader';
 import { JudgingModal } from './components/JudgingModal';
 import { VerseLinesModal } from './components/VerseLinesModal';
@@ -6,6 +7,7 @@ import { VersesTable } from './components/VersesTable';
 import { useVerse } from './store/useVerse';
 
 export function Verses() {
+  useBattleLiveUpdates();
   const limit = useVerse((e) => e.limit);
   const sortBy = useVerse((e) => e.sortBy);
   const searchValue = useVerse((e) => e.searchValue);

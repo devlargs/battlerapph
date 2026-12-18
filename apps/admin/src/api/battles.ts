@@ -101,7 +101,7 @@ const battleListFields = (params: BattleListParams) =>
   });
 
 /** After an edit, reads the one battle back and updates the cached lists with it. */
-async function refreshEditedBattle(id: string) {
+export async function refreshEditedBattle(id: string) {
   const battle = await fetchBattle(id);
   return battle ? applySavedRecord(battleKeys.all, battle, battleListFields) : invalidateBattles();
 }

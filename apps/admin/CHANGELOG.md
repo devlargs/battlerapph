@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: on the Battles and Verses pages, battle changes saved by another admin show up live without reloading; a battle's row shows who else has it open, and the battle drawer and verse editor say when someone else is editing or has just saved it (the verse editor offers a reload, since saving over their verses would be refused)
 - feat: the Users page has a Set password button so an admin can give a user who forgot their password a new one; admins can do this for user accounts, superadmins for any account but their own
 - feat: in the battle list, a battle's name now plays its video in a small player inside the console instead of opening a new tab; clicking another battle's name switches the player to that video
 - feat: the battle form only shows "Part of" for battles from events held in 2010–2011, when split uploads happened; a battle already linked as a part still shows it so it can be unlinked

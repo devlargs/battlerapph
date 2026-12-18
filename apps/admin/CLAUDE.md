@@ -63,6 +63,17 @@ without any refresh step.
   superadmins any account but their own. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
+## Live battle updates
+
+`src/api/battleLive.ts`: the Battles, Verses and verse editor pages join the
+private Realtime channel `admin:battles` (`useBattleLiveUpdates`, one shared
+channel). The database broadcasts `battle_changed` (`{ id, op, versesChanged,
+byId, byName }`, never lyrics) for every battle change a signed-in user makes;
+`realtime.messages` policies let only admins receive or send. Changes from
+other admins go through the list cache (`refreshEditedBattle`); presence
+(`useBattlePresence`) tracks which battle each admin has open, shown by
+`components/BattleLive`. Nothing locks: presence and notices only inform.
+
 ## Auth
 
 Supabase Auth email/password (`src/api/auth.ts`). `useAuthSession` (mounted in

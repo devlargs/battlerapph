@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: battle changes made in the admin console are sent live to the other signed-in admins (only the battle id, the kind of change and who made it, never lyrics), and admins can see who else has a battle open
 - feat: admins can set a new password for a user account (superadmins for any other account), so a user who forgot their password can sign in again
 - feat: a battle's promo setting can be changed after it is created; making a battle promo removes its winners and judging so it stops counting toward records, and a battle's later parts always share the promo setting of its first part
 - feat: early battles uploaded as two videos (pt. 1 and pt. 2) now count as one battle: the second video is linked to the first, only the first can hold the result, lists show the battle once with the views of both videos added up, and rematches stay separate battles

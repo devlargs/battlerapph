@@ -3,12 +3,14 @@ import { YOUTUBE_WATCH_URL_PREFIX } from '@battlerapph/utils';
 import { useForm } from '@tanstack/react-form';
 import { extractYouTubeVideoID, getYoutubeThumbnail } from 'largs-utils';
 import { Button, Drawer, Flex, Image, MultiSelect, Switch, TextInput } from '@mantine/core';
+import { useBattlePresence } from '@/api/battleLive';
 import { useSaveBattle, type BattleInput } from '@/api/battles';
 import { useEmceesByIdsQuery } from '@/api/emcees';
 import { BattleTypeSelect } from '@/components/@lib/select/BattleTypeSelect/BattleTypeSelect';
 import { CreatableMultiSelect } from '@/components/@lib/select/CreatableMultiSelect/CreatableMultiSelect';
 import { EmceeSelect } from '@/components/@lib/select/EmceeSelect/EmceeSelect';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
+import { BattleLiveNotice } from '@/components/BattleLive/BattleLive';
 import { useEmcee } from '@/pages/Emcees/store/useEmcee';
 import type { BattleType } from '@/types/database';
 import { getChangedFields } from '@/utils/getChangedFields';
@@ -84,6 +86,12 @@ export function BattleFormDrawer() {
       setSelectedEmcees(emceeOptions);
     }
   }, [initialEmceesData, setSelectedEmcees]);
+
+  const liveBattleId =
+    opened && drawerType === 'update' && updateBattleFormValues.id
+      ? updateBattleFormValues.id
+      : null;
+  useBattlePresence(liveBattleId);
 
   const drawerTitle = `${drawerType === 'create' ? 'Create' : 'Update'} Battle`;
   const isSubmitting = isSaving;
@@ -228,6 +236,9 @@ export function BattleFormDrawer() {
         }}
       >
         <Flex direction="column" gap="md">
+          {opened && liveBattleId && (
+            <BattleLiveNotice key={liveBattleId} battleId={liveBattleId} />
+          )}
           <form.Field
             name="name"
             children={(field) => (
