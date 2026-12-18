@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a tournament's bracket is now drawn like a tournament poster: the left bracket and right bracket meet at the Finals in the middle, with lines showing who moves on where. The match form says which bracket, round and match you are editing, and calls the sides Top and Bottom as they appear on the bracket
 - feat: new **Tournaments** page for single-elimination brackets like Isabuhay. Create a tournament (league, 1v1 or 2v2, 4 to 32 entrants, poster), then open its bracket: pick each opening match's emcees, bind the battle that settled a match and pick its winner. Winners move into the next round by themselves until the champion is crowned. A match can be decided before its video is out; a battle with a result sets the winner for you, and a match locks once the next round has used its winner
 - feat: the Verses page has one **Edit verses** button instead of separate Lines and Update buttons. It opens the full verse editor, which now also works for battles with no lines yet and has an **Add line** button. The old Lines pop-up is gone: select lines in the editor (drag, Shift+click or checkboxes) to set their speaker or round or delete them
 - fix: opening a battle to update it no longer flashes the emcees' internal ids (like `emc_…`) in the Emcee field; the field shows a loading indicator until their names load, and the single emcee and judge pickers do the same

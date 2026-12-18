@@ -14,6 +14,7 @@ const FOOTER_BROWSE = [
   { to: '/emcees', label: 'Emcees' },
   { to: '/battles', label: 'Battles' },
   { to: '/events', label: 'Events' },
+  { to: '/tournaments', label: 'Tournaments' },
   { to: '/locations', label: 'Venues' },
 ] as const
 

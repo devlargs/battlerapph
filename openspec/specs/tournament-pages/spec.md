@@ -1,0 +1,88 @@
+# tournament-pages Specification
+
+## Purpose
+
+Lets visitors of the public website browse the league tournaments in the archive and follow each one's bracket from the opening round to the champion.
+
+## Requirements
+
+### Requirement: Tournament list
+`/tournaments` SHALL list every tournament, newest first by start date with undated tournaments first, each showing its picture, name, league, format, bracket size, dates, whether it is ongoing or complete, and its champion ("—" until decided), linking to its tournament page.
+
+#### Scenario: Opening the list
+- **WHEN** a visitor opens `/tournaments`
+- **THEN** every tournament is listed with its league, format, bracket size, dates and champion
+
+#### Scenario: Opening a tournament
+- **WHEN** a visitor clicks "Isabuhay 2026" in the list
+- **THEN** the page `/tournaments/isabuhay-2026` opens
+
+### Requirement: Tournament dates
+A tournament's dates SHALL run from the earliest to the latest event date of its bound battles. A tournament with no bound battle on a dated event SHALL show "Dates TBA".
+
+#### Scenario: Battles over several events
+- **WHEN** a tournament's bound battles were held on 5 Apr 2026 and 14 Nov 2026
+- **THEN** its dates show April 2026 to November 2026
+
+#### Scenario: No battles yet
+- **WHEN** a tournament has no bound battles
+- **THEN** its dates show "Dates TBA"
+
+### Requirement: Tournament filters
+The list SHALL read `league` and `year` from the URL (empty for all) and offer a league dropdown of leagues that have tournaments and a year dropdown of years that tournaments ran in. A year SHALL match a tournament whose dates include any day of that year; an undated tournament SHALL match no year. Filters at their default SHALL be left out of the address. When nothing matches, the page SHALL say so and offer to clear the filters.
+
+#### Scenario: Filtering by league
+- **WHEN** a visitor picks FlipTop in the league dropdown
+- **THEN** only FlipTop's tournaments are listed and the address carries that league
+
+#### Scenario: Filtering by year
+- **WHEN** a visitor picks 2026 in the year dropdown
+- **THEN** only tournaments whose dates fall in 2026 are listed
+
+#### Scenario: Nothing matches
+- **WHEN** a visitor filters to a league and year with no tournament
+- **THEN** the page says no tournaments match and offers a Clear filters button
+
+### Requirement: Tournament page
+`/tournaments/<slug or id>` SHALL show the tournament's name, picture, league, format, bracket size, dates and champion, and its bracket drawn two-sided like the admin bracket: the first half of each round on the left flowing right, the second half on the right flowing left, the Finals in the centre, with round names and connector lines. An unknown slug or id SHALL show the not-found page.
+
+#### Scenario: Opening Isabuhay
+- **WHEN** a visitor opens `/tournaments/isabuhay-2026`
+- **THEN** the page shows Isabuhay 2026's details and its two-sided bracket
+
+#### Scenario: Unknown tournament
+- **WHEN** a visitor opens `/tournaments/does-not-exist`
+- **THEN** the not-found page is shown
+
+#### Scenario: Narrow screen
+- **WHEN** a visitor opens a 16-entrant bracket on a phone
+- **THEN** the bracket keeps its two-sided shape and scrolls sideways
+
+### Requirement: Bracket matches on the website
+Each match SHALL show its top and bottom sides, each emcee linking to their profile, or "?" for a side not known yet. The winning side SHALL be marked and the losing side dimmed. A match with a bound battle SHALL link to that battle's page.
+
+#### Scenario: Decided match
+- **WHEN** Shehyee beat Bagsik in a match bound to the battle "Shehyee vs Bagsik"
+- **THEN** Shehyee is marked as the winner, Bagsik is dimmed, and the match links to that battle
+
+#### Scenario: Undecided side
+- **WHEN** a quarterfinal's feeding matches have no winners yet
+- **THEN** both of its sides show "?"
+
+### Requirement: Tournament results hidden
+While Hide results is on and the visitor has not revealed them, a tournament page SHALL show only the opening round's sides, show every later side as "?", mark no winner, and show the champion as "Hidden", with a button to reveal the results. The tournament list SHALL show each champion as "Hidden".
+
+#### Scenario: Results hidden
+- **WHEN** a visitor with Hide results on opens a tournament with a champion
+- **THEN** only opening-round sides are named, no winner is marked, and the champion shows "Hidden"
+
+#### Scenario: Revealing
+- **WHEN** that visitor clicks the reveal button
+- **THEN** the bracket shows every side, winner and the champion
+
+### Requirement: Tournament page metadata
+The tournament list and each tournament page SHALL have their own title and description, and each tournament page SHALL use its slug address as canonical.
+
+#### Scenario: Tournament page title
+- **WHEN** a search engine reads `/tournaments/isabuhay-2026`
+- **THEN** the page title names Isabuhay 2026

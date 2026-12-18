@@ -1,5 +1,6 @@
 export * from './app-links';
 export * from './battle';
+export * from './bracket';
 export * from './numbers';
 export * from './query';
 export * from './random';

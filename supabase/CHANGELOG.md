@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the website can read tournaments: a list with each tournament's league, dates (from its battles' events) and champion, filtered by league and year, and each tournament's full bracket
 - feat: tournaments: a league's single-elimination bracket (1v1 or 2v2, 4 to 32 entrants) can be stored with its opening-round entrants, the battle that settled each match and its winner; winners move on to the next round by themselves up to the champion, and a match cannot change once the next round has used its winner
 - refactor: the YouTube thumbnail import no longer returns an empty blurred-placeholder field
 - feat: an emcee's record and win rate now count only one-on-one battles in FlipTop; dos por dos, royal rumbles and other leagues no longer add to it

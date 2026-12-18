@@ -24,7 +24,7 @@ import {
   indexMatches,
   isLocked,
   matchSides,
-  roundName,
+  matchTitle,
   sameEmcees,
   teamSize,
   type Side,
@@ -36,6 +36,8 @@ interface MatchModalProps {
   position: number;
   onClose: () => void;
 }
+
+const SIDE_LABELS = { 1: 'Top', 2: 'Bottom' } as const;
 
 const pad = (ids: string[], size: number) =>
   Array.from({ length: size }, (_, index) => ids[index] ?? '');
@@ -148,16 +150,11 @@ export function MatchModal({ bracket, round, position, onClose }: MatchModalProp
   );
 
   const winnerLabel = (side: Side) =>
-    nameOf(side === 1 ? chosen1 : chosen2, `Side ${side}`) +
+    nameOf(side === 1 ? chosen1 : chosen2, SIDE_LABELS[side]) +
     (resultSide === side ? ' (battle result)' : '');
 
   return (
-    <Modal
-      opened
-      onClose={onClose}
-      size="lg"
-      title={`${roundName(round, tournament.size)} · Match ${position}`}
-    >
+    <Modal opened onClose={onClose} size="lg" title={matchTitle(round, position, tournament.size)}>
       <Stack>
         {locked && (
           <Alert color="yellow" title="Locked">
@@ -168,15 +165,15 @@ export function MatchModal({ bracket, round, position, onClose }: MatchModalProp
 
         {isOpening ? (
           <Group grow align="flex-start">
-            {sidePicker('Side 1', side1, setSide1)}
-            {sidePicker('Side 2', side2, setSide2)}
+            {sidePicker(SIDE_LABELS[1], side1, setSide1)}
+            {sidePicker(SIDE_LABELS[2], side2, setSide2)}
           </Group>
         ) : (
           <Group grow>
-            <Input.Wrapper label="Side 1">
+            <Input.Wrapper label={SIDE_LABELS[1]}>
               <Text>{nameOf(savedSides[0], '? (winner of the earlier match)')}</Text>
             </Input.Wrapper>
-            <Input.Wrapper label="Side 2">
+            <Input.Wrapper label={SIDE_LABELS[2]}>
               <Text>{nameOf(savedSides[1], '? (winner of the earlier match)')}</Text>
             </Input.Wrapper>
           </Group>

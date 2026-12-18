@@ -68,10 +68,17 @@ without any refresh step.
 `pages/Tournaments`: single-elimination brackets (1v1/2v2, 4–32 entrants).
 Every match row exists from creation; only opening-round sides are stored
 (`tournament_entrants`), a later side is always the winner of the match that
-feeds it (`lib/bracket.ts` mirrors the SQL `tournament_side_emcees`). Every
+feeds it (`lib/bracket.ts` re-exports the shared rules from
+`@battlerapph/utils`, which mirror the SQL `tournament_side_emcees`). Every
 match write goes through the `set_tournament_match` RPC (sides, battle and
 winner at once), which enforces the rules and locks a match once the next
 round has a battle or winner.
+
+The bracket page draws a two-sided bracket like a tournament poster
+(`components/BracketBoard`): the first half of every round on the left, the
+second half on the right, the Finals in the centre, joined by CSS border
+lines. Side 1 of a match is drawn on top and called "Top" in the match form,
+side 2 "Bottom"; the form's title names the half, round and match.
 
 ## Live battle updates
 

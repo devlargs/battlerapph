@@ -4,6 +4,8 @@ import {
   EMCEES_SEARCH_DEFAULTS,
   EVENTS_SEARCH_DEFAULTS,
   parsePage,
+  TOURNAMENTS_SEARCH_DEFAULTS,
+  validateTournamentsSearch,
   validateBattlesSearch,
   validateEmceesSearch,
   validateEventsSearch,
@@ -57,5 +59,24 @@ describe('sort options', () => {
     expect(validateEmceesSearch({ sort: 'alias_desc' }).sort).toBe('alias_desc')
     expect(validateEventsSearch({ sort: 'name_asc' }).sort).toBe('name_asc')
     expect(validateEventsSearch({ league: 'lg_1' }).league).toBe('lg_1')
+  })
+})
+
+describe('tournaments search', () => {
+  it('equals the defaults when the address has no query', () => {
+    expect(validateTournamentsSearch({})).toEqual(TOURNAMENTS_SEARCH_DEFAULTS)
+  })
+
+  it('reads the league and a four-digit year', () => {
+    expect(validateTournamentsSearch({ league: 'leg_1', year: 2026 })).toEqual({
+      league: 'leg_1',
+      year: '2026',
+    })
+    expect(validateTournamentsSearch({ year: '2013' }).year).toBe('2013')
+  })
+
+  it('drops a year that is not four digits', () => {
+    expect(validateTournamentsSearch({ year: 'abc' }).year).toBe('')
+    expect(validateTournamentsSearch({ year: 20261 }).year).toBe('')
   })
 })

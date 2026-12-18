@@ -23,6 +23,16 @@ export type EventsSearch = {
   league: string
 }
 
+export type TournamentsSearch = {
+  league: string
+  year: string
+}
+
+export const TOURNAMENTS_SEARCH_DEFAULTS: TournamentsSearch = {
+  league: '',
+  year: '',
+}
+
 export const BATTLES_SEARCH_DEFAULTS: BattlesSearch = {
   q: '',
   page: 1,
@@ -99,5 +109,17 @@ export function validateEventsSearch(search: RawSearch): EventsSearch {
     page: parsePage(search.page),
     sort: parseSort(search.sort, EVENTS_SORTS, EVENTS_SEARCH_DEFAULTS.sort),
     league: parseText(search.league),
+  }
+}
+
+function parseYear(raw: unknown): string {
+  const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw : ''
+  return /^\d{4}$/.test(text) ? text : ''
+}
+
+export function validateTournamentsSearch(search: RawSearch): TournamentsSearch {
+  return {
+    league: parseText(search.league),
+    year: parseYear(search.year),
   }
 }

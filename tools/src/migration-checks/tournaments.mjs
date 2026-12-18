@@ -140,6 +140,38 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
     equal(await match(ids.big, 1, 2), { battle_id: null, winner_side: 1 }, 'unbound, winner kept')
   })
 
+  await check('tournaments: website list, filters and bracket', () =>
+    as('anon', null, async () => {
+      const list = async (league, year) =>
+        (await one(`select public.web_tournaments($1, $2) as r`, [league, year])).r
+      const all = await list(ids.league, null)
+      equal(all.hits.map((h) => h.name), ['Tourney Big', 'Tourney Duo', 'Tourney Cup'], 'undated first, then newest')
+      const cup = all.hits[2]
+      equal(cup.champion.map((c) => c.alias), ['TourneyTC'], 'champion')
+      equal([cup.startDate?.slice(0, 10), cup.endDate?.slice(0, 10)], ['2026-03-01', '2026-03-01'], 'dates from bound battles')
+      equal([cup.leagueName, cup.size, cup.type, cup.isComplete], ['Tourney League', 4, 'ONE_VS_ONE', true], 'fields')
+      equal(all.hits[0].champion, null, 'no champion yet')
+      equal(all.hits[0].startDate, null, 'undated')
+      equal((await list(ids.league, 2026)).hits.map((h) => h.name), ['Tourney Cup'], 'year filter')
+      equal((await list(ids.league, 2025)).hits, [], 'no tournament that year')
+      equal(all.years.includes(2026), true, 'years')
+      equal(all.leagues.some((l) => l._id === ids.league), true, 'leagues with tournaments')
+      equal((await list('leg_none', null)).hits, [], 'league filter')
+
+      const detail = async (handle) => (await one(`select public.web_tournament_detail($1) as r`, [handle])).r
+      const bracket = await detail('tourney-cup')
+      equal(bracket._id, ids.t, 'by slug')
+      equal((await detail(ids.t)).slug, 'tourney-cup', 'by id')
+      equal(bracket.matches.length, 3, 'matches')
+      equal(bracket.matches[2], { round: 2, position: 1, battleId: null, winnerSide: 2 }, 'final')
+      equal(bracket.entrants.length, 4, 'entrants')
+      equal(bracket.emcees.map((e) => e.alias).sort(), ['TourneyTA', 'TourneyTB', 'TourneyTC', 'TourneyTD'], 'emcees')
+      equal(bracket.battles.map((b) => b._id).sort(), [ids.ab, ids.cd].sort(), 'bound battles')
+      equal(bracket.league.name, 'Tourney League', 'league')
+      equal(await detail('no-such-tournament'), null, 'unknown')
+    }),
+  )
+
   await check('tournaments: access rules', async () => {
     await as('anon', null, async () => {
       equal((await one(`select count(*)::int as n from public.tournament_matches where tournament_id = $1`, [ids.t])).n, 3, 'anon reads matches')

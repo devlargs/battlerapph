@@ -4,7 +4,7 @@ import { securityHeaders } from './security-headers'
 
 type Rule = { swr?: number; cache?: { allowQuery?: unknown } }
 
-const pagesThatReadTheQuery = ['/battles', '/emcees', '/events', '/locations']
+const pagesThatReadTheQuery = ['/battles', '/emcees', '/events', '/locations', '/tournaments']
 
 describe('routeRules', () => {
   it.each(pagesThatReadTheQuery)(

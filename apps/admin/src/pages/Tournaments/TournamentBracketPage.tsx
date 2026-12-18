@@ -17,6 +17,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import { useTournamentBracketQuery, type TournamentBracket } from '@/api/tournaments';
+import { BracketBoard } from './components/BracketBoard';
 import { MatchModal } from './components/MatchModal';
 import {
   champion,
@@ -24,13 +25,11 @@ import {
   indexMatches,
   isLocked,
   matchSides,
-  roundCount,
-  roundName,
+  matchTitle,
   type BracketMatch,
 } from './lib/bracket';
 
 const MATCH_HEIGHT = 96;
-const MATCH_GAP = 16;
 
 interface MatchCardProps {
   bracket: TournamentBracket;
@@ -64,8 +63,11 @@ function MatchCard({ bracket, match, onOpen }: MatchCardProps) {
   };
 
   return (
-    <UnstyledButton onClick={onOpen} aria-label={`Match ${match.position}`}>
-      <Paper withBorder p={8} w={220} h={MATCH_HEIGHT} radius="sm">
+    <UnstyledButton
+      onClick={onOpen}
+      aria-label={matchTitle(match.round, match.position, bracket.tournament.size)}
+    >
+      <Paper withBorder p={8} w={200} h={MATCH_HEIGHT} radius="sm">
         <Stack gap={2}>
           {sideRow(1)}
           <Text size="xs" c="dimmed">
@@ -121,10 +123,8 @@ export function TournamentBracketPage() {
   }
 
   const { tournament } = bracket;
-  const rounds = roundCount(tournament.size);
   const byKey = indexMatches(bracket.matches);
   const winners = champion(byKey, bracket.entrants, tournament.size);
-  const columnHeight = (tournament.size / 2) * (MATCH_HEIGHT + MATCH_GAP);
 
   return (
     <Stack mt="md" gap="md">
@@ -150,37 +150,22 @@ export function TournamentBracketPage() {
       </Group>
 
       <ScrollArea type="auto">
-        <Group align="flex-start" gap="xl" wrap="nowrap" pb="md">
-          {Array.from({ length: rounds }, (_, index) => index + 1).map((round) => {
-            const roundMatches = bracket.matches
-              .filter((match) => match.round === round)
-              .sort((a, b) => a.position - b.position);
-            return (
-              <Stack key={round} gap="xs" align="center">
-                <Text fw={700} size="sm" tt="uppercase" c="yellow.7">
-                  {roundName(round, tournament.size)}
-                </Text>
-                <Box
-                  h={columnHeight}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-around',
-                  }}
-                >
-                  {roundMatches.map((match) => (
-                    <MatchCard
-                      key={match.position}
-                      bracket={bracket}
-                      match={match}
-                      onOpen={() => setOpen({ round: match.round, position: match.position })}
-                    />
-                  ))}
-                </Box>
-              </Stack>
-            );
-          })}
-        </Group>
+        <Box pb="md">
+          <BracketBoard
+            size={tournament.size}
+            matchHeight={MATCH_HEIGHT}
+            renderMatch={(round, position) => {
+              const match = byKey.get(`${round}:${position}`);
+              return match ? (
+                <MatchCard
+                  bracket={bracket}
+                  match={match}
+                  onOpen={() => setOpen({ round, position })}
+                />
+              ) : null;
+            }}
+          />
+        </Box>
       </ScrollArea>
 
       {open && (

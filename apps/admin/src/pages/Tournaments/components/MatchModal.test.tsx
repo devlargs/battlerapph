@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { TournamentBracket } from '@/api/tournaments';
 import { render, screen } from '@/test-utils';
-import type { BracketMatch } from '../lib/bracket';
+import { matchTitle, type BracketMatch } from '../lib/bracket';
 import { MatchModal } from './MatchModal';
 
 vi.mock('@/api/tournaments', () => ({
@@ -71,5 +71,15 @@ describe('MatchModal', () => {
     expect(screen.queryByText('Locked')).not.toBeInTheDocument();
     expect(screen.getAllByText('Shehyee').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Kregga').length).toBeGreaterThan(0);
+  });
+
+  it('titles a match by its half of the bracket and names sides Top and Bottom', async () => {
+    expect(matchTitle(1, 6, 16)).toBe('Right bracket · Elimination · Match 6');
+    expect(matchTitle(2, 1, 16)).toBe('Left bracket · Quarterfinals · Match 1');
+    expect(matchTitle(4, 1, 16)).toBe('Finals');
+    render(<MatchModal bracket={bracket(null)} round={1} position={2} onClose={() => undefined} />);
+    expect(await screen.findByText('Right bracket · Semifinals · Match 2')).toBeInTheDocument();
+    expect(screen.getByText('Top')).toBeInTheDocument();
+    expect(screen.getByText('Bottom')).toBeInTheDocument();
   });
 });
