@@ -17,6 +17,9 @@ vi.mock('#/components/auth/AuthOverlay', () => ({ default: () => null }))
 vi.mock('#/hooks/useAppAuth', () => ({
   useAppAuth: () => ({ navUser: null, handleLogout: () => {} }),
 }))
+vi.mock('#/hooks/use-hide-results', () => ({
+  useHideResultsAccountSync: () => {},
+}))
 
 afterEach(cleanup)
 

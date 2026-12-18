@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the Hide results setting now actually hides results on battle pages, and follows your account to every device when you are signed in
 - feat: you can sign in or create an account with Apple, as well as with Google
 - feat: you can delete your own account from your settings page; the feedback you sent stays, without your name
 - feat: the privacy policy and the terms now have their own pages, linked from the bottom of every page and reachable even while the site is under maintenance

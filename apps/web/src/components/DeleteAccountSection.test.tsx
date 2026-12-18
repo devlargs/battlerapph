@@ -27,6 +27,7 @@ const signIn = (role: string) =>
       username: 'fan123',
       role,
       signedInVia: 'DEFAULT',
+      hideResults: false,
     },
   })
 

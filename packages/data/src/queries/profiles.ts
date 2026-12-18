@@ -10,6 +10,7 @@ type ProfileRow = {
   image_blur_hash: string | null
   role: string
   signed_in_via: string
+  hide_results: boolean | null
 }
 
 export type SignedInUser = {
@@ -22,12 +23,13 @@ export type SignedInUser = {
   imageBlurHash?: string | null
   role: string
   signedInVia: string
+  hideResults: boolean
 }
 
 export async function fetchOwnProfile(userId: string): Promise<SignedInUser | null> {
   const { data, error } = await client()
     .from('profiles')
-    .select('id, email, username, first_name, last_name, image, image_blur_hash, role, signed_in_via')
+    .select('id, email, username, first_name, last_name, image, image_blur_hash, role, signed_in_via, hide_results')
     .eq('id', userId)
     .maybeSingle<ProfileRow>()
 
@@ -44,5 +46,20 @@ export async function fetchOwnProfile(userId: string): Promise<SignedInUser | nu
     imageBlurHash: data.image_blur_hash,
     role: data.role,
     signedInVia: data.signed_in_via,
+    hideResults: data.hide_results === true,
   }
+}
+
+export async function updateHideResults(value: boolean): Promise<void> {
+  const supabase = client()
+  const { data: sessionData } = await supabase.auth.getSession()
+  const userId = sessionData.session?.user.id
+  if (!userId) throw new DataError('Sign in to save this setting')
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({ hide_results: value })
+    .eq('id', userId)
+
+  if (error) throw new DataError(error.message)
 }

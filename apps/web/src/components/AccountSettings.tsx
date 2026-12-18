@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { ArrowLeft, EyeOff, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme, type ThemePreference } from '#/hooks/use-theme'
+import { useHideResults } from '#/hooks/use-hide-results'
 import DeleteAccountSection from '#/components/DeleteAccountSection'
 
 interface AccountSettingsProps {
@@ -18,18 +18,11 @@ const THEME_OPTIONS: Array<{
 ]
 
 export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
-  const [hideResults, setHideResults] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return localStorage.getItem('hideResults') === 'true'
-  })
+  const { hideResults, setHideResults, followsAccount } = useHideResults()
 
   const { preference, resolved, setPreference } = useTheme()
 
-  const handleToggle = () => {
-    const next = !hideResults
-    setHideResults(next)
-    localStorage.setItem('hideResults', String(next))
-  }
+  const handleToggle = () => setHideResults(!hideResults)
 
   return (
     <div className="shell py-8">
@@ -47,7 +40,9 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
           <p className="label text-fg-subtle">Account</p>
           <h1 className="mt-2 font-display text-display-s text-fg">Settings</h1>
           <p className="mt-3 text-sm leading-normal text-fg-muted">
-            Preferences are stored in this browser.
+            {followsAccount
+              ? 'Hide results is saved to your account and applies on every device. The theme is kept in this browser.'
+              : 'Preferences are kept in this browser. Sign in to keep Hide results on every device.'}
           </p>
         </header>
 

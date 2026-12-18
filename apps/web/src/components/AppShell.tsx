@@ -5,6 +5,7 @@ import { Coffee, X } from 'lucide-react'
 import AuthOverlay from '#/components/auth/AuthOverlay'
 import Navigation from '#/components/Navigation'
 import { useAppAuth } from '#/hooks/useAppAuth'
+import { useHideResultsAccountSync } from '#/hooks/use-hide-results'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
 
 type ModalId = 'about' | 'contact' | null
@@ -57,6 +58,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const isWatchMode = /\/battles\/[^/]+\/watch\/?$/.test(pathname)
   const { navUser, handleLogout } = useAppAuth()
+  useHideResultsAccountSync()
   const [activeModal, setActiveModal] = useState<ModalId>(null)
   const [authOpen, setAuthOpen] = useState(false)
 

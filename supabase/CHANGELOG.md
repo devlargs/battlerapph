@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: each account can store a Hide results (spoiler mode) choice that only its owner can change
 - feat: accounts that sign in with Apple are recorded as Apple accounts
 - feat: an account can be deleted by its owner, which removes their sign-in, profile and annotations, keeps their feedback without their name or IP address, and refuses admins and superadmins
 

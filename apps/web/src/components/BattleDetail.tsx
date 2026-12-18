@@ -8,6 +8,8 @@ import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
   Check,
+  Eye,
+  EyeOff,
   Gavel,
   ImageIcon,
   MessageSquare,
@@ -23,6 +25,7 @@ import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePla
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
+import { useHideResults } from '#/hooks/use-hide-results';
 import { DataError, findLineByAnchor } from '@battlerapph/data';
 import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
@@ -149,6 +152,25 @@ function CornerCard({ emcee, align }: { emcee?: Emcee; align: 'left' | 'right' }
   );
 }
 
+function RevealResults({ onReveal }: { onReveal: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-accent bg-accent-soft px-4 py-3">
+      <p className="flex items-center gap-2 text-sm text-fg">
+        <EyeOff className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+        Results are hidden.
+      </p>
+      <button
+        type="button"
+        onClick={onReveal}
+        className="inline-flex items-center gap-1.5 whitespace-nowrap border border-accent-line px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-accent transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+      >
+        <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        Reveal results
+      </button>
+    </div>
+  );
+}
+
 function EmceeNameLink({ emcee }: { emcee: Emcee }) {
   return (
     <Link
@@ -210,6 +232,9 @@ function BattleDetailContent({
   };
 
   const [activeVerdictTab, setActiveVerdictTab] = useState<'community' | 'official'>('community');
+  const { hideResults } = useHideResults();
+  const [revealedBattleId, setRevealedBattleId] = useState<string | null>(null);
+  const resultsHidden = hideResults && revealedBattleId !== battleId;
   const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
   const [communityVotes, setCommunityVotes] = useState({ emcee1: 0, emcee2: 0 });
 
@@ -425,25 +450,37 @@ function BattleDetailContent({
                             </span>
                           ) : null}
                           <p className="label truncate text-fg-muted">{emcee?.name ?? '-'}</p>
-                          <p className="tnum mt-2 text-3xl font-bold text-fg">{share}%</p>
-                          <p className="tnum mt-1 text-2xs text-fg-subtle">
-                            {votes.toLocaleString()} votes
-                          </p>
+                          {resultsHidden ? (
+                            <p className="mt-2 text-3xl font-bold text-fg-subtle" aria-label="Hidden">
+                              ••
+                            </p>
+                          ) : (
+                            <>
+                              <p className="tnum mt-2 text-3xl font-bold text-fg">{share}%</p>
+                              <p className="tnum mt-1 text-2xs text-fg-subtle">
+                                {votes.toLocaleString()} votes
+                              </p>
+                            </>
+                          )}
                         </button>
                       );
                     })}
                   </div>
 
-                  <div
-                    className="h-1.5 w-full overflow-hidden bg-surface-3"
-                    role="img"
-                    aria-label={`Vote split: ${share1}% to ${share2}%`}
-                  >
+                  {resultsHidden ? (
+                    <RevealResults onReveal={() => setRevealedBattleId(battleId)} />
+                  ) : (
                     <div
-                      className="h-full bg-accent transition-[width] duration-[--dur-slow] ease-out"
-                      style={{ width: `${totalVotes ? share1 : 50}%` }}
-                    />
-                  </div>
+                      className="h-1.5 w-full overflow-hidden bg-surface-3"
+                      role="img"
+                      aria-label={`Vote split: ${share1}% to ${share2}%`}
+                    >
+                      <div
+                        className="h-full bg-accent transition-[width] duration-[--dur-slow] ease-out"
+                        style={{ width: `${totalVotes ? share1 : 50}%` }}
+                      />
+                    </div>
+                  )}
 
                   <p className="text-xs leading-normal text-fg-subtle">
                     Voting is not yet connected to an account, so your pick is kept on
@@ -468,13 +505,13 @@ function BattleDetailContent({
                               </span>{' '}
                               {entry.judge.alias}
                             </span>
-                            {votedNames ? (
+                            {votedNames && !resultsHidden ? (
                               <span className="shrink-0 whitespace-nowrap border border-accent-line bg-accent-soft px-2 py-0.5 text-2xs font-bold uppercase tracking-label text-accent">
                                 {votedNames}
                               </span>
                             ) : null}
                           </div>
-                          {entry.content ? (
+                          {entry.content && !resultsHidden ? (
                             <p className="mt-2 border-l-2 border-line pl-3 text-sm leading-normal text-fg-muted">
                               {entry.content}
                             </p>
@@ -483,6 +520,11 @@ function BattleDetailContent({
                       );
                     })}
                   </ul>
+                  {resultsHidden ? (
+                    <div className="mt-4">
+                      <RevealResults onReveal={() => setRevealedBattleId(battleId)} />
+                    </div>
+                  ) : null}
                 </div>
               ) : (
                 <EmptyState
