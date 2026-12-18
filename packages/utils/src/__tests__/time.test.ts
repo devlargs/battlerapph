@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  formatDuration,
   currentMonthYear,
   formatIsoDate,
   formatMonthYearLabel,
@@ -106,4 +107,18 @@ describe('device time zone', () => {
       });
     }
   );
+});
+
+describe('formatDuration', () => {
+  it.each([
+    [null, ''],
+    [undefined, ''],
+    [0, '0:00'],
+    [907, '15:07'],
+    [3599, '59:59'],
+    [3600, '1:00:00'],
+    [3725.9, '1:02:05'],
+  ])('formats %s as %s', (seconds, expected) => {
+    expect(formatDuration(seconds)).toBe(expected);
+  });
 });

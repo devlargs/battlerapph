@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a battle's details now include its YouTube likes, when its YouTube counts were taken, and its venue's address, province and region
 - feat: anyone can fetch a random sample of emcee names, used by the home page name strip
 - feat: each account can store a Hide results (spoiler mode) choice that only its owner can change
 - feat: accounts that sign in with Apple are recorded as Apple accounts

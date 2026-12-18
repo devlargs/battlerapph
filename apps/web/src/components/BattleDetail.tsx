@@ -22,11 +22,13 @@ import {
 } from 'lucide-react';
 import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
+import { BattleFacts } from '#/components/BattleFacts';
+import { buildBattleFacts } from '#/lib/battle-facts';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
 import { useHideResults } from '#/hooks/use-hide-results';
-import { DataError, findLineByAnchor } from '@battlerapph/data';
+import { DataError, findLineByAnchor, type BattleDetail as BattleDetailApi } from '@battlerapph/data';
 import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
@@ -105,6 +107,7 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
   return (
     <BattleDetailContent
       battleId={battleId}
+      apiBattle={apiBattle}
       viewModel={viewModel}
       initialTimestamp={initialTimestamp}
     />
@@ -185,10 +188,12 @@ function EmceeNameLink({ emcee }: { emcee: Emcee }) {
 
 function BattleDetailContent({
   battleId,
+  apiBattle,
   viewModel,
   initialTimestamp,
 }: {
   battleId: string;
+  apiBattle: BattleDetailApi;
   viewModel: BattleDetailViewModel;
   initialTimestamp?: number;
 }) {
@@ -196,6 +201,7 @@ function BattleDetailContent({
     viewModel;
 
   const youtubePlayer = useYoutubePlayer(battle.videoId, initialTimestamp);
+  const factSections = useMemo(() => buildBattleFacts(apiBattle), [apiBattle]);
   const hashAnchor = useHashAnchor();
   const anchoredLine = lyricsData
     ? findLineByAnchor(lyricsData.video.lines, hashAnchor)
@@ -384,6 +390,12 @@ function BattleDetailContent({
                 hint="This battle has a transcript but no YouTube video attached yet."
               />
             )}
+
+            <BattleFacts
+              sections={factSections}
+              resultsHidden={resultsHidden}
+              onReveal={() => setRevealedBattleId(battleId)}
+            />
 
             {emcee1 || emcee2 ? (
               <section>

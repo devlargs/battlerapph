@@ -9,6 +9,15 @@ export type BattleDetailEmcee = {
   shortDescription?: string | null
 }
 
+export type BattleDetailVenue = {
+  _id: string
+  name: string
+  slug?: string | null
+  address?: string | null
+  province?: string | null
+  region?: string | null
+}
+
 export type BattleDetailEvent = {
   _id: string
   name: string
@@ -105,6 +114,10 @@ export type BattleDetail = {
   youtubeVideoUrls: string[]
   youtubePublishedAt?: string | null
   youtubeDurationSeconds?: number | null
+  youtubeLikes?: number | null
+  youtubeStatsUpdatedAt?: string | null
+  venue?: BattleDetailVenue | null
+  updatedAt?: string | null
   createdAt?: string | null
   verses?: BattleVerseLine[] | null
   rhymeTags?: BattleLineRhymeTag[] | null
