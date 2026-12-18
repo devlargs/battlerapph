@@ -122,6 +122,7 @@ export default function Emcees() {
           >
             <option value="alias_asc">A → Z</option>
             <option value="alias_desc">Z → A</option>
+            <option value="views_desc">Most viewed</option>
           </select>
         </div>
       </div>

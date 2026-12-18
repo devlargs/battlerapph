@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the website's emcee search can sort by most viewed (total YouTube views of each emcee's battles, a battle in parts counted once)
 - fix: the battles search's "Most recent" order now follows each battle's event date (newest first, undated last) instead of when the battle was last edited
 - feat: tournaments can store the year they commenced (optional), and the website's tournament list and tournament page return it
 - feat: the website's tournament list and tournament page return each champion's and entrant's picture

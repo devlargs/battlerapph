@@ -144,7 +144,7 @@ export function formatEmceeLocation(
   return primary.province
 }
 
-export type EmceesSortOption = 'alias_asc' | 'alias_desc'
+export type EmceesSortOption = 'alias_asc' | 'alias_desc' | 'views_desc'
 
 export type EmceesSearchParams = {
   query?: string

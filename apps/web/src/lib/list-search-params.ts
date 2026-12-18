@@ -54,7 +54,11 @@ export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
   league: '',
 }
 
-const EMCEES_SORTS: readonly EmceesSortOption[] = ['alias_asc', 'alias_desc']
+const EMCEES_SORTS: readonly EmceesSortOption[] = [
+  'alias_asc',
+  'alias_desc',
+  'views_desc',
+]
 const BATTLES_SORTS: readonly BattlesSortOption[] = ['highest_viewed', 'recent']
 const EVENTS_SORTS: readonly EventsSortOption[] = [
   'date_desc',

@@ -57,6 +57,7 @@ describe('sort options', () => {
   it('reads each list’s other sorts', () => {
     expect(validateBattlesSearch({ sort: 'recent' }).sort).toBe('recent')
     expect(validateEmceesSearch({ sort: 'alias_desc' }).sort).toBe('alias_desc')
+    expect(validateEmceesSearch({ sort: 'views_desc' }).sort).toBe('views_desc')
     expect(validateEventsSearch({ sort: 'name_asc' }).sort).toBe('name_asc')
     expect(validateEventsSearch({ league: 'lg_1' }).league).toBe('lg_1')
   })
