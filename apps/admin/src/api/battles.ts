@@ -448,7 +448,9 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
 export function useSaveBattle() {
   return useMutation({
     mutationFn: saveBattle,
-    onSuccess: (_saved, { id }) => (id ? refreshEditedBattle(id) : invalidateBattles()),
+    // A promo change also moves the battle's parts, so reload every list then.
+    onSuccess: (_saved, { id, input }) =>
+      id && input.promo === undefined ? refreshEditedBattle(id) : invalidateBattles(),
   });
 }
 

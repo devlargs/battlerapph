@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a battle's promo setting can be changed after it is created; making a battle promo removes its winners and judging so it stops counting toward records, and a battle's later parts always share the promo setting of its first part
 - feat: early battles uploaded as two videos (pt. 1 and pt. 2) now count as one battle: the second video is linked to the first, only the first can hold the result, lists show the battle once with the views of both videos added up, and rematches stay separate battles
 - feat: a battle's details now give each emcee their one-on-one record, and team battles with a result a record for each side together
 - feat: a battle's details now include its YouTube likes, when its YouTube counts were taken, and its venue's address, province and region

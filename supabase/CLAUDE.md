@@ -61,7 +61,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   Write a battle only through `save_battle(p_id, p_battle, p_emcee_ids,
   p_winner_ids)`, which validates the type's emcee/winner counts, promo rules,
   YouTube links and name uniqueness, and replaces the participants in the same
-  transaction. Errors start with a stable `battle_*` key.
+  transaction. A battle that becomes promo loses its judging, and a main
+  battle's parts always share its promo setting. Errors start with a stable
+  `battle_*` key.
 - **`battle_records` is a view**, not a table: every participant of a
   non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
   (the API's `emceeStats` JSON shape is preserved).

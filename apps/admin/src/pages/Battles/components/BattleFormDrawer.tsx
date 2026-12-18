@@ -389,23 +389,32 @@ export function BattleFormDrawer() {
             )}
           />
 
-          {drawerType === 'create' && (
-            <form.Field
-              name="promo"
-              children={(field) => (
-                <Switch
-                  disabled={isSubmitting}
-                  label="Promo"
-                  description=""
-                  id={field.name}
-                  name={field.name}
-                  checked={field.state.value ?? false}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.currentTarget.checked)}
+          <form.Subscribe
+            selector={(state) => state.values.partOf}
+            children={(partOf) =>
+              !partOf && (
+                <form.Field
+                  name="promo"
+                  children={(field) => (
+                    <Switch
+                      disabled={isSubmitting}
+                      label="Promo"
+                      description={
+                        drawerType === 'update'
+                          ? 'Turning promo on removes the winners and judging, and applies to its parts too'
+                          : ''
+                      }
+                      id={field.name}
+                      name={field.name}
+                      checked={field.state.value ?? false}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.currentTarget.checked)}
+                    />
+                  )}
                 />
-              )}
-            />
-          )}
+              )
+            }
+          />
 
           <form.Field
             name="isComplete"
