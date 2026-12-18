@@ -97,7 +97,7 @@ const battleListFields = (params: BattleListParams) =>
     isComplete: 'isComplete',
     verseIsComplete: 'verseIsComplete',
     status: 'status',
-    noWinner: ['winners', 'promo', 'partOf'],
+    noWinner: ['winners', 'promo'],
   });
 
 /** After an edit, reads the one battle back and updates the cached lists with it. */
@@ -212,11 +212,7 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
     : BATTLE_SELECT;
   let query = supabase.from('battles').select(select, { count: 'exact' });
   if (noWinner) {
-    query = query
-      .eq('promo', false)
-      .is('part_of', null)
-      .eq('winner_links.is_winner', true)
-      .is('winner_links', null);
+    query = query.eq('promo', false).eq('winner_links.is_winner', true).is('winner_links', null);
   }
   if (search?.trim()) {
     const pattern = quotedContainsPattern(search);

@@ -8,7 +8,7 @@
 - feat: in the battle list, a battle's name now plays its video in a small player inside the console instead of opening a new tab; clicking another battle's name switches the player to that video
 - feat: the battle form only shows "Part of" for battles from events held in 2010–2011, when split uploads happened; a battle already linked as a part still shows it so it can be unlinked
 - feat: the Promo switch is now available when updating a battle, so a battle saved with the wrong promo setting can be fixed; turning it on removes the battle's winners and judging, turning it off asks for the winners again, and later parts follow their first part
-- feat: a battle can be marked as part 2 (or later) of an early battle that was uploaded in several videos; the result then goes on part 1 only, and the "No winner yet" list leaves these parts out
+- feat: a battle can be marked as part 2 (or later) of an early battle that was uploaded in several videos; the result then goes on part 1 only
 - perf: saving an edit now updates just that row in the list instead of reloading the whole list, and the list stays on the page you were on; the list only reloads when the edit could move the row (a change to the searched name, the sorted column or a filtered field)
 - fix: saving or closing a record no longer wipes the list's search, so the list stays filtered by what the search box shows; on Contacts and Feedbacks the page, sort order and status filter stay as they were too
 - feat: the battle list has a "No winner yet" switch that shows only non-promo battles still waiting for their winner, so results are quicker to fill in
