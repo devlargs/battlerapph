@@ -14,7 +14,7 @@ const SELECT_CLASS =
   'h-11 w-full cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-48'
 
 const GRID_CLASS =
-  'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
+  'grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))] sm:gap-5 xl:grid-cols-[repeat(3,minmax(0,1fr))]'
 
 const CLEAR_CLASS =
   'min-h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:bg-fg hover:text-fg-inverse'
@@ -30,29 +30,30 @@ function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hid
   const showPictures = Boolean(tournament.champion && !hidden)
   return (
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
-      <div className="relative aspect-[3/4] overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
+      <div className="relative aspect-[2/1] overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
         {tournament.image ? (
           <img
             src={tournament.image}
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]"
+            className="h-full w-full object-contain object-center"
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
             <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
           </span>
         )}
-        {tournament.isComplete ? null : (
-          <span className="strap strap-accent absolute left-2 top-2">Ongoing</span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {tournament.leagueName ? <span className="strap">{tournament.leagueName}</span> : null}
-          <span className="label">{tournament.isComplete ? 'Complete' : 'Ongoing'}</span>
+          {tournament.isComplete ? (
+            <span className="label">Complete</span>
+          ) : (
+            <span className="strap strap-accent">Ongoing</span>
+          )}
         </div>
         <h2 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
           <Link to={tournamentPath(tournament)} className="stretched group-hover:text-accent">
@@ -99,9 +100,9 @@ function LoadingCards() {
   return (
     <div className={GRID_CLASS} role="status" aria-live="polite">
       <span className="sr-only">Loading…</span>
-      {Array.from({ length: 4 }).map((_, i) => (
+      {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="border border-line">
-          <div className="aspect-[3/4] animate-pulse bg-surface-2" />
+          <div className="aspect-[2/1] animate-pulse bg-surface-2" />
           <div className="space-y-2 p-3 sm:p-4">
             <div className="h-3 w-16 animate-pulse bg-surface-2" />
             <div className="h-5 w-3/4 animate-pulse bg-surface-2" />
