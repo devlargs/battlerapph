@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Tournaments page is now a wall of tournament posters, each with its champion's picture and name on a plate underneath, plus a quick Clear filters link while a filter is on
 - feat: tournament brackets now fit on screen so you see the whole bracket at a glance, and you can zoom in and out with the buttons, a pinch or ctrl + scroll, then drag around to explore
 - feat: tournaments show the year they commenced, in the tournament list and on each tournament page
 - feat: a tournament's champion is shown with their picture, in the tournament list, on the tournament page and in the bracket

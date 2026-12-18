@@ -6,12 +6,18 @@ import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournaments } from '#/hooks/use-tournaments'
 import { useHideResults } from '#/hooks/use-hide-results'
 import { formatTournamentDates } from '#/lib/tournament-view'
-import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { EmptyState, ErrorState } from '#/components/ui/state'
 
 const tournamentsRoute = getRouteApi('/_app/tournaments/')
 
 const SELECT_CLASS =
   'h-11 w-full cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-48'
+
+const GRID_CLASS =
+  'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
+
+const CLEAR_CLASS =
+  'min-h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:bg-fg hover:text-fg-inverse'
 
 function championText(tournament: TournamentHit, hidden: boolean) {
   if (!tournament.champion) return '—'
@@ -19,62 +25,91 @@ function championText(tournament: TournamentHit, hidden: boolean) {
   return tournament.champion.map((emcee) => emcee.alias).join(' & ')
 }
 
-function TournamentRow({ tournament, hidden }: { tournament: TournamentHit; hidden: boolean }) {
+function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hidden: boolean }) {
+  const champion = championText(tournament, hidden)
+  const showPictures = Boolean(tournament.champion && !hidden)
   return (
-    <li className="fixture grid-cols-[4rem_minmax(0,1fr)] sm:grid-cols-[5rem_minmax(0,1fr)_auto]">
-      <div className="aspect-[3/4] w-full overflow-hidden border border-line bg-bg-inset">
+    <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
+      <div className="relative aspect-[3/4] overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
         {tournament.image ? (
           <img
             src={tournament.image}
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]"
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
-            <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+            <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
           </span>
+        )}
+        {tournament.isComplete ? null : (
+          <span className="strap strap-accent absolute left-2 top-2">Ongoing</span>
         )}
       </div>
 
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {tournament.leagueName ? <span className="strap">{tournament.leagueName}</span> : null}
           <span className="label">{tournament.isComplete ? 'Complete' : 'Ongoing'}</span>
         </div>
-        <h2 className="mt-1.5 font-display text-xl font-bold uppercase leading-tight text-fg sm:text-2xl">
-          <Link to={tournamentPath(tournament)} className="stretched hover:text-accent">
+        <h2 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
+          <Link to={tournamentPath(tournament)} className="stretched group-hover:text-accent">
             {tournament.name}
           </Link>
         </h2>
-        <p className="mt-1 text-sm text-fg-muted">
-          {battleTypeLabel(tournament.type)} · {tournament.size} entrants ·{' '}
+        <p className="mt-1 text-xs text-fg-muted sm:text-sm">
+          {battleTypeLabel(tournament.type)} · {tournament.size} entrants
+        </p>
+        <p className="mt-0.5 text-xs text-fg-muted sm:text-sm">
           {tournament.yearCommenced ? `Commenced ${tournament.yearCommenced} · ` : null}
           {formatTournamentDates(tournament.startDate, tournament.endDate)}
         </p>
-        <p className="mt-2 flex items-center gap-2 text-sm text-fg sm:hidden">
-          <Trophy className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-          {tournament.champion && !hidden ? (
-            <ChampionPictures emcees={tournament.champion} size="sm" />
-          ) : null}
-          {championText(tournament, hidden)}
-        </p>
-      </div>
 
-      <div className="hidden min-w-[10rem] flex-col items-end sm:flex">
-        <span className="label">Champion</span>
-        <span className="mt-1.5 flex items-center gap-2.5 font-display text-lg font-bold uppercase text-fg">
-          {tournament.champion && !hidden ? (
-            <>
-              <Trophy className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <ChampionPictures emcees={tournament.champion} size="lg" />
-            </>
-          ) : null}
-          {championText(tournament, hidden)}
-        </span>
+        <div className="mt-auto pt-3 sm:pt-4">
+          <div className="flex items-center gap-2.5 border-t border-line pt-3">
+            {showPictures && tournament.champion ? (
+              <>
+                <span className="sm:hidden">
+                  <ChampionPictures emcees={tournament.champion} size="sm" />
+                </span>
+                <span className="hidden sm:block">
+                  <ChampionPictures emcees={tournament.champion} size="md" />
+                </span>
+              </>
+            ) : null}
+            <span className="flex min-w-0 flex-col">
+              <span className="label flex items-center gap-1.5">
+                <Trophy className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                Champion
+              </span>
+              <span className="mt-1 truncate font-display text-base font-bold uppercase leading-none text-fg sm:text-lg">
+                {champion}
+              </span>
+            </span>
+          </div>
+        </div>
       </div>
     </li>
+  )
+}
+
+function LoadingCards() {
+  return (
+    <div className={GRID_CLASS} role="status" aria-live="polite">
+      <span className="sr-only">Loading…</span>
+      {Array.from({ length: 4 }).map((_, i) => (
+        <div key={i} className="border border-line">
+          <div className="aspect-[3/4] animate-pulse bg-surface-2" />
+          <div className="space-y-2 p-3 sm:p-4">
+            <div className="h-3 w-16 animate-pulse bg-surface-2" />
+            <div className="h-5 w-3/4 animate-pulse bg-surface-2" />
+            <div className="h-3 w-1/2 animate-pulse bg-surface-2" />
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }
 
@@ -117,7 +152,7 @@ export default function Tournaments() {
         </p>
       </header>
 
-      <div className="flex flex-col gap-2 border-b border-line py-4 sm:flex-row sm:justify-end">
+      <div className="flex flex-col gap-2 border-b border-line py-4 sm:flex-row sm:items-center">
         <label htmlFor="tournament-league-filter" className="sr-only">
           League
         </label>
@@ -151,13 +186,23 @@ export default function Tournaments() {
             </option>
           ))}
         </select>
+
+        {hasFilter ? (
+          <button
+            type="button"
+            onClick={() => update({ league: '', year: '' })}
+            className="min-h-11 self-start whitespace-nowrap px-2 text-sm text-fg-muted underline underline-offset-4 transition-colors hover:text-fg sm:self-auto"
+          >
+            Clear filters
+          </button>
+        ) : null}
       </div>
 
       <div className="pt-6">
         {isError ? (
           <ErrorState title="Could not load tournaments" message={errorMessage} />
         ) : isLoading && !data ? (
-          <LoadingRows rows={4} height="h-24" />
+          <LoadingCards />
         ) : tournaments.length === 0 ? (
           <EmptyState
             title={hasFilter ? 'No tournaments match' : 'No tournaments yet'}
@@ -171,7 +216,7 @@ export default function Tournaments() {
                 <button
                   type="button"
                   onClick={() => update({ league: '', year: '' })}
-                  className="min-h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:bg-fg hover:text-fg-inverse"
+                  className={CLEAR_CLASS}
                 >
                   Clear filters
                 </button>
@@ -180,12 +225,12 @@ export default function Tournaments() {
           />
         ) : (
           <ul
-            className={`rows border-b border-line transition-opacity duration-[--dur-fast] ${
+            className={`${GRID_CLASS} transition-opacity duration-[--dur-fast] ${
               isFetching ? 'opacity-60' : ''
             }`}
           >
             {tournaments.map((tournament) => (
-              <TournamentRow key={tournament._id} tournament={tournament} hidden={hideResults} />
+              <TournamentCard key={tournament._id} tournament={tournament} hidden={hideResults} />
             ))}
           </ul>
         )}
