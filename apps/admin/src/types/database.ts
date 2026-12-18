@@ -251,6 +251,7 @@ export interface TournamentRow extends Audited {
   image: string | null;
   image_source: string | null;
   is_complete: boolean;
+  year_commenced: number | null;
 }
 
 export interface TournamentMatchRow {

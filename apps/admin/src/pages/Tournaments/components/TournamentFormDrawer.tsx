@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { battleTypeLabel } from '@battlerapph/utils';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, Select, Switch, TextInput } from '@mantine/core';
+import { YearPickerInput } from '@mantine/dates';
 import { useSaveTournament } from '@/api/tournaments';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
 import ImageSource from '@/components/ImageSource';
@@ -20,6 +21,7 @@ type TournamentFormValues = {
   league: string;
   type: BattleType;
   size: string;
+  yearCommenced: string;
   imageSource: string;
   isComplete: boolean;
 };
@@ -32,6 +34,8 @@ const SIZE_OPTIONS = TOURNAMENT_SIZES.map((size) => ({
   value: String(size),
   label: `${size} entrants`,
 }));
+
+const toYear = (value: string) => (value ? Number(value) : null);
 
 export function TournamentFormDrawer() {
   const { mutateAsync: saveTournamentAsync, isPending: isSubmitting } = useSaveTournament();
@@ -54,6 +58,7 @@ export function TournamentFormDrawer() {
           league: '',
           type: 'ONE_VS_ONE',
           size: '16',
+          yearCommenced: '',
           imageSource: '',
           isComplete: false,
         }
@@ -62,6 +67,7 @@ export function TournamentFormDrawer() {
           league: current.league,
           type: current.type,
           size: String(current.size),
+          yearCommenced: current.yearCommenced ? String(current.yearCommenced) : '',
           imageSource: current.imageSource,
           isComplete: current.isComplete,
         };
@@ -81,6 +87,7 @@ export function TournamentFormDrawer() {
             type: values.type,
             size: Number(values.size),
             isComplete: values.isComplete,
+            yearCommenced: toYear(values.yearCommenced),
           },
           image: { imageSource: values.imageSource, uploaded: uploadedImage },
         },
@@ -109,6 +116,8 @@ export function TournamentFormDrawer() {
           name: changed.name,
           leagueId: changed.league,
           isComplete: changed.isComplete,
+          yearCommenced:
+            changed.yearCommenced === undefined ? undefined : toYear(changed.yearCommenced),
         },
         image: {
           imageSource: values.imageSource,
@@ -217,6 +226,23 @@ export function TournamentFormDrawer() {
               />
             </>
           )}
+
+          <form.Field
+            name="yearCommenced"
+            children={(field) => (
+              <YearPickerInput
+                label="Year commenced"
+                description="Tournaments run all year, so only the year is recorded"
+                placeholder="Pick a year"
+                clearable
+                disabled={isSubmitting}
+                minDate="1990-01-01"
+                maxDate="2100-12-31"
+                value={field.state.value ? `${field.state.value}-01-01` : null}
+                onChange={(value) => field.handleChange(value ? String(value).slice(0, 4) : '')}
+              />
+            )}
+          />
 
           <form.Field
             name="imageSource"

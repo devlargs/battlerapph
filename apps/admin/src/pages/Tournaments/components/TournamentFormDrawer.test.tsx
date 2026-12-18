@@ -32,11 +32,13 @@ describe('TournamentFormDrawer', () => {
         size: 16,
         imageSource: '',
         isComplete: false,
+        yearCommenced: 2026,
       },
     });
     render(<TournamentFormDrawer />);
     await screen.findByRole('button', { name: 'Update Tournament' });
     expect(screen.getByDisplayValue('Isabuhay 2026')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Year commenced' })).toHaveTextContent('2026');
     expect(screen.queryByText('Format')).not.toBeInTheDocument();
     expect(screen.queryByText('Bracket size')).not.toBeInTheDocument();
   });

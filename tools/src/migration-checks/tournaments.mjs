@@ -140,6 +140,14 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
     equal(await match(ids.big, 1, 2), { battle_id: null, winner_side: 1 }, 'unbound, winner kept')
   })
 
+  await check('tournaments: year commenced is optional and a sane year', () =>
+    as('authenticated', admin, async () => {
+      equal((await one(`select year_commenced from public.tournaments where id = $1`, [ids.t])).year_commenced, null, 'unset by default')
+      await db.query(`update public.tournaments set year_commenced = 2026 where id = $1`, [ids.t])
+      await rejects(db.query(`update public.tournaments set year_commenced = 26 where id = $1`, [ids.big]), 'check')
+    }),
+  )
+
   await check('tournaments: website list, filters and bracket', () =>
     as('anon', null, async () => {
       const list = async (league, year) =>
@@ -152,6 +160,7 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
       equal([cup.leagueName, cup.size, cup.type, cup.isComplete], ['Tourney League', 4, 'ONE_VS_ONE', true], 'fields')
       equal(all.hits[0].champion, null, 'no champion yet')
       equal(all.hits[0].startDate, null, 'undated')
+      equal([cup.yearCommenced, all.hits[0].yearCommenced], [2026, null], 'year commenced in list')
       equal((await list(ids.league, 2026)).hits.map((h) => h.name), ['Tourney Cup'], 'year filter')
       equal((await list(ids.league, 2025)).hits, [], 'no tournament that year')
       equal(all.years.includes(2026), true, 'years')
@@ -168,6 +177,7 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
       equal(bracket.emcees.map((e) => e.alias).sort(), ['TourneyTA', 'TourneyTB', 'TourneyTC', 'TourneyTD'], 'emcees')
       equal(bracket.battles.map((b) => b._id).sort(), [ids.ab, ids.cd].sort(), 'bound battles')
       equal(bracket.league.name, 'Tourney League', 'league')
+      equal(bracket.yearCommenced, 2026, 'year commenced on detail')
       equal(await detail('no-such-tournament'), null, 'unknown')
     }),
   )

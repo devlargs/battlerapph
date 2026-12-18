@@ -13,6 +13,7 @@ export type UpdateTournamentFormInput = {
   imageSource: string;
   image?: string | null;
   isComplete: boolean;
+  yearCommenced: number | null;
 };
 
 type UseTournamentStoreProps = CommonPaginationStoreProps & {
@@ -31,6 +32,7 @@ const initialValues: UpdateTournamentFormInput = {
   size: 16,
   imageSource: '',
   isComplete: false,
+  yearCommenced: null,
 };
 
 export const useTournament = create<UseTournamentStoreProps>((set) => ({

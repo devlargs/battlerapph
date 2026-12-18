@@ -30,6 +30,7 @@ export type TournamentHit = {
   isComplete: boolean
   leagueId: string | null
   leagueName: string | null
+  yearCommenced: number | null
   startDate: string | null
   endDate: string | null
   champion: TournamentEmcee[] | null
@@ -50,6 +51,7 @@ export type TournamentDetail = {
   size: number
   isComplete: boolean
   league: TournamentLeague | null
+  yearCommenced: number | null
   startDate: string | null
   endDate: string | null
   updatedAt: string | null

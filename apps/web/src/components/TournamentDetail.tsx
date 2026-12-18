@@ -105,10 +105,11 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
               <h1 className="mt-3 font-display text-display-s uppercase text-fg">
                 {tournament.name}
               </h1>
-              <dl className="mt-5 grid grid-cols-2 border-t border-line sm:grid-cols-4">
+              <dl className="mt-5 grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-5">
                 <Fact label="Format">
                   {battleTypeLabel(tournament.type)} · {tournament.size} entrants
                 </Fact>
+                <Fact label="Commenced">{tournament.yearCommenced ?? '—'}</Fact>
                 <Fact label="Dates">
                   {formatTournamentDates(tournament.startDate, tournament.endDate)}
                 </Fact>

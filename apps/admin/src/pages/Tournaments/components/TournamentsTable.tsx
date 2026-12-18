@@ -55,6 +55,7 @@ export function TournamentsTable() {
       imageSource: row.imageSource ?? '',
       image: row.image,
       isComplete: row.isComplete,
+      yearCommenced: row.yearCommenced,
     });
   };
 
@@ -72,6 +73,11 @@ export function TournamentsTable() {
     { title: 'League', accessor: 'league', render: (row) => row.league?.name ?? 'N/A' },
     { title: 'Format', accessor: 'type', render: (row) => battleTypeLabel(row.type) },
     { title: 'Entrants', accessor: 'size' },
+    {
+      title: 'Commenced',
+      accessor: 'yearCommenced',
+      render: (row) => row.yearCommenced ?? '—',
+    },
     {
       title: 'Champion',
       accessor: 'champion',

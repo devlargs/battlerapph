@@ -137,6 +137,7 @@ export function TournamentBracketPage() {
           <Text size="sm" c="dimmed">
             {tournament.league?.name ?? 'No league'} · {battleTypeLabel(tournament.type)} ·{' '}
             {tournament.size} entrants
+            {tournament.yearCommenced ? ` · Commenced ${tournament.yearCommenced}` : ''}
           </Text>
           <Group gap={6}>
             <FaTrophy color="var(--mantine-color-yellow-6)" />

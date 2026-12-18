@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: tournaments show the year they commenced, in the tournament list and on each tournament page
 - feat: new Tournaments page listing every league tournament with its dates and champion, filtered by league and year; each tournament opens its full bracket, drawn like a tournament poster with the left and right brackets meeting at the Finals, and winners stay hidden while Hide results is on
 - feat: each event in the events list now shows its poster
 - feat: the Stats page is gone for now, along with its links in the menu, footer and sitemap

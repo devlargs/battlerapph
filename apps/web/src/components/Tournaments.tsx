@@ -49,6 +49,7 @@ function TournamentRow({ tournament, hidden }: { tournament: TournamentHit; hidd
         </h2>
         <p className="mt-1 text-sm text-fg-muted">
           {battleTypeLabel(tournament.type)} · {tournament.size} entrants ·{' '}
+          {tournament.yearCommenced ? `Commenced ${tournament.yearCommenced} · ` : null}
           {formatTournamentDates(tournament.startDate, tournament.endDate)}
         </p>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-fg sm:hidden">

@@ -43,6 +43,8 @@ export interface Tournament {
   image: string | null;
   imageSource: string | null;
   isComplete: boolean;
+  /** Tournaments run all year, so they record a year, not a day. */
+  yearCommenced: number | null;
   league: NamedRef | null;
   createdAt: string;
 }
@@ -58,6 +60,7 @@ export interface TournamentInput {
   type: BattleType;
   size: number;
   isComplete: boolean;
+  yearCommenced: number | null;
 }
 
 export type TournamentSortBy = 'createdAt' | 'name';
@@ -107,6 +110,7 @@ const toTournament = (row: TournamentWithLeague): Tournament => ({
   image: row.image,
   imageSource: row.image_source,
   isComplete: row.is_complete,
+  yearCommenced: row.year_commenced,
   league: row.league ?? null,
   createdAt: row.created_at,
 });
@@ -324,6 +328,7 @@ export async function saveTournament({
     type: id ? undefined : input.type,
     size: id ? undefined : input.size,
     is_complete: input.isComplete,
+    year_commenced: input.yearCommenced,
     ...imageValues,
   });
   if (id) {

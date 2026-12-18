@@ -11,6 +11,7 @@ const tournament: TournamentDetail = {
   size: 4,
   isComplete: true,
   league: null,
+  yearCommenced: 2026,
   startDate: '2026-04-05T00:00:00Z',
   endDate: '2026-11-14T00:00:00Z',
   updatedAt: null,

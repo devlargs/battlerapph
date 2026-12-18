@@ -35,6 +35,7 @@ const bracket = (finalWinner: 1 | 2 | null): TournamentBracket => ({
     image: null,
     imageSource: null,
     isComplete: false,
+    yearCommenced: null,
     league: null,
     createdAt: '',
   },
