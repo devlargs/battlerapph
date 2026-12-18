@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Battles list can be sorted by YouTube views by clicking the Youtube Views column header: the first click puts battles with no views at the top, the second puts the most-viewed first
 - feat: a tournament can record the **year it commenced** (just the year, since tournaments run all year round). Set it in the tournament form; it shows in a Commenced column on the Tournaments page and under the name on the bracket page
 - feat: a tournament's bracket is now drawn like a tournament poster: the left bracket and right bracket meet at the Finals in the middle, with lines showing who moves on where. The match form says which bracket, round and match you are editing, and calls the sides Top and Bottom as they appear on the bracket
 - feat: new **Tournaments** page for single-elimination brackets like Isabuhay. Create a tournament (league, 1v1 or 2v2, 4 to 32 entrants, poster), then open its bracket: pick each opening match's emcees, bind the battle that settled a match and pick its winner. Winners move into the next round by themselves until the champion is crowned. A match can be decided before its video is out; a battle with a result sets the winner for you, and a match locks once the next round has used its winner

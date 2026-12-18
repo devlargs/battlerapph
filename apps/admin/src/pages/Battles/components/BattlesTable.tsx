@@ -155,6 +155,7 @@ export function BattlesTable() {
     {
       title: 'Youtube Views',
       accessor: 'youtubeViews',
+      sortable: true,
       render: (row) => formatNumber(row.youtubeViews ?? 0),
     },
     {

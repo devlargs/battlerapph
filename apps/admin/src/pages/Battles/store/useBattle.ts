@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { BattleType } from '@/types/database';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-export type BattleSortBy = 'createdAt' | 'name' | 'event' | 'date';
+export type BattleSortBy = 'createdAt' | 'name' | 'event' | 'date' | 'youtubeViews';
 
 /** The battle being edited, as the form needs it (plus what saving compares against). */
 export interface UpdateBattleFormInput {

@@ -71,7 +71,8 @@ export interface Battle {
   updatedBy: { email: string } | null;
 }
 
-export type BattleSortBy = 'createdAt' | 'updatedAt' | 'name' | 'event' | 'status' | 'date';
+export type BattleSortBy =
+  'createdAt' | 'updatedAt' | 'name' | 'event' | 'status' | 'date' | 'youtubeViews';
 
 export interface BattleListParams extends ListParams<BattleSortBy> {
   isComplete?: boolean;
@@ -204,6 +205,7 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
       name: 'name',
       event: 'event_id',
       status: 'status',
+      youtubeViews: 'youtube_views',
       // A battle's date is its event's; PostgREST orders the rows by the to-one embed's column.
       date: 'event(date)',
     },
