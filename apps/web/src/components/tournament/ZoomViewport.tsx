@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Maximize, ZoomIn, ZoomOut } from 'lucide-react'
-import { MAX_ZOOM, clampZoom, fitScale, minZoom, scrollForAnchor, zoomStep } from '#/lib/bracket-zoom'
+import {
+  CANVAS_PADDING,
+  MAX_ZOOM,
+  canvasHeight,
+  clampZoom,
+  fitScale,
+  minZoom,
+  scrollForAnchor,
+  zoomStep,
+} from '#/lib/bracket-zoom'
 
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -54,7 +63,7 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
     if (!viewport || !content) return
     const measure = () => {
       setNatural({ width: content.offsetWidth, height: content.offsetHeight })
-      setFit(fitScale(viewport.clientWidth, content.offsetWidth))
+      setFit(fitScale(viewport.clientWidth - CANVAS_PADDING * 2, content.offsetWidth))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -77,13 +86,13 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
       point: anchor.pointX,
       scale,
       anchor: anchor.anchorX,
-      offset: sizer.offsetLeft,
+      offset: sizer.offsetLeft + CANVAS_PADDING,
     })
     viewport.scrollTop = scrollForAnchor({
       point: anchor.pointY,
       scale,
       anchor: anchor.anchorY,
-      offset: sizer.offsetTop,
+      offset: sizer.offsetTop + CANVAS_PADDING,
     })
   }, [scale])
 
@@ -97,8 +106,8 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
     const x = clientX ?? viewportRect.left + viewport.clientWidth / 2
     const y = clientY ?? viewportRect.top + viewport.clientHeight / 2
     anchorRef.current = {
-      pointX: (x - sizerRect.left) / scaleRef.current,
-      pointY: (y - sizerRect.top) / scaleRef.current,
+      pointX: (x - sizerRect.left - CANVAS_PADDING) / scaleRef.current,
+      pointY: (y - sizerRect.top - CANVAS_PADDING) / scaleRef.current,
       anchorX: x - viewportRect.left,
       anchorY: y - viewportRect.top,
     }
@@ -209,11 +218,12 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
   }, [zoomTo])
 
   const measured = natural.width > 0
+
   const zoomedPastFit = scale > fit + 0.001
 
   return (
-    <div>
-      <div className="mb-3 flex items-center justify-end gap-2">
+    <div className="border border-line bg-bg-inset">
+      <div className="flex items-center justify-end gap-2 border-b border-line px-3 py-2">
         <span className="label mr-1 tabular-nums" aria-live="polite">
           {Math.round(scale * 100)}%
         </span>
@@ -244,16 +254,18 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
       </div>
       <div
         ref={viewportRef}
-        className={`max-h-[80vh] overflow-auto overscroll-contain pb-4 [touch-action:pan-x_pan-y] ${
+        className={`relative flex max-h-[80vh] overflow-auto overscroll-contain [touch-action:pan-x_pan-y] ${
           dragging ? 'cursor-grabbing select-none' : zoomedPastFit ? 'cursor-grab' : ''
         }`}
+        style={measured ? { height: canvasHeight(natural.height, fit) } : undefined}
       >
         <div
           ref={sizerRef}
-          className="mx-auto overflow-hidden"
-          style={
-            measured ? { width: natural.width * scale, height: natural.height * scale } : undefined
-          }
+          className="m-auto shrink-0 box-content overflow-hidden"
+          style={{
+            padding: CANVAS_PADDING,
+            ...(measured ? { width: natural.width * scale, height: natural.height * scale } : {}),
+          }}
         >
           <div
             ref={contentRef}

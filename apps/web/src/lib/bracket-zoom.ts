@@ -31,3 +31,10 @@ export function scrollForAnchor({
 }) {
   return Math.max(0, offset + point * scale - anchor)
 }
+
+export const CANVAS_PADDING = 16
+
+/** The canvas keeps the height of the fitted bracket, whatever the zoom. */
+export function canvasHeight(naturalHeight: number, fit: number) {
+  return Math.ceil(naturalHeight * fit) + CANVAS_PADDING * 2
+}
