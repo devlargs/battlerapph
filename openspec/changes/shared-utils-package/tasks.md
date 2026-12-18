@@ -28,7 +28,7 @@
 
 ## 5. Changelog and root verification
 
-- [ ] 5.1 Add a plain-language `## [Unreleased]` line to the changelogs of the touched apps. This session changed no app code; the shared-utils code shipped earlier (`1bb241b`), and the admin `[Unreleased]` section is empty. Decide whether a `misc:` line is wanted for it
+- [x] 5.1 Add a plain-language `## [Unreleased]` line to the changelogs of the touched apps; verified: `1bb241b` added the line to both changelogs and it was released as "misc: general clean-up behind the scenes, so … show dates, times and video details the same way" in admin `0.1.2` and web `0.7.0` (`git tag --contains 1bb241b` lists `admin-v0.1.2` and `web-v0.7.0`), so no new line is needed
 - [x] 5.2 Run the root checks and confirm no stale copies remain; verified: `npm run typecheck` 6/6, `npm run test` 7/7 (including the admin build), `npm run lint` 2/2 and `npm run build -w webapp` exits 0
 
 ## Workflow follow-up
