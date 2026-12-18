@@ -56,6 +56,9 @@ export interface Battle {
   status: VerseStatus;
   verse: string | null;
   verseIsComplete: boolean;
+  /** The main battle (part 1) this battle is a later part of, for early split uploads. */
+  partOf: string | null;
+  partNumber: number | null;
   /** Participants in battle order (the first half of a team battle is one side). */
   emcees: BattleEmcee[];
   winners: BattleEmcee[];
@@ -94,7 +97,7 @@ const battleListFields = (params: BattleListParams) =>
     isComplete: 'isComplete',
     verseIsComplete: 'verseIsComplete',
     status: 'status',
-    noWinner: ['winners', 'promo'],
+    noWinner: ['winners', 'promo', 'partOf'],
   });
 
 /** After an edit, reads the one battle back and updates the cached lists with it. */
@@ -118,7 +121,7 @@ type BattleWithRelations = BattleRow & {
 
 const BATTLE_SELECT = [
   'id, name, slug, type, promo, image, youtube_id, youtube_video_urls, youtube_views,',
-  'youtube_likes, hashtags, is_complete, status, verse_is_complete, judging,',
+  'youtube_likes, hashtags, is_complete, status, verse_is_complete, judging, part_of, part_number,',
   'created_at, updated_at,',
   'battle_emcees(position, is_winner, emcee:emcees(id, alias)),',
   'event:events(id, name, league:leagues(id, name)),',
@@ -149,6 +152,8 @@ const toBattle = (row: BattleWithRelations): Battle => {
     status: row.status,
     verse: row.verse,
     verseIsComplete: row.verse_is_complete,
+    partOf: row.part_of ?? null,
+    partNumber: row.part_number ?? null,
     emcees: emceesOf(links),
     winners: emceesOf(links.filter((link) => link.is_winner)),
     event: row.event ?? null,
@@ -207,7 +212,11 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
     : BATTLE_SELECT;
   let query = supabase.from('battles').select(select, { count: 'exact' });
   if (noWinner) {
-    query = query.eq('promo', false).eq('winner_links.is_winner', true).is('winner_links', null);
+    query = query
+      .eq('promo', false)
+      .is('part_of', null)
+      .eq('winner_links.is_winner', true)
+      .is('winner_links', null);
   }
   if (search?.trim()) {
     const pattern = quotedContainsPattern(search);
@@ -265,6 +274,37 @@ export function useBattleOptionsQuery(search: string, limit = 20, options?: { en
   });
 }
 
+/**
+ * Battles of one event that can be a main battle (part 1): every battle of the
+ * event that is not itself a part, except `excludeId` (the battle being edited).
+ */
+export async function fetchEventMainBattles(
+  eventId: string,
+  excludeId?: string
+): Promise<BattleOption[]> {
+  let query = supabase
+    .from('battles')
+    .select('id, name, slug')
+    .eq('event_id', eventId)
+    .is('part_of', null);
+  if (excludeId) {
+    query = query.neq('id', excludeId);
+  }
+  return unwrap(await query.order('name')) as BattleOption[];
+}
+
+export function useEventMainBattlesQuery(
+  eventId: string,
+  excludeId?: string,
+  options?: { enabled?: boolean }
+) {
+  return useQuery({
+    queryKey: ['battles', 'eventMains', eventId, excludeId ?? ''] as const,
+    queryFn: () => fetchEventMainBattles(eventId, excludeId),
+    ...options,
+  });
+}
+
 export async function fetchBattle(id: string): Promise<Battle | null> {
   const row = unwrap(
     await supabase.from('battles').select(BATTLE_SELECT).eq('id', id).maybeSingle()
@@ -309,6 +349,9 @@ export interface BattleInput {
   youtubeVideoUrls: string[];
   hashtags: string[];
   isComplete: boolean;
+  /** Main battle id when this battle is a later part of it; null to unlink. */
+  partOf: string | null;
+  partNumber: number | null;
 }
 
 export interface SaveBattleVariables {
@@ -339,6 +382,10 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
   }
   if (input.hashtags !== undefined) pBattle.hashtags = input.hashtags;
   if (input.isComplete !== undefined) pBattle.is_complete = input.isComplete;
+  if (input.partOf !== undefined || input.partNumber !== undefined) {
+    pBattle.part_of = input.partOf || null;
+    pBattle.part_number = input.partOf ? (input.partNumber ?? null) : null;
+  }
 
   const videoUrls =
     (pBattle.youtube_video_urls as string[] | undefined) ?? current?.youtubeVideoUrls ?? [];

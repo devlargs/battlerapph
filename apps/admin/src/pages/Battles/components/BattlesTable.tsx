@@ -62,6 +62,8 @@ export function BattlesTable() {
       youtubeVideoUrls: battle.youtubeVideoUrls,
       image: battle.image,
       isComplete: battle.isComplete,
+      partOf: battle.partOf ?? '',
+      partNumber: battle.partNumber,
     };
 
     setOpenDrawer(true);

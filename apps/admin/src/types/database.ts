@@ -228,6 +228,10 @@ export interface BattleRow extends Audited, WithImage {
   verse_is_complete: boolean;
   /** Counts verse saves; save_battle_verses rejects a save based on an older one. */
   verses_revision: number;
+  /** The main battle (part 1) this video continues; null for a normal or main battle. */
+  part_of: string | null;
+  /** 2, 3, … when part_of is set. */
+  part_number: number | null;
 }
 
 export interface BattleEmceeRow {

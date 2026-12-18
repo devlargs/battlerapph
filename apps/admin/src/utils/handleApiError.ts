@@ -15,6 +15,15 @@ const ERROR_KEYS: Record<string, string | ((detail: string) => string)> = {
   battle_winner_count: 'The number of winners does not match the battle type.',
   battle_winner_not_emcee: 'Every winner must be one of the battle emcees.',
   battle_youtube_required: 'A battle needs at least one YouTube video.',
+  battle_part_winners: 'The result goes on part 1. A later part cannot have winners.',
+  battle_part_event:
+    'A part must be in the same event, on the same date, as its part 1. Rematches are separate battles.',
+  battle_part_event_date: 'Parts need an event with a date.',
+  battle_part_chain: 'Pick the part 1 battle. A part cannot have parts of its own.',
+  battle_part_self: 'A battle cannot be a part of itself.',
+  battle_part_number: 'A part needs part 1 and a part number of 2 or more.',
+  battle_part_not_found: 'That part 1 battle no longer exists.',
+  battle_part_main_moved: "Unlink this battle's parts before moving it to another event.",
   battle_youtube_invalid: 'Use YouTube links of the form https://www.youtube.com/watch?v=…',
   battle_verses_invalid: 'The verse lines are invalid.',
   battle_verses_stale:

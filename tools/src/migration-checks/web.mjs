@@ -124,7 +124,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       if (!definition.includes(`'Asia/Manila'`)) throw new Error(`featured month not in Asia/Manila: ${definition}`)
       equal((await one(`select to_char(timestamptz '2026-02-28 19:00:00+00' at time zone 'Asia/Manila', 'YYYY-MM') as m`)).m, '2026-03', 'Manila month at 03:00 on 1 March')
       const stats = await rpc(db, 'web_site_stats')
-      const battles = Number((await one(`select count(*) as n from public.battles`)).n)
+      const battles = Number((await one(`select count(*) as n from public.battles where part_of is null`)).n)
       equal(stats.battles, battles, 'battle count')
       if (!(stats.emcees >= 2 && stats.leagues >= 1 && stats.locations >= 1 && stats.events >= 1)) throw new Error('counts')
     }),
@@ -134,7 +134,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     as('anon', null, async () => {
       const all = await rpc(db, 'web_search_battles', ['', 'highest_viewed', null, null, null, 24, 0])
       equal(all.hits[0]._id, ids.battle, 'most viewed first')
-      equal(all.totalHits, Number((await one(`select count(*) as n from public.battles`)).n), 'total')
+      equal(all.totalHits, Number((await one(`select count(*) as n from public.battles where part_of is null`)).n), 'total')
       const hit = all.hits[0]
       equal([hit.eventName, hit.leagueId, hit.emceeAliases, hit.emceeImageSources[0]], ['Web Event', ids.league, ['WebAlpha', 'WebBravo'], 'https://cdn.example.com/alpha.webp'], 'hit shape')
       equal((await rpc(db, 'web_search_battles', ['webbravo', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [ids.battle], 'by alias')

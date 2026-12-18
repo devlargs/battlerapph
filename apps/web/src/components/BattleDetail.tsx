@@ -197,6 +197,38 @@ function RevealResults({ onReveal }: { onReveal: () => void }) {
   );
 }
 
+function BattlePartsNav({ battle }: { battle: BattleDetailApi }) {
+  const parts = battle.parts ?? [];
+  if (parts.length < 2) return null;
+  return (
+    <nav aria-label="Battle parts" className="mt-4 flex flex-wrap items-center gap-2">
+      <span className="label text-fg-subtle">Uploaded in {parts.length} parts</span>
+      {parts.map((part) => {
+        const current = part._id === battle._id;
+        const label = `Part ${part.partNumber}`;
+        return current ? (
+          <span
+            key={part._id}
+            aria-current="page"
+            className="border border-accent bg-accent-soft px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-accent"
+          >
+            {label}
+          </span>
+        ) : (
+          <Link
+            key={part._id}
+            to="/battles/$battleId"
+            params={{ battleId: part.slug || part._id }}
+            className="border border-line-strong px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-accent hover:text-accent"
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 function EmceeNameLink({ emcee }: { emcee: Emcee }) {
   return (
     <Link
@@ -372,6 +404,8 @@ function BattleDetailContent({
               battle.title
             )}
           </h1>
+
+          <BattlePartsNav battle={apiBattle} />
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {lyricsData && battle.videoId ? (

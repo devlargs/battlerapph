@@ -16,6 +16,7 @@ import { handleApiError } from '@/utils/handleApiError';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useBattle } from '../store/useBattle';
+import { BattlePartFields } from './BattlePartFields';
 
 interface BattleFormValues {
   name: string;
@@ -26,6 +27,8 @@ interface BattleFormValues {
   youtubeVideoUrls: string[];
   promo: boolean;
   isComplete: boolean;
+  partOf: string;
+  partNumber: number | null;
 }
 
 /** Form field names -> BattleInput keys (the form calls the event id `event`). */
@@ -37,6 +40,10 @@ const toBattleInput = (values: Partial<BattleFormValues>): Partial<BattleInput> 
   if (values.youtubeVideoUrls !== undefined) input.youtubeVideoUrls = values.youtubeVideoUrls;
   if (values.promo !== undefined) input.promo = values.promo;
   if (values.isComplete !== undefined) input.isComplete = values.isComplete;
+  if (values.partOf !== undefined || values.partNumber !== undefined) {
+    input.partOf = values.partOf || null;
+    input.partNumber = values.partNumber ?? null;
+  }
   return input;
 };
 
@@ -92,6 +99,8 @@ export function BattleFormDrawer() {
         youtubeVideoUrls: [],
         promo: false,
         isComplete: false,
+        partOf: '',
+        partNumber: null,
       };
     }
     return {
@@ -103,6 +112,8 @@ export function BattleFormDrawer() {
       youtubeVideoUrls: updateBattleFormValues?.youtubeVideoUrls ?? [],
       promo: updateBattleFormValues?.promo ?? false,
       isComplete: updateBattleFormValues?.isComplete ?? false,
+      partOf: updateBattleFormValues?.partOf ?? '',
+      partNumber: updateBattleFormValues?.partNumber ?? null,
     };
   };
 
@@ -111,7 +122,7 @@ export function BattleFormDrawer() {
       await saveBattleAsync({
         input: toBattleInput(values),
         emceeIds: values.emcees,
-        winnerIds: values.promo ? [] : values.winners,
+        winnerIds: values.promo || values.partOf ? [] : values.winners,
       });
       setPage(1);
       showSuccessToast('Battle created successfully');
@@ -124,6 +135,10 @@ export function BattleFormDrawer() {
   const updateBattle = async (values: BattleFormValues) => {
     const initialValues = getInitialValues();
     const changedFields = getChangedFields(values, initialValues);
+    if ('partOf' in changedFields || 'partNumber' in changedFields) {
+      changedFields.partOf = values.partOf;
+      changedFields.partNumber = values.partNumber;
+    }
 
     if (Object.keys(changedFields).length === 0) {
       showInfoToast('No changes detected');
@@ -135,7 +150,7 @@ export function BattleFormDrawer() {
         id: updateBattleFormValues.id,
         input: toBattleInput(changedFields),
         emceeIds: values.emcees,
-        winnerIds: values.promo ? [] : values.winners,
+        winnerIds: values.promo || values.partOf ? [] : values.winners,
         current: {
           name: updateBattleFormValues.name,
           youtubeVideoUrls: updateBattleFormValues.youtubeVideoUrls,
@@ -284,25 +299,54 @@ export function BattleFormDrawer() {
             )}
           />
 
+          <form.Subscribe
+            selector={(state) =>
+              [state.values.event, state.values.partOf, state.values.partNumber] as const
+            }
+            children={([eventId, partOf, partNumber]) => (
+              <BattlePartFields
+                eventId={eventId}
+                battleId={drawerType === 'update' ? updateBattleFormValues.id : undefined}
+                partOf={partOf}
+                partNumber={partNumber}
+                disabled={isSubmitting}
+                onChange={(next) => {
+                  form.setFieldValue('partOf', next.partOf);
+                  form.setFieldValue('partNumber', next.partNumber);
+                  if (next.partOf) {
+                    form.setFieldValue('winners', []);
+                  }
+                }}
+              />
+            )}
+          />
+
           {!isPromo && (
-            <form.Field
-              name="winners"
-              children={(field) => (
-                <MultiSelect
-                  label="Winners"
-                  placeholder="Select winner(s)"
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value ?? []}
-                  onBlur={field.handleBlur}
-                  onChange={(value) => field.handleChange(value)}
-                  data={selectedEmcees.map((emcee) => ({
-                    value: emcee.value,
-                    label: emcee.label,
-                  }))}
-                  disabled={!emceeIds.length || isSubmitting}
-                />
-              )}
+            <form.Subscribe
+              selector={(state) => state.values.partOf}
+              children={(partOf) =>
+                !partOf && (
+                  <form.Field
+                    name="winners"
+                    children={(field) => (
+                      <MultiSelect
+                        label="Winners"
+                        placeholder="Select winner(s)"
+                        id={field.name}
+                        name={field.name}
+                        value={field.state.value ?? []}
+                        onBlur={field.handleBlur}
+                        onChange={(value) => field.handleChange(value)}
+                        data={selectedEmcees.map((emcee) => ({
+                          value: emcee.value,
+                          label: emcee.label,
+                        }))}
+                        disabled={!emceeIds.length || isSubmitting}
+                      />
+                    )}
+                  />
+                )
+              }
             />
           )}
 

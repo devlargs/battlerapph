@@ -18,6 +18,9 @@ export interface UpdateBattleFormInput {
   youtubeVideoUrls: string[];
   promo: boolean;
   isComplete: boolean;
+  /** Main battle id when this battle is a later part of it (early split uploads). */
+  partOf: string;
+  partNumber: number | null;
   /** Current thumbnail URL, removed from storage when the first video changes. */
   image: string | null;
 }
@@ -46,6 +49,8 @@ const initialValues: UpdateBattleFormInput = {
   winners: [],
   youtubeVideoUrls: [],
   isComplete: false,
+  partOf: '',
+  partNumber: null,
 };
 
 export const useBattle = create<UseBattleStoreProps>((set) => {

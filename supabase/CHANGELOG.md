@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: early battles uploaded as two videos (pt. 1 and pt. 2) now count as one battle: the second video is linked to the first, only the first can hold the result, lists show the battle once with the views of both videos added up, and rematches stay separate battles
 - feat: a battle's details now give each emcee their one-on-one record, and team battles with a result a record for each side together
 - feat: a battle's details now include its YouTube likes, when its YouTube counts were taken, and its venue's address, province and region
 - feat: anyone can fetch a random sample of emcee names, used by the home page name strip

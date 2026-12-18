@@ -108,7 +108,28 @@ export type BattleDetailTeam = {
   losses: number
 }
 
-export type BattleDetail = {
+export type BattlePart = {
+  _id: string
+  name: string
+  slug?: string | null
+  partNumber: number
+  youtubeId?: string | null
+  youtubeViews?: number | null
+}
+
+export type BattlePartOf = {
+  _id: string
+  name: string
+  slug?: string | null
+}
+
+export type BattleParts = {
+  partNumber?: number | null
+  partOf?: BattlePartOf | null
+  parts?: BattlePart[] | null
+}
+
+export type BattleDetail = BattleParts & {
   _id: string
   slug?: string | null
   name: string

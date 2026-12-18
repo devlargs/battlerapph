@@ -1,3 +1,5 @@
+import type { BattleParts } from './battle'
+
 export type EmceeHometown = {
   city?: string | null
   province: string
@@ -37,7 +39,7 @@ export type EmceeBattleEmcee = {
   imageSource?: string | null
 }
 
-export type EmceeBattle = {
+export type EmceeBattle = BattleParts & {
   _id: string
   name: string
   slug?: string | null
