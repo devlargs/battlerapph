@@ -32,6 +32,14 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 - **WHEN** an admin turns on "No winner yet"
 - **THEN** only battles that are not promo and have no winner recorded are listed, and promo battles and battles with a winner are hidden
 
+#### Scenario: No winner yet with a decided main battle
+- **WHEN** an admin turns on "No winner yet" and a part's main battle has a winner recorded
+- **THEN** the part is hidden along with its main battle
+
+#### Scenario: No winner yet with an undecided main battle
+- **WHEN** an admin turns on "No winner yet" and a part's main battle has no winner recorded
+- **THEN** both the main battle and the part are listed
+
 #### Scenario: Clearing filters
 - **WHEN** an admin clicks Clear filters with "No winner yet" on
 - **THEN** the toggle turns off and every battle is listed again

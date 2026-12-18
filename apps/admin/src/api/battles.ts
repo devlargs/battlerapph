@@ -206,13 +206,21 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
     },
     'name'
   );
-  // `winner_links` is an extra embed used only as an anti-join: keep battles with no winner row.
+  // `winner_links` and `main` are extra embeds used only as anti-joins: keep battles with no
+  // winner row, and drop parts whose main battle has one (a part's result is its main battle's).
+  // `main:part_of(...)` embeds by column so it is the to-one (part → main) direction; its inner
+  // `main_winners` join makes `main` null unless the main battle has a winner.
   const select = noWinner
-    ? `${BATTLE_SELECT}, winner_links:battle_emcees(battle_id)`
+    ? `${BATTLE_SELECT}, winner_links:battle_emcees(battle_id), main:part_of(id, main_winners:battle_emcees!inner(battle_id))`
     : BATTLE_SELECT;
   let query = supabase.from('battles').select(select, { count: 'exact' });
   if (noWinner) {
-    query = query.eq('promo', false).eq('winner_links.is_winner', true).is('winner_links', null);
+    query = query
+      .eq('promo', false)
+      .eq('winner_links.is_winner', true)
+      .is('winner_links', null)
+      .eq('main.main_winners.is_winner', true)
+      .is('main', null);
   }
   if (search?.trim()) {
     const pattern = quotedContainsPattern(search);
