@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: in the battle list, a battle's name now opens its YouTube video in a new tab, so you can quickly check who won
+
 ## [0.1.2] (2026-12-06)
 
 - fix: the admin console is better protected against harmful scripts and cannot be shown inside other sites' pages, keeping your sign-in safe

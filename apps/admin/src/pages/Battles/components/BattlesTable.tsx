@@ -9,6 +9,7 @@ import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor } from '@/utils/getBattleTypeUtils';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
+import { BattleNameLink } from './BattleNameLink';
 import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 
 type BattleNode = Battle;
@@ -67,7 +68,18 @@ export function BattlesTable() {
   };
 
   const columns: Column<BattleNode>[] = [
-    { title: 'Name', accessor: 'name', sortable: true },
+    {
+      title: 'Name',
+      accessor: 'name',
+      sortable: true,
+      render: (row) => (
+        <BattleNameLink
+          name={row.name}
+          youtubeVideoUrls={row.youtubeVideoUrls}
+          youtubeId={row.youtubeId}
+        />
+      ),
+    },
     {
       title: 'Type',
       accessor: 'type',
