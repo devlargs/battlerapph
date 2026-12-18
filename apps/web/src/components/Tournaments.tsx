@@ -1,5 +1,6 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { ImageIcon, Trophy } from 'lucide-react'
+import ChampionPictures from '#/components/tournament/ChampionPictures'
 import { DataError, tournamentPath, type TournamentHit } from '@battlerapph/data'
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournaments } from '#/hooks/use-tournaments'
@@ -52,17 +53,23 @@ function TournamentRow({ tournament, hidden }: { tournament: TournamentHit; hidd
           {tournament.yearCommenced ? `Commenced ${tournament.yearCommenced} · ` : null}
           {formatTournamentDates(tournament.startDate, tournament.endDate)}
         </p>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-fg sm:hidden">
-          <Trophy className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+        <p className="mt-2 flex items-center gap-2 text-sm text-fg sm:hidden">
+          <Trophy className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+          {tournament.champion && !hidden ? (
+            <ChampionPictures emcees={tournament.champion} size="sm" />
+          ) : null}
           {championText(tournament, hidden)}
         </p>
       </div>
 
       <div className="hidden min-w-[10rem] flex-col items-end sm:flex">
         <span className="label">Champion</span>
-        <span className="mt-1 flex items-center gap-1.5 font-display text-lg font-bold uppercase text-fg">
+        <span className="mt-1.5 flex items-center gap-2.5 font-display text-lg font-bold uppercase text-fg">
           {tournament.champion && !hidden ? (
-            <Trophy className="h-4 w-4 text-accent" aria-hidden="true" />
+            <>
+              <Trophy className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <ChampionPictures emcees={tournament.champion} size="lg" />
+            </>
           ) : null}
           {championText(tournament, hidden)}
         </span>

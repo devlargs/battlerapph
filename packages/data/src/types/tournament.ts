@@ -6,6 +6,7 @@ export type TournamentEmcee = {
   _id: string
   alias: string
   slug: string | null
+  image: string | null
 }
 
 export type TournamentBattle = {

@@ -156,6 +156,7 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
       equal(all.hits.map((h) => h.name), ['Tourney Big', 'Tourney Duo', 'Tourney Cup'], 'undated first, then newest')
       const cup = all.hits[2]
       equal(cup.champion.map((c) => c.alias), ['TourneyTC'], 'champion')
+      equal(cup.champion.map((c) => c.image), [null], 'champion image')
       equal([cup.startDate?.slice(0, 10), cup.endDate?.slice(0, 10)], ['2026-03-01', '2026-03-01'], 'dates from bound battles')
       equal([cup.leagueName, cup.size, cup.type, cup.isComplete], ['Tourney League', 4, 'ONE_VS_ONE', true], 'fields')
       equal(all.hits[0].champion, null, 'no champion yet')
@@ -175,6 +176,7 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
       equal(bracket.matches[2], { round: 2, position: 1, battleId: null, winnerSide: 2 }, 'final')
       equal(bracket.entrants.length, 4, 'entrants')
       equal(bracket.emcees.map((e) => e.alias).sort(), ['TourneyTA', 'TourneyTB', 'TourneyTC', 'TourneyTD'], 'emcees')
+      equal(bracket.emcees.every((e) => 'image' in e), true, 'emcee images')
       equal(bracket.battles.map((b) => b._id).sort(), [ids.ab, ids.cd].sort(), 'bound battles')
       equal(bracket.league.name, 'Tourney League', 'league')
       equal(bracket.yearCommenced, 2026, 'year commenced on detail')

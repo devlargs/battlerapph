@@ -27,10 +27,10 @@ const tournament: TournamentDetail = {
     { emceeId: 'd', position: 2, side: 2, slot: 0 },
   ],
   emcees: [
-    { _id: 'a', alias: 'Shehyee', slug: 'shehyee' },
-    { _id: 'b', alias: 'Bagsik', slug: 'bagsik' },
-    { _id: 'c', alias: 'Slockone', slug: 'slockone' },
-    { _id: 'd', alias: 'Kregga', slug: 'kregga' },
+    { _id: 'a', alias: 'Shehyee', slug: 'shehyee', image: null },
+    { _id: 'b', alias: 'Bagsik', slug: 'bagsik', image: null },
+    { _id: 'c', alias: 'Slockone', slug: 'slockone', image: null },
+    { _id: 'd', alias: 'Kregga', slug: 'kregga', image: null },
   ],
   battles: [
     { _id: 'btl_1', name: 'Shehyee vs Bagsik', slug: 'shehyee-vs-bagsik' },

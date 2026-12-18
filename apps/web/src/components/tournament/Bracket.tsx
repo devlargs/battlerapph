@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Trophy } from 'lucide-react'
 import ZoomViewport from './ZoomViewport'
+import ChampionPictures from './ChampionPictures'
 import { bracketColumns, roundName, type BracketColumn } from '@battlerapph/utils'
 import type { TournamentEmcee } from '@battlerapph/data'
 import type { BracketMatchView, BracketView } from '#/lib/tournament-view'
@@ -117,10 +118,12 @@ function MatchCard({ match }: { match: BracketMatchView | undefined }) {
 export default function Bracket({
   size,
   view,
+  champion,
   championLabel,
 }: {
   size: number
   view: BracketView
+  champion: TournamentEmcee[] | null
   championLabel: ReactNode
 }) {
   const columns = bracketColumns(size)
@@ -178,6 +181,7 @@ export default function Bracket({
               <div className="flex items-center gap-1.5 text-sm">
                 <Trophy className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <span className="label">Champion</span>
+                {champion ? <ChampionPictures emcees={champion} size="md" /> : null}
                 <span className="font-display font-bold uppercase text-fg">{championLabel}</span>
               </div>
             </div>

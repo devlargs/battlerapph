@@ -8,6 +8,7 @@ import { useHideResults } from '#/hooks/use-hide-results'
 import { buildBracketView, formatTournamentDates } from '#/lib/tournament-view'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import Bracket from '#/components/tournament/Bracket'
+import ChampionPictures from '#/components/tournament/ChampionPictures'
 
 function BackLink() {
   return (
@@ -73,8 +74,10 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
   }
 
   const hasResults = tournament.matches.some((match) => match.winnerSide)
+  const resultsHidden = hidden && hasResults
+  const shownChampion = resultsHidden ? null : view.champion
   const championName =
-    hidden && hasResults
+    resultsHidden
       ? 'Hidden'
       : view.champion
         ? view.champion.map((emcee) => emcee.alias).join(' & ')
@@ -114,7 +117,16 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
                   {formatTournamentDates(tournament.startDate, tournament.endDate)}
                 </Fact>
                 <Fact label="Status">{tournament.isComplete ? 'Complete' : 'Ongoing'}</Fact>
-                <Fact label="Champion">{championName}</Fact>
+                <Fact label="Champion">
+                  {shownChampion ? (
+                    <span className="flex items-center gap-2">
+                      <ChampionPictures emcees={shownChampion} size="sm" />
+                      {championName}
+                    </span>
+                  ) : (
+                    championName
+                  )}
+                </Fact>
               </dl>
             </div>
           </div>
@@ -126,7 +138,7 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
           <div className="section-head">
             <h2>The bracket</h2>
           </div>
-          {hidden && hasResults ? (
+          {resultsHidden ? (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-line bg-surface bg-[image:var(--hatch)] px-4 py-3">
               <p className="flex items-center gap-2 text-sm text-fg">
                 <EyeOff className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
@@ -142,7 +154,12 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
               </button>
             </div>
           ) : null}
-          <Bracket size={tournament.size} view={view} championLabel={championName} />
+          <Bracket
+            size={tournament.size}
+            view={view}
+            champion={shownChampion}
+            championLabel={championName}
+          />
         </section>
       </div>
     </div>

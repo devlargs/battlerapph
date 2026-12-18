@@ -42,7 +42,7 @@ export function buildBracketView(tournament: TournamentDetail, hidden: boolean):
   const emcees = new Map(tournament.emcees.map((emcee) => [emcee._id, emcee]))
   const battles = new Map(tournament.battles.map((battle) => [battle._id, battle]))
   const toEmcees = (ids: string[]) =>
-    ids.map((id) => emcees.get(id) ?? { _id: id, alias: '?', slug: null })
+    ids.map((id) => emcees.get(id) ?? { _id: id, alias: '?', slug: null, image: null })
 
   const matches = new Map<string, BracketMatchView>()
   for (const match of source) {
