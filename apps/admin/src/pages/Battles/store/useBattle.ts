@@ -30,6 +30,9 @@ type UseBattleStoreProps = CommonPaginationStoreProps & {
   setSortBy: (value?: BattleSortBy) => void;
   isCompleteFilter?: boolean;
   setIsCompleteFilter: (value?: boolean) => void;
+  /** Only non-promo battles with no winner recorded yet. */
+  noWinnerFilter: boolean;
+  setNoWinnerFilter: (value: boolean) => void;
 };
 
 const initialValues: UpdateBattleFormInput = {
@@ -74,5 +77,7 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
     setSortBy: (sortBy?: BattleSortBy) => set({ sortBy }),
     isCompleteFilter: undefined,
     setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
+    noWinnerFilter: false,
+    setNoWinnerFilter: (noWinnerFilter: boolean) => set({ noWinnerFilter }),
   };
 });

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the battle list has a "No winner yet" switch that shows only non-promo battles still waiting for their winner, so results are quicker to fill in
 - feat: in the battle list, a battle's name now opens its YouTube video in a new tab, so you can quickly check who won
 
 ## [0.1.2] (2026-12-06)

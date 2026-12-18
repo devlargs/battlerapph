@@ -72,6 +72,8 @@ export interface BattleListParams extends ListParams<BattleSortBy> {
   isComplete?: boolean;
   verseIsComplete?: boolean;
   status?: VerseStatus;
+  /** Only non-promo battles with no winner recorded yet. */
+  noWinner?: boolean;
 }
 
 export const battleKeys = {
@@ -172,7 +174,7 @@ const withTranscripts = async (rows: BattleWithRelations[]) => {
 };
 
 export async function fetchBattles(params: BattleListParams): Promise<Paginated<Battle>> {
-  const { page = 1, limit = 10, search, isComplete, verseIsComplete, status } = params;
+  const { page = 1, limit = 10, search, isComplete, verseIsComplete, status, noWinner } = params;
   const order = resolveOrder(
     params,
     {
@@ -184,7 +186,14 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
     },
     'name'
   );
-  let query = supabase.from('battles').select(BATTLE_SELECT, { count: 'exact' });
+  // `winner_links` is an extra embed used only as an anti-join: keep battles with no winner row.
+  const select = noWinner
+    ? `${BATTLE_SELECT}, winner_links:battle_emcees(battle_id)`
+    : BATTLE_SELECT;
+  let query = supabase.from('battles').select(select, { count: 'exact' });
+  if (noWinner) {
+    query = query.eq('promo', false).eq('winner_links.is_winner', true).is('winner_links', null);
+  }
   if (search?.trim()) {
     const pattern = quotedContainsPattern(search);
     query = query.or(`name.ilike.${pattern},youtube_id.ilike.${pattern}`);
