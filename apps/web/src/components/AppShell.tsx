@@ -15,7 +15,6 @@ const FOOTER_BROWSE = [
   { to: '/battles', label: 'Battles' },
   { to: '/events', label: 'Events' },
   { to: '/locations', label: 'Venues' },
-  { to: '/stats', label: 'Stats' },
 ] as const
 
 const MODAL_COPY: Record<

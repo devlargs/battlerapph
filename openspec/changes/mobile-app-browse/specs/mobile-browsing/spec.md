@@ -14,7 +14,7 @@ Every screen SHALL show the same records, counts, sort orders and search results
 - **THEN** both show the same battles in the same order
 
 ### Requirement: Bottom tabs
-The app SHALL show a bottom tab bar with Home, Battles, Emcees, Events and More. More SHALL lead to Locations, Stats, About, Submissions, Terms and Privacy. Tapping the active tab SHALL scroll its screen back to the top.
+The app SHALL show a bottom tab bar with Home, Battles, Emcees, Events and More. More SHALL lead to Locations, About, Submissions, Terms and Privacy. Tapping the active tab SHALL scroll its screen back to the top.
 
 #### Scenario: Opening venues
 - **WHEN** a user taps More and then Locations
@@ -56,13 +56,6 @@ Emcee, event and venue screens SHALL show the same information as the website's 
 #### Scenario: Venue map
 - **WHEN** a user taps "Open in Maps" on a venue
 - **THEN** the device's maps app opens at that venue
-
-### Requirement: Stats screen
-The Stats screen SHALL show the seven reference leaderboards of the website's `/stats`. A line entry SHALL open the battle screen's Lyrics tab at that line's time.
-
-#### Scenario: Opening a line entry
-- **WHEN** a user taps a line in the Lines leaderboard
-- **THEN** the battle screen opens on Lyrics, playing from that line
 
 ### Requirement: Search
 A search button in each tab's header SHALL open a full-screen search that queries 300 ms after typing stops and shows up to 4 emcees, 4 battles, 3 events and 8 verse lines in groups, as on the website. A verse result SHALL open the battle screen at that line.

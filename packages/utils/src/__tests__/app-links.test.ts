@@ -14,7 +14,6 @@ describe('isAppLinkPath', () => {
     '/events/ahon-15',
     '/locations',
     '/locations/tondo',
-    '/stats',
   ])('opens the app for %s', (path) => {
     expect(isAppLinkPath(path)).toBe(true);
   });
@@ -26,6 +25,7 @@ describe('isAppLinkPath', () => {
     '/terms',
     '/sitemap.xml',
     '/sitemaps/pages.xml',
+    '/stats',
     '/stats/lines',
     '/emcees/loonie/watch',
     '/battles/a/b',

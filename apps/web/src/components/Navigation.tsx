@@ -135,7 +135,6 @@ export default function Navigation({
     { id: 'nav-battles', mobId: 'mob-nav-battles', to: '/battles', label: 'Battles' },
     { id: 'nav-events', mobId: 'mob-nav-events', to: '/events', label: 'Events' },
     { id: 'nav-locations', mobId: 'mob-nav-locations', to: '/locations', label: 'Venues' },
-    { id: 'nav-stats', mobId: 'mob-nav-stats', to: '/stats', label: 'Stats' },
   ] as const;
 
   const desktopNavClass = (path: string) =>

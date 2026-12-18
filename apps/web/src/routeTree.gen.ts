@@ -29,7 +29,6 @@ import { Route as AppEventsIndexRouteImport } from './routes/_app/events/index'
 import { Route as AppEventsEventIdRouteImport } from './routes/_app/events/$eventId'
 import { Route as AppLocationsIndexRouteImport } from './routes/_app/locations/index'
 import { Route as AppLocationsLocationIdRouteImport } from './routes/_app/locations/$locationId'
-import { Route as AppStatsIndexRouteImport } from './routes/_app/stats/index'
 import { Route as AppBattlesBattleIdIndexRouteImport } from './routes/_app/battles/$battleId/index'
 import { Route as AppBattlesBattleIdWatchRouteImport } from './routes/_app/battles/$battleId/watch'
 
@@ -134,11 +133,6 @@ const AppLocationsLocationIdRoute = AppLocationsLocationIdRouteImport.update({
   path: '/locations/$locationId',
   getParentRoute: () => AppRoute,
 } as any)
-const AppStatsIndexRoute = AppStatsIndexRouteImport.update({
-  id: '/stats/',
-  path: '/stats/',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppBattlesBattleIdIndexRoute = AppBattlesBattleIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -170,7 +164,6 @@ export interface FileRoutesByFullPath {
   '/emcees/': typeof AppEmceesIndexRoute
   '/events/': typeof AppEventsIndexRoute
   '/locations/': typeof AppLocationsIndexRoute
-  '/stats/': typeof AppStatsIndexRoute
   '/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
   '/battles/$battleId/': typeof AppBattlesBattleIdIndexRoute
 }
@@ -193,7 +186,6 @@ export interface FileRoutesByTo {
   '/emcees': typeof AppEmceesIndexRoute
   '/events': typeof AppEventsIndexRoute
   '/locations': typeof AppLocationsIndexRoute
-  '/stats': typeof AppStatsIndexRoute
   '/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
   '/battles/$battleId': typeof AppBattlesBattleIdIndexRoute
 }
@@ -219,7 +211,6 @@ export interface FileRoutesById {
   '/_app/emcees/': typeof AppEmceesIndexRoute
   '/_app/events/': typeof AppEventsIndexRoute
   '/_app/locations/': typeof AppLocationsIndexRoute
-  '/_app/stats/': typeof AppStatsIndexRoute
   '/_app/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
   '/_app/battles/$battleId/': typeof AppBattlesBattleIdIndexRoute
 }
@@ -245,7 +236,6 @@ export interface FileRouteTypes {
     | '/emcees/'
     | '/events/'
     | '/locations/'
-    | '/stats/'
     | '/battles/$battleId/watch'
     | '/battles/$battleId/'
   fileRoutesByTo: FileRoutesByTo
@@ -268,7 +258,6 @@ export interface FileRouteTypes {
     | '/emcees'
     | '/events'
     | '/locations'
-    | '/stats'
     | '/battles/$battleId/watch'
     | '/battles/$battleId'
   id:
@@ -293,7 +282,6 @@ export interface FileRouteTypes {
     | '/_app/emcees/'
     | '/_app/events/'
     | '/_app/locations/'
-    | '/_app/stats/'
     | '/_app/battles/$battleId/watch'
     | '/_app/battles/$battleId/'
   fileRoutesById: FileRoutesById
@@ -450,13 +438,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLocationsLocationIdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/stats/': {
-      id: '/_app/stats/'
-      path: '/stats'
-      fullPath: '/stats/'
-      preLoaderRoute: typeof AppStatsIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/battles/$battleId/': {
       id: '/_app/battles/$battleId/'
       path: '/'
@@ -501,7 +482,6 @@ interface AppRouteChildren {
   AppEmceesIndexRoute: typeof AppEmceesIndexRoute
   AppEventsIndexRoute: typeof AppEventsIndexRoute
   AppLocationsIndexRoute: typeof AppLocationsIndexRoute
-  AppStatsIndexRoute: typeof AppStatsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -518,7 +498,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppEmceesIndexRoute: AppEmceesIndexRoute,
   AppEventsIndexRoute: AppEventsIndexRoute,
   AppLocationsIndexRoute: AppLocationsIndexRoute,
-  AppStatsIndexRoute: AppStatsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

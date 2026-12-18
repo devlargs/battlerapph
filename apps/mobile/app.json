@@ -64,11 +64,6 @@
             {
               "scheme": "https",
               "host": "battlerapph.com",
-              "path": "/stats"
-            },
-            {
-              "scheme": "https",
-              "host": "battlerapph.com",
               "pathPattern": "/battles/.*"
             },
             {

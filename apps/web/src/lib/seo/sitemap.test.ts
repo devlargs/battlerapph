@@ -110,14 +110,13 @@ describe('buildSitemapIndexXml', () => {
 })
 
 describe('staticPageEntries', () => {
-  it('dates every list page from its latest item and the home and stats pages from all content', () => {
+  it('dates every list page from its latest item and the home page from all content', () => {
     expect(staticPageEntries(slices)).toEqual([
       { path: '/', lastmod: '2026-06-02T10:00:00Z' },
       { path: '/battles', lastmod: '2026-06-02T10:00:00Z' },
       { path: '/emcees', lastmod: '2026-04-01T10:00:00Z' },
       { path: '/events', lastmod: '2026-03-01T10:00:00Z' },
       { path: '/locations', lastmod: undefined },
-      { path: '/stats', lastmod: '2026-06-02T10:00:00Z' },
       { path: '/privacy' },
       { path: '/terms' },
     ])

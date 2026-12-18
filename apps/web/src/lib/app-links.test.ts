@@ -48,7 +48,6 @@ describe('appleAppSiteAssociation', () => {
       '/emcees',
       '/events',
       '/locations',
-      '/stats',
       '/battles/*',
       '/emcees/*',
       '/events/*',

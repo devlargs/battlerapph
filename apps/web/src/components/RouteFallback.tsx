@@ -8,7 +8,6 @@ const ARCHIVE_LINKS = [
   { to: '/emcees', label: 'Emcees' },
   { to: '/events', label: 'Events' },
   { to: '/locations', label: 'Venues' },
-  { to: '/stats', label: 'Stats' },
 ] as const
 
 const PRIMARY_ACTION =

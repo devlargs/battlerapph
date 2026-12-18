@@ -1,6 +1,6 @@
 export const APP_LINK_HOST = 'battlerapph.com';
 
-export const APP_LINK_EXACT_PATHS = ['/', '/battles', '/emcees', '/events', '/locations', '/stats'] as const;
+export const APP_LINK_EXACT_PATHS = ['/', '/battles', '/emcees', '/events', '/locations'] as const;
 
 export const APP_LINK_DETAIL_SECTIONS = ['battles', 'emcees', 'events', 'locations'] as const;
 

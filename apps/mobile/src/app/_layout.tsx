@@ -47,7 +47,6 @@ function Navigation() {
         <Stack.Screen name="events/[eventId]" options={{ title: '' }} />
         <Stack.Screen name="locations/index" options={{ title: 'Venues' }} />
         <Stack.Screen name="locations/[locationId]" options={{ title: '' }} />
-        <Stack.Screen name="stats" options={{ title: 'Stats' }} />
         <Stack.Screen name="about" options={{ title: 'About' }} />
         <Stack.Screen name="submissions" options={{ title: 'Submissions' }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />

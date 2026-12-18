@@ -27,7 +27,7 @@ Prerequisite: `shared-data-package` is archived and `@battlerapph/data` is in us
 ## 4. Data and navigation shell
 
 - [ ] 4.1 Create the Supabase client from the `EXPO_PUBLIC_*` values, call `configureData`, and set up a `QueryClient` with the website's defaults and refetch on foreground. Verify with a test that a query from `@battlerapph/data` resolves against a mocked client.
-- [ ] 4.2 Build the bottom tabs (Home, Battles, Emcees, Events, More) and the More list (Locations, Stats, About, Submissions, Terms, Privacy), with tap-active-tab-to-top. Verify with a navigation test and on both simulators.
+- [ ] 4.2 Build the bottom tabs (Home, Battles, Emcees, Events, More) and the More list (Locations, About, Submissions, Terms, Privacy), with tap-active-tab-to-top. Verify with a navigation test and on both simulators.
 - [ ] 4.3 Add the shared "Page not found" and "Something went wrong" / "Try again" screens with no error details shown. Verify with tests for an unknown id and a failing query.
 - [ ] 4.4 Add the full-screen search with the 300 ms debounce and grouped results. Verify with a test that a blank query sends nothing and that a verse result routes to the battle's Lyrics tab at its time.
 
@@ -37,7 +37,6 @@ Prerequisite: `shared-data-package` is archived and `@battlerapph/data` is in us
 - [ ] 5.2 Battle, emcee and event lists with search, sorts, filters, infinite scroll and pull to refresh. Verify with tests that a new query restarts from page 1 and that scrolling loads page 2, and that "No battles match" with "Clear filter" appears on empty results.
 - [ ] 5.3 Emcee and event detail screens. Verify the emcee league filter and sorts with tests, and compare one emcee and one event against the website.
 - [ ] 5.4 Venue list with region chips and venue detail with "Open in Maps". Verify on both simulators that the maps app opens.
-- [ ] 5.5 Stats screen with the seven leaderboards; line entries open the battle screen's Lyrics tab at the line. Verify with a routing test.
 - [ ] 5.6 Share on battle, emcee, event and venue screens with the `battlerapph.com` address. Verify the share sheet shows the right URL on both simulators.
 
 ## 6. Battle screen

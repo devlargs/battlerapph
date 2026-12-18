@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Stats page is gone for now, along with its links in the menu, footer and sitemap
 - feat: promo battles in an emcee's history now show a white "D" (draw) marker instead of the YouTube thumbnail
 - feat: the battles page is calmer, with the lines and underlines gone so each battle stands apart by space alone
 - feat: emcee profiles now show their win–loss record for every battle format (overall, 1v1, 2v2, 3v3, 5v5 and Royal Rumble), with a league picker to see one league at a time
