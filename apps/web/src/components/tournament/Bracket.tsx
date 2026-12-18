@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Trophy } from 'lucide-react'
 import ZoomViewport from './ZoomViewport'
@@ -127,6 +127,21 @@ export default function Bracket({
   championLabel: ReactNode
 }) {
   const columns = bracketColumns(size)
+  const championNames: ReactNode =
+    champion && champion.length > 0
+      ? champion.map((emcee, index) => (
+          <Fragment key={emcee._id}>
+            {index > 0 ? ' & ' : null}
+            <Link
+              to="/emcees/$emceeId"
+              params={{ emceeId: emcee.slug ?? emcee._id }}
+              className="hover:text-accent"
+            >
+              {emcee.alias}
+            </Link>
+          </Fragment>
+        ))
+      : championLabel
   const bodyHeight = Math.max(2, size / 4) * (MATCH_HEIGHT + SLOT_GAP)
   const matchAt = (round: number, position: number) => view.matches.get(`${round}:${position}`)
 
@@ -185,7 +200,7 @@ export default function Bracket({
             </span>
             {champion ? <ChampionPictures emcees={champion} size="xl" /> : null}
             <span className="whitespace-nowrap font-display text-2xl font-bold uppercase leading-none text-fg">
-              {championLabel}
+              {championNames}
             </span>
           </div>
         </div>
