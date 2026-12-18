@@ -6,7 +6,7 @@ Defines how admins record battles (participants, winners, videos) and choose the
 ## Requirements
 
 ### Requirement: Battle list
-The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, sort by name, and show format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text.
+The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, sort by name or by date (oldest or newest first), and show date, format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text.
 
 #### Scenario: Search by video id
 - **WHEN** an admin searches a battle's YouTube id
@@ -43,6 +43,14 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 #### Scenario: Clearing filters
 - **WHEN** an admin clicks Clear filters with "No winner yet" on
 - **THEN** the toggle turns off and every battle is listed again
+
+#### Scenario: Battle date
+- **WHEN** an admin opens the Battles page
+- **THEN** each battle shows the date of its event, or "N/A" when its event has no date
+
+#### Scenario: Sort by date
+- **WHEN** an admin clicks the Date column header, and clicks it again
+- **THEN** the battles are listed oldest first, then newest first, across all pages, with battles whose event has no date listed last both times
 
 ### Requirement: Battle form
 The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format and event SHALL be set only when creating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.

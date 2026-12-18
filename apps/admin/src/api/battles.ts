@@ -62,7 +62,8 @@ export interface Battle {
   /** Participants in battle order (the first half of a team battle is one side). */
   emcees: BattleEmcee[];
   winners: BattleEmcee[];
-  event: (Ref & { league: Ref | null }) | null;
+  /** The battle's event; its `date` is the battle's date (battles have no date of their own). */
+  event: (Ref & { date: string | null; league: Ref | null }) | null;
   judging: JudgingJson[];
   createdAt: string;
   updatedAt: string;
@@ -70,7 +71,7 @@ export interface Battle {
   updatedBy: { email: string } | null;
 }
 
-export type BattleSortBy = 'createdAt' | 'updatedAt' | 'name' | 'event' | 'status';
+export type BattleSortBy = 'createdAt' | 'updatedAt' | 'name' | 'event' | 'status' | 'date';
 
 export interface BattleListParams extends ListParams<BattleSortBy> {
   isComplete?: boolean;
@@ -114,7 +115,7 @@ type BattleEmceeLink = {
 
 type BattleWithRelations = BattleRow & {
   battle_emcees: BattleEmceeLink[];
-  event: (Ref & { league: Ref | null }) | null;
+  event: (Ref & { date: string | null; league: Ref | null }) | null;
   creator: { email: string } | null;
   updater: { email: string } | null;
 };
@@ -124,7 +125,7 @@ const BATTLE_SELECT = [
   'youtube_likes, hashtags, is_complete, status, verse_is_complete, judging, part_of, part_number,',
   'created_at, updated_at,',
   'battle_emcees(position, is_winner, emcee:emcees(id, alias)),',
-  'event:events(id, name, league:leagues(id, name)),',
+  'event:events(id, name, date, league:leagues(id, name)),',
   'creator:profiles!battles_created_by_fkey(email),',
   'updater:profiles!battles_updated_by_fkey(email)',
 ].join(' ');
@@ -203,6 +204,8 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
       name: 'name',
       event: 'event_id',
       status: 'status',
+      // A battle's date is its event's; PostgREST orders the rows by the to-one embed's column.
+      date: 'event(date)',
     },
     'name'
   );
@@ -236,7 +239,9 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
     query = query.eq('status', status);
   }
   const { data, count, error } = await query
-    .order(order.column, { ascending: order.ascending })
+    // Battles whose event has no date go last either way; `id` keeps pages stable on ties.
+    .order(order.column, { ascending: order.ascending, nullsFirst: false })
+    .order('id', { ascending: true })
     .range(...pageRange(page, limit));
   const rows = await withTranscripts(unwrap({ data, error }) as unknown as BattleWithRelations[]);
   return { items: rows.map(toBattle), pageInfo: toPageInfo(count ?? 0, page, limit) };

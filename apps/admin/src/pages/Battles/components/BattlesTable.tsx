@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { battleTypeLabel } from '@battlerapph/utils';
+import { battleTypeLabel, formatIsoDate } from '@battlerapph/utils';
 import { formatNumber } from 'largs-utils';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { useBattlesQuery, useDeleteBattle, type Battle } from '@/api/battles';
@@ -94,6 +94,12 @@ export function BattlesTable() {
           <BattleEditorsBadge battleId={row.id} />
         </>
       ),
+    },
+    {
+      title: 'Date',
+      accessor: 'date',
+      sortable: true,
+      render: (row) => (row.event?.date ? formatIsoDate(row.event.date) : 'N/A'),
     },
     {
       title: 'Type',
@@ -228,7 +234,8 @@ export function BattlesTable() {
           onSort={(key) => {
             setPage(1);
             setSortBy(key as BattleSortBy);
-            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+            // A newly picked column starts ascending; clicking it again flips the order.
+            setSortOrder(sortBy === key && sortOrder === 'asc' ? 'desc' : 'asc');
           }}
         />
       )}

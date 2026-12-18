@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Battles list shows each battle's date (its event's date) and can be sorted by it, oldest or newest first, by clicking the Date column header
 - feat: the record and win rate in the Emcees list now count only one-on-one battles in FlipTop, the same as the public site
 - fix: the Battles and Verses tables no longer turn into a loading spinner after you save a battle (or another admin does); the rows stay on screen while the list refreshes, and the spinner only shows when a page or search loads for the first time
 - fix: opening a part 1 battle now lists the videos linked to it as part 2 and later, and the battle list marks each linked part with a "Part 2" label, so you can see the link from both sides
