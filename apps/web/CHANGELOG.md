@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: emcee cards on the Emcees page no longer show a short description, so each card is just the picture, name, views and social links
 - feat: each emcee on the Emcees page now shows the total YouTube views of their battles, and the cards have more room between them
 - feat: sort the Emcees page by "Most viewed" to see the emcees whose battles have the most YouTube views first
 - fix: "Most recent" on the battles page now lists battles by when their event happened, so editing an old battle no longer moves it to the top

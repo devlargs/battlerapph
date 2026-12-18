@@ -194,12 +194,6 @@ export default function Emcees() {
                         </Link>
                       </h2>
 
-                      {emcee.shortDescription ? (
-                        <p className="line-clamp-2 text-sm leading-snug text-fg-muted">
-                          <Highlight text={emcee.shortDescription} query={q} />
-                        </p>
-                      ) : null}
-
                       <p
                         className="flex items-center gap-(--space-2xs) text-sm text-fg-muted"
                         title={`${(emcee.totalViews ?? 0).toLocaleString('en-US')} views on YouTube`}

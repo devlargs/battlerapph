@@ -32,7 +32,7 @@ Emcee search SHALL rank aliases starting with the query first, then aliases or o
 - **THEN** an emcee whose alias starts with "Abr" is listed before one whose description mentions "abr"
 
 ### Requirement: Directory cards
-Each emcee card SHALL show picture, alias, short description with the query highlighted, the emcee's total YouTube views across all their battles (a battle uploaded in parts counted once with all its parts' views, the same total as the profile), and links to their Twitter/X, Instagram and YouTube when present. With no results the list SHALL say "No emcees match" the query.
+Each emcee card SHALL show picture, alias with the query highlighted, the emcee's total YouTube views across all their battles (a battle uploaded in parts counted once with all its parts' views, the same total as the profile), and links to their Twitter/X, Instagram and YouTube when present. A card SHALL NOT show the emcee's description. With no results the list SHALL say "No emcees match" the query.
 
 #### Scenario: No match
 - **WHEN** the filter matches no emcee
@@ -45,6 +45,10 @@ Each emcee card SHALL show picture, alias, short description with the query high
 #### Scenario: Emcee without battles
 - **WHEN** an emcee has no battles
 - **THEN** their card shows "0 views"
+
+#### Scenario: No description on the card
+- **WHEN** an emcee has a short description
+- **THEN** their card does not show it, and their profile still shows their bio
 
 ### Requirement: Emcee profile
 `/emcees/<id or slug>` SHALL show the emcee's picture, alias, full name, hometown, bio, social links, accolades, record (W–L), win rate, number of battles, total and average views, and the leagues they battled in with counts. An unknown emcee SHALL show a not-found page.
