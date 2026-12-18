@@ -1,4 +1,4 @@
-import { FaChevronDown, FaChevronUp, FaSort } from 'react-icons/fa';
+import { FaSort, FaSortDown, FaSortUp } from 'react-icons/fa';
 import { FiInfo } from 'react-icons/fi';
 import {
   Alert,
@@ -90,12 +90,14 @@ export function PaginatedTable<T>({
           <Table.Thead>
             <Table.Tr>
               {columns.map((col) => {
-                const Icon =
+                // Every sortable column shows the same up/down glyph; on the sorted
+                // column the arrow for the current direction is solid, the other dimmed.
+                const ActiveArrow =
                   sortKey === col.accessor
                     ? sortDirection === 'asc'
-                      ? FaChevronUp
-                      : FaChevronDown
-                    : FaSort;
+                      ? FaSortUp
+                      : FaSortDown
+                    : null;
 
                 return (
                   <Table.Th key={col.accessor as string}>
@@ -105,8 +107,11 @@ export function PaginatedTable<T>({
                           <Text fw={500} fz="sm">
                             {col.title}
                           </Text>
-                          <Center>
-                            <Icon size={12} />
+                          <Center pos="relative">
+                            <FaSort size={12} style={ActiveArrow ? { opacity: 0.3 } : undefined} />
+                            {ActiveArrow && (
+                              <ActiveArrow size={12} style={{ position: 'absolute' }} />
+                            )}
                           </Center>
                         </Group>
                       </UnstyledButton>

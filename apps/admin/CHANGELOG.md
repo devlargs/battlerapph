@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- style: every sortable column header uses the same up/down sort icon; on the sorted column the arrow for the current direction is solid and the other is dimmed, instead of switching to a single chevron
 - feat: the Battles list shows each battle's date (its event's date) and can be sorted by it, oldest or newest first, by clicking the Date column header
 - feat: the record and win rate in the Emcees list now count only one-on-one battles in FlipTop, the same as the public site
 - fix: the Battles and Verses tables no longer turn into a loading spinner after you save a battle (or another admin does); the rows stay on screen while the list refreshes, and the spinner only shows when a page or search loads for the first time
