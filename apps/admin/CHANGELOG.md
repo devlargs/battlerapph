@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- perf: saving a battle with a new video is quicker, because the console no longer downloads the new thumbnail a second time to make a blurred placeholder that nothing showed; uploading a picture skips that step too
 - style: every sortable column header uses the same up/down sort icon; on the sorted column the arrow for the current direction is solid and the other is dimmed, instead of switching to a single chevron
 - feat: the Battles list shows each battle's date (its event's date) and can be sorted by it, oldest or newest first, by clicking the Date column header
 - feat: the record and win rate in the Emcees list now count only one-on-one battles in FlipTop, the same as the public site

@@ -9,7 +9,6 @@ const row = {
   first_name: 'Ana',
   last_name: null,
   image: null,
-  image_blur_hash: null,
   role: 'user',
   signed_in_via: 'GOOGLE',
   hide_results: true,

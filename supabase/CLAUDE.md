@@ -89,8 +89,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
   either keep the old CloudFront URL or point at the `images` bucket after
   `--copy-images`. New uploads go to the public `images` bucket keyed
-  `<entity>/<file>` (admin write only) with `image_blur_hash` computed in the
-  browser. There is no user picture bucket: `profiles.image` is a link (for
+  `<entity>/<file>` (admin write only). Nothing writes or reads
+  `image_blur_hash` any more; the columns are left over from the Mongo data. There is no user picture bucket: `profiles.image` is a link (for
   example the Google picture).
 
 ## Security invariants

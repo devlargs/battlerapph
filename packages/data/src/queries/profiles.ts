@@ -7,7 +7,6 @@ type ProfileRow = {
   first_name: string | null
   last_name: string | null
   image: string | null
-  image_blur_hash: string | null
   role: string
   signed_in_via: string
   hide_results: boolean | null
@@ -20,7 +19,6 @@ export type SignedInUser = {
   emailAddress: string
   username?: string | null
   image?: string | null
-  imageBlurHash?: string | null
   role: string
   signedInVia: string
   hideResults: boolean
@@ -29,7 +27,7 @@ export type SignedInUser = {
 export async function fetchOwnProfile(userId: string): Promise<SignedInUser | null> {
   const { data, error } = await client()
     .from('profiles')
-    .select('id, email, username, first_name, last_name, image, image_blur_hash, role, signed_in_via, hide_results')
+    .select('id, email, username, first_name, last_name, image, role, signed_in_via, hide_results')
     .eq('id', userId)
     .maybeSingle<ProfileRow>()
 
@@ -43,7 +41,6 @@ export async function fetchOwnProfile(userId: string): Promise<SignedInUser | nu
     emailAddress: data.email,
     username: data.username,
     image: data.image,
-    imageBlurHash: data.image_blur_hash,
     role: data.role,
     signedInVia: data.signed_in_via,
     hideResults: data.hide_results === true,

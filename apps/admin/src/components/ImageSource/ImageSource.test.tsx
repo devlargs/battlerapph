@@ -73,7 +73,6 @@ describe('ImageSource', () => {
     const { handleChange, onUpload } = renderImageSource();
     mockUploadFileAsync.mockResolvedValue({
       image: 'https://project.supabase.co/storage/v1/object/public/images/emcee/my-photo-1.webp',
-      imageBlurHash: 'LEHV6nWB2yk8',
     });
 
     fireEvent.click(screen.getByRole('radio', { name: 'Browse File' }));
@@ -88,7 +87,6 @@ describe('ImageSource', () => {
     // The form saves this as is instead of downloading the image again from its URL
     expect(onUpload).toHaveBeenCalledWith({
       image: 'https://project.supabase.co/storage/v1/object/public/images/emcee/my-photo-1.webp',
-      imageBlurHash: 'LEHV6nWB2yk8',
     });
   });
 
@@ -96,7 +94,6 @@ describe('ImageSource', () => {
     const { handleChange } = renderImageSource();
     mockUploadFileAsync.mockResolvedValue({
       image: 'https://project.supabase.co/storage/v1/object/public/images/emcee/pasted-1.webp',
-      imageBlurHash: null,
     });
 
     fireEvent.click(screen.getByRole('radio', { name: 'Clipboard' }));

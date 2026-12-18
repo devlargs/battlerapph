@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- refactor: the YouTube thumbnail import no longer returns an empty blurred-placeholder field
 - feat: an emcee's record and win rate now count only one-on-one battles in FlipTop; dos por dos, royal rumbles and other leagues no longer add to it
 - feat: battle changes made in the admin console are sent live to the other signed-in admins (only the battle id, the kind of change and who made it, never lyrics), and admins can see who else has a battle open
 - feat: admins can set a new password for a user account (superadmins for any other account), so a user who forgot their password can sign in again

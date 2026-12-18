@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { blurHashFromUrl, removeStoredImage } from '@/lib/images';
+import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
 import type {
   BattleRow,
@@ -363,13 +363,14 @@ export async function fetchYoutubeStats(videoUrls: string[]) {
   });
 }
 
-/** Stores the video's thumbnail in the images bucket and returns its URL and blurhash. */
+/** Stores the video's thumbnail in the images bucket and returns its URL. */
 export async function storeYoutubeThumbnail(videoUrl: string, name: string) {
-  const { image, imageBlurHash } = await invokeFunction<{
-    image: string;
-    imageBlurHash: string | null;
-  }>('youtube', { action: 'thumbnail', videoUrl, name });
-  return { image, imageBlurHash: imageBlurHash ?? (await blurHashFromUrl(image)) };
+  const { image } = await invokeFunction<{ image: string }>('youtube', {
+    action: 'thumbnail',
+    videoUrl,
+    name,
+  });
+  return image;
 }
 
 // Saving --------------------------------------------------------------------------
@@ -428,9 +429,7 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
   const name = input.name ?? current?.name ?? '';
 
   if (needsThumbnail) {
-    const thumbnail = await storeYoutubeThumbnail(firstVideo, name);
-    pBattle.image = thumbnail.image;
-    pBattle.image_blur_hash = thumbnail.imageBlurHash;
+    pBattle.image = await storeYoutubeThumbnail(firstVideo, name);
   }
 
   if (videoUrls.length > 0) {

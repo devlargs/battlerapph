@@ -83,10 +83,9 @@ guard. Read the role with `useCurrentUserRole()`.
 
 ## Images
 
-`src/lib/images.ts`: pictures are converted to webp and blurhashed in the
-browser, uploaded to the public `images` bucket at
-`<entity>/<slug>-<timestamp>.<ext>`, and the row stores the full public URL in
-`image` plus `image_blur_hash`. `ImageSource` uploads browsed/pasted files
+`src/lib/images.ts`: pictures are converted to webp in the browser,
+uploaded to the public `images` bucket at `<entity>/<slug>-<timestamp>.<ext>`,
+and the row stores the full public URL in `image`. `ImageSource` uploads browsed/pasted files
 immediately; a pasted link is downloaded in the browser on save
 (`resolveImageColumns`), which fails for sites that block CORS. Old rows may
 still hold CloudFront URLs — render whatever URL is there.
