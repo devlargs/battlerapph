@@ -270,12 +270,12 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
               <Stat
                 label="Record"
                 value={`${emcee.wins}–${emcee.losses}`}
-                hint="Wins–losses"
+                hint="FlipTop 1v1 wins–losses"
                 accent
               />
             </div>
             <div className="bg-bg">
-              <Stat label="Win rate" value={`${emcee.winRate}%`} />
+              <Stat label="Win rate" value={`${emcee.winRate}%`} hint="FlipTop 1v1" />
             </div>
             <div className="bg-bg">
               <Stat
