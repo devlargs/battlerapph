@@ -142,7 +142,6 @@ export function BattleFormDrawer() {
           image: updateBattleFormValues.image,
         },
       });
-      setPage(1);
       showSuccessToast('Battle updated successfully');
       onDrawerClose();
     } catch (error) {

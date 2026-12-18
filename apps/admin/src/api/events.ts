@@ -15,6 +15,7 @@ import {
   type Paginated,
 } from './client';
 import { imageColumns, type ImageChange } from './images';
+import { applySavedRecord, listFields } from './listCache';
 
 interface NamedRef {
   id: string;
@@ -112,6 +113,9 @@ export function useEventsQuery(params: EventListParams, options?: { enabled?: bo
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: eventKeys.all });
 
+const eventListFields = (params: EventListParams) =>
+  listFields<Event>(params, ['name'], { isComplete: 'isComplete', leagueId: 'league' });
+
 export interface SaveEventVariables {
   id?: string;
   input: Partial<EventInput>;
@@ -137,20 +141,28 @@ export async function saveEvent({
     ...imageValues,
   });
   if (id) {
-    expectRows(
-      unwrap(await supabase.from('events').update(values).eq('id', id).select('id')),
+    const [row] = expectRows(
+      unwrap(await supabase.from('events').update(values).eq('id', id).select(EVENT_SELECT)),
       'update the event'
     );
     if (imageValues && imageValues.image !== currentImage) {
       void removeStoredImage(currentImage);
     }
-    return id;
+    return toEvent(row as unknown as EventWithRefs);
   }
-  return unwrap(await supabase.from('events').insert(values).select('id').single()).id as string;
+  return toEvent(
+    unwrap(
+      await supabase.from('events').insert(values).select(EVENT_SELECT).single()
+    ) as unknown as EventWithRefs
+  );
 }
 
 export function useSaveEvent() {
-  return useMutation({ mutationFn: saveEvent, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: saveEvent,
+    onSuccess: (event, { id }) =>
+      id ? applySavedRecord(eventKeys.all, event, eventListFields) : invalidate(),
+  });
 }
 
 export async function deleteEvent(id: string) {

@@ -15,6 +15,7 @@ import {
   type Paginated,
 } from './client';
 import { imageColumns, type ImageChange } from './images';
+import { applySavedRecord, listFields } from './listCache';
 
 export interface Reppin {
   id: string;
@@ -65,6 +66,8 @@ export function useReppinsQuery(params: ListParams<ReppinSortBy>) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: reppinKeys.all });
 
+const reppinListFields = (params: ListParams<ReppinSortBy>) => listFields<Reppin>(params, ['name']);
+
 export interface SaveReppinVariables {
   id?: string;
   input: Partial<ReppinInput>;
@@ -81,19 +84,21 @@ export function useSaveReppin() {
       const imageValues = await imageColumns(image, 'reppin', input.name ?? currentName ?? '');
       const values = compact({ name: input.name?.trim(), ...imageValues });
       if (id) {
-        expectRows(
-          unwrap(await supabase.from('reppins').update(values).eq('id', id).select('id')),
+        const [row] = expectRows(
+          unwrap(await supabase.from('reppins').update(values).eq('id', id).select('*')),
           'update the reppin'
         );
         if (imageValues && imageValues.image !== currentImage) {
           void removeStoredImage(currentImage);
         }
-        return id;
+        return toReppin(row as ReppinRow);
       }
-      return unwrap(await supabase.from('reppins').insert(values).select('id').single())
-        .id as string;
+      return toReppin(
+        unwrap(await supabase.from('reppins').insert(values).select('*').single()) as ReppinRow
+      );
     },
-    onSuccess: invalidate,
+    onSuccess: (reppin, { id }) =>
+      id ? applySavedRecord(reppinKeys.all, reppin, reppinListFields) : invalidate(),
   });
 }
 

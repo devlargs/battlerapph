@@ -113,7 +113,6 @@ export function EventFormDrawer() {
       },
       {
         onSuccess: async () => {
-          setPage(1);
           showSuccessToast('Event updated successfully');
           onDrawerClose();
         },

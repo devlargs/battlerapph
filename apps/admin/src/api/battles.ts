@@ -23,6 +23,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { applySavedRecord, listFields } from './listCache';
 import {
   buildSaveBattleVersesArgs,
   referencedVerseGroupIds,
@@ -87,6 +88,20 @@ export const battleKeys = {
 };
 
 const invalidateBattles = () => queryClient.invalidateQueries({ queryKey: battleKeys.all });
+
+const battleListFields = (params: BattleListParams) =>
+  listFields<Battle>(params, ['name', 'youtubeId'], {
+    isComplete: 'isComplete',
+    verseIsComplete: 'verseIsComplete',
+    status: 'status',
+    noWinner: ['winners', 'promo'],
+  });
+
+/** After an edit, reads the one battle back and updates the cached lists with it. */
+async function refreshEditedBattle(id: string) {
+  const battle = await fetchBattle(id);
+  return battle ? applySavedRecord(battleKeys.all, battle, battleListFields) : invalidateBattles();
+}
 
 type BattleEmceeLink = {
   position: number;
@@ -384,7 +399,10 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
 }
 
 export function useSaveBattle() {
-  return useMutation({ mutationFn: saveBattle, onSuccess: invalidateBattles });
+  return useMutation({
+    mutationFn: saveBattle,
+    onSuccess: (_saved, { id }) => (id ? refreshEditedBattle(id) : invalidateBattles()),
+  });
 }
 
 export async function deleteBattle(id: string) {
@@ -432,7 +450,7 @@ export function useUpdateBattleFlags() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: BattleFlagsInput }) =>
       updateBattleFlags(id, input),
-    onSuccess: invalidateBattles,
+    onSuccess: (_result, { id }) => refreshEditedBattle(id),
   });
 }
 

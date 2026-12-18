@@ -86,7 +86,6 @@ export function LeagueFormDrawer() {
       },
       {
         onSuccess: async () => {
-          setPage(1);
           showSuccessToast('League updated successfully');
           onDrawerClose();
         },

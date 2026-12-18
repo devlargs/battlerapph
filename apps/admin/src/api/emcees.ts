@@ -17,6 +17,7 @@ import {
   type Paginated,
 } from './client';
 import { imageColumns, type ImageChange } from './images';
+import { applySavedRecord, listFields } from './listCache';
 
 export interface Emcee {
   id: string;
@@ -215,6 +216,9 @@ export function useEmceeQuery(id: string, options?: { enabled?: boolean }) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: emceeKeys.all });
 
+const emceeListFields = (params: EmceeListParams) =>
+  listFields<Emcee>(params, ['alias'], { isComplete: 'isComplete' });
+
 export interface SaveEmceeVariables {
   id?: string;
   input: Partial<EmceeInput>;
@@ -253,20 +257,26 @@ export async function saveEmcee({
     ...imageValues,
   });
   if (id) {
-    expectRows(
-      unwrap(await supabase.from('emcees').update(values).eq('id', id).select('id')),
+    const [row] = expectRows(
+      unwrap(await supabase.from('emcees').update(values).eq('id', id).select('*')),
       'update the emcee'
     );
     if (imageValues && imageValues.image !== currentImage) {
       void removeStoredImage(currentImage);
     }
-    return id;
+    return toEmcee(row as EmceeRow);
   }
-  return unwrap(await supabase.from('emcees').insert(values).select('id').single()).id as string;
+  return toEmcee(
+    unwrap(await supabase.from('emcees').insert(values).select('*').single()) as EmceeRow
+  );
 }
 
 export function useSaveEmcee() {
-  return useMutation({ mutationFn: saveEmcee, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: saveEmcee,
+    onSuccess: (emcee, { id }) =>
+      id ? applySavedRecord(emceeKeys.all, emcee, emceeListFields) : invalidate(),
+  });
 }
 
 export async function deleteEmcee(id: string) {

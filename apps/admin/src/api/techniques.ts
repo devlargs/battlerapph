@@ -12,6 +12,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { applySavedRecord, listFields } from './listCache';
 
 export interface Technique {
   id: string;
@@ -60,21 +61,28 @@ export function useTechniquesQuery(params: ListParams<TechniqueSortBy>) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: techniqueKeys.all });
 
+const techniqueListFields = (params: ListParams<TechniqueSortBy>) =>
+  listFields<Technique>(params, ['name']);
+
 export function useSaveTechnique() {
   return useMutation({
     mutationFn: async ({ id, input }: { id?: string; input: Partial<TechniqueInput> }) => {
       const values = { name: input.name?.trim() };
       if (id) {
         const rows = unwrap(
-          await supabase.from('techniques').update(values).eq('id', id).select('id')
+          await supabase.from('techniques').update(values).eq('id', id).select('*')
         );
-        expectRows(rows, 'update the technique');
-        return id;
+        const [row] = expectRows(rows, 'update the technique');
+        return toTechnique(row as TechniqueRow);
       }
-      return unwrap(await supabase.from('techniques').insert(values).select('id').single())
-        .id as string;
+      return toTechnique(
+        unwrap(
+          await supabase.from('techniques').insert(values).select('*').single()
+        ) as TechniqueRow
+      );
     },
-    onSuccess: invalidate,
+    onSuccess: (technique, { id }) =>
+      id ? applySavedRecord(techniqueKeys.all, technique, techniqueListFields) : invalidate(),
   });
 }
 

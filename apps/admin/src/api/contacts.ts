@@ -11,6 +11,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { applySavedRecord, listFields } from './listCache';
 
 export interface Contact {
   id: string;
@@ -73,16 +74,20 @@ export function useContactsQuery(params: ContactListParams) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: contactKeys.all });
 
+const contactListFields = (params: ContactListParams) =>
+  listFields<Contact>(params, [], { archived: 'archived' });
+
 /** Archives a contact (the API's archiveContact only ever set it to true). */
 export function useArchiveContact() {
   return useMutation({
     mutationFn: async ({ id, archived = true }: { id: string; archived?: boolean }) => {
-      expectRows(
-        unwrap(await supabase.from('contacts').update({ archived }).eq('id', id).select('id')),
+      const [row] = expectRows(
+        unwrap(await supabase.from('contacts').update({ archived }).eq('id', id).select('*')),
         'archive the contact'
       );
+      return toContact(row as ContactRow);
     },
-    onSuccess: invalidate,
+    onSuccess: (contact) => applySavedRecord(contactKeys.all, contact, contactListFields),
   });
 }
 

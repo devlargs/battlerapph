@@ -16,6 +16,7 @@ import {
   type Paginated,
 } from './client';
 import { imageColumns, type ImageChange } from './images';
+import { applySavedRecord, listFields } from './listCache';
 
 export interface Founder {
   id: string;
@@ -97,6 +98,9 @@ export function useFoundersQuery(
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: founderKeys.all });
 
+const founderListFields = (params: ListParams<FounderSortBy>) =>
+  listFields<Founder>(params, ['alias']);
+
 export interface SaveFounderVariables {
   id?: string;
   input: Partial<FounderInput>;
@@ -120,19 +124,21 @@ export function useSaveFounder() {
         ...imageValues,
       });
       if (id) {
-        expectRows(
-          unwrap(await supabase.from('founders').update(values).eq('id', id).select('id')),
+        const [row] = expectRows(
+          unwrap(await supabase.from('founders').update(values).eq('id', id).select('*')),
           'update the founder'
         );
         if (imageValues && imageValues.image !== currentImage) {
           void removeStoredImage(currentImage);
         }
-        return id;
+        return toFounder(row as FounderRow);
       }
-      return unwrap(await supabase.from('founders').insert(values).select('id').single())
-        .id as string;
+      return toFounder(
+        unwrap(await supabase.from('founders').insert(values).select('*').single()) as FounderRow
+      );
     },
-    onSuccess: invalidate,
+    onSuccess: (founder, { id }) =>
+      id ? applySavedRecord(founderKeys.all, founder, founderListFields) : invalidate(),
   });
 }
 

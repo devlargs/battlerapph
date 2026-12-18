@@ -11,6 +11,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { applySavedRecord, listFields } from './listCache';
 
 export const FEEDBACK_STATUSES: FeedbackStatus[] = ['pending', 'approved', 'rejected'];
 
@@ -129,15 +130,34 @@ export function useFeedbacksQuery(params: FeedbackListParams) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
 
+const feedbackListFields = (params: FeedbackListParams) =>
+  listFields<Feedback>(params, [], {
+    status: 'status',
+    pageFilter: 'page',
+    createdBy: 'createdBy',
+  });
+
 export function useUpdateFeedbackStatus() {
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: FeedbackStatus }) => {
-      expectRows(
-        unwrap(await supabase.from('feedbacks').update({ status }).eq('id', id).select('id')),
+      const [row] = expectRows(
+        unwrap(
+          await supabase
+            .from('feedbacks')
+            .update({ status })
+            .eq('id', id)
+            .select('id, status, updated_at')
+        ),
         'update the feedback'
       );
+      return row as Pick<FeedbackRow, 'id' | 'status' | 'updated_at'>;
     },
-    onSuccess: invalidate,
+    onSuccess: (row) =>
+      applySavedRecord(
+        feedbackKeys.all,
+        { id: row.id, status: row.status, updatedAt: row.updated_at },
+        feedbackListFields
+      ),
   });
 }
 
