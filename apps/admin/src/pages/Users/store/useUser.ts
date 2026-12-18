@@ -48,7 +48,6 @@ export const useUser = create<UseUserStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateUserFormValues: { ...initialValues },
-        searchValue: '',
       });
     },
     searchValue: '',

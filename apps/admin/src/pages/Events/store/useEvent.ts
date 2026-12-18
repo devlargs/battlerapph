@@ -47,7 +47,6 @@ export const useEvent = create<UseEventStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateEventFormValues: { ...initialValues },
-        searchValue: '',
       });
     },
     searchValue: '',

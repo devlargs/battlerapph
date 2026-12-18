@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: saving or closing a record no longer wipes the list's search, so the list stays filtered by what the search box shows; on Contacts and Feedbacks the page, sort order and status filter stay as they were too
 - feat: the battle list has a "No winner yet" switch that shows only non-promo battles still waiting for their winner, so results are quicker to fill in
 - feat: in the battle list, a battle's name now opens its YouTube video in a new tab, so you can quickly check who won
 

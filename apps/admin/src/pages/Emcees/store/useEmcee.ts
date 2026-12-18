@@ -53,7 +53,6 @@ export const useEmcee = create<UseEmceeStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateEmceeFormValues: initialValues,
-        searchValue: '',
         selectedEmcees: [],
       });
     },

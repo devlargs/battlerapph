@@ -63,7 +63,6 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateBattleFormValues: initialValues,
-        searchValue: '',
       });
     },
     searchValue: '',

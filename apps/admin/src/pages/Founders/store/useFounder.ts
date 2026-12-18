@@ -41,7 +41,6 @@ export const useFounder = create<UseFounderStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateFounderFormValues: initialValues,
-        searchValue: '',
       });
     },
     searchValue: '',

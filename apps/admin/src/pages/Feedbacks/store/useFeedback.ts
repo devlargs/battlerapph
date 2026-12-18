@@ -49,13 +49,6 @@ export const useFeedback = create<UseFeedbackStoreProps>((set) => {
     setSelectedFeedback: (feedback: Feedback | null) => set({ selectedFeedback: feedback }),
     resetFeedbackStore: () => {
       set({
-        searchValue: '',
-        page: 1,
-        sortBy: 'createdAt',
-        sortOrder: 'desc',
-        pageFilter: undefined,
-        userFilter: undefined,
-        statusFilter: 'pending',
         openModal: false,
         selectedFeedback: null,
       });

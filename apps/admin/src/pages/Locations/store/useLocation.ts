@@ -52,7 +52,6 @@ export const useLocation = create<UseLocationStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateLocationFormValues: initialValues,
-        searchValue: '',
       });
     },
     searchValue: '',

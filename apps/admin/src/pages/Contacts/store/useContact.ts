@@ -40,11 +40,6 @@ export const useContact = create<UseContactStoreProps>((set) => {
     setSelectedContact: (contact: Contact | null) => set({ selectedContact: contact }),
     resetContactStore: () => {
       set({
-        searchValue: '',
-        page: 1,
-        sortBy: undefined,
-        sortOrder: undefined,
-        archivedFilter: false,
         openModal: false,
         selectedContact: null,
       });
