@@ -15,6 +15,8 @@ export type EmceeHit = {
   shortDescription?: string | null
   imageSource?: string | null
   socials?: EmceeSocials | null
+  /** Total YouTube views of the emcee's battles (directory search only). */
+  totalViews?: number | null
 }
 
 export type BattleHit = {

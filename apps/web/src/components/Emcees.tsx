@@ -5,7 +5,8 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Instagram, Search, Twitter, User, Youtube } from 'lucide-react'
+import { Eye, Instagram, Search, Twitter, User, Youtube } from 'lucide-react'
+import { formatViewCount } from '@battlerapph/utils'
 import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees'
 import { DataError, emceeDisplayName, emceePath, type EmceesSortOption } from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
@@ -155,7 +156,7 @@ export default function Emcees() {
         ) : (
           <>
             <ul
-              className={`grid grid-cols-2 gap-px border border-line bg-line transition-opacity duration-[--dur-fast] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 ${
+              className={`grid grid-cols-2 gap-(--space-sm) transition-opacity duration-[--dur-fast] sm:grid-cols-3 sm:gap-(--space-md) lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
@@ -170,7 +171,7 @@ export default function Emcees() {
                 const imageSource = emcee.imageSource
 
                 return (
-                  <li key={emcee._id} className="tile border-0">
+                  <li key={emcee._id} className="tile">
                     <div className="tile-art aspect-square">
                       {imageSource ? (
                         <img
@@ -186,7 +187,7 @@ export default function Emcees() {
                       )}
                     </div>
 
-                    <div className="flex flex-1 flex-col gap-2 p-3">
+                    <div className="flex flex-1 flex-col gap-(--space-xs) p-(--space-sm) sm:p-(--space-md)">
                       <h2 className="font-display text-xl uppercase leading-none text-fg sm:text-2xl">
                         <Link to={emceePath(emcee)} className="stretched">
                           <Highlight text={emceeDisplayName(emcee)} query={q} />
@@ -199,8 +200,16 @@ export default function Emcees() {
                         </p>
                       ) : null}
 
+                      <p
+                        className="flex items-center gap-(--space-2xs) text-sm text-fg-muted"
+                        title={`${(emcee.totalViews ?? 0).toLocaleString('en-US')} views on YouTube`}
+                      >
+                        <Eye className="h-3.5 w-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
+                        <span className="tabular-nums">{formatViewCount(emcee.totalViews)}</span>
+                      </p>
+
                       {socialEntries.length > 0 ? (
-                        <div className="over-stretched mt-auto flex items-center gap-1 pt-1">
+                        <div className="over-stretched mt-auto flex items-center gap-(--space-3xs) pt-(--space-xs)">
                           {socialEntries.map(({ key, href, Icon, title }) => (
                             <a
                               key={key}

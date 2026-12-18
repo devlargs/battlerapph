@@ -60,4 +60,16 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
       equal(aliases[0], 'MvSortZero', 'prefix match first')
     }),
   )
+
+  await check('emcee card views: every hit carries totalViews under every sort', () =>
+    as('anon', null, async () => {
+      const expected = { MvSortOpp: 190, MvSortHigh: 140, MvSortLow: 50, MvSortAlpha: 0, MvSortZero: 0 }
+      for (const sort of ['alias_asc', 'alias_desc', 'views_desc']) {
+        const views = Object.fromEntries(
+          (await search(db, 'MvSort', sort)).hits.map((hit) => [hit.alias, hit.totalViews]),
+        )
+        equal(views, expected, `totalViews (${sort})`)
+      }
+    }),
+  )
 }
