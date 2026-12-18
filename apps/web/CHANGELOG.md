@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: emcee profiles now show their win–loss record for every battle format (overall, 1v1, 2v2, 3v3, 5v5 and Royal Rumble), with a league picker to see one league at a time
 - feat: each battle in an emcee's history now shows the battle's YouTube thumbnail instead of the opponent's photo, and the opponent's profile link always sits under the battle name
 - refactor: the site's colours, lettering sizes, spacing and other design values now come from one shared set that the mobile app uses too, so the two always match (nothing looks different)
 - fix: the arrow on dropdown menus now sits comfortably inside the box instead of pressed against its right edge

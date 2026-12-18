@@ -1,3 +1,4 @@
+import { BATTLE_TYPES, battleTypeLabel } from '@battlerapph/utils'
 import { callRpc } from '../client'
 import type { EmceeBattle, EmceeBattleEmcee, EmceeDetail } from '../types/emcee'
 import type { EmceeHit } from '../types/search'
@@ -46,6 +47,74 @@ export function emceeBattleOpponents(
     outcome === 'won' ? !winnerIds.has(entry._id) : winnerIds.has(entry._id),
   )
   return opponents.length > 0 ? opponents : null
+}
+
+export type EmceeRecord = {
+  wins: number
+  losses: number
+  total: number
+  winRate: number
+}
+
+export type EmceeFormatRecord = EmceeRecord & {
+  type: string
+  label: string
+}
+
+export type EmceeFormatRecords = {
+  overall: EmceeRecord
+  formats: EmceeFormatRecord[]
+}
+
+export const UNKNOWN_LEAGUE_ID = 'unknown'
+
+export function emceeBattleLeagueId(battle: Pick<EmceeBattle, 'event'>): string {
+  return battle.event.league?._id ?? UNKNOWN_LEAGUE_ID
+}
+
+function emptyRecord(): EmceeRecord {
+  return { wins: 0, losses: 0, total: 0, winRate: 0 }
+}
+
+function addOutcome(record: EmceeRecord, outcome: EmceeBattleOutcome): void {
+  if (outcome === 'won') record.wins += 1
+  else record.losses += 1
+  record.total += 1
+  record.winRate = Math.round((record.wins * 100) / record.total)
+}
+
+function formatOrder(type: string): number {
+  const index = (BATTLE_TYPES as readonly string[]).indexOf(type)
+  return index === -1 ? BATTLE_TYPES.length : index
+}
+
+/**
+ * The emcee's record overall and per battle format, counting only battles
+ * that are not promos and have a recorded winner (the same rules as the
+ * database's battle records). `leagueId` limits every record to one league.
+ */
+export function emceeFormatRecords(
+  battles: Pick<EmceeBattle, 'type' | 'promo' | 'winners' | 'event'>[],
+  emceeId: string,
+  leagueId?: string | null,
+): EmceeFormatRecords {
+  const overall = emptyRecord()
+  const byType = new Map<string, EmceeRecord>()
+  for (const battle of battles) {
+    if (battle.promo) continue
+    if (leagueId && emceeBattleLeagueId(battle) !== leagueId) continue
+    const outcome = emceeBattleOutcome(battle, emceeId)
+    if (!outcome) continue
+    const type = battle.type || 'ONE_VS_ONE'
+    const record = byType.get(type) ?? emptyRecord()
+    byType.set(type, record)
+    addOutcome(record, outcome)
+    addOutcome(overall, outcome)
+  }
+  const formats = [...byType.entries()]
+    .map(([type, record]) => ({ type, label: battleTypeLabel(type), ...record }))
+    .sort((a, b) => formatOrder(a.type) - formatOrder(b.type) || a.label.localeCompare(b.label))
+  return { overall, formats }
 }
 
 /** "A", "A & B", "A, B & C". */

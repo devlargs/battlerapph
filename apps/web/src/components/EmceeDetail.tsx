@@ -19,7 +19,10 @@ import {
   DataError,
   type EmceeBattle,
   type EmceeBattleOutcome,
+  type EmceeRecord,
+  emceeBattleLeagueId,
   emceeBattleOpponents,
+  emceeFormatRecords,
   emceeBattleOutcome,
   formatOpponentAliases,
   formatEmceeLocation,
@@ -120,6 +123,95 @@ function RecordStat({
         <div className="h-full bg-accent" style={{ width: `${rate}%` }} />
       </div>
     </div>
+  )
+}
+
+function FormatRecordRow({ label, record, emphasis }: { label: string; record: EmceeRecord; emphasis?: boolean }) {
+  const rate = Math.min(100, Math.max(0, record.winRate))
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_auto_5rem] items-center gap-x-4 px-2 py-3 sm:grid-cols-[minmax(0,1fr)_7rem_minmax(0,10rem)_4rem]">
+      <span className={`min-w-0 truncate font-display text-xl uppercase leading-tight ${emphasis ? 'text-accent' : 'text-fg'}`}>
+        {label}
+      </span>
+      <span className="score flex items-baseline gap-1.5 text-xl text-fg">
+        <span>{record.wins}</span>
+        <span className="text-sm text-fg-subtle">W</span>
+        <span aria-hidden="true" className="text-fg-subtle">–</span>
+        <span>{record.losses}</span>
+        <span className="text-sm text-fg-subtle">L</span>
+      </span>
+      <div
+        role="meter"
+        aria-label={`${label} win rate`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={rate}
+        className="hidden h-1.5 w-full bg-surface-3 sm:block"
+      >
+        <div className="h-full bg-accent" style={{ width: `${rate}%` }} />
+      </div>
+      <span className="score text-right text-xl text-fg">{rate}%</span>
+    </li>
+  )
+}
+
+function FormatRecords({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: string }) {
+  const [leagueId, setLeagueId] = useState('')
+
+  const leagues = useMemo(() => {
+    const byId = new Map<string, string>()
+    for (const battle of battles) byId.set(emceeBattleLeagueId(battle), battleLeague(battle))
+    return [...byId.entries()].map(([id, name]) => ({ id, name }))
+  }, [battles])
+
+  const records = useMemo(
+    () => emceeFormatRecords(battles, emceeId, leagueId || null),
+    [battles, emceeId, leagueId],
+  )
+
+  return (
+    <section className="mb-12">
+      <div className="section-head">
+        <h2>Records by format</h2>
+        <span className="tnum text-xs uppercase tracking-label text-fg-subtle">
+          {records.overall.total} decided
+        </span>
+      </div>
+
+      {leagues.length > 0 ? (
+        <div className="mb-4 flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+          <label htmlFor="emcee-record-league" className="label text-fg-subtle">
+            League
+          </label>
+          <select
+            id="emcee-record-league"
+            value={leagueId}
+            onChange={(e) => setLeagueId(e.target.value)}
+            className="h-11 w-full min-w-0 cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:h-10 sm:max-w-[14rem]"
+          >
+            <option value="">All leagues</option>
+            {leagues.map((league) => (
+              <option key={league.id} value={league.id}>
+                {league.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
+      {records.overall.total === 0 ? (
+        <p className="text-sm leading-normal text-fg-muted">
+          No results recorded yet{leagueId ? ' in this league' : ''}.
+        </p>
+      ) : (
+        <ul className="rows border-b border-line">
+          <FormatRecordRow label="Overall" record={records.overall} emphasis />
+          {records.formats.map((format) => (
+            <FormatRecordRow key={format.type} label={format.label} record={format} />
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 
@@ -320,6 +412,8 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
       <div className="shell pt-10 sm:pt-12">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
+            {isBattlesLoading ? null : <FormatRecords battles={battles} emceeId={emcee._id} />}
+
             <section>
               <div className="section-head">
                 <h2>Battle history</h2>
