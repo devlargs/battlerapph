@@ -457,7 +457,14 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                           >
                             Profile
                           </Link>
-                        ) : null}
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="invisible hidden shrink-0 whitespace-nowrap border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label lg:block"
+                          >
+                            Profile
+                          </span>
+                        )}
                       </li>
                     )
                   })}

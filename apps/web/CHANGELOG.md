@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: in an emcee's battle history, view counts and dates now line up even on battles with no opponent profile button
 - feat: an emcee's record and win rate, on their profile, emcee cards and battle pages, now count only one-on-one battles in FlipTop; dos por dos, royal rumbles and other leagues are left out for now
 - feat: early battles that were uploaded in two videos now show once in an emcee's history, event pages, battle lists and records, with the views of both videos added up, and each video's page lets you switch between Part 1 and Part 2
 - fix: emcee records on a battle page now count only one-on-one battles, and in dos por dos and other team battles with a result each side shows how that team has done together
