@@ -223,7 +223,7 @@ To reskin the site, edit the semantic tokens in **both** colour blocks:
 | `--surface` · `--surface-2` · `--surface-3` | Panels, hover, pressed/selected |
 | `--fg` · `--fg-muted` · `--fg-subtle` | Primary / secondary / tertiary text |
 | `--line` · `--line-strong` | Hairline rules, and emphasis rules + input borders |
-| `--accent` + `-hover` `-fg` `-soft` `-line` | The one signal colour: scoreboard yellow in dark, deep amber in light. Active nav, the current lyric line, the primary call to action, the "PH" chip. Keep it to about 5% of any page |
+| `--accent` + `-hover` `-fg` `-soft` `-line` | The one signal colour, the brand's electric blue. Active nav, the current lyric line, the primary call to action, the "PH" chip. Keep it to about 5% of any page |
 | `--accent-2` + `-fg` `-soft` `-line` | **Steel** — a desaturated neutral, *not* a second hue. Quiet metadata counts only. Keep its chroma below ~0.05 or it starts competing with the signal |
 | `--scrim` · `--scrim-flat` | Gradient laid over artwork so display type stays legible |
 | `--hatch` · `--mesh` · `--grain-opacity` | Surface textures. Only `--hatch` is still in use (empty states, missing artwork); grain is off |
@@ -239,11 +239,10 @@ Colours are OKLCH — the first number is lightness, so `oklch(69% 0.2 45)` →
 lightness, and contrast is preserved.
 
 **Three rules when changing the signal.** Keep it ≥ 4.5:1 against `--bg` in each
-block (the light block needs a *darker* signal than the dark block: 50% vs 87%
+block (the light block needs a *darker* signal than the dark block: 45% vs 66%
 lightness here); set `--accent-fg` to whichever of near-black / near-white reads
 on top of it; and **don't introduce a second brand hue**. Everything that isn't
-the signal is a warm graphite greyscale ramp (hue 85, very low chroma), which is
-kinder to the eyes on long transcripts than a saturated blue-black.
+the signal is the deep blue-black greyscale ramp.
 
 The wordmark is "BATTLE RAP" in Barlow Condensed 800 followed by "PH" in a
 filled signal-colour chip, like a broadcast score bug.

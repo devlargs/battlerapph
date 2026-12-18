@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- feat: a fresh look for the whole site, inspired by sports broadcasts: calmer warm-black and off-white colours with a single yellow highlight, new easier-to-read lettering, and records and scores laid out like a scoreboard
+- feat: a fresh look for the whole site, inspired by sports broadcasts: new easier-to-read lettering, cleaner pages in the familiar deep blue and black, and records and scores laid out like a scoreboard
 - feat: names of emcees, events, leagues and venues are now links almost everywhere they appear, so you can keep hopping from one page to the next
 - feat: the lyrics in watch mode are easier on the eyes, with a clearer highlight on the line being rapped
 - feat: Stats now has its own link in the top menu
