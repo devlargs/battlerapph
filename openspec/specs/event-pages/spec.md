@@ -20,11 +20,19 @@ Event search SHALL match names or slugs containing the query, then close spellin
 - **THEN** that event is listed
 
 ### Requirement: Event cards
-Each event card SHALL show picture, league, name and date. When filters match nothing the list SHALL offer "Clear filters".
+The event list SHALL lay events out as a grid of cards, two across on phones and more on wider screens. Each event card SHALL show picture, league, name and date, and a link to its venue when the event has one. When filters match nothing the list SHALL offer "Clear filters".
 
 #### Scenario: Clearing filters
 - **WHEN** a visitor clicks "Clear filters" on an empty result
 - **THEN** the query and league filter are removed
+
+#### Scenario: Card grid
+- **WHEN** a visitor opens `/events` on a phone
+- **THEN** events are shown as cards two across, each with its picture, league, name and date
+
+#### Scenario: Opening an event from its card
+- **WHEN** a visitor clicks anywhere on an event card outside the venue link
+- **THEN** that event's page opens
 
 ### Requirement: Event page
 `/events/<id or slug>` SHALL show the event's date, location, number of battles, and its battles by name with thumbnail, matchup and views (when above 0), or "No battles logged yet". The location SHALL link to its venue page, as a link in the page as first served.

@@ -15,22 +15,93 @@ import {
   DataError,
   eventPath,
   locationPath,
+  type EventHit,
   type EventsSortOption,
 } from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
-import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { EmptyState, ErrorState } from '#/components/ui/state'
 
-function dateParts(iso: string) {
+function formatEventDate(iso: string | null | undefined) {
+  if (!iso) return 'Date TBA'
   const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return null
-  const part = (options: Intl.DateTimeFormatOptions) =>
-    date.toLocaleDateString('en-US', { timeZone: 'UTC', ...options })
-  return {
-    day: part({ day: '2-digit' }),
-    month: part({ month: 'short' }),
-    year: part({ year: 'numeric' }),
-  }
+  if (Number.isNaN(date.getTime())) return 'Date TBA'
+  return date.toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+const GRID_CLASS =
+  'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
+
+function EventCard({ event, query }: { event: EventHit; query: string }) {
+  return (
+    <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
+      <div className="relative aspect-[3/4] overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
+        {event.imageSource ? (
+          <img
+            src={event.imageSource}
+            alt=""
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]"
+          />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center">
+            <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        {event.leagueName ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="strap">{event.leagueName}</span>
+          </div>
+        ) : null}
+        <h2 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
+          <Link to={eventPath(event)} className="stretched group-hover:text-accent">
+            <Highlight text={event.name} query={query} />
+          </Link>
+        </h2>
+
+        <div className="mt-auto pt-3 sm:pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-fg-muted sm:text-sm">
+            <span className="label">{formatEventDate(event.date)}</span>
+            {event.locationId ? (
+              <Link
+                to={locationPath({ _id: event.locationId, slug: null })}
+                className="over-stretched wiki"
+              >
+                Venue
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function LoadingCards() {
+  return (
+    <div className={GRID_CLASS} role="status" aria-live="polite">
+      <span className="sr-only">Loading…</span>
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i} className="border border-line">
+          <div className="aspect-[3/4] animate-pulse bg-surface-2" />
+          <div className="space-y-2 p-3 sm:p-4">
+            <div className="h-3 w-16 animate-pulse bg-surface-2" />
+            <div className="h-5 w-3/4 animate-pulse bg-surface-2" />
+            <div className="h-3 w-1/2 animate-pulse bg-surface-2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 const eventsRoute = getRouteApi('/_app/events/')
@@ -175,7 +246,7 @@ function EventsList() {
         {isError ? (
           <ErrorState title="Could not load events" message={errorMessage} />
         ) : isLoading && !data ? (
-          <LoadingRows rows={10} height="h-20" />
+          <LoadingCards />
         ) : events.length === 0 ? (
           <EmptyState
             title={q ? `No events match “${q}”` : 'No events found'}
@@ -202,83 +273,13 @@ function EventsList() {
         ) : (
           <>
             <ul
-              className={`rows border-b border-line transition-opacity duration-[--dur-fast] ${
+              className={`${GRID_CLASS} transition-opacity duration-[--dur-fast] ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
-              {events.map((event) => {
-                const parts = event.date ? dateParts(event.date) : null
-                return (
-                  <li
-                    key={event._id}
-                    className="fixture grid-cols-[3.5rem_3rem_minmax(0,1fr)] sm:grid-cols-[4.5rem_4rem_minmax(0,1fr)_auto]"
-                  >
-                    <div className="flex flex-col items-start border-r border-line pr-3">
-                      {parts ? (
-                        <>
-                          <span className="score text-3xl text-fg">{parts.day}</span>
-                          <span className="label mt-1 whitespace-nowrap">
-                            {parts.month} {parts.year}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="label">TBA</span>
-                      )}
-                    </div>
-
-                    <div className="aspect-[3/4] w-full overflow-hidden border border-line bg-bg-inset">
-                      {event.imageSource ? (
-                        <img
-                          src={event.imageSource}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center">
-                          <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="min-w-0">
-                      <h2 className="font-display text-xl font-bold uppercase leading-tight text-fg sm:text-2xl">
-                        <Link to={eventPath(event)} className="stretched hover:text-accent">
-                          <Highlight text={event.name} query={q} />
-                        </Link>
-                      </h2>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted sm:hidden">
-                        {event.leagueName ? (
-                          <span className="strap">{event.leagueName}</span>
-                        ) : null}
-                        {event.locationId ? (
-                          <Link
-                            to={locationPath({ _id: event.locationId, slug: null })}
-                            className="over-stretched wiki"
-                          >
-                            Venue
-                          </Link>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    <div className="hidden items-center gap-4 sm:flex">
-                      {event.locationId ? (
-                        <Link
-                          to={locationPath({ _id: event.locationId, slug: null })}
-                          className="over-stretched wiki text-sm text-fg-muted"
-                        >
-                          Venue
-                        </Link>
-                      ) : null}
-                      {event.leagueName ? (
-                        <span className="strap">{event.leagueName}</span>
-                      ) : null}
-                    </div>
-                  </li>
-                )
-              })}
+              {events.map((event) => (
+                <EventCard key={event._id} event={event} query={q} />
+              ))}
             </ul>
 
             <div className="pt-5">
