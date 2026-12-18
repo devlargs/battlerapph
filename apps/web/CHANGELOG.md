@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: event pictures on the Events page now show in full instead of being cut off at the sides
 - feat: the Events page is now a wall of event cards, each with a big poster, its league, name, date and a link to the venue
 - feat: the Tournaments page is now a wall of tournament posters, each with its champion's picture and name on a plate underneath, plus a quick Clear filters link while a filter is on
 - feat: tournament brackets now fit on screen so you see the whole bracket at a glance, and you can zoom in and out with the buttons, a pinch or ctrl + scroll, then drag around to explore

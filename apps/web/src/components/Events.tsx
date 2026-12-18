@@ -40,14 +40,14 @@ const GRID_CLASS =
 function EventCard({ event, query }: { event: EventHit; query: string }) {
   return (
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
-      <div className="relative aspect-[3/4] overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
+      <div className="relative aspect-video overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
         {event.imageSource ? (
           <img
             src={event.imageSource}
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]"
+            className="h-full w-full object-contain object-center motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]"
           />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
@@ -92,7 +92,7 @@ function LoadingCards() {
       <span className="sr-only">Loading…</span>
       {Array.from({ length: 8 }).map((_, i) => (
         <div key={i} className="border border-line">
-          <div className="aspect-[3/4] animate-pulse bg-surface-2" />
+          <div className="aspect-video animate-pulse bg-surface-2" />
           <div className="space-y-2 p-3 sm:p-4">
             <div className="h-3 w-16 animate-pulse bg-surface-2" />
             <div className="h-5 w-3/4 animate-pulse bg-surface-2" />
