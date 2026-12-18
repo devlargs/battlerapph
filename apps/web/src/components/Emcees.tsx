@@ -118,7 +118,7 @@ export default function Emcees() {
             id="emcee-sort-select"
             value={sortBy}
             onChange={(e) => handleSortChange(e.target.value as EmceesSortOption)}
-            className="h-11 min-w-0 flex-1 cursor-pointer border border-line-strong bg-surface px-3 text-sm text-fg outline-none transition-colors focus:border-fg sm:flex-none"
+            className="h-11 min-w-0 flex-1 cursor-pointer border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:flex-none"
           >
             <option value="alias_asc">A → Z</option>
             <option value="alias_desc">Z → A</option>

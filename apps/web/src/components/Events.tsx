@@ -143,7 +143,7 @@ function EventsList() {
               league: e.target.value === 'all' ? '' : e.target.value,
             })
           }
-          className="h-11 w-full cursor-pointer truncate border border-line-strong bg-surface px-3 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-48"
+          className="h-11 w-full cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-48"
         >
           <option value="all">All leagues</option>
           {leagues.map((l) => (
@@ -162,7 +162,7 @@ function EventsList() {
           onChange={(e) =>
             updateSearch({ page: 1, sort: e.target.value as EventsSortOption })
           }
-          className="h-11 w-full cursor-pointer border border-line-strong bg-surface px-3 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-40"
+          className="h-11 w-full cursor-pointer border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-40"
         >
           <option value="date_desc">Newest first</option>
           <option value="date_asc">Oldest first</option>

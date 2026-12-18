@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the arrow on dropdown menus now sits comfortably inside the box instead of pressed against its right edge
 - fix: an emcee's career numbers read like a scoreboard: the win–loss record sits beside the win rate with a progress bar, and big view counts are shortened so they are never cut off
 - feat: the battles page is now a ranked results board, with the top three battles up front, then numbered rows showing both emcees, league, event and views, and a one-tap switch between most viewed and most recent
 - feat: a fresh look for the whole site, inspired by sports broadcasts: new easier-to-read lettering, cleaner pages in the familiar deep blue and black, and records and scores laid out like a scoreboard

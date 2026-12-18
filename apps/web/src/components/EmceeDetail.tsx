@@ -337,7 +337,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                       id="emcee-league-filter"
                       value={leagueFilter}
                       onChange={(e) => setLeagueFilter(e.target.value)}
-                      className="h-11 w-full min-w-0 cursor-pointer truncate border border-line-strong bg-surface px-3 text-sm text-fg outline-none transition-colors focus:border-fg sm:h-10 sm:max-w-[14rem]"
+                      className="h-11 w-full min-w-0 cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:h-10 sm:max-w-[14rem]"
                     >
                       <option value="All">All leagues</option>
                       {uniqueLeagues.map((league) => (
@@ -358,7 +358,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                       onChange={(e) =>
                         setBattleSort(e.target.value as 'recent' | 'highest_viewed')
                       }
-                      className="h-11 w-full min-w-0 cursor-pointer border border-line-strong bg-surface px-3 text-sm text-fg outline-none transition-colors focus:border-fg sm:h-10 sm:w-auto"
+                      className="h-11 w-full min-w-0 cursor-pointer border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:h-10 sm:w-auto"
                     >
                       <option value="recent">Most recent</option>
                       <option value="highest_viewed">Most viewed</option>
