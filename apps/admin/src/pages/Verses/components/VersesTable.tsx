@@ -33,7 +33,7 @@ export function VersesTable() {
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
 
-  const { data, isLoading, isFetching } = useBattlesQuery({
+  const { data, isLoading } = useBattlesQuery({
     limit,
     page,
     search: searchText || undefined,
@@ -232,7 +232,8 @@ export function VersesTable() {
 
   return (
     <>
-      {isLoading || (searchText && isFetching) ? (
+      {/* Only the first load of a page/search shows the loader; a refetch after an edit keeps the rows. */}
+      {isLoading ? (
         <Loader mt="md" size="sm" />
       ) : (
         <Table
@@ -252,9 +253,7 @@ export function VersesTable() {
         />
       )}
 
-      {!isLoading && !isFetching && (
-        <PaginationControls total={totalPages} value={page} onChange={setPage} />
-      )}
+      {!isLoading && <PaginationControls total={totalPages} value={page} onChange={setPage} />}
     </>
   );
 }

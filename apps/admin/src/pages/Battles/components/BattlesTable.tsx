@@ -36,7 +36,7 @@ export function BattlesTable() {
   const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
   const noWinnerFilter = useBattle((e) => e.noWinnerFilter);
 
-  const { data, isLoading, isFetching } = useBattlesQuery({
+  const { data, isLoading } = useBattlesQuery({
     page,
     limit,
     search: searchText || undefined,
@@ -204,10 +204,6 @@ export function BattlesTable() {
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
-  if (isLoading || (searchText && isFetching)) {
-    return <Loader mt="md" size="sm" />;
-  }
-
   return (
     <>
       <SetFeaturedBattleModal
@@ -216,7 +212,8 @@ export function BattlesTable() {
         battleId={featureModal.battleId}
         battleName={featureModal.battleName}
       />
-      {isLoading || (searchText && isFetching) ? (
+      {/* Only the first load of a page/search shows the loader; a refetch after an edit keeps the rows. */}
+      {isLoading ? (
         <Loader mt="md" size="sm" />
       ) : (
         <Table
@@ -236,9 +233,7 @@ export function BattlesTable() {
         />
       )}
 
-      {!isLoading && !isFetching && (
-        <PaginationControls total={totalPages} value={page} onChange={setPage} />
-      )}
+      {!isLoading && <PaginationControls total={totalPages} value={page} onChange={setPage} />}
     </>
   );
 }
