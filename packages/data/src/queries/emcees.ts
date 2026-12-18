@@ -1,5 +1,5 @@
 import { callRpc } from '../client'
-import type { EmceeBattle, EmceeDetail } from '../types/emcee'
+import type { EmceeBattle, EmceeBattleEmcee, EmceeDetail } from '../types/emcee'
 import type { EmceeHit } from '../types/search'
 
 export async function fetchEmceeBySlugOrId(
@@ -24,6 +24,37 @@ export function emceeBattleOutcome(
   const winners = battle.winners ?? []
   if (winners.length === 0) return null
   return winners.some((winner) => winner._id === emceeId) ? 'won' : 'lost'
+}
+
+/**
+ * The emcees on the other side of a battle from `emceeId`, in the battle's
+ * emcee order. One-on-one: the other emcee. Royal Rumble: everyone else.
+ * Team battles: sides come from the recorded result (the non-winners when
+ * the emcee won, the winners when they lost). Returns `null` when the sides
+ * are not known (a team battle with no recorded result).
+ */
+export function emceeBattleOpponents(
+  battle: Pick<EmceeBattle, 'emcees' | 'winners' | 'type'>,
+  emceeId: string,
+): EmceeBattleEmcee[] | null {
+  const others = battle.emcees.filter((entry) => entry._id !== emceeId)
+  if (others.length <= 1 || battle.type === 'ROYAL_RUMBLE') return others
+  const outcome = emceeBattleOutcome(battle, emceeId)
+  if (!outcome) return null
+  const winnerIds = new Set((battle.winners ?? []).map((winner) => winner._id))
+  const opponents = others.filter((entry) =>
+    outcome === 'won' ? !winnerIds.has(entry._id) : winnerIds.has(entry._id),
+  )
+  return opponents.length > 0 ? opponents : null
+}
+
+/** "A", "A & B", "A, B & C". */
+export function formatOpponentAliases(
+  opponents: Pick<EmceeBattleEmcee, 'alias'>[],
+): string {
+  const aliases = opponents.map((entry) => entry.alias)
+  if (aliases.length <= 1) return aliases[0] ?? ''
+  return `${aliases.slice(0, -1).join(', ')} & ${aliases[aliases.length - 1]}`
 }
 
 export function resolveEmceeImage(

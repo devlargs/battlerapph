@@ -19,7 +19,9 @@ import {
   DataError,
   type EmceeBattle,
   type EmceeBattleOutcome,
+  emceeBattleOpponents,
   emceeBattleOutcome,
+  formatOpponentAliases,
   formatEmceeLocation,
   resolveEmceeImage,
 } from '@battlerapph/data'
@@ -381,12 +383,14 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
               ) : (
                 <ul className="rows border-y border-line">
                   {sortedBattles.map((battle) => {
-                    const opponent = battle.emcees.find(
-                      (entry) => entry._id !== emcee._id,
-                    )
-                    const opponentAvatar = opponent ? resolveEmceeImage(opponent) : null
-                    const opponentPath = opponent
-                      ? `/emcees/${opponent.slug ?? opponent._id}`
+                    const opponents = emceeBattleOpponents(battle, emcee._id)
+                    const firstOpponent = opponents?.[0]
+                    const soleOpponent = opponents?.length === 1 ? opponents[0] : null
+                    const opponentAvatar = firstOpponent
+                      ? resolveEmceeImage(firstOpponent)
+                      : null
+                    const opponentPath = soleOpponent
+                      ? `/emcees/${soleOpponent.slug ?? soleOpponent._id}`
                       : null
                     const battleHref = `/battles/${battle.slug ?? battle._id}`
                     const outcome = emceeBattleOutcome(battle, emcee._id)
@@ -420,12 +424,16 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-display text-base text-fg sm:text-lg">
                             {outcome ? <OutcomeBadge outcome={outcome} /> : null}
-                            <span className="text-fg-subtle">vs </span>
+                            {opponents ? (
+                              <span className="text-fg-subtle">vs </span>
+                            ) : null}
                             <Link
                               to={battleHref}
                               className="transition-colors after:absolute after:inset-0 after:content-[''] group-hover:text-accent"
                             >
-                              {opponent?.alias ?? 'Unknown'}
+                              {opponents
+                                ? formatOpponentAliases(opponents) || 'Unknown'
+                                : battle.name}
                             </Link>
                           </p>
                           <p className="mt-0.5 truncate text-2xs uppercase tracking-label text-fg-subtle">

@@ -32,7 +32,3 @@ export function emceeCareerStats(battles: EmceeBattle[]) {
     averageViews: battles.length ? Math.round(totalViews / battles.length) : 0,
   };
 }
-
-export function opponentOf(battle: EmceeBattle, emceeId: string) {
-  return battle.emcees.find((entry) => entry._id !== emceeId) ?? null;
-}

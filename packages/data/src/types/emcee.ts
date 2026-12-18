@@ -41,6 +41,7 @@ export type EmceeBattle = {
   _id: string
   name: string
   slug?: string | null
+  type?: string | null
   promo: boolean
   youtubeViews?: number | null
   winners?: EmceeBattleEmcee[] | null
