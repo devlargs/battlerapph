@@ -1,9 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@/test-utils';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { useVideoPlayer } from '@/store/useVideoPlayer';
+import { fireEvent, render, screen } from '@/test-utils';
 import { BattleNameLink } from './BattleNameLink';
 
 describe('BattleNameLink', () => {
-  it('links the name to the first readable video in a new tab', () => {
+  beforeEach(() => {
+    useVideoPlayer.setState({ video: null });
+  });
+
+  it('links the name to the first readable video without opening a new tab', () => {
     render(
       <BattleNameLink
         name="Badang vs Zaito"
@@ -13,8 +18,33 @@ describe('BattleNameLink', () => {
     );
     const link = screen.getByRole('link', { name: 'Badang vs Zaito' });
     expect(link).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghijk');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link).not.toHaveAttribute('target');
+  });
+
+  it('plays the video in the floating player, replacing the one already playing', () => {
+    render(
+      <>
+        <BattleNameLink name="Badang vs Zaito" youtubeVideoUrls={['abcdefghijk']} />
+        <BattleNameLink name="Rapido vs G-Clown" youtubeVideoUrls={['zyxwvutsrqp']} />
+      </>
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Badang vs Zaito' }));
+    expect(useVideoPlayer.getState().video).toEqual({
+      videoId: 'abcdefghijk',
+      title: 'Badang vs Zaito',
+    });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Rapido vs G-Clown' }));
+    expect(useVideoPlayer.getState().video).toEqual({
+      videoId: 'zyxwvutsrqp',
+      title: 'Rapido vs G-Clown',
+    });
+  });
+
+  it('leaves modified clicks to the browser', () => {
+    render(<BattleNameLink name="Badang vs Zaito" youtubeVideoUrls={['abcdefghijk']} />);
+    fireEvent.click(screen.getByRole('link', { name: 'Badang vs Zaito' }), { metaKey: true });
+    expect(useVideoPlayer.getState().video).toBeNull();
   });
 
   it('falls back to the stored video id', () => {

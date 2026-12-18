@@ -36,6 +36,7 @@ vi.mock('react-icons/lu', () => ({
   LuMessageSquare: () => <div data-testid="message-square-icon">Message Square</div>,
   LuPhone: () => <div data-testid="phone-icon">Phone</div>,
   LuSettings: () => <div data-testid="settings-icon">Settings</div>,
+  LuX: () => <div data-testid="x-icon">X</div>,
 }));
 
 const queryClient = new QueryClient({
