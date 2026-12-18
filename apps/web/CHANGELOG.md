@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a thin bar now runs along the top of the page while the next page loads, so you know your click worked
 - fix: the Hide results setting now actually hides results on battle pages, and follows your account to every device when you are signed in
 - feat: you can sign in or create an account with Apple, as well as with Google
 - feat: you can delete your own account from your settings page; the feedback you sent stays, without your name

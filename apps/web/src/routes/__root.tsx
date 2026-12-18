@@ -11,6 +11,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import AppShell from '#/components/AppShell'
+import { NavigationProgress } from '#/components/NavigationProgress'
 import { NotFoundPage, RouteError } from '#/components/RouteFallback'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
@@ -147,6 +148,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="bg-bg text-fg antialiased">
+        <NavigationProgress />
         {children}
         <GoogleAnalyticsPageViews />
         <Toaster
