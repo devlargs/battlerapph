@@ -21,9 +21,11 @@ export async function fetchEventBattles(
   return battles ?? []
 }
 
-export function resolveBattleYoutubeId(battle: BattleDetail): string | null {
+export function resolveBattleYoutubeId(
+  battle: Pick<BattleDetail, 'youtubeId'> & { youtubeVideoUrls?: string[] | null },
+): string | null {
   if (battle.youtubeId) return battle.youtubeId
-  const firstUrl = battle.youtubeVideoUrls[0]
+  const firstUrl = battle.youtubeVideoUrls?.[0]
   if (!firstUrl) return null
   return extractYoutubeVideoId(firstUrl)
 }

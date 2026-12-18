@@ -23,10 +23,11 @@ import {
   emceeBattleOutcome,
   formatOpponentAliases,
   formatEmceeLocation,
+  resolveBattleYoutubeId,
   resolveEmceeImage,
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
-import { formatShortDate } from '@battlerapph/utils'
+import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
 
 interface EmceeDetailProps {
   emceeId: string
@@ -397,7 +398,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 <>
                   <div
                     aria-hidden="true"
-                    className="hidden grid-cols-[2.5rem_5.5rem_minmax(0,1fr)_6.5rem] gap-x-4 border-b border-line px-2 pb-2 sm:grid"
+                    className="hidden grid-cols-[4rem_5.5rem_minmax(0,1fr)_6.5rem] gap-x-4 border-b border-line px-2 pb-2 sm:grid"
                   >
                     <span className="label text-fg-subtle">Res</span>
                     <span className="label text-fg-subtle">Date</span>
@@ -407,11 +408,8 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                   <ul className="rows border-b border-line">
                     {sortedBattles.map((battle) => {
                       const opponents = emceeBattleOpponents(battle, emcee._id)
-                      const firstOpponent = opponents?.[0]
                       const soleOpponent = opponents?.length === 1 ? opponents[0] : null
-                      const opponentAvatar = firstOpponent
-                        ? resolveEmceeImage(firstOpponent)
-                        : null
+                      const thumbnail = youtubeThumbnailUrl(resolveBattleYoutubeId(battle))
                       const opponentPath = soleOpponent
                         ? `/emcees/${soleOpponent.slug ?? soleOpponent._id}`
                         : null
@@ -423,32 +421,21 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                       return (
                         <li
                           key={battle._id}
-                          className="fixture grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3 px-2 sm:grid-cols-[2.5rem_5.5rem_minmax(0,1fr)_6.5rem] sm:gap-x-4"
+                          className="fixture grid-cols-[4rem_minmax(0,1fr)_auto] gap-x-3 px-2 sm:grid-cols-[4rem_5.5rem_minmax(0,1fr)_6.5rem] sm:gap-x-4"
                         >
                           <span className="flex items-center">
                             {outcome ? (
                               <OutcomeBadge outcome={outcome} />
-                            ) : opponentPath ? (
-                              <Link
-                                to={opponentPath}
-                                aria-label={`${soleOpponent?.alias ?? 'Opponent'} profile`}
-                                className="over-stretched block h-8 w-8 overflow-hidden border border-line bg-bg-inset"
-                              >
-                                {opponentAvatar ? (
-                                  <img
-                                    src={opponentAvatar}
-                                    alt=""
-                                    referrerPolicy="no-referrer"
-                                    className="h-full w-full object-cover"
-                                  />
-                                ) : (
-                                  <span className="flex h-full w-full items-center justify-center">
-                                    <User className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
-                                  </span>
-                                )}
-                              </Link>
+                            ) : thumbnail ? (
+                              <img
+                                src={thumbnail}
+                                alt=""
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                className="aspect-video w-16 border border-line bg-bg-inset object-cover"
+                              />
                             ) : (
-                              <span className="h-8 w-8 border border-line bg-bg-inset" />
+                              <span className="aspect-video w-16 border border-line bg-bg-inset" />
                             )}
                           </span>
 
@@ -481,7 +468,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                               >
                                 {battle.event.name}
                               </Link>
-                              {opponentPath && outcome ? (
+                              {opponentPath ? (
                                 <>
                                   <span aria-hidden="true">·</span>
                                   <Link

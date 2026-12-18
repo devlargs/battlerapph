@@ -44,6 +44,8 @@ export type EmceeBattle = BattleParts & {
   slug?: string | null
   type?: string | null
   promo: boolean
+  youtubeId?: string | null
+  youtubeVideoUrls?: string[] | null
   youtubeViews?: number | null
   winners?: EmceeBattleEmcee[] | null
   emcees: EmceeBattleEmcee[]
