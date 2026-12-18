@@ -22,7 +22,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 // import { KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
-import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees';
+import { useEmceesSearch, useRandomEmceeNames } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
 import { useLocations } from '#/hooks/use-locations';
@@ -47,8 +47,6 @@ import {
   battleTypeLabel,
   formatIsoDate,
   formatMonthYearLabel,
-  randomPage,
-  shuffle,
   youtubeThumbnailUrl,
 } from '@battlerapph/utils';
 
@@ -131,20 +129,7 @@ export default function Home() {
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
 
-  const emceeCount = stats?.emcees ?? 0;
-  const [tickerPage, setTickerPage] = useState(1);
-
-  useEffect(() => {
-    if (!emceeCount) return;
-    setTickerPage(randomPage(emceeCount, EMCEES_PAGE_SIZE));
-  }, [emceeCount]);
-
-  const { data: tickerRoster } = useEmceesSearch({
-    query: '',
-    sortBy: 'alias_asc',
-    page: tickerPage,
-    enabled: isMounted && emceeCount > 0,
-  });
+  const { data: tickerRoster } = useRandomEmceeNames({ enabled: isMounted });
   const { data: latestEvents, isLoading: isEventsLoading } = useEventsSearch({
     query: '',
     sortBy: 'date_desc',
@@ -176,10 +161,10 @@ export default function Home() {
     [roster],
   );
 
-  const tickerNames = useMemo(() => {
-    const names = (tickerRoster?.hits ?? []).map((e) => e.alias).filter(Boolean);
-    return isMounted ? shuffle(names) : names;
-  }, [tickerRoster, isMounted]);
+  const tickerNames = useMemo(
+    () => (tickerRoster ?? []).filter(Boolean),
+    [tickerRoster],
+  );
   // section 7 (commented out below)
   // const referencedEmcees = leaderboards?.referencedEmcees?.slice(0, 6) ?? [];
   const venueList = venues?.locations ?? [];

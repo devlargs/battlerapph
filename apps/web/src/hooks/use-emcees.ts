@@ -2,6 +2,7 @@ import { isSupabaseConfigured } from '#/config/supabase'
 import {
   EMCEES_PAGE_SIZE,
   emceesSearchQueryOptions,
+  randomEmceeNamesQueryOptions,
   type EmceesSortOption,
 } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
@@ -23,3 +24,12 @@ export function useEmceesSearch(options: {
 }
 
 export { EMCEES_PAGE_SIZE }
+
+export function useRandomEmceeNames(options: { enabled?: boolean } = {}) {
+  const isConfigured = isSupabaseConfigured()
+
+  return useApiQuery({
+    ...randomEmceeNamesQueryOptions(),
+    enabled: isConfigured && options.enabled !== false,
+  })
+}

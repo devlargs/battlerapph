@@ -61,3 +61,14 @@ export async function queryEmcees(
     p_offset: params.offset ?? 0,
   })
 }
+
+export const RANDOM_EMCEE_NAMES_LIMIT = 24
+
+export async function queryRandomEmceeNames(
+  limit: number = RANDOM_EMCEE_NAMES_LIMIT,
+): Promise<string[]> {
+  const names = await callRpc<string[] | null>('web_random_emcees', {
+    p_limit: limit,
+  })
+  return names ?? []
+}

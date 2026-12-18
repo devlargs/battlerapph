@@ -8,7 +8,12 @@ import {
   queryBattles,
   type BattlesSortOption,
 } from '../queries/battles'
-import { queryEmcees, type EmceesSortOption } from '../queries/emcees'
+import {
+  queryEmcees,
+  queryRandomEmceeNames,
+  RANDOM_EMCEE_NAMES_LIMIT,
+  type EmceesSortOption,
+} from '../queries/emcees'
 import { queryEvents, type EventsSortOption } from '../queries/events'
 import { apiQueryDefaults } from './defaults'
 
@@ -68,6 +73,18 @@ export function emceesSearchQueryOptions(input: {
         limit,
         offset: (input.page - 1) * limit,
       }),
+  })
+}
+
+export function randomEmceeNamesQueryOptions(
+  limit: number = RANDOM_EMCEE_NAMES_LIMIT,
+) {
+  return queryOptions({
+    ...apiQueryDefaults,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    queryKey: ['emcees', 'random-names', limit],
+    queryFn: () => queryRandomEmceeNames(limit),
   })
 }
 
