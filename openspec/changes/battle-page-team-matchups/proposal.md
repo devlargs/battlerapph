@@ -7,7 +7,7 @@ Team battles (2v2, 3v3, 5v5) and Royal Rumble store no sides: a battle's emcees 
 ## What Changes
 
 - Battle page heading and transcript title: "A vs B" only when the battle has exactly two emcees, otherwise the battle name. The spec already says this for the heading; the code doesn't follow it.
-- Head to head: shown as "A vs B" only for exactly two emcees. Otherwise an "Emcees" section shows every emcee's card with no "vs".
+- Head to head and emcee cards: handled by the `battle-page-records` change.
 - Community vote and the "Your scorecard" corner picks and verdict: only for battles with exactly two emcees.
 - Home and event battle cards: the matchup line reads "A vs B" for two emcees, otherwise lists every emcee separated by " · ".
 - SEO description: adds the "(A vs B)" match-up only for exactly two emcees.
@@ -18,7 +18,7 @@ Team battles (2v2, 3v3, 5v5) and Royal Rumble store no sides: a battle's emcees 
 ### New Capabilities
 
 ### Modified Capabilities
-- `battle-detail`: the heading, emcee cards, community vote and scorecard depend on the battle having exactly two emcees.
+- `battle-detail`: the heading, community vote and scorecard depend on the battle having exactly two emcees.
 - `home-page`: the matchup on battle cards for battles that don't have exactly two emcees.
 - `event-pages`: the matchup on battle cards for battles that don't have exactly two emcees.
 - `seo-and-sitemap`: the description match-up applies only to two-emcee battles.

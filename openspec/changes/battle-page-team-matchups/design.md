@@ -13,7 +13,7 @@
 ## Decisions
 
 - A single test, "exactly two emcees", decides whether to show a matchup. It follows the battle's emcees, not its format, so a badly saved battle still never shows a wrong pairing.
-- Team battles keep every emcee's card (the Emcee cards requirement says each emcee) in a plain grid under "Emcees" instead of dropping the section.
+- The Head to head / Emcees section belongs to the `battle-page-records` change.
 - Community vote and scorecard are hidden rather than adapted. Both are pick-one-of-two widgets, and without sides there is nothing correct to offer.
 - Card matchup for more than two emcees joins every alias with " · ". This is shared through `homeEmceeMatchup`, and the event page's local copy follows the same rule.
 

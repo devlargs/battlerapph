@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from 'react-native';
 import {
   battleContextLinks,
+  battleEmceeGroups,
   eventBattlesQueryOptions,
   leagueEventsHref,
   resolveEmceeImage,
@@ -16,6 +17,7 @@ export function BattleTab({ battle }: { battle: BattleDetail }) {
   const links = battleContextLinks(battle.event);
   const related = useAppQuery(eventBattlesQueryOptions(battle.event._id));
   const others = (related.data ?? []).filter((item) => item._id !== battle._id);
+  const groups = battleEmceeGroups(battle);
   const aliasOf = (id: string) => battle.emcees.find((emcee) => emcee._id === id)?.alias;
 
   return (
@@ -34,26 +36,32 @@ export function BattleTab({ battle }: { battle: BattleDetail }) {
       <Text className="mt-3 text-3xl font-black uppercase text-fg">{battleHeading(battle)}</Text>
 
       <SectionTitle title="Emcees" />
-      {battle.emcees.map((emcee) => (
-        <Tappable
-          key={emcee._id}
-          href={`/emcees/${emcee.slug ?? emcee._id}`}
-          label={emcee.alias}
-          className="mb-3 flex-row border border-line bg-surface p-3"
-        >
-          <Avatar uri={resolveEmceeImage(emcee)} name={emcee.alias} size={64} />
-          <View className="ml-3 flex-1">
-            <Text className="text-lg font-black uppercase text-fg">{emcee.alias}</Text>
-            <Text className="text-xs text-fg-subtle">
-              Record {emcee.wins ?? 0}–{emcee.losses ?? 0}
-            </Text>
-            {emcee.shortDescription ? (
-              <Text className="mt-1 text-sm text-fg-muted" numberOfLines={3}>
-                {emcee.shortDescription}
-              </Text>
-            ) : null}
-          </View>
-        </Tappable>
+      {groups.map((group) => (
+        <View key={group.emcees[0]?._id} className="mb-3 gap-1">
+          {group.emcees.map((emcee) => (
+            <Tappable
+              key={emcee._id}
+              href={`/emcees/${emcee.slug ?? emcee._id}`}
+              label={emcee.alias}
+              className="flex-row border border-line bg-surface p-3"
+            >
+              <Avatar uri={resolveEmceeImage(emcee)} name={emcee.alias} size={64} />
+              <View className="ml-3 flex-1">
+                <Text className="text-lg font-black uppercase text-fg">{emcee.alias}</Text>
+                {group.record ? (
+                  <Text className="text-xs text-fg-subtle">
+                    {group.record.label} {group.record.wins}–{group.record.losses}
+                  </Text>
+                ) : null}
+                {emcee.shortDescription ? (
+                  <Text className="mt-1 text-sm text-fg-muted" numberOfLines={3}>
+                    {emcee.shortDescription}
+                  </Text>
+                ) : null}
+              </View>
+            </Tappable>
+          ))}
+        </View>
       ))}
 
       <SectionTitle title={`Judges (${battle.judging?.length ?? 0})`} />

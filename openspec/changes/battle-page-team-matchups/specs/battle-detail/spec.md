@@ -27,17 +27,6 @@ The page SHALL show league, event and date, the heading "A vs B" (or the battle 
 - **WHEN** a visitor opens the 2 vs 2 battle "Loonie/Abra vs Tipsy D/Third D"
 - **THEN** the heading and the transcript title use the battle name, not two of its emcees against each other
 
-### Requirement: Emcee cards
-The page SHALL show each emcee with picture, name linking to their profile, their overall win–loss record and short description. When the battle has exactly two emcees the cards SHALL be shown as "Head to head", one against the other; otherwise they SHALL be shown together under "Emcees" with no "vs", because the archive does not record which emcees were on the same side.
-
-#### Scenario: Visiting an emcee
-- **WHEN** a visitor clicks an emcee's name
-- **THEN** that emcee's profile opens
-
-#### Scenario: Team battle cards
-- **WHEN** a visitor opens a 2 vs 2 battle with four emcees
-- **THEN** the page shows all four emcee cards under "Emcees" and no "Head to head" pairing
-
 ## ADDED Requirements
 
 ### Requirement: Picks only for one-on-one battles

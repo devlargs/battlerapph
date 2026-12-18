@@ -3,8 +3,7 @@
 ## 1. Battle page
 
 - [ ] 1.1 In `BattleDetail.tsx`, derive a two-emcee flag and use it for the heading and transcript title (battle name otherwise). Verify: typecheck passes and a 2v2 heading shows the battle name.
-- [ ] 1.2 Show Head to head only for two emcees; otherwise show an "Emcees" section with every emcee's card. Verify: a 2v2 page lists all four cards with no "vs".
-- [ ] 1.3 Show the community vote and the scorecard corner picks and verdict only for two emcees. Verify: a 2v2 page shows neither; a 1v1 page is unchanged.
+- [ ] 1.2 Show the community vote and the scorecard corner picks and verdict only for two emcees. Verify: a 2v2 page shows neither; a 1v1 page is unchanged.
 
 ## 2. Cards and SEO
 

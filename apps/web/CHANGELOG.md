@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: emcee records on a battle page now count only one-on-one battles, and in dos por dos and other team battles with a result each side shows how that team has done together
 - fix: an emcee's battle history now names the whole other side in dos por dos and other team battles, such as "vs Pricetagg & Kris Delano", instead of just one emcee
 - feat: each battle page now has a Battle facts panel with the venue and its address, the format, the winner, YouTube views, likes, upload date and length, every emcee in team battles, and how much of the battle is transcribed
 - feat: an emcee's battle history now marks each battle in green with a W when they won it and in red with an L when they lost it

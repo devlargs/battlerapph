@@ -28,7 +28,13 @@ import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
 import { useHideResults } from '#/hooks/use-hide-results';
-import { DataError, findLineByAnchor, type BattleDetail as BattleDetailApi } from '@battlerapph/data';
+import {
+  battleEmceeGroups,
+  DataError,
+  findLineByAnchor,
+  type BattleDetail as BattleDetailApi,
+  type BattleGroupRecord,
+} from '@battlerapph/data';
 import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
@@ -114,43 +120,60 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
   );
 }
 
-function CornerCard({ emcee, align }: { emcee?: Emcee; align: 'left' | 'right' }) {
-  if (!emcee) return <div />;
+type EmceeGroup = { emcees: Emcee[]; record: BattleGroupRecord | null };
+
+function EmceeAvatar({ emcee }: { emcee: Emcee }) {
   return (
-    <div
-      className={`flex min-w-0 flex-col gap-2 ${
-        align === 'right' ? 'sm:items-end sm:text-right' : ''
-      }`}
-    >
-      <div className="h-14 w-14 shrink-0 overflow-hidden bg-bg-inset">
-        {emcee.avatar ? (
-          <img
-            src={emcee.avatar}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <span className="flex h-full w-full items-center justify-center">
-            <User className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
-          </span>
-        )}
-      </div>
-      <Link
-        to="/emcees/$emceeId"
-        params={{ emceeId: emcee.slug ?? emcee.id }}
-        className="truncate font-display text-xl text-fg transition-colors hover:text-accent"
-      >
-        {emcee.name}
-      </Link>
-      <p className="tnum text-2xs uppercase tracking-label text-fg-subtle">
-        Record {emcee.stats.wins}–{emcee.stats.losses}
-      </p>
-      {emcee.bio ? (
-        <p className="line-clamp-3 max-w-[28ch] text-xs leading-normal text-fg-muted">
-          {emcee.bio}
-        </p>
-      ) : null}
+    <div className="h-14 w-14 shrink-0 overflow-hidden bg-bg-inset">
+      {emcee.avatar ? (
+        <img
+          src={emcee.avatar}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center">
+          <User className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+        </span>
+      )}
+    </div>
+  );
+}
+
+function GroupRecord({ record }: { record: BattleGroupRecord | null }) {
+  if (!record) return null;
+  return (
+    <p className="tnum text-2xs uppercase tracking-label text-fg-subtle">
+      {record.label} {record.wins}–{record.losses}
+    </p>
+  );
+}
+
+function CornerCard({ group, align }: { group?: EmceeGroup; align: 'left' | 'right' }) {
+  if (!group) return <div />;
+  const alignClass = align === 'right' ? 'sm:items-end sm:text-right' : '';
+  return (
+    <div className={`flex min-w-0 flex-col gap-4 ${alignClass}`}>
+      {group.emcees.map((emcee) => (
+        <div key={emcee.id} className={`flex min-w-0 flex-col gap-2 ${alignClass}`}>
+          <EmceeAvatar emcee={emcee} />
+          <Link
+            to="/emcees/$emceeId"
+            params={{ emceeId: emcee.slug ?? emcee.id }}
+            className="truncate font-display text-xl text-fg transition-colors hover:text-accent"
+          >
+            {emcee.name}
+          </Link>
+          {group.emcees.length === 1 ? <GroupRecord record={group.record} /> : null}
+          {emcee.bio ? (
+            <p className="line-clamp-3 max-w-[28ch] text-xs leading-normal text-fg-muted">
+              {emcee.bio}
+            </p>
+          ) : null}
+        </div>
+      ))}
+      {group.emcees.length > 1 ? <GroupRecord record={group.record} /> : null}
     </div>
   );
 }
@@ -230,6 +253,15 @@ function BattleDetailContent({
   }, [emcees]);
 
   const getSpeaker = (speakerId: string) => emceeLookup.get(speakerId);
+
+  const emceeGroups = useMemo<EmceeGroup[]>(
+    () =>
+      battleEmceeGroups(apiBattle).map((group) => ({
+        record: group.record,
+        emcees: group.emcees.flatMap((emcee) => emceeLookup.get(emcee._id) ?? []),
+      })),
+    [apiBattle, emceeLookup],
+  );
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const showToastNotification = (msg: string) => {
@@ -397,17 +429,28 @@ function BattleDetailContent({
               onReveal={() => setRevealedBattleId(battleId)}
             />
 
-            {emcee1 || emcee2 ? (
+            {emceeGroups.length === 2 ? (
               <section>
                 <div className="section-head">
                   <h2>Head to head</h2>
                 </div>
                 <div className="grid grid-cols-1 items-start gap-6 border-y border-line py-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-                  <CornerCard emcee={emcee1} align="left" />
+                  <CornerCard group={emceeGroups[0]} align="left" />
                   <span className="label hidden self-center border border-accent-line bg-accent-soft px-2 py-1 text-accent sm:block">
                     vs
                   </span>
-                  <CornerCard emcee={emcee2} align="right" />
+                  <CornerCard group={emceeGroups[1]} align="right" />
+                </div>
+              </section>
+            ) : emceeGroups.length > 0 ? (
+              <section>
+                <div className="section-head">
+                  <h2>Emcees</h2>
+                </div>
+                <div className="grid grid-cols-1 items-start gap-6 border-y border-line py-5 sm:grid-cols-2">
+                  {emceeGroups.map((group) => (
+                    <CornerCard key={group.emcees[0]?.id} group={group} align="left" />
+                  ))}
                 </div>
               </section>
             ) : null}

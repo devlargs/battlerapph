@@ -102,6 +102,12 @@ export type BattleJudgingEntry = {
   }
 }
 
+export type BattleDetailTeam = {
+  emceeIds: string[]
+  wins: number
+  losses: number
+}
+
 export type BattleDetail = {
   _id: string
   slug?: string | null
@@ -125,6 +131,7 @@ export type BattleDetail = {
   references?: BattleVerseReference[] | null
   emcees: BattleDetailEmcee[]
   winners?: BattleDetailEmcee[] | null
+  teams?: BattleDetailTeam[] | null
   event: BattleDetailEvent
   judging?: BattleJudgingEntry[] | null
 }
