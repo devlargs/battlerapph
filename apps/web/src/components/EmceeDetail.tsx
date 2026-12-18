@@ -65,28 +65,59 @@ function OutcomeBadge({ outcome }: { outcome: EmceeBattleOutcome }) {
   )
 }
 
-function Stat({
-  label,
-  value,
-  hint,
-  accent = false,
-}: {
-  label: string
-  value: string
-  hint?: string
-  accent?: boolean
-}) {
+const compactNumber = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+
+function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className={`min-w-0 px-4 py-4 sm:px-5 ${accent ? 'bg-fg text-fg-inverse' : 'bg-bg'}`}>
-      <p className={`label ${accent ? 'text-fg-inverse/70' : 'text-fg-subtle'}`}>{label}</p>
-      <p className={`score mt-2 truncate text-4xl sm:text-5xl ${accent ? 'text-fg-inverse' : 'text-fg'}`}>
-        {value}
-      </p>
-      {hint ? (
-        <p className={`mt-1 truncate text-xs ${accent ? 'text-fg-inverse/70' : 'text-fg-subtle'}`}>
-          {hint}
+    <div className="flex min-w-0 flex-col bg-bg px-4 py-5 sm:px-5">
+      <p className="label text-fg-subtle">{label}</p>
+      <p className="score mt-3 text-4xl text-fg sm:text-5xl">{value}</p>
+      {hint ? <p className="tnum mt-auto pt-2 text-xs text-fg-subtle">{hint}</p> : null}
+    </div>
+  )
+}
+
+function RecordStat({
+  wins,
+  losses,
+  winRate,
+}: {
+  wins: number
+  losses: number
+  winRate: number
+}) {
+  const rate = Math.min(100, Math.max(0, winRate))
+  return (
+    <div className="col-span-2 flex min-w-0 flex-col bg-bg px-4 py-5 sm:col-span-3 sm:px-5 lg:col-span-2">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="label text-fg-subtle">FlipTop 1v1 record</p>
+        <p className="label text-fg-subtle">Win rate</p>
+      </div>
+      <div className="mt-3 flex items-end justify-between gap-4">
+        <p className="score flex items-baseline gap-2 text-4xl text-fg sm:text-5xl">
+          <span>{wins}</span>
+          <span className="text-lg text-fg-subtle">W</span>
+          <span aria-hidden="true" className="text-fg-subtle">
+            –
+          </span>
+          <span>{losses}</span>
+          <span className="text-lg text-fg-subtle">L</span>
         </p>
-      ) : null}
+        <p className="score text-4xl text-accent sm:text-5xl">{rate}%</p>
+      </div>
+      <div
+        role="meter"
+        aria-label="Win rate"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={rate}
+        className="mt-4 h-1.5 w-full bg-surface-3"
+      >
+        <div className="h-full bg-accent" style={{ width: `${rate}%` }} />
+      </div>
     </div>
   )
 }
@@ -264,28 +295,22 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
       <section className="border-b border-line-strong" aria-label="Career record">
         <div className="shell px-0 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-px bg-line lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
-            <Stat
-              label="Record"
-              value={`${emcee.wins}–${emcee.losses}`}
-              hint="FlipTop 1v1 wins–losses"
-              accent
-            />
-            <Stat label="Win rate" value={`${emcee.winRate}%`} hint="FlipTop 1v1" />
+          <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3 sm:border-x sm:border-line lg:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
+            <RecordStat wins={emcee.wins} losses={emcee.losses} winRate={emcee.winRate} />
             <Stat
               label="Battles"
-              value={battles.length.toLocaleString()}
+              value={battles.length.toLocaleString('en-US')}
               hint="In the archive"
             />
             <Stat
               label="Total views"
-              value={totalViews.toLocaleString()}
-              hint="YouTube"
+              value={compactNumber.format(totalViews)}
+              hint={`${totalViews.toLocaleString('en-US')} on YouTube`}
             />
             <Stat
               label="Avg / battle"
-              value={averageViews.toLocaleString()}
-              hint="Mean views"
+              value={compactNumber.format(averageViews)}
+              hint={`${averageViews.toLocaleString('en-US')} per battle`}
             />
           </div>
         </div>
