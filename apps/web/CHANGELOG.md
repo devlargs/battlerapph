@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: event posters on an event page now show in full and big enough to read, and you can tap one to see it full size
 - fix: event pictures on the Events page now show in full instead of being cut off at the sides
 - feat: the Events page is now a wall of event cards, each with a big poster, its league, name, date and a link to the venue
 - feat: the Tournaments page is now a wall of tournament posters, each with its champion's picture and name on a plate underneath, plus a quick Clear filters link while a filter is on

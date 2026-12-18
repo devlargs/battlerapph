@@ -4,7 +4,8 @@
  */
 
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Eye, ImageIcon } from 'lucide-react'
+import { ArrowLeft, Eye, ImageIcon, Maximize2 } from 'lucide-react'
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useEventDetail } from '#/hooks/use-event-detail'
 import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
@@ -78,8 +79,8 @@ export default function EventDetail({ eventId }: EventDetailProps) {
     return (
       <div className="shell py-10" role="status" aria-live="polite">
         <span className="sr-only">Loading event…</span>
-        <div className="flex flex-col gap-6 sm:flex-row">
-          <div className="aspect-[3/4] w-full max-w-[14rem] shrink-0 animate-pulse bg-surface-2" />
+        <div className="grid gap-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:items-center md:gap-10">
+          <div className="mx-auto aspect-[3/4] w-full max-w-[20rem] animate-pulse bg-surface-2 md:max-w-none" />
           <div className="min-w-0 flex-1">
             <div className="h-3 w-24 animate-pulse bg-surface-2" />
             <div className="mt-4 h-10 w-3/4 animate-pulse bg-surface-2" />
@@ -118,25 +119,14 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
   return (
     <div className="pb-16">
-      <header className="border-b-[3px] border-fg">
+      <header className="relative isolate overflow-hidden border-b-[3px] border-fg">
+        {poster ? <PosterBackdrop src={poster} /> : null}
+
         <div className="shell pb-8 pt-4 sm:pb-10">
           <BackLink />
 
-          <div className="mt-4 grid grid-cols-[6rem_minmax(0,1fr)] gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-8">
-            <div className="aspect-[3/4] w-full overflow-hidden border border-line bg-bg-inset bg-[image:var(--hatch)]">
-              {poster ? (
-                <img
-                  src={poster}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="flex h-full w-full items-center justify-center">
-                  <ImageIcon className="h-8 w-8 text-fg-subtle" aria-hidden="true" />
-                </span>
-              )}
-            </div>
+          <div className="mt-4 grid gap-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:items-center md:gap-10">
+            <EventPoster src={poster} eventName={event.name} />
 
             <div className="min-w-0">
               {leagueName ? <p className="strap">{leagueName}</p> : null}
@@ -145,7 +135,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                 {event.name}
               </h1>
 
-              <dl className="mt-5 hidden grid-cols-3 border-t border-line sm:grid">
+              <dl className="mt-5 grid grid-cols-3 border-t border-line">
                 <EventFacts
                   formattedDate={formattedDate}
                   location={location}
@@ -154,14 +144,6 @@ export default function EventDetail({ eventId }: EventDetailProps) {
               </dl>
             </div>
           </div>
-
-          <dl className="mt-5 grid grid-cols-3 border-t border-line sm:hidden">
-            <EventFacts
-              formattedDate={formattedDate}
-              location={location}
-              battleCount={isBattlesLoading ? '-' : String(battles.length)}
-            />
-          </dl>
         </div>
       </header>
 
@@ -260,6 +242,66 @@ export default function EventDetail({ eventId }: EventDetailProps) {
         </section>
       </div>
     </div>
+  )
+}
+
+function PosterBackdrop({ src }: { src: string }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <img
+        src={src}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-bg/40 via-bg/70 to-bg" />
+    </div>
+  )
+}
+
+function EventPoster({ src, eventName }: { src: string | null | undefined; eventName: string }) {
+  if (!src) {
+    return (
+      <div className="mx-auto flex aspect-[3/4] w-full max-w-[16rem] items-center justify-center border border-line bg-bg-inset bg-[image:var(--hatch)] md:max-w-none">
+        <ImageIcon className="h-10 w-10 text-fg-subtle" aria-hidden="true" />
+      </div>
+    )
+  }
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="group relative mx-auto block w-fit max-w-full cursor-zoom-in border border-line-strong bg-bg-inset shadow-lg transition-colors hover:border-fg focus-visible:border-fg focus-visible:outline-none"
+        >
+          <img
+            src={src}
+            alt={`${eventName} poster`}
+            referrerPolicy="no-referrer"
+            className="block max-h-[70dvh] w-auto max-w-full object-contain md:max-h-[32rem]"
+          />
+          <span className="label absolute bottom-2 right-2 inline-flex items-center gap-1.5 bg-bg/85 px-2 py-1 text-fg opacity-90 transition-opacity group-hover:opacity-100">
+            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            View full size
+          </span>
+        </button>
+      </DialogTrigger>
+      <DialogContent
+        overlayClassName="bg-bg/90"
+        className="inset-0 flex max-h-none items-center justify-center border-0 bg-transparent p-4 sm:inset-0 sm:top-0 sm:left-0 sm:max-h-none sm:max-w-none sm:translate-x-0 sm:translate-y-0 sm:border-0 sm:p-8"
+      >
+        <DialogTitle className="sr-only">{eventName} poster</DialogTitle>
+        <DialogClose asChild>
+          <img
+            src={src}
+            alt={`${eventName} poster`}
+            referrerPolicy="no-referrer"
+            className="max-h-[calc(100dvh-2rem)] max-w-full cursor-zoom-out object-contain sm:max-h-[calc(100dvh-4rem)]"
+          />
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
   )
 }
 
