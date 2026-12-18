@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: opening a part 1 battle now lists the videos linked to it as part 2 and later, and the battle list marks each linked part with a "Part 2" label, so you can see the link from both sides
 - feat: on the Battles and Verses pages, battle changes saved by another admin show up live without reloading; a battle's row shows who else has it open, and the battle drawer and verse editor say when someone else is editing or has just saved it (the verse editor offers a reload, since saving over their verses would be refused)
 - feat: the Users page has a Set password button so an admin can give a user who forgot their password a new one; admins can do this for user accounts, superadmins for any account but their own
 - feat: in the battle list, a battle's name now plays its video in a small player inside the console instead of opening a new tab; clicking another battle's name switches the player to that video

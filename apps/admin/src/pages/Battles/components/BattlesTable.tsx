@@ -84,6 +84,13 @@ export function BattlesTable() {
             youtubeVideoUrls={row.youtubeVideoUrls}
             youtubeId={row.youtubeId}
           />
+          {row.partOf ? (
+            <Tooltip label="Linked as a later part of its part 1 battle; the result goes on part 1">
+              <Badge size="xs" variant="light" color="blue" ml={6}>
+                Part {row.partNumber}
+              </Badge>
+            </Tooltip>
+          ) : null}
           <BattleEditorsBadge battleId={row.id} />
         </>
       ),

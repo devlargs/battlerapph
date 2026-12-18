@@ -293,6 +293,30 @@ export async function fetchEventMainBattles(
   return unwrap(await query.order('name')) as BattleOption[];
 }
 
+export interface BattlePartOption extends BattleOption {
+  partNumber: number;
+}
+
+/** The later parts (part 2, 3, …) linked to a main battle, in part order. */
+export async function fetchBattleParts(mainId: string): Promise<BattlePartOption[]> {
+  const rows = unwrap(
+    await supabase
+      .from('battles')
+      .select('id, name, slug, part_number')
+      .eq('part_of', mainId)
+      .order('part_number')
+  ) as (BattleOption & { part_number: number })[];
+  return rows.map(({ part_number, ...battle }) => ({ ...battle, partNumber: part_number }));
+}
+
+export function useBattlePartsQuery(mainId: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ['battles', 'parts', mainId] as const,
+    queryFn: () => fetchBattleParts(mainId),
+    ...options,
+  });
+}
+
 export function useEventMainBattlesQuery(
   eventId: string,
   excludeId?: string,

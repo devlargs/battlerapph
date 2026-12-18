@@ -4,10 +4,12 @@ import { useBattle, type UpdateBattleFormInput } from '../store/useBattle';
 import { BattleFormDrawer } from './BattleFormDrawer';
 
 const saveBattle = vi.fn();
+let linkedParts: { id: string; name: string; slug: string | null; partNumber: number }[] = [];
 
 vi.mock('@/api/battles', () => ({
   useSaveBattle: () => ({ mutateAsync: saveBattle, isPending: false }),
   useEventMainBattlesQuery: () => ({ data: [], isFetching: false }),
+  useBattlePartsQuery: () => ({ data: linkedParts }),
 }));
 
 let eventDate: string | null = null;
@@ -97,6 +99,7 @@ describe('BattleFormDrawer promo', () => {
 describe('BattleFormDrawer part of', () => {
   beforeEach(() => {
     eventDate = null;
+    linkedParts = [];
   });
 
   const partOfField = () => screen.queryByText('Part of');
@@ -133,5 +136,15 @@ describe('BattleFormDrawer part of', () => {
     openUpdate({ ...battle, winners: [], partOf: 'btl_main', partNumber: 2 });
     await screen.findByRole('button', { name: 'Update Battle' });
     expect(partOfField()).toBeInTheDocument();
+  });
+
+  it('lists the parts linked to a main battle', async () => {
+    eventDate = '2010-03-19T16:00:00+00:00';
+    linkedParts = [{ id: 'btl_2', name: 'Dello vs Batas pt. 2', slug: null, partNumber: 2 }];
+    openUpdate({ ...battle, name: 'Dello vs Batas pt. 1' });
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(screen.getByText('Part 1 of a battle uploaded in parts')).toBeInTheDocument();
+    expect(screen.getByText('Part 2: Dello vs Batas pt. 2')).toBeInTheDocument();
+    expect(partOfField()).not.toBeInTheDocument();
   });
 });

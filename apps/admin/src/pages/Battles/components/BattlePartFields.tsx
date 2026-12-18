@@ -1,6 +1,6 @@
 import { formatIsoDate } from '@battlerapph/utils';
-import { NumberInput, Select, Stack } from '@mantine/core';
-import { useEventMainBattlesQuery } from '@/api/battles';
+import { Alert, List, NumberInput, Select, Stack, Text } from '@mantine/core';
+import { useBattlePartsQuery, useEventMainBattlesQuery } from '@/api/battles';
 import { useEventDateQuery } from '@/api/events';
 
 /** Years when battles were uploaded split into several videos. */
@@ -35,10 +35,34 @@ export function BattlePartFields({
   onChange,
 }: BattlePartFieldsProps) {
   const { data: eventDate } = useEventDateQuery(eventId, { enabled: Boolean(eventId) });
+  const { data: ownParts = [] } = useBattlePartsQuery(battleId ?? '', {
+    enabled: Boolean(battleId),
+  });
   const visible = Boolean(partOf) || (Boolean(eventId) && isPartYear(eventDate));
   const { data: mains = [], isFetching } = useEventMainBattlesQuery(eventId, battleId, {
     enabled: Boolean(eventId) && visible,
   });
+
+  if (ownParts.length > 0) {
+    return (
+      <Alert color="blue" title="Part 1 of a battle uploaded in parts" variant="light">
+        <Text size="sm">
+          The result goes here. These videos are linked as later parts of this battle:
+        </Text>
+        <List size="sm" mt={4}>
+          <List.Item>Part 1: this battle</List.Item>
+          {ownParts.map((part) => (
+            <List.Item key={part.id}>
+              Part {part.partNumber}: {part.name}
+            </List.Item>
+          ))}
+        </List>
+        <Text size="xs" c="dimmed" mt={4}>
+          To unlink one, open that part and clear its "Part of".
+        </Text>
+      </Alert>
+    );
+  }
 
   if (!visible) {
     return null;
