@@ -25,7 +25,7 @@ const SORTS: Array<{ value: BattlesSortOption; label: string }> = [
   { value: 'recent', label: 'Most recent' },
 ]
 
-const CORNER_BAR = ['bg-mc-1', 'bg-mc-2', 'bg-mc-3'] as const
+const QUIET_LINK = 'over-stretched decoration-accent decoration-2 underline-offset-[0.25em] transition-colors hover:text-fg hover:underline'
 
 type RowContext = {
   query: string
@@ -70,13 +70,12 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
               ) : (
                 <User className="h-3.5 w-3.5 text-fg-subtle" aria-hidden="true" />
               )}
-              <span className={`absolute inset-x-0 bottom-0 h-[3px] ${CORNER_BAR[i] ?? CORNER_BAR[2]}`} aria-hidden="true" />
             </span>
             {id ? (
               <Link
                 to="/emcees/$emceeId"
                 params={{ emceeId: id }}
-                className={`over-stretched wiki truncate font-medium text-fg ${text}`}
+                className={`${QUIET_LINK} truncate font-medium text-fg ${text}`}
               >
                 {label}
               </Link>
@@ -93,12 +92,12 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
 function Provenance({ battle, sortBy }: { battle: BattleHit; sortBy: BattlesSortOption }) {
   return (
     <p className="flex min-w-0 flex-wrap items-center gap-x-(--space-xs) gap-y-(--space-2xs) text-sm text-fg-muted">
-      <span className="tag border border-line-strong text-fg">{battleTypeLabel(battle.type)}</span>
+      <span className="tag bg-surface-2 text-fg">{battleTypeLabel(battle.type)}</span>
       {battle.leagueName ? (
         <Link
           to="/battles"
           search={{ q: battle.leagueName, page: 1, sort: sortBy, league: '', event: '' }}
-          className="over-stretched wiki"
+          className={QUIET_LINK}
         >
           {battle.leagueName}
         </Link>
@@ -109,7 +108,7 @@ function Provenance({ battle, sortBy }: { battle: BattleHit; sortBy: BattlesSort
           <Link
             to="/events/$eventId"
             params={{ eventId: battle.eventId }}
-            className="over-stretched wiki min-w-0 truncate"
+            className={`${QUIET_LINK} min-w-0 truncate`}
           >
             {battle.eventName ?? 'Event'}
           </Link>
@@ -144,7 +143,7 @@ function Marker({ rank, lead = false }: { rank: number; lead?: boolean }) {
 function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
   return (
     <article className="relative grid gap-(--space-lg) lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-(--space-xl)">
-      <Thumb battle={battle} className="border border-line" />
+      <Thumb battle={battle} />
       <div className="flex min-w-0 flex-col gap-(--space-md)">
         <div className="flex items-end justify-between gap-(--space-md)">
           <Marker rank={rank} lead />
@@ -156,7 +155,7 @@ function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
           </Link>
         </h2>
         <Corners battle={battle} query={ctx.query} size="lg" />
-        <div className="mt-auto border-t border-line pt-(--space-md)">
+        <div className="mt-auto">
           <Provenance battle={battle} sortBy={ctx.sortBy} />
         </div>
       </div>
@@ -166,7 +165,7 @@ function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
 
 function RunnerUp({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
   return (
-    <article className="relative grid grid-cols-[minmax(0,1fr)] gap-(--space-md) border-t border-line-strong pt-(--space-md) sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]">
+    <article className="relative grid grid-cols-[minmax(0,1fr)] gap-(--space-md) sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]">
       <Thumb battle={battle} />
       <div className="flex min-w-0 flex-col gap-(--space-xs)">
         <div className="flex items-center justify-between gap-(--space-md)">
@@ -299,7 +298,7 @@ export default function Battles() {
           </p>
         </div>
 
-        <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-(--space-sm) border-y-[3px] border-y-fg bg-bg px-4 py-(--space-sm) sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-(--space-sm) bg-bg px-4 py-(--space-sm) sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
           <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
@@ -312,7 +311,7 @@ export default function Battles() {
               placeholder="Search a matchup, a league, or a line you remember…"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="h-11 w-full border border-line-strong bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors focus:border-fg"
+              className="h-11 w-full bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus-visible:ring-2 focus-visible:ring-focus"
             />
           </div>
 
@@ -320,7 +319,7 @@ export default function Battles() {
             role="radiogroup"
             aria-label="Sort battles"
             id="battle-sort-select"
-            className="grid shrink-0 grid-cols-2 border border-line-strong"
+            className="grid shrink-0 grid-cols-2 bg-surface p-(--space-3xs)"
           >
             {SORTS.map(({ value, label }) => {
               const active = sortBy === value
@@ -333,10 +332,10 @@ export default function Battles() {
                   onClick={() => {
                     if (!active) updateSearch({ page: 1, sort: value })
                   }}
-                  className={`h-11 whitespace-nowrap px-(--space-md) font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ${
+                  className={`h-10 whitespace-nowrap px-(--space-md) font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ${
                     active
                       ? 'bg-fg text-fg-inverse'
-                      : 'text-fg-muted hover:bg-surface-2 hover:text-fg'
+                      : 'text-fg-muted hover:text-fg'
                   }`}
                 >
                   {label}
@@ -390,13 +389,13 @@ export default function Battles() {
             ) : null}
 
             <section aria-label={q ? `Results for ${q}` : 'All battles'}>
-              <div className="section-head">
-                <h2>{q ? `Results for “${q}”` : podium.length > 0 ? 'The rest of the board' : boardTitle}</h2>
+              <div className="mb-(--space-md) flex flex-wrap items-baseline justify-between gap-x-(--space-md) gap-y-(--space-2xs)">
+                <h2 className="font-display text-2xl uppercase text-fg">{q ? `Results for “${q}”` : podium.length > 0 ? 'The rest of the board' : boardTitle}</h2>
                 <span className="tnum text-xs text-fg-subtle">
                   {ledgerStart}–{ledgerStart + ledger.length - 1} of {totalHits.toLocaleString()}
                 </span>
               </div>
-              <ol className="rows -mt-(--space-md) border-b border-line">
+              <ol className="flex flex-col gap-(--space-2xs)">
                 {ledger.map((battle, i) => (
                   <LedgerRow key={battle._id} battle={battle} rank={ledgerStart + i} ctx={ctx} />
                 ))}
