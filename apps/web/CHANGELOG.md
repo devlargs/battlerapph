@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: each event in the events list now shows its poster
 - feat: the Stats page is gone for now, along with its links in the menu, footer and sitemap
 - feat: promo battles in an emcee's history now show a white "D" (draw) marker instead of the YouTube thumbnail
 - feat: the battles page is calmer, with the lines and underlines gone so each battle stands apart by space alone

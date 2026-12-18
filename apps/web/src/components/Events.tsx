@@ -5,7 +5,7 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Search } from 'lucide-react'
+import { ImageIcon, Search } from 'lucide-react'
 import {
   EVENTS_PAGE_SIZE,
   useEventLeagueFilterOptions,
@@ -211,7 +211,7 @@ function EventsList() {
                 return (
                   <li
                     key={event._id}
-                    className="fixture grid-cols-[3.5rem_minmax(0,1fr)] sm:grid-cols-[4.5rem_minmax(0,1fr)_auto]"
+                    className="fixture grid-cols-[3.5rem_3rem_minmax(0,1fr)] sm:grid-cols-[4.5rem_4rem_minmax(0,1fr)_auto]"
                   >
                     <div className="flex flex-col items-start border-r border-line pr-3">
                       {parts ? (
@@ -223,6 +223,22 @@ function EventsList() {
                         </>
                       ) : (
                         <span className="label">TBA</span>
+                      )}
+                    </div>
+
+                    <div className="aspect-[3/4] w-full overflow-hidden border border-line bg-bg-inset">
+                      {event.imageSource ? (
+                        <img
+                          src={event.imageSource}
+                          alt=""
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center">
+                          <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+                        </span>
                       )}
                     </div>
 
