@@ -266,10 +266,15 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
       >
         <div
           ref={sizerRef}
-          className="m-auto shrink-0 box-content overflow-hidden"
+          className="m-auto shrink-0"
           style={{
             padding: CANVAS_PADDING,
-            ...(measured ? { width: natural.width * scale, height: natural.height * scale } : {}),
+            ...(measured
+              ? {
+                  width: natural.width * scale + CANVAS_PADDING * 2,
+                  height: natural.height * scale + CANVAS_PADDING * 2,
+                }
+              : {}),
           }}
         >
           <div
