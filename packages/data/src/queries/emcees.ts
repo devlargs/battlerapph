@@ -15,6 +15,17 @@ export async function fetchEmceeBattles(emceeId: string): Promise<EmceeBattle[]>
   return battles ?? []
 }
 
+export type EmceeBattleOutcome = 'won' | 'lost'
+
+export function emceeBattleOutcome(
+  battle: Pick<EmceeBattle, 'winners'>,
+  emceeId: string,
+): EmceeBattleOutcome | null {
+  const winners = battle.winners ?? []
+  if (winners.length === 0) return null
+  return winners.some((winner) => winner._id === emceeId) ? 'won' : 'lost'
+}
+
 export function resolveEmceeImage(
   emcee: Pick<EmceeDetail, 'image' | 'imageSource'>,
 ): string | null {

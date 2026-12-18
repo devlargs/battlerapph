@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import {
+  emceeBattleOutcome,
   formatEmceeLocation,
   resolveEmceeImage,
   type EmceeBattle,
+  type EmceeBattleOutcome,
   type EmceeDetail,
 } from '@battlerapph/data';
 import { formatShortDate } from '@battlerapph/utils';
@@ -26,6 +28,11 @@ const SOCIALS = [
   { key: 'instagram', label: 'Instagram' },
   { key: 'youtube', label: 'YouTube' },
 ] as const;
+
+const OUTCOME_STYLE: Record<EmceeBattleOutcome, { label: string; title: string; bar: string; badge: string; text: string }> = {
+  won: { label: 'W', title: 'Won', bar: 'bg-success', badge: 'bg-success-soft', text: 'text-success' },
+  lost: { label: 'L', title: 'Lost', bar: 'bg-destructive', badge: 'bg-destructive-soft', text: 'text-destructive' },
+};
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -117,13 +124,21 @@ export function EmceeProfile({
       ) : (
         visible.map((battle) => {
           const opponent = opponentOf(battle, emcee._id);
+          const outcome = emceeBattleOutcome(battle, emcee._id);
+          const style = outcome ? OUTCOME_STYLE[outcome] : null;
           return (
             <Tappable
               key={battle._id}
               href={`/battles/${battle.slug ?? battle._id}`}
-              label={`vs ${opponent?.alias ?? 'Unknown'}`}
-              className="flex-row items-center border-b border-line py-3"
+              label={`${style ? `${style.title}, ` : ''}vs ${opponent?.alias ?? 'Unknown'}`}
+              className="flex-row items-center border-b border-line py-3 pl-3"
             >
+              {style ? <View className={`absolute bottom-2 left-0 top-2 w-[3px] ${style.bar}`} /> : null}
+              {style ? (
+                <View className={`mr-2 h-5 w-5 items-center justify-center ${style.badge}`}>
+                  <Text className={`text-[11px] font-bold ${style.text}`}>{style.label}</Text>
+                </View>
+              ) : null}
               <Avatar uri={opponent ? resolveEmceeImage(opponent) : null} name={opponent?.alias ?? '?'} size={44} />
               <View className="ml-3 flex-1">
                 <Text className="text-base font-black uppercase text-fg" numberOfLines={1}>

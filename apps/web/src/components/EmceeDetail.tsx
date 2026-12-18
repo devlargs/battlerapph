@@ -18,6 +18,8 @@ import { useEmceeBattles, useEmceeDetail } from '#/hooks/use-emcee-detail'
 import {
   DataError,
   type EmceeBattle,
+  type EmceeBattleOutcome,
+  emceeBattleOutcome,
   formatEmceeLocation,
   resolveEmceeImage,
 } from '@battlerapph/data'
@@ -30,6 +32,37 @@ interface EmceeDetailProps {
 
 function battleLeague(battle: EmceeBattle): string {
   return battle.event.league?.name ?? 'Unknown League'
+}
+
+const OUTCOME_STYLE: Record<
+  EmceeBattleOutcome,
+  { label: string; title: string; bar: string; badge: string }
+> = {
+  won: {
+    label: 'W',
+    title: 'Won',
+    bar: 'bg-success',
+    badge: 'bg-success-soft text-success',
+  },
+  lost: {
+    label: 'L',
+    title: 'Lost',
+    bar: 'bg-destructive',
+    badge: 'bg-destructive-soft text-destructive',
+  },
+}
+
+function OutcomeBadge({ outcome }: { outcome: EmceeBattleOutcome }) {
+  const style = OUTCOME_STYLE[outcome]
+  return (
+    <span
+      title={style.title}
+      className={`mr-2 inline-flex h-5 w-5 items-center justify-center align-middle font-sans text-2xs font-bold ${style.badge}`}
+    >
+      <span aria-hidden="true">{style.label}</span>
+      <span className="sr-only">{style.title}</span>
+    </span>
+  )
 }
 
 function Stat({
@@ -356,12 +389,19 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                       ? `/emcees/${opponent.slug ?? opponent._id}`
                       : null
                     const battleHref = `/battles/${battle.slug ?? battle._id}`
+                    const outcome = emceeBattleOutcome(battle, emcee._id)
 
                     return (
                       <li
                         key={battle._id}
-                        className="group relative flex items-center gap-3 py-3 transition-colors duration-[--dur-fast] ease-out hover:bg-surface sm:gap-4"
+                        className="group relative flex items-center gap-3 py-3 pl-3 transition-colors duration-[--dur-fast] ease-out hover:bg-surface sm:gap-4"
                       >
+                        {outcome ? (
+                          <span
+                            aria-hidden="true"
+                            className={`absolute inset-y-2 left-0 w-[3px] ${OUTCOME_STYLE[outcome].bar}`}
+                          />
+                        ) : null}
                         <div className="h-11 w-11 shrink-0 overflow-hidden bg-bg-inset">
                           {opponentAvatar ? (
                             <img
@@ -379,6 +419,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-display text-base text-fg sm:text-lg">
+                            {outcome ? <OutcomeBadge outcome={outcome} /> : null}
                             <span className="text-fg-subtle">vs </span>
                             <Link
                               to={battleHref}

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an emcee's battle history now marks each battle in green with a W when they won it and in red with an L when they lost it
 - fix: the loading bar at the top of the page now also shows when you open lists such as emcees, battles and events
 - feat: the strip of emcee names on the home page now shows a random mix from the whole roster on every visit, so every emcee gets a turn in the spotlight
 - feat: a thin bar now runs along the top of the page while the next page loads, so you know your click worked
