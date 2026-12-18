@@ -53,7 +53,7 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 - **THEN** the battles are listed oldest first, then newest first, across all pages, with battles whose event has no date listed last both times
 
 ### Requirement: Battle form
-The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format and event SHALL be set only when creating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.
+The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format SHALL be set only when creating. Event SHALL be required, and SHALL be set when creating and when updating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.
 
 #### Scenario: Turning on promo
 - **WHEN** an admin switches promo on with winners chosen
@@ -74,6 +74,18 @@ The battle form SHALL take a name, format (default 1 on 1), event, emcees, winne
 #### Scenario: Part
 - **WHEN** an admin updates a battle that is a part of another battle
 - **THEN** the form shows no Promo switch
+
+#### Scenario: Moving a battle to another event
+- **WHEN** an admin updates a battle saved under the wrong event, picks the right event and saves
+- **THEN** the battle is saved under the new event, keeping its emcees, winners, videos, verses and judging, and it shows that event's date
+
+#### Scenario: Format on update
+- **WHEN** an admin updates a battle
+- **THEN** the form shows the event picker with the battle's current event, and no format picker
+
+#### Scenario: Moving a part away from its main battle
+- **WHEN** an admin moves a battle that is part 2 of another battle to a different event
+- **THEN** the save fails with `battle_part_event` and the battle stays in its event
 
 ### Requirement: Participant counts per format
 A saved battle SHALL have exactly 2 emcees for 1v1, 4 for 2v2, 6 for 3v3, 10 for 5v5 and 5 for Royal Rumble, with no emcee repeated; otherwise the save fails with `battle_emcee_count` or `battle_emcee_duplicate`.

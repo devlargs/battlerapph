@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@/test-utils';
+import { act, fireEvent, render, screen, waitFor } from '@/test-utils';
 import { useBattle, type UpdateBattleFormInput } from '../store/useBattle';
 import { BattleFormDrawer } from './BattleFormDrawer';
 
@@ -27,7 +27,11 @@ vi.mock('@/components/@lib/select/EmceeSelect/EmceeSelect', () => ({
 }));
 
 vi.mock('@/components/@lib/select/EventSelect/EventSelect', () => ({
-  EventSelect: () => null,
+  EventSelect: ({ value, onChange }: { value: string; onChange: (value: string) => void }) => (
+    <button type="button" data-testid="event-select" onClick={() => onChange('evt_2')}>
+      {value}
+    </button>
+  ),
 }));
 
 const battle: UpdateBattleFormInput = {
@@ -146,5 +150,43 @@ describe('BattleFormDrawer part of', () => {
     expect(screen.getByText('Part 1 of a battle uploaded in parts')).toBeInTheDocument();
     expect(screen.getByText('Part 2: Dello vs Batas pt. 2')).toBeInTheDocument();
     expect(partOfField()).not.toBeInTheDocument();
+  });
+});
+
+describe('BattleFormDrawer event', () => {
+  beforeEach(() => {
+    eventDate = null;
+    linkedParts = [];
+    saveBattle.mockReset().mockResolvedValue({});
+  });
+
+  it('shows the current event when updating, without a format picker', async () => {
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(screen.getByTestId('event-select')).toHaveTextContent('evt_1');
+    expect(screen.queryByText('Battle Type')).not.toBeInTheDocument();
+  });
+
+  it('moves an existing battle to another event, keeping its winners', async () => {
+    // Mounted closed, then opened, as on the Battles page.
+    useBattle.setState({ openDrawer: false });
+    render(<BattleFormDrawer />);
+    act(() => {
+      useBattle.setState({
+        openDrawer: true,
+        drawerType: 'update',
+        updateBattleFormValues: battle,
+      });
+    });
+    await screen.findByRole('button', { name: 'Update Battle' });
+
+    fireEvent.click(screen.getByTestId('event-select'));
+    fireEvent.click(screen.getByRole('button', { name: 'Update Battle' }));
+
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    const [variables] = saveBattle.mock.calls[0];
+    expect(variables.id).toBe('btl_1');
+    expect(variables.input).toEqual({ eventId: 'evt_2' });
+    expect(variables.winnerIds).toEqual(['emc_1']);
   });
 });

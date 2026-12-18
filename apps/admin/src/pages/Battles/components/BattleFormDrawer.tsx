@@ -256,41 +256,39 @@ export function BattleFormDrawer() {
             )}
           />
           {drawerType === 'create' && (
-            <>
-              <form.Field
-                name="type"
-                children={(field) => (
-                  <BattleTypeSelect
-                    disabled={isSubmitting}
-                    name={field.name}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(value) => field.handleChange(value as BattleType)}
-                    required
-                    error={field.state.meta.errors?.[0]}
-                  />
-                )}
-              />
-
-              <form.Field
-                name="event"
-                validators={{
-                  onChange: ({ value }) => (!value ? 'Event is required' : ''),
-                }}
-                children={(field) => (
-                  <EventSelect
-                    disabled={isSubmitting}
-                    name={field.name}
-                    value={field.state.value ?? ''}
-                    onChange={(value) => field.handleChange(value ?? '')}
-                    onBlur={field.handleBlur}
-                    required
-                    error={field.state.meta.errors?.[0]}
-                  />
-                )}
-              />
-            </>
+            <form.Field
+              name="type"
+              children={(field) => (
+                <BattleTypeSelect
+                  disabled={isSubmitting}
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(value) => field.handleChange(value as BattleType)}
+                  required
+                  error={field.state.meta.errors?.[0]}
+                />
+              )}
+            />
           )}
+
+          <form.Field
+            name="event"
+            validators={{
+              onChange: ({ value }) => (!value ? 'Event is required' : ''),
+            }}
+            children={(field) => (
+              <EventSelect
+                disabled={isSubmitting}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onChange={(value) => field.handleChange(value ?? '')}
+                onBlur={field.handleBlur}
+                required
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
 
           <form.Field
             name="emcees"
