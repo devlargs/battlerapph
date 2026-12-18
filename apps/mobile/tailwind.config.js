@@ -1,12 +1,9 @@
-const fs = require('node:fs');
-const path = require('node:path');
+const tokens = require('@battlerapph/tokens/tokens.json');
 
-const palette = fs.readFileSync(
-  path.join(__dirname, '..', '..', 'packages', 'tokens', 'src', 'palette.ts'),
-  'utf8'
+const colors = Object.fromEntries(
+  Object.keys(tokens.themes.dark.colors).map((name) => [name, `var(--${name})`])
 );
-const names = [...new Set([...palette.matchAll(/^\s+'([a-z0-9-]+)': 'oklch/gm)].map((m) => m[1]))];
-const colors = Object.fromEntries(names.map((name) => [name, `var(--${name})`]));
+const px = (scale) => Object.fromEntries(Object.entries(scale).map(([name, value]) => [name, `${value}px`]));
 
 module.exports = {
   content: ['./src/**/*.{ts,tsx}'],
@@ -14,6 +11,9 @@ module.exports = {
   theme: {
     extend: {
       colors,
+      fontSize: px(tokens.fontSizes),
+      spacing: px(tokens.spacing),
+      borderRadius: px(tokens.radii),
     },
   },
   plugins: [],

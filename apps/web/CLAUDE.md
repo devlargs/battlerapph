@@ -218,10 +218,13 @@ because its eval probe is a CSP violation.
 
 Tailwind v4 (CSS-first, configured in `src/styles.css` — there is no `tailwind.config.js` despite `components.json` referencing one). shadcn is configured with the `radix-lyra` style and Phosphor icons, though existing code mostly imports `lucide-react`. Feature-scoped CSS (`styles/watch-sidebar.css`, `styles/blog-content.css`) is imported directly by the component that needs it.
 
-`src/styles/tokens.css` is the single source of truth for every colour, type,
-spacing, radius and motion value. Its colours are mirrored in
-`@battlerapph/tokens` for the mobile app; `lib/palette-parity.test.ts` fails
-if the two differ, so change a colour in both. Nothing else should carry a raw colour. Both
+Every colour, type, spacing, radius, shadow and motion value lives in
+`@battlerapph/tokens` (`packages/tokens/src`), shared with the mobile app.
+`src/styles.css` imports the generated `@battlerapph/tokens/tokens.css`;
+`src/styles/theme-aliases.css` only maps shadcn names onto those tokens.
+To change a token, edit the package and run
+`npm run tokens -w @battlerapph/tokens` (see `packages/tokens/CLAUDE.md`).
+Nothing else should carry a raw colour. Both
 themes are driven by `data-theme` on `<html>`; see the "Design system" section
 of `README.md` for how to swap the palette and what `.tile`, `.label`,
 `.on-art`, `.reveal` and `.bento` are for.

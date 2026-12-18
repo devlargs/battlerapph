@@ -207,15 +207,21 @@ For TanStack Start specific documentation, visit [TanStack Start](https://tansta
 
 # Design system
 
-The entire visual layer resolves to one file: **`src/styles/tokens.css`**. Nothing
-else in the codebase should carry a raw colour value.
+The entire visual layer resolves to one shared package: **`@battlerapph/tokens`**
+(`packages/tokens/src`), which the mobile app uses too. The website imports the
+stylesheet generated from it, `@battlerapph/tokens/tokens.css`. Nothing else in
+the codebase should carry a raw colour value.
 
 ## Swapping the palette
 
-Open `src/styles/tokens.css`. It has two colour blocks — one for dark, one for
-light — plus theme-independent blocks for type, spacing, radius and motion.
+Open `packages/tokens/src/palette.ts`. It has two colour sets — `darkColors`
+and `lightColors`; `effects.ts` holds per-theme shadows and gradients and
+`scale.ts` the type, spacing, radius and motion scale. After editing, run
+`npm run tokens -w @battlerapph/tokens` to regenerate the CSS and the mobile
+app's JSON (the tests fail until you do).
 
-To reskin the site, edit the semantic tokens in **both** colour blocks:
+To reskin the site, edit the semantic tokens in **both** colour sets (names
+below are the CSS variables they become):
 
 | Token | What it paints |
 | --- | --- |

@@ -6,7 +6,8 @@
 
 @import '@fontsource-variable/jetbrains-mono';
 
-@import './styles/tokens.css';
+@import '@battlerapph/tokens/tokens.css';
+@import './styles/theme-aliases.css';
 
 @custom-variant dark ([data-theme='dark'] &);
 @custom-variant light ([data-theme='light'] &);
