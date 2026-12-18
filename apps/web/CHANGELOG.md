@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the battles page is now a ranked results board, with the top three battles up front, then numbered rows showing both emcees, league, event and views, and a one-tap switch between most viewed and most recent
 - feat: a fresh look for the whole site, inspired by sports broadcasts: new easier-to-read lettering, cleaner pages in the familiar deep blue and black, and records and scores laid out like a scoreboard
 - feat: names of emcees, events, leagues and venues are now links almost everywhere they appear, so you can keep hopping from one page to the next
 - feat: the lyrics in watch mode are easier on the eyes, with a clearer highlight on the line being rapped

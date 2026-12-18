@@ -294,6 +294,13 @@ independent light/dark toggle).
   schedule-like lists (battle history, event cards, leaderboards).
 - `.label` is the single uppercase micro-type style. `.tnum` gives tabular
   figures for any stat, count or duration.
+- **Spacing has three tiers**, all from the `--space-*` scale and written as
+  `gap-(--space-lg)`-style utilities so the step is visible in the code:
+  *inside a component* `--space-2xs`–`--space-sm` (a name and its face, a meta line);
+  *between components* `--space-md`–`--space-xl` (rows, cards, a header and its toolbar);
+  *between page sections* `--space-2xl`–`--space-3xl`. A gap from the wrong tier
+  is the bug; never use the same gap at every level. The battles page is the
+  reference implementation.
 - `.shell` is the page gutter; `.rows` gives a hairline-separated list.
 - **`.tile` is the card primitive** used by every browse grid (Battles, Emcees,
   Events, Locations, and the homepage bands). Structure is
