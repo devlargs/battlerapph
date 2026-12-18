@@ -58,7 +58,7 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
 
   return (
     <ul className="flex min-w-0 flex-wrap items-center gap-x-(--space-md) gap-y-(--space-xs)">
-      {names.slice(0, 3).map((name, i) => {
+      {names.map((name, i) => {
         const src = images[i]
         const id = ids[i]
         const label = <Highlight text={name} query={query} />
