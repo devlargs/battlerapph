@@ -108,7 +108,7 @@ export const toEmcee = (row: EmceeRow): Emcee => ({
   createdAt: row.created_at,
 });
 
-/** Wins, losses and win rate of many emcees at once (non-promo battles with a winner). */
+/** Wins, losses and win rate of many emcees at once (FlipTop one-on-one battles with a winner). */
 export async function fetchEmceeRecords(ids: string[]): Promise<Map<string, EmceeRecord>> {
   if (ids.length === 0) {
     return new Map();

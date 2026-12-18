@@ -61,7 +61,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal(bySlug._id, ids.battle, 'by slug')
       equal(byId.slug, 'webalpha-vs-webbravo', 'by id')
       equal(bySlug.youtubeId, 'webwebweb01', 'youtubeId')
-      equal(bySlug.emcees.map((e) => [e._id, e.wins, e.losses]), [[ids.alpha, 1, 0], [ids.bravo, 0, 1]], 'emcees with records')
+      equal(bySlug.emcees.map((e) => [e._id, e.wins, e.losses]), [[ids.alpha, 0, 0], [ids.bravo, 0, 0]], 'Web League battles are not in the FlipTop record')
       equal(bySlug.emcees[0].image, 'https://cdn.example.com/alpha.webp', 'image url as stored')
       equal(bySlug.winners.map((e) => e._id), [ids.alpha], 'winners')
       equal([bySlug.event._id, bySlug.event.league.name, bySlug.event.location.name], [ids.event, 'Web League', 'Web Venue'], 'event')
@@ -94,7 +94,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
   await check('web: emcee, event and location pages', () =>
     as('anon', null, async () => {
       const emcee = await rpc(db, 'web_emcee_detail', ['webalpha'])
-      equal([emcee._id, emcee.wins, emcee.losses, emcee.winRate, emcee.updatedBy.username.length > 0], [ids.alpha, 1, 0, 100, true], 'emcee detail')
+      equal([emcee._id, emcee.wins, emcee.losses, emcee.winRate, emcee.updatedBy.username.length > 0], [ids.alpha, 0, 0, 0, true], 'emcee detail (Web League is not FlipTop)')
       equal(await rpc(db, 'web_emcee_detail', ['nobody']), null, 'missing emcee')
       const battles = await rpc(db, 'web_emcee_battles', [ids.bravo])
       equal(battles.map((b) => [b._id, b.winners[0]._id, b.event.league.name]), [[ids.battle, ids.alpha, 'Web League']], 'emcee battles')

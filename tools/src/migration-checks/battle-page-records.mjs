@@ -10,7 +10,8 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
 
   await check('battle page records: seed one-on-one and team battles', () =>
     as('authenticated', admin, async () => {
-      ids.event = (await one(`insert into public.events (name, date) values ('Records Event', now()) returning id`)).id
+      ids.league = (await one(`select id from public.leagues where slug = 'fliptop'`)).id
+      ids.event = (await one(`insert into public.events (name, league_id, date) values ('Records Event', $1, now()) returning id`, [ids.league])).id
       for (const key of ['a', 'b', 'c', 'd']) {
         ids[key] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [`Records${key.toUpperCase()}`])).id
       }
