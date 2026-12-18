@@ -38,3 +38,13 @@ export const CANVAS_PADDING = 16
 export function canvasHeight(naturalHeight: number, fit: number) {
   return Math.ceil(naturalHeight * fit) + CANVAS_PADDING * 2
 }
+
+const WHEEL_LINE_PX = 16
+const WHEEL_PAGE_PX = 800
+const WHEEL_MAX_DELTA = 100
+
+export function wheelZoomFactor(deltaY: number, deltaMode: number, pinch: boolean) {
+  const px = deltaY * (deltaMode === 1 ? WHEEL_LINE_PX : deltaMode === 2 ? WHEEL_PAGE_PX : 1)
+  const delta = Math.max(-WHEEL_MAX_DELTA, Math.min(WHEEL_MAX_DELTA, px))
+  return Math.exp(-delta * (pinch ? 0.01 : 0.002))
+}

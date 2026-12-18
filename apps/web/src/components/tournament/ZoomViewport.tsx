@@ -8,6 +8,7 @@ import {
   fitScale,
   minZoom,
   scrollForAnchor,
+  wheelZoomFactor,
   zoomStep,
 } from '#/lib/bracket-zoom'
 
@@ -121,10 +122,14 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
     if (!viewport) return
 
     const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey && !event.metaKey) return
+      const pinch = event.ctrlKey || event.metaKey
+      if (!pinch && (event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY))) return
       event.preventDefault()
-      const delta = Math.max(-50, Math.min(50, event.deltaY))
-      zoomTo(scaleRef.current * Math.exp(-delta * 0.01), event.clientX, event.clientY)
+      zoomTo(
+        scaleRef.current * wheelZoomFactor(event.deltaY, event.deltaMode, pinch),
+        event.clientX,
+        event.clientY,
+      )
     }
 
     let pinch: { distance: number; scale: number } | null = null

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: scroll your mouse wheel over a tournament bracket to zoom in and out around the pointer; scroll sideways or drag to move around
+
 - fix: tournament banners on the Tournaments page now show in full and large enough to read, instead of being cropped into narrow cards
 - fix: event posters on an event page now show in full and big enough to read, and you can tap one to see it full size
 - fix: event pictures on the Events page now show in full instead of being cut off at the sides
