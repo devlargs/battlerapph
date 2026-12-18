@@ -45,6 +45,7 @@ context: |
   - Commits: single-line Conventional Commit title, no body or trailers.
     Each code change adds a plain-language, user-facing line under
     `## [Unreleased]` in the touched part's CHANGELOG.md.
+skillsScope: project
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
