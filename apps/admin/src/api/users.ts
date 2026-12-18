@@ -134,3 +134,18 @@ export function useDeleteUser() {
     onSuccess: invalidate,
   });
 }
+
+/**
+ * Sets another account's password through the `admin-users` edge function.
+ * Superadmins may target anyone else; admins only `user` accounts.
+ */
+export function useSetUserPassword() {
+  return useMutation({
+    mutationFn: ({ userId, password }: { userId: string; password: string }) =>
+      invokeFunction<{ success: boolean }>('admin-users', {
+        action: 'set-password',
+        userId,
+        password,
+      }),
+  });
+}

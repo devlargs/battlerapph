@@ -58,7 +58,9 @@ without any refresh step.
 - Errors: show with `handleApiError` (`src/utils/handleApiError.ts`), which maps
   `battle_*` keys and Postgres codes to sentences.
 - Edge functions: `youtube` (`thumbnail`, `stats`) on battle save;
-  `admin-users` (`create`, `delete`) for auth users. Role changes are a plain
+  `admin-users` (`create`, `delete`, `set-password`) for auth users; the
+  Users page's Set password modal lets admins reset `user` accounts and
+  superadmins any account but their own. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
 ## Auth

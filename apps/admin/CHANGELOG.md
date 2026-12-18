@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Users page has a Set password button so an admin can give a user who forgot their password a new one; admins can do this for user accounts, superadmins for any account but their own
 - feat: in the battle list, a battle's name now plays its video in a small player inside the console instead of opening a new tab; clicking another battle's name switches the player to that video
 - feat: the battle form only shows "Part of" for battles from events held in 2010–2011, when split uploads happened; a battle already linked as a part still shows it so it can be unlinked
 - feat: the Promo switch is now available when updating a battle, so a battle saved with the wrong promo setting can be fixed; turning it on removes the battle's winners and judging, turning it off asks for the winners again, and later parts follow their first part
