@@ -41,7 +41,7 @@ function battleLeague(battle: EmceeBattle): string {
 }
 
 const OUTCOME_STYLE: Record<
-  EmceeBattleOutcome,
+  EmceeBattleOutcome | 'draw',
   { label: string; title: string; badge: string }
 > = {
   won: {
@@ -54,9 +54,14 @@ const OUTCOME_STYLE: Record<
     title: 'Lost',
     badge: 'bg-destructive-soft text-destructive',
   },
+  draw: {
+    label: 'D',
+    title: 'Draw',
+    badge: 'border border-line bg-white text-black',
+  },
 }
 
-function OutcomeBadge({ outcome }: { outcome: EmceeBattleOutcome }) {
+function OutcomeBadge({ outcome }: { outcome: EmceeBattleOutcome | 'draw' }) {
   const style = OUTCOME_STYLE[outcome]
   return (
     <span
@@ -510,7 +515,8 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                       const battleHref = `/battles/${battle.slug ?? battle._id}`
                       const eventHref = `/events/${battle.event.slug ?? battle.event._id}`
                       const league = battleLeague(battle)
-                      const outcome = emceeBattleOutcome(battle, emcee._id)
+                      const outcome =
+                        emceeBattleOutcome(battle, emcee._id) ?? (battle.promo ? 'draw' : null)
 
                       return (
                         <li
