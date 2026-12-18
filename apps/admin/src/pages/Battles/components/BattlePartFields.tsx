@@ -1,5 +1,14 @@
+import { formatIsoDate } from '@battlerapph/utils';
 import { NumberInput, Select, Stack } from '@mantine/core';
 import { useEventMainBattlesQuery } from '@/api/battles';
+import { useEventDateQuery } from '@/api/events';
+
+/** Years when battles were uploaded split into several videos. */
+const PART_YEARS = ['2010', '2011'];
+
+/** Whether an event date (ISO timestamp) falls in 2010–2011, Philippine time. */
+export const isPartYear = (date: string | null | undefined) =>
+  PART_YEARS.includes(formatIsoDate(date).slice(0, 4));
 
 interface BattlePartFieldsProps {
   eventId: string;
@@ -14,7 +23,8 @@ interface BattlePartFieldsProps {
 /**
  * "Part of" for early battles uploaded as several videos: picks the main
  * battle (part 1) from the same event, and this video's part number. Not for
- * rematches, which are separate battles.
+ * rematches, which are separate battles. Shown only for events held in
+ * 2010–2011, or when the battle is already a part (so it can be unlinked).
  */
 export function BattlePartFields({
   eventId,
@@ -24,9 +34,15 @@ export function BattlePartFields({
   disabled,
   onChange,
 }: BattlePartFieldsProps) {
+  const { data: eventDate } = useEventDateQuery(eventId, { enabled: Boolean(eventId) });
+  const visible = Boolean(partOf) || (Boolean(eventId) && isPartYear(eventDate));
   const { data: mains = [], isFetching } = useEventMainBattlesQuery(eventId, battleId, {
-    enabled: Boolean(eventId),
+    enabled: Boolean(eventId) && visible,
   });
+
+  if (!visible) {
+    return null;
+  }
 
   return (
     <Stack gap="xs">

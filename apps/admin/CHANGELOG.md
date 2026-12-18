@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the battle form only shows "Part of" for battles from events held in 2010–2011, when split uploads happened; a battle already linked as a part still shows it so it can be unlinked
 - feat: the Promo switch is now available when updating a battle, so a battle saved with the wrong promo setting can be fixed; turning it on removes the battle's winners and judging, turning it off asks for the winners again, and later parts follow their first part
 - feat: a battle can be marked as part 2 (or later) of an early battle that was uploaded in several videos; the result then goes on part 1 only, and the "No winner yet" list leaves these parts out
 - perf: saving an edit now updates just that row in the list instead of reloading the whole list, and the list stays on the page you were on; the list only reloads when the edit could move the row (a change to the searched name, the sorted column or a filtered field)

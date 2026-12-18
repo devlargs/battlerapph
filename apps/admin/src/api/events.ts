@@ -111,6 +111,20 @@ export function useEventsQuery(params: EventListParams, options?: { enabled?: bo
   });
 }
 
+/** One event's date (ISO timestamp), or null when it has none. */
+export async function fetchEventDate(id: string): Promise<string | null> {
+  const row = unwrap(await supabase.from('events').select('date').eq('id', id).maybeSingle());
+  return row?.date ?? null;
+}
+
+export function useEventDateQuery(id: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: [...eventKeys.all, 'date', id] as const,
+    queryFn: () => fetchEventDate(id),
+    ...options,
+  });
+}
+
 const invalidate = () => queryClient.invalidateQueries({ queryKey: eventKeys.all });
 
 const eventListFields = (params: EventListParams) =>

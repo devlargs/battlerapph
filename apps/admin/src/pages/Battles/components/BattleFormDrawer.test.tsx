@@ -10,6 +10,12 @@ vi.mock('@/api/battles', () => ({
   useEventMainBattlesQuery: () => ({ data: [], isFetching: false }),
 }));
 
+let eventDate: string | null = null;
+
+vi.mock('@/api/events', () => ({
+  useEventDateQuery: () => ({ data: eventDate }),
+}));
+
 vi.mock('@/api/emcees', () => ({
   useEmceesByIdsQuery: () => ({ data: undefined }),
 }));
@@ -85,5 +91,47 @@ describe('BattleFormDrawer promo', () => {
     openUpdate({ ...battle, winners: [], partOf: 'btl_main', partNumber: 2 });
     await screen.findByRole('button', { name: 'Update Battle' });
     expect(document.querySelector('input#promo')).not.toBeInTheDocument();
+  });
+});
+
+describe('BattleFormDrawer part of', () => {
+  beforeEach(() => {
+    eventDate = null;
+  });
+
+  const partOfField = () => screen.queryByText('Part of');
+
+  it('shows "Part of" for an event held in 2010–2011', async () => {
+    eventDate = '2011-03-12T00:00:00+00:00';
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).toBeInTheDocument();
+  });
+
+  it('uses the Philippine date, so New Year 2010 counts', async () => {
+    eventDate = '2009-12-31T16:00:00+00:00';
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).toBeInTheDocument();
+  });
+
+  it('hides "Part of" for an event from another year', async () => {
+    eventDate = '2018-06-01T00:00:00+00:00';
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).not.toBeInTheDocument();
+  });
+
+  it('hides "Part of" for an event without a date', async () => {
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).not.toBeInTheDocument();
+  });
+
+  it('keeps "Part of" on an existing part from another year so it can be unlinked', async () => {
+    eventDate = '2018-06-01T00:00:00+00:00';
+    openUpdate({ ...battle, winners: [], partOf: 'btl_main', partNumber: 2 });
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).toBeInTheDocument();
   });
 });
