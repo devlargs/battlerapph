@@ -257,17 +257,18 @@ export function WatchLyricsSidebar({
         <div
           key={line.id}
           className={cn(
-            "battlerap-line-row flex flex-col gap-2 rounded-none transition-shadow",
+            "battlerap-line-row flex flex-col gap-1 rounded-none",
             inVerseGroup && "gap-0",
           )}
         >
           {showSpeaker ? (
             <p
               className={cn(
-                "pt-6 text-sm font-semibold tracking-[0.16em] uppercase transition-opacity duration-300",
+                "flex items-center gap-2 pt-6 font-display text-lg font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
                 sidebarMcSpeaker(theme, mcIndex, index === effectiveActiveIndex),
               )}
             >
+              <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
               {speakerLabel}
             </p>
           ) : null}
@@ -341,7 +342,7 @@ export function WatchLyricsSidebar({
           showRhymeHighlights={showRhymeHighlights}
         />
       ) : (
-        <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-3 py-12">
+        <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-2 py-10">
           {filteredContentBlocks.length === 0 ? (
             <p
               className={cn(
@@ -379,7 +380,7 @@ export function WatchLyricsSidebar({
                 {showSpeakerBeforeGroup ? (
                   <p
                     className={cn(
-                      "pt-6 text-sm font-semibold tracking-[0.16em] uppercase transition-opacity duration-300",
+                      "flex items-center gap-2 pt-6 font-display text-lg font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
                       sidebarMcSpeaker(
                         theme,
                         mcIndex,
@@ -387,6 +388,7 @@ export function WatchLyricsSidebar({
                       ),
                     )}
                   >
+                    <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
                     {speakerLabel}
                   </p>
                 ) : null}
@@ -417,30 +419,29 @@ export function WatchLyricsSidebar({
         className={sidebarThemeClass(
           theme,
           cn(
-            "battlerap-watch-header battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact relative flex shrink-0 items-center justify-between gap-2 overflow-visible border-b py-2 battlerap-sidebar-x-padding md:items-start md:border-l md:py-3",
+            "battlerap-watch-header battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact relative flex shrink-0 items-center gap-2 overflow-visible border-b border-t-[3px] border-t-fg py-2 battlerap-sidebar-x-padding md:border-l md:py-2.5",
             "border-line",
           ),
         )}
       >
-        <div className="min-w-0 space-y-0.5">
-          <p
-            className={cn(
-              "hidden text-[10px] font-semibold tracking-[0.14em] uppercase md:block",
-              sidebarMutedText(theme),
-            )}
-          >
-            Battle Rap Lyrics
-          </p>
-          <h1 className="truncate text-base font-bold leading-snug">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Back to battle page"
+          onClick={onBack}
+          className={cn("-ml-2 size-11 shrink-0 md:size-9", sidebarIconButton(theme))}
+        >
+          <ArrowLeft className="size-4" />
+        </Button>
+
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-display text-xl font-bold uppercase leading-[1.05] tracking-[0.01em] md:text-2xl">
             {video.title}
           </h1>
-          <p className={cn("hidden truncate text-xs md:block", sidebarMutedText(theme))}>
-            {video.artists.join(" vs ")}
-          </p>
           {context.eventName || context.leagueName ? (
             <p
               className={cn(
-                "hidden truncate text-[10px] md:block",
+                "mt-0.5 truncate font-mono text-[11px] uppercase tracking-[0.06em]",
                 sidebarMutedText(theme),
               )}
             >
@@ -448,7 +449,11 @@ export function WatchLyricsSidebar({
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-          ) : null}
+          ) : (
+            <p className={cn("mt-0.5 truncate text-xs", sidebarMutedText(theme))}>
+              {video.artists.join(" vs ")}
+            </p>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -472,18 +477,9 @@ export function WatchLyricsSidebar({
               theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
             }
             onClick={toggleTheme}
-            className={cn("size-8", sidebarIconButton(theme))}
+            className={cn("size-11 md:size-9", sidebarIconButton(theme))}
           >
             {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Back to battle page"
-            onClick={onBack}
-            className={cn("size-8", sidebarIconButton(theme))}
-          >
-            <ArrowLeft className="size-4" />
           </Button>
         </div>
       </header>
@@ -502,7 +498,7 @@ export function WatchLyricsSidebar({
         className={sidebarThemeClass(
           theme,
           cn(
-            "battlerap-watch-lyrics battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-docked-panel relative flex min-h-0 flex-col overflow-hidden backdrop-blur-2xl md:border-l",
+            "battlerap-watch-lyrics battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-docked-panel relative flex min-h-0 flex-col overflow-hidden md:border-l",
             "border-line",
           ),
         )}
@@ -533,7 +529,7 @@ export function WatchLyricsSidebar({
         className={sidebarThemeClass(
           theme,
           cn(
-            "battlerap-watch-footer battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-x-padding hidden border-t py-5 text-sm md:block md:border-l",
+            "battlerap-watch-footer battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact battlerap-sidebar-x-padding hidden border-t py-3 font-mono text-[11px] uppercase tracking-[0.06em] md:block md:border-l",
             "border-line",
             sidebarMutedText(theme),
           ),

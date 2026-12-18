@@ -39,17 +39,28 @@ export default function Locations() {
 
   return (
     <div className="shell py-8 sm:py-10">
-      <header className="border-b-2 border-fg pb-6">
-        <p className="label text-accent">Directory</p>
-        <h1 className="mt-3 font-display text-display-s text-fg">Venues</h1>
-        <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
-          Every room the archive has a card from: gyms, bars, convention halls
-          and open grounds. Open one for the events held there.
+      <header className="flex flex-col gap-4 border-b-[3px] border-fg pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-display uppercase text-fg">Venues</h1>
+          <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
+            Every room the archive has a card from: gyms, bars, convention halls
+            and open grounds. Open one for the events held there.
+          </p>
+        </div>
+        <p className="flex shrink-0 items-baseline gap-2">
+          <span className="score text-5xl text-fg">
+            {isLoading ? '-' : visible.length.toLocaleString()}
+          </span>
+          <span className="label">{visible.length === 1 ? 'venue' : 'venues'}</span>
         </p>
       </header>
 
       {regions.length > 1 ? (
-        <div className="scrollbar-thin -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div
+          role="group"
+          aria-label="Filter by region"
+          className="scrollbar-thin -mx-4 flex overflow-x-auto border-b border-line px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+        >
           {[ALL_REGIONS, ...regions].map((value) => {
             const isOn = region === value
             return (
@@ -58,10 +69,10 @@ export default function Locations() {
                 type="button"
                 onClick={() => setRegion(value)}
                 aria-pressed={isOn}
-                className={`label shrink-0 whitespace-nowrap border px-3 py-2 transition-colors duration-[--dur-fast] ease-out ${
+                className={`relative flex min-h-12 shrink-0 items-center whitespace-nowrap px-3 font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
                   isOn
-                    ? 'border-accent bg-accent text-accent-fg'
-                    : 'border-line text-fg-muted hover:border-line-strong hover:text-fg'
+                    ? 'text-fg after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-accent'
+                    : 'text-fg-muted hover:text-fg'
                 }`}
               >
                 {value === ALL_REGIONS ? `All · ${locations.length}` : value}
@@ -71,7 +82,7 @@ export default function Locations() {
         </div>
       ) : null}
 
-      <div className="pt-8">
+      <div className="pt-6">
         {isError ? (
           <ErrorState title="Could not load venues" message={errorMessage} />
         ) : isLoading ? (
@@ -82,10 +93,10 @@ export default function Locations() {
             hint="Pick another region, or clear the filter to see every room."
           />
         ) : (
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visible.map((location) => (
-              <li key={location._id} className="tile reveal-up">
-                <div className="tile-art aspect-[16/10]">
+              <li key={location._id} className="tile">
+                <div className="tile-art aspect-[16/9]">
                   {location.imageSource ? (
                     <img
                       src={location.imageSource}
@@ -98,30 +109,21 @@ export default function Locations() {
                       <MapPin className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
                     </span>
                   )}
-                  {location.region ? (
-                    <span className="tag absolute left-0 top-0 bg-accent text-accent-fg">
-                      {location.region}
-                    </span>
-                  ) : null}
                 </div>
 
-                <div className="flex flex-1 flex-col p-4">
-                  <h2 className="font-display text-xl text-fg">
-                    <Link
-                      to={locationPath(location)}
-                      className="after:absolute after:inset-0 after:content-['']"
-                    >
+                <div className="flex flex-1 flex-col gap-2 p-3.5">
+                  {location.region ? (
+                    <span className="label">{location.region}</span>
+                  ) : null}
+                  <h2 className="font-display text-xl font-bold uppercase leading-tight text-fg">
+                    <Link to={locationPath(location)} className="stretched hover:text-accent">
                       {location.name}
                     </Link>
                   </h2>
 
-                  {location.province ? (
-                    <p className="label mt-2 text-accent">{location.province}</p>
-                  ) : null}
-
-                  {location.address ? (
-                    <p className="mt-3 line-clamp-2 text-xs leading-normal text-fg-muted">
-                      {location.address}
+                  {location.province || location.address ? (
+                    <p className="line-clamp-2 text-sm leading-snug text-fg-muted">
+                      {[location.province, location.address].filter(Boolean).join(' · ')}
                     </p>
                   ) : null}
                 </div>

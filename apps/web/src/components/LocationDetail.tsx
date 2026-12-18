@@ -1,10 +1,21 @@
 import { Link } from '@tanstack/react-router'
-import { Calendar, ImageIcon, MapPin } from 'lucide-react'
+import { ArrowLeft, MapPin } from 'lucide-react'
 
-import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
+import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
-import { formatIsoDate } from '@battlerapph/utils'
+
+function dateParts(iso: string) {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return null
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString('en-US', { timeZone: 'UTC', ...options })
+  return {
+    day: part({ day: '2-digit' }),
+    month: part({ month: 'short' }),
+    year: part({ year: 'numeric' }),
+  }
+}
 
 export default function LocationDetail({ locationId }: { locationId: string }) {
   const { location, events, isLoading, isEventsLoading, isError, error } =
@@ -23,7 +34,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
         <div className="h-3 w-24 animate-pulse bg-surface-2" />
         <div className="mt-4 h-12 w-2/3 animate-pulse bg-surface-2" />
         <div className="mt-8">
-          <LoadingGrid items={3} />
+          <LoadingRows rows={5} height="h-16" />
         </div>
       </div>
     )
@@ -38,7 +49,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
         />
         <Link
           to="/locations"
-          className="label mt-5 inline-block border border-line-strong px-3 py-2 text-fg transition-colors hover:border-accent hover:text-accent"
+          className="mt-5 inline-flex min-h-11 items-center whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:bg-fg hover:text-fg-inverse"
         >
           All venues
         </Link>
@@ -50,44 +61,46 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
 
   return (
     <div className="pb-16">
-      <header className="keep-dark scrim relative isolate border-b border-line-strong">
-        {location.imageSource ? (
-          <div className="absolute inset-0 -z-10" aria-hidden="true">
-            <img
-              src={location.imageSource}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover"
-            />
-          </div>
-        ) : (
-          <div className="hatch absolute inset-0 -z-10 bg-bg-inset" aria-hidden="true" />
-        )}
-
-        <div className="shell relative z-10 py-12 sm:py-16">
+      <header className="border-b-[3px] border-fg">
+        <div className="shell pb-8 pt-4 sm:pb-10">
           <Link
             to="/locations"
-            className="label text-accent transition-colors hover:text-accent-hover"
+            className="label inline-flex min-h-11 items-center gap-1.5 text-fg-muted transition-colors hover:text-fg"
           >
-            ← Venues
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            All venues
           </Link>
 
-          <h1 className="mt-4 font-display text-display-s text-fg">
-            {location.name}
-          </h1>
+          <div className="mt-4 grid gap-6 md:grid-cols-[minmax(0,1fr)_20rem] md:items-end">
+            <div className="min-w-0">
+              {location.region ? <p className="strap">{location.region}</p> : null}
+              <h1 className="mt-3 font-display text-display-s uppercase text-fg">
+                {location.name}
+              </h1>
+              {place ? (
+                <p className="mt-3 flex items-center gap-2 text-base text-fg-muted">
+                  <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {place}
+                </p>
+              ) : null}
+              {location.address ? (
+                <p className="mt-2 max-w-measure text-sm leading-normal text-fg-subtle">
+                  {location.address}
+                </p>
+              ) : null}
+            </div>
 
-          {place ? (
-            <p className="label mt-4 flex items-center gap-2 text-fg-muted">
-              <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {place}
-            </p>
-          ) : null}
-
-          {location.address ? (
-            <p className="mt-3 max-w-measure text-sm leading-normal text-fg-muted">
-              {location.address}
-            </p>
-          ) : null}
+            {location.imageSource ? (
+              <div className="aspect-[16/10] w-full overflow-hidden border border-line bg-bg-inset">
+                <img
+                  src={location.imageSource}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : null}
+          </div>
         </div>
       </header>
 
@@ -96,62 +109,56 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
           <section className="min-w-0">
             <div className="section-head">
               <h2>Events held here</h2>
-              <span className="tnum text-2xs uppercase tracking-label text-fg-subtle">
+              <span className="label">
                 {isEventsLoading ? '-' : `${events.length} total`}
               </span>
             </div>
 
             {isEventsLoading ? (
-              <LoadingGrid items={4} />
+              <LoadingRows rows={5} height="h-16" />
             ) : events.length === 0 ? (
               <EmptyState
                 title="No events logged at this venue yet"
                 hint="Events appear here once they are linked to this room."
               />
             ) : (
-              <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {events.map((event) => (
-                  <li key={event._id} className="tile">
-                    <div className="tile-art aspect-[16/9]">
-                      {event.imageSource ? (
-                        <img
-                          src={event.imageSource}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                        />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center">
-                          <ImageIcon
-                            className="h-5 w-5 text-fg-subtle"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      )}
-                      {event.league?.name ? (
-                        <span className="tag absolute left-0 top-0 bg-accent text-accent-fg">
-                          {event.league.name}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                      <h3 className="font-display text-lg text-fg">
+              <ul className="rows border-b border-line">
+                {events.map((event) => {
+                  const parts = event.date ? dateParts(event.date) : null
+                  return (
+                    <li
+                      key={event._id}
+                      className="fixture grid-cols-[3.5rem_minmax(0,1fr)] sm:grid-cols-[4.5rem_minmax(0,1fr)_auto]"
+                    >
+                      <div className="flex flex-col items-start border-r border-line pr-3">
+                        {parts ? (
+                          <>
+                            <span className="score text-3xl text-fg">{parts.day}</span>
+                            <span className="label mt-1 whitespace-nowrap">
+                              {parts.month} {parts.year}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="label">TBA</span>
+                        )}
+                      </div>
+                      <h3 className="min-w-0 font-display text-xl font-bold uppercase leading-tight text-fg">
                         <Link
                           to="/events/$eventId"
                           params={{ eventId: event.slug ?? event._id }}
-                          className="after:absolute after:inset-0 after:content-['']"
+                          className="stretched hover:text-accent"
                         >
                           {event.name}
                         </Link>
                       </h3>
-                      <span className="tnum flex items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle">
-                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                        {formatIsoDate(event.date)}
-                      </span>
-                    </div>
-                  </li>
-                ))}
+                      {event.league?.name ? (
+                        <span className="strap col-start-2 justify-self-start sm:col-start-auto">
+                          {event.league.name}
+                        </span>
+                      ) : null}
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </section>

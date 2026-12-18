@@ -19,44 +19,23 @@ type ReferenceChipListProps = {
   variant?: 'line' | 'highlight' | 'verse-group'
 }
 
-function linkChipClass(theme: Theme, variant: ReferenceChipListProps['variant']) {
-  const base =
-    variant === 'highlight'
-      ? theme === 'dark'
-        ? 'bg-mc-1/15 text-mc-1 hover:bg-mc-1/25'
-        : 'bg-mc-1/15 text-mc-1 hover:bg-mc-1/25'
-      : variant === 'verse-group'
-        ? theme === 'dark'
-          ? 'bg-orange-400/12 text-orange-200/90 hover:bg-orange-400/20'
-          : 'bg-orange-100 text-orange-900 hover:bg-orange-200/80'
-        : theme === 'dark'
-          ? 'bg-orange-400/12 text-orange-200/90 hover:bg-orange-400/20'
-          : 'bg-orange-100 text-orange-900 hover:bg-orange-200/80'
+function chipTone(variant: ReferenceChipListProps['variant']) {
+  return variant === 'highlight'
+    ? 'border-mc-1/40 bg-mc-1/10 text-mc-1'
+    : 'border-line-strong bg-surface-2 text-fg-muted'
+}
 
+function linkChipClass(_theme: Theme, variant: ReferenceChipListProps['variant']) {
   return cn(
-    base,
-    'cursor-pointer underline decoration-current/45 underline-offset-[3px] transition-colors',
-    'hover:decoration-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
-    theme === 'dark' ? 'focus-visible:outline-amber-200/60' : 'focus-visible:outline-amber-700/50',
+    chipTone(variant),
+    'cursor-pointer transition-colors duration-[--dur-fast] ease-out',
+    variant === 'highlight' ? 'hover:bg-mc-1/20' : 'hover:border-fg hover:text-fg',
+    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
   )
 }
 
-function staticChipClass(theme: Theme, variant: ReferenceChipListProps['variant']) {
-  if (variant === 'highlight') {
-    return theme === 'dark'
-      ? 'bg-mc-1/15 text-mc-1'
-      : 'bg-mc-1/15 text-mc-1'
-  }
-
-  if (variant === 'verse-group') {
-    return theme === 'dark'
-      ? 'bg-orange-400/12 text-orange-200/90'
-      : 'bg-orange-100 text-orange-900'
-  }
-
-  return theme === 'dark'
-    ? 'bg-orange-400/12 text-orange-200/90'
-    : 'bg-orange-100 text-orange-900'
+function staticChipClass(_theme: Theme, variant: ReferenceChipListProps['variant']) {
+  return chipTone(variant)
 }
 
 export function ReferenceChipList({
@@ -72,7 +51,7 @@ export function ReferenceChipList({
   }
 
   return (
-    <div className={cn('flex flex-wrap gap-1.5', className)}>
+    <div className={cn('mt-1 flex flex-wrap gap-1.5', className)}>
       {references.map((reference) => {
         const label = formatReferenceChipLabel(reference, context, lineText)
         const href = resolveReferenceHref(reference, context)
@@ -88,7 +67,7 @@ export function ReferenceChipList({
               rel="noreferrer noopener"
               title={label}
               className={cn(
-                'inline-flex max-w-full items-center gap-1 rounded-none px-2.5 py-1 text-[0.68rem] font-semibold leading-snug sm:text-xs',
+                'inline-flex min-h-7 max-w-full items-center gap-1 rounded-none border px-2 py-0.5 text-xs font-medium leading-snug',
                 linkChipClass(theme, variant),
               )}
             >
@@ -106,7 +85,7 @@ export function ReferenceChipList({
           <span
             key={reference.id}
             className={cn(
-              'inline-flex max-w-full rounded-none px-2.5 py-1 text-[0.68rem] font-semibold leading-snug sm:text-xs',
+              'inline-flex min-h-7 max-w-full items-center rounded-none border px-2 py-0.5 text-xs font-medium leading-snug',
               staticChipClass(theme, variant),
             )}
             title={label}

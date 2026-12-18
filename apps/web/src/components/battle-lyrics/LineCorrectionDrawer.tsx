@@ -61,23 +61,23 @@ export function LineCorrectionDrawer({
   }, [canSubmit, line.id, line.text, onClose, onSubmit, trimmed, youtubeId])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg overflow-hidden border border-line-strong bg-surface shadow-lg divide-y divide-line">
-        <div className="flex items-center justify-between bg-bg-inset p-4">
-          <span className="text-base font-bold text-fg">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center sm:p-4">
+      <div className="max-h-[92dvh] w-full max-w-lg overflow-y-auto border-t-[3px] border-fg bg-surface divide-y divide-line sm:border sm:border-t-[3px] sm:border-x-line-strong sm:border-b-line-strong">
+        <div className="flex items-center justify-between gap-3 px-5 py-3">
+          <span className="font-display text-2xl font-bold uppercase leading-none text-fg">
             Suggest lyric correction
           </span>
-          <button type="button" onClick={onClose} className="p-1 text-fg-muted transition-colors hover:text-fg">
-            <X className="w-5 h-5 text-accent" />
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 flex h-11 w-11 items-center justify-center text-fg-muted transition-colors hover:text-fg">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-5 space-y-4 font-sans text-xs">
+        <div className="p-5 space-y-4 font-sans text-sm">
           <p className="label text-fg-subtle">
             at {formatTimestamp(line.timestamp)}
           </p>
 
-          <div className="border-l-2 border-accent bg-accent-soft p-3 text-sm leading-loose text-fg">
+          <div className="border-l-[3px] border-fg bg-bg-inset p-3 text-base leading-relaxed text-fg">
             &ldquo;{line.text}&rdquo;
           </div>
 
@@ -91,7 +91,7 @@ export function LineCorrectionDrawer({
               value={suggestedText}
               onChange={(e) => setSuggestedText(e.target.value)}
               disabled={submitting}
-              className="w-full resize-none border border-line bg-bg p-2.5 text-sm text-fg outline-none transition-colors focus:border-line-strong"
+              className="w-full resize-none border border-line bg-bg px-3 py-2.5 text-base text-fg outline-none transition-colors focus:border-fg"
             />
           </div>
 
@@ -99,7 +99,7 @@ export function LineCorrectionDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 whitespace-nowrap border border-line-strong py-2.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-accent hover:text-accent"
+              className="min-h-11 flex-1 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
             >
               Cancel
             </button>
@@ -107,7 +107,7 @@ export function LineCorrectionDrawer({
               type="button"
               disabled={!canSubmit}
               onClick={() => void handleSubmit()}
-              className="flex-1 py-2.5 bg-accent hover:bg-accent/90 text-black font-black uppercase text-[10px] tracking-wider rounded-none disabled:opacity-50 inline-flex items-center justify-center gap-2"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap bg-accent px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-50"
             >
               {submitting ? (
                 <>

@@ -43,11 +43,11 @@ export default function GoogleButton({
         type="button"
         onClick={() => mutation.mutate()}
         disabled={isBusy}
-        className="flex w-full items-center justify-center gap-2 whitespace-nowrap border border-line-strong px-4 py-2.5 text-2xs font-bold uppercase tracking-label text-fg transition-colors duration-[--dur-fast] ease-out hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-11 w-full items-center justify-center gap-2.5 whitespace-nowrap border border-line-strong bg-transparent px-4 text-base font-medium text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
       >
         <GoogleIcon />
         {mutation.isPending
-          ? 'Connecting...'
+          ? 'Connecting…'
           : variant === 'login'
             ? 'Continue with Google'
             : 'Sign up with Google'}

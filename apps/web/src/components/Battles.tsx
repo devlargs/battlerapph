@@ -26,7 +26,7 @@ function EmceeFaces({ images, names }: { images: (string | null)[]; names: strin
         return (
           <span
             key={`${name}-${i}`}
-            className="flex h-7 w-7 items-center justify-center overflow-hidden border border-line-strong bg-surface-2 ring-2 ring-surface"
+            className="flex h-8 w-8 items-center justify-center overflow-hidden border border-line-strong bg-surface-2 ring-2 ring-surface"
           >
             {src ? (
               <img
@@ -101,34 +101,43 @@ export default function Battles() {
   const searchParams = { q, sort: sortBy, league: '', event: '' }
 
   return (
-    <div className="shell py-8">
-      <header className="border-b-2 border-fg pb-6">
-        <p className="label text-accent">Directory</p>
-        <h1 className="mt-3 font-display text-display-s text-fg">Battles</h1>
-        <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
-          Every battle with a published transcript. Open one to read the bars
-          in sync with the video.
+    <div className="shell pb-14 pt-8 sm:pt-12">
+      <header className="flex flex-col gap-4 border-b-[3px] border-fg pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-display uppercase text-fg">Battles</h1>
+          <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
+            Every battle with a published transcript. Open one to read the bars
+            in sync with the video.
+          </p>
+        </div>
+        <p className="flex shrink-0 items-baseline gap-2 sm:flex-col sm:items-end sm:gap-1">
+          <span className="score text-5xl text-fg">
+            {isLoading && !data ? '-' : totalHits.toLocaleString()}
+          </span>
+          <span className="label text-fg-subtle">
+            {totalHits === 1 ? 'result' : 'results'}
+          </span>
         </p>
       </header>
 
-      <div className="sticky top-16 z-30 -mx-4 mb-px flex flex-col gap-3 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+      <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="relative min-w-0 flex-1 sm:max-w-md">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-subtle"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
             aria-hidden="true"
           />
           <input
             id="battle-search-input"
             type="text"
             aria-label="Filter battles"
-            placeholder="Filter by matchup or league…"
+            placeholder="Filter by matchup, league or a line…"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full border border-line bg-surface py-2 pl-9 pr-3 text-sm text-fg outline-none transition-colors focus:border-line-strong"
+            className="h-11 w-full border border-line-strong bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors focus:border-fg"
           />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
           <label
             htmlFor="battle-sort-select"
             className="label whitespace-nowrap text-fg-subtle"
@@ -141,18 +150,12 @@ export default function Battles() {
             onChange={(e) =>
               updateSearch({ page: 1, sort: e.target.value as BattlesSortOption })
             }
-            className="cursor-pointer border border-line bg-surface px-2 py-2 text-xs text-fg outline-none transition-colors focus:border-line-strong"
+            className="h-11 min-w-0 flex-1 cursor-pointer border border-line-strong bg-surface px-3 text-sm text-fg outline-none transition-colors focus:border-fg sm:flex-none"
           >
             <option value="highest_viewed">Most viewed</option>
             <option value="recent">Most recent</option>
           </select>
         </div>
-
-        <span className="tnum shrink-0 text-2xs uppercase tracking-label text-fg-subtle">
-          {isLoading && !data
-            ? '-'
-            : `${totalHits.toLocaleString()} result${totalHits === 1 ? '' : 's'}`}
-        </span>
       </div>
 
       <div className="pt-6">
@@ -173,7 +176,7 @@ export default function Battles() {
                 <button
                   type="button"
                   onClick={() => setSearchInput('')}
-                  className="whitespace-nowrap border border-line-strong px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
+                  className="h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
                 >
                   Clear filter
                 </button>
@@ -183,7 +186,7 @@ export default function Battles() {
         ) : (
           <>
             <ul
-              className={`grid grid-cols-1 gap-4 transition-opacity duration-[--dur-fast] sm:grid-cols-2 xl:grid-cols-3 ${
+              className={`grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-px border border-line bg-line transition-opacity duration-[--dur-fast] ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
@@ -191,9 +194,10 @@ export default function Battles() {
                 const thumbnail = youtubeThumbnailUrl(battle.youtubeId)
                 const emceeNames = battle.emceeAliases ?? []
                 const emceeImages = battle.emceeImageSources ?? []
+                const emceeIds = battle.emceeIds ?? []
 
                 return (
-                  <li key={battle._id} className="tile reveal-up">
+                  <li key={battle._id} className="tile border-0">
                     <div className="tile-art aspect-video">
                       {thumbnail ? (
                         <img
@@ -208,63 +212,77 @@ export default function Battles() {
                         </span>
                       )}
 
-                      <span className="tag absolute left-0 top-0 z-[2] bg-accent text-accent-fg">
+                      <span className="strap absolute left-0 top-0 z-[2]">
                         {battleTypeLabel(battle.type)}
                       </span>
 
-                      <span className="tnum absolute bottom-2 right-2 z-[2] flex items-center gap-1.5 bg-bg-inset/85 px-2 py-1 text-2xs text-fg backdrop-blur-sm">
-                        <Eye className="h-3 w-3" aria-hidden="true" />
+                      <span className="tnum absolute bottom-0 right-0 z-[2] flex items-center gap-1.5 bg-bg-inset px-2 py-1 text-xs text-fg">
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         {(battle.youtubeViews ?? 0).toLocaleString()}
                       </span>
                     </div>
 
-                    <div className="flex flex-1 flex-col p-4">
-                      {battle.eventId ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate({
-                              to: '/events/$eventId',
-                              params: { eventId: battle.eventId as string },
-                            })
-                          }
-                          className="label relative z-10 max-w-full self-start truncate border border-line px-2 py-1.5 text-left text-fg-muted transition-colors hover:border-accent-line hover:text-accent"
-                        >
-                          {battle.leagueName ?? 'League'} · {battle.eventName ?? 'Event'}
-                        </button>
-                      ) : (
-                        <span className="label max-w-full self-start truncate border border-line px-2 py-1.5 text-fg-muted">
-                          {battle.leagueName ?? 'League'} · {battle.eventName ?? 'Event'}
-                        </span>
-                      )}
-
-                      <h2 className="mt-3 font-display text-xl text-fg sm:text-2xl">
-                        <Link
-                          to={battlePath(battle)}
-                          className="after:absolute after:inset-0 after:content-['']"
-                        >
+                    <div className="flex flex-1 flex-col gap-3 p-4">
+                      <h2 className="font-display text-2xl uppercase leading-[0.95] text-fg">
+                        <Link to={battlePath(battle)} className="stretched">
                           <Highlight text={battle.name} query={q} />
                         </Link>
                       </h2>
 
+                      <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
+                        {battle.leagueName ? (
+                          <Link
+                            to="/battles"
+                            search={{ q: battle.leagueName, page: 1, sort: sortBy, league: '', event: '' }}
+                            className="over-stretched wiki font-semibold text-fg"
+                          >
+                            {battle.leagueName}
+                          </Link>
+                        ) : null}
+                        {battle.eventId ? (
+                          <>
+                            {battle.leagueName ? <span aria-hidden="true">·</span> : null}
+                            <Link
+                              to="/events/$eventId"
+                              params={{ eventId: battle.eventId }}
+                              className="over-stretched wiki min-w-0 truncate"
+                            >
+                              {battle.eventName ?? 'Event'}
+                            </Link>
+                          </>
+                        ) : battle.eventName ? (
+                          <span className="min-w-0 truncate">· {battle.eventName}</span>
+                        ) : null}
+                      </p>
+
                       <div className="mt-auto flex items-center gap-3 border-t border-line pt-3">
                         <EmceeFaces images={emceeImages} names={emceeNames} />
 
-                        <p className="min-w-0 flex-1 truncate text-xs font-semibold text-fg-muted">
-                          {emceeNames.length >= 2 ? (
-                            <>
-                              <Highlight text={emceeNames[0]} query={q} />
-                              <span className="text-accent"> vs </span>
-                              <Highlight text={emceeNames[1]} query={q} />
-                            </>
-                          ) : emceeNames.length === 1 ? (
-                            <Highlight text={emceeNames[0]} query={q} />
-                          ) : (
-                            '-'
-                          )}
+                        <p className="min-w-0 flex-1 truncate text-sm font-medium text-fg-muted">
+                          {emceeNames.length === 0
+                            ? '-'
+                            : emceeNames.slice(0, 2).map((name, i) => {
+                                const id = emceeIds[i]
+                                return (
+                                  <span key={`${name}-${i}`}>
+                                    {i > 0 ? <span className="text-fg-subtle"> vs </span> : null}
+                                    {id ? (
+                                      <Link
+                                        to="/emcees/$emceeId"
+                                        params={{ emceeId: id }}
+                                        className="over-stretched wiki"
+                                      >
+                                        <Highlight text={name} query={q} />
+                                      </Link>
+                                    ) : (
+                                      <Highlight text={name} query={q} />
+                                    )}
+                                  </span>
+                                )
+                              })}
                         </p>
 
-                        <span className="tnum hidden shrink-0 items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle sm:flex">
+                        <span className="tnum hidden shrink-0 items-center gap-1.5 text-xs text-fg-subtle sm:flex">
                           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                           {formatIsoDate(battle.updatedAt)}
                         </span>
@@ -275,7 +293,7 @@ export default function Battles() {
               })}
             </ul>
 
-            <div className="pt-5">
+            <div className="pt-6">
               <Pagination
                 page={page}
                 totalPages={totalPages}

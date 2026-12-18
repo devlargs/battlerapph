@@ -71,20 +71,29 @@ export default function Emcees() {
   const searchParams = { q, sort: sortBy }
 
   return (
-    <div className="shell py-8">
-      <header className="border-b-2 border-fg pb-6">
-        <p className="label text-accent">Directory</p>
-        <h1 className="mt-3 font-display text-display-s text-fg">Emcees</h1>
-        <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
-          Every emcee in the archive. Open a profile for their battles,
-          transcripts, and rhyme breakdowns.
+    <div className="shell pb-14 pt-8 sm:pt-12">
+      <header className="flex flex-col gap-4 border-b-[3px] border-fg pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-display uppercase text-fg">Emcees</h1>
+          <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
+            Every emcee in the archive. Open a profile for their battles,
+            transcripts, and rhyme breakdowns.
+          </p>
+        </div>
+        <p className="flex shrink-0 items-baseline gap-2 sm:flex-col sm:items-end sm:gap-1">
+          <span className="score text-5xl text-fg">
+            {isLoading && !data ? '-' : totalHits.toLocaleString()}
+          </span>
+          <span className="label text-fg-subtle">
+            {totalHits === 1 ? 'result' : 'results'}
+          </span>
         </p>
       </header>
 
-      <div className="sticky top-16 z-30 -mx-4 mb-px flex flex-col gap-3 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+      <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="relative min-w-0 flex-1 sm:max-w-md">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-subtle"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
             aria-hidden="true"
           />
           <input
@@ -94,11 +103,11 @@ export default function Emcees() {
             placeholder="Filter by name or alias…"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full border border-line bg-surface py-2 pl-9 pr-3 text-sm text-fg outline-none transition-colors focus:border-line-strong"
+            className="h-11 w-full border border-line-strong bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors focus:border-fg"
           />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
           <label
             htmlFor="emcee-sort-select"
             className="label whitespace-nowrap text-fg-subtle"
@@ -109,18 +118,12 @@ export default function Emcees() {
             id="emcee-sort-select"
             value={sortBy}
             onChange={(e) => handleSortChange(e.target.value as EmceesSortOption)}
-            className="cursor-pointer border border-line bg-surface px-2 py-2 text-xs text-fg outline-none transition-colors focus:border-line-strong"
+            className="h-11 min-w-0 flex-1 cursor-pointer border border-line-strong bg-surface px-3 text-sm text-fg outline-none transition-colors focus:border-fg sm:flex-none"
           >
             <option value="alias_asc">A → Z</option>
             <option value="alias_desc">Z → A</option>
           </select>
         </div>
-
-        <span className="tnum shrink-0 text-2xs uppercase tracking-label text-fg-subtle">
-          {isLoading && !data
-            ? '-'
-            : `${totalHits.toLocaleString()} result${totalHits === 1 ? '' : 's'}`}
-        </span>
       </div>
 
       <div className="pt-6">
@@ -141,7 +144,7 @@ export default function Emcees() {
                 <button
                   type="button"
                   onClick={() => setSearchInput('')}
-                  className="whitespace-nowrap border border-line-strong px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
+                  className="h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
                 >
                   Clear filter
                 </button>
@@ -151,7 +154,7 @@ export default function Emcees() {
         ) : (
           <>
             <ul
-              className={`grid grid-cols-2 gap-3 transition-opacity duration-[--dur-fast] sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5 ${
+              className={`grid grid-cols-2 gap-px border border-line bg-line transition-opacity duration-[--dur-fast] sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
@@ -166,8 +169,8 @@ export default function Emcees() {
                 const imageSource = emcee.imageSource
 
                 return (
-                  <li key={emcee._id} className="tile reveal-up">
-                    <div className="tile-art scrim aspect-[3/4]">
+                  <li key={emcee._id} className="tile border-0">
+                    <div className="tile-art aspect-square">
                       {imageSource ? (
                         <img
                           src={imageSource}
@@ -180,50 +183,45 @@ export default function Emcees() {
                           <User className="h-8 w-8 text-fg-subtle" aria-hidden="true" />
                         </span>
                       )}
+                    </div>
 
-                      <h2 className="on-art absolute inset-x-0 bottom-0 z-[2] p-3 font-display text-lg text-fg sm:text-xl">
-                        <Link
-                          to={emceePath(emcee)}
-                          className="after:absolute after:inset-0 after:content-['']"
-                        >
+                    <div className="flex flex-1 flex-col gap-2 p-3">
+                      <h2 className="font-display text-xl uppercase leading-none text-fg sm:text-2xl">
+                        <Link to={emceePath(emcee)} className="stretched">
                           <Highlight text={emceeDisplayName(emcee)} query={q} />
                         </Link>
                       </h2>
+
+                      {emcee.shortDescription ? (
+                        <p className="line-clamp-2 text-sm leading-snug text-fg-muted">
+                          <Highlight text={emcee.shortDescription} query={q} />
+                        </p>
+                      ) : null}
+
+                      {socialEntries.length > 0 ? (
+                        <div className="over-stretched mt-auto flex items-center gap-1 pt-1">
+                          {socialEntries.map(({ key, href, Icon, title }) => (
+                            <a
+                              key={key}
+                              href={href!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={title}
+                              aria-label={`${emceeDisplayName(emcee)} on ${title}`}
+                              className="flex h-9 w-9 items-center justify-center border border-line text-fg-subtle transition-colors hover:border-fg hover:text-fg"
+                            >
+                              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
-
-                    {emcee.shortDescription || socialEntries.length > 0 ? (
-                      <div className="flex flex-1 flex-col gap-3 p-3">
-                        {emcee.shortDescription ? (
-                          <p className="line-clamp-2 text-xs leading-normal text-fg-muted">
-                            <Highlight text={emcee.shortDescription} query={q} />
-                          </p>
-                        ) : null}
-
-                        {socialEntries.length > 0 ? (
-                          <div className="relative z-10 mt-auto flex items-center gap-1.5">
-                            {socialEntries.map(({ key, href, Icon, title }) => (
-                              <a
-                                key={key}
-                                href={href!}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title={title}
-                                aria-label={`${emceeDisplayName(emcee)} on ${title}`}
-                                className="flex h-7 w-7 items-center justify-center border border-line text-fg-subtle transition-colors hover:border-accent-line hover:text-accent"
-                              >
-                                <Icon className="h-3 w-3" aria-hidden="true" />
-                              </a>
-                            ))}
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : null}
                   </li>
                 )
               })}
             </ul>
 
-            <div className="pt-5">
+            <div className="pt-6">
               <Pagination
                 page={page}
                 totalPages={totalPages}

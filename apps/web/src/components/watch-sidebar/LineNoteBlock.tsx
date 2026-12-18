@@ -14,22 +14,22 @@ export function LineNoteBlock({ theme, note, className }: LineNoteBlockProps) {
   return (
     <div
       className={cn(
-        "battlerap-line-note mt-2 space-y-1 rounded-none border-l-2 border-line-strong px-3 py-2",
+        "battlerap-line-note mt-2 space-y-1.5 rounded-none border border-line border-l-[3px] border-l-mc-3 px-3 py-2.5",
         "bg-surface-2",
         className,
       )}
     >
       <span
         className={cn(
-          "inline-flex rounded-none px-2 py-0.5 text-2xs font-semibold uppercase tracking-label",
-          "bg-mc-3/15 text-mc-3",
+          "inline-flex font-display text-sm font-bold uppercase leading-none tracking-[0.04em]",
+          "text-mc-3",
         )}
       >
         {LINE_NOTE_LABELS[note.kind]}
       </span>
       <p
         className={cn(
-          "text-sm leading-relaxed sm:text-[0.9rem]",
+          "text-sm leading-relaxed sm:text-[0.9375rem]",
           sidebarMutedText(theme),
         )}
       >

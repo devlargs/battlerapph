@@ -68,7 +68,7 @@ export function SidebarSettings({
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "size-8",
+          "size-11 md:size-9",
           sidebarIconButton(theme),
           open && "bg-surface-2 text-fg",
         )}
@@ -79,8 +79,8 @@ export function SidebarSettings({
       {open ? (
         <div
           className={cn(
-            "battlerap-settings-panel absolute top-[calc(100%+0.375rem)] right-0 z-30 rounded-none border shadow-lg backdrop-blur-xl",
-            "border-line-strong bg-surface text-fg",
+            "battlerap-settings-panel absolute top-[calc(100%+0.375rem)] right-0 z-30 rounded-none border border-t-[3px] shadow-md",
+            "border-line-strong border-t-fg bg-surface text-fg",
           )}
         >
           <div className="battlerap-settings-panel-body">
@@ -108,8 +108,7 @@ export function SidebarSettings({
 
             <div
               className={cn(
-                "battlerap-settings-segmented flex rounded-none p-0.5",
-                "bg-surface-2",
+                "battlerap-settings-segmented flex rounded-none border border-line-strong",
               )}
               role="radiogroup"
               aria-label="Lyrics view mode"
@@ -127,10 +126,10 @@ export function SidebarSettings({
                   aria-checked={viewMode === value}
                   onClick={() => onViewModeChange(value)}
                   className={cn(
-                    "flex-1 rounded-none px-2 py-1 text-xs font-medium transition-colors",
+                    "battlerap-segment flex-1 rounded-none px-2 transition-colors duration-[--dur-fast] ease-out",
                     viewMode === value
-                      ? "bg-accent text-accent-fg"
-                      : sidebarMutedText(theme),
+                      ? "bg-fg text-fg-inverse"
+                      : sidebarMutedText(theme, "hover:bg-surface-2 hover:text-fg"),
                   )}
                 >
                   {label}
@@ -154,9 +153,8 @@ export function SidebarSettings({
 
                 <div
                   className={cn(
-                    "battlerap-settings-segmented flex flex-wrap gap-0.5 rounded-none p-0.5",
-                    "bg-surface-2",
-                  )}
+                    "battlerap-settings-segmented flex flex-wrap rounded-none border border-line-strong",
+                      )}
                   role="radiogroup"
                   aria-label="MC filter"
                 >
@@ -168,10 +166,10 @@ export function SidebarSettings({
                       aria-checked={mcFilter === value}
                       onClick={() => onMcFilterChange(value)}
                       className={cn(
-                        "min-w-0 flex-1 rounded-none px-2 py-1 text-xs font-medium transition-colors",
+                        "battlerap-segment min-w-0 flex-1 truncate rounded-none px-2 transition-colors duration-[--dur-fast] ease-out",
                         mcFilter === value
-                          ? "bg-accent text-accent-fg"
-                          : sidebarMutedText(theme),
+                          ? "bg-fg text-fg-inverse"
+                          : sidebarMutedText(theme, "hover:bg-surface-2 hover:text-fg"),
                       )}
                     >
                       {label}
@@ -197,8 +195,7 @@ export function SidebarSettings({
 
             <div
               className={cn(
-                "battlerap-settings-segmented flex rounded-none p-0.5",
-                "bg-surface-2",
+                "battlerap-settings-segmented flex rounded-none border border-line-strong",
                 !hasRhymeTags && "pointer-events-none opacity-50",
               )}
               role="radiogroup"
@@ -218,10 +215,10 @@ export function SidebarSettings({
                   disabled={!hasRhymeTags}
                   onClick={() => onShowRhymeHighlightsChange(value)}
                   className={cn(
-                    "flex-1 rounded-none px-2 py-1 text-xs font-medium transition-colors",
+                    "battlerap-segment flex-1 rounded-none px-2 transition-colors duration-[--dur-fast] ease-out",
                     showRhymeHighlights === value
-                      ? "bg-accent text-accent-fg"
-                      : sidebarMutedText(theme),
+                      ? "bg-fg text-fg-inverse"
+                      : sidebarMutedText(theme, "hover:bg-surface-2 hover:text-fg"),
                   )}
                 >
                   {label}
@@ -255,7 +252,7 @@ export function SidebarSettings({
                 }
                 className={cn(
                   "battlerap-range w-full cursor-pointer appearance-none bg-transparent",
-                  "accent-accent text-accent",
+                  "accent-fg text-fg",
                 )}
               />
 
@@ -275,7 +272,7 @@ export function SidebarSettings({
               onClick={() => onFontScaleChange(DEFAULT_LYRICS_SIZE)}
               className={cn(
                 "battlerap-settings-reset",
-                "text-accent hover:bg-surface-2",
+                "text-fg-muted underline underline-offset-4 hover:bg-surface-2 hover:text-fg",
               )}
             >
               Reset to default

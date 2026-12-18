@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- feat: a fresh look for the whole site, inspired by sports broadcasts: calmer warm-black and off-white colours with a single yellow highlight, new easier-to-read lettering, and records and scores laid out like a scoreboard
+- feat: names of emcees, events, leagues and venues are now links almost everywhere they appear, so you can keep hopping from one page to the next
+- feat: the lyrics in watch mode are easier on the eyes, with a clearer highlight on the line being rapped
+- feat: Stats now has its own link in the top menu
 - feat: the record and win rate on an emcee's profile now say they count FlipTop 1v1 battles only
 - fix: in an emcee's battle history, view counts and dates now line up even on battles with no opponent profile button
 - feat: an emcee's record and win rate, on their profile, emcee cards and battle pages, now count only one-on-one battles in FlipTop; dos por dos, royal rumbles and other leagues are left out for now

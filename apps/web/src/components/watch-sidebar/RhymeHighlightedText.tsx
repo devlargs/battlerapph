@@ -28,19 +28,19 @@ export function RhymeHighlightedText({
           return <span key={index}>{segment.text}</span>;
         }
 
-        const hex = getRhymeColorHex(segment.color);
+        const color = getRhymeColorHex(segment.color);
 
         return (
           <span
             key={index}
             className={cn(
-              "mx-px inline-block rounded-none px-0.5 font-semibold",
+              "rounded-none px-[0.08em] font-semibold",
               "box-decoration-clone",
             )}
             style={{
-              color: hex,
-              backgroundColor: `color-mix(in oklab, ${hex} 20%, transparent)`,
-              border: `1px solid ${hex}`,
+              color,
+              backgroundColor: `color-mix(in oklab, ${color} 14%, transparent)`,
+              boxShadow: `inset 0 -0.12em 0 ${color}`,
             }}
           >
             {segment.text}

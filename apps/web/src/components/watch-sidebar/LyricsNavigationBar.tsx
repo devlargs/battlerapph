@@ -33,23 +33,26 @@ function getSpeakerPillStyles(
 ) {
   if (isDisabled) {
     return cn(
-      "cursor-not-allowed border-transparent opacity-40",
+      "cursor-not-allowed border-l-line opacity-40",
       "bg-surface-2 text-fg-subtle",
     );
   }
 
   if (isActive) {
     if (speaker.mcIndex === 0) {
-      return "border-mc-1 bg-mc-1/15 text-mc-1";
+      return "border-l-mc-1 bg-mc-1/15 text-mc-1";
     }
     if (speaker.mcIndex === 1) {
-      return "border-mc-2 bg-mc-2/15 text-mc-2";
+      return "border-l-mc-2 bg-mc-2/15 text-mc-2";
     }
-    return "border-line-strong bg-surface-3 text-fg";
+    if (speaker.mcIndex === 2) {
+      return "border-l-mc-3 bg-mc-3/15 text-mc-3";
+    }
+    return "border-l-fg bg-surface-3 text-fg";
   }
 
   return cn(
-    "border-transparent bg-surface-2 hover:bg-surface-3",
+    "border-l-line-strong bg-surface-2 hover:bg-surface-3",
     sidebarMcSpeaker(theme, speaker.mcIndex, false),
   );
 }
@@ -68,7 +71,7 @@ function renderSpeakerPill(
       aria-disabled={isDisabled}
       onClick={onClick}
       className={cn(
-        "min-w-[4.25rem] rounded-none border px-2 py-1 text-xs font-semibold transition-all",
+        "min-h-9 min-w-[4.25rem] rounded-none border-l-[3px] px-2 font-display text-sm font-bold uppercase tracking-[0.03em] transition-colors duration-[--dur-fast] ease-out md:min-h-7",
         getSpeakerPillStyles(theme, speaker, isActive, isDisabled),
       )}
     >
@@ -155,7 +158,7 @@ export function LyricsNavigationBar({
           ? "border-t"
           : "border-b",
         `brp-theme-${theme}`,
-        "border-line bg-bg",
+        "border-line bg-surface",
       )}
     >
       <div className="battlerap-sidebar-x-padding">
@@ -164,7 +167,7 @@ export function LyricsNavigationBar({
             <div className="battlerap-lyrics-nav-label-row">
               <p
                 className={cn(
-                  "text-[10px] font-semibold tracking-[0.14em] uppercase",
+                  "font-mono text-[10px] uppercase tracking-[0.08em]",
                   sidebarMutedText(theme),
                 )}
               >
@@ -181,7 +184,7 @@ export function LyricsNavigationBar({
                     type="button"
                     onClick={() => handleRoundClick(round)}
                     className={cn(
-                      "rounded-none px-2.5 py-1 text-xs font-bold transition-colors",
+                      "min-h-9 min-w-9 rounded-none px-2 font-display text-sm font-bold uppercase tracking-[0.03em] tabular-nums transition-colors duration-[--dur-fast] ease-out md:min-h-7 md:min-w-7",
                       isActive
                         ? "bg-accent text-accent-fg"
                         : "bg-surface-2 text-fg-muted hover:bg-surface-3 hover:text-fg",
@@ -202,7 +205,7 @@ export function LyricsNavigationBar({
               <div className="battlerap-lyrics-nav-label-row justify-between gap-2">
                 <p
                   className={cn(
-                    "text-[10px] font-semibold tracking-[0.14em] uppercase",
+                    "font-mono text-[10px] uppercase tracking-[0.08em]",
                     sidebarMutedText(theme),
                   )}
                 >
@@ -219,7 +222,7 @@ export function LyricsNavigationBar({
                         : "Expand navigation"
                     }
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-none transition-colors",
+                      "flex size-9 shrink-0 items-center justify-center rounded-none transition-colors md:size-6",
                       "text-fg-subtle hover:bg-surface-2 hover:text-fg",
                     )}
                   >
@@ -316,7 +319,7 @@ export function LyricsNavigationBar({
           <div className="battlerap-lyrics-nav-verses mt-3 border-t pt-3">
             <p
               className={cn(
-                "text-xs font-semibold tracking-[0.16em] uppercase",
+                "font-mono text-[10px] uppercase tracking-[0.08em]",
                 sidebarMutedText(theme),
               )}
             >
@@ -333,10 +336,10 @@ export function LyricsNavigationBar({
                     onClick={() => handleVerseGroupClick(group.startLineId)}
                     title={group.label}
                     className={cn(
-                      "rounded-none border px-2.5 py-1 text-xs font-semibold transition-colors",
+                      "min-h-9 rounded-none border px-2 text-xs font-medium transition-colors duration-[--dur-fast] ease-out md:min-h-7",
                       isActive
-                        ? "border-accent bg-accent-soft text-accent"
-                        : "border-transparent bg-surface-2 text-fg-muted hover:bg-surface-3 hover:text-fg",
+                        ? "border-fg bg-fg text-fg-inverse"
+                        : "border-line-strong text-fg-muted hover:border-fg hover:text-fg",
                     )}
                   >
                     {group.label ?? `V${groupIndex + 1}`}

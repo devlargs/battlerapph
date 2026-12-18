@@ -35,7 +35,7 @@ type SignupFormProps = {
 }
 
 const REVEAL_BUTTON =
-  'absolute right-2 top-1/2 mt-1 flex h-8 w-8 -translate-y-1/2 items-center justify-center text-fg-muted transition-colors hover:text-fg'
+  'absolute right-0.5 top-1/2 mt-[3px] flex h-10 w-10 -translate-y-1/2 items-center justify-center text-fg-muted transition-colors hover:text-fg'
 
 export default function SignupForm({
   onSuccess,
@@ -191,7 +191,7 @@ export default function SignupForm({
             {errors.password.message}
           </p>
         ) : (
-          <p className="mt-1.5 text-2xs text-fg-subtle">At least 8 characters.</p>
+          <p className="mt-1.5 text-sm text-fg-subtle">At least 8 characters.</p>
         )}
       </div>
 

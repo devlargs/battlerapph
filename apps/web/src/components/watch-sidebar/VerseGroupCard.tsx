@@ -39,36 +39,33 @@ export function VerseGroupCard({
 
   const borderColor =
     mcIndex === 0
-      ? "border-mc-1/50"
+      ? "border-l-mc-1"
       : mcIndex === 1
-        ? "border-mc-2/50"
-        : "border-line-strong";
+        ? "border-l-mc-2"
+        : mcIndex === 2
+          ? "border-l-mc-3"
+          : "border-l-line-strong";
 
-  const activeBg =
-    mcIndex === 0
-      ? "bg-mc-1/[0.07]"
-      : mcIndex === 1
-        ? "bg-mc-2/[0.07]"
-        : "bg-surface-2";
+  const activeBg = "bg-surface-2";
 
   return (
     <section
       aria-label={group.label ?? "Verse group"}
       className={cn(
-        "rounded-none border border-l-4 px-3 py-3 transition-colors sm:px-4",
+        "rounded-none border border-line border-l-[3px] px-3 py-3 transition-colors duration-[--dur] ease-out sm:px-4",
         borderColor,
         isActive && activeBg,
       )}
     >
       <div className="mb-3 space-y-3">
         {group.techniques?.length ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {group.techniques.map((technique) => (
               <span
                 key={technique}
                 className={cn(
-                  "inline-flex rounded-none px-3 py-1 text-2xs font-semibold uppercase tracking-label sm:text-xs",
-                  "bg-surface-3 text-fg-muted",
+                  "inline-flex rounded-none border border-line-strong px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.06em]",
+                  "text-fg-muted",
                 )}
               >
                 {TECHNIQUE_LABELS[technique]}
@@ -82,7 +79,7 @@ export function VerseGroupCard({
             {group.label ? (
               <p
                 className={cn(
-                  "text-base font-semibold leading-snug sm:text-lg",
+                  "font-display text-lg font-bold uppercase leading-[1.1] tracking-[0.01em] sm:text-xl",
                   sidebarMcSpeaker(theme, mcIndex, isActive),
                 )}
               >
@@ -99,14 +96,16 @@ export function VerseGroupCard({
                 aria-controls={explanationId}
                 onClick={() => setIsExpanded((current) => !current)}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-none px-2.5 py-1.5 text-sm font-medium transition-colors",
-                  "text-fg-muted hover:bg-surface-2 hover:text-fg",
+                  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-none border border-line-strong px-2.5 font-display text-sm font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out md:min-h-8",
+                  isExpanded
+                    ? "border-fg bg-fg text-fg-inverse"
+                    : "text-fg-muted hover:border-fg hover:text-fg",
                 )}
               >
                 {isExpanded ? "Hide" : "Explain"}
                 <ChevronDown
                   className={cn(
-                    "size-4 transition-transform",
+                    "size-4 transition-transform duration-[--dur] ease-out",
                     isExpanded && "rotate-180",
                   )}
                 />
@@ -119,7 +118,7 @@ export function VerseGroupCard({
           <p
             id={explanationId}
             className={cn(
-              "text-base leading-relaxed sm:text-[1.05rem]",
+              "max-w-[62ch] border-t border-line pt-3 text-[0.9375rem] leading-[1.65] sm:text-base",
               sidebarMutedText(theme),
             )}
           >

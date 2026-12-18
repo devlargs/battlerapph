@@ -39,11 +39,11 @@ export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchP
   if (isError || !apiBattle || !viewModel) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-bg-inset px-6 text-center">
-        <p className="max-w-measure text-base leading-normal text-fg">{errorMessage}</p>
+        <p className="max-w-measure font-display text-2xl font-bold uppercase leading-tight text-fg">{errorMessage}</p>
         <Link
           to="/battles/$battleId"
           params={{ battleId }}
-          className="whitespace-nowrap bg-accent px-4 py-2.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors hover:bg-accent-hover"
+          className="inline-flex min-h-11 items-center whitespace-nowrap bg-fg px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg-inverse transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
         >
           Back to battle
         </Link>
@@ -57,13 +57,13 @@ export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchP
   if (!lyricsData?.video.lines.length) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-bg-inset px-6 text-center">
-        <p className="label text-fg-subtle">
+        <p className="font-display text-2xl font-bold uppercase leading-tight text-fg">
           No synced lyrics for watch mode yet.
         </p>
         <Link
           to="/battles/$battleId"
           params={{ battleId }}
-          className="whitespace-nowrap bg-accent px-4 py-2.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors hover:bg-accent-hover"
+          className="inline-flex min-h-11 items-center whitespace-nowrap bg-fg px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg-inverse transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
         >
           Back to battle
         </Link>
@@ -106,7 +106,7 @@ function BattleWatchPlayer({
   }
 
   const videoSlot = (
-    <div className="battlerap-watch-video relative aspect-video max-h-[42dvh] w-full overflow-hidden bg-black md:aspect-auto md:max-h-none md:h-full md:min-h-0">
+    <div className="battlerap-watch-video relative aspect-video max-h-[42dvh] w-full overflow-hidden bg-bg-inset md:aspect-auto md:max-h-none md:h-full md:min-h-0">
       <div
         id={player.containerId}
         className="absolute inset-0 h-full w-full [&_iframe]:h-full [&_iframe]:w-full"
@@ -122,7 +122,7 @@ function BattleWatchPlayer({
   return (
     <div
       id="battlerap-watch-root"
-      className="battlerap-watch-layout h-full min-h-0 w-full flex-1 overflow-hidden bg-black"
+      className="battlerap-watch-layout h-full min-h-0 w-full flex-1 overflow-hidden bg-bg-inset"
     >
       <WatchLyricsSidebar
         video={lyricsData.video}

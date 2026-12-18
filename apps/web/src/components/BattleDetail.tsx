@@ -101,7 +101,7 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
         <Link
           to="/battles"
           search={BATTLES_SEARCH}
-          className="mt-5 inline-flex items-center gap-2 whitespace-nowrap border border-line-strong px-3 py-2 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           All battles
@@ -122,9 +122,33 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
 
 type EmceeGroup = { emcees: Emcee[]; record: BattleGroupRecord | null };
 
+const CORNER_BAR = ['bg-mc-1', 'bg-mc-2', 'bg-mc-3'] as const;
+
+const SECTION_ACTION_CLASS =
+  'whitespace-nowrap font-display text-base font-semibold uppercase tracking-[0.04em] text-fg-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-fg hover:decoration-accent';
+
+const STRAP_LINK_CLASS =
+  'inline-flex min-h-8 items-center whitespace-nowrap border border-line-strong px-2.5 py-1 font-display text-sm font-semibold uppercase leading-none tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse';
+
+const OUTLINE_BUTTON_CLASS =
+  'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse';
+
+const ACCENT_BUTTON_CLASS =
+  'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap bg-accent px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover';
+
+function emceeParams(emcee: Emcee) {
+  return { emceeId: emcee.slug ?? emcee.id };
+}
+
+function winRate(record: BattleGroupRecord) {
+  const total = record.wins + record.losses;
+  if (!total) return null;
+  return Math.round((record.wins / total) * 100);
+}
+
 function EmceeAvatar({ emcee }: { emcee: Emcee }) {
   return (
-    <div className="h-14 w-14 shrink-0 overflow-hidden bg-bg-inset">
+    <div className="h-16 w-16 shrink-0 overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
       {emcee.avatar ? (
         <img
           src={emcee.avatar}
@@ -143,54 +167,62 @@ function EmceeAvatar({ emcee }: { emcee: Emcee }) {
 
 function GroupRecord({ record }: { record: BattleGroupRecord | null }) {
   if (!record) return null;
+  const rate = winRate(record);
   return (
-    <p className="tnum text-2xs uppercase tracking-label text-fg-subtle">
-      {record.label} {record.wins}–{record.losses}
-    </p>
+    <div className="flex items-end gap-3">
+      <p className="score text-3xl text-fg">
+        <span className="sr-only">{record.label} </span>
+        {record.wins}–{record.losses}
+      </p>
+      <p className="pb-0.5 text-xs leading-tight text-fg-subtle">
+        <span className="block uppercase tracking-label">{record.label}</span>
+        {rate !== null ? <span className="tnum block">{rate}% win rate</span> : null}
+      </p>
+    </div>
   );
 }
 
-function CornerCard({ group, align }: { group?: EmceeGroup; align: 'left' | 'right' }) {
+function CornerCard({ group, corner }: { group?: EmceeGroup; corner: number }) {
   if (!group) return <div />;
-  const alignClass = align === 'right' ? 'sm:items-end sm:text-right' : '';
+  const bar = CORNER_BAR[corner] ?? CORNER_BAR[0];
   return (
-    <div className={`flex min-w-0 flex-col gap-4 ${alignClass}`}>
+    <div className="relative flex min-w-0 flex-col gap-4 border border-line bg-surface p-4 pt-5">
+      <span className={`absolute inset-x-0 top-0 h-[3px] ${bar}`} aria-hidden="true" />
       {group.emcees.map((emcee) => (
-        <div key={emcee.id} className={`flex min-w-0 flex-col gap-2 ${alignClass}`}>
+        <div key={emcee.id} className="flex min-w-0 items-start gap-3">
           <EmceeAvatar emcee={emcee} />
-          <Link
-            to="/emcees/$emceeId"
-            params={{ emceeId: emcee.slug ?? emcee.id }}
-            className="truncate font-display text-xl text-fg transition-colors hover:text-accent"
-          >
-            {emcee.name}
-          </Link>
-          {group.emcees.length === 1 ? <GroupRecord record={group.record} /> : null}
-          {emcee.bio ? (
-            <p className="line-clamp-3 max-w-[28ch] text-xs leading-normal text-fg-muted">
-              {emcee.bio}
-            </p>
-          ) : null}
+          <div className="min-w-0 flex-1">
+            <Link
+              to="/emcees/$emceeId"
+              params={emceeParams(emcee)}
+              className="wiki block truncate font-display text-2xl font-bold uppercase leading-tight text-fg"
+            >
+              {emcee.name}
+            </Link>
+            {emcee.bio ? (
+              <p className="mt-1 line-clamp-3 text-sm leading-normal text-fg-muted">
+                {emcee.bio}
+              </p>
+            ) : null}
+          </div>
         </div>
       ))}
-      {group.emcees.length > 1 ? <GroupRecord record={group.record} /> : null}
+      <div className="mt-auto border-t border-line pt-3">
+        <GroupRecord record={group.record} />
+      </div>
     </div>
   );
 }
 
 function RevealResults({ onReveal }: { onReveal: () => void }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-accent bg-accent-soft px-4 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-surface bg-[image:var(--hatch)] px-4 py-3">
       <p className="flex items-center gap-2 text-sm text-fg">
-        <EyeOff className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+        <EyeOff className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
         Results are hidden.
       </p>
-      <button
-        type="button"
-        onClick={onReveal}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap border border-accent-line px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-accent transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
-      >
-        <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <button type="button" onClick={onReveal} className={OUTLINE_BUTTON_CLASS}>
+        <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
         Reveal results
       </button>
     </div>
@@ -201,17 +233,13 @@ function BattlePartsNav({ battle }: { battle: BattleDetailApi }) {
   const parts = battle.parts ?? [];
   if (parts.length < 2) return null;
   return (
-    <nav aria-label="Battle parts" className="mt-4 flex flex-wrap items-center gap-2">
+    <nav aria-label="Battle parts" className="mt-5 flex flex-wrap items-center gap-2">
       <span className="label text-fg-subtle">Uploaded in {parts.length} parts</span>
       {parts.map((part) => {
         const current = part._id === battle._id;
         const label = `Part ${part.partNumber}`;
         return current ? (
-          <span
-            key={part._id}
-            aria-current="page"
-            className="border border-accent bg-accent-soft px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-accent"
-          >
+          <span key={part._id} aria-current="page" className="strap min-h-8">
             {label}
           </span>
         ) : (
@@ -219,7 +247,7 @@ function BattlePartsNav({ battle }: { battle: BattleDetailApi }) {
             key={part._id}
             to="/battles/$battleId"
             params={{ battleId: part.slug || part._id }}
-            className="border border-line-strong px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-accent hover:text-accent"
+            className={STRAP_LINK_CLASS}
           >
             {label}
           </Link>
@@ -233,8 +261,8 @@ function EmceeNameLink({ emcee }: { emcee: Emcee }) {
   return (
     <Link
       to="/emcees/$emceeId"
-      params={{ emceeId: emcee.slug ?? emcee.id }}
-      className="transition-colors hover:text-accent"
+      params={emceeParams(emcee)}
+      className="underline decoration-transparent decoration-[3px] underline-offset-[0.12em] transition-colors hover:decoration-accent"
     >
       {emcee.name}
     </Link>
@@ -348,56 +376,66 @@ function BattleDetailContent({
   const share2 = totalVotes ? Math.round((communityVotes.emcee2 / totalVotes) * 100) : 0;
 
   const tabClass = (active: boolean) =>
-    `flex items-center gap-2 whitespace-nowrap border-b-2 px-3 pb-2.5 text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
+    `relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 font-display text-base font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
       active
-        ? 'border-accent text-fg'
-        : 'border-transparent text-fg-muted hover:text-fg'
+        ? 'text-fg after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-accent'
+        : 'text-fg-muted hover:text-fg'
     }`;
+
+  const yourCardVerdict = (() => {
+    const e1Wins = Object.values(roundWinners).filter((id) => id === emcee1?.id).length;
+    const e2Wins = Object.values(roundWinners).filter((id) => id === emcee2?.id).length;
+    if (emcee1 && emcee2) {
+      return e1Wins >= e2Wins
+        ? `${emcee1.name} takes it ${e1Wins}–${e2Wins} on your card`
+        : `${emcee2.name} takes it ${e2Wins}–${e1Wins} on your card`;
+    }
+    return 'Score the rounds to see your verdict';
+  })();
 
   return (
     <div className="pb-16">
 
       <header className="border-b border-line-strong bg-bg-inset">
-        <div className="shell py-6 sm:py-8">
+        <div className="shell py-6 sm:py-10">
           <Link
             id="back-to-battles"
             to="/battles"
             search={BATTLES_SEARCH}
             activeOptions={{ exact: true }}
-            className="label inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent"
+            className="inline-flex min-h-8 items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             All battles
           </Link>
 
-          <p className="label mt-5 text-fg-subtle">
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             {battle.leagueId ? (
               <Link
                 to="/events"
                 search={{ ...EVENTS_SEARCH_DEFAULTS, league: battle.leagueId }}
-                className="transition-colors hover:text-accent"
+                className="strap min-h-8 transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
               >
                 {battle.league}
               </Link>
             ) : (
-              battle.league
-            )}{' '}
-            ·{' '}
+              <span className="strap min-h-8">{battle.league}</span>
+            )}
             <Link
               to="/events/$eventId"
               params={{ eventId: battle.eventHandle }}
-              className="transition-colors hover:text-accent"
+              className={STRAP_LINK_CLASS}
             >
               {battle.eventName}
-            </Link>{' '}
-            · {battle.date}
-          </p>
+            </Link>
+            <span className="tnum text-sm text-fg-subtle">{battle.date}</span>
+          </div>
 
-          <h1 className="mt-3 font-display text-display-s text-fg">
+          <h1 className="mt-4 font-display text-display uppercase text-fg">
             {emcee1 && emcee2 ? (
               <>
                 <EmceeNameLink emcee={emcee1} />{' '}
-                <span className="text-accent">vs</span>{' '}
+                <span className="text-[0.55em] font-semibold text-fg-subtle">vs</span>{' '}
                 <EmceeNameLink emcee={emcee2} />
               </>
             ) : (
@@ -407,7 +445,7 @@ function BattleDetailContent({
 
           <BattlePartsNav battle={apiBattle} />
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-2">
             {lyricsData && battle.videoId ? (
               <Link
                 to="/battles/$battleId/watch"
@@ -417,9 +455,9 @@ function BattleDetailContent({
                     ? { t: initialTimestamp }
                     : {}
                 }
-                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap bg-accent px-4 py-2.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
+                className={ACCENT_BUTTON_CLASS}
               >
-                <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+                <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                 Watch mode
               </Link>
             ) : null}
@@ -429,19 +467,19 @@ function BattleDetailContent({
                 navigator.clipboard.writeText(window.location.href);
                 showToastNotification('Link copied to clipboard');
               }}
-              className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-4 py-2.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-accent hover:text-accent"
+              className={OUTLINE_BUTTON_CLASS}
             >
-              <Share2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               Copy link
             </button>
           </div>
         </div>
       </header>
 
-      <div className="shell pt-8">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+      <div className="shell pt-8 sm:pt-10">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
 
-          <div className="min-w-0 space-y-10 lg:col-span-5">
+          <div className="min-w-0 space-y-12">
 
             {battle.videoId ? (
               <BattleYoutubePlayer
@@ -457,23 +495,17 @@ function BattleDetailContent({
               />
             )}
 
-            <BattleFacts
-              sections={factSections}
-              resultsHidden={resultsHidden}
-              onReveal={() => setRevealedBattleId(battleId)}
-            />
-
             {emceeGroups.length === 2 ? (
               <section>
                 <div className="section-head">
-                  <h2>Head to head</h2>
+                  <h2>Tale of the tape</h2>
                 </div>
-                <div className="grid grid-cols-1 items-start gap-6 border-y border-line py-5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-                  <CornerCard group={emceeGroups[0]} align="left" />
-                  <span className="label hidden self-center border border-accent-line bg-accent-soft px-2 py-1 text-accent sm:block">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-stretch">
+                  <CornerCard group={emceeGroups[0]} corner={0} />
+                  <span className="score self-center justify-self-center text-2xl uppercase text-fg-subtle">
                     vs
                   </span>
-                  <CornerCard group={emceeGroups[1]} align="right" />
+                  <CornerCard group={emceeGroups[1]} corner={1} />
                 </div>
               </section>
             ) : emceeGroups.length > 0 ? (
@@ -481,22 +513,25 @@ function BattleDetailContent({
                 <div className="section-head">
                   <h2>Emcees</h2>
                 </div>
-                <div className="grid grid-cols-1 items-start gap-6 border-y border-line py-5 sm:grid-cols-2">
-                  {emceeGroups.map((group) => (
-                    <CornerCard key={group.emcees[0]?.id} group={group} align="left" />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {emceeGroups.map((group, index) => (
+                    <CornerCard key={group.emcees[0]?.id} group={group} corner={index} />
                   ))}
                 </div>
               </section>
             ) : null}
 
             <section>
-              <div className="mb-4 flex overflow-x-auto border-b border-line-strong">
+              <div className="section-head">
+                <h2>The decision</h2>
+              </div>
+              <div className="-mt-2 mb-5 flex overflow-x-auto border-b border-line-strong">
                 <button
                   type="button"
                   onClick={() => setActiveVerdictTab('community')}
                   className={tabClass(activeVerdictTab === 'community')}
                 >
-                  <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Community
                 </button>
                 <button
@@ -504,18 +539,18 @@ function BattleDetailContent({
                   onClick={() => setActiveVerdictTab('official')}
                   className={tabClass(activeVerdictTab === 'official')}
                 >
-                  <Gavel className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <Gavel className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Judges ({judging?.length ?? 0})
                 </button>
               </div>
 
               {activeVerdictTab === 'community' ? (
-                <div className="space-y-4 animate-in fade-in duration-200">
-                  <div className="grid grid-cols-2 gap-px bg-line">
+                <div className="space-y-4 animate-in fade-in duration-150">
+                  <div className="grid grid-cols-2 gap-px border border-line bg-line">
                     {[
-                      { emcee: emcee1, votes: communityVotes.emcee1, share: share1, key: 'emcee1' as const },
-                      { emcee: emcee2, votes: communityVotes.emcee2, share: share2, key: 'emcee2' as const },
-                    ].map(({ emcee, votes, share, key }) => {
+                      { emcee: emcee1, votes: communityVotes.emcee1, share: share1, key: 'emcee1' as const, bar: CORNER_BAR[0] },
+                      { emcee: emcee2, votes: communityVotes.emcee2, share: share2, key: 'emcee2' as const, bar: CORNER_BAR[1] },
+                    ].map(({ emcee, votes, share, key, bar }) => {
                       const isVoted = userVotedFor === emcee?.id;
                       return (
                         <button
@@ -528,25 +563,28 @@ function BattleDetailContent({
                             showToastNotification(`Voted for ${emcee.name}`);
                           }}
                           aria-pressed={isVoted}
-                          className={`relative min-w-0 px-4 py-5 text-left transition-colors duration-[--dur-fast] ease-out ${
-                            isVoted ? 'bg-accent-soft' : 'bg-bg hover:bg-surface'
+                          className={`relative min-w-0 px-4 pb-4 pt-5 text-left transition-colors duration-[--dur-fast] ease-out ${
+                            isVoted ? 'bg-surface-2' : 'bg-surface hover:bg-surface-2'
                           }`}
                         >
+                          <span className={`absolute inset-x-0 top-0 h-[3px] ${bar}`} aria-hidden="true" />
                           {isVoted ? (
-                            <span className="absolute right-3 top-3 flex items-center gap-1 whitespace-nowrap text-2xs font-bold uppercase tracking-label text-accent">
+                            <span className="strap strap-accent absolute right-3 top-3 text-xs">
                               <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
                               Yours
                             </span>
                           ) : null}
-                          <p className="label truncate text-fg-muted">{emcee?.name ?? '-'}</p>
+                          <p className="truncate pr-16 font-display text-lg font-bold uppercase text-fg">
+                            {emcee?.name ?? '-'}
+                          </p>
                           {resultsHidden ? (
-                            <p className="mt-2 text-3xl font-bold text-fg-subtle" aria-label="Hidden">
+                            <p className="score mt-2 text-4xl text-fg-subtle" aria-label="Hidden">
                               ••
                             </p>
                           ) : (
                             <>
-                              <p className="tnum mt-2 text-3xl font-bold text-fg">{share}%</p>
-                              <p className="tnum mt-1 text-2xs text-fg-subtle">
+                              <p className="score mt-2 text-4xl text-fg">{share}%</p>
+                              <p className="tnum mt-1 text-xs text-fg-subtle">
                                 {votes.toLocaleString()} votes
                               </p>
                             </>
@@ -560,55 +598,77 @@ function BattleDetailContent({
                     <RevealResults onReveal={() => setRevealedBattleId(battleId)} />
                   ) : (
                     <div
-                      className="h-1.5 w-full overflow-hidden bg-surface-3"
+                      className="flex h-2 w-full overflow-hidden bg-surface-3"
                       role="img"
                       aria-label={`Vote split: ${share1}% to ${share2}%`}
                     >
                       <div
-                        className="h-full bg-accent transition-[width] duration-[--dur-slow] ease-out"
+                        className="h-full bg-mc-1 transition-[width] duration-[--dur-slow] ease-out"
                         style={{ width: `${totalVotes ? share1 : 50}%` }}
                       />
+                      <div className="h-full flex-1 bg-mc-2" />
                     </div>
                   )}
 
-                  <p className="text-xs leading-normal text-fg-subtle">
+                  <p className="text-sm leading-normal text-fg-subtle">
                     Voting is not yet connected to an account, so your pick is kept on
                     this device only and resets when you reload.
                   </p>
                 </div>
               ) : judging && judging.length > 0 ? (
-                <div className="animate-in fade-in duration-200">
-                  <ul className="rows border-y border-line">
+                <div className="animate-in fade-in duration-150">
+                  <ol className="rows border-y border-line">
                     {judging.map((entry, index) => {
-                      const votedNames = entry.votedFor
-                        .map((id) => getSpeaker(id)?.name)
-                        .filter(Boolean)
-                        .join(', ');
+                      const votedEmcees = entry.votedFor
+                        .map((id) => getSpeaker(id))
+                        .filter((emcee): emcee is Emcee => Boolean(emcee));
 
                       return (
-                        <li key={`${entry.judge.id}-${index}`} className="py-3">
-                          <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <span className="min-w-0 truncate text-sm font-semibold text-fg">
-                              <span className="tnum text-fg-subtle">
-                                {String(index + 1).padStart(2, '0')}
-                              </span>{' '}
-                              {entry.judge.alias}
-                            </span>
-                            {votedNames && !resultsHidden ? (
-                              <span className="shrink-0 whitespace-nowrap border border-accent-line bg-accent-soft px-2 py-0.5 text-2xs font-bold uppercase tracking-label text-accent">
-                                {votedNames}
-                              </span>
+                        <li
+                          key={`${entry.judge.id}-${index}`}
+                          className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-3.5"
+                        >
+                          <span className="score pt-0.5 text-lg text-fg-subtle">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <Link
+                                to="/emcees/$emceeId"
+                                params={{ emceeId: entry.judge.id }}
+                                className="wiki min-w-0 truncate font-display text-xl font-bold uppercase text-fg"
+                              >
+                                {entry.judge.alias}
+                              </Link>
+                              {votedEmcees.length > 0 && !resultsHidden ? (
+                                <span className="flex flex-wrap items-center gap-1.5">
+                                  <span className="text-xs uppercase tracking-label text-fg-subtle">
+                                    Voted
+                                  </span>
+                                  {votedEmcees.map((emcee) => (
+                                    <Link
+                                      key={emcee.id}
+                                      to="/emcees/$emceeId"
+                                      params={emceeParams(emcee)}
+                                      className="strap strap-accent min-h-7 transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
+                                    >
+                                      <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                      {emcee.name}
+                                    </Link>
+                                  ))}
+                                </span>
+                              ) : null}
+                            </div>
+                            {entry.content && !resultsHidden ? (
+                              <p className="mt-2 max-w-measure text-sm leading-relaxed text-fg-muted">
+                                {entry.content}
+                              </p>
                             ) : null}
                           </div>
-                          {entry.content && !resultsHidden ? (
-                            <p className="mt-2 border-l-2 border-line pl-3 text-sm leading-normal text-fg-muted">
-                              {entry.content}
-                            </p>
-                          ) : null}
                         </li>
                       );
                     })}
-                  </ul>
+                  </ol>
                   {resultsHidden ? (
                     <div className="mt-4">
                       <RevealResults onReveal={() => setRevealedBattleId(battleId)} />
@@ -621,78 +681,67 @@ function BattleDetailContent({
                   hint="Judge scorecards appear here once they are added to the archive."
                 />
               )}
+            </section>
 
-              <div className="mt-8">
-                <div className="section-head">
-                  <h3>Your scorecard</h3>
-                  <span className="label text-fg-subtle">This device only</span>
-                </div>
-
-                <div className="rows border-y border-line">
-                  {scorecardRounds.map((roundNum) => (
-                    <div key={roundNum} className="space-y-2.5 py-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="label text-fg-subtle">Round {roundNum}</span>
-                        <div className="flex shrink-0 border border-line">
-                          {[emcee1, emcee2].map((corner, i) =>
-                            corner ? (
-                              <button
-                                key={corner.id}
-                                type="button"
-                                onClick={() =>
-                                  setRoundWinners((prev) => ({ ...prev, [roundNum]: corner.id }))
-                                }
-                                aria-pressed={roundWinners[roundNum] === corner.id}
-                                className={`max-w-[9rem] truncate whitespace-nowrap px-2.5 py-1 text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
-                                  i === 1 ? 'border-l border-line' : ''
-                                } ${
-                                  roundWinners[roundNum] === corner.id
-                                    ? 'bg-accent text-accent-fg'
-                                    : 'text-fg-muted hover:text-fg'
-                                }`}
-                              >
-                                {corner.name}
-                              </button>
-                            ) : null,
-                          )}
-                        </div>
-                      </div>
-
-                      <input
-                        type="text"
-                        value={roundNotes[roundNum]}
-                        onChange={(e) =>
-                          setRoundNotes((prev) => ({ ...prev, [roundNum]: e.target.value }))
-                        }
-                        aria-label={`Notes for round ${roundNum}`}
-                        placeholder="Notes: rebuttals, flow, punches…"
-                        className="w-full border border-line bg-surface px-2.5 py-2 text-sm text-fg outline-none transition-colors focus:border-line-strong"
-                      />
-                    </div>
-                  ))}
-                </div>
-
-                <p className="mt-4 border-l-2 border-accent bg-accent-soft px-4 py-3 text-sm font-semibold text-fg">
-                  {(() => {
-                    const e1Wins = Object.values(roundWinners).filter((id) => id === emcee1?.id).length;
-                    const e2Wins = Object.values(roundWinners).filter((id) => id === emcee2?.id).length;
-                    if (emcee1 && emcee2) {
-                      return e1Wins >= e2Wins
-                        ? `${emcee1.name} takes it ${e1Wins}–${e2Wins} on your card`
-                        : `${emcee2.name} takes it ${e2Wins}–${e1Wins} on your card`;
-                    }
-                    return 'Score the rounds to see your verdict';
-                  })()}
-                </p>
+            <section>
+              <div className="section-head">
+                <h2>Your scorecard</h2>
+                <span className="text-sm text-fg-subtle">Kept on this device</span>
               </div>
+
+              <div className="rows border-y border-line">
+                {scorecardRounds.map((roundNum) => (
+                  <div key={roundNum} className="space-y-2.5 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="score text-xl uppercase text-fg">Round {roundNum}</span>
+                      <div className="flex shrink-0 border border-line-strong">
+                        {[emcee1, emcee2].map((corner, i) =>
+                          corner ? (
+                            <button
+                              key={corner.id}
+                              type="button"
+                              onClick={() =>
+                                setRoundWinners((prev) => ({ ...prev, [roundNum]: corner.id }))
+                              }
+                              aria-pressed={roundWinners[roundNum] === corner.id}
+                              className={`min-h-10 max-w-[9rem] truncate whitespace-nowrap px-3 font-display text-sm font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
+                                i === 1 ? 'border-l border-line-strong' : ''
+                              } ${
+                                roundWinners[roundNum] === corner.id
+                                  ? 'bg-fg text-fg-inverse'
+                                  : 'text-fg-muted hover:text-fg'
+                              }`}
+                            >
+                              {corner.name}
+                            </button>
+                          ) : null,
+                        )}
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={roundNotes[roundNum]}
+                      onChange={(e) =>
+                        setRoundNotes((prev) => ({ ...prev, [roundNum]: e.target.value }))
+                      }
+                      aria-label={`Notes for round ${roundNum}`}
+                      placeholder="Notes: rebuttals, flow, punches…"
+                      className="min-h-11 w-full border border-line bg-surface px-3 text-base text-fg outline-none transition-colors focus:border-fg"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <p className="mt-4 border-l-[3px] border-fg bg-surface px-4 py-3 font-display text-lg font-bold uppercase leading-snug text-fg">
+                {yourCardVerdict}
+              </p>
             </section>
 
             <section>
               <div className="section-head">
                 <h2>Reviews</h2>
-                <span className="tnum text-2xs uppercase tracking-label text-fg-subtle">
-                  {reviews.length}
-                </span>
+                <span className="score text-xl text-fg-subtle">{reviews.length}</span>
               </div>
 
               <form
@@ -715,7 +764,7 @@ function BattleDetailContent({
                 className="space-y-4 border border-line bg-surface p-4"
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
+                  <div className="min-w-0">
                     <label htmlFor="review-author" className="label block text-fg-subtle">
                       Name or alias
                     </label>
@@ -725,13 +774,13 @@ function BattleDetailContent({
                       placeholder="Optional"
                       value={reviewAuthor}
                       onChange={(e) => setReviewAuthor(e.target.value)}
-                      className="mt-2 w-full border border-line bg-bg px-2.5 py-2 text-sm text-fg outline-none transition-colors focus:border-line-strong"
+                      className="mt-2 min-h-11 w-full border border-line bg-bg px-3 text-base text-fg outline-none transition-colors focus:border-fg"
                     />
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <span className="label block text-fg-subtle">Rating</span>
-                    <div className="mt-2 flex gap-1" role="group" aria-label="Rating out of 5">
+                    <div className="mt-2 flex" role="group" aria-label="Rating out of 5">
                       {[1, 2, 3, 4, 5].map((starNum) => (
                         <button
                           type="button"
@@ -739,10 +788,10 @@ function BattleDetailContent({
                           onClick={() => setReviewRating(starNum)}
                           aria-label={`${starNum} star${starNum === 1 ? '' : 's'}`}
                           aria-pressed={starNum === reviewRating}
-                          className="p-1 transition-transform duration-[--dur-fast] ease-out hover:scale-110"
+                          className="flex h-11 w-10 items-center justify-center transition-colors"
                         >
                           <Star
-                            className={`h-4 w-4 ${
+                            className={`h-5 w-5 ${
                               starNum <= reviewRating
                                 ? 'fill-accent text-accent'
                                 : 'text-fg-subtle'
@@ -766,19 +815,16 @@ function BattleDetailContent({
                     value={reviewText}
                     onChange={(e) => setReviewText(e.target.value)}
                     placeholder="Which bars landed, who took which round, and why…"
-                    className="mt-2 w-full resize-none border border-line bg-bg px-2.5 py-2 text-sm leading-normal text-fg outline-none transition-colors focus:border-line-strong"
+                    className="mt-2 w-full resize-none border border-line bg-bg px-3 py-2.5 text-base leading-normal text-fg outline-none transition-colors focus:border-fg"
                   />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-2xs text-fg-subtle">
+                  <p className="text-sm text-fg-subtle">
                     Not submitted to the archive yet. Kept on this device.
                   </p>
-                  <button
-                    type="submit"
-                    className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap bg-accent px-3 py-2 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
-                  >
-                    <Send className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  <button type="submit" className={OUTLINE_BUTTON_CLASS}>
+                    <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
                     Post review
                   </button>
                 </div>
@@ -792,16 +838,16 @@ function BattleDetailContent({
 
               <ul className={`rows mt-5 border-y border-line ${reviews.length === 0 ? 'hidden' : ''}`}>
                 {reviews.map((r) => (
-                  <li key={r.id} className="py-3">
+                  <li key={r.id} className="py-3.5">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="min-w-0 truncate text-sm font-semibold text-fg">
+                      <span className="min-w-0 truncate font-display text-lg font-bold uppercase text-fg">
                         {r.author}
                       </span>
                       <span className="flex shrink-0 gap-0.5" aria-label={`${r.rating} out of 5`}>
                         {[1, 2, 3, 4, 5].map((stIndex) => (
                           <Star
                             key={stIndex}
-                            className={`h-3 w-3 ${
+                            className={`h-3.5 w-3.5 ${
                               stIndex <= r.rating ? 'fill-accent text-accent' : 'text-fg-subtle'
                             }`}
                             aria-hidden="true"
@@ -809,51 +855,68 @@ function BattleDetailContent({
                         ))}
                       </span>
                     </div>
-                    <p className="tnum mt-0.5 text-2xs text-fg-subtle">{r.createdAt}</p>
-                    <p className="mt-2 text-sm leading-normal text-fg-muted">{r.text}</p>
+                    <p className="tnum mt-0.5 text-xs text-fg-subtle">{r.createdAt}</p>
+                    <p className="mt-2 max-w-measure text-base leading-normal text-fg-muted">{r.text}</p>
                   </li>
                 ))}
               </ul>
             </section>
 
+            <BattleFacts
+              sections={factSections}
+              resultsHidden={resultsHidden}
+              onReveal={() => setRevealedBattleId(battleId)}
+            />
+
             {relatedBattles.length > 0 ? (
               <section>
                 <div className="section-head">
-                  <h2>
-                    <Link
-                      to="/events/$eventId"
-                      params={{ eventId: battle.eventHandle }}
-                      className="transition-colors hover:text-accent"
-                    >
-                      More from {battle.eventName}
-                    </Link>
-                  </h2>
+                  <h2>More from this event</h2>
+                  <Link
+                    to="/events/$eventId"
+                    params={{ eventId: battle.eventHandle }}
+                    className={SECTION_ACTION_CLASS}
+                  >
+                    Full card →
+                  </Link>
                 </div>
+                <p className="-mt-3 mb-3 text-sm text-fg-subtle">
+                  <Link
+                    to="/events/$eventId"
+                    params={{ eventId: battle.eventHandle }}
+                    className="wiki"
+                  >
+                    {battle.eventName}
+                  </Link>
+                  {' · '}
+                  <span className="tnum">{battle.date}</span>
+                </p>
                 <ul className="rows border-y border-line">
-                  {relatedBattles.map((rb) => (
-                    <li key={rb.id}>
+                  {relatedBattles.map((rb, index) => (
+                    <li key={rb.id} className="fixture grid-cols-[1.75rem_5.5rem_minmax(0,1fr)] gap-x-3">
+                      <span className="score text-base text-fg-subtle">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <div className="aspect-video w-full overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
+                        {rb.thumbnail ? (
+                          <img
+                            src={rb.thumbnail}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center">
+                            <ImageIcon className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+                          </span>
+                        )}
+                      </div>
                       <Link
                         to="/battles/$battleId"
                         params={{ battleId: rb.id }}
-                        className="group flex items-center gap-3 py-2.5 transition-colors duration-[--dur-fast] ease-out hover:bg-surface"
+                        className="stretched min-w-0 truncate font-display text-lg font-bold uppercase leading-tight text-fg"
                       >
-                        <div className="aspect-video w-20 shrink-0 overflow-hidden bg-bg-inset">
-                          {rb.thumbnail ? (
-                            <img
-                              src={rb.thumbnail}
-                              alt=""
-                              referrerPolicy="no-referrer"
-                              className="h-full w-full object-cover"
-                            />
-                          ) : (
-                            <span className="flex h-full w-full items-center justify-center">
-                              <ImageIcon className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
-                            </span>
-                          )}
-                        </div>
-                        <span className="min-w-0 truncate text-sm text-fg transition-colors group-hover:text-accent">
-                          {rb.title}
-                        </span>
+                        {rb.title}
                       </Link>
                     </li>
                   ))}
@@ -862,7 +925,7 @@ function BattleDetailContent({
             ) : null}
           </div>
 
-          <div className="min-w-0 lg:col-span-7">
+          <div className="min-w-0">
             {lyricsData ? (
               <BattleLyricsPanel
                 lyricsData={lyricsData}
@@ -881,10 +944,24 @@ function BattleDetailContent({
                 title={transcriptTitle}
               />
             ) : (
-              <EmptyState
-                title="No transcript yet"
-                hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how annotations work."
-              />
+              <section aria-labelledby="battle-transcript-missing">
+                <div className="section-head">
+                  <h2 id="battle-transcript-missing">Transcript</h2>
+                </div>
+                <EmptyState
+                  title="No transcript yet"
+                  hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how annotations work."
+                  action={
+                    <Link
+                      to="/battles"
+                      search={BATTLES_SEARCH}
+                      className="wiki text-sm text-fg-muted"
+                    >
+                      Browse transcribed battles
+                    </Link>
+                  }
+                />
+              </section>
             )}
           </div>
         </div>
@@ -894,9 +971,9 @@ function BattleDetailContent({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 flex max-w-sm items-center gap-3 border border-accent-line bg-surface px-4 py-3 shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200"
+          className="fixed bottom-4 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 border border-line-strong border-l-[3px] border-l-accent bg-surface px-4 py-3 animate-in fade-in duration-150 sm:bottom-6 sm:right-6 sm:max-w-sm"
         >
-          <MessageSquare className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <MessageSquare className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
           <p className="text-sm text-fg">{toastMessage}</p>
         </div>
       ) : null}

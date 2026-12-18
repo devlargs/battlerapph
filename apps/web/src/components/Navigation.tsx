@@ -134,35 +134,36 @@ export default function Navigation({
     { id: 'nav-emcees', mobId: 'mob-nav-emcees', to: '/emcees', label: 'Emcees' },
     { id: 'nav-battles', mobId: 'mob-nav-battles', to: '/battles', label: 'Battles' },
     { id: 'nav-events', mobId: 'mob-nav-events', to: '/events', label: 'Events' },
-    { id: 'nav-locations', mobId: 'mob-nav-locations', to: '/locations', label: 'Locations' },
+    { id: 'nav-locations', mobId: 'mob-nav-locations', to: '/locations', label: 'Venues' },
+    { id: 'nav-stats', mobId: 'mob-nav-stats', to: '/stats', label: 'Stats' },
   ] as const;
 
   const desktopNavClass = (path: string) =>
-    `relative whitespace-nowrap py-1 font-sans text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
+    `relative flex h-14 items-center whitespace-nowrap px-3 font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
       isActive(path)
-        ? 'text-fg after:absolute after:-bottom-[calc(var(--space-sm)+1px)] after:left-0 after:h-[2px] after:w-full after:bg-accent'
+        ? 'text-fg after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-accent'
         : 'text-fg-muted hover:text-fg'
     }`;
 
   const mobileNavClass = (path: string) =>
-    `flex min-h-[44px] items-center border-l-2 px-4 py-3 text-sm font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out ${
+    `flex min-h-[52px] items-center border-l-[3px] px-4 py-3 font-display text-2xl font-bold uppercase transition-colors duration-[--dur-fast] ease-out ${
       isActive(path)
         ? 'border-accent bg-accent-soft text-fg'
         : 'border-transparent text-fg-muted hover:bg-surface hover:text-fg'
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line-strong bg-bg/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-line-strong bg-bg">
       {isSearchOpen && createPortal(
         <div
-          className="fixed inset-0 z-[100] flex cursor-pointer flex-col bg-overlay px-4 pt-[10vh] backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-[100] flex cursor-pointer flex-col bg-overlay px-3 pt-[8vh] animate-in fade-in duration-150 sm:px-4"
           onClick={() => setIsSearchOpen(false)}
         >
           <div
             className="mx-auto flex max-h-[80vh] w-full max-w-3xl cursor-default flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative border border-line-strong bg-surface shadow-lg">
+            <div className="relative border-2 border-fg bg-surface">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle" aria-hidden="true" />
               <input
                 ref={overlayInputRef}
@@ -171,7 +172,7 @@ export default function Navigation({
                 placeholder="Search battles, emcees, events, verses…"
                 value={searchQuery}
                 onChange={handleSearchChange}
-                className="w-full bg-transparent py-4 pl-11 pr-24 font-sans text-base text-fg outline-none"
+                className="w-full bg-transparent py-4 pl-11 pr-24 font-sans text-lg text-fg outline-none"
               />
               <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
                 {searchQuery ? (
@@ -193,7 +194,7 @@ export default function Navigation({
             </div>
 
             {trimmedQuery ? (
-              <div className="mt-3 flex-1 overflow-y-auto border border-line bg-surface shadow-lg animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="mt-2 flex-1 overflow-y-auto border border-line-strong bg-surface animate-in fade-in duration-150">
                 <OmnisearchResultsPanel
                   query={trimmedQuery}
                   results={searchResults}
@@ -215,7 +216,7 @@ export default function Navigation({
       )}
 
       <div className="shell">
-        <div className="flex h-16 items-center gap-4">
+        <div className="flex h-14 items-center gap-3">
 
           <Link
             id="nav-logo-btn"
@@ -223,15 +224,13 @@ export default function Navigation({
             onClick={closeSearch}
             className="group shrink-0 text-left"
           >
-            <span className="block border-b-2 border-accent pb-1 font-display text-xl leading-none text-fg sm:text-2xl">
-              Battle Rap PH
-            </span>
-            <span className="label mt-1.5 hidden leading-none text-fg-subtle sm:block">
-              Battle Archive &amp; Lyric Database
+            <span className="flex items-center gap-1.5 font-display text-2xl font-extrabold uppercase leading-none tracking-[0.01em] text-fg">
+              Battle Rap
+              <span className="bg-accent px-1.5 pb-0.5 pt-1 leading-none text-accent-fg">PH</span>
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="ml-auto hidden items-center gap-6 lg:flex">
+          <nav aria-label="Primary" className="ml-4 hidden items-center lg:flex">
             {navItems.map(({ id, to, label }) => (
               <Link
                 key={id}
@@ -245,15 +244,15 @@ export default function Navigation({
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search the archive"
-              className="hidden items-center gap-2 border border-line bg-surface py-1.5 pl-3 pr-2 text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-line-strong hover:text-fg md:flex"
+              className="hidden h-9 w-56 items-center gap-2 border border-line-strong bg-surface pl-3 pr-1.5 text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:text-fg md:flex xl:w-72"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="text-xs">Search archive</span>
-              <kbd className="tnum ml-2 border border-line px-1.5 py-0.5 text-2xs text-fg-subtle">
+              <span className="text-sm">Search the archive</span>
+              <kbd className="tnum ml-auto border border-line px-1.5 py-0.5 text-2xs text-fg-subtle">
                 ⌘K
               </kbd>
             </button>
@@ -261,7 +260,7 @@ export default function Navigation({
             <button
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search the archive"
-              className="flex h-8 w-8 items-center justify-center border border-line text-fg-muted transition-colors hover:border-line-strong hover:text-fg md:hidden"
+              className="flex h-9 w-9 items-center justify-center border border-line-strong text-fg-muted transition-colors hover:border-fg hover:text-fg md:hidden"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -273,14 +272,14 @@ export default function Navigation({
                 <Link
                   to="/account/settings"
                   onClick={closeSearch}
-                  className="max-w-[10rem] truncate border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                  className="max-w-[10rem] truncate border border-line px-2.5 py-1.5 text-xs font-semibold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                 >
                   {user.name}
                 </Link>
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="whitespace-nowrap border border-line px-2.5 py-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                  className="whitespace-nowrap border border-line px-2.5 py-1.5 text-xs font-semibold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                 >
                   Sign out
                 </button>
@@ -288,7 +287,7 @@ export default function Navigation({
             ) : (
               <button
                 onClick={onLoginClick}
-                className="hidden whitespace-nowrap bg-accent px-3 py-1.5 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover lg:block"
+                className="hidden h-9 whitespace-nowrap bg-fg px-3.5 font-display text-base font-bold uppercase tracking-[0.04em] text-fg-inverse transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg lg:block"
               >
                 Log in
               </button>
@@ -301,7 +300,7 @@ export default function Navigation({
               aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-menu"
-              className="flex h-8 w-8 items-center justify-center border border-line text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-line-strong hover:text-fg lg:hidden"
+              className="flex h-9 w-9 items-center justify-center border border-line-strong text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:text-fg lg:hidden"
             >
               {isMenuOpen ? (
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -316,7 +315,7 @@ export default function Navigation({
       {isMenuOpen ? (
         <>
           <div
-            className="fixed inset-x-0 bottom-0 top-16 z-40 bg-overlay backdrop-blur-sm lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-14 z-40 bg-overlay lg:hidden"
             onClick={closeMenu}
             aria-hidden="true"
           />
@@ -324,7 +323,7 @@ export default function Navigation({
           <div
             id="mobile-menu"
             ref={menuPanelRef}
-            className="relative z-50 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line-strong bg-bg lg:hidden"
+            className="relative z-50 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-line-strong bg-bg lg:hidden"
           >
             <nav aria-label="Primary" className="shell flex flex-col py-2">
               {navItems.map(({ mobId, to, label }) => (
@@ -352,7 +351,7 @@ export default function Navigation({
                       closeSearch();
                       setIsMenuOpen(false);
                     }}
-                    className="truncate border border-line px-4 py-3 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                    className="truncate border border-line px-4 py-3 text-xs font-semibold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                   >
                     {user.name}
                   </Link>
@@ -362,7 +361,7 @@ export default function Navigation({
                       setIsMenuOpen(false);
                       onLogout();
                     }}
-                    className="border border-line px-4 py-3 text-left text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                    className="border border-line px-4 py-3 text-left text-xs font-semibold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                   >
                     Sign out
                   </button>
@@ -374,7 +373,7 @@ export default function Navigation({
                     setIsMenuOpen(false);
                     onLoginClick();
                   }}
-                  className="bg-accent px-4 py-3 text-2xs font-black uppercase tracking-label text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
+                  className="bg-accent px-4 py-3 font-display text-lg font-bold uppercase text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
                 >
                   Log in
                 </button>

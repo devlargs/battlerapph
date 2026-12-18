@@ -5,7 +5,7 @@ import { cn } from "#/lib/utils";
 export function sidebarThemeClass(theme: Theme, ...classes: string[]) {
   return cn(
     `brp-theme-${theme}`,
-    "bg-surface/90 text-fg border-line",
+    "bg-surface text-fg border-line",
     ...classes,
   );
 }
@@ -19,7 +19,7 @@ export function sidebarSubtleText(_theme: Theme, ...classes: string[]) {
 }
 
 export function sidebarInactiveLine(_theme: Theme, ...classes: string[]) {
-  return cn("text-fg-subtle hover:text-fg-muted", ...classes);
+  return cn("text-fg-muted hover:text-fg", ...classes);
 }
 
 export function sidebarActiveLine(_theme: Theme, ...classes: string[]) {
@@ -41,11 +41,15 @@ export function sidebarMcSpeaker(
   ...classes: string[]
 ) {
   if (mcIndex === 0) {
-    return cn(isActive ? "text-mc-1" : "text-mc-1/70", ...classes);
+    return cn(isActive ? "text-mc-1" : "text-mc-1/80", ...classes);
   }
 
   if (mcIndex === 1) {
-    return cn(isActive ? "text-mc-2" : "text-mc-2/70", ...classes);
+    return cn(isActive ? "text-mc-2" : "text-mc-2/80", ...classes);
+  }
+
+  if (mcIndex === 2) {
+    return cn(isActive ? "text-mc-3" : "text-mc-3/80", ...classes);
   }
 
   return cn(isActive ? "text-fg" : sidebarMutedText(theme), ...classes);
@@ -53,7 +57,7 @@ export function sidebarMcSpeaker(
 
 export function sidebarIconButton(_theme: Theme, ...classes: string[]) {
   return cn(
-    "text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:ring-focus",
+    "text-fg-muted hover:bg-surface-2 hover:text-fg",
     ...classes,
   );
 }

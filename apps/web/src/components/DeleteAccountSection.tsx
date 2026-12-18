@@ -9,7 +9,7 @@ export const DELETE_FAILED_MESSAGE = 'Could not delete your account. Please try 
 export const ACCOUNT_DELETED_MESSAGE = 'Your account has been deleted'
 
 const DELETE_BUTTON =
-  'w-full border border-destructive px-4 py-2.5 text-2xs font-black uppercase tracking-label text-destructive transition-colors duration-[--dur-fast] ease-out hover:bg-destructive hover:text-accent-fg disabled:cursor-not-allowed disabled:opacity-50'
+  'flex h-11 w-full items-center justify-center whitespace-nowrap border border-destructive px-4 font-display text-lg font-bold uppercase tracking-[0.04em] text-destructive transition-colors duration-[--dur-fast] ease-out hover:bg-destructive hover:text-destructive-fg active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-destructive sm:w-auto'
 
 function failureMessage(error: unknown): string {
   if (!(error instanceof DataError)) return DELETE_FAILED_MESSAGE
@@ -27,8 +27,8 @@ export default function DeleteAccountSection() {
 
   if (isDeleted) {
     return (
-      <section className="mt-10">
-        <p role="status" className="border-l-2 border-accent bg-accent-soft px-4 py-3 text-sm text-fg">
+      <section className="mt-12">
+        <p role="status" className="border-l-[3px] border-accent bg-accent-soft px-4 py-3 text-sm text-fg">
           {ACCOUNT_DELETED_MESSAGE}
         </p>
       </section>
@@ -56,13 +56,13 @@ export default function DeleteAccountSection() {
   }
 
   return (
-    <section className="mt-10">
+    <section className="mt-12">
       <div className="section-head">
         <h2>Delete account</h2>
       </div>
 
-      <div className="border-y border-line py-4">
-        <p className="flex items-center gap-2 text-sm font-semibold text-fg">
+      <div className="border border-destructive/50 border-l-[3px] border-l-destructive bg-destructive-soft p-4 sm:p-5">
+        <p className="flex items-center gap-2 text-base font-semibold text-fg">
           <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
           This cannot be undone
         </p>
@@ -79,7 +79,7 @@ export default function DeleteAccountSection() {
           }}
         >
           <label htmlFor="delete-account-username" className={FIELD_LABEL}>
-            Type <span className="text-fg">{username}</span> to confirm
+            Type <span className="font-mono text-destructive">{username}</span> to confirm
           </label>
           <input
             id="delete-account-username"

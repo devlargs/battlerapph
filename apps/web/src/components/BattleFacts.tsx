@@ -4,7 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import type { BattleFactLink, BattleFactSection } from '#/lib/battle-facts';
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 
-const linkClass = 'text-fg underline decoration-line-strong underline-offset-2 transition-colors hover:text-accent hover:decoration-accent';
+const linkClass = 'wiki text-fg';
 
 function FactLink({ link }: { link: BattleFactLink }) {
   switch (link.kind) {
@@ -67,20 +67,22 @@ export function BattleFacts({
       </div>
       <div className="border-y border-line">
         {sections.map((section) => (
-          <div key={section.title} className="border-b border-line py-3 last:border-b-0">
-            <h3 className="label text-fg-subtle">{section.title}</h3>
-            <dl className="mt-2 grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+          <div key={section.title} className="border-b border-line py-4 last:border-b-0">
+            <h3 className="font-display text-lg font-bold uppercase leading-none text-fg">
+              {section.title}
+            </h3>
+            <dl className="mt-3 grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-base">
               {section.rows.map((row) => (
                 <Fragment key={row.label}>
-                  <dt className="text-fg-muted">{row.label}</dt>
-                  <dd className="tnum min-w-0 break-words text-fg">
+                  <dt className="text-sm leading-6 text-fg-subtle">{row.label}</dt>
+                  <dd className="tnum min-w-0 break-words leading-6 text-fg">
                     {row.isResult && resultsHidden ? (
-                      <span className="inline-flex flex-wrap items-baseline gap-x-2">
+                      <span className="inline-flex flex-wrap items-baseline gap-x-3">
                         <span className="text-fg-subtle">Hidden</span>
                         <button
                           type="button"
                           onClick={onReveal}
-                          className="text-2xs font-bold uppercase tracking-label text-accent transition-colors hover:text-accent-hover"
+                          className="font-display text-base font-bold uppercase tracking-[0.04em] text-fg underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-fg-muted"
                         >
                           Reveal results
                         </button>

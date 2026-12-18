@@ -223,15 +223,15 @@ To reskin the site, edit the semantic tokens in **both** colour blocks:
 | `--surface` · `--surface-2` · `--surface-3` | Panels, hover, pressed/selected |
 | `--fg` · `--fg-muted` · `--fg-subtle` | Primary / secondary / tertiary text |
 | `--line` · `--line-strong` | Hairline rules, and emphasis rules + input borders |
-| `--accent` + `-hover` `-fg` `-soft` `-line` | The one signal colour (electric blue). Chips, the "vs", active states, links |
+| `--accent` + `-hover` `-fg` `-soft` `-line` | The one signal colour: scoreboard yellow in dark, deep amber in light. Active nav, the current lyric line, the primary call to action, the "PH" chip. Keep it to about 5% of any page |
 | `--accent-2` + `-fg` `-soft` `-line` | **Steel** — a desaturated neutral, *not* a second hue. Quiet metadata counts only. Keep its chroma below ~0.05 or it starts competing with the signal |
 | `--scrim` · `--scrim-flat` | Gradient laid over artwork so display type stays legible |
-| `--hatch` · `--mesh` · `--grain-opacity` | The three surface textures |
-| `--elev-hot` | Tile hover: accent hairline + drop shadow |
+| `--hatch` · `--mesh` · `--grain-opacity` | Surface textures. Only `--hatch` is still in use (empty states, missing artwork); grain is off |
+| `--elev-hot` | Tile hover: a stronger hairline, no shadow |
 | `--destructive` · `--success` · `--warn` (+ `-soft`) | Status |
 | `--mark-bg` · `--mark-fg` · `--mark-line` | Search-term highlighting |
 | `--focus` | Keyboard focus ring |
-| `--mc-1` · `--mc-2` · `--mc-3` | Per-emcee identity colours |
+| `--mc-1` · `--mc-2` · `--mc-3` | Corner colours: blue corner (side A), red corner (side B), third side. Thin bars and dots only, never large fills |
 | `--rhyme-*` | The seven rhyme-scheme highlight hues |
 
 Colours are OKLCH — the first number is lightness, so `oklch(69% 0.2 45)` →
@@ -239,13 +239,14 @@ Colours are OKLCH — the first number is lightness, so `oklch(69% 0.2 45)` →
 lightness, and contrast is preserved.
 
 **Three rules when changing the signal.** Keep it ≥ 4.5:1 against `--bg` in each
-block (the light block needs a *darker* signal than the dark block — 45% vs 66%
+block (the light block needs a *darker* signal than the dark block: 50% vs 87%
 lightness here); set `--accent-fg` to whichever of near-black / near-white reads
-on top of it; and **don't introduce a second hue**. This palette is deliberately
-single-signal — everything that isn't the signal is the cool greyscale ramp.
+on top of it; and **don't introduce a second brand hue**. Everything that isn't
+the signal is a warm graphite greyscale ramp (hue 85, very low chroma), which is
+kinder to the eyes on long transcripts than a saturated blue-black.
 
-The wordmark is set in one weight over a signal-colour rule. Do not put a filled
-colour block around part of it.
+The wordmark is "BATTLE RAP" in Barlow Condensed 800 followed by "PH" in a
+filled signal-colour chip, like a broadcast score bug.
 
 Two colour groups are **functional, not brand**, and should survive a reskin
 unchanged: `--rhyme-*` (seven hues that must stay mutually distinguishable for
@@ -253,7 +254,7 @@ rhyme-scheme highlighting) and `--destructive` / `--success` / `--warn`.
 
 Type (`--face-*`, `--size-*`), spacing (`--space-*`, 4pt), radius (`--r-*`) and
 motion (`--dur-*`, `--curve-*`) live further down the same file. `--size-2xs`
-(11px) is the floor — nothing smaller should ship.
+(12px) is the floor — nothing smaller should ship.
 
 `src/styles.css` maps every raw token onto a Tailwind utility in one
 `@theme inline` block, so `bg-surface`, `text-fg-muted`, `border-line`,
@@ -278,8 +279,20 @@ independent light/dark toggle).
 
 ## Conventions
 
-- Anton (`font-display`) is **reserved** for names, matchups and page titles.
-  Section headings are Inter 800 at small sizes — use the `.section-head` class.
+- Type is three families: Barlow Condensed (`font-display`, uppercase) for
+  names, matchups, page titles, section heads, buttons and scores; Barlow
+  (`font-sans`, the regular-width sibling) for body text and lyrics; JetBrains
+  Mono (`font-mono`, `.label`, `.tnum`) for metadata, timestamps and counts. Headings are never italic.
+- `.section-head` is a 3px foreground rule over a display-caps heading, with an
+  optional "See all" link on the right.
+- **Wiki links.** Every emcee, event, league or venue name that has a page is a
+  link. Use `.wiki` for inline links (quiet underline, accent on hover). For a
+  whole-card or whole-row hit target, put `.stretched` on the primary link and
+  `over-stretched` on every other link inside, so links are never nested.
+- `.strap` is a broadcast lower-third chip (foreground fill); `.strap-accent`
+  is the signal-colour version, for one marker per page at most. `.score` sets
+  display-face tabular numbers. `.fixture` is a dense hoverable row for
+  schedule-like lists (battle history, event cards, leaderboards).
 - `.label` is the single uppercase micro-type style. `.tnum` gives tabular
   figures for any stat, count or duration.
 - `.shell` is the page gutter; `.rows` gives a hairline-separated list.
@@ -303,6 +316,7 @@ independent light/dark toggle).
   `@supports` and `prefers-reduced-motion: no-preference`, and neither sets a
   default `opacity: 0`, so a browser without scroll timelines shows the finished
   state rather than a blank page. Never add `opacity: 0` to their base rule.
+  The current design does not use them; content should not fade in on scroll.
 - **`.bento` + `.span-2` / `.span-2-tall`** give a band one item that outweighs
   its neighbours. Spans only apply at ≥900px — asymmetry at phone width is noise.
 - `ui/Waveform.tsx` is the house mark. Bar heights come from a deterministic

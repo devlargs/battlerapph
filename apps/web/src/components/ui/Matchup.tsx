@@ -16,7 +16,7 @@ export default function Matchup({
   return (
     <span className={className}>
       <span className={`duet-1 ${block}`}>{sides[0]}</span>{' '}
-      <span className={`text-accent-2 ${block} ${stacked ? 'text-[0.6em] leading-[1.3]' : ''}`}>vs</span>{' '}
+      <span className={`font-sans font-medium normal-case text-fg-subtle ${block} ${stacked ? 'text-[0.5em] leading-[1.4]' : 'text-[0.7em]'}`}>vs</span>{' '}
       <span className={`duet-2 ${block}`}>{sides[1]}</span>
     </span>
   )
