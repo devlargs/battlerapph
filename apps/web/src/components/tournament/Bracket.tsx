@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Trophy } from 'lucide-react'
+import ZoomViewport from './ZoomViewport'
 import { bracketColumns, roundName, type BracketColumn } from '@battlerapph/utils'
 import type { TournamentEmcee } from '@battlerapph/data'
 import type { BracketMatchView, BracketView } from '#/lib/tournament-view'
@@ -161,7 +162,7 @@ export default function Bracket({
   }
 
   return (
-    <div className="overflow-x-auto pb-4">
+    <ZoomViewport>
       <div className="flex w-max items-start" data-testid="tournament-bracket">
         {renderHalf('left')}
         <div className="flex flex-col">
@@ -184,6 +185,6 @@ export default function Bracket({
         </div>
         {renderHalf('right')}
       </div>
-    </div>
+    </ZoomViewport>
   )
 }
