@@ -177,13 +177,15 @@ export default function Bracket({
                 <MatchCard match={matchAt(columns.final, 1)} />
               </div>
             </Slot>
-            <div className="absolute inset-x-0 top-[calc(50%+3.5rem)] flex justify-center px-4">
-              <div className="flex items-center gap-1.5 text-sm">
-                <Trophy className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                <span className="label">Champion</span>
-                {champion ? <ChampionPictures emcees={champion} size="md" /> : null}
-                <span className="font-display font-bold uppercase text-fg">{championLabel}</span>
-              </div>
+            <div className="absolute inset-x-0 top-[calc(50%+4.5rem)] flex flex-col items-center gap-2 px-4">
+              <span className="label flex items-center gap-1.5 text-accent">
+                <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Champion
+              </span>
+              {champion ? <ChampionPictures emcees={champion} size="xl" /> : null}
+              <span className="whitespace-nowrap font-display text-2xl font-bold uppercase leading-none text-fg">
+                {championLabel}
+              </span>
             </div>
           </div>
         </div>

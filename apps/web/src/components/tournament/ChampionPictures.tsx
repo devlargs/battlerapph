@@ -5,6 +5,7 @@ const SIZES = {
   sm: { box: 'h-7 w-7', icon: 'h-3.5 w-3.5' },
   md: { box: 'h-10 w-10', icon: 'h-4 w-4' },
   lg: { box: 'h-14 w-14', icon: 'h-6 w-6' },
+  xl: { box: 'h-20 w-20', icon: 'h-8 w-8' },
 } as const
 
 export default function ChampionPictures({

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the bracket's champion now shows as a larger picture with the name on one line underneath, so short and long names both read clearly
 - feat: scroll your mouse wheel over a tournament bracket to zoom in and out around the pointer; scroll sideways or drag to move around
 
 - fix: tournament banners on the Tournaments page now show in full and large enough to read, instead of being cropped into narrow cards
