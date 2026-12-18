@@ -171,22 +171,22 @@ export default function Bracket({
         <div className="flex flex-col">
           <p className="label mx-4 mb-2 h-6 border-b border-line text-center">Championship</p>
           <p className="label h-6 text-center text-accent">{roundName(columns.final, size)}</p>
-          <div className="relative flex flex-col" style={{ height: bodyHeight }}>
+          <div className="flex flex-col" style={{ height: bodyHeight }}>
             <Slot incoming={['left', 'right']} outgoing={null} pair={null}>
               <div className="flex flex-col items-center">
                 <MatchCard match={matchAt(columns.final, 1)} />
               </div>
             </Slot>
-            <div className="absolute inset-x-0 top-[calc(50%+4.5rem)] flex flex-col items-center gap-2 px-4">
-              <span className="label flex items-center gap-1.5 text-accent">
-                <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Champion
-              </span>
-              {champion ? <ChampionPictures emcees={champion} size="xl" /> : null}
-              <span className="whitespace-nowrap font-display text-2xl font-bold uppercase leading-none text-fg">
-                {championLabel}
-              </span>
-            </div>
+          </div>
+          <div className="flex flex-col items-center gap-2 px-4 pb-2">
+            <span className="label flex items-center gap-1.5 text-accent">
+              <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Champion
+            </span>
+            {champion ? <ChampionPictures emcees={champion} size="xl" /> : null}
+            <span className="whitespace-nowrap font-display text-2xl font-bold uppercase leading-none text-fg">
+              {championLabel}
+            </span>
           </div>
         </div>
         {renderHalf('right')}
