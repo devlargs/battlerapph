@@ -38,6 +38,6 @@ export function eventPath(hit: EventHit): string {
 
 export function versePath(hit: LineHit): string {
   const battle = hit.battleSlug ?? hit.battleId
-  return `/battles/${battle}?t=${hit.timestamp}`
+  return `/battles/${battle}/watch?t=${hit.timestamp}`
 }
 

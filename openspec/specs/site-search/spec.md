@@ -24,11 +24,15 @@ The dialog SHALL search the trimmed query after 300 ms without typing and return
 - **THEN** the dialog shows "No matches for" followed by the query
 
 ### Requirement: Verse results open at the line's time
-Choosing a verse result SHALL open the battle page at that line's timestamp.
+Choosing a verse result SHALL open the battle's watch mode at that line's timestamp (`/battles/<slug or id>/watch?t=<seconds>`), not the battle page.
 
 #### Scenario: Opening a verse hit
 - **WHEN** a visitor chooses a verse line result
-- **THEN** the battle page opens with the video starting at that line's time
+- **THEN** the battle's watch mode opens with the video starting at that line's time and that line shown in the lyrics
+
+#### Scenario: Battle without a slug
+- **WHEN** a visitor chooses a verse line result whose battle has no slug
+- **THEN** watch mode opens at `/battles/<battle id>/watch?t=<seconds>`
 
 ### Requirement: Tolerant matching
 Name searches SHALL match substrings case-insensitively and close misspellings; verse searches SHALL match lines containing words that start with each query word. Characters such as `%` and `_` SHALL be matched literally in battle searches.

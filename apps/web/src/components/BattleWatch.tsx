@@ -135,6 +135,7 @@ function BattleWatchPlayer({
         getCurrentTime={player.getCurrentTime}
         subscribeToTimeUpdates={player.subscribeToTimeUpdates}
         isVideoPlaying={player.isPlaying}
+        initialTimestamp={initialTimestamp}
       />
     </div>
   )

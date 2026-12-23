@@ -82,3 +82,14 @@ While the video plays in watch mode, only the lyrics that follow playback SHALL 
 #### Scenario: Video playing in synced view
 - **WHEN** the video plays in synced view
 - **THEN** the spoken line is highlighted as it advances and the surrounding watch page is not redrawn on each position update
+
+### Requirement: Start time lands on its line
+When watch mode opens with a start time `t` in synced view, the lyrics SHALL scroll to the line spoken at `t` and highlight it once the lyrics are shown, without waiting for the video to play. This happens once per visit; afterwards the usual follow-playback rules apply.
+
+#### Scenario: Opening watch mode from a line link
+- **WHEN** a visitor opens `/battles/<id>/watch?t=754` and the line at 12:34 is far down the transcript
+- **THEN** the lyrics are scrolled so that line is in view and highlighted, while the video is still paused
+
+#### Scenario: Opening watch mode without a start time
+- **WHEN** a visitor opens `/battles/<id>/watch` with no `t`
+- **THEN** the lyrics start at the top as before
