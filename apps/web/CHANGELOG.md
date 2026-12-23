@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an emcee's battle history can now be filtered by format (1v1, 2v2, 3v3 and so on), listing only the formats they have battled in
 - feat: choosing a line in search now opens watch mode with the lyrics already on that line
 - fix: Google Analytics now reads its measurement ID from `VITE_GOOGLE_ANALYTICS_ID` instead of the old `NEXT_PUBLIC_` name
 - fix: team battles like 5 on 5 now show the battle's name as the title instead of just two of the emcees

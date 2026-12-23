@@ -105,7 +105,7 @@ export function emceeFormatRecords(
     if (leagueId && emceeBattleLeagueId(battle) !== leagueId) continue
     const outcome = emceeBattleOutcome(battle, emceeId)
     if (!outcome) continue
-    const type = battle.type || 'ONE_VS_ONE'
+    const type = emceeBattleFormatType(battle)
     const record = byType.get(type) ?? emptyRecord()
     byType.set(type, record)
     addOutcome(record, outcome)
@@ -115,6 +115,26 @@ export function emceeFormatRecords(
     .map(([type, record]) => ({ type, label: battleTypeLabel(type), ...record }))
     .sort((a, b) => formatOrder(a.type) - formatOrder(b.type) || a.label.localeCompare(b.label))
   return { overall, formats }
+}
+
+export type EmceeBattleFormat = { type: string; label: string }
+
+/** A battle's format type; a battle without one counts as a 1v1. */
+export function emceeBattleFormatType(battle: Pick<EmceeBattle, 'type'>): string {
+  return battle.type || 'ONE_VS_ONE'
+}
+
+/**
+ * The formats the emcee battled in (promos included), once each, in the
+ * same order as the records by format: 1v1, 2v2, 3v3, 5v5, Royal Rumble.
+ */
+export function emceeBattleFormats(
+  battles: Pick<EmceeBattle, 'type'>[],
+): EmceeBattleFormat[] {
+  const types = new Set(battles.map(emceeBattleFormatType))
+  return [...types]
+    .map((type) => ({ type, label: battleTypeLabel(type) }))
+    .sort((a, b) => formatOrder(a.type) - formatOrder(b.type) || a.label.localeCompare(b.label))
 }
 
 /** "A", "A & B", "A, B & C". */
