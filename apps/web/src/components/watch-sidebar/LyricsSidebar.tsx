@@ -65,6 +65,7 @@ interface WatchLyricsSidebarProps {
   getCurrentTime: () => number;
   subscribeToTimeUpdates: (callback: (time: number) => void) => () => void;
   isVideoPlaying: boolean;
+  initialTimestamp?: number;
 }
 
 export function WatchLyricsSidebar({
@@ -76,6 +77,7 @@ export function WatchLyricsSidebar({
   getCurrentTime,
   subscribeToTimeUpdates,
   isVideoPlaying,
+  initialTimestamp,
 }: WatchLyricsSidebarProps) {
   const { theme, toggleTheme } = useTheme('light');
   const { fontScale, setFontScale } = useLyricsSize();
@@ -211,6 +213,20 @@ export function WatchLyricsSidebar({
     speakerMetaMap,
     video.lines,
   ]);
+
+  const hasLandedOnStartLine = useRef(!(initialTimestamp && initialTimestamp > 0));
+
+  useEffect(() => {
+    if (hasLandedOnStartLine.current || isPlainView || effectiveActiveIndex === null) {
+      return;
+    }
+
+    const startEl = lineRefs.current.get(effectiveActiveIndex);
+    if (!startEl) return;
+
+    hasLandedOnStartLine.current = true;
+    startEl.scrollIntoView({ behavior: "auto", block: "center" });
+  }, [effectiveActiveIndex, isPlainView, filteredContentBlocks]);
 
   const handleSeek = useCallback(
     (timestamp: number) => {

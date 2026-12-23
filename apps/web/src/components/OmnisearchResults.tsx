@@ -223,7 +223,7 @@ export default function OmnisearchResultsPanel({
 
       <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-xs text-fg-subtle">
         <Quote className="h-3 w-3 shrink-0" aria-hidden="true" />
-        Line matches jump straight to that moment in the video.
+        Line matches open watch mode at that line.
       </p>
     </div>
   )

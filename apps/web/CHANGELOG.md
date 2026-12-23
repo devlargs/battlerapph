@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: choosing a line in search now opens watch mode with the lyrics already on that line
 - fix: Google Analytics now reads its measurement ID from `VITE_GOOGLE_ANALYTICS_ID` instead of the old `NEXT_PUBLIC_` name
 - fix: team battles like 5 on 5 now show the battle's name as the title instead of just two of the emcees
 - fix: emcees without a photo on a battle page now show the same plain placeholder as the Emcees page instead of a stranger's picture
