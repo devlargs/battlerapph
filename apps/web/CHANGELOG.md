@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix: team battles like 5 on 5 now show the battle's name as the title instead of just two of the emcees
+- fix: emcees without a photo on a battle page now show the same plain placeholder as the Emcees page instead of a stranger's picture
 - fix: battle dates on an emcee's page now stay on one line
 
 - feat: the battle page no longer has a "Your scorecard" section, since picks and notes there were not saved and disappeared on reload

@@ -300,9 +300,10 @@ function BattleDetailContent({
 
   const emcee1 = emcees[0];
   const emcee2 = emcees[1];
+  const isOneOnOne = emcees.length === 2;
 
   const transcriptTitle =
-    emcee1 && emcee2
+    isOneOnOne
       ? `${emcee1.name} vs ${emcee2.name} lyrics`
       : `${battle.title} lyrics`;
 
@@ -403,7 +404,7 @@ function BattleDetailContent({
           </div>
 
           <h1 className="mt-4 font-display text-display uppercase text-fg">
-            {emcee1 && emcee2 ? (
+            {isOneOnOne ? (
               <>
                 <EmceeNameLink emcee={emcee1} />{' '}
                 <span className="text-[0.55em] font-semibold text-fg-subtle">vs</span>{' '}

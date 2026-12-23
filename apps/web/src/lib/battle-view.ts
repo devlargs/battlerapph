@@ -116,9 +116,7 @@ export function mapApiEmceeToView(emcee: BattleDetailEmcee): Emcee {
     name: emcee.alias,
     location: '',
     bio: emcee.shortDescription?.trim() ?? '',
-    avatar:
-      image ??
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop',
+    avatar: image ?? '',
     gender: 'Male',
     stats: {
       views: 0,
@@ -180,9 +178,7 @@ export function mapBattleDetailToView(
     eventName: api.event.name,
     date: eventDate,
     views: api.youtubeViews ?? 0,
-    thumbnail:
-      youtubeThumbnailUrl(videoId) ??
-      'https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=800&h=450&fit=crop',
+    thumbnail: youtubeThumbnailUrl(videoId) ?? '',
     format: battleTypeLabel(api.type) as Battle['format'],
     rounds,
     verseGroups,
@@ -202,9 +198,7 @@ export function mapBattleDetailToView(
       return {
         id: item.slug ?? item._id,
         title: item.name,
-        thumbnail:
-          youtubeThumbnailUrl(ytId) ??
-          'https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=400&h=225&fit=crop',
+        thumbnail: youtubeThumbnailUrl(ytId) ?? '',
         eventId: api.event._id,
       }
     })
