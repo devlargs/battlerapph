@@ -497,7 +497,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 <>
                   <div
                     aria-hidden="true"
-                    className="hidden grid-cols-[4rem_5.5rem_minmax(0,1fr)_6.5rem] gap-x-4 border-b border-line px-2 pb-2 sm:grid"
+                    className="hidden grid-cols-[4rem_7rem_minmax(0,1fr)_6.5rem] gap-x-4 border-b border-line px-2 pb-2 sm:grid"
                   >
                     <span className="label text-fg-subtle">Res</span>
                     <span className="label text-fg-subtle">Date</span>
@@ -521,7 +521,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                       return (
                         <li
                           key={battle._id}
-                          className="fixture grid-cols-[4rem_minmax(0,1fr)_auto] gap-x-3 px-2 sm:grid-cols-[4rem_5.5rem_minmax(0,1fr)_6.5rem] sm:gap-x-4"
+                          className="fixture grid-cols-[4rem_minmax(0,1fr)_auto] gap-x-3 px-2 sm:grid-cols-[4rem_7rem_minmax(0,1fr)_6.5rem] sm:gap-x-4"
                         >
                           <span className="flex items-center">
                             {outcome ? (
@@ -539,7 +539,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                             )}
                           </span>
 
-                          <span className="tnum hidden text-sm text-fg-muted sm:block">
+                          <span className="tnum hidden whitespace-nowrap text-sm text-fg-muted sm:block">
                             {formatShortDate(battle.event.date)}
                           </span>
 
@@ -553,7 +553,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                               </Link>
                             </p>
                             <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-muted">
-                              <span className="tnum sm:hidden">{formatShortDate(battle.event.date)} ·</span>
+                              <span className="tnum whitespace-nowrap sm:hidden">{formatShortDate(battle.event.date)} ·</span>
                               <Link
                                 to="/battles"
                                 search={{ q: league, page: 1, sort: 'recent', league: '', event: '' }}

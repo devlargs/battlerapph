@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix: battle dates on an emcee's page now stay on one line
+
 - feat: the battle page no longer has a "Your scorecard" section, since picks and notes there were not saved and disappeared on reload
 - feat: emcee cards on the Emcees page no longer show a short description, so each card is just the picture, name, views and social links
 - feat: each emcee on the Emcees page now shows the total YouTube views of their battles, and the cards have more room between them
