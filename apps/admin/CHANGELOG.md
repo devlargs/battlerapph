@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] (2026-12-23)
+
 - feat: the Emcees list shows how many battles each emcee has (a battle uploaded in parts counts once) in a new Battles column, and a **Most battles** toggle next to the All/Complete/Incomplete filter puts the emcees with the most battles first; the Battles column header can also be clicked to sort
 
 ## [0.2.0] (2026-12-23)
