@@ -5,7 +5,7 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY?: string
   readonly VITE_SITE_URL?: string
   readonly VITE_INDEXABLE?: string
-  readonly NEXT_PUBLIC_GOOGLE_ANALYTICS_ID?: string
+  readonly VITE_GOOGLE_ANALYTICS_ID?: string
 }
 
 interface ImportMeta {

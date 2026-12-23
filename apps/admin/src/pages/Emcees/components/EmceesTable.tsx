@@ -85,6 +85,14 @@ export function EmceesTable() {
       sortable: true,
     },
     {
+      title: 'Battles',
+      accessor: 'battleCount',
+      sortable: true,
+      render: (row) => (
+        <span style={{ fontVariantNumeric: 'tabular-nums' }}>{row.battleCount}</span>
+      ),
+    },
+    {
       title: 'Record',
       accessor: 'record',
       render: (row) => (

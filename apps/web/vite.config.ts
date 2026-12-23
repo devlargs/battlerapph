@@ -9,7 +9,7 @@ import { nitro } from 'nitro/vite'
 import { routeRules } from './src/lib/route-rules'
 
 const config = defineConfig({
-  envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
+  envPrefix: ['VITE_'],
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),

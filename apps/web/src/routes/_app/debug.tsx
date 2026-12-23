@@ -30,10 +30,9 @@ function DebugPage() {
         <p className="mt-3 max-w-measure text-sm leading-normal text-fg-muted">
           Values baked into the browser bundle at{' '}
           <code className="text-fg">vite build</code>. Only{' '}
-          <code className="text-fg">VITE_*</code> and{' '}
-          <code className="text-fg">NEXT_PUBLIC_*</code> are included (see{' '}
+          <code className="text-fg">VITE_*</code> variables are included (see{' '}
           <code className="text-fg">vite.config.ts</code> envPrefix). Server-only
-          Railway variables without those prefixes never appear here.
+          Railway variables without that prefix never appear here.
         </p>
         <p className="mt-3 border-l-2 border-warn bg-warn-soft px-3 py-2 text-2xs uppercase tracking-label text-warn">
           Do not share screenshots of this page. API keys are visible.

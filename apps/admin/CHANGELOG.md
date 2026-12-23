@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Emcees list shows how many battles each emcee has (a battle uploaded in parts counts once) in a new Battles column, and a **Most battles** toggle next to the All/Complete/Incomplete filter puts the emcees with the most battles first; the Battles column header can also be clicked to sort
 - feat: the Battles list can be sorted by YouTube views by clicking the Youtube Views column header: the first click puts battles with no views at the top, the second puts the most-viewed first
 - feat: a tournament can record the **year it commenced** (just the year, since tournaments run all year round). Set it in the tournament form; it shows in a Commenced column on the Tournaments page and under the name on the bracket page
 - feat: a tournament's bracket is now drawn like a tournament poster: the left bracket and right bracket meet at the Finals in the middle, with lines showing who moves on where. The match form says which bracket, round and match you are editing, and calls the sides Top and Bottom as they appear on the bracket
