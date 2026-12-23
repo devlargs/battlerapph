@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] (2026-12-23)
+
 - feat: an emcee's number of battles (every battle, a battle in parts counted once) can be read and sorted by in the emcees list
 
 ## [0.3.0] (2026-12-23)
