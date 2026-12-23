@@ -137,14 +137,13 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
-| `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` | Analytics (legacy prefix, read through `src/lib/env.ts`) |
+| `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); unset means no analytics tag. Read through `src/lib/env.ts` |
 | `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) keeps every page redirecting to `/maintenance` |
 
 `apps/web/.env.example` lists them. They are baked in at build time: Railway
 passes the service's variables to the build, so a new variable only needs
-adding on the service (and to `.env.example`), followed by a redeploy. Both
-`VITE_` and `NEXT_PUBLIC_` prefixes are exposed (`envPrefix` in
-`vite.config.ts`).
+adding on the service (and to `.env.example`), followed by a redeploy. Only the
+`VITE_` prefix is exposed (`envPrefix` in `vite.config.ts`).
 
 ### Layering
 
