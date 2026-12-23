@@ -6,18 +6,90 @@ Defines how admins record battles (participants, winners, videos) and choose the
 ## Requirements
 
 ### Requirement: Battle list
-The Battles page SHALL search by name or YouTube id, filter by completeness, sort by name, and show format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture.
+The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, sort by name, by date (oldest or newest first) or by YouTube views (fewest or most first), and show date, format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text.
 
 #### Scenario: Search by video id
 - **WHEN** an admin searches a battle's YouTube id
 - **THEN** that battle is listed
 
+#### Scenario: Name opens the video
+- **WHEN** an admin clicks a battle's name in the list
+- **THEN** the battle's first YouTube video plays in a floating player inside the console, no new browser tab opens, and the Battles page stays usable behind the player
+
+#### Scenario: Another name replaces the video
+- **WHEN** the floating player is showing a battle's video and the admin clicks another battle's name
+- **THEN** the same player switches to the other battle's video and no second player appears
+
+#### Scenario: Closing the player
+- **WHEN** the admin closes the floating player
+- **THEN** the video stops and the player disappears
+
+#### Scenario: Battle without a video link
+- **WHEN** a listed battle has no readable YouTube link
+- **THEN** its name is shown as plain text, not a link
+
+#### Scenario: No winner yet
+- **WHEN** an admin turns on "No winner yet"
+- **THEN** only battles that are not promo and have no winner recorded are listed, and promo battles and battles with a winner are hidden
+
+#### Scenario: No winner yet with a decided main battle
+- **WHEN** an admin turns on "No winner yet" and a part's main battle has a winner recorded
+- **THEN** the part is hidden along with its main battle
+
+#### Scenario: No winner yet with an undecided main battle
+- **WHEN** an admin turns on "No winner yet" and a part's main battle has no winner recorded
+- **THEN** both the main battle and the part are listed
+
+#### Scenario: Clearing filters
+- **WHEN** an admin clicks Clear filters with "No winner yet" on
+- **THEN** the toggle turns off and every battle is listed again
+
+#### Scenario: Battle date
+- **WHEN** an admin opens the Battles page
+- **THEN** each battle shows the date of its event, or "N/A" when its event has no date
+
+#### Scenario: Sort by date
+- **WHEN** an admin clicks the Date column header, and clicks it again
+- **THEN** the battles are listed oldest first, then newest first, across all pages, with battles whose event has no date listed last both times
+
+#### Scenario: Sort by YouTube views
+- **WHEN** an admin clicks the Youtube Views column header, and clicks it again
+- **THEN** the battles are listed fewest views first (battles with no views at the top), then most views first, across all pages and within the current search and filters
+
 ### Requirement: Battle form
-The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format, event and promo SHALL be set only when creating. Winners SHALL be hidden and cleared when promo is on.
+The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format SHALL be set only when creating. Event SHALL be required, and SHALL be set when creating and when updating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.
 
 #### Scenario: Turning on promo
 - **WHEN** an admin switches promo on with winners chosen
 - **THEN** the winners are cleared
+
+#### Scenario: Making an existing battle promo
+- **WHEN** an admin updates a Royal Rumble that has a winner and switches promo on
+- **THEN** the battle is saved as promo with no winners, and its emcees' records no longer count it
+
+#### Scenario: Making a promo battle a real battle
+- **WHEN** an admin updates a promo 1v1 battle, switches promo off and picks one winner
+- **THEN** the battle is saved as non-promo with that winner, and it counts toward both emcees' records
+
+#### Scenario: Turning promo off without winners
+- **WHEN** an admin switches promo off on a 1v1 battle that is not a part and saves with no winner
+- **THEN** the save fails with `battle_winner_count`
+
+#### Scenario: Part
+- **WHEN** an admin updates a battle that is a part of another battle
+- **THEN** the form shows no Promo switch
+
+#### Scenario: Moving a battle to another event
+- **WHEN** an admin updates a battle saved under the wrong event, picks the right event and saves
+- **THEN** the battle is saved under the new event, keeping its emcees, winners, videos, verses and judging, and it shows that event's date
+
+#### Scenario: Format on update
+- **WHEN** an admin updates a battle
+- **THEN** the form shows the event picker with the battle's current event, and no format picker
+
+#### Scenario: Moving a part away from its main battle
+- **WHEN** an admin moves a battle that is part 2 of another battle to a different event
+- **THEN** the save fails with `battle_part_event` and the battle stays in its event
 
 ### Requirement: Participant counts per format
 A saved battle SHALL have exactly 2 emcees for 1v1, 4 for 2v2, 6 for 3v3, 10 for 5v5 and 5 for Royal Rumble, with no emcee repeated; otherwise the save fails with `battle_emcee_count` or `battle_emcee_duplicate`.
@@ -62,8 +134,12 @@ When a battle is created or its first video changes, the console SHALL set the b
 - **THEN** the battle's picture is that video's thumbnail
 
 ### Requirement: Featured battle of the month
-Admins SHALL be able to feature a battle for a month (default the current month). Each month has at most one featured battle; featuring another for the same month SHALL replace it.
+Admins SHALL be able to feature a battle for a month, defaulting to the current month in Philippine time (UTC+8) whatever the admin's own time zone. Each month has at most one featured battle; featuring another for the same month SHALL replace it.
 
 #### Scenario: Replacing a month's feature
 - **WHEN** an admin features a second battle for a month that already has one
 - **THEN** the second battle is that month's feature
+
+#### Scenario: Admin abroad
+- **WHEN** an admin whose computer is set to a US time zone opens the dialog at 1 March 03:00 Philippine time
+- **THEN** the month defaults to March

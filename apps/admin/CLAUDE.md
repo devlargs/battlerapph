@@ -58,8 +58,38 @@ without any refresh step.
 - Errors: show with `handleApiError` (`src/utils/handleApiError.ts`), which maps
   `battle_*` keys and Postgres codes to sentences.
 - Edge functions: `youtube` (`thumbnail`, `stats`) on battle save;
-  `admin-users` (`create`, `delete`) for auth users. Role changes are a plain
+  `admin-users` (`create`, `delete`, `set-password`) for auth users; the
+  Users page's Set password modal lets admins reset `user` accounts and
+  superadmins any account but their own. Role changes are a plain
   `profiles` update (superadmin only, never your own).
+
+## Tournaments
+
+`pages/Tournaments`: single-elimination brackets (1v1/2v2, 4–32 entrants).
+Every match row exists from creation; only opening-round sides are stored
+(`tournament_entrants`), a later side is always the winner of the match that
+feeds it (`lib/bracket.ts` re-exports the shared rules from
+`@battlerapph/utils`, which mirror the SQL `tournament_side_emcees`). Every
+match write goes through the `set_tournament_match` RPC (sides, battle and
+winner at once), which enforces the rules and locks a match once the next
+round has a battle or winner.
+
+The bracket page draws a two-sided bracket like a tournament poster
+(`components/BracketBoard`): the first half of every round on the left, the
+second half on the right, the Finals in the centre, joined by CSS border
+lines. Side 1 of a match is drawn on top and called "Top" in the match form,
+side 2 "Bottom"; the form's title names the half, round and match.
+
+## Live battle updates
+
+`src/api/battleLive.ts`: the Battles, Verses and verse editor pages join the
+private Realtime channel `admin:battles` (`useBattleLiveUpdates`, one shared
+channel). The database broadcasts `battle_changed` (`{ id, op, versesChanged,
+byId, byName }`, never lyrics) for every battle change a signed-in user makes;
+`realtime.messages` policies let only admins receive or send. Changes from
+other admins go through the list cache (`refreshEditedBattle`); presence
+(`useBattlePresence`) tracks which battle each admin has open, shown by
+`components/BattleLive`. Nothing locks: presence and notices only inform.
 
 ## Auth
 
@@ -70,10 +100,9 @@ guard. Read the role with `useCurrentUserRole()`.
 
 ## Images
 
-`src/lib/images.ts`: pictures are converted to webp and blurhashed in the
-browser, uploaded to the public `images` bucket at
-`<entity>/<slug>-<timestamp>.<ext>`, and the row stores the full public URL in
-`image` plus `image_blur_hash`. `ImageSource` uploads browsed/pasted files
+`src/lib/images.ts`: pictures are converted to webp in the browser,
+uploaded to the public `images` bucket at `<entity>/<slug>-<timestamp>.<ext>`,
+and the row stores the full public URL in `image`. `ImageSource` uploads browsed/pasted files
 immediately; a pasted link is downloaded in the browser on save
 (`resolveImageColumns`), which fails for sites that block CORS. Old rows may
 still hold CloudFront URLs — render whatever URL is there.

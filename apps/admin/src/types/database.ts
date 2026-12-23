@@ -228,6 +228,10 @@ export interface BattleRow extends Audited, WithImage {
   verse_is_complete: boolean;
   /** Counts verse saves; save_battle_verses rejects a save based on an older one. */
   verses_revision: number;
+  /** The main battle (part 1) this video continues; null for a normal or main battle. */
+  part_of: string | null;
+  /** 2, 3, … when part_of is set. */
+  part_number: number | null;
 }
 
 export interface BattleEmceeRow {
@@ -235,6 +239,36 @@ export interface BattleEmceeRow {
   emcee_id: string;
   position: number;
   is_winner: boolean;
+}
+
+export interface TournamentRow extends Audited {
+  id: string;
+  name: string;
+  slug: string | null;
+  league_id: string;
+  type: BattleType;
+  size: number;
+  image: string | null;
+  image_source: string | null;
+  is_complete: boolean;
+  year_commenced: number | null;
+}
+
+export interface TournamentMatchRow {
+  tournament_id: string;
+  round: number;
+  position: number;
+  battle_id: string | null;
+  winner_side: 1 | 2 | null;
+  updated_at: string;
+}
+
+export interface TournamentEntrantRow {
+  tournament_id: string;
+  emcee_id: string;
+  position: number;
+  side: 1 | 2;
+  slot: number;
 }
 
 export interface VerseGroupRow extends Audited {

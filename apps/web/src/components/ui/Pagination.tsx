@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 const CONTROL =
-  'whitespace-nowrap border border-line px-3 py-1.5 text-2xs font-bold uppercase tracking-label transition-colors duration-[--dur-fast] ease-out'
+  'inline-flex h-11 min-w-11 items-center justify-center whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out sm:h-10 sm:min-w-10'
 
 export default function Pagination({
   page,
@@ -21,9 +21,9 @@ export default function Pagination({
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-line-strong pt-5"
+      className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-fg pt-4"
     >
-      <span className="tnum text-2xs uppercase tracking-label text-fg-muted">
+      <span className="tnum text-xs uppercase tracking-label text-fg-muted">
         {total.toLocaleString()} {total === 1 ? unit[0] : unit[1]}
       </span>
 
@@ -38,14 +38,14 @@ export default function Pagination({
         ) : (
           renderLink(
             page - 1,
-            <span className={`${CONTROL} text-fg hover:border-accent hover:text-accent`}>
+            <span className={`${CONTROL} text-fg hover:border-fg hover:bg-fg hover:text-fg-inverse`}>
               Prev
             </span>,
           )
         )}
 
-        <span className="tnum px-1 text-2xs uppercase tracking-label text-fg-muted">
-          {page} / {totalPages}
+        <span className="score inline-flex h-11 min-w-11 items-center justify-center bg-fg px-3 text-lg text-fg-inverse sm:h-10" aria-current="page">
+          {page}<span className="px-1 text-fg-inverse/60">/</span>{totalPages}
         </span>
 
         {page >= totalPages ? (
@@ -58,7 +58,7 @@ export default function Pagination({
         ) : (
           renderLink(
             page + 1,
-            <span className={`${CONTROL} text-fg hover:border-accent hover:text-accent`}>
+            <span className={`${CONTROL} text-fg hover:border-fg hover:bg-fg hover:text-fg-inverse`}>
               Next
             </span>,
           )

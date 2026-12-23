@@ -10,6 +10,7 @@ import {
   useMantineColorScheme,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { FloatingVideoPlayer } from '@/components/FloatingVideoPlayer/FloatingVideoPlayer';
 import { UserDropdown } from '@/components/UserDropdown/UserDropdown';
 import { useSettings } from '@/pages/SiteSettings/store/useSiteSettings';
 import { Navbar } from '../NavBar/NavBar';
@@ -70,6 +71,8 @@ export function Layout() {
       <AppShell.Main>
         <Outlet />
       </AppShell.Main>
+
+      <FloatingVideoPlayer />
     </AppShell>
   );
 }

@@ -97,7 +97,6 @@ export function FounderFormDrawer() {
       },
       {
         onSuccess: () => {
-          setPage(1);
           showSuccessToast('Founder updated successfully');
           onDrawerClose();
         },

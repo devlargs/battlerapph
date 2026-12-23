@@ -15,10 +15,7 @@ import {
 } from '#/lib/seo/list-search'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { ldScript } from '#/lib/seo/json-ld'
-import {
-  BATTLES_PAGE_SIZE,
-  battlesSearchQueryOptions,
-} from '#/services/query-options/search'
+import { BATTLES_PAGE_SIZE, battlesSearchQueryOptions } from '@battlerapph/data'
 import { prefetchForSsr } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/battles/')({

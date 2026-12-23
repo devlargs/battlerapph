@@ -1,0 +1,149 @@
+# Spec Delta
+
+## Purpose
+
+Lets admins record a league's single-elimination tournament (such as FlipTop's Isabuhay) as a bracket: who was drawn against whom, which battle settled each match, who advanced, and who became champion.
+
+## ADDED Requirements
+
+### Requirement: Tournaments page
+The admin console SHALL have a Tournaments page, reached from the navigation, that lists tournaments with search by name and shows each one's name, league, format, bracket size, champion ("—" until decided) and picture. Each row SHALL open that tournament's bracket.
+
+#### Scenario: Finding a tournament
+- **WHEN** an admin searches "isabuhay" on the Tournaments page
+- **THEN** every tournament whose name contains "Isabuhay" is listed
+
+#### Scenario: Opening a bracket
+- **WHEN** an admin clicks a tournament in the list
+- **THEN** the console opens that tournament's bracket page
+
+### Requirement: Tournament form
+The tournament form SHALL take a name, league, format (1 on 1 or 2 on 2, default 1 on 1), bracket size (4, 8, 16 or 32 entrants, default 16), an optional picture and a Complete switch. Name and league SHALL be required, and the name SHALL be unique ignoring case and surrounding spaces. Format and bracket size SHALL be set only when creating.
+
+#### Scenario: Creating Isabuhay
+- **WHEN** an admin creates "Isabuhay 2026" for FlipTop, 1 on 1, 16 entrants
+- **THEN** the tournament is saved with an empty bracket of 8 opening matches, 4 quarterfinals, 2 semifinals and 1 final
+
+#### Scenario: Editing a tournament
+- **WHEN** an admin edits an existing tournament
+- **THEN** the form offers name, league, picture and Complete, and no format or bracket size
+
+#### Scenario: Duplicate name
+- **WHEN** an admin saves "isabuhay 2026 " while "Isabuhay 2026" exists
+- **THEN** the save fails with a message that the name is taken
+
+### Requirement: Deleting a tournament
+Only a superadmin SHALL be able to delete a tournament, after confirming. Deleting a tournament SHALL remove its entrants and matches and SHALL NOT change or delete any battle.
+
+#### Scenario: Superadmin deletes
+- **WHEN** a superadmin deletes a tournament with bound battles
+- **THEN** the tournament and its bracket are gone and the battles are unchanged
+
+#### Scenario: Admin cannot delete
+- **WHEN** an admin who is not a superadmin views the Tournaments page
+- **THEN** no delete action is offered, and a direct delete is refused
+
+### Requirement: Bracket layout
+The bracket page SHALL show one column per round, left to right, each match showing its two sides (an emcee for 1 on 1, a team of two for 2 on 2) or "?" for a side not known yet. Rounds SHALL be named from the end: Finals, Semifinals, Quarterfinals, and "Elimination" for the opening round of a 16-entrant bracket; any other earlier round SHALL be named "Round of N".
+
+#### Scenario: Round names for 16 entrants
+- **WHEN** an admin opens a 16-entrant bracket
+- **THEN** the columns are Elimination, Quarterfinals, Semifinals and Finals
+
+#### Scenario: Round names for 32 entrants
+- **WHEN** an admin opens a 32-entrant bracket
+- **THEN** the columns are Round of 32, Round of 16, Quarterfinals, Semifinals and Finals
+
+#### Scenario: Undecided later rounds
+- **WHEN** no opening match has a winner yet
+- **THEN** every quarterfinal side shows "?"
+
+### Requirement: Opening-round entrants
+The admin SHALL set the sides of every opening-round match: one emcee per side for 1 on 1, exactly two emcees per side for 2 on 2. A side MAY be left empty until announced. No emcee SHALL appear twice among a tournament's entrants. Only opening-round sides are entered by hand; every later side SHALL come from the winner of the match that feeds it.
+
+#### Scenario: Filling the opening round
+- **WHEN** an admin sets Shehyee vs Bagsik as the first opening match of a 1 on 1 bracket
+- **THEN** the bracket shows Shehyee vs Bagsik in that match
+
+#### Scenario: Incomplete team
+- **WHEN** an admin saves a 2 on 2 side with one emcee
+- **THEN** the save fails with a message that each side needs two emcees
+
+#### Scenario: Same emcee twice
+- **WHEN** an admin places Sinio in two opening-round sides
+- **THEN** the save fails with a message that an emcee can only enter once
+
+#### Scenario: Changing a decided match's sides
+- **WHEN** an admin changes a side of an opening match that already has a battle or a winner
+- **THEN** the save fails with a message to clear that match first
+
+### Requirement: Binding a battle to a match
+The admin SHALL be able to bind an existing battle to a match whose two sides are both known. The battle SHALL be of the tournament's format, not promo and not a part, and its emcees SHALL be exactly the emcees of the two sides. A battle SHALL be bound to at most one match across all tournaments. The battle picker SHALL only offer battles that meet these rules. The admin SHALL be able to unbind it.
+
+#### Scenario: Binding the right battle
+- **WHEN** an admin binds "Shehyee vs Bagsik" to the Shehyee vs Bagsik match
+- **THEN** the match shows the battle's name
+
+#### Scenario: Battle with other emcees
+- **WHEN** a battle whose emcees are not exactly the match's sides is bound through the API
+- **THEN** the save fails with a message that the battle's emcees do not match
+
+#### Scenario: Side still unknown
+- **WHEN** a quarterfinal's sides are not both decided
+- **THEN** no battle can be bound to it
+
+#### Scenario: Battle already used
+- **WHEN** an admin binds a battle that is already bound to another match
+- **THEN** the save fails with a message that the battle is already in a bracket
+
+### Requirement: Binding a winner
+The admin SHALL be able to pick the winning side of a match whose two sides are known, with or without a bound battle, and clear it. When the bound battle has a recorded winner, the match winner SHALL be the side holding the battle's winners: binding such a battle SHALL set it, and picking the other side SHALL fail.
+
+#### Scenario: Winner before the video is out
+- **WHEN** an admin picks Shehyee as the winner of Shehyee vs Bagsik with no battle bound
+- **THEN** Shehyee is marked as the winner
+
+#### Scenario: Battle with a result
+- **WHEN** an admin binds a battle whose recorded winner is Bagsik
+- **THEN** Bagsik's side is marked as the match winner
+
+#### Scenario: Winner against the battle's result
+- **WHEN** a match's bound battle was won by Bagsik and the admin picks Shehyee
+- **THEN** the save fails with a message that the winner must match the battle's result
+
+#### Scenario: Battle result edited later
+- **WHEN** a bound battle's winners are later changed on the Battles page so they no longer match the match winner
+- **THEN** the bracket page flags that match as disagreeing with its battle's result
+
+### Requirement: Winners advance
+A match's winner SHALL fill the matching side of the next round's match (the winners of matches 1 and 2 meet, then 3 and 4, and so on). A match SHALL NOT be changed (its sides, battle or winner) while the match it feeds has a battle or a winner.
+
+#### Scenario: Advancing to the quarterfinals
+- **WHEN** Shehyee wins opening match 1 and Slockone wins opening match 2
+- **THEN** the first quarterfinal shows Shehyee vs Slockone
+
+#### Scenario: Clearing a winner that already advanced
+- **WHEN** an admin clears Shehyee's opening win after the first quarterfinal has a winner
+- **THEN** the save fails with a message to clear the later round first
+
+#### Scenario: Clearing a winner that has not been used
+- **WHEN** an admin changes the winner of an opening match whose quarterfinal has no battle or winner
+- **THEN** the new winner takes that quarterfinal side
+
+### Requirement: Champion
+The winner of the final SHALL be the tournament's champion, shown on the bracket page and in the Tournaments list.
+
+#### Scenario: Crowning the champion
+- **WHEN** an admin picks the winner of the Finals
+- **THEN** the bracket page and the Tournaments list show that side as champion
+
+#### Scenario: Champion cleared
+- **WHEN** an admin clears the Finals winner
+- **THEN** the tournament shows no champion
+
+### Requirement: Tournament access
+Tournaments, entrants and matches SHALL be readable by anyone. Creating and changing them SHALL require role admin or superadmin, and deleting a tournament SHALL require superadmin.
+
+#### Scenario: Signed-out write
+- **WHEN** an anonymous client tries to create a tournament
+- **THEN** the write is refused

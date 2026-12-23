@@ -55,7 +55,6 @@ export const useLeague = create<UseLeagueStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateLeagueFormValues: values,
-        searchValue: '',
       });
     },
     searchValue: '',

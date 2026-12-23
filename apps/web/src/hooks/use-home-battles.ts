@@ -1,8 +1,8 @@
 import {
-  HOME_RECENT_LIMIT,
   featuredBattleQueryOptions,
+  HOME_RECENT_LIMIT,
   recentBattlesQueryOptions,
-} from '#/services/query-options/home'
+} from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 import { currentMonthYear } from '@battlerapph/utils'
 

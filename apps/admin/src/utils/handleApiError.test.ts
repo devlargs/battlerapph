@@ -47,3 +47,22 @@ describe('getErrorMessage for judging keys', () => {
     );
   });
 });
+
+describe('getErrorMessage for tournament keys', () => {
+  it('explains a locked match', () => {
+    expect(
+      getErrorMessage(
+        raised("tournament_match_locked: clear the next round's match before changing this one")
+      )
+    ).toBe("The next round already used this match's winner. Clear that match first.");
+  });
+
+  it('names the team size of a side', () => {
+    expect(
+      getErrorMessage(raised('tournament_side_size: each side needs 2 emcee(s), or none'))
+    ).toBe('Each side needs two emcees, or none until announced.');
+    expect(
+      getErrorMessage(raised('tournament_side_size: each side needs 1 emcee(s), or none'))
+    ).toBe('Each side needs one emcee, or none until announced.');
+  });
+});

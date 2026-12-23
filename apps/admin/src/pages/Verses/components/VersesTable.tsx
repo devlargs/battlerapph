@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { fetchJudgeNames, useBattlesQuery, useUpdateBattleFlags, type Battle } from '@/api/battles';
+import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
@@ -16,8 +17,6 @@ type VerseNode = Battle;
 
 export function VersesTable() {
   const navigate = useNavigate();
-  const setOpenLinesModal = useVerse((e) => e.setOpenLinesModal);
-  const setVerseLinesBattle = useVerse((e) => e.setVerseLinesBattle);
   const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
   const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
   const { mutateAsync: updateBattleFlags } = useUpdateBattleFlags();
@@ -32,7 +31,7 @@ export function VersesTable() {
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
 
-  const { data, isLoading, isFetching } = useBattlesQuery({
+  const { data, isLoading } = useBattlesQuery({
     limit,
     page,
     search: searchText || undefined,
@@ -55,17 +54,8 @@ export function VersesTable() {
     enabled: judgeIds.length > 0,
   });
 
-  const handleUpdate = (verse: VerseNode) => {
+  const handleEditVerses = (verse: VerseNode) => {
     navigate(`/admin/battles/${verse.id}/verses`);
-  };
-
-  const handleEditLines = (verse: VerseNode) => {
-    setVerseLinesBattle({
-      id: verse.id,
-      name: verse.name,
-      slug: verse.slug || null,
-    });
-    setOpenLinesModal(true);
   };
 
   const handlePublish = (publish: boolean, id: string) => {
@@ -140,7 +130,12 @@ export function VersesTable() {
     {
       title: 'Battle',
       accessor: 'name',
-      render: (row) => row.name,
+      render: (row) => (
+        <>
+          {row.name}
+          <BattleEditorsBadge battleId={row.id} />
+        </>
+      ),
       sortable: true,
     },
     {
@@ -187,11 +182,8 @@ export function VersesTable() {
 
         return (
           <Flex gap="md" wrap="wrap">
-            <Button size="compact-xs" color="cyan" onClick={() => handleEditLines(row)}>
-              Lines
-            </Button>
-            <Button size="compact-xs" color="yellow" onClick={() => handleUpdate(row)}>
-              Update
+            <Button size="compact-xs" color="cyan" onClick={() => handleEditVerses(row)}>
+              Edit verses
             </Button>
             <Button
               size="compact-xs"
@@ -226,7 +218,8 @@ export function VersesTable() {
 
   return (
     <>
-      {isLoading || (searchText && isFetching) ? (
+      {/* Only the first load of a page/search shows the loader; a refetch after an edit keeps the rows. */}
+      {isLoading ? (
         <Loader mt="md" size="sm" />
       ) : (
         <Table
@@ -246,9 +239,7 @@ export function VersesTable() {
         />
       )}
 
-      {!isLoading && !isFetching && (
-        <PaginationControls total={totalPages} value={page} onChange={setPage} />
-      )}
+      {!isLoading && <PaginationControls total={totalPages} value={page} onChange={setPage} />}
     </>
   );
 }

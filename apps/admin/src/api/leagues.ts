@@ -16,6 +16,7 @@ import {
   type Paginated,
 } from './client';
 import { imageColumns, type ImageChange } from './images';
+import { applySavedRecord, listFields } from './listCache';
 
 export interface League {
   id: string;
@@ -119,6 +120,9 @@ export function useLeagueQuery(id: string, options?: { enabled?: boolean }) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: leagueKeys.all });
 
+const leagueListFields = (params: LeagueListParams) =>
+  listFields<League>(params, ['name'], { isComplete: 'isComplete' });
+
 export interface SaveLeagueVariables {
   id?: string;
   input: Partial<LeagueInput>;
@@ -174,7 +178,14 @@ export async function saveLeague({
 }
 
 export function useSaveLeague() {
-  return useMutation({ mutationFn: saveLeague, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: saveLeague,
+    onSuccess: async (leagueId, { id }) => {
+      // Founders are saved after the league row, so read the league back once.
+      const league = id ? await fetchLeague(leagueId) : null;
+      return league ? applySavedRecord(leagueKeys.all, league, leagueListFields) : invalidate();
+    },
+  });
 }
 
 export async function deleteLeague(id: string) {

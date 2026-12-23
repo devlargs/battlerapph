@@ -1,0 +1,192 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@/test-utils';
+import { useBattle, type UpdateBattleFormInput } from '../store/useBattle';
+import { BattleFormDrawer } from './BattleFormDrawer';
+
+const saveBattle = vi.fn();
+let linkedParts: { id: string; name: string; slug: string | null; partNumber: number }[] = [];
+
+vi.mock('@/api/battles', () => ({
+  useSaveBattle: () => ({ mutateAsync: saveBattle, isPending: false }),
+  useEventMainBattlesQuery: () => ({ data: [], isFetching: false }),
+  useBattlePartsQuery: () => ({ data: linkedParts }),
+}));
+
+let eventDate: string | null = null;
+
+vi.mock('@/api/events', () => ({
+  useEventDateQuery: () => ({ data: eventDate }),
+}));
+
+vi.mock('@/api/emcees', () => ({
+  useEmceesByIdsQuery: () => ({ data: undefined }),
+}));
+
+vi.mock('@/components/@lib/select/EmceeSelect/EmceeSelect', () => ({
+  EmceeSelect: () => null,
+}));
+
+vi.mock('@/components/@lib/select/EventSelect/EventSelect', () => ({
+  EventSelect: ({ value, onChange }: { value: string; onChange: (value: string) => void }) => (
+    <button type="button" data-testid="event-select" onClick={() => onChange('evt_2')}>
+      {value}
+    </button>
+  ),
+}));
+
+const battle: UpdateBattleFormInput = {
+  id: 'btl_1',
+  name: 'Apoc vs Batas vs BLKD vs Goriong Talas vs Tweng',
+  type: 'ROYAL_RUMBLE',
+  event: 'evt_1',
+  emcees: ['emc_1', 'emc_2', 'emc_3', 'emc_4', 'emc_5'],
+  winners: ['emc_1'],
+  youtubeVideoUrls: ['https://www.youtube.com/watch?v=LNA4QzZzrEM'],
+  promo: false,
+  isComplete: false,
+  partOf: '',
+  partNumber: null,
+  image: null,
+};
+
+const openUpdate = (values: UpdateBattleFormInput) => {
+  useBattle.setState({ openDrawer: true, drawerType: 'update', updateBattleFormValues: values });
+  render(<BattleFormDrawer />);
+};
+
+const findPromoSwitch = async () => {
+  await screen.findByRole('button', { name: 'Update Battle' });
+  const input = document.querySelector<HTMLInputElement>('input#promo');
+  expect(input).not.toBeNull();
+  return input!;
+};
+
+describe('BattleFormDrawer promo', () => {
+  beforeEach(() => {
+    saveBattle.mockReset().mockResolvedValue({});
+  });
+
+  it('lets an existing battle be made promo, dropping its winners', async () => {
+    openUpdate(battle);
+    const promo = await findPromoSwitch();
+    expect(promo).not.toBeChecked();
+    expect(screen.getByText(/removes the winners and judging/)).toBeInTheDocument();
+
+    fireEvent.click(promo);
+    fireEvent.click(screen.getByRole('button', { name: 'Update Battle' }));
+
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    const [variables] = saveBattle.mock.calls[0];
+    expect(variables.id).toBe('btl_1');
+    expect(variables.input.promo).toBe(true);
+    expect(variables.winnerIds).toEqual([]);
+  });
+
+  it('lets a promo battle be switched back, showing the winners again', async () => {
+    openUpdate({ ...battle, promo: true, winners: [] });
+    const promo = await findPromoSwitch();
+    expect(promo).toBeChecked();
+    expect(screen.queryByPlaceholderText('Select winner(s)')).not.toBeInTheDocument();
+
+    fireEvent.click(promo);
+
+    expect(await screen.findByPlaceholderText('Select winner(s)')).toBeInTheDocument();
+  });
+
+  it('has no promo switch on a part, which follows its main battle', async () => {
+    openUpdate({ ...battle, winners: [], partOf: 'btl_main', partNumber: 2 });
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(document.querySelector('input#promo')).not.toBeInTheDocument();
+  });
+});
+
+describe('BattleFormDrawer part of', () => {
+  beforeEach(() => {
+    eventDate = null;
+    linkedParts = [];
+  });
+
+  const partOfField = () => screen.queryByText('Part of');
+
+  it('shows "Part of" for an event held in 2010–2011', async () => {
+    eventDate = '2011-03-12T00:00:00+00:00';
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).toBeInTheDocument();
+  });
+
+  it('uses the Philippine date, so New Year 2010 counts', async () => {
+    eventDate = '2009-12-31T16:00:00+00:00';
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).toBeInTheDocument();
+  });
+
+  it('hides "Part of" for an event from another year', async () => {
+    eventDate = '2018-06-01T00:00:00+00:00';
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).not.toBeInTheDocument();
+  });
+
+  it('hides "Part of" for an event without a date', async () => {
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).not.toBeInTheDocument();
+  });
+
+  it('keeps "Part of" on an existing part from another year so it can be unlinked', async () => {
+    eventDate = '2018-06-01T00:00:00+00:00';
+    openUpdate({ ...battle, winners: [], partOf: 'btl_main', partNumber: 2 });
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(partOfField()).toBeInTheDocument();
+  });
+
+  it('lists the parts linked to a main battle', async () => {
+    eventDate = '2010-03-19T16:00:00+00:00';
+    linkedParts = [{ id: 'btl_2', name: 'Dello vs Batas pt. 2', slug: null, partNumber: 2 }];
+    openUpdate({ ...battle, name: 'Dello vs Batas pt. 1' });
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(screen.getByText('Part 1 of a battle uploaded in parts')).toBeInTheDocument();
+    expect(screen.getByText('Part 2: Dello vs Batas pt. 2')).toBeInTheDocument();
+    expect(partOfField()).not.toBeInTheDocument();
+  });
+});
+
+describe('BattleFormDrawer event', () => {
+  beforeEach(() => {
+    eventDate = null;
+    linkedParts = [];
+    saveBattle.mockReset().mockResolvedValue({});
+  });
+
+  it('shows the current event when updating, without a format picker', async () => {
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+    expect(screen.getByTestId('event-select')).toHaveTextContent('evt_1');
+    expect(screen.queryByText('Battle Type')).not.toBeInTheDocument();
+  });
+
+  it('moves an existing battle to another event, keeping its winners', async () => {
+    // Mounted closed, then opened, as on the Battles page.
+    useBattle.setState({ openDrawer: false });
+    render(<BattleFormDrawer />);
+    act(() => {
+      useBattle.setState({
+        openDrawer: true,
+        drawerType: 'update',
+        updateBattleFormValues: battle,
+      });
+    });
+    await screen.findByRole('button', { name: 'Update Battle' });
+
+    fireEvent.click(screen.getByTestId('event-select'));
+    fireEvent.click(screen.getByRole('button', { name: 'Update Battle' }));
+
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    const [variables] = saveBattle.mock.calls[0];
+    expect(variables.id).toBe('btl_1');
+    expect(variables.input).toEqual({ eventId: 'evt_2' });
+    expect(variables.winnerIds).toEqual(['emc_1']);
+  });
+});

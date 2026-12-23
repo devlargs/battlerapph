@@ -4,9 +4,11 @@ import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { eventJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import { eventBattlesQueryOptions } from '#/services/query-options/battles'
-import { eventDetailQueryOptions } from '#/services/query-options/events'
-import { locationDetailQueryOptions } from '#/services/query-options/locations'
+import {
+  eventBattlesQueryOptions,
+  eventDetailQueryOptions,
+  locationDetailQueryOptions,
+} from '@battlerapph/data'
 import { formatIsoDate, truncate } from '@battlerapph/utils'
 import { formerSlugRedirect } from '#/lib/former-slug'
 

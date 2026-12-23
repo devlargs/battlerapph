@@ -33,7 +33,6 @@ export const useTechnique = create<UseTechniqueStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateTechniqueFormValues: values,
-        searchValue: '',
       });
     },
     searchValue: '',

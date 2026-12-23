@@ -5,16 +5,17 @@ import { Coffee, X } from 'lucide-react'
 import AuthOverlay from '#/components/auth/AuthOverlay'
 import Navigation from '#/components/Navigation'
 import { useAppAuth } from '#/hooks/useAppAuth'
+import { useHideResultsAccountSync } from '#/hooks/use-hide-results'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
 
-type ModalId = 'about' | 'contact' | 'terms' | 'privacy' | null
+type ModalId = 'about' | 'contact' | null
 
 const FOOTER_BROWSE = [
   { to: '/emcees', label: 'Emcees' },
   { to: '/battles', label: 'Battles' },
   { to: '/events', label: 'Events' },
+  { to: '/tournaments', label: 'Tournaments' },
   { to: '/locations', label: 'Venues' },
-  { to: '/stats', label: 'Stats' },
 ] as const
 
 const MODAL_COPY: Record<
@@ -36,28 +37,20 @@ const MODAL_COPY: Record<
     ],
     callout: 'submissions@battlerapph.com',
   },
-  terms: {
-    title: 'Terms & conditions',
-    body: [
-      'This archive exists for educational, academic, and non-commercial linguistic analysis.',
-      'Battle Rap PH claims no ownership of any performance audio, video recording, or lyric. All raps, lyrics, and league trademarks belong to their respective creators and owners.',
-    ],
-  },
-  privacy: {
-    title: 'Privacy policy',
-    body: [
-      'We do not sell tracking profiles and we do not run advertising cookies.',
-      'Accounts store an email address and a display name, used only to attribute your contributions.',
-    ],
-  },
 }
 
-const FOOTER_LINKS: Array<{ id: Exclude<ModalId, null>; label: string }> = [
+const FOOTER_DIALOGS: Array<{ id: Exclude<ModalId, null>; label: string }> = [
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Submissions' },
-  { id: 'terms', label: 'Terms' },
-  { id: 'privacy', label: 'Privacy' },
 ]
+
+const FOOTER_PAGES = [
+  { to: '/terms', label: 'Terms' },
+  { to: '/privacy', label: 'Privacy' },
+] as const
+
+const FOOTER_LINK_CLASS =
+  'whitespace-nowrap text-base text-fg-muted underline decoration-transparent underline-offset-4 transition-colors hover:text-fg hover:decoration-accent'
 
 export default function AppShell({ children }: { children?: ReactNode }) {
   const onNavigate = useAppNavigate()
@@ -65,6 +58,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const isWatchMode = /\/battles\/[^/]+\/watch\/?$/.test(pathname)
   const { navUser, handleLogout } = useAppAuth()
+  useHideResultsAccountSync()
   const [activeModal, setActiveModal] = useState<ModalId>(null)
   const [authOpen, setAuthOpen] = useState(false)
 
@@ -121,71 +115,75 @@ export default function AppShell({ children }: { children?: ReactNode }) {
         {children ?? <Outlet />}
       </main>
 
-      <footer className="mt-auto border-t border-line-strong bg-bg-inset">
-        <div className="shell py-12">
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div>
-              <p className="inline-block border-b-2 border-accent pb-2 font-display text-display-s text-fg">
-                Battle Rap PH
+      <footer className="mt-auto border-t-[3px] border-fg bg-bg-inset">
+        <div className="shell py-10 sm:py-14">
+          <div className="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_repeat(2,minmax(0,1fr))]">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 font-display text-4xl font-extrabold uppercase leading-none text-fg">
+                Battle Rap
+                <span className="bg-accent px-2 pb-0.5 pt-1 leading-none text-accent-fg">PH</span>
               </p>
-              <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
+              <p className="mt-5 max-w-[46ch] text-sm leading-normal text-fg-muted">
                 An independent archive of Philippine battle rap: transcripts,
                 rhyme scheme breakdowns, and career records, contributed and
                 corrected by listeners.
               </p>
-              <p className="mt-4 max-w-measure text-xs leading-normal text-fg-subtle">
-                All raps, lyrics, and league trademarks belong to their
-                respective creators and owners. Hosted for educational analysis
-                and historical research.
-              </p>
-            </div>
-
-            <div className="flex flex-col items-start gap-6 lg:items-end">
-              <nav
-                aria-label="Browse"
-                className="flex flex-wrap gap-x-5 gap-y-2 lg:justify-end"
-              >
-                {FOOTER_BROWSE.map(({ to, label }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    className="whitespace-nowrap text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-accent"
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </nav>
-
               <a
                 href="https://ko-fi.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap border border-accent-line bg-accent-soft px-4 py-2.5 text-2xs font-black uppercase tracking-label text-accent transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+                className="mt-6 inline-flex shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-3.5 py-2 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-accent hover:bg-accent hover:text-accent-fg"
               >
                 <Coffee className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Support on Ko-fi
               </a>
-
-              <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-                {FOOTER_LINKS.map(({ id, label }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setActiveModal(id)}
-                    className="whitespace-nowrap text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-accent"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </nav>
             </div>
+
+            <nav aria-label="Browse" className="min-w-0">
+              <p className="label text-fg-subtle">Browse</p>
+              <ul className="mt-4 flex flex-col gap-2.5">
+                {FOOTER_BROWSE.map(({ to, label }) => (
+                  <li key={to}>
+                    <Link to={to} className={FOOTER_LINK_CLASS}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="Footer" className="min-w-0">
+              <p className="label text-fg-subtle">The archive</p>
+              <ul className="mt-4 flex flex-col items-start gap-2.5">
+                {FOOTER_DIALOGS.map(({ id, label }) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal(id)}
+                      className={FOOTER_LINK_CLASS}
+                    >
+                      {label}
+                    </button>
+                  </li>
+                ))}
+                {FOOTER_PAGES.map(({ to, label }) => (
+                  <li key={to}>
+                    <Link to={to} className={FOOTER_LINK_CLASS}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
 
-          <div className="mt-10 flex flex-col gap-2 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="label text-fg-subtle">
-              © {new Date().getFullYear()} Battle Rap PH
+          <div className="mt-12 flex flex-col gap-2 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs text-fg-subtle">
+              © {new Date().getFullYear()} Battle Rap PH · Community archive, non-commercial
             </p>
-            <p className="label text-fg-subtle">Community archive · Non-commercial</p>
+            <p className="max-w-[60ch] text-xs text-fg-subtle">
+              Raps, lyrics and league trademarks belong to their creators and owners.
+            </p>
           </div>
         </div>
       </footer>
@@ -194,7 +192,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
 
       {modal ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center sm:p-4 animate-in fade-in duration-150"
           onClick={() => setActiveModal(null)}
         >
           <div
@@ -202,7 +200,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
             aria-modal="true"
             aria-label={modal.title}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg border border-line-strong bg-surface p-6 shadow-lg sm:p-8"
+            className="relative w-full max-w-lg border-t-[3px] border-fg bg-surface p-6 sm:border sm:border-t-[3px] sm:border-x-line-strong sm:border-b-line-strong sm:p-8"
           >
             <button
               type="button"
@@ -213,7 +211,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <h2 className="max-w-[calc(100%-3rem)] font-display text-2xl text-fg">
+            <h2 className="max-w-[calc(100%-3rem)] font-display text-3xl uppercase text-fg">
               {modal.title}
             </h2>
             <div className="mt-5 space-y-3 border-t border-line pt-5">

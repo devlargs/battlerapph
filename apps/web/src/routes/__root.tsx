@@ -11,6 +11,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import AppShell from '#/components/AppShell'
+import { NavigationProgress } from '#/components/NavigationProgress'
 import { NotFoundPage, RouteError } from '#/components/RouteFallback'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
@@ -23,6 +24,7 @@ import {
   MAINTENANCE_MODE,
 } from '#/config/site'
 import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
+import { redirectsToMaintenance } from '#/lib/maintenance'
 import {
   GoogleAnalyticsPageViews,
   GoogleAnalyticsScripts,
@@ -40,7 +42,7 @@ const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.strin
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: ({ location }) => {
-    if (MAINTENANCE_MODE && location.pathname !== '/maintenance') {
+    if (redirectsToMaintenance(location.pathname, MAINTENANCE_MODE)) {
       throw redirect({ to: '/maintenance' })
     }
   },
@@ -146,6 +148,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="bg-bg text-fg antialiased">
+        <NavigationProgress />
         {children}
         <GoogleAnalyticsPageViews />
         <Toaster

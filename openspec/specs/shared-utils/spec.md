@@ -49,7 +49,7 @@ A number of seconds SHALL format as minutes and two-digit seconds (`m:ss`), drop
 - **THEN** the result is `0:00`
 
 ### Requirement: Featured month
-The current month SHALL be given as `YYYY-MM`. A `YYYY-MM` value SHALL be labelled as the full month name and year in English. A value that is not a month SHALL be returned unchanged.
+The current month SHALL be given as `YYYY-MM` in Philippine time (UTC+8), whatever the device's time zone. A `YYYY-MM` value SHALL be labelled as the full month name and year in English. A value that is not a month SHALL be returned unchanged.
 
 #### Scenario: Month label
 - **WHEN** `2026-03` is labelled
@@ -58,6 +58,10 @@ The current month SHALL be given as `YYYY-MM`. A `YYYY-MM` value SHALL be labell
 #### Scenario: Unparseable month
 - **WHEN** `soon` is labelled
 - **THEN** the result is `soon`
+
+#### Scenario: First hours of a month in the Philippines
+- **WHEN** the current month is asked for at 2026-02-28T19:00:00Z (1 March 03:00 in the Philippines)
+- **THEN** the result is `2026-03`
 
 ### Requirement: Short display date
 A date SHALL display as the short English month, two-digit day and year of its calendar day in Philippine time (UTC+8), whatever the device's time zone. A missing or unreadable date SHALL display as `-`.
@@ -175,3 +179,18 @@ A MACRO_CASE name SHALL become Title Case words. A person's name SHALL give its 
 #### Scenario: Initials
 - **WHEN** the initials of `Juan Dela Cruz` are requested
 - **THEN** the result is `JDC`
+
+### Requirement: Tournament bracket helpers
+The package SHALL provide the single-elimination bracket rules shared by every app: the number of rounds for a bracket size, round names, each match's sides (stored for the opening round, otherwise the winner of the feeding match), the champion, and which half of the bracket (left, right, or the final) a match is drawn in.
+
+#### Scenario: Sides from feeders
+- **WHEN** opening match 1 is won by Shehyee and opening match 2 by Slockone
+- **THEN** the sides of quarterfinal 1 are Shehyee on top and Slockone on the bottom
+
+#### Scenario: Halves of a round
+- **WHEN** the halves of the 8-match opening round of a 16-entrant bracket are requested
+- **THEN** matches 1 to 4 are on the left and matches 5 to 8 on the right
+
+#### Scenario: The final
+- **WHEN** the half of the final is requested
+- **THEN** it is the centre, on neither side

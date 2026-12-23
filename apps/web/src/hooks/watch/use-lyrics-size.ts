@@ -41,11 +41,11 @@ export function getLineFontSize(
   let baseRem: number
 
   if (isActive) {
-    baseRem = 2.75
+    baseRem = 1.875
   } else if (distance === 1) {
-    baseRem = 1.75
-  } else if (distance === 2) {
     baseRem = 1.5
+  } else if (distance === 2) {
+    baseRem = 1.375
   } else {
     baseRem = 1.25
   }
@@ -64,11 +64,11 @@ export function getTimestampFontSize(
 
 export function getLineTypographyClasses(distance: number, isActive: boolean) {
   if (isActive) {
-    return 'font-bold leading-[1.1] tracking-[-0.025em]'
+    return 'font-semibold leading-[1.25]'
   }
 
   if (distance === 1) {
-    return 'font-semibold leading-snug tracking-[-0.015em]'
+    return 'font-medium leading-snug'
   }
 
   return 'font-medium leading-snug'

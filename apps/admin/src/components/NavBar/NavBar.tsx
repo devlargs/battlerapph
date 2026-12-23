@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BiCalendarEvent } from 'react-icons/bi';
 import { BsMusicNoteBeamed } from 'react-icons/bs';
-import { FaFlag, FaMicrophoneAlt, FaTools, FaUserTie } from 'react-icons/fa';
+import { FaFlag, FaMicrophoneAlt, FaTools, FaTrophy, FaUserTie } from 'react-icons/fa';
 import { GiCrossedSwords, GiLaurelCrown } from 'react-icons/gi';
 import { ImStatsBars } from 'react-icons/im';
 import { LuMessageSquare, LuPhone, LuSettings } from 'react-icons/lu';
@@ -19,6 +19,7 @@ const data = [
   { icon: MdLocationOn, label: 'Locations', href: '/admin/locations' },
   { icon: BiCalendarEvent, label: 'Events', href: '/admin/events' },
   { icon: GiCrossedSwords, label: 'Battles', href: '/admin/battles' },
+  { icon: FaTrophy, label: 'Tournaments', href: '/admin/tournaments' },
   { icon: BsMusicNoteBeamed, label: 'Verses', href: '/admin/verses' },
   { icon: PiUsersThreeFill, label: 'Users', href: '/admin/users' },
   { icon: FaFlag, label: 'Reppin', href: '/admin/reppin' },

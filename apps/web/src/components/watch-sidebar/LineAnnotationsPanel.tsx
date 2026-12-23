@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import {
+  ANNOTATION_BODY_MAX_LENGTH,
   getAnnotationFragment,
   resolvePhraseSpan,
-} from "#/lib/battle-lyrics/annotation-span";
+} from '@battlerapph/data'
 import { cn } from "#/lib/utils";
 import type { AnnotationSaveResult } from "#/hooks/watch/use-watch-annotations";
-import { ANNOTATION_BODY_MAX_LENGTH } from "#/lib/battle-lyrics/annotation-errors";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { Annotation } from "#/types/watch/annotation";
 import type { LyricLine } from "#/types/watch/battle";
@@ -163,7 +163,7 @@ export function LineAnnotationsPanel({
               <span
                 className={cn(
                   "battlerap-correction-badge",
-                  "bg-mc-1/20 text-mc-1",
+                  "bg-mc-1/15 text-mc-1",
                 )}
               >
                 Annotate
@@ -307,14 +307,14 @@ export function LineAnnotationsPanel({
                       <li
                         key={annotation.id}
                         className={cn(
-                          "rounded-none border px-4 py-3",
-                          "border-line-strong bg-surface-2",
-                          editingId === annotation.id && "ring-2 ring-mc-1/60",
+                          "rounded-none border border-l-[3px] px-4 py-3",
+                          "border-line border-l-mc-1 bg-surface-2",
+                          editingId === annotation.id && "outline outline-1 outline-mc-1/60",
                         )}
                       >
                         <p
                           className={cn(
-                            "battlerap-annotation-list-phrase font-semibold",
+                            "battlerap-annotation-list-phrase font-medium",
                             "text-mc-1",
                           )}
                         >
@@ -330,7 +330,7 @@ export function LineAnnotationsPanel({
                         </p>
                         <p
                           className={cn(
-                            "battlerap-annotation-list-meta mt-2",
+                            "battlerap-annotation-list-meta mt-2 font-mono uppercase tracking-[0.06em]",
                             "text-fg-subtle",
                           )}
                         >
@@ -342,7 +342,7 @@ export function LineAnnotationsPanel({
                               type="button"
                               disabled={deletingId === annotation.id}
                               className={cn(
-                                "battlerap-annotation-list-action inline-flex items-center gap-2 px-2 py-1.5 font-medium",
+                                "battlerap-annotation-list-action inline-flex min-h-9 items-center gap-2 border border-line-strong px-2.5 font-medium hover:border-fg",
                                 "text-fg-muted hover:text-fg",
                               )}
                               onClick={() => startEdit(annotation)}
@@ -354,7 +354,7 @@ export function LineAnnotationsPanel({
                               type="button"
                               disabled={deletingId === annotation.id}
                               className={cn(
-                                "battlerap-annotation-list-action inline-flex items-center gap-2 px-2 py-1.5 font-medium",
+                                "battlerap-annotation-list-action inline-flex min-h-9 items-center gap-2 border border-line-strong px-2.5 font-medium hover:border-fg",
                                 "text-destructive hover:opacity-80",
                               )}
                               onClick={() => void handleDelete(annotation.id)}

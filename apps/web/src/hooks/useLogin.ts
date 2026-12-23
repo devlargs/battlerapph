@@ -1,4 +1,4 @@
-import { signInWithPassword, type SignInParams } from '#/services/supabase/auth'
+import { type SignInParams, signInWithPassword } from '@battlerapph/data'
 import { useApiMutation } from '#/utils/query-helpers'
 import { useToast } from '#/hooks/useToast'
 

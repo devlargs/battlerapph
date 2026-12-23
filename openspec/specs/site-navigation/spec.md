@@ -6,18 +6,26 @@ Defines the public site's shared frame: header navigation, footer, light/dark th
 ## Requirements
 
 ### Requirement: Header navigation
-The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles, Events and Locations, marking the link whose section matches the first part of the current path. On narrow screens the links SHALL move into a menu drawer that closes with Esc.
+The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles, Events, Tournaments and Locations, marking the link whose section matches the first part of the current path. On narrow screens the links SHALL move into a menu drawer that closes with Esc.
 
 #### Scenario: Active section
 - **WHEN** a visitor is on `/emcees/some-emcee`
 - **THEN** the Emcees link is marked active
 
+#### Scenario: Tournament page
+- **WHEN** a visitor is on `/tournaments/isabuhay-2026`
+- **THEN** the Tournaments link is marked active
+
 ### Requirement: Footer
-The footer SHALL link to Emcees, Battles, Events, Venues and Stats, and offer About, Submissions, Terms and Privacy buttons that open text dialogs closable with Esc or a backdrop click.
+The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, offer About and Submissions buttons that open text dialogs closable with Esc or a backdrop click, and link to the `/terms` and `/privacy` pages.
 
 #### Scenario: Opening Submissions
 - **WHEN** a visitor clicks Submissions in the footer
 - **THEN** a dialog opens showing the submissions email address
+
+#### Scenario: Opening Privacy
+- **WHEN** a visitor clicks Privacy in the footer
+- **THEN** the `/privacy` page opens
 
 ### Requirement: Theme toggle
 Visitors SHALL be able to switch between light and dark themes. The choice SHALL be remembered on the device and applied before the page is drawn; with no saved choice the site SHALL follow the device preference, falling back to dark.
@@ -71,3 +79,18 @@ The error page SHALL NOT show the error's message, code or stack to the visitor;
 #### Scenario: Database error text
 - **WHEN** a page fails with the error "connect ECONNREFUSED"
 - **THEN** the page does not contain "ECONNREFUSED" and the error is logged
+
+### Requirement: Navigation progress bar
+While the site is loading the next page after a visitor follows a link or changes the address in the app, a thin bar in the site's accent colour SHALL run along the top of the window and SHALL complete and disappear once the page is ready. A navigation that finishes within a short delay SHALL show no bar.
+
+#### Scenario: Slow page load
+- **WHEN** a visitor opens a battle from the battles list and its data takes a second to load
+- **THEN** a progress bar shows at the top of the window until the battle page appears, then completes and hides
+
+#### Scenario: Instant navigation
+- **WHEN** a visitor opens a page whose data was already preloaded
+- **THEN** no progress bar appears
+
+#### Scenario: First visit
+- **WHEN** a visitor opens the site directly from a link
+- **THEN** no progress bar appears for the page the server already rendered

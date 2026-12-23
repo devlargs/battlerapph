@@ -3,7 +3,7 @@ import {
   type SitemapKind,
   type SitemapSlices,
 } from '#/lib/seo/sitemap'
-import { callRpc } from '#/services/supabase/client'
+import { callRpc } from '@battlerapph/data'
 
 export type SitemapRef = {
   handle: string

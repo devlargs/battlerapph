@@ -1,8 +1,8 @@
 import {
   buildRhymeHighlightSegments,
   getRhymeColorHex,
-} from '#/lib/battle-lyrics/rhyme-tags'
-import type { RhymeSyllable } from '#/lib/battle-lyrics/types'
+  type RhymeSyllable,
+} from '@battlerapph/data'
 
 interface RhymeHighlightedTextProps {
   text: string
@@ -35,11 +35,11 @@ export function RhymeHighlightedText({
         return (
           <span
             key={index}
-            className="mx-px inline-block rounded-none px-0.5 font-semibold"
+            className="px-px font-semibold"
             style={{
               color: hex,
-              backgroundColor: `color-mix(in oklab, ${hex} 20%, transparent)`,
-              border: `1px solid ${hex}`,
+              backgroundColor: `color-mix(in oklab, ${hex} 14%, transparent)`,
+              boxShadow: `inset 0 -2px 0 ${hex}`,
             }}
           >
             {segment.text}

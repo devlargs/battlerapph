@@ -52,16 +52,3 @@ export function getUniqueRounds(lines: EditableVerseLine[]): string[] {
   }
   return [...rounds].sort((a, b) => Number(a) - Number(b));
 }
-
-export function getUniqueSpeakers(
-  lines: EditableVerseLine[],
-  emceeAliases: string[] = []
-): string[] {
-  const speakers = new Set(emceeAliases.filter(Boolean));
-  for (const line of lines) {
-    if (line.speaker) {
-      speakers.add(line.speaker);
-    }
-  }
-  return [...speakers].sort((a, b) => a.localeCompare(b));
-}

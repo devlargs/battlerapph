@@ -10,29 +10,25 @@ import {
   getPlainLineFontSize,
   getPlainTimestampFontSize,
 } from "#/hooks/watch/use-lyrics-size";
-import { isRoundMarker } from "#/lib/battle-lyrics/lyrics-structure";
 import {
+  buildContentBlocks,
+  buildRhymeSyllablesByLineId,
   filterContentBlocks,
+  getHighlightReferencesForLine,
+  getLineScopedReferencesForLine,
+  getReferencesForVerseGroup,
+  isNewSpeakerTurn,
+  isRoundMarker,
+  type LineItem,
   type McFilter,
-} from "#/lib/battle-lyrics/mc-filter";
+  type ReferenceDisplayContext,
+} from '@battlerapph/data'
 import {
   sidebarIconButton,
   sidebarMcSpeaker,
   sidebarMutedText,
   sidebarSubtleText,
 } from "#/lib/watch-sidebar/sidebar-theme";
-import { buildRhymeSyllablesByLineId } from "#/lib/battle-lyrics/rhyme-tags";
-import {
-  buildContentBlocks,
-  isNewSpeakerTurn,
-  type LineItem,
-} from "#/lib/battle-lyrics/verse-groups";
-import {
-  getHighlightReferencesForLine,
-  getLineScopedReferencesForLine,
-  getReferencesForVerseGroup,
-  type ReferenceDisplayContext,
-} from "#/lib/battle-lyrics/references";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { BattleContext } from "#/types/watch/battle-context";
@@ -136,12 +132,12 @@ export function PlainLyricsContent({
       return (
         <p
           key={line.id}
-          className={cn(
-            "pt-8 pb-2 text-lg font-bold tracking-tight sm:text-xl",
-            "text-fg",
-          )}
+          className="flex items-center gap-3 pt-8 pb-2"
         >
-          {line.text}
+          <span className="shrink-0 bg-fg px-2 pb-0.5 pt-1 font-display text-base font-bold uppercase leading-none tracking-[0.04em] text-fg-inverse">
+            {line.text}
+          </span>
+          <span aria-hidden className="h-px flex-1 bg-line-strong" />
         </p>
       );
     }
@@ -165,10 +161,11 @@ export function PlainLyricsContent({
         {showSpeaker ? (
           <p
             className={cn(
-              "pt-6 pb-1 text-xs font-semibold tracking-[0.16em] uppercase sm:text-sm",
+              "flex items-center gap-2 pt-6 pb-1 font-display text-lg font-bold uppercase leading-none tracking-[0.04em]",
               sidebarMcSpeaker(theme, mcIndex, false),
             )}
           >
+            <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
             {line.speaker}
           </p>
         ) : null}
@@ -177,13 +174,13 @@ export function PlainLyricsContent({
           type="button"
           onClick={() => handleSeek(line.timestamp)}
           className={cn(
-            "group w-full rounded-none py-1 pr-10 text-left transition-colors",
+            "group w-full rounded-none py-1.5 pl-2 pr-11 text-left transition-colors duration-[--dur-fast] ease-out",
             "hover:bg-surface-2",
           )}
         >
           <span
             className={cn(
-              "block font-mono",
+              "block font-mono tabular-nums",
               sidebarSubtleText(theme),
               "group-hover:text-fg-muted",
             )}
@@ -195,8 +192,10 @@ export function PlainLyricsContent({
           </span>
           <span
             className={cn(
-              "block font-medium leading-snug",
+              "block max-w-[62ch] leading-[1.6]",
               "text-fg",
+              annotationCount > 0 &&
+                "underline decoration-mc-1/70 decoration-dotted decoration-2 underline-offset-[0.22em]",
             )}
             style={{
               fontSize: getPlainLineFontSize(fontScale),
@@ -216,7 +215,7 @@ export function PlainLyricsContent({
             references={lineReferences}
             context={referenceContext}
             variant="line"
-            className="ml-1 mr-10"
+            className="ml-2 mr-11"
           />
         ) : null}
 
@@ -227,7 +226,7 @@ export function PlainLyricsContent({
             context={referenceContext}
             lineText={line.text}
             variant="highlight"
-            className="ml-1 mr-10"
+            className="ml-2 mr-11"
           />
         ) : null}
 
@@ -236,8 +235,8 @@ export function PlainLyricsContent({
             type="button"
             onClick={() => onToggleAnnotation(line)}
             className={cn(
-              "py-1 text-left text-xs font-medium",
-              "text-mc-1 hover:text-mc-1/80",
+              "ml-2 min-h-8 py-1 text-left font-mono text-xs",
+              "text-mc-1 underline decoration-dotted underline-offset-4 hover:bg-mc-1/10",
             )}
           >
             {annotationSummary}
@@ -259,7 +258,7 @@ export function PlainLyricsContent({
             onToggleAnnotation(line);
           }}
           className={cn(
-            "battlerap-line-annotate-btn absolute top-1 right-0 size-8 rounded-none",
+            "battlerap-line-annotate-btn absolute top-1 right-0 size-11 rounded-none md:size-9",
             sidebarIconButton(theme),
             isAnnotating && "bg-mc-1/15 text-mc-1",
           )}
@@ -271,7 +270,7 @@ export function PlainLyricsContent({
   };
 
   return (
-    <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content battlerap-plain-lyrics flex flex-col gap-1 py-12 text-sm leading-relaxed sm:text-base">
+    <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content battlerap-plain-lyrics flex flex-col gap-1 py-10 text-sm leading-relaxed sm:text-base">
       {filteredBlocks.map((block) => {
         if (block.kind === "ungrouped") {
           return block.items.map((item) => renderPlainLine(item));
@@ -293,10 +292,11 @@ export function PlainLyricsContent({
             {showSpeakerBeforeGroup ? (
               <p
                 className={cn(
-                  "pt-6 pb-1 text-xs font-semibold tracking-[0.16em] uppercase sm:text-sm",
+                  "flex items-center gap-2 pt-6 pb-1 font-display text-lg font-bold uppercase leading-none tracking-[0.04em]",
                   sidebarMcSpeaker(theme, mcIndex, false),
                 )}
               >
+                <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
                 {firstLine.speaker}
               </p>
             ) : null}

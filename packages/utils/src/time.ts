@@ -5,6 +5,16 @@ export function formatTimestamp(seconds: number): string {
   return `${minutes}:${remainder.toString().padStart(2, '0')}`;
 }
 
+export function formatDuration(seconds?: number | null): string {
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return '';
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  if (hours === 0) return formatTimestamp(total);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remainder = total % 60;
+  return `${hours}:${minutes.toString().padStart(2, '0')}:${remainder.toString().padStart(2, '0')}`;
+}
+
 const SITE_TIME_ZONE = 'Asia/Manila';
 
 const philippineMonth = new Intl.DateTimeFormat('en-US', {

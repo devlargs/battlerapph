@@ -55,9 +55,9 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-start gap-3 border border-dashed border-line-strong bg-surface px-5 py-10">
+    <div className="flex flex-col items-start gap-2.5 border border-line bg-surface bg-[image:var(--hatch)] px-5 py-8 sm:px-6">
       <SearchX className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
-      <p className="text-base font-semibold text-fg">{title}</p>
+      <p className="font-display text-2xl font-bold uppercase leading-none text-fg">{title}</p>
       {hint ? (
         <p className="max-w-measure text-sm leading-normal text-fg-muted">{hint}</p>
       ) : null}
@@ -78,11 +78,11 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-3 border-l-2 border-destructive bg-destructive-soft px-5 py-6"
+      className="flex flex-col items-start gap-3 border-l-[3px] border-destructive bg-destructive-soft px-5 py-6"
     >
       <div className="flex items-center gap-2">
         <AlertTriangle className="h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
-        <p className="text-base font-semibold text-fg">{title}</p>
+        <p className="font-display text-xl font-bold uppercase leading-none text-fg">{title}</p>
       </div>
       {message ? (
         <p className="max-w-measure break-words text-sm leading-normal text-fg-muted">
@@ -93,7 +93,7 @@ export function ErrorState({
         <button
           type="button"
           onClick={onRetry}
-          className="whitespace-nowrap border border-line-strong px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
+          className="whitespace-nowrap border border-line-strong px-3 py-1.5 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
         >
           Try again
         </button>

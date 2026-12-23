@@ -18,6 +18,7 @@ import {
   type Paginated,
 } from './client';
 import { imageColumns, type ImageChange } from './images';
+import { applySavedRecord, listFields } from './listCache';
 
 export interface Location {
   id: string;
@@ -142,6 +143,9 @@ export function useLocationQuery(id: string, options?: { enabled?: boolean }) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: locationKeys.all });
 
+const locationListFields = (params: LocationListParams) =>
+  listFields<Location>(params, ['name'], { isComplete: 'isComplete' });
+
 export interface SaveLocationVariables {
   id?: string;
   input: Partial<LocationInput>;
@@ -171,20 +175,28 @@ export async function saveLocation({
     ...imageValues,
   });
   if (id) {
-    expectRows(
-      unwrap(await supabase.from('locations').update(values).eq('id', id).select('id')),
+    const [row] = expectRows(
+      unwrap(await supabase.from('locations').update(values).eq('id', id).select(LOCATION_SELECT)),
       'update the location'
     );
     if (imageValues && imageValues.image !== currentImage) {
       void removeStoredImage(currentImage);
     }
-    return id;
+    return toLocation(row as unknown as LocationWithAudit);
   }
-  return unwrap(await supabase.from('locations').insert(values).select('id').single()).id as string;
+  return toLocation(
+    unwrap(
+      await supabase.from('locations').insert(values).select(LOCATION_SELECT).single()
+    ) as unknown as LocationWithAudit
+  );
 }
 
 export function useSaveLocation() {
-  return useMutation({ mutationFn: saveLocation, onSuccess: invalidate });
+  return useMutation({
+    mutationFn: saveLocation,
+    onSuccess: (location, { id }) =>
+      id ? applySavedRecord(locationKeys.all, location, locationListFields) : invalidate(),
+  });
 }
 
 export async function deleteLocation(id: string) {

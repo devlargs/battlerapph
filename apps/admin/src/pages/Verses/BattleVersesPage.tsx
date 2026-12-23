@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Anchor, Box, Button, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import { useBattleLiveUpdates, useBattlePresence } from '@/api/battleLive';
 import { useBattleVersesQuery, useSaveBattleVerses, type BattleVerses } from '@/api/battles';
+import { BattleLiveNotice } from '@/components/BattleLive/BattleLive';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
 import { YoutubePlayerToggle } from '@/pages/Verses/components/YoutubePlayerToggle';
 import {
@@ -89,6 +91,7 @@ type BattleVersesEditorShellProps = {
 };
 
 function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellProps) {
+  useBattlePresence(battleId);
   const navigate = useNavigate();
   const history = useBattleVersesEditorHistory();
   const { isPlayerVisible, setPlayerVisible } = useBattleVersesYoutube();
@@ -512,54 +515,52 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
           </Button>
         </Group>
       </Group>
+      <BattleLiveNotice battleId={battleId} verses onReload={() => window.location.reload()} />
 
-      {lines.length === 0 ? (
-        <Text c="dimmed">No synced lines yet. Add lines from the verses table first.</Text>
-      ) : (
-        <Paper
-          withBorder
-          radius="md"
-          p={0}
-          style={{
-            flex: 1,
-            minHeight: 0,
-            overflow: 'hidden',
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <BlocksSyncEditorWorkspace
-            battleId={battleId}
-            lines={lines}
-            verseGroups={verseGroups}
-            rhymeTags={rhymeTags}
-            references={references}
-            emceeAliases={emceeAliases}
-            extraSpeakers={extraSpeakers}
-            removedSpeakers={removedSpeakers}
-            extraRounds={extraRounds}
-            removedRounds={removedRounds}
-            speakerOptions={speakerOptions}
-            roundOptions={roundOptions}
-            workspaceUiRef={workspaceUiRef}
-            workspaceApplyUiRef={workspaceApplyUiRef}
-            onLinesChange={setLines}
-            onVerseGroupsChange={setVerseGroups}
-            onRhymeTagsChange={setRhymeTags}
-            onReferencesChange={setReferences}
-            onExtraSpeakersChange={setExtraSpeakers}
-            onRemovedSpeakersChange={setRemovedSpeakers}
-            onExtraRoundsChange={setExtraRounds}
-            onRemovedRoundsChange={setRemovedRounds}
-          />
-        </Paper>
-      )}
+      <Paper
+        withBorder
+        radius="md"
+        p={0}
+        style={{
+          flex: 1,
+          minHeight: 0,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        <BlocksSyncEditorWorkspace
+          battleId={battleId}
+          lines={lines}
+          verseGroups={verseGroups}
+          rhymeTags={rhymeTags}
+          references={references}
+          emceeAliases={emceeAliases}
+          extraSpeakers={extraSpeakers}
+          removedSpeakers={removedSpeakers}
+          extraRounds={extraRounds}
+          removedRounds={removedRounds}
+          speakerOptions={speakerOptions}
+          roundOptions={roundOptions}
+          workspaceUiRef={workspaceUiRef}
+          workspaceApplyUiRef={workspaceApplyUiRef}
+          onLinesChange={setLines}
+          onVerseGroupsChange={setVerseGroups}
+          onRhymeTagsChange={setRhymeTags}
+          onReferencesChange={setReferences}
+          onExtraSpeakersChange={setExtraSpeakers}
+          onRemovedSpeakersChange={setRemovedSpeakers}
+          onExtraRoundsChange={setExtraRounds}
+          onRemovedRoundsChange={setRemovedRounds}
+        />
+      </Paper>
     </Stack>
   );
 }
 
 export function BattleVersesPage() {
   const { battleId = '' } = useParams();
+  useBattleLiveUpdates();
 
   // Always refetch on open: the editor decides between unsaved edits and the
   // server copy by revision, so it must not decide on a cached older copy.

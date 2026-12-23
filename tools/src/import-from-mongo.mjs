@@ -201,7 +201,6 @@ async function importUsers(db) {
       first_name: text(user.firstName),
       last_name: text(user.lastName),
       image: await image(user.image),
-      image_blur_hash: text(user.imageBlurHash),
       role: ['user', 'admin', 'superadmin'].includes(user.role) ? user.role : 'user',
       signed_in_via: ['DEFAULT', 'GOOGLE', 'REDDIT', 'FACEBOOK'].includes(user.signedInVia) ? user.signedInVia : 'DEFAULT',
       ip_address: text(user.ipAddress),
@@ -223,7 +222,7 @@ async function run() {
   const founders = await collection(db, 'founders')
   await upsert('founders', await mapAll(founders, async (doc) => ({
     id: String(doc._id), alias: doc.alias, slug: text(doc.slug), first_name: text(doc.firstName), last_name: text(doc.lastName),
-    image: await image(doc.image), image_source: text(doc.imageSource), image_blur_hash: text(doc.imageBlurHash),
+    image: await image(doc.image), image_source: text(doc.imageSource),
     facebook: text(doc.facebook), instagram: text(doc.instagram), twitter: text(doc.twitter), website: text(doc.website),
     ...audit(doc),
   })))
@@ -233,7 +232,7 @@ async function run() {
   await upsert('leagues', await mapAll(leagues, async (doc) => ({
     id: String(doc._id), name: doc.name, slug: text(doc.slug), about: text(doc.about), facebook: text(doc.facebook),
     instagram: text(doc.instagram), twitter: text(doc.twitter), website: text(doc.website), image: await image(doc.image),
-    image_blur_hash: text(doc.imageBlurHash), image_source: text(doc.imageSource), is_complete: Boolean(doc.isComplete),
+    image_source: text(doc.imageSource), is_complete: Boolean(doc.isComplete),
     ...audit(doc),
   })))
   const founderIds = new Set(founders.map((doc) => String(doc._id)))
@@ -246,7 +245,7 @@ async function run() {
   await upsert('locations', await mapAll(locations, async (doc) => ({
     id: String(doc._id), name: doc.name, slug: text(doc.slug), address: doc.address ?? '', email: text(doc.email),
     phone: text(doc.phone), google_embed_url: text(doc.googleEmbedUrl), province: text(doc.province), region: text(doc.region),
-    image: await image(doc.image), image_blur_hash: text(doc.imageBlurHash), image_source: text(doc.imageSource),
+    image: await image(doc.image), image_source: text(doc.imageSource),
     is_complete: Boolean(doc.isComplete), ...audit(doc),
   })))
 
@@ -254,7 +253,7 @@ async function run() {
   const events = await collection(db, 'events')
   await upsert('events', await mapAll(events, async (doc) => ({
     id: String(doc._id), name: doc.name, slug: text(doc.slug), location_id: ref(doc.location), league_id: ref(doc.league),
-    date: iso(doc.date), image: await image(doc.image), image_blur_hash: text(doc.imageBlurHash), image_source: text(doc.imageSource),
+    date: iso(doc.date), image: await image(doc.image), image_source: text(doc.imageSource),
     is_complete: Boolean(doc.isComplete), ...audit(doc),
   })))
 
@@ -262,7 +261,7 @@ async function run() {
   const reppins = await collection(db, 'reppins')
   await upsert('reppins', await mapAll(reppins, async (doc) => ({
     id: String(doc._id), name: doc.name, slug: text(doc.slug), image: await image(doc.image),
-    image_blur_hash: text(doc.imageBlurHash), image_source: text(doc.imageSource), ...audit(doc),
+    image_source: text(doc.imageSource), ...audit(doc),
   })))
   const techniques = await collection(db, 'techniques')
   await upsert('techniques', techniques.map((doc) => ({ id: String(doc._id), name: doc.name, slug: text(doc.slug), ...audit(doc) })))
@@ -276,7 +275,7 @@ async function run() {
     other_aliases: list(doc.otherAliases), accolades: list(doc.accolades),
     hometown: list(doc.hometown).map((h) => ({ city: h.city ?? null, province: h.province ?? '', region: h.region ?? '' })),
     facebook: text(doc.facebook), instagram: text(doc.instagram), twitter: text(doc.twitter), youtube: text(doc.youtube),
-    spotify: text(doc.spotify), image: await image(doc.image), image_blur_hash: text(doc.imageBlurHash),
+    spotify: text(doc.spotify), image: await image(doc.image),
     image_source: text(doc.imageSource), is_complete: Boolean(doc.isComplete), ...audit(doc),
   })))
   const emceeIds = emcees.map((doc) => String(doc._id))
@@ -295,7 +294,7 @@ async function run() {
   await upsert('battles', await mapAll(battles, async (doc) => ({
     id: String(doc._id), name: doc.name, slug: text(doc.slug), type: doc.type, promo: Boolean(doc.promo), event_id: ref(doc.event),
     youtube_video_urls: list(doc.youtubeVideoUrls), youtube_id: text(doc.youtubeId), youtube_views: Number(doc.youtubeViews ?? 0),
-    youtube_likes: Number(doc.youtubeLikes ?? 0), image: await image(doc.image), image_blur_hash: text(doc.imageBlurHash),
+    youtube_likes: Number(doc.youtubeLikes ?? 0), image: await image(doc.image),
     hashtags: list(doc.hashtags), verse: text(doc.verse),
     verses: Array.isArray(doc.verses) ? doc.verses.map((line) => ({
       id: line.id, uid: line.uid ?? null, timestamp: line.timestamp ?? 0, roundNumber: line.roundNumber ?? null,

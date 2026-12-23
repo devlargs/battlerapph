@@ -14,6 +14,8 @@ import { Locations } from './pages/Locations';
 import { Reppin } from './pages/Reppin';
 import { SiteSettings } from './pages/SiteSettings';
 import { Techniques } from './pages/Techniques';
+import { Tournaments } from './pages/Tournaments';
+import { TournamentBracketPage } from './pages/Tournaments/TournamentBracketPage';
 import { Users } from './pages/Users';
 import { Verses } from './pages/Verses';
 import { BattleVersesPage } from './pages/Verses/BattleVersesPage';
@@ -40,6 +42,8 @@ export const router = createBrowserRouter([
       { path: '/admin/battles/:battleId/verses', element: <BattleVersesPage /> },
       { path: '/admin/events', element: <Events /> },
       { path: '/admin/battles', element: <Battles /> },
+      { path: '/admin/tournaments', element: <Tournaments /> },
+      { path: '/admin/tournaments/:tournamentId', element: <TournamentBracketPage /> },
       { path: '/admin/users', element: <Users /> },
       { path: '/admin/site-settings', element: <SiteSettings /> },
       { path: '/admin/dev-stats', element: <DevStats /> },

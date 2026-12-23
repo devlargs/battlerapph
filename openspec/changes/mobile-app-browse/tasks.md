@@ -4,17 +4,17 @@ Prerequisite: `shared-data-package` is archived and `@battlerapph/data` is in us
 
 ## 1. Website: legal pages and maintenance exemptions
 
-- [ ] 1.1 Add `/privacy` and `/terms` routes rendering the policy and terms inside the site layout, with titles; the privacy text states that the app collects no analytics. Verify with a route test that both return 200 and show their headings.
-- [ ] 1.2 Change the footer's Terms and Privacy buttons to links to the new pages and drop their dialogs. Verify with a test that clicking Privacy navigates to `/privacy` and Submissions still opens its dialog.
-- [ ] 1.3 Add `/privacy` and `/terms` to the static pages sitemap. Verify the sitemap test lists both.
-- [ ] 1.4 Exempt `/privacy`, `/terms` and `/.well-known/*` from the maintenance redirect. Verify with tests that `/battles` still redirects and the exempt paths do not, with maintenance on.
-- [ ] 1.5 Add `apps/web/CHANGELOG.md` `[Unreleased]` lines, update `openspec/specs` via the deltas, and confirm `npm run test` and `npm run typecheck` pass.
+- [x] 1.1 Add `/privacy` and `/terms` routes rendering the policy and terms inside the site layout, with titles; the privacy text states that the app collects no analytics. Verify with a route test that both return 200 and show their headings.
+- [x] 1.2 Change the footer's Terms and Privacy buttons to links to the new pages and drop their dialogs. Verify with a test that clicking Privacy navigates to `/privacy` and Submissions still opens its dialog.
+- [x] 1.3 Add `/privacy` and `/terms` to the static pages sitemap. Verify the sitemap test lists both.
+- [x] 1.4 Exempt `/privacy`, `/terms` and `/.well-known/*` from the maintenance redirect. Verify with tests that `/battles` still redirects and the exempt paths do not, with maintenance on.
+- [x] 1.5 Add `apps/web/CHANGELOG.md` `[Unreleased]` lines, update `openspec/specs` via the deltas, and confirm `npm run test` and `npm run typecheck` pass.
 
 ## 2. Shared palette
 
-- [ ] 2.1 Create `packages/tokens` (`@battlerapph/tokens`, source-only like `packages/utils`) exporting light and dark colour objects with the names used in `apps/web/src/styles/tokens.css`. Verify `npx turbo run typecheck --filter=@battlerapph/tokens` passes.
-- [ ] 2.2 Add a test in `apps/web` that parses `tokens.css` colour variables for both themes and compares them to `@battlerapph/tokens`. Verify it passes, and fails when one value is changed by hand.
-- [ ] 2.3 Add `packages/tokens/CLAUDE.md`, list the package in the root `CLAUDE.md`, and add `/packages/tokens/**` to the web services' Railway watch paths (note the manual Railway step in the commit's changelog line).
+- [x] 2.1 Create `packages/tokens` (`@battlerapph/tokens`, source-only like `packages/utils`) exporting light and dark colour objects with the names used in `apps/web/src/styles/tokens.css`. Verify `npx turbo run typecheck --filter=@battlerapph/tokens` passes.
+- [x] 2.2 Add a test in `apps/web` that parses `tokens.css` colour variables for both themes and compares them to `@battlerapph/tokens`. Verify it passes, and fails when one value is changed by hand.
+- [x] 2.3 Add `packages/tokens/CLAUDE.md`, list the package in the root `CLAUDE.md`, and add `/packages/tokens/**` to the web services' Railway watch paths (note the manual Railway step in the commit's changelog line).
 
 ## 3. App scaffold
 
@@ -27,7 +27,7 @@ Prerequisite: `shared-data-package` is archived and `@battlerapph/data` is in us
 ## 4. Data and navigation shell
 
 - [ ] 4.1 Create the Supabase client from the `EXPO_PUBLIC_*` values, call `configureData`, and set up a `QueryClient` with the website's defaults and refetch on foreground. Verify with a test that a query from `@battlerapph/data` resolves against a mocked client.
-- [ ] 4.2 Build the bottom tabs (Home, Battles, Emcees, Events, More) and the More list (Locations, Stats, About, Submissions, Terms, Privacy), with tap-active-tab-to-top. Verify with a navigation test and on both simulators.
+- [ ] 4.2 Build the bottom tabs (Home, Battles, Emcees, Events, More) and the More list (Locations, About, Submissions, Terms, Privacy), with tap-active-tab-to-top. Verify with a navigation test and on both simulators.
 - [ ] 4.3 Add the shared "Page not found" and "Something went wrong" / "Try again" screens with no error details shown. Verify with tests for an unknown id and a failing query.
 - [ ] 4.4 Add the full-screen search with the 300 ms debounce and grouped results. Verify with a test that a blank query sends nothing and that a verse result routes to the battle's Lyrics tab at its time.
 
@@ -37,7 +37,6 @@ Prerequisite: `shared-data-package` is archived and `@battlerapph/data` is in us
 - [ ] 5.2 Battle, emcee and event lists with search, sorts, filters, infinite scroll and pull to refresh. Verify with tests that a new query restarts from page 1 and that scrolling loads page 2, and that "No battles match" with "Clear filter" appears on empty results.
 - [ ] 5.3 Emcee and event detail screens. Verify the emcee league filter and sorts with tests, and compare one emcee and one event against the website.
 - [ ] 5.4 Venue list with region chips and venue detail with "Open in Maps". Verify on both simulators that the maps app opens.
-- [ ] 5.5 Stats screen with the seven leaderboards; line entries open the battle screen's Lyrics tab at the line. Verify with a routing test.
 - [ ] 5.6 Share on battle, emcee, event and venue screens with the `battlerapph.com` address. Verify the share sheet shows the right URL on both simulators.
 
 ## 6. Battle screen

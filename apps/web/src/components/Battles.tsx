@@ -5,46 +5,214 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Calendar, Eye, ImageIcon, Search, User } from 'lucide-react'
+import { Eye, ImageIcon, Search, User } from 'lucide-react'
 import { BATTLES_PAGE_SIZE, useBattlesSearch } from '#/hooks/use-battles'
-import { type BattlesSortOption } from '#/services/supabase/battles'
-import { DataError } from '#/services/supabase/client'
-import { battlePath } from '#/services/supabase/omnisearch'
+import {
+  battlePath,
+  type BattleHit,
+  type BattlesSortOption,
+  DataError,
+} from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
-import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
-import { battleTypeLabel, formatIsoDate, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
 
 const battlesRoute = getRouteApi('/_app/battles/')
 
-function EmceeFaces({ images, names }: { images: (string | null)[]; names: string[] }) {
-  const slots = names.slice(0, 2)
-  if (slots.length === 0) return null
+const SORTS: Array<{ value: BattlesSortOption; label: string }> = [
+  { value: 'highest_viewed', label: 'Most viewed' },
+  { value: 'recent', label: 'Most recent' },
+]
+
+const QUIET_LINK = 'over-stretched decoration-accent decoration-2 underline-offset-[0.25em] transition-colors hover:text-fg hover:underline'
+
+type RowContext = {
+  query: string
+  sortBy: BattlesSortOption
+}
+
+function Thumb({ battle, className = '' }: { battle: BattleHit; className?: string }) {
+  const thumbnail = youtubeThumbnailUrl(battle.youtubeId)
+  return (
+    <div className={`tile-art aspect-video ${className}`}>
+      {thumbnail ? (
+        <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center">
+          <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+        </span>
+      )}
+    </div>
+  )
+}
+
+function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: string; size?: 'sm' | 'lg' }) {
+  const names = battle.emceeAliases ?? []
+  const images = battle.emceeImageSources ?? []
+  const ids = battle.emceeIds ?? []
+  if (names.length === 0) return null
+
+  const face = size === 'lg' ? 'h-10 w-10' : 'h-7 w-7'
+  const text = size === 'lg' ? 'text-base' : 'text-sm'
 
   return (
-    <span className="flex shrink-0 -space-x-2">
-      {slots.map((name, i) => {
+    <ul className="flex min-w-0 flex-wrap items-center gap-x-(--space-md) gap-y-(--space-xs)">
+      {names.map((name, i) => {
         const src = images[i]
+        const id = ids[i]
+        const label = <Highlight text={name} query={query} />
         return (
-          <span
-            key={`${name}-${i}`}
-            className="flex h-7 w-7 items-center justify-center overflow-hidden border border-line-strong bg-surface-2 ring-2 ring-surface"
-          >
-            {src ? (
-              <img
-                src={src}
-                alt=""
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover"
-              />
+          <li key={`${name}-${i}`} className="flex min-w-0 items-center gap-(--space-xs)">
+            <span className={`relative flex ${face} shrink-0 items-center justify-center overflow-hidden bg-surface-2`}>
+              {src ? (
+                <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+              ) : (
+                <User className="h-3.5 w-3.5 text-fg-subtle" aria-hidden="true" />
+              )}
+            </span>
+            {id ? (
+              <Link
+                to="/emcees/$emceeId"
+                params={{ emceeId: id }}
+                className={`${QUIET_LINK} truncate font-medium text-fg ${text}`}
+              >
+                {label}
+              </Link>
             ) : (
-              <User className="h-3.5 w-3.5 text-fg-subtle" aria-hidden="true" />
+              <span className={`truncate font-medium text-fg ${text}`}>{label}</span>
             )}
-          </span>
+          </li>
         )
       })}
+    </ul>
+  )
+}
+
+function Provenance({ battle, sortBy }: { battle: BattleHit; sortBy: BattlesSortOption }) {
+  return (
+    <p className="flex min-w-0 flex-wrap items-center gap-x-(--space-xs) gap-y-(--space-2xs) text-sm text-fg-muted">
+      <span className="tag bg-surface-2 text-fg">{battleTypeLabel(battle.type)}</span>
+      {battle.leagueName ? (
+        <Link
+          to="/battles"
+          search={{ q: battle.leagueName, page: 1, sort: sortBy, league: '', event: '' }}
+          className={QUIET_LINK}
+        >
+          {battle.leagueName}
+        </Link>
+      ) : null}
+      {battle.eventId ? (
+        <>
+          <span aria-hidden="true" className="text-fg-subtle">/</span>
+          <Link
+            to="/events/$eventId"
+            params={{ eventId: battle.eventId }}
+            className={`${QUIET_LINK} min-w-0 truncate`}
+          >
+            {battle.eventName ?? 'Event'}
+          </Link>
+        </>
+      ) : battle.eventName ? (
+        <span className="min-w-0 truncate">/ {battle.eventName}</span>
+      ) : null}
+    </p>
+  )
+}
+
+function Views({ battle }: { battle: BattleHit }) {
+  return (
+    <span className="flex items-center gap-(--space-2xs) text-fg">
+      <Eye className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+      <span className="score text-xl">{(battle.youtubeViews ?? 0).toLocaleString()}</span>
     </span>
+  )
+}
+
+function Marker({ rank, lead = false }: { rank: number; lead?: boolean }) {
+  return (
+    <span
+      className={`score ${lead ? 'text-7xl text-accent sm:text-8xl' : rank <= 3 ? 'text-5xl text-fg' : 'text-4xl text-fg-subtle'}`}
+      aria-label={`Number ${rank}`}
+    >
+      {rank}
+    </span>
+  )
+}
+
+function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
+  return (
+    <article className="relative grid gap-(--space-lg) lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-(--space-xl)">
+      <Thumb battle={battle} />
+      <div className="flex min-w-0 flex-col gap-(--space-md)">
+        <div className="flex items-end justify-between gap-(--space-md)">
+          <Marker rank={rank} lead />
+          <Views battle={battle} />
+        </div>
+        <h2 className="font-display text-display-s uppercase leading-[0.92] text-fg">
+          <Link to={battlePath(battle)} className="stretched">
+            <Highlight text={battle.name} query={ctx.query} />
+          </Link>
+        </h2>
+        <Corners battle={battle} query={ctx.query} size="lg" />
+        <div className="mt-auto">
+          <Provenance battle={battle} sortBy={ctx.sortBy} />
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function RunnerUp({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
+  return (
+    <article className="relative grid grid-cols-[minmax(0,1fr)] gap-(--space-md) sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]">
+      <Thumb battle={battle} />
+      <div className="flex min-w-0 flex-col gap-(--space-xs)">
+        <div className="flex items-center justify-between gap-(--space-md)">
+          <Marker rank={rank} />
+          <Views battle={battle} />
+        </div>
+        <h2 className="font-display text-2xl uppercase leading-[0.95] text-fg">
+          <Link to={battlePath(battle)} className="stretched">
+            <Highlight text={battle.name} query={ctx.query} />
+          </Link>
+        </h2>
+        <Provenance battle={battle} sortBy={ctx.sortBy} />
+      </div>
+    </article>
+  )
+}
+
+function LedgerRow({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
+  return (
+    <li className="fixture grid-cols-[minmax(0,7rem)_minmax(0,1fr)] gap-x-(--space-md) gap-y-(--space-sm) px-0 py-(--space-md) sm:px-(--space-xs) md:grid-cols-[3.5rem_minmax(0,9rem)_minmax(0,1fr)_auto] md:gap-x-(--space-lg) md:py-(--space-lg)">
+      <div className="hidden md:block">
+        <Marker rank={rank} />
+      </div>
+      <div className="relative">
+        <Thumb battle={battle} />
+        <span className="score absolute left-0 top-0 z-[2] bg-bg px-(--space-2xs) pt-(--space-3xs) text-base text-fg md:hidden">
+          {rank}
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-col gap-(--space-xs)">
+        <h2 className="font-display text-xl uppercase leading-[0.95] text-fg md:text-2xl">
+          <Link to={battlePath(battle)} className="stretched">
+            <Highlight text={battle.name} query={ctx.query} />
+          </Link>
+        </h2>
+        <div className="hidden md:block">
+          <Corners battle={battle} query={ctx.query} />
+        </div>
+        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <div className="md:hidden">
+          <Views battle={battle} />
+        </div>
+      </div>
+      <div className="hidden md:block">
+        <Views battle={battle} />
+      </div>
+    </li>
   )
 }
 
@@ -101,67 +269,88 @@ export default function Battles() {
   }
 
   const searchParams = { q, sort: sortBy, league: '', event: '' }
+  const ctx: RowContext = { query: q, sortBy }
+  const firstRank = (page - 1) * BATTLES_PAGE_SIZE + 1
+  const showsPodium = !q && page === 1 && battles.length >= 4
+  const podium = showsPodium ? battles.slice(0, 3) : []
+  const ledger = showsPodium ? battles.slice(3) : battles
+  const ledgerStart = firstRank + podium.length
+  const boardTitle = sortBy === 'highest_viewed' ? 'Most viewed' : 'Freshly transcribed'
 
   return (
-    <div className="shell py-8">
-      <header className="border-b-2 border-fg pb-6">
-        <p className="label text-accent">Directory</p>
-        <h1 className="mt-3 font-display text-display-s text-fg">Battles</h1>
-        <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
-          Every battle with a published transcript. Open one to read the bars
-          in sync with the video.
-        </p>
+    <div className="shell pb-(--space-3xl) pt-(--space-2xl) lg:pt-(--space-3xl)">
+      <header className="flex flex-col gap-(--space-lg)">
+        <div className="flex flex-wrap items-end justify-between gap-x-(--space-xl) gap-y-(--space-md)">
+          <div className="min-w-0">
+            <h1 className="font-display text-display-l uppercase leading-[0.85] text-fg">Battles</h1>
+            <p className="mt-(--space-sm) max-w-[52ch] text-base leading-normal text-fg-muted">
+              Every battle with a published transcript, ranked like a results
+              board. Open one to read the bars in sync with the video.
+            </p>
+          </div>
+          <p className="flex items-baseline gap-(--space-xs)">
+            <span className="score text-5xl text-fg sm:text-6xl">
+              {isLoading && !data ? '-' : totalHits.toLocaleString()}
+            </span>
+            <span className="label text-fg-subtle">
+              {totalHits === 1 ? 'battle' : 'battles'}
+            </span>
+          </p>
+        </div>
+
+        <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-(--space-sm) bg-bg px-4 py-(--space-sm) sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
+              aria-hidden="true"
+            />
+            <input
+              id="battle-search-input"
+              type="text"
+              aria-label="Filter battles"
+              placeholder="Search a matchup, a league, or a line you remember…"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="h-11 w-full bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus-visible:ring-2 focus-visible:ring-focus"
+            />
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Sort battles"
+            id="battle-sort-select"
+            className="grid shrink-0 grid-cols-2 bg-surface p-(--space-3xs)"
+          >
+            {SORTS.map(({ value, label }) => {
+              const active = sortBy === value
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    if (!active) updateSearch({ page: 1, sort: value })
+                  }}
+                  className={`h-10 whitespace-nowrap px-(--space-md) font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ${
+                    active
+                      ? 'bg-fg text-fg-inverse'
+                      : 'text-fg-muted hover:text-fg'
+                  }`}
+                >
+                  {label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
       </header>
 
-      <div className="sticky top-16 z-30 -mx-4 mb-px flex flex-col gap-3 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="relative min-w-0 flex-1 sm:max-w-xs">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-subtle"
-            aria-hidden="true"
-          />
-          <input
-            id="battle-search-input"
-            type="text"
-            aria-label="Filter battles"
-            placeholder="Filter by matchup or league…"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full border border-line bg-surface py-2 pl-9 pr-3 text-sm text-fg outline-none transition-colors focus:border-line-strong"
-          />
-        </div>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <label
-            htmlFor="battle-sort-select"
-            className="label whitespace-nowrap text-fg-subtle"
-          >
-            Sort
-          </label>
-          <select
-            id="battle-sort-select"
-            value={sortBy}
-            onChange={(e) =>
-              updateSearch({ page: 1, sort: e.target.value as BattlesSortOption })
-            }
-            className="cursor-pointer border border-line bg-surface px-2 py-2 text-xs text-fg outline-none transition-colors focus:border-line-strong"
-          >
-            <option value="highest_viewed">Most viewed</option>
-            <option value="recent">Most recent</option>
-          </select>
-        </div>
-
-        <span className="tnum shrink-0 text-2xs uppercase tracking-label text-fg-subtle">
-          {isLoading && !data
-            ? '-'
-            : `${totalHits.toLocaleString()} result${totalHits === 1 ? '' : 's'}`}
-        </span>
-      </div>
-
-      <div className="pt-6">
+      <div className="pt-(--space-xl)">
         {isError ? (
           <ErrorState title="Could not load battles" message={errorMessage} />
         ) : isLoading && !data ? (
-          <LoadingGrid items={9} />
+          <LoadingRows rows={8} height="h-24" />
         ) : battles.length === 0 ? (
           <EmptyState
             title={q ? `No battles match “${q}”` : 'No battles yet'}
@@ -175,7 +364,7 @@ export default function Battles() {
                 <button
                   type="button"
                   onClick={() => setSearchInput('')}
-                  className="whitespace-nowrap border border-line-strong px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
+                  className="h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
                 >
                   Clear filter
                 </button>
@@ -183,114 +372,48 @@ export default function Battles() {
             }
           />
         ) : (
-          <>
-            <ul
-              className={`grid grid-cols-1 gap-4 transition-opacity duration-[--dur-fast] sm:grid-cols-2 xl:grid-cols-3 ${
-                isFetching ? 'opacity-60' : ''
-              }`}
-            >
-              {battles.map((battle) => {
-                const thumbnail = youtubeThumbnailUrl(battle.youtubeId)
-                const emceeNames = battle.emceeAliases ?? []
-                const emceeImages = battle.emceeImageSources ?? []
+          <div
+            className={`flex flex-col gap-(--space-2xl) transition-opacity duration-[--dur-fast] ${
+              isFetching ? 'opacity-60' : ''
+            }`}
+          >
+            {podium.length > 0 ? (
+              <section aria-label={boardTitle} className="flex flex-col gap-(--space-xl)">
+                <Headliner battle={podium[0]!} rank={firstRank} ctx={ctx} />
+                <div className="grid gap-(--space-lg) lg:grid-cols-2 lg:gap-(--space-xl)">
+                  {podium.slice(1).map((battle, i) => (
+                    <RunnerUp key={battle._id} battle={battle} rank={firstRank + 1 + i} ctx={ctx} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
-                return (
-                  <li key={battle._id} className="tile reveal-up">
-                    <div className="tile-art aspect-video">
-                      {thumbnail ? (
-                        <img
-                          src={thumbnail}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                        />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center">
-                          <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
-                        </span>
-                      )}
+            <section aria-label={q ? `Results for ${q}` : 'All battles'}>
+              <div className="mb-(--space-md) flex flex-wrap items-baseline justify-between gap-x-(--space-md) gap-y-(--space-2xs)">
+                <h2 className="font-display text-2xl uppercase text-fg">{q ? `Results for “${q}”` : podium.length > 0 ? 'The rest of the board' : boardTitle}</h2>
+                <span className="tnum text-xs text-fg-subtle">
+                  {ledgerStart}–{ledgerStart + ledger.length - 1} of {totalHits.toLocaleString()}
+                </span>
+              </div>
+              <ol className="flex flex-col gap-(--space-2xs)">
+                {ledger.map((battle, i) => (
+                  <LedgerRow key={battle._id} battle={battle} rank={ledgerStart + i} ctx={ctx} />
+                ))}
+              </ol>
+            </section>
 
-                      <span className="tag absolute left-0 top-0 z-[2] bg-accent text-accent-fg">
-                        {battleTypeLabel(battle.type)}
-                      </span>
-
-                      <span className="tnum absolute bottom-2 right-2 z-[2] flex items-center gap-1.5 bg-bg-inset/85 px-2 py-1 text-2xs text-fg backdrop-blur-sm">
-                        <Eye className="h-3 w-3" aria-hidden="true" />
-                        {(battle.youtubeViews ?? 0).toLocaleString()}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col p-4">
-                      {battle.eventId ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigate({
-                              to: '/events/$eventId',
-                              params: { eventId: battle.eventId as string },
-                            })
-                          }
-                          className="label relative z-10 max-w-full self-start truncate border border-line px-2 py-1.5 text-left text-fg-muted transition-colors hover:border-accent-line hover:text-accent"
-                        >
-                          {battle.leagueName ?? 'League'} · {battle.eventName ?? 'Event'}
-                        </button>
-                      ) : (
-                        <span className="label max-w-full self-start truncate border border-line px-2 py-1.5 text-fg-muted">
-                          {battle.leagueName ?? 'League'} · {battle.eventName ?? 'Event'}
-                        </span>
-                      )}
-
-                      <h2 className="mt-3 font-display text-xl text-fg sm:text-2xl">
-                        <Link
-                          to={battlePath(battle)}
-                          className="after:absolute after:inset-0 after:content-['']"
-                        >
-                          <Highlight text={battle.name} query={q} />
-                        </Link>
-                      </h2>
-
-                      <div className="mt-auto flex items-center gap-3 border-t border-line pt-3">
-                        <EmceeFaces images={emceeImages} names={emceeNames} />
-
-                        <p className="min-w-0 flex-1 truncate text-xs font-semibold text-fg-muted">
-                          {emceeNames.length >= 2 ? (
-                            <>
-                              <Highlight text={emceeNames[0]} query={q} />
-                              <span className="text-accent"> vs </span>
-                              <Highlight text={emceeNames[1]} query={q} />
-                            </>
-                          ) : emceeNames.length === 1 ? (
-                            <Highlight text={emceeNames[0]} query={q} />
-                          ) : (
-                            '-'
-                          )}
-                        </p>
-
-                        <span className="tnum hidden shrink-0 items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle sm:flex">
-                          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                          {formatIsoDate(battle.updatedAt)}
-                        </span>
-                      </div>
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
-
-            <div className="pt-5">
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                total={totalHits}
-                unit={['battle', 'battles']}
-                renderLink={(targetPage, children) => (
-                  <Link to="/battles" search={{ ...searchParams, page: targetPage }}>
-                    {children}
-                  </Link>
-                )}
-              />
-            </div>
-          </>
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              total={totalHits}
+              unit={['battle', 'battles']}
+              renderLink={(targetPage, children) => (
+                <Link to="/battles" search={{ ...searchParams, page: targetPage }}>
+                  {children}
+                </Link>
+              )}
+            />
+          </div>
         )}
       </div>
     </div>

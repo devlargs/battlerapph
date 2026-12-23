@@ -13,7 +13,7 @@ Most Battle Rap PH visits are someone looking up a battle and watching it, and m
 ## What Changes
 
 - New Expo app `apps/mobile` (package `battlerapph-mobile`) for Android and iOS, named "Battle Rap PH", id `com.battlerapph.app`.
-- Read-only, with no sign-in: home, battles, emcees, events, venues, stats and search, using the same data as the website through `@battlerapph/data`.
+- Read-only, with no sign-in: home, battles, emcees, events, venues and search, using the same data as the website through `@battlerapph/data`.
 - A bottom tab bar (Home, Battles, Emcees, Events, More) replaces the website's header and footer. Search is in every tab's header. Lists load more as you scroll instead of Prev/Next pages.
 - One battle screen merges the website's battle page and watch mode: a pinned video, a **Lyrics** tab (synced lyrics with watch mode's rules and settings) and a **Battle** tab (emcees, judges, more from the event). Landscape plays the video full screen.
 - Website links open the app: `battlerapph.com/battles/...`, `/emcees/...`, `/events/...` and `/locations/...` open the matching screen when the app is installed (Universal Links / App Links), and the website otherwise.

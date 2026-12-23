@@ -1,6 +1,4 @@
-import type { BattlesSortOption } from '#/services/supabase/battles'
-import type { EmceesSortOption } from '#/services/supabase/emcees'
-import type { EventsSortOption } from '#/services/supabase/events'
+import type { BattlesSortOption, EmceesSortOption, EventsSortOption } from '@battlerapph/data'
 
 type RawSearch = Record<string, unknown>
 
@@ -25,6 +23,16 @@ export type EventsSearch = {
   league: string
 }
 
+export type TournamentsSearch = {
+  league: string
+  year: string
+}
+
+export const TOURNAMENTS_SEARCH_DEFAULTS: TournamentsSearch = {
+  league: '',
+  year: '',
+}
+
 export const BATTLES_SEARCH_DEFAULTS: BattlesSearch = {
   q: '',
   page: 1,
@@ -46,7 +54,11 @@ export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
   league: '',
 }
 
-const EMCEES_SORTS: readonly EmceesSortOption[] = ['alias_asc', 'alias_desc']
+const EMCEES_SORTS: readonly EmceesSortOption[] = [
+  'alias_asc',
+  'alias_desc',
+  'views_desc',
+]
 const BATTLES_SORTS: readonly BattlesSortOption[] = ['highest_viewed', 'recent']
 const EVENTS_SORTS: readonly EventsSortOption[] = [
   'date_desc',
@@ -101,5 +113,17 @@ export function validateEventsSearch(search: RawSearch): EventsSearch {
     page: parsePage(search.page),
     sort: parseSort(search.sort, EVENTS_SORTS, EVENTS_SEARCH_DEFAULTS.sort),
     league: parseText(search.league),
+  }
+}
+
+function parseYear(raw: unknown): string {
+  const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw : ''
+  return /^\d{4}$/.test(text) ? text : ''
+}
+
+export function validateTournamentsSearch(search: RawSearch): TournamentsSearch {
+  return {
+    league: parseText(search.league),
+    year: parseYear(search.year),
   }
 }

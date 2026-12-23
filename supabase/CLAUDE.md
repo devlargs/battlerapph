@@ -61,7 +61,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   Write a battle only through `save_battle(p_id, p_battle, p_emcee_ids,
   p_winner_ids)`, which validates the type's emcee/winner counts, promo rules,
   YouTube links and name uniqueness, and replaces the participants in the same
-  transaction. Errors start with a stable `battle_*` key.
+  transaction. A battle that becomes promo loses its judging, and a main
+  battle's parts always share its promo setting. Errors start with a stable
+  `battle_*` key.
 - **`battle_records` is a view**, not a table: every participant of a
   non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
   (the API's `emceeStats` JSON shape is preserved).
@@ -87,8 +89,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
   either keep the old CloudFront URL or point at the `images` bucket after
   `--copy-images`. New uploads go to the public `images` bucket keyed
-  `<entity>/<file>` (admin write only) with `image_blur_hash` computed in the
-  browser. There is no user picture bucket: `profiles.image` is a link (for
+  `<entity>/<file>` (admin write only). Nothing writes or reads
+  `image_blur_hash` any more; the columns are left over from the Mongo data. There is no user picture bucket: `profiles.image` is a link (for
   example the Google picture).
 
 ## Security invariants
@@ -150,7 +152,7 @@ All share `functions/_shared/http.ts` (CORS, JSON, caller and role checks).
 | --- | --- | --- | --- |
 | `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
 | `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: admin or the secret key | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message }`, at most once a day per battle (a visitor gets 401, issue #18; no site page calls it); also stores the first video's `youtube_published_at` / `youtube_duration_seconds` (cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). Secret: `YOUTUBE_API_KEY`. |
-| `admin-users` | true | superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`. |
+| `admin-users` | true | `create`/`delete`: superadmin; `set-password`: admin (only on `user` accounts) or superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`; `{ action: 'set-password', userId, password }` (8–200 characters, not trimmed, never your own account) → `{ success: true }`. Existing sessions of that user are not signed out. |
 
 The pure helpers in `youtube/videos.ts` have no imports so `tools/src/function-checks/*.test.mjs` can run them under Node (`npm run test`).
 

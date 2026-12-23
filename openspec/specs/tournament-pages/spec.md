@@ -1,0 +1,155 @@
+# tournament-pages Specification
+
+## Purpose
+
+Lets visitors of the public website browse the league tournaments in the archive and follow each one's bracket from the opening round to the champion.
+
+## Requirements
+
+### Requirement: Tournament list
+`/tournaments` SHALL list every tournament, newest first by start date with undated tournaments first, each showing its picture, name, league, format, bracket size, year commenced (when set), dates, whether it is ongoing or complete, and its champion ("—" until decided), linking to its tournament page. Tournaments SHALL be laid out as a grid of wide cards, one across on phones and more on wider screens, and each card SHALL show the whole picture without cropping it.
+
+#### Scenario: Opening the list
+- **WHEN** a visitor opens `/tournaments`
+- **THEN** every tournament is listed with its league, format, bracket size, dates and champion
+
+#### Scenario: Year commenced in the list
+- **WHEN** "Isabuhay 2026" commenced in 2026
+- **THEN** its row shows "Commenced 2026"
+
+#### Scenario: Opening a tournament
+- **WHEN** a visitor clicks "Isabuhay 2026" in the list
+- **THEN** the page `/tournaments/isabuhay-2026` opens
+
+#### Scenario: Whole picture shown
+- **WHEN** a tournament's picture is a wide banner
+- **THEN** its card shows the entire banner, with no part of it cut off
+
+### Requirement: Tournament dates
+A tournament's dates SHALL run from the earliest to the latest event date of its bound battles. A tournament with no bound battle on a dated event SHALL show "Dates TBA".
+
+#### Scenario: Battles over several events
+- **WHEN** a tournament's bound battles were held on 5 Apr 2026 and 14 Nov 2026
+- **THEN** its dates show April 2026 to November 2026
+
+#### Scenario: No battles yet
+- **WHEN** a tournament has no bound battles
+- **THEN** its dates show "Dates TBA"
+
+### Requirement: Tournament filters
+The list SHALL read `league` and `year` from the URL (empty for all) and offer a league dropdown of leagues that have tournaments and a year dropdown of years that tournaments ran in. A year SHALL match a tournament whose dates include any day of that year; an undated tournament SHALL match no year. Filters at their default SHALL be left out of the address. When nothing matches, the page SHALL say so and offer to clear the filters.
+
+#### Scenario: Filtering by league
+- **WHEN** a visitor picks FlipTop in the league dropdown
+- **THEN** only FlipTop's tournaments are listed and the address carries that league
+
+#### Scenario: Filtering by year
+- **WHEN** a visitor picks 2026 in the year dropdown
+- **THEN** only tournaments whose dates fall in 2026 are listed
+
+#### Scenario: Nothing matches
+- **WHEN** a visitor filters to a league and year with no tournament
+- **THEN** the page says no tournaments match and offers a Clear filters button
+
+### Requirement: Tournament page
+`/tournaments/<slug or id>` SHALL show the tournament's name, picture, league, format, bracket size, year commenced ("—" when not set), dates and champion, and its bracket drawn two-sided like the admin bracket: the first half of each round on the left flowing right, the second half on the right flowing left, the Finals in the centre, with round names and connector lines. An unknown slug or id SHALL show the not-found page.
+
+#### Scenario: Opening Isabuhay
+- **WHEN** a visitor opens `/tournaments/isabuhay-2026`
+- **THEN** the page shows Isabuhay 2026's details, including the year it commenced, and its two-sided bracket
+
+#### Scenario: Unknown tournament
+- **WHEN** a visitor opens `/tournaments/does-not-exist`
+- **THEN** the not-found page is shown
+
+#### Scenario: Narrow screen
+- **WHEN** a visitor opens a 16-entrant bracket on a phone
+- **THEN** the bracket keeps its two-sided shape and is scaled down so the whole bracket fits the screen width without scrolling
+
+### Requirement: Bracket matches on the website
+Each match SHALL show its top and bottom sides, each emcee linking to their profile, or "?" for a side not known yet. The winning side SHALL be marked and the losing side dimmed. A match with a bound battle SHALL link to that battle's page.
+
+#### Scenario: Decided match
+- **WHEN** Shehyee beat Bagsik in a match bound to the battle "Shehyee vs Bagsik"
+- **THEN** Shehyee is marked as the winner, Bagsik is dimmed, and the match links to that battle
+
+#### Scenario: Undecided side
+- **WHEN** a quarterfinal's feeding matches have no winners yet
+- **THEN** both of its sides show "?"
+
+### Requirement: Tournament results hidden
+While Hide results is on and the visitor has not revealed them, a tournament page SHALL show only the opening round's sides, show every later side as "?", mark no winner, and show the champion as "Hidden", with a button to reveal the results. The tournament list SHALL show each champion as "Hidden".
+
+#### Scenario: Results hidden
+- **WHEN** a visitor with Hide results on opens a tournament with a champion
+- **THEN** only opening-round sides are named, no winner is marked, and the champion shows "Hidden"
+
+#### Scenario: Revealing
+- **WHEN** that visitor clicks the reveal button
+- **THEN** the bracket shows every side, winner and the champion
+
+### Requirement: Tournament page metadata
+The tournament list and each tournament page SHALL have their own title and description, and each tournament page SHALL use its slug address as canonical.
+
+#### Scenario: Tournament page title
+- **WHEN** a search engine reads `/tournaments/isabuhay-2026`
+- **THEN** the page title names Isabuhay 2026
+
+### Requirement: Bracket fits on first view
+On a tournament page the bracket SHALL first be shown at the largest scale, no larger than its natural size, at which its full width fits the page, and SHALL fit again when the page width changes while the visitor has not zoomed.
+
+#### Scenario: Wide bracket on a laptop
+- **WHEN** a visitor opens a 16-entrant bracket wider than the page
+- **THEN** the whole bracket, both halves and the Finals, is visible without scrolling sideways
+
+#### Scenario: Small bracket on a wide screen
+- **WHEN** a visitor opens a 4-entrant bracket narrower than the page
+- **THEN** the bracket is shown at its natural size, not enlarged
+
+### Requirement: Bracket zoom
+The bracket SHALL be shown inside a canvas: a framed area as wide as the page section, whose height is that of the fitted bracket (capped at most of the screen height), and whose size SHALL NOT change while the visitor zooms. The canvas SHALL offer zoom in, zoom out and fit-to-screen buttons inside it, and SHALL zoom around the pointer with the mouse wheel (with or without ctrl/cmd), trackpad pinch and two-finger touch pinch. A vertical wheel scroll over the canvas SHALL zoom the bracket and SHALL NOT scroll the page. Zooming SHALL scale only the bracket inside the canvas, never the canvas or the rest of the page. Zoom SHALL stay between half the fit scale and twice the natural size. While the bracket is larger than the canvas, the visitor SHALL be able to pan it inside the canvas by dragging in any direction or by scrolling sideways (horizontal scroll or shift + wheel), and the bracket's links SHALL keep working. While it is smaller, it SHALL stay centred in the canvas.
+
+#### Scenario: Zooming in
+- **WHEN** a visitor viewing the fitted bracket clicks zoom in
+- **THEN** the bracket grows inside the canvas, the canvas keeps its size, and the rest can be reached by dragging inside the canvas
+
+#### Scenario: Zooming out
+- **WHEN** a visitor zooms out below the fit scale
+- **THEN** the bracket shrinks and stays centred while the canvas keeps its size
+
+#### Scenario: Back to fit
+- **WHEN** a zoomed-in visitor clicks the fit button
+- **THEN** the whole bracket is visible again without scrolling
+
+#### Scenario: Wheel zoom
+- **WHEN** a visitor scrolls the mouse wheel up over the bracket canvas
+- **THEN** the bracket zooms in around the pointer and the page does not scroll
+- **WHEN** they scroll the wheel down
+- **THEN** the bracket zooms out around the pointer
+
+#### Scenario: Sideways scroll pans
+- **WHEN** a visitor with a zoomed-in bracket scrolls sideways over the canvas
+- **THEN** the bracket pans sideways and does not zoom
+
+#### Scenario: Pinch on a phone
+- **WHEN** a visitor pinches out with two fingers on the bracket
+- **THEN** the bracket zooms in around the pinch, inside the canvas
+
+#### Scenario: Zoom limits
+- **WHEN** a visitor keeps zooming in
+- **THEN** the bracket stops growing at twice its natural size and the zoom in button is disabled
+
+### Requirement: Champion picture
+Wherever the website shows a decided tournament's champion (the tournament list, the tournament page's details and the bracket's champion slot), it SHALL show each champion emcee's picture beside the name, or a placeholder when that emcee has no picture. While the champion is shown as "Hidden" or "—", no picture SHALL be shown.
+
+#### Scenario: Champion with a picture
+- **WHEN** Batas won Isabuhay 2026 and has a picture
+- **THEN** the list row, the tournament page and the bracket show Batas's picture next to "Batas"
+
+#### Scenario: Champion without a picture
+- **WHEN** the champion has no picture
+- **THEN** a placeholder is shown in its place next to the name
+
+#### Scenario: Results hidden
+- **WHEN** Hide results is on
+- **THEN** the champion shows "Hidden" with no picture

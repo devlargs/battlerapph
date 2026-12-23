@@ -50,7 +50,6 @@ export function TechniqueFormDrawer() {
       },
       {
         onSuccess: async () => {
-          setPage(1);
           showSuccessToast('Technique updated successfully');
           onDrawerClose();
         },

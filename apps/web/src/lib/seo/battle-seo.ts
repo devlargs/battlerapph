@@ -1,6 +1,8 @@
-import type { BattleDetail } from '#/services/supabase/types/battle'
-import { mapBattleDetailToLyricsData } from '#/lib/battle-lyrics/map-battle-lyrics'
-import { groupLinesIntoRounds } from '#/lib/battle-lyrics/lyrics-structure'
+import {
+  type BattleDetail,
+  groupLinesIntoRounds,
+  mapBattleDetailToLyricsData,
+} from '@battlerapph/data'
 import {
   extractYoutubeVideoId,
   formatIsoDate,

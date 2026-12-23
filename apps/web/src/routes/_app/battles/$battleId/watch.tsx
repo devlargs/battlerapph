@@ -4,10 +4,7 @@ import { validateTimestampSearch } from '#/lib/watch-search'
 import { siteUrl } from '#/config/site'
 import { toBattleSeo } from '#/lib/seo/battle-seo'
 import { seoHead } from '#/lib/seo/head-tags'
-import {
-  battleDetailQueryOptions,
-  eventBattlesQueryOptions,
-} from '#/services/query-options/battles'
+import { battleDetailQueryOptions, eventBattlesQueryOptions } from '@battlerapph/data'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/battles/$battleId/watch')({

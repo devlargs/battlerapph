@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "apps/web/src/styles/watch-sidebar.css"
+        ],
+        "createdAt": "2026-12-18T10:08:39.706Z",
+        "reason": "Claude triage: .battlerap-correction-dialog sets border-radius: 0 in the same file, so the 3px top rule is on a square edge"
+      }
+    ]
+  }
+}

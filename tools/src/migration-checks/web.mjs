@@ -61,7 +61,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal(bySlug._id, ids.battle, 'by slug')
       equal(byId.slug, 'webalpha-vs-webbravo', 'by id')
       equal(bySlug.youtubeId, 'webwebweb01', 'youtubeId')
-      equal(bySlug.emcees.map((e) => [e._id, e.wins, e.losses]), [[ids.alpha, 1, 0], [ids.bravo, 0, 1]], 'emcees with records')
+      equal(bySlug.emcees.map((e) => [e._id, e.wins, e.losses]), [[ids.alpha, 0, 0], [ids.bravo, 0, 0]], 'Web League battles are not in the FlipTop record')
       equal(bySlug.emcees[0].image, 'https://cdn.example.com/alpha.webp', 'image url as stored')
       equal(bySlug.winners.map((e) => e._id), [ids.alpha], 'winners')
       equal([bySlug.event._id, bySlug.event.league.name, bySlug.event.location.name], [ids.event, 'Web League', 'Web Venue'], 'event')
@@ -94,7 +94,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
   await check('web: emcee, event and location pages', () =>
     as('anon', null, async () => {
       const emcee = await rpc(db, 'web_emcee_detail', ['webalpha'])
-      equal([emcee._id, emcee.wins, emcee.losses, emcee.winRate, emcee.updatedBy.username.length > 0], [ids.alpha, 1, 0, 100, true], 'emcee detail')
+      equal([emcee._id, emcee.wins, emcee.losses, emcee.winRate, emcee.updatedBy.username.length > 0], [ids.alpha, 0, 0, 0, true], 'emcee detail (Web League is not FlipTop)')
       equal(await rpc(db, 'web_emcee_detail', ['nobody']), null, 'missing emcee')
       const battles = await rpc(db, 'web_emcee_battles', [ids.bravo])
       equal(battles.map((b) => [b._id, b.winners[0]._id, b.event.league.name]), [[ids.battle, ids.alpha, 'Web League']], 'emcee battles')
@@ -124,7 +124,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       if (!definition.includes(`'Asia/Manila'`)) throw new Error(`featured month not in Asia/Manila: ${definition}`)
       equal((await one(`select to_char(timestamptz '2026-02-28 19:00:00+00' at time zone 'Asia/Manila', 'YYYY-MM') as m`)).m, '2026-03', 'Manila month at 03:00 on 1 March')
       const stats = await rpc(db, 'web_site_stats')
-      const battles = Number((await one(`select count(*) as n from public.battles`)).n)
+      const battles = Number((await one(`select count(*) as n from public.battles where part_of is null`)).n)
       equal(stats.battles, battles, 'battle count')
       if (!(stats.emcees >= 2 && stats.leagues >= 1 && stats.locations >= 1 && stats.events >= 1)) throw new Error('counts')
     }),
@@ -134,7 +134,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     as('anon', null, async () => {
       const all = await rpc(db, 'web_search_battles', ['', 'highest_viewed', null, null, null, 24, 0])
       equal(all.hits[0]._id, ids.battle, 'most viewed first')
-      equal(all.totalHits, Number((await one(`select count(*) as n from public.battles`)).n), 'total')
+      equal(all.totalHits, Number((await one(`select count(*) as n from public.battles where part_of is null`)).n), 'total')
       const hit = all.hits[0]
       equal([hit.eventName, hit.leagueId, hit.emceeAliases, hit.emceeImageSources[0]], ['Web Event', ids.league, ['WebAlpha', 'WebBravo'], 'https://cdn.example.com/alpha.webp'], 'hit shape')
       equal((await rpc(db, 'web_search_battles', ['webbravo', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [ids.battle], 'by alias')
@@ -156,6 +156,11 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal((await rpc(db, 'web_search_emcees', ['alfa', 'alias_asc', 24, 0])).hits[0]._id, ids.alpha, 'other aliases')
       equal((await rpc(db, 'web_search_emcees', ['punchline', 'alias_asc', 24, 0])).hits[0]._id, ids.bravo, 'descriptions')
       equal(emcees.hits[1].socials.facebook, null, 'socials')
+      const sample = await rpc(db, 'web_random_emcees', [100])
+      equal(sample.includes('WebAlpha') && sample.includes('WebBravo'), true, 'random sample covers the roster')
+      equal(new Set(sample).size, sample.length, 'random sample has no repeats')
+      equal((await rpc(db, 'web_random_emcees', [1])).length, 1, 'random sample limit')
+      equal((await rpc(db, 'web_random_emcees', [0])).length, 1, 'random sample limit is clamped')
       const events = await rpc(db, 'web_search_events', ['web ev', 'name_asc', ids.league, null, 24, 0])
       equal([events.totalHits, events.hits[0].leagueName], [1, 'Web League'], 'events')
       equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, ids.location, 24, 0])).totalHits, 1, 'location filter')
@@ -293,5 +298,30 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await as('authenticated', users.superadmin, () => db.query(`delete from public.emcees where id = $1`, [slugs.a]))
     equal(await history(slugs.a), [], 'deleting the record removes its history')
     await as('anon', null, async () => equal(await rpc(db, 'web_emcee_detail', ['slug-new']), null, 'deleted record no longer resolves'))
+  })
+
+  await check('web: most recent battles follow the event date, not the last edit', async () => {
+    const recent = {}
+    await as('authenticated', users.admin, async () => {
+      recent.league = (await one(`insert into public.leagues (name) values ('Recent League') returning id`)).id
+      const event = async (name, date) => (await one(`insert into public.events (name, league_id, date) values ($1, $2, $3) returning id`, [name, recent.league, date])).id
+      recent.oldEvent = await event('Recent Old Event', '2020-01-01')
+      recent.newEvent = await event('Recent New Event', '2024-01-01')
+      recent.undated = await event('Recent Undated Event', null)
+      const battle = async (name, eventId) => (await one(`insert into public.battles (name, type, promo, event_id) values ($1, 'ONE_VS_ONE', false, $2) returning id`, [name, eventId])).id
+      recent.newBattle = await battle('Recent New Battle', recent.newEvent)
+      recent.undatedBattle = await battle('Recent Undated Battle', recent.undated)
+      recent.oldBattle = await battle('Recent Old Battle', recent.oldEvent)
+      await db.query(`update public.battles set updated_at = now() + interval '1 day', verse = '<p>Edited</p>' where id = $1`, [recent.oldBattle])
+    })
+    await as('anon', null, async () => {
+      const page = await rpc(db, 'web_search_battles', ['', 'recent', recent.league, null, null, 24, 0])
+      equal(page.hits.map((h) => h._id), [recent.newBattle, recent.oldBattle, recent.undatedBattle], 'newest event first, undated last, edits ignored')
+    })
+    await as('authenticated', users.superadmin, async () => {
+      await db.query(`delete from public.battles where id = any($1)`, [[recent.newBattle, recent.oldBattle, recent.undatedBattle]])
+      await db.query(`delete from public.events where id = any($1)`, [[recent.oldEvent, recent.newEvent, recent.undated]])
+      await db.query(`delete from public.leagues where id = $1`, [recent.league])
+    })
   })
 }

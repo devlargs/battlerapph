@@ -4,11 +4,10 @@
  */
 
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Calendar, Eye, ImageIcon, MapPin } from 'lucide-react'
+import { ArrowLeft, Eye, ImageIcon, Maximize2 } from 'lucide-react'
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useEventDetail } from '#/hooks/use-event-detail'
-import { resolveEventImage } from '#/services/supabase/events'
-import type { EventBattleSummary } from '#/services/supabase/types/battle'
-import { DataError } from '#/services/supabase/client'
+import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
 
@@ -32,10 +31,24 @@ function battleThumbnail(battle: EventBattleSummary): string | undefined {
   return youtubeThumbnailUrl(ytId) ?? undefined
 }
 
-function formatEmceeMatchup(emcees: EventBattleSummary['emcees']): string {
-  if (emcees.length === 0) return '-'
-  if (emcees.length === 1) return emcees[0].alias
-  return `${emcees[0].alias} vs ${emcees[1].alias}`
+function EmceeLinks({ emcees }: { emcees: EventBattleSummary['emcees'] }) {
+  if (emcees.length === 0) return null
+  return (
+    <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-sm text-fg-muted">
+      {emcees.map((emcee, index) => (
+        <span key={emcee._id} className="inline-flex items-baseline gap-x-1.5">
+          {index > 0 ? <span className="label">vs</span> : null}
+          <Link
+            to="/emcees/$emceeId"
+            params={{ emceeId: emcee._id }}
+            className="over-stretched wiki"
+          >
+            {emcee.alias}
+          </Link>
+        </span>
+      ))}
+    </p>
+  )
 }
 
 function BackLink() {
@@ -43,7 +56,7 @@ function BackLink() {
     <Link
       to="/events"
       search={EVENTS_LIST_SEARCH}
-      className="label inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent"
+      className="label inline-flex min-h-11 items-center gap-1.5 text-fg-muted transition-colors hover:text-fg"
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
       All events
@@ -66,8 +79,8 @@ export default function EventDetail({ eventId }: EventDetailProps) {
     return (
       <div className="shell py-10" role="status" aria-live="polite">
         <span className="sr-only">Loading event…</span>
-        <div className="flex flex-col gap-6 sm:flex-row">
-          <div className="aspect-[3/4] w-full max-w-[14rem] shrink-0 animate-pulse bg-surface-2" />
+        <div className="grid gap-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:items-center md:gap-10">
+          <div className="mx-auto aspect-[3/4] w-full max-w-[20rem] animate-pulse bg-surface-2 md:max-w-none" />
           <div className="min-w-0 flex-1">
             <div className="h-3 w-24 animate-pulse bg-surface-2" />
             <div className="mt-4 h-10 w-3/4 animate-pulse bg-surface-2" />
@@ -106,76 +119,40 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
   return (
     <div className="pb-16">
-      <header className="border-b border-line-strong bg-bg-inset">
-        <div className="shell py-6 sm:py-8">
+      <header className="relative isolate overflow-hidden border-b-[3px] border-fg">
+        {poster ? <PosterBackdrop src={poster} /> : null}
+
+        <div className="shell pb-8 pt-4 sm:pb-10">
           <BackLink />
 
-          <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:gap-8">
-            <div className="aspect-[3/4] w-full max-w-[13rem] shrink-0 overflow-hidden bg-surface">
-              {poster ? (
-                <img
-                  src={poster}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span className="flex h-full w-full items-center justify-center">
-                  <ImageIcon className="h-10 w-10 text-fg-subtle" aria-hidden="true" />
-                </span>
-              )}
-            </div>
+          <div className="mt-4 grid gap-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:items-center md:gap-10">
+            <EventPoster src={poster} eventName={event.name} />
 
-            <div className="min-w-0 flex-1">
-              {leagueName ? (
-                <p className="label text-accent">{leagueName}</p>
-              ) : null}
+            <div className="min-w-0">
+              {leagueName ? <p className="strap">{leagueName}</p> : null}
 
-              <h1 className="mt-3 font-display text-display-s text-fg">
+              <h1 className="mt-3 font-display text-display-s uppercase text-fg">
                 {event.name}
               </h1>
 
-              <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4 border-t border-line pt-5">
-                <div className="min-w-0">
-                  <dt className="label text-fg-subtle">Date</dt>
-                  <dd className="tnum mt-1.5 flex items-center gap-2 text-sm text-fg">
-                    <Calendar className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-                    {formattedDate}
-                  </dd>
-                </div>
-                {location?.name ? (
-                  <div className="min-w-0">
-                    <dt className="label text-fg-subtle">Location</dt>
-                    <dd className="mt-1.5 flex items-center gap-2 text-sm text-fg">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-                      <Link
-                        to="/locations/$locationId"
-                        params={{ locationId: location.slug ?? location._id }}
-                        className="transition-colors hover:text-accent"
-                      >
-                        {location.name}
-                      </Link>
-                    </dd>
-                  </div>
-                ) : null}
-                <div className="min-w-0">
-                  <dt className="label text-fg-subtle">Battles</dt>
-                  <dd className="tnum mt-1.5 text-sm text-fg">
-                    {isBattlesLoading ? '-' : battles.length}
-                  </dd>
-                </div>
+              <dl className="mt-5 grid grid-cols-3 border-t border-line">
+                <EventFacts
+                  formattedDate={formattedDate}
+                  location={location}
+                  battleCount={isBattlesLoading ? '-' : String(battles.length)}
+                />
               </dl>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="shell pt-8">
+      <div className="shell pt-10">
         <section>
           <div className="section-head">
-            <h2>Card</h2>
+            <h2>The card</h2>
             {!isBattlesLoading && battles.length > 0 ? (
-              <span className="tnum text-2xs uppercase tracking-label text-fg-subtle">
+              <span className="label">
                 {battles.length} battle{battles.length === 1 ? '' : 's'}
               </span>
             ) : null}
@@ -189,54 +166,180 @@ export default function EventDetail({ eventId }: EventDetailProps) {
               hint="Battles from this event appear here once they are added to the archive."
             />
           ) : (
-            <ul className="rows border-y border-line">
-              {battles.map((battle) => {
+            <ol className="rows border-b border-line">
+              {battles.map((battle, index) => {
                 const thumb = battleThumbnail(battle)
+                const views = battle.youtubeViews ?? 0
 
                 return (
-                  <li key={battle._id}>
-                    <Link
-                      to={battleCardPath(battle)}
-                      className="group flex items-center gap-3 py-3 transition-colors duration-[--dur-fast] ease-out hover:bg-surface sm:gap-4"
-                    >
-                      <div className="aspect-video w-24 shrink-0 overflow-hidden bg-bg-inset sm:w-32">
-                        {thumb ? (
-                          <img
-                            src={thumb}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <span className="flex h-full w-full items-center justify-center">
-                            <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
-                          </span>
-                        )}
-                      </div>
+                  <li
+                    key={battle._id}
+                    className="fixture grid-cols-[2rem_5.5rem_minmax(0,1fr)] sm:grid-cols-[2.5rem_8rem_minmax(0,1fr)_auto]"
+                  >
+                    <span className="score text-2xl text-fg-subtle">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
 
-                      <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-display text-lg text-fg transition-colors group-hover:text-accent sm:text-xl">
-                          {battle.name}
-                        </h3>
-                        <p className="mt-1 truncate text-xs text-fg-muted">
-                          {formatEmceeMatchup(battle.emcees)}
-                        </p>
-                      </div>
-
-                      {(battle.youtubeViews ?? 0) > 0 ? (
-                        <span className="tnum hidden shrink-0 items-center gap-1.5 text-2xs uppercase tracking-label text-fg-subtle sm:flex">
-                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                          {(battle.youtubeViews ?? 0).toLocaleString()}
+                    <div className="aspect-video w-full overflow-hidden bg-bg-inset">
+                      {thumb ? (
+                        <img
+                          src={thumb}
+                          alt=""
+                          loading="lazy"
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-full w-full items-center justify-center">
+                          <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
                         </span>
-                      ) : null}
-                    </Link>
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <h3 className="font-display text-lg font-bold uppercase leading-tight text-fg sm:text-xl">
+                        <Link to={battleCardPath(battle)} className="stretched hover:text-accent">
+                          {battle.name}
+                        </Link>
+                      </h3>
+                      <EmceeLinks emcees={battle.emcees} />
+                    </div>
+
+                    {views > 0 ? (
+                      <span className="tnum hidden shrink-0 items-center gap-1.5 text-sm text-fg-subtle sm:flex">
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                        {views.toLocaleString()}
+                      </span>
+                    ) : null}
                   </li>
                 )
               })}
-            </ul>
+            </ol>
           )}
+
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-muted">
+            {location?.name ? (
+              <Link
+                to="/locations/$locationId"
+                params={{ locationId: location.slug ?? location._id }}
+                className="wiki inline-flex min-h-11 items-center"
+              >
+                More events at {location.name}
+              </Link>
+            ) : null}
+            <Link
+              to="/events"
+              search={
+                event.league?._id
+                  ? { ...EVENTS_LIST_SEARCH, league: event.league._id }
+                  : EVENTS_LIST_SEARCH
+              }
+              className="wiki inline-flex min-h-11 items-center"
+            >
+              {leagueName ? `More ${leagueName} events` : 'Browse all events'}
+            </Link>
+          </div>
         </section>
       </div>
     </div>
+  )
+}
+
+function PosterBackdrop({ src }: { src: string }) {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+      <img
+        src={src}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+      />
+      <div className="absolute inset-0 bg-gradient-to-b from-bg/40 via-bg/70 to-bg" />
+    </div>
+  )
+}
+
+function EventPoster({ src, eventName }: { src: string | null | undefined; eventName: string }) {
+  if (!src) {
+    return (
+      <div className="mx-auto flex aspect-[3/4] w-full max-w-[16rem] items-center justify-center border border-line bg-bg-inset bg-[image:var(--hatch)] md:max-w-none">
+        <ImageIcon className="h-10 w-10 text-fg-subtle" aria-hidden="true" />
+      </div>
+    )
+  }
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="group relative mx-auto block w-fit max-w-full cursor-zoom-in border border-line-strong bg-bg-inset shadow-lg transition-colors hover:border-fg focus-visible:border-fg focus-visible:outline-none"
+        >
+          <img
+            src={src}
+            alt={`${eventName} poster`}
+            referrerPolicy="no-referrer"
+            className="block max-h-[70dvh] w-auto max-w-full object-contain md:max-h-[32rem]"
+          />
+          <span className="label absolute bottom-2 right-2 inline-flex items-center gap-1.5 bg-bg/85 px-2 py-1 text-fg opacity-90 transition-opacity group-hover:opacity-100">
+            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            View full size
+          </span>
+        </button>
+      </DialogTrigger>
+      <DialogContent
+        overlayClassName="bg-bg/90"
+        className="inset-0 flex max-h-none items-center justify-center border-0 bg-transparent p-4 sm:inset-0 sm:top-0 sm:left-0 sm:max-h-none sm:max-w-none sm:translate-x-0 sm:translate-y-0 sm:border-0 sm:p-8"
+      >
+        <DialogTitle className="sr-only">{eventName} poster</DialogTitle>
+        <DialogClose asChild>
+          <img
+            src={src}
+            alt={`${eventName} poster`}
+            referrerPolicy="no-referrer"
+            className="max-h-[calc(100dvh-2rem)] max-w-full cursor-zoom-out object-contain sm:max-h-[calc(100dvh-4rem)]"
+          />
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function EventFacts({
+  formattedDate,
+  location,
+  battleCount,
+}: {
+  formattedDate: string
+  location: { _id: string; name: string; slug?: string | null } | null | undefined
+  battleCount: string
+}) {
+  return (
+    <>
+      <div className="min-w-0 border-r border-line py-3 pr-3">
+        <dt className="label">Date</dt>
+        <dd className="tnum mt-1.5 text-sm text-fg">{formattedDate}</dd>
+      </div>
+      <div className="min-w-0 border-r border-line px-3 py-3">
+        <dt className="label">Venue</dt>
+        <dd className="mt-1.5 truncate text-sm text-fg">
+          {location?.name ? (
+            <Link
+              to="/locations/$locationId"
+              params={{ locationId: location.slug ?? location._id }}
+              className="wiki"
+            >
+              {location.name}
+            </Link>
+          ) : (
+            <span className="text-fg-subtle">Not recorded</span>
+          )}
+        </dd>
+      </div>
+      <div className="min-w-0 px-3 py-3">
+        <dt className="label">Battles</dt>
+        <dd className="score mt-1 text-2xl text-fg">{battleCount}</dd>
+      </div>
+    </>
   )
 }

@@ -2,6 +2,58 @@
 
 ## [Unreleased]
 
+- feat: the battle page no longer has a "Your scorecard" section, since picks and notes there were not saved and disappeared on reload
+- feat: emcee cards on the Emcees page no longer show a short description, so each card is just the picture, name, views and social links
+- feat: each emcee on the Emcees page now shows the total YouTube views of their battles, and the cards have more room between them
+- feat: sort the Emcees page by "Most viewed" to see the emcees whose battles have the most YouTube views first
+- fix: "Most recent" on the battles page now lists battles by when their event happened, so editing an old battle no longer moves it to the top
+- fix: the bracket's champion now shows as a larger picture with the name on one line underneath, so short and long names both read clearly
+- fix: the champion's name under the bracket is no longer cut off at the bottom
+- fix: a zoomed-out tournament bracket no longer cuts off its right edge or the champion's name
+- feat: tap or click the champion's name under the bracket to open that emcee's page
+- feat: scroll your mouse wheel over a tournament bracket to zoom in and out around the pointer; scroll sideways or drag to move around
+
+- fix: tournament banners on the Tournaments page now show in full and large enough to read, instead of being cropped into narrow cards
+- fix: event posters on an event page now show in full and big enough to read, and you can tap one to see it full size
+- fix: event pictures on the Events page now show in full instead of being cut off at the sides
+- feat: the Events page is now a wall of event cards, each with a big poster, its league, name, date and a link to the venue
+- feat: the Tournaments page is now a wall of tournament posters, each with its champion's picture and name on a plate underneath, plus a quick Clear filters link while a filter is on
+- feat: tournament brackets now fit on screen so you see the whole bracket at a glance, and you can zoom in and out with the buttons, a pinch or ctrl + scroll, then drag around to explore
+- feat: tournaments show the year they commenced, in the tournament list and on each tournament page
+- feat: a tournament's champion is shown with their picture, in the tournament list, on the tournament page and in the bracket
+- feat: new Tournaments page listing every league tournament with its dates and champion, filtered by league and year; each tournament opens its full bracket, drawn like a tournament poster with the left and right brackets meeting at the Finals, and winners stay hidden while Hide results is on
+- feat: each event in the events list now shows its poster
+- feat: the Stats page is gone for now, along with its links in the menu, footer and sitemap
+- feat: promo battles in an emcee's history now show a white "D" (draw) marker instead of the YouTube thumbnail
+- feat: the battles page is calmer, with the lines and underlines gone so each battle stands apart by space alone
+- feat: emcee profiles now show their win–loss record for every battle format (overall, 1v1, 2v2, 3v3, 5v5 and Royal Rumble), with a league picker to see one league at a time
+- feat: each battle in an emcee's history now shows the battle's YouTube thumbnail instead of the opponent's photo, and the opponent's profile link always sits under the battle name
+- refactor: the site's colours, lettering sizes, spacing and other design values now come from one shared set that the mobile app uses too, so the two always match (nothing looks different)
+- fix: the arrow on dropdown menus now sits comfortably inside the box instead of pressed against its right edge
+- fix: an emcee's career numbers read like a scoreboard: the win–loss record sits beside the win rate with a progress bar, and big view counts are shortened so they are never cut off
+- feat: the battles page is now a ranked results board, with the top three battles up front, then numbered rows showing both emcees, league, event and views, and a one-tap switch between most viewed and most recent
+- feat: a fresh look for the whole site, inspired by sports broadcasts: new easier-to-read lettering, cleaner pages in the familiar deep blue and black, and records and scores laid out like a scoreboard
+- feat: names of emcees, events, leagues and venues are now links almost everywhere they appear, so you can keep hopping from one page to the next
+- feat: the lyrics in watch mode are easier on the eyes, with a clearer highlight on the line being rapped
+- feat: Stats now has its own link in the top menu
+- feat: the record and win rate on an emcee's profile now say they count FlipTop 1v1 battles only
+- fix: in an emcee's battle history, view counts and dates now line up even on battles with no opponent profile button
+- feat: an emcee's record and win rate, on their profile, emcee cards and battle pages, now count only one-on-one battles in FlipTop; dos por dos, royal rumbles and other leagues are left out for now
+- feat: early battles that were uploaded in two videos now show once in an emcee's history, event pages, battle lists and records, with the views of both videos added up, and each video's page lets you switch between Part 1 and Part 2
+- fix: emcee records on a battle page now count only one-on-one battles, and in dos por dos and other team battles with a result each side shows how that team has done together
+- fix: an emcee's battle history now names the whole other side in dos por dos and other team battles, such as "vs Pricetagg & Kris Delano", instead of just one emcee
+- feat: each battle page now has a Battle facts panel with the venue and its address, the format, the winner, YouTube views, likes, upload date and length, every emcee in team battles, and how much of the battle is transcribed
+- feat: an emcee's battle history now marks each battle in green with a W when they won it and in red with an L when they lost it
+- fix: the loading bar at the top of the page now also shows when you open lists such as emcees, battles and events
+- feat: the strip of emcee names on the home page now shows a random mix from the whole roster on every visit, so every emcee gets a turn in the spotlight
+- feat: a thin bar now runs along the top of the page while the next page loads, so you know your click worked
+- fix: the Hide results setting now actually hides results on battle pages, and follows your account to every device when you are signed in
+- feat: you can sign in or create an account with Apple, as well as with Google
+- feat: you can delete your own account from your settings page; the feedback you sent stays, without your name
+- feat: the privacy policy and the terms now have their own pages, linked from the bottom of every page and reachable even while the site is under maintenance
+- misc: the site is ready to open its links in the upcoming Battle Rap PH phone app
+- misc: general clean-up behind the scenes, so the site and the future app load battles, emcees, events, lyrics and annotations the same way
+
 ## [0.7.0] (2026-12-06)
 
 - fix: the site is better protected against harmful scripts and against other sites showing it inside their own pages, so your sign-in stays safe

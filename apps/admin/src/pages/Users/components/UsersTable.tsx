@@ -7,6 +7,7 @@ import { useCurrentUserRole, useLoginStore } from '@/pages/Auth/store/useLogin';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getRoleColor, Roles } from '@/utils/getRoleColor';
 import { useUser } from '../store/useUser';
+import { SetPasswordModal } from './SetPasswordModal';
 
 export function UsersTable() {
   const setOpenDrawer = useUser((e) => e.setOpenDrawer);
@@ -14,6 +15,7 @@ export function UsersTable() {
   const setUpdateUserFormValues = useUser((e) => e.setUpdateUserFormValues);
   const [limit, setLimit] = useState(10);
   const [page, setPage] = useState(1);
+  const [passwordUser, setPasswordUser] = useState<User | null>(null);
   const currentUser = useLoginStore((e) => e.currentUser);
   const currentUserRole = useCurrentUserRole() ?? 'user';
 
@@ -75,6 +77,10 @@ export function UsersTable() {
           return null;
         }
 
+        // Admins may set only `user` passwords; nobody sets their own here.
+        const canSetPassword =
+          currentUser?.id !== row.id && (currentUserRole === 'superadmin' || row.role === 'user');
+
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>
             {currentUser?.id !== row.id && (
@@ -89,6 +95,11 @@ export function UsersTable() {
             <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
               Update
             </Button>
+            {canSetPassword && (
+              <Button size="compact-xs" color="blue" onClick={() => setPasswordUser(row)}>
+                Set password
+              </Button>
+            )}
           </Box>
         );
       },
@@ -100,22 +111,25 @@ export function UsersTable() {
   }
 
   return (
-    <PaginatedTable
-      columns={columns}
-      data={users}
-      pageInfo={pageInfo}
-      isLoading={isLoading}
-      limit={limit}
-      onRowsPerPageChange={(e) => {
-        if (e) {
-          setPage(1);
-          setLimit(+e);
-        }
-      }}
-      onNextPage={onNextPage}
-      onPrevPage={onPrevPage}
-      emptyMessage="No users found."
-      useLegacyPagination
-    />
+    <>
+      <SetPasswordModal user={passwordUser} onClose={() => setPasswordUser(null)} />
+      <PaginatedTable
+        columns={columns}
+        data={users}
+        pageInfo={pageInfo}
+        isLoading={isLoading}
+        limit={limit}
+        onRowsPerPageChange={(e) => {
+          if (e) {
+            setPage(1);
+            setLimit(+e);
+          }
+        }}
+        onNextPage={onNextPage}
+        onPrevPage={onPrevPage}
+        emptyMessage="No users found."
+        useLegacyPagination
+      />
+    </>
   );
 }

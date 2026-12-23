@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { BattleType } from '@/types/database';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
-export type BattleSortBy = 'createdAt' | 'name' | 'event';
+export type BattleSortBy = 'createdAt' | 'name' | 'event' | 'date' | 'youtubeViews';
 
 /** The battle being edited, as the form needs it (plus what saving compares against). */
 export interface UpdateBattleFormInput {
@@ -18,6 +18,9 @@ export interface UpdateBattleFormInput {
   youtubeVideoUrls: string[];
   promo: boolean;
   isComplete: boolean;
+  /** Main battle id when this battle is a later part of it (early split uploads). */
+  partOf: string;
+  partNumber: number | null;
   /** Current thumbnail URL, removed from storage when the first video changes. */
   image: string | null;
 }
@@ -30,6 +33,9 @@ type UseBattleStoreProps = CommonPaginationStoreProps & {
   setSortBy: (value?: BattleSortBy) => void;
   isCompleteFilter?: boolean;
   setIsCompleteFilter: (value?: boolean) => void;
+  /** Only non-promo battles with no winner recorded yet. */
+  noWinnerFilter: boolean;
+  setNoWinnerFilter: (value: boolean) => void;
 };
 
 const initialValues: UpdateBattleFormInput = {
@@ -43,6 +49,8 @@ const initialValues: UpdateBattleFormInput = {
   winners: [],
   youtubeVideoUrls: [],
   isComplete: false,
+  partOf: '',
+  partNumber: null,
 };
 
 export const useBattle = create<UseBattleStoreProps>((set) => {
@@ -60,7 +68,6 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateBattleFormValues: initialValues,
-        searchValue: '',
       });
     },
     searchValue: '',
@@ -74,5 +81,7 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
     setSortBy: (sortBy?: BattleSortBy) => set({ sortBy }),
     isCompleteFilter: undefined,
     setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
+    noWinnerFilter: false,
+    setNoWinnerFilter: (noWinnerFilter: boolean) => set({ noWinnerFilter }),
   };
 });

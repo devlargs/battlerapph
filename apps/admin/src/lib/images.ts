@@ -1,20 +1,17 @@
-import { encode } from 'blurhash';
 import { generateSlug } from 'largs-utils';
 import { IMAGES_BUCKET, supabase } from '@/lib/supabase';
 
 /** Top-level folders of the `images` bucket, one per entity. */
 export type ImageEntity =
-  'battle' | 'emcee' | 'event' | 'league' | 'location' | 'reppin' | 'founder';
+  'battle' | 'emcee' | 'event' | 'league' | 'location' | 'reppin' | 'founder' | 'tournament';
 
 /** What an uploaded picture adds to its row: `image` is the full public URL. */
 export interface UploadedImage {
   image: string;
-  imageBlurHash: string | null;
 }
 
 const WEBP_QUALITY = 0.85;
 const MAX_DIMENSION = 2000;
-const BLUR_SIZE = 32;
 
 const EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
@@ -59,25 +56,13 @@ async function toWebp(blob: Blob, bitmap: ImageBitmap): Promise<Blob> {
   return webp && webp.type === 'image/webp' ? webp : blob;
 }
 
-function blurHashOf(bitmap: ImageBitmap): string | null {
-  try {
-    const { width, height } = scaled(bitmap.width, bitmap.height, BLUR_SIZE);
-    const { context } = canvasFor(width, height);
-    context.drawImage(bitmap, 0, 0, width, height);
-    const pixels = context.getImageData(0, 0, width, height).data;
-    return encode(pixels, width, height, 4, 3);
-  } catch {
-    return null;
-  }
-}
-
 /** `<entity>/<slug>-<timestamp>.<ext>`, the key layout of the images bucket. */
 export function imageObjectPath(entity: ImageEntity, name: string, extension: string): string {
   const base = generateSlug(name || '') || entity;
   return `${entity}/${base}-${Date.now()}.${extension}`;
 }
 
-/** Uploads a picture to the images bucket as webp and returns its public URL and blurhash. */
+/** Uploads a picture to the images bucket as webp and returns its public URL. */
 export async function uploadImage(
   file: Blob,
   entity: ImageEntity,
@@ -89,10 +74,8 @@ export async function uploadImage(
 
   const bitmap = await loadBitmap(file);
   let body: Blob;
-  let imageBlurHash: string | null;
   try {
     body = await toWebp(file, bitmap);
-    imageBlurHash = blurHashOf(bitmap);
   } finally {
     bitmap.close();
   }
@@ -110,7 +93,7 @@ export async function uploadImage(
   }
 
   const { data } = supabase.storage.from(IMAGES_BUCKET).getPublicUrl(path);
-  return { image: data.publicUrl, imageBlurHash };
+  return { image: data.publicUrl };
 }
 
 async function fetchImage(url: string): Promise<Blob> {
@@ -141,20 +124,6 @@ export async function uploadImageFromUrl(
   return uploadImage(await fetchImage(url), entity, name);
 }
 
-/** The blurhash of a picture already online (e.g. a thumbnail the edge function stored). */
-export async function blurHashFromUrl(url: string): Promise<string | null> {
-  try {
-    const bitmap = await loadBitmap(await fetchImage(url));
-    try {
-      return blurHashOf(bitmap);
-    } finally {
-      bitmap.close();
-    }
-  } catch {
-    return null;
-  }
-}
-
 /** The object key when the URL points into our images bucket, else null (legacy CDN URLs). */
 export function storedImagePath(url: string | null | undefined): string | null {
   if (!url) {
@@ -178,7 +147,7 @@ export async function removeStoredImage(url: string | null | undefined): Promise
 }
 
 /**
- * Works out the `image` / `image_blur_hash` / `image_source` columns of a save.
+ * Works out the `image` / `image_source` columns of a save.
  *
  * - `uploaded` (a browsed or pasted file, already in the bucket) wins.
  * - An unchanged source keeps whatever image the row has.
@@ -193,16 +162,13 @@ export async function resolveImageColumns(options: {
   uploaded: UploadedImage | null;
   entity: ImageEntity;
   name: string;
-}): Promise<
-  { image: string | null; image_blur_hash: string | null; image_source: string | null } | undefined
-> {
+}): Promise<{ image: string | null; image_source: string | null } | undefined> {
   const source = options.imageSource?.trim() || null;
   const previous = options.previousImageSource?.trim() || null;
 
   if (options.uploaded) {
     return {
       image: options.uploaded.image,
-      image_blur_hash: options.uploaded.imageBlurHash,
       image_source: source ?? options.uploaded.image,
     };
   }
@@ -210,8 +176,8 @@ export async function resolveImageColumns(options: {
     return undefined;
   }
   if (!source) {
-    return { image: null, image_blur_hash: null, image_source: null };
+    return { image: null, image_source: null };
   }
   const uploaded = await uploadImageFromUrl(source, options.entity, options.name);
-  return { image: uploaded.image, image_blur_hash: uploaded.imageBlurHash, image_source: source };
+  return { image: uploaded.image, image_source: source };
 }

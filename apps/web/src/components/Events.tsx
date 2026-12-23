@@ -5,19 +5,104 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Calendar, ImageIcon, Search } from 'lucide-react'
+import { ImageIcon, Search } from 'lucide-react'
 import {
   EVENTS_PAGE_SIZE,
   useEventLeagueFilterOptions,
   useEventsSearch,
 } from '#/hooks/use-events'
-import { DataError } from '#/services/supabase/client'
-import { type EventsSortOption } from '#/services/supabase/events'
-import { eventPath } from '#/services/supabase/omnisearch'
+import {
+  DataError,
+  eventPath,
+  locationPath,
+  type EventHit,
+  type EventsSortOption,
+} from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
-import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
-import { formatIsoDate } from '@battlerapph/utils'
+import { EmptyState, ErrorState } from '#/components/ui/state'
+
+function formatEventDate(iso: string | null | undefined) {
+  if (!iso) return 'Date TBA'
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return 'Date TBA'
+  return date.toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+const GRID_CLASS =
+  'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
+
+function EventCard({ event, query }: { event: EventHit; query: string }) {
+  return (
+    <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
+      <div className="relative aspect-video overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
+        {event.imageSource ? (
+          <img
+            src={event.imageSource}
+            alt=""
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-contain object-center motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]"
+          />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center">
+            <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        {event.leagueName ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="strap">{event.leagueName}</span>
+          </div>
+        ) : null}
+        <h2 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
+          <Link to={eventPath(event)} className="stretched group-hover:text-accent">
+            <Highlight text={event.name} query={query} />
+          </Link>
+        </h2>
+
+        <div className="mt-auto pt-3 sm:pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-fg-muted sm:text-sm">
+            <span className="label">{formatEventDate(event.date)}</span>
+            {event.locationId ? (
+              <Link
+                to={locationPath({ _id: event.locationId, slug: null })}
+                className="over-stretched wiki"
+              >
+                Venue
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function LoadingCards() {
+  return (
+    <div className={GRID_CLASS} role="status" aria-live="polite">
+      <span className="sr-only">Loading…</span>
+      {Array.from({ length: 8 }).map((_, i) => (
+        <div key={i} className="border border-line">
+          <div className="aspect-video animate-pulse bg-surface-2" />
+          <div className="space-y-2 p-3 sm:p-4">
+            <div className="h-3 w-16 animate-pulse bg-surface-2" />
+            <div className="h-5 w-3/4 animate-pulse bg-surface-2" />
+            <div className="h-3 w-1/2 animate-pulse bg-surface-2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 const eventsRoute = getRouteApi('/_app/events/')
 
@@ -83,20 +168,27 @@ function EventsList() {
   const hasFilter = Boolean(q || leagueId)
 
   return (
-    <div className="shell py-8">
-      <header className="border-b-2 border-fg pb-6">
-        <p className="label text-accent">Directory</p>
-        <h1 className="mt-3 font-display text-display-s text-fg">Events</h1>
-        <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
-          Battle nights and tournament brackets across every league in the
-          archive.
+    <div className="shell py-8 sm:py-12">
+      <header className="flex flex-col gap-4 border-b-[3px] border-fg pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-display uppercase text-fg">Events</h1>
+          <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
+            Battle nights and tournament brackets across every league in the
+            archive.
+          </p>
+        </div>
+        <p className="flex shrink-0 items-baseline gap-2">
+          <span className="score text-5xl text-fg">
+            {isLoading && !data ? '-' : totalHits.toLocaleString()}
+          </span>
+          <span className="label">{totalHits === 1 ? 'result' : 'results'}</span>
         </p>
       </header>
 
-      <div className="sticky top-16 z-30 -mx-4 mb-px flex flex-col gap-3 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:flex-row lg:items-center lg:px-8">
-        <div className="relative min-w-0 flex-1 lg:max-w-xs">
+      <div className="grid grid-cols-1 gap-2 border-b border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
+        <div className="relative min-w-0">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fg-subtle"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
             aria-hidden="true"
           />
           <input
@@ -106,67 +198,55 @@ function EventsList() {
             placeholder="Filter events…"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-full border border-line bg-surface py-2 pl-9 pr-3 text-sm text-fg outline-none transition-colors focus:border-line-strong"
+            className="h-11 w-full border border-line-strong bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors focus:border-fg"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div className="flex shrink-0 items-center gap-2">
-            <label htmlFor="event-league-filter" className="label whitespace-nowrap text-fg-subtle">
-              League
-            </label>
-            <select
-              id="event-league-filter"
-              value={leagueId || 'all'}
-              onChange={(e) =>
-                updateSearch({
-                  page: 1,
-                  league: e.target.value === 'all' ? '' : e.target.value,
-                })
-              }
-              className="max-w-[10rem] cursor-pointer truncate border border-line bg-surface px-2 py-2 text-xs text-fg outline-none transition-colors focus:border-line-strong"
-            >
-              <option value="all">All leagues</option>
-              {leagues.map((l) => (
-                <option key={l._id} value={l._id}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
-          </div>
+        <label htmlFor="event-league-filter" className="sr-only">
+          League
+        </label>
+        <select
+          id="event-league-filter"
+          value={leagueId || 'all'}
+          onChange={(e) =>
+            updateSearch({
+              page: 1,
+              league: e.target.value === 'all' ? '' : e.target.value,
+            })
+          }
+          className="h-11 w-full cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-48"
+        >
+          <option value="all">All leagues</option>
+          {leagues.map((l) => (
+            <option key={l._id} value={l._id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <label htmlFor="event-sort" className="label whitespace-nowrap text-fg-subtle">
-              Sort
-            </label>
-            <select
-              id="event-sort"
-              value={sortBy}
-              onChange={(e) =>
-                updateSearch({ page: 1, sort: e.target.value as EventsSortOption })
-              }
-              className="cursor-pointer border border-line bg-surface px-2 py-2 text-xs text-fg outline-none transition-colors focus:border-line-strong"
-            >
-              <option value="date_desc">Newest first</option>
-              <option value="date_asc">Oldest first</option>
-              <option value="name_asc">A → Z</option>
-              <option value="name_desc">Z → A</option>
-            </select>
-          </div>
-
-          <span className="tnum shrink-0 text-2xs uppercase tracking-label text-fg-subtle">
-            {isLoading && !data
-              ? '-'
-              : `${totalHits.toLocaleString()} result${totalHits === 1 ? '' : 's'}`}
-          </span>
-        </div>
+        <label htmlFor="event-sort" className="sr-only">
+          Sort
+        </label>
+        <select
+          id="event-sort"
+          value={sortBy}
+          onChange={(e) =>
+            updateSearch({ page: 1, sort: e.target.value as EventsSortOption })
+          }
+          className="h-11 w-full cursor-pointer border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-40"
+        >
+          <option value="date_desc">Newest first</option>
+          <option value="date_asc">Oldest first</option>
+          <option value="name_asc">A → Z</option>
+          <option value="name_desc">Z → A</option>
+        </select>
       </div>
 
       <div className="pt-6">
         {isError ? (
           <ErrorState title="Could not load events" message={errorMessage} />
         ) : isLoading && !data ? (
-          <LoadingGrid items={9} />
+          <LoadingCards />
         ) : events.length === 0 ? (
           <EmptyState
             title={q ? `No events match “${q}”` : 'No events found'}
@@ -183,7 +263,7 @@ function EventsList() {
                     setSearchInput('')
                     updateSearch({ page: 1, league: '' })
                   }}
-                  className="whitespace-nowrap border border-line-strong px-3 py-1.5 text-2xs font-bold uppercase tracking-label text-fg transition-colors hover:border-accent hover:text-accent"
+                  className="min-h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:bg-fg hover:text-fg-inverse"
                 >
                   Clear filters
                 </button>
@@ -193,51 +273,12 @@ function EventsList() {
         ) : (
           <>
             <ul
-              className={`grid grid-cols-1 gap-4 transition-opacity duration-[--dur-fast] sm:grid-cols-2 xl:grid-cols-3 ${
+              className={`${GRID_CLASS} transition-opacity duration-[--dur-fast] ${
                 isFetching ? 'opacity-60' : ''
               }`}
             >
               {events.map((event) => (
-                <li key={event._id} className="tile reveal-up">
-                  <div className="tile-art aspect-[16/9]">
-                    {event.imageSource ? (
-                      <img
-                        src={event.imageSource}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <span className="flex h-full w-full items-center justify-center">
-                        <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
-                      </span>
-                    )}
-
-                    {event.leagueName ? (
-                      <span className="tag absolute left-0 top-0 z-[2] bg-accent text-accent-fg">
-                        {event.leagueName}
-                      </span>
-                    ) : null}
-                  </div>
-
-                  <div className="flex flex-1 flex-col p-4">
-                    <h2 className="font-display text-xl text-fg sm:text-2xl">
-                      <Link
-                        to={eventPath(event)}
-                        className="after:absolute after:inset-0 after:content-['']"
-                      >
-                        <Highlight text={event.name} query={q} />
-                      </Link>
-                    </h2>
-
-                    {event.date ? (
-                      <span className="tnum mt-auto flex items-center gap-1.5 border-t border-line pt-3 text-2xs uppercase tracking-label text-fg-subtle">
-                        <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                        {formatIsoDate(event.date)}
-                      </span>
-                    ) : null}
-                  </div>
-                </li>
+                <EventCard key={event._id} event={event} query={q} />
               ))}
             </ul>
 

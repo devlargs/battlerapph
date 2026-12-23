@@ -1,11 +1,5 @@
-import {
-  mapBattleDetailToView,
-  type BattleDetailViewModel,
-} from '#/services/supabase/battles'
-import {
-  battleDetailQueryOptions,
-  eventBattlesQueryOptions,
-} from '#/services/query-options/battles'
+import { battleDetailQueryOptions, eventBattlesQueryOptions } from '@battlerapph/data'
+import { type BattleDetailViewModel, mapBattleDetailToView } from '#/lib/battle-view'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useBattleDetail(slugOrId: string) {

@@ -330,8 +330,8 @@ skip_nonce_check = true
 email_optional = false
 
 [auth.external.apple]
-enabled = false
-client_id = ""
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)"
 # DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
 secret = "env(SUPABASE_AUTH_EXTERNAL_APPLE_SECRET)"
 # Overrides the default auth callback URL derived from auth.external_url.
@@ -413,6 +413,12 @@ verify_jwt = false
 # Creating and deleting auth users from the admin console. verify_jwt only
 # proves the caller is signed in; the function re-checks they are a superadmin.
 [functions.admin-users]
+enabled = true
+verify_jwt = true
+
+# Self-service account deletion from /account/settings. verify_jwt only proves
+# the caller is signed in; the function deletes that caller and nobody else.
+[functions.delete-account]
 enabled = true
 verify_jwt = true
 

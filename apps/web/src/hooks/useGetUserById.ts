@@ -1,4 +1,4 @@
-import { fetchOwnProfile } from '#/services/supabase/profiles'
+import { fetchOwnProfile } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useGetUserById(

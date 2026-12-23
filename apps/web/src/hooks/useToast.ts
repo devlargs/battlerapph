@@ -6,16 +6,18 @@ const BASE: CSSProperties = {
   color: 'var(--fg)',
   borderRadius: 0,
   padding: '12px 16px',
+  maxWidth: 'min(24rem, calc(100vw - 2rem))',
+  lineHeight: 1.45,
   fontSize: 'var(--size-sm)',
+  fontFamily: 'var(--face-body)',
   fontWeight: 500,
-  boxShadow: 'var(--elev-md)',
+  boxShadow: 'var(--elev-lg)',
 }
 
 const shell = (accent: string): CSSProperties => ({
   ...BASE,
-  borderLeft: `2px solid ${accent}`,
   border: '1px solid var(--line-strong)',
-  borderLeftWidth: '2px',
+  borderLeftWidth: '3px',
   borderLeftColor: accent,
 })
 

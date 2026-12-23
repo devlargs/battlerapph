@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatViewCount } from '../index';
+import { formatCount, formatViewCount } from '../index';
 
 describe('formatViewCount', () => {
   it.each([
@@ -14,5 +14,18 @@ describe('formatViewCount', () => {
     [3_000_000, '3.0M views'],
   ])('formats %s as %s', (views, expected) => {
     expect(formatViewCount(views)).toBe(expected);
+  });
+});
+
+describe('formatCount', () => {
+  it.each([
+    [undefined, '0'],
+    [null, '0'],
+    [-3, '0'],
+    [999, '999'],
+    [8_910, '8,910'],
+    [1_234_567, '1,234,567'],
+  ])('formats %s as %s', (value, expected) => {
+    expect(formatCount(value)).toBe(expected);
   });
 });

@@ -1,7 +1,4 @@
-import {
-  emceeBattlesQueryOptions,
-  emceeDetailQueryOptions,
-} from '#/services/query-options/emcees'
+import { emceeBattlesQueryOptions, emceeDetailQueryOptions } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useEmceeDetail(slugOrId: string) {

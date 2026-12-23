@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { blurHashFromUrl, removeStoredImage } from '@/lib/images';
+import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
 import type {
   BattleRow,
@@ -23,6 +23,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { applySavedRecord, listFields } from './listCache';
 import {
   buildSaveBattleVersesArgs,
   referencedVerseGroupIds,
@@ -55,10 +56,14 @@ export interface Battle {
   status: VerseStatus;
   verse: string | null;
   verseIsComplete: boolean;
+  /** The main battle (part 1) this battle is a later part of, for early split uploads. */
+  partOf: string | null;
+  partNumber: number | null;
   /** Participants in battle order (the first half of a team battle is one side). */
   emcees: BattleEmcee[];
   winners: BattleEmcee[];
-  event: (Ref & { league: Ref | null }) | null;
+  /** The battle's event; its `date` is the battle's date (battles have no date of their own). */
+  event: (Ref & { date: string | null; league: Ref | null }) | null;
   judging: JudgingJson[];
   createdAt: string;
   updatedAt: string;
@@ -66,12 +71,15 @@ export interface Battle {
   updatedBy: { email: string } | null;
 }
 
-export type BattleSortBy = 'createdAt' | 'updatedAt' | 'name' | 'event' | 'status';
+export type BattleSortBy =
+  'createdAt' | 'updatedAt' | 'name' | 'event' | 'status' | 'date' | 'youtubeViews';
 
 export interface BattleListParams extends ListParams<BattleSortBy> {
   isComplete?: boolean;
   verseIsComplete?: boolean;
   status?: VerseStatus;
+  /** Only non-promo battles with no winner recorded yet. */
+  noWinner?: boolean;
 }
 
 export const battleKeys = {
@@ -86,6 +94,20 @@ export const battleKeys = {
 
 const invalidateBattles = () => queryClient.invalidateQueries({ queryKey: battleKeys.all });
 
+const battleListFields = (params: BattleListParams) =>
+  listFields<Battle>(params, ['name', 'youtubeId'], {
+    isComplete: 'isComplete',
+    verseIsComplete: 'verseIsComplete',
+    status: 'status',
+    noWinner: ['winners', 'promo'],
+  });
+
+/** After an edit, reads the one battle back and updates the cached lists with it. */
+export async function refreshEditedBattle(id: string) {
+  const battle = await fetchBattle(id);
+  return battle ? applySavedRecord(battleKeys.all, battle, battleListFields) : invalidateBattles();
+}
+
 type BattleEmceeLink = {
   position: number;
   is_winner: boolean;
@@ -94,17 +116,17 @@ type BattleEmceeLink = {
 
 type BattleWithRelations = BattleRow & {
   battle_emcees: BattleEmceeLink[];
-  event: (Ref & { league: Ref | null }) | null;
+  event: (Ref & { date: string | null; league: Ref | null }) | null;
   creator: { email: string } | null;
   updater: { email: string } | null;
 };
 
 const BATTLE_SELECT = [
   'id, name, slug, type, promo, image, youtube_id, youtube_video_urls, youtube_views,',
-  'youtube_likes, hashtags, is_complete, status, verse_is_complete, judging,',
+  'youtube_likes, hashtags, is_complete, status, verse_is_complete, judging, part_of, part_number,',
   'created_at, updated_at,',
   'battle_emcees(position, is_winner, emcee:emcees(id, alias)),',
-  'event:events(id, name, league:leagues(id, name)),',
+  'event:events(id, name, date, league:leagues(id, name)),',
   'creator:profiles!battles_created_by_fkey(email),',
   'updater:profiles!battles_updated_by_fkey(email)',
 ].join(' ');
@@ -132,6 +154,8 @@ const toBattle = (row: BattleWithRelations): Battle => {
     status: row.status,
     verse: row.verse,
     verseIsComplete: row.verse_is_complete,
+    partOf: row.part_of ?? null,
+    partNumber: row.part_number ?? null,
     emcees: emceesOf(links),
     winners: emceesOf(links.filter((link) => link.is_winner)),
     event: row.event ?? null,
@@ -172,7 +196,7 @@ const withTranscripts = async (rows: BattleWithRelations[]) => {
 };
 
 export async function fetchBattles(params: BattleListParams): Promise<Paginated<Battle>> {
-  const { page = 1, limit = 10, search, isComplete, verseIsComplete, status } = params;
+  const { page = 1, limit = 10, search, isComplete, verseIsComplete, status, noWinner } = params;
   const order = resolveOrder(
     params,
     {
@@ -181,10 +205,28 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
       name: 'name',
       event: 'event_id',
       status: 'status',
+      youtubeViews: 'youtube_views',
+      // A battle's date is its event's; PostgREST orders the rows by the to-one embed's column.
+      date: 'event(date)',
     },
     'name'
   );
-  let query = supabase.from('battles').select(BATTLE_SELECT, { count: 'exact' });
+  // `winner_links` and `main` are extra embeds used only as anti-joins: keep battles with no
+  // winner row, and drop parts whose main battle has one (a part's result is its main battle's).
+  // `main:part_of(...)` embeds by column so it is the to-one (part → main) direction; its inner
+  // `main_winners` join makes `main` null unless the main battle has a winner.
+  const select = noWinner
+    ? `${BATTLE_SELECT}, winner_links:battle_emcees(battle_id), main:part_of(id, main_winners:battle_emcees!inner(battle_id))`
+    : BATTLE_SELECT;
+  let query = supabase.from('battles').select(select, { count: 'exact' });
+  if (noWinner) {
+    query = query
+      .eq('promo', false)
+      .eq('winner_links.is_winner', true)
+      .is('winner_links', null)
+      .eq('main.main_winners.is_winner', true)
+      .is('main', null);
+  }
   if (search?.trim()) {
     const pattern = quotedContainsPattern(search);
     query = query.or(`name.ilike.${pattern},youtube_id.ilike.${pattern}`);
@@ -199,7 +241,9 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
     query = query.eq('status', status);
   }
   const { data, count, error } = await query
-    .order(order.column, { ascending: order.ascending })
+    // Battles whose event has no date go last either way; `id` keeps pages stable on ties.
+    .order(order.column, { ascending: order.ascending, nullsFirst: false })
+    .order('id', { ascending: true })
     .range(...pageRange(page, limit));
   const rows = await withTranscripts(unwrap({ data, error }) as unknown as BattleWithRelations[]);
   return { items: rows.map(toBattle), pageInfo: toPageInfo(count ?? 0, page, limit) };
@@ -241,6 +285,61 @@ export function useBattleOptionsQuery(search: string, limit = 20, options?: { en
   });
 }
 
+/**
+ * Battles of one event that can be a main battle (part 1): every battle of the
+ * event that is not itself a part, except `excludeId` (the battle being edited).
+ */
+export async function fetchEventMainBattles(
+  eventId: string,
+  excludeId?: string
+): Promise<BattleOption[]> {
+  let query = supabase
+    .from('battles')
+    .select('id, name, slug')
+    .eq('event_id', eventId)
+    .is('part_of', null);
+  if (excludeId) {
+    query = query.neq('id', excludeId);
+  }
+  return unwrap(await query.order('name')) as BattleOption[];
+}
+
+export interface BattlePartOption extends BattleOption {
+  partNumber: number;
+}
+
+/** The later parts (part 2, 3, …) linked to a main battle, in part order. */
+export async function fetchBattleParts(mainId: string): Promise<BattlePartOption[]> {
+  const rows = unwrap(
+    await supabase
+      .from('battles')
+      .select('id, name, slug, part_number')
+      .eq('part_of', mainId)
+      .order('part_number')
+  ) as (BattleOption & { part_number: number })[];
+  return rows.map(({ part_number, ...battle }) => ({ ...battle, partNumber: part_number }));
+}
+
+export function useBattlePartsQuery(mainId: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ['battles', 'parts', mainId] as const,
+    queryFn: () => fetchBattleParts(mainId),
+    ...options,
+  });
+}
+
+export function useEventMainBattlesQuery(
+  eventId: string,
+  excludeId?: string,
+  options?: { enabled?: boolean }
+) {
+  return useQuery({
+    queryKey: ['battles', 'eventMains', eventId, excludeId ?? ''] as const,
+    queryFn: () => fetchEventMainBattles(eventId, excludeId),
+    ...options,
+  });
+}
+
 export async function fetchBattle(id: string): Promise<Battle | null> {
   const row = unwrap(
     await supabase.from('battles').select(BATTLE_SELECT).eq('id', id).maybeSingle()
@@ -266,13 +365,14 @@ export async function fetchYoutubeStats(videoUrls: string[]) {
   });
 }
 
-/** Stores the video's thumbnail in the images bucket and returns its URL and blurhash. */
+/** Stores the video's thumbnail in the images bucket and returns its URL. */
 export async function storeYoutubeThumbnail(videoUrl: string, name: string) {
-  const { image, imageBlurHash } = await invokeFunction<{
-    image: string;
-    imageBlurHash: string | null;
-  }>('youtube', { action: 'thumbnail', videoUrl, name });
-  return { image, imageBlurHash: imageBlurHash ?? (await blurHashFromUrl(image)) };
+  const { image } = await invokeFunction<{ image: string }>('youtube', {
+    action: 'thumbnail',
+    videoUrl,
+    name,
+  });
+  return image;
 }
 
 // Saving --------------------------------------------------------------------------
@@ -285,6 +385,9 @@ export interface BattleInput {
   youtubeVideoUrls: string[];
   hashtags: string[];
   isComplete: boolean;
+  /** Main battle id when this battle is a later part of it; null to unlink. */
+  partOf: string | null;
+  partNumber: number | null;
 }
 
 export interface SaveBattleVariables {
@@ -315,6 +418,10 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
   }
   if (input.hashtags !== undefined) pBattle.hashtags = input.hashtags;
   if (input.isComplete !== undefined) pBattle.is_complete = input.isComplete;
+  if (input.partOf !== undefined || input.partNumber !== undefined) {
+    pBattle.part_of = input.partOf || null;
+    pBattle.part_number = input.partOf ? (input.partNumber ?? null) : null;
+  }
 
   const videoUrls =
     (pBattle.youtube_video_urls as string[] | undefined) ?? current?.youtubeVideoUrls ?? [];
@@ -324,9 +431,7 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
   const name = input.name ?? current?.name ?? '';
 
   if (needsThumbnail) {
-    const thumbnail = await storeYoutubeThumbnail(firstVideo, name);
-    pBattle.image = thumbnail.image;
-    pBattle.image_blur_hash = thumbnail.imageBlurHash;
+    pBattle.image = await storeYoutubeThumbnail(firstVideo, name);
   }
 
   if (videoUrls.length > 0) {
@@ -375,7 +480,12 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
 }
 
 export function useSaveBattle() {
-  return useMutation({ mutationFn: saveBattle, onSuccess: invalidateBattles });
+  return useMutation({
+    mutationFn: saveBattle,
+    // A promo change also moves the battle's parts, so reload every list then.
+    onSuccess: (_saved, { id, input }) =>
+      id && input.promo === undefined ? refreshEditedBattle(id) : invalidateBattles(),
+  });
 }
 
 export async function deleteBattle(id: string) {
@@ -423,7 +533,7 @@ export function useUpdateBattleFlags() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: BattleFlagsInput }) =>
       updateBattleFlags(id, input),
-    onSuccess: invalidateBattles,
+    onSuccess: (_result, { id }) => refreshEditedBattle(id),
   });
 }
 

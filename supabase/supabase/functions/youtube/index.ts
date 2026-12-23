@@ -86,7 +86,7 @@ serve(async (request) => {
     const { error } = await service.storage.from('images').upload(path, bytes, { contentType: 'image/jpeg', upsert: true })
     if (error) throw error
     const { data } = service.storage.from('images').getPublicUrl(path)
-    return json({ image: data.publicUrl, imageBlurHash: null })
+    return json({ image: data.publicUrl })
   }
 
   if (action === 'stats') {

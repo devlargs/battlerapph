@@ -78,7 +78,6 @@ export function LocationFormDrawer() {
       },
       {
         onSuccess: async () => {
-          setPage(1);
           showSuccessToast('Location updated successfully');
           onDrawerClose();
         },

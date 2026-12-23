@@ -1,16 +1,7 @@
+import type { SignedInUser } from '@battlerapph/data'
 import { create } from 'zustand'
 
-export type AuthUser = {
-  _id: string
-  firstName: string
-  lastName: string
-  emailAddress: string
-  username?: string | null
-  image?: string | null
-  imageBlurHash?: string | null
-  role: string
-  signedInVia: string
-}
+export type AuthUser = SignedInUser
 
 type AuthState = {
   userId: string | null

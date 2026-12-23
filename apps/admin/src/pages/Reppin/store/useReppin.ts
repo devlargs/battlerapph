@@ -39,7 +39,6 @@ export const useReppin = create<UseReppinStoreProps>((set) => {
         openDrawer: false,
         drawerType: 'create',
         updateReppinFormValues: values,
-        searchValue: '',
       });
     },
     searchValue: '',

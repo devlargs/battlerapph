@@ -70,7 +70,6 @@ export function ReppinFormDrawer() {
       },
       {
         onSuccess: async () => {
-          setPage(1);
           showSuccessToast('Reppin updated successfully');
           onDrawerClose();
         },

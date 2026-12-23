@@ -41,9 +41,12 @@ export const EmceeSingleSelect: FC<EmceeSingleSelectProps> = ({
     return value && !searchEmceeIds.has(value) ? [value] : [];
   }, [value, searchEmcees]);
 
-  const { data: missingEmceesData } = useEmceesByIdsQuery(missingEmceeIds, {
-    enabled: missingEmceeIds.length > 0,
-  });
+  const { data: missingEmceesData, isLoading: isResolvingSelected } = useEmceesByIdsQuery(
+    missingEmceeIds,
+    {
+      enabled: missingEmceeIds.length > 0,
+    }
+  );
 
   const missingEmcees = useMemo(() => missingEmceesData ?? [], [missingEmceesData]);
 
@@ -107,6 +110,7 @@ export const EmceeSingleSelect: FC<EmceeSingleSelectProps> = ({
       onSearchChange={handleSearchChange}
       comboboxProps={comboboxProps}
       loading={isSearching}
+      resolving={isResolvingSelected}
     />
   );
 };

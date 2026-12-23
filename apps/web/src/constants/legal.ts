@@ -1,0 +1,69 @@
+export type LegalSection = { heading: string; body: Array<string> }
+
+export type LegalDocument = {
+  title: string
+  intro: string
+  sections: Array<LegalSection>
+}
+
+export const CONTACT_EMAIL = 'submissions@battlerapph.com'
+
+export const TERMS: LegalDocument = {
+  title: 'Terms & conditions',
+  intro:
+    'This archive exists for educational, academic, and non-commercial linguistic analysis.',
+  sections: [
+    {
+      heading: 'Ownership',
+      body: [
+        'Battle Rap PH claims no ownership of any performance audio, video recording, or lyric. All raps, lyrics, and league trademarks belong to their respective creators and owners.',
+        'Videos are played through YouTube’s own player and remain on YouTube.',
+      ],
+    },
+    {
+      heading: 'Contributions',
+      body: [
+        'Transcriptions, annotations and corrections are contributed by listeners. Nothing here is official, and contributions may be edited or removed to keep the archive accurate.',
+      ],
+    },
+    {
+      heading: 'Takedowns and corrections',
+      body: [
+        `If you are a creator or rights holder and want something changed or removed, email ${CONTACT_EMAIL}.`,
+      ],
+    },
+  ],
+}
+
+export const PRIVACY_POLICY: LegalDocument = {
+  title: 'Privacy policy',
+  intro: 'We do not sell tracking profiles and we do not run advertising cookies.',
+  sections: [
+    {
+      heading: 'Accounts',
+      body: [
+        'Accounts store an email address and a display name, used only to attribute your contributions such as annotations.',
+        'Browsing the archive does not need an account.',
+      ],
+    },
+    {
+      heading: 'The website',
+      body: [
+        'The website uses Google Analytics to count visits and see which pages people use. It does not run advertising or sell any data.',
+      ],
+    },
+    {
+      heading: 'The mobile app',
+      body: [
+        'The Battle Rap PH app collects no analytics, no advertising identifiers and no crash reports that identify you. Your lyric settings, such as text size, stay on your device.',
+        'Videos play through YouTube’s player, which is covered by YouTube’s own privacy policy.',
+      ],
+    },
+    {
+      heading: 'Removing your account',
+      body: [
+        `To have your account and its details removed, email ${CONTACT_EMAIL} from the address you signed up with.`,
+      ],
+    },
+  ],
+}

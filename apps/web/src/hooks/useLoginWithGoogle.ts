@@ -1,4 +1,4 @@
-import { signInWithGoogle } from '#/services/supabase/auth'
+import { signInWithGoogle } from '@battlerapph/data'
 import { useApiMutation } from '#/utils/query-helpers'
 import { useToast } from '#/hooks/useToast'
 

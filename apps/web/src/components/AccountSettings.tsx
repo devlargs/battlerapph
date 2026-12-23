@@ -1,6 +1,7 @@
-import { useState } from 'react'
 import { ArrowLeft, EyeOff, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme, type ThemePreference } from '#/hooks/use-theme'
+import { useHideResults } from '#/hooks/use-hide-results'
+import DeleteAccountSection from '#/components/DeleteAccountSection'
 
 interface AccountSettingsProps {
   onNavigate: (path: string) => void
@@ -17,48 +18,43 @@ const THEME_OPTIONS: Array<{
 ]
 
 export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
-  const [hideResults, setHideResults] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return localStorage.getItem('hideResults') === 'true'
-  })
+  const { hideResults, setHideResults, followsAccount } = useHideResults()
 
   const { preference, resolved, setPreference } = useTheme()
 
-  const handleToggle = () => {
-    const next = !hideResults
-    setHideResults(next)
-    localStorage.setItem('hideResults', String(next))
-  }
+  const handleToggle = () => setHideResults(!hideResults)
 
   return (
-    <div className="shell py-8">
+    <div className="shell py-8 sm:py-12">
       <div className="mx-auto max-w-2xl">
         <button
           type="button"
           onClick={() => onNavigate('/')}
-          className="label inline-flex items-center gap-1.5 text-fg-muted transition-colors hover:text-accent"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Home
         </button>
 
-        <header className="mt-6 border-b border-line-strong pb-6">
-          <p className="label text-fg-subtle">Account</p>
-          <h1 className="mt-2 font-display text-display-s text-fg">Settings</h1>
-          <p className="mt-3 text-sm leading-normal text-fg-muted">
-            Preferences are stored in this browser.
+        <header className="mt-4 pb-2">
+          <p className="strap">Account</p>
+          <h1 className="mt-3 font-display text-display-s uppercase text-fg">Settings</h1>
+          <p className="mt-4 max-w-measure text-base leading-normal text-fg-muted">
+            {followsAccount
+              ? 'Hide results is saved to your account and applies on every device. The theme is kept in this browser.'
+              : 'Preferences are kept in this browser. Sign in to keep Hide results on every device.'}
           </p>
         </header>
 
-        <section className="mt-10">
+        <section className="mt-12">
           <div className="section-head">
             <h2>Appearance</h2>
-            <span className="label text-fg-subtle">Currently {resolved}</span>
+            <span className="text-sm text-fg-subtle">Currently {resolved}</span>
           </div>
 
           <fieldset>
             <legend className="sr-only">Theme</legend>
-            <div className="grid grid-cols-3 gap-px border border-line bg-line">
+            <div className="grid grid-cols-3 border border-line-strong">
               {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
                 const active = preference === value
                 return (
@@ -67,14 +63,14 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
                     type="button"
                     onClick={() => setPreference(value)}
                     aria-pressed={active}
-                    className={`flex min-w-0 flex-col items-center gap-2 px-3 py-4 transition-colors duration-[--dur-fast] ease-out ${
+                    className={`flex min-h-[4.5rem] min-w-0 flex-col items-center justify-center gap-2 border-line-strong px-3 py-3 transition-colors duration-[--dur-fast] ease-out [&:not(:first-child)]:border-l ${
                       active
-                        ? 'bg-accent-soft text-accent'
+                        ? 'bg-fg text-fg-inverse'
                         : 'bg-bg text-fg-muted hover:bg-surface hover:text-fg'
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="whitespace-nowrap text-2xs font-bold uppercase tracking-label">
+                    <span className="whitespace-nowrap font-display text-lg font-bold uppercase leading-none tracking-[0.04em]">
                       {label}
                     </span>
                   </button>
@@ -82,20 +78,20 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
               })}
             </div>
           </fieldset>
-          <p className="mt-3 text-xs leading-normal text-fg-muted">
+          <p className="mt-3 text-sm leading-normal text-fg-muted">
             System follows your device setting and falls back to dark.
           </p>
         </section>
 
-        <section className="mt-10">
+        <section className="mt-12">
           <div className="section-head">
             <h2>Spoilers</h2>
           </div>
 
-          <div className="flex items-start justify-between gap-5 border-y border-line py-4">
+          <div className="flex items-start justify-between gap-5 py-2">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 text-sm font-semibold text-fg">
-                <EyeOff className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+              <p className="flex items-center gap-2 text-base font-semibold text-fg">
+                <EyeOff className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
                 Hide results
               </p>
               <p className="mt-1.5 text-sm leading-normal text-fg-muted">
@@ -110,26 +106,28 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
               aria-checked={hideResults}
               aria-label="Hide results"
               onClick={handleToggle}
-              className={`relative h-6 w-11 shrink-0 border transition-colors duration-[--dur-fast] ease-out ${
+              className={`relative mt-0.5 h-7 w-12 shrink-0 border transition-colors duration-[--dur-fast] ease-out ${
                 hideResults
                   ? 'border-accent bg-accent'
                   : 'border-line-strong bg-surface-2'
               }`}
             >
               <span
-                className={`absolute top-0.5 h-5 w-5 transition-[left] duration-[--dur-fast] ease-out ${
-                  hideResults ? 'left-[1.375rem] bg-accent-fg' : 'left-0.5 bg-fg-muted'
+                className={`absolute left-0.5 top-0.5 h-[1.375rem] w-[1.375rem] transition-transform duration-[--dur-fast] ease-out ${
+                  hideResults ? 'translate-x-5 bg-accent-fg' : 'translate-x-0 bg-fg-muted'
                 }`}
               />
             </button>
           </div>
 
           {hideResults ? (
-            <p className="mt-3 border-l-2 border-accent bg-accent-soft px-4 py-3 text-sm text-fg">
+            <p className="mt-4 border-l-[3px] border-accent bg-accent-soft px-4 py-3 text-sm text-fg">
               Spoiler mode is on. Results are masked on battle pages.
             </p>
           ) : null}
         </section>
+
+        <DeleteAccountSection />
       </div>
     </div>
   )

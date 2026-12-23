@@ -19,7 +19,7 @@ import {
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
-import type { ReferenceDisplayContext } from "#/lib/battle-lyrics/references";
+import { isRoundMarker, type ReferenceDisplayContext } from '@battlerapph/data'
 import type { LyricLine, RhymeSyllable, VerseReference } from "#/types/watch/battle";
 import { formatTimestamp } from "@battlerapph/utils";
 
@@ -64,14 +64,41 @@ export function LyricLineRow({
   const distance =
     activeIndex === null ? 99 : Math.abs(index - activeIndex);
 
+  const isPast = activeIndex !== null && index < activeIndex;
   const rowRing = isAnnotating
-    ? "rounded-none ring-2 ring-mc-1/60 ring-offset-2 ring-offset-bg"
+    ? "rounded-none outline outline-1 outline-mc-1/60 outline-offset-2"
     : null;
 
   const annotationSummary =
     annotationCount === 1
       ? "1 annotation for this line"
       : `${annotationCount} annotations for this line`;
+
+  if (isRoundMarker(line.text)) {
+    return (
+      <div data-line-id={line.id} className="relative">
+        <button
+          ref={lineRef}
+          type="button"
+          onClick={() => onSeek(line.timestamp)}
+          className="group flex w-full items-center gap-3 rounded-none pt-6 pb-2 text-left"
+        >
+          <span
+            className={cn(
+              "shrink-0 px-2 pb-0.5 pt-1 font-display text-base font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
+              isActive ? "bg-accent text-accent-fg" : "bg-fg text-fg-inverse",
+            )}
+          >
+            {line.text}
+          </span>
+          <span aria-hidden className="h-px flex-1 bg-line-strong" />
+          <span className={cn("font-mono text-xs tabular-nums", sidebarSubtleText(theme))}>
+            {formatTimestamp(line.timestamp)}
+          </span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div data-line-id={line.id} className={cn("relative", rowRing)}>
@@ -80,16 +107,22 @@ export function LyricLineRow({
         type="button"
         onClick={() => onSeek(line.timestamp)}
         className={cn(
-          "group w-full rounded-none py-2.5 pr-[4.5rem] text-left transition-all duration-500 ease-out sm:py-3 sm:pr-20",
-          isActive ? sidebarActiveLine(theme) : sidebarInactiveLine(theme),
+          "group w-full rounded-none border-l-[3px] py-2.5 pl-3 pr-[4.5rem] text-left transition-[color,background-color,border-color,opacity] duration-[--dur-slow] ease-out sm:py-3 sm:pr-20",
+          isActive
+            ? sidebarActiveLine(theme, "border-accent bg-accent-soft")
+            : sidebarInactiveLine(
+                theme,
+                "border-transparent hover:bg-surface-2",
+                isPast ? "" : "text-fg/80",
+              ),
         )}
         style={{
-          opacity: isActive ? 1 : Math.max(0.2, 1 - distance * 0.14),
+          opacity: isActive ? 1 : Math.max(0.55, 1 - distance * 0.08),
         }}
       >
         <span
           className={cn(
-            "transition-colors",
+            "tabular-nums transition-colors",
             getTimestampTypographyClasses(isActive),
             isActive
               ? sidebarMcSpeaker(theme, mcIndex, true)
@@ -104,8 +137,13 @@ export function LyricLineRow({
         </span>
         <span
           className={cn(
-            "block transition-all duration-500 ease-out",
+            "block max-w-[62ch]",
             getLineTypographyClasses(distance, isActive),
+            isActive
+              ? "font-semibold leading-[1.25] tracking-[-0.01em]"
+              : "font-medium leading-[1.5] tracking-normal",
+            annotationCount > 0 &&
+              "underline decoration-mc-1/70 decoration-dotted decoration-2 underline-offset-[0.22em]",
           )}
           style={{
             fontSize: getLineFontSize(distance, isActive, fontScale),
@@ -125,7 +163,7 @@ export function LyricLineRow({
           references={lineReferences}
           context={referenceContext}
           variant="line"
-          className="ml-1 mr-[4.5rem] sm:mr-20"
+          className="ml-4 mr-[4.5rem] sm:mr-20"
         />
       ) : null}
 
@@ -136,7 +174,7 @@ export function LyricLineRow({
           context={referenceContext}
           lineText={line.text}
           variant="highlight"
-          className="ml-1 mr-[4.5rem] sm:mr-20"
+          className="ml-4 mr-[4.5rem] sm:mr-20"
         />
       ) : null}
 
@@ -148,8 +186,8 @@ export function LyricLineRow({
             onToggleAnnotation(line);
           }}
           className={cn(
-            "battlerap-line-annotation-summary ml-1 w-full max-w-[calc(100%-4.5rem)] rounded-none py-1 text-left text-xs font-medium transition-colors sm:max-w-[calc(100%-5rem)]",
-            "text-mc-1 hover:bg-mc-1/10",
+            "battlerap-line-annotation-summary ml-4 min-h-8 w-full max-w-[calc(100%-5.5rem)] rounded-none py-1 text-left font-mono text-xs transition-colors sm:max-w-[calc(100%-6rem)]",
+            "text-mc-1 underline decoration-dotted underline-offset-4 hover:bg-mc-1/10",
           )}
         >
           {annotationSummary}
@@ -157,7 +195,7 @@ export function LyricLineRow({
       ) : null}
 
       {line.note && annotationCount === 0 ? (
-        <LineNoteBlock theme={theme} note={line.note} className="mr-[4.5rem] sm:mr-20" />
+        <LineNoteBlock theme={theme} note={line.note} className="ml-4 mr-[4.5rem] sm:mr-20" />
       ) : null}
 
       <Button
@@ -172,7 +210,7 @@ export function LyricLineRow({
           onToggleAnnotation(line);
         }}
         className={cn(
-          "battlerap-line-annotate-btn absolute top-2 right-1 size-9 rounded-none",
+          "battlerap-line-annotate-btn absolute top-1.5 right-0 size-11 rounded-none md:size-9",
           sidebarIconButton(theme),
           isAnnotating && "bg-mc-1/15 text-mc-1",
         )}

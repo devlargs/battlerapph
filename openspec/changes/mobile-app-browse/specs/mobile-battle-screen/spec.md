@@ -18,7 +18,7 @@ The battle screen SHALL show the battle's YouTube video pinned at the top, witho
 - **THEN** the screen shows "No video linked" and both tabs still work
 
 ### Requirement: Which tab opens
-Opening a battle from a list, search or a `/battles/<id or slug>` link SHALL show the Battle tab. Opening a `/battles/<id or slug>/watch` link, a verse result or a leaderboard line SHALL show the Lyrics tab. A battle that does not exist SHALL show "Page not found".
+Opening a battle from a list, search or a `/battles/<id or slug>` link SHALL show the Battle tab. Opening a `/battles/<id or slug>/watch` link, or a verse result SHALL show the Lyrics tab. A battle that does not exist SHALL show "Page not found".
 
 #### Scenario: Watch link
 - **WHEN** a user opens `https://battlerapph.com/battles/<slug>/watch`

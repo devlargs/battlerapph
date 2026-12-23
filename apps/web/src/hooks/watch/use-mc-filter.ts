@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import type { McFilter } from '#/lib/battle-lyrics/mc-filter'
+import type { McFilter } from '@battlerapph/data'
 import { getWatchStorage, setWatchStorage } from '#/hooks/watch/use-watch-storage'
 
 const STORAGE_KEY = 'battlerap-mc-filter'

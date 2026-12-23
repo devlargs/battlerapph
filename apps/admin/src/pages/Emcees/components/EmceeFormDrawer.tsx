@@ -116,7 +116,6 @@ export function EmceeFormDrawer() {
       },
       {
         onSuccess: async () => {
-          setPage(1);
           showSuccessToast('Emcee updated successfully');
           onDrawerClose();
         },

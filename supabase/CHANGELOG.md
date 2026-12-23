@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- feat: the website's emcee search returns each emcee's total battle views (a battle in parts counted once) with every result
+- feat: the website's emcee search can sort by most viewed (total YouTube views of each emcee's battles, a battle in parts counted once)
+- fix: the battles search's "Most recent" order now follows each battle's event date (newest first, undated last) instead of when the battle was last edited
+- feat: tournaments can store the year they commenced (optional), and the website's tournament list and tournament page return it
+- feat: the website's tournament list and tournament page return each champion's and entrant's picture
+- feat: the website can read tournaments: a list with each tournament's league, dates (from its battles' events) and champion, filtered by league and year, and each tournament's full bracket
+- feat: tournaments: a league's single-elimination bracket (1v1 or 2v2, 4 to 32 entrants) can be stored with its opening-round entrants, the battle that settled each match and its winner; winners move on to the next round by themselves up to the champion, and a match cannot change once the next round has used its winner
+- refactor: the YouTube thumbnail import no longer returns an empty blurred-placeholder field
+- feat: an emcee's record and win rate now count only one-on-one battles in FlipTop; dos por dos, royal rumbles and other leagues no longer add to it
+- feat: battle changes made in the admin console are sent live to the other signed-in admins (only the battle id, the kind of change and who made it, never lyrics), and admins can see who else has a battle open
+- feat: admins can set a new password for a user account (superadmins for any other account), so a user who forgot their password can sign in again
+- feat: a battle's promo setting can be changed after it is created; making a battle promo removes its winners and judging so it stops counting toward records, and a battle's later parts always share the promo setting of its first part
+- feat: early battles uploaded as two videos (pt. 1 and pt. 2) now count as one battle: the second video is linked to the first, only the first can hold the result, lists show the battle once with the views of both videos added up, and rematches stay separate battles
+- feat: a battle's details now give each emcee their one-on-one record, and team battles with a result a record for each side together
+- feat: a battle's details now include its YouTube likes, when its YouTube counts were taken, and its venue's address, province and region
+- feat: anyone can fetch a random sample of emcee names, used by the home page name strip
+- feat: each account can store a Hide results (spoiler mode) choice that only its owner can change
+- feat: accounts that sign in with Apple are recorded as Apple accounts
+- feat: an account can be deleted by its owner, which removes their sign-in, profile and annotations, keeps their feedback without their name or IP address, and refuses admins and superadmins
+
 ## [0.2.0] (2026-12-06)
 
 - fix: saving a battle's verses is refused when someone else saved them after the editor opened, so newer transcription work can no longer be overwritten

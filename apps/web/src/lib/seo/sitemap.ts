@@ -108,6 +108,7 @@ export function staticPageEntries(slices: SitemapSlices): SitemapEntry[] {
     { path: '/emcees', lastmod: latest('emcees') },
     { path: '/events', lastmod: latest('events') },
     { path: '/locations', lastmod: latest('locations') },
-    { path: '/stats', lastmod: overall },
+    { path: '/privacy' },
+    { path: '/terms' },
   ]
 }

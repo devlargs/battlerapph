@@ -6,12 +6,14 @@ import { routeTree } from './routeTree.gen'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 import { getContext } from './integrations/tanstack-query/root-provider'
 import { NotFoundPage, RouteError } from './components/RouteFallback'
+import { configureWebData } from './services/supabase/client'
 
 const requestNonce = createIsomorphicFn()
   .server(() => getGlobalStartContext()?.nonce)
   .client(() => undefined)
 
 export function getRouter() {
+  configureWebData()
   const context = getContext()
 
   const router = createTanStackRouter({

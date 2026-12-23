@@ -196,7 +196,7 @@ describe('PaginatedTable', () => {
       expect(sortIcon).toBeInTheDocument();
     });
 
-    it('shows chevron down icon for desc sort direction', () => {
+    it('shows the sort icon for desc sort direction', () => {
       const onSort = vi.fn();
       render(
         <PaginatedTable

@@ -38,6 +38,7 @@ export const EventSelect: FC<EventSelectProps> = ({
       onChange={onChange}
       onBlur={onBlur}
       error={error}
+      searchable
       disabled={disabled}
       comboboxProps={comboboxProps}
     />

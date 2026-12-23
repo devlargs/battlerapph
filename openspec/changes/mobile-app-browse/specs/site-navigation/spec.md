@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Footer
-The footer SHALL link to Emcees, Battles, Events, Venues and Stats, offer About and Submissions buttons that open text dialogs closable with Esc or a backdrop click, and link to the `/terms` and `/privacy` pages.
+The footer SHALL link to Emcees, Battles, Events and Venues, offer About and Submissions buttons that open text dialogs closable with Esc or a backdrop click, and link to the `/terms` and `/privacy` pages.
 
 #### Scenario: Opening Submissions
 - **WHEN** a visitor clicks Submissions in the footer

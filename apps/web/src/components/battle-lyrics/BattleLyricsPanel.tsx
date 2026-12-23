@@ -1,9 +1,12 @@
 import { Type } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
-import { lineAnchorId } from '#/lib/battle-lyrics/line-anchor'
-import { buildTranscriptOutline } from '#/lib/battle-lyrics/transcript-outline'
-import type { BattleLyricsData, LyricLine } from '#/lib/battle-lyrics/types'
+import {
+  type BattleLyricsData,
+  buildTranscriptOutline,
+  lineAnchorId,
+  type LyricLine,
+} from '@battlerapph/data'
 
 interface BattleLyricsPanelProps {
   lyricsData: BattleLyricsData
@@ -13,7 +16,7 @@ interface BattleLyricsPanelProps {
   onSeek?: (seconds: number) => void
 }
 
-const TEXT_SIZE_CLASSES = ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-xl']
+const TEXT_SIZE_CLASSES = ['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl']
 
 function formatStamp(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '--:--'
@@ -36,7 +39,9 @@ function TranscriptHeading({
     <div className="section-head">
       <h2 id={id}>{title}</h2>
       {count !== undefined ? (
-        <span className="label text-fg-subtle">{count} bars</span>
+        <span className="text-sm text-fg-subtle">
+          <span className="score text-xl text-fg">{count}</span> bars
+        </span>
       ) : null}
     </div>
   )
@@ -50,7 +55,7 @@ export function BattleLyricsPanel({
   onSeek,
 }: BattleLyricsPanelProps) {
   const { video } = lyricsData
-  const [textSize, setTextSize] = useState(3)
+  const [textSize, setTextSize] = useState(2)
   const [selectedAnchor, setSelectedAnchor] = useState<string | null>(null)
 
   const outline = useMemo(() => buildTranscriptOutline(video), [video])
@@ -62,10 +67,10 @@ export function BattleLyricsPanel({
     return (
       <section aria-labelledby="battle-transcript">
         <TranscriptHeading id="battle-transcript" title={title} />
-        <div className="border border-line bg-surface p-5 sm:p-6">
+        <div className="border-y border-line py-5">
           <div
             lang="fil"
-            className="max-w-measure text-base leading-loose text-fg-muted [&_p+p]:mt-4"
+            className="max-w-measure text-base leading-loose text-fg [&_p+p]:mt-4"
             dangerouslySetInnerHTML={{ __html: plainVerseHtml }}
           />
         </div>
@@ -77,8 +82,11 @@ export function BattleLyricsPanel({
     return (
       <section aria-labelledby="battle-transcript">
         <TranscriptHeading id="battle-transcript" title={title} />
-        <div className="border border-dashed border-line-strong bg-surface px-5 py-10 text-sm text-fg-subtle">
-          No transcript available yet.
+        <div className="flex flex-col items-start gap-2 border border-line bg-surface bg-[image:var(--hatch)] px-5 py-8">
+          <p className="font-display text-2xl font-bold uppercase leading-none text-fg">
+            No transcript available yet.
+          </p>
+          <p className="text-sm text-fg-muted">The bars for this battle have not been written down yet.</p>
         </div>
       </section>
     )
@@ -102,11 +110,11 @@ export function BattleLyricsPanel({
         count={outline.lineCount}
       />
 
-      <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-line-strong bg-bg/95 py-3 backdrop-blur-md">
+      <div className="sticky top-14 z-20 -mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-strong bg-bg py-2.5">
         <div className="flex min-w-0 items-center gap-3">
           <label
             htmlFor="lyrics-size"
-            className="label flex shrink-0 items-center gap-1.5 text-fg-subtle"
+            className="flex shrink-0 items-center gap-1.5 text-sm text-fg-subtle"
           >
             <Type className="h-3.5 w-3.5" aria-hidden="true" />
             Size
@@ -118,13 +126,13 @@ export function BattleLyricsPanel({
             max={5}
             value={textSize}
             onChange={(e) => setTextSize(parseInt(e.target.value, 10))}
-            className="h-1 w-32 cursor-pointer appearance-none bg-surface-3 accent-accent"
+            className="h-11 w-28 cursor-pointer accent-[var(--fg)] sm:w-36"
           />
-          <span className="tnum shrink-0 text-2xs text-fg-subtle">{textSize}/5</span>
+          <span className="tnum shrink-0 text-xs text-fg-subtle">{textSize}/5</span>
         </div>
 
         {onSeek ? (
-          <p className="label text-fg-subtle">Tap a line to jump</p>
+          <p className="text-sm text-fg-subtle">Tap a line to jump the video</p>
         ) : null}
       </div>
 
@@ -134,11 +142,11 @@ export function BattleLyricsPanel({
             key={round.key}
             id={round.key}
             aria-labelledby={round.headingId}
-            className="scroll-mt-28"
+            className="scroll-mt-32"
           >
             <h3
               id={round.headingId}
-              className="label mt-8 border-b border-line-strong pb-1.5 text-fg first:mt-0"
+              className="mt-10 flex items-center gap-3 font-display text-2xl font-bold uppercase leading-none text-fg after:h-px after:flex-1 after:bg-line-strong first:mt-4"
             >
               {round.heading}
             </h3>
@@ -153,7 +161,7 @@ export function BattleLyricsPanel({
                 {verse.displayName ? (
                   <h4
                     id={`${verse.key}-heading`}
-                    className="label mt-6 pb-1.5 text-accent"
+                    className="mt-6 mb-2 inline-flex font-display text-base font-bold uppercase leading-none tracking-[0.04em] text-fg-muted"
                   >
                     {verse.displayName}
                   </h4>
@@ -170,7 +178,7 @@ export function BattleLyricsPanel({
                         id={anchor}
                         data-active={highlighted === anchor ? 'true' : undefined}
                         onClick={() => handleLineClick(line)}
-                        className={`group -mx-2 flex scroll-mt-28 items-baseline gap-3 px-2 py-1 transition-colors duration-[--dur-fast] ease-out target:bg-accent-soft data-[active=true]:bg-accent-soft ${
+                        className={`group -mx-2 flex scroll-mt-32 items-baseline gap-3 border-l-[3px] border-transparent px-2 py-1 transition-colors duration-[--dur-fast] ease-out target:border-accent target:bg-accent-soft data-[active=true]:border-accent data-[active=true]:bg-accent-soft ${
                           onSeek ? 'cursor-pointer hover:bg-surface' : ''
                         }`}
                       >
@@ -182,12 +190,12 @@ export function BattleLyricsPanel({
                           aria-label={`Play ${
                             verse.displayName ?? 'this line'
                           } from ${stamp}`}
-                          className="tnum w-11 shrink-0 text-2xs text-fg-subtle transition-colors hover:text-accent focus-visible:text-accent"
+                          className="tnum w-12 shrink-0 py-1 text-xs text-fg-subtle underline decoration-transparent underline-offset-2 transition-colors hover:text-fg hover:decoration-accent focus-visible:text-fg"
                         >
                           {stamp}
                         </a>
                         <p
-                          className={`max-w-measure ${textClass} leading-loose text-fg-muted transition-colors group-hover:text-fg`}
+                          className={`max-w-measure ${textClass} leading-relaxed text-fg transition-colors`}
                         >
                           {line.text}
                         </p>
@@ -202,7 +210,7 @@ export function BattleLyricsPanel({
       </div>
 
       {onSeek ? (
-        <p className="mt-8 border-t border-line pt-4 text-2xs uppercase tracking-label text-fg-subtle">
+        <p className="mt-10 border-t-[3px] border-fg pt-4 text-sm text-fg-muted">
           Watch mode gives you synced lyrics, rhyme highlighting and annotations.
         </p>
       ) : null}

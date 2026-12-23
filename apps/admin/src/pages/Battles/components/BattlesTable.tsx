@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { battleTypeLabel } from '@battlerapph/utils';
+import { battleTypeLabel, formatIsoDate } from '@battlerapph/utils';
 import { formatNumber } from 'largs-utils';
 import { Badge, Box, Button, Loader, Tooltip } from '@mantine/core';
 import { useBattlesQuery, useDeleteBattle, type Battle } from '@/api/battles';
+import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor } from '@/utils/getBattleTypeUtils';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
+import { BattleNameLink } from './BattleNameLink';
 import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 
 type BattleNode = Battle;
@@ -32,14 +34,16 @@ export function BattlesTable() {
   const setSortBy = useBattle((e) => e.setSortBy);
   const setSortOrder = useBattle((e) => e.setSortOrder);
   const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
+  const noWinnerFilter = useBattle((e) => e.noWinnerFilter);
 
-  const { data, isLoading, isFetching } = useBattlesQuery({
+  const { data, isLoading } = useBattlesQuery({
     page,
     limit,
     search: searchText || undefined,
     sortBy,
     sortOrder,
     isComplete: isCompleteFilter,
+    noWinner: noWinnerFilter || undefined,
   });
 
   const { mutateAsync: deleteMutation } = useDeleteBattle();
@@ -59,6 +63,8 @@ export function BattlesTable() {
       youtubeVideoUrls: battle.youtubeVideoUrls,
       image: battle.image,
       isComplete: battle.isComplete,
+      partOf: battle.partOf ?? '',
+      partNumber: battle.partNumber,
     };
 
     setOpenDrawer(true);
@@ -67,7 +73,34 @@ export function BattlesTable() {
   };
 
   const columns: Column<BattleNode>[] = [
-    { title: 'Name', accessor: 'name', sortable: true },
+    {
+      title: 'Name',
+      accessor: 'name',
+      sortable: true,
+      render: (row) => (
+        <>
+          <BattleNameLink
+            name={row.name}
+            youtubeVideoUrls={row.youtubeVideoUrls}
+            youtubeId={row.youtubeId}
+          />
+          {row.partOf ? (
+            <Tooltip label="Linked as a later part of its part 1 battle; the result goes on part 1">
+              <Badge size="xs" variant="light" color="blue" ml={6}>
+                Part {row.partNumber}
+              </Badge>
+            </Tooltip>
+          ) : null}
+          <BattleEditorsBadge battleId={row.id} />
+        </>
+      ),
+    },
+    {
+      title: 'Date',
+      accessor: 'date',
+      sortable: true,
+      render: (row) => (row.event?.date ? formatIsoDate(row.event.date) : 'N/A'),
+    },
     {
       title: 'Type',
       accessor: 'type',
@@ -122,6 +155,7 @@ export function BattlesTable() {
     {
       title: 'Youtube Views',
       accessor: 'youtubeViews',
+      sortable: true,
       render: (row) => formatNumber(row.youtubeViews ?? 0),
     },
     {
@@ -173,13 +207,9 @@ export function BattlesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, isCompleteFilter]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter, noWinnerFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
-
-  if (isLoading || (searchText && isFetching)) {
-    return <Loader mt="md" size="sm" />;
-  }
 
   return (
     <>
@@ -189,7 +219,8 @@ export function BattlesTable() {
         battleId={featureModal.battleId}
         battleName={featureModal.battleName}
       />
-      {isLoading || (searchText && isFetching) ? (
+      {/* Only the first load of a page/search shows the loader; a refetch after an edit keeps the rows. */}
+      {isLoading ? (
         <Loader mt="md" size="sm" />
       ) : (
         <Table
@@ -204,14 +235,13 @@ export function BattlesTable() {
           onSort={(key) => {
             setPage(1);
             setSortBy(key as BattleSortBy);
-            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+            // A newly picked column starts ascending; clicking it again flips the order.
+            setSortOrder(sortBy === key && sortOrder === 'asc' ? 'desc' : 'asc');
           }}
         />
       )}
 
-      {!isLoading && !isFetching && (
-        <PaginationControls total={totalPages} value={page} onChange={setPage} />
-      )}
+      {!isLoading && <PaginationControls total={totalPages} value={page} onChange={setPage} />}
     </>
   );
 }

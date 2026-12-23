@@ -4,14 +4,14 @@
  */
 
 import { Calendar, Quote, Swords, User } from 'lucide-react'
-import type { OmnisearchResults } from '#/services/supabase/types/search'
 import {
   battlePath,
   emceeDisplayName,
   emceePath,
   eventPath,
+  type OmnisearchResults,
   versePath,
-} from '#/services/supabase/omnisearch'
+} from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
 import { EmptyState, ErrorState } from '#/components/ui/state'
 import { formatTimestamp, formatViewCount } from '@battlerapph/utils'
@@ -28,15 +28,15 @@ type OmnisearchResultsProps = {
 
 function GroupHead({ label, count }: { label: string; count: number }) {
   return (
-    <div className="sticky top-0 z-10 flex items-baseline justify-between gap-2 border-b border-line bg-surface px-4 py-2">
-      <span className="label text-accent">{label}</span>
-      <span className="tnum text-2xs text-fg-subtle">{count}</span>
+    <div className="sticky top-0 z-10 flex items-baseline justify-between gap-2 border-b border-line-strong bg-surface px-4 pb-2 pt-3">
+      <span className="font-display text-lg font-bold uppercase leading-none tracking-[0.02em] text-fg">{label}</span>
+      <span className="label">{count}</span>
     </div>
   )
 }
 
 const ROW =
-  'group flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors duration-[--dur-fast] ease-out hover:bg-surface-2'
+  'group flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left outline-none transition-colors duration-[--dur-fast] ease-out hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:shadow-[inset_3px_0_0_var(--fg)]'
 
 export default function OmnisearchResultsPanel({
   query,
@@ -121,11 +121,11 @@ export default function OmnisearchResultsPanel({
                     </span>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-display text-base text-fg transition-colors group-hover:text-accent">
+                    <p className="truncate font-display text-lg font-bold uppercase leading-tight text-fg">
                       <Highlight text={emceeDisplayName(emcee)} query={query} />
                     </p>
                     {emcee.shortDescription ? (
-                      <p className="truncate text-xs text-fg-muted">
+                      <p className="truncate text-sm text-fg-muted">
                         <Highlight text={emcee.shortDescription} query={query} />
                       </p>
                     ) : null}
@@ -144,14 +144,14 @@ export default function OmnisearchResultsPanel({
             {battles.map((battle) => (
               <li key={battle._id}>
                 <button type="button" onClick={() => go(battlePath(battle))} className={ROW}>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-accent-line bg-accent-soft">
-                    <Swords className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-line bg-bg-inset">
+                    <Swords className="h-4 w-4 text-fg-muted" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-fg transition-colors group-hover:text-accent">
+                    <p className="truncate text-base font-semibold text-fg">
                       <Highlight text={battle.name} query={query} />
                     </p>
-                    <p className="truncate text-2xs text-fg-subtle">
+                    <p className="truncate text-xs text-fg-subtle">
                       {[battle.leagueName, battle.eventName].filter(Boolean).join(' · ') ||
                         'Battle'}{' '}
                       · {formatViewCount(battle.youtubeViews)}
@@ -171,14 +171,14 @@ export default function OmnisearchResultsPanel({
             {events.map((ev) => (
               <li key={ev._id}>
                 <button type="button" onClick={() => go(eventPath(ev))} className={ROW}>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-accent-line bg-accent-soft">
-                    <Calendar className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-line bg-bg-inset">
+                    <Calendar className="h-4 w-4 text-fg-muted" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-fg transition-colors group-hover:text-accent">
+                    <p className="truncate text-base font-semibold text-fg">
                       <Highlight text={ev.name} query={query} />
                     </p>
-                    <p className="truncate text-2xs text-fg-subtle">
+                    <p className="truncate text-xs text-fg-subtle">
                       {ev.leagueName ?? 'Event'}
                     </p>
                   </div>
@@ -191,27 +191,27 @@ export default function OmnisearchResultsPanel({
 
       {verses.length > 0 ? (
         <section>
-          <GroupHead label="Verses" count={verses.length} />
+          <GroupHead label="Lines" count={verses.length} />
           <ul className="rows">
             {verses.map((verse) => (
               <li key={verse._id}>
                 <button
                   type="button"
                   onClick={() => go(versePath(verse))}
-                  className="group flex w-full flex-col items-start gap-1.5 px-4 py-3 text-left transition-colors duration-[--dur-fast] ease-out hover:bg-surface-2"
+                  className="group flex w-full flex-col items-start gap-1.5 px-4 py-3 text-left outline-none transition-colors duration-[--dur-fast] ease-out hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:shadow-[inset_3px_0_0_var(--fg)]"
                 >
                   <div className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="label whitespace-nowrap text-accent">
+                    <span className="font-display text-base font-bold uppercase leading-none text-fg">
                       {verse.speaker}
                     </span>
-                    <span className="min-w-0 flex-1 truncate text-2xs text-fg-subtle">
+                    <span className="min-w-0 flex-1 truncate text-xs text-fg-subtle">
                       {verse.battleName}
                     </span>
-                    <span className="tnum whitespace-nowrap border border-line px-1.5 py-0.5 text-2xs text-fg-muted transition-colors group-hover:border-accent-line group-hover:text-accent">
+                    <span className="tnum whitespace-nowrap bg-fg px-1.5 py-0.5 text-xs text-fg-inverse">
                       {formatTimestamp(verse.timestamp)}
                     </span>
                   </div>
-                  <p className="border-l-2 border-line-strong pl-3 text-sm leading-loose text-fg-muted transition-colors group-hover:border-accent group-hover:text-fg">
+                  <p className="border-l-[3px] border-line-strong pl-3 text-base leading-normal text-fg-muted transition-colors group-hover:border-fg group-hover:text-fg">
                     <Highlight text={verse.text} query={query} />
                   </p>
                 </button>
@@ -221,9 +221,9 @@ export default function OmnisearchResultsPanel({
         </section>
       ) : null}
 
-      <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-2xs text-fg-subtle">
+      <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-xs text-fg-subtle">
         <Quote className="h-3 w-3 shrink-0" aria-hidden="true" />
-        Verse matches jump straight to the timestamp.
+        Line matches jump straight to that moment in the video.
       </p>
     </div>
   )

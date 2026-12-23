@@ -1,8 +1,9 @@
-import { locationsQueryOptions, LOCATIONS_DEFAULT_LIMIT } from '#/services/query-options/site'
 import {
   locationDetailQueryOptions,
   locationEventsQueryOptions,
-} from '#/services/query-options/locations'
+  LOCATIONS_DEFAULT_LIMIT,
+  locationsQueryOptions,
+} from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useLocations(limit = LOCATIONS_DEFAULT_LIMIT) {

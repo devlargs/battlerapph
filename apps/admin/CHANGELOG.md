@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+- feat: the Battles list can be sorted by YouTube views by clicking the Youtube Views column header: the first click puts battles with no views at the top, the second puts the most-viewed first
+- feat: a tournament can record the **year it commenced** (just the year, since tournaments run all year round). Set it in the tournament form; it shows in a Commenced column on the Tournaments page and under the name on the bracket page
+- feat: a tournament's bracket is now drawn like a tournament poster: the left bracket and right bracket meet at the Finals in the middle, with lines showing who moves on where. The match form says which bracket, round and match you are editing, and calls the sides Top and Bottom as they appear on the bracket
+- feat: new **Tournaments** page for single-elimination brackets like Isabuhay. Create a tournament (league, 1v1 or 2v2, 4 to 32 entrants, poster), then open its bracket: pick each opening match's emcees, bind the battle that settled a match and pick its winner. Winners move into the next round by themselves until the champion is crowned. A match can be decided before its video is out; a battle with a result sets the winner for you, and a match locks once the next round has used its winner
+- feat: the Verses page has one **Edit verses** button instead of separate Lines and Update buttons. It opens the full verse editor, which now also works for battles with no lines yet and has an **Add line** button. The old Lines pop-up is gone: select lines in the editor (drag, Shift+click or checkboxes) to set their speaker or round or delete them
+- fix: opening a battle to update it no longer flashes the emcees' internal ids (like `emc_…`) in the Emcee field; the field shows a loading indicator until their names load, and the single emcee and judge pickers do the same
+- feat: the Event field is now available when updating a battle, so a battle saved under the wrong event can be moved without recreating it; its emcees, winners, verses and judging stay. The event picker is also searchable now. A later part cannot move away from its part 1's event, and a part 1 with linked parts cannot move until they are unlinked
+- perf: saving a battle with a new video is quicker, because the console no longer downloads the new thumbnail a second time to make a blurred placeholder that nothing showed; uploading a picture skips that step too
+- style: every sortable column header uses the same up/down sort icon; on the sorted column the arrow for the current direction is solid and the other is dimmed, instead of switching to a single chevron
+- feat: the Battles list shows each battle's date (its event's date) and can be sorted by it, oldest or newest first, by clicking the Date column header
+- feat: the record and win rate in the Emcees list now count only one-on-one battles in FlipTop, the same as the public site
+- fix: the Battles and Verses tables no longer turn into a loading spinner after you save a battle (or another admin does); the rows stay on screen while the list refreshes, and the spinner only shows when a page or search loads for the first time
+- fix: opening a part 1 battle now lists the videos linked to it as part 2 and later, and the battle list marks each linked part with a "Part 2" label, so you can see the link from both sides
+- feat: on the Battles and Verses pages, battle changes saved by another admin show up live without reloading; a battle's row shows who else has it open, and the battle drawer and verse editor say when someone else is editing or has just saved it (the verse editor offers a reload, since saving over their verses would be refused)
+- feat: the Users page has a Set password button so an admin can give a user who forgot their password a new one; admins can do this for user accounts, superadmins for any account but their own
+- feat: in the battle list, a battle's name now plays its video in a small player inside the console instead of opening a new tab; clicking another battle's name switches the player to that video
+- feat: the battle form only shows "Part of" for battles from events held in 2010–2011, when split uploads happened; a battle already linked as a part still shows it so it can be unlinked
+- feat: the Promo switch is now available when updating a battle, so a battle saved with the wrong promo setting can be fixed; turning it on removes the battle's winners and judging, turning it off asks for the winners again, and later parts follow their first part
+- feat: a battle can be marked as part 2 (or later) of an early battle that was uploaded in several videos; the result then goes on part 1 only
+- perf: saving an edit now updates just that row in the list instead of reloading the whole list, and the list stays on the page you were on; the list only reloads when the edit could move the row (a change to the searched name, the sorted column or a filtered field)
+- fix: saving or closing a record no longer wipes the list's search, so the list stays filtered by what the search box shows; on Contacts and Feedbacks the page, sort order and status filter stay as they were too
+- feat: the battle list has a "No winner yet" switch that shows only non-promo battles still waiting for their winner, so results are quicker to fill in
+- feat: in the battle list, a battle's name now opens its YouTube video in a new tab, so you can quickly check who won
+
 ## [0.1.2] (2026-12-06)
 
 - fix: the admin console is better protected against harmful scripts and cannot be shown inside other sites' pages, keeping your sign-in safe

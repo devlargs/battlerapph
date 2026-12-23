@@ -17,7 +17,8 @@ interface ConfirmDeleteProps {
     | 'Reppin'
     | 'Feedback'
     | 'Founder'
-    | 'Contact';
+    | 'Contact'
+    | 'Tournament';
   id: string;
   /** Deletes the row; throws when nothing was deleted (no permission or already gone). */
   deleteMutation: (id: string) => Promise<unknown>;

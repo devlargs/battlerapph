@@ -41,7 +41,8 @@ context: |
   - Never commit secrets; each app has a .env.example. Public env vars are
     baked in at build time (web: add each to the Dockerfile too).
   - Web code has no comments; all web data access goes through
-    src/services. Admin components never import the Supabase client.
+    @battlerapph/data (packages/data); apps/web/src/services only creates
+    the Supabase client, prefetches for SSR and builds the sitemap. Admin components never import the Supabase client.
   - Commits: single-line Conventional Commit title, no body or trailers.
     Each code change adds a plain-language, user-facing line under
     `## [Unreleased]` in the touched part's CHANGELOG.md.

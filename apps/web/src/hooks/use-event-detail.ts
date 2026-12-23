@@ -1,5 +1,4 @@
-import { eventBattlesQueryOptions } from '#/services/query-options/battles'
-import { eventDetailQueryOptions } from '#/services/query-options/events'
+import { eventBattlesQueryOptions, eventDetailQueryOptions } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useEventDetail(slugOrId: string) {

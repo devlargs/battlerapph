@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  applyBulkRoundNumber,
-  applyBulkSpeaker,
-  getLineIdsInRange,
-  getNextVerseLineId,
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
   toVerseLineInput,
@@ -16,21 +12,6 @@ const sampleLines = [
 ];
 
 describe('verse-lines', () => {
-  it('applies bulk speaker to selected ids only', () => {
-    const selected = new Set([0, 2]);
-    const result = applyBulkSpeaker(sampleLines, selected, 'R-Zone');
-    expect(result[0].speaker).toBe('R-Zone');
-    expect(result[1].speaker).toBe('B');
-    expect(result[2].speaker).toBe('R-Zone');
-  });
-
-  it('applies bulk round number to selected ids only', () => {
-    const selected = new Set([1]);
-    const result = applyBulkRoundNumber(sampleLines, selected, 3);
-    expect(result[1].roundNumber).toBe(3);
-    expect(result[0].roundNumber).toBe(1);
-  });
-
   it('splits pasted text into non-empty trimmed lines', () => {
     expect(parsePastedLineBlocks('one\ntwo\n\n  three  \r\n')).toEqual(['one', 'two', 'three']);
     expect(parsePastedLineBlocks('single line')).toEqual(['single line']);
@@ -54,20 +35,6 @@ describe('verse-lines', () => {
     expect(renumbered.map((line) => line.id)).toEqual([0, 1, 2, 3, 4]);
     expect(renumbered[2]?.text).toBe('c');
     expect(idMap.get(99)).toBe(2);
-  });
-
-  it('computes next line id', () => {
-    expect(getNextVerseLineId(sampleLines)).toBe(3);
-  });
-
-  it('collects line ids in an inclusive id range', () => {
-    const ids = getLineIdsInRange(sampleLines, 1, 2);
-    expect([...ids].sort()).toEqual([1, 2]);
-  });
-
-  it('swaps reversed start and end ids', () => {
-    const ids = getLineIdsInRange(sampleLines, 2, 0);
-    expect([...ids].sort()).toEqual([0, 1, 2]);
   });
 
   it('serializes lines for mutation input', () => {

@@ -43,11 +43,15 @@ The page SHALL embed the battle's YouTube video without autoplay, starting at `t
 - **THEN** the video starts at 1:30
 
 ### Requirement: Emcee cards
-The page SHALL show each emcee with picture, name linking to their profile, their overall win–loss record and short description.
+The page SHALL show each emcee with picture, name linking to their profile and short description, with the record that fits the battle's format. When the emcees form two sides (a one-on-one battle, or a team battle whose result is recorded) they SHALL be shown as "Head to head", one side against the other; otherwise they SHALL be shown together under "Emcees" with no "vs".
 
 #### Scenario: Visiting an emcee
 - **WHEN** a visitor clicks an emcee's name
 - **THEN** that emcee's profile opens
+
+#### Scenario: Team battle with no result
+- **WHEN** a visitor opens a 2 vs 2 battle with four emcees and no recorded winner
+- **THEN** the page shows all four emcee cards under "Emcees", no "Head to head" pairing and no record
 
 ### Requirement: Judges' decision
 The page SHALL list each official judge with their name, who they voted for and their comment, or "No official decision recorded" when there are none.
@@ -95,3 +99,96 @@ While the battle video plays, the battle page SHALL NOT redraw because the playb
 #### Scenario: Jump to a line
 - **WHEN** a visitor jumps to a transcript line
 - **THEN** the video seeks to that line's time
+
+### Requirement: Battle facts
+The battle page SHALL show a "Battle facts" panel listing the battle's format, whether it is a promo battle, its league, event and date, its venue with the venue's address and its province and region, and every emcee in the battle. The league, event, venue and each emcee SHALL link to their pages, as links in the page as first served. A fact the archive does not hold SHALL be left out, not shown blank.
+
+#### Scenario: Venue shown
+- **WHEN** a visitor opens a battle whose event has a venue
+- **THEN** the facts panel shows the venue's name linking to its venue page, its address and its province and region
+
+#### Scenario: Team battle lists everyone
+- **WHEN** a visitor opens a 2 vs 2 battle with four emcees
+- **THEN** the facts panel shows the format "2 vs 2" and all four emcees, each linking to their profile
+
+#### Scenario: Missing region
+- **WHEN** a battle's venue has no region recorded
+- **THEN** the facts panel shows the province without a blank or placeholder for the region
+
+#### Scenario: Promo battle
+- **WHEN** a visitor opens a battle marked as a promo battle
+- **THEN** the facts panel says it is a promo battle
+
+### Requirement: Battle result in facts
+The facts panel SHALL show the battle's winner or winners, each linking to their profile, or "Not recorded" when no winner is recorded. While Hide results is on and the visitor has not revealed the results, the winners SHALL be replaced by "Hidden".
+
+#### Scenario: Winner recorded
+- **WHEN** a visitor opens a battle with a recorded winner
+- **THEN** the facts panel shows that winner
+
+#### Scenario: Results hidden
+- **WHEN** a visitor with Hide results on opens a battle with a recorded winner
+- **THEN** the facts panel shows "Hidden" instead of the winner until they reveal the results
+
+### Requirement: Video facts
+When the battle has a video, the facts panel SHALL show its YouTube view and like counts with the date they were last counted, its upload date, its length, and a "Watch on YouTube" link that opens the video on YouTube. A battle with more than one video SHALL also link each further video. Counts SHALL show in full with thousands separators.
+
+#### Scenario: Counted video
+- **WHEN** a visitor opens a battle whose video has 1,234,567 views and 8,910 likes counted on 12 Dec 2026, uploaded 4 Mar 2024 and 15 minutes 7 seconds long
+- **THEN** the facts panel shows "1,234,567" views, "8,910" likes, the counted date, the upload date and the length "15:07"
+
+#### Scenario: Not yet counted
+- **WHEN** a battle's video has never been counted
+- **THEN** the views, likes, upload date and length are left out and the "Watch on YouTube" link is still shown
+
+#### Scenario: No video
+- **WHEN** a battle has no video
+- **THEN** the facts panel shows no video facts
+
+### Requirement: Transcript facts
+The facts panel SHALL show how many rounds and lines the transcript has and how many verse breakdowns and references are attached to it, or "No transcript yet" when the battle has no transcript.
+
+#### Scenario: Transcribed battle
+- **WHEN** a visitor opens a battle with a three-round transcript of 120 lines
+- **THEN** the facts panel shows 3 rounds and 120 lines
+
+#### Scenario: Untranscribed battle
+- **WHEN** a visitor opens a battle with no transcript
+- **THEN** the facts panel says "No transcript yet"
+
+### Requirement: One-on-one record on the battle page
+In a one-on-one battle each emcee card SHALL show the emcee's record counted from FlipTop one-on-one battles only. In a Royal Rumble each card SHALL show the same record, labelled "1v1 record".
+
+#### Scenario: Emcee with team battles
+- **WHEN** an emcee has won 3 and lost 1 FlipTop one-on-one battles and also lost a 2 vs 2 battle
+- **THEN** their card on a one-on-one battle page shows "Record 3–1"
+
+#### Scenario: Other league
+- **WHEN** an emcee has won 3 and lost 1 FlipTop one-on-one battles and also won a one-on-one battle in another league
+- **THEN** their card on a one-on-one battle page shows "Record 3–1"
+
+#### Scenario: Royal Rumble
+- **WHEN** a visitor opens a Royal Rumble
+- **THEN** every emcee's card shows their FlipTop one-on-one record labelled "1v1 record"
+
+### Requirement: Team record on the battle page
+In a 2 vs 2, 3 vs 3 or 5 vs 5 battle with a recorded result, the winners SHALL form one side and the rest the other, and each side SHALL show one team record: wins and losses from counted battles of the same format in which exactly those emcees were on the same side. Sides SHALL be ordered by the battle's emcee order, not by who won.
+
+#### Scenario: Pair that teamed up before
+- **WHEN** Emcee A and Emcee B won one earlier 2 vs 2 together and lost this one together
+- **THEN** their side shows "Team record 1–1"
+
+#### Scenario: Partners on opposite sides elsewhere
+- **WHEN** Emcee A and Emcee B were opponents in another 2 vs 2
+- **THEN** that battle does not count toward their team record
+
+#### Scenario: Results hidden
+- **WHEN** a visitor with Hide results on opens a 2 vs 2 with a recorded result
+- **THEN** the winning side is not always shown first
+
+### Requirement: No personal scorecard
+The battle page SHALL NOT show a personal scorecard: there are no per-round winner picks, round notes or "on your card" verdict for the visitor to fill in.
+
+#### Scenario: Visitor opens a battle
+- **WHEN** a visitor opens a battle page
+- **THEN** no "Your scorecard" section is shown, and the judges' decision is followed directly by the reviews section

@@ -39,7 +39,6 @@
     "@tiptap/pm": "^2.12.0",
     "@tiptap/react": "^2.12.0",
     "@tiptap/starter-kit": "^2.12.0",
-    "blurhash": "^2.0.5",
     "dayjs": "^1.11.13",
     "largs-utils": "^0.16.0",
     "react": "^19.0.0",

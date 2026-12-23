@@ -2,12 +2,13 @@ import { Loader2, Pencil, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { AnnotationSaveResult } from '#/hooks/use-battle-annotations'
-import { ANNOTATION_BODY_MAX_LENGTH } from '#/lib/battle-lyrics/annotation-errors'
 import {
+  ANNOTATION_BODY_MAX_LENGTH,
   getAnnotationFragment,
+  type LineAnnotation,
+  type LyricLine,
   resolvePhraseSpan,
-} from '#/lib/battle-lyrics/annotation-span'
-import type { LineAnnotation, LyricLine } from '#/lib/battle-lyrics/types'
+} from '@battlerapph/data'
 import { formatTimestamp } from '@battlerapph/utils'
 
 interface LineAnnotationsDrawerProps {
@@ -102,23 +103,23 @@ export function LineAnnotationsDrawer({
     (phrase.trim().length === 0 || resolvePhraseSpan(line.text, phrase) !== null)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md overflow-hidden border border-line-strong bg-surface shadow-lg divide-y divide-line">
-        <div className="flex items-center justify-between bg-bg-inset p-4">
-          <span className="text-base font-bold text-fg">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center sm:p-4">
+      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto border-t-[3px] border-fg bg-surface divide-y divide-line sm:border sm:border-t-[3px] sm:border-x-line-strong sm:border-b-line-strong">
+        <div className="flex items-center justify-between gap-3 px-5 py-3">
+          <span className="font-display text-2xl font-bold uppercase leading-none text-fg">
             {editingId ? 'Edit annotation' : 'Explain this line'}
           </span>
-          <button type="button" onClick={onClose} className="p-1 text-fg-muted transition-colors hover:text-fg">
-            <X className="w-5 h-5 text-accent" />
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 flex h-11 w-11 items-center justify-center text-fg-muted transition-colors hover:text-fg">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="p-5 space-y-4 font-sans text-xs">
+        <form onSubmit={(e) => void handleSubmit(e)} className="p-5 space-y-4 font-sans text-sm">
           <p className="label text-fg-subtle">
             at {formatTimestamp(line.timestamp)} · saved to battlerapph
           </p>
 
-          <div className="border-l-2 border-line-strong bg-surface-2 p-3 text-sm leading-loose text-fg">
+          <div className="border-l-[3px] border-fg bg-bg-inset p-3 text-base leading-relaxed text-fg">
             {line.text}
           </div>
 
@@ -135,7 +136,7 @@ export function LineAnnotationsDrawer({
               }}
               disabled={submitting}
               placeholder="Leave empty to explain the whole line"
-              className="w-full border border-line bg-bg p-2.5 text-sm text-fg outline-none transition-colors focus:border-line-strong"
+              className="min-h-11 w-full border border-line bg-bg px-3 text-base text-fg outline-none transition-colors focus:border-fg"
             />
           </div>
 
@@ -153,31 +154,31 @@ export function LineAnnotationsDrawer({
                 setFormError(null)
               }}
               disabled={submitting}
-              className="w-full resize-none border border-line bg-bg p-2.5 text-sm text-fg outline-none transition-colors focus:border-line-strong"
+              className="w-full resize-none border border-line bg-bg px-3 py-2.5 text-base text-fg outline-none transition-colors focus:border-fg"
               placeholder="Break down slang, references, wordplay…"
             />
           </div>
 
           {formError === 'phrase_not_found' ? (
-            <p className="text-2xs text-warn">
+            <p className="text-sm text-warn">
               Phrase not found in line. Check spelling or leave empty for the whole line.
             </p>
           ) : null}
           {formError === 'unauthorized' ? (
-            <p className="text-2xs text-warn">Log in to add annotations.</p>
+            <p className="text-sm text-warn">Log in to add annotations.</p>
           ) : null}
           {formError === 'rate_limited' ? (
-            <p className="text-2xs text-warn">
+            <p className="text-sm text-warn">
               You have added a lot of annotations in the last hour. Try again later.
             </p>
           ) : null}
           {formError === 'limit_reached' ? (
-            <p className="text-2xs text-warn">
+            <p className="text-sm text-warn">
               You have reached the annotation limit for your account.
             </p>
           ) : null}
           {formError === 'validation_error' ? (
-            <p className="text-2xs text-warn">
+            <p className="text-sm text-warn">
               This line cannot be annotated yet.
             </p>
           ) : null}
@@ -193,9 +194,9 @@ export function LineAnnotationsDrawer({
                 return (
                   <li
                     key={annotation.id}
-                    className="space-y-2 border border-line bg-bg-inset p-3"
+                    className="space-y-2 border-l-[3px] border-accent bg-bg-inset p-3"
                   >
-                    <p className="text-2xs font-semibold text-accent">
+                    <p className="font-display text-base font-bold uppercase text-fg">
                       {fragment === line.text ? 'Whole line' : `“${fragment}”`}
                     </p>
                     <p className="text-sm leading-normal text-fg">
@@ -208,7 +209,7 @@ export function LineAnnotationsDrawer({
                       <button
                         type="button"
                         onClick={() => startEdit(annotation)}
-                        className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-accent"
+                        className="flex min-h-9 items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.04em] text-fg-muted transition-colors hover:text-fg"
                       >
                         <Pencil className="w-3 h-3" /> Edit
                       </button>
@@ -218,7 +219,7 @@ export function LineAnnotationsDrawer({
                           onDelete(annotation.id)
                           if (editingId === annotation.id) resetForm()
                         }}
-                        className="flex items-center gap-1.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:text-destructive"
+                        className="flex min-h-9 items-center gap-1.5 font-display text-sm font-bold uppercase tracking-[0.04em] text-fg-muted transition-colors hover:text-destructive"
                       >
                         <Trash2 className="w-3 h-3" /> Delete
                       </button>
@@ -233,7 +234,7 @@ export function LineAnnotationsDrawer({
             <button
               type="submit"
               disabled={!canSubmit}
-              className="flex-1 py-2.5 bg-accent hover:bg-accent/90 text-black font-black text-[10px] uppercase tracking-widest rounded-none disabled:opacity-50"
+              className="min-h-11 flex-1 whitespace-nowrap bg-accent px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-50"
             >
               {submitting ? (
                 <span className="inline-flex items-center justify-center gap-2">
@@ -248,7 +249,7 @@ export function LineAnnotationsDrawer({
             <button
               type="button"
               onClick={editingId ? resetForm : onClose}
-              className="whitespace-nowrap border border-line-strong px-4 py-2.5 text-2xs font-bold uppercase tracking-label text-fg-muted transition-colors hover:border-accent hover:text-accent"
+              className="min-h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
             >
               {editingId ? 'Cancel edit' : 'Close'}
             </button>

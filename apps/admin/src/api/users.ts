@@ -14,6 +14,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { applySavedRecord, listFields } from './listCache';
 
 export const USER_ROLES: UserRole[] = ['user', 'admin', 'superadmin'];
 
@@ -67,6 +68,9 @@ export function useUsersQuery(params: ListParams) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: userKeys.all });
 
+const userListFields = (params: ListParams) =>
+  listFields<User>(params, ['emailAddress', 'username', 'firstName', 'lastName']);
+
 export interface CreateUserInput {
   email: string;
   password: string;
@@ -113,12 +117,13 @@ export function useUpdateUser() {
         last_name: text(input.lastName),
         role: input.role,
       });
-      expectRows(
-        unwrap(await supabase.from('profiles').update(values).eq('id', id).select('id')),
+      const [row] = expectRows(
+        unwrap(await supabase.from('profiles').update(values).eq('id', id).select('*')),
         'update the user'
       );
+      return toUser(row as ProfileRow);
     },
-    onSuccess: invalidate,
+    onSuccess: (user) => applySavedRecord(userKeys.all, user, userListFields),
   });
 }
 
@@ -127,5 +132,20 @@ export function useDeleteUser() {
     mutationFn: (userId: string) =>
       invokeFunction<{ success: boolean }>('admin-users', { action: 'delete', userId }),
     onSuccess: invalidate,
+  });
+}
+
+/**
+ * Sets another account's password through the `admin-users` edge function.
+ * Superadmins may target anyone else; admins only `user` accounts.
+ */
+export function useSetUserPassword() {
+  return useMutation({
+    mutationFn: ({ userId, password }: { userId: string; password: string }) =>
+      invokeFunction<{ success: boolean }>('admin-users', {
+        action: 'set-password',
+        userId,
+        password,
+      }),
   });
 }

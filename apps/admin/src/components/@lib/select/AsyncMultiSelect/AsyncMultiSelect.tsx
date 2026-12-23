@@ -12,6 +12,7 @@ interface AsyncMultiSelectProps extends Omit<CustomSelectProps, 'onChange' | 'va
   onSearchChange?: (searchValue: string) => void;
   searchValue?: string;
   loading?: boolean;
+  resolving?: boolean;
 }
 
 export const AsyncMultiSelect: FC<AsyncMultiSelectProps> = ({
@@ -29,6 +30,7 @@ export const AsyncMultiSelect: FC<AsyncMultiSelectProps> = ({
   onSearchChange,
   searchValue = '',
   loading = false,
+  resolving = false,
 }) => {
   const [localSearchText, setLocalSearchText] = useState<string>(searchValue);
 
@@ -40,22 +42,39 @@ export const AsyncMultiSelect: FC<AsyncMultiSelectProps> = ({
 
   const options = [...data];
 
-  if (data.length > 0) {
-    value.forEach((selectedId) => {
-      const cachedLabel = itemCacheRef.current.get(selectedId);
-      if (cachedLabel && !options.some((option) => option.value === selectedId)) {
-        options.push({
-          value: selectedId,
-          label: cachedLabel,
-        });
-      }
-    });
-  }
+  value.forEach((selectedId) => {
+    const cachedLabel = itemCacheRef.current.get(selectedId);
+    if (cachedLabel && !options.some((option) => option.value === selectedId)) {
+      options.push({
+        value: selectedId,
+        label: cachedLabel,
+      });
+    }
+  });
+
+  const isResolving = resolving && value.some((id) => !itemCacheRef.current.has(id));
 
   const handleSearchChange = (searchValue: string) => {
     setLocalSearchText(searchValue);
     onSearchChange?.(searchValue);
   };
+
+  if (isResolving) {
+    return (
+      <MultiSelect
+        placeholder="Loading…"
+        label={label}
+        data={[]}
+        name={name}
+        required={required}
+        error={error}
+        value={[]}
+        disabled
+        rightSection={<Loader size="xs" />}
+        aria-busy
+      />
+    );
+  }
 
   return (
     <MultiSelect

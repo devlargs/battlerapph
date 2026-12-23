@@ -7,7 +7,7 @@ Defines which Battle Rap PH website addresses open the mobile app, what screen t
 ## ADDED Requirements
 
 ### Requirement: Website links open the app
-When the app is installed, opening a `battlerapph.com` link to `/`, `/battles`, `/battles/<id or slug>`, `/battles/<id or slug>/watch`, `/emcees`, `/emcees/<id or slug>`, `/events`, `/events/<id or slug>`, `/locations`, `/locations/<id or slug>` or `/stats` SHALL open the matching app screen, keeping `t`, `q`, `sort` and `league` where the screen supports them.
+When the app is installed, opening a `battlerapph.com` link to `/`, `/battles`, `/battles/<id or slug>`, `/battles/<id or slug>/watch`, `/emcees`, `/emcees/<id or slug>`, `/events`, `/events/<id or slug>`, `/locations` or `/locations/<id or slug>` SHALL open the matching app screen, keeping `t`, `q`, `sort` and `league` where the screen supports them.
 
 #### Scenario: Battle link from a chat
 - **WHEN** a user with the app installed taps `https://battlerapph.com/battles/<slug>?t=60` in a chat app
