@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an emcee's number of battles (every battle, a battle in parts counted once) can be read and sorted by in the emcees list
 - feat: the website's emcee search returns each emcee's total battle views (a battle in parts counted once) with every result
 - feat: the website's emcee search can sort by most viewed (total YouTube views of each emcee's battles, a battle in parts counted once)
 - fix: the battles search's "Most recent" order now follows each battle's event date (newest first, undated last) instead of when the battle was last edited

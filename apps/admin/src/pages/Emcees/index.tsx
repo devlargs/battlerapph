@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@mantine/core';
+import { Chip, Group, SegmentedControl } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
 import { EmceeFormDrawer } from './components/EmceeFormDrawer';
 import { EmceesTable } from './components/EmceesTable';
@@ -40,6 +40,14 @@ export function Emcees() {
 
   const hasFilters = Boolean(sortBy || searchValue || sortOrder || isCompleteFilter !== undefined);
 
+  const isMostBattles = sortBy === 'battleCount' && sortOrder === 'desc';
+
+  const toggleMostBattles = (checked: boolean) => {
+    setPage(1);
+    setSortBy(checked ? 'battleCount' : undefined);
+    setSortOrder(checked ? 'desc' : undefined);
+  };
+
   const isCompleteFilterValue =
     isCompleteFilter === undefined ? 'all' : isCompleteFilter ? 'complete' : 'incomplete';
 
@@ -50,19 +58,24 @@ export function Emcees() {
         onAdd={onAdd}
         title="Emcees"
         leftFilter={
-          <SegmentedControl
-            size="xs"
-            value={isCompleteFilterValue}
-            onChange={(value) => {
-              setPage(1);
-              setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
-            }}
-            data={[
-              { label: 'All', value: 'all' },
-              { label: 'Complete', value: 'complete' },
-              { label: 'Incomplete', value: 'incomplete' },
-            ]}
-          />
+          <Group gap="xs" wrap="nowrap">
+            <SegmentedControl
+              size="xs"
+              value={isCompleteFilterValue}
+              onChange={(value) => {
+                setPage(1);
+                setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
+              }}
+              data={[
+                { label: 'All', value: 'all' },
+                { label: 'Complete', value: 'complete' },
+                { label: 'Incomplete', value: 'incomplete' },
+              ]}
+            />
+            <Chip size="xs" checked={isMostBattles} onChange={toggleMostBattles}>
+              Most battles
+            </Chip>
+          </Group>
         }
         onSearch={setSearchValue}
         searchPlaceholder="Search by Alias"
