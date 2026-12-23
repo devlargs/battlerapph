@@ -336,17 +336,6 @@ function BattleDetailContent({
   const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
   const [communityVotes, setCommunityVotes] = useState({ emcee1: 0, emcee2: 0 });
 
-  const [roundWinners, setRoundWinners] = useState<{ [roundNum: number]: string }>({
-    1: '',
-    2: '',
-    3: ''
-  });
-  const [roundNotes, setRoundNotes] = useState<{ [roundNum: number]: string }>({
-    1: '',
-    2: '',
-    3: ''
-  });
-
   const [reviews, setReviews] = useState<Array<{
     id: string;
     author: string;
@@ -361,15 +350,8 @@ function BattleDetailContent({
 
   useEffect(() => {
     setUserVotedFor(null);
-    setRoundWinners({ 1: '', 2: '', 3: '' });
-    setRoundNotes({ 1: '', 2: '', 3: '' });
     setCommunityVotes({ emcee1: 0, emcee2: 0 });
   }, [battleId, emcee1?.id, emcee2?.id]);
-
-  const scorecardRounds =
-    battle.rounds.length > 0
-      ? battle.rounds.map((r) => r.number)
-      : [1, 2, 3];
 
   const totalVotes = communityVotes.emcee1 + communityVotes.emcee2;
   const share1 = totalVotes ? Math.round((communityVotes.emcee1 / totalVotes) * 100) : 0;
@@ -381,17 +363,6 @@ function BattleDetailContent({
         ? 'text-fg after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-accent'
         : 'text-fg-muted hover:text-fg'
     }`;
-
-  const yourCardVerdict = (() => {
-    const e1Wins = Object.values(roundWinners).filter((id) => id === emcee1?.id).length;
-    const e2Wins = Object.values(roundWinners).filter((id) => id === emcee2?.id).length;
-    if (emcee1 && emcee2) {
-      return e1Wins >= e2Wins
-        ? `${emcee1.name} takes it ${e1Wins}–${e2Wins} on your card`
-        : `${emcee2.name} takes it ${e2Wins}–${e1Wins} on your card`;
-    }
-    return 'Score the rounds to see your verdict';
-  })();
 
   return (
     <div className="pb-16">
@@ -681,61 +652,6 @@ function BattleDetailContent({
                   hint="Judge scorecards appear here once they are added to the archive."
                 />
               )}
-            </section>
-
-            <section>
-              <div className="section-head">
-                <h2>Your scorecard</h2>
-                <span className="text-sm text-fg-subtle">Kept on this device</span>
-              </div>
-
-              <div className="rows border-y border-line">
-                {scorecardRounds.map((roundNum) => (
-                  <div key={roundNum} className="space-y-2.5 py-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="score text-xl uppercase text-fg">Round {roundNum}</span>
-                      <div className="flex shrink-0 border border-line-strong">
-                        {[emcee1, emcee2].map((corner, i) =>
-                          corner ? (
-                            <button
-                              key={corner.id}
-                              type="button"
-                              onClick={() =>
-                                setRoundWinners((prev) => ({ ...prev, [roundNum]: corner.id }))
-                              }
-                              aria-pressed={roundWinners[roundNum] === corner.id}
-                              className={`min-h-10 max-w-[9rem] truncate whitespace-nowrap px-3 font-display text-sm font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
-                                i === 1 ? 'border-l border-line-strong' : ''
-                              } ${
-                                roundWinners[roundNum] === corner.id
-                                  ? 'bg-fg text-fg-inverse'
-                                  : 'text-fg-muted hover:text-fg'
-                              }`}
-                            >
-                              {corner.name}
-                            </button>
-                          ) : null,
-                        )}
-                      </div>
-                    </div>
-
-                    <input
-                      type="text"
-                      value={roundNotes[roundNum]}
-                      onChange={(e) =>
-                        setRoundNotes((prev) => ({ ...prev, [roundNum]: e.target.value }))
-                      }
-                      aria-label={`Notes for round ${roundNum}`}
-                      placeholder="Notes: rebuttals, flow, punches…"
-                      className="min-h-11 w-full border border-line bg-surface px-3 text-base text-fg outline-none transition-colors focus:border-fg"
-                    />
-                  </div>
-                ))}
-              </div>
-
-              <p className="mt-4 border-l-[3px] border-fg bg-surface px-4 py-3 font-display text-lg font-bold uppercase leading-snug text-fg">
-                {yourCardVerdict}
-              </p>
             </section>
 
             <section>

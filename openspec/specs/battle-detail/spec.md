@@ -185,3 +185,10 @@ In a 2 vs 2, 3 vs 3 or 5 vs 5 battle with a recorded result, the winners SHALL f
 #### Scenario: Results hidden
 - **WHEN** a visitor with Hide results on opens a 2 vs 2 with a recorded result
 - **THEN** the winning side is not always shown first
+
+### Requirement: No personal scorecard
+The battle page SHALL NOT show a personal scorecard: there are no per-round winner picks, round notes or "on your card" verdict for the visitor to fill in.
+
+#### Scenario: Visitor opens a battle
+- **WHEN** a visitor opens a battle page
+- **THEN** no "Your scorecard" section is shown, and the judges' decision is followed directly by the reviews section
