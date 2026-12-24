@@ -3,6 +3,7 @@ import type {
   LocationDetail,
   LocationEvent,
   LocationSummary,
+  TopLocation,
 } from '../types/location'
 
 export type LocationsResult = {
@@ -12,6 +13,18 @@ export type LocationsResult = {
 
 export async function fetchLocations(limit = 100): Promise<LocationsResult> {
   return callRpc<LocationsResult>('web_locations', { p_limit: limit, p_offset: 0 })
+}
+
+export type TopLocationsResult = {
+  locations: TopLocation[]
+  totalCount: number
+}
+
+export async function fetchTopLocations(limit = 8, minEvents = 2): Promise<TopLocationsResult> {
+  return callRpc<TopLocationsResult>('web_top_locations', {
+    p_limit: limit,
+    p_min_events: minEvents,
+  })
 }
 
 export async function fetchLocation(handle: string): Promise<LocationDetail | null> {

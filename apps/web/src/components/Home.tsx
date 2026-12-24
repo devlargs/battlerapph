@@ -25,7 +25,7 @@ import { useBattlesSearch } from '#/hooks/use-battles';
 import { useEmceesSearch, useRandomEmceeNames } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
-import { useLocations } from '#/hooks/use-locations';
+import { useTopLocations } from '#/hooks/use-locations';
 // section 7 (commented out below)
 // import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
@@ -131,7 +131,7 @@ export default function Home() {
     sortBy: 'date_desc',
     page: 1,
   });
-  const { data: venues } = useLocations();
+  const { data: venues } = useTopLocations();
   // section 7 (commented out below)
   // const { data: leaderboards } = useReferenceLeaderboards(8);
 
@@ -644,11 +644,11 @@ export default function Home() {
         {venueList.length > 0 ? (
           <Band
             title="Where it went down"
-            kicker={`${venueList.length} venues on file`}
+            kicker={`${venues?.totalCount ?? venueList.length} venues on file`}
             action={<BandLink to="/locations">All venues</BandLink>}
           >
             <ul className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-              {venueList.slice(0, 8).map((venue) => (
+              {venueList.map((venue) => (
                 <li key={venue._id} className="tile">
                   <div className="tile-art aspect-[16/10]">
                     {venue.imageSource ? (
@@ -670,9 +670,12 @@ export default function Home() {
                         {venue.name}
                       </Link>
                     </h3>
-                    {venue.province ? (
-                      <p className="mt-1 truncate text-xs text-fg-subtle">{venue.province}</p>
-                    ) : null}
+                    <p className="mt-1 flex min-w-0 items-baseline justify-between gap-2 text-xs text-fg-subtle">
+                      <span className="truncate">{venue.province ?? ''}</span>
+                      <span className="tnum shrink-0 font-semibold text-fg-muted">
+                        {venue.eventCount} {venue.eventCount === 1 ? 'event' : 'events'}
+                      </span>
+                    </p>
                   </div>
                 </li>
               ))}

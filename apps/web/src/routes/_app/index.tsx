@@ -10,7 +10,7 @@ import {
   eventsSearchQueryOptions,
   featuredBattleQueryOptions,
   HOME_ROSTER_POOL,
-  locationsQueryOptions,
+  topLocationsQueryOptions,
   siteStatsQueryOptions,
 } from '@battlerapph/data'
 import { prefetchForSsr } from '#/services/query-options/ssr'
@@ -56,7 +56,7 @@ export const Route = createFileRoute('/_app/')({
 
     await Promise.all([
       prefetchForSsr(queryClient, siteStatsQueryOptions()),
-      prefetchForSsr(queryClient, locationsQueryOptions()),
+      prefetchForSsr(queryClient, topLocationsQueryOptions()),
       ...searchPrefetches,
     ])
   },
