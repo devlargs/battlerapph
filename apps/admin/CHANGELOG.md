@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.0] (2026-12-24)
+
 - feat: fans can now suggest an emcee's picture; the feedback view shows it next to the current one, and approving it puts it on the emcee. If a linked site blocks the download, you can upload a saved copy instead
 - fix: the Emcees table now shows a picture for emcees whose picture is only saved as a link, instead of an empty **Image** cell
 - feat: a tournament is now marked complete by itself when its final gets a winner, and goes back to ongoing when that winner is removed
