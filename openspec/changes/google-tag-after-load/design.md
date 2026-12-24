@@ -21,3 +21,4 @@ The head renders the external script and an inline stub that defines `dataLayer`
 
 - Visitors who leave before the script loads are not counted → accepted in the issue.
 - A page with a slow picture has a late `load` → the page views wait and are sent then.
+- Navigations after the script has loaded send two page views, on the live site too: ours and one from the property's Enhanced measurement ("Page changes based on browser history events") → not changed by this work; switch that option off in the GA4 data stream.

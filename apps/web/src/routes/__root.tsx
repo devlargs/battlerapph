@@ -29,8 +29,8 @@ import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
 import { isDownForMaintenance } from '#/lib/maintenance'
 import { HEADLINE_FONT_URL, THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
 import {
-  GoogleAnalyticsPageViews,
-  GoogleAnalyticsScripts,
+  GoogleAnalytics,
+  GoogleAnalyticsBootstrap,
 } from '#/components/GoogleAnalytics'
 
 import type { QueryClient } from '@tanstack/react-query'
@@ -159,13 +159,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP + HIDE_RESULTS_BOOTSTRAP }}
         />
-        <GoogleAnalyticsScripts nonce={nonce} />
+        <GoogleAnalyticsBootstrap nonce={nonce} />
         <HeadContent />
       </head>
       <body className="bg-bg text-fg antialiased">
         <NavigationProgress />
         {children}
-        <GoogleAnalyticsPageViews />
+        <GoogleAnalytics />
         <Toaster
           toastOptions={{
             style: {

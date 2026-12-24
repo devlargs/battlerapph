@@ -358,6 +358,12 @@ self-hosted in `public/fonts/` (`src/styles/fonts.css`, latin subset, OFL) with
 metric-matched Arial fallback faces named in the token font stacks; the root
 route preloads Barlow Condensed 700. Do not add a Google Fonts link.
 
+The Google tag (`gtag/js`, 181 KB) is requested only after the window `load`
+event, once the browser is idle (`loadGoogleTagAfterPage` in
+`src/lib/analytics.ts`). The head keeps only the inline `dataLayer`/`gtag`
+stub, where page views wait until the script arrives. Do not put the external
+script back in the head.
+
 ### Status codes and maintenance
 
 `src/start.ts` holds the request middleware. In maintenance mode it answers
