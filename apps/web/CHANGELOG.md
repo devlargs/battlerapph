@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: battle pages and watch mode are about three to six times lighter, so long transcripts open and respond faster on phones; the pen to suggest a correction (and the annotate button in watch mode) now shows on the line you point at, tap or tab to
 - fix: pages load much faster, especially battle pages on mobile data, because the site now sends them about ten times smaller
 - fix: the account dialog no longer offers Continue with Apple, since Apple sign-in isn't set up yet; sign in with Google or email instead
 - feat: the Submissions dialog in the footer now has a contact form, so you can message the team right from the site instead of emailing us (no sign-in needed)

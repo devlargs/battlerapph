@@ -576,23 +576,184 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   line-height: 1.4;
 }
 
-.battlerap-line-fix-btn,
-.battlerap-line-annotate-btn {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--dur-fast) var(--curve-out);
+.wrow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-.battlerap-line-row:hover .battlerap-line-fix-btn,
-.battlerap-line-row:hover .battlerap-line-annotate-btn,
-.battlerap-line-row:focus-within .battlerap-line-fix-btn,
-.battlerap-line-row:focus-within .battlerap-line-annotate-btn,
-.battlerap-line-fix-btn[data-active="true"],
-.battlerap-line-annotate-btn[data-active="true"],
-.battlerap-plain-lyrics .battlerap-line-annotate-btn[data-active="true"],
-.battlerap-plain-lyrics:hover .battlerap-line-annotate-btn {
+.wrow[data-grouped] {
+  gap: 0;
+}
+
+.wline {
+  position: relative;
+}
+
+.wline[data-ring='fix'] {
+  outline: 1px solid color-mix(in oklab, var(--accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.wline[data-ring='note'] {
+  outline: 1px solid color-mix(in oklab, var(--mc-1) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.wline-seek {
+  display: block;
+  width: 100%;
+  padding: 0.625rem 6rem 0.625rem 0.75rem;
+  border-left: 3px solid transparent;
+  text-align: left;
+  color: color-mix(in oklab, var(--fg) 80%, transparent);
+  opacity: 0.55;
+  transition: color var(--dur-slow) var(--curve-out),
+    background-color var(--dur-slow) var(--curve-out),
+    border-color var(--dur-slow) var(--curve-out),
+    opacity var(--dur-slow) var(--curve-out);
+}
+
+.wline[data-past] .wline-seek {
+  color: var(--fg-muted);
+}
+
+.wline-seek:hover {
+  color: var(--fg);
+  background: var(--surface-2);
+}
+
+.wline[data-d='1'] .wline-seek { opacity: 0.92; }
+.wline[data-d='2'] .wline-seek { opacity: 0.84; }
+.wline[data-d='3'] .wline-seek { opacity: 0.76; }
+.wline[data-d='4'] .wline-seek { opacity: 0.68; }
+.wline[data-d='5'] .wline-seek { opacity: 0.6; }
+
+.wline[data-active] .wline-seek,
+.wline[data-active] .wline-seek:hover {
   opacity: 1;
-  pointer-events: auto;
+  color: var(--fg);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.wline-time {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: calc(0.875rem * var(--ws, 1));
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-subtle);
+  transition: color var(--dur-fast) var(--curve-out);
+}
+
+.wline-seek:hover .wline-time {
+  color: var(--fg-muted);
+}
+
+.wline[data-active] .wline-time {
+  font-size: calc(1rem * var(--ws, 1));
+  font-weight: 500;
+  color: var(--fg);
+}
+
+.wline[data-active][data-mc='0'] .wline-time { color: var(--mc-1); }
+.wline[data-active][data-mc='1'] .wline-time { color: var(--mc-2); }
+.wline[data-active][data-mc='2'] .wline-time { color: var(--mc-3); }
+
+.wline-text {
+  display: block;
+  max-width: 62ch;
+  font-size: calc(1.25rem * var(--ws, 1));
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.wline[data-d='1'] .wline-text { font-size: calc(1.5rem * var(--ws, 1)); }
+.wline[data-d='2'] .wline-text { font-size: calc(1.375rem * var(--ws, 1)); }
+
+.wline[data-active] .wline-text {
+  font-size: calc(1.875rem * var(--ws, 1));
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.wline[data-noted] .wline-text,
+.pline[data-noted] .pline-text {
+  text-decoration: underline dotted 2px color-mix(in oklab, var(--mc-1) 70%, transparent);
+  text-underline-offset: 0.22em;
+}
+
+.wline-aside {
+  margin-left: 1rem;
+  margin-right: 6rem;
+}
+
+.pline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.pline-seek {
+  width: 100%;
+  padding: 0.375rem 5.75rem 0.375rem 0.5rem;
+  text-align: left;
+  transition: background-color var(--dur-fast) var(--curve-out);
+}
+
+.pline-seek:hover {
+  background: var(--surface-2);
+}
+
+.pline-time {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: calc(0.875rem * var(--ws, 1));
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-subtle);
+}
+
+.pline-seek:hover .pline-time {
+  color: var(--fg-muted);
+}
+
+.pline-text {
+  display: block;
+  max-width: 62ch;
+  font-size: calc(1.125rem * var(--ws, 1));
+  line-height: 1.6;
+  color: var(--fg);
+}
+
+.pline-aside {
+  margin-left: 0.5rem;
+  margin-right: 5.75rem;
+}
+
+@media (min-width: 640px) {
+  .wline-seek {
+    padding-block: 0.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .wline-seek {
+    padding-right: 5.25rem;
+  }
+
+  .wline-aside {
+    margin-right: 5.25rem;
+  }
+
+  .pline-seek {
+    padding-right: 4.75rem;
+  }
+
+  .pline-aside {
+    margin-right: 4.75rem;
+  }
 }
 
 .battlerap-sidebar-compact .battlerap-sidebar-x-padding {
@@ -782,12 +943,6 @@ html.battlerap-watch-mode #app {
   .battlerap-sidebar-scroll {
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-  }
-
-  .battlerap-line-fix-btn,
-  .battlerap-line-annotate-btn {
-    opacity: 1;
-    pointer-events: auto;
   }
 
   .battlerap-correction-dialog-body {
