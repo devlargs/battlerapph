@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { Coffee, X } from 'lucide-react'
-import AuthOverlay from '#/components/auth/AuthOverlay'
-import ContactForm from '#/components/ContactForm'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import Navigation from '#/components/Navigation'
 import { useAppAuth } from '#/hooks/useAppAuth'
 import { useHideResultsAccountSync } from '#/hooks/use-hide-results'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
+
+const AuthOverlay = lazy(() => import('#/components/auth/AuthOverlay'))
+const ContactForm = lazy(() => import('#/components/ContactForm'))
 
 type ModalId = 'about' | 'contact' | null
 
@@ -65,6 +66,14 @@ export default function AppShell({ children }: { children?: ReactNode }) {
   const authOpen = useAuthPrompt((state) => state.isOpen)
   const showAuth = useAuthPrompt((state) => state.show)
   const hideAuth = useAuthPrompt((state) => state.hide)
+  const [authRequested, setAuthRequested] = useState(false)
+  if (authOpen && !authRequested) setAuthRequested(true)
+
+  const authOverlay = authRequested ? (
+    <Suspense fallback={null}>
+      <AuthOverlay isOpen={authOpen} onClose={hideAuth} />
+    </Suspense>
+  ) : null
 
   useEffect(() => {
     if (isWatchMode) return
@@ -98,7 +107,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
     return (
       <div className="keep-dark fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden">
         {children ?? <Outlet />}
-        <AuthOverlay isOpen={authOpen} onClose={hideAuth} />
+        {authOverlay}
       </div>
     )
   }
@@ -192,7 +201,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
         </div>
       </footer>
 
-      <AuthOverlay isOpen={authOpen} onClose={hideAuth} />
+      {authOverlay}
 
       {modal ? (
         <div
@@ -226,7 +235,9 @@ export default function AppShell({ children }: { children?: ReactNode }) {
               ))}
               {modal.contactForm ? (
                 <div className="pt-2">
-                  <ContactForm />
+                  <Suspense fallback={null}>
+                    <ContactForm />
+                  </Suspense>
                 </div>
               ) : null}
             </div>

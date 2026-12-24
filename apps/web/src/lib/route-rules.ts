@@ -1,6 +1,7 @@
 import { securityHeaders } from './security-headers'
 
 const FIFTEEN_MINUTES = 900
+const THIRTY_DAYS = 2592000
 
 const cachedWithQuery = (swr: number) => ({
   swr,
@@ -16,6 +17,7 @@ export const routeRules = {
   '/locations/**': cachedWithQuery(FIFTEEN_MINUTES),
   '/tournaments/**': cachedWithQuery(FIFTEEN_MINUTES),
   '/sitemap.xml': { swr: 3600 },
+  '/fonts/**': { headers: { 'cache-control': `public, max-age=${THIRTY_DAYS}` } },
   '/debug': { headers: { 'cache-control': 'no-store' } },
   '/account/**': { headers: { 'cache-control': 'no-store' } },
 }

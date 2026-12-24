@@ -217,7 +217,8 @@ ref is not proof the player is callable — probe for the specific method
 
 ### Auth
 
-Supabase Auth. `getSupabase()` returns a browser client (created lazily on
+Supabase Auth. `getSupabase()` returns a promise of a browser client
+(`supabase-js` is imported on demand, so it stays out of the entry chunk; created on
 first use, session persisted in localStorage, PKCE, picks up the OAuth
 `?code=` on return) or, on the server, one anon client with no session — SSR
 never sees a user. Email/password sign-in and sign-up and Google
@@ -250,8 +251,21 @@ the header with the body, so a cached page keeps a matching nonce. A new
 third-party script, frame, image host or API origin has to be added to
 `contentSecurityPolicy()`; check a production build (`npm run build && npm
 run start`) for violations in the browser console. Zod runs with
-`jitless` (`src/integrations/zod/jitless.ts`, imported first by the router)
-because its eval probe is a CSP violation.
+`jitless` (`src/integrations/zod/jitless.ts`, imported first by every module
+that uses zod, today the login and signup forms) because its eval probe is a
+CSP violation.
+
+### Page weight
+
+The entry chunk must stay under 150 KB gzipped (`page-loading` spec). Route
+loaders are split with their components (`codeSplittingOptions` in
+`vite.config.ts`), so a loader's imports (lyric mapping for battle SEO) load
+with its route only. `AppShell` lazy-loads the sign-in dialog and the contact
+form, `Navigation` the omnisearch results; keep anything a first view does not
+need behind `lazy()` or a dynamic `import()`. Barlow and Barlow Condensed are
+self-hosted in `public/fonts/` (`src/styles/fonts.css`, latin subset, OFL) with
+metric-matched Arial fallback faces named in the token font stacks; the root
+route preloads Barlow Condensed 700. Do not add a Google Fonts link.
 
 ### Compression
 

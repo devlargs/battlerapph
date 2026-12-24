@@ -86,7 +86,7 @@ describe('footer', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Submissions & contact' })
     expect(dialog.textContent).not.toContain('submissions@battlerapph.com')
-    expect(screen.getByRole('form', { name: 'Contact form' })).toBeTruthy()
+    expect(await screen.findByRole('form', { name: 'Contact form' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Send message' })).toBeTruthy()
   })
 })

@@ -59,6 +59,11 @@ describe('contentSecurityPolicy', () => {
     expect(directive(policy, 'frame-src')).toContain('https://www.google.com')
   })
 
+  it('loads styles and fonts only from the site itself', () => {
+    expect(directive(policy, 'style-src')).toEqual(["'self'", "'unsafe-inline'"])
+    expect(directive(policy, 'font-src')).toEqual(["'self'", 'data:'])
+  })
+
   it('frames only youtube and google', () => {
     expect(directive(policy, 'frame-src')).toEqual([
       'https://www.youtube.com',

@@ -69,7 +69,7 @@ export async function createAnnotation(
   input: CreateAnnotationInput,
 ): Promise<CreateAnnotationResult> {
   try {
-    const supabase = client()
+    const supabase = await client()
     const { data: sessionData } = await supabase.auth.getSession()
     if (!sessionData.session) return { ok: false, reason: 'unauthorized' }
 
@@ -129,7 +129,7 @@ function changeOutcome({ data, error }: ChangeResponse): AnnotationChangeResult 
 }
 
 async function hasSession(): Promise<boolean> {
-  const { data } = await client().auth.getSession()
+  const { data } = await (await client()).auth.getSession()
   return Boolean(data.session)
 }
 
@@ -138,7 +138,7 @@ export async function updateAnnotation(
 ): Promise<AnnotationChangeResult> {
   try {
     if (!(await hasSession())) return { ok: false, reason: 'unauthorized' }
-    const response = await client()
+    const response = await (await client())
       .from('line_annotations')
       .update({ start_index: input.start, end_index: input.end, body: input.body })
       .eq('id', input.id)
@@ -152,7 +152,7 @@ export async function updateAnnotation(
 export async function deleteAnnotation(id: string): Promise<AnnotationChangeResult> {
   try {
     if (!(await hasSession())) return { ok: false, reason: 'unauthorized' }
-    const response = await client()
+    const response = await (await client())
       .from('line_annotations')
       .delete()
       .eq('id', id)

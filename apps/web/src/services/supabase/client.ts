@@ -1,12 +1,12 @@
 import { configureData, DataError } from '@battlerapph/data'
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getSupabaseConfig } from '#/config/supabase'
 
-let browserClient: SupabaseClient | null = null
-let serverClient: SupabaseClient | null = null
+let browserClient: Promise<SupabaseClient> | null = null
+let serverClient: Promise<SupabaseClient> | null = null
 
-function createConfiguredClient(isBrowser: boolean): SupabaseClient {
+async function createConfiguredClient(isBrowser: boolean): Promise<SupabaseClient> {
   const { url, anonKey, isConfigured } = getSupabaseConfig()
   if (!isConfigured || !url || !anonKey) {
     throw new DataError(
@@ -14,6 +14,7 @@ function createConfiguredClient(isBrowser: boolean): SupabaseClient {
     )
   }
 
+  const { createClient } = await import('@supabase/supabase-js')
   return createClient(url, anonKey, {
     auth: isBrowser
       ? { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -21,7 +22,7 @@ function createConfiguredClient(isBrowser: boolean): SupabaseClient {
   })
 }
 
-export function getSupabase(): SupabaseClient {
+export function getSupabase(): Promise<SupabaseClient> {
   if (typeof window === 'undefined') {
     serverClient ??= createConfiguredClient(false)
     return serverClient

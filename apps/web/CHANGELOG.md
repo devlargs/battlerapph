@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: every page shows its headline sooner and in the right font without the text jumping when the font arrives, and the site downloads far less before you can use it
 - fix: pictures of emcees, battles, venues and tournaments now have descriptions for screen readers and image search, pages no longer jump around while pictures load, and battle pages fetch the picture you see first before the ones further down
 - fix: battle pages and watch mode are about three to six times lighter, so long transcripts open and respond faster on phones; the pen to suggest a correction (and the annotate button in watch mode) now shows on the line you point at, tap or tab to
 - fix: pages load much faster, especially battle pages on mobile data, because the site now sends them about ten times smaller

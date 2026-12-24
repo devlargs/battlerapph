@@ -122,7 +122,7 @@ export async function submitEmceeEdit({
   if (check !== 'ok') return check
   if (!recaptchaToken) return 'captcha_unavailable'
   try {
-    const { error } = await client().functions.invoke('submit', {
+    const { error } = await (await client()).functions.invoke('submit', {
       body: {
         kind: 'feedback',
         recaptchaToken,

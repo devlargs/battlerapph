@@ -36,6 +36,8 @@ interface MyRouterContext {
   queryClient: QueryClient
 }
 
+const HEADLINE_FONT_URL = '/fonts/barlow-condensed-700.woff2'
+
 const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
   STORAGE.theme,
 )});var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`
@@ -88,6 +90,13 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         ...(isNotFound && !INDEXABLE ? [{ title: NOT_FOUND_TITLE }] : []),
       ],
       links: [
+        {
+          rel: 'preload',
+          href: HEADLINE_FONT_URL,
+          as: 'font',
+          type: 'font/woff2',
+          crossOrigin: 'anonymous',
+        },
         {
           rel: 'stylesheet',
           href: appCss,

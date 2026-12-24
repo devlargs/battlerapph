@@ -107,7 +107,7 @@ export async function submitContactMessage(
   if (check !== 'ok') return check
   if (!input.recaptchaToken) return 'captcha_unavailable'
   try {
-    const { error } = await client().functions.invoke('submit', {
+    const { error } = await (await client()).functions.invoke('submit', {
       body: {
         kind: 'contact',
         recaptchaToken: input.recaptchaToken,

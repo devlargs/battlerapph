@@ -9,7 +9,9 @@ lyric and annotation rules. The contract is
 ## Client
 
 The package never creates a Supabase client. Each app calls
-`configureData({ getClient })` once at startup; every query calls `getClient()`
+`configureData({ getClient })` once at startup; `getClient` may return the
+client or a promise of it (the website loads `supabase-js` on demand), and
+`client()` always returns a promise. Every query calls `getClient()`
 again, so the website can return a server client during SSR and a browser
 client afterwards. A query run before `configureData` rejects with
 `DataError('The data layer is not configured. Call configureData() first.')`

@@ -23,4 +23,9 @@ describe('routeRules', () => {
     const catchAll = (routeRules as Record<string, { headers?: unknown }>)['/**']
     expect(catchAll.headers).toEqual(securityHeaders)
   })
+
+  it('lets browsers keep the font files for a month', () => {
+    const fonts = (routeRules as Record<string, { headers?: Record<string, string> }>)['/fonts/**']
+    expect(fonts.headers?.['cache-control']).toBe('public, max-age=2592000')
+  })
 })

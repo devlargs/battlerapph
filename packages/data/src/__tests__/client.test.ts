@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DataError, callRpc, configureData } from '../index'
+import { DataError, callRpc, configureData, subscribeToAuth } from '../index'
 
 function fakeClient(result: { data?: unknown; error?: { message: string } | null }) {
   const rpc = vi.fn().mockResolvedValue({ data: result.data ?? null, error: result.error ?? null })
@@ -40,5 +40,48 @@ describe('configureData', () => {
 
     await expect(failure).rejects.toBeInstanceOf(DataError)
     await expect(failure).rejects.toThrow('battle not found')
+  })
+
+  it('accepts a getter that resolves the client later', async () => {
+    const fake = fakeClient({ data: 'late' })
+    configureData({ getClient: () => Promise.resolve(fake.client) })
+
+    await expect(callRpc('web_site_stats')).resolves.toBe('late')
+  })
+})
+
+describe('subscribeToAuth', () => {
+  function authClient() {
+    const unsubscribe = vi.fn()
+    const onAuthStateChange = vi.fn().mockReturnValue({ data: { subscription: { unsubscribe } } })
+    const getSession = vi.fn().mockResolvedValue({ data: { session: { user: { id: 'user_1' } } } })
+    return { client: { auth: { onAuthStateChange, getSession } } as unknown as SupabaseClient, unsubscribe, onAuthStateChange }
+  }
+
+  it('reports the current user once the client is ready', async () => {
+    const fake = authClient()
+    configureData({ getClient: () => Promise.resolve(fake.client) })
+    const onChange = vi.fn()
+
+    const stop = subscribeToAuth(onChange)
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledWith('user_1'))
+
+    stop()
+    expect(fake.unsubscribe).toHaveBeenCalledTimes(1)
+  })
+
+  it('never listens when stopped before the client is ready', async () => {
+    const fake = authClient()
+    let resolve: (client: SupabaseClient) => void = () => undefined
+    configureData({ getClient: () => new Promise<SupabaseClient>((r) => { resolve = r }) })
+    const onChange = vi.fn()
+
+    const stop = subscribeToAuth(onChange)
+    stop()
+    resolve(fake.client)
+    await new Promise((r) => setTimeout(r, 0))
+
+    expect(fake.onAuthStateChange).not.toHaveBeenCalled()
+    expect(onChange).not.toHaveBeenCalled()
   })
 })
