@@ -1,0 +1,77 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { configureData, fetchMyFeedback, parseLineCorrectionContent, withdrawFeedback } from '../index'
+
+const rpc = vi.fn()
+
+beforeEach(() => {
+  rpc.mockReset()
+  configureData({ getClient: () => ({ rpc }) as never })
+})
+
+const row = (overrides: Record<string, unknown>) => ({
+  id: 'fdb_1',
+  page: 'emcee',
+  pageId: 'emc_1',
+  field: 'alias',
+  status: 'pending',
+  content: 'New alias',
+  createdAt: '2026-12-25T00:00:00Z',
+  updatedAt: '2026-12-25T00:00:00Z',
+  target: { name: 'Alpha', slug: 'alpha' },
+  ...overrides,
+})
+
+describe('fetchMyFeedback', () => {
+  it('asks for one page and parses line corrections', async () => {
+    rpc.mockResolvedValue({
+      data: {
+        items: [
+          row({}),
+          row({
+            id: 'fdb_2',
+            page: 'verse',
+            field: null,
+            content: JSON.stringify({ lineId: 4, lineUid: 'ab:c', original: 'Luma', suggested: 'Bago' }),
+          }),
+        ],
+        totalCount: 7,
+      },
+      error: null,
+    })
+
+    const page = await fetchMyFeedback({ status: 'pending', offset: 20 })
+
+    expect(rpc).toHaveBeenCalledWith('web_my_feedback', { p_status: 'pending', p_limit: 20, p_offset: 20 })
+    expect(page.totalCount).toBe(7)
+    expect(page.items[0].lineCorrection).toBeNull()
+    expect(page.items[1].lineCorrection).toEqual({ original: 'Luma', suggested: 'Bago', lineAnchor: 'line-abc' })
+  })
+
+  it('returns an empty page when there is nothing', async () => {
+    rpc.mockResolvedValue({ data: null, error: null })
+    expect(await fetchMyFeedback()).toEqual({ items: [], totalCount: 0 })
+  })
+})
+
+describe('parseLineCorrectionContent', () => {
+  it('falls back to the line id and ignores free text', () => {
+    expect(parseLineCorrectionContent('{"lineId":3,"lineUid":null,"original":"a","suggested":"b"}')?.lineAnchor).toBe('line-3')
+    expect(parseLineCorrectionContent('Typo in round 2')).toBeNull()
+  })
+})
+
+describe('withdrawFeedback', () => {
+  it('returns the new status', async () => {
+    rpc.mockResolvedValue({ data: { status: 'withdrawn', updatedAt: 'later' }, error: null })
+    expect(await withdrawFeedback('fdb_1')).toEqual({ ok: true, status: 'withdrawn', updatedAt: 'later' })
+    expect(rpc).toHaveBeenCalledWith('withdraw_feedback', { p_id: 'fdb_1' })
+  })
+
+  it('tells a refused withdrawal from a failed request', async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: 'feedback_not_withdrawable: fdb_1' } })
+    expect(await withdrawFeedback('fdb_1')).toEqual({ ok: false, reason: 'not_withdrawable' })
+    rpc.mockResolvedValue({ data: null, error: { message: 'Failed to fetch' } })
+    expect(await withdrawFeedback('fdb_1')).toEqual({ ok: false, reason: 'network_error' })
+  })
+})

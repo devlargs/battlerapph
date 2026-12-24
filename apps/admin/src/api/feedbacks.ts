@@ -14,7 +14,7 @@ import {
 } from './client';
 import { applySavedRecord, listFields } from './listCache';
 
-export const FEEDBACK_STATUSES: FeedbackStatus[] = ['pending', 'approved', 'rejected'];
+export const FEEDBACK_STATUSES: FeedbackStatus[] = ['pending', 'approved', 'rejected', 'withdrawn'];
 
 export interface Feedback {
   id: string;

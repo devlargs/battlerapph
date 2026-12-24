@@ -40,6 +40,7 @@ export function Feedbacks() {
     { value: 'pending', label: 'Pending' },
     { value: 'rejected', label: 'Rejected' },
     { value: 'approved', label: 'Approved' },
+    { value: 'withdrawn', label: 'Withdrawn' },
   ];
 
   return (

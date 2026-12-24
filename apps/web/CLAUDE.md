@@ -129,6 +129,9 @@ the visit's "Pending review" lines and `hooks/use-line-correction-form.ts` the
 form (watch sidebar `LineCorrectionPanel`, battle page `LineCorrectionDrawer`);
 signed-out visitors can draft, and the submit button opens sign-in through the
 `store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.
+The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
+signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
+and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).

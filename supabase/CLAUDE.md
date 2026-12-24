@@ -138,6 +138,14 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   client cannot (a supplied `x-forwarded-for` is overwritten, a supplied
   `cf-connecting-ip` is refused by Cloudflare). There is no retention purge of
   old inbox rows yet.
+- **Own feedback**: `web_my_feedback(p_status, p_limit, p_offset)` (security
+  invoker, `created_by = auth.uid()` only, at most 50 a page) returns
+  `{ items, totalCount }` with each item's `target { name, slug }`.
+  `withdraw_feedback(id)` (security definer) lets the author mark their own
+  pending item `withdrawn`; it is never deleted, so it keeps counting towards
+  the limits. `feedbacks_status_guard` keeps `withdrawn` final for everyone and
+  lets only a pending item become withdrawn (`feedback_withdrawn`,
+  `feedback_withdraw_not_pending`, `feedback_not_withdrawable`).
 - **Line corrections** (verse feedback) are applied only by
   `approve_line_correction(feedback_id)`: security definer with its own
   `is_admin()` check, it replaces the line's text in `battles.verses`, drops

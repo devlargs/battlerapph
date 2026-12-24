@@ -47,6 +47,7 @@ export function FeedbackModal() {
 
   const pageId = selectedFeedback?.pageId || '';
   const page = selectedFeedback?.page?.toLowerCase();
+  const isWithdrawn = selectedFeedback?.status === 'withdrawn';
 
   const { data: battle, isLoading: isBattleLoading } = useBattleQuery(pageId, {
     enabled: page === 'battle' && Boolean(pageId),
@@ -324,6 +325,11 @@ export function FeedbackModal() {
       transitionProps={{ transition: 'fade', duration: 200 }}
       title={selectedFeedback?.slug ? unslugify(selectedFeedback.slug) : 'Feedback Details'}
     >
+      {isWithdrawn && (
+        <Text c="dimmed" mb="md">
+          The sender withdrew this feedback, so it can no longer be approved or rejected.
+        </Text>
+      )}
       {selectedFeedback?.page?.toLowerCase() === 'battle' ? (
         <Box>
           <Title order={3} mb="md" c="white">
@@ -386,7 +392,7 @@ export function FeedbackModal() {
                 color="green"
                 onClick={handleApproveAndApplyChanges}
                 loading={isUpdatingVerse || isUpdatingStatus}
-                disabled={!selectedFeedback?.pageId || !selectedFeedback?.content}
+                disabled={isWithdrawn || !selectedFeedback?.pageId || !selectedFeedback?.content}
               >
                 Approve and Apply Changes
               </Button>
@@ -480,7 +486,10 @@ export function FeedbackModal() {
               onClick={handleApproveAndApplyEmceeChanges}
               loading={isUpdatingEmcee || isUpdatingStatus}
               disabled={
-                !selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field
+                isWithdrawn ||
+                !selectedFeedback?.pageId ||
+                !selectedFeedback?.content ||
+                !selectedFeedback?.field
               }
             >
               Approve and Apply Changes
@@ -573,7 +582,10 @@ export function FeedbackModal() {
               onClick={handleApproveAndApplyLeagueChanges}
               loading={isUpdatingLeague || isUpdatingStatus}
               disabled={
-                !selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field
+                isWithdrawn ||
+                !selectedFeedback?.pageId ||
+                !selectedFeedback?.content ||
+                !selectedFeedback?.field
               }
             >
               Approve and Apply Changes
@@ -666,7 +678,10 @@ export function FeedbackModal() {
               onClick={handleApproveAndApplyLocationChanges}
               loading={isUpdatingLocation || isUpdatingStatus}
               disabled={
-                !selectedFeedback?.pageId || !selectedFeedback?.content || !selectedFeedback?.field
+                isWithdrawn ||
+                !selectedFeedback?.pageId ||
+                !selectedFeedback?.content ||
+                !selectedFeedback?.field
               }
             >
               Approve and Apply Changes
