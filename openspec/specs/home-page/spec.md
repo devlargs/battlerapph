@@ -27,13 +27,6 @@ The home page SHALL show the total number of battles, emcees, events and venues 
 - **WHEN** a promo battle is added
 - **THEN** the battle total goes up by one
 
-### Requirement: Freshly transcribed
-"Freshly transcribed" SHALL show the 4 most recently created published battles that have lyrics, excluding the featured battle.
-
-#### Scenario: Unpublished battle
-- **WHEN** a battle has lyrics but is not published
-- **THEN** it is not shown under "Freshly transcribed"
-
 ### Requirement: Other previews
 The home page SHALL also show the 8 most-watched battles, up to 16 emcees with pictures, the 3 latest events and 4 venues, and a "Search everything" prompt.
 
