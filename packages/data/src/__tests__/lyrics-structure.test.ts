@@ -57,6 +57,25 @@ describe('buildSpeakerMetaMap', () => {
 })
 
 describe('groupLinesIntoRounds', () => {
+  it('labels named sections by name', () => {
+    const video = makeVideo({
+      lines: [0, 1, 1000, 1001].map((roundNumber, id) => ({
+        id,
+        timestamp: id,
+        roundNumber,
+        speaker: 'Mhot',
+        text: 'Bar',
+      })),
+    })
+
+    expect(groupLinesIntoRounds(video).map((round) => round.label)).toEqual([
+      'Intro',
+      'R1',
+      'Judging',
+      'Results',
+    ])
+  })
+
   it('tracks contiguous speaker runs for navigation context', () => {
     const video = makeVideo({
       lines: [

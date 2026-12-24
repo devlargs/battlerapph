@@ -16,6 +16,7 @@ import {
   extractYoutubeVideoId,
   youtubeCardThumbnailUrl,
   youtubeThumbnailUrl,
+  battleRoundName,
 } from '@battlerapph/utils'
 
 import { yearOf } from '#/lib/seo/page-snippets'
@@ -190,7 +191,7 @@ export function mapBattleDetailToView(
 
   const verseGroups: VerseGroup[] = (api.verseGroups ?? []).map((group) => ({
     id: group.id,
-    name: group.label?.trim() || `Round ${group.roundNumber}: ${group.speaker}`,
+    name: group.label?.trim() || `${battleRoundName(group.roundNumber)}: ${group.speaker}`,
     description: group.explanation?.trim() ?? '',
     schemesUsed: group.techniques ?? [],
     startSegmentId: String(group.startLineId),

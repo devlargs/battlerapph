@@ -20,4 +20,4 @@
 
 ## Risks / Trade-offs
 
-- An app version from before this change shows "Round 1000" for a section → admin and web deploy from the same push; the mobile app has no released build that shows rounds.
+- An app version from before this change shows "Round 1000" for a section → admin and web deploy from the same push; the mobile app does not show rounds.

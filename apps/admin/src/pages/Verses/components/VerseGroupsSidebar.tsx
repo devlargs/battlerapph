@@ -1,3 +1,4 @@
+import { battleRoundShortName } from '@battlerapph/utils';
 import { MdDelete, MdEdit, MdLayers, MdLink } from 'react-icons/md';
 import {
   ActionIcon,
@@ -161,7 +162,7 @@ export function VerseGroupsSidebar({
                       {group.speaker}
                     </Badge>
                     <Badge size="xs" variant="outline">
-                      R{group.roundNumber}
+                      {battleRoundShortName(group.roundNumber)}
                     </Badge>
                     <Text size="xs" c="dimmed" ff="monospace">
                       ID {group.startLineId}–{group.endLineId}

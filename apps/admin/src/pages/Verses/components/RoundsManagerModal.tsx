@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { battleRoundName, battleRoundShortName } from '@battlerapph/utils';
 import { MdDelete } from 'react-icons/md';
 import {
   ActionIcon,
@@ -6,9 +7,9 @@ import {
   Button,
   Group,
   Modal,
-  NumberInput,
   Stack,
   Text,
+  TextInput,
   Tooltip,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
@@ -44,7 +45,7 @@ export function RoundsManagerModal({
   onExtraRoundsChange,
   onRemovedRoundsChange,
 }: RoundsManagerModalProps) {
-  const [newRoundNumber, setNewRoundNumber] = useState<number | string>('');
+  const [newRound, setNewRound] = useState('');
 
   const rounds = useMemo(
     () => buildRoundPool(DEFAULT_BATTLE_ROUNDS, extraRounds, removedRounds, lines, verseGroups),
@@ -52,12 +53,13 @@ export function RoundsManagerModal({
   );
 
   const handleAddRound = () => {
-    const result = addRoundToRegistry(newRoundNumber, rounds, extraRounds, removedRounds);
+    const result = addRoundToRegistry(newRound, rounds, extraRounds, removedRounds);
 
     if (!result) {
       notifications.show({
         title: 'Could not add round',
-        message: 'Enter a unique round number (1 or higher).',
+        message:
+          'Enter a number from 1 to 99, or Intro, Judging or Results, that is not listed yet.',
         color: 'red',
       });
       return;
@@ -65,7 +67,7 @@ export function RoundsManagerModal({
 
     onExtraRoundsChange(result.extraRounds);
     onRemovedRoundsChange(result.removedRounds);
-    setNewRoundNumber('');
+    setNewRound('');
   };
 
   const handleRemoveRound = (roundNumber: number) => {
@@ -95,12 +97,11 @@ export function RoundsManagerModal({
     <Modal opened={opened} onClose={onClose} title="Manage rounds" size="md">
       <Stack gap="md">
         <Group align="flex-end" wrap="nowrap">
-          <NumberInput
+          <TextInput
             label="Add round"
-            placeholder="e.g. 6"
-            min={1}
-            value={newRoundNumber}
-            onChange={setNewRoundNumber}
+            placeholder="e.g. 6 or Intro"
+            value={newRound}
+            onChange={(event) => setNewRound(event.currentTarget.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
                 event.preventDefault();
@@ -148,7 +149,7 @@ export function RoundsManagerModal({
                   }}
                 >
                   <Text size="sm" fw={500}>
-                    R{roundNumber}
+                    {battleRoundShortName(roundNumber)}
                   </Text>
 
                   <Group gap="xs" wrap="nowrap">
@@ -170,7 +171,7 @@ export function RoundsManagerModal({
                         variant="subtle"
                         color="red"
                         size="sm"
-                        aria-label={`Remove round ${roundNumber}`}
+                        aria-label={`Remove ${battleRoundName(roundNumber)}`}
                         disabled={inUse}
                         onClick={() => handleRemoveRound(roundNumber)}
                       >

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: lyrics can now have an Intro before round 1 and Judging and Results after the last round, each under its own heading and with its own button in watch mode
 - fix: the Support on Ko-fi button at the bottom of every page now opens Battle Rap PH's own Ko-fi page
 - feat: battle reviews are now saved and shown to everyone: sign in to rate a battle and write your review, then edit or delete it whenever you like
 - fix: Pending review now stays on a lyric line you corrected after you reload the page, and shows in watch mode as well as on the battle page

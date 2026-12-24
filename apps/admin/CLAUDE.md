@@ -139,6 +139,10 @@ in memory until reload. It is written only after a real edit and tagged with
 the revision the edits started from; `takeBattleVersesEditorCache` drops it
 when the server's revision has moved on, so an outdated copy is never shown.
 
+A line's or verse group's round is a number; Intro, Judging and Results are
+reserved numbers from `@battlerapph/utils` (`round.ts`), so the lists sort into
+the running order. `lib/verse-rounds.ts` builds the round list.
+
 ## Hosting and security headers
 
 Railway builds `Dockerfile` from the repo root (so the root lockfile and

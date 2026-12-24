@@ -1267,7 +1267,7 @@ export function BlocksSyncEditorWorkspace({
                     applyBulkRound(Number(value));
                   }
                 }}
-                w={100}
+                w={116}
               />
               <ActionIcon
                 variant="light"
@@ -1301,6 +1301,7 @@ export function BlocksSyncEditorWorkspace({
         mode={groupModalState.mode}
         group={groupModalState.group}
         speakerOptions={speakerOptions}
+        roundOptions={roundOptions}
         startLineId={selectionResult.startLineId}
         endLineId={selectionResult.endLineId}
         defaultSpeaker={selectionDefaults.speaker}

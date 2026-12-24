@@ -4,6 +4,7 @@ import {
   groupLinesIntoRounds,
   type LyricLine,
 } from '@battlerapph/data'
+import { isNumberedRound, battleRoundName } from '@battlerapph/utils'
 
 export type BattleClip = { label: string; startSeconds: number }
 
@@ -14,12 +15,13 @@ function roundClips(video: BattleLyricsVideo): BattleClip[] {
   const seen = new Set<number>()
 
   return groupLinesIntoRounds(video).flatMap((round) => {
+    if (!isNumberedRound(round.roundNumber)) return []
     const opening =
       round.speakers.find((section) => section.mcIndex !== null) ?? round.speakers[0]
     const firstLine = opening?.lines[0]
     if (!firstLine || seen.has(round.roundNumber)) return []
     seen.add(round.roundNumber)
-    return [{ label: `Round ${round.roundNumber}`, startSeconds: firstLine.timestamp }]
+    return [{ label: battleRoundName(round.roundNumber), startSeconds: firstLine.timestamp }]
   })
 }
 

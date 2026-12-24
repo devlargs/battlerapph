@@ -1,3 +1,4 @@
+import { battleRoundName } from '@battlerapph/utils'
 import {
   buildSpeakerMetaMap,
   getRoundNumberFromLine,
@@ -148,7 +149,7 @@ export function buildTranscriptOutline(
     const key = `round-${index}-${roundNumber ?? 'x'}`
     const heading =
       roundNumber !== null
-        ? `Round ${roundNumber}`
+        ? battleRoundName(roundNumber)
         : index === 0 && segments.length > 1
           ? 'Intro'
           : 'Transcript'

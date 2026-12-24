@@ -1,21 +1,28 @@
+import {
+  battleRoundShortName,
+  INTRO_ROUND,
+  JUDGING_ROUND,
+  parseRound,
+  RESULTS_ROUND,
+} from '@battlerapph/utils';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
-export const DEFAULT_BATTLE_ROUNDS = [1, 2, 3, 4, 5] as const;
+export const DEFAULT_BATTLE_ROUNDS = [
+  INTRO_ROUND,
+  1,
+  2,
+  3,
+  4,
+  5,
+  JUDGING_ROUND,
+  RESULTS_ROUND,
+] as const;
 
 export type RoundUsage = {
   lineCount: number;
   groupCount: number;
 };
-
-export function normalizeRoundNumber(value: number | string): number | null {
-  const parsed = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(parsed) || parsed < 1) {
-    return null;
-  }
-
-  return Math.trunc(parsed);
-}
 
 export function getRoundUsage(
   roundNumber: number,
@@ -80,17 +87,17 @@ export function buildRoundPool(
 export function toRoundOptions(rounds: number[]) {
   return rounds.map((round) => ({
     value: String(round),
-    label: `R${round}`,
+    label: battleRoundShortName(round),
   }));
 }
 
 export function addRoundToRegistry(
-  value: number | string,
+  value: string,
   pool: number[],
   extraRounds: number[],
   removedRounds: number[]
 ): { extraRounds: number[]; removedRounds: number[] } | null {
-  const normalized = normalizeRoundNumber(value);
+  const normalized = parseRound(value);
   if (normalized === null) {
     return null;
   }

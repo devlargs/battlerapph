@@ -16,12 +16,14 @@ import {
   withSelectedTechniqueOptions,
 } from '@/pages/Verses/lib/useTechniqueOptions';
 import { createVerseGroupId, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
+import { toRoundOptions } from '@/pages/Verses/lib/verse-rounds';
 
 type VerseGroupModalProps = {
   opened: boolean;
   onClose: () => void;
   mode: 'create' | 'edit';
   speakerOptions: { value: string; label: string }[];
+  roundOptions: { value: string; label: string }[];
   group?: EditableVerseGroup;
   startLineId?: number;
   endLineId?: number;
@@ -38,6 +40,7 @@ export function VerseGroupModal({
   onClose,
   mode,
   speakerOptions,
+  roundOptions,
   group,
   startLineId = 0,
   endLineId = 0,
@@ -126,13 +129,20 @@ export function VerseGroupModal({
             searchable
             onChange={(value) => setSpeaker(value ?? '')}
           />
-          <NumberInput
+          <Select
             label="Round"
-            min={1}
-            value={roundNumber}
-            onChange={(value) =>
-              setRoundNumber(typeof value === 'number' && !Number.isNaN(value) ? value : 1)
+            data={
+              roundOptions.some((option) => option.value === String(roundNumber))
+                ? roundOptions
+                : [...roundOptions, ...toRoundOptions([roundNumber])]
             }
+            value={String(roundNumber)}
+            allowDeselect={false}
+            onChange={(value) => {
+              if (value) {
+                setRoundNumber(Number(value));
+              }
+            }}
           />
         </Group>
 

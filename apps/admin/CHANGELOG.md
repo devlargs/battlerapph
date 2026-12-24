@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the verse editor now has **Intro**, **Judging** and **Results** next to the numbered rounds, in running order (Intro, R1, R2, R3, Judging, Results), so the host's introduction no longer has to go under round 1. **Manage rounds** takes a number or one of these names, and a verse group's round is picked from the same list
 - feat: pending rows on the Feedback page now have an **Accept** button next to Reject and View. It asks you to confirm, then approves the item right from the list, the same way the review does (a lyric line correction shows the current and suggested line in the confirmation)
 - feat: every table's columns can now be resized: drag the right edge of a column header (or focus it and use the Left and Right arrow keys). The console remembers the widths per table in your browser, and double-clicking an edge puts the table back to automatic widths
 - feat: the extra list toggles now live in one **Advanced filters** button next to All/Complete/Incomplete, all as the same switch, with a number showing how many are on. **No winner yet** (Battles) and **Most battles** (Emcees) moved there, and Emcees gets a new **No picture** toggle that lists emcees with no stored picture and no picture link
