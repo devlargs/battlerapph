@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: battle reviews are now saved and shown to everyone: sign in to rate a battle and write your review, then edit or delete it whenever you like
 - fix: Pending review now stays on a lyric line you corrected after you reload the page, and shows in watch mode as well as on the battle page
 - feat: sending a lyric correction no longer makes you wait: the form closes at once, the line's pencil turns into a loading sign while it is sent, and you can fix the next line right away
 - feat: when you are signed in, the top of the page shows your profile picture, or your initials in a circle, instead of your username

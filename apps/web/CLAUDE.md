@@ -244,6 +244,14 @@ read "Hidden" / "Results hidden" while results are hidden), and so does the
 venue page (`LocationDetail.tsx`, `page="location"`, choices from
 `locationFactChoices` in `lib/location-facts.ts`; sent as `location` feedback
 with field `facts`, next to the older phone/address/email fields).
+Battle reviews (`components/battle/BattleReviews.tsx`,
+`hooks/use-battle-reviews.ts`, `lib/battle-reviews.ts`) are loaded in the
+browser only, never in the battle loader: the page is cached for an hour, so a
+server-rendered list would hide a review its author just posted. The list
+pages through `battleReviewsQueryOptions` (`web_battle_reviews`, 20 at a
+time), the signed-in visitor's own review comes from `web_my_battle_review`
+and is shown above the list instead of inside it, and writes go straight to
+`battle_reviews` (owner by RLS; admins may delete any).
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`): `useBattleDetail` asks for a recount in the

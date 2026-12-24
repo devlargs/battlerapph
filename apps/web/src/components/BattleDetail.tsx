@@ -16,9 +16,7 @@ import {
   MessageSquare,
   PenLine,
   Play,
-  Send,
   Share2,
-  Star,
   User,
   Users,
 } from 'lucide-react';
@@ -43,6 +41,7 @@ import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatchupCorrectionDialog';
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
+import { BattleReviews } from '#/components/battle/BattleReviews';
 import { BattleBreadcrumb } from '#/components/battle/BattleBreadcrumb';
 import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
@@ -356,18 +355,6 @@ function BattleDetailContent({
   const resultsHidden = hideResults && revealedBattleId !== battleId;
   const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
   const [communityVotes, setCommunityVotes] = useState({ emcee1: 0, emcee2: 0 });
-
-  const [reviews, setReviews] = useState<Array<{
-    id: string;
-    author: string;
-    rating: number;
-    text: string;
-    createdAt: string;
-  }>>([]);
-
-  const [reviewAuthor, setReviewAuthor] = useState('');
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewText, setReviewText] = useState('');
 
   useEffect(() => {
     setUserVotedFor(null);
@@ -739,129 +726,7 @@ function BattleDetailContent({
               )}
             </section>
 
-            <section>
-              <div className="section-head">
-                <h2>Reviews</h2>
-                <span className="score text-xl text-fg-subtle">{reviews.length}</span>
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!reviewText.trim()) return;
-                  const newReview = {
-                    id: Date.now().toString(),
-                    author: reviewAuthor.trim() || 'Anonymous',
-                    rating: reviewRating,
-                    text: reviewText.trim(),
-                    createdAt: new Date().toLocaleString()
-                  };
-                  setReviews([newReview, ...reviews]);
-                  setReviewAuthor('');
-                  setReviewRating(5);
-                  setReviewText('');
-                  showToastNotification('Review added on this device');
-                }}
-                className="space-y-4 border border-line bg-surface p-4"
-              >
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="min-w-0">
-                    <label htmlFor="review-author" className="label block text-fg-subtle">
-                      Name or alias
-                    </label>
-                    <input
-                      id="review-author"
-                      type="text"
-                      placeholder="Optional"
-                      value={reviewAuthor}
-                      onChange={(e) => setReviewAuthor(e.target.value)}
-                      className="mt-2 min-h-11 w-full border border-line bg-bg px-3 text-base text-fg outline-none transition-colors focus:border-fg"
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <span className="label block text-fg-subtle">Rating</span>
-                    <div className="mt-2 flex" role="group" aria-label="Rating out of 5">
-                      {[1, 2, 3, 4, 5].map((starNum) => (
-                        <button
-                          type="button"
-                          key={starNum}
-                          onClick={() => setReviewRating(starNum)}
-                          aria-label={`${starNum} star${starNum === 1 ? '' : 's'}`}
-                          aria-pressed={starNum === reviewRating}
-                          className="flex h-11 w-10 items-center justify-center transition-colors"
-                        >
-                          <Star
-                            className={`h-5 w-5 ${
-                              starNum <= reviewRating
-                                ? 'fill-accent text-accent'
-                                : 'text-fg-subtle'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="review-text" className="label block text-fg-subtle">
-                    Your read on the battle
-                  </label>
-                  <textarea
-                    id="review-text"
-                    required
-                    rows={3}
-                    value={reviewText}
-                    onChange={(e) => setReviewText(e.target.value)}
-                    placeholder="Which bars landed, who took which round, and why…"
-                    className="mt-2 w-full resize-none border border-line bg-bg px-3 py-2.5 text-base leading-normal text-fg outline-none transition-colors focus:border-fg"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-fg-subtle">
-                    Not submitted to the archive yet. Kept on this device.
-                  </p>
-                  <button type="submit" className={OUTLINE_BUTTON_CLASS}>
-                    <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Post review
-                  </button>
-                </div>
-              </form>
-
-              {reviews.length === 0 ? (
-                <p className="mt-5 border-y border-line py-4 text-sm text-fg-subtle">
-                  No reviews yet. Be the first to break this one down.
-                </p>
-              ) : null}
-
-              <ul className={`rows mt-5 border-y border-line ${reviews.length === 0 ? 'hidden' : ''}`}>
-                {reviews.map((r) => (
-                  <li key={r.id} className="py-3.5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="min-w-0 truncate font-display text-lg font-bold uppercase text-fg">
-                        {r.author}
-                      </span>
-                      <span className="flex shrink-0 gap-0.5" aria-label={`${r.rating} out of 5`}>
-                        {[1, 2, 3, 4, 5].map((stIndex) => (
-                          <Star
-                            key={stIndex}
-                            className={`h-3.5 w-3.5 ${
-                              stIndex <= r.rating ? 'fill-accent text-accent' : 'text-fg-subtle'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        ))}
-                      </span>
-                    </div>
-                    <p className="tnum mt-0.5 text-xs text-fg-subtle">{r.createdAt}</p>
-                    <p className="mt-2 max-w-measure text-base leading-normal text-fg-muted">{r.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <BattleReviews key={apiBattle._id} battleId={apiBattle._id} />
 
             <BattleFacts
               sections={factSections}

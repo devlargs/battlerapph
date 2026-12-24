@@ -27,5 +27,5 @@ The battle page has a "Reviews" section with a form (name or alias, 1–5 stars,
 
 - `supabase/`: one migration (table, RLS, rate-limit trigger, `web_battle_reviews`), `tools/src/migration-checks/battle-reviews.mjs`, `supabase/CHANGELOG.md`.
 - `packages/data`: list, create, update, delete, query options and types.
-- `apps/web`: `BattleDetail.tsx`, a `use-battle-reviews` hook, battle route prefetch, `CHANGELOG.md`.
-- Depends on the sign-in dialog store from `battle-community-votes` (or adds it).
+- `apps/web`: `BattleDetail.tsx`, `components/battle/BattleReviews.tsx`, a `use-battle-reviews` hook, `CHANGELOG.md`.
+- Uses the existing sign-in dialog store (`store/useAuthPrompt.ts`).

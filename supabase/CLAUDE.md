@@ -44,7 +44,7 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 
 - **Ids keep the Mongo shape**: text `<prefix>_<uuid>` (`btl_`, `emc_`, `evt_`,
   `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `vgr_`, `vrf_`,
-  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`) via `public.prefixed_id(prefix)`, so
+  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`, `rev_`) via `public.prefixed_id(prefix)`, so
   every URL and stored reference from the Mongo era still resolves. Users are
   the exception: `profiles.id` is the `auth.users` uuid and `legacy_id` keeps
   the old `usr_` id.
@@ -186,6 +186,16 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   characters. `web_battle_annotations` returns at most the 500 newest, each with
   `authorId` (the author's profile uuid) so the site shows Edit/Delete only to
   the author or an admin.
+- **Battle reviews** (`battle_reviews`: rating 1 to 5, text 1 to 2,000
+  characters, one per user per battle). Visitors cannot read the table; the
+  public list is `web_battle_reviews(p_battle, p_limit, p_offset)` (security
+  definer, at most 50 a page, `{ items, total, average }`, each item with
+  `author { id, username }` and nothing else of the profile) and
+  `web_my_battle_review(p_battle)` returns the caller's own. Signed-in users
+  insert as themselves (column grants: `battle_id`, `rating`, `body`), update
+  only their own `rating` and `body`, and delete their own; admins delete any
+  but edit none. `battle_reviews_guard` refuses the eleventh review by one
+  user in an hour (`review_rate_limited`, SQLSTATE 54000).
 
 ## Edge functions
 
