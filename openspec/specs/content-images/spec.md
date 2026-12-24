@@ -41,7 +41,7 @@ The public site SHALL load and decode pictures lazily (`loading="lazy"`, `decodi
 - **THEN** its venue photo has `fetchpriority="high"` and no `loading="lazy"`
 
 ### Requirement: Card thumbnail size
-Battle cards and lists SHALL use YouTube's 320×180 `mqdefault.jpg` thumbnail; the home featured battle, share images and structured data SHALL keep `hqdefault.jpg`.
+Battle cards and lists SHALL use YouTube's 320×180 `mqdefault.jpg` thumbnail; the home featured battle SHALL keep `hqdefault.jpg`. Share images SHALL use `maxresdefault.jpg` (1280×720) when the video is known to have it and `hqdefault.jpg` otherwise; structured data SHALL list every size known to exist.
 
 #### Scenario: Battles list
 - **WHEN** `/battles` renders a battle with a YouTube video
