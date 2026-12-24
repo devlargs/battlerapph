@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- feat: signed-in fans can report a wrong venue fact (name, region, province, address, picture, map, events) for an admin to review
+- feat: signed-in fans can report a wrong tournament fact (name, league, format, dates, champion, bracket) for an admin to review
+- feat: signed-in fans can report a wrong event fact (name, league, date, venue, poster, card) for an admin to review
+- feat: signed-in fans can report a wrong battle fact (date, league, event, venue, winner, video) for an admin to review
+- feat: signed-in fans can report a wrong battle lineup (a missing or wrong emcee, or emcees on the wrong side) for an admin to review
 - feat: signed-in fans can list their own feedback with its status, and withdraw an item that is still waiting for review
 - feat: feedback, including lyric line corrections, is checked by reCAPTCHA like contact messages
 - feat: signed-in fans can send a correction to a lyric line, and an admin can approve it so the line is fixed on the site

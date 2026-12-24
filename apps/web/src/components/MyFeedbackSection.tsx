@@ -50,6 +50,8 @@ const FIELD_LABEL: Record<string, string> = {
   phone: 'Phone',
   address: 'Address',
   email: 'Email',
+  matchup: 'Matchup',
+  facts: 'Facts',
 }
 
 const WITHDRAW_ERROR: Record<Exclude<WithdrawOutcome, 'ok'>, string> = {
@@ -63,8 +65,13 @@ const SMALL_BUTTON =
 function kindLabel(item: MyFeedbackItem): string {
   const field = item.field ? (FIELD_LABEL[item.field] ?? item.field) : null
   if (item.page === 'verse') return 'Lyric line'
-  if (item.page === 'battle') return 'Battle transcript'
-  const page = item.page === 'location' ? 'Venue' : item.page === 'league' ? 'League' : 'Emcee'
+  if (item.page === 'battle') return field ? `Battle · ${field}` : 'Battle transcript'
+  const page =
+    item.page === 'location' ? 'Venue' : item.page === 'league' ? 'League' : item.page === 'event'
+          ? 'Event'
+          : item.page === 'tournament'
+            ? 'Tournament'
+            : 'Emcee'
   return field ? `${page} · ${field}` : page
 }
 
@@ -76,6 +83,10 @@ function targetHref(item: MyFeedbackItem): string | null {
       return `/emcees/${slug}`
     case 'location':
       return `/locations/${slug}`
+    case 'event':
+      return `/events/${slug}`
+    case 'tournament':
+      return `/tournaments/${slug}`
     case 'league':
       return leagueEventsHref(item.pageId)
     case 'verse':
@@ -214,7 +225,7 @@ export default function MyFeedbackSection() {
 
   const emptyMessage =
     feedback.filter === 'all'
-      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, or Suggest an edit on an emcee’s page.'
+      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, Suggest an edit on an emcee’s page, Suggest a correction to a battle’s lineup or facts, or Suggest a correction on an event, tournament or venue page.'
       : `Nothing ${FILTERS.find((option) => option.value === feedback.filter)?.label.toLowerCase()} right now.`
 
   return (

@@ -3,13 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Eye, ImageIcon, Maximize2 } from 'lucide-react'
+import { ArrowLeft, Eye, ImageIcon, Maximize2, PenLine } from 'lucide-react'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useEventDetail } from '#/hooks/use-event-detail'
 import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { eventFactChoices } from '#/lib/event-facts'
 
 const EVENTS_LIST_SEARCH = {
   q: '',
@@ -67,6 +70,7 @@ function BackLink() {
 export default function EventDetail({ eventId }: EventDetailProps) {
   const { event, battles, isLoading, isBattlesLoading, isError, error } =
     useEventDetail(eventId)
+  const [isCorrecting, setIsCorrecting] = useState(false)
 
   const errorMessage =
     error instanceof DataError
@@ -142,10 +146,28 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                   battleCount={isBattlesLoading ? '-' : String(battles.length)}
                 />
               </dl>
+
+              <button
+                type="button"
+                onClick={() => setIsCorrecting(true)}
+                className="mt-5 inline-flex min-h-11 items-center gap-2 border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
+              >
+                <PenLine className="h-4 w-4" aria-hidden="true" />
+                Suggest a correction
+              </button>
             </div>
           </div>
         </div>
       </header>
+
+      {isCorrecting ? (
+        <SuggestFactsCorrectionDialog
+          page="event"
+          pageId={event._id}
+          choices={eventFactChoices(event, poster, isBattlesLoading ? null : battles.length)}
+          onClose={() => setIsCorrecting(false)}
+        />
+      ) : null}
 
       <div className="shell pt-10">
         <section>

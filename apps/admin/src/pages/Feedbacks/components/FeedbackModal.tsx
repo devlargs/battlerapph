@@ -7,6 +7,7 @@ import { useEmceeQuery, useSaveEmcee, type EmceeInput } from '@/api/emcees';
 import { useUpdateFeedbackStatus } from '@/api/feedbacks';
 import { useLeagueQuery, useSaveLeague, type LeagueInput } from '@/api/leagues';
 import { useLocationQuery, useSaveLocation, type LocationInput } from '@/api/locations';
+import { CorrectionReview } from '@/pages/Feedbacks/components/CorrectionReview';
 import { LineCorrectionReview } from '@/pages/Feedbacks/components/LineCorrectionReview';
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
 import { getTextDifferences } from '@/utils/getTextDifferences';
@@ -48,9 +49,23 @@ export function FeedbackModal() {
   const pageId = selectedFeedback?.pageId || '';
   const page = selectedFeedback?.page?.toLowerCase();
   const isWithdrawn = selectedFeedback?.status === 'withdrawn';
+  const battleCorrectionKind =
+    page === 'battle' &&
+    (selectedFeedback?.field === 'matchup' || selectedFeedback?.field === 'facts')
+      ? selectedFeedback.field
+      : null;
+  const isLocationFacts = page === 'location' && selectedFeedback?.field === 'facts';
+  const correctionKind =
+    page === 'event'
+      ? 'event'
+      : page === 'tournament'
+        ? 'tournament'
+        : isLocationFacts
+          ? 'location'
+          : battleCorrectionKind;
 
   const { data: battle, isLoading: isBattleLoading } = useBattleQuery(pageId, {
-    enabled: page === 'battle' && Boolean(pageId),
+    enabled: page === 'battle' && !battleCorrectionKind && Boolean(pageId),
   });
 
   const { data: emceeDetails, isLoading: isEmceeLoading } = useEmceeQuery(pageId, {
@@ -62,7 +77,7 @@ export function FeedbackModal() {
   });
 
   const { data: locationDetails, isLoading: isLocationLoading } = useLocationQuery(pageId, {
-    enabled: page === 'location' && Boolean(pageId),
+    enabled: page === 'location' && !isLocationFacts && Boolean(pageId),
   });
 
   const { mutateAsync: updateBattleFlags, isPending: isUpdatingVerse } = useUpdateBattleFlags();
@@ -330,7 +345,9 @@ export function FeedbackModal() {
           The sender withdrew this feedback, so it can no longer be approved or rejected.
         </Text>
       )}
-      {selectedFeedback?.page?.toLowerCase() === 'battle' ? (
+      {selectedFeedback && correctionKind ? (
+        <CorrectionReview kind={correctionKind} feedback={selectedFeedback} onDone={reset} />
+      ) : selectedFeedback?.page?.toLowerCase() === 'battle' ? (
         <Box>
           <Title order={3} mb="md" c="white">
             Battle Verse Comparison

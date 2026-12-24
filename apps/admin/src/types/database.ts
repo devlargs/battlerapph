@@ -10,7 +10,8 @@ export type UserRole = 'user' | 'admin' | 'superadmin';
 export type SignedInVia = 'DEFAULT' | 'GOOGLE' | 'REDDIT' | 'FACEBOOK';
 export type BattleType = SharedBattleType;
 export type VerseStatus = 'EMPTY' | 'IN_PROGRESS' | 'PUBLISHED';
-export type FeedbackPage = 'emcee' | 'battle' | 'verse' | 'league' | 'location';
+export type FeedbackPage =
+  'emcee' | 'battle' | 'verse' | 'league' | 'location' | 'event' | 'tournament';
 export type FeedbackStatus = 'pending' | 'rejected' | 'approved' | 'withdrawn';
 export type FeedbackField =
   | 'alias'
@@ -28,7 +29,9 @@ export type FeedbackField =
   | 'about'
   | 'phone'
   | 'address'
-  | 'email';
+  | 'email'
+  | 'matchup'
+  | 'facts';
 export type SiteSettingsType =
   'PRIVACY_POLICY' | 'TERMS_AND_CONDITIONS' | 'COPYRIGHT_DISCLAIMER' | 'ABOUT';
 export type VerseReferenceScope = 'line' | 'verse-group' | 'highlight';

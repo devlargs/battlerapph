@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ExternalLink } from 'lucide-react';
 import type { BattleFactLink, BattleFactSection } from '#/lib/battle-facts';
@@ -55,15 +55,18 @@ export function BattleFacts({
   sections,
   resultsHidden,
   onReveal,
+  action,
 }: {
   sections: BattleFactSection[];
   resultsHidden: boolean;
   onReveal: () => void;
+  action?: ReactNode;
 }) {
   return (
     <section aria-labelledby="battle-facts-heading">
       <div className="section-head">
         <h2 id="battle-facts-heading">Battle facts</h2>
+        {action}
       </div>
       <div className="border-y border-line">
         {sections.map((section) => (

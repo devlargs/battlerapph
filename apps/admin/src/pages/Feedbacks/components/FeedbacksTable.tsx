@@ -53,6 +53,7 @@ export function FeedbacksTable() {
     const pageLower = page.toLowerCase();
     if (pageLower.includes('home')) return 'blue';
     if (pageLower.includes('battle')) return 'red';
+    if (pageLower.includes('tournament')) return 'yellow';
     if (pageLower.includes('event')) return 'green';
     if (pageLower.includes('league')) return 'purple';
     if (pageLower.includes('emcee')) return 'orange';

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- fix: the account dialog no longer offers Continue with Apple, since Apple sign-in isn't set up yet; sign in with Google or email instead
+- feat: the Submissions dialog in the footer now has a contact form, so you can message the team right from the site instead of emailing us (no sign-in needed)
+- feat: spot something wrong on a venue page (its name, region, address, picture, map or events)? Press **Suggest a correction** under the venue details to send a fix for review (you need to be signed in to send it)
+- feat: spot something wrong on a tournament page (its name, league, format, dates, champion or bracket)? Press **Suggest a correction** under the tournament details to send a fix for review (you need to be signed in to send it)
+- feat: spot something wrong on an event page (its name, league, date, venue, poster or card)? Press **Suggest a correction** under the event details to send a fix for review (you need to be signed in to send it)
+- feat: suggest a correction to a battle's facts (date, league, venue, winner or video) from the Battle facts panel
+- feat: spot the wrong emcees on a battle? Press **Suggest a correction** next to the tale of the tape to tell us what's wrong with the lineup (you need to be signed in to send it)
 - feat: spot something wrong on an emcee's page? Press **Suggest an edit** to send a fix for their name, bio or social links for review (you need to be signed in to send it)
 - feat: the feedback list on your settings page now shows 20 at a time with Prev and Next pages, so a long history stays easy to browse
 - feat: your settings page now lists the corrections you sent and whether each was approved, rejected or still waiting, and you can withdraw one while it waits

@@ -13,6 +13,7 @@ import {
   Gavel,
   ImageIcon,
   MessageSquare,
+  PenLine,
   Play,
   Send,
   Share2,
@@ -23,7 +24,7 @@ import {
 import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
-import { buildBattleFacts } from '#/lib/battle-facts';
+import { battleFactChoices, buildBattleFacts } from '#/lib/battle-facts';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
@@ -32,11 +33,14 @@ import {
   battleEmceeGroups,
   DataError,
   findLineByAnchor,
+  matchupLineup,
   type BattleDetail as BattleDetailApi,
   type BattleGroupRecord,
 } from '@battlerapph/data';
 import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
+import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatchupCorrectionDialog';
+import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import type { Emcee } from '../types';
 
@@ -126,6 +130,19 @@ const CORNER_BAR = ['bg-mc-1', 'bg-mc-2', 'bg-mc-3'] as const;
 
 const SECTION_ACTION_CLASS =
   'whitespace-nowrap font-display text-base font-semibold uppercase tracking-[0.04em] text-fg-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-fg hover:decoration-accent';
+
+function SuggestCorrectionButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${SECTION_ACTION_CLASS} inline-flex min-h-11 items-center gap-2 sm:min-h-0`}
+    >
+      <PenLine className="h-4 w-4 shrink-0" aria-hidden="true" />
+      Suggest a correction
+    </button>
+  );
+}
 
 const STRAP_LINK_CLASS =
   'inline-flex min-h-8 items-center whitespace-nowrap border border-line-strong px-2.5 py-1 font-display text-sm font-semibold uppercase leading-none tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse';
@@ -326,6 +343,13 @@ function BattleDetailContent({
     [apiBattle, emceeLookup],
   );
 
+  const [isCorrectingMatchup, setIsCorrectingMatchup] = useState(false);
+  const [isCorrectingFacts, setIsCorrectingFacts] = useState(false);
+  const lineup = useMemo(
+    () => matchupLineup(emceeGroups.map((group) => group.emcees.map((emcee) => emcee.name))),
+    [emceeGroups],
+  );
+
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const showToastNotification = (msg: string) => {
     setToastMessage(msg);
@@ -473,6 +497,7 @@ function BattleDetailContent({
               <section>
                 <div className="section-head">
                   <h2>Tale of the tape</h2>
+                  <SuggestCorrectionButton onClick={() => setIsCorrectingMatchup(true)} />
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-stretch">
                   <CornerCard group={emceeGroups[0]} corner={0} />
@@ -486,6 +511,7 @@ function BattleDetailContent({
               <section>
                 <div className="section-head">
                   <h2>Emcees</h2>
+                  <SuggestCorrectionButton onClick={() => setIsCorrectingMatchup(true)} />
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {emceeGroups.map((group, index) => (
@@ -493,6 +519,14 @@ function BattleDetailContent({
                   ))}
                 </div>
               </section>
+            ) : null}
+
+            {isCorrectingMatchup ? (
+              <SuggestMatchupCorrectionDialog
+                battleId={apiBattle._id}
+                lineup={lineup}
+                onClose={() => setIsCorrectingMatchup(false)}
+              />
             ) : null}
 
             <section>
@@ -785,7 +819,17 @@ function BattleDetailContent({
               sections={factSections}
               resultsHidden={resultsHidden}
               onReveal={() => setRevealedBattleId(battleId)}
+              action={<SuggestCorrectionButton onClick={() => setIsCorrectingFacts(true)} />}
             />
+
+            {isCorrectingFacts ? (
+              <SuggestFactsCorrectionDialog
+                page="battle"
+                pageId={apiBattle._id}
+                choices={battleFactChoices(factSections, resultsHidden)}
+                onClose={() => setIsCorrectingFacts(false)}
+              />
+            ) : null}
 
             {relatedBattles.length > 0 ? (
               <section>

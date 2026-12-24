@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- feat: fans can now suggest a correction to a venue's facts; the feedback view shows the venue's current facts next to the suggestion (approving only marks it approved)
+- feat: fans can now suggest a correction to a tournament's facts; the feedback view shows the tournament's current facts next to the suggestion (approving only marks it approved)
+- feat: event corrections from the website show the event's current name, league, date, venue and poster next to the suggestion; approving one only marks it approved, so you fix it in the event form
+- feat: battle facts corrections from the website (a wrong date, league, venue, winner or video) show the battle's current facts next to the suggestion; approving one only marks it approved, so you fix the fact in the battle or event form
+- feat: battle lineup corrections from the website show the battle's current emcees next to what the sender says is wrong; approving one only marks it approved, so you fix the emcees in the battle form
 - fix: feedback reviews now always show suggested text exactly as it was typed, so a suggestion can never run anything in the console
 - feat: feedback the sender withdrew shows as **withdrawn**, has its own filter, and can no longer be approved or rejected
 - feat: lyric line corrections sent from the website show the current and suggested line side by side, and approving one fixes the line on the site

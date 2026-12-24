@@ -1,0 +1,39 @@
+## MODIFIED Requirements
+
+### Requirement: Content feedback
+Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league or location. Emcee, league and location feedback SHALL name a field of that page; battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; verse feedback SHALL NOT name a field. Ten feedback items from one user, or thirty from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
+
+#### Scenario: Signed-out feedback
+- **WHEN** a caller without a session sends feedback
+- **THEN** the response is 401 "Sign in to send feedback."
+
+#### Scenario: Eleventh feedback in an hour
+- **WHEN** a user who sent 10 feedback items in the last hour sends another
+- **THEN** the response is 429 "Too many messages. Please try again later."
+
+#### Scenario: Matchup correction
+- **WHEN** a signed-in user sends battle feedback with field `matchup`
+- **THEN** it is stored as pending battle feedback with that field
+
+#### Scenario: Facts correction
+- **WHEN** a signed-in user sends battle feedback with field `facts`
+- **THEN** it is stored as pending battle feedback with that field
+
+#### Scenario: Other battle field
+- **WHEN** a user sends battle feedback with field `alias`
+- **THEN** the response is 400 and nothing is stored
+
+### Requirement: Reviewing feedback
+Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle (without a field), emcee, league and location feedback the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. A battle matchup correction SHALL be shown as the battle's current lineup next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the battle. A battle facts correction SHALL be shown as the battle's current facts next to the suggestion, and approving it SHALL likewise only mark it approved.
+
+#### Scenario: Approving emcee feedback
+- **WHEN** an admin approves feedback suggesting a new emcee bio
+- **THEN** the emcee's bio becomes the suggested text and the feedback is approved
+
+#### Scenario: Approving a matchup correction
+- **WHEN** an admin approves a battle matchup correction
+- **THEN** the feedback is approved and the battle's transcript and emcees are unchanged
+
+#### Scenario: Approving a facts correction
+- **WHEN** an admin approves a battle facts correction
+- **THEN** the feedback is approved and nothing on the battle or its event changes

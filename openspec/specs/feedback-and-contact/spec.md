@@ -36,7 +36,7 @@ Anyone SHALL be able to send a contact message with first name and last name (ea
 - **THEN** the message is refused
 
 ### Requirement: Content feedback
-Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league or location. Emcee, league and location feedback SHALL name a field of that page; battle and verse feedback SHALL NOT. Ten feedback items from one user, or thirty from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
+Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league, location, event or tournament. Emcee, league and location feedback SHALL name a field of that page, and location feedback MAY name the field `facts` (a correction to a fact on the venue page); battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; event feedback SHALL name the field `facts` (a correction to a fact on the event page); tournament feedback SHALL name the field `facts` (a correction to a fact on the tournament page); verse feedback SHALL NOT name a field. Ten feedback items from one user, or thirty from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
 
 #### Scenario: Signed-out feedback
 - **WHEN** a caller without a session sends feedback
@@ -46,12 +46,56 @@ Signed-in users SHALL be able to send feedback (up to 10000 characters) about an
 - **WHEN** a user who sent 10 feedback items in the last hour sends another
 - **THEN** the response is 429 "Too many messages. Please try again later."
 
+#### Scenario: Matchup correction
+- **WHEN** a signed-in user sends battle feedback with field `matchup`
+- **THEN** it is stored as pending battle feedback with that field
+
+#### Scenario: Facts correction
+- **WHEN** a signed-in user sends battle feedback with field `facts`
+- **THEN** it is stored as pending battle feedback with that field
+
+#### Scenario: Event facts correction
+- **WHEN** a signed-in user sends event feedback with field `facts`
+- **THEN** it is stored as pending event feedback with that field
+
+#### Scenario: Tournament facts correction
+- **WHEN** a signed-in user sends tournament feedback with field `facts`
+- **THEN** it is stored as pending tournament feedback with that field
+
+#### Scenario: Venue facts correction
+- **WHEN** a signed-in user sends location feedback with field `facts`
+- **THEN** it is stored as pending location feedback with that field
+
+#### Scenario: Other battle field
+- **WHEN** a user sends battle feedback with field `alias`
+- **THEN** the response is 400 and nothing is stored
+
 ### Requirement: Reviewing feedback
-Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle, emcee, league and location feedback the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved.
+Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle (without a field), emcee, league and location feedback (other than a location facts correction) the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. A battle matchup correction SHALL be shown as the battle's current lineup next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the battle. A battle facts correction SHALL be shown as the battle's current facts next to the suggestion, and approving it SHALL likewise only mark it approved. An event facts correction SHALL be shown as the event's current name, league, date, venue and poster next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the event. A tournament facts correction SHALL be shown as the tournament's current name, league, format, bracket size, year commenced, status and picture next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the tournament. A location facts correction SHALL be shown as the venue's current name, region, province, address, email, phone, picture and map next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the venue.
 
 #### Scenario: Approving emcee feedback
 - **WHEN** an admin approves feedback suggesting a new emcee bio
 - **THEN** the emcee's bio becomes the suggested text and the feedback is approved
+
+#### Scenario: Approving a matchup correction
+- **WHEN** an admin approves a battle matchup correction
+- **THEN** the feedback is approved and the battle's transcript and emcees are unchanged
+
+#### Scenario: Approving a facts correction
+- **WHEN** an admin approves a battle facts correction
+- **THEN** the feedback is approved and nothing on the battle or its event changes
+
+#### Scenario: Approving an event facts correction
+- **WHEN** an admin approves an event facts correction
+- **THEN** the feedback is approved and nothing on the event changes
+
+#### Scenario: Approving a tournament facts correction
+- **WHEN** an admin approves a tournament facts correction
+- **THEN** the feedback is approved and nothing on the tournament or its bracket changes
+
+#### Scenario: Approving a location facts correction
+- **WHEN** an admin approves a location facts correction
+- **THEN** the feedback is approved and nothing on the venue changes
 
 ### Requirement: Contact inbox
 Admins SHALL see contact messages filtered Active (default), Archived or All, view a message, and archive it; deleting a message SHALL work only for superadmins.
@@ -164,3 +208,22 @@ The admin console SHALL show the current and suggested text of every feedback it
 
 - **WHEN** the current value is empty and the suggestion holds markup
 - **THEN** the suggestion is still shown as plain text
+
+### Requirement: Website contact form
+The website SHALL offer a contact form with first name, last name, email and message that anyone, signed in or not, can send. It SHALL check the same limits as the service before sending (names up to 100 characters, a valid email up to 320, a message up to 5000, none empty), send it as a contact message, and show a confirmation once stored. The message then appears in the admin contact inbox.
+
+#### Scenario: Sending a message
+- **WHEN** a signed-out visitor fills in every field and sends the form
+- **THEN** the message is stored as an active contact message and the form shows that it was sent
+
+#### Scenario: Missing field
+- **WHEN** a visitor sends the form with an empty message
+- **THEN** nothing is sent and the form says what is missing
+
+#### Scenario: Bad email
+- **WHEN** a visitor enters an email without a domain
+- **THEN** nothing is sent and the form says the email is not valid
+
+#### Scenario: Over the limit
+- **WHEN** the service answers 429
+- **THEN** the form shows "Too many messages. Please try again later." and keeps what was typed

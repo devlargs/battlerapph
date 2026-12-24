@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleDetail } from '@battlerapph/data'
-import { buildBattleFacts, type BattleFactSection } from './battle-facts'
+import { battleFactChoices, buildBattleFacts, type BattleFactSection } from './battle-facts'
 
 function battle(overrides: Partial<BattleDetail> = {}): BattleDetail {
   return {
@@ -143,5 +143,29 @@ describe('buildBattleFacts', () => {
 
   it('says when there is no transcript yet', () => {
     expect(row(buildBattleFacts(battle({ verses: [], verse: null })), 'Transcript', 'Transcript')?.text).toBe('No transcript yet')
+  })
+})
+
+describe('battleFactChoices', () => {
+  it('offers match, result and video facts with what is listed, minus the YouTube counts', () => {
+    const choices = battleFactChoices(buildBattleFacts(battle()), false)
+    const labels = choices.map((choice) => choice.label)
+    expect(labels).toContain('Date')
+    expect(labels).toContain('Winner')
+    expect(labels).toContain('Video')
+    expect(labels).not.toContain('YouTube views')
+    expect(labels).not.toContain('YouTube likes')
+    expect(labels).not.toContain('Counted')
+    expect(labels).not.toContain('Lines')
+    expect(choices.find((choice) => choice.label === 'League')?.listed).toBe('FlipTop')
+    expect(choices.find((choice) => choice.label === 'Emcees')?.listed).toBe('Alpha, Bravo')
+    expect(choices.find((choice) => choice.label === 'Video')?.listed).toBe(
+      'https://www.youtube.com/watch?v=abcdefghijk',
+    )
+  })
+
+  it('keeps the winner hidden while results are hidden', () => {
+    const choices = battleFactChoices(buildBattleFacts(battle()), true)
+    expect(choices.find((choice) => choice.label === 'Winner')?.listed).toBe('Hidden')
   })
 })

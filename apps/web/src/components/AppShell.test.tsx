@@ -20,6 +20,10 @@ vi.mock('#/hooks/useAppAuth', () => ({
 vi.mock('#/hooks/use-hide-results', () => ({
   useHideResultsAccountSync: () => {},
 }))
+vi.mock('#/services/recaptcha', () => ({
+  preloadRecaptcha: () => {},
+  getRecaptchaToken: async () => 'token',
+}))
 
 afterEach(cleanup)
 
@@ -74,14 +78,16 @@ describe('footer', () => {
     ).toBeTruthy()
   })
 
-  it('still opens the Submissions dialog', async () => {
+  it('opens the Submissions dialog with the contact form instead of an email', async () => {
     renderAt('/')
     await screen.findByText('home page')
 
     fireEvent.click(screen.getByRole('button', { name: 'Submissions' }))
 
     const dialog = screen.getByRole('dialog', { name: 'Submissions & contact' })
-    expect(dialog.textContent).toContain('submissions@battlerapph.com')
+    expect(dialog.textContent).not.toContain('submissions@battlerapph.com')
+    expect(screen.getByRole('form', { name: 'Contact form' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Send message' })).toBeTruthy()
   })
 })
 

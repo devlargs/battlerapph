@@ -111,6 +111,20 @@ export function useEventsQuery(params: EventListParams, options?: { enabled?: bo
   });
 }
 
+/** One event with its league and location, or null when it no longer exists. */
+export async function fetchEvent(id: string): Promise<Event | null> {
+  const row = unwrap(await supabase.from('events').select(EVENT_SELECT).eq('id', id).maybeSingle());
+  return row ? toEvent(row as unknown as EventWithRefs) : null;
+}
+
+export function useEventQuery(id: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: [...eventKeys.all, 'detail', id] as const,
+    queryFn: () => fetchEvent(id),
+    ...options,
+  });
+}
+
 /** One event's date (ISO timestamp), or null when it has none. */
 export async function fetchEventDate(id: string): Promise<string | null> {
   const row = unwrap(await supabase.from('events').select('date').eq('id', id).maybeSingle());

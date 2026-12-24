@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, MapPin } from 'lucide-react'
+import { ArrowLeft, MapPin, PenLine } from 'lucide-react'
 
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
+import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { locationFactChoices } from '#/lib/location-facts'
 
 function dateParts(iso: string) {
   const date = new Date(iso)
@@ -20,6 +23,7 @@ function dateParts(iso: string) {
 export default function LocationDetail({ locationId }: { locationId: string }) {
   const { location, events, isLoading, isEventsLoading, isError, error } =
     useLocationDetail(locationId)
+  const [isCorrecting, setIsCorrecting] = useState(false)
 
   const errorMessage =
     error instanceof DataError
@@ -88,6 +92,15 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
                   {location.address}
                 </p>
               ) : null}
+
+              <button
+                type="button"
+                onClick={() => setIsCorrecting(true)}
+                className="mt-5 inline-flex min-h-11 items-center gap-2 whitespace-nowrap border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
+              >
+                <PenLine className="h-4 w-4" aria-hidden="true" />
+                Suggest a correction
+              </button>
             </div>
 
             {location.imageSource ? (
@@ -103,6 +116,15 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
           </div>
         </div>
       </header>
+
+      {isCorrecting ? (
+        <SuggestFactsCorrectionDialog
+          page="location"
+          pageId={location._id}
+          choices={locationFactChoices(location, isEventsLoading ? null : events.length)}
+          onClose={() => setIsCorrecting(false)}
+        />
+      ) : null}
 
       <div className="shell pt-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

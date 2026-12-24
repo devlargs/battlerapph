@@ -211,6 +211,22 @@ const toBoundBattle = (row: BattleWithEmcees): BoundBattle => ({
   winnerIds: row.battle_emcees.filter((be) => be.is_winner).map((be) => be.emcee_id),
 });
 
+/** One tournament with its league, or null when it no longer exists. */
+export async function fetchTournament(id: string): Promise<Tournament | null> {
+  const row = unwrap(
+    await supabase.from('tournaments').select(TOURNAMENT_SELECT).eq('id', id).maybeSingle()
+  ) as unknown as TournamentWithLeague | null;
+  return row ? toTournament(row) : null;
+}
+
+export function useTournamentQuery(id: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: [...tournamentKeys.all, 'detail', id] as const,
+    queryFn: () => fetchTournament(id),
+    ...options,
+  });
+}
+
 export async function fetchTournamentBracket(id: string): Promise<TournamentBracket | null> {
   const row = unwrap(
     await supabase.from('tournaments').select(TOURNAMENT_SELECT).eq('id', id).maybeSingle()

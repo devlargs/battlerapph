@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Eye, EyeOff, ImageIcon } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, ImageIcon, PenLine } from 'lucide-react'
 import { DataError } from '@battlerapph/data'
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournamentDetail } from '#/hooks/use-tournaments'
@@ -9,6 +9,8 @@ import { buildBracketView, formatTournamentDates } from '#/lib/tournament-view'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import Bracket from '#/components/tournament/Bracket'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
+import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { tournamentFactChoices } from '#/lib/tournament-facts'
 
 function BackLink() {
   return (
@@ -36,6 +38,7 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
   const { data: tournament, isLoading, isError, error } = useTournamentDetail(tournamentId)
   const { hideResults } = useHideResults()
   const [revealedId, setRevealedId] = useState<string | null>(null)
+  const [isCorrecting, setIsCorrecting] = useState(false)
   const hidden = hideResults && revealedId !== tournament?._id
 
   const view = useMemo(
@@ -128,10 +131,28 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
                   )}
                 </Fact>
               </dl>
+
+              <button
+                type="button"
+                onClick={() => setIsCorrecting(true)}
+                className="mt-5 inline-flex min-h-11 items-center gap-2 border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
+              >
+                <PenLine className="h-4 w-4" aria-hidden="true" />
+                Suggest a correction
+              </button>
             </div>
           </div>
         </div>
       </header>
+
+      {isCorrecting ? (
+        <SuggestFactsCorrectionDialog
+          page="tournament"
+          pageId={tournament._id}
+          choices={tournamentFactChoices(tournament, { champion: championName, resultsHidden })}
+          onClose={() => setIsCorrecting(false)}
+        />
+      ) : null}
 
       <div className="shell pt-10">
         <section>
