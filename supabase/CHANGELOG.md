@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] (2026-12-24)
+
 - feat: a battle's YouTube views and likes can be updated when someone opens it, at most once a day, with limits that stop anyone from overusing it
 - feat: fans can send a picture when they suggest an emcee's avatar; it stays private to them and the admins until it is approved
 - feat: the website can tell search engines about the video of every battle
