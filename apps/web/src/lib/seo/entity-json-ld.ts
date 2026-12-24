@@ -1,4 +1,5 @@
 import { SITE_NAME } from '#/lib/seo/head-tags'
+import { venueMap } from '#/lib/venue-map'
 import {
   leaguePath,
   type EmceeDetail,
@@ -9,6 +10,8 @@ import {
   type LeagueRef,
   type LocationDetail,
   type LocationEvent,
+  type LocationLineups,
+  type LocationPerformer,
   locationPath,
   type LocationSummary,
 } from '@battlerapph/data'
@@ -148,6 +151,14 @@ export function profilePageJsonLd(
   })
 }
 
+function performerJsonLd(emcee: LocationPerformer, baseUrl: string) {
+  return {
+    '@type': 'Person',
+    name: emcee.alias,
+    url: `${baseUrl}/emcees/${emcee.slug ?? emcee._id}`,
+  }
+}
+
 export function eventJsonLd(
   event: EventDetail,
   performers: EventBattleEmcee[],
@@ -181,11 +192,7 @@ export function eventJsonLd(
     organizer: event.league
       ? leagueRefJsonLd(event.league, baseUrl)
       : { '@type': 'Organization', name: SITE_NAME, url: baseUrl },
-    performer: performers.map((emcee) => ({
-      '@type': 'Person',
-      name: emcee.alias,
-      url: `${baseUrl}/emcees/${emcee.slug ?? emcee._id}`,
-    })),
+    performer: performers.map((emcee) => performerJsonLd(emcee, baseUrl)),
   })
 }
 
@@ -198,31 +205,37 @@ export function placeRefJsonLd(location: LocationSummary, baseUrl: string) {
   })
 }
 
-export function placeJsonLd(
+export function venueJsonLd(
   location: LocationDetail,
   baseUrl: string,
   events: LocationEvent[] = [],
+  lineups: LocationLineups = {},
 ) {
-  const slug = location.slug ?? location._id
+  const { linkUrl, coordinates } = venueMap(location)
   const address = locationAddress(location)
 
   return compact({
     '@context': 'https://schema.org',
-    '@type': 'Place',
+    '@type': 'EventVenue',
     name: location.name,
-    url: `${baseUrl}/locations/${slug}`,
+    url: `${baseUrl}${locationPath(location)}`,
     image: location.imageSource ?? undefined,
     address,
-    event: events.map((event) =>
-      compact({
+    hasMap: linkUrl ?? undefined,
+    geo: coordinates ? { '@type': 'GeoCoordinates', ...coordinates } : undefined,
+    event: events.map((event) => {
+      const day = event.date ? formatIsoDate(event.date) : undefined
+      return compact({
         '@type': 'Event',
         name: event.name,
         url: `${baseUrl}/events/${event.slug ?? event._id}`,
-        startDate: event.date ? formatIsoDate(event.date) : undefined,
+        startDate: day,
+        endDate: day,
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: compact({ '@type': 'Place', name: location.name, address }),
-      }),
-    ),
+        location: compact({ '@type': 'EventVenue', name: location.name, address }),
+        performer: lineups[event._id]?.map((emcee) => performerJsonLd(emcee, baseUrl)),
+      })
+    }),
   })
 }

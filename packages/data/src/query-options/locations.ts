@@ -3,6 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   fetchEventsByLocation,
   fetchLocation,
+  fetchLocationStats,
   fetchTopLocations,
 } from '../queries/locations'
 import { apiQueryDefaults } from './defaults'
@@ -34,5 +35,13 @@ export function locationEventsQueryOptions(locationId: string | undefined) {
     ...apiQueryDefaults,
     queryKey: ['location-events', locationId ?? ''],
     queryFn: () => fetchEventsByLocation(locationId as string),
+  })
+}
+
+export function locationStatsQueryOptions(locationId: string | undefined) {
+  return queryOptions({
+    ...apiQueryDefaults,
+    queryKey: ['location-stats', locationId ?? ''],
+    queryFn: () => fetchLocationStats(locationId as string),
   })
 }

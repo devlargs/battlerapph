@@ -146,6 +146,12 @@ the old field names), so the service layer only types and forwards it:
   filter, so crawlers read every region. Venue cards load `cardImage` (a small
   stored copy) and fall back to `imageSource`. `AppShell` resets the scroll on
   navigation only when the address has no hash.
+- Venue page: `lib/venue-map.ts` decides what is framed (embed addresses only)
+  and derives the Google Maps link and coordinates from the embed address
+  (`mapEmbedPlace` in `@battlerapph/utils`; no coordinates for a map dragged
+  off its pin). `web_location_stats` feeds the summary
+  (`lib/venue-summary.ts`); the loader calls `fetchLocationLineups` outside the
+  query cache because only the structured data needs the performers.
 - List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
   up to the last page that has results (`lib/seo/list-search.ts`); a deep
   offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is

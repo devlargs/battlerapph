@@ -60,6 +60,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **`locations.card_image`** is a small webp copy of the venue's picture for
   cards. A trigger clears it when the picture changes without a new copy;
   clients then show the picture itself.
+- **`locations.google_embed_url`** holds only a Google Maps embed address (the
+  website frames it); a share link goes in `google_maps_url`. No constraint
+  enforces it, the admin form does.
 - **Battle participants live in `battle_emcees`** (`position`, `is_winner`).
   Write a battle only through `save_battle(p_id, p_battle, p_emcee_ids,
   p_winner_ids)`, which validates the type's emcee/winner counts, promo rules,

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isMapEmbedUrl } from '@battlerapph/utils';
 import { Box, Button, Loader, Popover, Text, Tooltip } from '@mantine/core';
 import {
   useDeleteLocation,
@@ -52,6 +53,7 @@ export function LocationsTable() {
       phone: loc.phone ?? '',
       email: loc.email ?? '',
       googleEmbedUrl: loc.googleEmbedUrl ?? '',
+      googleMapsUrl: loc.googleMapsUrl ?? '',
       province: loc.province ?? '',
       isComplete: loc.isComplete,
     };
@@ -126,23 +128,24 @@ export function LocationsTable() {
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
     },
     {
-      title: 'Google Embed URL',
+      title: 'Map',
       accessor: 'googleEmbedUrl',
-      render: (row) => (
-        <Popover width={200} withArrow shadow="md">
-          <Popover.Target>
-            <Button size="compact-xs">View Map</Button>
-          </Popover.Target>
-          <Popover.Dropdown style={{ width: 'auto' }}>
-            <iframe
-              src={row.googleEmbedUrl!}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              title={row.id}
-            />
-          </Popover.Dropdown>
-        </Popover>
-      ),
+      render: (row) =>
+        isMapEmbedUrl(row.googleEmbedUrl) ? (
+          <Popover width={200} withArrow shadow="md">
+            <Popover.Target>
+              <Button size="compact-xs">View Map</Button>
+            </Popover.Target>
+            <Popover.Dropdown style={{ width: 'auto' }}>
+              <iframe
+                src={row.googleEmbedUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title={row.id}
+              />
+            </Popover.Dropdown>
+          </Popover>
+        ) : null,
     },
     {
       title: 'Actions',

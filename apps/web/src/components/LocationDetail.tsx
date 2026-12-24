@@ -7,6 +7,8 @@ import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { locationFactChoices } from '#/lib/location-facts'
+import { VenueMapPanel } from '#/components/location/VenueMapPanel'
+import { VenueSummary } from '#/components/location/VenueSummary'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
@@ -24,7 +26,7 @@ function dateParts(iso: string) {
 }
 
 export default function LocationDetail({ locationId }: { locationId: string }) {
-  const { location, events, isLoading, isEventsLoading, isError, error } =
+  const { location, events, stats, isLoading, isEventsLoading, isError, error } =
     useLocationDetail(locationId)
   const [isCorrecting, setIsCorrecting] = useState(false)
 
@@ -134,6 +136,8 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
               </span>
             </div>
 
+            <VenueSummary name={location.name} events={events} stats={stats} />
+
             {isEventsLoading ? (
               <LoadingRows rows={5} height="h-16" />
             ) : events.length === 0 ? (
@@ -187,22 +191,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
           </section>
 
           <aside className="min-w-0">
-            {location.googleEmbedUrl ? (
-              <>
-                <div className="section-head">
-                  <h2>On the map</h2>
-                </div>
-                <div className="aspect-square w-full overflow-hidden border border-line bg-bg-inset">
-                  <iframe
-                    src={location.googleEmbedUrl}
-                    title={`Map of ${location.name}`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="h-full w-full border-0"
-                  />
-                </div>
-              </>
-            ) : null}
+            <VenueMapPanel location={location} />
           </aside>
         </div>
       </div>

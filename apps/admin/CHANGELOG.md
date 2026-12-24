@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: venues now have a separate Google Maps link, and the map embed address no longer accepts a share link that would show an empty map on the website
 - feat: saving a venue picture also stores a small copy, so venue cards on the website load faster
 - fix: uploaded pictures are now named after the emcee, event, league or venue they belong to, so browsing or pasting a picture asks for the name first if it is still empty
 - feat: fans can now suggest a correction to a venue's facts; the feedback view shows the venue's current facts next to the suggestion (approving only marks it approved)

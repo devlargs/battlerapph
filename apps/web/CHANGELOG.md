@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: venue pages now open with a short summary of the events and battles held there, the first and latest event, and the emcees who battled there most
+- fix: the map on The TakeOver Lounge's page now shows, and every venue with a map has a link that opens it in Google Maps
+- fix: search engines can now read where each venue is on the map and who performed at its events
 - feat: the venues page now groups venues by region with links that jump to each one, and every venue shows how many battle events it held and in which years
 - fix: venue pictures on the venues and home pages are smaller files, so they load faster
 - fix: search engines can now read every venue with its address and region

@@ -11,6 +11,7 @@ export type UpdateLocationFormInput = {
   phone: string;
   email: string;
   googleEmbedUrl: string;
+  googleMapsUrl: string;
   province: string;
   isComplete: boolean;
 };
@@ -33,6 +34,7 @@ const initialValues: UpdateLocationFormInput = {
   phone: '',
   email: '',
   googleEmbedUrl: '',
+  googleMapsUrl: '',
   province: '',
   isComplete: false,
 };

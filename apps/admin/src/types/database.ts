@@ -115,6 +115,7 @@ export interface LocationRow extends Audited, WithImage {
   email: string | null;
   phone: string | null;
   google_embed_url: string | null;
+  google_maps_url: string | null;
   province: string | null;
   region: string | null;
   image_source: string | null;

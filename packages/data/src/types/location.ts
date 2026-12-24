@@ -21,7 +21,21 @@ export type TopLocation = LocationSummary & {
 
 export type LocationDetail = LocationSummary & {
   googleEmbedUrl?: string | null
+  googleMapsUrl?: string | null
 }
+
+export type LocationPerformer = {
+  _id: string
+  alias: string
+  slug?: string | null
+}
+
+export type LocationStats = {
+  battleCount: number
+  topEmcees: (LocationPerformer & { battleCount: number })[]
+}
+
+export type LocationLineups = Record<string, LocationPerformer[]>
 
 export type LocationEvent = {
   _id: string

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EmceeDetail, LocationEvent } from '@battlerapph/data'
-import { eventJsonLd, leagueJsonLd, placeJsonLd, profilePageJsonLd } from './entity-json-ld'
+import { eventJsonLd, leagueJsonLd, venueJsonLd, profilePageJsonLd } from './entity-json-ld'
 import { siteJsonLd } from './json-ld'
 
 const event = {
@@ -135,20 +135,28 @@ describe('eventJsonLd organizer', () => {
   })
 })
 
-describe('placeJsonLd events', () => {
+describe('venueJsonLd events', () => {
   it('lists the events given, with name, date, address and link', () => {
     const events: LocationEvent[] = [{ _id: 'evt_1', name: 'Ahon 16', slug: 'ahon-16', date: '2025-12-13T16:00:00+00:00' }]
-    const ld = placeJsonLd(
-      { _id: 'loc_1', name: 'TIU Theater', slug: 'tiu-theater', province: 'Metro Manila', address: 'Makati' },
+    const ld = venueJsonLd(
+      { _id: 'loc_1', name: 'TIU Theater', slug: 'tiu-theater', province: 'Metro Manila', address: 'Makati', googleEmbedUrl: 'https://www.google.com/maps/embed?pb=!2d121.0739279!3d14.6335923!1s0x33:0x10', googleMapsUrl: 'https://maps.app.goo.gl/abc' },
       'https://example.com',
       events,
+      { evt_1: [{ _id: 'emc_1', alias: 'Loonie', slug: 'loonie' }] },
     )
+    expect(ld).toMatchObject({
+      '@type': 'EventVenue',
+      hasMap: 'https://maps.app.goo.gl/abc',
+      geo: { '@type': 'GeoCoordinates', latitude: 14.6335923, longitude: 121.0739279 },
+    })
     expect(ld.event).toEqual([
       expect.objectContaining({
         '@type': 'Event',
         name: 'Ahon 16',
         url: 'https://example.com/events/ahon-16',
         startDate: '2025-12-14',
+        endDate: '2025-12-14',
+        performer: [{ '@type': 'Person', name: 'Loonie', url: 'https://example.com/emcees/loonie' }],
         location: expect.objectContaining({ name: 'TIU Theater', address: expect.objectContaining({ streetAddress: 'Makati' }) }),
       }),
     ])

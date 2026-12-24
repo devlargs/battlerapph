@@ -8,7 +8,7 @@ const location = {
   province: 'Metro Manila',
   address: '12 Rizal St, Tondo',
   imageSource: 'venue.jpg',
-  googleEmbedUrl: 'https://maps.example.com/embed',
+  googleEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18',
 }
 
 describe('locationFactChoices', () => {
@@ -49,6 +49,11 @@ describe('locationFactChoices', () => {
       Map: 'No map',
       'Events held here': 'No events logged yet',
     })
+    expect(
+      locationFactChoices({ ...location, googleEmbedUrl: null, googleMapsUrl: 'https://maps.app.goo.gl/abc' }, 1).find(
+        (choice) => choice.label === 'Map',
+      )?.listed,
+    ).toBe('Link only')
     expect(locationFactChoices(location, null).at(-1)?.listed).toBe('Loading…')
     expect(locationFactChoices(location, 1).at(-1)?.listed).toBe('1 event')
   })

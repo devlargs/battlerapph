@@ -28,6 +28,7 @@ export interface Location {
   email: string | null;
   phone: string | null;
   googleEmbedUrl: string | null;
+  googleMapsUrl: string | null;
   province: string | null;
   region: string | null;
   image: string | null;
@@ -45,6 +46,7 @@ export interface LocationInput {
   email: string | null;
   phone: string | null;
   googleEmbedUrl: string | null;
+  googleMapsUrl: string | null;
   province: string | null;
   isComplete: boolean;
 }
@@ -78,6 +80,7 @@ const toLocation = (row: LocationWithAudit): Location => ({
   email: row.email,
   phone: row.phone,
   googleEmbedUrl: row.google_embed_url,
+  googleMapsUrl: row.google_maps_url,
   province: row.province,
   region: row.region,
   image: row.image,
@@ -182,6 +185,7 @@ export async function saveLocation({
     email: text(input.email),
     phone: text(input.phone),
     google_embed_url: text(input.googleEmbedUrl),
+    google_maps_url: text(input.googleMapsUrl),
     province: text(input.province),
     region:
       input.province === undefined ? undefined : regionLabelForProvince(input.province) || null,

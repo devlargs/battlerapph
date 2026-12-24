@@ -106,7 +106,7 @@ type SummaryBattle = Pick<EmceeBattle, 'name' | 'type' | 'emcees' | 'winners' | 
 
 const MAX_NAMED_OPPONENTS = 3
 
-function yearSpan(dates: (string | null | undefined)[]): string {
+export function yearSpan(dates: (string | null | undefined)[]): string {
   return yearRange(dates.map(yearOf).filter((year): year is number => year !== undefined))
 }
 
