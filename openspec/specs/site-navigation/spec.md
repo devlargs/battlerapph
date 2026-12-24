@@ -53,11 +53,15 @@ Status messages SHALL appear as a toast in the bottom-right corner for 5 seconds
 - **THEN** it replaces the first
 
 ### Requirement: Page-view tracking
-When an analytics id is configured, the site SHALL record a page view for every change of URL, including changes to search parameters; with no id configured nothing SHALL be tracked.
+When an analytics id is configured, the site SHALL record one page view for the first page and one for every change of URL, including changes to search parameters; with no id configured nothing SHALL be tracked. Page views that happen before the analytics script has loaded SHALL be kept and sent once it has, each with its own URL. A visit that ends before the script has loaded MAY go uncounted.
 
 #### Scenario: Changing the page number
 - **WHEN** analytics is configured and a visitor moves to page 2 of a list
 - **THEN** a page view is recorded for the new URL
+
+#### Scenario: First page
+- **WHEN** a visitor opens a page and stays until the analytics script has loaded
+- **THEN** exactly one page view is sent for that page
 
 ### Requirement: Not-found page
 An address that matches no page, or a battle, emcee, event, venue or league that does not exist, SHALL show a "Page not found" message inside the site's header and footer with a link back to the home page, and SHALL answer with HTTP 404.
