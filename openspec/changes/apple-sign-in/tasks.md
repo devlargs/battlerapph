@@ -16,6 +16,8 @@
 - [x] 3.2 Show `AppleButton` on both the sign-in and create-account tabs of `AuthOverlay`, beneath Google; verify by running the web dev server and opening both tabs of the account dialog from "Log in", checking the button is present on each
 - [x] 3.3 Add a user-facing line under `## [Unreleased]` in `apps/web/CHANGELOG.md`, and one in `supabase/CHANGELOG.md` for the migration; verify both appear under Unreleased
 
+- [ ] 3.4 Show `AppleButton` in `AuthOverlay` again. It was taken out of the dialog on 2026-12-25 because the Apple provider is not set up yet (4.2); `AppleButton`, `useLoginWithApple` and `signInWithApple` stay in the code. Do this together with 4.2 and verify both tabs show the button
+
 ## 4. Supabase and Apple configuration
 
 - [x] 4.1 Set `[auth.external.apple]` in `supabase/supabase/config.toml` to `enabled = true` with `client_id` from `env(SUPABASE_AUTH_EXTERNAL_APPLE_CLIENT_ID)`; verify `npm run test` (the auth-config check) still passes

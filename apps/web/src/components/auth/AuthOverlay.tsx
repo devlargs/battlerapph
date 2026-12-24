@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import AppleButton from '#/components/auth/AppleButton'
 import GoogleButton from '#/components/auth/GoogleButton'
 import LoginForm from '#/components/auth/LoginForm'
 import SignupForm from '#/components/auth/SignupForm'
@@ -85,7 +84,6 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
               className="w-full"
               isDisabled={isAuthenticating}
             />
-            <AppleButton className="w-full" isDisabled={isAuthenticating} />
             <div className="flex items-center gap-4 py-1">
               <span className="h-px grow bg-line" />
               <span className="shrink-0 text-sm text-fg-subtle">or with email</span>
@@ -106,7 +104,6 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
               className="w-full"
               isDisabled={isAuthenticating}
             />
-            <AppleButton className="w-full" isDisabled={isAuthenticating} />
             <div className="flex items-center gap-4 py-1">
               <span className="h-px grow bg-line" />
               <span className="shrink-0 text-sm text-fg-subtle">or with email</span>
