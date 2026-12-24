@@ -1,13 +1,34 @@
 import { useState } from 'react';
 import { formatMonthYearLabel } from '@battlerapph/utils';
-import { ActionIcon, Badge, Button, Group, Loader, Paper, Table, Text, Title } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Box,
+  Button,
+  Group,
+  Loader,
+  Paper,
+  Table,
+  Text,
+  Title,
+} from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { useDeleteFeaturedBattle, useFeaturedBattles } from '@/api/featuredBattles';
+import { useResizableColumns } from '@/components/Table/columnResize';
 import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { SetFeaturedBattleModal } from './SetFeaturedBattleModal';
 
+const COLUMNS = [
+  { key: 'month', title: 'Month' },
+  { key: 'battle', title: 'Battle' },
+  { key: 'league', title: 'League' },
+  { key: 'actions', title: '', label: 'Actions', width: 60 },
+];
+const COLUMN_KEYS = COLUMNS.map((column) => column.key);
+
 export function FeaturedBattlesSection() {
+  const resize = useResizableColumns('featured-battles', COLUMN_KEYS);
   const { data = [], isLoading } = useFeaturedBattles();
   const { mutateAsync: deleteFeatured, isPending: isDeleting } = useDeleteFeaturedBattle();
   const [modalOpen, setModalOpen] = useState(false);
@@ -57,46 +78,50 @@ export function FeaturedBattlesSection() {
             No featured battles configured yet.
           </Text>
         ) : (
-          <Table striped highlightOnHover withTableBorder>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Month</Table.Th>
-                <Table.Th>Battle</Table.Th>
-                <Table.Th>League</Table.Th>
-                <Table.Th w={60} />
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {data.map((row) => (
-                <Table.Tr key={row.id}>
-                  <Table.Td>
-                    <Badge variant="outline">{formatMonthYearLabel(row.monthYear)}</Badge>
-                    <Text size="xs" c="dimmed" mt={4}>
-                      {row.monthYear}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td>{row.battle?.name ?? '—'}</Table.Td>
-                  <Table.Td>{row.battle?.event?.league?.name ?? '—'}</Table.Td>
-                  <Table.Td>
-                    <ActionIcon
-                      variant="subtle"
-                      color="red"
-                      aria-label="Remove featured battle"
-                      loading={isDeleting}
-                      onClick={() =>
-                        handleDelete(
-                          row.id,
-                          `${formatMonthYearLabel(row.monthYear)} — ${row.battle?.name ?? 'Unknown battle'}`
-                        )
-                      }
-                    >
-                      ×
-                    </ActionIcon>
-                  </Table.Td>
+          <Box style={{ overflowX: 'auto' }}>
+            <Table striped highlightOnHover withTableBorder {...resize.tableProps}>
+              <Table.Thead>
+                <Table.Tr>
+                  {COLUMNS.map((column) => (
+                    <Table.Th key={column.key} w={column.width} {...resize.thProps(column.key)}>
+                      {column.title}
+                      {resize.handle(column.key, column.label ?? column.title)}
+                    </Table.Th>
+                  ))}
                 </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+              </Table.Thead>
+              <Table.Tbody>
+                {data.map((row) => (
+                  <Table.Tr key={row.id}>
+                    <Table.Td>
+                      <Badge variant="outline">{formatMonthYearLabel(row.monthYear)}</Badge>
+                      <Text size="xs" c="dimmed" mt={4}>
+                        {row.monthYear}
+                      </Text>
+                    </Table.Td>
+                    <Table.Td>{row.battle?.name ?? '—'}</Table.Td>
+                    <Table.Td>{row.battle?.event?.league?.name ?? '—'}</Table.Td>
+                    <Table.Td>
+                      <ActionIcon
+                        variant="subtle"
+                        color="red"
+                        aria-label="Remove featured battle"
+                        loading={isDeleting}
+                        onClick={() =>
+                          handleDelete(
+                            row.id,
+                            `${formatMonthYearLabel(row.monthYear)} — ${row.battle?.name ?? 'Unknown battle'}`
+                          )
+                        }
+                      >
+                        ×
+                      </ActionIcon>
+                    </Table.Td>
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+          </Box>
         )}
       </Paper>
     </>

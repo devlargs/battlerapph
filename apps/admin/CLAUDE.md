@@ -63,6 +63,16 @@ without any refresh step.
   superadmins any account but their own. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
+## Tables
+
+Every table has resizable columns. List pages get them from the shared
+`PaginatedTable` (`src/components/Table`); a hand-written Mantine `Table` must
+use `useResizableColumns` from `components/Table/columnResize.tsx` (spread
+`tableProps` and `thProps(key)`, render `handle(key, label)` in each header
+cell), as `FeaturedBattlesSection` does. Widths live in `localStorage` under
+`admin:table-widths:<key>`; a table stays on automatic layout until its first
+resize.
+
 ## Tournaments
 
 `pages/Tournaments`: single-elimination brackets (1v1/2v2, 4–32 entrants).

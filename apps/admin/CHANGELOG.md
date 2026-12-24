@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: every table's columns can now be resized: drag the right edge of a column header (or focus it and use the Left and Right arrow keys). The console remembers the widths per table in your browser, and double-clicking an edge puts the table back to automatic widths
 - feat: the extra list toggles now live in one **Advanced filters** button next to All/Complete/Incomplete, all as the same switch, with a number showing how many are on. **No winner yet** (Battles) and **Most battles** (Emcees) moved there, and Emcees gets a new **No picture** toggle that lists emcees with no stored picture and no picture link
 - feat: saving an emcee or event picture also stores small copies, so the website loads faster
 - feat: fans can now suggest an emcee's picture; the feedback view shows it next to the current one, and approving it puts it on the emcee. If a linked site blocks the download, you can upload a saved copy instead

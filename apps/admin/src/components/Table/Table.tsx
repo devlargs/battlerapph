@@ -13,6 +13,7 @@ import {
 } from '@mantine/core';
 import type { PageInfo } from '@/api/client';
 import { LegacyPagination } from '@/components/LegacyPagination/LegacyPagination';
+import { useResizableColumns } from './columnResize';
 
 export interface Column<T> {
   title: string;
@@ -31,6 +32,8 @@ interface BasePaginatedTableProps<T> {
   sortKey?: keyof T;
   sortDirection?: 'asc' | 'desc';
   onSort?: (sortBy: string) => void;
+  /** Names the table's remembered column widths; defaults to its column accessors. */
+  resizeKey?: string;
 }
 
 interface LegacyPaginationProps {
@@ -64,7 +67,11 @@ export function PaginatedTable<T>({
   sortKey,
   sortDirection,
   onSort,
+  resizeKey,
 }: PaginatedTableProps<T>) {
+  const accessors = columns.map((col) => String(col.accessor));
+  const resize = useResizableColumns(resizeKey ?? accessors.join('|'), accessors);
+
   const rows = data.map((row, index) => (
     <Table.Tr key={(row as { id?: string }).id || index}>
       {columns.map((col) => (
@@ -86,7 +93,7 @@ export function PaginatedTable<T>({
   ) : (
     <Box mt="md">
       <ScrollArea h="calc(100vh - 250px)">
-        <Table stickyHeader highlightOnHover striped withColumnBorders>
+        <Table stickyHeader highlightOnHover striped withColumnBorders {...resize.tableProps}>
           <Table.Thead>
             <Table.Tr>
               {columns.map((col) => {
@@ -100,7 +107,7 @@ export function PaginatedTable<T>({
                     : null;
 
                 return (
-                  <Table.Th key={col.accessor as string}>
+                  <Table.Th key={col.accessor as string} {...resize.thProps(String(col.accessor))}>
                     {col.sortable ? (
                       <UnstyledButton onClick={() => onSort?.(col.accessor as string)}>
                         <Group justify="space-between" style={{ flexWrap: 'nowrap' }}>
@@ -120,6 +127,7 @@ export function PaginatedTable<T>({
                         {col.title}
                       </Text>
                     )}
+                    {resize.handle(String(col.accessor), col.title)}
                   </Table.Th>
                 );
               })}
