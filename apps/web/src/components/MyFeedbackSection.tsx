@@ -214,7 +214,7 @@ export default function MyFeedbackSection() {
 
   const emptyMessage =
     feedback.filter === 'all'
-      ? 'You have not sent any corrections yet. Open a battle and press the pen next to a line to send one.'
+      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, or Suggest an edit on an emcee’s page.'
       : `Nothing ${FILTERS.find((option) => option.value === feedback.filter)?.label.toLowerCase()} right now.`
 
   return (

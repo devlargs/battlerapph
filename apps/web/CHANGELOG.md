@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: spot something wrong on an emcee's page? Press **Suggest an edit** to send a fix for their name, bio or social links for review (you need to be signed in to send it)
 - feat: the feedback list on your settings page now shows 20 at a time with Prev and Next pages, so a long history stays easy to browse
 - feat: your settings page now lists the corrections you sent and whether each was approved, rejected or still waiting, and you can withdraw one while it waits
 - feat: sending a lyric correction now runs a quick, invisible spam check
