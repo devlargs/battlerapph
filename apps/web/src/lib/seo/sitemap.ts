@@ -3,7 +3,7 @@ export type SitemapEntry = {
   lastmod?: string
 }
 
-export const SITEMAP_KINDS = ['battles', 'emcees', 'events', 'locations'] as const
+export const SITEMAP_KINDS = ['battles', 'emcees', 'events', 'locations', 'tournaments'] as const
 
 export type SitemapKind = (typeof SITEMAP_KINDS)[number]
 
@@ -108,6 +108,7 @@ export function staticPageEntries(slices: SitemapSlices): SitemapEntry[] {
     { path: '/emcees', lastmod: latest('emcees') },
     { path: '/events', lastmod: latest('events') },
     { path: '/locations', lastmod: latest('locations') },
+    { path: '/tournaments', lastmod: latest('tournaments') },
     { path: '/privacy' },
     { path: '/terms' },
   ]

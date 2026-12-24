@@ -74,6 +74,7 @@ describe('sitemap file names', () => {
     expect(parseSitemapFile('pages.xml')).toEqual({ kind: 'pages' })
     expect(parseSitemapFile('battles.xml')).toEqual({ kind: 'battles', page: 1 })
     expect(parseSitemapFile('locations-12.xml')).toEqual({ kind: 'locations', page: 12 })
+    expect(parseSitemapFile('tournaments.xml')).toEqual({ kind: 'tournaments', page: 1 })
     for (const name of ['battles-1.xml', 'battles-0.xml', 'battles-02.xml', 'users.xml', 'battles', 'pages-2.xml', 'battles.xml.gz']) {
       expect(parseSitemapFile(name)).toBeNull()
     }
@@ -85,6 +86,7 @@ const slices = {
   emcees: ['2026-04-01T10:00:00Z'],
   events: ['2026-03-01T10:00:00Z'],
   locations: [],
+  tournaments: ['2026-02-01T10:00:00Z'],
 }
 
 describe('buildSitemapIndexXml', () => {
@@ -93,7 +95,7 @@ describe('buildSitemapIndexXml', () => {
 
     expect(xml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
     expect(xml).not.toContain('<urlset')
-    expect(xml.match(/<sitemap>/g)).toHaveLength(5)
+    expect(xml.match(/<sitemap>/g)).toHaveLength(6)
     expect(xml).toContain(
       '<loc>https://battlerapph.com/sitemaps/pages.xml</loc>\n    <lastmod>2026-06-02</lastmod>',
     )
@@ -105,6 +107,9 @@ describe('buildSitemapIndexXml', () => {
     )
     expect(xml).toContain('<loc>https://battlerapph.com/sitemaps/emcees.xml</loc>')
     expect(xml).toContain('<loc>https://battlerapph.com/sitemaps/events.xml</loc>')
+    expect(xml).toContain(
+      '<loc>https://battlerapph.com/sitemaps/tournaments.xml</loc>\n    <lastmod>2026-02-01</lastmod>',
+    )
     expect(xml).not.toContain('locations')
   })
 })
@@ -117,6 +122,7 @@ describe('staticPageEntries', () => {
       { path: '/emcees', lastmod: '2026-04-01T10:00:00Z' },
       { path: '/events', lastmod: '2026-03-01T10:00:00Z' },
       { path: '/locations', lastmod: undefined },
+      { path: '/tournaments', lastmod: '2026-02-01T10:00:00Z' },
       { path: '/privacy' },
       { path: '/terms' },
     ])

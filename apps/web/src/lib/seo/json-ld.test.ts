@@ -9,6 +9,10 @@ const base: BattleSeo = {
   canonicalPath: '/battles/plazma-vs-hallucinate',
   name: 'Plazma vs Hallucinate',
   emcees: ['Plazma', 'Hallucinate'],
+  emceeLinks: [
+    { name: 'Plazma', path: '/emcees/plazma' },
+    { name: 'Hallucinate', path: '/emcees/hallucinate' },
+  ],
   eventName: 'Ahon 1',
   youtubeId: 'abcdefghijk',
   lineCount: 0,
@@ -70,6 +74,24 @@ describe('videoObjectJsonLd', () => {
     )
     expect(video?.uploadDate).toBe(published)
     expect(video?.duration).toBe('PT12M5S')
+  })
+
+  it('states the language, the view count and links to each emcee', () => {
+    const video = videoObjectJsonLd({ ...base, youtubeViews: 120000 }, 'https://battlerap.ph')
+    expect(video?.inLanguage).toBe('fil')
+    expect(video?.interactionStatistic).toEqual({
+      '@type': 'InteractionCounter',
+      interactionType: { '@type': 'WatchAction' },
+      userInteractionCount: 120000,
+    })
+    expect(video?.actor).toEqual([
+      { '@type': 'Person', name: 'Plazma', url: 'https://battlerap.ph/emcees/plazma' },
+      { '@type': 'Person', name: 'Hallucinate', url: 'https://battlerap.ph/emcees/hallucinate' },
+    ])
+  })
+
+  it('leaves out the view count when unknown', () => {
+    expect(videoObjectJsonLd(base, 'https://battlerap.ph')).not.toHaveProperty('interactionStatistic')
   })
 
   it('is null without a video', () => {

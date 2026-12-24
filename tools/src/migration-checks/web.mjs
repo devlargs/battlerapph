@@ -221,7 +221,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
 
       const battleCount = Number((await one(`select count(*) as n from public.battles`)).n)
       const sliced = await rpc(db, 'web_sitemap_index', [1])
-      equal(Object.keys(sliced).sort(), ['battles', 'emcees', 'events', 'locations'], 'index kinds')
+      equal(Object.keys(sliced).sort(), ['battles', 'emcees', 'events', 'locations', 'tournaments'], 'index kinds')
       equal(sliced.battles.length, battleCount, 'one slice per battle at chunk 1')
       const whole = await rpc(db, 'web_sitemap_index', [10000])
       equal(whole.battles.length, battleCount > 0 ? 1 : 0, 'one slice at chunk 10000')

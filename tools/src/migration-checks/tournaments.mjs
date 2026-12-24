@@ -184,6 +184,23 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
     }),
   )
 
+  await check('tournaments: sitemap lists every tournament, dated by its latest match', async () => {
+    await db.query(`set session_replication_role = replica`)
+    await db.query(`update public.tournaments set updated_at = '2026-01-01T00:00:00Z' where id = $1`, [ids.t])
+    await db.query(`update public.tournament_matches set updated_at = '2026-02-01T00:00:00Z' where tournament_id = $1`, [ids.t])
+    await db.query(`update public.tournament_matches set updated_at = '2026-05-06T00:00:00Z' where tournament_id = $1 and round = 1 and position = 1`, [ids.t])
+    await db.query(`set session_replication_role = origin`)
+    await as('anon', null, async () => {
+      const page = (await one(`select public.web_sitemap_page('tournaments', 1000, 0) as r`)).r
+      const total = (await one(`select count(*)::int as n from public.tournaments`)).n
+      equal(page.totalCount, total, 'every tournament')
+      const cup = page.items.find((item) => item.handle === 'tourney-cup')
+      equal(new Date(cup.updatedAt).toISOString(), '2026-05-06T00:00:00.000Z', 'date is the latest match')
+      const index = (await one(`select public.web_sitemap_index(10000) as r`)).r
+      equal(index.tournaments.length, 1, 'one tournaments slice')
+    })
+  })
+
   await check('tournaments: access rules', async () => {
     await as('anon', null, async () => {
       equal((await one(`select count(*)::int as n from public.tournament_matches where tournament_id = $1`, [ids.t])).n, 3, 'anon reads matches')

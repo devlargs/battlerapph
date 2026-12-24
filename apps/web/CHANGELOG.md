@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: Google search results for emcees, battles, events, venues and tournaments now show more useful details, like who won, the record, the date and the line-up, and every tournament bracket can now be found on Google
 - feat: searching a verse now finds every line it appears in, with a running total and "Show more lines" to keep going, instead of stopping at 8
 - fix: verse search results show the battle each line was spat in instead of "Speaker" labels
 - fix: battle facts are easier to read, set in one clean typeface instead of a mix of styles

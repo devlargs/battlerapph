@@ -5,7 +5,7 @@ import { seoHead } from '#/lib/seo/head-tags'
 import { placeJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
 import { locationDetailQueryOptions, locationEventsQueryOptions } from '@battlerapph/data'
-import { truncate } from '@battlerapph/utils'
+import { latestEvents, venueSnippet } from '#/lib/seo/page-snippets'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/locations/$locationId')({
@@ -25,18 +25,16 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
       })
     }
 
-    await context.queryClient
-      .ensureQueryData(locationEventsQueryOptions(location._id))
-      .catch(() => undefined)
+    const events =
+      (await context.queryClient
+        .ensureQueryData(locationEventsQueryOptions(location._id))
+        .catch(() => undefined)) ?? []
 
     const slug = location.slug ?? location._id
-    const place = [location.province, location.region]
-      .filter(Boolean)
-      .join(', ')
 
     return {
       jsonLd: {
-        place: placeJsonLd(location, siteUrl()),
+        place: placeJsonLd(location, siteUrl(), latestEvents(events, 20)),
         crumbs: [
           { name: 'Home', path: '/' },
           { name: 'Venues', path: '/locations' },
@@ -44,11 +42,7 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
         ],
       },
       seo: {
-        title: truncate(`${location.name} | Battle Rap Events`, 70),
-        description: truncate(
-          `Battle rap events held at ${location.name}${place ? `, ${place}` : ''}. Browse the line-ups and full battle transcripts on Battle Rap PH.`,
-          170,
-        ),
+        ...venueSnippet(location, events),
         canonicalPath: `/locations/${slug}`,
         imageUrl: location.imageSource ?? undefined,
       },

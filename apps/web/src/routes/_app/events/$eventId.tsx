@@ -9,7 +9,7 @@ import {
   eventDetailQueryOptions,
   locationDetailQueryOptions,
 } from '@battlerapph/data'
-import { formatIsoDate, truncate } from '@battlerapph/utils'
+import { eventSnippet } from '#/lib/seo/page-snippets'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/events/$eventId')({
@@ -49,14 +49,11 @@ export const Route = createFileRoute('/_app/events/$eventId')({
     ]
 
     const slug = event.slug ?? event._id
-    const isoDate = formatIsoDate(event.date)
-    const year = isoDate === '-' ? undefined : Number(isoDate.slice(0, 4))
-    const league = event.league?.name
-    const place = event.location?.name
+    const snippet = eventSnippet(event, battles ?? [])
 
     return {
       jsonLd: {
-        event: eventJsonLd(event, performers, venue, siteUrl()),
+        event: eventJsonLd(event, performers, venue, siteUrl(), snippet.description),
         crumbs: [
           { name: 'Home', path: '/' },
           { name: 'Events', path: '/events' },
@@ -64,14 +61,7 @@ export const Route = createFileRoute('/_app/events/$eventId')({
         ],
       },
       seo: {
-        title: truncate(
-          `${event.name}${year ? ` (${year})` : ''} | Battles & Lyrics`,
-          70,
-        ),
-        description: truncate(
-          `Every battle from ${event.name}${league ? `, a ${league} event` : ''}${place ? ` at ${place}` : ''}${year ? `, ${year}` : ''}. Full transcripts and lyrics on Battle Rap PH.`,
-          170,
-        ),
+        ...snippet,
         canonicalPath: `/events/${slug}`,
         imageUrl: event.imageSource ?? event.image ?? undefined,
       },
