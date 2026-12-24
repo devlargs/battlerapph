@@ -217,7 +217,7 @@ An emcee page SHALL describe a profile page about the person, with the leagues t
 - **THEN** the person's description is the one built from their battles
 
 ### Requirement: Event and venue structured data
-An event page's event SHALL carry a description and an end date, its organiser SHALL be the league with the address of its league page, and every performer SHALL carry the address of their emcee page. An event page with battles SHALL also carry a list of them, each with its name and address. A venue page's place SHALL list up to 20 of its latest events, each with its name, date and address.
+An event page's event SHALL carry a description and an end date, its organiser SHALL be the league with the address of its league page, and every performer SHALL carry the address of their emcee page. An event page with battles SHALL also carry a list of them, each with its name and address. A venue page SHALL list up to 20 of its latest events, each with its name, address, start and end date, and performers with the address of their emcee page.
 
 #### Scenario: Event organiser
 - **WHEN** a search engine reads the page of a FlipTop event
@@ -233,7 +233,7 @@ An event page's event SHALL carry a description and an end date, its organiser S
 
 #### Scenario: Venue events
 - **WHEN** a search engine reads a venue page with 25 events
-- **THEN** the place lists the 20 latest events
+- **THEN** the venue lists the 20 latest events, each with an end date and its performers
 
 ### Requirement: Tournaments list structured data
 The tournaments page SHALL carry breadcrumbs and a list of the tournament pages it shows.
@@ -523,3 +523,14 @@ The description of `/locations` SHALL give the number of venues, the number of r
 #### Scenario: Venue entries
 - **WHEN** a search engine reads the structured data of `/locations` showing 61 venues
 - **THEN** it finds the breadcrumbs Home and Venues and a list of 61 places, each with a name and an address
+
+### Requirement: Venue on Google Maps in structured data
+A venue page SHALL describe an event venue with its name, address, a link to it on Google Maps when known, and its coordinates when known exactly.
+
+#### Scenario: Venue on the map
+- **WHEN** a search engine reads the page of a venue whose map is centred on its pin
+- **THEN** the venue has a Google Maps link, a latitude and a longitude
+
+#### Scenario: Map moved off its pin
+- **WHEN** a venue's stored map was dragged away from the pin
+- **THEN** the venue has a Google Maps link and no coordinates

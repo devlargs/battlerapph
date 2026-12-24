@@ -34,6 +34,10 @@ The site's CSP SHALL set `default-src 'self'`, `object-src 'none'`, `base-uri 's
 - **WHEN** a script on the page calls `fetch` to an origin that is not the site, Supabase or Google Analytics
 - **THEN** the browser blocks the request
 
+#### Scenario: Venue map
+- **WHEN** a visitor opens a venue page with a map in a production build
+- **THEN** the map from `https://www.google.com/maps/embed` loads and the console reports no Content-Security-Policy violations
+
 ### Requirement: Site responses send transport and sniffing headers
 Every response from the public site SHALL send `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` and a `Permissions-Policy` that disables camera, microphone and geolocation.
 
