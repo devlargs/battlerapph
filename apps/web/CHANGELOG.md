@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: when you are signed in, the top of the page shows your profile picture, or your initials in a circle, instead of your username
 - feat: the site now opens in dark theme unless you pick another one; choose System in settings to follow your device
 - fix: on phones, the small league, event and emcee links in lists are easier to tap without opening the wrong page
 - fix: tapping a tournament bracket that is too small to read now zooms in on that spot, and its links open pages once it is large enough to tap

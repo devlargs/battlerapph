@@ -3,12 +3,15 @@ import { isSupabaseConfigured } from '#/config/supabase'
 import { useGetUserById } from '#/hooks/useGetUserById'
 import { useToast } from '#/hooks/useToast'
 import { signOut } from '@battlerapph/data'
+import { accountInitials } from '@battlerapph/utils'
 import { watchAuth } from '#/services/auth-watch'
 import { useAuthStore } from '#/store/useAuthStore'
 
 export type NavUser = {
   name: string
   email: string
+  image: string | null
+  initials: string
 }
 
 export function useAppAuth() {
@@ -39,6 +42,12 @@ export function useAppAuth() {
     return {
       name: displayName.toUpperCase(),
       email: user.emailAddress,
+      image: user.image?.trim() || null,
+      initials: accountInitials({
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.emailAddress,
+      }),
     }
   }, [user])
 

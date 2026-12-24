@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom';
 import { Link } from '@tanstack/react-router';
 import { Menu, Search, X } from 'lucide-react';
 import ThemeToggle from '#/components/ThemeToggle';
+import { UserAvatar } from '#/components/ui/UserAvatar';
 import { useOmnisearch } from '#/hooks/use-omnisearch';
 import { DataError } from '@battlerapph/data';
 
@@ -16,7 +17,7 @@ const OmnisearchResultsPanel = lazy(() => import('#/components/OmnisearchResults
 interface NavigationProps {
   currentPath: string;
   onNavigate: (path: string) => void;
-  user: { email: string; name: string } | null;
+  user: { email: string; name: string; image: string | null; initials: string } | null;
   onLoginClick: () => void;
   onLogout: () => void;
 }
@@ -283,9 +284,11 @@ export default function Navigation({
                 <Link
                   to="/account/settings"
                   onClick={closeSearch}
-                  className="max-w-[10rem] truncate border border-line px-2.5 py-1.5 text-xs font-semibold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                  aria-label="Account settings"
+                  title="Account settings"
+                  className="group flex shrink-0 rounded-full"
                 >
-                  {user.name}
+                  <UserAvatar image={user.image} initials={user.initials} />
                 </Link>
                 <button
                   type="button"
@@ -362,9 +365,10 @@ export default function Navigation({
                       closeSearch();
                       setIsMenuOpen(false);
                     }}
-                    className="truncate border border-line px-4 py-3 text-xs font-semibold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
+                    className="group flex items-center gap-3 border border-line px-4 py-2 text-xs font-semibold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
                   >
-                    {user.name}
+                    <UserAvatar image={user.image} initials={user.initials} />
+                    Account settings
                   </Link>
                   <button
                     type="button"
