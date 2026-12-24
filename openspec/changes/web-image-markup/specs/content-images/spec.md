@@ -1,0 +1,41 @@
+## ADDED Requirements
+
+### Requirement: Content images have alt text
+The public site SHALL give every content picture an `alt` built from data it already has: the emcee alias for a portrait, `<battle name> thumbnail` for a battle thumbnail, the venue name for a venue photo, the tournament name for tournament art, the event name for event art and poster, and the champion's alias for a champion picture. An image MAY have `alt=""` only when it is marked decorative in code: a backdrop that repeats a picture shown elsewhere on the page, or a picture inside a link whose own text already names it. A unit test SHALL fail when a component renders a raw `<img>` or an empty `alt` outside the shared image component.
+
+#### Scenario: Emcee portrait
+- **WHEN** a visitor opens `/emcees/damsa`
+- **THEN** the portrait renders with `alt="Damsa"`
+
+#### Scenario: Battle card
+- **WHEN** `/battles` renders a card for "Damsa vs Towpher"
+- **THEN** its thumbnail has `alt="Damsa vs Towpher thumbnail"`
+
+#### Scenario: Unmarked empty alt
+- **WHEN** a component adds `<img alt="">` or a raw `<img>`
+- **THEN** `npm run test` fails
+
+### Requirement: Content images reserve their space
+Every `<img>` the public site renders on the server SHALL carry `width` and `height` attributes, so the page does not shift as pictures load.
+
+#### Scenario: Home page
+- **WHEN** the home page is server-rendered
+- **THEN** every `<img>` in the HTML has `width` and `height`
+
+### Requirement: Loading priority
+The public site SHALL load and decode pictures lazily (`loading="lazy"`, `decoding="async"`) except the hero picture in a page's first screen (home featured thumbnail, emcee portrait, event poster, venue photo, tournament art, battle page emcee faces), which loads eagerly and the main one carries `fetchpriority="high"`. A page SHALL NOT preload images that are below its first screen.
+
+#### Scenario: Battle page preloads
+- **WHEN** `/battles/damsa-vs-towpher` is server-rendered
+- **THEN** the head preloads only the emcee pictures at the top of the page, not the "More from this event" thumbnails, which render with `loading="lazy"`
+
+#### Scenario: Venue page hero
+- **WHEN** a venue page is server-rendered
+- **THEN** its venue photo has `fetchpriority="high"` and no `loading="lazy"`
+
+### Requirement: Card thumbnail size
+Battle cards and lists SHALL use YouTube's 320×180 `mqdefault.jpg` thumbnail; the home featured battle, share images and structured data SHALL keep `hqdefault.jpg`.
+
+#### Scenario: Battles list
+- **WHEN** `/battles` renders a battle with a YouTube video
+- **THEN** its thumbnail address ends in `/mqdefault.jpg`
