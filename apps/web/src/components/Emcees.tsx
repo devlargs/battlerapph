@@ -25,6 +25,8 @@ import { Img } from '#/components/ui/Img'
 
 const emceesRoute = getRouteApi('/_app/emcees/')
 
+const PHONE_ROW_SIZE = 2
+
 const SORTS: { value: EmceesSortOption; label: string }[] = [
   { value: 'alias_asc', label: 'A → Z' },
   { value: 'alias_desc', label: 'Z → A' },
@@ -44,6 +46,7 @@ export default function Emcees() {
   })
 
   const emcees = data?.hits ?? []
+  const leadPictureId = emcees.find((emcee) => emcee.imageSource)?._id
   const totalHits = data?.totalHits ?? 0
   const totalPages = Math.max(1, Math.ceil(totalHits / EMCEES_PAGE_SIZE))
 
@@ -174,7 +177,7 @@ export default function Emcees() {
                 isFetching ? 'opacity-60' : ''
               }`}
             >
-              {emcees.map((emcee) => {
+              {emcees.map((emcee, i) => {
                 const socials = emcee.socials
                 const socialEntries = [
                   { key: 'twitter', href: socials?.twitter, Icon: Twitter, title: 'Twitter / X' },
@@ -191,7 +194,14 @@ export default function Emcees() {
                   <li key={emcee._id} className="tile">
                     <div className="tile-art aspect-square">
                       {imageSource ? (
-                        <Img src={imageSource} alt={emcee.alias} width={400} height={400} />
+                        <Img
+                          src={imageSource}
+                          alt={emcee.alias}
+                          width={400}
+                          height={400}
+                          priority={emcee._id === leadPictureId}
+                          eager={i < PHONE_ROW_SIZE}
+                        />
                       ) : (
                         <span className="flex h-full w-full items-center justify-center">
                           <User className="h-8 w-8 text-fg-subtle" aria-hidden="true" />

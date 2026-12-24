@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the first picture on the battles, emcees, events and venues lists now shows sooner, most of all on phones
 - feat: event cards now show the name of the venue
 - fix: links to emcees, events and venues now always use their readable address, and old long addresses lead to it
 - feat: search engines now see "Battle Rap Philippines" in the home page's title, and an emcee's real name on their page, so both are easier to find

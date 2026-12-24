@@ -27,15 +27,17 @@ import LeagueLink from '#/components/ui/LeagueLink'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 
+const PHONE_ROW_SIZE = 2
+
 const GRID_CLASS =
   'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
 
-function EventCard({ event, query }: { event: EventHit; query: string }) {
+function EventCard({ event, query, eager }: { event: EventHit; query: string; eager: boolean }) {
   return (
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
       <div className="relative aspect-video overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
         {event.imageSource ? (
-          <Img src={event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-contain object-center motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]" />
+          <Img src={event.imageSource} alt={event.name} width={320} height={180} eager={eager} className="h-full w-full object-contain object-center motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]" />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
             <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
@@ -272,8 +274,8 @@ function EventsList() {
                 isFetching ? 'opacity-60' : ''
               }`}
             >
-              {events.map((event) => (
-                <EventCard key={event._id} event={event} query={q} />
+              {events.map((event, i) => (
+                <EventCard key={event._id} event={event} query={q} eager={i < PHONE_ROW_SIZE} />
               ))}
             </ul>
 
