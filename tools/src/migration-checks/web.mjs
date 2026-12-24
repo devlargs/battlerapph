@@ -130,6 +130,13 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
+  await check('web: site stats estimate the transcribed lines', async () => {
+    await db.exec('analyze public.battle_lines')
+    const lines = Number((await one(`select count(*) as n from public.battle_lines`)).n)
+    if (!lines) throw new Error('no lines to count')
+    await as('anon', null, async () => equal((await rpc(db, 'web_site_stats')).lines, lines, 'line estimate'))
+  })
+
   await check('web: browse and search battles', () =>
     as('anon', null, async () => {
       const all = await rpc(db, 'web_search_battles', ['', 'highest_viewed', null, null, null, 24, 0])
@@ -148,6 +155,88 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal((await rpc(db, 'web_search_battles', ['100%_', 'recent', null, null, null, 24, 0])).totalHits, 0, 'wildcards are literal')
     }),
   )
+
+  await check('web: battle years cover every dated battle once', () =>
+    as('anon', null, async () => {
+      const dated = Number((await one(`select count(*) as n from public.battles b join public.events e on e.id = b.event_id where b.part_of is null and e.date is not null`)).n)
+      const years = await rpc(db, 'web_battle_years')
+      equal(years.map((y) => y.year), years.map((y) => y.year).sort((a, b) => b - a), 'newest year first')
+      const listed = []
+      for (const { year, battles, updatedAt } of years) {
+        const rows = await rpc(db, 'web_year_battles', [year])
+        equal(rows.length, battles, `battles in ${year}`)
+        if (!updatedAt) throw new Error(`no date for ${year}`)
+        for (const row of rows) equal(new Date(row.eventDate).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }).slice(0, 4), String(year), 'event year')
+        listed.push(...rows.map((row) => row._id))
+      }
+      equal([listed.length, new Set(listed).size], [dated, dated], 'every dated battle once')
+      if (!listed.includes(ids.battle)) throw new Error('seeded battle missing')
+      equal(await rpc(db, 'web_year_battles', [1950]), [], 'year without battles')
+      equal(await rpc(db, 'web_year_battles', [0]), [], 'year out of range')
+      equal(await rpc(db, 'web_year_battles', [null]), [], 'no year')
+    }),
+  )
+
+  await check('web: a battle early on 1 January in Manila belongs to the new year', async () => {
+    const before = (await one(`select date from public.events where id = $1`, [ids.event])).date
+    await db.query(`update public.events set date = '2018-12-31T17:00:00Z' where id = $1`, [ids.event])
+    await as('anon', null, async () => {
+      equal((await rpc(db, 'web_year_battles', [2019])).some((row) => row._id === ids.battle), true, 'listed in 2019')
+      equal((await rpc(db, 'web_year_battles', [2018])).some((row) => row._id === ids.battle), false, 'not listed in 2018')
+      equal((await rpc(db, 'web_battle_years')).some((entry) => entry.year === 2019), true, '2019 has battles')
+    })
+    await db.query(`update public.events set date = $2 where id = $1`, [ids.event, before])
+  })
+
+  await check('web: event years list every dated event once, in Philippine time', async () => {
+    const before = (await one(`select date from public.events where id = $1`, [ids.event])).date
+    await db.query(`update public.events set date = '2018-12-31T17:00:00Z' where id = $1`, [ids.event])
+    await as('anon', null, async () => {
+      const dated = Number((await one(`select count(*) as n from public.events where date is not null`)).n)
+      const years = await rpc(db, 'web_event_years')
+      equal(years.map((y) => y.year), years.map((y) => y.year).sort((a, b) => b - a), 'newest year first')
+      const listed = []
+      for (const { year, events, updatedAt } of years) {
+        const { hits, totalHits } = await rpc(db, 'web_search_events', ['', 'date_desc', null, null, 500, 0, year])
+        equal([hits.length, totalHits], [events, events], `events in ${year}`)
+        if (!updatedAt) throw new Error(`no date for ${year}`)
+        if (year === 2019) equal(hits.some((hit) => hit._id === ids.event), true, 'New Year event in 2019')
+        listed.push(...hits.map((hit) => hit._id))
+      }
+      equal([listed.length, new Set(listed).size], [dated, dated], 'every dated event once')
+      equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, null, 24, 0, 1950])).totalHits, 0, 'year without events')
+    })
+    await db.query(`update public.events set date = $2 where id = $1`, [ids.event, before])
+  })
+
+  await check('web: event neighbours follow the league by day, then name', async () => {
+    const made = {}
+    await as('authenticated', users.admin, async () => {
+      const league = (await one(`insert into public.leagues (name) values ('Neighbour League') returning id`)).id
+      const add = async (name, date, leagueId = league) =>
+        (await one(`insert into public.events (name, league_id, date) values ($1, $2, $3) returning id`, [name, leagueId, date])).id
+      made.dayTwo = await add('Neighbour Day 2', '2020-05-01T16:00:00Z')
+      made.dayOne = await add('Neighbour Day 1', '2020-05-02T03:00:00Z')
+      made.first = await add('Neighbour First', '2020-04-01T16:00:00Z')
+      made.undated = await add('Neighbour Undated', null)
+      made.other = await add('Neighbour Elsewhere', '2020-05-01T16:00:00Z', ids.league)
+    })
+    const around = async (id) => {
+      const { previous, next } = await rpc(db, 'web_event_neighbours', [id])
+      return [previous?._id ?? null, next?._id ?? null]
+    }
+    await as('anon', null, async () => {
+      equal(await around(made.first), [null, made.dayOne], 'first event')
+      equal(await around(made.dayOne), [made.first, made.dayTwo], 'day 1')
+      equal(await around(made.dayTwo), [made.dayOne, null], 'day 2, no other league, no undated')
+      equal(await around(made.undated), [null, null], 'undated event')
+      equal(await around('missing'), [null, null], 'unknown event')
+      const { next } = await rpc(db, 'web_event_neighbours', [made.first])
+      equal([next.name, next.slug, Boolean(next.date)], ['Neighbour Day 1', 'neighbour-day-1', true], 'shape')
+    })
+    await as('authenticated', users.superadmin, () =>
+      db.query(`delete from public.events where id = any($1)`, [Object.values(made)]))
+  })
 
   await check('web: emcees, events, lines and the search box', () =>
     as('anon', null, async () => {
@@ -197,35 +286,37 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
-  await check('web: sitemap pages', () =>
-    as('anon', null, async () => {
+  const transcribed = `from public.battles b where exists (select 1 from public.battle_lines l where l.battle_id = b.id) or coalesce(trim(b.verse), '') <> ''`
+
+  await check('web: sitemap pages', async () => {
+    const total = Number((await one(`select count(*) as n ${transcribed}`)).n)
+    await as('anon', null, async () => {
       const first = await rpc(db, 'web_sitemap_page', ['battles', 1, 0])
-      const total = Number((await one(`select count(*) as n from public.battles`)).n)
       equal([first.items.length, first.totalCount], [1, total], 'battles page')
       const emcees = await rpc(db, 'web_sitemap_page', ['emcees', 1000, 0])
       if (!emcees.items.some((item) => item.handle === 'webalpha' && item.updatedAt)) throw new Error('emcee handle')
       if (!(await rpc(db, 'web_sitemap_page', ['locations', 1000, 0])).items.some((item) => item.handle === 'web-venue')) throw new Error('location handle')
       equal((await rpc(db, 'web_sitemap_page', ['events', 1000, 0])).totalCount >= 1, true, 'events')
       await rejects(rpc(db, 'web_sitemap_page', ['users', 10, 0]), 'web_sitemap_kind')
-    }),
-  )
+    })
+  })
 
   await check('web: sitemap venue dates follow their events and the index lists one date per slice', async () => {
     await db.query(`set session_replication_role = replica`)
     await db.query(`update public.locations set updated_at = '2026-01-01T00:00:00Z' where id = $1`, [ids.location])
     await db.query(`update public.events set updated_at = '2026-03-04T00:00:00Z' where id = $1`, [ids.event])
     await db.query(`set session_replication_role = origin`)
+    const battleCount = Number((await one(`select count(*) as n ${transcribed}`)).n)
+    const latest = (await one(`select max(b.updated_at) as m ${transcribed}`)).m
     await as('anon', null, async () => {
       const venue = (await rpc(db, 'web_sitemap_page', ['locations', 1000, 0])).items.find((item) => item.handle === 'web-venue')
       equal(new Date(venue.updatedAt).toISOString(), '2026-03-04T00:00:00.000Z', 'venue date is its latest event')
 
-      const battleCount = Number((await one(`select count(*) as n from public.battles`)).n)
       const sliced = await rpc(db, 'web_sitemap_index', [1])
-      equal(Object.keys(sliced).sort(), ['battles', 'emcees', 'events', 'locations', 'tournaments'], 'index kinds')
+      equal(Object.keys(sliced).sort(), ['battles', 'emcees', 'events', 'leagues', 'locations', 'tournaments'], 'index kinds')
       equal(sliced.battles.length, battleCount, 'one slice per battle at chunk 1')
       const whole = await rpc(db, 'web_sitemap_index', [10000])
       equal(whole.battles.length, battleCount > 0 ? 1 : 0, 'one slice at chunk 10000')
-      const latest = (await one(`select max(updated_at) as m from public.battles`)).m
       equal(new Date(whole.battles[0]).getTime(), new Date(latest).getTime(), 'slice date is the latest update')
 
       const pages = []

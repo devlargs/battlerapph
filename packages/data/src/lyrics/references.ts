@@ -1,4 +1,4 @@
-import { leagueEventsHref } from '../links'
+import { leaguePath } from '../links'
 import type { LyricLine, VerseGroup, VerseReference } from './types'
 
 export type ReferenceDisplayContext = {
@@ -264,9 +264,16 @@ function resolveLineWatchHref(
   )
 }
 
+function leagueHref(leagueId: string, context: ReferenceDisplayContext): string {
+  const slug = leagueId === context.leagueId ? context.leagueSlug : null
+  return leaguePath({ _id: leagueId, slug })
+}
+
+/** `leagueLink` replaces the league page link in an app without one. */
 export function resolveReferenceHref(
   reference: VerseReference,
   context: ReferenceDisplayContext,
+  leagueLink?: (leagueId: string) => string,
 ): string | null {
   switch (reference.kind) {
     case 'highlight-emcee':
@@ -274,9 +281,10 @@ export function resolveReferenceHref(
         ? emceeHref(reference.targetEmceeId, context)
         : null
     case 'highlight-league':
-      return reference.targetLeagueId
-        ? leagueEventsHref(reference.targetLeagueId)
-        : null
+      if (!reference.targetLeagueId) return null
+      return leagueLink
+        ? leagueLink(reference.targetLeagueId)
+        : leagueHref(reference.targetLeagueId, context)
     case 'highlight-event':
       return reference.targetEventId
         ? eventHref(reference.targetEventId, context)

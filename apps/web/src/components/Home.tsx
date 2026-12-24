@@ -20,6 +20,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 // section 10 (commented out below)
 // import { KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
+import { BATTLES_SEARCH_DEFAULTS, EMCEES_SEARCH_DEFAULTS, EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
 import { useEmceesSearch, useRandomEmceeNames } from '#/hooks/use-emcees';
@@ -45,22 +46,16 @@ import {
   battleTypeLabel,
   formatIsoDate,
   formatMonthYearLabel,
-  youtubeThumbnailUrl,
+  youtubeCardThumbnailUrl,
 } from '@battlerapph/utils';
+import LeagueLink from '#/components/ui/LeagueLink'
+import { EventDate } from '#/components/ui/EventDate'
+import { Img } from '#/components/ui/Img'
+import { HOME_HEADING, homeIntro } from '#/lib/home-intro'
 
-const BATTLES_SEARCH = {
-  q: '',
-  page: 1,
-  sort: 'highest_viewed',
-  league: '',
-  event: '',
-} as const;
 
-const EMCEES_SEARCH = { q: '', page: 1, sort: 'alias_asc' } as const;
 
 const ROSTER_SHOWN = 16;
-
-const EVENTS_SEARCH = { q: '', page: 1, sort: 'date_desc', league: '' } as const;
 
 function Band({
   title,
@@ -117,7 +112,7 @@ export default function Home() {
   });
   const { data: roster } = useEmceesSearch({
     query: '',
-    sortBy: 'alias_asc',
+    sortBy: 'views_desc',
     page: 1,
     limit: ROSTER_POOL,
   });
@@ -168,6 +163,17 @@ export default function Home() {
   return (
     <div className="pb-0">
 
+      <section aria-label="About this site" className="border-b border-line-strong bg-bg">
+        <div className="shell py-5 sm:py-7">
+          <h1 className="min-w-0 text-balance font-display text-2xl font-extrabold uppercase leading-none text-fg sm:text-3xl">
+            {HOME_HEADING}
+          </h1>
+          <p className="mt-2.5 max-w-[75ch] text-sm leading-normal text-fg-muted">
+            {homeIntro(stats)}
+          </p>
+        </div>
+      </section>
+
       <section
         aria-label="Featured battle"
         className="keep-dark relative overflow-hidden border-b border-line-strong"
@@ -195,7 +201,7 @@ export default function Home() {
               action={
                 <Link
                   to="/battles"
-                  search={BATTLES_SEARCH}
+                  search={BATTLES_SEARCH_DEFAULTS}
                   className="inline-flex min-h-11 items-center whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
                 >
                   All battles
@@ -207,12 +213,7 @@ export default function Home() {
           <>
             {featuredThumb ? (
               <div className="absolute inset-0" aria-hidden="true">
-                <img
-                  src={featuredThumb}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover opacity-30"
-                />
+                <Img src={featuredThumb} decorative width={480} height={360} priority className="h-full w-full object-cover opacity-30" />
                 <div
                   className="absolute inset-0"
                   style={{ background: 'var(--scrim)' }}
@@ -231,22 +232,16 @@ export default function Home() {
                   {featuredMonthLabel ? (
                     <span className="strap">{featuredMonthLabel}</span>
                   ) : null}
-                  {featuredBattle.event.league ? (
-                    <Link
-                      to="/events"
-                      search={{ ...EVENTS_SEARCH, league: featuredBattle.event.league._id }}
-                      className="label wiki text-fg-muted"
-                    >
-                      {homeBattleLeague(featuredBattle)}
-                    </Link>
-                  ) : (
-                    <span className="label text-fg-muted">
-                      {homeBattleLeague(featuredBattle)}
-                    </span>
-                  )}
+                  <LeagueLink
+                    id={featuredBattle.event.league?._id}
+                    slug={featuredBattle.event.league?.slug}
+                    name={homeBattleLeague(featuredBattle)}
+                    className="label wiki text-fg-muted"
+                    plainClassName="label text-fg-muted"
+                  />
                 </div>
 
-                <h1 className="mt-6 font-display text-display font-extrabold text-fg">
+                <h2 className="mt-6 font-display text-display font-extrabold text-fg">
                   {featuredEmcees.length === 2 ? (
                     <>
                       <Link
@@ -255,9 +250,11 @@ export default function Home() {
                       >
                         {featuredEmcees[0].alias}
                       </Link>
+                      {' '}
                       <span className="my-1 block pl-[calc(6px+0.75rem)] font-sans text-xl font-medium normal-case leading-none text-fg-subtle sm:pl-[calc(6px+1rem)] sm:text-2xl">
                         vs
                       </span>
+                      {' '}
                       <Link
                         to={emceePath(featuredEmcees[1])}
                         className="block border-l-[6px] border-mc-2 pl-3 transition-colors hover:text-accent sm:pl-4"
@@ -268,7 +265,7 @@ export default function Home() {
                   ) : (
                     featuredBattle.name
                   )}
-                </h1>
+                </h2>
 
                 <dl className="mt-8 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] border-y border-line-strong">
                   <div className="min-w-0 py-3 pr-4">
@@ -311,12 +308,7 @@ export default function Home() {
                   aria-hidden="true"
                   className="group relative hidden aspect-video w-full overflow-hidden border border-line-strong lg:block"
                 >
-                  <img
-                    src={featuredThumb}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-opacity duration-[--dur] group-hover:opacity-85"
-                  />
+                  <Img src={featuredThumb} decorative width={480} height={270} eager className="h-full w-full object-cover transition-opacity duration-[--dur] group-hover:opacity-85" />
                   <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-fg px-3 py-2 text-fg-inverse">
                     <span className="truncate font-display text-base font-bold uppercase leading-none">
                       {featuredBattle.name}
@@ -392,7 +384,7 @@ export default function Home() {
           ) : (
             <ol className="rows border-b border-line">
               {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
-                const thumb = youtubeThumbnailUrl(battle.youtubeId);
+                const thumb = youtubeCardThumbnailUrl(battle.youtubeId);
                 const aliases = battle.emceeAliases ?? [];
                 const ids = battle.emceeIds ?? [];
                 return (
@@ -408,13 +400,7 @@ export default function Home() {
 
                     <div className="relative aspect-video w-full overflow-hidden bg-bg-inset">
                       {thumb ? (
-                        <img
-                          src={thumb}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
+                        <Img src={thumb} alt={`${battle.name} thumbnail`} width={320} height={180} className="h-full w-full object-cover" />
                       ) : (
                         <span className="flex h-full w-full items-center justify-center">
                           <ImageIcon
@@ -432,17 +418,13 @@ export default function Home() {
                         </Link>
                       </h3>
                       <p className="mt-1 truncate text-xs text-fg-subtle">
-                        {battle.leagueId ? (
-                          <Link
-                            to="/events"
-                            search={{ ...EVENTS_SEARCH, league: battle.leagueId }}
-                            className="over-stretched wiki"
-                          >
-                            {battle.leagueName ?? 'League'}
-                          </Link>
-                        ) : (
-                          battle.leagueName ?? 'League'
-                        )}
+                        <LeagueLink
+                          id={battle.leagueId}
+                          slug={battle.leagueSlug}
+                          name={battle.leagueName ?? 'League'}
+                          className="over-stretched wiki"
+                          plainClassName=""
+                        />
                         {' · '}
                         {battle.eventId && battle.eventName ? (
                           <Link
@@ -498,8 +480,8 @@ export default function Home() {
             title="The roster"
             kicker={
               stats?.emcees
-                ? `${stats.emcees.toLocaleString()} emcees on file`
-                : undefined
+                ? `Most viewed of ${stats.emcees.toLocaleString()} emcees on file`
+                : 'Most viewed'
             }
             action={<BandLink to="/emcees">All emcees</BandLink>}
           >
@@ -507,12 +489,7 @@ export default function Home() {
               {rosterHits.map((emcee) => (
                 <li key={emcee._id} className="tile">
                   <div className="tile-art aspect-[4/5]">
-                    <img
-                      src={emcee.imageSource as string}
-                      alt=""
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
+                    <Img src={emcee.imageSource as string} alt={emcee.alias} width={400} height={500} />
                   </div>
                   <h3 className="truncate border-t border-line px-2 py-2 font-display text-sm font-bold uppercase leading-none text-fg sm:text-base">
                     <Link to={emceePath(emcee)} className="stretched">
@@ -591,18 +568,12 @@ export default function Home() {
                   key={event._id}
                   className="fixture grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[7rem_8rem_minmax(0,1fr)]"
                 >
-                  <span className="tnum hidden text-xs uppercase text-fg-muted sm:block">
+                  <EventDate value={event.date} className="tnum hidden text-xs uppercase text-fg-muted sm:block">
                     {formatIsoDate(event.date)}
-                  </span>
+                  </EventDate>
                   <div className="relative aspect-video w-full overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
                     {event.imageSource ? (
-                      <img
-                        src={event.imageSource}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
+                      <Img src={event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-cover" />
                     ) : (
                       <span className="flex h-full w-full items-center justify-center">
                         <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -618,20 +589,16 @@ export default function Home() {
                     <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-fg-subtle">
                       <span className="tnum inline-flex items-center gap-1.5 sm:hidden">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                        {formatIsoDate(event.date)}
+                        <EventDate value={event.date}>{formatIsoDate(event.date)}</EventDate>
                       </span>
                       {event.leagueName ? (
-                        event.leagueId ? (
-                          <Link
-                            to="/events"
-                            search={{ ...EVENTS_SEARCH, league: event.leagueId }}
-                            className="over-stretched wiki truncate"
-                          >
-                            {event.leagueName}
-                          </Link>
-                        ) : (
-                          <span className="truncate">{event.leagueName}</span>
-                        )
+                        <LeagueLink
+                          id={event.leagueId}
+                          slug={event.leagueSlug}
+                          name={event.leagueName}
+                          className="over-stretched wiki truncate"
+                          plainClassName="truncate"
+                        />
                       ) : null}
                     </p>
                   </div>
@@ -652,12 +619,7 @@ export default function Home() {
                 <li key={venue._id} className="tile">
                   <div className="tile-art aspect-[16/10]">
                     {venue.imageSource ? (
-                      <img
-                        src={venue.imageSource}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
+                      <Img src={venue.cardImage ?? venue.imageSource} alt={venue.name} width={480} height={300} />
                     ) : (
                       <span className="flex h-full w-full items-center justify-center">
                         <MapPin className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
@@ -788,7 +750,7 @@ export default function Home() {
           <div className="flex flex-wrap gap-2">
             <Link
               to="/battles"
-              search={BATTLES_SEARCH}
+              search={BATTLES_SEARCH_DEFAULTS}
               className="inline-flex min-h-12 items-center gap-2 whitespace-nowrap bg-accent px-5 font-display text-lg font-bold uppercase tracking-[0.04em] text-accent-fg transition-colors hover:bg-accent-hover"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
@@ -796,14 +758,14 @@ export default function Home() {
             </Link>
             <Link
               to="/emcees"
-              search={EMCEES_SEARCH}
+              search={EMCEES_SEARCH_DEFAULTS}
               className="inline-flex min-h-12 items-center whitespace-nowrap border border-line-strong px-5 font-display text-lg font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
             >
               Emcees
             </Link>
             <Link
               to="/events"
-              search={EVENTS_SEARCH}
+              search={EVENTS_SEARCH_DEFAULTS}
               className="inline-flex min-h-12 items-center whitespace-nowrap border border-line-strong px-5 font-display text-lg font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
             >
               Events

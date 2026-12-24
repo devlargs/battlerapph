@@ -80,11 +80,11 @@ export interface Battle {
   emcee1Id: string;
   emcee2Id: string;
   league: string;
-  leagueId?: string;
+  leagueHandle?: string;
   eventId: string;
   eventHandle: string;
   eventName: string;
-  date: string;
+  eventDate: string;
   views: number;
   thumbnail: string;
   format: '1v1' | '2v2' | 'Royal Rumble';

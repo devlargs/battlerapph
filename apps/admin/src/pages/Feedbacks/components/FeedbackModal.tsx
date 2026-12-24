@@ -7,6 +7,7 @@ import { useEmceeQuery, useSaveEmcee, type EmceeInput } from '@/api/emcees';
 import { useUpdateFeedbackStatus } from '@/api/feedbacks';
 import { useLeagueQuery, useSaveLeague, type LeagueInput } from '@/api/leagues';
 import { useLocationQuery, useSaveLocation, type LocationInput } from '@/api/locations';
+import { AvatarReview } from '@/pages/Feedbacks/components/AvatarReview';
 import { CorrectionReview } from '@/pages/Feedbacks/components/CorrectionReview';
 import { LineCorrectionReview } from '@/pages/Feedbacks/components/LineCorrectionReview';
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
@@ -54,6 +55,7 @@ export function FeedbackModal() {
     (selectedFeedback?.field === 'matchup' || selectedFeedback?.field === 'facts')
       ? selectedFeedback.field
       : null;
+  const isAvatar = page === 'emcee' && selectedFeedback?.field === 'image';
   const isLocationFacts = page === 'location' && selectedFeedback?.field === 'facts';
   const correctionKind =
     page === 'event'
@@ -69,7 +71,7 @@ export function FeedbackModal() {
   });
 
   const { data: emceeDetails, isLoading: isEmceeLoading } = useEmceeQuery(pageId, {
-    enabled: page === 'emcee' && Boolean(pageId),
+    enabled: page === 'emcee' && !isAvatar && Boolean(pageId),
   });
 
   const { data: leagueDetails, isLoading: isLeagueLoading } = useLeagueQuery(pageId, {
@@ -347,6 +349,8 @@ export function FeedbackModal() {
       )}
       {selectedFeedback && correctionKind ? (
         <CorrectionReview kind={correctionKind} feedback={selectedFeedback} onDone={reset} />
+      ) : selectedFeedback && isAvatar ? (
+        <AvatarReview feedback={selectedFeedback} onDone={reset} />
       ) : selectedFeedback?.page?.toLowerCase() === 'battle' ? (
         <Box>
           <Title order={3} mb="md" c="white">

@@ -7,12 +7,17 @@ import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { locationFactChoices } from '#/lib/location-facts'
+import { VenueMapPanel } from '#/components/location/VenueMapPanel'
+import { VenueSummary } from '#/components/location/VenueSummary'
+import LeagueLink from '#/components/ui/LeagueLink'
+import { EventDate } from '#/components/ui/EventDate'
+import { Img } from '#/components/ui/Img'
 
 function dateParts(iso: string) {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return null
   const part = (options: Intl.DateTimeFormatOptions) =>
-    date.toLocaleDateString('en-US', { timeZone: 'UTC', ...options })
+    date.toLocaleDateString('en-US', { timeZone: 'Asia/Manila', ...options })
   return {
     day: part({ day: '2-digit' }),
     month: part({ month: 'short' }),
@@ -21,7 +26,7 @@ function dateParts(iso: string) {
 }
 
 export default function LocationDetail({ locationId }: { locationId: string }) {
-  const { location, events, isLoading, isEventsLoading, isError, error } =
+  const { location, events, stats, isLoading, isEventsLoading, isError, error } =
     useLocationDetail(locationId)
   const [isCorrecting, setIsCorrecting] = useState(false)
 
@@ -105,12 +110,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
 
             {location.imageSource ? (
               <div className="aspect-[16/10] w-full overflow-hidden border border-line bg-bg-inset">
-                <img
-                  src={location.imageSource}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
+                <Img src={location.imageSource} alt={location.name} width={480} height={300} priority className="h-full w-full object-cover" />
               </div>
             ) : null}
           </div>
@@ -136,6 +136,8 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
               </span>
             </div>
 
+            <VenueSummary name={location.name} events={events} stats={stats} />
+
             {isEventsLoading ? (
               <LoadingRows rows={5} height="h-16" />
             ) : events.length === 0 ? (
@@ -152,14 +154,14 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
                       key={event._id}
                       className="fixture grid-cols-[3.5rem_minmax(0,1fr)] sm:grid-cols-[4.5rem_minmax(0,1fr)_auto]"
                     >
-                      <div className="flex flex-col items-start border-r border-line pr-3">
+                      <div className="border-r border-line pr-3">
                         {parts ? (
-                          <>
+                          <EventDate value={event.date} className="flex flex-col items-start">
                             <span className="score text-3xl text-fg">{parts.day}</span>
                             <span className="label mt-1 whitespace-nowrap">
                               {parts.month} {parts.year}
                             </span>
-                          </>
+                          </EventDate>
                         ) : (
                           <span className="label">TBA</span>
                         )}
@@ -174,9 +176,12 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
                         </Link>
                       </h3>
                       {event.league?.name ? (
-                        <span className="strap col-start-2 justify-self-start sm:col-start-auto">
-                          {event.league.name}
-                        </span>
+                        <LeagueLink
+                          id={event.league._id}
+                          slug={event.league.slug}
+                          name={event.league.name}
+                          className="over-stretched strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg col-start-2 justify-self-start sm:col-start-auto"
+                        />
                       ) : null}
                     </li>
                   )
@@ -186,22 +191,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
           </section>
 
           <aside className="min-w-0">
-            {location.googleEmbedUrl ? (
-              <>
-                <div className="section-head">
-                  <h2>On the map</h2>
-                </div>
-                <div className="aspect-square w-full overflow-hidden border border-line bg-bg-inset">
-                  <iframe
-                    src={location.googleEmbedUrl}
-                    title={`Map of ${location.name}`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="h-full w-full border-0"
-                  />
-                </div>
-              </>
-            ) : null}
+            <VenueMapPanel location={location} />
           </aside>
         </div>
       </div>

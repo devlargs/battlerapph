@@ -81,3 +81,46 @@ describe('tournaments search', () => {
     expect(validateTournamentsSearch({ year: 20261 }).year).toBe('')
   })
 })
+
+describe('battles year', () => {
+  it('reads a four-digit year and drops every other setting', () => {
+    expect(validateBattlesSearch({ year: 2019, page: 3, q: 'loonie', sort: 'recent' })).toEqual({
+      ...BATTLES_SEARCH_DEFAULTS,
+      year: 2019,
+    })
+    expect(validateBattlesSearch({ year: '2019' }).year).toBe(2019)
+  })
+
+  it('ignores anything that is not a year', () => {
+    for (const year of ['', 'abc', 20, 20190, '0000', null]) {
+      expect(validateBattlesSearch({ year, page: 3 })).toEqual({ ...BATTLES_SEARCH_DEFAULTS, page: 3 })
+    }
+  })
+})
+
+describe('events year', () => {
+  it('gives each year one address, keeping only the page', () => {
+    expect(
+      validateEventsSearch({ year: 2019, page: 2, q: 'ahon', sort: 'name_asc', league: 'lg_1' }),
+    ).toEqual({ ...EVENTS_SEARCH_DEFAULTS, year: 2019, page: 2 })
+  })
+
+  it('ignores anything that is not a year', () => {
+    expect(validateEventsSearch({ year: 'abc', q: 'ahon' })).toEqual({ ...EVENTS_SEARCH_DEFAULTS, q: 'ahon' })
+  })
+})
+
+describe('emcee letters', () => {
+  it('gives each letter one address, keeping only the page', () => {
+    expect(validateEmceesSearch({ letter: 'S', q: 'loonie', sort: 'views_desc', page: 2 })).toEqual({
+      ...EMCEES_SEARCH_DEFAULTS,
+      letter: 's',
+      page: 2,
+    })
+    expect(validateEmceesSearch({ letter: 'other' }).letter).toBe('other')
+  })
+
+  it('ignores anything that is not a letter', () => {
+    expect(validateEmceesSearch({ letter: 'ab', q: 'loonie' })).toEqual({ ...EMCEES_SEARCH_DEFAULTS, q: 'loonie' })
+  })
+})

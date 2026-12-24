@@ -2,6 +2,29 @@
 
 ## [Unreleased]
 
+- feat: a battle's YouTube views and likes can be updated when someone opens it, at most once a day, with limits that stop anyone from overusing it
+- feat: fans can send a picture when they suggest an emcee's avatar; it stays private to them and the admins until it is approved
+- feat: the website can tell search engines about the video of every battle
+- feat: the website can show where each tournament was held and link it to the league's tournament before and after it
+- fix: a tournament is now marked complete as soon as its final has a winner, and Isabuhay 2020, 2021, 2024 and 2026 show the right status
+- fix: Gubat 10 is now dated 14 May 2022 instead of 2021, so Isabuhay 2022 shows the right dates
+- feat: the website can show each tournament's runner-up
+- feat: the website can show how many battles a venue held, who battled there most, and a Google Maps link for each venue
+- feat: the website's venue list comes with how many events each venue held and in which years, and a small picture for each venue's card
+- feat: the website can link each event to the league's event before and after it
+- fix: every event picture now states its size, so shared links can show it whole
+- feat: the website can list the events of one year, with how many events each year holds
+- feat: the website can list the latest events an emcee battled at, with each venue's address
+- feat: the website can list emcees by the first letter of their name, and each emcee in the list comes with their record, number of battles and hometown
+- feat: the website can list each emcee's most watched other battles for a battle page
+- feat: refreshing a battle's YouTube counts also records whether the video has a large thumbnail
+- fix: the sitemap lists a battle only once it has a transcript
+- fix: Shehyee vs Sinio and BLKD vs Tipsy D now name the right emcee on every verse
+- feat: the website can list every battle of a year, with how many battles each year holds
+- feat: the site counts now include about how many lines are transcribed
+- feat: the website can show a league's page with its number of events, battles and emcees, its most watched battles and its latest events, and the sitemap lists leagues
+- fix: the league's name is spelled FlipTop
+
 ## [0.6.0] (2026-12-24)
 
 - feat: signed-in fans can report a wrong venue fact (name, region, province, address, picture, map, events) for an admin to review

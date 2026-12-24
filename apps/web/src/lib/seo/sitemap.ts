@@ -1,9 +1,24 @@
+import type { BattleYear, EmceeLetter, EventYear } from '@battlerapph/data'
+import { PRIVACY_POLICY, TERMS } from '#/constants/legal'
+import { ABOUT_LAST_UPDATED, CONTACT_LAST_UPDATED } from '#/constants/text-pages'
+import { battlesPath, battleYearPath, emceesPath, eventYearPath } from '#/lib/seo/list-search'
+
+export type SitemapVideo = {
+  title: string
+  description: string
+  thumbnailUrl: string
+  playerUrl: string
+  publicationDate?: string
+  durationSeconds?: number
+}
+
 export type SitemapEntry = {
   path: string
   lastmod?: string
+  video?: SitemapVideo
 }
 
-export const SITEMAP_KINDS = ['battles', 'emcees', 'events', 'locations', 'tournaments'] as const
+export const SITEMAP_KINDS = ['battles', 'emcees', 'events', 'locations', 'tournaments', 'leagues'] as const
 
 export type SitemapKind = (typeof SITEMAP_KINDS)[number]
 
@@ -12,6 +27,13 @@ export type SitemapFile = { kind: 'pages' } | { kind: SitemapKind; page: number 
 export type SitemapSlices = Record<SitemapKind, (string | null)[]>
 
 export const SITEMAP_CHUNK_SIZE = 10000
+
+const TEXT_PAGE_ENTRIES = [
+  { path: '/about', lastmod: ABOUT_LAST_UPDATED },
+  { path: '/contact', lastmod: CONTACT_LAST_UPDATED },
+  { path: '/privacy', lastmod: PRIVACY_POLICY.lastUpdated },
+  { path: '/terms', lastmod: TERMS.lastUpdated },
+]
 
 export function escapeXml(value: string): string {
   return value
@@ -54,20 +76,44 @@ export function parseSitemapFile(name: string): SitemapFile | null {
   return { kind, page: match[2] ? Number(match[2]) : 1 }
 }
 
-function wrapLoc(tag: 'url' | 'sitemap', loc: string, lastmod?: string | null): string {
+function videoXml(video: SitemapVideo): string {
+  const fields: [string, string | number | undefined][] = [
+    ['thumbnail_loc', video.thumbnailUrl],
+    ['title', video.title],
+    ['description', video.description],
+    ['player_loc', video.playerUrl],
+    ['duration', video.durationSeconds],
+    ['publication_date', video.publicationDate],
+  ]
+  const lines = fields
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) => `      <video:${name}>${escapeXml(String(value))}</video:${name}>`)
+  return `    <video:video>\n${lines.join('\n')}\n    </video:video>`
+}
+
+function wrapLoc(
+  tag: 'url' | 'sitemap',
+  loc: string,
+  lastmod?: string | null,
+  video?: SitemapVideo,
+): string {
   const date = toLastmod(lastmod)
   const parts = [`    <loc>${escapeXml(loc)}</loc>`]
   if (date) parts.push(`    <lastmod>${date}</lastmod>`)
+  if (video) parts.push(videoXml(video))
   return `  <${tag}>\n${parts.join('\n')}\n  </${tag}>`
 }
 
 export function buildSitemapXml(entries: SitemapEntry[], baseUrl: string): string {
   const urls = entries
-    .map((entry) => wrapLoc('url', `${baseUrl}${entry.path}`, entry.lastmod))
+    .map((entry) => wrapLoc('url', `${baseUrl}${entry.path}`, entry.lastmod, entry.video))
     .join('\n')
+  const videoNamespace = entries.some((entry) => entry.video)
+    ? ' xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"'
+    : ''
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${videoNamespace}>
 ${urls}
 </urlset>
 `
@@ -76,7 +122,10 @@ ${urls}
 export function sitemapIndexEntries(slices: SitemapSlices): SitemapEntry[] {
   const pages: SitemapEntry = {
     path: `/sitemaps/${sitemapFileName({ kind: 'pages' })}`,
-    lastmod: latestOf(SITEMAP_KINDS.flatMap((kind) => slices[kind])),
+    lastmod: latestOf([
+      ...SITEMAP_KINDS.flatMap((kind) => slices[kind]),
+      ...TEXT_PAGE_ENTRIES.map((entry) => entry.lastmod),
+    ]),
   }
   const kinds = SITEMAP_KINDS.flatMap((kind) =>
     slices[kind].map((lastmod, index) => ({
@@ -99,17 +148,35 @@ ${sitemaps}
 `
 }
 
-export function staticPageEntries(slices: SitemapSlices): SitemapEntry[] {
+export function staticPageEntries(
+  slices: SitemapSlices,
+  years: BattleYear[],
+  letters: EmceeLetter[],
+  eventYears: EventYear[],
+): SitemapEntry[] {
   const latest = (kind: SitemapKind) => latestOf(slices[kind])
   const overall = latestOf(SITEMAP_KINDS.flatMap((kind) => slices[kind]))
   return [
     { path: '/', lastmod: overall },
     { path: '/battles', lastmod: latest('battles') },
+    { path: battlesPath({ sort: 'recent', page: 1 }), lastmod: latest('battles') },
+    ...years.map(({ year, updatedAt }) => ({
+      path: battleYearPath(year),
+      lastmod: updatedAt ?? undefined,
+    })),
     { path: '/emcees', lastmod: latest('emcees') },
+    { path: emceesPath({ sort: 'views_desc', page: 1, letter: '' }), lastmod: latest('emcees') },
+    ...letters.map(({ letter, updatedAt }) => ({
+      path: emceesPath({ sort: 'alias_asc', page: 1, letter }),
+      lastmod: updatedAt ?? undefined,
+    })),
     { path: '/events', lastmod: latest('events') },
+    ...eventYears.map(({ year, updatedAt }) => ({
+      path: eventYearPath(year),
+      lastmod: updatedAt ?? undefined,
+    })),
     { path: '/locations', lastmod: latest('locations') },
     { path: '/tournaments', lastmod: latest('tournaments') },
-    { path: '/privacy' },
-    { path: '/terms' },
+    ...TEXT_PAGE_ENTRIES,
   ]
 }

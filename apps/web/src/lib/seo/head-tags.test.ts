@@ -19,6 +19,21 @@ describe('seoHead', () => {
     expect(metaValue(head.meta, 'og:image:height')).toBe('630')
   })
 
+  it('states the size of a page image when it is known', () => {
+    const head = seoHead(
+      {
+        title: 'Battle',
+        description: 'Battle',
+        canonicalPath: '/battles/a-vs-b',
+        imageUrl: 'https://img.youtube.com/vi/x/maxresdefault.jpg',
+        imageSize: { width: 1280, height: 720 },
+      },
+      base,
+    )
+    expect(metaValue(head.meta, 'og:image:width')).toBe('1280')
+    expect(metaValue(head.meta, 'og:image:height')).toBe('720')
+  })
+
   it('leaves out the size for a page image of unknown size', () => {
     const head = seoHead(
       {

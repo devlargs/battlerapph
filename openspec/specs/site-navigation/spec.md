@@ -17,11 +17,15 @@ The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles,
 - **THEN** the Tournaments link is marked active
 
 ### Requirement: Footer
-The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, offer About and Submissions buttons that open dialogs closable with Esc or a backdrop click, and link to the `/terms` and `/privacy` pages. The About dialog SHALL show text; the Submissions dialog SHALL explain how to correct a line and show the contact form.
+The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, and to the `/about`, `/contact`, `/terms` and `/privacy` pages. Every one SHALL be a plain link that works without scripts.
 
 #### Scenario: Opening Submissions
-- **WHEN** a visitor clicks Submissions in the footer
-- **THEN** a dialog opens showing the contact form, and no email address
+- **WHEN** a visitor clicks Contact in the footer
+- **THEN** the `/contact` page opens showing the contact form, and no email address
+
+#### Scenario: Opening About
+- **WHEN** a visitor clicks About in the footer of any page
+- **THEN** the `/about` page opens
 
 #### Scenario: Opening Privacy
 - **WHEN** a visitor clicks Privacy in the footer
@@ -56,7 +60,7 @@ When an analytics id is configured, the site SHALL record a page view for every 
 - **THEN** a page view is recorded for the new URL
 
 ### Requirement: Not-found page
-An address that matches no page, or a battle, emcee, event or venue that does not exist, SHALL show a "Page not found" message inside the site's header and footer with a link back to the home page, and SHALL answer with HTTP 404.
+An address that matches no page, or a battle, emcee, event, venue or league that does not exist, SHALL show a "Page not found" message inside the site's header and footer with a link back to the home page, and SHALL answer with HTTP 404.
 
 #### Scenario: Unknown battle
 - **WHEN** a visitor opens `/battles/does-not-exist`
@@ -94,3 +98,47 @@ While the site is loading the next page after a visitor follows a link or change
 #### Scenario: First visit
 - **WHEN** a visitor opens the site directly from a link
 - **THEN** no progress bar appears for the page the server already rendered
+
+### Requirement: League links
+Wherever the website names a battle's, event's or tournament's league on the home page, on list cards and on battle, emcee, event, tournament and venue pages, the name SHALL link to that league's page. These links SHALL NOT lead to a search or filtered list. A missing league SHALL be shown without a link.
+
+#### Scenario: League on the home page
+- **WHEN** a visitor clicks "FlipTop" under a battle or event on the home page
+- **THEN** `/leagues/fliptop` opens
+
+#### Scenario: League on an event card
+- **WHEN** a visitor clicks the league name on a card in `/events`
+- **THEN** the league's page opens, while the rest of the card opens the event
+
+### Requirement: Failed pages are not cached
+When the main content of a page cannot be read on the server, including the main list of the home page and of the battles, emcees, events, venues and tournaments pages, the server SHALL answer with HTTP 500 and the error page. A page whose content throws while it is rendered SHALL answer with HTTP 500 too. A HEAD request SHALL answer with the same status as GET. An answer of 500 or above SHALL NOT be cached, so the next request renders the page again. A secondary part that cannot be read SHALL NOT fail the page.
+
+#### Scenario: List page while the database is down
+- **WHEN** a crawler opens `/battles`, no copy is cached and the database cannot be reached
+- **THEN** the answer is 500 with the error page, not an empty list
+
+#### Scenario: Page that breaks while rendering
+- **WHEN** a page's content throws while the server renders it, and the page is requested twice
+- **THEN** both answers are 500 and the page is rendered each time
+
+#### Scenario: Status of a HEAD request
+- **WHEN** a client sends HEAD for `/no-such-page`
+- **THEN** the answer is 404
+
+#### Scenario: Database back
+- **WHEN** the database is reachable again and `/battles` is requested
+- **THEN** the answer is 200 with the battles listed
+
+### Requirement: Browse links on fallback pages
+The not-found and error pages SHALL link to the battles, emcees, events, tournaments and venues lists.
+
+#### Scenario: Browsing on from a missing page
+- **WHEN** a visitor opens `/no-such-page`
+- **THEN** the page links to Battles, Emcees, Events, Tournaments and Venues
+
+### Requirement: No debug page in production
+A production build SHALL answer `/debug` with the not-found page and HTTP 404.
+
+#### Scenario: Debug address on the live site
+- **WHEN** anyone opens `/debug` on the live site
+- **THEN** the answer is 404 and no configuration value is shown on the page

@@ -3,15 +3,16 @@ import { Link } from '@tanstack/react-router'
 import { Check, ChevronDown, Loader2, LogIn, X } from 'lucide-react'
 
 import {
+  type EditableEmcee,
   EMCEE_EDIT_FIELDS,
-  type EmceeDetail,
   emceeEditField,
   type EmceeEditFieldKey,
 } from '@battlerapph/data'
+import { AvatarSuggestionField } from '#/components/emcee/AvatarSuggestionField'
 import { useEmceeEditForm } from '#/hooks/use-emcee-edit-form'
 
 interface SuggestEmceeEditDialogProps {
-  emcee: Pick<EmceeDetail, '_id' | EmceeEditFieldKey>
+  emcee: EditableEmcee & { _id: string }
   onClose: () => void
 }
 
@@ -132,62 +133,82 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
               </div>
             </div>
 
-            <div className="border-l-[3px] border-fg bg-bg-inset p-3 text-base leading-relaxed text-fg-muted">
-              <span className="label mb-1 block text-fg-subtle">Now</span>
-              {form.current ? (
-                <span className="line-clamp-6 whitespace-pre-line [overflow-wrap:anywhere]">{form.current}</span>
-              ) : (
-                <span className="text-fg-subtle">Not on the profile yet</span>
-              )}
-            </div>
+            {form.field.kind === 'picture' ? (
+              <AvatarSuggestionField
+                alias={emcee.alias}
+                current={form.current}
+                link={form.suggested}
+                isLinkValid={form.isLinkValid}
+                draft={form.pictureDraft}
+                message={message}
+                isError={form.error !== null}
+                disabled={form.isSubmitting}
+                buttonClassName={SECONDARY}
+                inputClassName={FIELD_INPUT}
+              />
+            ) : (
+              <>
+                <div className="border-l-[3px] border-fg bg-bg-inset p-3 text-base leading-relaxed text-fg-muted">
+                  <span className="label mb-1 block text-fg-subtle">Now</span>
+                  {form.current ? (
+                    <span className="line-clamp-6 whitespace-pre-line [overflow-wrap:anywhere]">{form.current}</span>
+                  ) : (
+                    <span className="text-fg-subtle">Not on the profile yet</span>
+                  )}
+                </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor={inputId} className="label block text-fg-subtle">
-                Your suggestion
-              </label>
-              {isMultiline ? (
-                <textarea
-                  ref={inputRef}
-                  id={inputId}
-                  rows={fieldKey === 'longDescription' ? 7 : 3}
-                  maxLength={form.field.maxLength + 50}
-                  value={form.suggested}
-                  onChange={(event) => form.changeSuggested(event.target.value)}
-                  disabled={form.isSubmitting}
-                  aria-invalid={form.error ? true : undefined}
-                  aria-describedby={message ? messageId : undefined}
-                  className={`${FIELD_INPUT} resize-y`}
-                />
-              ) : (
-                <input
-                  ref={inputRef}
-                  id={inputId}
-                  type={isLink ? 'url' : 'text'}
-                  inputMode={isLink ? 'url' : undefined}
-                  autoComplete="off"
-                  placeholder={isLink ? 'https://' : undefined}
-                  maxLength={form.field.maxLength + 50}
-                  value={form.suggested}
-                  onChange={(event) => form.changeSuggested(event.target.value)}
-                  disabled={form.isSubmitting}
-                  aria-invalid={form.error ? true : undefined}
-                  aria-describedby={message ? messageId : undefined}
-                  className={`${FIELD_INPUT} min-h-11`}
-                />
-              )}
-              {message ? (
-                <p
-                  id={messageId}
-                  role={form.error ? 'alert' : undefined}
-                  className={`text-sm ${form.error ? 'text-destructive' : 'text-fg-muted'}`}
-                >
-                  {message}
-                </p>
-              ) : null}
-              {!form.isSignedIn ? (
-                <p className="text-sm text-fg-muted">You can write your suggestion now. Sign in to send it.</p>
-              ) : null}
-            </div>
+                <div className="space-y-1.5">
+                  <label htmlFor={inputId} className="label block text-fg-subtle">
+                    Your suggestion
+                  </label>
+                  {isMultiline ? (
+                    <textarea
+                      ref={inputRef}
+                      id={inputId}
+                      rows={fieldKey === 'longDescription' ? 7 : 3}
+                      maxLength={form.field.maxLength + 50}
+                      value={form.suggested}
+                      onChange={(event) => form.changeSuggested(event.target.value)}
+                      disabled={form.isSubmitting}
+                      aria-invalid={form.error ? true : undefined}
+                      aria-describedby={message ? messageId : undefined}
+                      className={`${FIELD_INPUT} resize-y`}
+                    />
+                  ) : (
+                    <input
+                      ref={inputRef}
+                      id={inputId}
+                      type={isLink ? 'url' : 'text'}
+                      inputMode={isLink ? 'url' : undefined}
+                      autoComplete="off"
+                      placeholder={isLink ? 'https://' : undefined}
+                      maxLength={form.field.maxLength + 50}
+                      value={form.suggested}
+                      onChange={(event) => form.changeSuggested(event.target.value)}
+                      disabled={form.isSubmitting}
+                      aria-invalid={form.error ? true : undefined}
+                      aria-describedby={message ? messageId : undefined}
+                      className={`${FIELD_INPUT} min-h-11`}
+                    />
+                  )}
+                  {message ? (
+                    <p
+                      id={messageId}
+                      role={form.error ? 'alert' : undefined}
+                      className={`text-sm ${form.error ? 'text-destructive' : 'text-fg-muted'}`}
+                    >
+                      {message}
+                    </p>
+                  ) : null}
+                </div>
+              </>
+            )}
+
+            {!form.isSignedIn ? (
+              <p className="text-sm text-fg-muted">
+                {form.field.kind === 'picture' ? 'You can add a picture now.' : 'You can write your suggestion now.'} Sign in to send it.
+              </p>
+            ) : null}
 
             <div className="flex gap-2">
               <button type="button" onClick={onClose} disabled={form.isSubmitting} className={SECONDARY}>

@@ -16,7 +16,7 @@ import {
 export type BattleFactLink =
   | { kind: 'emcee'; handle: string; label: string }
   | { kind: 'event'; handle: string; label: string }
-  | { kind: 'league'; leagueId: string; label: string }
+  | { kind: 'league'; handle: string; label: string }
   | { kind: 'venue'; handle: string; label: string }
   | { kind: 'external'; href: string; label: string }
 
@@ -46,7 +46,7 @@ export function battleFormatLabel(type?: string | null): string {
 }
 
 function matchSection(api: BattleDetail): BattleFactSection {
-  const { eventHandle, leagueId } = battleContextLinks(api.event)
+  const { eventHandle, leagueHandle } = battleContextLinks(api.event)
   const league = api.event.league
   const venue = api.venue
   const area = [present(venue?.province), present(venue?.region)]
@@ -57,8 +57,8 @@ function matchSection(api: BattleDetail): BattleFactSection {
   const rows: Array<BattleFactRow | null> = [
     { label: 'Format', text: battleFormatLabel(api.type) },
     api.promo ? { label: 'Promo battle', text: 'Yes' } : null,
-    league && leagueId
-      ? { label: 'League', links: [{ kind: 'league', leagueId, label: league.name }] }
+    league && leagueHandle
+      ? { label: 'League', links: [{ kind: 'league', handle: leagueHandle, label: league.name }] }
       : null,
     present(api.event.name)
       ? {

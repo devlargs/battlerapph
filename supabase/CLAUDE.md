@@ -57,6 +57,12 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **`created_by` / `updated_by` are stamped by trigger** (`stamp_audit`) from
   `auth.uid()`. A client cannot spoof them; with no caller (service role, the
   import) the supplied values are kept.
+- **`locations.card_image`** is a small webp copy of the venue's picture for
+  cards. A trigger clears it when the picture changes without a new copy;
+  clients then show the picture itself.
+- **`locations.google_embed_url`** holds only a Google Maps embed address (the
+  website frames it); a share link goes in `google_maps_url`. No constraint
+  enforces it, the admin form does.
 - **Battle participants live in `battle_emcees`** (`position`, `is_winner`).
   Write a battle only through `save_battle(p_id, p_battle, p_emcee_ids,
   p_winner_ids)`, which validates the type's emcee/winner counts, promo rules,
@@ -65,6 +71,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   judging, a battle bound to a tournament match keeps its format, and a main
   battle's parts always share its promo setting. Errors start with a stable
   `battle_*` key.
+- **A tournament's `is_complete` follows its bracket**: triggers set it when
+  the final gets a winner and clear it when that winner is removed; it can
+  only be set by hand on a tournament without a champion.
 - **`battle_records` is a view**, not a table: every participant of a
   non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
   (the API's `emceeStats` JSON shape is preserved).
@@ -96,6 +105,13 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   `<entity>/<file>` (admin write only). Nothing writes or reads
   `image_blur_hash` any more; the columns are left over from the Mongo data. There is no user picture bucket: `profiles.image` is a link (for
   example the Google picture).
+
+- **Suggested pictures**: an avatar suggestion (emcee feedback, field `image`)
+  holds either a `https://` link or the path of a file in the private
+  `suggestions` bucket (`emcee/<uuid>.<ext>`, webp/jpeg/png, 2 MiB). Only
+  `submit` adds files; admins and the feedback's author read them (signed
+  URLs), superadmins delete them. The path names no user, so it stays with the
+  feedback after an account is deleted.
 
 ## Security invariants
 
@@ -169,8 +185,8 @@ All share `functions/_shared/http.ts` (CORS, JSON, caller and role checks).
 
 | Function | verify_jwt | Who | What |
 | --- | --- | --- | --- |
-| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Both need reCAPTCHA (v3, score ≥ 0.3), checked after the limits; feedback also needs a session. `page: 'verse'` is a lyric line correction: `pageId` is the battle id and `content` the JSON `{ lineId, lineUid, original, suggested }` (rules in `submit/line-correction.ts`, tested by `tools/src/function-checks/line-correction.test.mjs`); 409 when the stored line no longer reads `original` or the user already has a pending correction of that line. `page: 'battle'` may carry `field: 'matchup'` (a lineup correction in free text) or `field: 'facts'` (a battle facts correction, content `<Fact>: <text>`); the admin never applies either; any other battle field is 400. `page: 'event'` and `page: 'tournament'` need `field: 'facts'` (an event or tournament correction, content `<Fact>: <text>`, never applied by the admin). `page: 'location'` takes `phone`, `address`, `email` (applied as a difference) or `facts` (a venue correction, content `<Fact>: <text>`, never applied). Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
-| `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: admin or the secret key | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message }`, at most once a day per battle (a visitor gets 401, issue #18; no site page calls it); also stores the first video's `youtube_published_at` / `youtube_duration_seconds` (cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). Secret: `YOUTUBE_API_KEY`. |
+| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Both need reCAPTCHA (v3, score ≥ 0.3), checked after the limits; feedback also needs a session. `page: 'verse'` is a lyric line correction: `pageId` is the battle id and `content` the JSON `{ lineId, lineUid, original, suggested }` (rules in `submit/line-correction.ts`, tested by `tools/src/function-checks/line-correction.test.mjs`); 409 when the stored line no longer reads `original` or the user already has a pending correction of that line. `page: 'battle'` may carry `field: 'matchup'` (a lineup correction in free text) or `field: 'facts'` (a battle facts correction, content `<Fact>: <text>`); the admin never applies either; any other battle field is 400. `page: 'event'` and `page: 'tournament'` need `field: 'facts'` (an event or tournament correction, content `<Fact>: <text>`, never applied by the admin). `page: 'location'` takes `phone`, `address`, `email` (applied as a difference) or `facts` (a venue correction, content `<Fact>: <text>`, never applied). `page: 'emcee'` with `field: 'image'` is an avatar suggestion: `picture` (base64, type read from its bytes, at most 2 MiB, stored after the limits and reCAPTCHA) instead of `content`, or a `https://` link in `content` (rules in `submit/picture.ts`, tested by `tools/src/function-checks/picture.test.mjs`); no other feedback takes a `picture`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
+| `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: anyone, within limits | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message, views?, likes?, countedAt? }`, called by the website's battle page when the counts are a day old. The caller only names a battle. `claim_youtube_refresh(slug, ip, trusted)` (service role only) decides first: one attempt a day per battle, 30 an hour per address (IPv6 by /64), 2,000 a day in all, else 429; the secret key skips the last two. Attempts are in the private `youtube_refresh_attempts`, so `youtube_stats_updated_at` moves only when counts are stored, and a recount keeps `updated_at` (`battles_recount_keeps_date`). It also stores the first video's `youtube_published_at` / `youtube_duration_seconds` / `youtube_hd_thumbnail` (whether `maxresdefault.jpg` exists, null when never checked; all cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). Secret: `YOUTUBE_API_KEY`. |
 | `admin-users` | true | `create`/`delete`: superadmin; `set-password`: admin (only on `user` accounts) or superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`; `{ action: 'set-password', userId, password }` (8–200 characters, not trimmed, never your own account) → `{ success: true }`. Existing sessions of that user are not signed out. |
 
 The pure helpers in `youtube/videos.ts` have no imports so `tools/src/function-checks/*.test.mjs` can run them under Node (`npm run test`).

@@ -13,10 +13,14 @@ import {
   type BattlesSortOption,
   DataError,
 } from '@battlerapph/data'
+import BattleYearLinks from '#/components/BattleYearLinks'
+import { BATTLES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
-import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { battleTypeLabel, youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import LeagueLink from '#/components/ui/LeagueLink'
+import { Img } from '#/components/ui/Img'
 
 const battlesRoute = getRouteApi('/_app/battles/')
 
@@ -29,15 +33,14 @@ const QUIET_LINK = 'over-stretched decoration-accent decoration-2 underline-offs
 
 type RowContext = {
   query: string
-  sortBy: BattlesSortOption
 }
 
 function Thumb({ battle, className = '' }: { battle: BattleHit; className?: string }) {
-  const thumbnail = youtubeThumbnailUrl(battle.youtubeId)
+  const thumbnail = youtubeCardThumbnailUrl(battle.youtubeId)
   return (
     <div className={`tile-art aspect-video ${className}`}>
       {thumbnail ? (
-        <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" />
+        <Img src={thumbnail} alt={`${battle.name} thumbnail`} width={320} height={180} />
       ) : (
         <span className="flex h-full w-full items-center justify-center">
           <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -66,7 +69,7 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
           <li key={`${name}-${i}`} className="flex min-w-0 items-center gap-(--space-xs)">
             <span className={`relative flex ${face} shrink-0 items-center justify-center overflow-hidden bg-surface-2`}>
               {src ? (
-                <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                <Img src={src} alt={name} width={40} height={40} className="h-full w-full object-cover" />
               ) : (
                 <User className="h-3.5 w-3.5 text-fg-subtle" aria-hidden="true" />
               )}
@@ -89,18 +92,18 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
   )
 }
 
-function Provenance({ battle, sortBy }: { battle: BattleHit; sortBy: BattlesSortOption }) {
+function Provenance({ battle }: { battle: BattleHit }) {
   return (
     <p className="flex min-w-0 flex-wrap items-center gap-x-(--space-xs) gap-y-(--space-2xs) text-sm text-fg-muted">
       <span className="tag bg-surface-2 text-fg">{battleTypeLabel(battle.type)}</span>
       {battle.leagueName ? (
-        <Link
-          to="/battles"
-          search={{ q: battle.leagueName, page: 1, sort: sortBy, league: '', event: '' }}
+        <LeagueLink
+          id={battle.leagueId}
+          slug={battle.leagueSlug}
+          name={battle.leagueName}
           className={QUIET_LINK}
-        >
-          {battle.leagueName}
-        </Link>
+          plainClassName=""
+        />
       ) : null}
       {battle.eventId ? (
         <>
@@ -172,7 +175,7 @@ function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
     <article className="relative grid gap-(--space-lg) lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-(--space-2xl)">
       <RankedThumb battle={battle} rank={rank} lead />
       <div className="flex min-w-0 flex-col gap-(--space-md)">
-        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <Provenance battle={battle} />
         <h2 className="font-display text-display-s uppercase leading-[0.92] text-fg [overflow-wrap:anywhere]">
           <Link to={battlePath(battle)} className="stretched">
             <Highlight text={battle.name} query={ctx.query} />
@@ -192,7 +195,7 @@ function RunnerUp({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx:
     <article className="relative grid grid-cols-[minmax(0,1fr)] gap-(--space-md) sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-center">
       <RankedThumb battle={battle} rank={rank} />
       <div className="flex min-w-0 flex-col gap-(--space-xs)">
-        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <Provenance battle={battle} />
         <h2 className="font-display text-2xl uppercase leading-[0.95] text-fg [overflow-wrap:anywhere]">
           <Link to={battlePath(battle)} className="stretched">
             <Highlight text={battle.name} query={ctx.query} />
@@ -225,7 +228,7 @@ function LedgerRow({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
         <div className="hidden md:block">
           <Corners battle={battle} query={ctx.query} />
         </div>
-        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <Provenance battle={battle} />
         <div className="md:hidden">
           <Views battle={battle} />
         </div>
@@ -276,21 +279,8 @@ export default function Battles() {
     return () => window.clearTimeout(timer)
   }, [searchInput, q, navigate])
 
-  const updateSearch = (next: { page?: number; sort?: BattlesSortOption }) => {
-    navigate({
-      search: (prev) => ({
-        q: prev.q,
-        page: next.page ?? prev.page,
-        sort: next.sort ?? prev.sort,
-        league: '',
-        event: '',
-      }),
-      replace: true,
-    })
-  }
-
-  const searchParams = { q, sort: sortBy, league: '', event: '' }
-  const ctx: RowContext = { query: q, sortBy }
+  const searchParams = { ...BATTLES_SEARCH_DEFAULTS, q, sort: sortBy }
+  const ctx: RowContext = { query: q }
   const firstRank = (page - 1) * BATTLES_PAGE_SIZE + 1
   const showsPodium = !q && page === 1 && battles.length >= 4
   const podium = showsPodium ? battles.slice(0, 3) : []
@@ -336,8 +326,7 @@ export default function Battles() {
             />
           </div>
 
-          <div
-            role="radiogroup"
+          <nav
             aria-label="Sort battles"
             id="battle-sort-select"
             className="grid shrink-0 grid-cols-2 bg-surface p-(--space-3xs)"
@@ -345,25 +334,25 @@ export default function Battles() {
             {SORTS.map(({ value, label }) => {
               const active = sortBy === value
               return (
-                <button
+                <Link
                   key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => {
-                    if (!active) updateSearch({ page: 1, sort: value })
-                  }}
-                  className={`h-10 whitespace-nowrap px-(--space-md) font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ${
+                  to="/battles"
+                  search={{ ...searchParams, sort: value, page: 1 }}
+                  replace
+                  resetScroll={false}
+                  activeOptions={{ exact: true }}
+                  aria-current={active ? 'true' : undefined}
+                  className={`flex h-10 items-center justify-center whitespace-nowrap px-(--space-md) font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ${
                     active
                       ? 'bg-fg text-fg-inverse'
                       : 'text-fg-muted hover:text-fg'
                   }`}
                 >
                   {label}
-                </button>
+                </Link>
               )
             })}
-          </div>
+          </nav>
         </div>
       </header>
 
@@ -429,13 +418,14 @@ export default function Battles() {
               total={totalHits}
               unit={['battle', 'battles']}
               renderLink={(targetPage, children) => (
-                <Link to="/battles" search={{ ...searchParams, page: targetPage }}>
+                <Link to="/battles" search={{ ...searchParams, page: targetPage }} activeOptions={{ exact: true }}>
                   {children}
                 </Link>
               )}
             />
           </div>
         )}
+        {q ? null : <BattleYearLinks className="mt-(--space-2xl)" />}
       </div>
     </div>
   )

@@ -16,9 +16,28 @@ const config = defineConfig({
     nitro({
       rollupConfig: { external: [/^@sentry\//] },
       routeRules,
+      compressPublicAssets: { gzip: true, brotli: true },
+      handlers: [
+        {
+          route: '/**',
+          handler: './src/server/canonical-address.ts',
+          middleware: true,
+        },
+        {
+          route: '/**',
+          handler: './src/server/compression.ts',
+          middleware: true,
+        },
+      ],
     }),
     tailwindcss(),
-    tanstackStart(),
+    tanstackStart({
+      router: {
+        codeSplittingOptions: {
+          defaultBehavior: [['loader', 'component'], ['errorComponent'], ['notFoundComponent']],
+        },
+      },
+    }),
     viteReact(),
   ],
 })

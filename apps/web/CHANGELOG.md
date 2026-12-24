@@ -2,6 +2,64 @@
 
 ## [Unreleased]
 
+- feat: opening a battle now updates its YouTube views and likes when they are more than a day old
+- feat: you can now suggest a new picture for an emcee from Suggest an edit: browse for a photo, paste a copied one or paste a link, and see it next to the current picture before you send it
+- feat: AI assistants now have a guide to the archive, so they can find the right page, credit it and know where transcripts may be wrong
+- fix: the delete account warning on the settings page now appears only after you press Delete account, and you can cancel it
+- fix: when the site is down for maintenance, search engines are told to come back later instead of dropping every page
+- fix: when the archive can't be reached, lists show an error with a Try again button instead of an empty page that could stay for 15 minutes
+- fix: a page that breaks while loading is no longer kept and shown to the next visitors
+- fix: the settings page now has its own title in tabs and bookmarks
+- feat: search engines can now find the video, picture and length of every battle
+- feat: the "page not found" page also links to tournaments
+- misc: a page meant only for developers is no longer on the live site
+- feat: a new About page explains what the archive is, how transcripts are made and corrected, and how to ask for a takedown
+- feat: the contact form now has its own page you can link to, and the footer opens it
+- feat: the privacy policy and terms now show when they were last updated, and open faster
+- feat: tournament pages now say in a sentence who won, who they beat in the final and who reached the semifinals; if you hide results, it stays hidden until you reveal them
+- feat: tournament pages link to the tournament before and after them, and every match in the bracket names its battle
+- fix: search engines can now read when and where each tournament was held, who competed and every battle in it
+- feat: the tournaments page now opens with a table of every champion and runner-up by year
+- fix: finished tournaments no longer show as ongoing, and search results name the champion of every finished tournament
+- fix: links to the tournaments page shared on social apps now show the tournament's own art
+- feat: venue pages now open with a short summary of the events and battles held there, the first and latest event, and the emcees who battled there most
+- fix: the map on The TakeOver Lounge's page now shows, and every venue with a map has a link that opens it in Google Maps
+- fix: search engines can now read where each venue is on the map and who performed at its events
+- feat: the venues page now groups venues by region with links that jump to each one, and every venue shows how many battle events it held and in which years
+- fix: venue pictures on the venues and home pages are smaller files, so they load faster
+- fix: search engines can now read every venue with its address and region
+- feat: event pages now say who won each battle, open with a short introduction, and link to the league's event before and after; if you hide results, they stay hidden until you reveal them
+- fix: event links shared on social apps no longer crop tall posters to a strip from the middle
+- fix: search engines now see each event's lineup and results, with a link to every emcee and battle on the card
+- feat: browse events by year from the top of the events page
+- fix: search engines now see how many events we hold and the years they cover, and no longer list filtered copies of the events page
+- feat: emcee pages now list the opponents each emcee has faced most, so you can jump straight to their page
+- feat: emcees without a bio now get a short introduction with their number of battles, years active, record and latest battle
+- fix: dates on the events list and venue pages now match the date on the event's own page instead of showing a day early
+- fix: search engines can now read battle and event dates, and see the latest events an emcee battled at
+- feat: jump to emcees by the first letter of their name
+- feat: emcee cards now show each emcee's FlipTop 1v1 wins and losses and how many battles they have
+- fix: search engines now see how many emcees we hold, and the most viewed emcees have an address of their own
+- fix: watch mode now opens with the battle's title and a link to the full transcript right away, then brings in the lyrics, so the page is far lighter to load
+- feat: battle pages now list each emcee's most watched other battles, so your next battle is one tap away
+- feat: battle pages show where you are, from the event down to the battle, and tapping the event opens its full card
+- fix: in battle transcripts, hosts, judges and the crowd now read "Host / others" instead of made-up names like "MC 09"
+- fix: in about 350 battles, one emcee's verses were treated as the host's; both emcees now show by name on the battle page and in watch mode
+- fix: battle links shared on Messenger and Facebook now show a large, full-width picture instead of a small one with black bars
+- fix: battle titles in search results now say which event and year the battle is from, so rematches are easy to tell apart, and search results can jump to a round of the video
+- feat: battles can now be browsed by year, with every battle of a year on one page under the event it happened at
+- feat: jump straight to any page of the battles, emcees and events lists with page numbers, instead of stepping through Prev and Next
+- fix: search engines can now find every battle from the battles list, and the newest battles have an address of their own
+- feat: the home page now opens by saying what the site is, with how many battles, emcees and lines it holds, and search engines see the same title and description every month
+- fix: the roster on the home page shows the most viewed emcees instead of the first ones in the alphabet
+- feat: FlipTop has its own page with its story, how many events, battles and emcees we hold, its most watched battles, latest events and every tournament champion; tap the league's name anywhere on the site to open it
+- fix: the league's name is now written the way the league writes it, FlipTop
+- fix: links typed with capital letters, an extra slash at the end or www in front now open the right page instead of an error, and search engines are told the address for good
+- fix: every page shows its headline sooner and in the right font without the text jumping when the font arrives, and the site downloads far less before you can use it
+- fix: pictures of emcees, battles, venues and tournaments now have descriptions for screen readers and image search, pages no longer jump around while pictures load, and battle pages fetch the picture you see first before the ones further down
+- fix: battle pages and watch mode are about three to six times lighter, so long transcripts open and respond faster on phones; the pen to suggest a correction (and the annotate button in watch mode) now shows on the line you point at, tap or tab to
+- fix: pages load much faster, especially battle pages on mobile data, because the site now sends them about ten times smaller
+
 ## [0.11.0] (2026-12-24)
 
 - fix: the account dialog no longer offers Continue with Apple, since Apple sign-in isn't set up yet; sign in with Google or email instead

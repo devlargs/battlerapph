@@ -120,8 +120,8 @@
 }
 
 :root {
-  --face-display: 'Barlow Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
-  --face-body: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  --face-display: 'Barlow Condensed', 'Barlow Condensed Fallback', 'Arial Narrow', ui-sans-serif, sans-serif;
+  --face-body: 'Barlow', 'Barlow Fallback', ui-sans-serif, system-ui, sans-serif;
   --face-data: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
   --size-2xs: 0.75rem;
   --size-xs: 0.8125rem;

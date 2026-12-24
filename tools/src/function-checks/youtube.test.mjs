@@ -3,7 +3,7 @@
 // function's pure helper module directly (type stripping).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { statsFor, statsIds } from '../../../supabase/supabase/functions/youtube/videos.ts'
+import { hasHdThumbnail, looksLikeSecretKey, refusedClaim, statsFor, statsIds } from '../../../supabase/supabase/functions/youtube/videos.ts'
 
 const ids = (n) => Array.from({ length: n }, (_, i) => `vid${String(i).padStart(8, '0')}`)
 
@@ -47,4 +47,44 @@ test('stats: links are deduplicated and capped at 100', () => {
   assert.equal(statsIds(ids(100).map(url)).ids.length, 100)
   assert.deepEqual(statsIds(ids(101).map(url)), { error: '`videoUrls` can have at most 100 links.' })
   assert.deepEqual(statsIds(undefined), { ids: [] })
+})
+
+test('large thumbnail: found, missing, and unknown when YouTube gives no clear answer', async () => {
+  const asked = []
+  const answering = (status) => async (url, init) => {
+    asked.push([url, init.method])
+    return new Response(null, { status })
+  }
+  assert.equal(await hasHdThumbnail('abcdefghijk', answering(200)), true)
+  assert.equal(await hasHdThumbnail('abcdefghijk', answering(404)), false)
+  assert.equal(await hasHdThumbnail('abcdefghijk', answering(503)), null)
+  assert.equal(await hasHdThumbnail('abcdefghijk', async () => { throw new Error('offline') }), null)
+  assert.deepEqual(asked[0], ['https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg', 'HEAD'])
+})
+
+const jwt = (payload) => `x.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.y`
+
+test('refresh: only tokens shaped like a secret key are worth verifying', () => {
+  assert.equal(looksLikeSecretKey('sb_secret_abc'), true)
+  assert.equal(looksLikeSecretKey(jwt({ role: 'service_role' })), true)
+  for (const token of ['', 'sb_publishable_abc', 'a.b.c', jwt({ role: 'anon' }), jwt({ role: 'authenticated' }), jwt(null)]) {
+    assert.equal(looksLikeSecretKey(token), false, token)
+  }
+})
+
+test('refresh: only a claimed battle goes on to YouTube', () => {
+  assert.equal(refusedClaim({ status: 'claimed', id: 'btl_1' }), null)
+  assert.equal(refusedClaim({ status: 'limited' }).status, 429)
+  assert.equal(refusedClaim({ status: 'not_found' }).status, 404)
+  assert.equal(refusedClaim({ status: 'no_video' }).body.success, false)
+  assert.deepEqual(refusedClaim({ status: 'fresh', views: 5, likes: 1, countedAt: '2026-12-25T00:00:00Z' }), {
+    status: 200,
+    body: {
+      success: false,
+      message: 'YouTube views were updated less than 24 hours ago',
+      views: 5,
+      likes: 1,
+      countedAt: '2026-12-25T00:00:00Z',
+    },
+  })
 })

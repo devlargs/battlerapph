@@ -3,14 +3,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@tanstack/react-router';
 import { Menu, Search, X } from 'lucide-react';
-import OmnisearchResultsPanel from '#/components/OmnisearchResults';
 import ThemeToggle from '#/components/ThemeToggle';
 import { useOmnisearch } from '#/hooks/use-omnisearch';
 import { DataError } from '@battlerapph/data';
+
+const OmnisearchResultsPanel = lazy(() => import('#/components/OmnisearchResults'));
 
 interface NavigationProps {
   currentPath: string;
@@ -196,23 +197,25 @@ export default function Navigation({
 
             {trimmedQuery ? (
               <div className="mt-2 flex-1 overflow-y-auto border border-line-strong bg-surface animate-in fade-in duration-150">
-                <OmnisearchResultsPanel
-                  query={trimmedQuery}
-                  results={searchResults}
-                  lines={{
-                    pages: lineSearch.data?.pages,
-                    isLoading: lineSearch.isLoading,
-                    isError: lineSearch.isError,
-                    hasMore: lineSearch.hasNextPage,
-                    isLoadingMore: lineSearch.isFetchingNextPage,
-                    loadMore: () => void lineSearch.fetchNextPage(),
-                  }}
-                  isLoading={isSearchLoading}
-                  isError={isSearchError}
-                  errorMessage={searchErrorMessage}
-                  onNavigate={onNavigate}
-                  onClose={closeSearch}
-                />
+                <Suspense fallback={null}>
+                  <OmnisearchResultsPanel
+                    query={trimmedQuery}
+                    results={searchResults}
+                    lines={{
+                      pages: lineSearch.data?.pages,
+                      isLoading: lineSearch.isLoading,
+                      isError: lineSearch.isError,
+                      hasMore: lineSearch.hasNextPage,
+                      isLoadingMore: lineSearch.isFetchingNextPage,
+                      loadMore: () => void lineSearch.fetchNextPage(),
+                    }}
+                    isLoading={isSearchLoading}
+                    isError={isSearchError}
+                    errorMessage={searchErrorMessage}
+                    onNavigate={onNavigate}
+                    onClose={closeSearch}
+                  />
+                </Suspense>
               </div>
             ) : (
               <p className="label mt-3 text-fg-subtle">

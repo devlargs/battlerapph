@@ -1,4 +1,4 @@
-import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { createFileRoute, notFound, stripSearchParams } from '@tanstack/react-router'
 import {
   EVENTS_SEARCH_DEFAULTS,
   validateEventsSearch,
@@ -8,19 +8,22 @@ import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import {
-  listCanonicalPath,
-  listPageTitle,
+  eventsPath,
+  isFilteredEventsList,
+  lastListPage,
   shouldNoindexList,
   shouldSsrList,
 } from '#/lib/seo/list-search'
 import {
   eventFilterLeaguesQueryOptions,
+  eventPath,
   EVENTS_PAGE_SIZE,
   eventsSearchQueryOptions,
+  eventYearsQueryOptions,
 } from '@battlerapph/data'
-import { prefetchForSsr } from '#/services/query-options/ssr'
-import { itemListJsonLd } from '#/lib/seo/list-json-ld'
-import { ldScript } from '#/lib/seo/json-ld'
+import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
+import { listPageScripts } from '#/lib/seo/list-json-ld'
+import { eventsSnippet } from '#/lib/seo/page-snippets'
 
 export const Route = createFileRoute('/_app/events/')({
   validateSearch: validateEventsSearch,
@@ -32,62 +35,70 @@ export const Route = createFileRoute('/_app/events/')({
     page: search.page,
     sort: search.sort,
     league: search.league,
+    year: search.year,
   }),
   loader: async ({ context, deps }) => {
     if (!isSupabaseConfigured()) return
 
-    await prefetchForSsr(context.queryClient, eventFilterLeaguesQueryOptions())
+    const { queryClient } = context
+    const filterPrefetch = prefetchForSsr(queryClient, eventFilterLeaguesQueryOptions())
 
-    if (!shouldSsrList(deps)) return
+    if (!shouldSsrList(deps)) {
+      await filterPrefetch
+      return
+    }
 
     const options = eventsSearchQueryOptions({
       query: deps.q,
       sortBy: deps.sort,
       page: deps.page,
       leagueId: deps.league || undefined,
+      year: deps.year || undefined,
     })
 
-    await prefetchForSsr(context.queryClient, options)
+    await Promise.all([
+      filterPrefetch,
+      requireForSsr(queryClient, options),
+      prefetchForSsr(queryClient, eventYearsQueryOptions()),
+    ])
 
-    const result = context.queryClient.getQueryData(options.queryKey)
+    const result = queryClient.getQueryData(options.queryKey)
+    if (deps.year && result?.totalHits === 0) throw notFound()
 
+    const hits = result?.hits ?? []
     return {
-      itemPaths: (result?.hits ?? []).map(
-        (hit) => `/events/${hit.slug ?? hit._id}`,
-      ),
+      totalHits: result?.totalHits,
+      years: (queryClient.getQueryData(eventYearsQueryOptions().queryKey) ?? []).map(({ year }) => ({ year })),
+      itemPaths: hits.map(eventPath),
+      itemNames: hits.map((hit) => hit.name),
     }
   },
   head: ({ match, loaderData }) => {
-    const { q, page } = match.search
-    const itemPaths = loaderData?.itemPaths ?? []
-
-    const head = seoHead(
-      {
-        title: listPageTitle('Events | Philippine Battle Rap Cards', page),
-        description:
-          'Every event in the Battle Rap PH archive, from Ahon to Isabuhay, with full line-ups and battle transcripts.',
-        canonicalPath: listCanonicalPath('/events', page),
-        noindex: shouldNoindexList({ q, page }),
-      },
-      siteUrl(),
-    )
-
-    if (itemPaths.length === 0) return head
+    const { q, page, sort, league, year } = match.search
+    const base = siteUrl()
+    const totalHits = loaderData?.totalHits
+    const lastPage = totalHits === undefined ? undefined : lastListPage(totalHits, EVENTS_PAGE_SIZE)
 
     return {
-      ...head,
-      scripts: [
-        ldScript(
-          itemListJsonLd(
-            {
-              name: 'Events',
-              itemPaths,
-              startPosition: (page - 1) * EVENTS_PAGE_SIZE + 1,
-            },
-            siteUrl(),
-          ),
-        ),
-      ],
+      ...seoHead(
+        {
+          ...eventsSnippet({ page, league, year, years: loaderData?.years ?? [], lastPage, totalHits }),
+          canonicalPath: eventsPath({ sort, page, league, year }),
+          noindex: isFilteredEventsList({ sort, league }) || shouldNoindexList({ q, page, lastPage }),
+        },
+        base,
+      ),
+      scripts: listPageScripts(
+        {
+          name: year ? `${year} events` : 'Events',
+          path: eventsPath({ sort: 'date_desc', page: 1, league: '', year }),
+          parents: year ? [{ name: 'Events', path: '/events' }] : undefined,
+          itemPaths: loaderData?.itemPaths ?? [],
+          itemNames: loaderData?.itemNames,
+          startPosition: (page - 1) * EVENTS_PAGE_SIZE + 1,
+        },
+        base,
+      ),
     }
   },
   component: EventsListPage,

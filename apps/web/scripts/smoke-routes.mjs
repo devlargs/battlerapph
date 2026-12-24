@@ -20,11 +20,14 @@ const alwaysReachable = [
     contentType: 'application/json',
     contains: 'com.battlerapph.app',
   },
+  { path: '/llms.txt', maxHops: 0, contentType: 'text/plain', contains: '# Battle Rap PH' },
 ]
 
 const maintenanceMode = process.argv.includes('--maintenance')
 
 const browseChecks = [
+  { path: '/debug', maxHops: 0, status: 404 },
+  { path: '/robots.txt', maxHops: 0, contentType: 'text/plain' },
   { path: '/battles', maxHops: 0 },
   { path: '/battles?page=2', page: '2', maxHops: 0 },
   { path: '/battles?sort=recent', maxHops: 0 },
@@ -38,8 +41,10 @@ const browseChecks = [
 ]
 
 const maintenanceChecks = [
-  { path: '/battles', finalUrl: '/maintenance' },
-  { path: '/', finalUrl: '/maintenance' },
+  { path: '/battles', maxHops: 0, status: 503, retryAfter: true, contains: 'Down for maintenance' },
+  { path: '/', maxHops: 0, status: 503, retryAfter: true, contains: 'Down for maintenance' },
+  { path: '/no-such-page', maxHops: 0, status: 503, retryAfter: true },
+  { path: '/robots.txt', maxHops: 0, contentType: 'text/plain' },
 ]
 
 const checks = [
@@ -88,6 +93,7 @@ async function follow(origin, startPath) {
         url,
         hops,
         contentType: response.headers.get('content-type') ?? '',
+        retryAfter: response.headers.get('retry-after'),
         body: await response.text(),
       }
     }
@@ -114,8 +120,16 @@ try {
   for (const check of checks) {
     try {
       const result = await follow(origin, check.path)
-      if (result.status !== 200) {
-        throw new Error(`${check.path} ended with status ${result.status}`)
+      const expectedStatus = check.status ?? 200
+      if (result.status !== expectedStatus) {
+        throw new Error(`${check.path} ended with status ${result.status}, expected ${expectedStatus}`)
+      }
+      const head = await fetch(result.url, { method: 'HEAD', redirect: 'manual' })
+      if (head.status !== expectedStatus) {
+        throw new Error(`HEAD ${check.path} answered ${head.status}, expected ${expectedStatus}`)
+      }
+      if (check.retryAfter && !result.retryAfter) {
+        throw new Error(`${check.path} has no Retry-After header`)
       }
       if (check.page && result.url.searchParams.get('page') !== check.page) {
         throw new Error(`${check.path} lost page=${check.page} (ended at ${result.url.pathname}${result.url.search})`)
@@ -132,7 +146,7 @@ try {
       if (check.contains && !result.body.includes(check.contains)) {
         throw new Error(`${check.path} does not contain ${check.contains}`)
       }
-      console.log(`ok   ${check.path} -> 200 after ${result.hops} redirect(s)`)
+      console.log(`ok   ${check.path} -> ${result.status} after ${result.hops} redirect(s)`)
     } catch (error) {
       failures++
       console.error(`FAIL ${error.message}`)

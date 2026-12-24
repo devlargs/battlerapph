@@ -9,7 +9,9 @@ lyric and annotation rules. The contract is
 ## Client
 
 The package never creates a Supabase client. Each app calls
-`configureData({ getClient })` once at startup; every query calls `getClient()`
+`configureData({ getClient })` once at startup; `getClient` may return the
+client or a promise of it (the website loads `supabase-js` on demand), and
+`client()` always returns a promise. Every query calls `getClient()`
 again, so the website can return a server client during SSR and a browser
 client afterwards. A query run before `configureData` rejects with
 `DataError('The data layer is not configured. Call configureData() first.')`
@@ -24,11 +26,11 @@ The website configures it in `getRouter()` (`apps/web/src/router.tsx`, via
 | Folder | What |
 | --- | --- |
 | `src/client.ts` | `configureData`, `client()`, `callRpc`, `DataError` |
-| `src/queries/` | One file per area: battles, emcees, events, feedback (lyric line corrections), emcee-edit (emcee profile suggestions), matchup-correction (battle lineup corrections), battle-facts-correction (battle, event, tournament and venue facts corrections; `page` is `battle`, `event`, `tournament` or `location`), my-feedback (own feedback history), locations, home, omnisearch, filters, leaderboards, site stats, annotations, auth, profiles, tournaments |
+| `src/queries/` | One file per area: battles, emcees, events, feedback (lyric line corrections), emcee-edit (emcee profile suggestions; the avatar is a base64 `picture` or a https link), suggested-picture (the address of a suggested avatar: the link, or a signed URL from the private `suggestions` bucket), matchup-correction (battle lineup corrections), battle-facts-correction (battle, event, tournament and venue facts corrections; `page` is `battle`, `event`, `tournament` or `location`), my-feedback (own feedback history), video-counts (asks for a recount of a battle's YouTube views and likes once they are a day old), locations, home, omnisearch, filters, leaderboards, site stats, annotations, auth, profiles, tournaments, leagues |
 | `src/types/` | Row types returned by the `web_*` SQL functions |
 | `src/query-options/` | `queryOptions` and query keys; `defaults.ts` holds the shared stale/gc times |
 | `src/lyrics/` | Lyric mapping, references, verse groups, rhyme tags, annotation span/permission/error rules |
-| `src/links.ts` | Website URL paths that the app shares |
+| `src/links.ts` | Website URL paths that the app shares: `leaguePath` (the website's league page), `leagueEventsHref` (the app's league link, since it has no league screen; the app passes it to `resolveReferenceHref`) |
 
 ## Rules
 

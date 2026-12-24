@@ -309,6 +309,7 @@ export function EventFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="event"
+                getName={() => form.getFieldValue('name')}
                 onUpload={setUploadedImage}
               />
             )}

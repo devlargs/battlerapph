@@ -21,6 +21,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
+import { BATTLES_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
@@ -41,21 +42,18 @@ import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatchupCorrectionDialog';
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
-import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
+import { BattleBreadcrumb } from '#/components/battle/BattleBreadcrumb';
+import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
+import LeagueLink from '#/components/ui/LeagueLink'
+import { EventDate } from '#/components/ui/EventDate'
+import { Img } from '#/components/ui/Img'
 
 interface BattleDetailProps {
   battleId: string;
   initialTimestamp?: number;
 }
 
-const BATTLES_SEARCH = {
-  q: '',
-  page: 1,
-  sort: 'highest_viewed',
-  league: '',
-  event: '',
-} as const;
 
 export default function BattleDetail({ battleId, initialTimestamp }: BattleDetailProps) {
   const { data: apiBattle, viewModel, isLoading, isError, error } = useBattleDetail(battleId);
@@ -104,7 +102,7 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
         )}
         <Link
           to="/battles"
-          search={BATTLES_SEARCH}
+          search={BATTLES_SEARCH_DEFAULTS}
           className="mt-5 inline-flex min-h-11 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -167,12 +165,7 @@ function EmceeAvatar({ emcee }: { emcee: Emcee }) {
   return (
     <div className="h-16 w-16 shrink-0 overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
       {emcee.avatar ? (
-        <img
-          src={emcee.avatar}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="h-full w-full object-cover"
-        />
+        <Img src={emcee.avatar} alt={emcee.name} width={64} height={64} eager className="h-full w-full object-cover" />
       ) : (
         <span className="flex h-full w-full items-center justify-center">
           <User className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -299,7 +292,7 @@ function BattleDetailContent({
   viewModel: BattleDetailViewModel;
   initialTimestamp?: number;
 }) {
-  const { battle, emcees, judging, plainVerseHtml, relatedBattles, lyricsData } =
+  const { battle, emcees, judging, plainVerseHtml, relatedBattles, emceeBattles, lyricsData } =
     viewModel;
 
   const youtubePlayer = useYoutubePlayer(battle.videoId, initialTimestamp);
@@ -396,29 +389,30 @@ function BattleDetailContent({
 
       <header className="border-b border-line-strong bg-bg-inset">
         <div className="shell py-6 sm:py-10">
-          <Link
-            id="back-to-battles"
-            to="/battles"
-            search={BATTLES_SEARCH}
-            activeOptions={{ exact: true }}
-            className="inline-flex min-h-8 items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            All battles
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
+            <BattleBreadcrumb
+              title={battle.title}
+              event={apiBattle.event._id ? { handle: battle.eventHandle, name: battle.eventName } : null}
+            />
+            <Link
+              id="back-to-battles"
+              to="/battles"
+              search={BATTLES_SEARCH_DEFAULTS}
+              activeOptions={{ exact: true }}
+              className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              All battles
+            </Link>
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {battle.leagueId ? (
-              <Link
-                to="/events"
-                search={{ ...EVENTS_SEARCH_DEFAULTS, league: battle.leagueId }}
-                className="strap min-h-8 transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
-              >
-                {battle.league}
-              </Link>
-            ) : (
-              <span className="strap min-h-8">{battle.league}</span>
-            )}
+            <LeagueLink
+              id={battle.leagueHandle}
+              name={battle.league}
+              className="strap min-h-8 transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+              plainClassName="strap min-h-8"
+            />
             <Link
               to="/events/$eventId"
               params={{ eventId: battle.eventHandle }}
@@ -426,7 +420,7 @@ function BattleDetailContent({
             >
               {battle.eventName}
             </Link>
-            <span className="ml-1 text-sm text-fg-muted tabular-nums">{battle.date}</span>
+            <EventDate value={battle.eventDate} className="ml-1 text-sm text-fg-muted tabular-nums" />
           </div>
 
           <h1 className="mt-4 font-display text-display uppercase text-fg">
@@ -852,7 +846,7 @@ function BattleDetailContent({
                     {battle.eventName}
                   </Link>
                   {' · '}
-                  <span className="tnum">{battle.date}</span>
+                  <EventDate value={battle.eventDate} className="tnum" />
                 </p>
                 <ul className="rows border-y border-line">
                   {relatedBattles.map((rb, index) => (
@@ -862,12 +856,7 @@ function BattleDetailContent({
                       </span>
                       <div className="aspect-video w-full overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
                         {rb.thumbnail ? (
-                          <img
-                            src={rb.thumbnail}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover"
-                          />
+                          <Img src={rb.thumbnail} alt={`${rb.title} thumbnail`} width={320} height={180} className="h-full w-full object-cover" />
                         ) : (
                           <span className="flex h-full w-full items-center justify-center">
                             <ImageIcon className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
@@ -886,6 +875,14 @@ function BattleDetailContent({
                 </ul>
               </section>
             ) : null}
+
+            {emceeBattles.map((list) => (
+              <EmceeOtherBattles
+                key={list.emceeId}
+                list={list}
+                actionClassName={SECTION_ACTION_CLASS}
+              />
+            ))}
           </div>
 
           <div className="min-w-0">
@@ -919,7 +916,7 @@ function BattleDetailContent({
                   action={
                     <Link
                       to="/battles"
-                      search={BATTLES_SEARCH}
+                      search={BATTLES_SEARCH_DEFAULTS}
                       className="wiki text-sm text-fg-muted"
                     >
                       Browse transcribed battles

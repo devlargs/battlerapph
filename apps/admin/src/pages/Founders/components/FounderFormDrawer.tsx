@@ -213,6 +213,7 @@ export function FounderFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="founder"
+                getName={() => form.getFieldValue('alias')}
                 onUpload={setUploadedImage}
               />
             )}

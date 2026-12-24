@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- feat: fans can now suggest an emcee's picture; the feedback view shows it next to the current one, and approving it puts it on the emcee. If a linked site blocks the download, you can upload a saved copy instead
+- fix: the Emcees table now shows a picture for emcees whose picture is only saved as a link, instead of an empty **Image** cell
+- feat: a tournament is now marked complete by itself when its final gets a winner, and goes back to ongoing when that winner is removed
+- feat: venues now have a separate Google Maps link, and the map embed address no longer accepts a share link that would show an empty map on the website
+- feat: saving a venue picture also stores a small copy, so venue cards on the website load faster
+- fix: uploaded pictures are now named after the emcee, event, league or venue they belong to, so browsing or pasting a picture asks for the name first if it is still empty
+
 ## [0.5.0] (2026-12-24)
 
 - feat: fans can now suggest a correction to a venue's facts; the feedback view shows the venue's current facts next to the suggestion (approving only marks it approved)

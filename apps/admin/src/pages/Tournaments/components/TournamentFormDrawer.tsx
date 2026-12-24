@@ -252,6 +252,7 @@ export function TournamentFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="tournament"
+                getName={() => form.getFieldValue('name')}
                 onUpload={setUploadedImage}
               />
             )}
@@ -263,7 +264,7 @@ export function TournamentFormDrawer() {
               <Switch
                 disabled={isSubmitting}
                 label="Complete"
-                description="Mark this tournament as complete"
+                description="Turns on by itself when the final has a winner, and stays on while it does"
                 name={field.name}
                 checked={field.state.value}
                 onBlur={field.handleBlur}

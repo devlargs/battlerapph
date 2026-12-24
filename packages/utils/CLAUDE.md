@@ -14,7 +14,7 @@ console (`apps/admin`) and the planned mobile app. The contract is
 - No build step: `main`/`types`/`exports` point at `src/index.ts`, and each
   app's bundler compiles it. Every module is re-exported from `src/index.ts`;
   apps import from `@battlerapph/utils` only, never deep paths.
-- One module per topic (`youtube`, `time`, `battle`, `bracket`, `numbers`, `text`,
+- One module per topic (`youtube`, `time`, `battle`, `bracket`, `maps`, `numbers`, `text`,
   `random`, `query`), each tested by a `*.test.ts`
   of the same name in `src/__tests__/` (they import from `../index`).
 - No comments, single quotes, semicolons, printWidth 100.

@@ -61,19 +61,21 @@ export function emceesSearchQueryOptions(input: {
   sortBy: EmceesSortOption
   page: number
   limit?: number
+  letter?: string
 }) {
   const query = input.query.trim()
   const limit = input.limit ?? EMCEES_PAGE_SIZE
 
   return queryOptions({
     ...apiQueryDefaults,
-    queryKey: ['emcees', query, input.sortBy, input.page, limit],
+    queryKey: ['emcees', query, input.sortBy, input.page, limit, input.letter ?? ''],
     queryFn: () =>
       queryEmcees({
         query,
         sortBy: input.sortBy,
         limit,
         offset: (input.page - 1) * limit,
+        letter: input.letter,
       }),
   })
 }
@@ -95,12 +97,13 @@ export function eventsSearchQueryOptions(input: {
   sortBy: EventsSortOption
   page: number
   leagueId?: string
+  year?: number
 }) {
   const query = input.query.trim()
 
   return queryOptions({
     ...apiQueryDefaults,
-    queryKey: ['events', query, input.sortBy, input.page, input.leagueId ?? ''],
+    queryKey: ['events', query, input.sortBy, input.page, input.leagueId ?? '', input.year ?? 0],
     queryFn: () =>
       queryEvents({
         query,
@@ -108,6 +111,7 @@ export function eventsSearchQueryOptions(input: {
         limit: EVENTS_PAGE_SIZE,
         offset: (input.page - 1) * EVENTS_PAGE_SIZE,
         leagueId: input.leagueId,
+        year: input.year,
       }),
   })
 }

@@ -3,9 +3,10 @@ import {
   hideBracketResults,
   indexMatches,
   matchSides,
+  roundCount,
   type BracketMatch,
 } from '@battlerapph/utils'
-import type { TournamentDetail, TournamentEmcee } from '@battlerapph/data'
+import type { TournamentDetail, TournamentEmcee, TournamentHit } from '@battlerapph/data'
 
 const monthYear = (iso: string) => {
   const date = new Date(iso)
@@ -61,4 +62,45 @@ export function buildBracketView(tournament: TournamentDetail, hidden: boolean):
 
   const winners = champion(index, tournament.entrants, tournament.size)
   return { matches, champion: winners ? toEmcees(winners) : null }
+}
+
+const aliases = (emcees: TournamentEmcee[]) => emcees.map((emcee) => emcee.alias).join(' & ')
+
+function losingSide(match: BracketMatchView | undefined): TournamentEmcee[] {
+  return match?.winnerSide ? match.sides[match.winnerSide === 1 ? 1 : 0] : []
+}
+
+export function tournamentSummary(
+  tournament: Pick<TournamentDetail, 'name' | 'size'>,
+  view: BracketView,
+): string | null {
+  if (!view.champion?.length) return null
+  const rounds = roundCount(tournament.size)
+  const runnerUp = losingSide(view.matches.get(`${rounds}:1`))
+  const semifinalists = [1, 2]
+    .map((position) => losingSide(view.matches.get(`${rounds - 1}:${position}`)))
+    .filter((side) => side.length > 0)
+    .map(aliases)
+  const final = runnerUp.length ? `, beating ${aliases(runnerUp)} in the final` : ''
+  const semis = semifinalists.length ? ` Semifinalists: ${semifinalists.join(', ')}.` : ''
+  return `${aliases(view.champion)} won ${tournament.name}${final}.${semis}`
+}
+
+export function matchBattleName(name: string): string {
+  return name.replace(/\s+-\s+[^-]*\btournament$/i, '')
+}
+
+export function bracketBattles(view: BracketView): NonNullable<BracketMatchView['battle']>[] {
+  return [...view.matches.values()]
+    .sort((a, b) => a.round - b.round || a.position - b.position)
+    .flatMap((match) => (match.battle ? [match.battle] : []))
+}
+
+export function championText(
+  tournament: Pick<TournamentHit, 'champion'>,
+  hidden: boolean,
+): string {
+  if (!tournament.champion) return '—'
+  if (hidden) return 'Hidden'
+  return tournament.champion.map((emcee) => emcee.alias).join(' & ')
 }

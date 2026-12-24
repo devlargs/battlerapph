@@ -1,23 +1,35 @@
 // YouTube work the browser cannot do with the API key hidden: importing a
 // battle's thumbnail into Storage, totalling view/like counts, and a
 // once-a-day refresh of a battle's counts (which also records the
-// first video's publish time and duration for the page's structured data).
+// first video's publish time, duration and whether it has a 1280x720
+// thumbnail, for the page's structured data and share image).
 //
 // thumbnail / stats: admins only (re-checked against profiles.role).
-// refresh: admins or the project's secret key (the backfill tool); the
-// 24-hour limit per battle is enforced by the conditional update (issue #18).
+// refresh: anyone. The caller only names a battle; claim_youtube_refresh()
+// decides whether YouTube is asked (once a day per battle, 30 an hour per
+// address, 2,000 a day in all; the secret key skips the last two).
 
 import {
+  bearer,
+  clientIp,
+  isSecretKey,
   json,
   readBody,
   RequestError,
-  requireAdminOrSecretKey,
   requireRole,
   requireString,
   serve,
   serviceClient,
 } from '../_shared/http.ts'
-import { statsFor, statsIds, videoId } from './videos.ts'
+import {
+  hasHdThumbnail,
+  looksLikeSecretKey,
+  refusedClaim,
+  statsFor,
+  statsIds,
+  videoId,
+  type RefreshClaim,
+} from './videos.ts'
 
 function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'battle'
@@ -44,7 +56,7 @@ async function detailsFor(id: string): Promise<VideoDetails> {
   if (!key) return empty
   const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet,contentDetails&id=${id}&key=${key}`
   try {
-    const response = await fetch(url)
+    const response = await fetch(url, { signal: AbortSignal.timeout(8000) })
     if (!response.ok) return empty
     const item = (await response.json()).items?.[0]
     if (!item) return empty
@@ -97,37 +109,46 @@ serve(async (request) => {
   }
 
   if (action === 'refresh') {
-    await requireAdminOrSecretKey(request, service, ['admin', 'superadmin'])
     const slug = requireString(body, 'battleSlug', 300)
-    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
-    const { data: claimed, error } = await service
-      .from('battles')
-      .update({ youtube_stats_updated_at: new Date().toISOString() })
-      .eq('slug', slug)
-      .or(`youtube_stats_updated_at.is.null,youtube_stats_updated_at.lt.${dayAgo}`)
-      .select('id, youtube_video_urls')
-      .maybeSingle()
+    const token = bearer(request)
+    const { data, error } = await service.rpc('claim_youtube_refresh', {
+      p_slug: slug,
+      p_ip: clientIp(request),
+      p_trusted: looksLikeSecretKey(token) && (await isSecretKey(token)),
+    })
     if (error) throw error
-    if (!claimed) {
-      const { data: exists } = await service.from('battles').select('id').eq('slug', slug).maybeSingle()
-      if (!exists) throw new RequestError('Battle not found.', 404)
-      return json({ success: false, message: 'YouTube views were updated less than 24 hours ago' })
-    }
-    const first = videoId(claimed.youtube_video_urls?.[0] ?? '')
+    const claim = data as RefreshClaim
+    const refused = refusedClaim(claim)
+    if (refused) return json(refused.body, refused.status)
+    const first = videoId(claim.videoUrl ?? '')
     if (!first) return json({ success: false, message: 'This battle has no YouTube video' })
-    const details = await detailsFor(first)
+    const [details, hdThumbnail] = await Promise.all([detailsFor(first), hasHdThumbnail(first, fetch)])
     const video: Record<string, unknown> = {}
     if (details.publishedAt) video.youtube_published_at = details.publishedAt
     if (details.durationSeconds !== null) video.youtube_duration_seconds = details.durationSeconds
+    if (hdThumbnail !== null) video.youtube_hd_thumbnail = hdThumbnail
     if (details.views === 0 && details.likes === 0) {
-      if (Object.keys(video).length) await service.from('battles').update(video).eq('id', claimed.id)
+      if (Object.keys(video).length) await service.from('battles').update(video).eq('id', claim.id)
       return json({ success: false, message: 'YouTube did not return any counts' })
     }
-    await service
+    const countedAt = new Date().toISOString()
+    const { error: saveError } = await service
       .from('battles')
-      .update({ youtube_views: details.views, youtube_likes: details.likes, ...video })
-      .eq('id', claimed.id)
-    return json({ success: true, message: 'YouTube views updated successfully' })
+      .update({
+        youtube_views: details.views,
+        youtube_likes: details.likes,
+        youtube_stats_updated_at: countedAt,
+        ...video,
+      })
+      .eq('id', claim.id)
+    if (saveError) throw saveError
+    return json({
+      success: true,
+      message: 'YouTube views updated successfully',
+      views: details.views,
+      likes: details.likes,
+      countedAt,
+    })
   }
 
   throw new RequestError('`action` must be thumbnail, stats or refresh.')

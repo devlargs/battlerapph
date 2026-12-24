@@ -6,25 +6,34 @@ Defines the public list of venues (locations) where battles were held and each v
 ## Requirements
 
 ### Requirement: Venue list
-`/locations` SHALL list venues by name (up to 100) with picture, region, name, province and address.
+`/locations` SHALL list venues (up to 100) grouped under one heading per region, in the server HTML, each with picture, name as a heading below the region's, province and address. Regions SHALL run from most venues to fewest, equal ones by name, and venues with no region SHALL come last under "Region not recorded". Venues SHALL be alphabetical within a region. Each region heading SHALL be accompanied by its number of venues and the provinces they are in.
 
 #### Scenario: Opening venues
 - **WHEN** a visitor opens `/locations`
-- **THEN** venues are listed alphabetically
+- **THEN** the region with the most venues comes first and its venues are listed alphabetically
 
-### Requirement: Region filter
-When venues span two or more regions, the list SHALL offer region chips ("All" plus each region with counts) that filter the list; a region with no venues SHALL say "No venues in this region".
+#### Scenario: Region without scripts
+- **WHEN** a crawler reads the server HTML of `/locations`
+- **THEN** it finds a "Central Visayas" heading that names Cebu, followed by the venues in that region
 
-#### Scenario: Choosing a region
-- **WHEN** a visitor picks a region chip
-- **THEN** only venues in that region are shown
+#### Scenario: Venue with no region
+- **WHEN** a venue has no region recorded
+- **THEN** it is listed under "Region not recorded" after every region
 
 ### Requirement: Venue page
-`/locations/<id or slug>` SHALL show the venue's name, place and address, the events held there with a total, and an embedded map when one is set. An unknown venue SHALL show "Venue not found".
+`/locations/<id or slug>` SHALL show the venue's name, place and address, the events held there with a total, an embedded map when a Google Maps embed address is set, and an "Open in Google Maps" link when the venue's place on Google Maps is known. An address Google does not allow in a frame SHALL NOT be framed. An unknown venue SHALL show "Venue not found".
 
 #### Scenario: Venue with a map
-- **WHEN** a visitor opens a venue that has a map set
-- **THEN** the map is shown under "On the map"
+- **WHEN** a visitor opens a venue that has a map embed address set
+- **THEN** the map is shown under "On the map", with an "Open in Google Maps" link to the same place
+
+#### Scenario: Venue with only a map link
+- **WHEN** a visitor opens a venue that has a Google Maps link and no embed address
+- **THEN** "On the map" shows the link and no empty box
+
+#### Scenario: Venue with no usable map
+- **WHEN** a venue has neither an embed address nor a Google Maps link
+- **THEN** "On the map" is not shown
 
 ### Requirement: Suggesting a venue correction
 
@@ -49,3 +58,36 @@ The venue page SHALL offer "Suggest a correction" in its header, a form where th
 
 - **WHEN** the fan opens "Your feedback" after sending a venue correction
 - **THEN** the item reads "Venue · Facts" with the venue's name, linking to the venue page
+
+### Requirement: Region links
+When venues span two or more groups, the list SHALL offer links at the top, one per group with its number of venues, that jump to that group's heading and have an address that can be shared (`/locations#central-visayas`).
+
+#### Scenario: Jumping to a region
+- **WHEN** a visitor taps "Davao Region" at the top of the list
+- **THEN** the page moves to the Davao Region heading and every other venue stays on the page
+
+### Requirement: Venue event count
+Each venue in the list SHALL say as text how many events it held and the years of its first and last dated event in Philippine time, a single year when they are the same and no years when none is dated. A venue with no events SHALL say "No events recorded".
+
+#### Scenario: Venue used for years
+- **WHEN** a venue held 12 events, the first in 2015 and the last in 2024
+- **THEN** its card reads "12 events, 2015 to 2024"
+
+#### Scenario: Venue used once
+- **WHEN** a venue held one event, in 2019
+- **THEN** its card reads "1 event, 2019"
+
+### Requirement: Venue summary
+A venue page with events SHALL open with a summary in the server HTML: how many events and battles were held there, the years they span, the first and the latest dated event, and up to three emcees with the most battles there, each with their number of battles. Events and emcees SHALL link to their pages. A battle in parts SHALL count once. When no emcee battled there more than once, the summary SHALL name up to three emcees who battled there instead. Parts that are not known SHALL be left out.
+
+#### Scenario: Venue used for years
+- **WHEN** a venue held 12 events and 80 battles from 2015 to 2024
+- **THEN** the summary says "12 events and 80 battles from 2015 to 2024", links the first and latest event, and links the three emcees with the most battles there
+
+#### Scenario: Venue used once
+- **WHEN** a venue held one event and nobody battled twice
+- **THEN** the summary links that event once and names three emcees who battled there, without calling them the most frequent
+
+#### Scenario: Venue with no events
+- **WHEN** a venue has no events
+- **THEN** no summary is shown

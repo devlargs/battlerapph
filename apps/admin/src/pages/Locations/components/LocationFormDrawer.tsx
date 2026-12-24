@@ -10,6 +10,7 @@ import { getChangedFields } from '@/utils/getChangedFields';
 import { handleApiError } from '@/utils/handleApiError';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { validateMapEmbedUrl, validateMapsLink } from '@/utils/validateMapUrl';
 import { validateNotAllowed } from '@/utils/validateNotAllowed';
 import { validateUrl } from '@/utils/validateUrl';
 import { useLocation } from '../store/useLocation';
@@ -35,6 +36,7 @@ export function LocationFormDrawer() {
     phone: updateLocationFormValues?.phone ?? '',
     email: updateLocationFormValues?.email ?? '',
     googleEmbedUrl: updateLocationFormValues?.googleEmbedUrl ?? '',
+    googleMapsUrl: updateLocationFormValues?.googleMapsUrl ?? '',
     province: updateLocationFormValues?.province ?? '',
     isComplete: updateLocationFormValues?.isComplete ?? false,
   };
@@ -89,8 +91,17 @@ export function LocationFormDrawer() {
   const form = useForm({
     defaultValues: values,
     onSubmit: (values) => {
-      const { address, name, imageSource, phone, email, googleEmbedUrl, province, isComplete } =
-        values.value;
+      const {
+        address,
+        name,
+        imageSource,
+        phone,
+        email,
+        googleEmbedUrl,
+        googleMapsUrl,
+        province,
+        isComplete,
+      } = values.value;
 
       (drawerType === 'create' ? createLocation : updateLocation)({
         name,
@@ -99,6 +110,7 @@ export function LocationFormDrawer() {
         phone,
         email,
         googleEmbedUrl,
+        googleMapsUrl,
         province,
         isComplete,
       });
@@ -157,17 +169,40 @@ export function LocationFormDrawer() {
 
           <form.Field
             name="googleEmbedUrl"
+            validators={{
+              onChange: ({ value }) => validateMapEmbedUrl(value),
+            }}
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
-                label="Google Embed URL"
-                required
-                description=""
+                label="Map embed address"
+                description="In Google Maps: Share, Embed a map, Copy HTML. Paste it here."
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(extractGoogleEmbedUrl(e.target.value))}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
+
+          <form.Field
+            name="googleMapsUrl"
+            validators={{
+              onChange: ({ value }) => validateMapsLink(value),
+            }}
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Google Maps link"
+                description="Optional share link for “Open in Google Maps”. Left empty, the link comes from the map embed address."
+                id={field.name}
+                name={field.name}
+                value={field.state.value ?? ''}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value.trim())}
+                error={field.state.meta.errors?.[0]}
               />
             )}
           />
@@ -224,6 +259,7 @@ export function LocationFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="location"
+                getName={() => form.getFieldValue('name')}
                 onUpload={setUploadedImage}
               />
             )}

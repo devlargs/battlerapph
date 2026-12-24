@@ -1,15 +1,32 @@
+import {
+  emceeBattleOpponents,
+  formatOpponentAliases,
+} from '@battlerapph/data'
 import type {
   BattleDetail,
+  BattlesSortOption,
   EmceeBattle,
   EmceeDetail,
+  EmceesSortOption,
   EventBattleSummary,
   EventDetail,
+  EventYear,
+  LeagueDetail,
+  LeagueRef,
   LocationDetail,
   LocationEvent,
+  LocationListItem,
+  TournamentDetail,
   TournamentEmcee,
   TournamentHit,
+  YearBattle,
 } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
+import { hasRecordedResult } from '#/lib/event-results'
+import { emceeLetterName, OTHER_LETTER } from '#/lib/emcee-letters'
+import { SITE_NAME, type SeoInput } from '#/lib/seo/head-tags'
+import { imageSizeFromUrl } from '#/lib/seo/image-size'
+import { listPageTitle } from '#/lib/seo/list-search'
 
 export type Snippet = { title: string; description: string }
 
@@ -45,8 +62,8 @@ export function longDate(value: string | null | undefined): string | undefined {
   return `${MONTHS[month - 1]} ${date}, ${year}`
 }
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`
+export function plural(count: number, word: string): string {
+  return `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`
 }
 
 function joinNames(names: string[]): string {
@@ -66,28 +83,110 @@ export function mainLeague(battles: Pick<EmceeBattle, 'event'>[]): string | unde
   return best?.name
 }
 
-export function emceeLeagues(battles: Pick<EmceeBattle, 'event'>[]): string[] {
-  return [
-    ...new Set(
-      battles
-        .map((battle) => battle.event.league?.name)
-        .filter((name): name is string => Boolean(name)),
-    ),
-  ]
+export function emceeLeagues(battles: Pick<EmceeBattle, 'event'>[]): LeagueRef[] {
+  const leagues = new Map<string, LeagueRef>()
+  for (const battle of battles) {
+    const league = battle.event.league
+    if (league) leagues.set(league._id, league)
+  }
+  return [...leagues.values()]
+}
+
+export function leagueSnippet(
+  league: Pick<LeagueDetail, 'name' | 'about' | 'eventCount' | 'battleCount' | 'emceeCount'>,
+): Snippet {
+  const held = `${league.name} on Battle Rap PH: ${plural(league.eventCount, 'event')}, ${plural(league.battleCount, 'battle')} and ${plural(league.emceeCount, 'emcee')}, with full lyrics and transcripts.`
+  const about = stripHtml(league.about ?? '').trim()
+
+  return {
+    title: `${league.name} Battles, Lyrics & Transcripts | ${SITE_NAME}`,
+    description: truncate(about ? `${held} ${about}` : held, 300),
+  }
+}
+
+type SummaryBattle = Pick<EmceeBattle, 'name' | 'type' | 'emcees' | 'winners' | 'event'>
+
+const MAX_NAMED_OPPONENTS = 3
+
+export function yearSpan(dates: (string | null | undefined)[]): string {
+  return yearRange(dates.map(yearOf).filter((year): year is number => year !== undefined))
+}
+
+function yearRange(years: number[]): string {
+  if (!years.length) return ''
+  const first = Math.min(...years)
+  const last = Math.max(...years)
+  return first === last ? ` in ${first}` : ` from ${first} to ${last}`
+}
+
+function lossCount(losses: number): string {
+  return `${losses} ${losses === 1 ? 'loss' : 'losses'}`
+}
+
+function battleSummary(battle: SummaryBattle, emceeId: string): string {
+  const opponents = emceeBattleOpponents(battle, emceeId) ?? []
+  const isNameable = opponents.length > 0 && opponents.length <= MAX_NAMED_OPPONENTS
+  const matchup = isNameable ? `vs ${formatOpponentAliases(opponents)}` : battle.name
+  const event = battle.event.name ? ` at ${battle.event.name}` : ''
+  const date = longDate(battle.event.date)
+  return `${matchup}${event}${date ? ` (${date})` : ''}`
+}
+
+export function emceeArchiveSummary(
+  emcee: Pick<EmceeDetail, '_id' | 'alias' | 'wins' | 'losses'>,
+  battles: SummaryBattle[],
+): string {
+  if (!battles.length) {
+    return `${emcee.alias} is an emcee in the Battle Rap PH archive, with no battles recorded yet.`
+  }
+  const leagues = emceeLeagues(battles).map((league) => ({ alias: league.name }))
+  const inLeagues = leagues.length ? ` in ${formatOpponentAliases(leagues)}` : ''
+  const span = yearSpan(battles.map((battle) => battle.event.date))
+  const record =
+    emcee.wins + emcee.losses > 0
+      ? `, with ${plural(emcee.wins, 'win')} and ${lossCount(emcee.losses)} in FlipTop 1v1s`
+      : ''
+  const [latest] = [...battles].sort((a, b) =>
+    (isoDay(b.event.date) ?? '').localeCompare(isoDay(a.event.date) ?? ''),
+  )
+
+  return `${emcee.alias} has ${plural(battles.length, 'recorded battle')}${inLeagues}${span}${record}. Latest: ${battleSummary(latest, emcee._id)}.`
+}
+
+export function emceeDescription(
+  emcee: Pick<
+    EmceeDetail,
+    '_id' | 'alias' | 'wins' | 'losses' | 'shortDescription' | 'longDescription'
+  >,
+  battles: SummaryBattle[],
+): string {
+  return (
+    stripHtml(emcee.shortDescription ?? '').trim() ||
+    stripHtml(emcee.longDescription ?? '').trim() ||
+    emceeArchiveSummary(emcee, battles)
+  )
 }
 
 export function emceeSnippet(
-  emcee: Pick<EmceeDetail, 'alias' | 'wins' | 'losses' | 'shortDescription' | 'longDescription'>,
-  battles: Pick<EmceeBattle, 'event'>[],
+  emcee: Pick<
+    EmceeDetail,
+    '_id' | 'alias' | 'wins' | 'losses' | 'shortDescription' | 'longDescription'
+  >,
+  battles: SummaryBattle[],
 ): Snippet {
   const league = mainLeague(battles)
-  const summary = stripHtml(emcee.shortDescription ?? emcee.longDescription ?? '').trim()
-  const record = `Record: ${plural(emcee.wins, 'win')}, ${emcee.losses} ${emcee.losses === 1 ? 'loss' : 'losses'}, with full battle lyrics and transcripts.`
+  const hasBio = Boolean(
+    stripHtml(emcee.shortDescription ?? '').trim() || stripHtml(emcee.longDescription ?? '').trim(),
+  )
+  const description = emceeDescription(emcee, battles)
+  const record = `Record: ${plural(emcee.wins, 'win')}, ${lossCount(emcee.losses)}, with full battle lyrics and transcripts.`
 
   return {
     title: truncate(`${emcee.alias} | ${league ? `${league} ` : ''}Battles, Record & Lyrics`, 70),
     description: truncate(
-      summary ? `${truncate(summary, 160)} ${record}` : `${emcee.alias} battle rap profile. ${record}`,
+      hasBio
+        ? `${truncate(description, 160)} ${record}`
+        : `${description}${battles.length ? ' Full battle lyrics and transcripts.' : ''}`,
       300,
     ),
   }
@@ -110,12 +209,29 @@ export function eventTitlePrefix(eventName: string, league: string | undefined):
   return `${league} ${eventName}`
 }
 
+const EVENT_TITLE_LIMIT = 70
+
+function eventTitle(name: string, league: string | undefined, year: number | undefined, hasResults: boolean): string {
+  const held = year ? ` (${year})` : ''
+  const full = `${eventTitlePrefix(name, league)}${held}`
+  const candidates = [
+    `${full}: ${hasResults ? 'Lineup, Results & Lyrics' : 'Lineup & Lyrics'}`,
+    `${full}: ${hasResults ? 'Results' : 'Lineup'}`,
+    full,
+    `${name}${held}`,
+  ]
+  return (
+    candidates.find((title) => title.length <= EVENT_TITLE_LIMIT) ??
+    `${truncate(name, EVENT_TITLE_LIMIT - held.length)}${held}`
+  )
+}
+
 export function eventSnippet(
   event: Pick<EventDetail, 'name' | 'date' | 'league' | 'location'>,
-  battles: Pick<EventBattleSummary, 'name'>[],
+  battles: Pick<EventBattleSummary, 'name' | 'emcees' | 'winners'>[],
 ): Snippet {
   const league = event.league?.name
-  const year = yearOf(event.date)
+  const hasResults = battles.some(hasRecordedResult)
   const date = longDate(event.date)
   const place = event.location?.name
   const heldAt = [date ? ` on ${date}` : '', place ? ` at ${place}` : ''].join('')
@@ -124,12 +240,9 @@ export function eventSnippet(
     : '.'
 
   return {
-    title: truncate(
-      `${eventTitlePrefix(event.name, league)}${year ? ` (${year})` : ''} | Battles & Lyrics`,
-      70,
-    ),
+    title: eventTitle(event.name, league, yearOf(event.date), hasResults),
     description: truncate(
-      `${event.name} was a ${league ? `${league} ` : ''}battle rap event${heldAt}${card} Full transcripts and lyrics on Battle Rap PH.`,
+      `${event.name} was a ${league ? `${league} ` : ''}battle rap event${heldAt}${card} ${hasResults ? 'Results, full' : 'Full'} transcripts and lyrics on Battle Rap PH.`,
       300,
     ),
   }
@@ -140,12 +253,7 @@ export function venueSnippet(
   events: Pick<LocationEvent, 'name' | 'date'>[],
 ): Snippet {
   const area = [location.province, location.region].filter(Boolean).join(', ')
-  const years = events
-    .map((event) => yearOf(event.date))
-    .filter((year): year is number => year !== undefined)
-  const first = years.length ? Math.min(...years) : undefined
-  const last = years.length ? Math.max(...years) : undefined
-  const span = first && last ? (first === last ? ` in ${first}` : ` from ${first} to ${last}`) : ''
+  const span = yearSpan(events.map((event) => event.date))
   const latest = latestEvents(events, 3).map((event) => event.name)
   const counted = events.length
     ? `${plural(events.length, 'battle rap event')} held at ${location.name}${area ? `, ${area}` : ''}${span}${latest.length ? `, including ${latest.join(', ')}` : ''}.`
@@ -160,6 +268,34 @@ export function venueSnippet(
   }
 }
 
+const VENUES_FALLBACK =
+  'The venues that have hosted FlipTop and Philippine battle rap events, with the address of each one and every event held there.'
+
+export function venuesDescription(
+  locations: Pick<LocationListItem, 'name' | 'province' | 'region' | 'eventCount'>[] | undefined,
+  totalCount = locations?.length ?? 0,
+): string {
+  if (!locations?.length) return VENUES_FALLBACK
+  const regions = new Set(locations.map((location) => location.region).filter(Boolean)).size
+  const across = regions ? ` across ${plural(regions, 'region')}` : ''
+  const ranked = locations
+    .filter((location) => location.eventCount > 0)
+    .sort((a, b) => b.eventCount - a.eventCount)
+  const [top] = ranked
+  const elsewhere = ranked.find((location) => location.region && location.region !== top.region)
+  const place = (location: (typeof ranked)[number]) =>
+    `${location.name}${location.province ? ` in ${location.province}` : ''} (${plural(location.eventCount, 'event')})`
+  const span = top
+    ? elsewhere
+      ? `, from ${place(top)} to ${place(elsewhere)}`
+      : `, led by ${place(top)}`
+    : ''
+  return truncate(
+    `${plural(totalCount, 'venue')}${across} that ${totalCount === 1 ? 'has' : 'have'} hosted FlipTop and Philippine battle rap events${span}. See every event held at each one.`,
+    300,
+  )
+}
+
 export function latestEvents<T extends Pick<LocationEvent, 'date'>>(events: T[], limit: number): T[] {
   return [...events]
     .sort((a, b) => (isoDay(b.date) ?? '').localeCompare(isoDay(a.date) ?? ''))
@@ -167,31 +303,189 @@ export function latestEvents<T extends Pick<LocationEvent, 'date'>>(events: T[],
 }
 
 const TOURNAMENTS_FALLBACK =
-  'Every league tournament in the Battle Rap PH archive, from Isabuhay down, with full brackets from the opening round to the champion.'
+  'Philippine battle rap tournaments in the Battle Rap PH archive, with full brackets from the opening round to the champion.'
+
+const TOURNAMENTS_TITLE_MAX = 65
+
+function listNames(names: string[], and: string): string {
+  if (names.length < 2) return names.join('')
+  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`
+}
+
+export function tournamentSeries(hits: Pick<TournamentHit, 'name'>[]): string[] {
+  const names = hits.map((hit) => hit.name.replace(/\s*\b(?:19|20)\d{2}\b\s*$/, '').trim() || hit.name)
+  return [...new Set(names)]
+}
+
+function sharedLeague(hits: Pick<TournamentHit, 'leagueName'>[]): string | null {
+  const league = hits[0]?.leagueName
+  return league && hits.every((hit) => hit.leagueName === league) ? league : null
+}
+
+export function tournamentYear(
+  hit: Pick<TournamentHit, 'yearCommenced' | 'endDate'>,
+): number | undefined {
+  return hit.yearCommenced ?? yearOf(hit.endDate)
+}
+
+export function tournamentsTitle(hits: TournamentHit[] | undefined): string {
+  const title = (subject: string) => `Tournaments | ${subject} Brackets & Champions`
+  if (!hits?.length) return title('Battle Rap')
+  const league = sharedLeague(hits)
+  const named = title(`${league ? `${league} ` : ''}${listNames(tournamentSeries(hits), '&')}`)
+  return named.length <= TOURNAMENTS_TITLE_MAX ? named : title(league ?? 'Battle Rap')
+}
 
 export function tournamentsDescription(hits: TournamentHit[] | undefined): string {
   if (!hits?.length) return TOURNAMENTS_FALLBACK
-  const latest = hits.find((hit) => hit.isComplete && hit.champion?.length)
-  const champion = latest
-    ? ` ${latest.name} was won by ${joinNames(latest.champion!.map((emcee) => emcee.alias))}.`
+  const league = sharedLeague(hits)
+  const years = hits.map(tournamentYear).filter((year) => year !== undefined)
+  const first = Math.min(...years)
+  const last = Math.max(...years)
+  const span = years.length ? ` (${first === last ? first : `${first} to ${last}`})` : ''
+  const latest = hits.find((hit) => hit.champion?.length)
+  const champion = latest?.champion
+    ? ` ${latest.name} was won by ${joinNames(latest.champion.map((emcee) => emcee.alias))}.`
     : ''
   return truncate(
-    `${plural(hits.length, 'battle rap tournament')} in the Battle Rap PH archive, from Isabuhay down, with full brackets from the opening round to the champion.${champion}`,
+    `${plural(hits.length, `${league ? `${league} ` : ''}${listNames(tournamentSeries(hits), 'and')} battle rap tournament`)}${span}, with every champion, runner-up and full bracket.${champion}`,
     300,
   )
 }
 
+export function tournamentsShareImage(
+  hits: Pick<TournamentHit, 'image'>[] | undefined,
+): Pick<SeoInput, 'imageUrl' | 'imageSize'> {
+  for (const { image } of hits ?? []) {
+    const imageSize = imageSizeFromUrl(image)
+    if (image && imageSize && imageSize.width >= 600 && imageSize.height >= 315) {
+      return { imageUrl: image, imageSize }
+    }
+  }
+  return {}
+}
+
+const TOURNAMENT_TITLE_LIMIT = 70
+
+export function tournamentTitle(
+  tournament: Pick<TournamentDetail, 'name' | 'league' | 'matches'>,
+  hasChampion: boolean,
+): string {
+  const full = eventTitlePrefix(tournament.name, tournament.league?.name)
+  const isStarted = tournament.matches.some((match) => match.winnerSide)
+  const endings = hasChampion
+    ? ['Bracket, Results & Champion', 'Bracket & Champion', 'Bracket']
+    : isStarted
+      ? ['Bracket & Results', 'Bracket']
+      : ['Bracket']
+  const candidates = [full, tournament.name].flatMap((name) =>
+    endings.map((ending) => `${name}: ${ending}`),
+  )
+  return (
+    candidates.find((title) => title.length <= TOURNAMENT_TITLE_LIMIT) ??
+    truncate(tournament.name, TOURNAMENT_TITLE_LIMIT)
+  )
+}
+
 export function tournamentDescription(
-  tournament: { name: string; size: number; league: { name: string } | null; isComplete: boolean },
+  tournament: { name: string; size: number; league: { name: string } | null },
   champion: Pick<TournamentEmcee, 'alias'>[] | null,
 ): string {
   const league = tournament.league?.name
-  const won =
-    tournament.isComplete && champion?.length
-      ? ` Won by ${joinNames(champion.map((emcee) => emcee.alias))}.`
-      : ''
+  const won = champion?.length
+    ? ` Won by ${joinNames(champion.map((emcee) => emcee.alias))}.`
+    : ''
   return truncate(
     `The full ${tournament.name} bracket${league ? `, a ${league} tournament` : ''}: ${tournament.size} emcees from the opening round to the champion, with every battle on Battle Rap PH.${won}`,
     300,
   )
+}
+
+const TRANSCRIPT_FEATURES = 'searchable lyrics, timestamps, rhyme breakdowns and annotations'
+
+function pagePosition(page: number, lastPage?: number): string {
+  if (page <= 1) return ''
+  return ` Page ${page}${lastPage && page <= lastPage ? ` of ${lastPage}` : ''}.`
+}
+
+export function emceesSnippet(input: {
+  sort: EmceesSortOption
+  page: number
+  letter: string
+  lastPage?: number
+  totalHits?: number
+}): Snippet {
+  const { sort, page, letter, lastPage, totalHits } = input
+  const isMostViewed = !letter && sort === 'views_desc'
+  const startingWith = letter ? ` starting with ${emceeLetterName(letter)}` : ''
+  const count = totalHits
+    ? `${plural(totalHits, 'emcee')}${startingWith}`
+    : `Philippine battle rap emcees${startingWith}`
+  const order = isMostViewed ? ', most viewed first,' : ''
+  const title = letter
+    ? `Battle Rap Emcees Starting With ${letter === OTHER_LETTER ? 'a Number or Symbol' : letter.toUpperCase()} | FlipTop Records`
+    : isMostViewed
+      ? 'Most Viewed Battle Rap Emcees | FlipTop Records & Lyrics'
+      : 'Battle Rap Emcees | FlipTop Roster, Records & Lyrics'
+
+  return {
+    title: listPageTitle(title, page),
+    description: `${count}${order} on Battle Rap PH, from FlipTop and the rest of Philippine battle rap, with records, battle counts and full battle lyrics.${pagePosition(page, lastPage)}`,
+  }
+}
+
+export function eventsSnippet(input: {
+  page: number
+  league: string
+  year: number
+  years: Pick<EventYear, 'year'>[]
+  lastPage?: number
+  totalHits?: number
+}): Snippet {
+  const { page, league, year, years, lastPage, totalHits } = input
+  const span = league ? '' : yearRange(year ? [year] : years.map((entry) => entry.year))
+  const count = totalHits ? plural(totalHits, 'battle rap event') : 'Philippine battle rap events'
+
+  return {
+    title: listPageTitle(
+      year
+        ? `${year} Battle Rap Events | FlipTop Line-ups, Results & Lyrics`
+        : 'Battle Rap Events | Every FlipTop Line-up, Results & Lyrics',
+      page,
+    ),
+    description: `${count}${span} on Battle Rap PH, from FlipTop and the rest of Philippine battle rap, with full line-ups, results and battle lyrics.${pagePosition(page, lastPage)}`,
+  }
+}
+
+export function battlesSnippet(input: {
+  sort: BattlesSortOption
+  page: number
+  lastPage?: number
+  totalHits?: number
+}): Snippet {
+  const { sort, page, lastPage, totalHits } = input
+  const isLatest = sort === 'recent'
+  const count = totalHits
+    ? `${plural(totalHits, 'battle')} with full transcripts`
+    : 'Every Philippine battle rap battle with a full transcript'
+  const order = isLatest ? ', newest first,' : ''
+  const position = pagePosition(page, lastPage)
+
+  return {
+    title: listPageTitle(
+      isLatest
+        ? 'Latest Battles | New Philippine Battle Rap Transcripts'
+        : 'Battles | Every Philippine Battle Rap Transcript',
+      page,
+    ),
+    description: `${count}${order} on Battle Rap PH: ${TRANSCRIPT_FEATURES}.${position}`,
+  }
+}
+
+export function battleYearSnippet(year: number, battles: Pick<YearBattle, 'eventId'>[]): Snippet {
+  const events = new Set(battles.map((battle) => battle.eventId)).size
+  return {
+    title: `${year} Battles | Philippine Battle Rap Transcripts`,
+    description: `${plural(battles.length, 'battle')} from ${plural(events, 'event')} held in ${year}, with full transcripts on Battle Rap PH: ${TRANSCRIPT_FEATURES}.`,
+  }
 }

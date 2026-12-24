@@ -5,21 +5,23 @@
 
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Eye, ImageIcon, Maximize2, PenLine } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, ImageIcon, Maximize2, PenLine } from 'lucide-react'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useEventDetail } from '#/hooks/use-event-detail'
 import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
-import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { eventFactChoices } from '#/lib/event-facts'
-
-const EVENTS_LIST_SEARCH = {
-  q: '',
-  page: 1,
-  sort: 'date_desc' as const,
-  league: '',
-}
+import LeagueLink from '#/components/ui/LeagueLink'
+import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
+import { EventDate } from '#/components/ui/EventDate'
+import { Img } from '#/components/ui/Img'
+import EventBattleLine from '#/components/event/EventBattleLine'
+import EventNeighbourLinks from '#/components/event/EventNeighbourLinks'
+import { useHideResults } from '#/hooks/use-hide-results'
+import { hasRecordedResult } from '#/lib/event-results'
+import { eventIntro } from '#/lib/seo/event-seo'
 
 interface EventDetailProps {
   eventId: string
@@ -31,34 +33,14 @@ function battleCardPath(battle: EventBattleSummary): string {
 
 function battleThumbnail(battle: EventBattleSummary): string | undefined {
   const ytId = battle.youtubeId ?? null
-  return youtubeThumbnailUrl(ytId) ?? undefined
-}
-
-function EmceeLinks({ emcees }: { emcees: EventBattleSummary['emcees'] }) {
-  if (emcees.length === 0) return null
-  return (
-    <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-sm text-fg-muted">
-      {emcees.map((emcee, index) => (
-        <span key={emcee._id} className="inline-flex items-baseline gap-x-1.5">
-          {index > 0 ? <span className="label">vs</span> : null}
-          <Link
-            to="/emcees/$emceeId"
-            params={{ emceeId: emcee._id }}
-            className="over-stretched wiki"
-          >
-            {emcee.alias}
-          </Link>
-        </span>
-      ))}
-    </p>
-  )
+  return youtubeCardThumbnailUrl(ytId) ?? undefined
 }
 
 function BackLink() {
   return (
     <Link
       to="/events"
-      search={EVENTS_LIST_SEARCH}
+      search={EVENTS_SEARCH_DEFAULTS}
       className="label inline-flex min-h-11 items-center gap-1.5 text-fg-muted transition-colors hover:text-fg"
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -71,6 +53,8 @@ export default function EventDetail({ eventId }: EventDetailProps) {
   const { event, battles, isLoading, isBattlesLoading, isError, error } =
     useEventDetail(eventId)
   const [isCorrecting, setIsCorrecting] = useState(false)
+  const { hideResults } = useHideResults()
+  const [revealedId, setRevealedId] = useState<string | null>(null)
 
   const errorMessage =
     error instanceof DataError
@@ -119,7 +103,9 @@ export default function EventDetail({ eventId }: EventDetailProps) {
   const poster = resolveEventImage(event)
   const leagueName = event.league?.name
   const location = event.location
-  const formattedDate = formatShortDate(event.date)
+  const isRevealed = revealedId === event._id
+  const resultsHidden = hideResults && !isRevealed
+  const hasResults = battles.some(hasRecordedResult)
 
   return (
     <div className="pb-16">
@@ -133,7 +119,14 @@ export default function EventDetail({ eventId }: EventDetailProps) {
             <EventPoster src={poster} eventName={event.name} />
 
             <div className="min-w-0">
-              {leagueName ? <p className="strap">{leagueName}</p> : null}
+              {leagueName ? (
+                <LeagueLink
+                  id={event.league?._id}
+                  slug={event.league?.slug}
+                  name={leagueName}
+                  className="strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+                />
+              ) : null}
 
               <h1 className="mt-3 font-display text-display-s uppercase text-fg">
                 {event.name}
@@ -141,7 +134,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
               <dl className="mt-5 grid grid-cols-3 border-t border-line">
                 <EventFacts
-                  formattedDate={formattedDate}
+                  date={event.date}
                   location={location}
                   battleCount={isBattlesLoading ? '-' : String(battles.length)}
                 />
@@ -172,13 +165,36 @@ export default function EventDetail({ eventId }: EventDetailProps) {
       <div className="shell pt-10">
         <section>
           <div className="section-head">
-            <h2>The card</h2>
+            <h2>{hasResults ? 'Lineup & results' : 'Lineup'}</h2>
             {!isBattlesLoading && battles.length > 0 ? (
               <span className="label">
                 {battles.length} battle{battles.length === 1 ? '' : 's'}
               </span>
             ) : null}
           </div>
+
+          {battles.length > 0 ? (
+            <p className="mb-6 max-w-[65ch] text-base leading-relaxed text-fg-muted">
+              {eventIntro(event, battles)}
+            </p>
+          ) : null}
+
+          {resultsHidden && hasResults ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-line bg-surface bg-[image:var(--hatch)] px-4 py-3">
+              <p className="flex items-center gap-2 text-sm text-fg">
+                <EyeOff className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
+                Results are hidden.
+              </p>
+              <button
+                type="button"
+                onClick={() => setRevealedId(event._id)}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
+              >
+                <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Reveal results
+              </button>
+            </div>
+          ) : null}
 
           {isBattlesLoading ? (
             <LoadingRows rows={6} height="h-20" />
@@ -204,13 +220,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
                     <div className="aspect-video w-full overflow-hidden bg-bg-inset">
                       {thumb ? (
-                        <img
-                          src={thumb}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
+                        <Img src={thumb} alt={`${battle.name} thumbnail`} width={320} height={180} className="h-full w-full object-cover" />
                       ) : (
                         <span className="flex h-full w-full items-center justify-center">
                           <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -224,7 +234,11 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                           {battle.name}
                         </Link>
                       </h3>
-                      <EmceeLinks emcees={battle.emcees} />
+                      <EventBattleLine
+                        battle={battle}
+                        resultsHidden={resultsHidden}
+                        isRevealed={isRevealed}
+                      />
                     </div>
 
                     {views > 0 ? (
@@ -239,6 +253,8 @@ export default function EventDetail({ eventId }: EventDetailProps) {
             </ol>
           )}
 
+          <EventNeighbourLinks eventId={event._id} />
+
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-muted">
             {location?.name ? (
               <Link
@@ -249,17 +265,22 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                 More events at {location.name}
               </Link>
             ) : null}
-            <Link
-              to="/events"
-              search={
-                event.league?._id
-                  ? { ...EVENTS_LIST_SEARCH, league: event.league._id }
-                  : EVENTS_LIST_SEARCH
-              }
-              className="wiki inline-flex min-h-11 items-center"
-            >
-              {leagueName ? `More ${leagueName} events` : 'Browse all events'}
-            </Link>
+            {leagueName ? (
+              <LeagueLink
+                id={event.league?._id}
+                slug={event.league?.slug}
+                name={`More from ${leagueName}`}
+                className="wiki inline-flex min-h-11 items-center"
+              />
+            ) : (
+              <Link
+                to="/events"
+                search={EVENTS_SEARCH_DEFAULTS}
+                className="wiki inline-flex min-h-11 items-center"
+              >
+                Browse all events
+              </Link>
+            )}
           </div>
         </section>
       </div>
@@ -270,12 +291,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 function PosterBackdrop({ src }: { src: string }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      <img
-        src={src}
-        alt=""
-        referrerPolicy="no-referrer"
-        className="h-full w-full scale-110 object-cover opacity-35 blur-2xl"
-      />
+      <Img src={src} decorative width={800} height={1000} eager className="h-full w-full scale-110 object-cover opacity-35 blur-2xl" />
       <div className="absolute inset-0 bg-gradient-to-b from-bg/40 via-bg/70 to-bg" />
     </div>
   )
@@ -297,12 +313,7 @@ function EventPoster({ src, eventName }: { src: string | null | undefined; event
           type="button"
           className="group relative mx-auto block w-fit max-w-full cursor-zoom-in border border-line-strong bg-bg-inset shadow-lg transition-colors hover:border-fg focus-visible:border-fg focus-visible:outline-none"
         >
-          <img
-            src={src}
-            alt={`${eventName} poster`}
-            referrerPolicy="no-referrer"
-            className="block max-h-[70dvh] w-auto max-w-full object-contain md:max-h-[32rem]"
-          />
+          <Img src={src} alt={`${eventName} poster`} width={800} height={1000} priority className="block h-auto max-h-[70dvh] w-auto max-w-full object-contain md:max-h-[32rem]" />
           <span className="label absolute bottom-2 right-2 inline-flex items-center gap-1.5 bg-bg/85 px-2 py-1 text-fg opacity-90 transition-opacity group-hover:opacity-100">
             <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
             View full size
@@ -315,12 +326,7 @@ function EventPoster({ src, eventName }: { src: string | null | undefined; event
       >
         <DialogTitle className="sr-only">{eventName} poster</DialogTitle>
         <DialogClose asChild>
-          <img
-            src={src}
-            alt={`${eventName} poster`}
-            referrerPolicy="no-referrer"
-            className="max-h-[calc(100dvh-2rem)] max-w-full cursor-zoom-out object-contain sm:max-h-[calc(100dvh-4rem)]"
-          />
+          <Img src={src} alt={`${eventName} poster`} width={800} height={1000} eager className="h-auto max-h-[calc(100dvh-2rem)] w-auto max-w-full cursor-zoom-out object-contain sm:max-h-[calc(100dvh-4rem)]" />
         </DialogClose>
       </DialogContent>
     </Dialog>
@@ -328,11 +334,11 @@ function EventPoster({ src, eventName }: { src: string | null | undefined; event
 }
 
 function EventFacts({
-  formattedDate,
+  date,
   location,
   battleCount,
 }: {
-  formattedDate: string
+  date: string
   location: { _id: string; name: string; slug?: string | null } | null | undefined
   battleCount: string
 }) {
@@ -340,7 +346,9 @@ function EventFacts({
     <>
       <div className="min-w-0 border-r border-line py-3 pr-3">
         <dt className="label">Date</dt>
-        <dd className="tnum mt-1.5 text-sm text-fg">{formattedDate}</dd>
+        <dd className="tnum mt-1.5 text-sm text-fg">
+          <EventDate value={date} />
+        </dd>
       </div>
       <div className="min-w-0 border-r border-line px-3 py-3">
         <dt className="label">Venue</dt>

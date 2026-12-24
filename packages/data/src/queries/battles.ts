@@ -1,9 +1,10 @@
 import { callRpc } from '../client'
 import type {
   BattleDetail,
+  EmceeOtherBattles,
   EventBattleSummary,
 } from '../types/battle'
-import type { BattleHit } from '../types/search'
+import type { BattleHit, BattleYear, YearBattle } from '../types/search'
 import { extractYoutubeVideoId } from '@battlerapph/utils'
 
 export async function fetchBattleBySlugOrId(
@@ -19,6 +20,21 @@ export async function fetchEventBattles(
     p_event_id: eventId,
   })
   return battles ?? []
+}
+
+export function otherBattlesPerEmcee(emceeCount: number): number {
+  return emceeCount > 2 ? 3 : 6
+}
+
+export async function fetchBattleEmceeBattles(
+  battleId: string,
+  limit: number,
+): Promise<EmceeOtherBattles[]> {
+  const lists = await callRpc<EmceeOtherBattles[] | null>('web_battle_emcee_battles', {
+    p_battle_id: battleId,
+    p_limit: limit,
+  })
+  return lists ?? []
 }
 
 export function resolveBattleYoutubeId(
@@ -47,6 +63,14 @@ export type BattlesSearchResult = {
   totalHits: number
   limit: number
   offset: number
+}
+
+export async function fetchBattleYears(): Promise<BattleYear[]> {
+  return callRpc<BattleYear[]>('web_battle_years')
+}
+
+export async function fetchYearBattles(year: number): Promise<YearBattle[]> {
+  return callRpc<YearBattle[]>('web_year_battles', { p_year: year })
 }
 
 const DEFAULT_LIMIT = 24

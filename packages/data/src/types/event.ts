@@ -20,3 +20,15 @@ export type EventDetail = {
   league?: EventDetailLeague | null
   location?: EventDetailLocation | null
 }
+
+export type EventNeighbour = {
+  _id: string
+  name: string
+  slug?: string | null
+  date: string
+}
+
+export type EventNeighbours = {
+  previous: EventNeighbour | null
+  next: EventNeighbour | null
+}

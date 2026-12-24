@@ -1,5 +1,5 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
-import { tournamentsQueryOptions, type TournamentsResult } from '@battlerapph/data'
+import { tournamentPath, tournamentsQueryOptions, type TournamentsResult } from '@battlerapph/data'
 import Tournaments from '#/components/Tournaments'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
@@ -8,10 +8,13 @@ import {
   validateTournamentsSearch,
 } from '#/lib/list-search-params'
 import { seoHead } from '#/lib/seo/head-tags'
-import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import { itemListJsonLd } from '#/lib/seo/list-json-ld'
-import { tournamentsDescription } from '#/lib/seo/page-snippets'
-import { prefetchForSsr } from '#/services/query-options/ssr'
+import { listPageScripts } from '#/lib/seo/list-json-ld'
+import {
+  tournamentsDescription,
+  tournamentsShareImage,
+  tournamentsTitle,
+} from '#/lib/seo/page-snippets'
+import { requireForSsr } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/tournaments/')({
   validateSearch: validateTournamentsSearch,
@@ -25,11 +28,16 @@ export const Route = createFileRoute('/_app/tournaments/')({
       leagueId: deps.league || undefined,
       year: deps.year ? Number(deps.year) : undefined,
     })
-    await prefetchForSsr(context.queryClient, options)
-    const result = context.queryClient.getQueryData<TournamentsResult>(options.queryKey)
+    await requireForSsr(context.queryClient, options)
+    const hits = context.queryClient.getQueryData<TournamentsResult>(options.queryKey)?.hits
     return {
-      tournamentPaths: (result?.hits ?? []).map((hit) => `/tournaments/${hit.slug ?? hit._id}`),
-      description: tournamentsDescription(result?.hits),
+      itemPaths: (hits ?? []).map(tournamentPath),
+      itemNames: (hits ?? []).map((hit) => hit.name),
+      seo: {
+        title: tournamentsTitle(hits),
+        description: tournamentsDescription(hits),
+        ...tournamentsShareImage(hits),
+      },
     }
   },
   head: ({ match, loaderData }) => {
@@ -37,28 +45,25 @@ export const Route = createFileRoute('/_app/tournaments/')({
     const filtered = Boolean(match.search.league || match.search.year)
     const head = seoHead(
       {
-        title: 'Tournaments | FlipTop Isabuhay Brackets & Champions',
-        description: loaderData?.description ?? tournamentsDescription(undefined),
+        title: tournamentsTitle(undefined),
+        description: tournamentsDescription(undefined),
+        ...loaderData?.seo,
         canonicalPath: '/tournaments',
         noindex: filtered,
       },
       base,
     )
-    const crumbs = ldScript(
-      breadcrumbJsonLd(
-        [
-          { name: 'Home', path: '/' },
-          { name: 'Tournaments', path: '/tournaments' },
-        ],
-        base,
-      ),
-    )
-    const paths = loaderData?.tournamentPaths ?? []
     return {
       ...head,
-      scripts: paths.length
-        ? [crumbs, ldScript(itemListJsonLd({ name: 'Battle rap tournaments', itemPaths: paths }, base))]
-        : [crumbs],
+      scripts: listPageScripts(
+        {
+          name: 'Tournaments',
+          path: '/tournaments',
+          itemPaths: loaderData?.itemPaths ?? [],
+          itemNames: loaderData?.itemNames,
+        },
+        base,
+      ),
     }
   },
   component: Tournaments,

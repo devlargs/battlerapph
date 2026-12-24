@@ -271,7 +271,7 @@ export const BATTLES: Battle[] = [
     eventId: "event_nome_xii",
     eventHandle: "event_nome_xii",
     eventName: "NOME XII",
-    date: "2025-05-18",
+    eventDate: "2025-05-18",
     views: 1850000,
     thumbnail:
       "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=800&h=450&fit=crop",
@@ -443,7 +443,7 @@ export const BATTLES: Battle[] = [
     eventId: "event_queens_corner",
     eventHandle: "event_queens_corner",
     eventName: "Queens Corner Invitational II",
-    date: "2025-09-12",
+    eventDate: "2025-09-12",
     views: 890000,
     thumbnail:
       "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&h=450&fit=crop",
@@ -502,7 +502,7 @@ export const BATTLES: Battle[] = [
     eventId: "isabuhay_2026",
     eventHandle: "isabuhay_2026",
     eventName: "Isabuhay Tournament Championship 2026",
-    date: "2026-04-10",
+    eventDate: "2026-04-10",
     views: 1210000,
     thumbnail:
       "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&h=450&fit=crop",

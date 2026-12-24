@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  leagueEventsHref,
   resolveReferenceHref,
   type ReferenceDisplayContext,
 } from '../index'
@@ -17,15 +18,21 @@ function leagueHighlight(targetLeagueId?: string): VerseReference {
 }
 
 describe('resolveReferenceHref for league highlights', () => {
-  it("links the battle's own league to the league-filtered events list", () => {
+  it("links the battle's own league to its page by slug", () => {
     expect(resolveReferenceHref(leagueHighlight('lg_1'), context)).toBe(
-      '/events?league=lg_1',
+      '/leagues/fliptop',
     )
   })
 
-  it('links another league to the league-filtered events list', () => {
+  it('links another league to its page by id', () => {
     expect(resolveReferenceHref(leagueHighlight('lg_2'), context)).toBe(
-      '/events?league=lg_2',
+      '/leagues/lg_2',
+    )
+  })
+
+  it("uses the app's own league link when given", () => {
+    expect(resolveReferenceHref(leagueHighlight('lg_1'), context, leagueEventsHref)).toBe(
+      '/events?league=lg_1',
     )
   })
 

@@ -10,8 +10,14 @@ export interface UploadedImage {
   image: string;
 }
 
+interface ImageSize {
+  width: number;
+  height: number;
+}
+
 const WEBP_QUALITY = 0.85;
 const MAX_DIMENSION = 2000;
+const CARD_MAX_DIMENSION = 640;
 
 const EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
@@ -43,45 +49,60 @@ const canvasFor = (width: number, height: number) => {
 };
 
 /** Re-encodes a picture as webp. Animated GIFs and browsers without webp keep the original. */
-async function toWebp(blob: Blob, bitmap: ImageBitmap): Promise<Blob> {
+async function toWebp(
+  blob: Blob,
+  bitmap: ImageBitmap,
+  maxDimension = MAX_DIMENSION
+): Promise<{ body: Blob; size: ImageSize }> {
+  const original = { body: blob, size: { width: bitmap.width, height: bitmap.height } };
   if (blob.type === 'image/gif') {
-    return blob;
+    return original;
   }
-  const { width, height } = scaled(bitmap.width, bitmap.height, MAX_DIMENSION);
+  const { width, height } = scaled(bitmap.width, bitmap.height, maxDimension);
   const { canvas, context } = canvasFor(width, height);
   context.drawImage(bitmap, 0, 0, width, height);
   const webp = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/webp', WEBP_QUALITY)
   );
-  return webp && webp.type === 'image/webp' ? webp : blob;
+  return webp && webp.type === 'image/webp' ? { body: webp, size: { width, height } } : original;
 }
 
-/** `<entity>/<slug>-<timestamp>.<ext>`, the key layout of the images bucket. */
-export function imageObjectPath(entity: ImageEntity, name: string, extension: string): string {
+/**
+ * `<entity>/<slug>-<timestamp>--w=<width>--h=<height>.<ext>`, the key layout of the images
+ * bucket. The website reads the size from the address to choose a link preview.
+ */
+export function imageObjectPath(
+  entity: ImageEntity,
+  name: string,
+  size: ImageSize,
+  extension: string
+): string {
   const base = generateSlug(name || '') || entity;
-  return `${entity}/${base}-${Date.now()}.${extension}`;
+  return `${entity}/${base}-${Date.now()}--w=${size.width}--h=${size.height}.${extension}`;
 }
 
 /** Uploads a picture to the images bucket as webp and returns its public URL. */
 export async function uploadImage(
   file: Blob,
   entity: ImageEntity,
-  name: string
+  name: string,
+  maxDimension = MAX_DIMENSION
 ): Promise<UploadedImage> {
   if (!file.type.startsWith('image/')) {
     throw new Error('Only image files can be uploaded.');
   }
 
   const bitmap = await loadBitmap(file);
-  let body: Blob;
+  let encoded: { body: Blob; size: ImageSize };
   try {
-    body = await toWebp(file, bitmap);
+    encoded = await toWebp(file, bitmap, maxDimension);
   } finally {
     bitmap.close();
   }
 
+  const { body, size } = encoded;
   const extension = EXTENSIONS[body.type] ?? 'webp';
-  const path = imageObjectPath(entity, name, extension);
+  const path = imageObjectPath(entity, name, size, extension);
 
   const { error } = await supabase.storage.from(IMAGES_BUCKET).upload(path, body, {
     contentType: body.type,
@@ -102,7 +123,7 @@ async function fetchImage(url: string): Promise<Blob> {
     response = await fetch(url, { mode: 'cors' });
   } catch {
     throw new Error(
-      'Could not download that image (the site may block it). Save it and use "Browse File" instead.'
+      'Could not download that image (the site may block it). Save it and upload the file instead.'
     );
   }
   if (!response.ok) {
@@ -122,6 +143,21 @@ export async function uploadImageFromUrl(
   name: string
 ): Promise<UploadedImage> {
   return uploadImage(await fetchImage(url), entity, name);
+}
+
+/** Stores a small copy of an uploaded picture for cards; null when it cannot be made. */
+export async function uploadCardImage(
+  imageUrl: string,
+  entity: ImageEntity,
+  name: string
+): Promise<string | null> {
+  try {
+    const blob = await fetchImage(imageUrl);
+    const { image } = await uploadImage(blob, entity, `${name} card`, CARD_MAX_DIMENSION);
+    return image;
+  } catch {
+    return null;
+  }
 }
 
 /** The object key when the URL points into our images bucket, else null (legacy CDN URLs). */

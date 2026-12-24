@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-25",
+    "macrostructure": "Index page (split header, counts, ranked list beside dates, champions ledger)",
+    "theme": "Ink & Signal (custom)",
+    "theme_axes": "dark paper-band / display-heavy / cool single-signal",
+    "enrichment": "none",
+    "brief": "BattleRapPH · league page inside the existing system"
+  },
+  {
     "date": "2026-08-15",
     "macrostructure": "Bento Grid",
     "theme": "Ink & Signal (custom)",

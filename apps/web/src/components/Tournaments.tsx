@@ -1,12 +1,15 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { ImageIcon, Trophy } from 'lucide-react'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
+import ChampionsTable from '#/components/tournament/ChampionsTable'
 import { DataError, tournamentPath, type TournamentHit } from '@battlerapph/data'
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournaments } from '#/hooks/use-tournaments'
 import { useHideResults } from '#/hooks/use-hide-results'
-import { formatTournamentDates } from '#/lib/tournament-view'
+import { championText, formatTournamentDates } from '#/lib/tournament-view'
 import { EmptyState, ErrorState } from '#/components/ui/state'
+import LeagueLink from '#/components/ui/LeagueLink'
+import { Img } from '#/components/ui/Img'
 
 const tournamentsRoute = getRouteApi('/_app/tournaments/')
 
@@ -19,12 +22,6 @@ const GRID_CLASS =
 const CLEAR_CLASS =
   'min-h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:bg-fg hover:text-fg-inverse'
 
-function championText(tournament: TournamentHit, hidden: boolean) {
-  if (!tournament.champion) return '—'
-  if (hidden) return 'Hidden'
-  return tournament.champion.map((emcee) => emcee.alias).join(' & ')
-}
-
 function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hidden: boolean }) {
   const champion = championText(tournament, hidden)
   const showPictures = Boolean(tournament.champion && !hidden)
@@ -32,13 +29,7 @@ function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hid
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
       <div className="relative aspect-[2/1] overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
         {tournament.image ? (
-          <img
-            src={tournament.image}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-contain object-center"
-          />
+          <Img src={tournament.image} alt={tournament.name} width={480} height={240} className="h-full w-full object-contain object-center" />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
             <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
@@ -48,18 +39,26 @@ function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hid
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {tournament.leagueName ? <span className="strap">{tournament.leagueName}</span> : null}
+          {tournament.leagueName ? (
+            <LeagueLink
+              id={tournament.leagueId}
+              slug={tournament.leagueSlug}
+              name={tournament.leagueName}
+              className="over-stretched strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+              plainClassName="strap"
+            />
+          ) : null}
           {tournament.isComplete ? (
             <span className="label">Complete</span>
           ) : (
             <span className="strap strap-accent">Ongoing</span>
           )}
         </div>
-        <h2 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
+        <h3 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
           <Link to={tournamentPath(tournament)} className="stretched group-hover:text-accent">
             {tournament.name}
           </Link>
-        </h2>
+        </h3>
         <p className="mt-1 text-xs text-fg-muted sm:text-sm">
           {battleTypeLabel(tournament.type)} · {tournament.size} entrants
         </p>
@@ -69,7 +68,7 @@ function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hid
         </p>
 
         <div className="mt-auto pt-3 sm:pt-4">
-          <div className="flex items-center gap-2.5 border-t border-line pt-3">
+          <div className="result-line flex items-center gap-2.5 border-t border-line pt-3">
             {showPictures && tournament.champion ? (
               <>
                 <span className="sm:hidden">
@@ -225,15 +224,25 @@ export default function Tournaments() {
             }
           />
         ) : (
-          <ul
-            className={`${GRID_CLASS} transition-opacity duration-[--dur-fast] ${
-              isFetching ? 'opacity-60' : ''
-            }`}
+          <div
+            className={`transition-opacity duration-[--dur-fast] ${isFetching ? 'opacity-60' : ''}`}
           >
-            {tournaments.map((tournament) => (
-              <TournamentCard key={tournament._id} tournament={tournament} hidden={hideResults} />
-            ))}
-          </ul>
+            <ChampionsTable tournaments={tournaments} hidden={hideResults} />
+            <section aria-labelledby="brackets-heading">
+              <div className="section-head">
+                <h2 id="brackets-heading">Brackets</h2>
+              </div>
+              <ul className={GRID_CLASS}>
+                {tournaments.map((tournament) => (
+                  <TournamentCard
+                    key={tournament._id}
+                    tournament={tournament}
+                    hidden={hideResults}
+                  />
+                ))}
+              </ul>
+            </section>
+          </div>
         )}
       </div>
     </div>

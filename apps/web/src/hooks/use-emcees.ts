@@ -1,6 +1,7 @@
 import { isSupabaseConfigured } from '#/config/supabase'
 import {
   EMCEES_PAGE_SIZE,
+  emceeLettersQueryOptions,
   emceesSearchQueryOptions,
   randomEmceeNamesQueryOptions,
   type EmceesSortOption,
@@ -11,6 +12,7 @@ export function useEmceesSearch(options: {
   query: string
   sortBy: EmceesSortOption
   page: number
+  letter?: string
   enabled?: boolean
   limit?: number
 }) {
@@ -21,6 +23,14 @@ export function useEmceesSearch(options: {
     enabled: isConfigured && options.enabled !== false,
     placeholderData: (prev) => prev,
   })
+}
+
+export function useEmceeLetters() {
+  const { data } = useApiQuery({
+    ...emceeLettersQueryOptions(),
+    enabled: isSupabaseConfigured(),
+  })
+  return data ?? []
 }
 
 export { EMCEES_PAGE_SIZE }

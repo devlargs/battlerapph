@@ -1,7 +1,7 @@
 // One-off: fill battles.youtube_published_at / youtube_duration_seconds for
 // battles that have none, by clearing each one's 24-hour refresh lock and
 // calling the `youtube` refresh with the secret key (which also updates the
-// counts). The refresh refuses the anon key (issue #18).
+// counts). The secret key skips the visitor limits, but a battle attempted in the last 24 hours is skipped.
 // Needs YOUTUBE_API_KEY set on the Supabase project.
 //
 //   npm run backfill:video-details -w battlerapph-tools            # count only

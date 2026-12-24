@@ -34,6 +34,10 @@ The site's CSP SHALL set `default-src 'self'`, `object-src 'none'`, `base-uri 's
 - **WHEN** a script on the page calls `fetch` to an origin that is not the site, Supabase or Google Analytics
 - **THEN** the browser blocks the request
 
+#### Scenario: Venue map
+- **WHEN** a visitor opens a venue page with a map in a production build
+- **THEN** the map from `https://www.google.com/maps/embed` loads and the console reports no Content-Security-Policy violations
+
 ### Requirement: Site responses send transport and sniffing headers
 Every response from the public site SHALL send `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` and a `Permissions-Policy` that disables camera, microphone and geolocation.
 
@@ -50,4 +54,15 @@ Every response from the admin console's server SHALL send a `Content-Security-Po
 
 #### Scenario: Admin works under its policy
 - **WHEN** an admin signs in, opens lists, previews a picked image, plays a battle video and saves a pasted image link
+- **THEN** the browser console reports no Content-Security-Policy violations
+
+### Requirement: Site CSP keeps styles and fonts on the site's origin
+The site's CSP SHALL allow stylesheets only from `'self'` (plus inline styles) and fonts only from `'self'` and `data:`; it SHALL NOT list `fonts.googleapis.com` or `fonts.gstatic.com`.
+
+#### Scenario: Font and style sources
+- **WHEN** `curl -I` is run against any site page
+- **THEN** the `Content-Security-Policy` has `style-src 'self' 'unsafe-inline'` and `font-src 'self' data:` with no Google Fonts host
+
+#### Scenario: Pages render under the tighter policy
+- **WHEN** a visitor opens the home, a battle, `/privacy` and the sign-in dialog in a production build
 - **THEN** the browser console reports no Content-Security-Policy violations

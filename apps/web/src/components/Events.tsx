@@ -18,21 +18,14 @@ import {
   type EventHit,
   type EventsSortOption,
 } from '@battlerapph/data'
+import EventYearLinks from '#/components/EventYearLinks'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState } from '#/components/ui/state'
-
-function formatEventDate(iso: string | null | undefined) {
-  if (!iso) return 'Date TBA'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return 'Date TBA'
-  return date.toLocaleDateString('en-US', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
+import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
+import LeagueLink from '#/components/ui/LeagueLink'
+import { EventDate } from '#/components/ui/EventDate'
+import { Img } from '#/components/ui/Img'
 
 const GRID_CLASS =
   'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
@@ -42,13 +35,7 @@ function EventCard({ event, query }: { event: EventHit; query: string }) {
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
       <div className="relative aspect-video overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
         {event.imageSource ? (
-          <img
-            src={event.imageSource}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-contain object-center motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]"
-          />
+          <Img src={event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-contain object-center motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]" />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
             <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
@@ -59,7 +46,13 @@ function EventCard({ event, query }: { event: EventHit; query: string }) {
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         {event.leagueName ? (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="strap">{event.leagueName}</span>
+            <LeagueLink
+              id={event.leagueId}
+              slug={event.leagueSlug}
+              name={event.leagueName}
+              className="over-stretched strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+              plainClassName="strap"
+            />
           </div>
         ) : null}
         <h2 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
@@ -70,7 +63,7 @@ function EventCard({ event, query }: { event: EventHit; query: string }) {
 
         <div className="mt-auto pt-3 sm:pt-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-fg-muted sm:text-sm">
-            <span className="label">{formatEventDate(event.date)}</span>
+            <EventDate value={event.date} fallback="Date TBA" className="label" />
             {event.locationId ? (
               <Link
                 to={locationPath({ _id: event.locationId, slug: null })}
@@ -107,7 +100,7 @@ function LoadingCards() {
 const eventsRoute = getRouteApi('/_app/events/')
 
 function EventsList() {
-  const { q, page, sort: sortBy, league: leagueId } = eventsRoute.useSearch()
+  const { q, page, sort: sortBy, league: leagueId, year } = eventsRoute.useSearch()
   const routeNavigate = eventsRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
@@ -118,6 +111,7 @@ function EventsList() {
     sortBy,
     page,
     leagueId: leagueIdFilter,
+    year: year || undefined,
   })
 
   const events = data?.hits ?? []
@@ -140,7 +134,7 @@ function EventsList() {
       const trimmed = searchInput.trim()
       if (trimmed !== q) {
         routeNavigate({
-          search: (prev) => ({ ...prev, q: trimmed, page: 1 }),
+          search: (prev) => ({ ...prev, q: trimmed, page: 1, year: 0 }),
           replace: true,
         })
       }
@@ -154,27 +148,26 @@ function EventsList() {
     league?: string
   }) => {
     routeNavigate({
-      search: (prev) => ({
-        q: prev.q,
-        page: next.page ?? prev.page,
-        sort: next.sort ?? prev.sort,
-        league: next.league !== undefined ? next.league : prev.league,
-      }),
+      search: (prev) => ({ ...prev, ...next, year: 0 }),
       replace: true,
     })
   }
 
-  const searchParams = { q, sort: sortBy, league: leagueId }
-  const hasFilter = Boolean(q || leagueId)
+  const searchParams = { q, sort: sortBy, league: leagueId, year }
+  const hasFilter = Boolean(q || leagueId || year)
+  const isWholeList = !hasFilter && sortBy === EVENTS_SEARCH_DEFAULTS.sort
 
   return (
     <div className="shell py-8 sm:py-12">
       <header className="flex flex-col gap-4 border-b-[3px] border-fg pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-display uppercase text-fg">Events</h1>
+          <h1 className="font-display text-display uppercase text-fg">
+            {year ? `${year} events` : 'Events'}
+          </h1>
           <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
-            Battle nights and tournament brackets across every league in the
-            archive.
+            {year
+              ? `Every battle night in the archive held in ${year}, newest first.`
+              : 'Battle nights and tournament brackets across every league in the archive.'}
           </p>
         </div>
         <p className="flex shrink-0 items-baseline gap-2">
@@ -242,6 +235,8 @@ function EventsList() {
         </select>
       </div>
 
+      {q ? null : <EventYearLinks currentYear={year} isWholeList={isWholeList} />}
+
       <div className="pt-6">
         {isError ? (
           <ErrorState title="Could not load events" message={errorMessage} />
@@ -249,10 +244,10 @@ function EventsList() {
           <LoadingCards />
         ) : events.length === 0 ? (
           <EmptyState
-            title={q ? `No events match “${q}”` : 'No events found'}
+            title={q ? `No events match “${q}”` : year ? `No events from ${year}` : 'No events found'}
             hint={
               hasFilter
-                ? 'Try a different league, or clear the filter to see everything.'
+                ? 'Try a different year or league, or clear the filter to see everything.'
                 : 'Events appear here once they are added to the archive.'
             }
             action={
@@ -289,7 +284,7 @@ function EventsList() {
                 total={totalHits}
                 unit={['event', 'events']}
                 renderLink={(targetPage, children) => (
-                  <Link to="/events" search={{ ...searchParams, page: targetPage }}>
+                  <Link to="/events" search={{ ...searchParams, page: targetPage }} activeOptions={{ exact: true }}>
                     {children}
                   </Link>
                 )}

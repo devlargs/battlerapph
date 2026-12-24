@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import Home from '#/components/Home'
 import { isSupabaseConfigured } from '#/config/supabase'
-import { DEFAULT_DESCRIPTION, siteUrl } from '#/config/site'
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
-import { ldScript, organizationJsonLd, webSiteJsonLd } from '#/lib/seo/json-ld'
+import { ldScript, siteJsonLd } from '#/lib/seo/json-ld'
 import {
   battlesSearchQueryOptions,
   emceesSearchQueryOptions,
@@ -13,7 +13,7 @@ import {
   topLocationsQueryOptions,
   siteStatsQueryOptions,
 } from '@battlerapph/data'
-import { prefetchForSsr } from '#/services/query-options/ssr'
+import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { currentMonthYear } from '@battlerapph/utils'
 
 export const Route = createFileRoute('/_app/')({
@@ -26,7 +26,7 @@ export const Route = createFileRoute('/_app/')({
 
     const searchPrefetches = isSupabaseConfigured()
       ? [
-          prefetchForSsr(
+          requireForSsr(
             queryClient,
             battlesSearchQueryOptions({
               query: '',
@@ -38,7 +38,7 @@ export const Route = createFileRoute('/_app/')({
             queryClient,
             emceesSearchQueryOptions({
               query: '',
-              sortBy: 'alias_asc',
+              sortBy: 'views_desc',
               page: 1,
               limit: HOME_ROSTER_POOL,
             }),
@@ -66,16 +66,13 @@ export const Route = createFileRoute('/_app/')({
     return {
       ...seoHead(
         {
-          title: 'Battle Rap PH | Battle Archive & Lyric Database',
+          title: DEFAULT_TITLE,
           description: DEFAULT_DESCRIPTION,
           canonicalPath: '/',
         },
         base,
       ),
-      scripts: [
-        ldScript(organizationJsonLd(base)),
-        ldScript(webSiteJsonLd(base)),
-      ],
+      scripts: [ldScript(siteJsonLd(base))],
     }
   },
   component: HomePage,

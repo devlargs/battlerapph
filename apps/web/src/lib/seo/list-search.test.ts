@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import {
+  emceesPath,
+  eventsPath,
+  eventYearPath,
+  isFilteredEventsList,
+  isRepeatedEmceesOrder,
   SSR_MAX_LIST_PAGE,
+  battlesPath,
+  battleYearPath,
+  lastListPage,
   shouldNoindexList,
   shouldSsrList,
 } from './list-search'
@@ -25,7 +33,18 @@ describe('shouldNoindexList', () => {
 
   it('keeps pages beyond the server-rendered limit out of the index', () => {
     expect(shouldNoindexList({ q: '', page: SSR_MAX_LIST_PAGE + 1 })).toBe(true)
-    expect(shouldNoindexList({ q: '', page: 58 })).toBe(true)
+  })
+
+  it('indexes every page that has results and none past the last', () => {
+    const lastPage = lastListPage(1366, 24)
+    expect(lastPage).toBe(57)
+    expect(shouldNoindexList({ q: '', page: 30, lastPage })).toBe(false)
+    expect(shouldNoindexList({ q: '', page: 57, lastPage })).toBe(false)
+    expect(shouldNoindexList({ q: '', page: 58, lastPage })).toBe(true)
+  })
+
+  it('keeps a page indexable when the number of results is unknown', () => {
+    expect(shouldNoindexList({ q: '', page: 30 })).toBe(false)
   })
 
   it('keeps text-query pages out of the index', () => {
@@ -40,5 +59,49 @@ describe('shouldNoindexList', () => {
         }
       }
     }
+  })
+})
+
+describe('battles addresses', () => {
+  it('gives the latest battles and each year their own address', () => {
+    expect(battlesPath({ sort: 'highest_viewed', page: 1 })).toBe('/battles')
+    expect(battlesPath({ sort: 'highest_viewed', page: 3 })).toBe('/battles?page=3')
+    expect(battlesPath({ sort: 'recent', page: 1 })).toBe('/battles?sort=recent')
+    expect(battlesPath({ sort: 'recent', page: 2 })).toBe('/battles?sort=recent&page=2')
+    expect(battleYearPath(2019)).toBe('/battles?year=2019')
+  })
+})
+
+describe('emcees list addresses', () => {
+  it('names the letter, the sort and the page', () => {
+    expect(emceesPath({ sort: 'alias_asc', page: 1, letter: '' })).toBe('/emcees')
+    expect(emceesPath({ sort: 'alias_asc', page: 3, letter: '' })).toBe('/emcees?page=3')
+    expect(emceesPath({ sort: 'alias_asc', page: 2, letter: 's' })).toBe('/emcees?letter=s&page=2')
+    expect(emceesPath({ sort: 'views_desc', page: 1, letter: '' })).toBe('/emcees?sort=views_desc')
+  })
+
+  it('indexes only the first page of the most viewed order and none of Z to A', () => {
+    expect(isRepeatedEmceesOrder({ sort: 'alias_asc', page: 9 })).toBe(false)
+    expect(isRepeatedEmceesOrder({ sort: 'views_desc', page: 1 })).toBe(false)
+    expect(isRepeatedEmceesOrder({ sort: 'views_desc', page: 2 })).toBe(true)
+    expect(isRepeatedEmceesOrder({ sort: 'alias_desc', page: 1 })).toBe(true)
+  })
+})
+
+describe('events list addresses', () => {
+  const list = { sort: 'date_desc' as const, page: 1, league: '', year: 0 }
+
+  it('names the year, the league, the sort and the page', () => {
+    expect(eventsPath(list)).toBe('/events')
+    expect(eventsPath({ ...list, page: 3 })).toBe('/events?page=3')
+    expect(eventsPath({ ...list, league: 'lg_1', sort: 'name_asc' })).toBe('/events?league=lg_1&sort=name_asc')
+    expect(eventsPath({ ...list, year: 2019, page: 2 })).toBe('/events?year=2019&page=2')
+    expect(eventYearPath(2019)).toBe('/events?year=2019')
+  })
+
+  it('treats a league or another sort as a filtered view', () => {
+    expect(isFilteredEventsList(list)).toBe(false)
+    expect(isFilteredEventsList({ ...list, league: 'lg_1' })).toBe(true)
+    expect(isFilteredEventsList({ ...list, sort: 'name_asc' })).toBe(true)
   })
 })

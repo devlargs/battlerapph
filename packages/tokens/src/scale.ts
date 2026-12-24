@@ -1,8 +1,8 @@
 export type FluidSize = { min: number; fluid: string; max: number };
 
 export const fonts = {
-  display: ['Barlow Condensed', 'Arial Narrow', 'ui-sans-serif', 'sans-serif'],
-  body: ['Barlow', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+  display: ['Barlow Condensed', 'Barlow Condensed Fallback', 'Arial Narrow', 'ui-sans-serif', 'sans-serif'],
+  body: ['Barlow', 'Barlow Fallback', 'ui-sans-serif', 'system-ui', 'sans-serif'],
   data: ['JetBrains Mono Variable', 'JetBrains Mono', 'ui-monospace', 'monospace'],
 } as const;
 

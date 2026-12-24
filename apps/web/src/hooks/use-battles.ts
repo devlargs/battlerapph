@@ -4,7 +4,9 @@ import {
   battleFilterLeaguesQueryOptions,
   BATTLES_PAGE_SIZE,
   battlesSearchQueryOptions,
+  battleYearsQueryOptions,
   type BattlesSortOption,
+  yearBattlesQueryOptions,
 } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
@@ -21,6 +23,21 @@ export function useBattlesSearch(options: {
     ...battlesSearchQueryOptions(options),
     enabled: isConfigured,
     placeholderData: (prev) => prev,
+  })
+}
+
+export function useBattleYears() {
+  const { data } = useApiQuery({
+    ...battleYearsQueryOptions(),
+    enabled: isSupabaseConfigured(),
+  })
+  return data ?? []
+}
+
+export function useYearBattles(year: number) {
+  return useApiQuery({
+    ...yearBattlesQueryOptions(year),
+    enabled: isSupabaseConfigured(),
   })
 }
 

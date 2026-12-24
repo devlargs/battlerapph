@@ -11,6 +11,9 @@ export const ACCOUNT_DELETED_MESSAGE = 'Your account has been deleted'
 const DELETE_BUTTON =
   'flex h-11 w-full items-center justify-center whitespace-nowrap border border-destructive px-4 font-display text-lg font-bold uppercase tracking-[0.04em] text-destructive transition-colors duration-[--dur-fast] ease-out hover:bg-destructive hover:text-destructive-fg active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-destructive sm:w-auto'
 
+const CANCEL_BUTTON =
+  'flex h-11 w-full items-center justify-center whitespace-nowrap px-4 font-display text-lg font-bold uppercase tracking-[0.04em] text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:text-fg active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto'
+
 function failureMessage(error: unknown): string {
   if (!(error instanceof DataError)) return DELETE_FAILED_MESSAGE
   if (error.message === ACCOUNT_DELETE_STAFF) return STAFF_DELETE_MESSAGE
@@ -20,6 +23,8 @@ function failureMessage(error: unknown): string {
 export default function DeleteAccountSection() {
   const user = useAuthStore((state) => state.user)
   const reset = useAuthStore((state) => state.reset)
+  const [isOpen, setIsOpen] = useState(false)
+  const [wasCancelled, setWasCancelled] = useState(false)
   const [typed, setTyped] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -40,6 +45,13 @@ export default function DeleteAccountSection() {
   const username = user.username ?? ''
   const canDelete = isUsernameConfirmed(typed, username) && !isDeleting
 
+  const handleCancel = () => {
+    setTyped('')
+    setError(null)
+    setWasCancelled(true)
+    setIsOpen(false)
+  }
+
   const handleDelete = async () => {
     if (!canDelete) return
     setIsDeleting(true)
@@ -53,6 +65,24 @@ export default function DeleteAccountSection() {
     } finally {
       setIsDeleting(false)
     }
+  }
+
+  if (!isOpen) {
+    return (
+      <section className="mt-12">
+        <div className="section-head">
+          <h2>Delete account</h2>
+        </div>
+        <button
+          type="button"
+          autoFocus={wasCancelled}
+          onClick={() => setIsOpen(true)}
+          className={DELETE_BUTTON}
+        >
+          Delete account
+        </button>
+      </section>
+    )
   }
 
   return (
@@ -84,6 +114,7 @@ export default function DeleteAccountSection() {
           <input
             id="delete-account-username"
             type="text"
+            autoFocus
             autoComplete="off"
             value={typed}
             disabled={isDeleting}
@@ -97,9 +128,14 @@ export default function DeleteAccountSection() {
               {error}
             </p>
           ) : null}
-          <button type="submit" disabled={!canDelete} className={`${DELETE_BUTTON} mt-4`}>
-            {isDeleting ? 'Deleting…' : 'Delete account'}
-          </button>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <button type="submit" disabled={!canDelete} className={DELETE_BUTTON}>
+              {isDeleting ? 'Deleting…' : 'Delete account'}
+            </button>
+            <button type="button" onClick={handleCancel} disabled={isDeleting} className={CANCEL_BUTTON}>
+              Cancel
+            </button>
+          </div>
         </form>
       </div>
     </section>

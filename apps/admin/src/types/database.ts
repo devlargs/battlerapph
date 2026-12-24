@@ -31,7 +31,8 @@ export type FeedbackField =
   | 'address'
   | 'email'
   | 'matchup'
-  | 'facts';
+  | 'facts'
+  | 'image';
 export type SiteSettingsType =
   'PRIVACY_POLICY' | 'TERMS_AND_CONDITIONS' | 'COPYRIGHT_DISCLAIMER' | 'ABOUT';
 export type VerseReferenceScope = 'line' | 'verse-group' | 'highlight';
@@ -115,9 +116,11 @@ export interface LocationRow extends Audited, WithImage {
   email: string | null;
   phone: string | null;
   google_embed_url: string | null;
+  google_maps_url: string | null;
   province: string | null;
   region: string | null;
   image_source: string | null;
+  card_image: string | null;
   is_complete: boolean;
 }
 

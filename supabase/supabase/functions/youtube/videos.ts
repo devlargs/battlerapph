@@ -50,3 +50,64 @@ export async function statsFor(ids: string[], key: string | undefined, fetcher: 
   }
   return { views, likes }
 }
+
+// Whether the video has a 1280x720 thumbnail; null when YouTube's picture
+// server gives no clear answer.
+export async function hasHdThumbnail(id: string, fetcher: (url: string, init: { method: string }) => Promise<Response>): Promise<boolean | null> {
+  try {
+    const response = await fetcher(`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, { method: 'HEAD' })
+    if (response.ok) return true
+    return response.status === 404 ? false : null
+  } catch {
+    return null
+  }
+}
+
+// Whether a bearer token has the shape of a secret key: sb_secret_… or a JWT
+// claiming the service_role. Nothing is proven here; it only keeps ordinary
+// visitors from costing an Auth API call each.
+export function looksLikeSecretKey(token: string): boolean {
+  if (token.startsWith('sb_secret_')) return true
+  const payload = token.split('.')[1]
+  if (!payload) return false
+  try {
+    return JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))).role === 'service_role'
+  } catch {
+    return false
+  }
+}
+
+export type RefreshClaim = {
+  status: 'claimed' | 'fresh' | 'limited' | 'no_video' | 'not_found'
+  id?: string
+  videoUrl?: string
+  views?: number
+  likes?: number
+  countedAt?: string | null
+}
+
+// The answer for a claim that does not lead to a YouTube call; null when the
+// caller may go on.
+export function refusedClaim(claim: RefreshClaim): { status: number; body: Record<string, unknown> } | null {
+  switch (claim.status) {
+    case 'claimed':
+      return null
+    case 'fresh':
+      return {
+        status: 200,
+        body: {
+          success: false,
+          message: 'YouTube views were updated less than 24 hours ago',
+          views: claim.views,
+          likes: claim.likes,
+          countedAt: claim.countedAt,
+        },
+      }
+    case 'no_video':
+      return { status: 200, body: { success: false, message: 'This battle has no YouTube video' } }
+    case 'not_found':
+      return { status: 404, body: { error: 'Battle not found.' } }
+    default:
+      return { status: 429, body: { error: 'Too many refreshes. Please try again later.' } }
+  }
+}

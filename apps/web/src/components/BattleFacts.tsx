@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ExternalLink } from 'lucide-react';
 import type { BattleFactLink, BattleFactSection } from '#/lib/battle-facts';
-import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 
 const linkClass = 'wiki text-fg';
 
@@ -22,11 +21,7 @@ function FactLink({ link }: { link: BattleFactLink }) {
       );
     case 'league':
       return (
-        <Link
-          to="/events"
-          search={{ ...EVENTS_SEARCH_DEFAULTS, league: link.leagueId }}
-          className={linkClass}
-        >
+        <Link to="/leagues/$leagueId" params={{ leagueId: link.handle }} className={linkClass}>
           {link.label}
         </Link>
       );

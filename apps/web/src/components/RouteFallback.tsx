@@ -7,6 +7,7 @@ const ARCHIVE_LINKS = [
   { to: '/battles', label: 'Battles' },
   { to: '/emcees', label: 'Emcees' },
   { to: '/events', label: 'Events' },
+  { to: '/tournaments', label: 'Tournaments' },
   { to: '/locations', label: 'Venues' },
 ] as const
 

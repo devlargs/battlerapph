@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleSeo } from './battle-seo'
-import { isoDuration, videoObjectJsonLd, videoUploadDate } from './json-ld'
+import {
+  aboutPageJsonLd,
+  battleJsonLdScripts,
+  isoDuration,
+  siteJsonLd,
+  textPageScripts,
+  videoObjectJsonLd,
+  videoUploadDate,
+} from './json-ld'
 
 const base: BattleSeo = {
   slug: 'plazma-vs-hallucinate',
@@ -13,10 +21,12 @@ const base: BattleSeo = {
     { name: 'Plazma', path: '/emcees/plazma' },
     { name: 'Hallucinate', path: '/emcees/hallucinate' },
   ],
-  eventName: 'Ahon 1',
+  event: { name: 'Ahon 1', path: '/events/ahon-1' },
+  league: { _id: 'leg_1', name: 'FlipTop', slug: 'fliptop' },
+  thumbnailUrls: ['https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg'],
   youtubeId: 'abcdefghijk',
-  lineCount: 0,
-  rounds: [],
+  hasTranscript: false,
+  clips: [],
 }
 
 const event = '2011-05-24T16:00:00.000Z'
@@ -25,11 +35,11 @@ const added = '2026-12-02T00:00:00.000Z'
 
 describe('videoUploadDate', () => {
   it('uses the YouTube publish time over the event date', () => {
-    expect(videoUploadDate({ youtubePublishedAt: published, eventDate: event, createdAt: added })).toBe(published)
+    expect(videoUploadDate({ youtubePublishedAt: published, event: { ...base.event!, date: event }, createdAt: added })).toBe(published)
   })
 
   it('falls back to the event date when the publish time is unknown', () => {
-    expect(videoUploadDate({ eventDate: event, createdAt: added })).toBe(event)
+    expect(videoUploadDate({ event: { ...base.event!, date: event }, createdAt: added })).toBe(event)
   })
 
   it('falls back to when the battle was added when there is no event date', () => {
@@ -37,7 +47,7 @@ describe('videoUploadDate', () => {
   })
 
   it('skips unparseable dates', () => {
-    expect(videoUploadDate({ youtubePublishedAt: 'nope', eventDate: event })).toBe(event)
+    expect(videoUploadDate({ youtubePublishedAt: 'nope', event: { ...base.event!, date: event } })).toBe(event)
   })
 })
 
@@ -69,11 +79,48 @@ describe('videoObjectJsonLd', () => {
 
   it('uses the publish time and duration when known', () => {
     const video = videoObjectJsonLd(
-      { ...base, eventDate: event, youtubePublishedAt: published, youtubeDurationSeconds: 725, createdAt: added },
+      { ...base, event: { ...base.event!, date: event }, youtubePublishedAt: published, youtubeDurationSeconds: 725, createdAt: added },
       'https://battlerap.ph',
     )
     expect(video?.uploadDate).toBe(published)
     expect(video?.duration).toBe('PT12M5S')
+  })
+
+  it('credits the league, not this site, and nobody when the league is unknown', () => {
+    const fliptop = { '@type': 'Organization', name: 'FlipTop', url: 'https://battlerap.ph/leagues/fliptop' }
+    expect(videoObjectJsonLd(base, 'https://battlerap.ph')).toMatchObject({ publisher: fliptop, creator: fliptop })
+    const unknown = videoObjectJsonLd({ ...base, league: undefined }, 'https://battlerap.ph')
+    expect(unknown).not.toHaveProperty('publisher')
+    expect(unknown).not.toHaveProperty('creator')
+  })
+
+  it('says where the video was recorded', () => {
+    const video = videoObjectJsonLd(
+      {
+        ...base,
+        event: { name: 'Ahon 1', path: '/events/ahon-1', date: event },
+        venue: { name: 'San Juan Gym', address: '1 Pinaglabanan', province: 'Metro Manila', region: 'NCR' },
+      },
+      'https://battlerap.ph',
+    )
+    expect(video?.recordedAt).toMatchObject({
+      name: 'Ahon 1',
+      url: 'https://battlerap.ph/events/ahon-1',
+      startDate: '2011-05-25',
+      location: { name: 'San Juan Gym', address: { streetAddress: '1 Pinaglabanan', addressLocality: 'Metro Manila' } },
+    })
+  })
+
+  it('names clips after the battle and links every second of the video', () => {
+    const video = videoObjectJsonLd(
+      { ...base, clips: [{ label: 'Round 1', startSeconds: 12 }, { label: 'Round 2', startSeconds: 90 }] },
+      'https://battlerap.ph',
+    )
+    expect(video?.hasPart).toEqual([
+      { '@type': 'Clip', name: 'Round 1: Plazma vs Hallucinate', startOffset: 12, url: 'https://battlerap.ph/battles/plazma-vs-hallucinate?t=12' },
+      { '@type': 'Clip', name: 'Round 2: Plazma vs Hallucinate', startOffset: 90, url: 'https://battlerap.ph/battles/plazma-vs-hallucinate?t=90' },
+    ])
+    expect(video?.potentialAction.target).toBe('https://battlerap.ph/battles/plazma-vs-hallucinate?t={seek_to_second_number}')
   })
 
   it('states the language, the view count and links to each emcee', () => {
@@ -96,5 +143,41 @@ describe('videoObjectJsonLd', () => {
 
   it('is null without a video', () => {
     expect(videoObjectJsonLd({ ...base, youtubeId: undefined }, 'https://battlerap.ph')).toBeNull()
+  })
+})
+
+describe('battleJsonLdScripts', () => {
+  const crumbs = (seo: BattleSeo) =>
+    JSON.parse(battleJsonLdScripts(seo, 'https://battlerap.ph')[0].children).itemListElement.map(
+      (entry: { name: string }) => entry.name,
+    )
+
+  it('runs the breadcrumbs through the event, or the battles list without one', () => {
+    expect(crumbs(base)).toEqual(['Home', 'Events', 'Ahon 1', 'Plazma vs Hallucinate'])
+    expect(crumbs({ ...base, event: undefined })).toEqual(['Home', 'Battles', 'Plazma vs Hallucinate'])
+  })
+})
+
+describe('text page data', () => {
+  it('describes the organisation the home page names and points back at the about page', () => {
+    const base = 'https://battlerapph.com'
+    const organization = siteJsonLd(base)['@graph'][0]
+    const page = aboutPageJsonLd(base)
+
+    expect(page.url).toBe('https://battlerapph.com/about')
+    expect(page.mainEntity).toEqual(organization)
+    expect(organization).toMatchObject({
+      '@id': 'https://battlerapph.com/#organization',
+      mainEntityOfPage: 'https://battlerapph.com/about',
+      contactPoint: { url: 'https://battlerapph.com/contact' },
+    })
+  })
+
+  it('gives a text page the breadcrumbs Home and itself', () => {
+    const [script] = textPageScripts({ name: 'Privacy policy', path: '/privacy' }, 'https://x.test')
+    expect(JSON.parse(script.children).itemListElement).toMatchObject([
+      { position: 1, name: 'Home', item: 'https://x.test' },
+      { position: 2, name: 'Privacy policy', item: 'https://x.test/privacy' },
+    ])
   })
 })

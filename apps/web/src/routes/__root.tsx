@@ -17,14 +17,17 @@ import { NotFoundPage, RouteError } from '#/components/RouteFallback'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
+import { HIDE_RESULTS_ATTRIBUTE } from '#/lib/hide-results'
 import { STORAGE } from '#/constants/storage'
 import {
   DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
   INDEXABLE,
   MAINTENANCE_MODE,
 } from '#/config/site'
 import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
-import { redirectsToMaintenance } from '#/lib/maintenance'
+import { isDownForMaintenance } from '#/lib/maintenance'
+import { HEADLINE_FONT_URL, THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
 import {
   GoogleAnalyticsPageViews,
   GoogleAnalyticsScripts,
@@ -36,14 +39,14 @@ interface MyRouterContext {
   queryClient: QueryClient
 }
 
-const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
-  STORAGE.theme,
-)});var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`
+const HIDE_RESULTS_BOOTSTRAP = `(function(){try{if(localStorage.getItem(${JSON.stringify(
+  STORAGE.hideResults,
+)})==="true")document.documentElement.setAttribute(${JSON.stringify(HIDE_RESULTS_ATTRIBUTE)},"");}catch(e){}})();`
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: ({ location }) => {
-    if (redirectsToMaintenance(location.pathname, MAINTENANCE_MODE)) {
-      throw redirect({ to: '/maintenance' })
+    if (isDownForMaintenance(location.pathname, MAINTENANCE_MODE)) {
+      throw redirect({ href: location.href, reloadDocument: true })
     }
   },
   head: ({ matches }) => {
@@ -61,7 +64,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
           content: 'width=device-width, initial-scale=1',
         },
         {
-          title: 'Battle Rap PH | Battle Archive & Lyric Database',
+          title: DEFAULT_TITLE,
         },
         {
           name: 'description',
@@ -88,6 +91,13 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         ...(isNotFound && !INDEXABLE ? [{ title: NOT_FOUND_TITLE }] : []),
       ],
       links: [
+        {
+          rel: 'preload',
+          href: HEADLINE_FONT_URL,
+          as: 'font',
+          type: 'font/woff2',
+          crossOrigin: 'anonymous',
+        },
         {
           rel: 'stylesheet',
           href: appCss,
@@ -147,7 +157,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <script
           nonce={nonce}
           suppressHydrationWarning
-          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP + HIDE_RESULTS_BOOTSTRAP }}
         />
         <GoogleAnalyticsScripts nonce={nonce} />
         <HeadContent />

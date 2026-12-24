@@ -1,4 +1,4 @@
-import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { createFileRoute, notFound, stripSearchParams } from '@tanstack/react-router'
 import {
   EMCEES_SEARCH_DEFAULTS,
   validateEmceesSearch,
@@ -6,17 +6,24 @@ import {
 import Emcees from '#/components/Emcees'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
+import { emceeLetterLabel } from '#/lib/emcee-letters'
 import { seoHead } from '#/lib/seo/head-tags'
 import {
-  listCanonicalPath,
-  listPageTitle,
+  emceesPath,
+  isRepeatedEmceesOrder,
+  lastListPage,
   shouldNoindexList,
   shouldSsrList,
 } from '#/lib/seo/list-search'
-import { EMCEES_PAGE_SIZE, emceesSearchQueryOptions } from '@battlerapph/data'
-import { prefetchForSsr } from '#/services/query-options/ssr'
-import { itemListJsonLd } from '#/lib/seo/list-json-ld'
-import { ldScript } from '#/lib/seo/json-ld'
+import {
+  emceeLettersQueryOptions,
+  emceePath,
+  EMCEES_PAGE_SIZE,
+  emceesSearchQueryOptions,
+} from '@battlerapph/data'
+import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
+import { listPageScripts } from '#/lib/seo/list-json-ld'
+import { emceesSnippet } from '#/lib/seo/page-snippets'
 
 export const Route = createFileRoute('/_app/emcees/')({
   validateSearch: validateEmceesSearch,
@@ -27,6 +34,7 @@ export const Route = createFileRoute('/_app/emcees/')({
     q: search.q,
     page: search.page,
     sort: search.sort,
+    letter: search.letter,
   }),
   loader: async ({ context, deps }) => {
     if (!isSupabaseConfigured() || !shouldSsrList(deps)) return
@@ -35,49 +43,50 @@ export const Route = createFileRoute('/_app/emcees/')({
       query: deps.q,
       sortBy: deps.sort,
       page: deps.page,
+      letter: deps.letter,
     })
 
-    await prefetchForSsr(context.queryClient, options)
+    await Promise.all([
+      requireForSsr(context.queryClient, options),
+      prefetchForSsr(context.queryClient, emceeLettersQueryOptions()),
+    ])
 
     const result = context.queryClient.getQueryData(options.queryKey)
+    if (deps.letter && result?.totalHits === 0) throw notFound()
 
+    const hits = result?.hits ?? []
     return {
-      itemPaths: (result?.hits ?? []).map(
-        (hit) => `/emcees/${hit.slug ?? hit._id}`,
-      ),
+      totalHits: result?.totalHits,
+      itemPaths: hits.map(emceePath),
+      itemNames: hits.map((hit) => hit.alias),
     }
   },
   head: ({ match, loaderData }) => {
-    const { q, page } = match.search
-    const itemPaths = loaderData?.itemPaths ?? []
-
-    const head = seoHead(
-      {
-        title: listPageTitle('Emcees | Philippine Battle Rap Roster', page),
-        description:
-          'Every emcee in the Battle Rap PH archive, with records, accolades and links to their full battle transcripts.',
-        canonicalPath: listCanonicalPath('/emcees', page),
-        noindex: shouldNoindexList({ q, page }),
-      },
-      siteUrl(),
-    )
-
-    if (itemPaths.length === 0) return head
+    const { q, page, sort, letter } = match.search
+    const base = siteUrl()
+    const totalHits = loaderData?.totalHits
+    const lastPage = totalHits === undefined ? undefined : lastListPage(totalHits, EMCEES_PAGE_SIZE)
 
     return {
-      ...head,
-      scripts: [
-        ldScript(
-          itemListJsonLd(
-            {
-              name: 'Emcees',
-              itemPaths,
-              startPosition: (page - 1) * EMCEES_PAGE_SIZE + 1,
-            },
-            siteUrl(),
-          ),
-        ),
-      ],
+      ...seoHead(
+        {
+          ...emceesSnippet({ sort, page, letter, lastPage, totalHits }),
+          canonicalPath: emceesPath({ sort, page, letter }),
+          noindex: isRepeatedEmceesOrder({ sort, page }) || shouldNoindexList({ q, page, lastPage }),
+        },
+        base,
+      ),
+      scripts: listPageScripts(
+        {
+          name: letter ? emceeLetterLabel(letter) : 'Emcees',
+          path: emceesPath({ sort: 'alias_asc', page: 1, letter }),
+          parents: letter ? [{ name: 'Emcees', path: '/emcees' }] : undefined,
+          itemPaths: loaderData?.itemPaths ?? [],
+          itemNames: loaderData?.itemNames,
+          startPosition: (page - 1) * EMCEES_PAGE_SIZE + 1,
+        },
+        base,
+      ),
     }
   },
   component: EmceesPage,

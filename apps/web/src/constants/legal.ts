@@ -2,6 +2,7 @@ export type LegalSection = { heading: string; body: Array<string> }
 
 export type LegalDocument = {
   title: string
+  lastUpdated: string
   intro: string
   sections: Array<LegalSection>
 }
@@ -10,6 +11,7 @@ export const CONTACT_EMAIL = 'submissions@battlerapph.com'
 
 export const TERMS: LegalDocument = {
   title: 'Terms & conditions',
+  lastUpdated: '2026-12-07',
   intro:
     'This archive exists for educational, academic, and non-commercial linguistic analysis.',
   sections: [
@@ -37,6 +39,7 @@ export const TERMS: LegalDocument = {
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: 'Privacy policy',
+  lastUpdated: '2026-12-07',
   intro: 'We do not sell tracking profiles and we do not run advertising cookies.',
   sections: [
     {

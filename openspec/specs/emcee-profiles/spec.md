@@ -6,7 +6,7 @@ Defines the public emcee directory and each emcee's profile with their record an
 ## Requirements
 
 ### Requirement: Emcee directory
-`/emcees` SHALL list emcees 24 per page, read `q`, `page` and `sort` (`alias_asc` "A → Z" by default, `alias_desc` "Z → A", or `views_desc` "Most viewed") from the URL, and filter by the filter box after 300 ms. "Most viewed" SHALL order emcees by the total YouTube views of all their battles, highest first, with ties and emcees without battles ordered by alias A → Z. With a filter query, match rank SHALL come before the chosen sort.
+`/emcees` SHALL list emcees 24 per page, read `q`, `page` and `sort` (`alias_asc` "A → Z" by default, `alias_desc` "Z → A", or `views_desc` "Most viewed") from the URL, and filter by the filter box after 300 ms. "Most viewed" SHALL order emcees by the total YouTube views of all their battles, highest first, with ties and emcees without battles ordered by alias A → Z. With a filter query, match rank SHALL come before the chosen sort. The sort choices SHALL be links.
 
 #### Scenario: Reverse order
 - **WHEN** a visitor picks "Z → A"
@@ -32,7 +32,7 @@ Emcee search SHALL rank aliases starting with the query first, then aliases or o
 - **THEN** an emcee whose alias starts with "Abr" is listed before one whose description mentions "abr"
 
 ### Requirement: Directory cards
-Each emcee card SHALL show picture, alias with the query highlighted, the emcee's total YouTube views across all their battles (a battle uploaded in parts counted once with all its parts' views, the same total as the profile), and links to their Twitter/X, Instagram and YouTube when present. A card SHALL NOT show the emcee's description. With no results the list SHALL say "No emcees match" the query.
+Each emcee card SHALL show picture, alias with the query highlighted, the emcee's total YouTube views across all their battles (a battle uploaded in parts counted once with all its parts' views, the same total as the profile), their FlipTop 1v1 record in words, labelled as such ("12 wins, 5 losses", or "No FlipTop 1v1 results" when they have none), their number of battles, their hometown when recorded, and links to their Twitter/X, Instagram and YouTube when present. The record and number of battles SHALL match the profile. The social links SHALL ask search engines not to follow them. A card SHALL NOT show the emcee's description. With no results the list SHALL say "No emcees match" the query.
 
 #### Scenario: No match
 - **WHEN** the filter matches no emcee
@@ -50,8 +50,20 @@ Each emcee card SHALL show picture, alias with the query highlighted, the emcee'
 - **WHEN** an emcee has a short description
 - **THEN** their card does not show it, and their profile still shows their bio
 
+#### Scenario: Record on the card
+- **WHEN** an emcee has 12 wins and 5 losses in FlipTop one-on-one battles and 20 battles in all
+- **THEN** the server's HTML for their card reads "12 wins, 5 losses", "FlipTop 1v1" and "20 battles"
+
+#### Scenario: Only team battles
+- **WHEN** an emcee's only decided battles are team battles
+- **THEN** their card reads "No FlipTop 1v1 results"
+
+#### Scenario: Hometown
+- **WHEN** an emcee has no hometown recorded
+- **THEN** their card shows no hometown line
+
 ### Requirement: Emcee profile
-`/emcees/<id or slug>` SHALL show the emcee's picture, alias, full name, hometown, bio, social links, accolades, record (W–L), win rate, number of battles, total and average views, and the leagues they battled in with counts. The social links SHALL include each of Facebook, Instagram, Twitter, YouTube and Spotify that the archive holds for the emcee, each opening in a new tab; a network the archive does not hold SHALL be left out. An unknown emcee SHALL show a not-found page.
+`/emcees/<id or slug>` SHALL show the emcee's picture, alias, full name, hometown, bio, social links, accolades, record (W–L), win rate, number of battles, total and average views, and the leagues they battled in with counts, each linking to its league page. The social links SHALL include each of Facebook, Instagram, Twitter, YouTube and Spotify that the archive holds for the emcee, each opening in a new tab; a network the archive does not hold SHALL be left out. An unknown emcee SHALL show a not-found page.
 
 #### Scenario: Profile stats
 - **WHEN** a visitor opens an emcee with 3 wins and 1 loss
@@ -173,7 +185,7 @@ The battle history SHALL have a "Format" filter with "All formats" selected by d
 
 ### Requirement: Suggesting an edit
 
-The emcee profile SHALL offer "Suggest an edit", a form to pick one detail (alias, first name, last name, short description, bio or a social link), see its current value and write a new one. Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending emcee feedback item for that detail.
+The emcee profile SHALL offer "Suggest an edit", a form to pick one detail (avatar, alias, first name, last name, short description, bio or a social link), see its current value and give a new one. Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending emcee feedback item for that detail.
 
 #### Scenario: Suggesting a bio
 
@@ -202,3 +214,99 @@ A suggestion SHALL be refused before sending when it is empty, unchanged from th
 
 - **WHEN** the suggestion equals the current value
 - **THEN** the send button stays disabled
+
+### Requirement: Emcees by letter
+`/emcees?letter=<a to z>` SHALL list only the emcees whose alias starts with that letter, ignoring case, in alias order, 24 per page. `/emcees?letter=other` SHALL list those whose alias starts with anything else. `letter` SHALL reset the query and the sort, so each letter has one address; any other value SHALL be ignored.
+
+#### Scenario: Letter page
+- **WHEN** a visitor opens `/emcees?letter=t` and 17 aliases start with T
+- **THEN** those 17 emcees are listed and T is marked as current
+
+#### Scenario: Digits and symbols
+- **WHEN** a visitor picks "#"
+- **THEN** the address is `/emcees?letter=other` and "$tep G" and "3rdy" are listed
+
+### Requirement: Letter links
+The emcee directory SHALL link to every letter that has emcees and to the whole list, mark the current one, and hide these links while a filter query is active. Typing in the filter box or picking a sort on a letter page SHALL return to the whole list.
+
+#### Scenario: Letter without emcees
+- **WHEN** no alias starts with Q
+- **THEN** no link to Q is shown
+
+#### Scenario: Searching from a letter page
+- **WHEN** a visitor on `/emcees?letter=a` types "loonie" in the filter box
+- **THEN** the address becomes `/emcees?q=loonie` and every emcee is searched
+
+#### Scenario: Three clicks
+- **WHEN** a visitor starts at `/emcees`
+- **THEN** every emcee's profile is at most 3 clicks away through links in the page
+
+### Requirement: Profile description from the archive
+When an emcee has no bio, the profile SHALL show in its place a description built from their battles: the number of battles, the leagues, the first and last year, their FlipTop 1v1 wins and losses when they have any, and their latest battle with its opponents, event and date. Facts the archive does not hold SHALL be left out. An emcee with no battles SHALL be described as having none recorded yet. A bio, when there is one, SHALL be shown unchanged.
+
+#### Scenario: Emcee without a bio
+- **WHEN** a visitor opens the profile of an emcee with no bio, 5 FlipTop battles from 2012 to 2019, and 3 wins and 1 loss in FlipTop 1v1s
+- **THEN** the profile says they have 5 recorded battles in FlipTop from 2012 to 2019, with 3 wins and 1 loss in FlipTop 1v1s, and names their latest battle
+
+#### Scenario: No decided one-on-ones
+- **WHEN** the emcee has no FlipTop 1v1 result
+- **THEN** the description leaves wins and losses out
+
+#### Scenario: Emcee without battles
+- **WHEN** the emcee has no bio and no battles
+- **THEN** the description says no battles are recorded yet
+
+### Requirement: Most faced opponents
+The profile SHALL list up to 6 of the emcee's opponents, each with picture, alias, number of battles against each other and a link to their profile. Opponents SHALL follow the battle history's opponent rules; battles whose sides are not known SHALL NOT count, and a battle uploaded in parts SHALL count once. The list SHALL be headed "Most faced" when any opponent was faced at least twice and "Opponents" otherwise, and SHALL be left out when there are no opponents.
+
+#### Scenario: Repeat opponent
+- **WHEN** an emcee battled Sinio three times and everyone else once
+- **THEN** the list is headed "Most faced" and starts with Sinio and "3 battles", linking to Sinio's profile
+
+#### Scenario: No repeat opponents
+- **WHEN** an emcee battled each opponent once
+- **THEN** the list is headed "Opponents"
+
+#### Scenario: Teammates
+- **WHEN** an emcee won a 2v2 with a partner
+- **THEN** the two losing emcees count as opponents and the partner does not
+
+### Requirement: Most faced order
+The opponents list SHALL put the opponent with the most battles first, then the one with the most one-on-one battles, then the one faced most recently, then by alias.
+
+#### Scenario: Royal Rumble after a one-on-one
+- **WHEN** an emcee's battles are one 1v1 against Emcee B and a later Royal Rumble with ten others
+- **THEN** the list starts with Emcee B
+
+### Requirement: Suggesting an avatar
+
+"Suggest an edit" SHALL offer the avatar as a detail. A person SHALL be able to add the picture by browsing for a file, by pasting a copied picture (with the keyboard or a button) or by pasting a picture link, and SHALL see it next to the current picture before sending. Adding a picture one way SHALL replace one added another way, and the added picture SHALL be removable.
+
+#### Scenario: Browsing for a picture
+
+- **WHEN** a signed-in fan picks Avatar, browses for a photo and sends it
+- **THEN** a pending emcee feedback item for the avatar is stored with that picture
+
+#### Scenario: Pasting a copied picture
+
+- **WHEN** a fan copies a picture and presses Ctrl+V or ⌘V while Avatar is open
+- **THEN** that picture is shown as the suggestion
+
+#### Scenario: Pasting a link
+
+- **WHEN** a fan pastes a `https://` link to a picture
+- **THEN** the picture is shown as the suggestion and the link can be sent
+
+### Requirement: Avatar suggestion checks
+
+An avatar suggestion SHALL be refused before sending when no picture was added, when the file is not a picture the browser can open, when it is still larger than 2 MiB after shrinking, or when a link does not start with `https://`, is longer than 2000 characters, does not open a picture, or is the current picture. Each refusal other than a missing or unchanged picture SHALL say what to do instead.
+
+#### Scenario: Link to a page
+
+- **WHEN** a fan pastes a link that does not open a picture
+- **THEN** the form says so, suggests pasting or browsing for the picture itself, and sends nothing
+
+#### Scenario: Nothing on the clipboard
+
+- **WHEN** a fan presses the paste button with no picture copied
+- **THEN** the form says there is no picture to paste

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
+import { renderToString } from 'react-dom/server'
 import ContactForm from './ContactForm'
 
 const submitContactMessage = vi.fn()
@@ -27,6 +28,11 @@ function fill(values: Partial<Record<'First name' | 'Last name' | 'Email' | 'Mes
 const send = () => fireEvent.click(screen.getByRole('button', { name: 'Send message' }))
 
 describe('ContactForm', () => {
+  it('stays disabled in the server HTML until the page can send it', () => {
+    const html = renderToString(<ContactForm />)
+    expect(html.match(/<(input|textarea|button)[^>]*disabled=""/g)).toHaveLength(5)
+  })
+
   it('sends the message and shows it was sent', async () => {
     submitContactMessage.mockResolvedValue('ok')
     render(<ContactForm />)

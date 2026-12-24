@@ -1,4 +1,3 @@
-import './integrations/zod/jitless'
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 import { createIsomorphicFn, getGlobalStartContext } from '@tanstack/react-start'
 import { routeTree } from './routeTree.gen'

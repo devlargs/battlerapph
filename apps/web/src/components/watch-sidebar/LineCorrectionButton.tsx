@@ -25,6 +25,7 @@ export function LineCorrectionButton({
       type="button"
       variant="ghost"
       size="icon"
+      data-line-action=""
       data-active={isCorrecting ? "true" : undefined}
       aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
       aria-expanded={isCorrecting}
@@ -33,7 +34,7 @@ export function LineCorrectionButton({
         onToggle(line);
       }}
       className={cn(
-        "battlerap-line-fix-btn absolute size-11 rounded-none md:size-9",
+        "absolute size-11 rounded-none md:size-9",
         sidebarIconButton(theme),
         isCorrecting && "bg-accent-soft text-accent",
         className,

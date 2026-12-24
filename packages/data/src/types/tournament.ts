@@ -1,4 +1,5 @@
 import type { BracketEntrant, BracketMatch } from '@battlerapph/utils'
+import type { LocationSummary } from './location'
 
 export type TournamentType = 'ONE_VS_ONE' | 'TWO_VS_TWO'
 
@@ -10,6 +11,12 @@ export type TournamentEmcee = {
 }
 
 export type TournamentBattle = {
+  _id: string
+  name: string
+  slug: string | null
+}
+
+export type TournamentNeighbour = {
   _id: string
   name: string
   slug: string | null
@@ -31,10 +38,12 @@ export type TournamentHit = {
   isComplete: boolean
   leagueId: string | null
   leagueName: string | null
+  leagueSlug?: string | null
   yearCommenced: number | null
   startDate: string | null
   endDate: string | null
   champion: TournamentEmcee[] | null
+  runnerUp?: TournamentEmcee[] | null
 }
 
 export type TournamentsResult = {
@@ -60,4 +69,7 @@ export type TournamentDetail = {
   entrants: BracketEntrant[]
   emcees: TournamentEmcee[]
   battles: TournamentBattle[]
+  venues: LocationSummary[]
+  previous: TournamentNeighbour | null
+  next: TournamentNeighbour | null
 }

@@ -8,12 +8,14 @@ export type BattlesSearch = {
   sort: BattlesSortOption
   league: string
   event: string
+  year: number
 }
 
 export type EmceesSearch = {
   q: string
   page: number
   sort: EmceesSortOption
+  letter: string
 }
 
 export type EventsSearch = {
@@ -21,6 +23,7 @@ export type EventsSearch = {
   page: number
   sort: EventsSortOption
   league: string
+  year: number
 }
 
 export type TournamentsSearch = {
@@ -39,12 +42,14 @@ export const BATTLES_SEARCH_DEFAULTS: BattlesSearch = {
   sort: 'highest_viewed',
   league: '',
   event: '',
+  year: 0,
 }
 
 export const EMCEES_SEARCH_DEFAULTS: EmceesSearch = {
   q: '',
   page: 1,
   sort: 'alias_asc',
+  letter: '',
 }
 
 export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
@@ -52,6 +57,7 @@ export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
   page: 1,
   sort: 'date_desc',
   league: '',
+  year: 0,
 }
 
 const EMCEES_SORTS: readonly EmceesSortOption[] = [
@@ -91,6 +97,9 @@ function parseSort<T extends string>(
 }
 
 export function validateBattlesSearch(search: RawSearch): BattlesSearch {
+  const year = Number(parseYear(search.year))
+  if (year) return { ...BATTLES_SEARCH_DEFAULTS, year }
+
   return {
     ...BATTLES_SEARCH_DEFAULTS,
     q: parseText(search.q),
@@ -99,8 +108,17 @@ export function validateBattlesSearch(search: RawSearch): BattlesSearch {
   }
 }
 
+function parseLetter(raw: unknown): string {
+  const text = parseText(raw).toLowerCase()
+  return /^([a-z]|other)$/.test(text) ? text : ''
+}
+
 export function validateEmceesSearch(search: RawSearch): EmceesSearch {
+  const letter = parseLetter(search.letter)
+  if (letter) return { ...EMCEES_SEARCH_DEFAULTS, letter, page: parsePage(search.page) }
+
   return {
+    ...EMCEES_SEARCH_DEFAULTS,
     q: parseText(search.q),
     page: parsePage(search.page),
     sort: parseSort(search.sort, EMCEES_SORTS, EMCEES_SEARCH_DEFAULTS.sort),
@@ -108,7 +126,11 @@ export function validateEmceesSearch(search: RawSearch): EmceesSearch {
 }
 
 export function validateEventsSearch(search: RawSearch): EventsSearch {
+  const year = Number(parseYear(search.year))
+  if (year) return { ...EVENTS_SEARCH_DEFAULTS, year, page: parsePage(search.page) }
+
   return {
+    ...EVENTS_SEARCH_DEFAULTS,
     q: parseText(search.q),
     page: parsePage(search.page),
     sort: parseSort(search.sort, EVENTS_SORTS, EVENTS_SEARCH_DEFAULTS.sort),

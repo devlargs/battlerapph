@@ -1,19 +1,10 @@
-import { Fragment, useCallback, useMemo } from "react";
-import { Highlighter } from "lucide-react";
+import { type CSSProperties, Fragment, useCallback, useMemo } from "react";
 
-import {
-  LineCorrectionButton,
-  PendingReviewBadge,
-} from "#/components/watch-sidebar/LineCorrectionButton";
+import { PendingReviewBadge } from "#/components/watch-sidebar/LineCorrectionButton";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
-import { Button } from "#/components/watch-sidebar/ui/button";
 import { VerseGroupCard } from "#/components/watch-sidebar/VerseGroupCard";
-import {
-  getPlainLineFontSize,
-  getPlainTimestampFontSize,
-} from "#/hooks/watch/use-lyrics-size";
 import {
   buildContentBlocks,
   buildRhymeSyllablesByLineId,
@@ -28,10 +19,8 @@ import {
   type ReferenceDisplayContext,
 } from '@battlerapph/data'
 import {
-  sidebarIconButton,
   sidebarMcSpeaker,
   sidebarMutedText,
-  sidebarSubtleText,
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
@@ -50,10 +39,7 @@ interface PlainLyricsContentProps {
   >;
   mcFilter: McFilter;
   countForLine: (lineId: number) => number;
-  annotatingLineId: number | null;
-  correctingLineId: number | null;
   isPendingReview: (lineId: number) => boolean;
-  onToggleCorrection: (line: LyricLine) => void;
   onSeek: (seconds: number) => void;
   onToggleAnnotation: (line: LyricLine) => void;
   showRhymeHighlights: boolean;
@@ -71,10 +57,7 @@ export function PlainLyricsContent({
   speakerMetaMap,
   mcFilter,
   countForLine,
-  annotatingLineId,
-  correctingLineId,
   isPendingReview,
-  onToggleCorrection,
   onSeek,
   onToggleAnnotation,
   showRhymeHighlights,
@@ -158,7 +141,6 @@ export function PlainLyricsContent({
       isNewSpeakerTurn(video.lines, index);
     const mcIndex = speakerMetaMap.get(line.speaker)?.mcIndex ?? null;
     const annotationCount = countForLine(line.id);
-    const isAnnotating = annotatingLineId === line.id;
     const annotationSummary =
       annotationCount === 1
         ? "1 annotation for this line"
@@ -167,7 +149,7 @@ export function PlainLyricsContent({
     const highlightReferences = getHighlightReferencesForLine(battleReferences, line.id);
 
     return (
-      <div key={line.id} data-line-id={line.id} className="relative flex flex-col">
+      <div key={line.id} className="flex flex-col">
         {showSpeaker ? (
           <p
             className={cn(
@@ -180,116 +162,74 @@ export function PlainLyricsContent({
           </p>
         ) : null}
 
-        <button
-          type="button"
-          onClick={() => handleSeek(line.timestamp)}
-          className={cn(
-            "group w-full rounded-none py-1.5 pl-2 pr-[5.75rem] text-left md:pr-[4.75rem] transition-colors duration-[--dur-fast] ease-out",
-            "hover:bg-surface-2",
-          )}
+        <div
+          data-line-id={line.id}
+          data-noted={annotationCount > 0 ? "" : undefined}
+          className="pline"
         >
-          <span
-            className={cn(
-              "block font-mono tabular-nums",
-              sidebarSubtleText(theme),
-              "group-hover:text-fg-muted",
-            )}
-            style={{
-              fontSize: getPlainTimestampFontSize(fontScale),
-            }}
-          >
-            {formatTimestamp(line.timestamp)}
-          </span>
-          <span
-            className={cn(
-              "block max-w-[62ch] leading-[1.6]",
-              "text-fg",
-              annotationCount > 0 &&
-                "underline decoration-mc-1/70 decoration-dotted decoration-2 underline-offset-[0.22em]",
-            )}
-            style={{
-              fontSize: getPlainLineFontSize(fontScale),
-            }}
-          >
-            <RhymeHighlightedText
-              text={line.text}
-              syllables={rhymeSyllablesByLineId.get(line.id)}
-              enabled={showRhymeHighlights}
-            />
-          </span>
-          {isPendingReview(line.id) ? <PendingReviewBadge /> : null}
-        </button>
-
-        {lineReferences.length > 0 ? (
-          <ReferenceChipList
-            theme={theme}
-            references={lineReferences}
-            context={referenceContext}
-            variant="line"
-            className="ml-2 mr-[5.75rem] md:mr-[4.75rem]"
-          />
-        ) : null}
-
-        {highlightReferences.length > 0 ? (
-          <ReferenceChipList
-            theme={theme}
-            references={highlightReferences}
-            context={referenceContext}
-            lineText={line.text}
-            variant="highlight"
-            className="ml-2 mr-[5.75rem] md:mr-[4.75rem]"
-          />
-        ) : null}
-
-        {annotationCount > 0 ? (
           <button
             type="button"
-            onClick={() => onToggleAnnotation(line)}
-            className={cn(
-              "ml-2 min-h-8 py-1 text-left font-mono text-xs",
-              "text-mc-1 underline decoration-dotted underline-offset-4 hover:bg-mc-1/10",
-            )}
+            onClick={() => handleSeek(line.timestamp)}
+            className="pline-seek"
           >
-            {annotationSummary}
+            <span className="pline-time">{formatTimestamp(line.timestamp)}</span>
+            <span className="pline-text">
+              <RhymeHighlightedText
+                text={line.text}
+                syllables={rhymeSyllablesByLineId.get(line.id)}
+                enabled={showRhymeHighlights}
+              />
+            </span>
+            {isPendingReview(line.id) ? <PendingReviewBadge /> : null}
           </button>
-        ) : null}
 
-        {line.note && annotationCount === 0 ? (
-          <LineNoteBlock theme={theme} note={line.note} className="mb-2" />
-        ) : null}
+          {lineReferences.length > 0 ? (
+            <ReferenceChipList
+              theme={theme}
+              references={lineReferences}
+              context={referenceContext}
+              variant="line"
+              className="pline-aside"
+            />
+          ) : null}
 
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          data-active={isAnnotating ? "true" : undefined}
-          aria-label={`Annotate line at ${formatTimestamp(line.timestamp)}`}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleAnnotation(line);
-          }}
-          className={cn(
-            "battlerap-line-annotate-btn absolute top-1 right-0 size-11 rounded-none md:size-9",
-            sidebarIconButton(theme),
-            isAnnotating && "bg-mc-1/15 text-mc-1",
-          )}
-        >
-          <Highlighter className="size-3.5" />
-        </Button>
+          {highlightReferences.length > 0 ? (
+            <ReferenceChipList
+              theme={theme}
+              references={highlightReferences}
+              context={referenceContext}
+              lineText={line.text}
+              variant="highlight"
+              className="pline-aside"
+            />
+          ) : null}
 
-        <LineCorrectionButton
-          theme={theme}
-          line={line}
-          isCorrecting={correctingLineId === line.id}
-          onToggle={onToggleCorrection}
-          className="top-1 right-11 md:right-9"
-        />
+          {annotationCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => onToggleAnnotation(line)}
+              className={cn(
+                "ml-2 min-h-8 py-1 text-left font-mono text-xs",
+                "text-mc-1 underline decoration-dotted underline-offset-4 hover:bg-mc-1/10",
+              )}
+            >
+              {annotationSummary}
+            </button>
+          ) : null}
+
+          {line.note && annotationCount === 0 ? (
+            <LineNoteBlock theme={theme} note={line.note} className="mb-2" />
+          ) : null}
+        </div>
       </div>
     );
   };
 
   return (
-    <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content battlerap-plain-lyrics flex flex-col gap-1 py-10 text-sm leading-relaxed sm:text-base">
+    <div
+      lang="fil"
+      style={{ "--ws": fontScale / 100 } as CSSProperties}
+      className="battlerap-sidebar-x-padding battlerap-lyrics-content battlerap-plain-lyrics flex flex-col gap-1 py-10 text-sm leading-relaxed sm:text-base">
       {filteredBlocks.map((block) => {
         if (block.kind === "ungrouped") {
           return block.items.map((item) => renderPlainLine(item));

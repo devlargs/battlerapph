@@ -2,9 +2,14 @@ import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import LocationDetail from '#/components/LocationDetail'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
-import { placeJsonLd } from '#/lib/seo/entity-json-ld'
+import { venueJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import { locationDetailQueryOptions, locationEventsQueryOptions } from '@battlerapph/data'
+import {
+  fetchLocationLineups,
+  locationDetailQueryOptions,
+  locationEventsQueryOptions,
+  locationStatsQueryOptions,
+} from '@battlerapph/data'
 import { latestEvents, venueSnippet } from '#/lib/seo/page-snippets'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
@@ -25,16 +30,21 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
       })
     }
 
-    const events =
-      (await context.queryClient
+    const [events, lineups] = await Promise.all([
+      context.queryClient
         .ensureQueryData(locationEventsQueryOptions(location._id))
-        .catch(() => undefined)) ?? []
+        .catch(() => []),
+      fetchLocationLineups(location._id).catch(() => ({})),
+      context.queryClient
+        .ensureQueryData(locationStatsQueryOptions(location._id))
+        .catch(() => undefined),
+    ])
 
     const slug = location.slug ?? location._id
 
     return {
       jsonLd: {
-        place: placeJsonLd(location, siteUrl(), latestEvents(events, 20)),
+        venue: venueJsonLd(location, siteUrl(), latestEvents(events, 20), lineups),
         crumbs: [
           { name: 'Home', path: '/' },
           { name: 'Venues', path: '/locations' },
@@ -57,7 +67,7 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
       ...seoHead(loaderData.seo, base),
       scripts: [
         ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
-        ldScript(loaderData.jsonLd.place),
+        ldScript(loaderData.jsonLd.venue),
       ],
     }
   },

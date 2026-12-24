@@ -5,7 +5,11 @@ import { siteUrl } from '#/config/site'
 import { toBattleSeo } from '#/lib/seo/battle-seo'
 import { seoHead } from '#/lib/seo/head-tags'
 import { battleJsonLdScripts } from '#/lib/seo/json-ld'
-import { battleDetailQueryOptions, eventBattlesQueryOptions } from '@battlerapph/data'
+import {
+  battleDetailQueryOptions,
+  battleEmceeBattlesQueryOptions,
+  eventBattlesQueryOptions,
+} from '@battlerapph/data'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/battles/$battleId/')({
@@ -26,9 +30,10 @@ export const Route = createFileRoute('/_app/battles/$battleId/')({
       })
     }
 
-    await context.queryClient
-      .ensureQueryData(eventBattlesQueryOptions(battle.event._id))
-      .catch(() => undefined)
+    await Promise.allSettled([
+      context.queryClient.ensureQueryData(eventBattlesQueryOptions(battle.event._id)),
+      context.queryClient.ensureQueryData(battleEmceeBattlesQueryOptions(battle)),
+    ])
 
     return { seo: toBattleSeo(battle) }
   },
@@ -41,8 +46,10 @@ export const Route = createFileRoute('/_app/battles/$battleId/')({
         title: loaderData.seo.title,
         description: loaderData.seo.description,
         canonicalPath: loaderData.seo.canonicalPath,
-        imageUrl: loaderData.seo.imageUrl,
+        imageUrl: loaderData.seo.image?.url,
+        imageSize: loaderData.seo.image,
         type: 'video.other',
+        noindex: !loaderData.seo.hasTranscript,
       },
       base,
     )

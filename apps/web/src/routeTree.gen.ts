@@ -10,12 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known/apple-app-site-association'
 import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known/assetlinks[.]json'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAboutRouteImport } from './routes/_app/about'
+import { Route as AppContactRouteImport } from './routes/_app/contact'
 import { Route as AppDebugRouteImport } from './routes/_app/debug'
 import { Route as AppPrivacyRouteImport } from './routes/_app/privacy'
 import { Route as AppTermsRouteImport } from './routes/_app/terms'
@@ -27,6 +30,7 @@ import { Route as AppEmceesIndexRouteImport } from './routes/_app/emcees/index'
 import { Route as AppEmceesEmceeIdRouteImport } from './routes/_app/emcees/$emceeId'
 import { Route as AppEventsIndexRouteImport } from './routes/_app/events/index'
 import { Route as AppEventsEventIdRouteImport } from './routes/_app/events/$eventId'
+import { Route as AppLeaguesLeagueIdRouteImport } from './routes/_app/leagues/$leagueId'
 import { Route as AppLocationsIndexRouteImport } from './routes/_app/locations/index'
 import { Route as AppLocationsLocationIdRouteImport } from './routes/_app/locations/$locationId'
 import { Route as AppTournamentsIndexRouteImport } from './routes/_app/tournaments/index'
@@ -36,6 +40,11 @@ import { Route as AppBattlesBattleIdWatchRouteImport } from './routes/_app/battl
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MaintenanceRoute = MaintenanceRouteImport.update({
@@ -68,6 +77,16 @@ const DotwellKnownAssetlinksDotjsonRoute =
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAboutRoute = AppAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppContactRoute = AppContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDebugRoute = AppDebugRouteImport.update({
@@ -125,6 +144,11 @@ const AppEventsEventIdRoute = AppEventsEventIdRouteImport.update({
   path: '/events/$eventId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLeaguesLeagueIdRoute = AppLeaguesLeagueIdRouteImport.update({
+  id: '/leagues/$leagueId',
+  path: '/leagues/$leagueId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLocationsIndexRoute = AppLocationsIndexRouteImport.update({
   id: '/locations/',
   path: '/locations/',
@@ -159,11 +183,14 @@ const AppBattlesBattleIdWatchRoute = AppBattlesBattleIdWatchRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/maintenance': typeof MaintenanceRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/about': typeof AppAboutRoute
+  '/contact': typeof AppContactRoute
   '/debug': typeof AppDebugRoute
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
@@ -172,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
+  '/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
   '/battles/': typeof AppBattlesIndexRoute
@@ -183,11 +211,14 @@ export interface FileRoutesByFullPath {
   '/battles/$battleId/': typeof AppBattlesBattleIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/llms.txt': typeof LlmsDottxtRoute
   '/maintenance': typeof MaintenanceRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/about': typeof AppAboutRoute
+  '/contact': typeof AppContactRoute
   '/debug': typeof AppDebugRoute
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
@@ -196,6 +227,7 @@ export interface FileRoutesByTo {
   '/account/settings': typeof AppAccountSettingsRoute
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
+  '/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
   '/battles': typeof AppBattlesIndexRoute
@@ -209,11 +241,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/llms.txt': typeof LlmsDottxtRoute
   '/maintenance': typeof MaintenanceRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/_app/about': typeof AppAboutRoute
+  '/_app/contact': typeof AppContactRoute
   '/_app/debug': typeof AppDebugRoute
   '/_app/privacy': typeof AppPrivacyRoute
   '/_app/terms': typeof AppTermsRoute
@@ -223,6 +258,7 @@ export interface FileRoutesById {
   '/_app/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/_app/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/_app/events/$eventId': typeof AppEventsEventIdRoute
+  '/_app/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/_app/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/_app/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
   '/_app/battles/': typeof AppBattlesIndexRoute
@@ -237,11 +273,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/llms.txt'
     | '/maintenance'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/about'
+    | '/contact'
     | '/debug'
     | '/privacy'
     | '/terms'
@@ -250,6 +289,7 @@ export interface FileRouteTypes {
     | '/battles/$battleId'
     | '/emcees/$emceeId'
     | '/events/$eventId'
+    | '/leagues/$leagueId'
     | '/locations/$locationId'
     | '/tournaments/$tournamentId'
     | '/battles/'
@@ -261,11 +301,14 @@ export interface FileRouteTypes {
     | '/battles/$battleId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/llms.txt'
     | '/maintenance'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/about'
+    | '/contact'
     | '/debug'
     | '/privacy'
     | '/terms'
@@ -274,6 +317,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/emcees/$emceeId'
     | '/events/$eventId'
+    | '/leagues/$leagueId'
     | '/locations/$locationId'
     | '/tournaments/$tournamentId'
     | '/battles'
@@ -286,11 +330,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/llms.txt'
     | '/maintenance'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/_app/about'
+    | '/_app/contact'
     | '/_app/debug'
     | '/_app/privacy'
     | '/_app/terms'
@@ -300,6 +347,7 @@ export interface FileRouteTypes {
     | '/_app/battles/$battleId'
     | '/_app/emcees/$emceeId'
     | '/_app/events/$eventId'
+    | '/_app/leagues/$leagueId'
     | '/_app/locations/$locationId'
     | '/_app/tournaments/$tournamentId'
     | '/_app/battles/'
@@ -313,6 +361,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   MaintenanceRoute: typeof MaintenanceRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -328,6 +377,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/maintenance': {
@@ -370,6 +426,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/about': {
+      id: '/_app/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AppAboutRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/contact': {
+      id: '/_app/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof AppContactRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/debug': {
@@ -449,6 +519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEventsEventIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/leagues/$leagueId': {
+      id: '/_app/leagues/$leagueId'
+      path: '/leagues/$leagueId'
+      fullPath: '/leagues/$leagueId'
+      preLoaderRoute: typeof AppLeaguesLeagueIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/locations/': {
       id: '/_app/locations/'
       path: '/locations'
@@ -508,6 +585,8 @@ const AppBattlesBattleIdRouteWithChildren =
   AppBattlesBattleIdRoute._addFileChildren(AppBattlesBattleIdRouteChildren)
 
 interface AppRouteChildren {
+  AppAboutRoute: typeof AppAboutRoute
+  AppContactRoute: typeof AppContactRoute
   AppDebugRoute: typeof AppDebugRoute
   AppPrivacyRoute: typeof AppPrivacyRoute
   AppTermsRoute: typeof AppTermsRoute
@@ -516,6 +595,7 @@ interface AppRouteChildren {
   AppBattlesBattleIdRoute: typeof AppBattlesBattleIdRouteWithChildren
   AppEmceesEmceeIdRoute: typeof AppEmceesEmceeIdRoute
   AppEventsEventIdRoute: typeof AppEventsEventIdRoute
+  AppLeaguesLeagueIdRoute: typeof AppLeaguesLeagueIdRoute
   AppLocationsLocationIdRoute: typeof AppLocationsLocationIdRoute
   AppTournamentsTournamentIdRoute: typeof AppTournamentsTournamentIdRoute
   AppBattlesIndexRoute: typeof AppBattlesIndexRoute
@@ -526,6 +606,8 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAboutRoute: AppAboutRoute,
+  AppContactRoute: AppContactRoute,
   AppDebugRoute: AppDebugRoute,
   AppPrivacyRoute: AppPrivacyRoute,
   AppTermsRoute: AppTermsRoute,
@@ -534,6 +616,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBattlesBattleIdRoute: AppBattlesBattleIdRouteWithChildren,
   AppEmceesEmceeIdRoute: AppEmceesEmceeIdRoute,
   AppEventsEventIdRoute: AppEventsEventIdRoute,
+  AppLeaguesLeagueIdRoute: AppLeaguesLeagueIdRoute,
   AppLocationsLocationIdRoute: AppLocationsLocationIdRoute,
   AppTournamentsTournamentIdRoute: AppTournamentsTournamentIdRoute,
   AppBattlesIndexRoute: AppBattlesIndexRoute,
@@ -547,6 +630,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   MaintenanceRoute: MaintenanceRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

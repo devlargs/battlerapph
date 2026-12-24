@@ -1,5 +1,5 @@
 import { PenLine, Type } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import {
   type BattleLyricsData,
@@ -8,6 +8,7 @@ import {
   type LyricLine,
 } from '@battlerapph/data'
 import { formatTimestamp } from '@battlerapph/utils'
+import { LineActionPortal } from '#/components/LineActionPortal'
 import { LineCorrectionDrawer } from '#/components/battle-lyrics/LineCorrectionDrawer'
 import { useLineCorrections } from '#/hooks/use-line-corrections'
 
@@ -19,8 +20,6 @@ interface BattleLyricsPanelProps {
   activeAnchor?: string | null
   onSeek?: (seconds: number) => void
 }
-
-const TEXT_SIZE_CLASSES = ['text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl']
 
 function formatStamp(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '--:--'
@@ -65,9 +64,14 @@ export function BattleLyricsPanel({
   const [correctingLine, setCorrectingLine] = useState<LyricLine | null>(null)
   const corrections = useLineCorrections(battleId)
 
-  const outline = useMemo(() => buildTranscriptOutline(video), [video])
+  const listRef = useRef<HTMLDivElement>(null)
 
-  const textClass = TEXT_SIZE_CLASSES[textSize - 1]
+  const outline = useMemo(() => buildTranscriptOutline(video), [video])
+  const linesByAnchor = useMemo(
+    () => new Map(video.lines.map((line) => [lineAnchorId(line), line])),
+    [video],
+  )
+
   const highlighted = selectedAnchor ?? activeAnchor ?? null
 
   if (!video.lines.length && plainVerseHtml) {
@@ -143,7 +147,13 @@ export function BattleLyricsPanel({
         ) : null}
       </div>
 
-      <div lang="fil" className="pt-2">
+      <div
+        ref={listRef}
+        lang="fil"
+        data-size={textSize}
+        data-seek={onSeek ? '' : undefined}
+        className="lyric-list pt-2"
+      >
         {outline.rounds.map((round) => (
           <section
             key={round.key}
@@ -165,7 +175,16 @@ export function BattleLyricsPanel({
                   verse.displayName ? `${verse.key}-heading` : undefined
                 }
               >
-                {verse.displayName ? (
+                {verse.displayName && !verse.isEmcee ? (
+                  <p
+                    id={`${verse.key}-heading`}
+                    lang="en"
+                    className="mt-6 mb-2 text-sm leading-none text-fg-subtle"
+                  >
+                    {verse.displayName}
+                  </p>
+                ) : null}
+                {verse.isEmcee ? (
                   <h4
                     id={`${verse.key}-heading`}
                     className="mt-6 mb-2 inline-flex font-display text-base font-bold uppercase leading-none tracking-[0.04em] text-fg-muted"
@@ -185,9 +204,7 @@ export function BattleLyricsPanel({
                         id={anchor}
                         data-active={highlighted === anchor ? 'true' : undefined}
                         onClick={() => handleLineClick(line)}
-                        className={`group -mx-2 flex scroll-mt-32 items-baseline gap-3 border-l-[3px] border-transparent px-2 py-1 transition-colors duration-[--dur-fast] ease-out target:border-accent target:bg-accent-soft data-[active=true]:border-accent data-[active=true]:bg-accent-soft ${
-                          onSeek ? 'cursor-pointer hover:bg-surface' : ''
-                        }`}
+                        className="lyric-line"
                       >
                         <a
                           href={`#${anchor}`}
@@ -195,37 +212,18 @@ export function BattleLyricsPanel({
                             onSeek ? () => onSeek(line.timestamp) : undefined
                           }
                           aria-label={`Play ${
-                            verse.displayName ?? 'this line'
+                            verse.isEmcee ? verse.displayName : 'this line'
                           } from ${stamp}`}
-                          className="tnum w-12 shrink-0 py-1 text-xs text-fg-subtle underline decoration-transparent underline-offset-2 transition-colors hover:text-fg hover:decoration-accent focus-visible:text-fg"
+                          className="lyric-time"
                         >
                           {stamp}
                         </a>
-                        <div className="min-w-0 flex-1">
-                          <p
-                            className={`max-w-measure ${textClass} leading-relaxed text-fg transition-colors`}
-                          >
-                            {line.text}
-                          </p>
+                        <p className="lyric-text">
+                          {line.text}
                           {corrections.isPending(line.id) ? (
-                            <span className="mt-1 inline-flex items-center bg-warn-soft px-2 py-0.5 text-2xs font-semibold uppercase tracking-label text-warn">
-                              Pending review
-                            </span>
+                            <span className="lyric-pending">Pending review</span>
                           ) : null}
-                        </div>
-                        <button
-                          type="button"
-                          aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
-                          aria-haspopup="dialog"
-                          data-active={correctingLine?.id === line.id ? 'true' : undefined}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            setCorrectingLine(line)
-                          }}
-                          className="-my-1 flex h-11 w-11 shrink-0 items-center justify-center self-start text-fg-subtle transition-[color,background-color,opacity] duration-[--dur-fast] ease-out hover:bg-surface-2 hover:text-fg focus-visible:opacity-100 active:bg-surface-3 data-[active=true]:text-accent data-[active=true]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
-                        >
-                          <PenLine className="h-4 w-4" aria-hidden="true" />
-                        </button>
+                        </p>
                       </li>
                     )
                   })}
@@ -235,6 +233,35 @@ export function BattleLyricsPanel({
           </section>
         ))}
       </div>
+
+      <LineActionPortal
+        containerRef={listRef}
+        lineSelector="li.lyric-line"
+        keyAttr="id"
+        open={correctingLine ? lineAnchorId(correctingLine) : null}
+        current={highlighted}
+      >
+        {(anchor) => {
+          const line = linesByAnchor.get(anchor)
+          if (!line) return null
+          return (
+            <button
+              type="button"
+              data-line-action=""
+              aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
+              aria-haspopup="dialog"
+              data-active={correctingLine?.id === line.id ? 'true' : undefined}
+              onClick={(event) => {
+                event.stopPropagation()
+                setCorrectingLine(line)
+              }}
+              className="lyric-fix"
+            >
+              <PenLine className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )
+        }}
+      </LineActionPortal>
 
       {correctingLine ? (
         <LineCorrectionDrawer

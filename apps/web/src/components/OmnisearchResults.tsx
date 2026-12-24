@@ -16,6 +16,7 @@ import {
 import Highlight from '#/components/ui/Highlight'
 import { EmptyState, ErrorState } from '#/components/ui/state'
 import { formatTimestamp, formatViewCount } from '@battlerapph/utils'
+import { Img } from '#/components/ui/Img'
 
 type LineSearchState = {
   pages: VerseLinesPage[] | undefined
@@ -142,12 +143,7 @@ export default function OmnisearchResultsPanel({
               <li key={emcee._id}>
                 <button type="button" onClick={() => go(emceePath(emcee))} className={ROW}>
                   {emcee.imageSource ? (
-                    <img
-                      src={emcee.imageSource}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="h-9 w-9 shrink-0 object-cover"
-                    />
+                    <Img src={emcee.imageSource} decorative width={36} height={36} eager className="h-9 w-9 shrink-0 object-cover" />
                   ) : (
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-line">
                       <User className="h-4 w-4 text-fg-subtle" aria-hidden="true" />

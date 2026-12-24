@@ -1,5 +1,6 @@
 import { User } from 'lucide-react'
 import type { TournamentEmcee } from '@battlerapph/data'
+import { Img } from '#/components/ui/Img'
 
 const SIZES = {
   sm: { box: 'h-7 w-7', icon: 'h-3.5 w-3.5' },
@@ -25,13 +26,7 @@ export default function ChampionPictures({
           title={emcee.alias}
         >
           {emcee.image ? (
-            <img
-              src={emcee.image}
-              alt=""
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="h-full w-full object-cover"
-            />
+            <Img src={emcee.image} alt={emcee.alias} width={48} height={48} className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center">
               <User className={`${icon} text-fg-subtle`} aria-hidden="true" />

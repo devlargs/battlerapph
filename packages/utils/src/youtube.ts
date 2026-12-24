@@ -25,3 +25,13 @@ export function youtubeThumbnailUrl(videoId?: string | null): string | undefined
   if (!videoId) return undefined;
   return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
 }
+
+export function youtubeHdThumbnailUrl(videoId?: string | null): string | undefined {
+  if (!videoId) return undefined;
+  return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+}
+
+export function youtubeCardThumbnailUrl(videoId?: string | null): string | undefined {
+  if (!videoId) return undefined;
+  return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+}

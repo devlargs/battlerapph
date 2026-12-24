@@ -2,12 +2,15 @@ import { callRpc } from '../client'
 import type {
   LocationDetail,
   LocationEvent,
+  LocationLineups,
+  LocationListItem,
+  LocationStats,
   LocationSummary,
   TopLocation,
 } from '../types/location'
 
 export type LocationsResult = {
-  locations: LocationSummary[]
+  locations: LocationListItem[]
   totalCount: number
 }
 
@@ -38,6 +41,21 @@ export async function fetchEventsByLocation(
     p_location_id: locationId,
   })
   return events ?? []
+}
+
+export async function fetchLocationStats(locationId: string): Promise<LocationStats> {
+  return callRpc<LocationStats>('web_location_stats', { p_location_id: locationId })
+}
+
+/** Who performed at each of the venue's latest events, keyed by event id. */
+export async function fetchLocationLineups(
+  locationId: string,
+  limit = 20,
+): Promise<LocationLineups> {
+  return callRpc<LocationLineups>('web_location_lineups', {
+    p_location_id: locationId,
+    p_limit: limit,
+  })
 }
 
 export function locationPath(location: Pick<LocationSummary, '_id' | 'slug'>): string {

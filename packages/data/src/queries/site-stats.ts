@@ -6,6 +6,7 @@ export type SiteStats = {
   events: number
   leagues: number
   locations: number
+  lines: number
 }
 
 export async function fetchSiteStats(): Promise<SiteStats> {

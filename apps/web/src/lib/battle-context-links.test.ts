@@ -8,21 +8,21 @@ const event = {
 }
 
 describe('battleContextLinks', () => {
-  it('uses the event slug and league id', () => {
+  it('uses the event slug and league slug', () => {
     expect(
       battleContextLinks({
         ...event,
         slug: 'tectonics',
-        league: { _id: 'lg_1', name: 'Fliptop', slug: 'fliptop' },
+        league: { _id: 'lg_1', name: 'FlipTop', slug: 'fliptop' },
       }),
-    ).toEqual({ eventHandle: 'tectonics', leagueId: 'lg_1' })
+    ).toEqual({ eventHandle: 'tectonics', leagueHandle: 'fliptop' })
   })
 
   it('falls back to the event id when there is no slug', () => {
     expect(battleContextLinks({ ...event, slug: null }).eventHandle).toBe('ev_1')
   })
 
-  it('has no league id when the league is unknown', () => {
-    expect(battleContextLinks({ ...event, league: null }).leagueId).toBeUndefined()
+  it('has no league handle when the league is unknown', () => {
+    expect(battleContextLinks({ ...event, league: null }).leagueHandle).toBeUndefined()
   })
 })

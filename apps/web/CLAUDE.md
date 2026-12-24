@@ -71,7 +71,7 @@ belong in `lib/` and must not need them.
 
 ## Architecture
 
-TanStack Start (SSR React 19 + Nitro) frontend for Battle Rap PH. **This app has no backend of its own** — it reads and writes Supabase (Postgres + RLS, Auth, Edge Functions) with the public anon key. The schema, RLS rules and every SQL function it calls live in `supabase/` at the repo root (see `supabase/CLAUDE.md`). All data access goes through `@battlerapph/data` (`packages/data`, see its `CLAUDE.md`), never directly from components. `src/services/` keeps only what is website-only: the Supabase client setup, the SSR prefetch helper and the sitemap queries.
+TanStack Start (SSR React 19 + Nitro) frontend for Battle Rap PH. **This app has no backend of its own** — it reads and writes Supabase (Postgres + RLS, Auth, Edge Functions) with the public anon key. The schema, RLS rules and every SQL function it calls live in `supabase/` at the repo root (see `supabase/CLAUDE.md`). All data access goes through `@battlerapph/data` (`packages/data`, see its `CLAUDE.md`), never directly from components. `src/services/` keeps only what is website-only: the Supabase client setup, the SSR prefetch helper, and the sitemap and `llms.txt` queries.
 
 ### Data sources
 
@@ -86,10 +86,17 @@ JSON already in the view-model shape the components use (camelCase, `_id`,
 the old field names), so the service layer only types and forwards it:
 
 - Detail: `web_battle_detail`, `web_emcee_detail`, `web_event_detail`,
-  `web_location_detail` take an id **or** a slug and return `null` when nothing
+  `web_location_detail`, `web_league_detail` take an id **or** a slug and return `null` when nothing
   matches — loaders turn `null` into `notFound()`.
 - Lists: `web_emcee_battles`, `web_event_battles`, `web_location_events`,
   `web_locations`, `web_recent_battles`, `web_featured_battle`.
+- Battle page: `web_battle_emcee_battles(p_battle_id, p_limit)` returns each
+  emcee's most viewed other battles as light rows ("More from <emcee>"); do not
+  use `web_emcee_battles` there, its full cards undo the page-weight work.
+  `lib/seo/battle-seo.ts` builds the title (65 characters, year kept), share
+  image (`maxresdefault` only when `youtubeHdThumbnail`) and `noindex` (no
+  transcript); `lib/seo/battle-clips.ts` the video clips (rounds, else emcee
+  verses of 8+ lines).
 - Search: `web_search_battles` / `web_search_emcees` / `web_search_events`
   return `{ hits, totalHits, limit, offset }` with real totals (no 1000-hit
   cap); `web_omnisearch` returns a few of each in one call;
@@ -104,13 +111,79 @@ the old field names), so the service layer only types and forwards it:
   for 3+ characters (every query word starts a word anywhere in the lyrics).
   `web_search_lines` (full scan and count) is not callable with the anon key;
   do not build a client feature on it.
+- Emcee page SEO: `web_emcee_latest_events(p_emcee_id, p_limit)` returns the
+  latest events with a date and venue for the person's `performerIn`. An emcee
+  with no bio gets `emceeArchiveSummary` (`lib/seo/page-snippets.ts`) on the
+  page, in the search description and in the structured data. Never store it.
+- Battle years: `web_battle_years` (year, count, latest update) and
+  `web_year_battles(p_year)` feed `/battles?year=2019` (`BattleYear.tsx`),
+  the year links and `/sitemaps/pages.xml`. Years follow the event date in
+  Philippine time. `year` resets the other search settings, so each year has
+  one address; keep it a query, not `/battles/year/…`, because the mobile app
+  claims `/battles/*` links as battles.
+- Emcee letters: `web_emcee_letters` (letter, count, latest update) feeds the
+  letter links (`EmceeLetterLinks.tsx`) and `/sitemaps/pages.xml`;
+  `/emcees?letter=a` (`other` for digits and symbols) filters
+  `web_search_emcees` through `p_letter` and resets the query and sort. Card
+  wins and losses are the FlipTop 1v1 record (`emcee_records`), so label them.
+  Page 1 of `/emcees?sort=views_desc` is indexed; Z to A never is.
+- Event years: `web_event_years` (year, count, latest update) feeds the year
+  links (`EventYearLinks.tsx`), the year range in the `/events` description
+  and `/sitemaps/pages.xml`; `/events?year=2019` filters `web_search_events`
+  through `p_year` and resets everything but the page. `/events` with a league
+  or another sort is `noindex` and canonical to itself (`eventsPath`).
+- Event page: `web_event_neighbours(p_event_id)` returns the league's previous
+  and next event (Philippine day, then name). Results are in the server HTML
+  (`EventBattleLine.tsx`, `lib/event-results.ts`); the inline script in
+  `__root.tsx` sets `data-hide-results` on `<html>` so `.result-line` stays
+  invisible until hydration for visitors who hide results. Give any other
+  server-rendered result that class. `lib/seo/event-seo.ts` reads the poster's
+  size from its address (`--w=640--h=960`) and picks the `summary` card unless
+  it is landscape.
+- Venue list: `web_locations` returns each venue with `eventCount`,
+  `firstEventYear` and `lastEventYear`. `lib/venue-regions.ts` groups them into
+  region sections (`/locations#central-visayas`); keep it anchors, not a
+  filter, so crawlers read every region. Venue cards load `cardImage` (a small
+  stored copy) and fall back to `imageSource`. `AppShell` resets the scroll on
+  navigation only when the address has no hash.
+- Venue page: `lib/venue-map.ts` decides what is framed (embed addresses only)
+  and derives the Google Maps link and coordinates from the embed address
+  (`mapEmbedPlace` in `@battlerapph/utils`; no coordinates for a map dragged
+  off its pin). `web_location_stats` feeds the summary
+  (`lib/venue-summary.ts`); the loader calls `fetchLocationLineups` outside the
+  query cache because only the structured data needs the performers.
+- Tournament list: `web_tournaments` returns each `champion` and `runnerUp`
+  (`ChampionsTable.tsx`). Page text follows the champion, never `isComplete`;
+  the title and description are built from the series names present
+  (`tournamentsTitle`), and the shared picture is the newest one of at least
+  600 by 315 (`tournamentsShareImage`).
+- Tournament page: `web_tournament_detail` also returns `venues`, `previous`
+  and `next`. `tournamentSummary` (`lib/tournament-view.ts`) reads the bracket
+  view, so hidden results remove it. `tournamentJsonLd` returns `null` for an
+  undated tournament. Event and tournament neighbours share
+  `components/ui/NeighbourLinks.tsx`.
+- Text pages (`/about`, `/contact`, `/privacy`, `/terms`) share `TextPage.tsx`.
+  When their text changes, change its date too (`lastUpdated` in
+  `constants/legal.ts`, `*_LAST_UPDATED` in `constants/text-pages.ts`): the
+  legal pages show it and the sitemap sends it. `ContactForm` stays disabled
+  until hydration, or an early send would put the message in the address.
+- List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
+  up to the last page that has results (`lib/seo/list-search.ts`); a deep
+  offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is
+  indexed.
 - `web_reference_leaderboards`, `web_site_stats`, `web_battle_annotations`,
   `web_previous_editors`.
 - Sitemap: `/sitemap.xml` is an index built from `web_sitemap_index(p_chunk)`
   (per kind, the latest update of each 10,000-row slice); `/sitemaps/pages.xml`
   and `/sitemaps/<kind>[-<n>].xml` render one slice each from
   `web_sitemap_page` (paged `{ items, totalCount }`, ordered by creation so
-  slices stay stable; venues dated by their latest event).
+  slices stay stable; venues dated by their latest event; battles only once
+  they have a transcript, with their `video` for `lib/seo/sitemap-video.ts`).
+- Guide for AI assistants: `/llms.txt` (`lib/seo/llms.ts` builds the text,
+  `services/supabase/llms.ts` loads the live parts). It tells assistants which
+  parts of a page need JavaScript, how records are counted and how to cite, so
+  update it when one of those changes, and add new list pages to its links. A
+  part that fails to load is left out and the answer is `no-store`.
 
 Functions returning JSON are not capped by PostgREST's max rows; prefer that
 over set-returning functions for anything that can grow. Adding a function
@@ -136,7 +209,12 @@ The emcee profile's "Suggest an edit" (`components/emcee/SuggestEmceeEditDialog.
 `hooks/use-emcee-edit-form.ts`) sends one field at a time through
 `submitEmceeEdit` (`emcee` feedback through `submit`, the fields and limits in
 `EMCEE_EDIT_FIELDS`), with the same sign-in gate and reCAPTCHA as lyric
-corrections; hometown is not offered.
+corrections; hometown is not offered. The avatar (field `image`) has its own
+inputs (`AvatarSuggestionField.tsx`, `hooks/use-picture-draft.ts`): a browsed
+or pasted picture is shrunk to webp in the browser
+(`services/suggested-picture.ts`) and sent as `picture`; a pasted link is sent
+as `content`, `https://` only (the CSP loads no other pictures), once its
+preview has loaded. `SuggestedPicture.tsx` shows it in "Your feedback".
 The battle page's emcee section head has "Suggest a correction"
 (`components/battle/SuggestMatchupCorrectionDialog.tsx`,
 `hooks/use-matchup-correction-form.ts`): free text about the lineup, sent
@@ -161,7 +239,9 @@ venue page (`LocationDetail.tsx`, `page="location"`, choices from
 with field `facts`, next to the older phone/address/email fields).
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
-(contracts in `supabase/CLAUDE.md`).
+(contracts in `supabase/CLAUDE.md`): `useBattleDetail` asks for a recount in the
+browser when the counts are a day old (`battleVideoCountsQueryOptions`) and
+merges the answer over the stored battle; a refusal is silent.
 
 Images are stored as full public URLs (`image`, falling back to
 `image_source`); render them as is.
@@ -178,7 +258,7 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
 | `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); unset means no analytics tag. Read through `src/lib/env.ts` |
 | `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for lyric line corrections, emcee suggestions, lineup and facts corrections; unset means none of them can be sent. Read through `src/lib/env.ts`; its secret is `RECAPTCHA_SECRET_KEY` on the Supabase project |
-| `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) keeps every page redirecting to `/maintenance` |
+| `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) answers every page with 503 and the maintenance notice |
 
 `apps/web/.env.example` lists them. They are baked in at build time: Railway
 passes the service's variables to the build, so a new variable only needs
@@ -203,10 +283,16 @@ File-based routing; `src/routeTree.gen.ts` is generated by the Vite plugin — n
 
 This is the most involved part of the codebase and spans four directories:
 
-- `@battlerapph/data` (`packages/data/src/lyrics/`) — pure domain, shared with the mobile app. `map-battle-lyrics.ts` converts the `BattleDetail` returned by `web_battle_detail` into the `BattleLyricsData` view model; `lyrics-structure.ts` derives round → speaker → line sections from flat verse lines (round markers are parsed out of the text itself, and speakers are matched back to emcee aliases); `rhyme-tags.ts` turns syllable ranges into renderable text segments; `annotation-span.ts`/`annotation-segments.ts` do the same for annotation offsets; `verse-groups.ts`, `mc-filter.ts`, `references.ts` cover the rest. `types.ts` here is the source of truth for lyric types.
+- `@battlerapph/data` (`packages/data/src/lyrics/`) — pure domain, shared with the mobile app. `map-battle-lyrics.ts` converts the `BattleDetail` returned by `web_battle_detail` into the `BattleLyricsData` view model; `lyrics-structure.ts` derives round → speaker → line sections from flat verse lines (round markers are parsed out of the text itself, and speakers are matched back to emcee aliases; `SPEAKER nn` placeholders go to the emcees by line count, so which emcee is which is a guess, and the rest read "Host / others" on the battle page); `rhyme-tags.ts` turns syllable ranges into renderable text segments; `annotation-span.ts`/`annotation-segments.ts` do the same for annotation offsets; `verse-groups.ts`, `mc-filter.ts`, `references.ts` cover the rest. `types.ts` here is the source of truth for lyric types.
 - `hooks/watch/` — one hook per piece of UI state (view mode, size, theme, MC filter, rhyme highlights, nav expansion), each persisted through `use-watch-storage.ts` (localStorage, SSR-safe).
 - `components/watch-sidebar/` — the sidebar UI. It has its own local `ui/` primitives and its own light/dark theming via `lib/watch-sidebar/sidebar-theme.ts` helpers (`sidebarThemeClass(theme, ...)`), because the sidebar can be light while the rest of the app is always dark.
 - `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation/correction drawers). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
+
+The watch page is `noindex`, so its server HTML stays under 50 KB: the route
+renders only `WatchLoadingFrame` (title, video area, links to the battle page)
+until the browser takes over, and its loader drops the battle from the server's
+query cache so the transcript is not embedded. Do not run the battle query
+while server-rendering that route, and keep its loader data to a few fields.
 
 Playback is driven by `hooks/use-youtube-player.ts`; line highlighting is timestamp-driven off the player's current time, and clicking a line seeks.
 
@@ -217,7 +303,8 @@ ref is not proof the player is callable — probe for the specific method
 
 ### Auth
 
-Supabase Auth. `getSupabase()` returns a browser client (created lazily on
+Supabase Auth. `getSupabase()` returns a promise of a browser client
+(`supabase-js` is imported on demand, so it stays out of the entry chunk; created on
 first use, session persisted in localStorage, PKCE, picks up the OAuth
 `?code=` on return) or, on the server, one anon client with no session — SSR
 never sees a user. Email/password sign-in and sign-up and Google
@@ -250,8 +337,63 @@ the header with the body, so a cached page keeps a matching nonce. A new
 third-party script, frame, image host or API origin has to be added to
 `contentSecurityPolicy()`; check a production build (`npm run build && npm
 run start`) for violations in the browser console. Zod runs with
-`jitless` (`src/integrations/zod/jitless.ts`, imported first by the router)
-because its eval probe is a CSP violation.
+`jitless` (`src/integrations/zod/jitless.ts`, imported first by every module
+that uses zod, today the login and signup forms) because its eval probe is a
+CSP violation.
+
+### Page weight
+
+The entry chunk must stay under 150 KB gzipped (`page-loading` spec). Route
+loaders are split with their components (`codeSplittingOptions` in
+`vite.config.ts`), so a loader's imports (lyric mapping for battle SEO) load
+with its route only. `AppShell` lazy-loads the sign-in dialog, the contact
+form loads with `/contact` only, and `Navigation` lazy-loads the omnisearch
+results; keep anything a first view does not need behind `lazy()` or a dynamic
+`import()`. Barlow and Barlow Condensed are
+self-hosted in `public/fonts/` (`src/styles/fonts.css`, latin subset, OFL) with
+metric-matched Arial fallback faces named in the token font stacks; the root
+route preloads Barlow Condensed 700. Do not add a Google Fonts link.
+
+### Status codes and maintenance
+
+`src/start.ts` holds the request middleware. In maintenance mode it answers
+every address except `isMaintenanceExempt` (`lib/maintenance.ts`: legal pages,
+`robots.txt`, `llms.txt`, sitemaps, `/.well-known/`) with 503, `Retry-After` and a
+script-free page (`server/maintenance-response.tsx`); never redirect instead,
+search engines would drop the pages. Any answer of 500 or above is `no-store`,
+and Nitro's cache stores only 200, 203, 301 and 308. A component that throws
+while rendering would still go out as 200, so the middleware reads the finished
+HTML and turns a failed render (`lib/failed-render.ts`) into 500.
+
+In a list loader, use `requireForSsr` for the page's main query (a failure
+answers 500) and `prefetchForSsr` for optional parts (a failure is ignored).
+Swallowing the main query's error caches an empty list for 15 minutes.
+
+`/debug` exists in `vite dev` only. `robots.txt` names no path: pages kept out
+of search carry `noindex`, which a crawler can only read if it is not blocked.
+
+In `server/compression.ts`, read a response's status before its body: on HEAD
+requests the server library forgets the status once the body is touched.
+`npm run smoke` (add `-- --maintenance` for a maintenance build) checks GET and
+HEAD statuses of a production build.
+
+### Compression
+
+`src/server/compression.ts` is a Nitro global middleware (registered through
+`handlers` in `vite.config.ts`). Nitro runs global middleware before the SWR
+cache, so it re-encodes every page, fresh or cached: one plain cached body
+serves Brotli, gzip and identity, and the CSP header and nonce pass through
+untouched. It reads `Accept-Encoding` **before** calling `next()`, because the
+cache swaps the request on a miss and the copy has no `Accept-Encoding`.
+Negotiation and the compressible types live in `src/lib/content-encoding.ts`.
+Static assets are pre-compressed at build (`compressPublicAssets`) and served
+by Nitro's static handler, which runs before this middleware.
+
+### Dates
+
+Show a battle or event date with `components/ui/EventDate.tsx`, which writes a
+`<time datetime>` with the Philippine calendar day. Never format one in UTC:
+events are stored at Philippine midnight, so UTC is a day early.
 
 ### Styling
 

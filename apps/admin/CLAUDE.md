@@ -101,11 +101,23 @@ guard. Read the role with `useCurrentUserRole()`.
 ## Images
 
 `src/lib/images.ts`: pictures are converted to webp in the browser,
-uploaded to the public `images` bucket at `<entity>/<slug>-<timestamp>.<ext>`,
+uploaded to the public `images` bucket at
+`<entity>/<slug>-<timestamp>--w=<width>--h=<height>.<ext>` (the website reads the
+size from the address for link previews; `ImageSource` needs `getName`, the
+record's name in the form, and uploads nothing while it is empty),
 and the row stores the full public URL in `image`. `ImageSource` uploads browsed/pasted files
 immediately; a pasted link is downloaded in the browser on save
 (`resolveImageColumns`), which fails for sites that block CORS. Old rows may
 still hold CloudFront URLs — render whatever URL is there.
+
+Venues also store a small copy for the website's cards in `card_image`
+(`uploadCardImage`, longest side 640 px); a failed copy never blocks the save.
+
+Avatar suggestions from the website (emcee feedback, field `image`) are
+reviewed in `pages/Feedbacks/components/AvatarReview.tsx`. Their content is a
+`https://` link or a path in the private `suggestions` bucket
+(`src/api/suggestedPictures.ts`: signed URL to show it, copied to `images` on
+approve). A link that blocks the download can be replaced by a saved copy.
 
 ## Verse editor
 

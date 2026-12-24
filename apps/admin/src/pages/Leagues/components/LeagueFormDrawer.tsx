@@ -261,6 +261,7 @@ export function LeagueFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="league"
+                getName={() => form.getFieldValue('name')}
                 onUpload={setUploadedImage}
               />
             )}

@@ -5,7 +5,7 @@ import ZoomViewport from './ZoomViewport'
 import ChampionPictures from './ChampionPictures'
 import { bracketColumns, roundName, type BracketColumn } from '@battlerapph/utils'
 import type { TournamentEmcee } from '@battlerapph/data'
-import type { BracketMatchView, BracketView } from '#/lib/tournament-view'
+import { matchBattleName, type BracketMatchView, type BracketView } from '#/lib/tournament-view'
 
 type Direction = 'left' | 'right'
 
@@ -108,7 +108,7 @@ function MatchCard({ match }: { match: BracketMatchView | undefined }) {
           params={{ battleId: match.battle.slug ?? match.battle._id }}
           className="wiki truncate text-xs text-fg-muted"
         >
-          Watch battle
+          {matchBattleName(match.battle.name)}
         </Link>
       ) : null}
     </div>
@@ -147,7 +147,10 @@ export default function Bracket({
 
   const renderColumn = ({ round, positions }: BracketColumn, direction: Direction, isLast: boolean) => (
     <div key={round} className="flex flex-col">
-      <p className="label h-6 text-center text-accent">{roundName(round, size)}</p>
+      <h3 className="label h-6 text-center text-accent">
+        {roundName(round, size)}
+        <span className="sr-only">, {direction} bracket</span>
+      </h3>
       <div className="flex flex-col" style={{ height: bodyHeight }}>
         {positions.map((position, index) => (
           <Slot
@@ -185,7 +188,7 @@ export default function Bracket({
         {renderHalf('left')}
         <div className="flex flex-col">
           <p className="label mx-4 mb-2 h-6 border-b border-line text-center">Championship</p>
-          <p className="label h-6 text-center text-accent">{roundName(columns.final, size)}</p>
+          <h3 className="label h-6 text-center text-accent">{roundName(columns.final, size)}</h3>
           <div className="flex flex-col" style={{ height: bodyHeight }}>
             <Slot incoming={['left', 'right']} outgoing={null} pair={null}>
               <div className="flex flex-col items-center">

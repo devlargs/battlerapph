@@ -29,6 +29,7 @@ import {
   emceeBattleOpponents,
   emceeFormatRecords,
   emceeBattleOutcome,
+  emceeMostFaced,
   formatOpponentAliases,
   formatEmceeLocation,
   resolveBattleYoutubeId,
@@ -36,7 +37,12 @@ import {
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
-import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import LeagueLink from '#/components/ui/LeagueLink'
+import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
+import { EventDate } from '#/components/ui/EventDate'
+import { Img } from '#/components/ui/Img'
+import { emceeArchiveSummary } from '#/lib/seo/page-snippets'
 
 interface EmceeDetailProps {
   emceeId: string
@@ -226,6 +232,45 @@ function FormatRecords({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: 
   )
 }
 
+function MostFaced({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: string }) {
+  const opponents = useMemo(() => emceeMostFaced(battles, emceeId), [battles, emceeId])
+  if (opponents.length === 0) return null
+
+  return (
+    <section>
+      <div className="section-head">
+        <h2>{opponents[0].battles > 1 ? 'Most faced' : 'Opponents'}</h2>
+      </div>
+      <ul className="rows border-b border-line">
+        {opponents.map(({ emcee, battles: count }) => {
+          const picture = resolveEmceeImage(emcee)
+          return (
+            <li key={emcee._id} className="fixture grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3">
+              <span className="flex aspect-square w-10 items-center justify-center overflow-hidden border border-line bg-surface">
+                {picture ? (
+                  <Img src={picture} alt={emcee.alias} width={80} height={80} className="h-full w-full object-cover" />
+                ) : (
+                  <User className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+                )}
+              </span>
+              <Link
+                to="/emcees/$emceeId"
+                params={{ emceeId: emcee.slug ?? emcee._id }}
+                className="stretched min-w-0 truncate font-display text-lg uppercase leading-tight text-fg hover:text-accent"
+              >
+                {emcee.alias}
+              </Link>
+              <span className="tnum whitespace-nowrap text-sm text-fg-muted">
+                {count} {count === 1 ? 'battle' : 'battles'}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const [battleSort, setBattleSort] = useState<'recent' | 'highest_viewed'>('recent')
   const [leagueFilter, setLeagueFilter] = useState('All')
@@ -313,7 +358,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
         />
         <Link
           to="/emcees"
-          search={{ q: '', page: 1, sort: 'alias_asc' }}
+          search={EMCEES_SEARCH_DEFAULTS}
           className="mt-5 inline-flex h-11 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -325,7 +370,10 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
   const location = formatEmceeLocation(emcee.hometown)
   const avatarUrl = resolveEmceeImage(emcee)
-  const bio = emcee.longDescription ?? emcee.shortDescription ?? ''
+  const bio =
+    emcee.longDescription?.trim() ||
+    emcee.shortDescription?.trim() ||
+    (isBattlesLoading ? '' : emceeArchiveSummary(emcee, battles))
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
   const socialLinks = [
     { key: 'facebook', href: emcee.facebook, Icon: Facebook, label: 'Facebook' },
@@ -342,7 +390,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-fg-muted">
             <Link
               to="/emcees"
-              search={{ q: '', page: 1, sort: 'alias_asc' }}
+              search={EMCEES_SEARCH_DEFAULTS}
               className="wiki inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -353,12 +401,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
             <div className="aspect-square w-40 overflow-hidden border border-line bg-surface sm:w-full">
               {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
+                <Img src={avatarUrl} alt={emcee.alias} width={400} height={400} priority className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center bg-[image:var(--hatch)]">
                   <User className="h-10 w-10 text-fg-subtle" aria-hidden="true" />
@@ -567,7 +610,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                     {sortedBattles.map((battle) => {
                       const opponents = emceeBattleOpponents(battle, emcee._id)
                       const soleOpponent = opponents?.length === 1 ? opponents[0] : null
-                      const thumbnail = youtubeThumbnailUrl(resolveBattleYoutubeId(battle))
+                      const thumbnail = youtubeCardThumbnailUrl(resolveBattleYoutubeId(battle))
                       const opponentPath = soleOpponent
                         ? `/emcees/${soleOpponent.slug ?? soleOpponent._id}`
                         : null
@@ -586,21 +629,16 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                             {outcome ? (
                               <OutcomeBadge outcome={outcome} />
                             ) : thumbnail ? (
-                              <img
-                                src={thumbnail}
-                                alt=""
-                                loading="lazy"
-                                referrerPolicy="no-referrer"
-                                className="aspect-video w-16 border border-line bg-bg-inset object-cover"
-                              />
+                              <Img src={thumbnail} alt={`${battle.name} thumbnail`} width={320} height={180} className="aspect-video w-16 border border-line bg-bg-inset object-cover" />
                             ) : (
                               <span className="aspect-video w-16 border border-line bg-bg-inset" />
                             )}
                           </span>
 
-                          <span className="tnum hidden whitespace-nowrap text-sm text-fg-muted sm:block">
-                            {formatShortDate(battle.event.date)}
-                          </span>
+                          <EventDate
+                            value={battle.event.date}
+                            className="tnum hidden whitespace-nowrap text-sm text-fg-muted sm:block"
+                          />
 
                           <div className="min-w-0">
                             <p className="truncate font-display text-xl uppercase leading-tight text-fg">
@@ -612,14 +650,14 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                               </Link>
                             </p>
                             <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-muted">
-                              <span className="tnum whitespace-nowrap sm:hidden">{formatShortDate(battle.event.date)} ·</span>
-                              <Link
-                                to="/battles"
-                                search={{ q: league, page: 1, sort: 'recent', league: '', event: '' }}
+                              <span className="tnum whitespace-nowrap sm:hidden"><EventDate value={battle.event.date} /> ·</span>
+                              <LeagueLink
+                                id={battle.event.league?._id}
+                                slug={battle.event.league?.slug}
+                                name={league}
                                 className="over-stretched wiki whitespace-nowrap font-medium text-fg"
-                              >
-                                {league}
-                              </Link>
+                                plainClassName="whitespace-nowrap font-medium text-fg"
+                              />
                               <span aria-hidden="true">·</span>
                               <Link
                                 to={eventHref}
@@ -675,6 +713,8 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
               </section>
             ) : null}
 
+            <MostFaced battles={battles} emceeId={emcee._id} />
+
             <section>
               <div className="section-head">
                 <h2>Leagues</h2>
@@ -685,26 +725,19 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 </p>
               ) : (
                 <ul className="rows border-b border-line">
-                  {uniqueLeagues.map((league) => {
-                    const count = battles.filter(
-                      (b) => battleLeague(b) === league,
-                    ).length
-                    const isActive = leagueFilter === league
+                  {uniqueLeagues.map((name) => {
+                    const inLeague = battles.filter((b) => battleLeague(b) === name)
+                    const league = inLeague[0]?.event.league
                     return (
-                      <li key={league}>
-                        <button
-                          type="button"
-                          onClick={() => setLeagueFilter(isActive ? 'All' : league)}
-                          aria-pressed={isActive}
-                          className={`flex min-h-11 w-full items-baseline justify-between gap-3 py-2.5 text-left transition-colors duration-[--dur-fast] ease-out hover:text-fg ${
-                            isActive ? 'text-fg' : 'text-fg-muted'
-                          }`}
-                        >
-                          <span className={`min-w-0 truncate text-sm ${isActive ? 'font-semibold underline decoration-accent decoration-2 underline-offset-4' : ''}`}>
-                            {league}
-                          </span>
-                          <span className="score shrink-0 text-lg text-fg">{count}</span>
-                        </button>
+                      <li key={name} className="flex min-h-11 items-center justify-between gap-3">
+                        <LeagueLink
+                          id={league?._id}
+                          slug={league?.slug}
+                          name={name}
+                          className="wiki inline-flex min-h-11 min-w-0 items-center text-sm text-fg"
+                          plainClassName="min-w-0 truncate text-sm text-fg-muted"
+                        />
+                        <span className="score shrink-0 text-lg text-fg">{inLeague.length}</span>
                       </li>
                     )
                   })}

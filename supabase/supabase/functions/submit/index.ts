@@ -3,6 +3,8 @@
 // limits, checks reCAPTCHA, records the caller's IP, and inserts with the
 // service role. Feedback also needs a signed-in user. Verse feedback is a
 // lyric line correction, checked against the stored line before reCAPTCHA.
+// Emcee `image` feedback carries a picture (kept in the private `suggestions`
+// bucket, its path stored as the content) or a https link.
 
 import {
   callerId,
@@ -24,6 +26,7 @@ import {
   parseLineCorrection,
   sameLine,
 } from './line-correction.ts'
+import { isPictureLink, MAX_PICTURE_BASE64, parsePicture, type SuggestedPicture } from './picture.ts'
 
 const FEEDBACK_PAGES = ['emcee', 'battle', 'verse', 'league', 'location', 'event', 'tournament'] as const
 type FeedbackPage = (typeof FEEDBACK_PAGES)[number]
@@ -31,7 +34,7 @@ type FeedbackPage = (typeof FEEDBACK_PAGES)[number]
 const FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
   emcee: [
     'alias', 'firstName', 'lastName', 'shortDescription', 'location', 'longDescription', 'hometown',
-    'facebook', 'instagram', 'twitter', 'youtube', 'spotify',
+    'facebook', 'instagram', 'twitter', 'youtube', 'spotify', 'image',
   ],
   league: ['about'],
   location: ['phone', 'address', 'email', 'facts'],
@@ -99,6 +102,29 @@ async function checkLineCorrection(service: SupabaseClient, battleId: string, us
   if ((pending ?? []).some((row) => sameLine(row.content, correction))) throw new RequestError(ALREADY_PENDING, 409)
 }
 
+const SUGGESTIONS_BUCKET = 'suggestions'
+
+function readPicture(body: Record<string, unknown>, page: FeedbackPage, field: string | null): SuggestedPicture | null {
+  if (body.picture === undefined || body.picture === null) return null
+  if (page !== 'emcee' || field !== 'image') throw new RequestError('Only an avatar suggestion can carry a picture.')
+  const picture = parsePicture(requireString(body, 'picture', MAX_PICTURE_BASE64))
+  if (typeof picture === 'string') throw new RequestError(picture)
+  return picture
+}
+
+async function insertWithPicture(service: SupabaseClient, picture: SuggestedPicture, row: Record<string, unknown>) {
+  const path = `emcee/${crypto.randomUUID()}.${picture.extension}`
+  const bucket = service.storage.from(SUGGESTIONS_BUCKET)
+  const { error } = await bucket.upload(path, picture.bytes, { contentType: picture.type })
+  if (error) throw error
+  try {
+    await insert(service, 'feedbacks', { ...row, content: path })
+  } catch (error) {
+    await bucket.remove([path])
+    throw error
+  }
+}
+
 async function requireCaptcha(body: Record<string, unknown>, ip: string) {
   const token = requireString(body, 'recaptchaToken', 4000)
   if (!(await verifyRecaptcha(token, ip))) throw new RequestError('Captcha check failed. Please try again.')
@@ -136,7 +162,11 @@ serve(async (request) => {
     if (required && !field) throw new RequestError('Pick which detail this feedback is about.')
     if (field && (!allowed || !allowed.includes(field))) throw new RequestError(`\`${field}\` is not a field of a ${page} page.`)
     const pageId = requireString(body, 'pageId', 200)
-    let content = requireString(body, 'content', 10000)
+    const picture = readPicture(body, page, field)
+    let content = picture ? '' : requireString(body, 'content', 10000)
+    if (page === 'emcee' && field === 'image' && !picture && !isPictureLink(content)) {
+      throw new RequestError('A picture link must be a https address.')
+    }
     const correction = page === 'verse' ? parseLineCorrection(content) : null
     if (typeof correction === 'string') throw new RequestError(correction)
     if (correction) content = JSON.stringify(correction)
@@ -146,7 +176,9 @@ serve(async (request) => {
     await enforceLimit(service, 'feedback', ip, userId)
     if (correction) await checkLineCorrection(service, pageId, userId, correction)
     await requireCaptcha(body, ip)
-    await insert(service, 'feedbacks', { page, page_id: pageId, content, field, ip_address: ip, created_by: userId })
+    const row = { page, page_id: pageId, content, field, ip_address: ip, created_by: userId }
+    if (picture) await insertWithPicture(service, picture, row)
+    else await insert(service, 'feedbacks', row)
     return json({ success: true })
   }
 

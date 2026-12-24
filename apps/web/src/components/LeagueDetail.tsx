@@ -1,0 +1,332 @@
+import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import { ExternalLink, ImageIcon, Trophy } from 'lucide-react'
+import {
+  battlePath,
+  DataError,
+  eventPath,
+  tournamentPath,
+  type BattleHit,
+  type EventHit,
+  type LeagueDetail as League,
+  type TournamentHit,
+} from '@battlerapph/data'
+import { EventDate } from '#/components/ui/EventDate'
+import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
+import ChampionPictures from '#/components/tournament/ChampionPictures'
+import { Img } from '#/components/ui/Img'
+import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { useHideResults } from '#/hooks/use-hide-results'
+import { useLeagueDetail } from '#/hooks/use-leagues'
+import {
+  BATTLES_SEARCH_DEFAULTS,
+  EVENTS_SEARCH_DEFAULTS,
+  TOURNAMENTS_SEARCH_DEFAULTS,
+} from '#/lib/list-search-params'
+import { championText } from '#/lib/tournament-view'
+
+const MORE_LINK = 'wiki inline-flex min-h-11 items-center text-sm text-fg-muted'
+
+function Count({ label, value }: { label: string; value: number | null }) {
+  return (
+    <div className="flex min-w-0 flex-col-reverse justify-end gap-2 bg-bg py-4 pr-3">
+      <dt className="label">{label}</dt>
+      <dd className="score text-3xl text-fg sm:text-4xl">{value?.toLocaleString('en-US') ?? '—'}</dd>
+    </div>
+  )
+}
+
+function officialLinks(league: League) {
+  return [
+    { label: 'Website', href: league.website },
+    { label: 'Facebook', href: league.facebook },
+    { label: 'Instagram', href: league.instagram },
+    { label: 'X', href: league.twitter },
+  ].filter((link): link is { label: string; href: string } => Boolean(link.href))
+}
+
+function LeagueHeader({
+  league,
+  tournamentCount,
+}: {
+  league: League
+  tournamentCount: number | null
+}) {
+  const links = officialLinks(league)
+  return (
+    <header className="border-b-[3px] border-fg">
+      <div className="shell pt-4">
+        <nav aria-label="Breadcrumb">
+          <ol className="label flex min-h-11 items-center gap-2 text-fg-muted">
+            <li>
+              <Link to="/" className="inline-flex min-h-11 items-center transition-colors hover:text-fg">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="min-w-0 truncate text-fg">
+              {league.name}
+            </li>
+          </ol>
+        </nav>
+
+        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
+          <div className="min-w-0">
+            {league.image ? (
+              <Img
+                src={league.image}
+                alt={`${league.name} logo`}
+                width={155}
+                height={70}
+                priority
+                className="h-auto max-h-24 w-auto max-w-full border border-line object-contain"
+              />
+            ) : null}
+            <h1 className="mt-4 font-display text-display font-extrabold text-fg [overflow-wrap:anywhere]">
+              {league.name}
+            </h1>
+          </div>
+
+          <div className="min-w-0 lg:self-end">
+            {league.about ? (
+              <p className="max-w-measure text-base leading-relaxed text-fg-muted">{league.about}</p>
+            ) : null}
+            {links.length > 0 ? (
+              <ul className="mt-3 flex flex-wrap gap-x-5">
+                {links.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="wiki inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm text-fg"
+                    >
+                      {link.label}
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </div>
+
+        <dl className="mt-8 grid grid-cols-2 border-t border-line sm:grid-cols-4">
+          <Count label="Events" value={league.eventCount} />
+          <Count label="Battles" value={league.battleCount} />
+          <Count label="Emcees" value={league.emceeCount} />
+          <Count label="Tournaments" value={tournamentCount} />
+        </dl>
+      </div>
+    </header>
+  )
+}
+
+function Section({
+  title,
+  more,
+  children,
+}: {
+  title: string
+  more: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <section className="min-w-0">
+      <div className="section-head">
+        <h2>{title}</h2>
+      </div>
+      {children}
+      <div className="mt-2">{more}</div>
+    </section>
+  )
+}
+
+function BattleRow({ battle }: { battle: BattleHit }) {
+  const thumbnail = battle.youtubeId ? youtubeThumbnailUrl(battle.youtubeId) : null
+  return (
+    <li className="fixture grid-cols-[6rem_minmax(0,1fr)] sm:grid-cols-[8rem_minmax(0,1fr)_auto]">
+      <div className="aspect-video overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
+        {thumbnail ? (
+          <Img
+            src={thumbnail}
+            alt={`${battle.name} thumbnail`}
+            width={320}
+            height={180}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center">
+            <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
+          </span>
+        )}
+      </div>
+      <div className="min-w-0">
+        <h3 className="font-display text-xl font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere]">
+          <Link to={battlePath(battle)} className="stretched hover:text-accent">
+            {battle.name}
+          </Link>
+        </h3>
+        {battle.eventId && battle.eventName ? (
+          <p className="mt-1 truncate text-sm text-fg-muted">
+            <Link
+              to="/events/$eventId"
+              params={{ eventId: battle.eventId }}
+              className="over-stretched wiki"
+            >
+              {battle.eventName}
+            </Link>
+          </p>
+        ) : null}
+      </div>
+      <p className="col-start-2 whitespace-nowrap text-sm text-fg-muted sm:col-start-auto sm:text-right">
+        <span className="score text-xl text-fg">
+          {(battle.youtubeViews ?? 0).toLocaleString('en-US')}
+        </span>{' '}
+        views
+      </p>
+    </li>
+  )
+}
+
+function EventRow({ event }: { event: EventHit }) {
+  return (
+    <li className="fixture">
+      <h3 className="min-w-0 font-display text-xl font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere]">
+        <Link to={eventPath(event)} className="stretched hover:text-accent">
+          {event.name}
+        </Link>
+      </h3>
+      <p className="tnum text-sm text-fg-muted">
+        <EventDate value={event.date} fallback="Date not recorded" />
+      </p>
+    </li>
+  )
+}
+
+function TournamentRow({ tournament, hidden }: { tournament: TournamentHit; hidden: boolean }) {
+  return (
+    <li className="fixture grid-cols-[minmax(0,1fr)_minmax(0,1fr)] border-b border-line">
+      <div className="min-w-0">
+        <h3 className="font-display text-xl font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere]">
+          <Link to={tournamentPath(tournament)} className="stretched hover:text-accent">
+            {tournament.name}
+          </Link>
+        </h3>
+        <p className="mt-1 text-sm text-fg-muted">
+          {battleTypeLabel(tournament.type)} · {tournament.size} entrants
+        </p>
+      </div>
+      <div className="flex min-w-0 items-center gap-2.5">
+        {tournament.champion && !hidden ? (
+          <ChampionPictures emcees={tournament.champion} size="md" />
+        ) : null}
+        <div className="min-w-0">
+          <p className="label flex items-center gap-1.5">
+            <Trophy className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+            Champion
+          </p>
+          <p className="mt-1 truncate font-display text-lg font-bold uppercase leading-none text-fg">
+            {championText(tournament, hidden)}
+          </p>
+        </div>
+      </div>
+    </li>
+  )
+}
+
+export default function LeagueDetail({ leagueId }: { leagueId: string }) {
+  const { league, tournaments, isLoading, isError, error } = useLeagueDetail(leagueId)
+  const { hideResults } = useHideResults()
+
+  if (isLoading) {
+    return (
+      <div className="shell py-10">
+        <LoadingRows rows={6} height="h-20" />
+      </div>
+    )
+  }
+
+  if (isError || !league) {
+    return (
+      <div className="shell py-16">
+        {isError ? (
+          <ErrorState
+            title="Could not load this league"
+            message={error instanceof DataError || error instanceof Error ? error.message : ''}
+          />
+        ) : (
+          <EmptyState
+            title="League not found"
+            hint="This league is not in the archive, or the link is out of date."
+          />
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="pb-16">
+      <LeagueHeader league={league} tournamentCount={tournaments?.length ?? null} />
+
+      <div className="shell space-y-12 pt-10">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          {league.topBattles.length > 0 ? (
+            <Section
+              title="Most watched battles"
+              more={
+                <Link to="/battles" search={BATTLES_SEARCH_DEFAULTS} className={MORE_LINK}>
+                  All battles
+                </Link>
+              }
+            >
+              <ul className="rows border-b border-line">
+                {league.topBattles.map((battle) => (
+                  <BattleRow key={battle._id} battle={battle} />
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+
+          {league.latestEvents.length > 0 ? (
+            <Section
+              title="Latest events"
+              more={
+                <Link
+                  to="/events"
+                  search={{ ...EVENTS_SEARCH_DEFAULTS, league: league._id }}
+                  className={MORE_LINK}
+                >
+                  All {league.name} events
+                </Link>
+              }
+            >
+              <ul className="rows border-b border-line">
+                {league.latestEvents.map((event) => (
+                  <EventRow key={event._id} event={event} />
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+        </div>
+
+        {tournaments?.length ? (
+          <Section
+            title="Tournaments and champions"
+            more={
+              <Link to="/tournaments" search={TOURNAMENTS_SEARCH_DEFAULTS} className={MORE_LINK}>
+                All tournaments
+              </Link>
+            }
+          >
+            <ul className="grid gap-x-12 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
+              {tournaments.map((tournament) => (
+                <TournamentRow key={tournament._id} tournament={tournament} hidden={hideResults} />
+              ))}
+            </ul>
+          </Section>
+        ) : null}
+      </div>
+    </div>
+  )
+}

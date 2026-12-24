@@ -1,18 +1,34 @@
 import { describe, expect, it } from 'vitest'
 import type { TournamentHit } from '@battlerapph/data'
 import {
+  battlesSnippet,
+  battleYearSnippet,
+  emceesSnippet,
+  eventsSnippet,
+  emceeArchiveSummary,
   emceeSnippet,
   eventSnippet,
   judgedResult,
   latestEvents,
+  leagueSnippet,
   longDate,
   mainLeague,
   tournamentDescription,
   tournamentsDescription,
+  tournamentsShareImage,
+  tournamentsTitle,
+  tournamentTitle,
+  venuesDescription,
   venueSnippet,
 } from './page-snippets'
 
 const inLeague = (name: string | null) => ({
+  name: 'Neo vs Loonie',
+  type: 'ONE_VS_ONE',
+  emcees: [
+    { _id: 'emc_n', alias: 'Neo' },
+    { _id: 'emc_l', alias: 'Loonie' },
+  ],
   event: { _id: 'e', name: 'E', date: '2020-01-01', league: name ? { _id: name, name } : null },
 })
 
@@ -24,7 +40,7 @@ describe('longDate', () => {
 })
 
 describe('emceeSnippet', () => {
-  const damsa = { alias: 'Damsa', wins: 12, losses: 5, shortDescription: 'Damsa is a FlipTop emcee from Laguna.' }
+  const damsa = { _id: 'emc_d', alias: 'Damsa', wins: 12, losses: 5, shortDescription: 'Damsa is a FlipTop emcee from Laguna.' }
 
   it('names the main league and ends with the record', () => {
     const snippet = emceeSnippet(damsa, [inLeague('FlipTop'), inLeague('FlipTop'), inLeague('Sunugan')])
@@ -32,14 +48,53 @@ describe('emceeSnippet', () => {
     expect(snippet.description).toMatch(/^Damsa is a FlipTop emcee from Laguna\. Record: 12 wins, 5 losses/)
   })
 
-  it('works without a league or a description', () => {
-    const snippet = emceeSnippet({ alias: 'Neo', wins: 1, losses: 1 }, [inLeague(null)])
+  it('builds the description from the battles when there is no bio', () => {
+    const snippet = emceeSnippet(
+      { _id: 'emc_n', alias: 'Neo', wins: 1, losses: 1, shortDescription: ' ' },
+      [inLeague(null)],
+    )
     expect(snippet.title).toBe('Neo | Battles, Record & Lyrics')
-    expect(snippet.description).toContain('Record: 1 win, 1 loss')
+    expect(snippet.description).toBe(
+      'Neo has 1 recorded battle in 2020, with 1 win and 1 loss in FlipTop 1v1s. Latest: vs Loonie at E (January 1, 2020). Full battle lyrics and transcripts.',
+    )
+  })
+
+  it('does not promise lyrics for an emcee with no battles', () => {
+    expect(emceeSnippet({ _id: 'emc_n', alias: 'Neo', wins: 0, losses: 0 }, []).description).toBe(
+      'Neo is an emcee in the Battle Rap PH archive, with no battles recorded yet.',
+    )
   })
 
   it('breaks a tie in favour of the league seen first', () => {
     expect(mainLeague([inLeague('Sunugan'), inLeague('FlipTop')])).toBe('Sunugan')
+  })
+})
+
+describe('emceeArchiveSummary', () => {
+  const neo = { _id: 'emc_n', alias: 'Neo', wins: 0, losses: 0 }
+  const battle = inLeague('FlipTop')
+
+  it('covers the years and leaves out a record of nothing', () => {
+    const older = { ...battle, event: { ...battle.event, date: '2012-05-01' } }
+    expect(emceeArchiveSummary(neo, [older, battle])).toBe(
+      'Neo has 2 recorded battles in FlipTop from 2012 to 2020. Latest: vs Loonie at E (January 1, 2020).',
+    )
+  })
+
+  it('names the battle when the sides are not known', () => {
+    const team = {
+      ...battle,
+      name: 'Neo & A vs B & C',
+      type: 'TWO_VS_TWO',
+      emcees: ['emc_n', 'a', 'b', 'c'].map((id) => ({ _id: id, alias: id })),
+    }
+    expect(emceeArchiveSummary(neo, [team])).toContain('Latest: Neo & A vs B & C at E')
+  })
+
+  it('says so when no battles are recorded', () => {
+    expect(emceeArchiveSummary(neo, [])).toBe(
+      'Neo is an emcee in the Battle Rap PH archive, with no battles recorded yet.',
+    )
   })
 })
 
@@ -72,16 +127,61 @@ describe('eventSnippet', () => {
     league: { _id: 'l', name: 'FlipTop' },
     location: { _id: 'v', name: 'TIU Theater' },
   }
-  const card = Array.from({ length: 9 }, (_, i) => ({ name: `A${i} vs B${i}` }))
+  const card = Array.from({ length: 9 }, (_, i) => ({
+    name: `A${i} vs B${i}`,
+    emcees: [
+      { _id: `a${i}`, alias: `A${i}` },
+      { _id: `b${i}`, alias: `B${i}` },
+    ],
+    winners: i === 0 ? [{ _id: 'b0', alias: 'B0' }] : [],
+  }))
 
   it('leads with the league and gives the date, venue, size and first match-ups', () => {
     const snippet = eventSnippet(event, card)
-    expect(snippet.title.startsWith('FlipTop Unibersikulo 7 (2019)')).toBe(true)
+    expect(snippet.title).toBe('FlipTop Unibersikulo 7 (2019): Lineup, Results & Lyrics')
     expect(snippet.description).toContain('on August 10, 2019 at TIU Theater with 9 battles: A0 vs B0, A1 vs B1')
   })
 
   it('does not repeat a league already in the name', () => {
-    expect(eventSnippet({ ...event, name: 'FlipTop Ahon 16' }, []).title).toBe('FlipTop Ahon 16 (2019) | Battles & Lyrics')
+    expect(eventSnippet({ ...event, name: 'FlipTop Ahon 16' }, []).title).toBe('FlipTop Ahon 16 (2019): Lineup & Lyrics')
+  })
+
+  it('shortens a long title and keeps the year', () => {
+    const titled = (name: string) => eventSnippet({ ...event, name }, card).title
+    expect(titled('Process of Illumination 6: Central Luzon')).toBe(
+      'FlipTop Process of Illumination 6: Central Luzon (2019): Results',
+    )
+    const longest = titled('Grain Assault 4: FlipTop Third Anniversary / Dos Por Dos 2 Tournament')
+    expect(longest.length).toBeLessThanOrEqual(70)
+    expect(longest.endsWith('(2019)')).toBe(true)
+  })
+})
+
+describe('venuesDescription', () => {
+  const venue = (name: string, province: string | null, region: string | null, eventCount: number) => ({
+    name,
+    province,
+    region,
+    eventCount,
+  })
+
+  it('counts venues and regions and names the most used ones', () => {
+    const text = venuesDescription([
+      venue('Baraks', 'Metro Manila', 'National Capital Region', 15),
+      venue('B-Side', 'Metro Manila', 'National Capital Region', 44),
+      venue('Cap Center', 'Cebu', 'Central Visayas', 10),
+      venue('Classroom Bar', null, null, 1),
+    ])
+    expect(text).toBe(
+      '4 venues across 2 regions that have hosted FlipTop and Philippine battle rap events, from B-Side in Metro Manila (44 events) to Cap Center in Cebu (10 events). See every event held at each one.',
+    )
+  })
+
+  it('leaves out what is not known', () => {
+    expect(venuesDescription([venue('Classroom Bar', null, null, 0)])).toBe(
+      '1 venue that has hosted FlipTop and Philippine battle rap events. See every event held at each one.',
+    )
+    expect(venuesDescription(undefined)).not.toMatch(/\d|undefined/)
   })
 })
 
@@ -121,23 +221,160 @@ describe('tournament descriptions', () => {
     champion: champion ? [{ _id: champion, alias: champion, slug: null, image: null }] : null,
   })
 
-  it('counts the tournaments and names the latest champion', () => {
-    const text = tournamentsDescription([hit('Isabuhay 2026', false, null), hit('Isabuhay 2025', true, 'Sayadd')])
-    expect(text).toMatch(/^2 battle rap tournaments/)
-    expect(text).toContain('Isabuhay 2025 was won by Sayadd.')
-  })
-
-  it('names the champion of a complete bracket', () => {
-    const text = tournamentDescription(
-      { name: 'Isabuhay 2025', size: 16, league: { name: 'FlipTop' }, isComplete: true },
-      [{ alias: 'Sayadd' }],
+  it('counts the tournaments and names the latest champion, whatever the flag says', () => {
+    const text = tournamentsDescription([
+      { ...hit('Isabuhay 2026', true, null), yearCommenced: 2026 },
+      { ...hit('Isabuhay 2025', false, 'Sayadd'), yearCommenced: 2025 },
+      { ...hit('Isabuhay 2013', true, 'Aklas'), endDate: '2013-12-21T00:00:00Z' },
+    ])
+    expect(text).toBe(
+      '3 FlipTop Isabuhay battle rap tournaments (2013 to 2026), with every champion, runner-up and full bracket. Isabuhay 2025 was won by Sayadd.',
     )
-    expect(text).toContain('Won by Sayadd.')
+    expect(tournamentsDescription(undefined)).not.toMatch(/\d|undefined/)
   })
 
-  it('names no champion while the bracket is running', () => {
-    expect(
-      tournamentDescription({ name: 'Isabuhay 2026', size: 16, league: null, isComplete: false }, null),
-    ).not.toContain('Won by')
+  it('builds the title from the tournaments present', () => {
+    const isabuhay = [hit('Isabuhay 2026', false, null), hit('Isabuhay 2025', true, 'Sayadd')]
+    expect(tournamentsTitle(isabuhay)).toBe('Tournaments | FlipTop Isabuhay Brackets & Champions')
+    const bagsakan = { ...hit('Bagsakan 2027', false, null), leagueName: 'Sunugan' }
+    expect(tournamentsTitle([bagsakan, ...isabuhay])).toBe(
+      'Tournaments | Bagsakan & Isabuhay Brackets & Champions',
+    )
+    expect(tournamentsTitle([hit('A Very Long Tournament Name Indeed', false, null), ...isabuhay])).toBe(
+      'Tournaments | FlipTop Brackets & Champions',
+    )
+    expect(tournamentsTitle(undefined)).toBe('Tournaments | Battle Rap Brackets & Champions')
+  })
+
+  it('shares the newest picture that is large enough', () => {
+    const small = { image: 'https://x.co/a.webp?--w=272--h=151' }
+    const large = { image: 'https://x.co/b.webp?--w=900--h=444' }
+    expect(tournamentsShareImage([small, { image: null }, large])).toEqual({
+      imageUrl: large.image,
+      imageSize: { width: 900, height: 444 },
+    })
+    expect(tournamentsShareImage([small])).toEqual({})
+  })
+
+  it('titles a tournament page by what its bracket holds', () => {
+    const match = (winnerSide: 1 | null) => ({ round: 1, position: 1, battleId: null, winnerSide })
+    const league = { _id: 'lg', name: 'FlipTop', slug: 'fliptop' }
+    const cup = (name: string, winnerSide: 1 | null) => ({ name, league, matches: [match(winnerSide)] })
+    expect(tournamentTitle(cup('Isabuhay 2013', 1), true)).toBe(
+      'FlipTop Isabuhay 2013: Bracket, Results & Champion',
+    )
+    expect(tournamentTitle(cup('Isabuhay 2026', 1), false)).toBe(
+      'FlipTop Isabuhay 2026: Bracket & Results',
+    )
+    expect(tournamentTitle(cup('Isabuhay 2026', null), false)).toBe('FlipTop Isabuhay 2026: Bracket')
+    expect(tournamentTitle(cup('FlipTop Cup', null), false)).toBe('FlipTop Cup: Bracket')
+    expect(tournamentTitle(cup('A Tournament Name '.repeat(5), 1), true).length).toBeLessThanOrEqual(70)
+  })
+
+  it('names the champion whenever one is recorded', () => {
+    const bracket = { name: 'Isabuhay 2025', size: 16, league: { name: 'FlipTop' } }
+    expect(tournamentDescription(bracket, [{ alias: 'Sayadd' }])).toContain('Won by Sayadd.')
+    expect(tournamentDescription(bracket, null)).not.toContain('Won by')
+  })
+})
+
+describe('leagueSnippet', () => {
+  const fliptop = { name: 'FlipTop', about: null, eventCount: 189, battleCount: 1366, emceeCount: 1 }
+
+  it('names the league in the title and gives its counts', () => {
+    expect(leagueSnippet(fliptop)).toEqual({
+      title: 'FlipTop Battles, Lyrics & Transcripts | Battle Rap PH',
+      description:
+        'FlipTop on Battle Rap PH: 189 events, 1,366 battles and 1 emcee, with full lyrics and transcripts.',
+    })
+  })
+
+  it('adds the description within 300 characters', () => {
+    const { description } = leagueSnippet({ ...fliptop, about: 'The first league. '.repeat(40) })
+    expect(description).toContain('transcripts. The first league.')
+    expect(description.length).toBeLessThanOrEqual(300)
+  })
+})
+
+describe('battlesSnippet', () => {
+  it('counts the battles and names the page from page 2', () => {
+    const input = { sort: 'highest_viewed' as const, lastPage: 57, totalHits: 1366 }
+    const first = battlesSnippet({ ...input, page: 1 })
+    expect(first.title).toBe('Battles | Every Philippine Battle Rap Transcript')
+    expect(first.description).toMatch(/^1,366 battles with full transcripts/)
+    expect(first.description).not.toContain('Page')
+    const third = battlesSnippet({ ...input, page: 3 })
+    expect(third.title).toContain('| Page 3')
+    expect(third.description).toContain('Page 3 of 57.')
+  })
+
+  it('leaves out a count it does not know', () => {
+    expect(battlesSnippet({ sort: 'highest_viewed', page: 1 }).description).not.toMatch(/\d/)
+  })
+
+  it('titles the latest battles', () => {
+    expect(battlesSnippet({ sort: 'recent', page: 1 }).title).toBe(
+      'Latest Battles | New Philippine Battle Rap Transcripts',
+    )
+  })
+})
+
+describe('battleYearSnippet', () => {
+  it('counts the battles and events of the year', () => {
+    const { title, description } = battleYearSnippet(2019, [{ eventId: 'a' }, { eventId: 'a' }, { eventId: 'b' }])
+    expect(title).toContain('2019')
+    expect(description).toMatch(/^3 battles from 2 events held in 2019/)
+  })
+})
+
+describe('eventsSnippet', () => {
+  const years = [{ year: 2026 }, { year: 2019 }, { year: 2010 }]
+  const list = { league: '', year: 0, years, lastPage: 8, totalHits: 189 }
+
+  it('counts the events, gives their years and names the page from page 2', () => {
+    const first = eventsSnippet({ ...list, page: 1 })
+    expect(first.title).toBe('Battle Rap Events | Every FlipTop Line-up, Results & Lyrics')
+    expect(first.description).toMatch(/^189 battle rap events from 2010 to 2026 /)
+    expect(first.description).not.toContain('Page')
+    const third = eventsSnippet({ ...list, page: 3 })
+    expect(third.title.endsWith('| Page 3')).toBe(true)
+    expect(third.description).toContain('Page 3 of 8.')
+  })
+
+  it('names the year of a year page', () => {
+    const { title, description } = eventsSnippet({ ...list, year: 2019, page: 1, lastPage: 1, totalHits: 14 })
+    expect(title).toContain('2019 Battle Rap Events')
+    expect(description).toMatch(/^14 battle rap events in 2019 /)
+  })
+
+  it('leaves out counts and years it does not know', () => {
+    expect(eventsSnippet({ page: 1, league: '', year: 0, years: [] }).description).not.toMatch(/\d/)
+    expect(eventsSnippet({ ...list, league: 'lg_1', page: 1 }).description).not.toContain('2010')
+  })
+})
+
+describe('emceesSnippet', () => {
+  const list = { sort: 'alias_asc' as const, letter: '', lastPage: 19, totalHits: 440 }
+
+  it('counts the emcees and names the page from page 2', () => {
+    const first = emceesSnippet({ ...list, page: 1 })
+    expect(first.title).toBe('Battle Rap Emcees | FlipTop Roster, Records & Lyrics')
+    expect(first.description).toMatch(/^440 emcees/)
+    expect(first.description).not.toContain('Page')
+    const third = emceesSnippet({ ...list, page: 3 })
+    expect(third.title.endsWith('| Page 3')).toBe(true)
+    expect(third.description).toContain('Page 3 of 19.')
+  })
+
+  it('names the letter', () => {
+    const { title, description } = emceesSnippet({ ...list, letter: 's', page: 1, lastPage: 2, totalHits: 42 })
+    expect(title).toContain('Starting With S')
+    expect(description).toMatch(/^42 emcees starting with S /)
+  })
+
+  it('titles the most viewed emcees and leaves out an unknown count', () => {
+    const { title, description } = emceesSnippet({ sort: 'views_desc', letter: '', page: 1 })
+    expect(title).toContain('Most Viewed')
+    expect(description).not.toMatch(/\d/)
   })
 })

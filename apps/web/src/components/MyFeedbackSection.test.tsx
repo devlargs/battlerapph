@@ -1,16 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { MyFeedbackItem } from '@battlerapph/data'
 import { useAuthStore } from '#/store/useAuthStore'
 
 const fetchMyFeedback = vi.hoisted(() => vi.fn())
 const withdrawFeedback = vi.hoisted(() => vi.fn())
+const suggestedPictureUrl = vi.hoisted(() => vi.fn())
 
 vi.mock('@battlerapph/data', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@battlerapph/data')>()),
   fetchMyFeedback,
   withdrawFeedback,
+  suggestedPictureUrl,
 }))
 
 import MyFeedbackSection from './MyFeedbackSection'
@@ -72,6 +75,32 @@ describe('MyFeedbackSection', () => {
     expect(screen.getAllByText('Pending').length).toBeGreaterThan(1)
   })
 
+  it('shows the picture of an avatar suggestion', async () => {
+    signIn()
+    suggestedPictureUrl.mockResolvedValue('https://signed.example/a.webp')
+    fetchMyFeedback.mockResolvedValue({
+      items: [
+        item({
+          page: 'emcee',
+          field: 'image',
+          content: 'emcee/a.webp',
+          target: { name: 'Loonie', slug: 'loonie' },
+          lineCorrection: null,
+        }),
+      ],
+      totalCount: 1,
+    })
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MyFeedbackSection />
+      </QueryClientProvider>,
+    )
+    const picture = await screen.findByAltText('Picture you suggested for Loonie')
+    expect(picture.getAttribute('src')).toBe('https://signed.example/a.webp')
+    expect(screen.getByText('Emcee · Avatar')).toBeTruthy()
+    expect(screen.queryByText('emcee/a.webp')).toBeNull()
+  })
+
   it('says when the target is gone and offers no withdraw for reviewed items', async () => {
     signIn()
     fetchMyFeedback.mockResolvedValue({
@@ -122,11 +151,11 @@ describe('MyFeedbackSection', () => {
     }))
     render(<MyFeedbackSection />)
     expect(await screen.findByText('Battle 0')).toBeTruthy()
-    expect(screen.getByRole('navigation', { name: 'Pagination' }).textContent).toMatch(/1\/3/)
+    expect(screen.getByRole('navigation', { name: 'Pagination' }).querySelector('[aria-current="page"]')?.textContent).toBe('Page 1')
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByText('Battle 20')).toBeTruthy()
     expect(fetchMyFeedback).toHaveBeenLastCalledWith({ status: null, offset: 20 })
-    expect(screen.getByRole('navigation', { name: 'Pagination' }).textContent).toMatch(/2\/3/)
+    expect(screen.getByRole('navigation', { name: 'Pagination' }).querySelector('[aria-current="page"]')?.textContent).toBe('Page 2')
     expect(screen.getByRole('button', { name: 'Prev' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy()
   })

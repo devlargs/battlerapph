@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { PRIVACY_POLICY, TERMS } from '#/constants/legal'
 import {
   buildSitemapIndexXml,
   buildSitemapXml,
@@ -87,6 +88,7 @@ const slices = {
   events: ['2026-03-01T10:00:00Z'],
   locations: [],
   tournaments: ['2026-02-01T10:00:00Z'],
+  leagues: ['2026-01-01T10:00:00Z'],
 }
 
 describe('buildSitemapIndexXml', () => {
@@ -95,9 +97,9 @@ describe('buildSitemapIndexXml', () => {
 
     expect(xml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
     expect(xml).not.toContain('<urlset')
-    expect(xml.match(/<sitemap>/g)).toHaveLength(6)
+    expect(xml.match(/<sitemap>/g)).toHaveLength(7)
     expect(xml).toContain(
-      '<loc>https://battlerapph.com/sitemaps/pages.xml</loc>\n    <lastmod>2026-06-02</lastmod>',
+      '<loc>https://battlerapph.com/sitemaps/pages.xml</loc>\n    <lastmod>2026-12-25</lastmod>',
     )
     expect(xml).toContain(
       '<loc>https://battlerapph.com/sitemaps/battles.xml</loc>\n    <lastmod>2026-05-01</lastmod>',
@@ -110,21 +112,37 @@ describe('buildSitemapIndexXml', () => {
     expect(xml).toContain(
       '<loc>https://battlerapph.com/sitemaps/tournaments.xml</loc>\n    <lastmod>2026-02-01</lastmod>',
     )
+    expect(xml).toContain(
+      '<loc>https://battlerapph.com/sitemaps/leagues.xml</loc>\n    <lastmod>2026-01-01</lastmod>',
+    )
     expect(xml).not.toContain('locations')
   })
 })
 
 describe('staticPageEntries', () => {
   it('dates every list page from its latest item and the home page from all content', () => {
-    expect(staticPageEntries(slices)).toEqual([
+    expect(staticPageEntries(slices, [
+      { year: 2019, battles: 113, updatedAt: '2026-04-02T10:00:00Z' },
+    ], [
+      { letter: 'a', emcees: 23, updatedAt: '2026-03-15T10:00:00Z' },
+    ], [
+      { year: 2019, events: 14, updatedAt: '2026-02-20T10:00:00Z' },
+    ])).toEqual([
       { path: '/', lastmod: '2026-06-02T10:00:00Z' },
       { path: '/battles', lastmod: '2026-06-02T10:00:00Z' },
+      { path: '/battles?sort=recent', lastmod: '2026-06-02T10:00:00Z' },
+      { path: '/battles?year=2019', lastmod: '2026-04-02T10:00:00Z' },
       { path: '/emcees', lastmod: '2026-04-01T10:00:00Z' },
+      { path: '/emcees?sort=views_desc', lastmod: '2026-04-01T10:00:00Z' },
+      { path: '/emcees?letter=a', lastmod: '2026-03-15T10:00:00Z' },
       { path: '/events', lastmod: '2026-03-01T10:00:00Z' },
+      { path: '/events?year=2019', lastmod: '2026-02-20T10:00:00Z' },
       { path: '/locations', lastmod: undefined },
       { path: '/tournaments', lastmod: '2026-02-01T10:00:00Z' },
-      { path: '/privacy' },
-      { path: '/terms' },
+      { path: '/about', lastmod: '2026-12-25' },
+      { path: '/contact', lastmod: '2026-12-25' },
+      { path: '/privacy', lastmod: PRIVACY_POLICY.lastUpdated },
+      { path: '/terms', lastmod: TERMS.lastUpdated },
     ])
   })
 })

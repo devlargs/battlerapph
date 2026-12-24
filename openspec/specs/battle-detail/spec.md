@@ -13,7 +13,7 @@ Defines the battle page: the video, who battled, the official judges' decision, 
 - **THEN** a not-found page is shown
 
 ### Requirement: Battle header
-The page SHALL show league, event and date, the heading "A vs B" (or the battle name when there are not exactly two emcees), a link back to all battles, and a "Copy link" button that copies the address and confirms "Link copied to clipboard". The league SHALL link to the event list filtered to that league, the event to its event page, each emcee name in the heading to that emcee's profile, and "All battles" to `/battles`; these SHALL be links in the page as first served, not only after it loads.
+The page SHALL show league, event and date, the heading "A vs B" (or the battle name when there are not exactly two emcees), a link back to all battles, and a "Copy link" button that copies the address and confirms "Link copied to clipboard". Above them it SHALL show a breadcrumb: Home, Events, the event and the battle, each but the last a link, or Home, Battles and the battle when it has no event. The league SHALL link to its league page, the event to its event page, each emcee name in the heading to that emcee's profile, and "All battles" to `/battles`; these SHALL be links in the page as first served, not only after it loads.
 
 #### Scenario: Copying the link
 - **WHEN** a visitor clicks "Copy link"
@@ -25,7 +25,7 @@ The page SHALL show league, event and date, the heading "A vs B" (or the battle 
 
 #### Scenario: Opening the league's events
 - **WHEN** a visitor clicks the league name above the battle heading
-- **THEN** the event list opens filtered to that league
+- **THEN** that league's page opens
 
 #### Scenario: Emcee in the heading
 - **WHEN** a visitor clicks an emcee's name in the "A vs B" heading
@@ -34,6 +34,10 @@ The page SHALL show league, event and date, the heading "A vs B" (or the battle 
 #### Scenario: Links in the served page
 - **WHEN** a crawler fetches a battle page without running scripts
 - **THEN** the page contains links to `/battles`, the event page and each emcee's profile
+
+#### Scenario: Breadcrumb
+- **WHEN** a visitor opens Damsa vs Towpher, held at Unibersikulo 7
+- **THEN** the breadcrumb reads Home / Events / Unibersikulo 7 / Damsa vs Towpher, and "Unibersikulo 7" opens the event page
 
 ### Requirement: Video
 The page SHALL embed the battle's YouTube video without autoplay, starting at `t` when given, or show "No video linked" when there is none.
@@ -61,7 +65,7 @@ The page SHALL list each official judge with their name, who they voted for and 
 - **THEN** the judges tab says "No official decision recorded"
 
 ### Requirement: Transcript
-The page SHALL show the lyrics grouped by round and speaker, each line with its MM:SS time and its own link anchor. Clicking a line SHALL jump the video to it; opening the page with a line anchor SHALL jump there once the video is ready. Without lyrics the panel SHALL say "No transcript yet".
+The page SHALL show the lyrics grouped by round and speaker, each line with its MM:SS time and its own link anchor. Clicking a line SHALL jump the video to it; opening the page with a line anchor SHALL jump there once the video is ready. Only rounds and the battle's emcees SHALL be headings. A named speaker who is not in the battle SHALL be labelled with their name, and speakers nobody has identified SHALL share the label "Host / others", with consecutive ones under one label; neither label is a heading. When a transcript carries only placeholder speakers, the ones with the most lines SHALL be taken as the emcees, whatever their number. Without lyrics the panel SHALL say "No transcript yet".
 
 #### Scenario: Clicking a line
 - **WHEN** a visitor clicks a transcript line
@@ -70,6 +74,18 @@ The page SHALL show the lyrics grouped by round and speaker, each line with its 
 #### Scenario: Shared line link
 - **WHEN** a visitor opens a link ending in a line anchor
 - **THEN** the video jumps to that line once ready
+
+#### Scenario: Unidentified speakers
+- **WHEN** a transcript has lines by three unidentified speakers in a row
+- **THEN** they appear under one "Host / others" label, and no heading on the page reads "MC" and a number
+
+#### Scenario: Emcee behind a low placeholder number
+- **WHEN** a one-on-one transcript has 190 lines by one placeholder speaker, 186 by "SPEAKER 04" and at most 21 by any other
+- **THEN** the first two are shown as the two emcees and the rest as "Host / others"
+
+#### Scenario: Named host
+- **WHEN** the host Anygma speaks between two verses
+- **THEN** those lines are labelled "Anygma", and the label is not a heading
 
 ### Requirement: Watch mode entry
 When the battle has both lyrics and a video, the page SHALL offer a "Watch mode" button that opens watch mode at the same start time.
@@ -243,3 +259,44 @@ The battle page's "Battle facts" section SHALL offer "Suggest a correction", a f
 
 - **WHEN** the description is longer than 1,000 characters
 - **THEN** the form says so and nothing is sent
+
+### Requirement: Transcript page weight
+The battle page's server-rendered HTML SHALL NOT repeat per-line controls or icons: each transcript line SHALL carry only its time link, its text and its anchor, with any "Pending review" mark. The line text, the `line-…` anchors, the Filipino language marking and the round and speaker headings SHALL stay in the HTML.
+
+#### Scenario: A 394-line battle
+- **WHEN** the uncompressed HTML of a battle page with 394 transcript lines is fetched
+- **THEN** it is under 300 KB and contains every line's text and `line-…` anchor
+
+#### Scenario: An 818-line battle
+- **WHEN** the uncompressed HTML of a battle page with 818 transcript lines is fetched
+- **THEN** it is under 600 KB
+
+#### Scenario: Shared line link still highlights
+- **WHEN** a visitor opens a battle page link ending in `#line-…`
+- **THEN** that line is highlighted
+
+### Requirement: More from each emcee
+The page SHALL list, for each emcee, their most viewed other battles under "More from <emcee>", with each battle's event, year and views: up to six per emcee, or up to three when the battle has more than two emcees. The battle itself and its other parts SHALL NOT be listed, and an emcee with no other battle SHALL have no list. The links SHALL be in the page as first served, and the lists SHALL NOT show who won.
+
+#### Scenario: Two emcees with long histories
+- **WHEN** a crawler fetches a one-on-one battle page whose emcees each have more than six other battles
+- **THEN** the page links six other battles under each emcee, most viewed first
+
+#### Scenario: First battle
+- **WHEN** an emcee has no other battle in the archive
+- **THEN** the page shows no "More from" list for them
+
+### Requirement: Counts recounted on visit
+When a visitor opens a battle page whose video was never counted or was last counted 24 hours ago or more, the page SHALL ask for a recount once, after it is shown, and SHALL replace the views, likes and counted date in the facts panel with the answer without a reload. The request SHALL NOT delay the page or the video. When the recount is refused or fails, the page SHALL keep the counts it has and show no error. Counts under 24 hours old SHALL cause no request.
+
+#### Scenario: Old counts
+- **WHEN** a visitor opens a battle last counted three days ago
+- **THEN** the facts panel first shows the stored counts, then the new counts with today's date
+
+#### Scenario: Recent counts
+- **WHEN** a visitor opens a battle counted two hours ago
+- **THEN** no recount is requested
+
+#### Scenario: Recount fails
+- **WHEN** the recount is refused or YouTube does not answer
+- **THEN** the facts panel keeps the stored counts and their date, and no error is shown

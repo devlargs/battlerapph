@@ -25,7 +25,7 @@ export type SignedInUser = {
 }
 
 export async function fetchOwnProfile(userId: string): Promise<SignedInUser | null> {
-  const { data, error } = await client()
+  const { data, error } = await (await client())
     .from('profiles')
     .select('id, email, username, first_name, last_name, image, role, signed_in_via, hide_results')
     .eq('id', userId)
@@ -48,7 +48,7 @@ export async function fetchOwnProfile(userId: string): Promise<SignedInUser | nu
 }
 
 export async function updateHideResults(value: boolean): Promise<void> {
-  const supabase = client()
+  const supabase = await client()
   const { data: sessionData } = await supabase.auth.getSession()
   const userId = sessionData.session?.user.id
   if (!userId) throw new DataError('Sign in to save this setting')

@@ -3,9 +3,13 @@ import EmceeDetail from '#/components/EmceeDetail'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { profilePageJsonLd } from '#/lib/seo/entity-json-ld'
-import { emceeLeagues, emceeSnippet } from '#/lib/seo/page-snippets'
+import { emceeDescription, emceeLeagues, emceeSnippet } from '#/lib/seo/page-snippets'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import { emceeBattlesQueryOptions, emceeDetailQueryOptions } from '@battlerapph/data'
+import {
+  emceeBattlesQueryOptions,
+  emceeDetailQueryOptions,
+  emceeLatestEventsQueryOptions,
+} from '@battlerapph/data'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/emcees/$emceeId')({
@@ -25,17 +29,25 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
       })
     }
 
-    const battles =
-      (await context.queryClient
+    const [battles, events] = await Promise.all([
+      context.queryClient
         .ensureQueryData(emceeBattlesQueryOptions(emcee._id))
-        .catch(() => undefined)) ?? []
+        .catch(() => []),
+      context.queryClient
+        .ensureQueryData(emceeLatestEventsQueryOptions(emcee._id))
+        .catch(() => []),
+    ])
 
     const slug = emcee.slug ?? emcee._id
     const snippet = emceeSnippet(emcee, battles)
 
     return {
       jsonLd: {
-        profile: profilePageJsonLd(emcee, siteUrl(), emceeLeagues(battles)),
+        profile: profilePageJsonLd(emcee, siteUrl(), {
+          leagues: emceeLeagues(battles),
+          events,
+          description: emceeDescription(emcee, battles),
+        }),
         crumbs: [
           { name: 'Home', path: '/' },
           { name: 'Emcees', path: '/emcees' },

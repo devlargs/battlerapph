@@ -1,3 +1,5 @@
+import type { EmceeDetail } from './emcee'
+
 export type EmceeSocials = {
   facebook?: string | null
   instagram?: string | null
@@ -17,6 +19,20 @@ export type EmceeHit = {
   socials?: EmceeSocials | null
   /** Total YouTube views of the emcee's battles (directory search only). */
   totalViews?: number | null
+  /** Record in FlipTop one-on-one battles (directory search only). */
+  wins?: number
+  losses?: number
+  /** Battles in the archive, a battle in parts counted once (directory search only). */
+  battleCount?: number
+  /** Directory search only. */
+  hometown?: EmceeDetail['hometown']
+}
+
+export type EmceeLetter = {
+  /** `a` to `z`, or `other` for aliases starting with a digit or symbol. */
+  letter: string
+  emcees: number
+  updatedAt?: string | null
 }
 
 export type BattleHit = {
@@ -30,10 +46,29 @@ export type BattleHit = {
   eventName?: string | null
   leagueId?: string | null
   leagueName?: string | null
+  leagueSlug?: string | null
   emceeIds?: string[]
   emceeAliases?: string[]
   emceeImageSources?: (string | null)[]
   updatedAt?: string | null
+}
+
+export type BattleYear = {
+  year: number
+  battles: number
+  updatedAt?: string | null
+}
+
+export type YearBattle = {
+  _id: string
+  name: string
+  slug?: string | null
+  type?: string | null
+  youtubeViews: number
+  eventId: string
+  eventName: string
+  eventSlug?: string | null
+  eventDate: string
 }
 
 export type LeagueOption = {
@@ -57,8 +92,15 @@ export type EventHit = {
   date?: string | null
   leagueId?: string | null
   leagueName?: string | null
+  leagueSlug?: string | null
   locationId?: string | null
   imageSource?: string | null
+  updatedAt?: string | null
+}
+
+export type EventYear = {
+  year: number
+  events: number
   updatedAt?: string | null
 }
 

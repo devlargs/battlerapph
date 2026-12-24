@@ -6,9 +6,12 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 
+import { LineActionPortal } from "#/components/LineActionPortal";
+import { LineActions } from "#/components/watch-sidebar/LineActions";
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
 import { LineCorrectionPanel } from "#/components/watch-sidebar/LineCorrectionPanel";
 import { useLineCorrections } from "#/hooks/use-line-corrections";
@@ -190,6 +193,21 @@ export function WatchLyricsSidebar({
     [video.lines, activeIndex, mcFilter, speakerMetaMap],
   );
   const lineRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
+  const lyricsScrollRef = useRef<HTMLDivElement>(null);
+  const linesById = useMemo(
+    () => new Map(video.lines.map((line) => [String(line.id), line])),
+    [video.lines],
+  );
+  const openLineId = annotatingLine
+    ? String(annotatingLine.id)
+    : correctingLine
+      ? String(correctingLine.id)
+      : null;
+  const currentLine =
+    !isPlainView && effectiveActiveIndex !== null
+      ? video.lines[effectiveActiveIndex]
+      : undefined;
+  const currentLineId = currentLine ? String(currentLine.id) : null;
   const scrollTimeout = useRef<number | undefined>(undefined);
 
   useEffect(() => {
@@ -289,10 +307,8 @@ export function WatchLyricsSidebar({
       return (
         <div
           key={line.id}
-          className={cn(
-            "battlerap-line-row flex flex-col gap-1 rounded-none",
-            inVerseGroup && "gap-0",
-          )}
+          className="wrow"
+          data-grouped={inVerseGroup ? "" : undefined}
         >
           {showSpeaker ? (
             <p
@@ -311,7 +327,6 @@ export function WatchLyricsSidebar({
             line={line}
             index={index}
             activeIndex={effectiveActiveIndex}
-            fontScale={lyricsFontScale}
             mcIndex={mcIndex}
             isAnnotating={isAnnotating}
             isCorrecting={isCorrecting}
@@ -328,7 +343,6 @@ export function WatchLyricsSidebar({
             }}
             onSeek={handleSeek}
             onToggleAnnotation={toggleAnnotation}
-            onToggleCorrection={toggleCorrection}
           />
         </div>
       );
@@ -337,10 +351,8 @@ export function WatchLyricsSidebar({
       annotatingLine?.id,
       correctingLine?.id,
       isCorrectionPending,
-      toggleCorrection,
       countForLine,
       effectiveActiveIndex,
-      lyricsFontScale,
       handleSeek,
       mcFilter,
       speakerMetaMap,
@@ -363,6 +375,7 @@ export function WatchLyricsSidebar({
 
   const lyricsScroll = (
     <div
+      ref={lyricsScrollRef}
       className="battlerap-sidebar-scroll min-h-0 flex-1 overflow-y-auto"
       onScrollCapture={isPlainView ? undefined : handleScroll}
     >
@@ -375,16 +388,17 @@ export function WatchLyricsSidebar({
           speakerMetaMap={speakerMetaMap}
           mcFilter={mcFilter}
           countForLine={countForLine}
-          annotatingLineId={annotatingLine?.id ?? null}
-          correctingLineId={correctingLine?.id ?? null}
           isPendingReview={isCorrectionPending}
-          onToggleCorrection={toggleCorrection}
           onSeek={handleSeek}
           onToggleAnnotation={toggleAnnotation}
           showRhymeHighlights={showRhymeHighlights}
         />
       ) : (
-        <div lang="fil" className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-2 py-10">
+        <div
+          lang="fil"
+          style={{ "--ws": lyricsFontScale / 100 } as CSSProperties}
+          className="battlerap-sidebar-x-padding battlerap-lyrics-content flex flex-col gap-2 py-10"
+        >
           {filteredContentBlocks.length === 0 ? (
             <p
               className={cn(
@@ -452,6 +466,30 @@ export function WatchLyricsSidebar({
           })}
         </div>
       )}
+      <LineActionPortal
+        containerRef={lyricsScrollRef}
+        lineSelector="[data-line-id]"
+        keyAttr="data-line-id"
+        open={openLineId}
+        current={currentLineId}
+        layoutKey={`${viewMode}:${mcFilter}`}
+      >
+        {(key) => {
+          const line = linesById.get(key);
+          if (!line) return null;
+          return (
+            <LineActions
+              theme={theme}
+              line={line}
+              isAnnotating={annotatingLine?.id === line.id}
+              isCorrecting={correctingLine?.id === line.id}
+              plain={isPlainView}
+              onToggleAnnotation={toggleAnnotation}
+              onToggleCorrection={toggleCorrection}
+            />
+          );
+        }}
+      </LineActionPortal>
     </div>
   );
 

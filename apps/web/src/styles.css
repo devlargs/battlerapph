@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import './styles/fonts.css';
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -422,9 +422,130 @@ body {
   z-index: 3;
 }
 
+html[data-hide-results] .result-line {
+  visibility: hidden;
+}
+
 .over-stretched {
   position: relative;
   z-index: 4;
+}
+
+.lyric-line {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 3);
+  margin-inline: calc(var(--spacing) * -2);
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  border-left: 3px solid transparent;
+  scroll-margin-top: calc(var(--spacing) * 32);
+  transition: background-color var(--dur-fast) var(--curve-out),
+    border-color var(--dur-fast) var(--curve-out);
+}
+
+.lyric-line:target,
+.lyric-line[data-active='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.lyric-list[data-seek] .lyric-line {
+  cursor: pointer;
+}
+
+.lyric-list[data-seek] .lyric-line:hover:not([data-active='true']):not(:target) {
+  background: var(--surface);
+}
+
+.lyric-time {
+  width: calc(var(--spacing) * 12);
+  flex-shrink: 0;
+  padding-block: calc(var(--spacing) * 1);
+  font-size: var(--size-xs);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  color: var(--fg-subtle);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  transition: color var(--dur-fast) var(--curve-out),
+    text-decoration-color var(--dur-fast) var(--curve-out);
+}
+
+.lyric-time:hover {
+  color: var(--fg);
+  text-decoration-color: var(--accent);
+}
+
+.lyric-time:focus-visible {
+  color: var(--fg);
+}
+
+.lyric-text {
+  min-width: 0;
+  flex: 1;
+  max-width: var(--measure);
+  overflow-wrap: anywhere;
+  font-size: var(--size-base);
+  line-height: 1.625;
+  color: var(--fg);
+}
+
+.lyric-list[data-size='1'] .lyric-text {
+  font-size: var(--size-sm);
+}
+
+.lyric-list[data-size='3'] .lyric-text {
+  font-size: var(--size-lg);
+}
+
+.lyric-list[data-size='4'] .lyric-text {
+  font-size: var(--size-xl);
+}
+
+.lyric-list[data-size='5'] .lyric-text {
+  font-size: var(--size-2xl);
+}
+
+.lyric-pending {
+  display: flex;
+  width: fit-content;
+  margin-top: calc(var(--spacing) * 1);
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 2);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--size-2xs);
+  font-weight: 600;
+  line-height: var(--lh-normal);
+  text-transform: uppercase;
+  letter-spacing: var(--track-label);
+}
+
+.lyric-fix {
+  display: flex;
+  align-self: flex-start;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--spacing) * 11);
+  height: calc(var(--spacing) * 11);
+  margin-block: calc(var(--spacing) * -1);
+  color: var(--fg-subtle);
+  transition: color var(--dur-fast) var(--curve-out),
+    background-color var(--dur-fast) var(--curve-out);
+}
+
+.lyric-fix:hover {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+
+.lyric-fix:active {
+  background: var(--surface-3);
+}
+
+.lyric-fix[data-active='true'] {
+  color: var(--accent);
 }
 
 .wiki {

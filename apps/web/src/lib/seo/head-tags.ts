@@ -7,13 +7,17 @@ export const NOT_FOUND_TITLE = `Not found | ${SITE_NAME}`
 
 const DEFAULT_OG_IMAGE_SIZE = { width: 1200, height: 630 }
 
+export type SeoImage = { url: string; width: number; height: number }
+
 export type SeoInput = {
   title: string
   description: string
   canonicalPath: string
   imageUrl?: string
+  imageSize?: { width: number; height: number }
   type?: 'website' | 'article' | 'video.other' | 'profile'
   noindex?: boolean
+  twitterCard?: 'summary' | 'summary_large_image'
   publishedTime?: string
 }
 
@@ -38,15 +42,16 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
     { property: 'og:url', content: url },
     { property: 'og:site_name', content: SITE_NAME },
     { property: 'og:locale', content: 'en_PH' },
-    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:card', content: input.twitterCard ?? 'summary_large_image' },
     { name: 'twitter:title', content: input.title },
     { name: 'twitter:description', content: description },
   ]
 
   meta.push({ property: 'og:image', content: imageUrl })
-  if (!pageImage) {
-    meta.push({ property: 'og:image:width', content: String(DEFAULT_OG_IMAGE_SIZE.width) })
-    meta.push({ property: 'og:image:height', content: String(DEFAULT_OG_IMAGE_SIZE.height) })
+  const imageSize = pageImage ? input.imageSize : DEFAULT_OG_IMAGE_SIZE
+  if (imageSize) {
+    meta.push({ property: 'og:image:width', content: String(imageSize.width) })
+    meta.push({ property: 'og:image:height', content: String(imageSize.height) })
   }
   meta.push({ property: 'og:image:alt', content: input.title })
   meta.push({ name: 'twitter:image', content: imageUrl })

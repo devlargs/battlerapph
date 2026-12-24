@@ -19,8 +19,11 @@ export function absoluteImageUrl(value?: string | null): string | undefined {
   return `${siteUrl()}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`
 }
 
+export const DEFAULT_TITLE =
+  'Battle Rap PH | FlipTop Lyrics, Transcripts & Archive'
+
 export const DEFAULT_DESCRIPTION =
-  'The Philippine battle rap archive: searchable transcripts, verse-by-verse lyrics, emcee profiles, events and venues.'
+  'Battle Rap PH (Battle Rap Philippines): search FlipTop battle rap lyrics and transcripts, with emcee records, events, venues and tournaments.'
 
 export const MAINTENANCE_MODE = isMaintenanceMode(
   import.meta.env.VITE_MAINTENANCE_MODE as string | undefined,

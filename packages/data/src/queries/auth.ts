@@ -20,7 +20,7 @@ export type SignUpResult = {
 const UNIQUE_VIOLATION = '23505'
 
 export async function signInWithPassword(params: SignInParams): Promise<void> {
-  const { error } = await client().auth.signInWithPassword({
+  const { error } = await (await client()).auth.signInWithPassword({
     email: params.emailAddress.trim(),
     password: params.password,
   })
@@ -28,7 +28,7 @@ export async function signInWithPassword(params: SignInParams): Promise<void> {
 }
 
 export async function signUp(params: SignUpParams): Promise<SignUpResult> {
-  const supabase = client()
+  const supabase = await client()
   const { data, error } = await supabase.auth.signUp({
     email: params.emailAddress.trim(),
     password: params.password,
@@ -54,7 +54,7 @@ export async function signUp(params: SignUpParams): Promise<SignUpResult> {
 }
 
 export async function signInWithGoogle(redirectTo: string): Promise<void> {
-  const { error } = await client().auth.signInWithOAuth({
+  const { error } = await (await client()).auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo },
   })
@@ -62,7 +62,7 @@ export async function signInWithGoogle(redirectTo: string): Promise<void> {
 }
 
 export async function signInWithApple(redirectTo: string): Promise<void> {
-  const { error } = await client().auth.signInWithOAuth({
+  const { error } = await (await client()).auth.signInWithOAuth({
     provider: 'apple',
     options: { redirectTo },
   })
@@ -91,7 +91,7 @@ async function functionErrorKey(error: unknown): Promise<string | null> {
 // Deletes the signed-in account, then signs out on this device only: the auth
 // user is gone, so a global sign-out has nothing left to revoke.
 export async function deleteAccount(username: string): Promise<void> {
-  const supabase = client()
+  const supabase = await client()
   const { error } = await supabase.functions.invoke('delete-account', { body: { username } })
   if (error) {
     const message = (await functionErrorKey(error)) ?? 'Could not delete your account. Please try again.'
@@ -101,24 +101,28 @@ export async function deleteAccount(username: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  const { error } = await client().auth.signOut()
+  const { error } = await (await client()).auth.signOut()
   if (error) throw new DataError(error.message)
 }
 
 export function subscribeToAuth(onChange: (userId: string | null) => void): () => void {
-  const supabase = client()
   let active = true
+  let unsubscribe: (() => void) | null = null
 
-  void supabase.auth.getSession().then(({ data }) => {
-    if (active) onChange(data.session?.user.id ?? null)
-  })
-
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-    onChange(session?.user.id ?? null)
+  void client().then(async (supabase) => {
+    if (!active) return
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      onChange(session?.user.id ?? null)
+    })
+    unsubscribe = () => data.subscription.unsubscribe()
+    const { data: sessionData } = await supabase.auth.getSession()
+    if (active) onChange(sessionData.session?.user.id ?? null)
+  }).catch(() => {
+    if (active) onChange(null)
   })
 
   return () => {
     active = false
-    data.subscription.unsubscribe()
+    unsubscribe?.()
   }
 }

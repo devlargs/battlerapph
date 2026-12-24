@@ -3,11 +3,16 @@ import EventDetail from '#/components/EventDetail'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import { eventJsonLd } from '#/lib/seo/entity-json-ld'
+import { itemListJsonLd } from '#/lib/seo/list-json-ld'
+import { eventShareImage } from '#/lib/seo/event-seo'
+import { eventEmcees } from '#/lib/event-results'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
 import {
   eventBattlesQueryOptions,
   eventDetailQueryOptions,
+  eventNeighboursQueryOptions,
   locationDetailQueryOptions,
+  resolveEventImage,
 } from '@battlerapph/data'
 import { eventSnippet } from '#/lib/seo/page-snippets'
 import { formerSlugRedirect } from '#/lib/former-slug'
@@ -29,31 +34,35 @@ export const Route = createFileRoute('/_app/events/$eventId')({
       })
     }
 
-    const battles = await context.queryClient
-      .ensureQueryData(eventBattlesQueryOptions(event._id))
-      .catch(() => undefined)
-
     const venueHandle = event.location?.slug ?? event.location?._id
-    const venue = venueHandle
-      ? await context.queryClient
-          .ensureQueryData(locationDetailQueryOptions(venueHandle))
-          .catch(() => null)
-      : null
-
-    const performers = [
-      ...new Set(
-        (battles ?? []).flatMap((battle) =>
-          battle.emcees.map((emcee) => emcee.alias),
-        ),
-      ),
-    ]
+    const [battles, venue] = await Promise.all([
+      context.queryClient
+        .ensureQueryData(eventBattlesQueryOptions(event._id))
+        .catch(() => []),
+      venueHandle
+        ? context.queryClient
+            .ensureQueryData(locationDetailQueryOptions(venueHandle))
+            .catch(() => null)
+        : null,
+      context.queryClient.prefetchQuery(eventNeighboursQueryOptions(event._id)),
+    ])
 
     const slug = event.slug ?? event._id
-    const snippet = eventSnippet(event, battles ?? [])
+    const snippet = eventSnippet(event, battles)
 
     return {
       jsonLd: {
-        event: eventJsonLd(event, performers, venue, siteUrl(), snippet.description),
+        event: eventJsonLd(event, eventEmcees(battles), venue, siteUrl(), snippet.description),
+        battles: battles.length
+          ? itemListJsonLd(
+              {
+                name: `${event.name} battles`,
+                itemPaths: battles.map((battle) => `/battles/${battle.slug ?? battle._id}`),
+                itemNames: battles.map((battle) => battle.name),
+              },
+              siteUrl(),
+            )
+          : null,
         crumbs: [
           { name: 'Home', path: '/' },
           { name: 'Events', path: '/events' },
@@ -63,7 +72,7 @@ export const Route = createFileRoute('/_app/events/$eventId')({
       seo: {
         ...snippet,
         canonicalPath: `/events/${slug}`,
-        imageUrl: event.imageSource ?? event.image ?? undefined,
+        ...eventShareImage(resolveEventImage(event)),
       },
     }
   },
@@ -77,6 +86,7 @@ export const Route = createFileRoute('/_app/events/$eventId')({
       scripts: [
         ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
         ldScript(loaderData.jsonLd.event),
+        ...(loaderData.jsonLd.battles ? [ldScript(loaderData.jsonLd.battles)] : []),
       ],
     }
   },

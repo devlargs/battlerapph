@@ -41,7 +41,8 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
   await check('tournaments: seed a league, emcees, battles and a 4-entrant bracket', () =>
     as('authenticated', admin, async () => {
       ids.league = (await one(`insert into public.leagues (name) values ('Tourney League') returning id`)).id
-      ids.event = (await one(`insert into public.events (name, date, league_id) values ('Tourney Night', '2026-03-01', $1) returning id`, [ids.league])).id
+      ids.venue = (await one(`insert into public.locations (name, address, province) values ('Tourney Hall', '1 Hall St', 'Metro Manila') returning id`)).id
+      ids.event = (await one(`insert into public.events (name, date, league_id, location_id) values ('Tourney Night', '2026-03-01', $1, $2) returning id`, [ids.league, ids.venue])).id
       for (const alias of ['TA', 'TB', 'TC', 'TD', 'TE', 'TF', 'TG', 'TH']) {
         ids[alias] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [`Tourney${alias}`])).id
       }
@@ -131,6 +132,23 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
     }),
   )
 
+  await check('tournaments: complete follows the winner of the final', () =>
+    as('authenticated', admin, async () => {
+      const complete = async (id) => (await one(`select is_complete from public.tournaments where id = $1`, [id])).is_complete
+      equal(await complete(ids.t), true, 'complete once the final is decided')
+      await db.query(`update public.tournaments set is_complete = false where id = $1`, [ids.t])
+      equal(await complete(ids.t), true, 'stays complete while the final has a winner')
+      await setMatch(ids.t, 2, 1, null, null, null, null)
+      equal(await complete(ids.t), false, 'ongoing again without a winner')
+      await setMatch(ids.t, 2, 1, null, null, null, 2)
+      equal(await complete(ids.t), true, 'complete again')
+      equal(await complete(ids.big), false, 'an opening match does not complete a tournament')
+      await db.query(`update public.tournaments set is_complete = true where id = $1`, [ids.duo])
+      equal(await complete(ids.duo), true, 'can be marked complete without a champion')
+      await db.query(`update public.tournaments set is_complete = false where id = $1`, [ids.duo])
+    }),
+  )
+
   await check('tournaments: deleting a battle unbinds it and keeps the winner', async () => {
     const extra = (await as('authenticated', admin, () => battle('Tourney TE vs TF', 'ONE_VS_ONE', [ids.TE, ids.TF], [ids.TE]))).id
     await as('authenticated', admin, async () => {
@@ -157,6 +175,8 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
       const cup = all.hits[2]
       equal(cup.champion.map((c) => c.alias), ['TourneyTC'], 'champion')
       equal(cup.champion.map((c) => c.image), [null], 'champion image')
+      equal(cup.runnerUp.map((c) => c.alias), ['TourneyTB'], 'runner-up')
+      equal(all.hits[0].runnerUp, null, 'no runner-up yet')
       equal([cup.startDate?.slice(0, 10), cup.endDate?.slice(0, 10)], ['2026-03-01', '2026-03-01'], 'dates from bound battles')
       equal([cup.leagueName, cup.size, cup.type, cup.isComplete], ['Tourney League', 4, 'ONE_VS_ONE', true], 'fields')
       equal(all.hits[0].champion, null, 'no champion yet')
@@ -181,8 +201,30 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
       equal(bracket.league.name, 'Tourney League', 'league')
       equal(bracket.yearCommenced, 2026, 'year commenced on detail')
       equal(await detail('no-such-tournament'), null, 'unknown')
+      equal(bracket.venues.map((v) => [v._id, v.name, v.address, v.province]), [[ids.venue, 'Tourney Hall', '1 Hall St', 'Metro Manila']], 'each venue once')
+      equal((await detail(ids.duo)).venues, [], 'no venues without battles')
+      equal([bracket.previous, bracket.next], [null, null], 'tournaments without a year are not neighbours')
     }),
   )
+
+  await check('tournaments: previous and next follow the league and the year', async () => {
+    await as('authenticated', admin, async () => {
+      const other = (await one(`insert into public.leagues (name) values ('Tourney Other League') returning id`)).id
+      await db.query(`insert into public.tournaments (name, league_id, year_commenced) values ('Tourney Other 2025', $1, 2025)`, [other])
+      await db.query(`insert into public.tournaments (name, league_id, year_commenced) values ('Tourney Old', $1, 2020)`, [ids.league])
+      await db.query(`update public.tournaments set year_commenced = 2024 where id = $1`, [ids.duo])
+      await db.query(`update public.tournaments set year_commenced = 2026 where id = $1`, [ids.big])
+    })
+    await as('anon', null, async () => {
+      const names = async (id) => {
+        const r = (await one(`select public.web_tournament_detail($1) as r`, [id])).r
+        return [r.previous?.name ?? null, r.next?.name ?? null]
+      }
+      equal(await names(ids.t), ['Tourney Duo', 'Tourney Big'], 'same year: the undated one comes after')
+      equal(await names(ids.duo), ['Tourney Old', 'Tourney Cup'], 'middle')
+      equal(await names(ids.big), ['Tourney Cup', null], 'last')
+    })
+  })
 
   await check('tournaments: sitemap lists every tournament, dated by its latest match', async () => {
     await db.query(`set session_replication_role = replica`)
