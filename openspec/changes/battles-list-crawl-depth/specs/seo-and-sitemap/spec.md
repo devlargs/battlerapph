@@ -13,11 +13,11 @@ On list pages, page numbers above 1 SHALL appear in the canonical address and ti
 - **WHEN** a search engine opens `/battles?page=30` and there are 1,366 battles
 - **THEN** the server's HTML lists 24 battles and is not marked `noindex`
 
-#### Scenario: Last page
+#### Scenario: Last server-rendered page
 - **WHEN** a search engine opens `/battles?page=57` and there are 1,366 battles
 - **THEN** the server's HTML lists the last 22 battles and is not marked `noindex`
 
-#### Scenario: Page past the end
+#### Scenario: Page beyond the server-rendered limit
 - **WHEN** a search engine opens `/emcees?page=21` and there are 440 emcees
 - **THEN** the page is marked `noindex, follow`
 
