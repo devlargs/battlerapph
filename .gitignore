@@ -9,6 +9,3 @@ credentials-for-claude.md
 
 # Supabase CLI local cache
 .temp/
-
-# Impeccable hook cache (per session)
-.impeccable/hook.cache.json
