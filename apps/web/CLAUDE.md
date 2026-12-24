@@ -253,6 +253,18 @@ run start`) for violations in the browser console. Zod runs with
 `jitless` (`src/integrations/zod/jitless.ts`, imported first by the router)
 because its eval probe is a CSP violation.
 
+### Compression
+
+`src/server/compression.ts` is a Nitro global middleware (registered through
+`handlers` in `vite.config.ts`). Nitro runs global middleware before the SWR
+cache, so it re-encodes every page, fresh or cached: one plain cached body
+serves Brotli, gzip and identity, and the CSP header and nonce pass through
+untouched. It reads `Accept-Encoding` **before** calling `next()`, because the
+cache swaps the request on a miss and the copy has no `Accept-Encoding`.
+Negotiation and the compressible types live in `src/lib/content-encoding.ts`.
+Static assets are pre-compressed at build (`compressPublicAssets`) and served
+by Nitro's static handler, which runs before this middleware.
+
 ### Styling
 
 Tailwind v4 (CSS-first, configured in `src/styles.css` — there is no `tailwind.config.js` despite `components.json` referencing one). shadcn is configured with the `radix-lyra` style and Phosphor icons, though existing code mostly imports `lucide-react`. Feature-scoped CSS (`styles/watch-sidebar.css`, `styles/blog-content.css`) is imported directly by the component that needs it.

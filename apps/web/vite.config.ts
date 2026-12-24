@@ -16,6 +16,14 @@ const config = defineConfig({
     nitro({
       rollupConfig: { external: [/^@sentry\//] },
       routeRules,
+      compressPublicAssets: { gzip: true, brotli: true },
+      handlers: [
+        {
+          route: '/**',
+          handler: './src/server/compression.ts',
+          middleware: true,
+        },
+      ],
     }),
     tailwindcss(),
     tanstackStart(),

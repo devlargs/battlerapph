@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: pages load much faster, especially battle pages on mobile data, because the site now sends them about ten times smaller
 - fix: the account dialog no longer offers Continue with Apple, since Apple sign-in isn't set up yet; sign in with Google or email instead
 - feat: the Submissions dialog in the footer now has a contact form, so you can message the team right from the site instead of emailing us (no sign-in needed)
 - feat: spot something wrong on a venue page (its name, region, address, picture, map or events)? Press **Suggest a correction** under the venue details to send a fix for review (you need to be signed in to send it)
