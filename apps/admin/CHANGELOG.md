@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: in the battle form, the **Promo** and **Complete** switches now only toggle when you click the switch itself, not anywhere along their row or on their label and description
 - feat: the **Battle Type** can now be changed when updating a battle, so a battle saved with the wrong format can be fixed in place: pick the new type and match the emcees and winners to it. Changing it removes the battle's judging, and a battle in a tournament bracket keeps its type
 - feat: a new **1 on 1 on 1 (3-way)** format when adding a battle, for three-way battles: pick three emcees and one winner. Judging asks each judge for one vote
 - feat: every list page now shows **Total Results** below the page numbers: how many records match the current search and filters across all pages

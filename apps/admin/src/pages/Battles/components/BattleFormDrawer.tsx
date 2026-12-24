@@ -20,6 +20,16 @@ import { showSuccessToast } from '@/utils/showSuccessToast';
 import { useBattle } from '../store/useBattle';
 import { BattlePartFields } from './BattlePartFields';
 
+/**
+ * Mantine renders a Switch's whole row as one <label>, so a click anywhere in
+ * it (text, description, empty space) toggles the switch. Only the track
+ * itself should be the click target.
+ */
+const trackOnlySwitchStyles = {
+  body: { pointerEvents: 'none', width: 'fit-content' },
+  track: { pointerEvents: 'auto' },
+} as const;
+
 interface BattleFormValues {
   name: string;
   type: BattleType;
@@ -411,6 +421,7 @@ export function BattleFormDrawer() {
                     <Switch
                       disabled={isSubmitting}
                       label="Promo"
+                      styles={trackOnlySwitchStyles}
                       description={
                         drawerType === 'update'
                           ? 'Turning promo on removes the winners and judging, and applies to its parts too'
@@ -434,6 +445,7 @@ export function BattleFormDrawer() {
               <Switch
                 disabled={isSubmitting}
                 label="Complete"
+                styles={trackOnlySwitchStyles}
                 description="Mark this battle as complete"
                 id={field.name}
                 name={field.name}
