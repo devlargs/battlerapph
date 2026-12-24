@@ -2,7 +2,8 @@
 
 ## Purpose
 
-TBD - created by archiving change web-image-markup. Update Purpose after archive.
+Defines how the public site renders content pictures: their alt text, the
+space they reserve, which ones load first, and the thumbnail size cards use.
 
 ## Requirements
 
