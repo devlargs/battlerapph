@@ -27,9 +27,12 @@ export function emceeBattleOutcome(
   return winners.some((winner) => winner._id === emceeId) ? 'won' : 'lost'
 }
 
+const EVERY_OTHER_EMCEE_TYPES = new Set(['ONE_VS_ONE_VS_ONE', 'ROYAL_RUMBLE'])
+
 /**
  * The emcees on the other side of a battle from `emceeId`, in the battle's
- * emcee order. One-on-one: the other emcee. Royal Rumble: everyone else.
+ * emcee order. One-on-one: the other emcee. 1v1v1 and Royal Rumble:
+ * everyone else.
  * Team battles: sides come from the recorded result (the non-winners when
  * the emcee won, the winners when they lost). Returns `null` when the sides
  * are not known (a team battle with no recorded result).
@@ -39,7 +42,7 @@ export function emceeBattleOpponents(
   emceeId: string,
 ): EmceeBattleEmcee[] | null {
   const others = battle.emcees.filter((entry) => entry._id !== emceeId)
-  if (others.length <= 1 || battle.type === 'ROYAL_RUMBLE') return others
+  if (others.length <= 1 || EVERY_OTHER_EMCEE_TYPES.has(battle.type ?? '')) return others
   const outcome = emceeBattleOutcome(battle, emceeId)
   if (!outcome) return null
   const winnerIds = new Set((battle.winners ?? []).map((winner) => winner._id))

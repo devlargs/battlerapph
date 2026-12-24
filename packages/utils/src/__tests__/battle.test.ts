@@ -5,6 +5,7 @@ describe('battle formats', () => {
   it('lists every format', () => {
     expect(BATTLE_TYPES).toEqual([
       'ONE_VS_ONE',
+      'ONE_VS_ONE_VS_ONE',
       'TWO_VS_TWO',
       'THREE_VS_THREE',
       'FIVE_VS_FIVE',
@@ -13,12 +14,20 @@ describe('battle formats', () => {
   });
 
   it('gives short labels', () => {
-    expect(BATTLE_TYPES.map(battleTypeLabel)).toEqual(['1v1', '2v2', '3v3', '5v5', 'Royal Rumble']);
+    expect(BATTLE_TYPES.map(battleTypeLabel)).toEqual([
+      '1v1',
+      '1v1v1',
+      '2v2',
+      '3v3',
+      '5v5',
+      'Royal Rumble',
+    ]);
   });
 
   it('gives long labels', () => {
     expect(BATTLE_TYPES.map(battleTypeLongLabel)).toEqual([
       '1 on 1',
+      '1 on 1 on 1 (3-way)',
       '2 on 2',
       '3 on 3',
       '5 on 5',
@@ -32,6 +41,7 @@ describe('battle formats', () => {
 
   it.each([
     ['2on2', '2v2'],
+    ['1v1v1', '1v1v1'],
     ['royal-rumble', 'Royal Rumble'],
     ['TAG_TEAM', 'TAG TEAM'],
   ])('labels the legacy format %s as %s', (type, expected) => {

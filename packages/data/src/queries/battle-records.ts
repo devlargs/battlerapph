@@ -28,13 +28,14 @@ function soloGroup(
  * shows. One-on-one: each emcee with their one-on-one record. Team battles
  * with a recorded result: the two sides, each with its team record. Team
  * battles without one: each emcee with no record, since sides are unknown.
- * Royal Rumble: each emcee with their one-on-one record.
+ * 1v1v1 and Royal Rumble: each emcee with their one-on-one record.
  */
 export function battleEmceeGroups(
   battle: Pick<BattleDetail, 'type' | 'emcees' | 'teams'>,
 ): BattleEmceeGroup[] {
   if (!TEAM_TYPES.has(battle.type)) {
-    const label = battle.type === 'ROYAL_RUMBLE' ? '1v1 record' : 'Record'
+    const label =
+      battle.type === 'ROYAL_RUMBLE' || battle.type === 'ONE_VS_ONE_VS_ONE' ? '1v1 record' : 'Record'
     return battle.emcees.map((emcee) => soloGroup(emcee, label))
   }
   const byId = new Map(battle.emcees.map((emcee) => [emcee._id, emcee]))

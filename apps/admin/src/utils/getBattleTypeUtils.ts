@@ -4,6 +4,8 @@ export const getBattleTypeColor = (type: BattleType) => {
   switch (type) {
     case 'ONE_VS_ONE':
       return 'blue';
+    case 'ONE_VS_ONE_VS_ONE':
+      return 'cyan';
     case 'TWO_VS_TWO':
       return 'green';
     case 'THREE_VS_THREE':
