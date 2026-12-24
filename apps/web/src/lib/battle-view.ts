@@ -14,6 +14,7 @@ import {
   battleTypeLabel,
   extractYoutubeVideoId,
   formatShortDate,
+  youtubeCardThumbnailUrl,
   youtubeThumbnailUrl,
 } from '@battlerapph/utils'
 
@@ -198,7 +199,7 @@ export function mapBattleDetailToView(
       return {
         id: item.slug ?? item._id,
         title: item.name,
-        thumbnail: youtubeThumbnailUrl(ytId) ?? '',
+        thumbnail: youtubeCardThumbnailUrl(ytId) ?? '',
         eventId: api.event._id,
       }
     })

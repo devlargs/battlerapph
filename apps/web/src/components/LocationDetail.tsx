@@ -7,6 +7,7 @@ import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { locationFactChoices } from '#/lib/location-facts'
+import { Img } from '#/components/ui/Img'
 
 function dateParts(iso: string) {
   const date = new Date(iso)
@@ -105,12 +106,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
 
             {location.imageSource ? (
               <div className="aspect-[16/10] w-full overflow-hidden border border-line bg-bg-inset">
-                <img
-                  src={location.imageSource}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
+                <Img src={location.imageSource} alt={location.name} width={480} height={300} priority className="h-full w-full object-cover" />
               </div>
             ) : null}
           </div>

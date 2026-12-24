@@ -45,8 +45,9 @@ import {
   battleTypeLabel,
   formatIsoDate,
   formatMonthYearLabel,
-  youtubeThumbnailUrl,
+  youtubeCardThumbnailUrl,
 } from '@battlerapph/utils';
+import { Img } from '#/components/ui/Img'
 
 const BATTLES_SEARCH = {
   q: '',
@@ -207,12 +208,7 @@ export default function Home() {
           <>
             {featuredThumb ? (
               <div className="absolute inset-0" aria-hidden="true">
-                <img
-                  src={featuredThumb}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover opacity-30"
-                />
+                <Img src={featuredThumb} decorative width={480} height={360} priority className="h-full w-full object-cover opacity-30" />
                 <div
                   className="absolute inset-0"
                   style={{ background: 'var(--scrim)' }}
@@ -311,12 +307,7 @@ export default function Home() {
                   aria-hidden="true"
                   className="group relative hidden aspect-video w-full overflow-hidden border border-line-strong lg:block"
                 >
-                  <img
-                    src={featuredThumb}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-opacity duration-[--dur] group-hover:opacity-85"
-                  />
+                  <Img src={featuredThumb} decorative width={480} height={270} eager className="h-full w-full object-cover transition-opacity duration-[--dur] group-hover:opacity-85" />
                   <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-fg px-3 py-2 text-fg-inverse">
                     <span className="truncate font-display text-base font-bold uppercase leading-none">
                       {featuredBattle.name}
@@ -392,7 +383,7 @@ export default function Home() {
           ) : (
             <ol className="rows border-b border-line">
               {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
-                const thumb = youtubeThumbnailUrl(battle.youtubeId);
+                const thumb = youtubeCardThumbnailUrl(battle.youtubeId);
                 const aliases = battle.emceeAliases ?? [];
                 const ids = battle.emceeIds ?? [];
                 return (
@@ -408,13 +399,7 @@ export default function Home() {
 
                     <div className="relative aspect-video w-full overflow-hidden bg-bg-inset">
                       {thumb ? (
-                        <img
-                          src={thumb}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
+                        <Img src={thumb} alt={`${battle.name} thumbnail`} width={320} height={180} className="h-full w-full object-cover" />
                       ) : (
                         <span className="flex h-full w-full items-center justify-center">
                           <ImageIcon
@@ -507,12 +492,7 @@ export default function Home() {
               {rosterHits.map((emcee) => (
                 <li key={emcee._id} className="tile">
                   <div className="tile-art aspect-[4/5]">
-                    <img
-                      src={emcee.imageSource as string}
-                      alt=""
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
+                    <Img src={emcee.imageSource as string} alt={emcee.alias} width={400} height={500} />
                   </div>
                   <h3 className="truncate border-t border-line px-2 py-2 font-display text-sm font-bold uppercase leading-none text-fg sm:text-base">
                     <Link to={emceePath(emcee)} className="stretched">
@@ -596,13 +576,7 @@ export default function Home() {
                   </span>
                   <div className="relative aspect-video w-full overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
                     {event.imageSource ? (
-                      <img
-                        src={event.imageSource}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
-                      />
+                      <Img src={event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-cover" />
                     ) : (
                       <span className="flex h-full w-full items-center justify-center">
                         <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -652,12 +626,7 @@ export default function Home() {
                 <li key={venue._id} className="tile">
                   <div className="tile-art aspect-[16/10]">
                     {venue.imageSource ? (
-                      <img
-                        src={venue.imageSource}
-                        alt=""
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                      />
+                      <Img src={venue.imageSource} alt={venue.name} width={480} height={300} />
                     ) : (
                       <span className="flex h-full w-full items-center justify-center">
                         <MapPin className="h-6 w-6 text-fg-subtle" aria-hidden="true" />

@@ -11,6 +11,7 @@ import Bracket from '#/components/tournament/Bracket'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { tournamentFactChoices } from '#/lib/tournament-facts'
+import { Img } from '#/components/ui/Img'
 
 function BackLink() {
   return (
@@ -94,12 +95,7 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
           <div className="mt-4 grid grid-cols-[6rem_minmax(0,1fr)] gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-8">
             <div className="aspect-[3/4] w-full overflow-hidden border border-line bg-bg-inset bg-[image:var(--hatch)]">
               {tournament.image ? (
-                <img
-                  src={tournament.image}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
+                <Img src={tournament.image} alt={tournament.name} width={300} height={400} priority className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center">
                   <ImageIcon className="h-8 w-8 text-fg-subtle" aria-hidden="true" />

@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
 import { useLocations } from '#/hooks/use-locations'
 import { DataError, locationPath } from '@battlerapph/data'
+import { Img } from '#/components/ui/Img'
 
 const ALL_REGIONS = '__all__'
 
@@ -98,12 +99,7 @@ export default function Locations() {
               <li key={location._id} className="tile">
                 <div className="tile-art aspect-[16/9]">
                   {location.imageSource ? (
-                    <img
-                      src={location.imageSource}
-                      alt=""
-                      loading="lazy"
-                      referrerPolicy="no-referrer"
-                    />
+                    <Img src={location.imageSource} alt={location.name} width={480} height={270} />
                   ) : (
                     <span className="flex h-full w-full items-center justify-center">
                       <MapPin className="h-6 w-6 text-fg-subtle" aria-hidden="true" />

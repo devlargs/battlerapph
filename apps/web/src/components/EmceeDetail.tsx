@@ -36,7 +36,8 @@ import {
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
-import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { formatShortDate, youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import { Img } from '#/components/ui/Img'
 
 interface EmceeDetailProps {
   emceeId: string
@@ -353,12 +354,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
             <div className="aspect-square w-40 overflow-hidden border border-line bg-surface sm:w-full">
               {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
+                <Img src={avatarUrl} alt={emcee.alias} width={400} height={400} priority className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center bg-[image:var(--hatch)]">
                   <User className="h-10 w-10 text-fg-subtle" aria-hidden="true" />
@@ -567,7 +563,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                     {sortedBattles.map((battle) => {
                       const opponents = emceeBattleOpponents(battle, emcee._id)
                       const soleOpponent = opponents?.length === 1 ? opponents[0] : null
-                      const thumbnail = youtubeThumbnailUrl(resolveBattleYoutubeId(battle))
+                      const thumbnail = youtubeCardThumbnailUrl(resolveBattleYoutubeId(battle))
                       const opponentPath = soleOpponent
                         ? `/emcees/${soleOpponent.slug ?? soleOpponent._id}`
                         : null
@@ -586,13 +582,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                             {outcome ? (
                               <OutcomeBadge outcome={outcome} />
                             ) : thumbnail ? (
-                              <img
-                                src={thumbnail}
-                                alt=""
-                                loading="lazy"
-                                referrerPolicy="no-referrer"
-                                className="aspect-video w-16 border border-line bg-bg-inset object-cover"
-                              />
+                              <Img src={thumbnail} alt={`${battle.name} thumbnail`} width={320} height={180} className="aspect-video w-16 border border-line bg-bg-inset object-cover" />
                             ) : (
                               <span className="aspect-video w-16 border border-line bg-bg-inset" />
                             )}

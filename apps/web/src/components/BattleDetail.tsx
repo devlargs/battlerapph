@@ -43,6 +43,7 @@ import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatch
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import type { Emcee } from '../types';
+import { Img } from '#/components/ui/Img'
 
 interface BattleDetailProps {
   battleId: string;
@@ -167,12 +168,7 @@ function EmceeAvatar({ emcee }: { emcee: Emcee }) {
   return (
     <div className="h-16 w-16 shrink-0 overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
       {emcee.avatar ? (
-        <img
-          src={emcee.avatar}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="h-full w-full object-cover"
-        />
+        <Img src={emcee.avatar} alt={emcee.name} width={64} height={64} eager className="h-full w-full object-cover" />
       ) : (
         <span className="flex h-full w-full items-center justify-center">
           <User className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -862,12 +858,7 @@ function BattleDetailContent({
                       </span>
                       <div className="aspect-video w-full overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
                         {rb.thumbnail ? (
-                          <img
-                            src={rb.thumbnail}
-                            alt=""
-                            referrerPolicy="no-referrer"
-                            className="h-full w-full object-cover"
-                          />
+                          <Img src={rb.thumbnail} alt={`${rb.title} thumbnail`} width={320} height={180} className="h-full w-full object-cover" />
                         ) : (
                           <span className="flex h-full w-full items-center justify-center">
                             <ImageIcon className="h-4 w-4 text-fg-subtle" aria-hidden="true" />

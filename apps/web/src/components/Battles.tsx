@@ -16,7 +16,8 @@ import {
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
-import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { battleTypeLabel, youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import { Img } from '#/components/ui/Img'
 
 const battlesRoute = getRouteApi('/_app/battles/')
 
@@ -33,11 +34,11 @@ type RowContext = {
 }
 
 function Thumb({ battle, className = '' }: { battle: BattleHit; className?: string }) {
-  const thumbnail = youtubeThumbnailUrl(battle.youtubeId)
+  const thumbnail = youtubeCardThumbnailUrl(battle.youtubeId)
   return (
     <div className={`tile-art aspect-video ${className}`}>
       {thumbnail ? (
-        <img src={thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" />
+        <Img src={thumbnail} alt={`${battle.name} thumbnail`} width={320} height={180} />
       ) : (
         <span className="flex h-full w-full items-center justify-center">
           <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -66,7 +67,7 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
           <li key={`${name}-${i}`} className="flex min-w-0 items-center gap-(--space-xs)">
             <span className={`relative flex ${face} shrink-0 items-center justify-center overflow-hidden bg-surface-2`}>
               {src ? (
-                <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+                <Img src={src} alt={name} width={40} height={40} className="h-full w-full object-cover" />
               ) : (
                 <User className="h-3.5 w-3.5 text-fg-subtle" aria-hidden="true" />
               )}

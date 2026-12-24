@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   extractYoutubeVideoId,
   YOUTUBE_WATCH_URL_PREFIX,
+  youtubeCardThumbnailUrl,
   youtubeThumbnailUrl,
   youtubeWatchUrl,
 } from '../index';
@@ -35,6 +36,13 @@ describe('youtube urls', () => {
     expect(youtubeThumbnailUrl('dQw4w9WgXcQ')).toBe(
       'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
     );
+  });
+
+  it('builds the 16:9 card thumbnail url', () => {
+    expect(youtubeCardThumbnailUrl('dQw4w9WgXcQ')).toBe(
+      'https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg'
+    );
+    expect(youtubeCardThumbnailUrl(null)).toBeUndefined();
   });
 
   it('gives no thumbnail without an id', () => {

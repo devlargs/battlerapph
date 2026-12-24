@@ -7,6 +7,7 @@ import { useTournaments } from '#/hooks/use-tournaments'
 import { useHideResults } from '#/hooks/use-hide-results'
 import { formatTournamentDates } from '#/lib/tournament-view'
 import { EmptyState, ErrorState } from '#/components/ui/state'
+import { Img } from '#/components/ui/Img'
 
 const tournamentsRoute = getRouteApi('/_app/tournaments/')
 
@@ -32,13 +33,7 @@ function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hid
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
       <div className="relative aspect-[2/1] overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
         {tournament.image ? (
-          <img
-            src={tournament.image}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-contain object-center"
-          />
+          <Img src={tournament.image} alt={tournament.name} width={480} height={240} className="h-full w-full object-contain object-center" />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
             <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />

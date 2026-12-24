@@ -12,6 +12,7 @@ import { DataError, emceeDisplayName, emceePath, type EmceesSortOption } from '@
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
+import { Img } from '#/components/ui/Img'
 
 const emceesRoute = getRouteApi('/_app/emcees/')
 
@@ -174,12 +175,7 @@ export default function Emcees() {
                   <li key={emcee._id} className="tile">
                     <div className="tile-art aspect-square">
                       {imageSource ? (
-                        <img
-                          src={imageSource}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                        />
+                        <Img src={imageSource} alt={emcee.alias} width={400} height={400} />
                       ) : (
                         <span className="flex h-full w-full items-center justify-center">
                           <User className="h-8 w-8 text-fg-subtle" aria-hidden="true" />

@@ -10,9 +10,10 @@ import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '
 import { useEventDetail } from '#/hooks/use-event-detail'
 import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
-import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { formatShortDate, youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { eventFactChoices } from '#/lib/event-facts'
+import { Img } from '#/components/ui/Img'
 
 const EVENTS_LIST_SEARCH = {
   q: '',
@@ -31,7 +32,7 @@ function battleCardPath(battle: EventBattleSummary): string {
 
 function battleThumbnail(battle: EventBattleSummary): string | undefined {
   const ytId = battle.youtubeId ?? null
-  return youtubeThumbnailUrl(ytId) ?? undefined
+  return youtubeCardThumbnailUrl(ytId) ?? undefined
 }
 
 function EmceeLinks({ emcees }: { emcees: EventBattleSummary['emcees'] }) {
@@ -204,13 +205,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
                     <div className="aspect-video w-full overflow-hidden bg-bg-inset">
                       {thumb ? (
-                        <img
-                          src={thumb}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          className="h-full w-full object-cover"
-                        />
+                        <Img src={thumb} alt={`${battle.name} thumbnail`} width={320} height={180} className="h-full w-full object-cover" />
                       ) : (
                         <span className="flex h-full w-full items-center justify-center">
                           <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -270,12 +265,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 function PosterBackdrop({ src }: { src: string }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-      <img
-        src={src}
-        alt=""
-        referrerPolicy="no-referrer"
-        className="h-full w-full scale-110 object-cover opacity-35 blur-2xl"
-      />
+      <Img src={src} decorative width={800} height={1000} eager className="h-full w-full scale-110 object-cover opacity-35 blur-2xl" />
       <div className="absolute inset-0 bg-gradient-to-b from-bg/40 via-bg/70 to-bg" />
     </div>
   )
@@ -297,12 +287,7 @@ function EventPoster({ src, eventName }: { src: string | null | undefined; event
           type="button"
           className="group relative mx-auto block w-fit max-w-full cursor-zoom-in border border-line-strong bg-bg-inset shadow-lg transition-colors hover:border-fg focus-visible:border-fg focus-visible:outline-none"
         >
-          <img
-            src={src}
-            alt={`${eventName} poster`}
-            referrerPolicy="no-referrer"
-            className="block max-h-[70dvh] w-auto max-w-full object-contain md:max-h-[32rem]"
-          />
+          <Img src={src} alt={`${eventName} poster`} width={800} height={1000} priority className="block h-auto max-h-[70dvh] w-auto max-w-full object-contain md:max-h-[32rem]" />
           <span className="label absolute bottom-2 right-2 inline-flex items-center gap-1.5 bg-bg/85 px-2 py-1 text-fg opacity-90 transition-opacity group-hover:opacity-100">
             <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
             View full size
@@ -315,12 +300,7 @@ function EventPoster({ src, eventName }: { src: string | null | undefined; event
       >
         <DialogTitle className="sr-only">{eventName} poster</DialogTitle>
         <DialogClose asChild>
-          <img
-            src={src}
-            alt={`${eventName} poster`}
-            referrerPolicy="no-referrer"
-            className="max-h-[calc(100dvh-2rem)] max-w-full cursor-zoom-out object-contain sm:max-h-[calc(100dvh-4rem)]"
-          />
+          <Img src={src} alt={`${eventName} poster`} width={800} height={1000} eager className="h-auto max-h-[calc(100dvh-2rem)] w-auto max-w-full cursor-zoom-out object-contain sm:max-h-[calc(100dvh-4rem)]" />
         </DialogClose>
       </DialogContent>
     </Dialog>
