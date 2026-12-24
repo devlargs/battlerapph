@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { unslugify } from 'largs-utils';
 import { LuGlobe, LuUser } from 'react-icons/lu';
-import { Badge, Box, Button, Group, Loader, Text } from '@mantine/core';
+import { Badge, Box, Button, Group, Loader, Stack, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { useFeedbacksQuery, useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
@@ -9,7 +9,9 @@ import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import type { FeedbackPage, FeedbackStatus } from '@/types/database';
 import { formatDate } from '@/utils/global';
 import { handleApiError } from '@/utils/handleApiError';
+import { parseLineCorrection } from '@/utils/lineCorrection';
 import { showSuccessToast } from '@/utils/showSuccessToast';
+import { acceptSummary, feedbackKind, useAcceptFeedback } from '../lib/acceptFeedback';
 import { FeedbackSortBy, useFeedback } from '../store/useFeedback';
 import { FeedbackModal } from './FeedbackModal';
 
@@ -40,6 +42,11 @@ export function FeedbacksTable() {
   });
 
   const { mutateAsync: updateStatusMutation } = useUpdateFeedbackStatus();
+  const {
+    mutateAsync: acceptMutation,
+    isPending: isAccepting,
+    variables: accepting,
+  } = useAcceptFeedback();
 
   const feedbacks = data?.items ?? [];
   const pageInfo = data?.pageInfo;
@@ -92,6 +99,44 @@ export function FeedbacksTable() {
           showSuccessToast('Feedback rejected successfully');
         } catch (error) {
           handleApiError(error, 'Error rejecting feedback');
+        }
+      },
+    });
+  };
+
+  const handleAcceptFeedback = (feedback: FeedbackNode) => {
+    const line = feedbackKind(feedback) === 'line' ? parseLineCorrection(feedback.content) : null;
+    modals.openConfirmModal({
+      title: 'Accept feedback',
+      children: (
+        <Stack gap="sm">
+          {line ? (
+            <Box>
+              <Text size="xs" c="dimmed">
+                Current line
+              </Text>
+              <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+                {line.original}
+              </Text>
+              <Text size="xs" c="dimmed" mt="xs">
+                Suggested line
+              </Text>
+              <Text size="sm" fw={600} style={{ whiteSpace: 'pre-wrap' }}>
+                {line.suggested}
+              </Text>
+            </Box>
+          ) : null}
+          <Text size="sm">{acceptSummary(feedback)}</Text>
+        </Stack>
+      ),
+      labels: { confirm: 'Accept', cancel: 'Cancel' },
+      confirmProps: { color: 'green' },
+      onConfirm: async () => {
+        try {
+          await acceptMutation(feedback);
+          showSuccessToast('Feedback accepted');
+        } catch (error) {
+          handleApiError(error, 'Could not accept the feedback');
         }
       },
     });
@@ -168,25 +213,43 @@ export function FeedbacksTable() {
     {
       title: 'Actions',
       accessor: 'actions',
-      render: (row) => (
-        <Box display="flex" style={{ gap: '0.5rem' }}>
-          {row.status !== 'rejected' && row.status !== 'withdrawn' && (
-            <Button size="compact-xs" color="red" onClick={() => handleRejectFeedback(row.id)}>
-              Reject
+      render: (row) => {
+        const isRowAccepting = isAccepting && accepting?.id === row.id;
+        return (
+          <Box display="flex" style={{ gap: '0.5rem' }}>
+            {row.status !== 'rejected' && row.status !== 'withdrawn' && (
+              <Button
+                size="compact-xs"
+                color="red"
+                disabled={isRowAccepting}
+                onClick={() => handleRejectFeedback(row.id)}
+              >
+                Reject
+              </Button>
+            )}
+            {row.status === 'pending' && (
+              <Button
+                size="compact-xs"
+                color="green"
+                loading={isRowAccepting}
+                onClick={() => handleAcceptFeedback(row)}
+              >
+                Accept
+              </Button>
+            )}
+            <Button
+              size="compact-xs"
+              color="blue"
+              onClick={() => {
+                setSelectedFeedback(row);
+                setOpenModal(true);
+              }}
+            >
+              View
             </Button>
-          )}
-          <Button
-            size="compact-xs"
-            color="blue"
-            onClick={() => {
-              setSelectedFeedback(row);
-              setOpenModal(true);
-            }}
-          >
-            View
-          </Button>
-        </Box>
-      ),
+          </Box>
+        );
+      },
     },
   ];
 

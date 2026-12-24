@@ -141,21 +141,23 @@ const feedbackListFields = (params: FeedbackListParams) =>
     createdBy: 'createdBy',
   });
 
+export async function updateFeedbackStatus({ id, status }: { id: string; status: FeedbackStatus }) {
+  const [row] = expectRows(
+    unwrap(
+      await supabase
+        .from('feedbacks')
+        .update({ status })
+        .eq('id', id)
+        .select('id, status, updated_at')
+    ),
+    'update the feedback'
+  );
+  return row as Pick<FeedbackRow, 'id' | 'status' | 'updated_at'>;
+}
+
 export function useUpdateFeedbackStatus() {
   return useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: FeedbackStatus }) => {
-      const [row] = expectRows(
-        unwrap(
-          await supabase
-            .from('feedbacks')
-            .update({ status })
-            .eq('id', id)
-            .select('id, status, updated_at')
-        ),
-        'update the feedback'
-      );
-      return row as Pick<FeedbackRow, 'id' | 'status' | 'updated_at'>;
-    },
+    mutationFn: updateFeedbackStatus,
     onSuccess: (row) =>
       applySavedRecord(
         feedbackKeys.all,
@@ -198,10 +200,13 @@ export async function fetchFeedbackStats(): Promise<Record<FeedbackStatus, numbe
 }
 
 /** Applies a pending line correction with `approve_line_correction` (one transaction). */
+export async function approveLineCorrection(id: string) {
+  return unwrap(await supabase.rpc('approve_line_correction', { p_feedback_id: id })) as number;
+}
+
 export function useApproveLineCorrection() {
   return useMutation({
-    mutationFn: async (id: string) =>
-      unwrap(await supabase.rpc('approve_line_correction', { p_feedback_id: id })) as number,
+    mutationFn: approveLineCorrection,
     onSuccess: () =>
       Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: battleKeys.all })]),
   });

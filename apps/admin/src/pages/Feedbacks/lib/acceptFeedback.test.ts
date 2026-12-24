@@ -1,0 +1,147 @@
+import type { Feedback } from '@/api/feedbacks';
+import { acceptFeedback, acceptSummary, feedbackKind } from './acceptFeedback';
+
+const mocks = vi.hoisted(() => ({
+  approveLine: vi.fn(),
+  updateStatus: vi.fn(),
+  updateBattleFlags: vi.fn(),
+  fetchEmcee: vi.fn(),
+  saveEmcee: vi.fn(),
+  saveLeague: vi.fn(),
+  saveLocation: vi.fn(),
+  applyPicture: vi.fn(),
+}));
+
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+vi.mock('@/api/feedbacks', () => ({
+  feedbackKeys: { all: ['feedbacks'] },
+  approveLineCorrection: mocks.approveLine,
+  updateFeedbackStatus: mocks.updateStatus,
+}));
+vi.mock('@/api/battles', () => ({
+  battleKeys: { all: ['battles'] },
+  updateBattleFlags: mocks.updateBattleFlags,
+}));
+vi.mock('@/api/emcees', () => ({
+  emceeKeys: { all: ['emcees'] },
+  fetchEmcee: mocks.fetchEmcee,
+  saveEmcee: mocks.saveEmcee,
+}));
+vi.mock('@/api/leagues', () => ({
+  leagueKeys: { all: ['leagues'] },
+  saveLeague: mocks.saveLeague,
+}));
+vi.mock('@/api/locations', () => ({
+  locationKeys: { all: ['locations'] },
+  saveLocation: mocks.saveLocation,
+}));
+vi.mock('@/api/suggestedPictures', () => ({ applySuggestedPicture: mocks.applyPicture }));
+
+const feedback = (overrides: Partial<Feedback>): Feedback => ({
+  id: 'fdb_1',
+  page: 'verse',
+  pageId: 'btl_1',
+  slug: 'harlem-vs-katana',
+  content: JSON.stringify({ lineId: 3, lineUid: 'u3', original: 'old', suggested: 'new' }),
+  field: null,
+  status: 'pending',
+  ipAddress: '',
+  createdBy: null,
+  createdAt: '2026-12-25T00:00:00Z',
+  updatedAt: '2026-12-25T00:00:00Z',
+  ...overrides,
+});
+
+const approved = { id: 'fdb_1', status: 'approved' };
+
+describe('acceptFeedback', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it('applies a line correction in one step', async () => {
+    await acceptFeedback(feedback({}));
+    expect(mocks.approveLine).toHaveBeenCalledWith('fdb_1');
+    expect(mocks.updateStatus).not.toHaveBeenCalled();
+  });
+
+  it('refuses verse feedback that is not a line correction', async () => {
+    await expect(acceptFeedback(feedback({ content: 'hello' }))).rejects.toThrow(
+      'not a line correction'
+    );
+    expect(mocks.approveLine).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['battle', 'matchup'],
+    ['battle', 'facts'],
+    ['event', 'facts'],
+    ['tournament', 'facts'],
+    ['location', 'facts'],
+  ] as const)('only marks a %s %s correction approved', async (page, field) => {
+    await acceptFeedback(feedback({ page, field, content: 'note' }));
+    expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
+    expect(mocks.updateBattleFlags).not.toHaveBeenCalled();
+    expect(mocks.saveLocation).not.toHaveBeenCalled();
+  });
+
+  it('replaces the field of an emcee suggestion, then approves', async () => {
+    await acceptFeedback(
+      feedback({ page: 'emcee', pageId: 'emc_1', field: 'longDescription', content: 'New bio' })
+    );
+    expect(mocks.saveEmcee).toHaveBeenCalledWith({
+      id: 'emc_1',
+      input: { longDescription: 'New bio' },
+    });
+    expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
+  });
+
+  it('replaces league, venue and battle verse suggestions', async () => {
+    await acceptFeedback(
+      feedback({ page: 'league', pageId: 'lg_1', field: 'about', content: 'A' })
+    );
+    expect(mocks.saveLeague).toHaveBeenCalledWith({ id: 'lg_1', input: { about: 'A' } });
+    await acceptFeedback(
+      feedback({ page: 'location', pageId: 'loc_1', field: 'address', content: 'B' })
+    );
+    expect(mocks.saveLocation).toHaveBeenCalledWith({ id: 'loc_1', input: { address: 'B' } });
+    await acceptFeedback(feedback({ page: 'battle', content: 'Verse' }));
+    expect(mocks.updateBattleFlags).toHaveBeenCalledWith('btl_1', { verse: 'Verse' });
+    expect(mocks.updateStatus).toHaveBeenCalledTimes(3);
+  });
+
+  it('stays pending when the record cannot be saved', async () => {
+    mocks.saveEmcee.mockRejectedValueOnce(new Error('nope'));
+    await expect(
+      acceptFeedback(feedback({ page: 'emcee', field: 'longDescription', content: 'New bio' }))
+    ).rejects.toThrow('nope');
+    expect(mocks.updateStatus).not.toHaveBeenCalled();
+  });
+
+  it('applies an avatar, and points to View when the download is blocked', async () => {
+    const emcee = { id: 'emc_1', alias: 'Loonie', image: null };
+    mocks.fetchEmcee.mockResolvedValue(emcee);
+    const avatar = feedback({ page: 'emcee', pageId: 'emc_1', field: 'image', content: 'a.webp' });
+    await acceptFeedback(avatar);
+    expect(mocks.applyPicture).toHaveBeenCalledWith({ emcee, content: 'a.webp' });
+    expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
+
+    mocks.updateStatus.mockClear();
+    mocks.applyPicture.mockRejectedValueOnce(new Error('Could not download that image'));
+    await expect(acceptFeedback(avatar)).rejects.toThrow(
+      'Could not download that image. Open View to upload a saved copy.'
+    );
+    expect(mocks.updateStatus).not.toHaveBeenCalled();
+  });
+});
+
+describe('acceptSummary', () => {
+  it('says what changes for each kind', () => {
+    expect(feedbackKind(feedback({}))).toBe('line');
+    expect(acceptSummary(feedback({}))).toContain('line will read the suggested text');
+    expect(acceptSummary(feedback({ page: 'event', field: 'facts' }))).toContain(
+      'Nothing on the event changes'
+    );
+    expect(acceptSummary(feedback({ page: 'emcee', field: 'shortDescription' }))).toContain(
+      "replaces the emcee's Short Description"
+    );
+  });
+});
