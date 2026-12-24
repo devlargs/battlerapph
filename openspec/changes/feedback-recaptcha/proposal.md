@@ -21,7 +21,7 @@ None.
 ### Modified Capabilities
 
 - `feedback-and-contact`: Submission service needs reCAPTCHA for feedback too; removes "Feedback needs no reCAPTCHA".
-- `lyric-corrections`: Failed sends cover the reCAPTCHA failure and a site with no key.
+- `lyric-corrections`: adds the reCAPTCHA failure message and the no-key behaviour.
 
 ## Impact
 
