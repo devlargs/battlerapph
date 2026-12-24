@@ -150,6 +150,11 @@ it is empty or exactly the line the video ticked last; code that changes the
 selection or renumbers lines must keep that hook informed (`adoptSelection`,
 `remapFollowedLine`).
 
+Each line is its own textarea, so a text highlight cannot span lines.
+`hooks/useBlocksSyncDragSelect.ts` turns a drag that reaches another line into a
+line selection, by line index (rows are virtualized), and scrolls at the list's
+edges. It listens in the capture phase because rows stop the mouse press.
+
 ## Hosting and security headers
 
 Railway builds `Dockerfile` from the repo root (so the root lockfile and

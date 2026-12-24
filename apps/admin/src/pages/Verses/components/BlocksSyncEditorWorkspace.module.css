@@ -1,0 +1,4 @@
+/* The browser keeps extending the first line's text highlight during a line drag. */
+.list[data-selecting-lines] textarea::selection {
+  background: transparent;
+}

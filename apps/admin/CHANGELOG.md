@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: in the verse editor you can now drag from one line down (or up) to another, starting anywhere on the line including its text, to select every line in between. The list scrolls along when you reach its edge or use the wheel. Before, the highlight stayed stuck in the line it started in. Dragging within one line still highlights words for a reference
 - feat: while the battle video plays in the verse editor, the highlighted and ticked line now follows it and the list scrolls along, so **Set speaker** and **Set round** are always ready for the line being said. Lines you select yourself stay selected, the highlight waits while you use the bar, and the list stays still while you type
 - fix: **Set speaker** and **Set round** in the verse editor now clear after each use, so the same choice can be applied again to the next line
 - feat: the verse editor now has **Intro**, **Judging** and **Results** next to the numbered rounds, in running order (Intro, R1, R2, R3, Judging, Results), so the host's introduction no longer has to go under round 1. **Manage rounds** takes a number or one of these names, and a verse group's round is picked from the same list

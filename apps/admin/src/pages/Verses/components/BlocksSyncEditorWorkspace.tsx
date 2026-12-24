@@ -85,6 +85,7 @@ import {
   type EditableVerseLine,
 } from '@/pages/Verses/lib/verse-lines';
 import { getSearchMatchingLineIds } from '@/pages/Verses/lib/verse-lines-filter';
+import classes from './BlocksSyncEditorWorkspace.module.css';
 
 type BlocksSyncEditorWorkspaceProps = {
   battleId: string;
@@ -115,8 +116,10 @@ function getBlockTextInputId(lineId: number) {
   return `blocks-sync-text-${lineId}`;
 }
 
+const LIST_PADDING_TOP = 8;
+
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text in a line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
 
 export function BlocksSyncEditorWorkspace({
   battleId,
@@ -239,16 +242,29 @@ export function BlocksSyncEditorWorkspace({
     return verseGroups.find((group) => group.id === groupId) ?? null;
   }, [activeGroupId, hoveredGroupId, verseGroups]);
 
-  const { isDragging, dragStart, dragEnd, handleMouseDown } = useBlocksSyncDragSelect({
-    onSelectedLineIdsChange: updateSelectedLineIds,
-  });
-
   const virtualizer = useVirtualizer({
     count: lines.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => BLOCKS_SYNC_LINE_ROW_HEIGHT,
     gap: BLOCKS_SYNC_LINE_ROW_GAP,
     overscan: 10,
+  });
+
+  const { handleMouseDownCapture, isPressed } = useBlocksSyncDragSelect({
+    listRef: scrollRef,
+    lines,
+    selectedLineIds,
+    getLineIndexAtOffset: (offset) => {
+      const rowsOffset = Math.max(0, offset - LIST_PADDING_TOP);
+      return rowsOffset < virtualizer.getTotalSize()
+        ? (virtualizer.getVirtualItemForOffset(rowsOffset)?.index ?? null)
+        : null;
+    },
+    onSelect: (lineIds, anchorLineId) => {
+      setActiveGroupId(null);
+      selectionAnchorRef.current = anchorLineId;
+      updateSelectedLineIds(lineIds);
+    },
   });
 
   const { adoptSelection, remapFollowedLine, isFollowedSelection } = usePlaybackFollow({
@@ -258,7 +274,7 @@ export function BlocksSyncEditorWorkspace({
     isWaiting: () => {
       const bar = selectionBarRef.current;
       return (
-        isDragging ||
+        isPressed() ||
         groupModalState.open ||
         Boolean(
           bar?.matches(':hover') || bar?.querySelector('[data-expanded], button:focus-visible')
@@ -1197,7 +1213,8 @@ export function BlocksSyncEditorWorkspace({
 
         <Box
           ref={scrollRef}
-          onMouseDown={handleMouseDown}
+          className={classes.list}
+          onMouseDownCapture={handleMouseDownCapture}
           style={{
             flex: 1,
             minHeight: 0,
@@ -1205,7 +1222,7 @@ export function BlocksSyncEditorWorkspace({
             overflowX: 'hidden',
             contain: 'strict',
             userSelect: 'none',
-            padding: '8px 10px',
+            padding: `${LIST_PADDING_TOP}px 10px 8px`,
           }}
         >
           {lines.length === 0 ? (
@@ -1472,23 +1489,6 @@ export function BlocksSyncEditorWorkspace({
           scheduleHistoryCommit('rounds.manage');
         }}
       />
-
-      {isDragging && dragStart && dragEnd ? (
-        <Box
-          style={{
-            position: 'fixed',
-            left: Math.min(dragStart.x, dragEnd.x),
-            top: Math.min(dragStart.y, dragEnd.y),
-            width: Math.abs(dragStart.x - dragEnd.x),
-            height: Math.abs(dragStart.y - dragEnd.y),
-            border: '1px solid var(--mantine-color-blue-5)',
-            background: 'color-mix(in srgb, var(--mantine-color-blue-5) 18%, transparent)',
-            pointerEvents: 'none',
-            zIndex: 200,
-            borderRadius: 4,
-          }}
-        />
-      ) : null}
     </Flex>
   );
 }

@@ -137,6 +137,7 @@ export const BlocksSyncLineRow = memo(
         <div
           className={classes.checkboxWrap}
           data-row-control
+          data-line-select
           onMouseDown={(event) => {
             if (event.button !== 0) {
               return;
