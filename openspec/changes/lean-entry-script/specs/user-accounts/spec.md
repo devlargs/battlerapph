@@ -9,4 +9,4 @@ Signing in or out in one tab SHALL update the header of the site's other open ta
 
 #### Scenario: Signing out from a second tab
 - **WHEN** two tabs are open signed in and the visitor signs out on one
-- **THEN** the other tab's header shows Sign in
+- **THEN** the other tab's header shows Log in

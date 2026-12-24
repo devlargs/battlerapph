@@ -3,7 +3,7 @@ import BattleDetail from '#/components/BattleDetail'
 import { validateTimestampSearch } from '#/lib/watch-search'
 import { siteUrl } from '#/config/site'
 import { toBattleSeo } from '#/lib/seo/battle-seo'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import { battleJsonLdScripts } from '#/lib/seo/json-ld'
 import {
   battleDetailQueryOptions,
@@ -35,27 +35,22 @@ export const Route = createFileRoute('/_app/battles/$battleId/')({
       context.queryClient.ensureQueryData(battleEmceeBattlesQueryOptions(battle)),
     ])
 
-    return { seo: toBattleSeo(battle) }
-  },
-  head: ({ loaderData }) => {
-    if (!loaderData?.seo) return {}
+    const seo = toBattleSeo(battle)
 
-    const base = siteUrl()
-    const head = seoHead(
-      {
-        title: loaderData.seo.title,
-        description: loaderData.seo.description,
-        canonicalPath: loaderData.seo.canonicalPath,
-        imageUrl: loaderData.seo.image?.url,
-        imageSize: loaderData.seo.image,
-        type: 'video.other',
-        noindex: !loaderData.seo.hasTranscript,
+    return {
+      seo: {
+        title: seo.title,
+        description: seo.description,
+        canonicalPath: seo.canonicalPath,
+        imageUrl: seo.image?.url,
+        imageSize: seo.image,
+        type: 'video.other' as const,
+        noindex: !seo.hasTranscript,
       },
-      base,
-    )
-
-    return { ...head, scripts: battleJsonLdScripts(loaderData.seo, base) }
+      scripts: battleJsonLdScripts(seo, siteUrl()),
+    }
   },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: BattleDetailPage,
 })
 

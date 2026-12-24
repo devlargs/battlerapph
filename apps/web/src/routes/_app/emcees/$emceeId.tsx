@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import EmceeDetail from '#/components/EmceeDetail'
 import { siteUrl } from '#/config/site'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import { profilePageJsonLd } from '#/lib/seo/entity-json-ld'
 import { emceeDescription, emceeLeagues, emceeSnippet } from '#/lib/seo/page-snippets'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
@@ -41,38 +41,34 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
     const snippet = emceeSnippet(emcee, battles)
 
     return {
-      jsonLd: {
-        profile: profilePageJsonLd(emcee, siteUrl(), {
-          leagues: emceeLeagues(battles),
-          events,
-          description: emceeDescription(emcee, battles),
-        }),
-        crumbs: [
-          { name: 'Home', path: '/' },
-          { name: 'Emcees', path: '/emcees' },
-          { name: emcee.alias, path: `/emcees/${slug}` },
-        ],
-      },
+      scripts: [
+        ldScript(
+          breadcrumbJsonLd(
+            [
+              { name: 'Home', path: '/' },
+              { name: 'Emcees', path: '/emcees' },
+              { name: emcee.alias, path: `/emcees/${slug}` },
+            ],
+            siteUrl(),
+          ),
+        ),
+        ldScript(
+          profilePageJsonLd(emcee, siteUrl(), {
+            leagues: emceeLeagues(battles),
+            events,
+            description: emceeDescription(emcee, battles),
+          }),
+        ),
+      ],
       seo: {
         ...snippet,
         canonicalPath: `/emcees/${slug}`,
         imageUrl: emcee.imageSource ?? emcee.image ?? undefined,
+        type: 'profile' as const,
       },
     }
   },
-  head: ({ loaderData }) => {
-    if (!loaderData?.seo) return {}
-
-    const base = siteUrl()
-
-    return {
-      ...seoHead({ ...loaderData.seo, type: 'profile' }, base),
-      scripts: [
-        ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
-        ldScript(loaderData.jsonLd.profile),
-      ],
-    }
-  },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: EmceeDetailPage,
 })
 

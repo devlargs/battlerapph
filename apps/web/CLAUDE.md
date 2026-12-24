@@ -57,6 +57,7 @@ npm run build      # Production build (Nitro output in .output/)
 npm run start      # Serve the built output: node .output/server/index.mjs
 npm run test       # Vitest (run mode, uses vitest.config.ts, not the app's Vite plugins)
 npm run typecheck  # tsc --noEmit
+npm run check:entry-size   # after a build: fails when the entry script is over its limit
 npx vitest run src/lib/watch-search.test.ts   # single test file
 npx vitest -t "name of test"                                    # single test by name
 ```
@@ -328,7 +329,12 @@ metadata; the database trigger creates the `profiles` row, then the chosen
 username is written to it (if taken, the generated one stays and the user is
 told). Email confirmation is off on the project, so sign-up signs in at once.
 
-`useAppAuth` subscribes to `onAuthStateChange` and keeps the Zustand store in
+`watchAuth` (`services/auth-watch.ts`) creates the browser client on page load
+only for a stored session or a `?code=` in the address. Otherwise it subscribes
+when anything else calls `getSupabase()`, or when another tab stores a session,
+so a signed-out visit to a text page never downloads `supabase-js`.
+
+`useAppAuth` calls `watchAuth` and keeps the Zustand store in
 `store/useAuthStore.ts` (`userId`, `user`) in step; the user object is the
 caller's own `profiles` row (`fetchOwnProfile` in `@battlerapph/data`). Requests made
 through the browser client carry the session automatically — never handle
@@ -357,7 +363,14 @@ CSP violation.
 
 ### Page weight
 
-The entry chunk must stay under 150 KB gzipped (`page-loading` spec). Route
+The entry script must stay within 150,000 bytes gzipped (`page-loading` spec).
+`npm run check:entry-size` measures the last build and runs in
+`ci-staging.yml`. `head()` stays in the entry with everything it imports, so
+build titles, descriptions and structured data in the loader, return
+`{ seo, scripts }` and let `pageHead` (`lib/seo/head-tags.ts`) turn it into
+tags. Messages go through `useToast`, which downloads the toast library with
+the first one (`store/useToastArea.ts`); never import `react-hot-toast`
+elsewhere. Route
 loaders are split with their components (`codeSplittingOptions` in
 `vite.config.ts`), so a loader's imports (lyric mapping for battle SEO) load
 with its route only. `AppShell` lazy-loads the sign-in dialog, the contact

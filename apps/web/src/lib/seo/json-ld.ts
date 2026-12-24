@@ -2,7 +2,7 @@ import type { BattleSeo } from '#/lib/seo/battle-seo'
 import { DEFAULT_DESCRIPTION } from '#/config/site'
 import { ABOUT_TITLE } from '#/constants/text-pages'
 import { compact, leagueRefJsonLd, locationAddress } from '#/lib/seo/entity-json-ld'
-import { SITE_NAME } from '#/lib/seo/head-tags'
+import { type LdScript, SITE_NAME } from '#/lib/seo/head-tags'
 import { formatIsoDate } from '@battlerapph/utils'
 
 export function safeJsonLd(value: unknown): string {
@@ -14,7 +14,7 @@ export function safeJsonLd(value: unknown): string {
 
 export type Crumb = { name: string; path: string }
 
-export function ldScript(value: unknown) {
+export function ldScript(value: unknown): LdScript {
   return { type: 'application/ld+json', children: safeJsonLd(value) }
 }
 

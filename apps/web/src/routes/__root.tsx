@@ -5,13 +5,13 @@ import {
   redirect,
   useRouter,
 } from '@tanstack/react-router'
-import { Toaster } from 'react-hot-toast'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import AppShell from '#/components/AppShell'
 import { NavigationProgress } from '#/components/NavigationProgress'
+import { ToastHost } from '#/components/ToastHost'
 import { NotFoundPage, RouteError } from '#/components/RouteFallback'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
@@ -161,17 +161,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <NavigationProgress />
         {children}
         <GoogleAnalytics />
-        <Toaster
-          toastOptions={{
-            style: {
-              background: 'var(--surface)',
-              color: 'var(--fg)',
-              border: '1px solid var(--line-strong)',
-              borderRadius: 'var(--r-xs)',
-              fontSize: 'var(--size-sm)',
-            },
-          }}
-        />
+        <ToastHost />
         <TanStackDevtools
           config={{
             position: 'bottom-right',

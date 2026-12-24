@@ -2,7 +2,8 @@ import { useEffect, useMemo } from 'react'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { useGetUserById } from '#/hooks/useGetUserById'
 import { useToast } from '#/hooks/useToast'
-import { signOut, subscribeToAuth } from '@battlerapph/data'
+import { signOut } from '@battlerapph/data'
+import { watchAuth } from '#/services/auth-watch'
 import { useAuthStore } from '#/store/useAuthStore'
 
 export type NavUser = {
@@ -20,7 +21,7 @@ export function useAppAuth() {
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return
-    return subscribeToAuth(setUserId)
+    return watchAuth(setUserId)
   }, [setUserId])
 
   const { data: profile } = useGetUserById(userId, !!userId)

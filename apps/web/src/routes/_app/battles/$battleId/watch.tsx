@@ -3,9 +3,8 @@ import BattleWatch from '#/components/BattleWatch'
 import { WatchLoadingFrame } from '#/components/watch-sidebar/WatchLoadingFrame'
 import { toWatchFrame } from '#/lib/watch-frame'
 import { validateTimestampSearch } from '#/lib/watch-search'
-import { siteUrl } from '#/config/site'
 import { toBattleSeo } from '#/lib/seo/battle-seo'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import { battleDetailQueryOptions } from '@battlerapph/data'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
@@ -32,24 +31,22 @@ export const Route = createFileRoute('/_app/battles/$battleId/watch')({
     }
 
     const { name, description, canonicalPath, image } = toBattleSeo(battle)
-    return { seo: { name, description, canonicalPath, image }, frame: toWatchFrame(battle) }
-  },
-  head: ({ loaderData }) => {
-    if (!loaderData?.seo) return {}
 
-    return seoHead(
-      {
-        title: `${loaderData.seo.name} | Watch with Transcript`,
-        description: loaderData.seo.description,
-        canonicalPath: loaderData.seo.canonicalPath,
-        imageUrl: loaderData.seo.image?.url,
-        imageSize: loaderData.seo.image,
-        type: 'video.other',
+    return {
+      seo: {
+        title: `${name} | Watch with Transcript`,
+        description,
+        canonicalPath,
+        imageUrl: image?.url,
+        imageSize: image,
+        type: 'video.other' as const,
         noindex: true,
       },
-      siteUrl(),
-    )
+      scripts: [],
+      frame: toWatchFrame(battle),
+    }
   },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: BattleWatchPage,
 })
 

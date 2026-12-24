@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: pages now open with less to download, most of all for visitors who are not signed in
 - fix: the home page now opens faster and uses less mobile data, and its headline appears in the right lettering sooner
 - fix: when an emcee's battles, an event's lineup or a venue's events can't be loaded, the page now says so with a Try again button instead of claiming there are none, and the incomplete page is no longer kept for other visitors
 - fix: on phones, a battle's lyrics now come right after the emcees instead of at the bottom of the page, with a Read the lyrics link at the top and a button that shows the rest of a long transcript

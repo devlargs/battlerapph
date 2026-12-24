@@ -4,7 +4,7 @@ import LeagueDetail from '#/components/LeagueDetail'
 import { siteUrl } from '#/config/site'
 import { formerSlugRedirect } from '#/lib/former-slug'
 import { leagueJsonLd } from '#/lib/seo/entity-json-ld'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
 import { leagueSnippet } from '#/lib/seo/page-snippets'
 
@@ -32,32 +32,25 @@ export const Route = createFileRoute('/_app/leagues/$leagueId')({
     const canonicalPath = leaguePath(league)
 
     return {
-      jsonLd: {
-        league: leagueJsonLd(league, siteUrl()),
-        crumbs: [
-          { name: 'Home', path: '/' },
-          { name: league.name, path: canonicalPath },
-        ],
-      },
+      scripts: [
+        ldScript(
+          breadcrumbJsonLd(
+            [
+              { name: 'Home', path: '/' },
+              { name: league.name, path: canonicalPath },
+            ],
+            siteUrl(),
+          ),
+        ),
+        ldScript(leagueJsonLd(league, siteUrl())),
+      ],
       seo: {
         ...leagueSnippet(league),
         canonicalPath,
       },
     }
   },
-  head: ({ loaderData }) => {
-    if (!loaderData?.seo) return {}
-
-    const base = siteUrl()
-
-    return {
-      ...seoHead(loaderData.seo, base),
-      scripts: [
-        ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
-        ldScript(loaderData.jsonLd.league),
-      ],
-    }
-  },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: LeagueDetailPage,
 })
 

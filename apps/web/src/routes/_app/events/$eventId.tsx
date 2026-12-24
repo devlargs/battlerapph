@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import EventDetail from '#/components/EventDetail'
 import { siteUrl } from '#/config/site'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import { eventJsonLd } from '#/lib/seo/entity-json-ld'
 import { itemListJsonLd } from '#/lib/seo/list-json-ld'
 import { eventShareImage } from '#/lib/seo/event-seo'
@@ -54,24 +54,35 @@ export const Route = createFileRoute('/_app/events/$eventId')({
     const snippet = eventSnippet(event, battles)
 
     return {
-      jsonLd: {
-        event: eventJsonLd(event, eventEmcees(battles), venue, siteUrl(), snippet.description),
-        battles: battles.length
-          ? itemListJsonLd(
-              {
-                name: `${event.name} battles`,
-                itemPaths: battles.map((battle) => `/battles/${battle.slug ?? battle._id}`),
-                itemNames: battles.map((battle) => battle.name),
-              },
-              siteUrl(),
-            )
-          : null,
-        crumbs: [
-          { name: 'Home', path: '/' },
-          { name: 'Events', path: '/events' },
-          { name: event.name, path: `/events/${slug}` },
-        ],
-      },
+      scripts: [
+        ldScript(
+          breadcrumbJsonLd(
+            [
+              { name: 'Home', path: '/' },
+              { name: 'Events', path: '/events' },
+              { name: event.name, path: `/events/${slug}` },
+            ],
+            siteUrl(),
+          ),
+        ),
+        ldScript(
+          eventJsonLd(event, eventEmcees(battles), venue, siteUrl(), snippet.description),
+        ),
+        ...(battles.length
+          ? [
+              ldScript(
+                itemListJsonLd(
+                  {
+                    name: `${event.name} battles`,
+                    itemPaths: battles.map((battle) => `/battles/${battle.slug ?? battle._id}`),
+                    itemNames: battles.map((battle) => battle.name),
+                  },
+                  siteUrl(),
+                ),
+              ),
+            ]
+          : []),
+      ],
       seo: {
         ...snippet,
         canonicalPath: `/events/${slug}`,
@@ -79,20 +90,7 @@ export const Route = createFileRoute('/_app/events/$eventId')({
       },
     }
   },
-  head: ({ loaderData }) => {
-    if (!loaderData?.seo) return {}
-
-    const base = siteUrl()
-
-    return {
-      ...seoHead(loaderData.seo, base),
-      scripts: [
-        ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
-        ldScript(loaderData.jsonLd.event),
-        ...(loaderData.jsonLd.battles ? [ldScript(loaderData.jsonLd.battles)] : []),
-      ],
-    }
-  },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: EventDetailPage,
 })
 

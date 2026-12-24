@@ -1,4 +1,4 @@
-import { absoluteImageUrl, defaultOgImage } from '#/config/site'
+import { absoluteImageUrl, defaultOgImage, siteUrl } from '#/config/site'
 import { truncate } from '@battlerapph/utils'
 
 export const SITE_NAME = 'Battle Rap PH'
@@ -65,6 +65,15 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
   }
 
   return { meta, links: [{ rel: 'canonical', href: url }] }
+}
+
+export type LdScript = { type: string; children: string }
+
+export type PageSeo = { seo: SeoInput; scripts: LdScript[] }
+
+export function pageHead(page: PageSeo | undefined): Partial<SeoHead> & { scripts?: LdScript[] } {
+  if (!page) return {}
+  return { ...seoHead(page.seo, siteUrl()), scripts: page.scripts }
 }
 
 export function notFoundHead(): Pick<SeoHead, 'meta'> {
