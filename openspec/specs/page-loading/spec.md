@@ -19,6 +19,10 @@ The public site SHALL serve every Barlow and Barlow Condensed weight it uses as 
 - **WHEN** the HTML of any page is fetched
 - **THEN** the head has a `<link rel="preload" as="font" type="font/woff2" crossorigin>` for the Barlow Condensed headline weight
 
+#### Scenario: Home page headline
+- **WHEN** the HTML of the home page is fetched
+- **THEN** the head has such a link for Barlow Condensed 800, the weight of the home headline
+
 ### Requirement: Font swap does not move text
 Each Barlow family SHALL be followed in its font stack by a fallback face whose size and vertical metrics are adjusted to match it, so text drawn in the fallback occupies the same line height and close to the same width as the real font.
 
