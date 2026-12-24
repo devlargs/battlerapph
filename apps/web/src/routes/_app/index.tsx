@@ -9,10 +9,8 @@ import {
   emceesSearchQueryOptions,
   eventsSearchQueryOptions,
   featuredBattleQueryOptions,
-  HOME_RECENT_LIMIT,
   HOME_ROSTER_POOL,
   locationsQueryOptions,
-  recentBattlesQueryOptions,
   siteStatsQueryOptions,
 } from '@battlerapph/data'
 import { prefetchForSsr } from '#/services/query-options/ssr'
@@ -22,7 +20,7 @@ export const Route = createFileRoute('/_app/')({
   loader: async ({ context }) => {
     const { queryClient } = context
 
-    const featured = await queryClient
+    await queryClient
       .ensureQueryData(featuredBattleQueryOptions(currentMonthYear()))
       .catch(() => null)
 
@@ -57,10 +55,6 @@ export const Route = createFileRoute('/_app/')({
       : []
 
     await Promise.all([
-      prefetchForSsr(
-        queryClient,
-        recentBattlesQueryOptions(HOME_RECENT_LIMIT, featured?.battle._id),
-      ),
       prefetchForSsr(queryClient, siteStatsQueryOptions()),
       prefetchForSsr(queryClient, locationsQueryOptions()),
       ...searchPrefetches,

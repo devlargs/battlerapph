@@ -39,7 +39,6 @@ import {
   homeBattlePath,
   homeBattleThumbnail,
   locationPath,
-  type HomeBattleEmcee,
 } from '@battlerapph/data';
 import CountUp from '#/components/ui/CountUp';
 import {
@@ -102,32 +101,10 @@ function BandLink({ to, children }: { to: string; children: ReactNode }) {
   );
 }
 
-function EmceeLinks({ emcees }: { emcees: HomeBattleEmcee[] }) {
-  if (emcees.length === 0) return null;
-  return (
-    <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
-      {emcees.map((emcee, i) => (
-        <span key={emcee._id} className="inline-flex min-w-0 items-center gap-2">
-          {i > 0 ? <span className="text-xs text-fg-subtle">vs</span> : null}
-          <span
-            className={`h-2 w-2 shrink-0 ${i === 0 ? 'bg-mc-1' : i === 1 ? 'bg-mc-2' : 'bg-mc-3'}`}
-            aria-hidden="true"
-          />
-          <Link to={emceePath(emcee)} className="over-stretched wiki truncate">
-            {emcee.alias}
-          </Link>
-        </span>
-      ))}
-    </p>
-  );
-}
-
 export default function Home() {
   const {
     featured,
-    recentBattles,
     isFeaturedLoading,
-    isRecentLoading,
     isError: isHomeBattlesError,
     error: homeBattlesError,
   } = useHomeBattles();
@@ -404,82 +381,6 @@ export default function Home() {
       </section>
 
       <div className="shell">
-
-        <Band
-          title="Freshly transcribed"
-          kicker="Bar-for-bar, timestamped"
-          action={<BandLink to="/battles">All battles</BandLink>}
-        >
-          {isHomeBattlesError ? (
-            <ErrorState message={homeBattlesErrorMessage} />
-          ) : isRecentLoading ? (
-            <LoadingGrid items={4} />
-          ) : recentBattles.length === 0 ? (
-            <EmptyState
-              title="No transcripts yet"
-              hint="Battles appear here once their verses are published."
-            />
-          ) : (
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {recentBattles.map((battle, index) => {
-                const thumb = homeBattleThumbnail(battle);
-                const isLead = index === 0;
-
-                return (
-                  <li
-                    key={battle._id}
-                    className={`tile ${isLead ? 'sm:col-span-2 lg:row-span-2' : ''}`}
-                  >
-                    <div
-                      className={`tile-art aspect-video ${isLead ? 'lg:aspect-auto lg:min-h-[18rem] lg:flex-1 lg:[&>img]:absolute lg:[&>img]:inset-0' : ''}`}
-                    >
-                      {thumb ? (
-                        <img
-                          src={thumb}
-                          alt=""
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                        />
-                      ) : (
-                        <span className="flex h-full w-full items-center justify-center">
-                          <ImageIcon
-                            className="h-6 w-6 text-fg-subtle"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      )}
-                      <span className="strap absolute left-0 top-0 z-[2]">
-                        {homeBattleLeague(battle)}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col gap-3 p-4">
-                      <h3
-                        className={`font-display font-bold uppercase leading-[0.95] text-fg ${isLead ? 'text-3xl sm:text-4xl' : 'text-xl'}`}
-                      >
-                        <Link to={homeBattlePath(battle)} className="stretched">
-                          {battle.name}
-                        </Link>
-                      </h3>
-
-                      <EmceeLinks emcees={battle.emcees} />
-
-                      <p className="truncate border-t border-line pt-3 text-xs text-fg-subtle">
-                        <Link
-                          to="/events/$eventId"
-                          params={{ eventId: battle.event._id }}
-                          className="over-stretched wiki"
-                        >
-                          {battle.event.name}
-                        </Link>
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Band>
 
         <Band
           title="Most watched"
