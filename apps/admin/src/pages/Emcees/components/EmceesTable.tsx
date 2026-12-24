@@ -81,7 +81,10 @@ export function EmceesTable() {
     {
       title: 'Image',
       accessor: 'image',
-      render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
+      render: (row) => {
+        const picture = row.image || row.imageSource;
+        return picture ? <ImageCardHover src={picture} /> : null;
+      },
       sortable: true,
     },
     {
