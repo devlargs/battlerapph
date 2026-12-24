@@ -36,7 +36,7 @@ Anyone SHALL be able to send a contact message with first name and last name (ea
 - **THEN** the message is refused
 
 ### Requirement: Content feedback
-Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league or location. Emcee, league and location feedback SHALL name a field of that page; battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; verse feedback SHALL NOT name a field. Ten feedback items from one user, or thirty from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
+Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league, location or event. Emcee, league and location feedback SHALL name a field of that page; battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; event feedback SHALL name the field `facts` (a correction to a fact on the event page); verse feedback SHALL NOT name a field. Ten feedback items from one user, or thirty from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
 
 #### Scenario: Signed-out feedback
 - **WHEN** a caller without a session sends feedback
@@ -54,12 +54,16 @@ Signed-in users SHALL be able to send feedback (up to 10000 characters) about an
 - **WHEN** a signed-in user sends battle feedback with field `facts`
 - **THEN** it is stored as pending battle feedback with that field
 
+#### Scenario: Event facts correction
+- **WHEN** a signed-in user sends event feedback with field `facts`
+- **THEN** it is stored as pending event feedback with that field
+
 #### Scenario: Other battle field
 - **WHEN** a user sends battle feedback with field `alias`
 - **THEN** the response is 400 and nothing is stored
 
 ### Requirement: Reviewing feedback
-Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle (without a field), emcee, league and location feedback the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. A battle matchup correction SHALL be shown as the battle's current lineup next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the battle. A battle facts correction SHALL be shown as the battle's current facts next to the suggestion, and approving it SHALL likewise only mark it approved.
+Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle (without a field), emcee, league and location feedback the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. A battle matchup correction SHALL be shown as the battle's current lineup next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the battle. A battle facts correction SHALL be shown as the battle's current facts next to the suggestion, and approving it SHALL likewise only mark it approved. An event facts correction SHALL be shown as the event's current name, league, date, venue and poster next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the event.
 
 #### Scenario: Approving emcee feedback
 - **WHEN** an admin approves feedback suggesting a new emcee bio
@@ -72,6 +76,10 @@ Admins SHALL see feedback filtered by status (Pending by default, Approved, Reje
 #### Scenario: Approving a facts correction
 - **WHEN** an admin approves a battle facts correction
 - **THEN** the feedback is approved and nothing on the battle or its event changes
+
+#### Scenario: Approving an event facts correction
+- **WHEN** an admin approves an event facts correction
+- **THEN** the feedback is approved and nothing on the event changes
 
 ### Requirement: Contact inbox
 Admins SHALL see contact messages filtered Active (default), Archived or All, view a message, and archive it; deleting a message SHALL work only for superadmins.
