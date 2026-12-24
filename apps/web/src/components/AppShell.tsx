@@ -4,6 +4,7 @@ import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { Coffee } from 'lucide-react'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import Navigation from '#/components/Navigation'
+import { KOFI_URL } from '#/config/site'
 import { useAppAuth } from '#/hooks/useAppAuth'
 import { useHideResultsAccountSync } from '#/hooks/use-hide-results'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
@@ -103,7 +104,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                 corrected by listeners.
               </p>
               <a
-                href="https://ko-fi.com"
+                href={KOFI_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-6 inline-flex shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-3.5 py-2 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-accent hover:bg-accent hover:text-accent-fg"

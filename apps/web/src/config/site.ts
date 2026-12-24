@@ -3,6 +3,8 @@ import { isMaintenanceMode } from '#/lib/maintenance'
 
 const DEFAULT_SITE_URL = 'https://battlerapph.com'
 
+export const KOFI_URL = 'https://ko-fi.com/battlerapph'
+
 export function siteUrl(): string {
   const configured = import.meta.env.VITE_SITE_URL as string | undefined
   return (configured || DEFAULT_SITE_URL).replace(/\/$/, '')

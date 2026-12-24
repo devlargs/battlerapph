@@ -698,7 +698,7 @@ export default function Home() {
             </ul>
 
             <a
-              href="https://ko-fi.com"
+              href={KOFI_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="label mt-5 inline-flex items-center gap-2 border border-accent-line bg-accent-soft px-4 py-3 text-accent transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
