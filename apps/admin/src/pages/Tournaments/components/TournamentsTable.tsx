@@ -138,7 +138,12 @@ export function TournamentsTable() {
       )}
 
       {tournaments.length && !isLoading ? (
-        <PaginationControls total={pageInfo?.totalPages || 0} value={page} onChange={setPage} />
+        <PaginationControls
+          total={pageInfo?.totalPages || 0}
+          value={page}
+          onChange={setPage}
+          totalResults={pageInfo?.totalCount ?? 0}
+        />
       ) : null}
     </>
   );

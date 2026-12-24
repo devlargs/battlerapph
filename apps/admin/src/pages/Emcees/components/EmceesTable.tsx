@@ -155,7 +155,12 @@ export function EmceesTable() {
       )}
 
       {!isLoading && totalPages > 0 && (
-        <PaginationControls total={totalPages} value={page} onChange={setPage} />
+        <PaginationControls
+          total={totalPages}
+          value={page}
+          onChange={setPage}
+          totalResults={pageInfo?.totalCount ?? 0}
+        />
       )}
     </>
   );
