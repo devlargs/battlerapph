@@ -101,7 +101,7 @@ While the battle video plays, the battle page SHALL NOT redraw because the playb
 - **THEN** the video seeks to that line's time
 
 ### Requirement: Battle facts
-The battle page SHALL show a "Battle facts" panel listing the battle's format, whether it is a promo battle, its league, event and date, its venue with the venue's address and its province and region, and every emcee in the battle. The league, event, venue and each emcee SHALL link to their pages, as links in the page as first served. A fact the archive does not hold SHALL be left out, not shown blank.
+The battle page SHALL show a "Battle facts" panel listing the battle's format, whether it is a promo battle, its league, event and date, its venue with the venue's address and its province and region, and every emcee in the battle. The league, event, venue and each emcee SHALL link to their pages, as links in the page as first served. A fact the archive does not hold SHALL be left out, not shown blank. The panel's values SHALL be set in the page's reading typeface, not the monospace data face, with numbers in aligned (tabular) figures.
 
 #### Scenario: Venue shown
 - **WHEN** a visitor opens a battle whose event has a venue
@@ -118,6 +118,10 @@ The battle page SHALL show a "Battle facts" panel listing the battle's format, w
 #### Scenario: Promo battle
 - **WHEN** a visitor opens a battle marked as a promo battle
 - **THEN** the facts panel says it is a promo battle
+
+#### Scenario: One typeface for values
+- **WHEN** a visitor opens any battle page
+- **THEN** the facts panel's names, links, addresses, dates and counts all appear in the reading typeface, with counts in aligned figures
 
 ### Requirement: Battle result in facts
 The facts panel SHALL show the battle's winner or winners, each linking to their profile, or "Not recorded" when no winner is recorded. While Hide results is on and the visitor has not revealed the results, the winners SHALL be replaced by "Hidden".

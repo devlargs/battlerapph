@@ -51,11 +51,19 @@ Each emcee card SHALL show picture, alias with the query highlighted, the emcee'
 - **THEN** their card does not show it, and their profile still shows their bio
 
 ### Requirement: Emcee profile
-`/emcees/<id or slug>` SHALL show the emcee's picture, alias, full name, hometown, bio, social links, accolades, record (W–L), win rate, number of battles, total and average views, and the leagues they battled in with counts. An unknown emcee SHALL show a not-found page.
+`/emcees/<id or slug>` SHALL show the emcee's picture, alias, full name, hometown, bio, social links, accolades, record (W–L), win rate, number of battles, total and average views, and the leagues they battled in with counts. The social links SHALL include each of Facebook, Instagram, Twitter, YouTube and Spotify that the archive holds for the emcee, each opening in a new tab; a network the archive does not hold SHALL be left out. An unknown emcee SHALL show a not-found page.
 
 #### Scenario: Profile stats
 - **WHEN** a visitor opens an emcee with 3 wins and 1 loss
 - **THEN** the profile shows a 3–1 record and a 75% win rate
+
+#### Scenario: Every held social link shown
+- **WHEN** a visitor opens an emcee with a Facebook page and a Spotify artist page recorded
+- **THEN** the profile shows a Facebook link and a Spotify link
+
+#### Scenario: Missing networks left out
+- **WHEN** an emcee has only a YouTube channel recorded
+- **THEN** the profile shows only the YouTube link
 
 ### Requirement: Battle history
 The profile SHALL list all the emcee's battles, including promo battles, filterable by league ("All leagues" default) and sortable by "Most recent" event date (default) or "Most viewed", showing how many of the total are listed. Each listed battle SHALL show the emcee's outcome: a win marker (success colour with the label "W") when the emcee is among the battle's recorded winners, a loss marker (destructive colour with the label "L") when the battle has recorded winners and the emcee is not one of them, a draw marker (white block with the label "D") when the battle is a promo battle with no winner recorded, and no marker when a battle that is not a promo has no winner recorded.
