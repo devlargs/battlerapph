@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { Feedback } from '@/api/feedbacks';
-import { MatchupCorrectionReview } from './MatchupCorrectionReview';
+import { BattleCorrectionReview, type BattleCorrectionKind } from './BattleCorrectionReview';
 
 const updateStatus = vi.fn();
 
@@ -19,6 +19,19 @@ vi.mock('@/api/battles', () => ({
     data: {
       name: 'Abra & Loonie vs Shehyee & Smugglaz',
       type: 'TWO_VS_TWO',
+      promo: false,
+      youtubeId: 'abcdefghijk',
+      youtubeVideoUrls: ['https://www.youtube.com/watch?v=abcdefghijk'],
+      event: {
+        id: 'evt_1',
+        name: 'Dos Por Dos',
+        date: '2012-07-06T12:00:00Z',
+        league: { id: 'lea_1', name: 'FlipTop' },
+      },
+      winners: [
+        { id: 'e3', alias: 'Shehyee' },
+        { id: 'e4', alias: 'Smugglaz' },
+      ],
       emcees: [
         { id: 'e1', alias: 'Abra' },
         { id: 'e2', alias: 'Loonie' },
@@ -42,14 +55,18 @@ const feedback = {
   content: '<b>Loonie</b> was not in this battle',
 } as unknown as Feedback;
 
-const renderReview = (overrides: Partial<Feedback> = {}) =>
+const renderReview = (overrides: Partial<Feedback> = {}, kind: BattleCorrectionKind = 'matchup') =>
   render(
     <MantineProvider>
-      <MatchupCorrectionReview feedback={{ ...feedback, ...overrides }} onDone={() => {}} />
+      <BattleCorrectionReview
+        kind={kind}
+        feedback={{ ...feedback, ...overrides }}
+        onDone={() => {}}
+      />
     </MantineProvider>
   );
 
-describe('MatchupCorrectionReview', () => {
+describe('BattleCorrectionReview', () => {
   it('shows the lineup and the suggestion as plain text', () => {
     renderReview();
     expect(
@@ -69,5 +86,17 @@ describe('MatchupCorrectionReview', () => {
   it('offers no approve once reviewed', () => {
     renderReview({ status: 'approved' } as Partial<Feedback>);
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+  });
+
+  it('shows the battle facts next to a facts correction', () => {
+    renderReview(
+      { field: 'facts', content: 'Date: It was Jul 07, 2012' } as Partial<Feedback>,
+      'facts'
+    );
+    expect(screen.getByText('Battle facts correction')).toBeInTheDocument();
+    const facts = screen.getByText(/Event: Dos Por Dos/, { selector: 'div' });
+    expect(facts.textContent).toContain('Date: Jul 06, 2012');
+    expect(facts.textContent).toContain('Winner: Shehyee, Smugglaz');
+    expect(screen.getByText('Date: It was Jul 07, 2012')).toBeInTheDocument();
   });
 });

@@ -29,7 +29,8 @@ export type FeedbackField =
   | 'phone'
   | 'address'
   | 'email'
-  | 'matchup';
+  | 'matchup'
+  | 'facts';
 export type SiteSettingsType =
   'PRIVACY_POLICY' | 'TERMS_AND_CONDITIONS' | 'COPYRIGHT_DISCLAIMER' | 'ABOUT';
 export type VerseReferenceScope = 'line' | 'verse-group' | 'highlight';

@@ -1,0 +1,40 @@
+import { battleTypeLabel, formatShortDate, youtubeWatchUrl } from '@battlerapph/utils';
+import type { Battle } from '@/api/battles';
+import { battleLineup } from '@/utils/battleLineup';
+
+type BattleFactsInput = Pick<
+  Battle,
+  'type' | 'promo' | 'event' | 'emcees' | 'winners' | 'youtubeId' | 'youtubeVideoUrls'
+>;
+
+function videoLinks(battle: BattleFactsInput): string[] {
+  const links = [
+    ...(battle.youtubeId ? [youtubeWatchUrl(battle.youtubeId)] : []),
+    ...battle.youtubeVideoUrls,
+  ];
+  return [...new Set(links)];
+}
+
+export function battleFactsSummary(battle: BattleFactsInput): string {
+  const lineup = battleLineup(
+    battle.type,
+    battle.emcees.map((emcee) => emcee.alias)
+  );
+  const winners = battle.winners.map((emcee) => emcee.alias).join(', ');
+  const videos = videoLinks(battle);
+  const date = battle.event?.date ? formatShortDate(battle.event.date) : '';
+  const rows: Array<[string, string]> = [
+    ['Format', battleTypeLabel(battle.type)],
+    ['Promo battle', battle.promo ? 'Yes' : ''],
+    ['League', battle.event?.league?.name ?? ''],
+    ['Event', battle.event?.name ?? ''],
+    ['Date', date === '-' ? '' : date],
+    ['Emcees', lineup],
+    ['Winner', winners || 'Not recorded'],
+    ['Video', videos.join('\n')],
+  ];
+  return rows
+    .filter(([, value]) => value)
+    .map(([label, value]) => `${label}: ${value}`)
+    .join('\n');
+}

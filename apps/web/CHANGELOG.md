@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: suggest a correction to a battle's facts (date, league, venue, winner or video) from the Battle facts panel
 - feat: spot the wrong emcees on a battle? Press **Suggest a correction** next to the tale of the tape to tell us what's wrong with the lineup (you need to be signed in to send it)
 - feat: spot something wrong on an emcee's page? Press **Suggest an edit** to send a fix for their name, bio or social links for review (you need to be signed in to send it)
 - feat: the feedback list on your settings page now shows 20 at a time with Prev and Next pages, so a long history stays easy to browse

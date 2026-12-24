@@ -2,6 +2,7 @@ import { Box, Button, Grid, Group, Loader, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { useBattleQuery } from '@/api/battles';
 import { useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
+import { battleFactsSummary } from '@/utils/battleFacts';
 import { battleLineup } from '@/utils/battleLineup';
 import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
@@ -17,13 +18,38 @@ const PANEL = {
   lineHeight: 1.7,
 };
 
-export function MatchupCorrectionReview({
+export type BattleCorrectionKind = 'matchup' | 'facts';
+
+const COPY: Record<
+  BattleCorrectionKind,
+  { title: string; listed: string; empty: string; fixIn: string; approved: string }
+> = {
+  matchup: {
+    title: 'Battle lineup correction',
+    listed: 'Listed now',
+    empty: 'No emcees listed',
+    fixIn: 'fix its emcees in the battle form yourself',
+    approved: 'Lineup correction approved',
+  },
+  facts: {
+    title: 'Battle facts correction',
+    listed: 'Battle facts now',
+    empty: 'No facts listed',
+    fixIn: 'fix the fact in the battle or event form yourself',
+    approved: 'Facts correction approved',
+  },
+};
+
+export function BattleCorrectionReview({
+  kind,
   feedback,
   onDone,
 }: {
+  kind: BattleCorrectionKind;
   feedback: Feedback;
   onDone: () => void;
 }) {
+  const copy = COPY[kind];
   const { data: battle, isLoading } = useBattleQuery(feedback.pageId, {
     enabled: Boolean(feedback.pageId),
   });
@@ -33,20 +59,21 @@ export function MatchupCorrectionReview({
     return <Loader size="sm" />;
   }
 
-  const lineup = battle
-    ? battleLineup(
-        battle.type,
-        battle.emcees.map((emcee) => emcee.alias)
-      )
-    : '';
+  const listed = !battle
+    ? ''
+    : kind === 'facts'
+      ? battleFactsSummary(battle)
+      : battleLineup(
+          battle.type,
+          battle.emcees.map((emcee) => emcee.alias)
+        );
 
   const confirmApprove = () =>
     modals.openConfirmModal({
-      title: 'Approve lineup correction',
+      title: `Approve ${copy.title.toLowerCase()}`,
       children: (
         <Text size="sm">
-          The feedback is marked approved. Nothing on the battle changes: fix its emcees in the
-          battle form yourself.
+          The feedback is marked approved. Nothing on the battle changes: {copy.fixIn}.
         </Text>
       ),
       labels: { confirm: 'Approve', cancel: 'Cancel' },
@@ -54,7 +81,7 @@ export function MatchupCorrectionReview({
       onConfirm: async () => {
         try {
           await updateStatus({ id: feedback.id, status: 'approved' });
-          showSuccessToast('Lineup correction approved');
+          showSuccessToast(copy.approved);
           onDone();
         } catch (error) {
           handleApiError(error, 'Could not approve the correction');
@@ -65,7 +92,7 @@ export function MatchupCorrectionReview({
   return (
     <Box>
       <Title order={3} mb={4} c="white">
-        Battle lineup correction
+        {copy.title}
       </Title>
       <Text size="sm" c="dimmed" mb="md">
         {battle?.name ?? 'This battle no longer exists'}
@@ -74,10 +101,10 @@ export function MatchupCorrectionReview({
       <Grid>
         <Grid.Col span={{ base: 12, md: 6 }}>
           <Text size="sm" fw={500} mb="xs" c="red">
-            Listed now
+            {copy.listed}
           </Text>
           <Box p="md" style={PANEL}>
-            {lineup || 'No emcees listed'}
+            {listed || copy.empty}
           </Box>
         </Grid.Col>
         <Grid.Col span={{ base: 12, md: 6 }}>

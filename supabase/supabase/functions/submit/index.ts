@@ -38,7 +38,7 @@ const FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
 }
 
 const OPTIONAL_FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
-  battle: ['matchup'],
+  battle: ['matchup', 'facts'],
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

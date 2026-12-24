@@ -142,6 +142,13 @@ The battle page's emcee section head has "Suggest a correction"
 `hooks/use-matchup-correction-form.ts`): free text about the lineup, sent
 through `submitMatchupCorrection` (`battle` feedback with field `matchup`),
 same gate and reCAPTCHA; the admin reviews it but never applies the text.
+The Battle facts section head has one too
+(`components/battle/SuggestFactsCorrectionDialog.tsx`,
+`hooks/use-facts-correction-form.ts`): the visitor picks a fact from
+`battleFactChoices` (`lib/battle-facts.ts`; Match, Result and Video rows minus
+the YouTube counts, winner "Hidden" while results are hidden) or "Something
+else", and `submitFactsCorrection` sends `battle` feedback with field `facts`
+and content `<Fact>: <text>`; never applied by the admin either.
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).
@@ -160,7 +167,7 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
 | `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); unset means no analytics tag. Read through `src/lib/env.ts` |
-| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for lyric line corrections, emcee suggestions and lineup corrections; unset means none of them can be sent. Read through `src/lib/env.ts`; its secret is `RECAPTCHA_SECRET_KEY` on the Supabase project |
+| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for lyric line corrections, emcee suggestions, lineup and facts corrections; unset means none of them can be sent. Read through `src/lib/env.ts`; its secret is `RECAPTCHA_SECRET_KEY` on the Supabase project |
 | `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) keeps every page redirecting to `/maintenance` |
 
 `apps/web/.env.example` lists them. They are baked in at build time: Railway

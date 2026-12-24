@@ -51,6 +51,7 @@ const FIELD_LABEL: Record<string, string> = {
   address: 'Address',
   email: 'Email',
   matchup: 'Matchup',
+  facts: 'Facts',
 }
 
 const WITHDRAW_ERROR: Record<Exclude<WithdrawOutcome, 'ok'>, string> = {
@@ -215,7 +216,7 @@ export default function MyFeedbackSection() {
 
   const emptyMessage =
     feedback.filter === 'all'
-      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, Suggest an edit on an emcee’s page, or Suggest a correction to a battle’s lineup.'
+      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, Suggest an edit on an emcee’s page, or Suggest a correction to a battle’s lineup or facts.'
       : `Nothing ${FILTERS.find((option) => option.value === feedback.filter)?.label.toLowerCase()} right now.`
 
   return (

@@ -171,3 +171,30 @@ export function buildBattleFacts(api: BattleDetail): BattleFactSection[] {
     transcriptSection(api),
   ].filter((section): section is BattleFactSection => section !== null)
 }
+
+export type BattleFactChoice = {
+  label: string
+  listed: string
+}
+
+const SELF_UPDATING_FACTS = new Set(['YouTube views', 'YouTube likes', 'Counted'])
+const CORRECTABLE_SECTIONS = new Set(['Match', 'Result', 'Video'])
+
+export function battleFactChoices(
+  sections: BattleFactSection[],
+  resultsHidden: boolean,
+): BattleFactChoice[] {
+  return sections
+    .filter((section) => CORRECTABLE_SECTIONS.has(section.title))
+    .flatMap((section) => section.rows)
+    .filter((row) => !SELF_UPDATING_FACTS.has(row.label))
+    .map((row) => ({
+      label: row.label,
+      listed:
+        row.isResult && resultsHidden
+          ? 'Hidden'
+          : row.links?.length
+            ? row.links.map((link) => (link.kind === 'external' ? link.href : link.label)).join(', ')
+            : (row.text ?? ''),
+    }))
+}

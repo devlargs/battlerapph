@@ -24,7 +24,7 @@ import {
 import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
-import { buildBattleFacts } from '#/lib/battle-facts';
+import { battleFactChoices, buildBattleFacts } from '#/lib/battle-facts';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
@@ -40,6 +40,7 @@ import {
 import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatchupCorrectionDialog';
+import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import type { Emcee } from '../types';
 
@@ -343,6 +344,7 @@ function BattleDetailContent({
   );
 
   const [isCorrectingMatchup, setIsCorrectingMatchup] = useState(false);
+  const [isCorrectingFacts, setIsCorrectingFacts] = useState(false);
   const lineup = useMemo(
     () => matchupLineup(emceeGroups.map((group) => group.emcees.map((emcee) => emcee.name))),
     [emceeGroups],
@@ -817,7 +819,16 @@ function BattleDetailContent({
               sections={factSections}
               resultsHidden={resultsHidden}
               onReveal={() => setRevealedBattleId(battleId)}
+              action={<SuggestCorrectionButton onClick={() => setIsCorrectingFacts(true)} />}
             />
+
+            {isCorrectingFacts ? (
+              <SuggestFactsCorrectionDialog
+                battleId={apiBattle._id}
+                choices={battleFactChoices(factSections, resultsHidden)}
+                onClose={() => setIsCorrectingFacts(false)}
+              />
+            ) : null}
 
             {relatedBattles.length > 0 ? (
               <section>
