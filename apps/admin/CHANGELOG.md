@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: opening an address the console doesn't know now shows a proper **Page not found** screen (inside the console, with the sidebar, when you're signed in) naming the address, with Go back and Open Emcees, instead of the "Unexpected Application Error / Hey developer" screen. A page that crashes shows **This page hit an error** with the message and a Reload page button
 - feat: the Emcees list shows how many battles each emcee has (a battle uploaded in parts counts once) in a new Battles column, and a **Most battles** toggle next to the All/Complete/Incomplete filter puts the emcees with the most battles first; the Battles column header can also be clicked to sort
 
 ## [0.2.0] (2026-12-23)
