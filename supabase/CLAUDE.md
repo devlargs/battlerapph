@@ -74,6 +74,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   It is most of the database, so it stores no tsvector and has no `uid` index
   (uid lookups go through the primary key with `battle_id`); size any new
   per-line table against the 500 MB Free-plan cap first (issue #13).
+  `lyric_words.line_count` (lines whose text holds the word) is kept by
+  statement triggers on `battle_lines` and feeds the `web_search_verse_lines`
+  totals.
   Battle search matches lyrics through a compact word index kept by the same
   trigger: `lyric_words` (each distinct word once, `collate "C"`, int id) and
   `battle_lyric_words` (per battle, the int array of its word ids, GIN). Look

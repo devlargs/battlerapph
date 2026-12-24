@@ -96,9 +96,11 @@ the old field names), so the service layer only types and forwards it:
   `web_filter_leagues` / `web_filter_events` feed the filter dropdowns.
   Matching is trigram `ILIKE` + word similarity on names/aliases; better
   matches rank first and the chosen sort orders within a rank. Every public
-  search does bounded work per call (issue #14): the box's verses come from
-  `web_quick_search_lines` (a capped candidate set, no total, nothing under 2
-  characters), and battle search matches lyrics through the word index only
+  search does bounded work per call (issue #14): the box's Lines group pages
+  through `web_search_verse_lines` (keyset cursor `{ battleId, lineId }`, most
+  viewed battles first, at most 30 battles read per call, totals from
+  `lyric_words.line_count`, nothing under 2 characters; omnisearch's own
+  `verses` from `web_quick_search_lines` are left for the mobile app), and battle search matches lyrics through the word index only
   for 3+ characters (every query word starts a word anywhere in the lyrics).
   `web_search_lines` (full scan and count) is not callable with the anon key;
   do not build a client feature on it.

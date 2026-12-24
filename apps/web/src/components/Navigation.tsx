@@ -34,12 +34,13 @@ export default function Navigation({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuPanelRef = useRef<HTMLDivElement>(null);
   const trimmedQuery = searchQuery.trim();
+  const { results: search, lines: lineSearch } = useOmnisearch(searchQuery);
   const {
     data: searchResults,
     isLoading: isSearchLoading,
     isError: isSearchError,
     error: searchError,
-  } = useOmnisearch(searchQuery);
+  } = search;
 
   useEffect(() => {
     if (isSearchOpen) {
@@ -198,6 +199,14 @@ export default function Navigation({
                 <OmnisearchResultsPanel
                   query={trimmedQuery}
                   results={searchResults}
+                  lines={{
+                    pages: lineSearch.data?.pages,
+                    isLoading: lineSearch.isLoading,
+                    isError: lineSearch.isError,
+                    hasMore: lineSearch.hasNextPage,
+                    isLoadingMore: lineSearch.isFetchingNextPage,
+                    loadMore: () => void lineSearch.fetchNextPage(),
+                  }}
                   isLoading={isSearchLoading}
                   isError={isSearchError}
                   errorMessage={searchErrorMessage}

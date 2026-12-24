@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: searching a verse now finds every line it appears in, with a running total and "Show more lines" to keep going, instead of stopping at 8
+- fix: verse search results show the battle each line was spat in instead of "Speaker" labels
 - fix: battle facts are easier to read, set in one clean typeface instead of a mix of styles
 - fix: emcee profiles now show their Facebook and Spotify links alongside Twitter, Instagram and YouTube
 - feat: the home page no longer shows the "Freshly transcribed" section for now

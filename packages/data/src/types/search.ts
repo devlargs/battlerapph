@@ -73,6 +73,28 @@ export type LineHit = {
   lineId: number
 }
 
+export type VerseLineHit = {
+  _id: string
+  battleId: string
+  battleName: string
+  battleSlug?: string | null
+  lineId: number
+  text: string
+  timestamp: number
+}
+
+export type VerseLinesCursor = {
+  battleId: string
+  lineId: number
+}
+
+export type VerseLinesPage = {
+  hits: VerseLineHit[]
+  nextCursor: VerseLinesCursor | null
+  totalLines: number | null
+  totalBattles: number | null
+}
+
 export type OmnisearchResults = {
   emcees: EmceeHit[]
   battles: BattleHit[]

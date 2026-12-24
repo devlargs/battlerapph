@@ -10,15 +10,26 @@ import {
   emceePath,
   eventPath,
   type OmnisearchResults,
+  type VerseLinesPage,
   versePath,
 } from '@battlerapph/data'
 import Highlight from '#/components/ui/Highlight'
 import { EmptyState, ErrorState } from '#/components/ui/state'
 import { formatTimestamp, formatViewCount } from '@battlerapph/utils'
 
+type LineSearchState = {
+  pages: VerseLinesPage[] | undefined
+  isLoading: boolean
+  isError: boolean
+  hasMore: boolean
+  isLoadingMore: boolean
+  loadMore: () => void
+}
+
 type OmnisearchResultsProps = {
   query: string
   results: OmnisearchResults | undefined
+  lines: LineSearchState
   isLoading: boolean
   isError: boolean
   errorMessage?: string
@@ -26,7 +37,18 @@ type OmnisearchResultsProps = {
   onClose: () => void
 }
 
-function GroupHead({ label, count }: { label: string; count: number }) {
+const formatCount = (value: number) => value.toLocaleString('en-US')
+
+function lineTotalsLabel(firstPage: VerseLinesPage | undefined, loaded: number) {
+  const battles = firstPage?.totalBattles
+  const battleText = battles ? `${formatCount(battles)} ${battles === 1 ? 'battle' : 'battles'}` : null
+  if (firstPage?.totalLines) {
+    return `About ${formatCount(Math.max(firstPage.totalLines, loaded))} · ${battleText}`
+  }
+  return battleText ?? formatCount(loaded)
+}
+
+function GroupHead({ label, count }: { label: string; count: number | string }) {
   return (
     <div className="sticky top-0 z-10 flex items-baseline justify-between gap-2 border-b border-line-strong bg-surface px-4 pb-2 pt-3">
       <span className="font-display text-lg font-bold uppercase leading-none tracking-[0.02em] text-fg">{label}</span>
@@ -41,6 +63,7 @@ const ROW =
 export default function OmnisearchResultsPanel({
   query,
   results,
+  lines,
   isLoading,
   isError,
   errorMessage,
@@ -50,7 +73,8 @@ export default function OmnisearchResultsPanel({
   const emcees = results?.emcees ?? []
   const battles = results?.battles ?? []
   const events = results?.events ?? []
-  const verses = results?.verses ?? []
+  const verses = lines.pages?.flatMap((page) => page.hits) ?? []
+  const linesPending = lines.isLoading && verses.length === 0
 
   const hasResults =
     emcees.length > 0 ||
@@ -58,7 +82,7 @@ export default function OmnisearchResultsPanel({
     events.length > 0 ||
     verses.length > 0
 
-  if (isLoading && !results) {
+  if (isLoading && !results && verses.length === 0) {
     return (
       <div className="p-4" role="status" aria-live="polite">
         <span className="sr-only">Searching…</span>
@@ -79,6 +103,15 @@ export default function OmnisearchResultsPanel({
     return (
       <div className="p-4">
         <ErrorState title="Search unavailable" message={errorMessage} />
+      </div>
+    )
+  }
+
+  if (!hasResults && linesPending) {
+    return (
+      <div className="p-4" role="status" aria-live="polite">
+        <span className="sr-only">Searching lines…</span>
+        <div className="h-3 w-1/2 animate-pulse bg-surface-2" />
       </div>
     )
   }
@@ -190,8 +223,8 @@ export default function OmnisearchResultsPanel({
       ) : null}
 
       {verses.length > 0 ? (
-        <section>
-          <GroupHead label="Lines" count={verses.length} />
+        <section aria-label="Lines">
+          <GroupHead label="Lines" count={lineTotalsLabel(lines.pages?.[0], verses.length)} />
           <ul className="rows">
             {verses.map((verse) => (
               <li key={verse._id}>
@@ -200,11 +233,8 @@ export default function OmnisearchResultsPanel({
                   onClick={() => go(versePath(verse))}
                   className="group flex w-full flex-col items-start gap-1.5 px-4 py-3 text-left outline-none transition-colors duration-[--dur-fast] ease-out hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:shadow-[inset_3px_0_0_var(--fg)]"
                 >
-                  <div className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="font-display text-base font-bold uppercase leading-none text-fg">
-                      {verse.speaker}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-xs text-fg-subtle">
+                  <div className="flex w-full items-baseline gap-3">
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-fg">
                       {verse.battleName}
                     </span>
                     <span className="tnum whitespace-nowrap bg-fg px-1.5 py-0.5 text-xs text-fg-inverse">
@@ -218,7 +248,26 @@ export default function OmnisearchResultsPanel({
               </li>
             ))}
           </ul>
+          {lines.hasMore ? (
+            <div className="border-t border-line px-4 py-3">
+              <button
+                type="button"
+                onClick={lines.loadMore}
+                disabled={lines.isLoadingMore}
+                className="flex min-h-11 w-full items-center justify-center border border-line-strong font-display text-base font-bold uppercase tracking-[0.02em] text-fg transition-colors duration-[--dur-fast] ease-out hover:bg-surface-2 focus-visible:bg-surface-2 disabled:cursor-wait disabled:text-fg-subtle"
+              >
+                {lines.isLoadingMore ? 'Loading lines…' : 'Show more lines'}
+              </button>
+              <p className="label mt-2 text-center text-fg-subtle" aria-live="polite">
+                Showing {formatCount(verses.length)}
+              </p>
+            </div>
+          ) : null}
         </section>
+      ) : lines.isError ? (
+        <p className="border-t border-line px-4 py-3 text-sm text-fg-muted">
+          Lines could not be searched right now.
+        </p>
       ) : null}
 
       <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-xs text-fg-subtle">
