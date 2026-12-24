@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- feat: signed-in fans can list their own feedback with its status, and withdraw an item that is still waiting for review
+- feat: feedback, including lyric line corrections, is checked by reCAPTCHA like contact messages
+- feat: signed-in fans can send a correction to a lyric line, and an admin can approve it so the line is fixed on the site
+
 ## [0.5.0] (2026-12-24)
 
 - fix: the website's battles search only matches a battle's name, slug, YouTube id, hashtags and emcee aliases (or close spellings), no longer battles that only mention the query in their lyrics

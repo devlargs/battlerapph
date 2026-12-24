@@ -1,3 +1,15 @@
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
+}
+
 interface TextDifferencesResult {
   originalText: string;
   newText: string;
@@ -7,10 +19,12 @@ export const getTextDifferences = (
   originalText: string,
   newText: string
 ): TextDifferencesResult => {
-  if (!originalText || !newText) return { originalText, newText };
+  if (!originalText || !newText) {
+    return { originalText: escapeHtml(originalText ?? ''), newText: escapeHtml(newText ?? '') };
+  }
 
-  const words1 = originalText.split(' ');
-  const words2 = newText.split(' ');
+  const words1 = originalText.split(' ').map(escapeHtml);
+  const words2 = newText.split(' ').map(escapeHtml);
   const maxLength = Math.max(words1.length, words2.length);
 
   const highlighted1: string[] = [];

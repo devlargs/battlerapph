@@ -169,7 +169,7 @@ export function FeedbacksTable() {
       accessor: 'actions',
       render: (row) => (
         <Box display="flex" style={{ gap: '0.5rem' }}>
-          {row.status !== 'rejected' && (
+          {row.status !== 'rejected' && row.status !== 'withdrawn' && (
             <Button size="compact-xs" color="red" onClick={() => handleRejectFeedback(row.id)}>
               Reject
             </Button>

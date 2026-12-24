@@ -726,7 +726,7 @@ export default function Home() {
             </ol>
 
             <p className="mt-4 text-xs leading-normal text-fg-muted">
-              Spot a wrong bar? Email us the battle and the line.
+              Spot a wrong bar? Send a correction from the battle transcript.
             </p>
           </section>
 

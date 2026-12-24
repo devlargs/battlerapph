@@ -138,6 +138,21 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   client cannot (a supplied `x-forwarded-for` is overwritten, a supplied
   `cf-connecting-ip` is refused by Cloudflare). There is no retention purge of
   old inbox rows yet.
+- **Own feedback**: `web_my_feedback(p_status, p_limit, p_offset)` (security
+  invoker, `created_by = auth.uid()` only, at most 50 a page) returns
+  `{ items, totalCount }` with each item's `target { name, slug }`.
+  `withdraw_feedback(id)` (security definer) lets the author mark their own
+  pending item `withdrawn`; it is never deleted, so it keeps counting towards
+  the limits. `feedbacks_status_guard` keeps `withdrawn` final for everyone and
+  lets only a pending item become withdrawn (`feedback_withdrawn`,
+  `feedback_withdraw_not_pending`, `feedback_not_withdrawable`).
+- **Line corrections** (verse feedback) are applied only by
+  `approve_line_correction(feedback_id)`: security definer with its own
+  `is_admin()` check, it replaces the line's text in `battles.verses`, drops
+  that line's rhyme tags, bumps `verses_revision` and approves the feedback in
+  one transaction. Errors start with `line_correction_*` (`forbidden`,
+  `not_found`, `not_pending`, `invalid`, `stale` when the line no longer reads
+  the original).
 - **Annotations** are written by any signed-in user as themselves; the owner
   or an admin edits or deletes. The `line_annotations_guard` trigger rejects a line
   the battle does not have or a span past the end of the line (offsets are
@@ -154,7 +169,7 @@ All share `functions/_shared/http.ts` (CORS, JSON, caller and role checks).
 
 | Function | verify_jwt | Who | What |
 | --- | --- | --- | --- |
-| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
+| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Both need reCAPTCHA (v3, score ≥ 0.3), checked after the limits; feedback also needs a session. `page: 'verse'` is a lyric line correction: `pageId` is the battle id and `content` the JSON `{ lineId, lineUid, original, suggested }` (rules in `submit/line-correction.ts`, tested by `tools/src/function-checks/line-correction.test.mjs`); 409 when the stored line no longer reads `original` or the user already has a pending correction of that line. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
 | `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: admin or the secret key | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message }`, at most once a day per battle (a visitor gets 401, issue #18; no site page calls it); also stores the first video's `youtube_published_at` / `youtube_duration_seconds` (cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). Secret: `YOUTUBE_API_KEY`. |
 | `admin-users` | true | `create`/`delete`: superadmin; `set-password`: admin (only on `user` accounts) or superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`; `{ action: 'set-password', userId, password }` (8–200 characters, not trimmed, never your own account) → `{ success: true }`. Existing sessions of that user are not signed out. |
 

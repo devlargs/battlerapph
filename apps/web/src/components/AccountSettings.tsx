@@ -2,6 +2,7 @@ import { ArrowLeft, EyeOff, Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme, type ThemePreference } from '#/hooks/use-theme'
 import { useHideResults } from '#/hooks/use-hide-results'
 import DeleteAccountSection from '#/components/DeleteAccountSection'
+import MyFeedbackSection from '#/components/MyFeedbackSection'
 
 interface AccountSettingsProps {
   onNavigate: (path: string) => void
@@ -126,6 +127,8 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
             </p>
           ) : null}
         </section>
+
+        <MyFeedbackSection />
 
         <DeleteAccountSection />
       </div>

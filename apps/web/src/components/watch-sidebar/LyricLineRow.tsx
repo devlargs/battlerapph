@@ -1,5 +1,9 @@
 import { Highlighter } from "lucide-react";
 
+import {
+  LineCorrectionButton,
+  PendingReviewBadge,
+} from "#/components/watch-sidebar/LineCorrectionButton";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
@@ -31,6 +35,8 @@ interface LyricLineRowProps {
   fontScale: number;
   mcIndex: number | null;
   isAnnotating: boolean;
+  isCorrecting: boolean;
+  isPendingReview: boolean;
   annotationCount: number;
   rhymeSyllables?: RhymeSyllable[];
   showRhymeHighlights: boolean;
@@ -40,6 +46,7 @@ interface LyricLineRowProps {
   lineRef: (el: HTMLButtonElement | null) => void;
   onSeek: (timestamp: number) => void;
   onToggleAnnotation: (line: LyricLine) => void;
+  onToggleCorrection: (line: LyricLine) => void;
 }
 
 export function LyricLineRow({
@@ -50,6 +57,8 @@ export function LyricLineRow({
   fontScale,
   mcIndex,
   isAnnotating,
+  isCorrecting,
+  isPendingReview,
   annotationCount,
   rhymeSyllables,
   showRhymeHighlights,
@@ -59,15 +68,18 @@ export function LyricLineRow({
   lineRef,
   onSeek,
   onToggleAnnotation,
+  onToggleCorrection,
 }: LyricLineRowProps) {
   const isActive = activeIndex !== null && index === activeIndex;
   const distance =
     activeIndex === null ? 99 : Math.abs(index - activeIndex);
 
   const isPast = activeIndex !== null && index < activeIndex;
-  const rowRing = isAnnotating
-    ? "rounded-none outline outline-1 outline-mc-1/60 outline-offset-2"
-    : null;
+  const rowRing = isCorrecting
+    ? "rounded-none outline outline-1 outline-accent/60 outline-offset-2"
+    : isAnnotating
+      ? "rounded-none outline outline-1 outline-mc-1/60 outline-offset-2"
+      : null;
 
   const annotationSummary =
     annotationCount === 1
@@ -107,7 +119,7 @@ export function LyricLineRow({
         type="button"
         onClick={() => onSeek(line.timestamp)}
         className={cn(
-          "group w-full rounded-none border-l-[3px] py-2.5 pl-3 pr-[4.5rem] text-left transition-[color,background-color,border-color,opacity] duration-[--dur-slow] ease-out sm:py-3 sm:pr-20",
+          "group w-full rounded-none border-l-[3px] py-2.5 pl-3 pr-[6rem] text-left transition-[color,background-color,border-color,opacity] duration-[--dur-slow] ease-out sm:py-3 md:pr-[5.25rem]",
           isActive
             ? sidebarActiveLine(theme, "border-accent bg-accent-soft")
             : sidebarInactiveLine(
@@ -155,6 +167,7 @@ export function LyricLineRow({
             enabled={showRhymeHighlights}
           />
         </span>
+        {isPendingReview ? <PendingReviewBadge /> : null}
       </button>
 
       {referenceContext && lineReferences.length > 0 ? (
@@ -163,7 +176,7 @@ export function LyricLineRow({
           references={lineReferences}
           context={referenceContext}
           variant="line"
-          className="ml-4 mr-[4.5rem] sm:mr-20"
+          className="ml-4 mr-[6rem] md:mr-[5.25rem]"
         />
       ) : null}
 
@@ -174,7 +187,7 @@ export function LyricLineRow({
           context={referenceContext}
           lineText={line.text}
           variant="highlight"
-          className="ml-4 mr-[4.5rem] sm:mr-20"
+          className="ml-4 mr-[6rem] md:mr-[5.25rem]"
         />
       ) : null}
 
@@ -186,7 +199,7 @@ export function LyricLineRow({
             onToggleAnnotation(line);
           }}
           className={cn(
-            "battlerap-line-annotation-summary ml-4 min-h-8 w-full max-w-[calc(100%-5.5rem)] rounded-none py-1 text-left font-mono text-xs transition-colors sm:max-w-[calc(100%-6rem)]",
+            "battlerap-line-annotation-summary ml-4 min-h-8 w-full max-w-[calc(100%-7rem)] rounded-none py-1 text-left font-mono text-xs transition-colors md:max-w-[calc(100%-6.25rem)]",
             "text-mc-1 underline decoration-dotted underline-offset-4 hover:bg-mc-1/10",
           )}
         >
@@ -195,7 +208,7 @@ export function LyricLineRow({
       ) : null}
 
       {line.note && annotationCount === 0 ? (
-        <LineNoteBlock theme={theme} note={line.note} className="ml-4 mr-[4.5rem] sm:mr-20" />
+        <LineNoteBlock theme={theme} note={line.note} className="ml-4 mr-[6rem] md:mr-[5.25rem]" />
       ) : null}
 
       <Button
@@ -217,6 +230,14 @@ export function LyricLineRow({
       >
         <Highlighter className="size-4" />
       </Button>
+
+      <LineCorrectionButton
+        theme={theme}
+        line={line}
+        isCorrecting={isCorrecting}
+        onToggle={onToggleCorrection}
+        className="top-1.5 right-11 md:right-9"
+      />
 
     </div>
   );

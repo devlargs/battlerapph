@@ -1,5 +1,10 @@
 const ANY_SUPABASE_PROJECT = 'https://*.supabase.co'
 
+const RECAPTCHA_HOSTS = [
+  'https://www.google.com/recaptcha/',
+  'https://www.gstatic.com/recaptcha/',
+]
+
 const GOOGLE_ANALYTICS_HOSTS = [
   'https://*.google-analytics.com',
   'https://*.analytics.google.com',
@@ -45,6 +50,7 @@ export function contentSecurityPolicy({
       `'nonce-${nonce}'`,
       'https://www.googletagmanager.com',
       'https://www.youtube.com',
+      ...RECAPTCHA_HOSTS,
     ],
     'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
     'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
@@ -53,6 +59,7 @@ export function contentSecurityPolicy({
       "'self'",
       ...supabaseOrigins(supabaseUrl),
       ...GOOGLE_ANALYTICS_HOSTS,
+      'https://www.google.com/recaptcha/',
     ],
     'frame-src': [
       'https://www.youtube.com',

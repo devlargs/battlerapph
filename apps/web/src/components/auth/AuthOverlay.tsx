@@ -43,8 +43,8 @@ export default function AuthOverlay({ isOpen, onClose }: AuthOverlayProps) {
             {activeTab === 'login' ? 'Sign in' : 'Create account'}
           </DialogTitle>
           <p className="text-sm leading-normal text-fg-muted">
-            An account lets you explain lines with annotations on any battle
-            transcript.
+            An account lets you send lyric corrections and explain lines with
+            annotations on any battle transcript.
           </p>
         </DialogHeader>
 

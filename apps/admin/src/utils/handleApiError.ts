@@ -64,6 +64,13 @@ const ERROR_KEYS: Record<string, string | ((detail: string) => string)> = {
   tournament_battle_mismatch: "The battle's emcees must be exactly the two sides of this match.",
   tournament_battle_taken: 'This battle is already in a bracket.',
   tournament_winner_mismatch: "The winner must match the battle's result.",
+  feedback_withdrawn: 'The sender withdrew this feedback, so it can no longer be reviewed.',
+  line_correction_forbidden: 'Only admins can approve corrections.',
+  line_correction_not_found: 'That correction or its battle no longer exists.',
+  line_correction_not_pending: 'This correction was already reviewed.',
+  line_correction_invalid: 'This correction is empty, unchanged or malformed. Reject it instead.',
+  line_correction_stale:
+    'The line was edited after this correction was sent. Check the current line and reject or fix it by hand.',
   profile_role_locked: 'Only a superadmin may change a role.',
   profile_role_self: 'You cannot change your own role.',
   profile_locked: 'This profile cannot be changed that way.',

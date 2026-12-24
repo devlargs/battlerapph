@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- feat: spot something wrong on an emcee's page? Press **Suggest an edit** to send a fix for their name, bio or social links for review (you need to be signed in to send it)
+- feat: the feedback list on your settings page now shows 20 at a time with Prev and Next pages, so a long history stays easy to browse
+- feat: your settings page now lists the corrections you sent and whether each was approved, rejected or still waiting, and you can withdraw one while it waits
+- feat: sending a lyric correction now runs a quick, invisible spam check
+- feat: spot a wrong bar? Press the pen next to any lyric line, in watch mode or on the battle page, to send a correction for review (you need to be signed in to send it)
+
 ## [0.10.0] (2026-12-24)
 
 - fix: the browser tab now shows a Battle Rap PH icon instead of the React logo

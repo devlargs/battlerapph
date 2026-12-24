@@ -12,6 +12,7 @@ import {
   Facebook,
   Instagram,
   MapPin,
+  PenLine,
   Twitter,
   User,
   Youtube,
@@ -34,6 +35,7 @@ import {
   resolveEmceeImage,
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
 import { formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
 
 interface EmceeDetailProps {
@@ -228,6 +230,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const [battleSort, setBattleSort] = useState<'recent' | 'highest_viewed'>('recent')
   const [leagueFilter, setLeagueFilter] = useState('All')
   const [formatFilter, setFormatFilter] = useState('All')
+  const [isSuggestingEdit, setIsSuggestingEdit] = useState(false)
 
   const {
     data: emcee,
@@ -399,10 +402,23 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                   ))}
                 </ul>
               ) : null}
+
+              <button
+                type="button"
+                onClick={() => setIsSuggestingEdit(true)}
+                className="mt-5 inline-flex min-h-11 items-center gap-2 self-start border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
+              >
+                <PenLine className="h-4 w-4" aria-hidden="true" />
+                Suggest an edit
+              </button>
             </div>
           </div>
         </div>
       </section>
+
+      {isSuggestingEdit ? (
+        <SuggestEmceeEditDialog emcee={emcee} onClose={() => setIsSuggestingEdit(false)} />
+      ) : null}
 
       <section className="border-b border-line-strong" aria-label="Career record">
         <div className="shell px-0 sm:px-6 lg:px-8">

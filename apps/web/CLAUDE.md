@@ -120,9 +120,24 @@ means a new migration plus a check in `tools/src/migration-checks/web.mjs`
 Writes the site makes directly: `line_annotations` inserts (RLS stamps
 `created_by`), updates and deletes (owner or admin by RLS; a refused write
 matches zero rows, so the service selects `id` and treats an empty result as
-`unauthorized`), and the user's own `profiles` row. Lyric line corrections
-are not offered: `submit` needs a reCAPTCHA token and the site has no
-reCAPTCHA yet. Contact and page feedback go
+`unauthorized`), and the user's own `profiles` row. Lyric line
+corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
+feedback through `submit`, with a reCAPTCHA v3 token from
+`services/recaptcha.ts`, which loads Google's script only once a correction
+form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` keeps
+the visit's "Pending review" lines and `hooks/use-line-correction-form.ts` the
+form (watch sidebar `LineCorrectionPanel`, battle page `LineCorrectionDrawer`);
+signed-out visitors can draft, and the submit button opens sign-in through the
+`store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.
+The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
+signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
+and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
+The emcee profile's "Suggest an edit" (`components/emcee/SuggestEmceeEditDialog.tsx`,
+`hooks/use-emcee-edit-form.ts`) sends one field at a time through
+`submitEmceeEdit` (`emcee` feedback through `submit`, the fields and limits in
+`EMCEE_EDIT_FIELDS`), with the same sign-in gate and reCAPTCHA as lyric
+corrections; hometown is not offered.
+Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).
 
@@ -140,6 +155,7 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
 | `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); unset means no analytics tag. Read through `src/lib/env.ts` |
+| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for lyric line corrections and emcee suggestions; unset means neither can be sent. Read through `src/lib/env.ts`; its secret is `RECAPTCHA_SECRET_KEY` on the Supabase project |
 | `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) keeps every page redirecting to `/maintenance` |
 
 `apps/web/.env.example` lists them. They are baked in at build time: Railway
