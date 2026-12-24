@@ -1,16 +1,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { MyFeedbackItem } from '@battlerapph/data'
 import { useAuthStore } from '#/store/useAuthStore'
 
 const fetchMyFeedback = vi.hoisted(() => vi.fn())
 const withdrawFeedback = vi.hoisted(() => vi.fn())
+const suggestedPictureUrl = vi.hoisted(() => vi.fn())
 
 vi.mock('@battlerapph/data', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@battlerapph/data')>()),
   fetchMyFeedback,
   withdrawFeedback,
+  suggestedPictureUrl,
 }))
 
 import MyFeedbackSection from './MyFeedbackSection'
@@ -70,6 +73,32 @@ describe('MyFeedbackSection', () => {
     expect(screen.getByText('old line')).toBeTruthy()
     expect(screen.getByText('new line')).toBeTruthy()
     expect(screen.getAllByText('Pending').length).toBeGreaterThan(1)
+  })
+
+  it('shows the picture of an avatar suggestion', async () => {
+    signIn()
+    suggestedPictureUrl.mockResolvedValue('https://signed.example/a.webp')
+    fetchMyFeedback.mockResolvedValue({
+      items: [
+        item({
+          page: 'emcee',
+          field: 'image',
+          content: 'emcee/a.webp',
+          target: { name: 'Loonie', slug: 'loonie' },
+          lineCorrection: null,
+        }),
+      ],
+      totalCount: 1,
+    })
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MyFeedbackSection />
+      </QueryClientProvider>,
+    )
+    const picture = await screen.findByAltText('Picture you suggested for Loonie')
+    expect(picture.getAttribute('src')).toBe('https://signed.example/a.webp')
+    expect(screen.getByText('Emcee · Avatar')).toBeTruthy()
+    expect(screen.queryByText('emcee/a.webp')).toBeNull()
   })
 
   it('says when the target is gone and offers no withdraw for reviewed items', async () => {

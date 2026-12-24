@@ -31,7 +31,8 @@ export type FeedbackField =
   | 'address'
   | 'email'
   | 'matchup'
-  | 'facts';
+  | 'facts'
+  | 'image';
 export type SiteSettingsType =
   'PRIVACY_POLICY' | 'TERMS_AND_CONDITIONS' | 'COPYRIGHT_DISCLAIMER' | 'ABOUT';
 export type VerseReferenceScope = 'line' | 'verse-group' | 'highlight';

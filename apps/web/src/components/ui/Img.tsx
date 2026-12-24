@@ -6,11 +6,13 @@ type ImgBase = {
   priority?: boolean
   eager?: boolean
   title?: string
+  onLoad?: () => void
+  onError?: () => void
 }
 
 type ImgProps = ImgBase & ({ alt: string; decorative?: never } | { decorative: true; alt?: never })
 
-export function Img({ src, alt, width, height, className, priority, eager, decorative, title }: ImgProps) {
+export function Img({ src, alt, width, height, className, priority, eager, decorative, title, onLoad, onError }: ImgProps) {
   const lazy = !priority && !eager
   return (
     <img
@@ -20,6 +22,8 @@ export function Img({ src, alt, width, height, className, priority, eager, decor
       height={height}
       className={className}
       title={title}
+      onLoad={onLoad}
+      onError={onError}
       loading={lazy ? 'lazy' : undefined}
       fetchPriority={priority ? 'high' : undefined}
       decoding="async"

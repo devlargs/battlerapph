@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import {
-  type EmceeDetail,
+  type EditableEmcee,
   emceeEditField,
   type EmceeEditFailure,
   type EmceeEditFieldKey,
@@ -10,13 +10,12 @@ import {
   submitEmceeEdit,
   validateEmceeEdit,
 } from '@battlerapph/data'
+import { usePictureDraft } from '#/hooks/use-picture-draft'
 import { getRecaptchaToken, preloadRecaptcha } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
-type EditableEmcee = Pick<EmceeDetail, '_id' | EmceeEditFieldKey>
-
-export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee; onClose: () => void }) {
+export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee & { _id: string }; onClose: () => void }) {
   const [fieldKey, setFieldKey] = useState<EmceeEditFieldKey>('longDescription')
   const [drafts, setDrafts] = useState<Partial<Record<EmceeEditFieldKey, string>>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -40,10 +39,9 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee; onC
   }, [isSignInOpen, onClose])
 
   const field = emceeEditField(fieldKey)
+  const isPicture = field.kind === 'picture'
   const current = emceeFieldValue(emcee, fieldKey)
-  const suggested = drafts[fieldKey] ?? current
-  const check = validateEmceeEdit(fieldKey, current, suggested)
-  const canSubmit = !isSubmitting && check === 'ok'
+  const suggested = drafts[fieldKey] ?? (isPicture ? '' : current)
 
   const chooseField = useCallback((key: EmceeEditFieldKey) => {
     setFieldKey(key)
@@ -58,6 +56,14 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee; onC
     [fieldKey],
   )
 
+  const pictureDraft = usePictureDraft({ link: drafts.image ?? '', changeLink: changeSuggested })
+  const picture = isPicture ? (pictureDraft.picture?.base64 ?? null) : null
+  const check = picture ? 'ok' : validateEmceeEdit(fieldKey, current, suggested)
+  const isPictureReady = !isPicture || (!pictureDraft.isPreparing && (picture !== null || pictureDraft.linkPreview === 'shown'))
+  const canSubmit = !isSubmitting && check === 'ok' && isPictureReady
+
+  const clearPicture = pictureDraft.clear
+
   const submit = useCallback(async () => {
     if (!isSignedIn) {
       showSignIn()
@@ -67,7 +73,7 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee; onC
       if (check !== 'unchanged') setFailure(check)
       return
     }
-    if (isSubmitting) return
+    if (!canSubmit) return
     setIsSubmitting(true)
     setFailure(null)
     const recaptchaToken = await getRecaptchaToken('emcee_edit')
@@ -76,11 +82,13 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee; onC
       field: fieldKey,
       current,
       suggested,
+      ...(picture ? { picture } : {}),
       recaptchaToken,
     })
     setIsSubmitting(false)
     if (result === 'ok') {
       setSentField(fieldKey)
+      if (isPicture) clearPicture()
       setDrafts((current) => {
         const next = { ...current }
         delete next[fieldKey]
@@ -90,7 +98,7 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee; onC
     }
     if (result === 'unauthorized') showSignIn()
     setFailure(result)
-  }, [check, current, emcee._id, fieldKey, isSignedIn, isSubmitting, showSignIn, suggested])
+  }, [canSubmit, check, clearPicture, current, emcee._id, fieldKey, isPicture, isSignedIn, picture, showSignIn, suggested])
 
   return {
     field,
@@ -98,6 +106,8 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee; onC
     suggested,
     chooseField,
     changeSuggested,
+    pictureDraft,
+    isLinkValid: check === 'ok' || check === 'unchanged',
     isSubmitting,
     isSignedIn,
     isSignInOpen,
@@ -105,7 +115,7 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee; onC
     sentField,
     sendAnother: () => setSentField(null),
     hint: check === 'too_long' || check === 'not_a_link' ? emceeEditMessage(check, fieldKey) : null,
-    error: failure ? emceeEditMessage(failure, fieldKey) : null,
+    error: failure ? emceeEditMessage(failure, fieldKey) : isPicture ? pictureDraft.problem : null,
     submit,
   }
 }

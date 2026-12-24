@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: you can now suggest a new picture for an emcee from Suggest an edit: browse for a photo, paste a copied one or paste a link, and see it next to the current picture before you send it
 - feat: AI assistants now have a guide to the archive, so they can find the right page, credit it and know where transcripts may be wrong
 - fix: the delete account warning on the settings page now appears only after you press Delete account, and you can cancel it
 - fix: when the site is down for maintenance, search engines are told to come back later instead of dropping every page

@@ -27,3 +27,6 @@ export const supabase = createClient(
 
 /** Public bucket every entity picture is uploaded to. */
 export const IMAGES_BUCKET = 'images';
+
+/** Private bucket of the pictures fans send with an avatar suggestion. */
+export const SUGGESTIONS_BUCKET = 'suggestions';

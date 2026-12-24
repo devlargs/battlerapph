@@ -7,6 +7,8 @@ import { useAuthStore } from '#/store/useAuthStore'
 
 const submitEmceeEdit = vi.hoisted(() => vi.fn())
 const getRecaptchaToken = vi.hoisted(() => vi.fn())
+const preparePicture = vi.hoisted(() => vi.fn())
+const readClipboard = vi.hoisted(() => vi.fn())
 
 vi.mock('@battlerapph/data', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@battlerapph/data')>()),
@@ -16,6 +18,13 @@ vi.mock('@battlerapph/data', async (importOriginal) => ({
 vi.mock('#/services/recaptcha', () => ({
   getRecaptchaToken,
   preloadRecaptcha: vi.fn(),
+}))
+
+vi.mock('#/services/suggested-picture', () => ({
+  PICTURE_FILE_TYPES: 'image/png',
+  canReadClipboard: () => true,
+  preparePicture,
+  readClipboard,
 }))
 
 vi.mock('@tanstack/react-router', () => ({
@@ -31,6 +40,7 @@ import { SuggestEmceeEditDialog } from './SuggestEmceeEditDialog'
 const emcee = {
   _id: 'emc_1',
   alias: 'Loonie',
+  image: 'https://cdn.example/now.webp',
   firstName: 'Marlon',
   lastName: 'Peroramas',
   shortDescription: null,
@@ -62,6 +72,8 @@ const sendButton = () => screen.getByRole('button', { name: /Send suggestion|Sig
 
 beforeEach(() => {
   submitEmceeEdit.mockReset()
+  preparePicture.mockReset().mockResolvedValue({ dataUrl: 'data:image/webp;base64,QUJD', base64: 'QUJD' })
+  readClipboard.mockReset()
   getRecaptchaToken.mockReset().mockResolvedValue('token')
 })
 
@@ -137,5 +149,96 @@ describe('SuggestEmceeEditDialog', () => {
     fireEvent.click(sendButton())
     expect((await screen.findByRole('alert')).textContent).toBe('Too many messages. Please try again later.')
     expect(suggestion().value).toBe('New bio')
+  })
+})
+
+describe('SuggestEmceeEditDialog avatar', () => {
+  const photo = new File(['x'], 'photo.png', { type: 'image/png' })
+  const linkInput = () => screen.getByLabelText('Or a picture link') as HTMLInputElement
+  const suggestedPicture = () => screen.queryByAltText('Your suggestion for Loonie') as HTMLImageElement | null
+
+  const openAvatar = () => {
+    signIn()
+    render(<SuggestEmceeEditDialog emcee={emcee} onClose={() => {}} />)
+    fireEvent.change(screen.getByLabelText('Detail'), { target: { value: 'image' } })
+  }
+
+  it('shows the current picture and waits for a new one', () => {
+    openAvatar()
+    expect(screen.getByAltText('Loonie now').getAttribute('src')).toBe('https://cdn.example/now.webp')
+    expect(suggestedPicture()).toBeNull()
+    expect(sendButton().disabled).toBe(true)
+  })
+
+  it('sends a browsed picture', async () => {
+    submitEmceeEdit.mockResolvedValue('ok')
+    openAvatar()
+    fireEvent.change(screen.getByLabelText('Picture file'), { target: { files: [photo] } })
+    await waitFor(() => expect(suggestedPicture()?.src).toBe('data:image/webp;base64,QUJD'))
+    fireEvent.click(sendButton())
+    await waitFor(() =>
+      expect(submitEmceeEdit).toHaveBeenCalledWith(
+        expect.objectContaining({ emceeId: 'emc_1', field: 'image', picture: 'QUJD' }),
+      ),
+    )
+    expect((await screen.findByRole('status')).textContent).toMatch(/avatar suggestion was sent for review/)
+  })
+
+  it('takes a picture pasted with the keyboard and can remove it', async () => {
+    openAvatar()
+    fireEvent.paste(document.body, { clipboardData: { files: [photo], getData: () => '' } })
+    await waitFor(() => expect(suggestedPicture()).toBeTruthy())
+    expect(sendButton().disabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(suggestedPicture()).toBeNull()
+    expect(sendButton().disabled).toBe(true)
+  })
+
+  it('reads the clipboard from the paste button and explains an empty one', async () => {
+    openAvatar()
+    readClipboard.mockResolvedValueOnce({ kind: 'empty' })
+    fireEvent.click(screen.getByRole('button', { name: 'Paste' }))
+    expect((await screen.findByRole('alert')).textContent).toMatch(/no picture to paste/)
+    readClipboard.mockResolvedValueOnce({ kind: 'picture', blob: photo })
+    fireEvent.click(screen.getByRole('button', { name: 'Paste' }))
+    await waitFor(() => expect(suggestedPicture()).toBeTruthy())
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('sends a link only once its picture opens', async () => {
+    submitEmceeEdit.mockResolvedValue('ok')
+    openAvatar()
+    fireEvent.change(linkInput(), { target: { value: 'https://example.com/a.jpg' } })
+    expect(sendButton().disabled).toBe(true)
+    fireEvent.load(suggestedPicture()!)
+    expect(sendButton().disabled).toBe(false)
+    fireEvent.click(sendButton())
+    await waitFor(() => expect(submitEmceeEdit).toHaveBeenCalled())
+    expect(submitEmceeEdit.mock.calls[0][0]).toMatchObject({ field: 'image', suggested: 'https://example.com/a.jpg' })
+    expect(submitEmceeEdit.mock.calls[0][0]).not.toHaveProperty('picture')
+  })
+
+  it('refuses a link that does not open a picture', () => {
+    openAvatar()
+    fireEvent.change(linkInput(), { target: { value: 'https://example.com/page' } })
+    fireEvent.error(suggestedPicture()!)
+    expect(screen.getByRole('alert').textContent).toMatch(/does not open a picture/)
+    expect(sendButton().disabled).toBe(true)
+  })
+
+  it('replaces a link with a browsed picture', async () => {
+    openAvatar()
+    fireEvent.change(linkInput(), { target: { value: 'https://example.com/a.jpg' } })
+    fireEvent.change(screen.getByLabelText('Picture file'), { target: { files: [photo] } })
+    await waitFor(() => expect(suggestedPicture()?.src).toMatch(/^data:/))
+    expect(linkInput().value).toBe('')
+  })
+
+  it('says when a file is not a picture', async () => {
+    preparePicture.mockResolvedValue('unreadable')
+    openAvatar()
+    fireEvent.change(screen.getByLabelText('Picture file'), { target: { files: [photo] } })
+    expect((await screen.findByRole('alert')).textContent).toMatch(/does not open as a picture/)
+    expect(sendButton().disabled).toBe(true)
   })
 })

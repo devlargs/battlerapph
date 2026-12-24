@@ -6,6 +6,7 @@ import {
   leaguePath,
   type MyFeedbackItem,
 } from '@battlerapph/data'
+import { SuggestedPicture } from '#/components/emcee/SuggestedPicture'
 import { formatShortDate } from '@battlerapph/utils'
 import Pagination from '#/components/ui/Pagination'
 import { type MyFeedbackFilter, useMyFeedback, type WithdrawOutcome } from '#/hooks/use-my-feedback'
@@ -34,6 +35,7 @@ const STATUS_CLASS: Record<FeedbackStatus, string> = {
 }
 
 const FIELD_LABEL: Record<string, string> = {
+  image: 'Avatar',
   alias: 'Alias',
   firstName: 'First name',
   lastName: 'Last name',
@@ -153,6 +155,8 @@ function FeedbackRow({
             {item.lineCorrection.suggested}
           </p>
         </div>
+      ) : item.page === 'emcee' && item.field === 'image' ? (
+        <SuggestedPicture content={item.content} name={item.target?.name ?? 'this emcee'} />
       ) : (
         <p className="mt-3 line-clamp-4 whitespace-pre-line text-base leading-relaxed text-fg [overflow-wrap:anywhere]">
           {item.content}

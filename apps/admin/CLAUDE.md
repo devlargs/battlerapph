@@ -113,6 +113,12 @@ still hold CloudFront URLs — render whatever URL is there.
 Venues also store a small copy for the website's cards in `card_image`
 (`uploadCardImage`, longest side 640 px); a failed copy never blocks the save.
 
+Avatar suggestions from the website (emcee feedback, field `image`) are
+reviewed in `pages/Feedbacks/components/AvatarReview.tsx`. Their content is a
+`https://` link or a path in the private `suggestions` bucket
+(`src/api/suggestedPictures.ts`: signed URL to show it, copied to `images` on
+approve). A link that blocks the download can be replaced by a saved copy.
+
 ## Verse editor
 
 `pages/Verses/lib/battle-verses-editor-cache.ts` keeps unsaved editor state

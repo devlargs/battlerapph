@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: fans can send a picture when they suggest an emcee's avatar; it stays private to them and the admins until it is approved
 - feat: the website can tell search engines about the video of every battle
 - feat: the website can show where each tournament was held and link it to the league's tournament before and after it
 - fix: a tournament is now marked complete as soon as its final has a winner, and Isabuhay 2020, 2021, 2024 and 2026 show the right status

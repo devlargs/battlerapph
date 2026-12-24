@@ -123,7 +123,7 @@ async function fetchImage(url: string): Promise<Blob> {
     response = await fetch(url, { mode: 'cors' });
   } catch {
     throw new Error(
-      'Could not download that image (the site may block it). Save it and use "Browse File" instead.'
+      'Could not download that image (the site may block it). Save it and upload the file instead.'
     );
   }
   if (!response.ok) {

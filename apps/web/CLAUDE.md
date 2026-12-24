@@ -209,7 +209,12 @@ The emcee profile's "Suggest an edit" (`components/emcee/SuggestEmceeEditDialog.
 `hooks/use-emcee-edit-form.ts`) sends one field at a time through
 `submitEmceeEdit` (`emcee` feedback through `submit`, the fields and limits in
 `EMCEE_EDIT_FIELDS`), with the same sign-in gate and reCAPTCHA as lyric
-corrections; hometown is not offered.
+corrections; hometown is not offered. The avatar (field `image`) has its own
+inputs (`AvatarSuggestionField.tsx`, `hooks/use-picture-draft.ts`): a browsed
+or pasted picture is shrunk to webp in the browser
+(`services/suggested-picture.ts`) and sent as `picture`; a pasted link is sent
+as `content`, `https://` only (the CSP loads no other pictures), once its
+preview has loaded. `SuggestedPicture.tsx` shows it in "Your feedback".
 The battle page's emcee section head has "Suggest a correction"
 (`components/battle/SuggestMatchupCorrectionDialog.tsx`,
 `hooks/use-matchup-correction-form.ts`): free text about the lineup, sent

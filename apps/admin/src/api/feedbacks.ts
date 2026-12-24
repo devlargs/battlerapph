@@ -13,6 +13,7 @@ import {
   type Paginated,
 } from './client';
 import { applySavedRecord, listFields } from './listCache';
+import { removeSuggestedPicture } from './suggestedPictures';
 
 export const FEEDBACK_STATUSES: FeedbackStatus[] = ['pending', 'approved', 'rejected', 'withdrawn'];
 
@@ -167,10 +168,15 @@ export function useUpdateFeedbackStatus() {
 export function useDeleteFeedback() {
   return useMutation({
     mutationFn: async (id: string) => {
-      expectRows(
-        unwrap(await supabase.from('feedbacks').delete().eq('id', id).select('id')),
+      const [row] = expectRows(
+        unwrap(
+          await supabase.from('feedbacks').delete().eq('id', id).select('id, page, field, content')
+        ),
         'delete the feedback'
-      );
+      ) as Pick<FeedbackRow, 'id' | 'page' | 'field' | 'content'>[];
+      if (row.page === 'emcee' && row.field === 'image') {
+        await removeSuggestedPicture(row.content);
+      }
     },
     onSuccess: invalidate,
   });
