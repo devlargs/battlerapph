@@ -71,7 +71,7 @@ belong in `lib/` and must not need them.
 
 ## Architecture
 
-TanStack Start (SSR React 19 + Nitro) frontend for Battle Rap PH. **This app has no backend of its own** — it reads and writes Supabase (Postgres + RLS, Auth, Edge Functions) with the public anon key. The schema, RLS rules and every SQL function it calls live in `supabase/` at the repo root (see `supabase/CLAUDE.md`). All data access goes through `@battlerapph/data` (`packages/data`, see its `CLAUDE.md`), never directly from components. `src/services/` keeps only what is website-only: the Supabase client setup, the SSR prefetch helper and the sitemap queries.
+TanStack Start (SSR React 19 + Nitro) frontend for Battle Rap PH. **This app has no backend of its own** — it reads and writes Supabase (Postgres + RLS, Auth, Edge Functions) with the public anon key. The schema, RLS rules and every SQL function it calls live in `supabase/` at the repo root (see `supabase/CLAUDE.md`). All data access goes through `@battlerapph/data` (`packages/data`, see its `CLAUDE.md`), never directly from components. `src/services/` keeps only what is website-only: the Supabase client setup, the SSR prefetch helper, and the sitemap and `llms.txt` queries.
 
 ### Data sources
 
@@ -179,6 +179,11 @@ the old field names), so the service layer only types and forwards it:
   `web_sitemap_page` (paged `{ items, totalCount }`, ordered by creation so
   slices stay stable; venues dated by their latest event; battles only once
   they have a transcript, with their `video` for `lib/seo/sitemap-video.ts`).
+- Guide for AI assistants: `/llms.txt` (`lib/seo/llms.ts` builds the text,
+  `services/supabase/llms.ts` loads the live parts). It tells assistants which
+  parts of a page need JavaScript, how records are counted and how to cite, so
+  update it when one of those changes, and add new list pages to its links. A
+  part that fails to load is left out and the answer is `no-store`.
 
 Functions returning JSON are not capped by PostgREST's max rows; prefer that
 over set-returning functions for anything that can grow. Adding a function
@@ -346,7 +351,7 @@ route preloads Barlow Condensed 700. Do not add a Google Fonts link.
 
 `src/start.ts` holds the request middleware. In maintenance mode it answers
 every address except `isMaintenanceExempt` (`lib/maintenance.ts`: legal pages,
-`robots.txt`, sitemaps, `/.well-known/`) with 503, `Retry-After` and a
+`robots.txt`, `llms.txt`, sitemaps, `/.well-known/`) with 503, `Retry-After` and a
 script-free page (`server/maintenance-response.tsx`); never redirect instead,
 search engines would drop the pages. Any answer of 500 or above is `no-store`,
 and Nitro's cache stores only 200, 203, 301 and 308. A component that throws

@@ -32,6 +32,7 @@ describe('isDownForMaintenance', () => {
       '/.well-known/assetlinks.json',
       '/.well-known/apple-app-site-association',
       '/robots.txt',
+      '/llms.txt',
       '/sitemap.xml',
       '/sitemaps/battles.xml',
     ]) {

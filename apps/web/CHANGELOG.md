@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: AI assistants now have a guide to the archive, so they can find the right page, credit it and know where transcripts may be wrong
 - fix: the delete account warning on the settings page now appears only after you press Delete account, and you can cancel it
 - fix: when the site is down for maintenance, search engines are told to come back later instead of dropping every page
 - fix: when the archive can't be reached, lists show an error with a Try again button instead of an empty page that could stay for 15 minutes

@@ -2,7 +2,7 @@ export function isMaintenanceMode(value: string | undefined): boolean {
   return value?.trim().toLowerCase() !== 'false'
 }
 
-const EXEMPT_PATHS = new Set(['/privacy', '/terms', '/robots.txt', '/sitemap.xml'])
+const EXEMPT_PATHS = new Set(['/privacy', '/terms', '/robots.txt', '/llms.txt', '/sitemap.xml'])
 
 const EXEMPT_PREFIXES = ['/.well-known/', '/sitemaps/']
 

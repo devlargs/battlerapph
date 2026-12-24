@@ -4,6 +4,7 @@ import {
   type SitemapSlices,
 } from '#/lib/seo/sitemap'
 import type { SitemapBattleVideo } from '#/lib/seo/sitemap-video'
+import { cached } from '#/services/supabase/cached'
 import {
   type BattleYear,
   callRpc,
@@ -26,18 +27,6 @@ type SitemapPage = {
 }
 
 const PAGE_SIZE = 1000
-const CACHE_TTL_MS = 60 * 60 * 1000
-
-const cache = new Map<string, { value: unknown; fetchedAt: number }>()
-
-async function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
-  const hit = cache.get(key)
-  if (hit && Date.now() - hit.fetchedAt < CACHE_TTL_MS) return hit.value as T
-  const value = await load()
-  cache.set(key, { value, fetchedAt: Date.now() })
-  return value
-}
-
 export function fetchSitemapIndex(): Promise<SitemapSlices> {
   return cached('index', () =>
     callRpc<SitemapSlices>('web_sitemap_index', { p_chunk: SITEMAP_CHUNK_SIZE }),

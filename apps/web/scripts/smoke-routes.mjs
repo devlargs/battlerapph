@@ -20,6 +20,7 @@ const alwaysReachable = [
     contentType: 'application/json',
     contains: 'com.battlerapph.app',
   },
+  { path: '/llms.txt', maxHops: 0, contentType: 'text/plain', contains: '# Battle Rap PH' },
 ]
 
 const maintenanceMode = process.argv.includes('--maintenance')
