@@ -52,6 +52,7 @@ const SLUG_TABLES: Record<FeedbackPage, string> = {
   league: 'leagues',
   location: 'locations',
   event: 'events',
+  tournament: 'tournaments',
 };
 
 /** page -> (id -> slug) for the rows on screen. */

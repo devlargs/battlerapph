@@ -25,7 +25,7 @@ import {
   sameLine,
 } from './line-correction.ts'
 
-const FEEDBACK_PAGES = ['emcee', 'battle', 'verse', 'league', 'location', 'event'] as const
+const FEEDBACK_PAGES = ['emcee', 'battle', 'verse', 'league', 'location', 'event', 'tournament'] as const
 type FeedbackPage = (typeof FEEDBACK_PAGES)[number]
 
 const FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
@@ -36,6 +36,7 @@ const FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
   league: ['about'],
   location: ['phone', 'address', 'email'],
   event: ['facts'],
+  tournament: ['facts'],
 }
 
 const OPTIONAL_FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {

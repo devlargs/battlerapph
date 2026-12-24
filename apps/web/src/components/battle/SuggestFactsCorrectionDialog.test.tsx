@@ -122,6 +122,24 @@ describe('SuggestFactsCorrectionDialog', () => {
     expect(getRecaptchaToken).toHaveBeenCalledWith('event_facts')
   })
 
+  it('sends a tournament correction with the tournament action', async () => {
+    signIn()
+    submitFactsCorrection.mockResolvedValue('ok')
+    render(<SuggestFactsCorrectionDialog page="tournament" pageId="trn_1" choices={choices} onClose={() => {}} />)
+    fireEvent.change(textbox(), { target: { value: 'It was Jul 07' } })
+    fireEvent.click(sendButton())
+    await waitFor(() =>
+      expect(submitFactsCorrection).toHaveBeenCalledWith({
+        page: 'tournament',
+        pageId: 'trn_1',
+        fact: 'Date',
+        suggested: 'It was Jul 07',
+        recaptchaToken: 'token',
+      }),
+    )
+    expect(getRecaptchaToken).toHaveBeenCalledWith('tournament_facts')
+  })
+
   it('says when it is too long', () => {
     signIn()
     renderDialog()

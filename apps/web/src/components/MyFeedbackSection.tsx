@@ -67,7 +67,11 @@ function kindLabel(item: MyFeedbackItem): string {
   if (item.page === 'verse') return 'Lyric line'
   if (item.page === 'battle') return field ? `Battle · ${field}` : 'Battle transcript'
   const page =
-    item.page === 'location' ? 'Venue' : item.page === 'league' ? 'League' : item.page === 'event' ? 'Event' : 'Emcee'
+    item.page === 'location' ? 'Venue' : item.page === 'league' ? 'League' : item.page === 'event'
+          ? 'Event'
+          : item.page === 'tournament'
+            ? 'Tournament'
+            : 'Emcee'
   return field ? `${page} · ${field}` : page
 }
 
@@ -81,6 +85,8 @@ function targetHref(item: MyFeedbackItem): string | null {
       return `/locations/${slug}`
     case 'event':
       return `/events/${slug}`
+    case 'tournament':
+      return `/tournaments/${slug}`
     case 'league':
       return leagueEventsHref(item.pageId)
     case 'verse':
@@ -219,7 +225,7 @@ export default function MyFeedbackSection() {
 
   const emptyMessage =
     feedback.filter === 'all'
-      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, Suggest an edit on an emcee’s page, Suggest a correction to a battle’s lineup or facts, or Suggest a correction on an event page.'
+      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, Suggest an edit on an emcee’s page, Suggest a correction to a battle’s lineup or facts, or Suggest a correction on an event or tournament page.'
       : `Nothing ${FILTERS.find((option) => option.value === feedback.filter)?.label.toLowerCase()} right now.`
 
   return (

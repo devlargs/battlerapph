@@ -57,6 +57,23 @@ vi.mock('@/api/events', () => ({
   }),
 }));
 
+vi.mock('@/api/tournaments', () => ({
+  useTournamentQuery: () => ({
+    isLoading: false,
+    data: {
+      id: 'trn_1',
+      name: 'Isabuhay 2026',
+      type: 'ONE_VS_ONE',
+      size: 16,
+      yearCommenced: null,
+      isComplete: false,
+      image: null,
+      imageSource: null,
+      league: { id: 'lea_1', name: 'FlipTop' },
+    },
+  }),
+}));
+
 vi.mock('@/api/feedbacks', () => ({
   useUpdateFeedbackStatus: () => ({ mutateAsync: updateStatus, isPending: false }),
 }));
@@ -120,6 +137,23 @@ describe('CorrectionReview', () => {
     expect(screen.getByText('Ahon 13', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText(/Venue: Not recorded/)).toBeInTheDocument();
     expect(screen.getByText('Venue: Tondo')).toBeInTheDocument();
+    vi.mocked(modals.openConfirmModal).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];
+    updateStatus.mockClear();
+    await options.onConfirm?.();
+    expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
+  });
+
+  it('shows the tournament facts next to a tournament correction and approves only the status', async () => {
+    renderReview(
+      { page: 'tournament', pageId: 'trn_1', field: 'facts', content: 'Champion: Batas' },
+      'tournament'
+    );
+    expect(screen.getByText('Tournament correction')).toBeInTheDocument();
+    expect(screen.getByText('Isabuhay 2026', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText(/Bracket size: 16 entrants/)).toBeInTheDocument();
+    expect(screen.getByText('Champion: Batas')).toBeInTheDocument();
     vi.mocked(modals.openConfirmModal).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];

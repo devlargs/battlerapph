@@ -152,7 +152,10 @@ and content `<Fact>: <text>`; never applied by the admin either.
 The event page header has "Suggest a correction" too (`EventDetail.tsx`):
 the same dialog with `page="event"` and choices from `eventFactChoices`
 (`lib/event-facts.ts`: name, league, date, venue, poster, battles on the card),
-sent as `event` feedback with field `facts`.
+sent as `event` feedback with field `facts`. The tournament page header has
+it as well (`TournamentDetail.tsx`, `page="tournament"`, choices from
+`tournamentFactChoices` in `lib/tournament-facts.ts`; champion and bracket
+read "Hidden" / "Results hidden" while results are hidden).
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).

@@ -54,7 +54,8 @@ export function FeedbackModal() {
     (selectedFeedback?.field === 'matchup' || selectedFeedback?.field === 'facts')
       ? selectedFeedback.field
       : null;
-  const correctionKind = page === 'event' ? 'event' : battleCorrectionKind;
+  const correctionKind =
+    page === 'event' ? 'event' : page === 'tournament' ? 'tournament' : battleCorrectionKind;
 
   const { data: battle, isLoading: isBattleLoading } = useBattleQuery(pageId, {
     enabled: page === 'battle' && !battleCorrectionKind && Boolean(pageId),
