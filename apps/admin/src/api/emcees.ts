@@ -16,7 +16,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
-import { imageColumns, type ImageChange } from './images';
+import { imageColumnsWithCopies, type ImageChange } from './images';
 import { applySavedRecord, listFields } from './listCache';
 
 export interface Emcee {
@@ -241,7 +241,12 @@ export async function saveEmcee({
   currentName,
   currentImage,
 }: SaveEmceeVariables) {
-  const imageValues = await imageColumns(image, 'emcee', input.alias ?? currentName ?? '');
+  const { values: imageValues, removeReplaced } = await imageColumnsWithCopies(
+    image,
+    'emcee',
+    input.alias ?? currentName ?? '',
+    id ? { id, image: currentImage } : undefined
+  );
   const values = compact({
     alias: input.alias?.trim(),
     first_name: text(input.firstName),
@@ -268,9 +273,7 @@ export async function saveEmcee({
       unwrap(await supabase.from('emcees').update(values).eq('id', id).select('*')),
       'update the emcee'
     );
-    if (imageValues && imageValues.image !== currentImage) {
-      void removeStoredImage(currentImage);
-    }
+    removeReplaced();
     return toEmcee(row as EmceeRow);
   }
   return toEmcee(
@@ -288,10 +291,18 @@ export function useSaveEmcee() {
 
 export async function deleteEmcee(id: string) {
   const rows = expectRows(
-    unwrap(await supabase.from('emcees').delete().eq('id', id).select('id, image')),
+    unwrap(
+      await supabase
+        .from('emcees')
+        .delete()
+        .eq('id', id)
+        .select('id, image, card_image, face_image')
+    ),
     'delete the emcee'
   );
   void removeStoredImage(rows[0].image);
+  void removeStoredImage(rows[0].card_image);
+  void removeStoredImage(rows[0].face_image);
 }
 
 export function useDeleteEmcee() {

@@ -14,7 +14,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
-import { imageColumns, type ImageChange } from './images';
+import { imageColumnsWithCopies, type ImageChange } from './images';
 import { applySavedRecord, listFields } from './listCache';
 
 interface NamedRef {
@@ -159,7 +159,12 @@ export async function saveEvent({
   currentName,
   currentImage,
 }: SaveEventVariables) {
-  const imageValues = await imageColumns(image, 'event', input.name ?? currentName ?? '');
+  const { values: imageValues, removeReplaced } = await imageColumnsWithCopies(
+    image,
+    'event',
+    input.name ?? currentName ?? '',
+    id ? { id, image: currentImage } : undefined
+  );
   const values = compact({
     name: input.name?.trim(),
     date: input.date === undefined ? undefined : input.date || null,
@@ -173,9 +178,7 @@ export async function saveEvent({
       unwrap(await supabase.from('events').update(values).eq('id', id).select(EVENT_SELECT)),
       'update the event'
     );
-    if (imageValues && imageValues.image !== currentImage) {
-      void removeStoredImage(currentImage);
-    }
+    removeReplaced();
     return toEvent(row as unknown as EventWithRefs);
   }
   return toEvent(
@@ -195,10 +198,11 @@ export function useSaveEvent() {
 
 export async function deleteEvent(id: string) {
   const rows = expectRows(
-    unwrap(await supabase.from('events').delete().eq('id', id).select('id, image')),
+    unwrap(await supabase.from('events').delete().eq('id', id).select('id, image, card_image')),
     'delete the event'
   );
   void removeStoredImage(rows[0].image);
+  void removeStoredImage(rows[0].card_image);
 }
 
 export function useDeleteEvent() {

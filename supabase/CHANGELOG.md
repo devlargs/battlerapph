@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: emcee pictures and event posters come with small copies for the website's lists
 - feat: the website's battle and event lists come with the readable address of every emcee, event and venue, and the venue's name
 - feat: a battle's YouTube views and likes can be updated when someone opens it, at most once a day, with limits that stop anyone from overusing it
 - feat: fans can send a picture when they suggest an emcee's avatar; it stays private to them and the admins until it is approved

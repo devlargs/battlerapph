@@ -489,7 +489,7 @@ export default function Home() {
               {rosterHits.map((emcee) => (
                 <li key={emcee._id} className="tile">
                   <div className="tile-art aspect-[4/5]">
-                    <Img src={emcee.imageSource as string} alt={emcee.alias} width={400} height={500} />
+                    <Img src={emcee.cardImage ?? (emcee.imageSource as string)} alt={emcee.alias} width={400} height={500} />
                   </div>
                   <h3 className="truncate border-t border-line px-2 py-2 font-display text-sm font-bold uppercase leading-none text-fg sm:text-base">
                     <Link to={emceePath(emcee)} className="stretched">
@@ -573,7 +573,7 @@ export default function Home() {
                   </EventDate>
                   <div className="relative aspect-video w-full overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
                     {event.imageSource ? (
-                      <Img src={event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-cover" />
+                      <Img src={event.cardImage ?? event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-cover" />
                     ) : (
                       <span className="flex h-full w-full items-center justify-center">
                         <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />

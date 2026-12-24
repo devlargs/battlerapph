@@ -110,8 +110,11 @@ immediately; a pasted link is downloaded in the browser on save
 (`resolveImageColumns`), which fails for sites that block CORS. Old rows may
 still hold CloudFront URLs — render whatever URL is there.
 
-Venues also store a small copy for the website's cards in `card_image`
-(`uploadCardImage`, longest side 640 px); a failed copy never blocks the save.
+Emcees, events and venues also store small copies for the website
+(`uploadImageCopies`, sizes in `COPIES`): `card_image` (longest side 480 px,
+venues 640 px) and, for emcees, `face_image` (a centred 160 px square). Save
+through `imageColumnsWithCopies` (`src/api/images.ts`), which also removes the
+files a save replaced; a failed copy never blocks the save.
 
 Avatar suggestions from the website (emcee feedback, field `image`) are
 reviewed in `pages/Feedbacks/components/AvatarReview.tsx`. Their content is a

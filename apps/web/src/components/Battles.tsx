@@ -54,6 +54,7 @@ function Thumb({ battle, ctx, className = '' }: { battle: BattleHit; ctx: RowCon
 function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: string; size?: 'sm' | 'lg' }) {
   const names = battle.emceeAliases ?? []
   const images = battle.emceeImageSources ?? []
+  const faces = battle.emceeFaceImages ?? []
   const ids = battle.emceeIds ?? []
   const slugs = battle.emceeSlugs ?? []
   if (names.length === 0) return null
@@ -64,7 +65,7 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
   return (
     <ul className="flex min-w-0 flex-wrap items-center gap-x-(--space-md) gap-y-(--space-xs)">
       {names.map((name, i) => {
-        const src = images[i]
+        const src = faces[i] ?? images[i]
         const handle = slugs[i] ?? ids[i]
         const label = <Highlight text={name} query={query} />
         return (

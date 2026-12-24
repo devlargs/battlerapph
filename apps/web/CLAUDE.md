@@ -248,7 +248,11 @@ browser when the counts are a day old (`battleVideoCountsQueryOptions`) and
 merges the answer over the stored battle; a refusal is silent.
 
 Images are stored as full public URLs (`image`, falling back to
-`image_source`); render them as is.
+`image_source`); render them as is. Emcees and events also have small copies,
+null when missing: use `faceImage` for boxes of 80 px or less
+(`resolveEmceeFace`) and `cardImage` for cards, falling back to the picture.
+Do not offer the original in a list's `srcSet`: a 3x phone would pick it. Large
+pictures (emcee and venue pages) offer both through `pictureSrcSet`.
 
 `isSupabaseConfigured()` (`src/config/supabase.ts`) is the guard hooks pass as
 React Query's `enabled`, so missing env degrades gracefully instead of throwing.

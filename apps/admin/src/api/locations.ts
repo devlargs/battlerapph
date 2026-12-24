@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { regionLabelForProvince } from '@/constants/philippines';
-import { removeStoredImage, uploadCardImage } from '@/lib/images';
+import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
 import type { LocationRow } from '@/types/database';
 import { queryClient } from '@/utils/queryClient';
@@ -17,7 +17,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
-import { imageColumns, type ImageChange } from './images';
+import { imageColumnsWithCopies, type ImageChange } from './images';
 import { applySavedRecord, listFields } from './listCache';
 
 export interface Location {
@@ -157,13 +157,6 @@ export interface SaveLocationVariables {
   currentImage?: string | null;
 }
 
-async function fetchCardImage(id: string): Promise<string | null> {
-  const row = unwrap(
-    await supabase.from('locations').select('card_image').eq('id', id).maybeSingle()
-  );
-  return row?.card_image ?? null;
-}
-
 export async function saveLocation({
   id,
   input,
@@ -171,14 +164,12 @@ export async function saveLocation({
   currentName,
   currentImage,
 }: SaveLocationVariables) {
-  const name = input.name ?? currentName ?? '';
-  const imageValues = await imageColumns(image, 'location', name);
-  const cardValues = imageValues && {
-    card_image: imageValues.image
-      ? await uploadCardImage(imageValues.image, 'location', name)
-      : null,
-  };
-  const previousCard = id && cardValues ? await fetchCardImage(id) : null;
+  const { values: imageValues, removeReplaced } = await imageColumnsWithCopies(
+    image,
+    'location',
+    input.name ?? currentName ?? '',
+    id ? { id, image: currentImage } : undefined
+  );
   const values = compact({
     name: input.name?.trim(),
     address: input.address === undefined ? undefined : (input.address ?? '').trim(),
@@ -191,19 +182,13 @@ export async function saveLocation({
       input.province === undefined ? undefined : regionLabelForProvince(input.province) || null,
     is_complete: input.isComplete,
     ...imageValues,
-    ...cardValues,
   });
   if (id) {
     const [row] = expectRows(
       unwrap(await supabase.from('locations').update(values).eq('id', id).select(LOCATION_SELECT)),
       'update the location'
     );
-    if (imageValues && imageValues.image !== currentImage) {
-      void removeStoredImage(currentImage);
-    }
-    if (cardValues && cardValues.card_image !== previousCard) {
-      void removeStoredImage(previousCard);
-    }
+    removeReplaced();
     return toLocation(row as unknown as LocationWithAudit);
   }
   return toLocation(

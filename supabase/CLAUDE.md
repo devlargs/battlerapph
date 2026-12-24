@@ -59,7 +59,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   import) the supplied values are kept.
 - **`locations.card_image`** is a small webp copy of the venue's picture for
   cards. A trigger clears it when the picture changes without a new copy;
-  clients then show the picture itself.
+  clients then show the picture itself. `emcees.card_image`, `emcees.face_image`
+  (a small square) and `events.card_image` work the same way, and storing only
+  copies keeps `updated_at`. Fill in missing ones with
+  `npm run backfill:picture-copies -w battlerapph-tools` (`-- run`; add
+  `external` to copy pictures hosted on other sites, which is the owner's call).
 - **`locations.google_embed_url`** holds only a Google Maps embed address (the
   website frames it); a share link goes in `google_maps_url`. No constraint
   enforces it, the admin form does.

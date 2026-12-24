@@ -37,7 +37,7 @@ function EventCard({ event, query, eager }: { event: EventHit; query: string; ea
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
       <div className="relative aspect-video overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
         {event.imageSource ? (
-          <Img src={event.imageSource} alt={event.name} width={320} height={180} eager={eager} className="h-full w-full object-contain object-center motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]" />
+          <Img src={event.cardImage ?? event.imageSource} alt={event.name} width={320} height={180} eager={eager} className="h-full w-full object-contain object-center motion-safe:transition-transform motion-safe:duration-[--dur-slow] motion-safe:ease-[--curve-out] motion-safe:group-hover:scale-[1.03]" />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
             <ImageIcon className="h-6 w-6 text-fg-subtle" aria-hidden="true" />

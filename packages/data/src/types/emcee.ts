@@ -12,6 +12,7 @@ export type EmceeDetail = {
   lastName?: string | null
   image?: string | null
   imageSource?: string | null
+  cardImage?: string | null
   slug?: string | null
   shortDescription?: string | null
   longDescription?: string | null
@@ -53,6 +54,7 @@ export type EmceeBattleEmcee = {
   slug?: string | null
   image?: string | null
   imageSource?: string | null
+  faceImage?: string | null
 }
 
 export type EmceeBattle = BattleParts & {

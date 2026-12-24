@@ -132,6 +132,7 @@ export interface EventRow extends Audited, WithImage {
   league_id: string | null;
   date: string | null;
   image_source: string | null;
+  card_image: string | null;
   is_complete: boolean;
 }
 
@@ -177,6 +178,8 @@ export interface EmceeRow extends Audited, WithImage {
   youtube: string | null;
   spotify: string | null;
   image_source: string | null;
+  card_image: string | null;
+  face_image: string | null;
   is_complete: boolean;
 }
 

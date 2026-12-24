@@ -7,6 +7,7 @@ import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { locationFactChoices } from '#/lib/location-facts'
+import { pictureSrcSet } from '#/lib/picture-src-set'
 import { VenueMapPanel } from '#/components/location/VenueMapPanel'
 import { VenueSummary } from '#/components/location/VenueSummary'
 import LeagueLink from '#/components/ui/LeagueLink'
@@ -110,7 +111,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
 
             {location.imageSource ? (
               <div className="aspect-[16/10] w-full overflow-hidden border border-line bg-bg-inset">
-                <Img src={location.imageSource} alt={location.name} width={480} height={300} priority className="h-full w-full object-cover" />
+                <Img src={location.imageSource} srcSet={pictureSrcSet(location.cardImage, location.imageSource)} sizes="(min-width: 768px) 20rem, 100vw" alt={location.name} width={480} height={300} priority className="h-full w-full object-cover" />
               </div>
             ) : null}
           </div>

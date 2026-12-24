@@ -185,7 +185,7 @@ export default function Emcees() {
                   { key: 'youtube', href: socials?.youtube, Icon: Youtube, title: 'YouTube' },
                 ].filter((entry) => !!entry.href?.trim())
 
-                const imageSource = emcee.imageSource
+                const imageSource = emcee.cardImage ?? emcee.imageSource
                 const record = emceeRecordText(emcee.wins ?? 0, emcee.losses ?? 0)
                 const battleCount = emcee.battleCount ?? 0
                 const hometown = formatEmceeLocation(emcee.hometown)

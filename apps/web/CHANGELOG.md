@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: event posters and emcee pictures in lists, battle pages and tournaments now load as small copies where one is stored, so pages use much less mobile data
 - fix: pages show up sooner on slow connections, because visitor counting now waits until the page has finished loading
 - fix: pages no longer download their content a second time right after opening, which saves mobile data and stops the page from redrawing
 - fix: links opened from Facebook, Messenger and other shared posts now load as fast as any other visit

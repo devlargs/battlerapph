@@ -161,11 +161,11 @@ function winRate(record: BattleGroupRecord) {
   return Math.round((record.wins / total) * 100);
 }
 
-function EmceeAvatar({ emcee }: { emcee: Emcee }) {
+function EmceeAvatar({ emcee, eager }: { emcee: Emcee; eager: boolean }) {
   return (
     <div className="h-16 w-16 shrink-0 overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
       {emcee.avatar ? (
-        <Img src={emcee.avatar} alt={emcee.name} width={64} height={64} eager className="h-full w-full object-cover" />
+        <Img src={emcee.avatar} alt={emcee.name} width={64} height={64} eager={eager} className="h-full w-full object-cover" />
       ) : (
         <span className="flex h-full w-full items-center justify-center">
           <User className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -200,9 +200,9 @@ function CornerCard({ group, corner }: { group?: EmceeGroup; corner: number }) {
   return (
     <div className="relative flex min-w-0 flex-col gap-4 border border-line bg-surface p-4 pt-5">
       <span className={`absolute inset-x-0 top-0 h-[3px] ${bar}`} aria-hidden="true" />
-      {group.emcees.map((emcee) => (
+      {group.emcees.map((emcee, index) => (
         <div key={emcee.id} className="flex min-w-0 items-start gap-3">
-          <EmceeAvatar emcee={emcee} />
+          <EmceeAvatar emcee={emcee} eager={corner === 0 && index === 0} />
           <div className="min-w-0 flex-1">
             <Link
               to="/emcees/$emceeId"

@@ -17,7 +17,10 @@ interface ImageSize {
 
 const WEBP_QUALITY = 0.85;
 const MAX_DIMENSION = 2000;
-const CARD_MAX_DIMENSION = 640;
+const COPY_QUALITY = 0.8;
+const VENUE_CARD_SIZE = 640;
+const CARD_SIZE = 480;
+const FACE_SIZE = 160;
 
 const EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
@@ -48,23 +51,52 @@ const canvasFor = (width: number, height: number) => {
   return { canvas, context };
 };
 
-/** Re-encodes a picture as webp. Animated GIFs and browsers without webp keep the original. */
-async function toWebp(
-  blob: Blob,
+interface CropArea extends ImageSize {
+  x: number;
+  y: number;
+}
+
+/** The centred square of a picture. */
+export function centredSquare({ width, height }: ImageSize): CropArea {
+  const side = Math.min(width, height);
+  return {
+    x: Math.floor((width - side) / 2),
+    y: Math.floor((height - side) / 2),
+    width: side,
+    height: side,
+  };
+}
+
+/** Draws part of a picture at a size as webp; null in browsers that cannot write webp. */
+async function drawWebp(
   bitmap: ImageBitmap,
-  maxDimension = MAX_DIMENSION
-): Promise<{ body: Blob; size: ImageSize }> {
+  area: CropArea,
+  size: ImageSize,
+  quality: number
+): Promise<Blob | null> {
+  const { canvas, context } = canvasFor(size.width, size.height);
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(bitmap, area.x, area.y, area.width, area.height, 0, 0, size.width, size.height);
+  const webp = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/webp', quality)
+  );
+  return webp?.type === 'image/webp' ? webp : null;
+}
+
+/** Re-encodes a picture as webp. Animated GIFs and browsers without webp keep the original. */
+async function toWebp(blob: Blob, bitmap: ImageBitmap): Promise<{ body: Blob; size: ImageSize }> {
   const original = { body: blob, size: { width: bitmap.width, height: bitmap.height } };
   if (blob.type === 'image/gif') {
     return original;
   }
-  const { width, height } = scaled(bitmap.width, bitmap.height, maxDimension);
-  const { canvas, context } = canvasFor(width, height);
-  context.drawImage(bitmap, 0, 0, width, height);
-  const webp = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, 'image/webp', WEBP_QUALITY)
+  const { width, height } = scaled(bitmap.width, bitmap.height, MAX_DIMENSION);
+  const webp = await drawWebp(
+    bitmap,
+    { x: 0, y: 0, width: bitmap.width, height: bitmap.height },
+    { width, height },
+    WEBP_QUALITY
   );
-  return webp && webp.type === 'image/webp' ? { body: webp, size: { width, height } } : original;
+  return webp ? { body: webp, size: { width, height } } : original;
 }
 
 /**
@@ -85,8 +117,7 @@ export function imageObjectPath(
 export async function uploadImage(
   file: Blob,
   entity: ImageEntity,
-  name: string,
-  maxDimension = MAX_DIMENSION
+  name: string
 ): Promise<UploadedImage> {
   if (!file.type.startsWith('image/')) {
     throw new Error('Only image files can be uploaded.');
@@ -95,12 +126,20 @@ export async function uploadImage(
   const bitmap = await loadBitmap(file);
   let encoded: { body: Blob; size: ImageSize };
   try {
-    encoded = await toWebp(file, bitmap, maxDimension);
+    encoded = await toWebp(file, bitmap);
   } finally {
     bitmap.close();
   }
 
-  const { body, size } = encoded;
+  return storeImage(encoded.body, encoded.size, entity, name);
+}
+
+async function storeImage(
+  body: Blob,
+  size: ImageSize,
+  entity: ImageEntity,
+  name: string
+): Promise<UploadedImage> {
   const extension = EXTENSIONS[body.type] ?? 'webp';
   const path = imageObjectPath(entity, name, size, extension);
 
@@ -145,19 +184,66 @@ export async function uploadImageFromUrl(
   return uploadImage(await fetchImage(url), entity, name);
 }
 
-/** Stores a small copy of an uploaded picture for cards; null when it cannot be made. */
-export async function uploadCardImage(
-  imageUrl: string,
-  entity: ImageEntity,
+/** Small copies of a picture and the columns that hold their addresses. */
+export type ImageCopies = { card_image: string | null; face_image?: string | null };
+
+type CopyEntity = 'location' | 'emcee' | 'event';
+
+const COPIES: Record<
+  CopyEntity,
+  { column: keyof ImageCopies; label: string; size: number; square?: boolean }[]
+> = {
+  location: [{ column: 'card_image', label: 'card', size: VENUE_CARD_SIZE }],
+  event: [{ column: 'card_image', label: 'card', size: CARD_SIZE }],
+  emcee: [
+    { column: 'card_image', label: 'card', size: CARD_SIZE },
+    { column: 'face_image', label: 'face', size: FACE_SIZE, square: true },
+  ],
+};
+
+export const imageCopyColumns = (entity: CopyEntity) => COPIES[entity].map(({ column }) => column);
+
+/**
+ * Stores the small copies the website uses for an uploaded picture. A copy that cannot be made
+ * is null, and the website then shows the picture itself.
+ */
+export async function uploadImageCopies(
+  imageUrl: string | null,
+  entity: CopyEntity,
   name: string
-): Promise<string | null> {
-  try {
-    const blob = await fetchImage(imageUrl);
-    const { image } = await uploadImage(blob, entity, `${name} card`, CARD_MAX_DIMENSION);
-    return image;
-  } catch {
-    return null;
+): Promise<ImageCopies> {
+  const copies: ImageCopies = { card_image: null };
+  for (const { column } of COPIES[entity]) {
+    copies[column] = null;
   }
+  if (!imageUrl) {
+    return copies;
+  }
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await loadBitmap(await fetchImage(imageUrl));
+  } catch {
+    return copies;
+  }
+  try {
+    for (const { column, label, size, square } of COPIES[entity]) {
+      const area = square
+        ? centredSquare(bitmap)
+        : { x: 0, y: 0, width: bitmap.width, height: bitmap.height };
+      const target = scaled(area.width, area.height, size);
+      try {
+        const webp = await drawWebp(bitmap, area, target, COPY_QUALITY);
+        copies[column] = webp
+          ? (await storeImage(webp, target, entity, `${name} ${label}`)).image
+          : null;
+      } catch {
+        copies[column] = null;
+      }
+    }
+  } finally {
+    bitmap.close();
+  }
+  return copies;
 }
 
 /** The object key when the URL points into our images bucket, else null (legacy CDN URLs). */

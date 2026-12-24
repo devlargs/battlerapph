@@ -208,6 +208,13 @@ export function resolveEmceeImage(
   return url || null
 }
 
+/** The small square copy for faces, or the picture itself when there is none. */
+export function resolveEmceeFace(
+  emcee: Pick<EmceeDetail, 'image' | 'imageSource'> & { faceImage?: string | null },
+): string | null {
+  return emcee.faceImage || resolveEmceeImage(emcee)
+}
+
 export function formatEmceeLocation(
   hometown?: EmceeDetail['hometown'],
 ): string | null {

@@ -33,6 +33,7 @@ import {
   formatOpponentAliases,
   formatEmceeLocation,
   resolveBattleYoutubeId,
+  resolveEmceeFace,
   resolveEmceeImage,
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
@@ -43,6 +44,7 @@ import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 import { emceeArchiveSummary } from '#/lib/seo/page-snippets'
+import { pictureSrcSet } from '#/lib/picture-src-set'
 
 interface EmceeDetailProps {
   emceeId: string
@@ -243,7 +245,7 @@ function MostFaced({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: stri
       </div>
       <ul className="rows border-b border-line">
         {opponents.map(({ emcee, battles: count }) => {
-          const picture = resolveEmceeImage(emcee)
+          const picture = resolveEmceeFace(emcee)
           return (
             <li key={emcee._id} className="fixture grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3">
               <span className="flex aspect-square w-10 items-center justify-center overflow-hidden border border-line bg-surface">
@@ -401,7 +403,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
             <div className="aspect-square w-40 overflow-hidden border border-line bg-surface sm:w-full">
               {avatarUrl ? (
-                <Img src={avatarUrl} alt={emcee.alias} width={400} height={400} priority className="h-full w-full object-cover" />
+                <Img src={avatarUrl} srcSet={pictureSrcSet(emcee.cardImage, avatarUrl)} sizes="(min-width: 1024px) 16rem, (min-width: 640px) 13rem, 10rem" alt={emcee.alias} width={400} height={400} priority className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center bg-[image:var(--hatch)]">
                   <User className="h-10 w-10 text-fg-subtle" aria-hidden="true" />

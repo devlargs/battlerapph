@@ -2,7 +2,7 @@ import {
   battleContextLinks,
   mapBattleDetailToLyricsData,
   resolveBattleYoutubeId,
-  resolveEmceeImage,
+  resolveEmceeFace,
   type BattleDetail,
   type BattleDetailEmcee,
   type BattleLineRhymeTag,
@@ -111,7 +111,7 @@ function versesToRounds(
 }
 
 export function mapApiEmceeToView(emcee: BattleDetailEmcee): Emcee {
-  const image = resolveEmceeImage(emcee)
+  const image = resolveEmceeFace(emcee)
   return {
     id: emcee._id,
     slug: emcee.slug ?? undefined,

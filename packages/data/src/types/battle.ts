@@ -4,6 +4,7 @@ export type BattleDetailEmcee = {
   slug?: string | null
   image?: string | null
   imageSource?: string | null
+  faceImage?: string | null
   wins?: number
   losses?: number
   shortDescription?: string | null
