@@ -23,6 +23,7 @@ export type EventsSearch = {
   page: number
   sort: EventsSortOption
   league: string
+  year: number
 }
 
 export type TournamentsSearch = {
@@ -56,6 +57,7 @@ export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
   page: 1,
   sort: 'date_desc',
   league: '',
+  year: 0,
 }
 
 const EMCEES_SORTS: readonly EmceesSortOption[] = [
@@ -124,7 +126,11 @@ export function validateEmceesSearch(search: RawSearch): EmceesSearch {
 }
 
 export function validateEventsSearch(search: RawSearch): EventsSearch {
+  const year = Number(parseYear(search.year))
+  if (year) return { ...EVENTS_SEARCH_DEFAULTS, year, page: parsePage(search.page) }
+
   return {
+    ...EVENTS_SEARCH_DEFAULTS,
     q: parseText(search.q),
     page: parsePage(search.page),
     sort: parseSort(search.sort, EVENTS_SORTS, EVENTS_SEARCH_DEFAULTS.sort),

@@ -3,6 +3,7 @@ import {
   eventFilterLeaguesQueryOptions,
   EVENTS_PAGE_SIZE,
   eventsSearchQueryOptions,
+  eventYearsQueryOptions,
   type EventsSortOption,
 } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
@@ -12,6 +13,7 @@ export function useEventsSearch(options: {
   sortBy: EventsSortOption
   page: number
   leagueId?: string
+  year?: number
 }) {
   const isConfigured = isSupabaseConfigured()
 
@@ -20,6 +22,14 @@ export function useEventsSearch(options: {
     enabled: isConfigured,
     placeholderData: (prev) => prev,
   })
+}
+
+export function useEventYears() {
+  const { data } = useApiQuery({
+    ...eventYearsQueryOptions(),
+    enabled: isSupabaseConfigured(),
+  })
+  return data ?? []
 }
 
 export function useEventLeagueFilterOptions() {

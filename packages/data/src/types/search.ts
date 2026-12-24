@@ -98,6 +98,12 @@ export type EventHit = {
   updatedAt?: string | null
 }
 
+export type EventYear = {
+  year: number
+  events: number
+  updatedAt?: string | null
+}
+
 export type LineHit = {
   _id: string
   battleId: string

@@ -1,4 +1,4 @@
-import type { BattlesSortOption, EmceesSortOption } from '@battlerapph/data'
+import type { BattlesSortOption, EmceesSortOption, EventsSortOption } from '@battlerapph/data'
 
 export const SSR_MAX_LIST_PAGE = 500
 
@@ -45,6 +45,29 @@ export function emceesPath(input: {
 
 export function isRepeatedEmceesOrder(input: { sort: EmceesSortOption; page: number }): boolean {
   return input.sort === 'alias_desc' || (input.sort === 'views_desc' && input.page > 1)
+}
+
+export function eventsPath(input: {
+  sort: EventsSortOption
+  page: number
+  league: string
+  year: number
+}): string {
+  const params = new URLSearchParams()
+  if (input.year) params.set('year', String(input.year))
+  if (input.league) params.set('league', input.league)
+  if (input.sort !== 'date_desc') params.set('sort', input.sort)
+  if (input.page > 1) params.set('page', String(input.page))
+  const query = params.toString()
+  return query ? `/events?${query}` : '/events'
+}
+
+export function eventYearPath(year: number): string {
+  return eventsPath({ sort: 'date_desc', page: 1, league: '', year })
+}
+
+export function isFilteredEventsList(input: { sort: EventsSortOption; league: string }): boolean {
+  return input.league !== '' || input.sort !== 'date_desc'
 }
 
 export function battleYearPath(year: number): string {

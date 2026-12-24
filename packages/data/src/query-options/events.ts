@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 
-import { fetchEventBySlugOrId } from '../queries/events'
+import { fetchEventBySlugOrId, fetchEventYears } from '../queries/events'
 import { apiQueryDefaults } from './defaults'
 
 export function eventDetailQueryOptions(slugOrId: string) {
@@ -8,5 +8,13 @@ export function eventDetailQueryOptions(slugOrId: string) {
     ...apiQueryDefaults,
     queryKey: ['event', slugOrId],
     queryFn: () => fetchEventBySlugOrId(slugOrId),
+  })
+}
+
+export function eventYearsQueryOptions() {
+  return queryOptions({
+    ...apiQueryDefaults,
+    queryKey: ['event-years'],
+    queryFn: () => fetchEventYears(),
   })
 }

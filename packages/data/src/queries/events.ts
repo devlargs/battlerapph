@@ -1,6 +1,6 @@
 import { callRpc } from '../client'
 import type { EventDetail } from '../types/event'
-import type { EventHit } from '../types/search'
+import type { EventHit, EventYear } from '../types/search'
 
 export async function fetchEventBySlugOrId(
   slugOrId: string,
@@ -24,6 +24,7 @@ export type EventsSearchParams = {
   sortBy?: EventsSortOption
   leagueId?: string
   locationId?: string
+  year?: number
 }
 
 export type EventsSearchResult = {
@@ -31,6 +32,10 @@ export type EventsSearchResult = {
   totalHits: number
   limit: number
   offset: number
+}
+
+export async function fetchEventYears(): Promise<EventYear[]> {
+  return (await callRpc<EventYear[] | null>('web_event_years')) ?? []
 }
 
 const DEFAULT_LIMIT = 24
@@ -45,6 +50,7 @@ export async function queryEvents(
     p_location_id: params.locationId || null,
     p_limit: params.limit ?? DEFAULT_LIMIT,
     p_offset: params.offset ?? 0,
+    ...(params.year ? { p_year: params.year } : {}),
   })
 }
 

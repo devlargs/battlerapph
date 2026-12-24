@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: browse events by year from the top of the events page
+- fix: search engines now see how many events we hold and the years they cover, and no longer list filtered copies of the events page
 - feat: emcee pages now list the opponents each emcee has faced most, so you can jump straight to their page
 - feat: emcees without a bio now get a short introduction with their number of battles, years active, record and latest battle
 - fix: dates on the events list and venue pages now match the date on the event's own page instead of showing a day early

@@ -14,15 +14,9 @@ import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { eventFactChoices } from '#/lib/event-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
+import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
-
-const EVENTS_LIST_SEARCH = {
-  q: '',
-  page: 1,
-  sort: 'date_desc' as const,
-  league: '',
-}
 
 interface EventDetailProps {
   eventId: string
@@ -61,7 +55,7 @@ function BackLink() {
   return (
     <Link
       to="/events"
-      search={EVENTS_LIST_SEARCH}
+      search={EVENTS_SEARCH_DEFAULTS}
       className="label inline-flex min-h-11 items-center gap-1.5 text-fg-muted transition-colors hover:text-fg"
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -262,7 +256,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
             ) : (
               <Link
                 to="/events"
-                search={EVENTS_LIST_SEARCH}
+                search={EVENTS_SEARCH_DEFAULTS}
                 className="wiki inline-flex min-h-11 items-center"
               >
                 Browse all events

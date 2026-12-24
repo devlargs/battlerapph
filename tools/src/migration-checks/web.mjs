@@ -188,6 +188,27 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await db.query(`update public.events set date = $2 where id = $1`, [ids.event, before])
   })
 
+  await check('web: event years list every dated event once, in Philippine time', async () => {
+    const before = (await one(`select date from public.events where id = $1`, [ids.event])).date
+    await db.query(`update public.events set date = '2018-12-31T17:00:00Z' where id = $1`, [ids.event])
+    await as('anon', null, async () => {
+      const dated = Number((await one(`select count(*) as n from public.events where date is not null`)).n)
+      const years = await rpc(db, 'web_event_years')
+      equal(years.map((y) => y.year), years.map((y) => y.year).sort((a, b) => b - a), 'newest year first')
+      const listed = []
+      for (const { year, events, updatedAt } of years) {
+        const { hits, totalHits } = await rpc(db, 'web_search_events', ['', 'date_desc', null, null, 500, 0, year])
+        equal([hits.length, totalHits], [events, events], `events in ${year}`)
+        if (!updatedAt) throw new Error(`no date for ${year}`)
+        if (year === 2019) equal(hits.some((hit) => hit._id === ids.event), true, 'New Year event in 2019')
+        listed.push(...hits.map((hit) => hit._id))
+      }
+      equal([listed.length, new Set(listed).size], [dated, dated], 'every dated event once')
+      equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, null, 24, 0, 1950])).totalHits, 0, 'year without events')
+    })
+    await db.query(`update public.events set date = $2 where id = $1`, [ids.event, before])
+  })
+
   await check('web: emcees, events, lines and the search box', () =>
     as('anon', null, async () => {
       const emcees = await rpc(db, 'web_search_emcees', ['web', 'alias_desc', 24, 0])

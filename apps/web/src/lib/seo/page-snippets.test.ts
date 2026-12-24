@@ -4,6 +4,7 @@ import {
   battlesSnippet,
   battleYearSnippet,
   emceesSnippet,
+  eventsSnippet,
   emceeArchiveSummary,
   emceeSnippet,
   eventSnippet,
@@ -238,6 +239,32 @@ describe('battleYearSnippet', () => {
     const { title, description } = battleYearSnippet(2019, [{ eventId: 'a' }, { eventId: 'a' }, { eventId: 'b' }])
     expect(title).toContain('2019')
     expect(description).toMatch(/^3 battles from 2 events held in 2019/)
+  })
+})
+
+describe('eventsSnippet', () => {
+  const years = [{ year: 2026 }, { year: 2019 }, { year: 2010 }]
+  const list = { league: '', year: 0, years, lastPage: 8, totalHits: 189 }
+
+  it('counts the events, gives their years and names the page from page 2', () => {
+    const first = eventsSnippet({ ...list, page: 1 })
+    expect(first.title).toBe('Battle Rap Events | Every FlipTop Line-up, Results & Lyrics')
+    expect(first.description).toMatch(/^189 battle rap events from 2010 to 2026 /)
+    expect(first.description).not.toContain('Page')
+    const third = eventsSnippet({ ...list, page: 3 })
+    expect(third.title.endsWith('| Page 3')).toBe(true)
+    expect(third.description).toContain('Page 3 of 8.')
+  })
+
+  it('names the year of a year page', () => {
+    const { title, description } = eventsSnippet({ ...list, year: 2019, page: 1, lastPage: 1, totalHits: 14 })
+    expect(title).toContain('2019 Battle Rap Events')
+    expect(description).toMatch(/^14 battle rap events in 2019 /)
+  })
+
+  it('leaves out counts and years it does not know', () => {
+    expect(eventsSnippet({ page: 1, league: '', year: 0, years: [] }).description).not.toMatch(/\d/)
+    expect(eventsSnippet({ ...list, league: 'lg_1', page: 1 }).description).not.toContain('2010')
   })
 })
 

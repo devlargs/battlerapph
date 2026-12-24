@@ -7,8 +7,10 @@ import {
   type BattleYear,
   callRpc,
   type EmceeLetter,
+  type EventYear,
   fetchBattleYears,
   fetchEmceeLetters,
+  fetchEventYears,
 } from '@battlerapph/data'
 
 export type SitemapRef = {
@@ -46,6 +48,10 @@ export function fetchSitemapYears(): Promise<BattleYear[]> {
 
 export function fetchSitemapLetters(): Promise<EmceeLetter[]> {
   return cached('emcee-letters', fetchEmceeLetters)
+}
+
+export function fetchSitemapEventYears(): Promise<EventYear[]> {
+  return cached('event-years', fetchEventYears)
 }
 
 async function loadChunk(kind: SitemapKind, page: number): Promise<SitemapRef[]> {

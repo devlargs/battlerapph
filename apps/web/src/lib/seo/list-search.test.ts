@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   emceesPath,
+  eventsPath,
+  eventYearPath,
+  isFilteredEventsList,
   isRepeatedEmceesOrder,
   SSR_MAX_LIST_PAGE,
   battlesPath,
@@ -82,5 +85,23 @@ describe('emcees list addresses', () => {
     expect(isRepeatedEmceesOrder({ sort: 'views_desc', page: 1 })).toBe(false)
     expect(isRepeatedEmceesOrder({ sort: 'views_desc', page: 2 })).toBe(true)
     expect(isRepeatedEmceesOrder({ sort: 'alias_desc', page: 1 })).toBe(true)
+  })
+})
+
+describe('events list addresses', () => {
+  const list = { sort: 'date_desc' as const, page: 1, league: '', year: 0 }
+
+  it('names the year, the league, the sort and the page', () => {
+    expect(eventsPath(list)).toBe('/events')
+    expect(eventsPath({ ...list, page: 3 })).toBe('/events?page=3')
+    expect(eventsPath({ ...list, league: 'lg_1', sort: 'name_asc' })).toBe('/events?league=lg_1&sort=name_asc')
+    expect(eventsPath({ ...list, year: 2019, page: 2 })).toBe('/events?year=2019&page=2')
+    expect(eventYearPath(2019)).toBe('/events?year=2019')
+  })
+
+  it('treats a league or another sort as a filtered view', () => {
+    expect(isFilteredEventsList(list)).toBe(false)
+    expect(isFilteredEventsList({ ...list, league: 'lg_1' })).toBe(true)
+    expect(isFilteredEventsList({ ...list, sort: 'name_asc' })).toBe(true)
   })
 })

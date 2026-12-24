@@ -20,7 +20,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 // section 10 (commented out below)
 // import { KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
-import { BATTLES_SEARCH_DEFAULTS, EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params';
+import { BATTLES_SEARCH_DEFAULTS, EMCEES_SEARCH_DEFAULTS, EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
 import { useEmceesSearch, useRandomEmceeNames } from '#/hooks/use-emcees';
@@ -56,8 +56,6 @@ import { HOME_HEADING, homeIntro } from '#/lib/home-intro'
 
 
 const ROSTER_SHOWN = 16;
-
-const EVENTS_SEARCH = { q: '', page: 1, sort: 'date_desc', league: '' } as const;
 
 function Band({
   title,
@@ -767,7 +765,7 @@ export default function Home() {
             </Link>
             <Link
               to="/events"
-              search={EVENTS_SEARCH}
+              search={EVENTS_SEARCH_DEFAULTS}
               className="inline-flex min-h-12 items-center whitespace-nowrap border border-line-strong px-5 font-display text-lg font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
             >
               Events

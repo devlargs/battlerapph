@@ -10,6 +10,7 @@ import type {
   EmceesSortOption,
   EventBattleSummary,
   EventDetail,
+  EventYear,
   LeagueDetail,
   LeagueRef,
   LocationDetail,
@@ -104,7 +105,10 @@ type SummaryBattle = Pick<EmceeBattle, 'name' | 'type' | 'emcees' | 'winners' | 
 const MAX_NAMED_OPPONENTS = 3
 
 function yearSpan(dates: (string | null | undefined)[]): string {
-  const years = dates.map(yearOf).filter((year): year is number => year !== undefined)
+  return yearRange(dates.map(yearOf).filter((year): year is number => year !== undefined))
+}
+
+function yearRange(years: number[]): string {
   if (!years.length) return ''
   const first = Math.min(...years)
   const last = Math.max(...years)
@@ -312,6 +316,29 @@ export function emceesSnippet(input: {
   return {
     title: listPageTitle(title, page),
     description: `${count}${order} on Battle Rap PH, from FlipTop and the rest of Philippine battle rap, with records, battle counts and full battle lyrics.${pagePosition(page, lastPage)}`,
+  }
+}
+
+export function eventsSnippet(input: {
+  page: number
+  league: string
+  year: number
+  years: Pick<EventYear, 'year'>[]
+  lastPage?: number
+  totalHits?: number
+}): Snippet {
+  const { page, league, year, years, lastPage, totalHits } = input
+  const span = league ? '' : yearRange(year ? [year] : years.map((entry) => entry.year))
+  const count = totalHits ? plural(totalHits, 'battle rap event') : 'Philippine battle rap events'
+
+  return {
+    title: listPageTitle(
+      year
+        ? `${year} Battle Rap Events | FlipTop Line-ups, Results & Lyrics`
+        : 'Battle Rap Events | Every FlipTop Line-up, Results & Lyrics',
+      page,
+    ),
+    description: `${count}${span} on Battle Rap PH, from FlipTop and the rest of Philippine battle rap, with full line-ups, results and battle lyrics.${pagePosition(page, lastPage)}`,
   }
 }
 

@@ -18,9 +18,11 @@ import {
   type EventHit,
   type EventsSortOption,
 } from '@battlerapph/data'
+import EventYearLinks from '#/components/EventYearLinks'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState } from '#/components/ui/state'
+import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
@@ -98,7 +100,7 @@ function LoadingCards() {
 const eventsRoute = getRouteApi('/_app/events/')
 
 function EventsList() {
-  const { q, page, sort: sortBy, league: leagueId } = eventsRoute.useSearch()
+  const { q, page, sort: sortBy, league: leagueId, year } = eventsRoute.useSearch()
   const routeNavigate = eventsRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
@@ -109,6 +111,7 @@ function EventsList() {
     sortBy,
     page,
     leagueId: leagueIdFilter,
+    year: year || undefined,
   })
 
   const events = data?.hits ?? []
@@ -131,7 +134,7 @@ function EventsList() {
       const trimmed = searchInput.trim()
       if (trimmed !== q) {
         routeNavigate({
-          search: (prev) => ({ ...prev, q: trimmed, page: 1 }),
+          search: (prev) => ({ ...prev, q: trimmed, page: 1, year: 0 }),
           replace: true,
         })
       }
@@ -145,27 +148,26 @@ function EventsList() {
     league?: string
   }) => {
     routeNavigate({
-      search: (prev) => ({
-        q: prev.q,
-        page: next.page ?? prev.page,
-        sort: next.sort ?? prev.sort,
-        league: next.league !== undefined ? next.league : prev.league,
-      }),
+      search: (prev) => ({ ...prev, ...next, year: 0 }),
       replace: true,
     })
   }
 
-  const searchParams = { q, sort: sortBy, league: leagueId }
-  const hasFilter = Boolean(q || leagueId)
+  const searchParams = { q, sort: sortBy, league: leagueId, year }
+  const hasFilter = Boolean(q || leagueId || year)
+  const isWholeList = !hasFilter && sortBy === EVENTS_SEARCH_DEFAULTS.sort
 
   return (
     <div className="shell py-8 sm:py-12">
       <header className="flex flex-col gap-4 border-b-[3px] border-fg pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-display uppercase text-fg">Events</h1>
+          <h1 className="font-display text-display uppercase text-fg">
+            {year ? `${year} events` : 'Events'}
+          </h1>
           <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
-            Battle nights and tournament brackets across every league in the
-            archive.
+            {year
+              ? `Every battle night in the archive held in ${year}, newest first.`
+              : 'Battle nights and tournament brackets across every league in the archive.'}
           </p>
         </div>
         <p className="flex shrink-0 items-baseline gap-2">
@@ -233,6 +235,8 @@ function EventsList() {
         </select>
       </div>
 
+      {q ? null : <EventYearLinks currentYear={year} isWholeList={isWholeList} />}
+
       <div className="pt-6">
         {isError ? (
           <ErrorState title="Could not load events" message={errorMessage} />
@@ -240,10 +244,10 @@ function EventsList() {
           <LoadingCards />
         ) : events.length === 0 ? (
           <EmptyState
-            title={q ? `No events match “${q}”` : 'No events found'}
+            title={q ? `No events match “${q}”` : year ? `No events from ${year}` : 'No events found'}
             hint={
               hasFilter
-                ? 'Try a different league, or clear the filter to see everything.'
+                ? 'Try a different year or league, or clear the filter to see everything.'
                 : 'Events appear here once they are added to the archive.'
             }
             action={

@@ -9,6 +9,7 @@ import {
 import { xmlResponse } from '#/lib/seo/sitemap-response'
 import {
   fetchSitemapChunk,
+  fetchSitemapEventYears,
   fetchSitemapIndex,
   fetchSitemapLetters,
   fetchSitemapYears,
@@ -23,8 +24,14 @@ export const Route = createFileRoute('/sitemaps/$file')({
 
         const slices = await fetchSitemapIndex()
         if (file.kind === 'pages') {
-          const [years, letters] = await Promise.all([fetchSitemapYears(), fetchSitemapLetters()])
-          return xmlResponse(buildSitemapXml(staticPageEntries(slices, years, letters), siteUrl()))
+          const [years, letters, eventYears] = await Promise.all([
+            fetchSitemapYears(),
+            fetchSitemapLetters(),
+            fetchSitemapEventYears(),
+          ])
+          return xmlResponse(
+            buildSitemapXml(staticPageEntries(slices, years, letters, eventYears), siteUrl()),
+          )
         }
 
         if (file.page > slices[file.kind].length) {

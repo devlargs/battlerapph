@@ -127,6 +127,11 @@ the old field names), so the service layer only types and forwards it:
   `web_search_emcees` through `p_letter` and resets the query and sort. Card
   wins and losses are the FlipTop 1v1 record (`emcee_records`), so label them.
   Page 1 of `/emcees?sort=views_desc` is indexed; Z to A never is.
+- Event years: `web_event_years` (year, count, latest update) feeds the year
+  links (`EventYearLinks.tsx`), the year range in the `/events` description
+  and `/sitemaps/pages.xml`; `/events?year=2019` filters `web_search_events`
+  through `p_year` and resets everything but the page. `/events` with a league
+  or another sort is `noindex` and canonical to itself (`eventsPath`).
 - List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
   up to the last page that has results (`lib/seo/list-search.ts`); a deep
   offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is

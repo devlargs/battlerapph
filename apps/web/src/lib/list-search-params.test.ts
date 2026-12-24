@@ -98,6 +98,18 @@ describe('battles year', () => {
   })
 })
 
+describe('events year', () => {
+  it('gives each year one address, keeping only the page', () => {
+    expect(
+      validateEventsSearch({ year: 2019, page: 2, q: 'ahon', sort: 'name_asc', league: 'lg_1' }),
+    ).toEqual({ ...EVENTS_SEARCH_DEFAULTS, year: 2019, page: 2 })
+  })
+
+  it('ignores anything that is not a year', () => {
+    expect(validateEventsSearch({ year: 'abc', q: 'ahon' })).toEqual({ ...EVENTS_SEARCH_DEFAULTS, q: 'ahon' })
+  })
+})
+
 describe('emcee letters', () => {
   it('gives each letter one address, keeping only the page', () => {
     expect(validateEmceesSearch({ letter: 'S', q: 'loonie', sort: 'views_desc', page: 2 })).toEqual({
