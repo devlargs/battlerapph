@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.12.0] (2026-12-24)
+
 - feat: opening a battle now updates its YouTube views and likes when they are more than a day old
 - feat: you can now suggest a new picture for an emcee from Suggest an edit: browse for a photo, paste a copied one or paste a link, and see it next to the current picture before you send it
 - feat: AI assistants now have a guide to the archive, so they can find the right page, credit it and know where transcripts may be wrong
