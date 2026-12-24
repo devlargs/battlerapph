@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { EmceeDetail, LocationEvent } from '@battlerapph/data'
 import { eventJsonLd, leagueJsonLd, placeJsonLd, profilePageJsonLd } from './entity-json-ld'
-import { organizationJsonLd } from './json-ld'
+import { siteJsonLd } from './json-ld'
 
 const event = {
   _id: 'e1',
@@ -124,8 +124,23 @@ describe('placeJsonLd events', () => {
   })
 })
 
-describe('organizationJsonLd', () => {
+describe('siteJsonLd', () => {
+  const [organization, website] = siteJsonLd('https://example.com')['@graph']
+
   it('carries the site logo', () => {
-    expect(organizationJsonLd('https://example.com').logo).toBe('https://example.com/logo512.png')
+    expect(organization).toHaveProperty('logo', 'https://example.com/logo512.png')
+  })
+
+  it('gives both entries a fixed id, a description and the alternate names', () => {
+    expect(organization['@id']).toBe('https://example.com/#organization')
+    expect(website['@id']).toBe('https://example.com/#website')
+    for (const entry of [organization, website]) {
+      expect(entry.alternateName).toEqual(['Battle Rap Philippines', 'BattleRapPH'])
+      expect(entry.description).toContain('FlipTop')
+    }
+  })
+
+  it('links the website to the organisation', () => {
+    expect(website).toMatchObject({ publisher: { '@id': 'https://example.com/#organization' }, inLanguage: ['en-PH', 'fil'] })
   })
 })

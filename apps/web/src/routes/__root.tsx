@@ -20,6 +20,7 @@ import appCss from '../styles.css?url'
 import { STORAGE } from '#/constants/storage'
 import {
   DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
   INDEXABLE,
   MAINTENANCE_MODE,
 } from '#/config/site'
@@ -63,7 +64,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
           content: 'width=device-width, initial-scale=1',
         },
         {
-          title: 'Battle Rap PH | Battle Archive & Lyric Database',
+          title: DEFAULT_TITLE,
         },
         {
           name: 'description',

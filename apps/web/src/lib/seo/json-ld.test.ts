@@ -76,6 +76,10 @@ describe('videoObjectJsonLd', () => {
     expect(video?.duration).toBe('PT12M5S')
   })
 
+  it('names the site organisation as publisher by its id', () => {
+    expect(videoObjectJsonLd(base, 'https://battlerap.ph')?.publisher['@id']).toBe('https://battlerap.ph/#organization')
+  })
+
   it('states the language, the view count and links to each emcee', () => {
     const video = videoObjectJsonLd({ ...base, youtubeViews: 120000 }, 'https://battlerap.ph')
     expect(video?.inLanguage).toBe('fil')

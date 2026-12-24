@@ -137,7 +137,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                 <span className="bg-accent px-2 pb-0.5 pt-1 leading-none text-accent-fg">PH</span>
               </p>
               <p className="mt-5 max-w-[46ch] text-sm leading-normal text-fg-muted">
-                An independent archive of Philippine battle rap: transcripts,
+                Battle Rap Philippines, an independent archive: transcripts,
                 rhyme scheme breakdowns, and career records, contributed and
                 corrected by listeners.
               </p>

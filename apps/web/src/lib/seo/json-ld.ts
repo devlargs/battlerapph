@@ -1,4 +1,5 @@
 import type { BattleSeo } from '#/lib/seo/battle-seo'
+import { DEFAULT_DESCRIPTION } from '#/config/site'
 import { SITE_NAME } from '#/lib/seo/head-tags'
 import { youtubeThumbnailUrl } from '@battlerapph/utils'
 
@@ -28,22 +29,36 @@ export function breadcrumbJsonLd(crumbs: Crumb[], baseUrl: string) {
   }
 }
 
-export function organizationJsonLd(baseUrl: string) {
+const ALTERNATE_NAMES = ['Battle Rap Philippines', 'BattleRapPH']
+
+export function organizationId(baseUrl: string): string {
+  return `${baseUrl}/#organization`
+}
+
+function organizationNode(baseUrl: string) {
   return {
-    '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': organizationId(baseUrl),
     name: SITE_NAME,
+    alternateName: ALTERNATE_NAMES,
     url: baseUrl,
     logo: `${baseUrl}/logo512.png`,
+    description:
+      'A community archive of Philippine battle rap: FlipTop lyrics and transcripts, emcee records, events and venues.',
+    areaServed: { '@type': 'Country', name: 'Philippines' },
   }
 }
 
-export function webSiteJsonLd(baseUrl: string) {
+function webSiteNode(baseUrl: string) {
   return {
-    '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${baseUrl}/#website`,
     name: SITE_NAME,
+    alternateName: ALTERNATE_NAMES,
     url: baseUrl,
+    description: DEFAULT_DESCRIPTION,
+    inLanguage: ['en-PH', 'fil'],
+    publisher: { '@id': organizationId(baseUrl) },
     potentialAction: {
       '@type': 'SearchAction',
       target: {
@@ -52,6 +67,13 @@ export function webSiteJsonLd(baseUrl: string) {
       },
       'query-input': 'required name=search_term_string',
     },
+  }
+}
+
+export function siteJsonLd(baseUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [organizationNode(baseUrl), webSiteNode(baseUrl)],
   }
 }
 
@@ -105,6 +127,7 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
     url,
     publisher: {
       '@type': 'Organization',
+      '@id': organizationId(baseUrl),
       name: SITE_NAME,
       url: baseUrl,
     },

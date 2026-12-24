@@ -130,6 +130,13 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
+  await check('web: site stats estimate the transcribed lines', async () => {
+    await db.exec('analyze public.battle_lines')
+    const lines = Number((await one(`select count(*) as n from public.battle_lines`)).n)
+    if (!lines) throw new Error('no lines to count')
+    await as('anon', null, async () => equal((await rpc(db, 'web_site_stats')).lines, lines, 'line estimate'))
+  })
+
   await check('web: browse and search battles', () =>
     as('anon', null, async () => {
       const all = await rpc(db, 'web_search_battles', ['', 'highest_viewed', null, null, null, 24, 0])

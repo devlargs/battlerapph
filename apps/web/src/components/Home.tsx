@@ -49,6 +49,7 @@ import {
 } from '@battlerapph/utils';
 import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
+import { HOME_HEADING, homeIntro } from '#/lib/home-intro'
 
 const BATTLES_SEARCH = {
   q: '',
@@ -119,7 +120,7 @@ export default function Home() {
   });
   const { data: roster } = useEmceesSearch({
     query: '',
-    sortBy: 'alias_asc',
+    sortBy: 'views_desc',
     page: 1,
     limit: ROSTER_POOL,
   });
@@ -169,6 +170,17 @@ export default function Home() {
 
   return (
     <div className="pb-0">
+
+      <section aria-label="About this site" className="border-b border-line-strong bg-bg">
+        <div className="shell py-5 sm:py-7">
+          <h1 className="min-w-0 text-balance font-display text-2xl font-extrabold uppercase leading-none text-fg sm:text-3xl">
+            {HOME_HEADING}
+          </h1>
+          <p className="mt-2.5 max-w-[75ch] text-sm leading-normal text-fg-muted">
+            {homeIntro(stats)}
+          </p>
+        </div>
+      </section>
 
       <section
         aria-label="Featured battle"
@@ -237,7 +249,7 @@ export default function Home() {
                   />
                 </div>
 
-                <h1 className="mt-6 font-display text-display font-extrabold text-fg">
+                <h2 className="mt-6 font-display text-display font-extrabold text-fg">
                   {featuredEmcees.length === 2 ? (
                     <>
                       <Link
@@ -246,9 +258,11 @@ export default function Home() {
                       >
                         {featuredEmcees[0].alias}
                       </Link>
+                      {' '}
                       <span className="my-1 block pl-[calc(6px+0.75rem)] font-sans text-xl font-medium normal-case leading-none text-fg-subtle sm:pl-[calc(6px+1rem)] sm:text-2xl">
                         vs
                       </span>
+                      {' '}
                       <Link
                         to={emceePath(featuredEmcees[1])}
                         className="block border-l-[6px] border-mc-2 pl-3 transition-colors hover:text-accent sm:pl-4"
@@ -259,7 +273,7 @@ export default function Home() {
                   ) : (
                     featuredBattle.name
                   )}
-                </h1>
+                </h2>
 
                 <dl className="mt-8 grid max-w-xl grid-cols-[minmax(0,1fr)_auto] border-y border-line-strong">
                   <div className="min-w-0 py-3 pr-4">
@@ -474,8 +488,8 @@ export default function Home() {
             title="The roster"
             kicker={
               stats?.emcees
-                ? `${stats.emcees.toLocaleString()} emcees on file`
-                : undefined
+                ? `Most viewed of ${stats.emcees.toLocaleString()} emcees on file`
+                : 'Most viewed'
             }
             action={<BandLink to="/emcees">All emcees</BandLink>}
           >
