@@ -104,7 +104,7 @@ A battle's video description SHALL state its language (Filipino), its YouTube vi
 - **THEN** the video description gives the event's name, date, venue and address
 
 ### Requirement: Organisation logo
-The home page SHALL describe the organisation and the website in one structured data graph, each with a fixed identifier (`<site address>/#organization` and `<site address>/#website`), a description and the alternate names "Battle Rap Philippines" and "BattleRapPH". The organisation SHALL include the site logo and the Philippines as the area served. The website SHALL state its languages (English and Filipino), name the organisation as its publisher and carry the site search. Social profiles SHALL be listed only when they are the site's own.
+The home page SHALL describe the organisation and the website in one structured data graph, each with a fixed identifier (`<site address>/#organization` and `<site address>/#website`), a description and the alternate names "Battle Rap Philippines" and "BattleRapPH". The organisation SHALL include the site logo and the Philippines as the area served. The website SHALL state its languages (English and Filipino), name the organisation as its publisher and carry the site search. A battle page's video SHALL NOT name this organisation as its publisher. Social profiles SHALL be listed only when they are the site's own.
 
 #### Scenario: Home page
 - **WHEN** a search engine reads the home page
@@ -114,8 +114,12 @@ The home page SHALL describe the organisation and the website in one structured 
 - **WHEN** a search engine reads the home page's organisation and website descriptions
 - **THEN** both list "Battle Rap Philippines" and "BattleRapPH" as alternate names and carry a description
 
+#### Scenario: Battle video publisher
+- **WHEN** a search engine reads a battle page's video description
+- **THEN** its publisher is the league that published the video, not `https://battlerapph.com/#organization`
+
 ### Requirement: Battle search snippet
-A battle page's title SHALL be "<battle name> Lyrics | <league> <event> (<year>)" in at most 65 characters, without repeating a league the event name already has. When that is too long the league SHALL be left out first, then the event name, keeping the year. A battle with no event SHALL be titled "<battle name> | <league> Lyrics & Transcript", without the league when there is none. The description SHALL say who won when the result is recorded, with the judges' vote count ("won 3-2") when judges' votes are recorded.
+A battle page's title SHALL be "<battle name> Lyrics | <league> <event> (<year>)" in at most 65 characters, without repeating a league the event name already has. When that is too long the league SHALL be left out; when it is still too long the league SHALL take the event's place, and after that only the year SHALL follow the battle name. A battle with no event SHALL be titled "<battle name> | <league> Lyrics & Transcript", without the league when there is none. The description SHALL say who won when the result is recorded, with the judges' vote count ("won 3-2") when judges' votes are recorded.
 
 #### Scenario: Judged battle
 - **WHEN** Damsa beat Towpher with 3 of 5 judges' votes

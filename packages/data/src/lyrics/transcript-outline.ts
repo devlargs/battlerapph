@@ -1,4 +1,3 @@
-import { getSpeakerLabel } from './lyrics'
 import {
   buildSpeakerMetaMap,
   getRoundNumberFromLine,
@@ -7,11 +6,15 @@ import type { BattleLyricsVideo, LyricLine } from './types'
 
 const BARE_ROUND_MARKER = /^round\s+\d+\s*[,.:\u2013-]?\s*$/i
 const ANONYMOUS_SPEAKERS = new Set(['UNKNOWN', 'Unassigned'])
+const PLACEHOLDER_SPEAKER = /^SPEAKER\s+\d+$/i
+
+export const UNIDENTIFIED_SPEAKER_LABEL = 'Host / others'
 
 export type TranscriptVerse = {
   key: string
   speaker: string
   displayName: string | null
+  isEmcee: boolean
   lines: LyricLine[]
 }
 
@@ -80,14 +83,17 @@ function segmentByTextMarkers(lines: LyricLine[]): Segment[] {
   return segments
 }
 
-function resolveDisplayName(
+function resolveSpeaker(
   speaker: string,
   metaMap: ReturnType<typeof buildSpeakerMetaMap>,
-): string | null {
-  const fromMeta = metaMap.get(speaker)?.displayName
-  if (fromMeta) return fromMeta
-  if (ANONYMOUS_SPEAKERS.has(speaker)) return null
-  return getSpeakerLabel(speaker) || null
+): Pick<TranscriptVerse, 'displayName' | 'isEmcee'> {
+  const emcee = metaMap.get(speaker)?.displayName
+  if (emcee) return { displayName: emcee, isEmcee: true }
+  if (ANONYMOUS_SPEAKERS.has(speaker)) return { displayName: null, isEmcee: false }
+  if (PLACEHOLDER_SPEAKER.test(speaker.trim())) {
+    return { displayName: UNIDENTIFIED_SPEAKER_LABEL, isEmcee: false }
+  }
+  return { displayName: speaker.trim() || null, isEmcee: false }
 }
 
 function groupConsecutiveBySpeaker(
@@ -99,8 +105,13 @@ function groupConsecutiveBySpeaker(
 
   for (const line of lines) {
     const last = verses.at(-1)
+    const { displayName, isEmcee } = resolveSpeaker(line.speaker, metaMap)
+    const continues =
+      last?.speaker === line.speaker ||
+      (last?.displayName === UNIDENTIFIED_SPEAKER_LABEL &&
+        displayName === UNIDENTIFIED_SPEAKER_LABEL)
 
-    if (last && last.speaker === line.speaker) {
+    if (last && continues) {
       last.lines.push(line)
       continue
     }
@@ -108,7 +119,8 @@ function groupConsecutiveBySpeaker(
     verses.push({
       key: `verse-${roundIndex}-${verses.length}`,
       speaker: line.speaker,
-      displayName: resolveDisplayName(line.speaker, metaMap),
+      displayName,
+      isEmcee,
       lines: [line],
     })
   }

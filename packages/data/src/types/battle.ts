@@ -143,6 +143,7 @@ export type BattleDetail = BattleParts & {
   youtubeDurationSeconds?: number | null
   youtubeLikes?: number | null
   youtubeStatsUpdatedAt?: string | null
+  youtubeHdThumbnail?: boolean | null
   venue?: BattleDetailVenue | null
   updatedAt?: string | null
   createdAt?: string | null
@@ -155,6 +156,20 @@ export type BattleDetail = BattleParts & {
   teams?: BattleDetailTeam[] | null
   event: BattleDetailEvent
   judging?: BattleJudgingEntry[] | null
+}
+
+export type EmceeOtherBattle = {
+  _id: string
+  name: string
+  slug?: string | null
+  eventName?: string | null
+  eventDate?: string | null
+  youtubeViews: number
+}
+
+export type EmceeOtherBattles = {
+  emceeId: string
+  battles: EmceeOtherBattle[]
 }
 
 export type EventBattleSummary = {

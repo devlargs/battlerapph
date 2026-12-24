@@ -9,8 +9,8 @@ const ROUND_MARKER_PATTERN = /^Round\s+(\d+)(?:\s*,|\s*$)/i;
 function roundLabel(roundNumber: number): string {
   return `R${roundNumber}`;
 }
-const HOST_SPEAKERS = new Set(["SPEAKER 01", "SPEAKER 04"]);
-const NON_NAV_SPEAKERS = new Set(["UNKNOWN", "Unassigned", ...HOST_SPEAKERS]);
+const ANONYMOUS_SPEAKERS = new Set(["UNKNOWN", "Unassigned"]);
+const USUAL_HOST_SPEAKERS = new Set(["SPEAKER 01", "SPEAKER 04"]);
 
 export interface SpeakerSection {
   speaker: string;
@@ -73,13 +73,7 @@ export function buildSpeakerMetaMap(
   const counts = new Map<string, { count: number; firstTimestamp: number }>();
 
   for (const line of video.lines) {
-    if (
-      line.speaker === "UNKNOWN" ||
-      line.speaker === "Unassigned" ||
-      HOST_SPEAKERS.has(line.speaker)
-    ) {
-      continue;
-    }
+    if (ANONYMOUS_SPEAKERS.has(line.speaker)) continue;
 
     const existing = counts.get(line.speaker);
     if (existing) {
@@ -158,7 +152,9 @@ function groupLinesBySpeaker(
   let current: SpeakerSection | null = null;
 
   lines.forEach((line, offset) => {
-    if (NON_NAV_SPEAKERS.has(line.speaker)) return;
+    const meta = speakerMetaMap.get(line.speaker);
+    if (ANONYMOUS_SPEAKERS.has(line.speaker)) return;
+    if (!meta && USUAL_HOST_SPEAKERS.has(line.speaker)) return;
 
     const globalIndex = roundStartIndex + offset;
 
@@ -167,7 +163,6 @@ function groupLinesBySpeaker(
       return;
     }
 
-    const meta = speakerMetaMap.get(line.speaker);
     current = {
       speaker: line.speaker,
       displayName: getSpeakerDisplayName(line.speaker, speakerMetaMap),

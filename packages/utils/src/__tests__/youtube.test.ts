@@ -3,6 +3,7 @@ import {
   extractYoutubeVideoId,
   YOUTUBE_WATCH_URL_PREFIX,
   youtubeCardThumbnailUrl,
+  youtubeHdThumbnailUrl,
   youtubeThumbnailUrl,
   youtubeWatchUrl,
 } from '../index';
@@ -43,6 +44,13 @@ describe('youtube urls', () => {
       'https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg'
     );
     expect(youtubeCardThumbnailUrl(null)).toBeUndefined();
+  });
+
+  it('builds the 1280×720 thumbnail url', () => {
+    expect(youtubeHdThumbnailUrl('dQw4w9WgXcQ')).toBe(
+      'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg'
+    );
+    expect(youtubeHdThumbnailUrl(null)).toBeUndefined();
   });
 
   it('gives no thumbnail without an id', () => {

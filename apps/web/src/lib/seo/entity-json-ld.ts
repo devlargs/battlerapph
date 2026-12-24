@@ -10,7 +10,7 @@ import {
 } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
 
-function compact<T extends Record<string, unknown>>(value: T): T {
+export function compact<T extends Record<string, unknown>>(value: T): T {
   return Object.fromEntries(
     Object.entries(value).filter(([, entry]) => {
       if (entry === undefined || entry === null || entry === '') return false
@@ -20,7 +20,7 @@ function compact<T extends Record<string, unknown>>(value: T): T {
   ) as T
 }
 
-function locationAddress(location: {
+export function locationAddress(location: {
   address?: string | null
   province?: string | null
   region?: string | null
@@ -36,7 +36,7 @@ function locationAddress(location: {
   return Object.keys(address).length > 2 ? address : undefined
 }
 
-function leagueRefJsonLd(league: LeagueRef, baseUrl: string) {
+export function leagueRefJsonLd(league: LeagueRef, baseUrl: string) {
   return {
     '@type': 'Organization',
     name: league.name,

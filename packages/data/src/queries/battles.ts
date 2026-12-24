@@ -1,6 +1,7 @@
 import { callRpc } from '../client'
 import type {
   BattleDetail,
+  EmceeOtherBattles,
   EventBattleSummary,
 } from '../types/battle'
 import type { BattleHit, BattleYear, YearBattle } from '../types/search'
@@ -19,6 +20,21 @@ export async function fetchEventBattles(
     p_event_id: eventId,
   })
   return battles ?? []
+}
+
+export function otherBattlesPerEmcee(emceeCount: number): number {
+  return emceeCount > 2 ? 3 : 6
+}
+
+export async function fetchBattleEmceeBattles(
+  battleId: string,
+  limit: number,
+): Promise<EmceeOtherBattles[]> {
+  const lists = await callRpc<EmceeOtherBattles[] | null>('web_battle_emcee_battles', {
+    p_battle_id: battleId,
+    p_limit: limit,
+  })
+  return lists ?? []
 }
 
 export function resolveBattleYoutubeId(

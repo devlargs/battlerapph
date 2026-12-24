@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- feat: the website can list each emcee's most watched other battles for a battle page
+- feat: refreshing a battle's YouTube counts also records whether the video has a large thumbnail
+- fix: the sitemap lists a battle only once it has a transcript
+- fix: Shehyee vs Sinio and BLKD vs Tipsy D now name the right emcee on every verse
 - feat: the website can list every battle of a year, with how many battles each year holds
 - feat: the site counts now include about how many lines are transcribed
 - feat: the website can show a league's page with its number of events, battles and emcees, its most watched battles and its latest events, and the sitemap lists leagues

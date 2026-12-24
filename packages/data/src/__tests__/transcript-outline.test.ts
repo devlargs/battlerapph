@@ -96,6 +96,55 @@ describe('buildTranscriptOutline coverage', () => {
     expect(names).toEqual([null, null])
   })
 
+  it('gives consecutive unidentified speakers one label that is not an emcee', () => {
+    const video = makeVideo({
+      lines: [
+        line(0, 'SPEAKER 09', 'Host line'),
+        line(1, 'SPEAKER 01', 'Crowd line'),
+        line(2, 'Mhot', 'Bar one'),
+        line(3, 'Anygma', 'Time!'),
+        line(4, 'Tipsy D', 'Bar two'),
+      ],
+    })
+
+    const verses = buildTranscriptOutline(video).rounds.flatMap((round) => round.verses)
+
+    expect(verses.map((verse) => [verse.displayName, verse.isEmcee, verse.lines.length])).toEqual([
+      ['Host / others', false, 2],
+      ['Mhot', true, 1],
+      ['Anygma', false, 1],
+      ['Tipsy D', true, 1],
+    ])
+  })
+
+  it('names the emcees behind the placeholders with the most lines', () => {
+    const video = makeVideo({
+      lines: [
+        ...[0, 1, 2].map((id) => line(id, 'SPEAKER 06', 'Bar')),
+        ...[3, 4].map((id) => line(id, 'SPEAKER 07', 'Bar')),
+        line(5, 'SPEAKER 08', 'Judge'),
+      ],
+    })
+
+    const verses = buildTranscriptOutline(video).rounds.flatMap((round) => round.verses)
+
+    expect(verses.map((verse) => verse.displayName)).toEqual(['Mhot', 'Tipsy D', 'Host / others'])
+  })
+
+  it('names an emcee whose placeholder is usually the host', () => {
+    const video = makeVideo({
+      lines: [
+        line(0, 'SPEAKER 00', 'Host'),
+        ...[1, 2, 3].map((id) => line(id, 'SPEAKER 04', 'Bar')),
+        ...[4, 5].map((id) => line(id, 'SPEAKER 05', 'Bar')),
+      ],
+    })
+
+    const verses = buildTranscriptOutline(video).rounds.flatMap((round) => round.verses)
+
+    expect(verses.map((verse) => verse.displayName)).toEqual(['Host / others', 'Mhot', 'Tipsy D'])
+  })
+
   it('does not duplicate lines when a round number reappears later', () => {
     const video = makeVideo({
       lines: [

@@ -3,7 +3,7 @@
 // function's pure helper module directly (type stripping).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { statsFor, statsIds } from '../../../supabase/supabase/functions/youtube/videos.ts'
+import { hasHdThumbnail, statsFor, statsIds } from '../../../supabase/supabase/functions/youtube/videos.ts'
 
 const ids = (n) => Array.from({ length: n }, (_, i) => `vid${String(i).padStart(8, '0')}`)
 
@@ -47,4 +47,17 @@ test('stats: links are deduplicated and capped at 100', () => {
   assert.equal(statsIds(ids(100).map(url)).ids.length, 100)
   assert.deepEqual(statsIds(ids(101).map(url)), { error: '`videoUrls` can have at most 100 links.' })
   assert.deepEqual(statsIds(undefined), { ids: [] })
+})
+
+test('large thumbnail: found, missing, and unknown when YouTube gives no clear answer', async () => {
+  const asked = []
+  const answering = (status) => async (url, init) => {
+    asked.push([url, init.method])
+    return new Response(null, { status })
+  }
+  assert.equal(await hasHdThumbnail('abcdefghijk', answering(200)), true)
+  assert.equal(await hasHdThumbnail('abcdefghijk', answering(404)), false)
+  assert.equal(await hasHdThumbnail('abcdefghijk', answering(503)), null)
+  assert.equal(await hasHdThumbnail('abcdefghijk', async () => { throw new Error('offline') }), null)
+  assert.deepEqual(asked[0], ['https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg', 'HEAD'])
 })

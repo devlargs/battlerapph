@@ -50,3 +50,15 @@ export async function statsFor(ids: string[], key: string | undefined, fetcher: 
   }
   return { views, likes }
 }
+
+// Whether the video has a 1280x720 thumbnail; null when YouTube's picture
+// server gives no clear answer.
+export async function hasHdThumbnail(id: string, fetcher: (url: string, init: { method: string }) => Promise<Response>): Promise<boolean | null> {
+  try {
+    const response = await fetcher(`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, { method: 'HEAD' })
+    if (response.ok) return true
+    return response.status === 404 ? false : null
+  } catch {
+    return null
+  }
+}

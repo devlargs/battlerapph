@@ -42,6 +42,8 @@ import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatchupCorrectionDialog';
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
+import { BattleBreadcrumb } from '#/components/battle/BattleBreadcrumb';
+import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
 import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
@@ -289,7 +291,7 @@ function BattleDetailContent({
   viewModel: BattleDetailViewModel;
   initialTimestamp?: number;
 }) {
-  const { battle, emcees, judging, plainVerseHtml, relatedBattles, lyricsData } =
+  const { battle, emcees, judging, plainVerseHtml, relatedBattles, emceeBattles, lyricsData } =
     viewModel;
 
   const youtubePlayer = useYoutubePlayer(battle.videoId, initialTimestamp);
@@ -386,16 +388,22 @@ function BattleDetailContent({
 
       <header className="border-b border-line-strong bg-bg-inset">
         <div className="shell py-6 sm:py-10">
-          <Link
-            id="back-to-battles"
-            to="/battles"
-            search={BATTLES_SEARCH_DEFAULTS}
-            activeOptions={{ exact: true }}
-            className="inline-flex min-h-8 items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            All battles
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-x-6">
+            <BattleBreadcrumb
+              title={battle.title}
+              event={apiBattle.event._id ? { handle: battle.eventHandle, name: battle.eventName } : null}
+            />
+            <Link
+              id="back-to-battles"
+              to="/battles"
+              search={BATTLES_SEARCH_DEFAULTS}
+              activeOptions={{ exact: true }}
+              className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              All battles
+            </Link>
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <LeagueLink
@@ -866,6 +874,14 @@ function BattleDetailContent({
                 </ul>
               </section>
             ) : null}
+
+            {emceeBattles.map((list) => (
+              <EmceeOtherBattles
+                key={list.emceeId}
+                list={list}
+                actionClassName={SECTION_ACTION_CLASS}
+              />
+            ))}
           </div>
 
           <div className="min-w-0">

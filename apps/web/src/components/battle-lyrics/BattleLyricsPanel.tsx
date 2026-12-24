@@ -175,7 +175,16 @@ export function BattleLyricsPanel({
                   verse.displayName ? `${verse.key}-heading` : undefined
                 }
               >
-                {verse.displayName ? (
+                {verse.displayName && !verse.isEmcee ? (
+                  <p
+                    id={`${verse.key}-heading`}
+                    lang="en"
+                    className="mt-6 mb-2 text-sm leading-none text-fg-subtle"
+                  >
+                    {verse.displayName}
+                  </p>
+                ) : null}
+                {verse.isEmcee ? (
                   <h4
                     id={`${verse.key}-heading`}
                     className="mt-6 mb-2 inline-flex font-display text-base font-bold uppercase leading-none tracking-[0.04em] text-fg-muted"
@@ -203,7 +212,7 @@ export function BattleLyricsPanel({
                             onSeek ? () => onSeek(line.timestamp) : undefined
                           }
                           aria-label={`Play ${
-                            verse.displayName ?? 'this line'
+                            verse.isEmcee ? verse.displayName : 'this line'
                           } from ${stamp}`}
                           className="lyric-time"
                         >

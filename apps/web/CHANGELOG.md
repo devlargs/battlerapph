@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- feat: battle pages now list each emcee's most watched other battles, so your next battle is one tap away
+- feat: battle pages show where you are, from the event down to the battle, and tapping the event opens its full card
+- fix: in battle transcripts, hosts, judges and the crowd now read "Host / others" instead of made-up names like "MC 09"
+- fix: in about 350 battles, one emcee's verses were treated as the host's; both emcees now show by name on the battle page and in watch mode
+- fix: battle links shared on Messenger and Facebook now show a large, full-width picture instead of a small one with black bars
+- fix: battle titles in search results now say which event and year the battle is from, so rematches are easy to tell apart, and search results can jump to a round of the video
 - feat: battles can now be browsed by year, with every battle of a year on one page under the event it happened at
 - feat: jump straight to any page of the battles, emcees and events lists with page numbers, instead of stepping through Prev and Next
 - fix: search engines can now find every battle from the battles list, and the newest battles have an address of their own

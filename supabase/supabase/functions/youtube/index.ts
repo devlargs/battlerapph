@@ -1,7 +1,8 @@
 // YouTube work the browser cannot do with the API key hidden: importing a
 // battle's thumbnail into Storage, totalling view/like counts, and a
 // once-a-day refresh of a battle's counts (which also records the
-// first video's publish time and duration for the page's structured data).
+// first video's publish time, duration and whether it has a 1280x720
+// thumbnail, for the page's structured data and share image).
 //
 // thumbnail / stats: admins only (re-checked against profiles.role).
 // refresh: admins or the project's secret key (the backfill tool); the
@@ -17,7 +18,7 @@ import {
   serve,
   serviceClient,
 } from '../_shared/http.ts'
-import { statsFor, statsIds, videoId } from './videos.ts'
+import { hasHdThumbnail, statsFor, statsIds, videoId } from './videos.ts'
 
 function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'battle'
@@ -115,10 +116,11 @@ serve(async (request) => {
     }
     const first = videoId(claimed.youtube_video_urls?.[0] ?? '')
     if (!first) return json({ success: false, message: 'This battle has no YouTube video' })
-    const details = await detailsFor(first)
+    const [details, hdThumbnail] = await Promise.all([detailsFor(first), hasHdThumbnail(first, fetch)])
     const video: Record<string, unknown> = {}
     if (details.publishedAt) video.youtube_published_at = details.publishedAt
     if (details.durationSeconds !== null) video.youtube_duration_seconds = details.durationSeconds
+    if (hdThumbnail !== null) video.youtube_hd_thumbnail = hdThumbnail
     if (details.views === 0 && details.likes === 0) {
       if (Object.keys(video).length) await service.from('battles').update(video).eq('id', claimed.id)
       return json({ success: false, message: 'YouTube did not return any counts' })

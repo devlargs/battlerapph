@@ -6,8 +6,8 @@ Issue #40: battle pages are the ones the site most wants ranked and shared. Thei
 
 ## What Changes
 
-- Title: `<battle> Lyrics | <league> <event> (<year>)`, at most 65 characters. The league, then the event, is dropped when it does not fit; the year stays.
-- Transcript speakers nobody has identified share one label, "Host / others", which is not a heading. Only rounds and the battle's emcees are headings. Two battles whose placeholder is plainly one of the emcees (Shehyee vs Sinio, BLKD vs Tipsy D) are corrected in the data.
+- Title: `<battle> Lyrics | <league> <event> (<year>)`, at most 65 characters. When that does not fit it is shortened to the event or the league; the year stays.
+- Transcript speakers nobody has identified share one label, "Host / others", which is not a heading. Only rounds and the battle's emcees are headings. Two battles whose placeholder is plainly one of the emcees (Shehyee vs Sinio, BLKD vs Tipsy D) are corrected in the data, and in 349 more an emcee was taken for the host because of the placeholder's number; the mapping no longer does that.
 - Clips: named after the match-up ("Round 1: Damsa vs Towpher"). A transcript without round markers gets a clip per emcee verse ("Verse 1: …"). Every video also says how to open it at any second.
 - Share image: YouTube's 1280×720 picture when the video has one, else the 480×360 one, always with its size. The refresh records which videos have it.
 - Video data: the league is publisher and creator, the event is where it was recorded, and several thumbnail sizes are listed.
@@ -15,7 +15,7 @@ Issue #40: battle pages are the ones the site most wants ranked and shared. Thei
 - Breadcrumbs through the event, on the page and in the data.
 - A battle with no transcript is `noindex, follow` and left out of the sitemap until it has one. No battle is in that state on 2026-12-25.
 
-Already fixed: page size (#32, #33), league spelling (#37), image markup (#34). Out of scope: putting the YouTube player in the server's HTML, which waits for Search Console's Video indexing report (#36); identifying speakers in the 995 battles that only carry placeholders; the watch page's speaker labels.
+Already fixed: page size (#32, #33), league spelling (#37), image markup (#34). Out of scope: putting the YouTube player in the server's HTML, which waits for Search Console's Video indexing report (#36); checking which emcee is behind each placeholder in the 995 battles that carry only those; the watch page's speaker labels.
 
 ## Capabilities
 

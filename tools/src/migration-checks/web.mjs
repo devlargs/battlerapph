@@ -236,35 +236,37 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
-  await check('web: sitemap pages', () =>
-    as('anon', null, async () => {
+  const transcribed = `from public.battles b where exists (select 1 from public.battle_lines l where l.battle_id = b.id) or coalesce(trim(b.verse), '') <> ''`
+
+  await check('web: sitemap pages', async () => {
+    const total = Number((await one(`select count(*) as n ${transcribed}`)).n)
+    await as('anon', null, async () => {
       const first = await rpc(db, 'web_sitemap_page', ['battles', 1, 0])
-      const total = Number((await one(`select count(*) as n from public.battles`)).n)
       equal([first.items.length, first.totalCount], [1, total], 'battles page')
       const emcees = await rpc(db, 'web_sitemap_page', ['emcees', 1000, 0])
       if (!emcees.items.some((item) => item.handle === 'webalpha' && item.updatedAt)) throw new Error('emcee handle')
       if (!(await rpc(db, 'web_sitemap_page', ['locations', 1000, 0])).items.some((item) => item.handle === 'web-venue')) throw new Error('location handle')
       equal((await rpc(db, 'web_sitemap_page', ['events', 1000, 0])).totalCount >= 1, true, 'events')
       await rejects(rpc(db, 'web_sitemap_page', ['users', 10, 0]), 'web_sitemap_kind')
-    }),
-  )
+    })
+  })
 
   await check('web: sitemap venue dates follow their events and the index lists one date per slice', async () => {
     await db.query(`set session_replication_role = replica`)
     await db.query(`update public.locations set updated_at = '2026-01-01T00:00:00Z' where id = $1`, [ids.location])
     await db.query(`update public.events set updated_at = '2026-03-04T00:00:00Z' where id = $1`, [ids.event])
     await db.query(`set session_replication_role = origin`)
+    const battleCount = Number((await one(`select count(*) as n ${transcribed}`)).n)
+    const latest = (await one(`select max(b.updated_at) as m ${transcribed}`)).m
     await as('anon', null, async () => {
       const venue = (await rpc(db, 'web_sitemap_page', ['locations', 1000, 0])).items.find((item) => item.handle === 'web-venue')
       equal(new Date(venue.updatedAt).toISOString(), '2026-03-04T00:00:00.000Z', 'venue date is its latest event')
 
-      const battleCount = Number((await one(`select count(*) as n from public.battles`)).n)
       const sliced = await rpc(db, 'web_sitemap_index', [1])
       equal(Object.keys(sliced).sort(), ['battles', 'emcees', 'events', 'leagues', 'locations', 'tournaments'], 'index kinds')
       equal(sliced.battles.length, battleCount, 'one slice per battle at chunk 1')
       const whole = await rpc(db, 'web_sitemap_index', [10000])
       equal(whole.battles.length, battleCount > 0 ? 1 : 0, 'one slice at chunk 10000')
-      const latest = (await one(`select max(updated_at) as m from public.battles`)).m
       equal(new Date(whole.battles[0]).getTime(), new Date(latest).getTime(), 'slice date is the latest update')
 
       const pages = []

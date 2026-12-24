@@ -8,6 +8,7 @@ import {
   type BattleLineRhymeTag,
   type BattleLyricsData,
   type BattleVerseLine,
+  type EmceeOtherBattles,
   type EventBattleSummary,
 } from '@battlerapph/data'
 import {
@@ -18,6 +19,7 @@ import {
   youtubeThumbnailUrl,
 } from '@battlerapph/utils'
 
+import { yearOf } from '#/lib/seo/page-snippets'
 import type { Battle, Emcee, TranscriptRound, VerseGroup } from '#/types'
 
 function resolveSpeakerId(
@@ -146,11 +148,41 @@ export type BattleDetailViewModel = {
     thumbnail: string
     eventId: string
   }>
+  emceeBattles: EmceeBattlesView[]
+}
+
+export type EmceeBattlesView = {
+  emceeId: string
+  emceeName: string
+  battles: Array<{ id: string; title: string; heldAt: string; views: number }>
+}
+
+function mapEmceeBattles(
+  emcees: BattleDetailEmcee[],
+  lists: EmceeOtherBattles[],
+): EmceeBattlesView[] {
+  return lists.flatMap((list) => {
+    const emcee = emcees.find((entry) => entry._id === list.emceeId)
+    if (!emcee || list.battles.length === 0) return []
+    return [
+      {
+        emceeId: emcee.slug ?? emcee._id,
+        emceeName: emcee.alias,
+        battles: list.battles.map((battle) => ({
+          id: battle.slug ?? battle._id,
+          title: battle.name,
+          heldAt: [battle.eventName, yearOf(battle.eventDate)].filter(Boolean).join(', '),
+          views: battle.youtubeViews,
+        })),
+      },
+    ]
+  })
 }
 
 export function mapBattleDetailToView(
   api: BattleDetail,
   relatedBattles: EventBattleSummary[] = [],
+  emceeBattles: EmceeOtherBattles[] = [],
 ): BattleDetailViewModel {
   const emcees = api.emcees.map(mapApiEmceeToView)
   const rounds = versesToRounds(api.verses, api.rhymeTags, api.emcees)
@@ -211,6 +243,7 @@ export function mapBattleDetailToView(
     lyricsData: mapBattleDetailToLyricsData(api),
     plainVerseHtml: rounds.length === 0 ? api.verse ?? undefined : undefined,
     relatedBattles: related,
+    emceeBattles: mapEmceeBattles(api.emcees, emceeBattles),
   }
 }
 

@@ -1,7 +1,8 @@
 import type { BattleSeo } from '#/lib/seo/battle-seo'
 import { DEFAULT_DESCRIPTION } from '#/config/site'
+import { compact, leagueRefJsonLd, locationAddress } from '#/lib/seo/entity-json-ld'
 import { SITE_NAME } from '#/lib/seo/head-tags'
-import { youtubeThumbnailUrl } from '@battlerapph/utils'
+import { formatIsoDate } from '@battlerapph/utils'
 
 export function safeJsonLd(value: unknown): string {
   return JSON.stringify(value)
@@ -86,9 +87,9 @@ function isoDate(value: string | undefined): string | undefined {
 // Google requires uploadDate: the YouTube publish time, else the event date
 // (when the battle happened), else when the battle was added to the site.
 export function videoUploadDate(
-  seo: Pick<BattleSeo, 'youtubePublishedAt' | 'eventDate' | 'createdAt'>,
+  seo: Pick<BattleSeo, 'youtubePublishedAt' | 'event' | 'createdAt'>,
 ): string | undefined {
-  return isoDate(seo.youtubePublishedAt) ?? isoDate(seo.eventDate) ?? isoDate(seo.createdAt)
+  return isoDate(seo.youtubePublishedAt) ?? isoDate(seo.event?.date) ?? isoDate(seo.createdAt)
 }
 
 // Seconds -> ISO 8601 duration ("PT1H2M3S"); undefined when unknown.
@@ -101,6 +102,25 @@ export function isoDuration(seconds: number | undefined): string | undefined {
   return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s ? `${s}S` : ''}`
 }
 
+function recordedAtJsonLd(seo: Pick<BattleSeo, 'event' | 'venue' | 'league'>, baseUrl: string) {
+  if (!seo.event) return undefined
+  const startDate = seo.event.date ? formatIsoDate(seo.event.date) : undefined
+
+  return compact({
+    '@type': 'Event',
+    name: seo.event.name,
+    url: `${baseUrl}${seo.event.path}`,
+    startDate,
+    endDate: startDate,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: seo.venue
+      ? compact({ '@type': 'Place', name: seo.venue.name, address: locationAddress(seo.venue) })
+      : undefined,
+    organizer: seo.league ? leagueRefJsonLd(seo.league, baseUrl) : undefined,
+  })
+}
+
 export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
   if (!seo.youtubeId) return null
 
@@ -108,11 +128,14 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
   const uploadDate = videoUploadDate(seo)
   const duration = isoDuration(seo.youtubeDurationSeconds)
 
-  const clips = seo.rounds.map((round) => ({
+  const league = seo.league ? leagueRefJsonLd(seo.league, baseUrl) : undefined
+  const recordedAt = recordedAtJsonLd(seo, baseUrl)
+
+  const clips = seo.clips.map((clip) => ({
     '@type': 'Clip',
-    name: `Round ${round.roundNumber}${round.speaker ? `: ${round.speaker}` : ''}`,
-    startOffset: Math.max(0, Math.floor(round.timestamp)),
-    url: `${url}?t=${Math.max(0, Math.floor(round.timestamp))}`,
+    name: `${clip.label}: ${seo.name}`,
+    startOffset: clip.startSeconds,
+    url: `${url}?t=${clip.startSeconds}`,
   }))
 
   return {
@@ -120,16 +143,17 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
     '@type': 'VideoObject',
     name: seo.name,
     description: seo.description,
-    thumbnailUrl: [youtubeThumbnailUrl(seo.youtubeId)],
+    thumbnailUrl: seo.thumbnailUrls,
     ...(uploadDate ? { uploadDate } : {}),
     ...(duration ? { duration } : {}),
     embedUrl: `https://www.youtube.com/embed/${seo.youtubeId}`,
     url,
-    publisher: {
-      '@type': 'Organization',
-      '@id': organizationId(baseUrl),
-      name: SITE_NAME,
-      url: baseUrl,
+    ...(league ? { publisher: league, creator: league } : {}),
+    ...(recordedAt ? { recordedAt } : {}),
+    potentialAction: {
+      '@type': 'SeekToAction',
+      target: `${url}?t={seek_to_second_number}`,
+      'startOffset-input': 'required name=seek_to_second_number',
     },
     inLanguage: 'fil',
     ...(seo.youtubeViews
@@ -154,20 +178,16 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
   }
 }
 
+function battleCrumbs(seo: BattleSeo): Crumb[] {
+  const parents = seo.event
+    ? [{ name: 'Events', path: '/events' }, { name: seo.event.name, path: seo.event.path }]
+    : [{ name: 'Battles', path: '/battles' }]
+  return [{ name: 'Home', path: '/' }, ...parents, { name: seo.name, path: seo.canonicalPath }]
+}
+
 export function battleJsonLdScripts(seo: BattleSeo, baseUrl: string) {
   const video = videoObjectJsonLd(seo, baseUrl)
-  const scripts = [
-    ldScript(
-      breadcrumbJsonLd(
-        [
-          { name: 'Home', path: '/' },
-          { name: 'Battles', path: '/battles' },
-          { name: seo.name, path: seo.canonicalPath },
-        ],
-        baseUrl,
-      ),
-    ),
-  ]
+  const scripts = [ldScript(breadcrumbJsonLd(battleCrumbs(seo), baseUrl))]
 
   if (video) {
     scripts.push(ldScript(video))
