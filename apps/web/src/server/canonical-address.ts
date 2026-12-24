@@ -1,5 +1,10 @@
 import { defineMiddleware } from 'nitro/h3'
-import { canonicalRedirect, searchCleanupTarget } from '../lib/canonical-address'
+import {
+  canonicalRedirect,
+  redirectKeepingUnreadSearch,
+  searchCleanupTarget,
+} from '../lib/canonical-address'
+import { cachedSearchNames } from '../lib/route-rules'
 
 function permanentRedirect(location: string) {
   return new Response(null, {
@@ -19,8 +24,23 @@ export default defineMiddleware(async (event, next) => {
 
   const result = await next()
   if (!(result instanceof Response)) return result
-  const cleaned = searchCleanupTarget(url, result.status, result.headers.get('location'))
-  if (!cleaned) return result
-  void result.body?.cancel()
-  return permanentRedirect(cleaned)
+
+  const { status } = result
+  const originalLocation = result.headers.get('location')
+  const restored = redirectKeepingUnreadSearch({
+    requestUrl: url,
+    status,
+    location: originalLocation,
+    readNames: cachedSearchNames(url.pathname),
+  })
+  const cleaned = searchCleanupTarget(url, status, restored ?? originalLocation)
+  if (cleaned) {
+    void result.body?.cancel()
+    return permanentRedirect(cleaned)
+  }
+  if (!restored) return result
+
+  const headers = new Headers(result.headers)
+  headers.set('location', restored)
+  return new Response(result.body, { status, headers })
 })

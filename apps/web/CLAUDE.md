@@ -381,6 +381,16 @@ requests the server library forgets the status once the body is touched.
 `npm run smoke` (add `-- --maintenance` for a maintenance build) checks GET and
 HEAD statuses of a production build.
 
+### Page cache and the query string
+
+`searchNamesReadBy` in `src/lib/route-rules.ts` lists the search settings each
+section's pages read. The cache varies only by those, and the server never sees
+any other name (`fbclid`, `utm_*`). List settings come from the
+`*_SEARCH_DEFAULTS` in `lib/list-search-params.ts`; when a detail page starts
+reading a new name, add it to the list or the server ignores it.
+`server/canonical-address.ts` puts the unread names back on redirects, so
+campaign links to an old address still reach analytics.
+
 ### Compression
 
 `src/server/compression.ts` is a Nitro global middleware (registered through

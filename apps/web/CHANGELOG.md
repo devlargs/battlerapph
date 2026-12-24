@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: links opened from Facebook, Messenger and other shared posts now load as fast as any other visit
 - fix: the first picture on the battles, emcees, events and venues lists now shows sooner, most of all on phones
 - feat: event cards now show the name of the venue
 - fix: links to emcees, events and venues now always use their readable address, and old long addresses lead to it
