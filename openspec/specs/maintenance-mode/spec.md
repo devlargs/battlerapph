@@ -31,7 +31,7 @@ While maintenance mode is off, `/maintenance` SHALL redirect to the home page.
 - **THEN** they are redirected to `/`
 
 ### Requirement: Pages answer 503 while in maintenance
-While maintenance mode is on, every public address other than `/privacy`, `/terms`, `/robots.txt`, the sitemaps and the files under `/.well-known/` SHALL answer with HTTP 503, a `Retry-After` header and the maintenance notice, on the requested address and without a redirect. The answer SHALL NOT be cached. Following a link from an exempt page to any other page SHALL show the notice too.
+While maintenance mode is on, every public address other than `/privacy`, `/terms`, `/robots.txt`, `/llms.txt`, the sitemaps and the files under `/.well-known/` SHALL answer with HTTP 503, a `Retry-After` header and the maintenance notice, on the requested address and without a redirect. The answer SHALL NOT be cached. Following a link from an exempt page to any other page SHALL show the notice too.
 
 #### Scenario: Visiting a battle during maintenance
 - **WHEN** maintenance mode is on and a visitor opens `/battles`
@@ -52,3 +52,7 @@ While maintenance mode is on, every public address other than `/privacy`, `/term
 #### Scenario: Robots file during maintenance
 - **WHEN** maintenance mode is on and a crawler requests `/robots.txt`
 - **THEN** it receives the usual rules with status 200
+
+#### Scenario: Guide for AI assistants during maintenance
+- **WHEN** maintenance mode is on and an AI assistant requests `/llms.txt`
+- **THEN** it receives the guide with status 200
