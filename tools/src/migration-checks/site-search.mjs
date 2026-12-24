@@ -1,8 +1,7 @@
 // Public search does a bounded amount of work per call (issue #14).
-// The search box ranks a capped set of candidate lines, battle search matches
-// lyrics through the compact word index (lyric_words + battle_lyric_words)
-// instead of reading battle_lines, and the unbounded web_search_lines is not
-// callable with the public key.
+// The search box ranks a capped set of candidate lines, the battles list does
+// not match on lyrics at all (battles-search-alias-only), and the unbounded
+// web_search_lines is not callable with the public key.
 const rpc = async (db, fn, args = []) => {
   const placeholders = args.map((_, index) => `$${index + 1}`).join(', ')
   return (await db.query(`select public.${fn}(${placeholders}) as r`, args)).rows[0].r
@@ -54,19 +53,15 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }
   })
 
-  await check('site search: battle lyric matching uses the word index, 3+ characters, any line', () =>
+  await check('site search: the battles list matches battle details, not lyrics', () =>
     as('anon', null, async () => {
-      equal(hitIds(await battleSearch(db, 'ulan payong')), [ids.battle], 'words from different lines')
-      equal(hitIds(await battleSearch(db, 'kumuk')), [ids.battle], 'word prefix')
-      equal(hitIds(await battleSearch(db, 'ulan zzqq')), [], 'every word must match')
-      equal(hitIds(await battleSearch(db, 'ul')), [], 'short query skips lyrics')
-      equal(hitIds(await battleSearch(db, 'qsalpha')).includes(ids.battle), true, 'name still matches')
+      equal(hitIds(await battleSearch(db, 'ulan payong')), [], 'words from different lines')
+      equal(hitIds(await battleSearch(db, 'kumuk')), [], 'word prefix')
+      equal(hitIds(await battleSearch(db, 'qsalpha')).includes(ids.battle), true, 'alias still matches')
       const source = (await one(`select prosrc from pg_proc where oid = to_regproc('public.web_search_battles')`)).prosrc
-      if (source.includes('battle_lines')) throw new Error('web_search_battles still reads battle_lines')
-      // A LIKE with a computed pattern cannot use the btree, so each prefix
-      // lookup has to be an explicit range (it timed out on live otherwise).
-      if (/lw\.word\s+like/i.test(source)) throw new Error('web_search_battles matches prefixes with a computed LIKE')
-      if (!source.includes('lw.word >= qw.word collate "C"')) throw new Error('web_search_battles prefix lookup is not a range scan')
+      for (const table of ['battle_lines', 'battle_lyric_words', 'lyric_words']) {
+        if (source.includes(table)) throw new Error(`web_search_battles still reads ${table}`)
+      }
     }),
   )
 
@@ -105,10 +100,6 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       ])
     })
     equal(await words(), ['bagong', 'qsbravo', 'taludtod'], 'words replaced')
-    await as('anon', null, async () => {
-      equal(hitIds(await battleSearch(db, 'ulan payong')), [], 'old words gone')
-      equal(hitIds(await battleSearch(db, 'talud')), [ids.battle], 'new words found')
-    })
     await as('authenticated', users.admin, () => db.query(`update public.battles set verses = null where id = $1`, [ids.battle]))
     equal((await one(`select count(*)::int as n from public.battle_lyric_words where battle_id = $1`, [ids.battle])).n, 0, 'cleared verses drop the row')
     await as('authenticated', users.admin, () => db.query(`select public.save_battle_verses($1, $2)`, [ids.battle, JSON.stringify([{ id: 1, uid: 'qs_1', speaker: 'QsAlpha', text: 'Ulan' }])]))

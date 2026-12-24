@@ -20,11 +20,15 @@ Typing in the filter box SHALL update `q` after 300 ms and return to page 1.
 - **THEN** the list shows matching battles from page 1
 
 ### Requirement: Matching and ranking
-Battles SHALL match on battle name, slug, YouTube id, hashtag, participant alias, close spellings of name or alias, or verse text, and better matches SHALL rank before weaker ones. Within a rank, `highest_viewed` orders by YouTube views and `recent` by the battle's event date, newest first, with battles whose event has no date listed after dated ones and battles on the same date ordered by YouTube views. Editing a battle SHALL NOT change its place in the `recent` order.
+Battles SHALL match on battle name, slug, YouTube id, hashtag, participant alias, or close spellings of name or alias, and better matches SHALL rank before weaker ones. A battle SHALL NOT match only because its lyrics or speaker names contain the query. Within a rank, `highest_viewed` orders by YouTube views and `recent` by the battle's event date, newest first, with battles whose event has no date listed after dated ones and battles on the same date ordered by YouTube views. Editing a battle SHALL NOT change its place in the `recent` order.
 
 #### Scenario: Searching by emcee
 - **WHEN** a visitor searches for an emcee's alias
-- **THEN** battles featuring that emcee are listed before battles that only mention the alias in their lyrics
+- **THEN** battles featuring that emcee are listed
+
+#### Scenario: Alias mentioned only in lyrics
+- **WHEN** a visitor searches `skarm` and a battle without sKarm has a line mentioning sKarm
+- **THEN** that battle is not listed
 
 #### Scenario: Most recent follows the event date
 - **WHEN** a visitor sorts by "Most recent" and a battle from an older event was edited after a battle from a newer event
@@ -57,21 +61,6 @@ When results span more than one page the list SHALL show Prev and Next controls 
 #### Scenario: Single page
 - **WHEN** all results fit on one page
 - **THEN** no pagination controls are shown
-
-### Requirement: Verse text matching
-A battle SHALL match on verse text when the trimmed query has at least 3 characters and every query word is the start of some word in the battle's lyrics or speaker names. The words do not have to be in the same line. Queries shorter than 3 characters SHALL NOT match on verse text.
-
-#### Scenario: Matching on lyrics
-- **WHEN** a visitor searches `entab` and a battle's lyrics contain `entablado`
-- **THEN** that battle is listed even though its name and participants do not match
-
-#### Scenario: Words from different lines
-- **WHEN** a visitor searches `ulan payong` and a battle has `ulan` in one line and `payong` in another
-- **THEN** that battle matches on verse text
-
-#### Scenario: Short query skips lyrics
-- **WHEN** a visitor searches `en`
-- **THEN** battles are matched on name, slug, hashtags, participants and close spellings only
 
 ### Requirement: Top three layout
 When the first page is shown without a search and has at least four battles, the top three SHALL be shown larger than the rest. Each SHALL show its rank on the corner of its thumbnail, then one line with the format, league and event, then the battle name, then its view count. The first SHALL also show its emcees. Nothing in a top-three card SHALL be pushed to a far corner away from the rest of its details.

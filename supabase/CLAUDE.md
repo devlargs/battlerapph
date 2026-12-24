@@ -78,8 +78,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   `lyric_words.line_count` (lines whose text holds the word) is kept by
   statement triggers on `battle_lines` and feeds the `web_search_verse_lines`
   totals.
-  Battle search matches lyrics through a compact word index kept by the same
-  trigger: `lyric_words` (each distinct word once, `collate "C"`, int id) and
+  Verse line search narrows battles through a compact word index kept by the
+  same trigger (the `/battles` list does not match lyrics): `lyric_words` (each distinct word once, `collate "C"`, int id) and
   `battle_lyric_words` (per battle, the int array of its word ids, GIN). Look
   prefixes up with an explicit range (`word >= w and word < w || chr(1114111)`),
   not `like w || '%'`, which the planner cannot index (issue #14).

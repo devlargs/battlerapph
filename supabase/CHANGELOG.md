@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the website's battles search only matches a battle's name, slug, YouTube id, hashtags and emcee aliases (or close spellings), no longer battles that only mention the query in their lyrics
 - feat: the website can list the venues that held the most events, busiest first, with each venue's event count
 - feat: a saved battle's format can be changed: the emcee and winner counts are checked against the new format, its judging is removed, and a battle in a tournament bracket keeps its format
 - feat: battles can be saved as 1v1v1 (three-way): three emcees and one winner, with one vote per judge

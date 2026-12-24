@@ -138,7 +138,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       const hit = all.hits[0]
       equal([hit.eventName, hit.leagueId, hit.emceeAliases, hit.emceeImageSources[0]], ['Web Event', ids.league, ['WebAlpha', 'WebBravo'], 'https://cdn.example.com/alpha.webp'], 'hit shape')
       equal((await rpc(db, 'web_search_battles', ['webbravo', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [ids.battle], 'by alias')
-      equal((await rpc(db, 'web_search_battles', ['entabla', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [ids.battle], 'by verse prefix')
+      equal((await rpc(db, 'web_search_battles', ['entabla', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [], 'verse text does not match')
       equal((await rpc(db, 'web_search_battles', ['WebAlfa vs', 'recent', null, null, null, 24, 0])).totalHits >= 1, true, 'typo tolerant')
       equal((await rpc(db, 'web_search_battles', ['', 'recent', ids.league, null, null, 24, 0])).totalHits, 1, 'league filter')
       equal((await rpc(db, 'web_search_battles', ['', 'recent', null, ids.event, ids.bravo, 24, 0])).totalHits, 1, 'event and emcee filter')

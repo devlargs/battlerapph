@@ -54,7 +54,7 @@ export default async ({ db, as, check, equal, one, rejects, users }) => {
       const speaker = await rpc(db, 'web_quick_search_lines', ['slimbravo', 8])
       equal(speaker.map((hit) => hit.lineUid), ['slm_2'], 'speaker is searchable')
       const battles = await rpc(db, 'web_search_battles', ['tahimik ilog', 'highest_viewed', null, null, null, 24, 0])
-      equal(battles.hits.map((hit) => hit._id), [ids.battle], 'battle search by lyric')
+      equal(battles.hits.map((hit) => hit._id), [], 'battle search ignores lyrics')
       const found = await one(`select uid, text from public.web_find_line($1, 0, 'slm_2')`, [ids.battle])
       equal(found, { uid: 'slm_2', text: 'Tahimik na ilog' }, 'find line by uid')
     })
