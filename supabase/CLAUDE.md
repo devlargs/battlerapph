@@ -153,8 +153,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **Contacts and feedback have no insert policy.** They arrive through the
   `submit` function, which inserts with the service role. Admins read/update
   them; superadmins delete. Limits (issue #16): contact 5 an hour per IP;
-  feedback 10 an hour per user and 30 an hour per IP. The function validates
-  the body and asks `submission_limit(kind, ip, user)` (service role only)
+  feedback 100 an hour per user and 500 an hour per IP, of which uploaded
+  avatar pictures 10 an hour per user and 30 an hour per IP. The function validates
+  the body and asks `submission_limit(kind, ip, user, picture)` (service role only)
   **before** reCAPTCHA, so rejected requests never cost a siteverify call; the
   `submissions_guard` insert trigger enforces the same limits under an advisory
   lock (SQLSTATE 54000, answered as 429). `clientIp` reads `cf-connecting-ip`,

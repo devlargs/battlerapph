@@ -71,8 +71,13 @@ const TOO_MANY = 'Too many messages. Please try again later.'
 
 // Rate limits run before reCAPTCHA so a flood of requests never costs a
 // siteverify call (issue #16). The insert trigger enforces the same limits.
-async function enforceLimit(service: SupabaseClient, kind: string, ip: string, userId: string | null) {
-  const { data, error } = await service.rpc('submission_limit', { p_kind: kind, p_ip: ip, p_user: userId })
+async function enforceLimit(service: SupabaseClient, kind: string, ip: string, userId: string | null, hasPicture = false) {
+  const { data, error } = await service.rpc('submission_limit', {
+    p_kind: kind,
+    p_ip: ip,
+    p_user: userId,
+    p_picture: hasPicture,
+  })
   if (error) throw error
   if (data) {
     console.warn(`submit: ${data} (ip ${ip || 'unknown'}, user ${userId ?? 'none'}), skipped reCAPTCHA`)
@@ -173,7 +178,7 @@ serve(async (request) => {
     requireString(body, 'recaptchaToken', 4000)
     const userId = await callerId(request, service)
     if (!userId) throw new RequestError('Sign in to send feedback.', 401)
-    await enforceLimit(service, 'feedback', ip, userId)
+    await enforceLimit(service, 'feedback', ip, userId, picture !== null)
     if (correction) await checkLineCorrection(service, pageId, userId, correction)
     await requireCaptcha(body, ip)
     const row = { page, page_id: pageId, content, field, ip_address: ip, created_by: userId }
