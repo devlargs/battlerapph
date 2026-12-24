@@ -22,15 +22,11 @@ Contact messages and feedback SHALL be submitted through a POST service that ans
 - **THEN** the response is still 429
 
 ### Requirement: Reviewing feedback
-Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle, emcee, league and location feedback the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. For a line correction the view SHALL show the battle, the line's timestamp, and the line's current text against the suggested text as a difference, and approving SHALL apply it as described in "Approving a line correction".
+Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle, emcee, league and location feedback the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved.
 
 #### Scenario: Approving emcee feedback
 - **WHEN** an admin approves feedback suggesting a new emcee bio
 - **THEN** the emcee's bio becomes the suggested text and the feedback is approved
-
-#### Scenario: Viewing a line correction
-- **WHEN** an admin opens a pending line correction
-- **THEN** the current line and the suggested line are shown side by side with the difference highlighted
 
 ## ADDED Requirements
 
@@ -58,6 +54,13 @@ The service SHALL refuse with 409 "You already sent a correction for this line. 
 #### Scenario: Second correction of the same line
 - **WHEN** a user with a pending correction of a line sends another for that line
 - **THEN** the response is 409 with that message
+
+### Requirement: Viewing a line correction
+For a line correction the admin view SHALL show the battle, the line's timestamp, and the line's current text against the suggested text as a difference.
+
+#### Scenario: Viewing a line correction
+- **WHEN** an admin opens a pending line correction
+- **THEN** the current line and the suggested line are shown side by side with the difference highlighted
 
 ### Requirement: Approving a line correction
 Approving a line correction SHALL, in one step, replace that line's text with the suggestion, remove that line's rhyme tags, count as a verse save (the battle's verse revision goes up by one), and mark the feedback approved. It SHALL be refused, changing nothing, when the line no longer exists or its text is no longer `original`, when the feedback is not pending, or when the caller is not an admin.
