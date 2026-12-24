@@ -121,7 +121,7 @@ The site SHALL be indexable only when its build is configured with the indexable
 - **THEN** the page is marked `noindex, nofollow`
 
 ### Requirement: Crawlable list pages
-Server requests for `/battles`, `/emcees` and `/events` SHALL answer 200 without a redirect when the address carries no search settings or only non-default ones. Search settings equal to their default (empty `q`, `page` 1, the default `sort`, empty filters) SHALL be left out of the address; an address that spells them out SHALL be redirected once to the address without them, keeping every non-default setting. Cached copies of a page SHALL NOT be shared between different query strings.
+Server requests for `/battles`, `/emcees` and `/events` SHALL answer 200 without a redirect when the address carries no search settings or only non-default ones. Search settings equal to their default (empty `q`, `page` 1, the default `sort`, empty filters) SHALL be left out of the address; an address that spells them out SHALL be redirected once to the address without them, keeping every non-default setting. Cached copies of a page SHALL NOT be shared between addresses that differ in a search setting the page reads.
 
 #### Scenario: Bare list address
 - **WHEN** a crawler requests `/emcees` from the server
@@ -687,3 +687,18 @@ On the home page, the battle list, the event list and league pages, every link i
 #### Scenario: Record without a slug
 - **WHEN** a listed battle's emcee has no slug
 - **THEN** the link uses the emcee's id
+
+### Requirement: Unread address settings share a cached page
+Names in the query string that a battle, emcee, event, venue, tournament or league page does not read, such as `fbclid` and `utm_source`, SHALL NOT create a separate cached copy of the page. They SHALL stay in the visitor's address, including when an old address redirects to the current one, so visit statistics can read them.
+
+#### Scenario: Two Facebook links to one battle
+- **WHEN** `/battles/damsa-vs-towpher` is cached and is then requested with two different `fbclid` values
+- **THEN** both requests are answered from the cached copy
+
+#### Scenario: Campaign name beside a page number
+- **WHEN** a visitor opens `/battles?page=3&utm_source=facebook`
+- **THEN** they get page 3, from the same cached copy as `/battles?page=3`
+
+#### Scenario: Campaign link to an old address
+- **WHEN** a visitor opens a battle by its id with `?fbclid=abc` and the battle has a slug
+- **THEN** they are redirected to the slug address with `fbclid=abc` still in it
