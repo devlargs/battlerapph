@@ -122,7 +122,9 @@ Writes the site makes directly: `line_annotations` inserts (RLS stamps
 matches zero rows, so the service selects `id` and treats an empty result as
 `unauthorized`), and the user's own `profiles` row. Lyric line
 corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
-feedback through `submit`, no reCAPTCHA). `hooks/use-line-corrections.ts` keeps
+feedback through `submit`, with a reCAPTCHA v3 token from
+`services/recaptcha.ts`, which loads Google's script only once a correction
+form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` keeps
 the visit's "Pending review" lines and `hooks/use-line-correction-form.ts` the
 form (watch sidebar `LineCorrectionPanel`, battle page `LineCorrectionDrawer`);
 signed-out visitors can draft, and the submit button opens sign-in through the
@@ -145,6 +147,7 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
 | `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); unset means no analytics tag. Read through `src/lib/env.ts` |
+| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for lyric line corrections; unset means corrections cannot be sent. Read through `src/lib/env.ts`; its secret is `RECAPTCHA_SECRET_KEY` on the Supabase project |
 | `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) keeps every page redirecting to `/maintenance` |
 
 `apps/web/.env.example` lists them. They are baked in at build time: Railway

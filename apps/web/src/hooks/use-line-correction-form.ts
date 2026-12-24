@@ -7,6 +7,7 @@ import {
   validateLineCorrection,
 } from '@battlerapph/data'
 import type { SubmitLineCorrection } from '#/hooks/use-line-corrections'
+import { preloadRecaptcha } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
@@ -31,6 +32,10 @@ export function useLineCorrectionForm({
     textareaRef.current?.focus()
     textareaRef.current?.select()
   }, [])
+
+  useEffect(() => {
+    if (isSignedIn) preloadRecaptcha()
+  }, [isSignedIn])
 
   useEffect(() => {
     if (isSignInOpen) return

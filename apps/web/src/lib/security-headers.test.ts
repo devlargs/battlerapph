@@ -52,7 +52,14 @@ describe('contentSecurityPolicy', () => {
     expect(directive(policy, 'default-src')).toEqual(["'self'"])
   })
 
-  it('frames only youtube and google maps', () => {
+  it('allows the reCAPTCHA script and its frame', () => {
+    const scripts = directive(policy, 'script-src')
+    expect(scripts).toContain('https://www.google.com/recaptcha/')
+    expect(scripts).toContain('https://www.gstatic.com/recaptcha/')
+    expect(directive(policy, 'frame-src')).toContain('https://www.google.com')
+  })
+
+  it('frames only youtube and google', () => {
     expect(directive(policy, 'frame-src')).toEqual([
       'https://www.youtube.com',
       'https://www.youtube-nocookie.com',

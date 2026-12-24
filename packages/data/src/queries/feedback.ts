@@ -12,6 +12,8 @@ export type LineCorrectionResult =
   | 'rate_limited'
   | 'stale'
   | 'duplicate'
+  | 'captcha_failed'
+  | 'captcha_unavailable'
   | 'invalid'
   | 'network_error'
 
@@ -21,6 +23,7 @@ export type LineCorrectionInput = {
   battleId: string
   line: Pick<LyricLine, 'id' | 'uid' | 'text'>
   suggested: string
+  recaptchaToken: string | null
 }
 
 const MESSAGES: Record<LineCorrectionFailure, string> = {
@@ -31,6 +34,8 @@ const MESSAGES: Record<LineCorrectionFailure, string> = {
   rate_limited: 'Too many messages. Please try again later.',
   stale: 'This line was updated since you opened it. Reload the page to see the new version.',
   duplicate: 'You already sent a correction for this line. It is waiting for review.',
+  captcha_failed: 'Captcha check failed. Please try again.',
+  captcha_unavailable: 'Corrections cannot be sent right now. Please try again later.',
   invalid: 'This correction could not be sent. Check the line and try again.',
   network_error: 'Could not send your correction. Check your connection and try again.',
 }
@@ -67,7 +72,7 @@ function failureResult({ status, message }: FunctionFailure): LineCorrectionFail
   if (status === 401) return 'unauthorized'
   if (status === 429) return 'rate_limited'
   if (status === 409) return message === MESSAGES.duplicate ? 'duplicate' : 'stale'
-  if (status === 400) return 'invalid'
+  if (status === 400) return message === MESSAGES.captcha_failed ? 'captcha_failed' : 'invalid'
   return 'network_error'
 }
 
@@ -75,13 +80,16 @@ export async function submitLineCorrection({
   battleId,
   line,
   suggested,
+  recaptchaToken,
 }: LineCorrectionInput): Promise<LineCorrectionResult> {
   const check = validateLineCorrection(line.text, suggested)
   if (check !== 'ok') return check
+  if (!recaptchaToken) return 'captcha_unavailable'
   try {
     const { error } = await client().functions.invoke('submit', {
       body: {
         kind: 'feedback',
+        recaptchaToken,
         page: 'verse',
         pageId: battleId,
         content: JSON.stringify({

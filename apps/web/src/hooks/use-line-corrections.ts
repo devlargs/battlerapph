@@ -6,6 +6,7 @@ import {
   submitLineCorrection,
 } from '@battlerapph/data'
 import { useToast } from '#/hooks/useToast'
+import { getRecaptchaToken } from '#/services/recaptcha'
 
 export type SubmitLineCorrection = (
   line: LyricLine,
@@ -22,7 +23,13 @@ export function useLineCorrections(battleId: string) {
 
   const submit = useCallback<SubmitLineCorrection>(
     async (line, suggested) => {
-      const result = await submitLineCorrection({ battleId, line, suggested })
+      const recaptchaToken = await getRecaptchaToken('line_correction')
+      const result = await submitLineCorrection({
+        battleId,
+        line,
+        suggested,
+        recaptchaToken,
+      })
       if (result === 'ok' || result === 'duplicate') {
         setPendingLineIds((current) => new Set(current).add(line.id))
       }

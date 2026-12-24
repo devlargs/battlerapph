@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: sending a lyric correction now runs a quick, invisible spam check
 - feat: spot a wrong bar? Press the pen next to any lyric line, in watch mode or on the battle page, to send a correction for review (you need to be signed in to send it)
 - fix: the browser tab now shows a Battle Rap PH icon instead of the React logo
 - fix: the top three most-viewed battles are tidier and easier to read, with each rank on its thumbnail and the details grouped together

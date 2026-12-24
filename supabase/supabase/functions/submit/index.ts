@@ -1,9 +1,8 @@
 // Contact messages and page feedback from the website. Both tables have no
 // client insert policy: this function validates the body, applies the rate
-// limits, records the caller's IP, and inserts with the service role. Contact
-// messages need reCAPTCHA; feedback needs a signed-in user instead (the site
-// has no reCAPTCHA, and the per-user and per-IP limits still apply). Verse
-// feedback is a lyric line correction, checked against the stored line.
+// limits, checks reCAPTCHA, records the caller's IP, and inserts with the
+// service role. Feedback also needs a signed-in user. Verse feedback is a
+// lyric line correction, checked against the stored line before reCAPTCHA.
 
 import {
   callerId,
@@ -134,10 +133,12 @@ serve(async (request) => {
     const correction = page === 'verse' ? parseLineCorrection(content) : null
     if (typeof correction === 'string') throw new RequestError(correction)
     if (correction) content = JSON.stringify(correction)
+    requireString(body, 'recaptchaToken', 4000)
     const userId = await callerId(request, service)
     if (!userId) throw new RequestError('Sign in to send feedback.', 401)
     await enforceLimit(service, 'feedback', ip, userId)
     if (correction) await checkLineCorrection(service, pageId, userId, correction)
+    await requireCaptcha(body, ip)
     await insert(service, 'feedbacks', { page, page_id: pageId, content, field, ip_address: ip, created_by: userId })
     return json({ success: true })
   }
