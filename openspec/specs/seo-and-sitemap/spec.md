@@ -210,7 +210,7 @@ A battle's video description SHALL state its language (Filipino), its YouTube vi
 - **THEN** the video description gives the event's name, date, venue and address
 
 ### Requirement: Emcee profile page data
-An emcee page SHALL describe a profile page about the person, with the leagues they have battled in, each with the address of its league page, and the same description the profile shows. The person SHALL list the 5 latest events they battled at that have a date and a venue, each with its name, page address, date, organising league, and venue with the venue's address. Events without a venue SHALL be left out.
+An emcee page SHALL describe a profile page about the person, with the leagues they have battled in, each with the address of its league page, and the same description the profile shows. The person SHALL list the 5 latest events they battled at that have a date and a venue, each with its name, page address, date, organising league, and venue with the venue's address. Events without a venue SHALL be left out. When the emcee's real name is on record, the person SHALL carry the given name and family name that are known, and the full name among its alternate names, after the emcee's other aliases and without repeating the alias.
 
 #### Scenario: Emcee profile page
 - **WHEN** a search engine reads the page of an emcee who battled in FlipTop and Sunugan
@@ -223,6 +223,14 @@ An emcee page SHALL describe a profile page about the person, with the leagues t
 #### Scenario: Emcee without a bio
 - **WHEN** a search engine reads the page of an emcee with no bio
 - **THEN** the person's description is the one built from their battles
+
+#### Scenario: Real name on record
+- **WHEN** a search engine reads the page of Loonie, whose real name is Marlon Peroramas
+- **THEN** the person has the given name "Marlon", the family name "Peroramas" and "Marlon Peroramas" among its alternate names
+
+#### Scenario: No real name on record
+- **WHEN** a search engine reads the page of an emcee with no real name on record
+- **THEN** the person carries no given name or family name
 
 ### Requirement: Event and venue structured data
 An event page's event SHALL carry a description and an end date, its organiser SHALL be the league with the address of its league page, and every performer SHALL carry the address of their emcee page. An event page with battles SHALL also carry a list of them, each with its name and address. A venue page SHALL list up to 20 of its latest events, each with its name, address, start and end date, and performers with the address of their emcee page.
@@ -270,7 +278,7 @@ The home page SHALL describe the organisation and the website in one structured 
 - **THEN** the organisation points at `<site address>/about`, and that page describes the same organisation identifier
 
 ### Requirement: Emcee search snippet
-An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", naming the league of most of the emcee's battles ("Battles, Record & Lyrics" alone when none has a league). Its description SHALL be the emcee's description followed by their record ("<W> wins, <L> losses"), or, when there is no description, the one the profile builds from their battles.
+An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", naming the league of most of the emcee's battles ("Battles, Record & Lyrics" alone when none has a league). Its description SHALL be the emcee's description followed by their record ("<W> wins, <L> losses"), or, when there is no description, the one the profile builds from their battles. When the emcee's real name is on record and the description does not already contain it, "Real name: <full name>." SHALL follow the description.
 
 #### Scenario: FlipTop emcee
 - **WHEN** a search engine reads the page of Damsa, whose battles are mostly FlipTop, with 12 wins and 5 losses
@@ -279,6 +287,14 @@ An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", na
 #### Scenario: Emcee without a description
 - **WHEN** a search engine reads the page of an emcee with no description and 5 battles
 - **THEN** the description gives their number of battles, league, years and latest battle
+
+#### Scenario: Real name in the description
+- **WHEN** a search engine reads the page of Loonie, whose real name is Marlon Peroramas and whose description does not mention it
+- **THEN** the description contains "Real name: Marlon Peroramas."
+
+#### Scenario: Description already names them
+- **WHEN** an emcee's description already contains their real name
+- **THEN** the real name is not added a second time
 
 ### Requirement: Battle search snippet
 A battle page's title SHALL be "<battle name> Lyrics | <league> <event> (<year>)" in at most 65 characters, without repeating a league the event name already has. When that is too long the league SHALL be left out; when it is still too long the league SHALL take the event's place, and after that only the year SHALL follow the battle name. A battle with no event SHALL be titled "<battle name> | <league> Lyrics & Transcript", without the league when there is none. The description SHALL say who won when the result is recorded, with the judges' vote count ("won 3-2") when judges' votes are recorded.
@@ -381,11 +397,11 @@ The redirect that removes spelled-out default search settings from an address SH
 - **THEN** the redirect to `/maintenance` is 307
 
 ### Requirement: Brand search signals
-The home page's title SHALL be "Battle Rap PH | FlipTop Lyrics, Transcripts & Archive", and its description SHALL contain "Battle Rap PH", "Battle Rap Philippines" and "FlipTop". A page that sets no title or description of its own SHALL fall back to the same title and description.
+The home page's title SHALL be "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive", and its description SHALL contain "Battle Rap PH", "Battle Rap Philippines" and "FlipTop". A page that sets no title or description of its own SHALL fall back to the same title and description.
 
 #### Scenario: Home page head
 - **WHEN** a search engine reads the home page
-- **THEN** the title is "Battle Rap PH | FlipTop Lyrics, Transcripts & Archive" and the description contains "Battle Rap PH", "Battle Rap Philippines" and "FlipTop"
+- **THEN** the title is "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive" and the description contains "Battle Rap PH", "Battle Rap Philippines" and "FlipTop"
 
 ### Requirement: Latest battles address
 `/battles?sort=recent` SHALL name itself as its canonical address, have the title "Latest Battles | New Philippine Battle Rap Transcripts" and be indexable. Its later pages SHALL carry their own page number in the canonical address and be marked `noindex, follow`.
