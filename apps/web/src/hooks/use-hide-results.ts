@@ -4,7 +4,7 @@ import { updateHideResults, type SignedInUser } from '@battlerapph/data'
 import { STORAGE } from '#/constants/storage'
 import { useAuthStore } from '#/store/useAuthStore'
 import { useToast } from '#/hooks/useToast'
-import { parseBrowserHideResults, shouldCarryIntoAccount } from '#/lib/hide-results'
+import { HIDE_RESULTS_ATTRIBUTE, parseBrowserHideResults, shouldCarryIntoAccount } from '#/lib/hide-results'
 
 const EVENT = 'brph:hideresultschange'
 
@@ -20,6 +20,10 @@ function readBrowser() {
   }
 }
 
+function markDocument() {
+  document.documentElement.toggleAttribute(HIDE_RESULTS_ATTRIBUTE, readBrowser().value)
+}
+
 function writeBrowser(value: boolean, accountId: string | null) {
   try {
     window.localStorage.setItem(STORAGE.hideResults, String(value))
@@ -28,16 +32,21 @@ function writeBrowser(value: boolean, accountId: string | null) {
   } catch {
     return
   }
+  markDocument()
   window.dispatchEvent(new Event(EVENT))
 }
 
 function subscribe(onChange: () => void) {
   if (typeof window === 'undefined') return () => {}
+  const onStorage = () => {
+    markDocument()
+    onChange()
+  }
   window.addEventListener(EVENT, onChange)
-  window.addEventListener('storage', onChange)
+  window.addEventListener('storage', onStorage)
   return () => {
     window.removeEventListener(EVENT, onChange)
-    window.removeEventListener('storage', onChange)
+    window.removeEventListener('storage', onStorage)
   }
 }
 

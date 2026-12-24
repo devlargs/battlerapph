@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: event pages now say who won each battle, open with a short introduction, and link to the league's event before and after; if you hide results, they stay hidden until you reveal them
+- fix: event links shared on social apps no longer crop tall posters to a strip from the middle
+- fix: search engines now see each event's lineup and results, with a link to every emcee and battle on the card
 - feat: browse events by year from the top of the events page
 - fix: search engines now see how many events we hold and the years they cover, and no longer list filtered copies of the events page
 - feat: emcee pages now list the opponents each emcee has faced most, so you can jump straight to their page

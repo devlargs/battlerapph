@@ -422,6 +422,10 @@ body {
   z-index: 3;
 }
 
+html[data-hide-results] .result-line {
+  visibility: hidden;
+}
+
 .over-stretched {
   position: relative;
   z-index: 4;

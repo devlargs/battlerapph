@@ -209,6 +209,35 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await db.query(`update public.events set date = $2 where id = $1`, [ids.event, before])
   })
 
+  await check('web: event neighbours follow the league by day, then name', async () => {
+    const made = {}
+    await as('authenticated', users.admin, async () => {
+      const league = (await one(`insert into public.leagues (name) values ('Neighbour League') returning id`)).id
+      const add = async (name, date, leagueId = league) =>
+        (await one(`insert into public.events (name, league_id, date) values ($1, $2, $3) returning id`, [name, leagueId, date])).id
+      made.dayTwo = await add('Neighbour Day 2', '2020-05-01T16:00:00Z')
+      made.dayOne = await add('Neighbour Day 1', '2020-05-02T03:00:00Z')
+      made.first = await add('Neighbour First', '2020-04-01T16:00:00Z')
+      made.undated = await add('Neighbour Undated', null)
+      made.other = await add('Neighbour Elsewhere', '2020-05-01T16:00:00Z', ids.league)
+    })
+    const around = async (id) => {
+      const { previous, next } = await rpc(db, 'web_event_neighbours', [id])
+      return [previous?._id ?? null, next?._id ?? null]
+    }
+    await as('anon', null, async () => {
+      equal(await around(made.first), [null, made.dayOne], 'first event')
+      equal(await around(made.dayOne), [made.first, made.dayTwo], 'day 1')
+      equal(await around(made.dayTwo), [made.dayOne, null], 'day 2, no other league, no undated')
+      equal(await around(made.undated), [null, null], 'undated event')
+      equal(await around('missing'), [null, null], 'unknown event')
+      const { next } = await rpc(db, 'web_event_neighbours', [made.first])
+      equal([next.name, next.slug, Boolean(next.date)], ['Neighbour Day 1', 'neighbour-day-1', true], 'shape')
+    })
+    await as('authenticated', users.superadmin, () =>
+      db.query(`delete from public.events where id = any($1)`, [Object.values(made)]))
+  })
+
   await check('web: emcees, events, lines and the search box', () =>
     as('anon', null, async () => {
       const emcees = await rpc(db, 'web_search_emcees', ['web', 'alias_desc', 24, 0])

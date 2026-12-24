@@ -28,11 +28,17 @@ vi.mock('@mantine/dropzone', () => ({
   IMAGE_MIME_TYPE: ['image/jpeg', 'image/png'],
 }));
 
-const renderImageSource = (value = '', handleChange = vi.fn(), onUpload = vi.fn()) => {
+const renderImageSource = (
+  value = '',
+  handleChange = vi.fn(),
+  onUpload = vi.fn(),
+  name = 'Damsa'
+) => {
   render(
     <ImageSource
       isSubmitting={false}
       folder="emcee"
+      getName={() => name}
       onUpload={onUpload}
       field={{
         name: 'imageSource',
@@ -83,7 +89,7 @@ describe('ImageSource', () => {
         'https://project.supabase.co/storage/v1/object/public/images/emcee/my-photo-1.webp'
       )
     );
-    expect(mockUploadFileAsync).toHaveBeenCalledWith(expect.any(File), 'emcee', 'my-photo');
+    expect(mockUploadFileAsync).toHaveBeenCalledWith(expect.any(File), 'emcee', 'Damsa');
     // The form saves this as is instead of downloading the image again from its URL
     expect(onUpload).toHaveBeenCalledWith({
       image: 'https://project.supabase.co/storage/v1/object/public/images/emcee/my-photo-1.webp',
@@ -110,9 +116,21 @@ describe('ImageSource', () => {
     });
 
     await waitFor(() => expect(mockUploadFileAsync).toHaveBeenCalledTimes(1));
-    expect(mockUploadFileAsync).toHaveBeenCalledWith(files[0], 'emcee', 'pasted');
+    expect(mockUploadFileAsync).toHaveBeenCalledWith(files[0], 'emcee', 'Damsa');
     expect(handleChange).toHaveBeenCalledWith(
       'https://project.supabase.co/storage/v1/object/public/images/emcee/pasted-1.webp'
+    );
+  });
+
+  it('asks for the name before uploading', () => {
+    renderImageSource('', vi.fn(), vi.fn(), ' ');
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Browse File' }));
+    fireEvent.click(screen.getByTestId('dropzone'));
+
+    expect(mockUploadFileAsync).not.toHaveBeenCalled();
+    expect(mockShowErrorToast).toHaveBeenCalledWith(
+      'Enter the name first. The picture file is named after it.'
     );
   });
 

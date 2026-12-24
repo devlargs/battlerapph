@@ -20,6 +20,7 @@ import type {
   YearBattle,
 } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
+import { hasRecordedResult } from '#/lib/event-results'
 import { emceeLetterName, OTHER_LETTER } from '#/lib/emcee-letters'
 import { SITE_NAME } from '#/lib/seo/head-tags'
 import { listPageTitle } from '#/lib/seo/list-search'
@@ -58,7 +59,7 @@ export function longDate(value: string | null | undefined): string | undefined {
   return `${MONTHS[month - 1]} ${date}, ${year}`
 }
 
-function plural(count: number, word: string): string {
+export function plural(count: number, word: string): string {
   return `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`
 }
 
@@ -205,12 +206,29 @@ export function eventTitlePrefix(eventName: string, league: string | undefined):
   return `${league} ${eventName}`
 }
 
+const EVENT_TITLE_LIMIT = 70
+
+function eventTitle(name: string, league: string | undefined, year: number | undefined, hasResults: boolean): string {
+  const held = year ? ` (${year})` : ''
+  const full = `${eventTitlePrefix(name, league)}${held}`
+  const candidates = [
+    `${full}: ${hasResults ? 'Lineup, Results & Lyrics' : 'Lineup & Lyrics'}`,
+    `${full}: ${hasResults ? 'Results' : 'Lineup'}`,
+    full,
+    `${name}${held}`,
+  ]
+  return (
+    candidates.find((title) => title.length <= EVENT_TITLE_LIMIT) ??
+    `${truncate(name, EVENT_TITLE_LIMIT - held.length)}${held}`
+  )
+}
+
 export function eventSnippet(
   event: Pick<EventDetail, 'name' | 'date' | 'league' | 'location'>,
-  battles: Pick<EventBattleSummary, 'name'>[],
+  battles: Pick<EventBattleSummary, 'name' | 'emcees' | 'winners'>[],
 ): Snippet {
   const league = event.league?.name
-  const year = yearOf(event.date)
+  const hasResults = battles.some(hasRecordedResult)
   const date = longDate(event.date)
   const place = event.location?.name
   const heldAt = [date ? ` on ${date}` : '', place ? ` at ${place}` : ''].join('')
@@ -219,12 +237,9 @@ export function eventSnippet(
     : '.'
 
   return {
-    title: truncate(
-      `${eventTitlePrefix(event.name, league)}${year ? ` (${year})` : ''} | Battles & Lyrics`,
-      70,
-    ),
+    title: eventTitle(event.name, league, yearOf(event.date), hasResults),
     description: truncate(
-      `${event.name} was a ${league ? `${league} ` : ''}battle rap event${heldAt}${card} Full transcripts and lyrics on Battle Rap PH.`,
+      `${event.name} was a ${league ? `${league} ` : ''}battle rap event${heldAt}${card} ${hasResults ? 'Results, full' : 'Full'} transcripts and lyrics on Battle Rap PH.`,
       300,
     ),
   }

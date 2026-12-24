@@ -1,3 +1,5 @@
+export const HIDE_RESULTS_ATTRIBUTE = 'data-hide-results'
+
 export type BrowserHideResults = {
   value: boolean
   accountId: string | null

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: uploaded pictures are now named after the emcee, event, league or venue they belong to, so browsing or pasting a picture asks for the name first if it is still empty
 - feat: fans can now suggest a correction to a venue's facts; the feedback view shows the venue's current facts next to the suggestion (approving only marks it approved)
 - feat: fans can now suggest a correction to a tournament's facts; the feedback view shows the tournament's current facts next to the suggestion (approving only marks it approved)
 - feat: event corrections from the website show the event's current name, league, date, venue and poster next to the suggestion; approving one only marks it approved, so you fix it in the event form

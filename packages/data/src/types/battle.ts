@@ -172,11 +172,15 @@ export type EmceeOtherBattles = {
   battles: EmceeOtherBattle[]
 }
 
+export type EventBattleEmcee = Pick<BattleDetailEmcee, '_id' | 'alias' | 'slug'>
+
 export type EventBattleSummary = {
   _id: string
   name: string
   slug?: string | null
   youtubeId?: string | null
   youtubeViews?: number | null
-  emcees: Pick<BattleDetailEmcee, '_id' | 'alias'>[]
+  type?: string | null
+  emcees: EventBattleEmcee[]
+  winners?: EventBattleEmcee[]
 }

@@ -17,6 +17,7 @@ export type SeoInput = {
   imageSize?: { width: number; height: number }
   type?: 'website' | 'article' | 'video.other' | 'profile'
   noindex?: boolean
+  twitterCard?: 'summary' | 'summary_large_image'
   publishedTime?: string
 }
 
@@ -41,7 +42,7 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
     { property: 'og:url', content: url },
     { property: 'og:site_name', content: SITE_NAME },
     { property: 'og:locale', content: 'en_PH' },
-    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:card', content: input.twitterCard ?? 'summary_large_image' },
     { name: 'twitter:title', content: input.title },
     { name: 'twitter:description', content: description },
   ]

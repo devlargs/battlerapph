@@ -32,8 +32,8 @@ interface ImageSourceProps<T> {
   field: Field<T>;
   /** Folder of the images bucket the browsed/pasted image is uploaded to */
   folder: ImageEntity;
-  /** Name the uploaded file is slugged from, defaults to the file name */
-  filename?: string;
+  /** The record's name as it stands in the form; the uploaded file is slugged from it */
+  getName: () => string | null | undefined;
   /**
    * Called with the result of a browse/clipboard upload so the form saves the
    * already uploaded image instead of downloading it again from its URL, and
@@ -42,13 +42,11 @@ interface ImageSourceProps<T> {
   onUpload?: (uploadResult: UploadedImage | null) => void;
 }
 
-const stripExtension = (name: string) => name.replace(/\.[^.]+$/, '');
-
 const ImageSource = <T extends string>({
   isSubmitting,
   field,
   folder,
-  filename,
+  getName,
   onUpload,
 }: ImageSourceProps<T>) => {
   const [mode, setMode] = useState<ImageSourceMode>('link');
@@ -63,13 +61,15 @@ const ImageSource = <T extends string>({
   const disabled = isSubmitting || isUploading;
 
   const upload = async (file: File) => {
+    const name = getName()?.trim();
+    if (!name) {
+      showErrorToast('Enter the name first. The picture file is named after it.');
+      return;
+    }
     setHasError(false);
 
     try {
-      const uploadResult = await uploadFileAsync({
-        file,
-        name: filename || stripExtension(file.name) || field.name,
-      });
+      const uploadResult = await uploadFileAsync({ file, name });
 
       onUpload?.(uploadResult);
       field.handleChange(uploadResult.image as T);

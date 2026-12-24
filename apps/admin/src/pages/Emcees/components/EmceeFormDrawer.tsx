@@ -326,6 +326,7 @@ export function EmceeFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="emcee"
+                getName={() => form.getFieldValue('alias')}
                 onUpload={setUploadedImage}
               />
             )}

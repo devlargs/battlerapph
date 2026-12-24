@@ -1,11 +1,18 @@
 import { callRpc } from '../client'
-import type { EventDetail } from '../types/event'
+import type { EventDetail, EventNeighbours } from '../types/event'
 import type { EventHit, EventYear } from '../types/search'
 
 export async function fetchEventBySlugOrId(
   slugOrId: string,
 ): Promise<EventDetail | null> {
   return callRpc<EventDetail | null>('web_event_detail', { p_handle: slugOrId })
+}
+
+export async function fetchEventNeighbours(eventId: string): Promise<EventNeighbours> {
+  const neighbours = await callRpc<EventNeighbours | null>('web_event_neighbours', {
+    p_event_id: eventId,
+  })
+  return neighbours ?? { previous: null, next: null }
 }
 
 export function resolveEventImage(

@@ -175,3 +175,16 @@ describe('siteJsonLd', () => {
     expect(website).toMatchObject({ publisher: { '@id': 'https://example.com/#organization' }, inLanguage: ['en-PH', 'fil'] })
   })
 })
+
+describe('eventJsonLd performers', () => {
+  it('gives every performer the address of their page', () => {
+    const performers = [
+      { _id: 'emc_1', alias: 'Batas', slug: 'batas' },
+      { _id: 'emc_2', alias: 'Mhot' },
+    ]
+    expect(eventJsonLd(event, performers, null, 'https://example.com').performer).toEqual([
+      { '@type': 'Person', name: 'Batas', url: 'https://example.com/emcees/batas' },
+      { '@type': 'Person', name: 'Mhot', url: 'https://example.com/emcees/emc_2' },
+    ])
+  })
+})

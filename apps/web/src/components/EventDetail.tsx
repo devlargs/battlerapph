@@ -5,7 +5,7 @@
 
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Eye, ImageIcon, Maximize2, PenLine } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, ImageIcon, Maximize2, PenLine } from 'lucide-react'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useEventDetail } from '#/hooks/use-event-detail'
 import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
@@ -17,6 +17,11 @@ import LeagueLink from '#/components/ui/LeagueLink'
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
+import EventBattleLine from '#/components/event/EventBattleLine'
+import EventNeighbourLinks from '#/components/event/EventNeighbourLinks'
+import { useHideResults } from '#/hooks/use-hide-results'
+import { hasRecordedResult } from '#/lib/event-results'
+import { eventIntro } from '#/lib/seo/event-seo'
 
 interface EventDetailProps {
   eventId: string
@@ -29,26 +34,6 @@ function battleCardPath(battle: EventBattleSummary): string {
 function battleThumbnail(battle: EventBattleSummary): string | undefined {
   const ytId = battle.youtubeId ?? null
   return youtubeCardThumbnailUrl(ytId) ?? undefined
-}
-
-function EmceeLinks({ emcees }: { emcees: EventBattleSummary['emcees'] }) {
-  if (emcees.length === 0) return null
-  return (
-    <p className="mt-1 flex flex-wrap items-baseline gap-x-1.5 text-sm text-fg-muted">
-      {emcees.map((emcee, index) => (
-        <span key={emcee._id} className="inline-flex items-baseline gap-x-1.5">
-          {index > 0 ? <span className="label">vs</span> : null}
-          <Link
-            to="/emcees/$emceeId"
-            params={{ emceeId: emcee._id }}
-            className="over-stretched wiki"
-          >
-            {emcee.alias}
-          </Link>
-        </span>
-      ))}
-    </p>
-  )
 }
 
 function BackLink() {
@@ -68,6 +53,8 @@ export default function EventDetail({ eventId }: EventDetailProps) {
   const { event, battles, isLoading, isBattlesLoading, isError, error } =
     useEventDetail(eventId)
   const [isCorrecting, setIsCorrecting] = useState(false)
+  const { hideResults } = useHideResults()
+  const [revealedId, setRevealedId] = useState<string | null>(null)
 
   const errorMessage =
     error instanceof DataError
@@ -116,6 +103,9 @@ export default function EventDetail({ eventId }: EventDetailProps) {
   const poster = resolveEventImage(event)
   const leagueName = event.league?.name
   const location = event.location
+  const isRevealed = revealedId === event._id
+  const resultsHidden = hideResults && !isRevealed
+  const hasResults = battles.some(hasRecordedResult)
 
   return (
     <div className="pb-16">
@@ -175,13 +165,36 @@ export default function EventDetail({ eventId }: EventDetailProps) {
       <div className="shell pt-10">
         <section>
           <div className="section-head">
-            <h2>The card</h2>
+            <h2>{hasResults ? 'Lineup & results' : 'Lineup'}</h2>
             {!isBattlesLoading && battles.length > 0 ? (
               <span className="label">
                 {battles.length} battle{battles.length === 1 ? '' : 's'}
               </span>
             ) : null}
           </div>
+
+          {battles.length > 0 ? (
+            <p className="mb-6 max-w-[65ch] text-base leading-relaxed text-fg-muted">
+              {eventIntro(event, battles)}
+            </p>
+          ) : null}
+
+          {resultsHidden && hasResults ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-line bg-surface bg-[image:var(--hatch)] px-4 py-3">
+              <p className="flex items-center gap-2 text-sm text-fg">
+                <EyeOff className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
+                Results are hidden.
+              </p>
+              <button
+                type="button"
+                onClick={() => setRevealedId(event._id)}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
+              >
+                <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Reveal results
+              </button>
+            </div>
+          ) : null}
 
           {isBattlesLoading ? (
             <LoadingRows rows={6} height="h-20" />
@@ -221,7 +234,11 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                           {battle.name}
                         </Link>
                       </h3>
-                      <EmceeLinks emcees={battle.emcees} />
+                      <EventBattleLine
+                        battle={battle}
+                        resultsHidden={resultsHidden}
+                        isRevealed={isRevealed}
+                      />
                     </div>
 
                     {views > 0 ? (
@@ -235,6 +252,8 @@ export default function EventDetail({ eventId }: EventDetailProps) {
               })}
             </ol>
           )}
+
+          <EventNeighbourLinks eventId={event._id} />
 
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fg-muted">
             {location?.name ? (

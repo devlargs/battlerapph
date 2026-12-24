@@ -252,6 +252,7 @@ export function TournamentFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="tournament"
+                getName={() => form.getFieldValue('name')}
                 onUpload={setUploadedImage}
               />
             )}

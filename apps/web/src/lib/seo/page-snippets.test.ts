@@ -123,16 +123,33 @@ describe('eventSnippet', () => {
     league: { _id: 'l', name: 'FlipTop' },
     location: { _id: 'v', name: 'TIU Theater' },
   }
-  const card = Array.from({ length: 9 }, (_, i) => ({ name: `A${i} vs B${i}` }))
+  const card = Array.from({ length: 9 }, (_, i) => ({
+    name: `A${i} vs B${i}`,
+    emcees: [
+      { _id: `a${i}`, alias: `A${i}` },
+      { _id: `b${i}`, alias: `B${i}` },
+    ],
+    winners: i === 0 ? [{ _id: 'b0', alias: 'B0' }] : [],
+  }))
 
   it('leads with the league and gives the date, venue, size and first match-ups', () => {
     const snippet = eventSnippet(event, card)
-    expect(snippet.title.startsWith('FlipTop Unibersikulo 7 (2019)')).toBe(true)
+    expect(snippet.title).toBe('FlipTop Unibersikulo 7 (2019): Lineup, Results & Lyrics')
     expect(snippet.description).toContain('on August 10, 2019 at TIU Theater with 9 battles: A0 vs B0, A1 vs B1')
   })
 
   it('does not repeat a league already in the name', () => {
-    expect(eventSnippet({ ...event, name: 'FlipTop Ahon 16' }, []).title).toBe('FlipTop Ahon 16 (2019) | Battles & Lyrics')
+    expect(eventSnippet({ ...event, name: 'FlipTop Ahon 16' }, []).title).toBe('FlipTop Ahon 16 (2019): Lineup & Lyrics')
+  })
+
+  it('shortens a long title and keeps the year', () => {
+    const titled = (name: string) => eventSnippet({ ...event, name }, card).title
+    expect(titled('Process of Illumination 6: Central Luzon')).toBe(
+      'FlipTop Process of Illumination 6: Central Luzon (2019): Results',
+    )
+    const longest = titled('Grain Assault 4: FlipTop Third Anniversary / Dos Por Dos 2 Tournament')
+    expect(longest.length).toBeLessThanOrEqual(70)
+    expect(longest.endsWith('(2019)')).toBe(true)
   })
 })
 

@@ -2,6 +2,7 @@ import { SITE_NAME } from '#/lib/seo/head-tags'
 import {
   leaguePath,
   type EmceeDetail,
+  type EventBattleEmcee,
   type EmceeEvent,
   type EventDetail,
   type LeagueDetail,
@@ -147,7 +148,7 @@ export function profilePageJsonLd(
 
 export function eventJsonLd(
   event: EventDetail,
-  performers: string[],
+  performers: EventBattleEmcee[],
   place: LocationDetail | null,
   baseUrl: string,
   description?: string,
@@ -178,7 +179,11 @@ export function eventJsonLd(
     organizer: event.league
       ? leagueRefJsonLd(event.league, baseUrl)
       : { '@type': 'Organization', name: SITE_NAME, url: baseUrl },
-    performer: performers.map((name) => ({ '@type': 'Person', name })),
+    performer: performers.map((emcee) => ({
+      '@type': 'Person',
+      name: emcee.alias,
+      url: `${baseUrl}/emcees/${emcee.slug ?? emcee._id}`,
+    })),
   })
 }
 

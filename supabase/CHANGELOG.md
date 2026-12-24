@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: the website can link each event to the league's event before and after it
+- fix: every event picture now states its size, so shared links can show it whole
 - feat: the website can list the events of one year, with how many events each year holds
 - feat: the website can list the latest events an emcee battled at, with each venue's address
 - feat: the website can list emcees by the first letter of their name, and each emcee in the list comes with their record, number of battles and hometown

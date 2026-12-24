@@ -224,6 +224,7 @@ export function LocationFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="location"
+                getName={() => form.getFieldValue('name')}
                 onUpload={setUploadedImage}
               />
             )}

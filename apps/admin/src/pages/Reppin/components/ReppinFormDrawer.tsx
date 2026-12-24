@@ -136,6 +136,7 @@ export function ReppinFormDrawer() {
                 isSubmitting={isSubmitting}
                 field={field}
                 folder="reppin"
+                getName={() => form.getFieldValue('name')}
                 onUpload={setUploadedImage}
               />
             )}
