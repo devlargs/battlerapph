@@ -1,9 +1,9 @@
 import { featuredBattleQueryOptions } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 import { currentMonthYear } from '@battlerapph/utils'
 
 export function useHomeBattles() {
-  const featuredQuery = useApiQuery(
+  const featuredQuery = useArchiveQuery(
     featuredBattleQueryOptions(currentMonthYear()),
   )
 

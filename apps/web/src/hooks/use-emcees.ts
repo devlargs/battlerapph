@@ -6,7 +6,7 @@ import {
   randomEmceeNamesQueryOptions,
   type EmceesSortOption,
 } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useApiQuery, useArchiveQuery } from '#/utils/query-helpers'
 
 export function useEmceesSearch(options: {
   query: string
@@ -18,7 +18,7 @@ export function useEmceesSearch(options: {
 }) {
   const isConfigured = isSupabaseConfigured()
 
-  return useApiQuery({
+  return useArchiveQuery({
     ...emceesSearchQueryOptions(options),
     enabled: isConfigured && options.enabled !== false,
     placeholderData: (prev) => prev,
@@ -26,7 +26,7 @@ export function useEmceesSearch(options: {
 }
 
 export function useEmceeLetters() {
-  const { data } = useApiQuery({
+  const { data } = useArchiveQuery({
     ...emceeLettersQueryOptions(),
     enabled: isSupabaseConfigured(),
   })

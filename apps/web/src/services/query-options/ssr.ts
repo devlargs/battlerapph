@@ -1,5 +1,6 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import { isSupabaseConfigured } from '#/config/supabase'
+import { ARCHIVE_STALE_TIME } from '#/lib/archive-lifetime'
 
 type EnsureQueryDataArg = Parameters<QueryClient['ensureQueryData']>[0]
 
@@ -7,7 +8,7 @@ export async function requireForSsr(
   queryClient: QueryClient,
   options: { queryKey: QueryKey },
 ): Promise<void> {
-  const request = options as unknown as EnsureQueryDataArg
+  const request = { ...options, staleTime: ARCHIVE_STALE_TIME } as unknown as EnsureQueryDataArg
 
   if (!import.meta.env.SSR) {
     void queryClient.prefetchQuery(request)

@@ -6,7 +6,7 @@ import {
   eventYearsQueryOptions,
   type EventsSortOption,
 } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useEventsSearch(options: {
   query: string
@@ -17,7 +17,7 @@ export function useEventsSearch(options: {
 }) {
   const isConfigured = isSupabaseConfigured()
 
-  return useApiQuery({
+  return useArchiveQuery({
     ...eventsSearchQueryOptions(options),
     enabled: isConfigured,
     placeholderData: (prev) => prev,
@@ -25,7 +25,7 @@ export function useEventsSearch(options: {
 }
 
 export function useEventYears() {
-  const { data } = useApiQuery({
+  const { data } = useArchiveQuery({
     ...eventYearsQueryOptions(),
     enabled: isSupabaseConfigured(),
   })
@@ -35,7 +35,7 @@ export function useEventYears() {
 export function useEventLeagueFilterOptions() {
   const isConfigured = isSupabaseConfigured()
 
-  return useApiQuery({
+  return useArchiveQuery({
     ...eventFilterLeaguesQueryOptions(),
     enabled: isConfigured,
   })

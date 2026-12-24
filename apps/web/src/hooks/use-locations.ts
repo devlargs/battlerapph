@@ -6,30 +6,30 @@ import {
   locationStatsQueryOptions,
   topLocationsQueryOptions,
 } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useLocations(limit = LOCATIONS_DEFAULT_LIMIT) {
-  return useApiQuery(locationsQueryOptions(limit))
+  return useArchiveQuery(locationsQueryOptions(limit))
 }
 
 export function useTopLocations() {
-  return useApiQuery(topLocationsQueryOptions())
+  return useArchiveQuery(topLocationsQueryOptions())
 }
 
 export function useLocationDetail(handle: string) {
-  const locationQuery = useApiQuery({
+  const locationQuery = useArchiveQuery({
     ...locationDetailQueryOptions(handle),
     enabled: Boolean(handle),
   })
 
   const locationId = locationQuery.data?._id
 
-  const eventsQuery = useApiQuery({
+  const eventsQuery = useArchiveQuery({
     ...locationEventsQueryOptions(locationId),
     enabled: Boolean(locationId),
   })
 
-  const statsQuery = useApiQuery({
+  const statsQuery = useArchiveQuery({
     ...locationStatsQueryOptions(locationId),
     enabled: Boolean(locationId),
   })

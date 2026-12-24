@@ -274,7 +274,7 @@ adding on the service (and to `.env.example`), followed by a redeploy. Only the
 `routes/` → `components/` → `hooks/` → `@battlerapph/data` → `utils/`, with `lib/` holding pure website-only logic (`lib/battle-view.ts` maps battle rows to the page's view model).
 
 - **Routes are thin.** A file in `src/routes/` parses params/search and renders a component from `src/components/`; it holds no data logic. Search params are validated with a zod-backed validator (e.g. `lib/watch-search.ts`).
-- **Hooks own fetching.** Every query goes through `useApiQuery`/`useApiMutation` in `utils/query-helpers.ts`, which apply the shared 5-min staleTime / 30-min gcTime / no-refetch-on-focus defaults. Don't call `useQuery` directly.
+- **Hooks own fetching.** Archive data (anything a page is server-rendered with) goes through `useArchiveQuery` in `utils/query-helpers.ts`, which keeps it for an hour; signed-in data and queries with their own lifetime go through `useApiQuery` (5-min staleTime unless the options set one); writes through `useApiMutation`. Don't call `useQuery` directly.
 - **`lib/` is pure.** No React, no fetch — transformation, parsing, and derivation only. This is where tests belong.
 - **Cross-app helpers live in `@battlerapph/utils`** (`packages/utils`): YouTube ids and URLs, `m:ss` timestamps, dates and the featured month, battle-format labels, view counts, text (truncate, strip HTML, search highlights), shuffle, search patterns and paging. Import from there instead of writing a local copy, and put a new helper there when the admin or the mobile app could use it too.
 - Imports use the `#/*` alias for `src/*` (`@/*` also resolves, but `#/` is the convention in existing code).
@@ -380,6 +380,16 @@ In `server/compression.ts`, read a response's status before its body: on HEAD
 requests the server library forgets the status once the body is touched.
 `npm run smoke` (add `-- --maintenance` for a maintenance build) checks GET and
 HEAD statuses of a production build.
+
+### Page cache lifetimes
+
+`ARCHIVE_LIFETIME_SECONDS` (`src/lib/archive-lifetime.ts`, one hour) is both the
+oldest copy of an archive page the server may serve (`swr` plus `staleMaxAge` in
+`src/lib/route-rules.ts`) and how long the browser treats archive data as
+current. Keep them equal: if the browser's is shorter, visitors download a
+cached page's data twice. Give every new `swr` rule a `staleMaxAge`. The
+`staleTime` in `@battlerapph/data` applies to the mobile app only for this data,
+because `useArchiveQuery` and `requireForSsr` replace it.
 
 ### Page cache and the query string
 

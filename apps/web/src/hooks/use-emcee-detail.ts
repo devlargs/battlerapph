@@ -1,15 +1,15 @@
 import { emceeBattlesQueryOptions, emceeDetailQueryOptions } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useEmceeDetail(slugOrId: string) {
-  return useApiQuery({
+  return useArchiveQuery({
     ...emceeDetailQueryOptions(slugOrId),
     enabled: Boolean(slugOrId),
   })
 }
 
 export function useEmceeBattles(emceeId: string | undefined) {
-  return useApiQuery({
+  return useArchiveQuery({
     ...emceeBattlesQueryOptions(emceeId),
     enabled: Boolean(emceeId),
   })

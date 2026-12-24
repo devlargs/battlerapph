@@ -14,6 +14,7 @@ import {
   locationDetailQueryOptions,
   resolveEventImage,
 } from '@battlerapph/data'
+import { ARCHIVE_STALE_TIME } from '#/lib/archive-lifetime'
 import { eventSnippet } from '#/lib/seo/page-snippets'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
@@ -44,7 +45,10 @@ export const Route = createFileRoute('/_app/events/$eventId')({
             .ensureQueryData(locationDetailQueryOptions(venueHandle))
             .catch(() => null)
         : null,
-      context.queryClient.prefetchQuery(eventNeighboursQueryOptions(event._id)),
+      context.queryClient.prefetchQuery({
+        ...eventNeighboursQueryOptions(event._id),
+        staleTime: ARCHIVE_STALE_TIME,
+      }),
     ])
 
     const slug = event.slug ?? event._id

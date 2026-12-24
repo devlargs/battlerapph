@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: pages no longer download their content a second time right after opening, which saves mobile data and stops the page from redrawing
 - fix: links opened from Facebook, Messenger and other shared posts now load as fast as any other visit
 - fix: the first picture on the battles, emcees, events and venues lists now shows sooner, most of all on phones
 - feat: event cards now show the name of the venue

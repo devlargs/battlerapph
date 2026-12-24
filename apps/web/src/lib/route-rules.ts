@@ -1,3 +1,4 @@
+import { ARCHIVE_LIFETIME_SECONDS } from './archive-lifetime'
 import {
   BATTLES_SEARCH_DEFAULTS,
   EMCEES_SEARCH_DEFAULTS,
@@ -6,9 +7,20 @@ import {
 } from './list-search-params'
 import { securityHeaders } from './security-headers'
 
+const FIVE_MINUTES = 300
 const FIFTEEN_MINUTES = 900
+const ONE_HOUR = 3600
 const ONE_DAY = 86400
 const THIRTY_DAYS = 2592000
+
+function archivePage(lifetime: number, allowQuery?: string[]) {
+  const staleMaxAge = ARCHIVE_LIFETIME_SECONDS - lifetime
+  return { swr: lifetime, cache: allowQuery ? { staleMaxAge, allowQuery } : { staleMaxAge } }
+}
+
+function fixedPage(lifetime: number) {
+  return { swr: lifetime, cache: { staleMaxAge: ONE_HOUR } }
+}
 
 const searchNamesReadBy: Record<string, string[]> = {
   '/battles': [...Object.keys(BATTLES_SEARCH_DEFAULTS), 't'],
@@ -22,7 +34,7 @@ const searchNamesReadBy: Record<string, string[]> = {
 const cachedBySearchNames = Object.fromEntries(
   Object.entries(searchNamesReadBy).map(([section, allowQuery]) => [
     `${section}/**`,
-    { swr: FIFTEEN_MINUTES, cache: { allowQuery } },
+    archivePage(FIFTEEN_MINUTES, allowQuery),
   ]),
 )
 
@@ -33,13 +45,13 @@ export function cachedSearchNames(pathname: string): string[] | null {
 
 export const routeRules = {
   '/**': { headers: securityHeaders },
-  '/': { swr: 300 },
+  '/': archivePage(FIVE_MINUTES),
   ...cachedBySearchNames,
-  '/about': { swr: ONE_DAY },
-  '/privacy': { swr: ONE_DAY },
-  '/terms': { swr: ONE_DAY },
-  '/contact': { swr: FIFTEEN_MINUTES },
-  '/sitemap.xml': { swr: 3600 },
+  '/about': fixedPage(ONE_DAY),
+  '/privacy': fixedPage(ONE_DAY),
+  '/terms': fixedPage(ONE_DAY),
+  '/contact': archivePage(FIFTEEN_MINUTES),
+  '/sitemap.xml': fixedPage(ONE_HOUR),
   '/fonts/**': { headers: { 'cache-control': `public, max-age=${THIRTY_DAYS}` } },
   '/account/**': { headers: { 'cache-control': 'no-store' } },
 }
