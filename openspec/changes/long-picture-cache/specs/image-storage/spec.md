@@ -9,6 +9,10 @@ Every picture in the `images` bucket SHALL be stored with a cache lifetime of on
 - **WHEN** a browser downloads a picture that was imported from the old system
 - **THEN** the response says `cache-control: public, max-age=31536000`
 
+#### Scenario: Battle thumbnail
+- **WHEN** an admin stores a video's thumbnail as a battle's picture
+- **THEN** it is stored with the one-year lifetime
+
 ### Requirement: Sizes in picture addresses are true
 When the address of a picture in the `images` bucket states a width and height, they SHALL be the size at which the picture is displayed. Correcting an address SHALL update every record that uses the picture and SHALL keep the record's small copies.
 

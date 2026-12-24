@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { createClient } from '@supabase/supabase-js'
+import { jpegOrientation } from './picture-size.mjs'
 
 const run = promisify(execFile)
 const { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: secret } = process.env
@@ -38,27 +39,6 @@ const SETS = [
 ]
 const QUALITY = '80'
 const WORKERS = 6
-
-/** The EXIF orientation of a JPEG (1 is upright), which cwebp ignores. */
-function jpegOrientation(bytes) {
-  if (bytes.length < 4 || bytes.readUInt16BE(0) !== 0xffd8) return 1
-  for (let at = 2; at + 4 <= bytes.length && bytes[at] === 0xff && bytes[at + 1] !== 0xda; ) {
-    const length = bytes.readUInt16BE(at + 2)
-    if (bytes[at + 1] === 0xe1 && bytes.toString('latin1', at + 4, at + 10) === 'Exif\0\0') {
-      const tiff = bytes.subarray(at + 10, at + 2 + length)
-      const little = tiff.toString('latin1', 0, 2) === 'II'
-      const u16 = (offset) => (little ? tiff.readUInt16LE(offset) : tiff.readUInt16BE(offset))
-      const start = little ? tiff.readUInt32LE(4) : tiff.readUInt32BE(4)
-      for (let entry = 0; entry < u16(start); entry += 1) {
-        const offset = start + 2 + entry * 12
-        if (u16(offset) === 0x0112) return u16(offset + 8)
-      }
-      return 1
-    }
-    at += 2 + length
-  }
-  return 1
-}
 
 async function pictureSize(file, scratch) {
   const { stderr } = await run('cwebp', ['-q', '0', '-m', '0', file, '-o', scratch])

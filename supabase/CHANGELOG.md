@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: pictures from the old site are now kept by browsers for a year instead of an hour, and nine of them no longer state a wrong size in shared links
 - feat: the website can ask for only the emcees that have a picture
 - feat: emcee pictures and event posters come with small copies for the website's lists
 - feat: the website's battle and event lists come with the readable address of every emcee, event and venue, and the venue's name
