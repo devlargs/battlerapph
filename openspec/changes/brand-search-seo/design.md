@@ -2,22 +2,25 @@
 
 ## Context
 
-The live production site (checked 2026-12-24) answers 200 on `/`, `robots.txt` allows crawling and lists `/sitemap.xml`, the index lists every kind's sitemap, and pages carry canonicals and `en_PH`. Indexing is not blocked. The weak points are on the home page: the only H1 is the featured match-up, the text never says "Battle Rap Philippines", and the Organization and WebSite JSON-LD give only `name`, `url` and `logo`. `www.battlerapph.com` does not resolve.
+This change was first drafted for the brand searches alone. Issue #38 covers the same heading, title and structured data plus the roster, so both are handled here.
+
+`web_site_stats()` does not return a line count, although the issue assumes it does. `battle_lines` holds about 534,000 rows, and a full count took 4.2 seconds on the hosted database.
 
 ## Goals / Non-Goals
 
-**Goals:** give Google a clear, consistent signal that battlerapph.com *is* "Battle Rap PH" / "Battle Rap Philippines": title, H1, body copy and structured data all say so. Also give it a WebSite name and alternate names so the site name shows in results.
+**Goals:** a stable statement of what the site is in the heading, title, copy and structured data; home page links that go to the emcees people look for.
 
-**Non-Goals:** new pages, keyword-stuffed copy, new env vars (for example a Search Console meta tag; DNS verification needs no code), and social `sameAs` links (no official profiles are recorded in the repo yet).
+**Non-Goals:** new pages, keyword-stuffed copy, new env vars, the mobile app's home screen, and `sameAs` links (the site has no official social profiles on record; FlipTop's belong to the league, not to us).
 
 ## Decisions
 
-- **Exact phrases in title and H1.** Google ranks a brand query on title, H1, anchor text and the WebSite site-name data. The title keeps "Battle Rap PH" first (the brand), followed by "Battle Rap Philippines" for the long-form query. Alternative: a separate landing page for "Battle Rap Philippines". Rejected, because it splits signals across two pages.
-- **Brand intro band instead of retitling the featured hero.** The featured battle is editorial and changes monthly. A stable H1 above it, plus one sentence of copy that uses live counts, gives crawlers lasting text without removing the hero. The match-up keeps its size and style; only its tag changes to `h2`. The band follows the existing token and `shell` styles (Hallmark rules: no new colours, no decorative filler).
-- **`alternateName` on both Organization and WebSite.** This is what Google's site-name docs ask for. `areaServed: Philippines` and `inLanguage: en-PH` add a local signal.
-- **One description constant** in `config/site.ts` shared by the root head, the home head and the JSON-LD, so they never drift.
+- **Statement above the hero, not inside it.** The featured battle keeps its size and style and only changes tag. The statement is a compact band using existing tokens, so the hero stays near the top on phones.
+- **Descriptive H1, brand in the title.** The H1 carries what people search for; the title keeps "Battle Rap PH" first and stays under 60 characters. "Battle Rap Philippines" goes in the intro, description, footer and alternate names.
+- **Estimated line count.** `web_site_stats()` reads `pg_class.reltuples` for `battle_lines`, which is instant. The page rounds it down to the nearest 10,000 and says "about". Alternatives: `count(*)` (seconds per call) and a trigger-kept counter (extra write on every verse save for a number shown rounded).
+- **Copy built by a pure function** (`lib/home-intro.ts`), so missing counts are tested without rendering.
+- **One `@graph`** with `/#organization` and `/#website`; the website names the organisation as publisher by id.
 
 ## Risks / Trade-offs
 
-- [Ranking depends on off-site factors the code cannot control] → The user should do these by hand: verify `battlerapph.com` in Google Search Console (DNS TXT record), submit `https://battlerapph.com/sitemap.xml`, use URL Inspection → Request indexing on `/`, add a `www` CNAME that redirects to the apex on Railway, and get links from the leagues' pages, emcees' bios, YouTube descriptions and Facebook groups.
-- [A longer title could be cut off in results] → It is 55 characters, under Google's ~60 limit.
+- [The estimate drifts between autovacuum runs, by up to about 10%] → rounded down and worded "about"; left out below 10,000 or when unknown.
+- [Ranking depends on things the code cannot do] → by hand: verify the domain in Google Search Console, submit the sitemap, request indexing of `/`, run the Rich Results Test on the live page, and earn links from league and emcee pages.
