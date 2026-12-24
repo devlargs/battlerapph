@@ -202,11 +202,19 @@ A battle's video description SHALL state its language (Filipino), its YouTube vi
 - **THEN** the video description gives the event's name, date, venue and address
 
 ### Requirement: Emcee profile page data
-An emcee page SHALL describe a profile page about the person, with the leagues they have battled in, each with the address of its league page.
+An emcee page SHALL describe a profile page about the person, with the leagues they have battled in, each with the address of its league page, and the same description the profile shows. The person SHALL list the 5 latest events they battled at that have a date and a venue, each with its name, page address, date, organising league, and venue with the venue's address. Events without a venue SHALL be left out.
 
 #### Scenario: Emcee profile page
 - **WHEN** a search engine reads the page of an emcee who battled in FlipTop and Sunugan
 - **THEN** it finds a profile page whose person is a member of FlipTop and Sunugan, each with its league page address
+
+#### Scenario: Events performed at
+- **WHEN** a search engine reads the page of an emcee who battled at 12 events with venues
+- **THEN** the person lists the 5 latest, each with its date, venue and the venue's address
+
+#### Scenario: Emcee without a bio
+- **WHEN** a search engine reads the page of an emcee with no bio
+- **THEN** the person's description is the one built from their battles
 
 ### Requirement: Event and venue structured data
 An event page's event SHALL carry a description and an end date, and its organiser SHALL be the league with the address of its league page. A venue page's place SHALL list up to 20 of its latest events, each with its name, date and address.
@@ -242,11 +250,15 @@ The home page SHALL describe the organisation and the website in one structured 
 - **THEN** its publisher is the league that published the video, not `https://battlerapph.com/#organization`
 
 ### Requirement: Emcee search snippet
-An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", naming the league of most of the emcee's battles ("Battles, Record & Lyrics" alone when none has a league). Its description SHALL be the emcee's description followed by their record ("<W> wins, <L> losses"), or the record alone when there is no description.
+An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", naming the league of most of the emcee's battles ("Battles, Record & Lyrics" alone when none has a league). Its description SHALL be the emcee's description followed by their record ("<W> wins, <L> losses"), or, when there is no description, the one the profile builds from their battles.
 
 #### Scenario: FlipTop emcee
 - **WHEN** a search engine reads the page of Damsa, whose battles are mostly FlipTop, with 12 wins and 5 losses
 - **THEN** the title is "Damsa | FlipTop Battles, Record & Lyrics" and the description ends with the 12 wins and 5 losses
+
+#### Scenario: Emcee without a description
+- **WHEN** a search engine reads the page of an emcee with no description and 5 battles
+- **THEN** the description gives their number of battles, league, years and latest battle
 
 ### Requirement: Battle search snippet
 A battle page's title SHALL be "<battle name> Lyrics | <league> <event> (<year>)" in at most 65 characters, without repeating a league the event name already has. When that is too long the league SHALL be left out; when it is still too long the league SHALL take the event's place, and after that only the year SHALL follow the battle name. A battle with no event SHALL be titled "<battle name> | <league> Lyrics & Transcript", without the league when there is none. The description SHALL say who won when the result is recorded, with the judges' vote count ("won 3-2") when judges' votes are recorded.
@@ -429,3 +441,14 @@ An emcee letter page SHALL name `/emcees?letter=<letter>` as its canonical addre
 #### Scenario: Reverse order
 - **WHEN** a search engine opens `/emcees?sort=alias_desc`
 - **THEN** the page is marked `noindex, follow`
+
+### Requirement: Machine-readable dates
+Every battle or event date shown on the home, battle, year, event, events list, emcee, venue and league pages SHALL carry the same day in machine-readable form (`2019-08-10`). The day shown and the machine-readable day SHALL both be the calendar day in the Philippines. A missing date SHALL carry none.
+
+#### Scenario: Battle history date
+- **WHEN** a search engine reads an emcee's battle held on August 10, 2019
+- **THEN** its date carries `2019-08-10`
+
+#### Scenario: Event stored at Philippine midnight
+- **WHEN** an event stored as 2019-08-09 16:00 UTC is shown in the events list and on its venue's page
+- **THEN** both show August 10, 2019
