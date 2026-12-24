@@ -143,6 +143,13 @@ A line's or verse group's round is a number; Intro, Judging and Results are
 reserved numbers from `@battlerapph/utils` (`round.ts`), so the lists sort into
 the running order. `lib/verse-rounds.ts` builds the round list.
 
+The line selection follows the playing video (`hooks/usePlaybackFollow.ts`).
+`useYoutubePlayer` reports the time to subscribers, not through state, so the
+editor renders only when the line changes. The selection is the video's while
+it is empty or exactly the line the video ticked last; code that changes the
+selection or renumbers lines must keep that hook informed (`adoptSelection`,
+`remapFollowedLine`).
+
 ## Hosting and security headers
 
 Railway builds `Dockerfile` from the repo root (so the root lockfile and

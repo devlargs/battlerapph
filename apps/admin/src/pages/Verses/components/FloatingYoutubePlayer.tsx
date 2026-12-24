@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MdClose, MdDragIndicator } from 'react-icons/md';
 import { ActionIcon, Text, Tooltip } from '@mantine/core';
-import { useYoutubePlayer } from '@/hooks/useYoutubePlayer';
+import { useYoutubePlayer, type SubscribeToPlayback } from '@/hooks/useYoutubePlayer';
 import classes from './FloatingYoutubePlayer.module.css';
 
 const PLAYER_WIDTH = 320;
@@ -50,7 +50,10 @@ function snapToEdge(x: number, y: number): DockedPosition {
 type FloatingYoutubePlayerProps = {
   youtubeId: string;
   visible: boolean;
-  onReady: (api: { seekTo: (seconds: number) => void }) => void;
+  onReady: (api: {
+    seekTo: (seconds: number) => void;
+    subscribeToPlayback: SubscribeToPlayback;
+  }) => void;
   onHide: () => void;
 };
 
@@ -60,7 +63,7 @@ export function FloatingYoutubePlayer({
   onReady,
   onHide,
 }: FloatingYoutubePlayerProps) {
-  const { containerId, isReady, seekTo } = useYoutubePlayer(youtubeId);
+  const { containerId, isReady, seekTo, subscribeToPlayback } = useYoutubePlayer(youtubeId);
   const playerRef = useRef<HTMLDivElement>(null);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const [dockedPosition, setDockedPosition] = useState<DockedPosition>(getDefaultPosition);
@@ -72,8 +75,8 @@ export function FloatingYoutubePlayer({
       return;
     }
 
-    onReady({ seekTo });
-  }, [isReady, onReady, seekTo]);
+    onReady({ seekTo, subscribeToPlayback });
+  }, [isReady, onReady, seekTo, subscribeToPlayback]);
 
   const getPlayerStyle = useCallback((): CSSProperties => {
     if (dragPosition) {

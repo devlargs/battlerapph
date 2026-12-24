@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import type { SubscribeToPlayback } from '@/hooks/useYoutubePlayer';
 import { FloatingYoutubePlayer } from '@/pages/Verses/components/FloatingYoutubePlayer';
 import { useOptionalBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
 
 type YoutubePlayerApi = {
   seekTo: (seconds: number) => void;
+  subscribeToPlayback: SubscribeToPlayback;
 };
 
 type BattleVersesYoutubeContextValue = {
@@ -15,7 +17,10 @@ type BattleVersesYoutubeContextValue = {
   togglePlayer: () => void;
   setPlayerVisible: (visible: boolean, options?: { recordHistory?: boolean }) => void;
   seekTo: (seconds: number) => void;
+  subscribeToPlayback: SubscribeToPlayback;
 };
+
+const unsubscribed = () => {};
 
 const BattleVersesYoutubeContext = createContext<BattleVersesYoutubeContextValue>({
   hasVideo: false,
@@ -25,6 +30,7 @@ const BattleVersesYoutubeContext = createContext<BattleVersesYoutubeContextValue
   togglePlayer: () => {},
   setPlayerVisible: () => {},
   seekTo: () => {},
+  subscribeToPlayback: () => unsubscribed,
 });
 
 export function BattleVersesYoutubeProvider({
@@ -114,6 +120,11 @@ export function BattleVersesYoutubeProvider({
     [playerApi]
   );
 
+  const subscribeToPlayback = useCallback<SubscribeToPlayback>(
+    (callback) => playerApi?.subscribeToPlayback(callback) ?? unsubscribed,
+    [playerApi]
+  );
+
   const value = useMemo(
     () => ({
       hasVideo,
@@ -123,8 +134,18 @@ export function BattleVersesYoutubeProvider({
       togglePlayer,
       setPlayerVisible,
       seekTo,
+      subscribeToPlayback,
     }),
-    [hasVideo, hidePlayer, isPlayerVisible, seekTo, setPlayerVisible, showPlayer, togglePlayer]
+    [
+      hasVideo,
+      hidePlayer,
+      isPlayerVisible,
+      seekTo,
+      setPlayerVisible,
+      showPlayer,
+      subscribeToPlayback,
+      togglePlayer,
+    ]
   );
 
   return (

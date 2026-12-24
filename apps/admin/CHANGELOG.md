@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: while the battle video plays in the verse editor, the highlighted and ticked line now follows it and the list scrolls along, so **Set speaker** and **Set round** are always ready for the line being said. Lines you select yourself stay selected, the highlight waits while you use the bar, and the list stays still while you type
+- fix: **Set speaker** and **Set round** in the verse editor now clear after each use, so the same choice can be applied again to the next line
 - feat: the verse editor now has **Intro**, **Judging** and **Results** next to the numbered rounds, in running order (Intro, R1, R2, R3, Judging, Results), so the host's introduction no longer has to go under round 1. **Manage rounds** takes a number or one of these names, and a verse group's round is picked from the same list
 - feat: pending rows on the Feedback page now have an **Accept** button next to Reject and View. It asks you to confirm, then approves the item right from the list, the same way the review does (a lyric line correction shows the current and suggested line in the confirmation)
 - feat: every table's columns can now be resized: drag the right edge of a column header (or focus it and use the Left and Right arrow keys). The console remembers the widths per table in your browser, and double-clicking an edge puts the table back to automatic widths

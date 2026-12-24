@@ -49,7 +49,9 @@ import { VerseGroupModal } from '@/pages/Verses/components/VerseGroupModal';
 import { VerseGroupReferencesModal } from '@/pages/Verses/components/VerseGroupReferencesModal';
 import { VerseGroupsSidebar } from '@/pages/Verses/components/VerseGroupsSidebar';
 import { useBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
+import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import { useBlocksSyncDragSelect } from '@/pages/Verses/hooks/useBlocksSyncDragSelect';
+import { usePlaybackFollow } from '@/pages/Verses/hooks/usePlaybackFollow';
 import {
   patchBattleVersesEditorCache,
   readBattleVersesEditorCache,
@@ -114,7 +116,7 @@ function getBlockTextInputId(lineId: number) {
 }
 
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. Select text in a line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag to highlight lines, or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text in a line to add highlight references, or use the link icon for line-level references.';
 
 export function BlocksSyncEditorWorkspace({
   battleId,
@@ -143,7 +145,9 @@ export function BlocksSyncEditorWorkspace({
   const { commitHistory, commitDebouncedHistory, undo, redo, canUndo, canRedo } =
     useBattleVersesEditorHistory();
   const initialCache = useMemo(() => readBattleVersesEditorCache(battleId), [battleId]);
+  const { subscribeToPlayback } = useBattleVersesYoutube();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const selectionBarRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const selectionAnchorRef = useRef<number | null>(null);
   const pendingScrollTopRef = useRef(initialCache?.scrollTop ?? 0);
@@ -172,6 +176,7 @@ export function BlocksSyncEditorWorkspace({
   const [roundsManagerOpen, setRoundsManagerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeMatchIndex, setActiveMatchIndex] = useState(0);
+  const [bulkSpeakerSearch, setBulkSpeakerSearch] = useState('');
 
   const syncWorkspaceUiRef = useCallback(
     (patch: Partial<BattleVersesWorkspaceUiSnapshot>) => {
@@ -182,16 +187,6 @@ export function BlocksSyncEditorWorkspace({
     },
     [workspaceUiRef]
   );
-
-  useEffect(() => {
-    workspaceApplyUiRef.current = (ui) => {
-      setShowTimestamps(ui.showTimestamps);
-      setShowSpeakers(ui.showSpeakers);
-      setShowRounds(ui.showRounds);
-      setSelectedLineIds(new Set(ui.selectedLineIds));
-      selectionAnchorRef.current = ui.selectedLineIds[0] ?? null;
-    };
-  }, [workspaceApplyUiRef]);
 
   useEffect(() => {
     syncWorkspaceUiRef({
@@ -255,6 +250,68 @@ export function BlocksSyncEditorWorkspace({
     gap: BLOCKS_SYNC_LINE_ROW_GAP,
     overscan: 10,
   });
+
+  const { adoptSelection, remapFollowedLine, isFollowedSelection } = usePlaybackFollow({
+    subscribeToPlayback,
+    lines,
+    selectedLineIds,
+    isWaiting: () => {
+      const bar = selectionBarRef.current;
+      return (
+        isDragging ||
+        groupModalState.open ||
+        Boolean(
+          bar?.matches(':hover') || bar?.querySelector('[data-expanded], button:focus-visible')
+        )
+      );
+    },
+    isTyping: () => {
+      const focused = document.activeElement;
+      return (
+        focused === searchInputRef.current ||
+        Boolean(
+          focused?.matches('textarea, input:not([type="checkbox"])') &&
+          scrollRef.current?.contains(focused)
+        )
+      );
+    },
+    isLineInView: (lineId) => {
+      const list = scrollRef.current?.getBoundingClientRect();
+      const row = scrollRef.current
+        ?.querySelector(`[data-line-id="${lineId}"]`)
+        ?.getBoundingClientRect();
+      return Boolean(list && row && row.bottom > list.top && row.top < list.bottom);
+    },
+    onFollow: (lineId) => {
+      selectionAnchorRef.current = lineId;
+      setActiveGroupId(null);
+      setSelectedLineIds(new Set([lineId]));
+    },
+    onScrollToLine: (lineIndex) => {
+      const list = scrollRef.current;
+      const offset = virtualizer.getOffsetForIndex(lineIndex, 'center')?.[0];
+      const isNear =
+        list != null &&
+        offset !== undefined &&
+        Math.abs(offset - list.scrollTop) < list.clientHeight;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      virtualizer.scrollToIndex(lineIndex, {
+        align: 'center',
+        behavior: isNear && !reducedMotion ? 'smooth' : 'auto',
+      });
+    },
+  });
+
+  useEffect(() => {
+    workspaceApplyUiRef.current = (ui) => {
+      setShowTimestamps(ui.showTimestamps);
+      setShowSpeakers(ui.showSpeakers);
+      setShowRounds(ui.showRounds);
+      setSelectedLineIds(new Set(ui.selectedLineIds));
+      selectionAnchorRef.current = ui.selectedLineIds[0] ?? null;
+      adoptSelection(ui.selectedLineIds);
+    };
+  }, [adoptSelection, workspaceApplyUiRef]);
 
   const handleSelectGroup = useCallback(
     (group: EditableVerseGroup) => {
@@ -441,6 +498,8 @@ export function BlocksSyncEditorWorkspace({
           return next;
         });
 
+        remapFollowedLine(idMap);
+
         if (selectionAnchorRef.current !== null) {
           selectionAnchorRef.current =
             idMap.get(selectionAnchorRef.current) ?? selectionAnchorRef.current;
@@ -486,6 +545,7 @@ export function BlocksSyncEditorWorkspace({
       onVerseGroupsChange,
       referenceModalLineId,
       references,
+      remapFollowedLine,
       rhymeModalLineId,
       rhymeTags,
       updateSelectedLineIds,
@@ -537,10 +597,11 @@ export function BlocksSyncEditorWorkspace({
   const handleToggleSelect = useCallback(
     (lineId: number, shiftKey: boolean) => {
       setActiveGroupId(null);
+      const replacesFollowedLine = !shiftKey && isFollowedSelection(selectedLineIds, lineId);
       updateSelectedLineIds((prev) => {
         const result = applyCheckboxSelection(
           lines,
-          prev,
+          replacesFollowedLine ? new Set() : prev,
           lineId,
           shiftKey,
           selectionAnchorRef.current
@@ -549,7 +610,7 @@ export function BlocksSyncEditorWorkspace({
         return result.selectedLineIds;
       });
     },
-    [lines, updateSelectedLineIds]
+    [isFollowedSelection, lines, selectedLineIds, updateSelectedLineIds]
   );
 
   const handleDeleteLine = useCallback(
@@ -1219,6 +1280,7 @@ export function BlocksSyncEditorWorkspace({
 
         {selectedLineIds.size > 0 ? (
           <Paper
+            ref={selectionBarRef}
             p="sm"
             radius="md"
             shadow="md"
@@ -1248,10 +1310,13 @@ export function BlocksSyncEditorWorkspace({
                 size="xs"
                 placeholder="Set speaker"
                 data={speakerOptions}
+                value={null}
                 searchable
-                clearable
+                searchValue={bulkSpeakerSearch}
+                onSearchChange={setBulkSpeakerSearch}
                 onChange={(value) => {
                   if (value) {
+                    setBulkSpeakerSearch('');
                     applyBulkSpeaker(value);
                   }
                 }}
@@ -1261,7 +1326,7 @@ export function BlocksSyncEditorWorkspace({
                 size="xs"
                 placeholder="Set round"
                 data={roundOptions}
-                clearable
+                value={null}
                 onChange={(value) => {
                   if (value) {
                     applyBulkRound(Number(value));

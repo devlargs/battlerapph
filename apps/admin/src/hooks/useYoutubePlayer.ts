@@ -20,6 +20,7 @@ declare global {
         PLAYING: number;
         PAUSED: number;
         ENDED: number;
+        BUFFERING: number;
       };
     };
     onYouTubeIframeAPIReady?: () => void;
@@ -30,8 +31,22 @@ type YtPlayer = {
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   playVideo: () => void;
   pauseVideo: () => void;
+  getCurrentTime: () => number;
   destroy: () => void;
 };
+
+export type YoutubePlayback = {
+  time: number;
+  isPlaying: boolean;
+  /** True on the first report after playback starts or jumps to a line. */
+  started: boolean;
+};
+
+export type SubscribeToPlayback = (callback: (playback: YoutubePlayback) => void) => () => void;
+
+const PLAYBACK_REPORT_MS = 250;
+const SEEK_TOLERANCE_SECONDS = 1.5;
+const SEEK_SETTLE_MS = 3000;
 
 let apiLoadPromise: Promise<void> | null = null;
 
@@ -79,6 +94,65 @@ export function useYoutubePlayer(videoId: string) {
   const containerIdRef = useRef(`yt-player-${Math.random().toString(36).slice(2)}`);
   const playerRef = useRef<YtPlayer | null>(null);
   const [isReady, setIsReady] = useState(false);
+  const subscribersRef = useRef(new Set<(playback: YoutubePlayback) => void>());
+  const isPlayingRef = useRef(false);
+  const hasStartedRef = useRef(false);
+  const pendingSeekRef = useRef<{ seconds: number; until: number } | null>(null);
+
+  const subscribeToPlayback = useCallback<SubscribeToPlayback>((callback) => {
+    subscribersRef.current.add(callback);
+    return () => {
+      subscribersRef.current.delete(callback);
+    };
+  }, []);
+
+  const reportPlayback = useCallback(() => {
+    const player = playerRef.current;
+    if (!isPlayingRef.current || typeof player?.getCurrentTime !== 'function') {
+      return;
+    }
+
+    let time = player.getCurrentTime();
+    const pendingSeek = pendingSeekRef.current;
+
+    // Right after a seek the player can still report where it was before.
+    if (pendingSeek && Date.now() < pendingSeek.until) {
+      if (Math.abs(time - pendingSeek.seconds) > SEEK_TOLERANCE_SECONDS) {
+        return;
+      }
+      if (time >= pendingSeek.seconds) {
+        pendingSeekRef.current = null;
+      }
+      time = Math.max(time, pendingSeek.seconds);
+    } else {
+      pendingSeekRef.current = null;
+    }
+
+    const started = hasStartedRef.current;
+    hasStartedRef.current = false;
+    subscribersRef.current.forEach((callback) => callback({ time, isPlaying: true, started }));
+  }, []);
+
+  const setPlaying = useCallback(
+    (playing: boolean) => {
+      if (playing === isPlayingRef.current) {
+        return;
+      }
+
+      isPlayingRef.current = playing;
+      if (playing) {
+        hasStartedRef.current = true;
+        reportPlayback();
+        return;
+      }
+
+      const time = playerRef.current?.getCurrentTime?.() ?? 0;
+      subscribersRef.current.forEach((callback) =>
+        callback({ time, isPlaying: false, started: false })
+      );
+    },
+    [reportPlayback]
+  );
 
   const seekTo = useCallback((seconds: number) => {
     const player = playerRef.current;
@@ -87,6 +161,8 @@ export function useYoutubePlayer(videoId: string) {
     }
 
     const safeSeconds = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
+    pendingSeekRef.current = { seconds: safeSeconds, until: Date.now() + SEEK_SETTLE_MS };
+    hasStartedRef.current = true;
     player.seekTo(safeSeconds, true);
     player.playVideo();
   }, []);
@@ -98,6 +174,7 @@ export function useYoutubePlayer(videoId: string) {
     }
 
     let destroyed = false;
+    const reportTimer = window.setInterval(reportPlayback, PLAYBACK_REPORT_MS);
 
     void loadYoutubeIframeApi().then(() => {
       if (destroyed || !window.YT?.Player) {
@@ -126,6 +203,15 @@ export function useYoutubePlayer(videoId: string) {
             playerRef.current = event.target;
             setIsReady(true);
           },
+          onStateChange: (event) => {
+            const states = window.YT?.PlayerState;
+            // Buffering is a pause in the picture, not in the playback.
+            if (destroyed || !states || event.data === states.BUFFERING) {
+              return;
+            }
+
+            setPlaying(event.data === states.PLAYING);
+          },
         },
       });
 
@@ -134,15 +220,19 @@ export function useYoutubePlayer(videoId: string) {
 
     return () => {
       destroyed = true;
+      window.clearInterval(reportTimer);
+      setPlaying(false);
+      pendingSeekRef.current = null;
       playerRef.current?.destroy();
       playerRef.current = null;
       setIsReady(false);
     };
-  }, [videoId]);
+  }, [reportPlayback, setPlaying, videoId]);
 
   return {
     containerId: containerIdRef.current,
     isReady,
     seekTo,
+    subscribeToPlayback,
   };
 }
