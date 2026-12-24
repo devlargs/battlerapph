@@ -202,8 +202,10 @@ matches zero rows, so the service selects `id` and treats an empty result as
 corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
 feedback through `submit`, with a reCAPTCHA v3 token from
 `services/recaptcha.ts`, which loads Google's script only once a correction
-form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` keeps
-the visit's "Pending review" lines and `hooks/use-line-correction-form.ts` the
+form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` sends
+in the background after the form has closed and keeps each line's state for the
+visit (sending: the row draws a spinner where the pencil goes; "Pending
+review"; "Not sent" with the draft and the reason, also shown as a toast) and `hooks/use-line-correction-form.ts` the
 form (watch sidebar `LineCorrectionPanel`, battle page `LineCorrectionDrawer`);
 signed-out visitors can draft, and the submit button opens sign-in through the
 `store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.

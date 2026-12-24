@@ -1,4 +1,4 @@
-import { ChevronDown, PenLine, Type } from 'lucide-react'
+import { ChevronDown, Loader2, PenLine, Type } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
@@ -134,6 +134,7 @@ export function BattleLyricsPanel({
   const renderLine = (line: LyricLine, verse: TranscriptVerse) => {
     const anchor = lineAnchorId(line)
     const stamp = formatStamp(line.timestamp)
+    const status = corrections.statusOf(line.id)
 
     return (
       <li
@@ -157,10 +158,18 @@ export function BattleLyricsPanel({
         </a>
         <p className="lyric-text">
           {line.text}
-          {corrections.isPending(line.id) ? (
-            <span className="lyric-pending">Pending review</span>
+          {status === 'pending' ? <span className="lyric-pending">Pending review</span> : null}
+          {status === 'failed' ? (
+            <span className="lyric-pending" data-state="failed">
+              Not sent
+            </span>
           ) : null}
         </p>
+        {status === 'sending' ? (
+          <span role="status" aria-label="Sending your correction" className="lyric-fix" data-state="sending">
+            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-pulse" aria-hidden="true" />
+          </span>
+        ) : null}
       </li>
     )
   }
@@ -284,7 +293,7 @@ export function BattleLyricsPanel({
       >
         {(anchor) => {
           const line = linesByAnchor.get(anchor)
-          if (!line) return null
+          if (!line || corrections.statusOf(line.id) === 'sending') return null
           return (
             <button
               type="button"
@@ -308,8 +317,9 @@ export function BattleLyricsPanel({
         <LineCorrectionDrawer
           key={correctingLine.id}
           line={correctingLine}
+          draft={corrections.draftFor(correctingLine.id)}
           onClose={() => setCorrectingLine(null)}
-          onSubmit={corrections.submit}
+          onSend={corrections.send}
         />
       ) : null}
 

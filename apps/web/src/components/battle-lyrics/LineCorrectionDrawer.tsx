@@ -1,21 +1,22 @@
-import { Loader2, LogIn, X } from 'lucide-react'
+import { LogIn, X } from 'lucide-react'
 
 import { LINE_CORRECTION_MAX_LENGTH, type LyricLine } from '@battlerapph/data'
 import { formatTimestamp } from '@battlerapph/utils'
 import { useLineCorrectionForm } from '#/hooks/use-line-correction-form'
-import type { SubmitLineCorrection } from '#/hooks/use-line-corrections'
+import type { LineCorrectionDraft, SendLineCorrection } from '#/hooks/use-line-corrections'
 
 interface LineCorrectionDrawerProps {
   line: LyricLine
   onClose: () => void
-  onSubmit: SubmitLineCorrection
+  draft: LineCorrectionDraft | null
+  onSend: SendLineCorrection
 }
 
 const BUTTON =
   'inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap px-4 font-display text-base font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out disabled:cursor-not-allowed'
 
-export function LineCorrectionDrawer({ line, onClose, onSubmit }: LineCorrectionDrawerProps) {
-  const form = useLineCorrectionForm({ line, onSubmit, onClose })
+export function LineCorrectionDrawer({ line, draft, onClose, onSend }: LineCorrectionDrawerProps) {
+  const form = useLineCorrectionForm({ line, draft, onSend, onClose })
   const titleId = `battle-correction-title-${line.id}`
   const messageId = `battle-correction-message-${line.id}`
   const message = form.error ?? form.hint
@@ -26,7 +27,7 @@ export function LineCorrectionDrawer({ line, onClose, onSubmit }: LineCorrection
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center sm:p-4"
       onClick={(event) => {
-        if (event.target === event.currentTarget && !form.isSubmitting) onClose()
+        if (event.target === event.currentTarget) onClose()
       }}
     >
       <div
@@ -38,7 +39,7 @@ export function LineCorrectionDrawer({ line, onClose, onSubmit }: LineCorrection
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            void form.submit()
+            form.submit()
           }}
           className="divide-y divide-line"
         >
@@ -77,7 +78,6 @@ export function LineCorrectionDrawer({ line, onClose, onSubmit }: LineCorrection
                 maxLength={LINE_CORRECTION_MAX_LENGTH + 50}
                 value={form.suggested}
                 onChange={(event) => form.changeSuggested(event.target.value)}
-                disabled={form.isSubmitting}
                 aria-invalid={form.error ? true : undefined}
                 aria-describedby={message ? messageId : undefined}
                 className="w-full resize-none border border-line bg-bg px-3 py-2.5 text-base text-fg outline-none transition-colors focus:border-fg disabled:opacity-60 aria-[invalid=true]:border-destructive"
@@ -96,7 +96,6 @@ export function LineCorrectionDrawer({ line, onClose, onSubmit }: LineCorrection
               <button
                 type="button"
                 onClick={onClose}
-                disabled={form.isSubmitting}
                 className={`${BUTTON} border border-line-strong text-fg hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px disabled:opacity-50`}
               >
                 Cancel
@@ -104,14 +103,9 @@ export function LineCorrectionDrawer({ line, onClose, onSubmit }: LineCorrection
               <button
                 type="submit"
                 disabled={form.isSignedIn ? !form.canSubmit : false}
-                aria-busy={form.isSubmitting || undefined}
                 className={`${BUTTON} bg-accent text-accent-fg hover:bg-accent-hover active:translate-y-px disabled:bg-surface-3 disabled:text-fg-subtle`}
               >
-                {form.isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending…
-                  </>
-                ) : form.isSignedIn ? (
+                {form.isSignedIn ? (
                   'Submit correction'
                 ) : (
                   <>

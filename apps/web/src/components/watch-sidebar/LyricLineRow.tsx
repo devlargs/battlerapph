@@ -1,4 +1,8 @@
-import { PendingReviewBadge } from "#/components/watch-sidebar/LineCorrectionButton";
+import {
+  LineCorrectionBadge,
+  LineCorrectionSpinner,
+} from "#/components/watch-sidebar/LineCorrectionButton";
+import type { LineCorrectionStatus } from "#/hooks/use-line-corrections";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
@@ -18,7 +22,7 @@ interface LyricLineRowProps {
   mcIndex: number | null;
   isAnnotating: boolean;
   isCorrecting: boolean;
-  isPendingReview: boolean;
+  correctionStatus: LineCorrectionStatus | null;
   annotationCount: number;
   rhymeSyllables?: RhymeSyllable[];
   showRhymeHighlights: boolean;
@@ -38,7 +42,7 @@ export function LyricLineRow({
   mcIndex,
   isAnnotating,
   isCorrecting,
-  isPendingReview,
+  correctionStatus,
   annotationCount,
   rhymeSyllables,
   showRhymeHighlights,
@@ -111,8 +115,10 @@ export function LyricLineRow({
             enabled={showRhymeHighlights}
           />
         </span>
-        {isPendingReview ? <PendingReviewBadge /> : null}
+        <LineCorrectionBadge status={correctionStatus} />
       </button>
+
+      {correctionStatus === "sending" ? <LineCorrectionSpinner plain={false} /> : null}
 
       {referenceContext && lineReferences.length > 0 ? (
         <ReferenceChipList

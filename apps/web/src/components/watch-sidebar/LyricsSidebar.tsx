@@ -147,8 +147,11 @@ export function WatchLyricsSidebar({
   const [correctingLine, setCorrectingLine] = useState<
     (typeof video.lines)[number] | null
   >(null);
-  const { submit: submitCorrection, isPending: isCorrectionPending } =
-    useLineCorrections(context.battleId);
+  const {
+    send: sendCorrection,
+    statusOf: correctionStatus,
+    draftFor: correctionDraft,
+  } = useLineCorrections(context.battleId);
 
   const toggleAnnotation = useCallback((line: (typeof video.lines)[number]) => {
     setCorrectingLine(null);
@@ -330,7 +333,7 @@ export function WatchLyricsSidebar({
             mcIndex={mcIndex}
             isAnnotating={isAnnotating}
             isCorrecting={isCorrecting}
-            isPendingReview={isCorrectionPending(line.id)}
+            correctionStatus={correctionStatus(line.id)}
             annotationCount={countForLine(line.id)}
             rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
             showRhymeHighlights={showRhymeHighlights}
@@ -350,7 +353,7 @@ export function WatchLyricsSidebar({
     [
       annotatingLine?.id,
       correctingLine?.id,
-      isCorrectionPending,
+      correctionStatus,
       countForLine,
       effectiveActiveIndex,
       handleSeek,
@@ -388,7 +391,7 @@ export function WatchLyricsSidebar({
           speakerMetaMap={speakerMetaMap}
           mcFilter={mcFilter}
           countForLine={countForLine}
-          isPendingReview={isCorrectionPending}
+          correctionStatus={correctionStatus}
           onSeek={handleSeek}
           onToggleAnnotation={toggleAnnotation}
           showRhymeHighlights={showRhymeHighlights}
@@ -483,6 +486,7 @@ export function WatchLyricsSidebar({
               line={line}
               isAnnotating={annotatingLine?.id === line.id}
               isCorrecting={correctingLine?.id === line.id}
+              isSendingCorrection={correctionStatus(line.id) === "sending"}
               plain={isPlainView}
               onToggleAnnotation={toggleAnnotation}
               onToggleCorrection={toggleCorrection}
@@ -610,8 +614,9 @@ export function WatchLyricsSidebar({
           key={correctingLine.id}
           theme={theme}
           line={correctingLine}
+          draft={correctionDraft(correctingLine.id)}
           onClose={closeCorrection}
-          onSubmit={submitCorrection}
+          onSend={sendCorrection}
         />
       ) : null}
 

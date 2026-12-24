@@ -577,6 +577,11 @@ a.over-stretched.strap {
   letter-spacing: var(--track-label);
 }
 
+.lyric-pending[data-state='failed'] {
+  background: var(--destructive-soft);
+  color: var(--destructive);
+}
+
 .lyric-fix {
   display: flex;
   align-self: flex-start;
@@ -602,6 +607,12 @@ a.over-stretched.strap {
 
 .lyric-fix[data-active='true'] {
   color: var(--accent);
+}
+
+.lyric-fix[data-state='sending'] {
+  background: none;
+  color: var(--fg-muted);
+  cursor: default;
 }
 
 .wiki {
