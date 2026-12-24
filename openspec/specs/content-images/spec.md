@@ -30,7 +30,7 @@ Every `<img>` the public site renders on the server SHALL carry `width` and `hei
 - **THEN** every `<img>` in the HTML has `width` and `height`
 
 ### Requirement: Loading priority
-The public site SHALL load and decode pictures lazily (`loading="lazy"`, `decoding="async"`) except the hero picture in a page's first screen (home featured thumbnail, emcee portrait, event poster, venue photo, tournament art, battle page emcee faces), which loads eagerly and the main one carries `fetchpriority="high"`. A page SHALL NOT preload images that are below its first screen.
+The public site SHALL load and decode pictures lazily (`loading="lazy"`, `decoding="async"`) except the hero picture in a page's first screen (home featured thumbnail, emcee portrait, event poster, venue photo, tournament art, battle page emcee faces, a list's first pictures), which loads eagerly and the main one carries `fetchpriority="high"`. A page SHALL NOT preload images that are below its first screen.
 
 #### Scenario: Battle page preloads
 - **WHEN** `/battles/damsa-vs-towpher` is server-rendered
@@ -57,3 +57,22 @@ Venue cards on the venue list and the home page SHALL load the venue's card copy
 #### Scenario: Picture replaced without a copy
 - **WHEN** a venue's picture is replaced and no copy is stored
 - **THEN** its card shows the new original, not the old copy
+
+### Requirement: List page loading priority
+On the battle, emcee and venue lists the first card picture SHALL load eagerly with `fetchpriority="high"`, and no other picture on the page SHALL have it. On the emcee and event lists the pictures of the first two cards, the first row on a phone, SHALL load eagerly. All other list pictures SHALL load lazily.
+
+#### Scenario: List page's first picture
+- **WHEN** `/battles`, `/emcees` or `/locations` is server-rendered
+- **THEN** the first card picture has `fetchpriority="high"` and no `loading="lazy"`, and no other picture on the page has `fetchpriority="high"`
+
+#### Scenario: First card has no picture
+- **WHEN** the first emcee on `/emcees` has no picture and the second has one
+- **THEN** the second emcee's picture has `fetchpriority="high"`
+
+#### Scenario: Search results on the battle list
+- **WHEN** `/battles?q=loonie` shows results without the top three
+- **THEN** the first result's thumbnail has `fetchpriority="high"` and the rest are lazy
+
+#### Scenario: Event list
+- **WHEN** `/events` is server-rendered
+- **THEN** the first two event pictures have no `loading="lazy"` and the rest do
