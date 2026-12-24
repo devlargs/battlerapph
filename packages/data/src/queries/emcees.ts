@@ -1,6 +1,6 @@
 import { BATTLE_TYPES, battleTypeLabel } from '@battlerapph/utils'
 import { callRpc } from '../client'
-import type { EmceeBattle, EmceeBattleEmcee, EmceeDetail } from '../types/emcee'
+import type { EmceeBattle, EmceeBattleEmcee, EmceeDetail, EmceeEvent } from '../types/emcee'
 import type { EmceeHit, EmceeLetter } from '../types/search'
 
 export async function fetchEmceeBySlugOrId(
@@ -14,6 +14,20 @@ export async function fetchEmceeBattles(emceeId: string): Promise<EmceeBattle[]>
     p_emcee_id: emceeId,
   })
   return battles ?? []
+}
+
+export const EMCEE_LATEST_EVENTS_LIMIT = 5
+
+/** The emcee's latest events that have a date and a venue, newest first. */
+export async function fetchEmceeLatestEvents(
+  emceeId: string,
+  limit: number = EMCEE_LATEST_EVENTS_LIMIT,
+): Promise<EmceeEvent[]> {
+  const events = await callRpc<EmceeEvent[] | null>('web_emcee_latest_events', {
+    p_emcee_id: emceeId,
+    p_limit: limit,
+  })
+  return events ?? []
 }
 
 export type EmceeBattleOutcome = 'won' | 'lost'
@@ -50,6 +64,44 @@ export function emceeBattleOpponents(
     outcome === 'won' ? !winnerIds.has(entry._id) : winnerIds.has(entry._id),
   )
   return opponents.length > 0 ? opponents : null
+}
+
+export type FacedOpponent = { emcee: EmceeBattleEmcee; battles: number }
+
+export const MOST_FACED_LIMIT = 6
+
+/**
+ * The emcees faced most often: most battles, then most one-on-ones (so a
+ * Royal Rumble does not crowd out real match-ups), then the latest battle,
+ * then alias. Battles whose sides are not known are left out.
+ */
+export function emceeMostFaced(
+  battles: Pick<EmceeBattle, 'emcees' | 'winners' | 'type' | 'event'>[],
+  emceeId: string,
+  limit: number = MOST_FACED_LIMIT,
+): FacedOpponent[] {
+  const faced = new Map<string, FacedOpponent & { oneOnOnes: number; latest: number }>()
+  for (const battle of battles) {
+    const opponents = emceeBattleOpponents(battle, emceeId) ?? []
+    const date = Date.parse(battle.event.date) || 0
+    for (const emcee of opponents) {
+      const entry = faced.get(emcee._id) ?? { emcee, battles: 0, oneOnOnes: 0, latest: 0 }
+      entry.battles += 1
+      if (opponents.length === 1) entry.oneOnOnes += 1
+      entry.latest = Math.max(entry.latest, date)
+      faced.set(emcee._id, entry)
+    }
+  }
+  return [...faced.values()]
+    .sort(
+      (a, b) =>
+        b.battles - a.battles ||
+        b.oneOnOnes - a.oneOnOnes ||
+        b.latest - a.latest ||
+        a.emcee.alias.localeCompare(b.emcee.alias),
+    )
+    .slice(0, limit)
+    .map(({ emcee, battles: count }) => ({ emcee, battles: count }))
 }
 
 export type EmceeRecord = {

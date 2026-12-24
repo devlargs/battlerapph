@@ -17,7 +17,7 @@ Already fixed and out of scope: the portrait's alternative text, dimensions and 
 Not included:
 
 - Hometowns, other aliases and social links. The page already outputs them when filled, but no emcee has a hometown or other alias recorded today. That is admin data work.
-- Links by hometown or division. The archive holds no data for either.
+- Links by hometown or division. No hometown is recorded, and divisions appear only inside bio text.
 - The record as structured data. The issue marks it optional, it earns no rich result, and `additionalProperty` is not valid on a person.
 
 ## Capabilities

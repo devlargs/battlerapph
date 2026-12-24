@@ -43,10 +43,12 @@ describe('profilePageJsonLd', () => {
   }
 
   it('describes a profile page about a person in their leagues', () => {
-    const ld = profilePageJsonLd(emcee, 'https://example.com', [
-      { _id: 'lg_1', name: 'FlipTop', slug: 'fliptop' },
-      { _id: 'lg_2', name: 'Sunugan' },
-    ])
+    const ld = profilePageJsonLd(emcee, 'https://example.com', {
+      leagues: [
+        { _id: 'lg_1', name: 'FlipTop', slug: 'fliptop' },
+        { _id: 'lg_2', name: 'Sunugan' },
+      ],
+    })
     expect(ld['@type']).toBe('ProfilePage')
     expect(ld.dateModified).toBe('2026-12-01T00:00:00Z')
     expect(ld.mainEntity).not.toHaveProperty('@context')
@@ -57,6 +59,35 @@ describe('profilePageJsonLd', () => {
       memberOf: [
         { '@type': 'Organization', name: 'FlipTop', url: 'https://example.com/leagues/fliptop' },
         { '@type': 'Organization', name: 'Sunugan', url: 'https://example.com/leagues/lg_2' },
+      ],
+    })
+  })
+
+  it('lists the events the person performed at, with their venues', () => {
+    const ld = profilePageJsonLd(emcee, 'https://example.com', {
+      description: 'Damsa has 5 recorded battles.',
+      events: [
+        {
+          _id: 'evt_1',
+          name: 'Unibersikulo 7',
+          slug: 'unibersikulo-7',
+          date: '2019-08-09T16:00:00+00:00',
+          league: { _id: 'lg_1', name: 'FlipTop', slug: 'fliptop' },
+          venue: { _id: 'loc_1', name: 'Tiu Theater', address: '1 Ayala Ave', province: 'Metro Manila' },
+        },
+      ],
+    })
+    expect(ld.mainEntity).toMatchObject({
+      description: 'Damsa has 5 recorded battles.',
+      performerIn: [
+        {
+          '@type': 'Event',
+          url: 'https://example.com/events/unibersikulo-7',
+          startDate: '2019-08-10',
+          location: { name: 'Tiu Theater', address: { streetAddress: '1 Ayala Ave' } },
+          organizer: { name: 'FlipTop' },
+          performer: { name: 'Damsa' },
+        },
       ],
     })
   })

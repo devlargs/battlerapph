@@ -30,6 +30,23 @@ export type EmceeDetail = {
   updatedBy?: { username?: string | null } | null
 }
 
+export type EmceeEvent = {
+  _id: string
+  name: string
+  slug?: string | null
+  date: string
+  imageSource?: string | null
+  league?: { _id: string; name: string; slug?: string | null } | null
+  venue: {
+    _id: string
+    name: string
+    slug?: string | null
+    address?: string | null
+    province?: string | null
+    region?: string | null
+  }
+}
+
 export type EmceeBattleEmcee = {
   _id: string
   alias: string

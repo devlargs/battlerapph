@@ -1,3 +1,7 @@
+import {
+  emceeBattleOpponents,
+  formatOpponentAliases,
+} from '@battlerapph/data'
 import type {
   BattleDetail,
   BattlesSortOption,
@@ -95,18 +99,86 @@ export function leagueSnippet(
   }
 }
 
+type SummaryBattle = Pick<EmceeBattle, 'name' | 'type' | 'emcees' | 'winners' | 'event'>
+
+const MAX_NAMED_OPPONENTS = 3
+
+function yearSpan(dates: (string | null | undefined)[]): string {
+  const years = dates.map(yearOf).filter((year): year is number => year !== undefined)
+  if (!years.length) return ''
+  const first = Math.min(...years)
+  const last = Math.max(...years)
+  return first === last ? ` in ${first}` : ` from ${first} to ${last}`
+}
+
+function lossCount(losses: number): string {
+  return `${losses} ${losses === 1 ? 'loss' : 'losses'}`
+}
+
+function battleSummary(battle: SummaryBattle, emceeId: string): string {
+  const opponents = emceeBattleOpponents(battle, emceeId) ?? []
+  const isNameable = opponents.length > 0 && opponents.length <= MAX_NAMED_OPPONENTS
+  const matchup = isNameable ? `vs ${formatOpponentAliases(opponents)}` : battle.name
+  const event = battle.event.name ? ` at ${battle.event.name}` : ''
+  const date = longDate(battle.event.date)
+  return `${matchup}${event}${date ? ` (${date})` : ''}`
+}
+
+export function emceeArchiveSummary(
+  emcee: Pick<EmceeDetail, '_id' | 'alias' | 'wins' | 'losses'>,
+  battles: SummaryBattle[],
+): string {
+  if (!battles.length) {
+    return `${emcee.alias} is an emcee in the Battle Rap PH archive, with no battles recorded yet.`
+  }
+  const leagues = emceeLeagues(battles).map((league) => ({ alias: league.name }))
+  const inLeagues = leagues.length ? ` in ${formatOpponentAliases(leagues)}` : ''
+  const span = yearSpan(battles.map((battle) => battle.event.date))
+  const record =
+    emcee.wins + emcee.losses > 0
+      ? `, with ${plural(emcee.wins, 'win')} and ${lossCount(emcee.losses)} in FlipTop 1v1s`
+      : ''
+  const [latest] = [...battles].sort((a, b) =>
+    (isoDay(b.event.date) ?? '').localeCompare(isoDay(a.event.date) ?? ''),
+  )
+
+  return `${emcee.alias} has ${plural(battles.length, 'recorded battle')}${inLeagues}${span}${record}. Latest: ${battleSummary(latest, emcee._id)}.`
+}
+
+export function emceeDescription(
+  emcee: Pick<
+    EmceeDetail,
+    '_id' | 'alias' | 'wins' | 'losses' | 'shortDescription' | 'longDescription'
+  >,
+  battles: SummaryBattle[],
+): string {
+  return (
+    stripHtml(emcee.shortDescription ?? '').trim() ||
+    stripHtml(emcee.longDescription ?? '').trim() ||
+    emceeArchiveSummary(emcee, battles)
+  )
+}
+
 export function emceeSnippet(
-  emcee: Pick<EmceeDetail, 'alias' | 'wins' | 'losses' | 'shortDescription' | 'longDescription'>,
-  battles: Pick<EmceeBattle, 'event'>[],
+  emcee: Pick<
+    EmceeDetail,
+    '_id' | 'alias' | 'wins' | 'losses' | 'shortDescription' | 'longDescription'
+  >,
+  battles: SummaryBattle[],
 ): Snippet {
   const league = mainLeague(battles)
-  const summary = stripHtml(emcee.shortDescription ?? emcee.longDescription ?? '').trim()
-  const record = `Record: ${plural(emcee.wins, 'win')}, ${emcee.losses} ${emcee.losses === 1 ? 'loss' : 'losses'}, with full battle lyrics and transcripts.`
+  const hasBio = Boolean(
+    stripHtml(emcee.shortDescription ?? '').trim() || stripHtml(emcee.longDescription ?? '').trim(),
+  )
+  const description = emceeDescription(emcee, battles)
+  const record = `Record: ${plural(emcee.wins, 'win')}, ${lossCount(emcee.losses)}, with full battle lyrics and transcripts.`
 
   return {
     title: truncate(`${emcee.alias} | ${league ? `${league} ` : ''}Battles, Record & Lyrics`, 70),
     description: truncate(
-      summary ? `${truncate(summary, 160)} ${record}` : `${emcee.alias} battle rap profile. ${record}`,
+      hasBio
+        ? `${truncate(description, 160)} ${record}`
+        : `${description}${battles.length ? ' Full battle lyrics and transcripts.' : ''}`,
       300,
     ),
   }
@@ -159,12 +231,7 @@ export function venueSnippet(
   events: Pick<LocationEvent, 'name' | 'date'>[],
 ): Snippet {
   const area = [location.province, location.region].filter(Boolean).join(', ')
-  const years = events
-    .map((event) => yearOf(event.date))
-    .filter((year): year is number => year !== undefined)
-  const first = years.length ? Math.min(...years) : undefined
-  const last = years.length ? Math.max(...years) : undefined
-  const span = first && last ? (first === last ? ` in ${first}` : ` from ${first} to ${last}`) : ''
+  const span = yearSpan(events.map((event) => event.date))
   const latest = latestEvents(events, 3).map((event) => event.name)
   const counted = events.length
     ? `${plural(events.length, 'battle rap event')} held at ${location.name}${area ? `, ${area}` : ''}${span}${latest.length ? `, including ${latest.join(', ')}` : ''}.`

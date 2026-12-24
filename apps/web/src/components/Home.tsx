@@ -49,6 +49,7 @@ import {
   youtubeCardThumbnailUrl,
 } from '@battlerapph/utils';
 import LeagueLink from '#/components/ui/LeagueLink'
+import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 import { HOME_HEADING, homeIntro } from '#/lib/home-intro'
 
@@ -569,9 +570,9 @@ export default function Home() {
                   key={event._id}
                   className="fixture grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[7rem_8rem_minmax(0,1fr)]"
                 >
-                  <span className="tnum hidden text-xs uppercase text-fg-muted sm:block">
+                  <EventDate value={event.date} className="tnum hidden text-xs uppercase text-fg-muted sm:block">
                     {formatIsoDate(event.date)}
-                  </span>
+                  </EventDate>
                   <div className="relative aspect-video w-full overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
                     {event.imageSource ? (
                       <Img src={event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-cover" />
@@ -590,7 +591,7 @@ export default function Home() {
                     <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-fg-subtle">
                       <span className="tnum inline-flex items-center gap-1.5 sm:hidden">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                        {formatIsoDate(event.date)}
+                        <EventDate value={event.date}>{formatIsoDate(event.date)}</EventDate>
                       </span>
                       {event.leagueName ? (
                         <LeagueLink

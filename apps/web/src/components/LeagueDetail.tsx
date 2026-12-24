@@ -11,7 +11,8 @@ import {
   type LeagueDetail as League,
   type TournamentHit,
 } from '@battlerapph/data'
-import { battleTypeLabel, formatShortDate, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { EventDate } from '#/components/ui/EventDate'
+import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
 import { Img } from '#/components/ui/Img'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
@@ -197,7 +198,7 @@ function EventRow({ event }: { event: EventHit }) {
         </Link>
       </h3>
       <p className="tnum text-sm text-fg-muted">
-        {event.date ? formatShortDate(event.date) : 'Date not recorded'}
+        <EventDate value={event.date} fallback="Date not recorded" />
       </p>
     </li>
   )

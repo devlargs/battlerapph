@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { DataError, type YearBattle } from '@battlerapph/data'
-import { battleTypeLabel, formatShortDate } from '@battlerapph/utils'
+import { EventDate } from '#/components/ui/EventDate'
+import { battleTypeLabel } from '@battlerapph/utils'
 import BattleYearLinks from '#/components/BattleYearLinks'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { useYearBattles } from '#/hooks/use-battles'
@@ -78,7 +79,9 @@ function EventCard({ event }: { event: YearEvent }) {
             {event.name}
           </Link>
         </h2>
-        <p className="tnum text-sm text-fg-muted">{formatShortDate(event.date)}</p>
+        <p className="tnum text-sm text-fg-muted">
+          <EventDate value={event.date} />
+        </p>
       </div>
       <ul className="rows border-b border-line">
         {event.battles.map((battle) => (

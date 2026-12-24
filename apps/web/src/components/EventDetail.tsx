@@ -10,10 +10,11 @@ import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '
 import { useEventDetail } from '#/hooks/use-event-detail'
 import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
-import { formatShortDate, youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { eventFactChoices } from '#/lib/event-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
+import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 
 const EVENTS_LIST_SEARCH = {
@@ -121,7 +122,6 @@ export default function EventDetail({ eventId }: EventDetailProps) {
   const poster = resolveEventImage(event)
   const leagueName = event.league?.name
   const location = event.location
-  const formattedDate = formatShortDate(event.date)
 
   return (
     <div className="pb-16">
@@ -150,7 +150,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
               <dl className="mt-5 grid grid-cols-3 border-t border-line">
                 <EventFacts
-                  formattedDate={formattedDate}
+                  date={event.date}
                   location={location}
                   battleCount={isBattlesLoading ? '-' : String(battles.length)}
                 />
@@ -321,11 +321,11 @@ function EventPoster({ src, eventName }: { src: string | null | undefined; event
 }
 
 function EventFacts({
-  formattedDate,
+  date,
   location,
   battleCount,
 }: {
-  formattedDate: string
+  date: string
   location: { _id: string; name: string; slug?: string | null } | null | undefined
   battleCount: string
 }) {
@@ -333,7 +333,9 @@ function EventFacts({
     <>
       <div className="min-w-0 border-r border-line py-3 pr-3">
         <dt className="label">Date</dt>
-        <dd className="tnum mt-1.5 text-sm text-fg">{formattedDate}</dd>
+        <dd className="tnum mt-1.5 text-sm text-fg">
+          <EventDate value={date} />
+        </dd>
       </div>
       <div className="min-w-0 border-r border-line px-3 py-3">
         <dt className="label">Venue</dt>

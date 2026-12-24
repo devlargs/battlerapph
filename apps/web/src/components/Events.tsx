@@ -22,19 +22,8 @@ import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState } from '#/components/ui/state'
 import LeagueLink from '#/components/ui/LeagueLink'
+import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
-
-function formatEventDate(iso: string | null | undefined) {
-  if (!iso) return 'Date TBA'
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return 'Date TBA'
-  return date.toLocaleDateString('en-US', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-}
 
 const GRID_CLASS =
   'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
@@ -72,7 +61,7 @@ function EventCard({ event, query }: { event: EventHit; query: string }) {
 
         <div className="mt-auto pt-3 sm:pt-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-fg-muted sm:text-sm">
-            <span className="label">{formatEventDate(event.date)}</span>
+            <EventDate value={event.date} fallback="Date TBA" className="label" />
             {event.locationId ? (
               <Link
                 to={locationPath({ _id: event.locationId, slug: null })}

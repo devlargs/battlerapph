@@ -2,6 +2,7 @@ import { SITE_NAME } from '#/lib/seo/head-tags'
 import {
   leaguePath,
   type EmceeDetail,
+  type EmceeEvent,
   type EventDetail,
   type LeagueDetail,
   type LeagueRef,
@@ -58,9 +59,41 @@ export function leagueJsonLd(league: LeagueDetail, baseUrl: string) {
   })
 }
 
-export function personJsonLd(emcee: EmceeDetail, baseUrl: string, leagues: LeagueRef[] = []) {
+function performedEventJsonLd(event: EmceeEvent, performer: string, baseUrl: string) {
+  const day = formatIsoDate(event.date)
+
+  return compact({
+    '@type': 'Event',
+    name: event.name,
+    url: `${baseUrl}/events/${event.slug ?? event._id}`,
+    description: `${event.name}, a battle rap event at ${event.venue.name}.`,
+    startDate: day,
+    endDate: day,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    image: event.imageSource ?? undefined,
+    location: compact({
+      '@type': 'Place',
+      name: event.venue.name,
+      address: locationAddress(event.venue),
+    }),
+    organizer: event.league ? leagueRefJsonLd(event.league, baseUrl) : undefined,
+    performer: { '@type': 'Person', name: performer },
+  })
+}
+
+type ProfileContext = {
+  leagues?: LeagueRef[]
+  events?: EmceeEvent[]
+  description?: string
+}
+
+export function personJsonLd(
+  emcee: EmceeDetail,
+  baseUrl: string,
+  { leagues = [], events = [], description }: ProfileContext = {},
+) {
   const slug = emcee.slug ?? emcee._id
-  const summary = emcee.shortDescription ?? emcee.longDescription ?? ''
   const hometown = emcee.hometown?.[0]
 
   return compact({
@@ -70,10 +103,11 @@ export function personJsonLd(emcee: EmceeDetail, baseUrl: string, leagues: Leagu
     alternateName: emcee.otherAliases ?? undefined,
     url: `${baseUrl}/emcees/${slug}`,
     image: emcee.imageSource ?? emcee.image ?? undefined,
-    description: summary ? truncate(stripHtml(summary), 300) : undefined,
+    description: description ? truncate(description, 300) : undefined,
     award: emcee.accolades,
     jobTitle: 'Battle Rapper',
     memberOf: leagues.map((league) => leagueRefJsonLd(league, baseUrl)),
+    performerIn: events.map((event) => performedEventJsonLd(event, emcee.alias, baseUrl)),
     homeLocation: hometown
       ? compact({
           '@type': 'Place',
@@ -95,8 +129,12 @@ export function personJsonLd(emcee: EmceeDetail, baseUrl: string, leagues: Leagu
   })
 }
 
-export function profilePageJsonLd(emcee: EmceeDetail, baseUrl: string, leagues: LeagueRef[] = []) {
-  const { '@context': _context, ...person } = personJsonLd(emcee, baseUrl, leagues)
+export function profilePageJsonLd(
+  emcee: EmceeDetail,
+  baseUrl: string,
+  profile: ProfileContext = {},
+) {
+  const { '@context': _context, ...person } = personJsonLd(emcee, baseUrl, profile)
 
   return compact({
     '@context': 'https://schema.org',

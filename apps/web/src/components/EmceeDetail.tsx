@@ -29,6 +29,7 @@ import {
   emceeBattleOpponents,
   emceeFormatRecords,
   emceeBattleOutcome,
+  emceeMostFaced,
   formatOpponentAliases,
   formatEmceeLocation,
   resolveBattleYoutubeId,
@@ -36,10 +37,12 @@ import {
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
-import { formatShortDate, youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
+import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
+import { emceeArchiveSummary } from '#/lib/seo/page-snippets'
 
 interface EmceeDetailProps {
   emceeId: string
@@ -229,6 +232,45 @@ function FormatRecords({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: 
   )
 }
 
+function MostFaced({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: string }) {
+  const opponents = useMemo(() => emceeMostFaced(battles, emceeId), [battles, emceeId])
+  if (opponents.length === 0) return null
+
+  return (
+    <section>
+      <div className="section-head">
+        <h2>{opponents[0].battles > 1 ? 'Most faced' : 'Opponents'}</h2>
+      </div>
+      <ul className="rows border-b border-line">
+        {opponents.map(({ emcee, battles: count }) => {
+          const picture = resolveEmceeImage(emcee)
+          return (
+            <li key={emcee._id} className="fixture grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3">
+              <span className="flex aspect-square w-10 items-center justify-center overflow-hidden border border-line bg-surface">
+                {picture ? (
+                  <Img src={picture} alt={emcee.alias} width={80} height={80} className="h-full w-full object-cover" />
+                ) : (
+                  <User className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+                )}
+              </span>
+              <Link
+                to="/emcees/$emceeId"
+                params={{ emceeId: emcee.slug ?? emcee._id }}
+                className="stretched min-w-0 truncate font-display text-lg uppercase leading-tight text-fg hover:text-accent"
+              >
+                {emcee.alias}
+              </Link>
+              <span className="tnum whitespace-nowrap text-sm text-fg-muted">
+                {count} {count === 1 ? 'battle' : 'battles'}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const [battleSort, setBattleSort] = useState<'recent' | 'highest_viewed'>('recent')
   const [leagueFilter, setLeagueFilter] = useState('All')
@@ -328,7 +370,10 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
   const location = formatEmceeLocation(emcee.hometown)
   const avatarUrl = resolveEmceeImage(emcee)
-  const bio = emcee.longDescription ?? emcee.shortDescription ?? ''
+  const bio =
+    emcee.longDescription?.trim() ||
+    emcee.shortDescription?.trim() ||
+    (isBattlesLoading ? '' : emceeArchiveSummary(emcee, battles))
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
   const socialLinks = [
     { key: 'facebook', href: emcee.facebook, Icon: Facebook, label: 'Facebook' },
@@ -590,9 +635,10 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                             )}
                           </span>
 
-                          <span className="tnum hidden whitespace-nowrap text-sm text-fg-muted sm:block">
-                            {formatShortDate(battle.event.date)}
-                          </span>
+                          <EventDate
+                            value={battle.event.date}
+                            className="tnum hidden whitespace-nowrap text-sm text-fg-muted sm:block"
+                          />
 
                           <div className="min-w-0">
                             <p className="truncate font-display text-xl uppercase leading-tight text-fg">
@@ -604,7 +650,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                               </Link>
                             </p>
                             <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-muted">
-                              <span className="tnum whitespace-nowrap sm:hidden">{formatShortDate(battle.event.date)} ·</span>
+                              <span className="tnum whitespace-nowrap sm:hidden"><EventDate value={battle.event.date} /> ·</span>
                               <LeagueLink
                                 id={battle.event.league?._id}
                                 slug={battle.event.league?.slug}
@@ -666,6 +712,8 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 </ul>
               </section>
             ) : null}
+
+            <MostFaced battles={battles} emceeId={emcee._id} />
 
             <section>
               <div className="section-head">

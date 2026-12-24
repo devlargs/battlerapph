@@ -14,7 +14,6 @@ import {
 import {
   battleTypeLabel,
   extractYoutubeVideoId,
-  formatShortDate,
   youtubeCardThumbnailUrl,
   youtubeThumbnailUrl,
 } from '@battlerapph/utils'
@@ -188,7 +187,6 @@ export function mapBattleDetailToView(
   const rounds = versesToRounds(api.verses, api.rhymeTags, api.emcees)
   const videoId = resolveBattleYoutubeId(api) ?? ''
   const league = api.event.league?.name ?? 'Unknown League'
-  const eventDate = formatShortDate(api.event.date)
 
   const verseGroups: VerseGroup[] = (api.verseGroups ?? []).map((group) => ({
     id: group.id,
@@ -209,7 +207,7 @@ export function mapBattleDetailToView(
     ...battleContextLinks(api.event),
     eventId: api.event._id,
     eventName: api.event.name,
-    date: eventDate,
+    eventDate: api.event.date,
     views: api.youtubeViews ?? 0,
     thumbnail: youtubeThumbnailUrl(videoId) ?? '',
     format: battleTypeLabel(api.type) as Battle['format'],

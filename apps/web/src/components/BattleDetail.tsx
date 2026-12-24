@@ -46,6 +46,7 @@ import { BattleBreadcrumb } from '#/components/battle/BattleBreadcrumb';
 import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
 import LeagueLink from '#/components/ui/LeagueLink'
+import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 
 interface BattleDetailProps {
@@ -419,7 +420,7 @@ function BattleDetailContent({
             >
               {battle.eventName}
             </Link>
-            <span className="ml-1 text-sm text-fg-muted tabular-nums">{battle.date}</span>
+            <EventDate value={battle.eventDate} className="ml-1 text-sm text-fg-muted tabular-nums" />
           </div>
 
           <h1 className="mt-4 font-display text-display uppercase text-fg">
@@ -845,7 +846,7 @@ function BattleDetailContent({
                     {battle.eventName}
                   </Link>
                   {' · '}
-                  <span className="tnum">{battle.date}</span>
+                  <EventDate value={battle.eventDate} className="tnum" />
                 </p>
                 <ul className="rows border-y border-line">
                   {relatedBattles.map((rb, index) => (

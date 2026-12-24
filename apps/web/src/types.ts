@@ -84,7 +84,7 @@ export interface Battle {
   eventId: string;
   eventHandle: string;
   eventName: string;
-  date: string;
+  eventDate: string;
   views: number;
   thumbnail: string;
   format: '1v1' | '2v2' | 'Royal Rumble';

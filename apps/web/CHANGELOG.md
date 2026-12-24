@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- feat: emcee pages now list the opponents each emcee has faced most, so you can jump straight to their page
+- feat: emcees without a bio now get a short introduction with their number of battles, years active, record and latest battle
+- fix: dates on the events list and venue pages now match the date on the event's own page instead of showing a day early
+- fix: search engines can now read battle and event dates, and see the latest events an emcee battled at
 - feat: jump to emcees by the first letter of their name
 - feat: emcee cards now show each emcee's FlipTop 1v1 wins and losses and how many battles they have
 - fix: search engines now see how many emcees we hold, and the most viewed emcees have an address of their own

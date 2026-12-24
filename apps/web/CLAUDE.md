@@ -111,6 +111,10 @@ the old field names), so the service layer only types and forwards it:
   for 3+ characters (every query word starts a word anywhere in the lyrics).
   `web_search_lines` (full scan and count) is not callable with the anon key;
   do not build a client feature on it.
+- Emcee page SEO: `web_emcee_latest_events(p_emcee_id, p_limit)` returns the
+  latest events with a date and venue for the person's `performerIn`. An emcee
+  with no bio gets `emceeArchiveSummary` (`lib/seo/page-snippets.ts`) on the
+  page, in the search description and in the structured data. Never store it.
 - Battle years: `web_battle_years` (year, count, latest update) and
   `web_year_battles(p_year)` feed `/battles?year=2019` (`BattleYear.tsx`),
   the year links and `/sitemaps/pages.xml`. Years follow the event date in
@@ -308,6 +312,12 @@ cache swaps the request on a miss and the copy has no `Accept-Encoding`.
 Negotiation and the compressible types live in `src/lib/content-encoding.ts`.
 Static assets are pre-compressed at build (`compressPublicAssets`) and served
 by Nitro's static handler, which runs before this middleware.
+
+### Dates
+
+Show a battle or event date with `components/ui/EventDate.tsx`, which writes a
+`<time datetime>` with the Philippine calendar day. Never format one in UTC:
+events are stored at Philippine midnight, so UTC is a day early.
 
 ### Styling
 

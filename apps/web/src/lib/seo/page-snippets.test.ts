@@ -4,6 +4,7 @@ import {
   battlesSnippet,
   battleYearSnippet,
   emceesSnippet,
+  emceeArchiveSummary,
   emceeSnippet,
   eventSnippet,
   judgedResult,
@@ -17,6 +18,12 @@ import {
 } from './page-snippets'
 
 const inLeague = (name: string | null) => ({
+  name: 'Neo vs Loonie',
+  type: 'ONE_VS_ONE',
+  emcees: [
+    { _id: 'emc_n', alias: 'Neo' },
+    { _id: 'emc_l', alias: 'Loonie' },
+  ],
   event: { _id: 'e', name: 'E', date: '2020-01-01', league: name ? { _id: name, name } : null },
 })
 
@@ -28,7 +35,7 @@ describe('longDate', () => {
 })
 
 describe('emceeSnippet', () => {
-  const damsa = { alias: 'Damsa', wins: 12, losses: 5, shortDescription: 'Damsa is a FlipTop emcee from Laguna.' }
+  const damsa = { _id: 'emc_d', alias: 'Damsa', wins: 12, losses: 5, shortDescription: 'Damsa is a FlipTop emcee from Laguna.' }
 
   it('names the main league and ends with the record', () => {
     const snippet = emceeSnippet(damsa, [inLeague('FlipTop'), inLeague('FlipTop'), inLeague('Sunugan')])
@@ -36,14 +43,53 @@ describe('emceeSnippet', () => {
     expect(snippet.description).toMatch(/^Damsa is a FlipTop emcee from Laguna\. Record: 12 wins, 5 losses/)
   })
 
-  it('works without a league or a description', () => {
-    const snippet = emceeSnippet({ alias: 'Neo', wins: 1, losses: 1 }, [inLeague(null)])
+  it('builds the description from the battles when there is no bio', () => {
+    const snippet = emceeSnippet(
+      { _id: 'emc_n', alias: 'Neo', wins: 1, losses: 1, shortDescription: ' ' },
+      [inLeague(null)],
+    )
     expect(snippet.title).toBe('Neo | Battles, Record & Lyrics')
-    expect(snippet.description).toContain('Record: 1 win, 1 loss')
+    expect(snippet.description).toBe(
+      'Neo has 1 recorded battle in 2020, with 1 win and 1 loss in FlipTop 1v1s. Latest: vs Loonie at E (January 1, 2020). Full battle lyrics and transcripts.',
+    )
+  })
+
+  it('does not promise lyrics for an emcee with no battles', () => {
+    expect(emceeSnippet({ _id: 'emc_n', alias: 'Neo', wins: 0, losses: 0 }, []).description).toBe(
+      'Neo is an emcee in the Battle Rap PH archive, with no battles recorded yet.',
+    )
   })
 
   it('breaks a tie in favour of the league seen first', () => {
     expect(mainLeague([inLeague('Sunugan'), inLeague('FlipTop')])).toBe('Sunugan')
+  })
+})
+
+describe('emceeArchiveSummary', () => {
+  const neo = { _id: 'emc_n', alias: 'Neo', wins: 0, losses: 0 }
+  const battle = inLeague('FlipTop')
+
+  it('covers the years and leaves out a record of nothing', () => {
+    const older = { ...battle, event: { ...battle.event, date: '2012-05-01' } }
+    expect(emceeArchiveSummary(neo, [older, battle])).toBe(
+      'Neo has 2 recorded battles in FlipTop from 2012 to 2020. Latest: vs Loonie at E (January 1, 2020).',
+    )
+  })
+
+  it('names the battle when the sides are not known', () => {
+    const team = {
+      ...battle,
+      name: 'Neo & A vs B & C',
+      type: 'TWO_VS_TWO',
+      emcees: ['emc_n', 'a', 'b', 'c'].map((id) => ({ _id: id, alias: id })),
+    }
+    expect(emceeArchiveSummary(neo, [team])).toContain('Latest: Neo & A vs B & C at E')
+  })
+
+  it('says so when no battles are recorded', () => {
+    expect(emceeArchiveSummary(neo, [])).toBe(
+      'Neo is an emcee in the Battle Rap PH archive, with no battles recorded yet.',
+    )
   })
 })
 
