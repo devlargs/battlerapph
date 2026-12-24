@@ -6,6 +6,7 @@ import {
   parseSitemapFile,
   staticPageEntries,
 } from '#/lib/seo/sitemap'
+import { sitemapVideo } from '#/lib/seo/sitemap-video'
 import { xmlResponse } from '#/lib/seo/sitemap-response'
 import {
   fetchSitemapChunk,
@@ -42,6 +43,7 @@ export const Route = createFileRoute('/sitemaps/$file')({
         const entries = refs.map((ref) => ({
           path: `/${file.kind}/${ref.handle}`,
           lastmod: ref.updatedAt,
+          video: ref.video && sitemapVideo(ref.video),
         }))
         return xmlResponse(buildSitemapXml(entries, siteUrl()))
       },

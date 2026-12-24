@@ -3,6 +3,7 @@ import {
   type SitemapKind,
   type SitemapSlices,
 } from '#/lib/seo/sitemap'
+import type { SitemapBattleVideo } from '#/lib/seo/sitemap-video'
 import {
   type BattleYear,
   callRpc,
@@ -16,10 +17,11 @@ import {
 export type SitemapRef = {
   handle: string
   updatedAt?: string
+  video?: SitemapBattleVideo
 }
 
 type SitemapPage = {
-  items: { handle: string; updatedAt?: string | null }[]
+  items: { handle: string; updatedAt?: string | null; video?: SitemapBattleVideo }[]
   totalCount: number
 }
 
@@ -68,6 +70,7 @@ async function loadChunk(kind: SitemapKind, page: number): Promise<SitemapRef[]>
       ...result.items.map((item) => ({
         handle: item.handle,
         updatedAt: item.updatedAt ?? undefined,
+        video: item.video,
       })),
     )
     if (result.items.length < PAGE_SIZE) break

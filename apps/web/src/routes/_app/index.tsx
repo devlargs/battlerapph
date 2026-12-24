@@ -13,7 +13,7 @@ import {
   topLocationsQueryOptions,
   siteStatsQueryOptions,
 } from '@battlerapph/data'
-import { prefetchForSsr } from '#/services/query-options/ssr'
+import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { currentMonthYear } from '@battlerapph/utils'
 
 export const Route = createFileRoute('/_app/')({
@@ -26,7 +26,7 @@ export const Route = createFileRoute('/_app/')({
 
     const searchPrefetches = isSupabaseConfigured()
       ? [
-          prefetchForSsr(
+          requireForSsr(
             queryClient,
             battlesSearchQueryOptions({
               query: '',

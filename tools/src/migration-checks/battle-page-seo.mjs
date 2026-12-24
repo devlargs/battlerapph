@@ -69,4 +69,17 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
     await db.query(`update public.battles set verse = null, verses = '[{"id":1,"uid":"wln_seo","timestamp":1,"speaker":"SeoOne","text":"Bara"}]' where id = $1`, [battles[2]])
     equal(await listed(), true, 'transcript lines')
   })
+
+  await check('sitemap: a battle carries its video, other kinds and battles without one do not', async () => {
+    const rows = (kind) => as('anon', null, async () => (await rpc('web_sitemap_page', [kind, 1000, 0])).items)
+    await db.query(`update public.battles set youtube_published_at = '2024-05-20T10:00:00Z', youtube_duration_seconds = 725, youtube_hd_thumbnail = true where id = $1`, [battles[2]])
+    const { video } = (await rows('battles')).find((item) => item.handle === 'seo-low')
+    equal([video.youtubeId, video.name, video.hdThumbnail, video.durationSeconds, video.eventName], ['seoseoseo12', 'Seo Low', true, 725, 'Seo Night'], 'video')
+    equal(new Date(video.publishedAt).toISOString(), '2024-05-20T10:00:00.000Z', 'publish time')
+    equal(new Date(video.eventDate).toISOString(), '2024-05-01T00:00:00.000Z', 'event date')
+    equal(Boolean(video.createdAt), true, 'added date')
+    equal((await rows('emcees')).some((item) => 'video' in item), false, 'emcees have none')
+    await db.query(`update public.battles set youtube_id = null, youtube_video_urls = '{}' where id = $1`, [battles[2]])
+    equal('video' in (await rows('battles')).find((item) => item.handle === 'seo-low'), false, 'no video')
+  })
 }

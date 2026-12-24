@@ -3,9 +3,19 @@ import { PRIVACY_POLICY, TERMS } from '#/constants/legal'
 import { ABOUT_LAST_UPDATED, CONTACT_LAST_UPDATED } from '#/constants/text-pages'
 import { battlesPath, battleYearPath, emceesPath, eventYearPath } from '#/lib/seo/list-search'
 
+export type SitemapVideo = {
+  title: string
+  description: string
+  thumbnailUrl: string
+  playerUrl: string
+  publicationDate?: string
+  durationSeconds?: number
+}
+
 export type SitemapEntry = {
   path: string
   lastmod?: string
+  video?: SitemapVideo
 }
 
 export const SITEMAP_KINDS = ['battles', 'emcees', 'events', 'locations', 'tournaments', 'leagues'] as const
@@ -66,20 +76,44 @@ export function parseSitemapFile(name: string): SitemapFile | null {
   return { kind, page: match[2] ? Number(match[2]) : 1 }
 }
 
-function wrapLoc(tag: 'url' | 'sitemap', loc: string, lastmod?: string | null): string {
+function videoXml(video: SitemapVideo): string {
+  const fields: [string, string | number | undefined][] = [
+    ['thumbnail_loc', video.thumbnailUrl],
+    ['title', video.title],
+    ['description', video.description],
+    ['player_loc', video.playerUrl],
+    ['duration', video.durationSeconds],
+    ['publication_date', video.publicationDate],
+  ]
+  const lines = fields
+    .filter(([, value]) => value !== undefined)
+    .map(([name, value]) => `      <video:${name}>${escapeXml(String(value))}</video:${name}>`)
+  return `    <video:video>\n${lines.join('\n')}\n    </video:video>`
+}
+
+function wrapLoc(
+  tag: 'url' | 'sitemap',
+  loc: string,
+  lastmod?: string | null,
+  video?: SitemapVideo,
+): string {
   const date = toLastmod(lastmod)
   const parts = [`    <loc>${escapeXml(loc)}</loc>`]
   if (date) parts.push(`    <lastmod>${date}</lastmod>`)
+  if (video) parts.push(videoXml(video))
   return `  <${tag}>\n${parts.join('\n')}\n  </${tag}>`
 }
 
 export function buildSitemapXml(entries: SitemapEntry[], baseUrl: string): string {
   const urls = entries
-    .map((entry) => wrapLoc('url', `${baseUrl}${entry.path}`, entry.lastmod))
+    .map((entry) => wrapLoc('url', `${baseUrl}${entry.path}`, entry.lastmod, entry.video))
     .join('\n')
+  const videoNamespace = entries.some((entry) => entry.video)
+    ? ' xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"'
+    : ''
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${videoNamespace}>
 ${urls}
 </urlset>
 `

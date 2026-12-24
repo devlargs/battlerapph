@@ -21,7 +21,7 @@ import {
   EMCEES_PAGE_SIZE,
   emceesSearchQueryOptions,
 } from '@battlerapph/data'
-import { prefetchForSsr } from '#/services/query-options/ssr'
+import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import { emceesSnippet } from '#/lib/seo/page-snippets'
 
@@ -47,7 +47,7 @@ export const Route = createFileRoute('/_app/emcees/')({
     })
 
     await Promise.all([
-      prefetchForSsr(context.queryClient, options),
+      requireForSsr(context.queryClient, options),
       prefetchForSsr(context.queryClient, emceeLettersQueryOptions()),
     ])
 

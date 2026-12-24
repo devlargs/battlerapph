@@ -1,8 +1,9 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
+import { isSupabaseConfigured } from '#/config/supabase'
 
 type EnsureQueryDataArg = Parameters<QueryClient['ensureQueryData']>[0]
 
-export async function prefetchForSsr(
+export async function requireForSsr(
   queryClient: QueryClient,
   options: { queryKey: QueryKey },
 ): Promise<void> {
@@ -13,5 +14,13 @@ export async function prefetchForSsr(
     return
   }
 
-  await queryClient.ensureQueryData(request).catch(() => undefined)
+  if (!isSupabaseConfigured()) return
+  await queryClient.ensureQueryData(request)
+}
+
+export function prefetchForSsr(
+  queryClient: QueryClient,
+  options: { queryKey: QueryKey },
+): Promise<void> {
+  return requireForSsr(queryClient, options).catch(() => undefined)
 }

@@ -3,13 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { robotsTxt } from '#/lib/seo/robots'
 
 describe('robotsTxt', () => {
-  it('keeps private pages out and lists the sitemap when indexable', () => {
+  it('allows every path, names no private one and lists the sitemap when indexable', () => {
     expect(robotsTxt(true, 'https://battlerapph.com')).toBe(
       [
         'User-agent: *',
         'Allow: /',
-        'Disallow: /debug',
-        'Disallow: /account/',
         '',
         'Sitemap: https://battlerapph.com/sitemap.xml',
         '',

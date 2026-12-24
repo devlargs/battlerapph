@@ -7,12 +7,12 @@ import { seoHead } from '#/lib/seo/head-tags'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import { venuesDescription } from '#/lib/seo/page-snippets'
 import { groupVenuesByRegion } from '#/lib/venue-regions'
-import { prefetchForSsr } from '#/services/query-options/ssr'
+import { requireForSsr } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/locations/')({
   loader: async ({ context }) => {
     const options = locationsQueryOptions()
-    await prefetchForSsr(context.queryClient, options)
+    await requireForSsr(context.queryClient, options)
     const result = context.queryClient.getQueryData(options.queryKey)
     const venues = groupVenuesByRegion(result?.locations ?? []).flatMap((region) => region.venues)
     return {

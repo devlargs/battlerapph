@@ -14,7 +14,7 @@ import {
   tournamentsShareImage,
   tournamentsTitle,
 } from '#/lib/seo/page-snippets'
-import { prefetchForSsr } from '#/services/query-options/ssr'
+import { requireForSsr } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/tournaments/')({
   validateSearch: validateTournamentsSearch,
@@ -28,7 +28,7 @@ export const Route = createFileRoute('/_app/tournaments/')({
       leagueId: deps.league || undefined,
       year: deps.year ? Number(deps.year) : undefined,
     })
-    await prefetchForSsr(context.queryClient, options)
+    await requireForSsr(context.queryClient, options)
     const hits = context.queryClient.getQueryData<TournamentsResult>(options.queryKey)?.hits
     return {
       itemPaths: (hits ?? []).map(tournamentPath),

@@ -24,7 +24,7 @@ import {
   battleYearsQueryOptions,
   yearBattlesQueryOptions,
 } from '@battlerapph/data'
-import { prefetchForSsr } from '#/services/query-options/ssr'
+import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 
 function itemPathsOf(battles: { _id: string; slug?: string | null }[]) {
   return battles.map((battle) => `/battles/${battle.slug ?? battle._id}`)
@@ -67,7 +67,7 @@ export const Route = createFileRoute('/_app/battles/')({
     })
 
     await Promise.all([
-      prefetchForSsr(context.queryClient, options),
+      requireForSsr(context.queryClient, options),
       prefetchForSsr(context.queryClient, battleYearsQueryOptions()),
     ])
 

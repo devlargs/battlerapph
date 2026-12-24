@@ -107,8 +107,8 @@ Both listen on `PORT=8080` (set on the service; domains target 8080).
 `VITE_*` values are Railway service variables baked in at build time (the
 admin Dockerfile declares them as `ARG`s). There is one Supabase project for
 now, so both environments use the same `VITE_SUPABASE_*` values; production
-web also sets `VITE_SITE_URL`, `VITE_MAINTENANCE_MODE=true` (maintenance page
-on; set `false` and redeploy to go live) and `VITE_INDEXABLE=true`, staging
+web also sets `VITE_SITE_URL`, `VITE_MAINTENANCE_MODE=true` (every page
+answers 503 with the maintenance notice; set `false` and redeploy to go live) and `VITE_INDEXABLE=true`, staging
 web sets its own `VITE_SITE_URL`.
 Migrations and edge functions are deployed with the Supabase CLI by hand (see
 `supabase/CLAUDE.md`).

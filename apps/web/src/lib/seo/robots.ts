@@ -4,8 +4,6 @@ export function robotsTxt(indexable: boolean, baseUrl: string): string {
   return [
     'User-agent: *',
     'Allow: /',
-    'Disallow: /debug',
-    'Disallow: /account/',
     '',
     `Sitemap: ${baseUrl}/sitemap.xml`,
     '',

@@ -21,7 +21,7 @@ import {
   eventsSearchQueryOptions,
   eventYearsQueryOptions,
 } from '@battlerapph/data'
-import { prefetchForSsr } from '#/services/query-options/ssr'
+import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import { eventsSnippet } from '#/lib/seo/page-snippets'
 
@@ -58,7 +58,7 @@ export const Route = createFileRoute('/_app/events/')({
 
     await Promise.all([
       filterPrefetch,
-      prefetchForSsr(queryClient, options),
+      requireForSsr(queryClient, options),
       prefetchForSsr(queryClient, eventYearsQueryOptions()),
     ])
 

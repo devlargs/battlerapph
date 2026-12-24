@@ -26,7 +26,8 @@ import {
   MAINTENANCE_MODE,
 } from '#/config/site'
 import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
-import { redirectsToMaintenance } from '#/lib/maintenance'
+import { isDownForMaintenance } from '#/lib/maintenance'
+import { HEADLINE_FONT_URL, THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
 import {
   GoogleAnalyticsPageViews,
   GoogleAnalyticsScripts,
@@ -38,20 +39,14 @@ interface MyRouterContext {
   queryClient: QueryClient
 }
 
-const HEADLINE_FONT_URL = '/fonts/barlow-condensed-700.woff2'
-
-const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem(${JSON.stringify(
-  STORAGE.theme,
-)});var t=s==="light"||s==="dark"?s:(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`
-
 const HIDE_RESULTS_BOOTSTRAP = `(function(){try{if(localStorage.getItem(${JSON.stringify(
   STORAGE.hideResults,
 )})==="true")document.documentElement.setAttribute(${JSON.stringify(HIDE_RESULTS_ATTRIBUTE)},"");}catch(e){}})();`
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: ({ location }) => {
-    if (redirectsToMaintenance(location.pathname, MAINTENANCE_MODE)) {
-      throw redirect({ to: '/maintenance' })
+    if (isDownForMaintenance(location.pathname, MAINTENANCE_MODE)) {
+      throw redirect({ href: location.href, reloadDocument: true })
     }
   },
   head: ({ matches }) => {

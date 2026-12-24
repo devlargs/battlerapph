@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isMaintenanceMode, redirectsToMaintenance } from './maintenance'
+import { isDownForMaintenance, isMaintenanceMode, MAINTENANCE_HEADERS } from './maintenance'
 
 describe('isMaintenanceMode', () => {
   it('stays on when the setting is missing or empty', () => {
@@ -18,23 +18,35 @@ describe('isMaintenanceMode', () => {
   })
 })
 
-describe('redirectsToMaintenance', () => {
-  it('redirects ordinary pages while maintenance is on', () => {
-    expect(redirectsToMaintenance('/battles', true)).toBe(true)
-    expect(redirectsToMaintenance('/', true)).toBe(true)
-    expect(redirectsToMaintenance('/privacy-policy', true)).toBe(true)
-    expect(redirectsToMaintenance('/well-known/assetlinks.json', true)).toBe(true)
+describe('isDownForMaintenance', () => {
+  it('takes ordinary pages down while maintenance is on', () => {
+    for (const path of ['/', '/battles', '/maintenance', '/privacy-policy', '/well-known/assetlinks.json']) {
+      expect(isDownForMaintenance(path, true)).toBe(true)
+    }
   })
 
-  it('keeps the maintenance, legal and app link pages reachable', () => {
-    expect(redirectsToMaintenance('/maintenance', true)).toBe(false)
-    expect(redirectsToMaintenance('/privacy', true)).toBe(false)
-    expect(redirectsToMaintenance('/terms/', true)).toBe(false)
-    expect(redirectsToMaintenance('/.well-known/assetlinks.json', true)).toBe(false)
-    expect(redirectsToMaintenance('/.well-known/apple-app-site-association', true)).toBe(false)
+  it('keeps the legal pages, app link files and crawler files reachable', () => {
+    for (const path of [
+      '/privacy',
+      '/terms/',
+      '/.well-known/assetlinks.json',
+      '/.well-known/apple-app-site-association',
+      '/robots.txt',
+      '/sitemap.xml',
+      '/sitemaps/battles.xml',
+    ]) {
+      expect(isDownForMaintenance(path, true)).toBe(false)
+    }
   })
 
-  it('never redirects while maintenance is off', () => {
-    expect(redirectsToMaintenance('/battles', false)).toBe(false)
+  it('takes nothing down while maintenance is off', () => {
+    expect(isDownForMaintenance('/battles', false)).toBe(false)
+  })
+})
+
+describe('MAINTENANCE_HEADERS', () => {
+  it('asks crawlers to come back and caches to keep nothing', () => {
+    expect(MAINTENANCE_HEADERS['retry-after']).toBe('3600')
+    expect(MAINTENANCE_HEADERS['cache-control']).toBe('no-store')
   })
 })

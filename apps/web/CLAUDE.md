@@ -178,7 +178,7 @@ the old field names), so the service layer only types and forwards it:
   and `/sitemaps/<kind>[-<n>].xml` render one slice each from
   `web_sitemap_page` (paged `{ items, totalCount }`, ordered by creation so
   slices stay stable; venues dated by their latest event; battles only once
-  they have a transcript).
+  they have a transcript, with their `video` for `lib/seo/sitemap-video.ts`).
 
 Functions returning JSON are not capped by PostgREST's max rows; prefer that
 over set-returning functions for anything that can grow. Adding a function
@@ -246,7 +246,7 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
 | `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); unset means no analytics tag. Read through `src/lib/env.ts` |
 | `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for lyric line corrections, emcee suggestions, lineup and facts corrections; unset means none of them can be sent. Read through `src/lib/env.ts`; its secret is `RECAPTCHA_SECRET_KEY` on the Supabase project |
-| `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) keeps every page redirecting to `/maintenance` |
+| `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) answers every page with 503 and the maintenance notice |
 
 `apps/web/.env.example` lists them. They are baked in at build time: Railway
 passes the service's variables to the build, so a new variable only needs
@@ -341,6 +341,29 @@ results; keep anything a first view does not need behind `lazy()` or a dynamic
 self-hosted in `public/fonts/` (`src/styles/fonts.css`, latin subset, OFL) with
 metric-matched Arial fallback faces named in the token font stacks; the root
 route preloads Barlow Condensed 700. Do not add a Google Fonts link.
+
+### Status codes and maintenance
+
+`src/start.ts` holds the request middleware. In maintenance mode it answers
+every address except `isMaintenanceExempt` (`lib/maintenance.ts`: legal pages,
+`robots.txt`, sitemaps, `/.well-known/`) with 503, `Retry-After` and a
+script-free page (`server/maintenance-response.tsx`); never redirect instead,
+search engines would drop the pages. Any answer of 500 or above is `no-store`,
+and Nitro's cache stores only 200, 203, 301 and 308. A component that throws
+while rendering would still go out as 200, so the middleware reads the finished
+HTML and turns a failed render (`lib/failed-render.ts`) into 500.
+
+In a list loader, use `requireForSsr` for the page's main query (a failure
+answers 500) and `prefetchForSsr` for optional parts (a failure is ignored).
+Swallowing the main query's error caches an empty list for 15 minutes.
+
+`/debug` exists in `vite dev` only. `robots.txt` names no path: pages kept out
+of search carry `noindex`, which a crawler can only read if it is not blocked.
+
+In `server/compression.ts`, read a response's status before its body: on HEAD
+requests the server library forgets the status once the body is touched.
+`npm run smoke` (add `-- --maintenance` for a maintenance build) checks GET and
+HEAD statuses of a production build.
 
 ### Compression
 

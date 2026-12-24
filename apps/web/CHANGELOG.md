@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- fix: when the site is down for maintenance, search engines are told to come back later instead of dropping every page
+- fix: when the archive can't be reached, lists show an error with a Try again button instead of an empty page that could stay for 15 minutes
+- fix: a page that breaks while loading is no longer kept and shown to the next visitors
+- fix: the settings page now has its own title in tabs and bookmarks
+- feat: search engines can now find the video, picture and length of every battle
+- feat: the "page not found" page also links to tournaments
+- misc: a page meant only for developers is no longer on the live site
 - feat: a new About page explains what the archive is, how transcripts are made and corrected, and how to ask for a takedown
 - feat: the contact form now has its own page you can link to, and the footer opens it
 - feat: the privacy policy and terms now show when they were last updated, and open faster

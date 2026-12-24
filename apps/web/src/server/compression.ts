@@ -45,12 +45,12 @@ function compress(
   acceptEncoding: string | null,
   isHead: boolean,
 ) {
-  const headers = response.headers
+  const { status, statusText, headers } = response
   if (
-    (!response.body && !isHead) ||
-    response.status === 204 ||
-    response.status === 206 ||
-    response.status === 304 ||
+    (!isHead && !response.body) ||
+    status === 204 ||
+    status === 206 ||
+    status === 304 ||
     headers.has('content-encoding') ||
     !isCompressibleType(headers.get('content-type')) ||
     /\bno-transform\b/i.test(headers.get('cache-control') ?? '')
@@ -62,8 +62,8 @@ function compress(
   const encoding = negotiateEncoding(acceptEncoding)
   if (!encoding || isTooSmall(headers)) {
     return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
+      status,
+      statusText,
       headers: varied,
     })
   }
@@ -75,14 +75,14 @@ function compress(
   if (isHead || !response.body) {
     void response.body?.cancel()
     return new Response(null, {
-      status: response.status,
-      statusText: response.statusText,
+      status,
+      statusText,
       headers: varied,
     })
   }
   return new Response(response.body.pipeThrough(createEncoder(encoding)), {
-    status: response.status,
-    statusText: response.statusText,
+    status,
+    statusText,
     headers: varied,
   })
 }
