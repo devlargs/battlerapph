@@ -60,7 +60,7 @@ describe('buildBattleFacts', () => {
     const facts = buildBattleFacts(battle())
     expect(row(facts, 'Match', 'Format')?.text).toBe('1 vs 1')
     expect(row(facts, 'Match', 'League')?.links).toEqual([
-      { kind: 'league', leagueId: 'lea_1', label: 'FlipTop' },
+      { kind: 'league', handle: 'fliptop', label: 'FlipTop' },
     ])
     expect(row(facts, 'Match', 'Event')?.links).toEqual([
       { kind: 'event', handle: 'isabuhay-2024', label: 'Isabuhay 2024' },

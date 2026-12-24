@@ -37,6 +37,7 @@ import {
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
 import { formatShortDate, youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 interface EmceeDetailProps {
@@ -603,13 +604,13 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                             </p>
                             <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-muted">
                               <span className="tnum whitespace-nowrap sm:hidden">{formatShortDate(battle.event.date)} ·</span>
-                              <Link
-                                to="/battles"
-                                search={{ q: league, page: 1, sort: 'recent', league: '', event: '' }}
+                              <LeagueLink
+                                id={battle.event.league?._id}
+                                slug={battle.event.league?.slug}
+                                name={league}
                                 className="over-stretched wiki whitespace-nowrap font-medium text-fg"
-                              >
-                                {league}
-                              </Link>
+                                plainClassName="whitespace-nowrap font-medium text-fg"
+                              />
                               <span aria-hidden="true">·</span>
                               <Link
                                 to={eventHref}
@@ -675,26 +676,19 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 </p>
               ) : (
                 <ul className="rows border-b border-line">
-                  {uniqueLeagues.map((league) => {
-                    const count = battles.filter(
-                      (b) => battleLeague(b) === league,
-                    ).length
-                    const isActive = leagueFilter === league
+                  {uniqueLeagues.map((name) => {
+                    const inLeague = battles.filter((b) => battleLeague(b) === name)
+                    const league = inLeague[0]?.event.league
                     return (
-                      <li key={league}>
-                        <button
-                          type="button"
-                          onClick={() => setLeagueFilter(isActive ? 'All' : league)}
-                          aria-pressed={isActive}
-                          className={`flex min-h-11 w-full items-baseline justify-between gap-3 py-2.5 text-left transition-colors duration-[--dur-fast] ease-out hover:text-fg ${
-                            isActive ? 'text-fg' : 'text-fg-muted'
-                          }`}
-                        >
-                          <span className={`min-w-0 truncate text-sm ${isActive ? 'font-semibold underline decoration-accent decoration-2 underline-offset-4' : ''}`}>
-                            {league}
-                          </span>
-                          <span className="score shrink-0 text-lg text-fg">{count}</span>
-                        </button>
+                      <li key={name} className="flex min-h-11 items-center justify-between gap-3">
+                        <LeagueLink
+                          id={league?._id}
+                          slug={league?.slug}
+                          name={name}
+                          className="wiki inline-flex min-h-11 min-w-0 items-center text-sm text-fg"
+                          plainClassName="min-w-0 truncate text-sm text-fg-muted"
+                        />
+                        <span className="score shrink-0 text-lg text-fg">{inLeague.length}</span>
                       </li>
                     )
                   })}

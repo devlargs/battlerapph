@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: the website can show a league's page with its number of events, battles and emcees, its most watched battles and its latest events, and the sitemap lists leagues
+- fix: the league's name is spelled FlipTop
 - feat: signed-in fans can report a wrong venue fact (name, region, province, address, picture, map, events) for an admin to review
 - feat: signed-in fans can report a wrong tournament fact (name, league, format, dates, champion, bracket) for an admin to review
 - feat: signed-in fans can report a wrong event fact (name, league, date, venue, poster, card) for an admin to review

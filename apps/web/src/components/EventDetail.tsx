@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { formatShortDate, youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { eventFactChoices } from '#/lib/event-facts'
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 const EVENTS_LIST_SEARCH = {
@@ -134,7 +135,14 @@ export default function EventDetail({ eventId }: EventDetailProps) {
             <EventPoster src={poster} eventName={event.name} />
 
             <div className="min-w-0">
-              {leagueName ? <p className="strap">{leagueName}</p> : null}
+              {leagueName ? (
+                <LeagueLink
+                  id={event.league?._id}
+                  slug={event.league?.slug}
+                  name={leagueName}
+                  className="strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+                />
+              ) : null}
 
               <h1 className="mt-3 font-display text-display-s uppercase text-fg">
                 {event.name}
@@ -244,17 +252,22 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                 More events at {location.name}
               </Link>
             ) : null}
-            <Link
-              to="/events"
-              search={
-                event.league?._id
-                  ? { ...EVENTS_LIST_SEARCH, league: event.league._id }
-                  : EVENTS_LIST_SEARCH
-              }
-              className="wiki inline-flex min-h-11 items-center"
-            >
-              {leagueName ? `More ${leagueName} events` : 'Browse all events'}
-            </Link>
+            {leagueName ? (
+              <LeagueLink
+                id={event.league?._id}
+                slug={event.league?.slug}
+                name={`More from ${leagueName}`}
+                className="wiki inline-flex min-h-11 items-center"
+              />
+            ) : (
+              <Link
+                to="/events"
+                search={EVENTS_LIST_SEARCH}
+                className="wiki inline-flex min-h-11 items-center"
+              >
+                Browse all events
+              </Link>
+            )}
           </div>
         </section>
       </div>

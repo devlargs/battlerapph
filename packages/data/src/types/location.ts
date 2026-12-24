@@ -22,5 +22,5 @@ export type LocationEvent = {
   slug?: string | null
   date?: string | null
   imageSource?: string | null
-  league?: { _id: string; name: string } | null
+  league?: { _id: string; name: string; slug?: string | null } | null
 }

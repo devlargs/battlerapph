@@ -30,6 +30,7 @@ export type BattleHit = {
   eventName?: string | null
   leagueId?: string | null
   leagueName?: string | null
+  leagueSlug?: string | null
   emceeIds?: string[]
   emceeAliases?: string[]
   emceeImageSources?: (string | null)[]
@@ -57,6 +58,7 @@ export type EventHit = {
   date?: string | null
   leagueId?: string | null
   leagueName?: string | null
+  leagueSlug?: string | null
   locationId?: string | null
   imageSource?: string | null
   updatedAt?: string | null

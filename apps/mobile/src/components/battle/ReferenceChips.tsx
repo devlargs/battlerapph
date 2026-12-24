@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import {
   formatReferenceChipLabel,
   isExternalReferenceHref,
+  leagueEventsHref,
   resolveReferenceHref,
   type ReferenceDisplayContext,
   type VerseReference,
@@ -30,7 +31,7 @@ export function ReferenceChips({
     <View className="mt-1 flex-row flex-wrap gap-1.5">
       {references.map((reference) => {
         const label = formatReferenceChipLabel(reference, context, lineText);
-        const href = resolveReferenceHref(reference, context);
+        const href = resolveReferenceHref(reference, context, leagueEventsHref);
         const chip = (
           <Text
             className={`px-2.5 py-1 text-xs font-semibold ${href ? 'bg-accent-soft text-accent underline' : 'bg-surface-3 text-fg-muted'}`}

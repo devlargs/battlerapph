@@ -47,6 +47,7 @@ import {
   formatMonthYearLabel,
   youtubeCardThumbnailUrl,
 } from '@battlerapph/utils';
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 const BATTLES_SEARCH = {
@@ -227,19 +228,13 @@ export default function Home() {
                   {featuredMonthLabel ? (
                     <span className="strap">{featuredMonthLabel}</span>
                   ) : null}
-                  {featuredBattle.event.league ? (
-                    <Link
-                      to="/events"
-                      search={{ ...EVENTS_SEARCH, league: featuredBattle.event.league._id }}
-                      className="label wiki text-fg-muted"
-                    >
-                      {homeBattleLeague(featuredBattle)}
-                    </Link>
-                  ) : (
-                    <span className="label text-fg-muted">
-                      {homeBattleLeague(featuredBattle)}
-                    </span>
-                  )}
+                  <LeagueLink
+                    id={featuredBattle.event.league?._id}
+                    slug={featuredBattle.event.league?.slug}
+                    name={homeBattleLeague(featuredBattle)}
+                    className="label wiki text-fg-muted"
+                    plainClassName="label text-fg-muted"
+                  />
                 </div>
 
                 <h1 className="mt-6 font-display text-display font-extrabold text-fg">
@@ -417,17 +412,13 @@ export default function Home() {
                         </Link>
                       </h3>
                       <p className="mt-1 truncate text-xs text-fg-subtle">
-                        {battle.leagueId ? (
-                          <Link
-                            to="/events"
-                            search={{ ...EVENTS_SEARCH, league: battle.leagueId }}
-                            className="over-stretched wiki"
-                          >
-                            {battle.leagueName ?? 'League'}
-                          </Link>
-                        ) : (
-                          battle.leagueName ?? 'League'
-                        )}
+                        <LeagueLink
+                          id={battle.leagueId}
+                          slug={battle.leagueSlug}
+                          name={battle.leagueName ?? 'League'}
+                          className="over-stretched wiki"
+                          plainClassName=""
+                        />
                         {' · '}
                         {battle.eventId && battle.eventName ? (
                           <Link
@@ -595,17 +586,13 @@ export default function Home() {
                         {formatIsoDate(event.date)}
                       </span>
                       {event.leagueName ? (
-                        event.leagueId ? (
-                          <Link
-                            to="/events"
-                            search={{ ...EVENTS_SEARCH, league: event.leagueId }}
-                            className="over-stretched wiki truncate"
-                          >
-                            {event.leagueName}
-                          </Link>
-                        ) : (
-                          <span className="truncate">{event.leagueName}</span>
-                        )
+                        <LeagueLink
+                          id={event.leagueId}
+                          slug={event.leagueSlug}
+                          name={event.leagueName}
+                          className="over-stretched wiki truncate"
+                          plainClassName="truncate"
+                        />
                       ) : null}
                     </p>
                   </div>

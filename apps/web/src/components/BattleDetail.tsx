@@ -41,8 +41,8 @@ import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatchupCorrectionDialog';
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
-import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import type { Emcee } from '../types';
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 interface BattleDetailProps {
@@ -404,17 +404,12 @@ function BattleDetailContent({
           </Link>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {battle.leagueId ? (
-              <Link
-                to="/events"
-                search={{ ...EVENTS_SEARCH_DEFAULTS, league: battle.leagueId }}
-                className="strap min-h-8 transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
-              >
-                {battle.league}
-              </Link>
-            ) : (
-              <span className="strap min-h-8">{battle.league}</span>
-            )}
+            <LeagueLink
+              id={battle.leagueHandle}
+              name={battle.league}
+              className="strap min-h-8 transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+              plainClassName="strap min-h-8"
+            />
             <Link
               to="/events/$eventId"
               params={{ eventId: battle.eventHandle }}

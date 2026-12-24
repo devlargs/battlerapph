@@ -11,6 +11,7 @@ import Bracket from '#/components/tournament/Bracket'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { tournamentFactChoices } from '#/lib/tournament-facts'
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 function BackLink() {
@@ -103,7 +104,14 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
               )}
             </div>
             <div className="min-w-0">
-              {tournament.league ? <p className="strap">{tournament.league.name}</p> : null}
+              {tournament.league ? (
+                <LeagueLink
+                  id={tournament.league._id}
+                  slug={tournament.league.slug}
+                  name={tournament.league.name}
+                  className="strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+                />
+              ) : null}
               <h1 className="mt-3 font-display text-display-s uppercase text-fg">
                 {tournament.name}
               </h1>

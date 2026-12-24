@@ -21,6 +21,7 @@ import {
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState } from '#/components/ui/state'
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 function formatEventDate(iso: string | null | undefined) {
@@ -54,7 +55,13 @@ function EventCard({ event, query }: { event: EventHit; query: string }) {
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         {event.leagueName ? (
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="strap">{event.leagueName}</span>
+            <LeagueLink
+              id={event.leagueId}
+              slug={event.leagueSlug}
+              name={event.leagueName}
+              className="over-stretched strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+              plainClassName="strap"
+            />
           </div>
         ) : null}
         <h2 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">

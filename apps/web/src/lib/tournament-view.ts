@@ -5,7 +5,7 @@ import {
   matchSides,
   type BracketMatch,
 } from '@battlerapph/utils'
-import type { TournamentDetail, TournamentEmcee } from '@battlerapph/data'
+import type { TournamentDetail, TournamentEmcee, TournamentHit } from '@battlerapph/data'
 
 const monthYear = (iso: string) => {
   const date = new Date(iso)
@@ -61,4 +61,13 @@ export function buildBracketView(tournament: TournamentDetail, hidden: boolean):
 
   const winners = champion(index, tournament.entrants, tournament.size)
   return { matches, champion: winners ? toEmcees(winners) : null }
+}
+
+export function championText(
+  tournament: Pick<TournamentHit, 'champion'>,
+  hidden: boolean,
+): string {
+  if (!tournament.champion) return '—'
+  if (hidden) return 'Hidden'
+  return tournament.champion.map((emcee) => emcee.alias).join(' & ')
 }

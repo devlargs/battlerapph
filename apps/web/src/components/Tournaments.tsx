@@ -5,8 +5,9 @@ import { DataError, tournamentPath, type TournamentHit } from '@battlerapph/data
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournaments } from '#/hooks/use-tournaments'
 import { useHideResults } from '#/hooks/use-hide-results'
-import { formatTournamentDates } from '#/lib/tournament-view'
+import { championText, formatTournamentDates } from '#/lib/tournament-view'
 import { EmptyState, ErrorState } from '#/components/ui/state'
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 const tournamentsRoute = getRouteApi('/_app/tournaments/')
@@ -19,12 +20,6 @@ const GRID_CLASS =
 
 const CLEAR_CLASS =
   'min-h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:bg-fg hover:text-fg-inverse'
-
-function championText(tournament: TournamentHit, hidden: boolean) {
-  if (!tournament.champion) return '—'
-  if (hidden) return 'Hidden'
-  return tournament.champion.map((emcee) => emcee.alias).join(' & ')
-}
 
 function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hidden: boolean }) {
   const champion = championText(tournament, hidden)
@@ -43,7 +38,15 @@ function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hid
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {tournament.leagueName ? <span className="strap">{tournament.leagueName}</span> : null}
+          {tournament.leagueName ? (
+            <LeagueLink
+              id={tournament.leagueId}
+              slug={tournament.leagueSlug}
+              name={tournament.leagueName}
+              className="over-stretched strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
+              plainClassName="strap"
+            />
+          ) : null}
           {tournament.isComplete ? (
             <span className="label">Complete</span>
           ) : (

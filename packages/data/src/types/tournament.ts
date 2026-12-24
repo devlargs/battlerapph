@@ -31,6 +31,7 @@ export type TournamentHit = {
   isComplete: boolean
   leagueId: string | null
   leagueName: string | null
+  leagueSlug?: string | null
   yearCommenced: number | null
   startDate: string | null
   endDate: string | null

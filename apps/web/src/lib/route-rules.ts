@@ -16,6 +16,7 @@ export const routeRules = {
   '/events/**': cachedWithQuery(FIFTEEN_MINUTES),
   '/locations/**': cachedWithQuery(FIFTEEN_MINUTES),
   '/tournaments/**': cachedWithQuery(FIFTEEN_MINUTES),
+  '/leagues/**': cachedWithQuery(FIFTEEN_MINUTES),
   '/sitemap.xml': { swr: 3600 },
   '/fonts/**': { headers: { 'cache-control': `public, max-age=${THIRTY_DAYS}` } },
   '/debug': { headers: { 'cache-control': 'no-store' } },

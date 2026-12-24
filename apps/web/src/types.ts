@@ -80,7 +80,7 @@ export interface Battle {
   emcee1Id: string;
   emcee2Id: string;
   league: string;
-  leagueId?: string;
+  leagueHandle?: string;
   eventId: string;
   eventHandle: string;
   eventName: string;

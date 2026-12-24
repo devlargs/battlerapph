@@ -17,6 +17,7 @@ import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { battleTypeLabel, youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 const battlesRoute = getRouteApi('/_app/battles/')
@@ -30,7 +31,6 @@ const QUIET_LINK = 'over-stretched decoration-accent decoration-2 underline-offs
 
 type RowContext = {
   query: string
-  sortBy: BattlesSortOption
 }
 
 function Thumb({ battle, className = '' }: { battle: BattleHit; className?: string }) {
@@ -90,18 +90,18 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
   )
 }
 
-function Provenance({ battle, sortBy }: { battle: BattleHit; sortBy: BattlesSortOption }) {
+function Provenance({ battle }: { battle: BattleHit }) {
   return (
     <p className="flex min-w-0 flex-wrap items-center gap-x-(--space-xs) gap-y-(--space-2xs) text-sm text-fg-muted">
       <span className="tag bg-surface-2 text-fg">{battleTypeLabel(battle.type)}</span>
       {battle.leagueName ? (
-        <Link
-          to="/battles"
-          search={{ q: battle.leagueName, page: 1, sort: sortBy, league: '', event: '' }}
+        <LeagueLink
+          id={battle.leagueId}
+          slug={battle.leagueSlug}
+          name={battle.leagueName}
           className={QUIET_LINK}
-        >
-          {battle.leagueName}
-        </Link>
+          plainClassName=""
+        />
       ) : null}
       {battle.eventId ? (
         <>
@@ -173,7 +173,7 @@ function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
     <article className="relative grid gap-(--space-lg) lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-(--space-2xl)">
       <RankedThumb battle={battle} rank={rank} lead />
       <div className="flex min-w-0 flex-col gap-(--space-md)">
-        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <Provenance battle={battle} />
         <h2 className="font-display text-display-s uppercase leading-[0.92] text-fg [overflow-wrap:anywhere]">
           <Link to={battlePath(battle)} className="stretched">
             <Highlight text={battle.name} query={ctx.query} />
@@ -193,7 +193,7 @@ function RunnerUp({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx:
     <article className="relative grid grid-cols-[minmax(0,1fr)] gap-(--space-md) sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-center">
       <RankedThumb battle={battle} rank={rank} />
       <div className="flex min-w-0 flex-col gap-(--space-xs)">
-        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <Provenance battle={battle} />
         <h2 className="font-display text-2xl uppercase leading-[0.95] text-fg [overflow-wrap:anywhere]">
           <Link to={battlePath(battle)} className="stretched">
             <Highlight text={battle.name} query={ctx.query} />
@@ -226,7 +226,7 @@ function LedgerRow({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
         <div className="hidden md:block">
           <Corners battle={battle} query={ctx.query} />
         </div>
-        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <Provenance battle={battle} />
         <div className="md:hidden">
           <Views battle={battle} />
         </div>
@@ -291,7 +291,7 @@ export default function Battles() {
   }
 
   const searchParams = { q, sort: sortBy, league: '', event: '' }
-  const ctx: RowContext = { query: q, sortBy }
+  const ctx: RowContext = { query: q }
   const firstRank = (page - 1) * BATTLES_PAGE_SIZE + 1
   const showsPodium = !q && page === 1 && battles.length >= 4
   const podium = showsPodium ? battles.slice(0, 3) : []

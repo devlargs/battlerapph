@@ -87,6 +87,7 @@ const slices = {
   events: ['2026-03-01T10:00:00Z'],
   locations: [],
   tournaments: ['2026-02-01T10:00:00Z'],
+  leagues: ['2026-01-01T10:00:00Z'],
 }
 
 describe('buildSitemapIndexXml', () => {
@@ -95,7 +96,7 @@ describe('buildSitemapIndexXml', () => {
 
     expect(xml).toContain('<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
     expect(xml).not.toContain('<urlset')
-    expect(xml.match(/<sitemap>/g)).toHaveLength(6)
+    expect(xml.match(/<sitemap>/g)).toHaveLength(7)
     expect(xml).toContain(
       '<loc>https://battlerapph.com/sitemaps/pages.xml</loc>\n    <lastmod>2026-06-02</lastmod>',
     )
@@ -109,6 +110,9 @@ describe('buildSitemapIndexXml', () => {
     expect(xml).toContain('<loc>https://battlerapph.com/sitemaps/events.xml</loc>')
     expect(xml).toContain(
       '<loc>https://battlerapph.com/sitemaps/tournaments.xml</loc>\n    <lastmod>2026-02-01</lastmod>',
+    )
+    expect(xml).toContain(
+      '<loc>https://battlerapph.com/sitemaps/leagues.xml</loc>\n    <lastmod>2026-01-01</lastmod>',
     )
     expect(xml).not.toContain('locations')
   })

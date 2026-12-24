@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 
 import {
   type FeedbackStatus,
-  leagueEventsHref,
+  leaguePath,
   type MyFeedbackItem,
 } from '@battlerapph/data'
 import { formatShortDate } from '@battlerapph/utils'
@@ -88,7 +88,7 @@ function targetHref(item: MyFeedbackItem): string | null {
     case 'tournament':
       return `/tournaments/${slug}`
     case 'league':
-      return leagueEventsHref(item.pageId)
+      return leaguePath({ _id: item.pageId, slug: item.target.slug })
     case 'verse':
       return `/battles/${slug}${item.lineCorrection ? `#${item.lineCorrection.lineAnchor}` : ''}`
     default:

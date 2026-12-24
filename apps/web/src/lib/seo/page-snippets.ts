@@ -4,12 +4,15 @@ import type {
   EmceeDetail,
   EventBattleSummary,
   EventDetail,
+  LeagueDetail,
+  LeagueRef,
   LocationDetail,
   LocationEvent,
   TournamentEmcee,
   TournamentHit,
 } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
+import { SITE_NAME } from '#/lib/seo/head-tags'
 
 export type Snippet = { title: string; description: string }
 
@@ -46,7 +49,7 @@ export function longDate(value: string | null | undefined): string | undefined {
 }
 
 function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`
+  return `${count.toLocaleString('en-US')} ${word}${count === 1 ? '' : 's'}`
 }
 
 function joinNames(names: string[]): string {
@@ -66,14 +69,25 @@ export function mainLeague(battles: Pick<EmceeBattle, 'event'>[]): string | unde
   return best?.name
 }
 
-export function emceeLeagues(battles: Pick<EmceeBattle, 'event'>[]): string[] {
-  return [
-    ...new Set(
-      battles
-        .map((battle) => battle.event.league?.name)
-        .filter((name): name is string => Boolean(name)),
-    ),
-  ]
+export function emceeLeagues(battles: Pick<EmceeBattle, 'event'>[]): LeagueRef[] {
+  const leagues = new Map<string, LeagueRef>()
+  for (const battle of battles) {
+    const league = battle.event.league
+    if (league) leagues.set(league._id, league)
+  }
+  return [...leagues.values()]
+}
+
+export function leagueSnippet(
+  league: Pick<LeagueDetail, 'name' | 'about' | 'eventCount' | 'battleCount' | 'emceeCount'>,
+): Snippet {
+  const held = `${league.name} on Battle Rap PH: ${plural(league.eventCount, 'event')}, ${plural(league.battleCount, 'battle')} and ${plural(league.emceeCount, 'emcee')}, with full lyrics and transcripts.`
+  const about = stripHtml(league.about ?? '').trim()
+
+  return {
+    title: `${league.name} Battles, Lyrics & Transcripts | ${SITE_NAME}`,
+    description: truncate(about ? `${held} ${about}` : held, 300),
+  }
 }
 
 export function emceeSnippet(

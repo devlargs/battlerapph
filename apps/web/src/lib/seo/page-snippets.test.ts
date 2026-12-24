@@ -5,6 +5,7 @@ import {
   eventSnippet,
   judgedResult,
   latestEvents,
+  leagueSnippet,
   longDate,
   mainLeague,
   tournamentDescription,
@@ -139,5 +140,23 @@ describe('tournament descriptions', () => {
     expect(
       tournamentDescription({ name: 'Isabuhay 2026', size: 16, league: null, isComplete: false }, null),
     ).not.toContain('Won by')
+  })
+})
+
+describe('leagueSnippet', () => {
+  const fliptop = { name: 'FlipTop', about: null, eventCount: 189, battleCount: 1366, emceeCount: 1 }
+
+  it('names the league in the title and gives its counts', () => {
+    expect(leagueSnippet(fliptop)).toEqual({
+      title: 'FlipTop Battles, Lyrics & Transcripts | Battle Rap PH',
+      description:
+        'FlipTop on Battle Rap PH: 189 events, 1,366 battles and 1 emcee, with full lyrics and transcripts.',
+    })
+  })
+
+  it('adds the description within 300 characters', () => {
+    const { description } = leagueSnippet({ ...fliptop, about: 'The first league. '.repeat(40) })
+    expect(description).toContain('transcripts. The first league.')
+    expect(description.length).toBeLessThanOrEqual(300)
   })
 })

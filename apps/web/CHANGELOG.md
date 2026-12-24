@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: FlipTop has its own page with its story, how many events, battles and emcees we hold, its most watched battles, latest events and every tournament champion; tap the league's name anywhere on the site to open it
+- fix: the league's name is now written the way the league writes it, FlipTop
 - fix: links typed with capital letters, an extra slash at the end or www in front now open the right page instead of an error, and search engines are told the address for good
 
 - fix: every page shows its headline sooner and in the right font without the text jumping when the font arrives, and the site downloads far less before you can use it

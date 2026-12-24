@@ -27,6 +27,7 @@ import { Route as AppEmceesIndexRouteImport } from './routes/_app/emcees/index'
 import { Route as AppEmceesEmceeIdRouteImport } from './routes/_app/emcees/$emceeId'
 import { Route as AppEventsIndexRouteImport } from './routes/_app/events/index'
 import { Route as AppEventsEventIdRouteImport } from './routes/_app/events/$eventId'
+import { Route as AppLeaguesLeagueIdRouteImport } from './routes/_app/leagues/$leagueId'
 import { Route as AppLocationsIndexRouteImport } from './routes/_app/locations/index'
 import { Route as AppLocationsLocationIdRouteImport } from './routes/_app/locations/$locationId'
 import { Route as AppTournamentsIndexRouteImport } from './routes/_app/tournaments/index'
@@ -125,6 +126,11 @@ const AppEventsEventIdRoute = AppEventsEventIdRouteImport.update({
   path: '/events/$eventId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLeaguesLeagueIdRoute = AppLeaguesLeagueIdRouteImport.update({
+  id: '/leagues/$leagueId',
+  path: '/leagues/$leagueId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLocationsIndexRoute = AppLocationsIndexRouteImport.update({
   id: '/locations/',
   path: '/locations/',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
+  '/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
   '/battles/': typeof AppBattlesIndexRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/account/settings': typeof AppAccountSettingsRoute
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
+  '/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
   '/battles': typeof AppBattlesIndexRoute
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/_app/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/_app/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/_app/events/$eventId': typeof AppEventsEventIdRoute
+  '/_app/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/_app/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/_app/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
   '/_app/battles/': typeof AppBattlesIndexRoute
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/battles/$battleId'
     | '/emcees/$emceeId'
     | '/events/$eventId'
+    | '/leagues/$leagueId'
     | '/locations/$locationId'
     | '/tournaments/$tournamentId'
     | '/battles/'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
     | '/account/settings'
     | '/emcees/$emceeId'
     | '/events/$eventId'
+    | '/leagues/$leagueId'
     | '/locations/$locationId'
     | '/tournaments/$tournamentId'
     | '/battles'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/_app/battles/$battleId'
     | '/_app/emcees/$emceeId'
     | '/_app/events/$eventId'
+    | '/_app/leagues/$leagueId'
     | '/_app/locations/$locationId'
     | '/_app/tournaments/$tournamentId'
     | '/_app/battles/'
@@ -449,6 +461,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEventsEventIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/leagues/$leagueId': {
+      id: '/_app/leagues/$leagueId'
+      path: '/leagues/$leagueId'
+      fullPath: '/leagues/$leagueId'
+      preLoaderRoute: typeof AppLeaguesLeagueIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/locations/': {
       id: '/_app/locations/'
       path: '/locations'
@@ -516,6 +535,7 @@ interface AppRouteChildren {
   AppBattlesBattleIdRoute: typeof AppBattlesBattleIdRouteWithChildren
   AppEmceesEmceeIdRoute: typeof AppEmceesEmceeIdRoute
   AppEventsEventIdRoute: typeof AppEventsEventIdRoute
+  AppLeaguesLeagueIdRoute: typeof AppLeaguesLeagueIdRoute
   AppLocationsLocationIdRoute: typeof AppLocationsLocationIdRoute
   AppTournamentsTournamentIdRoute: typeof AppTournamentsTournamentIdRoute
   AppBattlesIndexRoute: typeof AppBattlesIndexRoute
@@ -534,6 +554,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBattlesBattleIdRoute: AppBattlesBattleIdRouteWithChildren,
   AppEmceesEmceeIdRoute: AppEmceesEmceeIdRoute,
   AppEventsEventIdRoute: AppEventsEventIdRoute,
+  AppLeaguesLeagueIdRoute: AppLeaguesLeagueIdRoute,
   AppLocationsLocationIdRoute: AppLocationsLocationIdRoute,
   AppTournamentsTournamentIdRoute: AppTournamentsTournamentIdRoute,
   AppBattlesIndexRoute: AppBattlesIndexRoute,

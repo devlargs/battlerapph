@@ -3,7 +3,7 @@ export type SitemapEntry = {
   lastmod?: string
 }
 
-export const SITEMAP_KINDS = ['battles', 'emcees', 'events', 'locations', 'tournaments'] as const
+export const SITEMAP_KINDS = ['battles', 'emcees', 'events', 'locations', 'tournaments', 'leagues'] as const
 
 export type SitemapKind = (typeof SITEMAP_KINDS)[number]
 

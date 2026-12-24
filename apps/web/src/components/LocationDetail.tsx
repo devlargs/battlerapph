@@ -7,6 +7,7 @@ import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { locationFactChoices } from '#/lib/location-facts'
+import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
 function dateParts(iso: string) {
@@ -170,9 +171,12 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
                         </Link>
                       </h3>
                       {event.league?.name ? (
-                        <span className="strap col-start-2 justify-self-start sm:col-start-auto">
-                          {event.league.name}
-                        </span>
+                        <LeagueLink
+                          id={event.league._id}
+                          slug={event.league.slug}
+                          name={event.league.name}
+                          className="over-stretched strap transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg col-start-2 justify-self-start sm:col-start-auto"
+                        />
                       ) : null}
                     </li>
                   )

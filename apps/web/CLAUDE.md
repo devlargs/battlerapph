@@ -86,7 +86,7 @@ JSON already in the view-model shape the components use (camelCase, `_id`,
 the old field names), so the service layer only types and forwards it:
 
 - Detail: `web_battle_detail`, `web_emcee_detail`, `web_event_detail`,
-  `web_location_detail` take an id **or** a slug and return `null` when nothing
+  `web_location_detail`, `web_league_detail` take an id **or** a slug and return `null` when nothing
   matches — loaders turn `null` into `notFound()`.
 - Lists: `web_emcee_battles`, `web_event_battles`, `web_location_events`,
   `web_locations`, `web_recent_battles`, `web_featured_battle`.

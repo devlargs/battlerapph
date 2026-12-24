@@ -1,0 +1,85 @@
+// The website's league page: one league with its counts, most watched
+// battles and latest events, plus league slugs in list rows and the sitemap.
+
+export default async ({ db, as, check, equal, one, users: { admin } }) => {
+  const rpc = async (fn, args) => {
+    const placeholders = args.map((_, index) => `$${index + 1}`).join(', ')
+    return (await db.query(`select public.${fn}(${placeholders}) as r`, args)).rows[0].r
+  }
+  const ids = { events: [], battles: [], emcees: [] }
+
+  await check('league page: seed a league with events, battles and a battle in parts', () =>
+    as('authenticated', admin, async () => {
+      ids.league = (await one(`insert into public.leagues (name, about, website, facebook) values ('Page League', ' The first. ', 'https://league.example.com', '') returning id`)).id
+      ids.other = (await one(`insert into public.leagues (name) values ('Page Empty League') returning id`)).id
+      ids.founder = (await one(`insert into public.founders (alias) values ('Page Founder') returning id`)).id
+      await db.query(`select public.set_league_founders($1, $2)`, [ids.league, [ids.founder]])
+      ids.location = (await one(`insert into public.locations (name) values ('Page League Hall') returning id`)).id
+      for (let n = 1; n <= 7; n += 1) {
+        ids.events.push((await one(`insert into public.events (name, league_id, location_id, date) values ($1, $2, $3, $4) returning id`, [`Page Night ${n}`, ids.league, ids.location, `2025-0${n}-01T00:00:00Z`])).id)
+      }
+      for (let n = 1; n <= 3; n += 1) {
+        ids.emcees.push((await one(`insert into public.emcees (alias) values ($1) returning id`, [`PageEmcee${n}`])).id)
+      }
+      const pair = async (name, eventIndex, corners, views, part) => {
+        const battle = (await one(
+          `insert into public.battles (name, type, promo, event_id, youtube_views) values ($1, 'ONE_VS_ONE', false, $2, $3) returning id`,
+          [name, ids.events[eventIndex], views],
+        )).id
+        for (const [position, corner] of corners.entries()) {
+          await db.query(`insert into public.battle_emcees (battle_id, emcee_id, position) values ($1, $2, $3)`, [battle, ids.emcees[corner], position])
+        }
+        if (part) await db.query(`update public.battles set part_of = $2, part_number = 2 where id = $1`, [battle, part])
+        return battle
+      }
+      for (let n = 0; n < 7; n += 1) {
+        ids.battles.push(await pair(`Page Battle ${n}`, n, n === 0 ? [0, 2] : [0, 1], 100 * (n + 1)))
+      }
+      await pair('Page Battle 0 part 2', 0, [0, 2], 5000, ids.battles[0])
+    }),
+  )
+
+  await check('league page: details, counts, most watched battles and latest events', () =>
+    as('anon', null, async () => {
+      const league = await rpc('web_league_detail', ['page-league'])
+      equal([league._id, league.name, league.slug, league.about, league.website, league.facebook], [ids.league, 'Page League', 'page-league', 'The first.', 'https://league.example.com', null], 'fields')
+      equal(league.founders, ['Page Founder'], 'founders')
+      equal([league.eventCount, league.battleCount, league.emceeCount], [7, 7, 3], 'a part is not another battle, an emcee counts once')
+      equal(league.topBattles.map((b) => b.youtubeViews), [5100, 700, 600, 500, 400, 300], 'six most watched, parts summed')
+      equal(league.latestEvents.map((e) => e.name), [7, 6, 5, 4, 3, 2].map((n) => `Page Night ${n}`), 'six latest events')
+      equal((await rpc('web_league_detail', [ids.league]))._id, ids.league, 'by id')
+      equal(await rpc('web_league_detail', ['no-such-league']), null, 'unknown league')
+      const empty = await rpc('web_league_detail', [ids.other])
+      equal([empty.eventCount, empty.battleCount, empty.emceeCount, empty.topBattles, empty.latestEvents, empty.founders], [0, 0, 0, [], [], []], 'empty league')
+    }),
+  )
+
+  await check('league page: list rows carry the league slug', () =>
+    as('anon', null, async () => {
+      const league = await rpc('web_league_detail', ['page-league'])
+      equal([league.topBattles[0].leagueSlug, league.latestEvents[0].leagueSlug], ['page-league', 'page-league'], 'battle and event rows')
+      equal((await rpc('web_location_events', [ids.location]))[0].league.slug, 'page-league', 'venue events')
+      const tournaments = await rpc('web_tournaments', [])
+      for (const hit of tournaments.hits) equal('leagueSlug' in hit, true, 'tournament rows')
+    }),
+  )
+
+  await check('league page: sitemap lists leagues, dated by their latest event', async () => {
+    await db.query(`set session_replication_role = replica`)
+    await db.query(`update public.leagues set updated_at = '2026-01-01T00:00:00Z' where id = $1`, [ids.league])
+    await db.query(`update public.events set updated_at = '2026-02-03T00:00:00Z' where league_id = $1`, [ids.league])
+    await db.query(`set session_replication_role = origin`)
+    await as('anon', null, async () => {
+      const page = await rpc('web_sitemap_page', ['leagues', 1000, 0])
+      const entry = page.items.find((item) => item.handle === 'page-league')
+      equal(new Date(entry.updatedAt).toISOString(), '2026-02-03T00:00:00.000Z', 'date is the latest event')
+    })
+  })
+
+  await check('league page: a former slug still finds the league', async () => {
+    await as('authenticated', admin, () => db.query(`update public.leagues set name = 'Page League Renamed' where id = $1`, [ids.league]))
+    await as('anon', null, async () => {
+      equal((await rpc('web_league_detail', ['page-league'])).slug, 'page-league-renamed', 'former slug')
+    })
+  })
+}
