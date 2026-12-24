@@ -32,7 +32,7 @@ On list pages, page numbers above 1 SHALL appear in the canonical address and ti
 - **THEN** the page is marked `noindex, follow`
 
 ### Requirement: Structured data
-Battle pages SHALL describe the video with up to 10 clips and with the address that opens it at any second (`/battles/<slug>?t=<seconds>`); emcee pages a person, event pages an event and venue pages a place, each with breadcrumbs; the home page the organisation and a site search pointing at `/battles?q=`. A transcript with two or more numbered rounds SHALL give one clip per round, named "Round N: <battle name>"; any other transcript SHALL give one clip per emcee verse, named "Verse N: <battle name>". Clips SHALL be in time order with different start times, and SHALL be left out when there would be only one. A battle page's breadcrumbs SHALL run Home, Events, the event, the battle, or Home, Battles, the battle when it has no event.
+Battle pages SHALL describe the video with up to 10 clips and with the address that opens it at any second (`/battles/<slug>?t=<seconds>`); emcee pages a person, event pages an event and venue pages a place, each with breadcrumbs; the home page the organisation and a site search pointing at `/battles?q=`. A transcript with two or more numbered rounds SHALL give one clip per round, named "Round N: <battle name>", and none for Intro, Judging or Results; any other transcript SHALL give one clip per emcee verse, named "Verse N: <battle name>". Clips SHALL be in time order with different start times, and SHALL be left out when there would be only one. A battle page's breadcrumbs SHALL run Home, Events, the event, the battle, or Home, Battles, the battle when it has no event.
 
 #### Scenario: Battle structured data
 - **WHEN** a search engine reads a battle page with lyrics in three rounds
@@ -53,6 +53,10 @@ Battle pages SHALL describe the video with up to 10 clips and with the address t
 #### Scenario: Battle breadcrumbs
 - **WHEN** a search engine reads the page of Damsa vs Towpher, held at Unibersikulo 7
 - **THEN** its breadcrumbs are Home, Events, Unibersikulo 7, Damsa vs Towpher
+
+#### Scenario: Transcript with named sections
+- **WHEN** a search engine reads a battle page whose transcript has an introduction, three rounds and judging
+- **THEN** it finds three clips, "Round 1" to "Round 3"
 
 ### Requirement: Sitemap
 `/sitemap.xml` SHALL be a sitemap index listing one sitemap for the site's pages and one per kind of content (battles, emcees, events, venues, tournaments, leagues). Each kind's sitemap SHALL hold at most 10,000 addresses; a kind with more SHALL be split into numbered files (`/sitemaps/battles.xml`, `/sitemaps/battles-2.xml`, …), and a kind with nothing in it SHALL be left out. Together the files SHALL list the home, battles, latest battles, emcees, events, locations and tournaments pages, the about, contact, privacy and terms pages, the most viewed emcees page, every battle year page, every event year page and every emcee letter page, plus every battle that has a transcript and every emcee, event, venue, tournament and league by slug (or id when it has none), with no upper limit on how many. Every address SHALL carry a last-modified date: content its last update, a venue or league the later of its own last update and its latest event's, a tournament the later of its own last update and its latest match's, a year page the latest update among its battles or events, a letter page the latest update among its emcees, the battles, latest battles, emcees, most viewed emcees, events, locations and tournaments pages their latest item's, the about, contact, privacy and terms pages the date their text last changed, and the home page the latest across all content. Each index entry SHALL carry the latest date among the addresses in that file. A sitemap file that does not exist SHALL answer 404. Every response SHALL be cacheable for one hour.
