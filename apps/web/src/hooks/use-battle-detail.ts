@@ -1,7 +1,10 @@
+import { useMemo } from 'react'
 import {
   battleDetailQueryOptions,
   battleEmceeBattlesQueryOptions,
+  battleVideoCountsQueryOptions,
   eventBattlesQueryOptions,
+  videoCountsAreOld,
 } from '@battlerapph/data'
 import { type BattleDetailViewModel, mapBattleDetailToView } from '#/lib/battle-view'
 import { useApiQuery } from '#/utils/query-helpers'
@@ -12,7 +15,19 @@ export function useBattleDetail(slugOrId: string) {
     enabled: Boolean(slugOrId),
   })
 
-  const eventId = battleQuery.data?.event._id
+  const storedBattle = battleQuery.data
+
+  const { data: recounted } = useApiQuery({
+    ...battleVideoCountsQueryOptions(storedBattle?.slug),
+    enabled: Boolean(storedBattle?.slug) && videoCountsAreOld(storedBattle!, Date.now()),
+  })
+
+  const battle = useMemo(
+    () => (storedBattle && recounted ? { ...storedBattle, ...recounted } : storedBattle),
+    [storedBattle, recounted],
+  )
+
+  const eventId = battle?.event._id
 
   const relatedQuery = useApiQuery({
     ...eventBattlesQueryOptions(eventId),
@@ -20,17 +35,18 @@ export function useBattleDetail(slugOrId: string) {
   })
 
   const emceeBattlesQuery = useApiQuery({
-    ...battleEmceeBattlesQueryOptions(battleQuery.data),
-    enabled: Boolean(battleQuery.data),
+    ...battleEmceeBattlesQueryOptions(battle),
+    enabled: Boolean(battle),
   })
 
   const viewModel: BattleDetailViewModel | undefined =
-    battleQuery.data !== undefined && battleQuery.data !== null
-      ? mapBattleDetailToView(battleQuery.data, relatedQuery.data ?? [], emceeBattlesQuery.data ?? [])
+    battle !== undefined && battle !== null
+      ? mapBattleDetailToView(battle, relatedQuery.data ?? [], emceeBattlesQuery.data ?? [])
       : undefined
 
   return {
     ...battleQuery,
+    data: battle,
     viewModel,
     isRelatedLoading: relatedQuery.isLoading,
   }

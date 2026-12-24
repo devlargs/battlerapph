@@ -93,7 +93,7 @@ export async function requireRole(request: Request, service: SupabaseClient, rol
   return userId
 }
 
-function bearer(request: Request): string {
+export function bearer(request: Request): string {
   return (request.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
 }
 
@@ -109,18 +109,6 @@ export async function isSecretKey(token: string): Promise<boolean> {
   })
   const { error } = await probe.auth.admin.listUsers({ page: 1, perPage: 1 })
   return !error
-}
-
-// An admin session, or a caller holding the project's secret key (scripts).
-export async function requireAdminOrSecretKey(request: Request, service: SupabaseClient, roles: string[]): Promise<void> {
-  const userId = await callerId(request, service)
-  if (userId) {
-    const role = await callerRole(service, userId)
-    if (!role || !roles.includes(role)) throw new RequestError('You do not have permission to do that.', 403)
-    return
-  }
-  if (await isSecretKey(bearer(request))) return
-  throw new RequestError('Sign in first.', 401)
 }
 
 // The hosted gateway sets cf-connecting-ip and sb-forwarded-for itself and a

@@ -239,7 +239,9 @@ venue page (`LocationDetail.tsx`, `page="location"`, choices from
 with field `facts`, next to the older phone/address/email fields).
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
-(contracts in `supabase/CLAUDE.md`).
+(contracts in `supabase/CLAUDE.md`): `useBattleDetail` asks for a recount in the
+browser when the counts are a day old (`battleVideoCountsQueryOptions`) and
+merges the answer over the stored battle; a refusal is silent.
 
 Images are stored as full public URLs (`image`, falling back to
 `image_source`); render them as is.

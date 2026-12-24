@@ -8,6 +8,7 @@ import {
   fetchYearBattles,
   otherBattlesPerEmcee,
 } from '../queries/battles'
+import { refreshVideoCounts } from '../queries/video-counts'
 import type { BattleDetail } from '../types/battle'
 import { apiQueryDefaults } from './defaults'
 
@@ -35,6 +36,18 @@ export function battleEmceeBattlesQueryOptions(
     queryKey: ['battle-emcee-battles', battle?._id],
     queryFn: () =>
       fetchBattleEmceeBattles(battle!._id, otherBattlesPerEmcee(battle!.emcees.length)),
+  })
+}
+
+export function battleVideoCountsQueryOptions(battleSlug: string | null | undefined) {
+  return queryOptions({
+    ...apiQueryDefaults,
+    staleTime: Infinity,
+    retry: false,
+    retryOnMount: false,
+    refetchOnReconnect: false,
+    queryKey: ['battle-video-counts', battleSlug],
+    queryFn: () => refreshVideoCounts(battleSlug as string),
   })
 }
 
