@@ -15,4 +15,4 @@ The transcript reaches the HTML twice: as drawn lines, and as the query cache th
 ## Risks / Trade-offs
 
 - Lyrics appear later on a direct visit → the frame shows the title, the video area and a link to the transcript meanwhile.
-- If the browser's request fails → the existing error message with "Back to battle" shows.
+- If the browser's request fails → a plain message with "Back to battle" shows, instead of the raw browser error it showed before.

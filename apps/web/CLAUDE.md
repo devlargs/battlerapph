@@ -226,6 +226,12 @@ This is the most involved part of the codebase and spans four directories:
 - `components/watch-sidebar/` — the sidebar UI. It has its own local `ui/` primitives and its own light/dark theming via `lib/watch-sidebar/sidebar-theme.ts` helpers (`sidebarThemeClass(theme, ...)`), because the sidebar can be light while the rest of the app is always dark.
 - `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation/correction drawers). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
 
+The watch page is `noindex`, so its server HTML stays under 50 KB: the route
+renders only `WatchLoadingFrame` (title, video area, links to the battle page)
+until the browser takes over, and its loader drops the battle from the server's
+query cache so the transcript is not embedded. Do not run the battle query
+while server-rendering that route, and keep its loader data to a few fields.
+
 Playback is driven by `hooks/use-youtube-player.ts`; line highlighting is timestamp-driven off the player's current time, and clicking a line seeks.
 
 `playerRef.current` is assigned as soon as `new YT.Player()` returns, but the

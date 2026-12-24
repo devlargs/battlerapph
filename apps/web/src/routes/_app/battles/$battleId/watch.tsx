@@ -1,17 +1,23 @@
-import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
+import { ClientOnly, createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import BattleWatch from '#/components/BattleWatch'
+import { WatchLoadingFrame } from '#/components/watch-sidebar/WatchLoadingFrame'
+import { toWatchFrame } from '#/lib/watch-frame'
 import { validateTimestampSearch } from '#/lib/watch-search'
 import { siteUrl } from '#/config/site'
 import { toBattleSeo } from '#/lib/seo/battle-seo'
 import { seoHead } from '#/lib/seo/head-tags'
-import { battleDetailQueryOptions, eventBattlesQueryOptions } from '@battlerapph/data'
+import { battleDetailQueryOptions } from '@battlerapph/data'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/battles/$battleId/watch')({
   validateSearch: validateTimestampSearch,
   loader: async ({ context, params, location }) => {
-    const battle = await context.queryClient
-      .ensureQueryData(battleDetailQueryOptions(params.battleId))
+    const battleQuery = battleDetailQueryOptions(params.battleId)
+    const battle = await context.queryClient.ensureQueryData(battleQuery)
+
+    if (import.meta.env.SSR) {
+      context.queryClient.removeQueries({ queryKey: battleQuery.queryKey, exact: true })
+    }
 
     if (!battle) throw notFound()
 
@@ -25,11 +31,8 @@ export const Route = createFileRoute('/_app/battles/$battleId/watch')({
       })
     }
 
-    await context.queryClient
-      .ensureQueryData(eventBattlesQueryOptions(battle.event._id))
-      .catch(() => undefined)
-
-    return { seo: toBattleSeo(battle) }
+    const { name, description, canonicalPath, image } = toBattleSeo(battle)
+    return { seo: { name, description, canonicalPath, image }, frame: toWatchFrame(battle) }
   },
   head: ({ loaderData }) => {
     if (!loaderData?.seo) return {}
@@ -53,11 +56,15 @@ export const Route = createFileRoute('/_app/battles/$battleId/watch')({
 function BattleWatchPage() {
   const { battleId } = Route.useParams()
   const { t: initialTimestamp } = Route.useSearch()
+  const { frame } = Route.useLoaderData()
 
   return (
-    <BattleWatch
-      battleId={battleId}
-      initialTimestamp={initialTimestamp}
-    />
+    <ClientOnly fallback={<WatchLoadingFrame frame={frame} />}>
+      <BattleWatch
+        battleId={battleId}
+        frame={frame}
+        initialTimestamp={initialTimestamp}
+      />
+    </ClientOnly>
   )
 }

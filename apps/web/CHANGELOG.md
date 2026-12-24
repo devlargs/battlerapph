@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: watch mode now opens with the battle's title and a link to the full transcript right away, then brings in the lyrics, so the page is far lighter to load
 - feat: battle pages now list each emcee's most watched other battles, so your next battle is one tap away
 - feat: battle pages show where you are, from the event down to the battle, and tapping the event opens its full card
 - fix: in battle transcripts, hosts, judges and the crowd now read "Host / others" instead of made-up names like "MC 09"

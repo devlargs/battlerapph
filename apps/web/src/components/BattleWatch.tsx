@@ -1,45 +1,38 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Loader2 } from 'lucide-react'
 
 import { WatchLyricsSidebar } from '#/components/watch-sidebar/LyricsSidebar'
-import { useBattleDetail } from '#/hooks/use-battle-detail'
+import { WatchLoadingFrame } from '#/components/watch-sidebar/WatchLoadingFrame'
 import { useYoutubePlayer } from '#/hooks/use-youtube-player'
+import type { WatchFrame } from '#/lib/watch-frame'
+import { useApiQuery } from '#/utils/query-helpers'
 import {
-  DataError,
+  battleDetailQueryOptions,
   mapBattleDetailToLyricsData,
   mapBattleDetailToWatchContext,
+  resolveBattleYoutubeId,
 } from '@battlerapph/data'
 
 import '#/styles/watch-sidebar.css'
 
 interface BattleWatchProps {
   battleId: string
+  frame: WatchFrame
   initialTimestamp?: number
 }
 
-export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchProps) {
-  const { data: apiBattle, viewModel, isLoading, isError, error } = useBattleDetail(battleId)
+export default function BattleWatch({ battleId, frame, initialTimestamp }: BattleWatchProps) {
+  const { data: apiBattle, isLoading, isError } = useApiQuery(
+    battleDetailQueryOptions(battleId),
+  )
 
-  const errorMessage =
-    error instanceof DataError
-      ? error.message
-      : error instanceof Error
-        ? error.message
-        : 'Unable to load battle'
+  if (isLoading) return <WatchLoadingFrame frame={frame} />
 
-  if (isLoading) {
-    return (
-      <div className="label flex h-full w-full items-center justify-center gap-2 bg-bg-inset text-fg-subtle">
-        <Loader2 className="w-4 h-4 animate-spin text-accent" />
-        Loading watch mode…
-      </div>
-    )
-  }
-
-  if (isError || !apiBattle || !viewModel) {
+  if (isError || !apiBattle) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-bg-inset px-6 text-center">
-        <p className="max-w-measure font-display text-2xl font-bold uppercase leading-tight text-fg">{errorMessage}</p>
+        <p className="max-w-measure font-display text-2xl font-bold uppercase leading-tight text-fg">
+          The lyrics didn’t load. Check your connection and try again.
+        </p>
         <Link
           to="/battles/$battleId"
           params={{ battleId }}
@@ -51,8 +44,7 @@ export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchP
     )
   }
 
-  const lyricsData =
-    viewModel.lyricsData ?? mapBattleDetailToLyricsData(apiBattle)
+  const lyricsData = mapBattleDetailToLyricsData(apiBattle)
 
   if (!lyricsData?.video.lines.length) {
     return (
@@ -76,7 +68,7 @@ export default function BattleWatch({ battleId, initialTimestamp }: BattleWatchP
       battleId={battleId}
       lyricsData={lyricsData}
       context={mapBattleDetailToWatchContext(apiBattle)}
-      videoId={viewModel.battle.videoId}
+      videoId={resolveBattleYoutubeId(apiBattle) ?? ''}
       initialTimestamp={initialTimestamp}
     />
   )

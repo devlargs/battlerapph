@@ -1,18 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useHydrated } from '@tanstack/react-router'
 
-import { getWatchStorage, setWatchStorage } from '#/hooks/watch/use-watch-storage'
+import { getWatchStorage, readWatchStorage, setWatchStorage } from '#/hooks/watch/use-watch-storage'
 
 export type Theme = 'light' | 'dark'
 
 const STORAGE_KEY = 'battlerap-theme'
 
+function isTheme(value: unknown): value is Theme {
+  return value === 'light' || value === 'dark'
+}
+
 export function useTheme(defaultTheme: Theme = 'light') {
-  const [theme, setThemeState] = useState<Theme>(defaultTheme)
+  const isHydrated = useHydrated()
+  const [theme, setThemeState] = useState<Theme>(() => {
+    const stored = isHydrated ? readWatchStorage<string>(STORAGE_KEY) : undefined
+    return isTheme(stored) ? stored : defaultTheme
+  })
 
   useEffect(() => {
     void getWatchStorage<string>(STORAGE_KEY).then((result) => {
       const stored = result[STORAGE_KEY]
-      if (stored === 'light' || stored === 'dark') {
+      if (isTheme(stored)) {
         setThemeState(stored)
       }
     })

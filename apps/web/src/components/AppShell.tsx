@@ -106,7 +106,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
   if (isWatchMode) {
     return (
       <div className="keep-dark fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden">
-        {children ?? <Outlet />}
+        <main className="flex min-h-0 w-full flex-1 flex-col">{children ?? <Outlet />}</main>
         {authOverlay}
       </div>
     )
