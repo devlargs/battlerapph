@@ -17,6 +17,7 @@ import {
   tournamentsDescription,
   tournamentsShareImage,
   tournamentsTitle,
+  tournamentTitle,
   venuesDescription,
   venueSnippet,
 } from './page-snippets'
@@ -253,6 +254,21 @@ describe('tournament descriptions', () => {
       imageSize: { width: 900, height: 444 },
     })
     expect(tournamentsShareImage([small])).toEqual({})
+  })
+
+  it('titles a tournament page by what its bracket holds', () => {
+    const match = (winnerSide: 1 | null) => ({ round: 1, position: 1, battleId: null, winnerSide })
+    const league = { _id: 'lg', name: 'FlipTop', slug: 'fliptop' }
+    const cup = (name: string, winnerSide: 1 | null) => ({ name, league, matches: [match(winnerSide)] })
+    expect(tournamentTitle(cup('Isabuhay 2013', 1), true)).toBe(
+      'FlipTop Isabuhay 2013: Bracket, Results & Champion',
+    )
+    expect(tournamentTitle(cup('Isabuhay 2026', 1), false)).toBe(
+      'FlipTop Isabuhay 2026: Bracket & Results',
+    )
+    expect(tournamentTitle(cup('Isabuhay 2026', null), false)).toBe('FlipTop Isabuhay 2026: Bracket')
+    expect(tournamentTitle(cup('FlipTop Cup', null), false)).toBe('FlipTop Cup: Bracket')
+    expect(tournamentTitle(cup('A Tournament Name '.repeat(5), 1), true).length).toBeLessThanOrEqual(70)
   })
 
   it('names the champion whenever one is recorded', () => {

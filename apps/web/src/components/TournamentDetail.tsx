@@ -1,11 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, Eye, EyeOff, ImageIcon, PenLine } from 'lucide-react'
-import { DataError } from '@battlerapph/data'
+import { DataError, tournamentPath, type TournamentNeighbour } from '@battlerapph/data'
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournamentDetail } from '#/hooks/use-tournaments'
 import { useHideResults } from '#/hooks/use-hide-results'
-import { buildBracketView, formatTournamentDates } from '#/lib/tournament-view'
+import { buildBracketView, formatTournamentDates, tournamentSummary } from '#/lib/tournament-view'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import Bracket from '#/components/tournament/Bracket'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
@@ -13,6 +13,10 @@ import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCo
 import { tournamentFactChoices } from '#/lib/tournament-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
+import NeighbourLinks from '#/components/ui/NeighbourLinks'
+
+const toNeighbour = (tournament: TournamentNeighbour | null) =>
+  tournament ? { path: tournamentPath(tournament), name: tournament.name } : null
 
 function BackLink() {
   return (
@@ -41,7 +45,8 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
   const { hideResults } = useHideResults()
   const [revealedId, setRevealedId] = useState<string | null>(null)
   const [isCorrecting, setIsCorrecting] = useState(false)
-  const hidden = hideResults && revealedId !== tournament?._id
+  const isRevealed = Boolean(tournament) && revealedId === tournament?._id
+  const hidden = hideResults && !isRevealed
 
   const view = useMemo(
     () => (tournament ? buildBracketView(tournament, hidden) : null),
@@ -81,6 +86,7 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
   const hasResults = tournament.matches.some((match) => match.winnerSide)
   const resultsHidden = hidden && hasResults
   const shownChampion = resultsHidden ? null : view.champion
+  const summary = resultsHidden ? null : tournamentSummary(tournament, view)
   const championName =
     resultsHidden
       ? 'Hidden'
@@ -163,6 +169,13 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
           <div className="section-head">
             <h2>The bracket</h2>
           </div>
+          {summary ? (
+            <p
+              className={`mb-6 max-w-[65ch] text-base text-fg [overflow-wrap:anywhere] ${isRevealed ? '' : 'result-line'}`}
+            >
+              {summary}
+            </p>
+          ) : null}
           {resultsHidden ? (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-line bg-surface bg-[image:var(--hatch)] px-4 py-3">
               <p className="flex items-center gap-2 text-sm text-fg">
@@ -184,6 +197,11 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
             view={view}
             champion={shownChampion}
             championLabel={championName}
+          />
+          <NeighbourLinks
+            kind="tournament"
+            previous={toNeighbour(tournament.previous)}
+            next={toNeighbour(tournament.next)}
           />
         </section>
       </div>

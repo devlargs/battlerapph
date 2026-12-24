@@ -14,6 +14,8 @@ import {
   type LocationPerformer,
   locationPath,
   type LocationSummary,
+  type TournamentDetail,
+  tournamentPath,
 } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
 
@@ -193,6 +195,37 @@ export function eventJsonLd(
       ? leagueRefJsonLd(event.league, baseUrl)
       : { '@type': 'Organization', name: SITE_NAME, url: baseUrl },
     performer: performers.map((emcee) => performerJsonLd(emcee, baseUrl)),
+  })
+}
+
+export function tournamentJsonLd(
+  tournament: TournamentDetail,
+  baseUrl: string,
+  description: string,
+) {
+  if (!tournament.startDate) return null
+  const country = { '@type': 'PostalAddress', addressCountry: 'PH' }
+  const venues = tournament.venues.map((venue) => ({
+    ...placeRefJsonLd(venue, baseUrl),
+    address: locationAddress(venue) ?? country,
+  }))
+
+  return compact({
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: tournament.name,
+    url: `${baseUrl}${tournamentPath(tournament)}`,
+    description,
+    startDate: formatIsoDate(tournament.startDate),
+    endDate: formatIsoDate(tournament.endDate ?? tournament.startDate),
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    image: tournament.image ?? undefined,
+    location: venues.length
+      ? venues
+      : [{ '@type': 'Place', name: 'Philippines', address: country }],
+    organizer: tournament.league ? leagueRefJsonLd(tournament.league, baseUrl) : undefined,
+    performer: tournament.emcees.map((emcee) => performerJsonLd(emcee, baseUrl)),
   })
 }
 

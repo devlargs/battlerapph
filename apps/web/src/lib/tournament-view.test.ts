@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { TournamentDetail } from '@battlerapph/data'
-import { buildBracketView, formatTournamentDates } from './tournament-view'
+import {
+  bracketBattles,
+  buildBracketView,
+  formatTournamentDates,
+  matchBattleName,
+  tournamentSummary,
+} from './tournament-view'
 
 const tournament: TournamentDetail = {
   _id: 'trn_1',
@@ -36,6 +42,9 @@ const tournament: TournamentDetail = {
     { _id: 'btl_1', name: 'Shehyee vs Bagsik', slug: 'shehyee-vs-bagsik' },
     { _id: 'btl_2', name: 'Shehyee vs Slockone', slug: 'shehyee-vs-slockone' },
   ],
+  venues: [],
+  previous: null,
+  next: null,
 }
 
 describe('formatTournamentDates', () => {
@@ -70,5 +79,34 @@ describe('buildBracketView', () => {
     expect(view.matches.get('1:1')?.battle?._id).toBe('btl_1')
     expect(view.matches.get('2:1')?.sides).toEqual([[], []])
     expect(view.matches.get('2:1')?.battle).toBeNull()
+  })
+})
+
+describe('tournamentSummary', () => {
+  it('names the champion, the runner-up and the semifinalists', () => {
+    expect(tournamentSummary(tournament, buildBracketView(tournament, false))).toBe(
+      'Slockone won Cup, beating Shehyee in the final. Semifinalists: Bagsik, Kregga.',
+    )
+  })
+
+  it('says nothing while results are hidden or undecided', () => {
+    expect(tournamentSummary(tournament, buildBracketView(tournament, true))).toBeNull()
+    const undecided = { ...tournament, matches: tournament.matches.slice(0, 2) }
+    expect(tournamentSummary(undecided, buildBracketView(undecided, false))).toBeNull()
+  })
+})
+
+describe('bracket battles', () => {
+  it('drops only a tournament ending from the battle name', () => {
+    expect(matchBattleName('Aklas vs J-Lem - Isabuhay Tournament')).toBe('Aklas vs J-Lem')
+    expect(matchBattleName('BLKD vs Flict-G')).toBe('BLKD vs Flict-G')
+  })
+
+  it('lists battles from the opening round to the final', () => {
+    const shuffled = { ...tournament, matches: [...tournament.matches].reverse() }
+    expect(bracketBattles(buildBracketView(shuffled, false)).map((battle) => battle._id)).toEqual([
+      'btl_1',
+      'btl_2',
+    ])
   })
 })

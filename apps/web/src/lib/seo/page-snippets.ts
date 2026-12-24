@@ -16,6 +16,7 @@ import type {
   LocationDetail,
   LocationEvent,
   LocationListItem,
+  TournamentDetail,
   TournamentEmcee,
   TournamentHit,
   YearBattle,
@@ -362,6 +363,28 @@ export function tournamentsShareImage(
     }
   }
   return {}
+}
+
+const TOURNAMENT_TITLE_LIMIT = 70
+
+export function tournamentTitle(
+  tournament: Pick<TournamentDetail, 'name' | 'league' | 'matches'>,
+  hasChampion: boolean,
+): string {
+  const full = eventTitlePrefix(tournament.name, tournament.league?.name)
+  const isStarted = tournament.matches.some((match) => match.winnerSide)
+  const endings = hasChampion
+    ? ['Bracket, Results & Champion', 'Bracket & Champion', 'Bracket']
+    : isStarted
+      ? ['Bracket & Results', 'Bracket']
+      : ['Bracket']
+  const candidates = [full, tournament.name].flatMap((name) =>
+    endings.map((ending) => `${name}: ${ending}`),
+  )
+  return (
+    candidates.find((title) => title.length <= TOURNAMENT_TITLE_LIMIT) ??
+    truncate(tournament.name, TOURNAMENT_TITLE_LIMIT)
+  )
 }
 
 export function tournamentDescription(

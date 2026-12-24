@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { EmceeDetail, LocationEvent } from '@battlerapph/data'
-import { eventJsonLd, leagueJsonLd, venueJsonLd, profilePageJsonLd } from './entity-json-ld'
+import type { EmceeDetail, LocationEvent, TournamentDetail } from '@battlerapph/data'
+import {
+  eventJsonLd,
+  leagueJsonLd,
+  profilePageJsonLd,
+  tournamentJsonLd,
+  venueJsonLd,
+} from './entity-json-ld'
 import { siteJsonLd } from './json-ld'
 
 const event = {
@@ -194,5 +200,59 @@ describe('eventJsonLd performers', () => {
       { '@type': 'Person', name: 'Batas', url: 'https://example.com/emcees/batas' },
       { '@type': 'Person', name: 'Mhot', url: 'https://example.com/emcees/emc_2' },
     ])
+  })
+})
+
+describe('tournamentJsonLd', () => {
+  const base = 'https://example.com'
+  const tournament: TournamentDetail = {
+    _id: 'trn_1',
+    name: 'Isabuhay 2013',
+    slug: 'isabuhay-2013',
+    image: null,
+    type: 'ONE_VS_ONE',
+    size: 16,
+    isComplete: true,
+    league: { _id: 'lg', name: 'FlipTop', slug: 'fliptop' },
+    yearCommenced: 2013,
+    startDate: '2013-02-07T16:00:00+00:00',
+    endDate: '2013-12-21T00:00:00+00:00',
+    updatedAt: null,
+    matches: [],
+    entrants: [],
+    emcees: [{ _id: 'emc_a', alias: 'Aklas', slug: 'aklas', image: null }],
+    battles: [],
+    venues: [
+      { _id: 'loc_1', name: 'B-Side', slug: 'b-side', address: 'Malugay St', province: 'Metro Manila' },
+      { _id: 'loc_2', name: 'Somewhere', slug: null },
+    ],
+    previous: null,
+    next: null,
+  }
+
+  it('gives the dates, league, venues and performers', () => {
+    expect(tournamentJsonLd(tournament, base, 'The bracket.')).toMatchObject({
+      '@type': 'Event',
+      url: `${base}/tournaments/isabuhay-2013`,
+      description: 'The bracket.',
+      startDate: '2013-02-08',
+      endDate: '2013-12-21',
+      organizer: { name: 'FlipTop', url: `${base}/leagues/fliptop` },
+      location: [
+        { name: 'B-Side', address: { streetAddress: 'Malugay St', addressCountry: 'PH' } },
+        { name: 'Somewhere', address: { addressCountry: 'PH' } },
+      ],
+      performer: [{ name: 'Aklas', url: `${base}/emcees/aklas` }],
+    })
+  })
+
+  it('always has a location', () => {
+    expect(tournamentJsonLd({ ...tournament, venues: [] }, base, '')?.location).toMatchObject([
+      { name: 'Philippines' },
+    ])
+  })
+
+  it('leaves out an undated tournament', () => {
+    expect(tournamentJsonLd({ ...tournament, startDate: null }, base, '')).toBeNull()
   })
 })

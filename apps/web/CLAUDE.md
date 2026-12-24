@@ -157,6 +157,11 @@ the old field names), so the service layer only types and forwards it:
   the title and description are built from the series names present
   (`tournamentsTitle`), and the shared picture is the newest one of at least
   600 by 315 (`tournamentsShareImage`).
+- Tournament page: `web_tournament_detail` also returns `venues`, `previous`
+  and `next`. `tournamentSummary` (`lib/tournament-view.ts`) reads the bracket
+  view, so hidden results remove it. `tournamentJsonLd` returns `null` for an
+  undated tournament. Event and tournament neighbours share
+  `components/ui/NeighbourLinks.tsx`.
 - List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
   up to the last page that has results (`lib/seo/list-search.ts`); a deep
   offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is

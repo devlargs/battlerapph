@@ -1,13 +1,14 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import { tournamentDetailQueryOptions } from '@battlerapph/data'
-import { truncate } from '@battlerapph/utils'
 import TournamentDetail from '#/components/TournamentDetail'
 import { siteUrl } from '#/config/site'
 import { formerSlugRedirect } from '#/lib/former-slug'
+import { tournamentJsonLd } from '#/lib/seo/entity-json-ld'
 import { seoHead } from '#/lib/seo/head-tags'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
-import { tournamentDescription } from '#/lib/seo/page-snippets'
-import { buildBracketView } from '#/lib/tournament-view'
+import { itemListJsonLd } from '#/lib/seo/list-json-ld'
+import { tournamentDescription, tournamentTitle } from '#/lib/seo/page-snippets'
+import { bracketBattles, buildBracketView } from '#/lib/tournament-view'
 
 export const Route = createFileRoute('/_app/tournaments/$tournamentId')({
   loader: async ({ context, params, location }) => {
@@ -29,15 +30,32 @@ export const Route = createFileRoute('/_app/tournaments/$tournamentId')({
 
     const slug = tournament.slug ?? tournament._id
 
+    const view = buildBracketView(tournament, false)
+    const battles = bracketBattles(view)
+    const description = tournamentDescription(tournament, view.champion)
+
     return {
+      jsonLd: {
+        event: tournamentJsonLd(tournament, siteUrl(), description),
+        battles: battles.length
+          ? itemListJsonLd(
+              {
+                name: `${tournament.name} battles`,
+                itemPaths: battles.map((battle) => `/battles/${battle.slug ?? battle._id}`),
+                itemNames: battles.map((battle) => battle.name),
+              },
+              siteUrl(),
+            )
+          : null,
+      },
       crumbs: [
         { name: 'Home', path: '/' },
         { name: 'Tournaments', path: '/tournaments' },
         { name: tournament.name, path: `/tournaments/${slug}` },
       ],
       seo: {
-        title: truncate(`${tournament.name} Bracket | Battle Rap PH`, 70),
-        description: tournamentDescription(tournament, buildBracketView(tournament, false).champion),
+        title: tournamentTitle(tournament, Boolean(view.champion)),
+        description,
         canonicalPath: `/tournaments/${slug}`,
         imageUrl: tournament.image ?? undefined,
       },
@@ -48,7 +66,11 @@ export const Route = createFileRoute('/_app/tournaments/$tournamentId')({
     const base = siteUrl()
     return {
       ...seoHead(loaderData.seo, base),
-      scripts: [ldScript(breadcrumbJsonLd(loaderData.crumbs, base))],
+      scripts: [
+        ldScript(breadcrumbJsonLd(loaderData.crumbs, base)),
+        ...(loaderData.jsonLd.event ? [ldScript(loaderData.jsonLd.event)] : []),
+        ...(loaderData.jsonLd.battles ? [ldScript(loaderData.jsonLd.battles)] : []),
+      ],
     }
   },
   component: TournamentDetailPage,

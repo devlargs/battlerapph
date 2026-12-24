@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: tournament pages now say in a sentence who won, who they beat in the final and who reached the semifinals; if you hide results, it stays hidden until you reveal them
+- feat: tournament pages link to the tournament before and after them, and every match in the bracket names its battle
+- fix: search engines can now read when and where each tournament was held, who competed and every battle in it
 - feat: the tournaments page now opens with a table of every champion and runner-up by year
 - fix: finished tournaments no longer show as ongoing, and search results name the champion of every finished tournament
 - fix: links to the tournaments page shared on social apps now show the tournament's own art
