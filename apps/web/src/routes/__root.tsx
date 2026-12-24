@@ -98,6 +98,11 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
           sizes: 'any',
         },
         {
+          rel: 'icon',
+          href: '/favicon.svg',
+          type: 'image/svg+xml',
+        },
+        {
           rel: 'apple-touch-icon',
           href: '/logo192.png',
         },

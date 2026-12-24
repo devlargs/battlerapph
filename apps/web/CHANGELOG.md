@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the browser tab now shows a Battle Rap PH icon instead of the React logo
 - fix: the top three most-viewed battles are tidier and easier to read, with each rank on its thumbnail and the details grouped together
 - feat: the home page's "Where it went down" now shows the venues that held the most events, busiest first, with how many events each one held
 - feat: three-way (1v1v1) battles now show on the site: each emcee's card shows their 1v1 record, their profile lists both opponents, and 1v1v1 gets its own row in records and the format filter
