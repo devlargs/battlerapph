@@ -50,7 +50,7 @@ The emcee directory SHALL link to every letter that has emcees and to the whole 
 - **THEN** they are listed after every emcee with views, in alias order
 
 ### Requirement: Directory cards
-Each emcee card SHALL show picture, alias with the query highlighted, the emcee's total YouTube views across all their battles (a battle uploaded in parts counted once with all its parts' views, the same total as the profile), their record in words ("12 wins, 5 losses", or "No results yet" when no battle of theirs has a recorded result), their number of battles, their hometown when recorded, and links to their Twitter/X, Instagram and YouTube when present. The record and number of battles SHALL match the profile. The social links SHALL ask search engines not to follow them. A card SHALL NOT show the emcee's description. With no results the list SHALL say "No emcees match" the query.
+Each emcee card SHALL show picture, alias with the query highlighted, the emcee's total YouTube views across all their battles (a battle uploaded in parts counted once with all its parts' views, the same total as the profile), their FlipTop 1v1 record in words, labelled as such ("12 wins, 5 losses", or "No FlipTop 1v1 results" when they have none), their number of battles, their hometown when recorded, and links to their Twitter/X, Instagram and YouTube when present. The record and number of battles SHALL match the profile. The social links SHALL ask search engines not to follow them. A card SHALL NOT show the emcee's description. With no results the list SHALL say "No emcees match" the query.
 
 #### Scenario: No match
 - **WHEN** the filter matches no emcee
@@ -69,12 +69,12 @@ Each emcee card SHALL show picture, alias with the query highlighted, the emcee'
 - **THEN** their card does not show it, and their profile still shows their bio
 
 #### Scenario: Record on the card
-- **WHEN** an emcee has 12 wins and 5 losses in 20 battles
-- **THEN** the server's HTML for their card reads "12 wins, 5 losses" and "20 battles"
+- **WHEN** an emcee has 12 wins and 5 losses in FlipTop one-on-one battles and 20 battles in all
+- **THEN** the server's HTML for their card reads "12 wins, 5 losses", "FlipTop 1v1" and "20 battles"
 
-#### Scenario: No recorded result
-- **WHEN** none of an emcee's battles has a recorded result
-- **THEN** their card reads "No results yet"
+#### Scenario: Only team battles
+- **WHEN** an emcee's only decided battles are team battles
+- **THEN** their card reads "No FlipTop 1v1 results"
 
 #### Scenario: Hometown
 - **WHEN** an emcee has no hometown recorded

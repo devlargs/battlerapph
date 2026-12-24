@@ -3,6 +3,7 @@ import type { TournamentHit } from '@battlerapph/data'
 import {
   battlesSnippet,
   battleYearSnippet,
+  emceesSnippet,
   emceeSnippet,
   eventSnippet,
   judgedResult,
@@ -191,5 +192,31 @@ describe('battleYearSnippet', () => {
     const { title, description } = battleYearSnippet(2019, [{ eventId: 'a' }, { eventId: 'a' }, { eventId: 'b' }])
     expect(title).toContain('2019')
     expect(description).toMatch(/^3 battles from 2 events held in 2019/)
+  })
+})
+
+describe('emceesSnippet', () => {
+  const list = { sort: 'alias_asc' as const, letter: '', lastPage: 19, totalHits: 440 }
+
+  it('counts the emcees and names the page from page 2', () => {
+    const first = emceesSnippet({ ...list, page: 1 })
+    expect(first.title).toBe('Battle Rap Emcees | FlipTop Roster, Records & Lyrics')
+    expect(first.description).toMatch(/^440 emcees/)
+    expect(first.description).not.toContain('Page')
+    const third = emceesSnippet({ ...list, page: 3 })
+    expect(third.title.endsWith('| Page 3')).toBe(true)
+    expect(third.description).toContain('Page 3 of 19.')
+  })
+
+  it('names the letter', () => {
+    const { title, description } = emceesSnippet({ ...list, letter: 's', page: 1, lastPage: 2, totalHits: 42 })
+    expect(title).toContain('Starting With S')
+    expect(description).toMatch(/^42 emcees starting with S /)
+  })
+
+  it('titles the most viewed emcees and leaves out an unknown count', () => {
+    const { title, description } = emceesSnippet({ sort: 'views_desc', letter: '', page: 1 })
+    expect(title).toContain('Most Viewed')
+    expect(description).not.toMatch(/\d/)
   })
 })

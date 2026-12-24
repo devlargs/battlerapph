@@ -1,7 +1,7 @@
 import { BATTLE_TYPES, battleTypeLabel } from '@battlerapph/utils'
 import { callRpc } from '../client'
 import type { EmceeBattle, EmceeBattleEmcee, EmceeDetail } from '../types/emcee'
-import type { EmceeHit } from '../types/search'
+import type { EmceeHit, EmceeLetter } from '../types/search'
 
 export async function fetchEmceeBySlugOrId(
   slugOrId: string,
@@ -174,6 +174,7 @@ export type EmceesSearchParams = {
   limit?: number
   offset?: number
   sortBy?: EmceesSortOption
+  letter?: string
 }
 
 export type EmceesSearchResult = {
@@ -193,7 +194,12 @@ export async function queryEmcees(
     p_sort: params.sortBy ?? 'alias_asc',
     p_limit: params.limit ?? DEFAULT_LIMIT,
     p_offset: params.offset ?? 0,
+    ...(params.letter ? { p_letter: params.letter } : {}),
   })
+}
+
+export async function fetchEmceeLetters(): Promise<EmceeLetter[]> {
+  return (await callRpc<EmceeLetter[] | null>('web_emcee_letters')) ?? []
 }
 
 export const RANDOM_EMCEE_NAMES_LIMIT = 24

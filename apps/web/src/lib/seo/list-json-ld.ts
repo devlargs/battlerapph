@@ -4,6 +4,7 @@ export function itemListJsonLd(
   input: {
     name: string
     itemPaths: string[]
+    itemNames?: string[]
     startPosition?: number
     total?: number
   },
@@ -19,6 +20,7 @@ export function itemListJsonLd(
     itemListElement: input.itemPaths.map((path, index) => ({
       '@type': 'ListItem',
       position: start + index,
+      ...(input.itemNames?.[index] ? { name: input.itemNames[index] } : {}),
       url: `${baseUrl}${path}`,
     })),
   }
@@ -29,6 +31,7 @@ export function listPageScripts(
     name: string
     path: string
     itemPaths: string[]
+    itemNames?: string[]
     startPosition?: number
     parents?: Crumb[]
   },
@@ -53,6 +56,7 @@ export function listPageScripts(
         {
           name: input.name,
           itemPaths: input.itemPaths,
+          itemNames: input.itemNames,
           startPosition: input.startPosition,
         },
         baseUrl,

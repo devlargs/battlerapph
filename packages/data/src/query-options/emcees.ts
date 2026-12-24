@@ -3,6 +3,7 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   fetchEmceeBattles,
   fetchEmceeBySlugOrId,
+  fetchEmceeLetters,
 } from '../queries/emcees'
 import { apiQueryDefaults } from './defaults'
 
@@ -19,5 +20,13 @@ export function emceeBattlesQueryOptions(emceeId: string | undefined) {
     ...apiQueryDefaults,
     queryKey: ['emcee-battles', emceeId],
     queryFn: () => fetchEmceeBattles(emceeId as string),
+  })
+}
+
+export function emceeLettersQueryOptions() {
+  return queryOptions({
+    ...apiQueryDefaults,
+    queryKey: ['emcee-letters'],
+    queryFn: () => fetchEmceeLetters(),
   })
 }

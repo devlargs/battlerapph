@@ -1,3 +1,5 @@
+import type { EmceeDetail } from './emcee'
+
 export type EmceeSocials = {
   facebook?: string | null
   instagram?: string | null
@@ -17,6 +19,20 @@ export type EmceeHit = {
   socials?: EmceeSocials | null
   /** Total YouTube views of the emcee's battles (directory search only). */
   totalViews?: number | null
+  /** Record in FlipTop one-on-one battles (directory search only). */
+  wins?: number
+  losses?: number
+  /** Battles in the archive, a battle in parts counted once (directory search only). */
+  battleCount?: number
+  /** Directory search only. */
+  hometown?: EmceeDetail['hometown']
+}
+
+export type EmceeLetter = {
+  /** `a` to `z`, or `other` for aliases starting with a digit or symbol. */
+  letter: string
+  emcees: number
+  updatedAt?: string | null
 }
 
 export type BattleHit = {

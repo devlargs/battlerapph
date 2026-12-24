@@ -97,3 +97,18 @@ describe('battles year', () => {
     }
   })
 })
+
+describe('emcee letters', () => {
+  it('gives each letter one address, keeping only the page', () => {
+    expect(validateEmceesSearch({ letter: 'S', q: 'loonie', sort: 'views_desc', page: 2 })).toEqual({
+      ...EMCEES_SEARCH_DEFAULTS,
+      letter: 's',
+      page: 2,
+    })
+    expect(validateEmceesSearch({ letter: 'other' }).letter).toBe('other')
+  })
+
+  it('ignores anything that is not a letter', () => {
+    expect(validateEmceesSearch({ letter: 'ab', q: 'loonie' })).toEqual({ ...EMCEES_SEARCH_DEFAULTS, q: 'loonie' })
+  })
+})

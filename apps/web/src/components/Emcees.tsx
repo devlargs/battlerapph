@@ -8,7 +8,16 @@ import { useEffect, useState } from 'react'
 import { Eye, Instagram, Search, Twitter, User, Youtube } from 'lucide-react'
 import { formatViewCount } from '@battlerapph/utils'
 import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees'
-import { DataError, emceeDisplayName, emceePath, type EmceesSortOption } from '@battlerapph/data'
+import {
+  DataError,
+  emceeDisplayName,
+  emceePath,
+  type EmceesSortOption,
+  formatEmceeLocation,
+} from '@battlerapph/data'
+import EmceeLetterLinks from '#/components/EmceeLetterLinks'
+import { emceeLetterLabel, emceeLetterName, emceeRecordText } from '#/lib/emcee-letters'
+import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
@@ -16,8 +25,14 @@ import { Img } from '#/components/ui/Img'
 
 const emceesRoute = getRouteApi('/_app/emcees/')
 
+const SORTS: { value: EmceesSortOption; label: string }[] = [
+  { value: 'alias_asc', label: 'A → Z' },
+  { value: 'alias_desc', label: 'Z → A' },
+  { value: 'views_desc', label: 'Most viewed' },
+]
+
 export default function Emcees() {
-  const { q, page, sort: sortBy } = emceesRoute.useSearch()
+  const { q, page, sort: sortBy, letter } = emceesRoute.useSearch()
   const navigate = emceesRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
@@ -25,6 +40,7 @@ export default function Emcees() {
     query: q,
     sortBy,
     page,
+    letter,
   })
 
   const emcees = data?.hits ?? []
@@ -47,7 +63,7 @@ export default function Emcees() {
       const trimmed = searchInput.trim()
       if (trimmed !== q) {
         navigate({
-          search: (prev) => ({ ...prev, q: trimmed, page: 1 }),
+          search: (prev) => ({ ...prev, q: trimmed, page: 1, letter: '' }),
           replace: true,
         })
       }
@@ -55,31 +71,20 @@ export default function Emcees() {
     return () => window.clearTimeout(timer)
   }, [searchInput, q, navigate])
 
-  const updateSearch = (next: { page?: number; sort?: EmceesSortOption }) => {
-    navigate({
-      search: (prev) => ({
-        q: prev.q,
-        page: next.page ?? prev.page,
-        sort: next.sort ?? prev.sort,
-      }),
-      replace: true,
-    })
-  }
-
-  const handleSortChange = (value: EmceesSortOption) => {
-    updateSearch({ page: 1, sort: value })
-  }
-
-  const searchParams = { q, sort: sortBy }
+  const searchParams = { q, sort: sortBy, letter }
 
   return (
     <div className="shell pb-14 pt-8 sm:pt-12">
       <header className="flex flex-col gap-4 border-b-[3px] border-fg pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-display uppercase text-fg">Emcees</h1>
+          <h1 className="font-display text-display uppercase text-fg">
+            Emcees{letter ? `: ${emceeLetterLabel(letter)}` : ''}
+          </h1>
           <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
-            Every emcee in the archive. Open a profile for their battles,
-            transcripts, and rhyme breakdowns.
+            {letter
+              ? `Every emcee whose name starts with ${emceeLetterName(letter)}.`
+              : 'Every emcee in the archive.'}{' '}
+            Open a profile for their battles, transcripts, and rhyme breakdowns.
           </p>
         </div>
         <p className="flex shrink-0 items-baseline gap-2 sm:flex-col sm:items-end sm:gap-1">
@@ -109,25 +114,33 @@ export default function Emcees() {
           />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
-          <label
-            htmlFor="emcee-sort-select"
-            className="label whitespace-nowrap text-fg-subtle"
-          >
-            Sort
-          </label>
-          <select
-            id="emcee-sort-select"
-            value={sortBy}
-            onChange={(e) => handleSortChange(e.target.value as EmceesSortOption)}
-            className="h-11 min-w-0 flex-1 cursor-pointer border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:flex-none"
-          >
-            <option value="alias_asc">A → Z</option>
-            <option value="alias_desc">Z → A</option>
-            <option value="views_desc">Most viewed</option>
-          </select>
-        </div>
+        <nav
+          aria-label="Sort emcees"
+          className="grid shrink-0 grid-cols-[auto_auto_1fr] border border-line-strong bg-surface sm:ml-auto"
+        >
+          {SORTS.map(({ value, label }) => {
+            const isCurrent = !letter && sortBy === value
+            return (
+              <Link
+                key={value}
+                to="/emcees"
+                search={{ ...EMCEES_SEARCH_DEFAULTS, q, sort: value }}
+                replace
+                resetScroll={false}
+                activeOptions={{ exact: true }}
+                aria-current={isCurrent ? 'true' : undefined}
+                className={`flex h-11 items-center justify-center whitespace-nowrap px-(--space-md) font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ${
+                  isCurrent ? 'bg-fg text-fg-inverse' : 'text-fg-muted hover:text-fg'
+                }`}
+              >
+                {label}
+              </Link>
+            )
+          })}
+        </nav>
       </div>
+
+      {q ? null : <EmceeLetterLinks currentLetter={letter} />}
 
       <div className="pt-6">
         {isError ? (
@@ -170,6 +183,9 @@ export default function Emcees() {
                 ].filter((entry) => !!entry.href?.trim())
 
                 const imageSource = emcee.imageSource
+                const record = emceeRecordText(emcee.wins ?? 0, emcee.losses ?? 0)
+                const battleCount = emcee.battleCount ?? 0
+                const hometown = formatEmceeLocation(emcee.hometown)
 
                 return (
                   <li key={emcee._id} className="tile">
@@ -190,6 +206,23 @@ export default function Emcees() {
                         </Link>
                       </h2>
 
+                      {record ? (
+                        <p className="flex flex-col text-sm leading-snug">
+                          <span className="font-medium tabular-nums text-fg">{record}</span>{' '}
+                          <span className="text-fg-muted">FlipTop 1v1</span>
+                        </p>
+                      ) : (
+                        <p className="text-sm leading-snug text-fg-muted">No FlipTop 1v1 results</p>
+                      )}
+
+                      <p className="text-sm leading-snug tabular-nums text-fg-muted">
+                        {battleCount.toLocaleString('en-US')} {battleCount === 1 ? 'battle' : 'battles'}
+                      </p>
+
+                      {hometown ? (
+                        <p className="text-sm leading-snug text-fg-muted">{hometown}</p>
+                      ) : null}
+
                       <p
                         className="flex items-center gap-(--space-2xs) text-sm text-fg-muted"
                         title={`${(emcee.totalViews ?? 0).toLocaleString('en-US')} views on YouTube`}
@@ -205,7 +238,7 @@ export default function Emcees() {
                               key={key}
                               href={href!}
                               target="_blank"
-                              rel="noopener noreferrer"
+                              rel="nofollow noopener noreferrer"
                               title={title}
                               aria-label={`${emceeDisplayName(emcee)} on ${title}`}
                               className="flex h-9 w-9 items-center justify-center border border-line text-fg-subtle transition-colors hover:border-fg hover:text-fg"

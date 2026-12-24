@@ -15,6 +15,7 @@ export type EmceesSearch = {
   q: string
   page: number
   sort: EmceesSortOption
+  letter: string
 }
 
 export type EventsSearch = {
@@ -47,6 +48,7 @@ export const EMCEES_SEARCH_DEFAULTS: EmceesSearch = {
   q: '',
   page: 1,
   sort: 'alias_asc',
+  letter: '',
 }
 
 export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
@@ -104,8 +106,17 @@ export function validateBattlesSearch(search: RawSearch): BattlesSearch {
   }
 }
 
+function parseLetter(raw: unknown): string {
+  const text = parseText(raw).toLowerCase()
+  return /^([a-z]|other)$/.test(text) ? text : ''
+}
+
 export function validateEmceesSearch(search: RawSearch): EmceesSearch {
+  const letter = parseLetter(search.letter)
+  if (letter) return { ...EMCEES_SEARCH_DEFAULTS, letter, page: parsePage(search.page) }
+
   return {
+    ...EMCEES_SEARCH_DEFAULTS,
     q: parseText(search.q),
     page: parsePage(search.page),
     sort: parseSort(search.sort, EMCEES_SORTS, EMCEES_SEARCH_DEFAULTS.sort),

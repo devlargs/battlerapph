@@ -117,6 +117,12 @@ the old field names), so the service layer only types and forwards it:
   Philippine time. `year` resets the other search settings, so each year has
   one address; keep it a query, not `/battles/year/…`, because the mobile app
   claims `/battles/*` links as battles.
+- Emcee letters: `web_emcee_letters` (letter, count, latest update) feeds the
+  letter links (`EmceeLetterLinks.tsx`) and `/sitemaps/pages.xml`;
+  `/emcees?letter=a` (`other` for digits and symbols) filters
+  `web_search_emcees` through `p_letter` and resets the query and sort. Card
+  wins and losses are the FlipTop 1v1 record (`emcee_records`), so label them.
+  Page 1 of `/emcees?sort=views_desc` is indexed; Z to A never is.
 - List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
   up to the last page that has results (`lib/seo/list-search.ts`); a deep
   offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is

@@ -23,7 +23,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
 
   await check('emcees most viewed: seed battles, a split upload and emcees without battles', () =>
     as('authenticated', admin, async () => {
-      ids.event = (await one(`insert into public.events (name, date) values ('MvSort Ahon', '2012-03-10') returning id`)).id
+      ids.event = (await one(`insert into public.events (name, date, league_id) select 'MvSort Ahon', '2012-03-10', id from public.leagues where slug = 'fliptop' returning id`)).id
       for (const alias of ['MvSortOpp', 'MvSortHigh', 'MvSortLow', 'MvSortZero', 'MvSortAlpha']) {
         ids[alias] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [alias])).id
       }
@@ -72,4 +72,49 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
       }
     }),
   )
+
+  await check('emcee cards: every hit carries its record, battle count and hometown', () =>
+    as('anon', null, async () => {
+      const facts = Object.fromEntries(
+        (await search(db, 'MvSort', 'alias_asc')).hits.map((hit) => [
+          hit.alias,
+          [hit.wins, hit.losses, hit.battleCount, hit.hometown],
+        ]),
+      )
+      equal(
+        facts,
+        {
+          MvSortAlpha: [0, 0, 0, []],
+          MvSortHigh: [1, 0, 1, []],
+          MvSortLow: [0, 1, 1, []],
+          MvSortOpp: [1, 1, 2, []],
+          MvSortZero: [0, 0, 0, []],
+        },
+        'wins, losses, battles, hometown',
+      )
+    }),
+  )
+
+  await check('emcee letters: one letter at a time, digits and symbols together, counts add up', async () => {
+    await as('authenticated', admin, async () => {
+      for (const alias of ['xmvLower', 'XmvUpper', '3mvDigit', '$mvSymbol']) {
+        await db.query(`insert into public.emcees (alias) values ($1)`, [alias])
+      }
+    })
+    await as('anon', null, async () => {
+      const byLetter = async (letter) =>
+        (await db.query(`select public.web_search_emcees('', 'alias_asc', 100, 0, $1) as r`, [letter])).rows[0].r
+      equal((await byLetter('x')).hits.map((hit) => hit.alias), ['xmvLower', 'XmvUpper'], 'x, ignoring case')
+      equal((await byLetter('X')).totalHits, 2, 'capital letter')
+      const other = (await byLetter('other')).hits.map((hit) => hit.alias)
+      equal(other.includes('3mvDigit') && other.includes('$mvSymbol'), true, 'digits and symbols')
+      equal(other.some((alias) => /^[a-z]/i.test(alias)), false, 'no letters under other')
+
+      const letters = (await db.query(`select public.web_emcee_letters() as r`)).rows[0].r
+      equal(letters.at(-1).letter, 'other', 'other is last')
+      equal(letters.find((entry) => entry.letter === 'x').emcees, 2, 'letter count')
+      const everyone = await byLetter('')
+      equal(letters.reduce((sum, entry) => sum + entry.emcees, 0), everyone.totalHits, 'counts add up')
+    })
+  })
 }

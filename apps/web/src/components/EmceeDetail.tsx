@@ -38,6 +38,7 @@ import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
 import { formatShortDate, youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import LeagueLink from '#/components/ui/LeagueLink'
+import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { Img } from '#/components/ui/Img'
 
 interface EmceeDetailProps {
@@ -315,7 +316,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
         />
         <Link
           to="/emcees"
-          search={{ q: '', page: 1, sort: 'alias_asc' }}
+          search={EMCEES_SEARCH_DEFAULTS}
           className="mt-5 inline-flex h-11 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -344,7 +345,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-fg-muted">
             <Link
               to="/emcees"
-              search={{ q: '', page: 1, sort: 'alias_asc' }}
+              search={EMCEES_SEARCH_DEFAULTS}
               className="wiki inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

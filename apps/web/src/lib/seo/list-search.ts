@@ -1,4 +1,4 @@
-import type { BattlesSortOption } from '@battlerapph/data'
+import type { BattlesSortOption, EmceesSortOption } from '@battlerapph/data'
 
 export const SSR_MAX_LIST_PAGE = 500
 
@@ -28,6 +28,23 @@ export function battlesPath(input: { sort: BattlesSortOption; page: number }): s
   return input.page > 1
     ? `/battles?sort=recent&page=${input.page}`
     : '/battles?sort=recent'
+}
+
+export function emceesPath(input: {
+  sort: EmceesSortOption
+  page: number
+  letter: string
+}): string {
+  const params = new URLSearchParams()
+  if (input.letter) params.set('letter', input.letter)
+  else if (input.sort !== 'alias_asc') params.set('sort', input.sort)
+  if (input.page > 1) params.set('page', String(input.page))
+  const query = params.toString()
+  return query ? `/emcees?${query}` : '/emcees'
+}
+
+export function isRepeatedEmceesOrder(input: { sort: EmceesSortOption; page: number }): boolean {
+  return input.sort === 'alias_desc' || (input.sort === 'views_desc' && input.page > 1)
 }
 
 export function battleYearPath(year: number): string {

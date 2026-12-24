@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the website can list emcees by the first letter of their name, and each emcee in the list comes with their record, number of battles and hometown
 - feat: the website can list each emcee's most watched other battles for a battle page
 - feat: refreshing a battle's YouTube counts also records whether the video has a large thumbnail
 - fix: the sitemap lists a battle only once it has a transcript

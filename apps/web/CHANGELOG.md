@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: jump to emcees by the first letter of their name
+- feat: emcee cards now show each emcee's FlipTop 1v1 wins and losses and how many battles they have
+- fix: search engines now see how many emcees we hold, and the most viewed emcees have an address of their own
 - fix: watch mode now opens with the battle's title and a link to the full transcript right away, then brings in the lyrics, so the page is far lighter to load
 - feat: battle pages now list each emcee's most watched other battles, so your next battle is one tap away
 - feat: battle pages show where you are, from the event down to the battle, and tapping the event opens its full card

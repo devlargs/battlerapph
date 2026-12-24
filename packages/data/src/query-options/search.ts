@@ -61,19 +61,21 @@ export function emceesSearchQueryOptions(input: {
   sortBy: EmceesSortOption
   page: number
   limit?: number
+  letter?: string
 }) {
   const query = input.query.trim()
   const limit = input.limit ?? EMCEES_PAGE_SIZE
 
   return queryOptions({
     ...apiQueryDefaults,
-    queryKey: ['emcees', query, input.sortBy, input.page, limit],
+    queryKey: ['emcees', query, input.sortBy, input.page, limit, input.letter ?? ''],
     queryFn: () =>
       queryEmcees({
         query,
         sortBy: input.sortBy,
         limit,
         offset: (input.page - 1) * limit,
+        letter: input.letter,
       }),
   })
 }

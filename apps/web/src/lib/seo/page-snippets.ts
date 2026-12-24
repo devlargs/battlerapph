@@ -3,6 +3,7 @@ import type {
   BattlesSortOption,
   EmceeBattle,
   EmceeDetail,
+  EmceesSortOption,
   EventBattleSummary,
   EventDetail,
   LeagueDetail,
@@ -14,6 +15,7 @@ import type {
   YearBattle,
 } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
+import { emceeLetterName, OTHER_LETTER } from '#/lib/emcee-letters'
 import { SITE_NAME } from '#/lib/seo/head-tags'
 import { listPageTitle } from '#/lib/seo/list-search'
 
@@ -215,6 +217,37 @@ export function tournamentDescription(
 
 const TRANSCRIPT_FEATURES = 'searchable lyrics, timestamps, rhyme breakdowns and annotations'
 
+function pagePosition(page: number, lastPage?: number): string {
+  if (page <= 1) return ''
+  return ` Page ${page}${lastPage && page <= lastPage ? ` of ${lastPage}` : ''}.`
+}
+
+export function emceesSnippet(input: {
+  sort: EmceesSortOption
+  page: number
+  letter: string
+  lastPage?: number
+  totalHits?: number
+}): Snippet {
+  const { sort, page, letter, lastPage, totalHits } = input
+  const isMostViewed = !letter && sort === 'views_desc'
+  const startingWith = letter ? ` starting with ${emceeLetterName(letter)}` : ''
+  const count = totalHits
+    ? `${plural(totalHits, 'emcee')}${startingWith}`
+    : `Philippine battle rap emcees${startingWith}`
+  const order = isMostViewed ? ', most viewed first,' : ''
+  const title = letter
+    ? `Battle Rap Emcees Starting With ${letter === OTHER_LETTER ? 'a Number or Symbol' : letter.toUpperCase()} | FlipTop Records`
+    : isMostViewed
+      ? 'Most Viewed Battle Rap Emcees | FlipTop Records & Lyrics'
+      : 'Battle Rap Emcees | FlipTop Roster, Records & Lyrics'
+
+  return {
+    title: listPageTitle(title, page),
+    description: `${count}${order} on Battle Rap PH, from FlipTop and the rest of Philippine battle rap, with records, battle counts and full battle lyrics.${pagePosition(page, lastPage)}`,
+  }
+}
+
 export function battlesSnippet(input: {
   sort: BattlesSortOption
   page: number
@@ -227,7 +260,7 @@ export function battlesSnippet(input: {
     ? `${plural(totalHits, 'battle')} with full transcripts`
     : 'Every Philippine battle rap battle with a full transcript'
   const order = isLatest ? ', newest first,' : ''
-  const position = page > 1 ? ` Page ${page}${lastPage && page <= lastPage ? ` of ${lastPage}` : ''}.` : ''
+  const position = pagePosition(page, lastPage)
 
   return {
     title: listPageTitle(
