@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Submissions dialog in the footer now has a contact form, so you can message the team right from the site instead of emailing us (no sign-in needed)
 - feat: spot something wrong on a venue page (its name, region, address, picture, map or events)? Press **Suggest a correction** under the venue details to send a fix for review (you need to be signed in to send it)
 - feat: spot something wrong on a tournament page (its name, league, format, dates, champion or bracket)? Press **Suggest a correction** under the tournament details to send a fix for review (you need to be signed in to send it)
 - feat: spot something wrong on an event page (its name, league, date, venue, poster or card)? Press **Suggest a correction** under the event details to send a fix for review (you need to be signed in to send it)

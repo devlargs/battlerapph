@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { Coffee, X } from 'lucide-react'
 import AuthOverlay from '#/components/auth/AuthOverlay'
+import ContactForm from '#/components/ContactForm'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import Navigation from '#/components/Navigation'
 import { useAppAuth } from '#/hooks/useAppAuth'
@@ -21,7 +22,7 @@ const FOOTER_BROWSE = [
 
 const MODAL_COPY: Record<
   Exclude<ModalId, null>,
-  { title: string; body: Array<string>; callout?: string }
+  { title: string; body: Array<string>; contactForm?: boolean }
 > = {
   about: {
     title: 'About the archive',
@@ -34,9 +35,9 @@ const MODAL_COPY: Record<
     title: 'Submissions & contact',
     body: [
       'Spot a wrong bar in a transcript? Open the battle, press the pen next to the line, and send a correction. An admin reviews every correction before it goes live.',
-      'For anything else, email us.',
+      'For anything else (a missing battle, a takedown request, a question), send us a message below. It goes straight to the admins.',
     ],
-    callout: 'submissions@battlerapph.com',
+    contactForm: true,
   },
 }
 
@@ -203,7 +204,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
             aria-modal="true"
             aria-label={modal.title}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-lg border-t-[3px] border-fg bg-surface p-6 sm:border sm:border-t-[3px] sm:border-x-line-strong sm:border-b-line-strong sm:p-8"
+            className="relative max-h-[92dvh] w-full max-w-lg overflow-y-auto border-t-[3px] border-fg bg-surface p-6 sm:border sm:border-t-[3px] sm:border-x-line-strong sm:border-b-line-strong sm:p-8"
           >
             <button
               type="button"
@@ -223,10 +224,10 @@ export default function AppShell({ children }: { children?: ReactNode }) {
                   {paragraph}
                 </p>
               ))}
-              {modal.callout ? (
-                <p className="tnum border border-line bg-bg-inset px-3 py-2 text-sm text-accent">
-                  {modal.callout}
-                </p>
+              {modal.contactForm ? (
+                <div className="pt-2">
+                  <ContactForm />
+                </div>
               ) : null}
             </div>
           </div>
