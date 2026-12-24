@@ -55,15 +55,15 @@ Verse groups SHALL be shown as cards with an "Explain"/"Hide" toggle for their e
 - **THEN** the group's explanation is shown
 
 ### Requirement: League reference links
-A league highlight chip SHALL link to the events list filtered by that league (`/events?league=<league id>`), and SHALL NOT link to a `/leagues` path. A league highlight with no target league SHALL be shown as a chip without a link.
+A league highlight chip SHALL link to that league's page (`/leagues/<slug or id>`). A league highlight with no target league SHALL be shown as a chip without a link.
 
 #### Scenario: Highlighting the battle's own league
 - **WHEN** a line highlights the league the battle belongs to (id `lg_1`, slug `fliptop`)
-- **THEN** its chip links to `/events?league=lg_1`
+- **THEN** its chip links to `/leagues/fliptop`
 
 #### Scenario: Highlighting another league
 - **WHEN** a line highlights a league with id `lg_2` that the battle does not belong to
-- **THEN** its chip links to `/events?league=lg_2`
+- **THEN** its chip links to `/leagues/lg_2`
 
 ### Requirement: Playback redraws only the lyrics
 While the video plays in watch mode, only the lyrics that follow playback SHALL update as the position advances; the rest of the watch page SHALL NOT redraw on each position update.

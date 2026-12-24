@@ -13,7 +13,7 @@ Defines the battle page: the video, who battled, the official judges' decision, 
 - **THEN** a not-found page is shown
 
 ### Requirement: Battle header
-The page SHALL show league, event and date, the heading "A vs B" (or the battle name when there are not exactly two emcees), a link back to all battles, and a "Copy link" button that copies the address and confirms "Link copied to clipboard". The league SHALL link to the event list filtered to that league, the event to its event page, each emcee name in the heading to that emcee's profile, and "All battles" to `/battles`; these SHALL be links in the page as first served, not only after it loads.
+The page SHALL show league, event and date, the heading "A vs B" (or the battle name when there are not exactly two emcees), a link back to all battles, and a "Copy link" button that copies the address and confirms "Link copied to clipboard". The league SHALL link to its league page, the event to its event page, each emcee name in the heading to that emcee's profile, and "All battles" to `/battles`; these SHALL be links in the page as first served, not only after it loads.
 
 #### Scenario: Copying the link
 - **WHEN** a visitor clicks "Copy link"
@@ -25,7 +25,7 @@ The page SHALL show league, event and date, the heading "A vs B" (or the battle 
 
 #### Scenario: Opening the league's events
 - **WHEN** a visitor clicks the league name above the battle heading
-- **THEN** the event list opens filtered to that league
+- **THEN** that league's page opens
 
 #### Scenario: Emcee in the heading
 - **WHEN** a visitor clicks an emcee's name in the "A vs B" heading
