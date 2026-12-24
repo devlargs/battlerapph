@@ -54,8 +54,15 @@ export function FeedbackModal() {
     (selectedFeedback?.field === 'matchup' || selectedFeedback?.field === 'facts')
       ? selectedFeedback.field
       : null;
+  const isLocationFacts = page === 'location' && selectedFeedback?.field === 'facts';
   const correctionKind =
-    page === 'event' ? 'event' : page === 'tournament' ? 'tournament' : battleCorrectionKind;
+    page === 'event'
+      ? 'event'
+      : page === 'tournament'
+        ? 'tournament'
+        : isLocationFacts
+          ? 'location'
+          : battleCorrectionKind;
 
   const { data: battle, isLoading: isBattleLoading } = useBattleQuery(pageId, {
     enabled: page === 'battle' && !battleCorrectionKind && Boolean(pageId),
@@ -70,7 +77,7 @@ export function FeedbackModal() {
   });
 
   const { data: locationDetails, isLoading: isLocationLoading } = useLocationQuery(pageId, {
-    enabled: page === 'location' && Boolean(pageId),
+    enabled: page === 'location' && !isLocationFacts && Boolean(pageId),
   });
 
   const { mutateAsync: updateBattleFlags, isPending: isUpdatingVerse } = useUpdateBattleFlags();

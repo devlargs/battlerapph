@@ -85,6 +85,25 @@ describe('submitFactsCorrection', () => {
   })
 })
 
+describe('submitFactsCorrection for a venue', () => {
+  it('sends location feedback with the facts field', async () => {
+    invoke.mockResolvedValue({ data: { success: true }, error: null })
+    expect(
+      await submitFactsCorrection({ ...input, page: 'location', pageId: 'loc_1', fact: 'Address', suggested: '12 Rizal St' }),
+    ).toBe('ok')
+    expect(invoke).toHaveBeenCalledWith('submit', {
+      body: {
+        kind: 'feedback',
+        recaptchaToken: 'token',
+        page: 'location',
+        pageId: 'loc_1',
+        field: 'facts',
+        content: 'Address: 12 Rizal St',
+      },
+    })
+  })
+})
+
 describe('submitFactsCorrection for a tournament', () => {
   it('sends tournament feedback with the facts field', async () => {
     invoke.mockResolvedValue({ data: { success: true }, error: null })

@@ -155,7 +155,10 @@ the same dialog with `page="event"` and choices from `eventFactChoices`
 sent as `event` feedback with field `facts`. The tournament page header has
 it as well (`TournamentDetail.tsx`, `page="tournament"`, choices from
 `tournamentFactChoices` in `lib/tournament-facts.ts`; champion and bracket
-read "Hidden" / "Results hidden" while results are hidden).
+read "Hidden" / "Results hidden" while results are hidden), and so does the
+venue page (`LocationDetail.tsx`, `page="location"`, choices from
+`locationFactChoices` in `lib/location-facts.ts`; sent as `location` feedback
+with field `facts`, next to the older phone/address/email fields).
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).

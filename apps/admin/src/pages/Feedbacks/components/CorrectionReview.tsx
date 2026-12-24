@@ -3,11 +3,13 @@ import { modals } from '@mantine/modals';
 import { useBattleQuery } from '@/api/battles';
 import { useEventQuery } from '@/api/events';
 import { useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
+import { useLocationQuery } from '@/api/locations';
 import { useTournamentQuery } from '@/api/tournaments';
 import { battleFactsSummary } from '@/utils/battleFacts';
 import { battleLineup } from '@/utils/battleLineup';
 import { eventFactsSummary } from '@/utils/eventFacts';
 import { handleApiError } from '@/utils/handleApiError';
+import { locationFactsSummary } from '@/utils/locationFacts';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { tournamentFactsSummary } from '@/utils/tournamentFacts';
 
@@ -22,8 +24,8 @@ const PANEL = {
   lineHeight: 1.7,
 };
 
-/** `matchup` and `facts` are battle corrections; `event` and `tournament` are facts corrections of those pages. */
-export type CorrectionKind = 'matchup' | 'facts' | 'event' | 'tournament';
+/** `matchup` and `facts` are battle corrections; `event`, `tournament` and `location` are facts corrections of those pages. */
+export type CorrectionKind = 'matchup' | 'facts' | 'event' | 'tournament' | 'location';
 
 const COPY: Record<
   CorrectionKind,
@@ -61,6 +63,14 @@ const COPY: Record<
     approved: 'Tournament correction approved',
     missing: 'This tournament no longer exists',
   },
+  location: {
+    title: 'Venue correction',
+    listed: 'Venue facts now',
+    empty: 'No facts listed',
+    fixIn: 'fix it in the location form or its events yourself',
+    approved: 'Venue correction approved',
+    missing: 'This venue no longer exists',
+  },
 };
 
 export function CorrectionReview({
@@ -75,7 +85,8 @@ export function CorrectionReview({
   const copy = COPY[kind];
   const isEvent = kind === 'event';
   const isTournament = kind === 'tournament';
-  const isBattle = !isEvent && !isTournament;
+  const isLocation = kind === 'location';
+  const isBattle = !isEvent && !isTournament && !isLocation;
   const hasId = Boolean(feedback.pageId);
   const { data: battle, isLoading: isBattleLoading } = useBattleQuery(feedback.pageId, {
     enabled: isBattle && hasId,
@@ -86,7 +97,16 @@ export function CorrectionReview({
   const { data: tournament, isLoading: isTournamentLoading } = useTournamentQuery(feedback.pageId, {
     enabled: isTournament && hasId,
   });
-  const isLoading = isEvent ? isEventLoading : isTournament ? isTournamentLoading : isBattleLoading;
+  const { data: location, isLoading: isLocationLoading } = useLocationQuery(feedback.pageId, {
+    enabled: isLocation && hasId,
+  });
+  const isLoading = isEvent
+    ? isEventLoading
+    : isTournament
+      ? isTournamentLoading
+      : isLocation
+        ? isLocationLoading
+        : isBattleLoading;
   const { mutateAsync: updateStatus, isPending } = useUpdateFeedbackStatus();
 
   if (isLoading) {
@@ -101,16 +121,26 @@ export function CorrectionReview({
       ? tournament
         ? tournamentFactsSummary(tournament)
         : ''
-      : !battle
-        ? ''
-        : kind === 'facts'
-          ? battleFactsSummary(battle)
-          : battleLineup(
-              battle.type,
-              battle.emcees.map((emcee) => emcee.alias)
-            );
-  const name = isEvent ? event?.name : isTournament ? tournament?.name : battle?.name;
-  const subject = isEvent ? 'event' : isTournament ? 'tournament' : 'battle';
+      : isLocation
+        ? location
+          ? locationFactsSummary(location)
+          : ''
+        : !battle
+          ? ''
+          : kind === 'facts'
+            ? battleFactsSummary(battle)
+            : battleLineup(
+                battle.type,
+                battle.emcees.map((emcee) => emcee.alias)
+              );
+  const name = isEvent
+    ? event?.name
+    : isTournament
+      ? tournament?.name
+      : isLocation
+        ? location?.name
+        : battle?.name;
+  const subject = isEvent ? 'event' : isTournament ? 'tournament' : isLocation ? 'venue' : 'battle';
 
   const confirmApprove = () =>
     modals.openConfirmModal({

@@ -74,6 +74,24 @@ vi.mock('@/api/tournaments', () => ({
   }),
 }));
 
+vi.mock('@/api/locations', () => ({
+  useLocationQuery: () => ({
+    isLoading: false,
+    data: {
+      id: 'loc_1',
+      name: 'Tondo Covered Court',
+      region: 'NCR',
+      province: 'Metro Manila',
+      address: '12 Rizal St, Tondo',
+      email: null,
+      phone: null,
+      image: null,
+      imageSource: null,
+      googleEmbedUrl: null,
+    },
+  }),
+}));
+
 vi.mock('@/api/feedbacks', () => ({
   useUpdateFeedbackStatus: () => ({ mutateAsync: updateStatus, isPending: false }),
 }));
@@ -154,6 +172,23 @@ describe('CorrectionReview', () => {
     expect(screen.getByText('Isabuhay 2026', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText(/Bracket size: 16 entrants/)).toBeInTheDocument();
     expect(screen.getByText('Champion: Batas')).toBeInTheDocument();
+    vi.mocked(modals.openConfirmModal).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];
+    updateStatus.mockClear();
+    await options.onConfirm?.();
+    expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
+  });
+
+  it('shows the venue facts next to a venue correction and approves only the status', async () => {
+    renderReview(
+      { page: 'location', pageId: 'loc_1', field: 'facts', content: 'Address: 14 Rizal St' },
+      'location'
+    );
+    expect(screen.getByText('Venue correction')).toBeInTheDocument();
+    expect(screen.getByText('Tondo Covered Court', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText(/Address: 12 Rizal St, Tondo/)).toBeInTheDocument();
+    expect(screen.getByText('Address: 14 Rizal St')).toBeInTheDocument();
     vi.mocked(modals.openConfirmModal).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];

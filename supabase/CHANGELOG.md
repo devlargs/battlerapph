@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: signed-in fans can report a wrong venue fact (name, region, province, address, picture, map, events) for an admin to review
 - feat: signed-in fans can report a wrong tournament fact (name, league, format, dates, champion, bracket) for an admin to review
 - feat: signed-in fans can report a wrong event fact (name, league, date, venue, poster, card) for an admin to review
 - feat: signed-in fans can report a wrong battle fact (date, league, event, venue, winner, video) for an admin to review
