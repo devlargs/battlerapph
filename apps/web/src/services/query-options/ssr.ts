@@ -1,4 +1,4 @@
-import type { QueryClient, QueryKey } from '@tanstack/react-query'
+import type { EnsureQueryDataOptions, QueryClient, QueryKey } from '@tanstack/react-query'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { ARCHIVE_STALE_TIME } from '#/lib/archive-lifetime'
 
@@ -17,6 +17,18 @@ export async function requireForSsr(
 
   if (!isSupabaseConfigured()) return
   await queryClient.ensureQueryData(request)
+}
+
+export async function loadMainList<TItem, TQueryKey extends QueryKey>(
+  queryClient: QueryClient,
+  options: EnsureQueryDataOptions<TItem[], Error, TItem[], TQueryKey>,
+): Promise<TItem[]> {
+  try {
+    return await queryClient.ensureQueryData(options)
+  } catch (error) {
+    if (import.meta.env.SSR) throw error
+    return []
+  }
 }
 
 export function prefetchForSsr(

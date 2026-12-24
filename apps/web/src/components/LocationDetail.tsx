@@ -27,8 +27,18 @@ function dateParts(iso: string) {
 }
 
 export default function LocationDetail({ locationId }: { locationId: string }) {
-  const { location, events, stats, isLoading, isEventsLoading, isError, error } =
-    useLocationDetail(locationId)
+  const {
+    location,
+    events,
+    stats,
+    isLoading,
+    isEventsLoading,
+    isEventsError,
+    retryEvents,
+    isError,
+    error,
+  } = useLocationDetail(locationId)
+  const isEventCountUnknown = isEventsLoading || isEventsError
   const [isCorrecting, setIsCorrecting] = useState(false)
 
   const errorMessage =
@@ -122,7 +132,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
         <SuggestFactsCorrectionDialog
           page="location"
           pageId={location._id}
-          choices={locationFactChoices(location, isEventsLoading ? null : events.length)}
+          choices={locationFactChoices(location, isEventCountUnknown ? null : events.length)}
           onClose={() => setIsCorrecting(false)}
         />
       ) : null}
@@ -133,7 +143,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
             <div className="section-head">
               <h2>Events held here</h2>
               <span className="label">
-                {isEventsLoading ? '-' : `${events.length} total`}
+                {isEventCountUnknown ? '-' : `${events.length} total`}
               </span>
             </div>
 
@@ -141,6 +151,12 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
 
             {isEventsLoading ? (
               <LoadingRows rows={5} height="h-16" />
+            ) : isEventsError ? (
+              <ErrorState
+                title="Could not load the events"
+                message="The archive is having trouble right now. Give it a moment and try again."
+                onRetry={retryEvents}
+              />
             ) : events.length === 0 ? (
               <EmptyState
                 title="No events logged at this venue yet"

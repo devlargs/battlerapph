@@ -286,9 +286,13 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
     error: emceeError,
   } = useEmceeDetail(emceeId)
 
-  const { data: battles = [], isLoading: isBattlesLoading } = useEmceeBattles(
-    emcee?._id,
-  )
+  const {
+    data: battles = [],
+    isLoading: isBattlesLoading,
+    isLoadingError: isBattlesError,
+    refetch: refetchBattles,
+  } = useEmceeBattles(emcee?._id)
+  const areBattlesUnknown = isBattlesLoading || isBattlesError
 
   const uniqueLeagues = useMemo(
     () => Array.from(new Set(battles.map(battleLeague))),
@@ -375,7 +379,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const bio =
     emcee.longDescription?.trim() ||
     emcee.shortDescription?.trim() ||
-    (isBattlesLoading ? '' : emceeArchiveSummary(emcee, battles))
+    (areBattlesUnknown ? '' : emceeArchiveSummary(emcee, battles))
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
   const socialLinks = [
     { key: 'facebook', href: emcee.facebook, Icon: Facebook, label: 'Facebook' },
@@ -471,18 +475,18 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
             <RecordStat wins={emcee.wins} losses={emcee.losses} winRate={emcee.winRate} />
             <Stat
               label="Battles"
-              value={battles.length.toLocaleString('en-US')}
+              value={areBattlesUnknown ? '-' : battles.length.toLocaleString('en-US')}
               hint="In the archive"
             />
             <Stat
               label="Total views"
-              value={compactNumber.format(totalViews)}
-              hint={`${totalViews.toLocaleString('en-US')} on YouTube`}
+              value={areBattlesUnknown ? '-' : compactNumber.format(totalViews)}
+              hint={areBattlesUnknown ? 'On YouTube' : `${totalViews.toLocaleString('en-US')} on YouTube`}
             />
             <Stat
               label="Avg / battle"
-              value={compactNumber.format(averageViews)}
-              hint={`${averageViews.toLocaleString('en-US')} per battle`}
+              value={areBattlesUnknown ? '-' : compactNumber.format(averageViews)}
+              hint={areBattlesUnknown ? 'On YouTube' : `${averageViews.toLocaleString('en-US')} per battle`}
             />
           </div>
         </div>
@@ -491,13 +495,13 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
       <div className="shell pt-10 sm:pt-12">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            {isBattlesLoading ? null : <FormatRecords battles={battles} emceeId={emcee._id} />}
+            {areBattlesUnknown ? null : <FormatRecords battles={battles} emceeId={emcee._id} />}
 
             <section>
               <div className="section-head">
                 <h2>Battle history</h2>
                 <span className="tnum text-xs uppercase tracking-label text-fg-subtle">
-                  {sortedBattles.length} of {battles.length}
+                  {areBattlesUnknown ? '-' : `${sortedBattles.length} of ${battles.length}`}
                 </span>
               </div>
 
@@ -564,6 +568,12 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
               {isBattlesLoading ? (
                 <LoadingRows rows={6} height="h-16" />
+              ) : isBattlesError ? (
+                <ErrorState
+                  title="Could not load the battles"
+                  message="The archive is having trouble right now. Give it a moment and try again."
+                  onRetry={() => void refetchBattles()}
+                />
               ) : sortedBattles.length === 0 ? (
                 <EmptyState
                   title={

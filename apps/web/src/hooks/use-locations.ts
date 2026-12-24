@@ -40,6 +40,8 @@ export function useLocationDetail(handle: string) {
     stats: statsQuery.data ?? null,
     isLoading: locationQuery.isLoading,
     isEventsLoading: eventsQuery.isLoading,
+    isEventsError: eventsQuery.isLoadingError,
+    retryEvents: () => void eventsQuery.refetch(),
     isError: locationQuery.isError,
     error: locationQuery.error,
   }

@@ -17,6 +17,7 @@ import {
 import { ARCHIVE_STALE_TIME } from '#/lib/archive-lifetime'
 import { eventSnippet } from '#/lib/seo/page-snippets'
 import { formerSlugRedirect } from '#/lib/former-slug'
+import { loadMainList } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/events/$eventId')({
   loader: async ({ context, params, location }) => {
@@ -37,9 +38,7 @@ export const Route = createFileRoute('/_app/events/$eventId')({
 
     const venueHandle = event.location?.slug ?? event.location?._id
     const [battles, venue] = await Promise.all([
-      context.queryClient
-        .ensureQueryData(eventBattlesQueryOptions(event._id))
-        .catch(() => []),
+      loadMainList(context.queryClient, eventBattlesQueryOptions(event._id)),
       venueHandle
         ? context.queryClient
             .ensureQueryData(locationDetailQueryOptions(venueHandle))

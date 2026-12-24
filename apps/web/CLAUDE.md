@@ -388,6 +388,9 @@ HTML and turns a failed render (`lib/failed-render.ts`) into 500.
 In a list loader, use `requireForSsr` for the page's main query (a failure
 answers 500) and `prefetchForSsr` for optional parts (a failure is ignored).
 Swallowing the main query's error caches an empty list for 15 minutes.
+Detail loaders read their main list (battle history, line-up, venue events)
+through `loadMainList`: a failure answers 500 on the server and gives `[]` in
+the browser, where the page shows an inline error (`isLoadingError`) instead.
 
 `/debug` exists in `vite dev` only. `robots.txt` names no path: pages kept out
 of search carry `noindex`, which a crawler can only read if it is not blocked.

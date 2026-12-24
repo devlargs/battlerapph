@@ -11,6 +11,7 @@ import {
   emceeLatestEventsQueryOptions,
 } from '@battlerapph/data'
 import { formerSlugRedirect } from '#/lib/former-slug'
+import { loadMainList } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/emcees/$emceeId')({
   loader: async ({ context, params, location }) => {
@@ -30,9 +31,7 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
     }
 
     const [battles, events] = await Promise.all([
-      context.queryClient
-        .ensureQueryData(emceeBattlesQueryOptions(emcee._id))
-        .catch(() => []),
+      loadMainList(context.queryClient, emceeBattlesQueryOptions(emcee._id)),
       context.queryClient
         .ensureQueryData(emceeLatestEventsQueryOptions(emcee._id))
         .catch(() => []),

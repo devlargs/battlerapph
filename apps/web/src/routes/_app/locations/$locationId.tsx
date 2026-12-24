@@ -12,6 +12,7 @@ import {
 } from '@battlerapph/data'
 import { latestEvents, venueSnippet } from '#/lib/seo/page-snippets'
 import { formerSlugRedirect } from '#/lib/former-slug'
+import { loadMainList } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/locations/$locationId')({
   loader: async ({ context, params, location: address }) => {
@@ -31,9 +32,7 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
     }
 
     const [events, lineups] = await Promise.all([
-      context.queryClient
-        .ensureQueryData(locationEventsQueryOptions(location._id))
-        .catch(() => []),
+      loadMainList(context.queryClient, locationEventsQueryOptions(location._id)),
       fetchLocationLineups(location._id).catch(() => ({})),
       context.queryClient
         .ensureQueryData(locationStatsQueryOptions(location._id))

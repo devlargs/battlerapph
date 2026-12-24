@@ -19,6 +19,8 @@ export function useEventDetail(slugOrId: string) {
     battles: battlesQuery.data ?? [],
     isLoading: eventQuery.isLoading,
     isBattlesLoading: battlesQuery.isLoading,
+    isBattlesError: battlesQuery.isLoadingError,
+    retryBattles: () => void battlesQuery.refetch(),
     isError: eventQuery.isError,
     error: eventQuery.error,
   }
