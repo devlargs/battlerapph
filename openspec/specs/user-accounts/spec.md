@@ -120,3 +120,10 @@ For a signed-in user, `/account/settings` SHALL show a "Your feedback" section l
 #### Scenario: Filter resets the page
 - **WHEN** a user on page 3 picks the Approved filter
 - **THEN** they see page 1 of their approved items
+
+### Requirement: Account settings title
+`/account/settings` SHALL have the title "Settings | Battle Rap PH".
+
+#### Scenario: Bookmarking settings
+- **WHEN** a visitor bookmarks `/account/settings`
+- **THEN** the bookmark is named "Settings | Battle Rap PH"
