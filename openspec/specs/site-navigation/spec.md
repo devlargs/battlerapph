@@ -17,11 +17,15 @@ The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles,
 - **THEN** the Tournaments link is marked active
 
 ### Requirement: Footer
-The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, offer About and Submissions buttons that open dialogs closable with Esc or a backdrop click, and link to the `/terms` and `/privacy` pages. The About dialog SHALL show text; the Submissions dialog SHALL explain how to correct a line and show the contact form.
+The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, and to the `/about`, `/contact`, `/terms` and `/privacy` pages. Every one SHALL be a plain link that works without scripts.
 
 #### Scenario: Opening Submissions
-- **WHEN** a visitor clicks Submissions in the footer
-- **THEN** a dialog opens showing the contact form, and no email address
+- **WHEN** a visitor clicks Contact in the footer
+- **THEN** the `/contact` page opens showing the contact form, and no email address
+
+#### Scenario: Opening About
+- **WHEN** a visitor clicks About in the footer of any page
+- **THEN** the `/about` page opens
 
 #### Scenario: Opening Privacy
 - **WHEN** a visitor clicks Privacy in the footer

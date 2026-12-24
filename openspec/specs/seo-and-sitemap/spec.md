@@ -55,7 +55,7 @@ Battle pages SHALL describe the video with up to 10 clips and with the address t
 - **THEN** its breadcrumbs are Home, Events, Unibersikulo 7, Damsa vs Towpher
 
 ### Requirement: Sitemap
-`/sitemap.xml` SHALL be a sitemap index listing one sitemap for the site's pages and one per kind of content (battles, emcees, events, venues, tournaments, leagues). Each kind's sitemap SHALL hold at most 10,000 addresses; a kind with more SHALL be split into numbered files (`/sitemaps/battles.xml`, `/sitemaps/battles-2.xml`, …), and a kind with nothing in it SHALL be left out. Together the files SHALL list the home, battles, latest battles, emcees, events, locations and tournaments pages, the most viewed emcees page, every battle year page, every event year page and every emcee letter page, plus every battle that has a transcript and every emcee, event, venue, tournament and league by slug (or id when it has none), with no upper limit on how many. Every address SHALL carry a last-modified date: content its last update, a venue or league the later of its own last update and its latest event's, a tournament the later of its own last update and its latest match's, a year page the latest update among its battles or events, a letter page the latest update among its emcees, the battles, latest battles, emcees, most viewed emcees, events, locations and tournaments pages their latest item's, and the home page the latest across all content. Each index entry SHALL carry the latest date among the addresses in that file. A sitemap file that does not exist SHALL answer 404. Every response SHALL be cacheable for one hour.
+`/sitemap.xml` SHALL be a sitemap index listing one sitemap for the site's pages and one per kind of content (battles, emcees, events, venues, tournaments, leagues). Each kind's sitemap SHALL hold at most 10,000 addresses; a kind with more SHALL be split into numbered files (`/sitemaps/battles.xml`, `/sitemaps/battles-2.xml`, …), and a kind with nothing in it SHALL be left out. Together the files SHALL list the home, battles, latest battles, emcees, events, locations and tournaments pages, the about, contact, privacy and terms pages, the most viewed emcees page, every battle year page, every event year page and every emcee letter page, plus every battle that has a transcript and every emcee, event, venue, tournament and league by slug (or id when it has none), with no upper limit on how many. Every address SHALL carry a last-modified date: content its last update, a venue or league the later of its own last update and its latest event's, a tournament the later of its own last update and its latest match's, a year page the latest update among its battles or events, a letter page the latest update among its emcees, the battles, latest battles, emcees, most viewed emcees, events, locations and tournaments pages their latest item's, the about, contact, privacy and terms pages the date their text last changed, and the home page the latest across all content. Each index entry SHALL carry the latest date among the addresses in that file. A sitemap file that does not exist SHALL answer 404. Every response SHALL be cacheable for one hour.
 
 #### Scenario: New battle in the sitemap
 - **WHEN** a battle with a transcript is added and the cached sitemap expires
@@ -96,6 +96,10 @@ Battle pages SHALL describe the video with up to 10 clips and with the address t
 #### Scenario: Letter pages in the sitemap
 - **WHEN** a crawler reads `/sitemaps/pages.xml`
 - **THEN** it lists `/emcees?sort=views_desc` and `/emcees?letter=a`, each with a last-modified date
+
+#### Scenario: Text pages in the sitemap
+- **WHEN** a crawler reads `/sitemaps/pages.xml`
+- **THEN** it lists `/about`, `/contact`, `/privacy` and `/terms`, each with a last-modified date
 
 ### Requirement: Robots rules
 The site SHALL be indexable only when its build is configured with the indexable setting equal to `true`; any other value, or none, SHALL make it not indexable. When indexable, `robots.txt` SHALL disallow `/debug` and `/account/` and point at the sitemap. When not indexable, `robots.txt` SHALL disallow everything for every crawler and SHALL NOT mention the sitemap, and every page SHALL ask search engines not to index it or follow its links.
@@ -243,7 +247,7 @@ The tournaments page SHALL carry breadcrumbs and a list of the tournament pages 
 - **THEN** it finds breadcrumbs and a list of 21 tournament names and addresses
 
 ### Requirement: Organisation logo
-The home page SHALL describe the organisation and the website in one structured data graph, each with a fixed identifier (`<site address>/#organization` and `<site address>/#website`), a description and the alternate names "Battle Rap Philippines" and "BattleRapPH". The organisation SHALL include the site logo and the Philippines as the area served. The website SHALL state its languages (English and Filipino), name the organisation as its publisher and carry the site search. A battle page's video SHALL NOT name this organisation as its publisher. Social profiles SHALL be listed only when they are the site's own.
+The home page SHALL describe the organisation and the website in one structured data graph, each with a fixed identifier (`<site address>/#organization` and `<site address>/#website`), a description and the alternate names "Battle Rap Philippines" and "BattleRapPH". The organisation SHALL include the site logo and the Philippines as the area served, name `/about` as the page about it and `/contact` as its contact point. The website SHALL state its languages (English and Filipino), name the organisation as its publisher and carry the site search. A battle page's video SHALL NOT name this organisation as its publisher. Social profiles SHALL be listed only when they are the site's own.
 
 #### Scenario: Home page
 - **WHEN** a search engine reads the home page
@@ -256,6 +260,10 @@ The home page SHALL describe the organisation and the website in one structured 
 #### Scenario: Battle video publisher
 - **WHEN** a search engine reads a battle page's video description
 - **THEN** its publisher is the league that published the video, not `https://battlerapph.com/#organization`
+
+#### Scenario: Page about the organisation
+- **WHEN** a search engine reads the home page
+- **THEN** the organisation points at `<site address>/about`, and that page describes the same organisation identifier
 
 ### Requirement: Emcee search snippet
 An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", naming the league of most of the emcee's battles ("Battles, Record & Lyrics" alone when none has a league). Its description SHALL be the emcee's description followed by their record ("<W> wins, <L> losses"), or, when there is no description, the one the profile builds from their battles.
@@ -579,3 +587,10 @@ A tournament page with dates SHALL describe the tournament as an event with its 
 #### Scenario: Undated tournament
 - **WHEN** Isabuhay 2026 has no bound battles
 - **THEN** its page carries breadcrumbs only
+
+### Requirement: Text page breadcrumbs
+The about, contact, privacy and terms pages SHALL carry breadcrumbs in structured data: Home, then the page.
+
+#### Scenario: Privacy breadcrumbs
+- **WHEN** a search engine reads `/privacy`
+- **THEN** it finds the breadcrumbs Home and Privacy policy, the second with the address `/privacy`
