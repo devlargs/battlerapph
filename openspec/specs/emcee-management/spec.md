@@ -29,3 +29,18 @@ The Emcees page SHALL offer a "Most battles" toggle that orders the list by numb
 #### Scenario: Most battles
 - **WHEN** emcee A has 12 battles, emcee B has 30 and emcee C has none, and an admin turns on "Most battles"
 - **THEN** the list shows B, then A, then C, with 30, 12 and 0 in the Battles column
+
+### Requirement: Emcee list picture
+The Emcees page SHALL show each emcee's stored picture, SHALL show the picture at their source link when there is no stored one, and SHALL leave the cell empty only when they have neither.
+
+#### Scenario: Only a source link
+- **WHEN** an emcee has a picture source link and no stored picture
+- **THEN** their Image cell shows the picture at the source link
+
+#### Scenario: Stored picture and source link
+- **WHEN** an emcee has both a stored picture and a source link
+- **THEN** their Image cell shows the stored picture
+
+#### Scenario: No picture
+- **WHEN** an emcee has neither
+- **THEN** their Image cell is empty
