@@ -5,7 +5,7 @@ import '@testing-library/jest-dom';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { Feedback } from '@/api/feedbacks';
-import { BattleCorrectionReview, type BattleCorrectionKind } from './BattleCorrectionReview';
+import { CorrectionReview, type CorrectionKind } from './CorrectionReview';
 
 const updateStatus = vi.fn();
 
@@ -42,6 +42,21 @@ vi.mock('@/api/battles', () => ({
   }),
 }));
 
+vi.mock('@/api/events', () => ({
+  useEventQuery: () => ({
+    isLoading: false,
+    data: {
+      id: 'evt_2',
+      name: 'Ahon 13',
+      date: '2012-07-07T12:00:00Z',
+      image: null,
+      imageSource: null,
+      league: { id: 'lea_1', name: 'FlipTop' },
+      location: null,
+    },
+  }),
+}));
+
 vi.mock('@/api/feedbacks', () => ({
   useUpdateFeedbackStatus: () => ({ mutateAsync: updateStatus, isPending: false }),
 }));
@@ -55,18 +70,14 @@ const feedback = {
   content: '<b>Loonie</b> was not in this battle',
 } as unknown as Feedback;
 
-const renderReview = (overrides: Partial<Feedback> = {}, kind: BattleCorrectionKind = 'matchup') =>
+const renderReview = (overrides: Partial<Feedback> = {}, kind: CorrectionKind = 'matchup') =>
   render(
     <MantineProvider>
-      <BattleCorrectionReview
-        kind={kind}
-        feedback={{ ...feedback, ...overrides }}
-        onDone={() => {}}
-      />
+      <CorrectionReview kind={kind} feedback={{ ...feedback, ...overrides }} onDone={() => {}} />
     </MantineProvider>
   );
 
-describe('BattleCorrectionReview', () => {
+describe('CorrectionReview', () => {
   it('shows the lineup and the suggestion as plain text', () => {
     renderReview();
     expect(
@@ -98,5 +109,22 @@ describe('BattleCorrectionReview', () => {
     expect(facts.textContent).toContain('Date: Jul 06, 2012');
     expect(facts.textContent).toContain('Winner: Shehyee, Smugglaz');
     expect(screen.getByText('Date: It was Jul 07, 2012')).toBeInTheDocument();
+  });
+
+  it('shows the event facts next to an event correction and approves only the status', async () => {
+    renderReview(
+      { page: 'event', pageId: 'evt_2', field: 'facts', content: 'Venue: Tondo' },
+      'event'
+    );
+    expect(screen.getByText('Event correction')).toBeInTheDocument();
+    expect(screen.getByText('Ahon 13', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText(/Venue: Not recorded/)).toBeInTheDocument();
+    expect(screen.getByText('Venue: Tondo')).toBeInTheDocument();
+    vi.mocked(modals.openConfirmModal).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];
+    updateStatus.mockClear();
+    await options.onConfirm?.();
+    expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
   });
 });

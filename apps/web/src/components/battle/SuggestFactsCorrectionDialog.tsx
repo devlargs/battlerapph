@@ -2,13 +2,18 @@ import { useEffect, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Check, ChevronDown, Loader2, LogIn, X } from 'lucide-react'
 
-import { FACTS_CORRECTION_MAX, OTHER_FACT } from '@battlerapph/data'
+import { FACTS_CORRECTION_MAX, type FactsCorrectionPage, OTHER_FACT } from '@battlerapph/data'
 import { useFactsCorrectionForm } from '#/hooks/use-facts-correction-form'
-import type { BattleFactChoice } from '#/lib/battle-facts'
+
+export type FactChoice = {
+  label: string
+  listed: string
+}
 
 interface SuggestFactsCorrectionDialogProps {
-  battleId: string
-  choices: BattleFactChoice[]
+  page: FactsCorrectionPage
+  pageId: string
+  choices: FactChoice[]
   onClose: () => void
 }
 
@@ -22,8 +27,8 @@ const PRIMARY = `${BUTTON} bg-accent text-accent-fg hover:bg-accent-hover active
 const FIELD_INPUT =
   'w-full resize-y border border-line bg-bg px-3 py-2.5 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-fg disabled:opacity-60 aria-[invalid=true]:border-destructive'
 
-export function SuggestFactsCorrectionDialog({ battleId, choices, onClose }: SuggestFactsCorrectionDialogProps) {
-  const form = useFactsCorrectionForm({ battleId, initialFact: choices[0]?.label, onClose })
+export function SuggestFactsCorrectionDialog({ page, pageId, choices, onClose }: SuggestFactsCorrectionDialogProps) {
+  const form = useFactsCorrectionForm({ page, pageId, initialFact: choices[0]?.label, onClose })
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const doneRef = useRef<HTMLButtonElement>(null)
 

@@ -22,7 +22,7 @@ const refusal = (status: number, body: unknown) => ({
   context: new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } }),
 })
 
-const input = { battleId: 'btl_1', fact: 'Date', suggested: '  It was Jul 07, 2012  ', recaptchaToken: 'token' }
+const input = { page: 'battle' as const, pageId: 'btl_1', fact: 'Date', suggested: '  It was Jul 07, 2012  ', recaptchaToken: 'token' }
 
 describe('validateFactsCorrection', () => {
   it('needs text', () => {
@@ -82,5 +82,24 @@ describe('submitFactsCorrection', () => {
 
   it('has a message for every failure', () => {
     expect(factsCorrectionMessage('too_long')).toBe('Keep it under 1,000 characters.')
+  })
+})
+
+describe('submitFactsCorrection for an event', () => {
+  it('sends event feedback with the facts field', async () => {
+    invoke.mockResolvedValue({ data: { success: true }, error: null })
+    expect(
+      await submitFactsCorrection({ ...input, page: 'event', pageId: 'evt_1', fact: 'Venue', suggested: 'Tondo' }),
+    ).toBe('ok')
+    expect(invoke).toHaveBeenCalledWith('submit', {
+      body: {
+        kind: 'feedback',
+        recaptchaToken: 'token',
+        page: 'event',
+        pageId: 'evt_1',
+        field: 'facts',
+        content: 'Venue: Tondo',
+      },
+    })
   })
 })

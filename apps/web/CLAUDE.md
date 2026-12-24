@@ -149,6 +149,10 @@ The Battle facts section head has one too
 the YouTube counts, winner "Hidden" while results are hidden) or "Something
 else", and `submitFactsCorrection` sends `battle` feedback with field `facts`
 and content `<Fact>: <text>`; never applied by the admin either.
+The event page header has "Suggest a correction" too (`EventDetail.tsx`):
+the same dialog with `page="event"` and choices from `eventFactChoices`
+(`lib/event-facts.ts`: name, league, date, venue, poster, battles on the card),
+sent as `event` feedback with field `facts`.
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).

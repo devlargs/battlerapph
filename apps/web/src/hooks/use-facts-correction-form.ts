@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import {
   type FactsCorrectionFailure,
+  type FactsCorrectionPage,
   factsCorrectionMessage,
   OTHER_FACT,
   submitFactsCorrection,
@@ -12,11 +13,13 @@ import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
 export function useFactsCorrectionForm({
-  battleId,
+  page,
+  pageId,
   initialFact,
   onClose,
 }: {
-  battleId: string
+  page: FactsCorrectionPage
+  pageId: string
   initialFact?: string
   onClose: () => void
 }) {
@@ -67,8 +70,8 @@ export function useFactsCorrectionForm({
     if (isSubmitting) return
     setIsSubmitting(true)
     setFailure(null)
-    const recaptchaToken = await getRecaptchaToken('battle_facts')
-    const result = await submitFactsCorrection({ battleId, fact, suggested, recaptchaToken })
+    const recaptchaToken = await getRecaptchaToken(`${page}_facts`)
+    const result = await submitFactsCorrection({ page, pageId, fact, suggested, recaptchaToken })
     setIsSubmitting(false)
     if (result === 'ok') {
       setIsSent(true)
@@ -77,7 +80,7 @@ export function useFactsCorrectionForm({
     }
     if (result === 'unauthorized') showSignIn()
     setFailure(result)
-  }, [battleId, check, fact, isSignedIn, isSubmitting, showSignIn, suggested])
+  }, [check, fact, isSignedIn, isSubmitting, page, pageId, showSignIn, suggested])
 
   return {
     fact,

@@ -49,7 +49,7 @@ const choices = [
   { label: 'Winners', listed: 'Hidden' },
 ]
 const renderDialog = () =>
-  render(<SuggestFactsCorrectionDialog battleId="btl_1" choices={choices} onClose={() => {}} />)
+  render(<SuggestFactsCorrectionDialog page="battle" pageId="btl_1" choices={choices} onClose={() => {}} />)
 const textbox = () => screen.getByLabelText('What should it be?') as HTMLTextAreaElement
 const factSelect = () => screen.getByLabelText('Which fact?') as HTMLSelectElement
 const sendButton = () => screen.getByRole('button', { name: /Send correction|Sign in to send/ }) as HTMLButtonElement
@@ -93,7 +93,8 @@ describe('SuggestFactsCorrectionDialog', () => {
     fireEvent.click(sendButton())
     await waitFor(() =>
       expect(submitFactsCorrection).toHaveBeenCalledWith({
-        battleId: 'btl_1',
+        page: 'battle',
+        pageId: 'btl_1',
         fact: 'Venue',
         suggested: 'It was at Tondo',
         recaptchaToken: 'token',
@@ -101,6 +102,24 @@ describe('SuggestFactsCorrectionDialog', () => {
     )
     expect((await screen.findByRole('status')).textContent).toMatch(/sent for review/)
     expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/settings')
+  })
+
+  it('sends an event correction with the event action', async () => {
+    signIn()
+    submitFactsCorrection.mockResolvedValue('ok')
+    render(<SuggestFactsCorrectionDialog page="event" pageId="evt_1" choices={choices} onClose={() => {}} />)
+    fireEvent.change(textbox(), { target: { value: 'It was Jul 07' } })
+    fireEvent.click(sendButton())
+    await waitFor(() =>
+      expect(submitFactsCorrection).toHaveBeenCalledWith({
+        page: 'event',
+        pageId: 'evt_1',
+        fact: 'Date',
+        suggested: 'It was Jul 07',
+        recaptchaToken: 'token',
+      }),
+    )
+    expect(getRecaptchaToken).toHaveBeenCalledWith('event_facts')
   })
 
   it('says when it is too long', () => {

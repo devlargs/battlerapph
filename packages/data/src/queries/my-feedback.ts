@@ -2,7 +2,7 @@ import { callRpc } from '../client'
 import { LINE_ANCHOR_PREFIX } from '../lyrics/line-anchor'
 
 export type FeedbackStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn'
-export type FeedbackPage = 'emcee' | 'battle' | 'verse' | 'league' | 'location'
+export type FeedbackPage = 'emcee' | 'battle' | 'verse' | 'league' | 'location' | 'event'
 
 export const MY_FEEDBACK_PAGE_SIZE = 20
 

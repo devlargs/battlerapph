@@ -52,15 +52,19 @@ export function factsCorrectionMessage(result: FactsCorrectionFailure): string {
   }
 }
 
+export type FactsCorrectionPage = 'battle' | 'event'
+
 export type FactsCorrectionInput = {
-  battleId: string
+  page: FactsCorrectionPage
+  pageId: string
   fact: string
   suggested: string
   recaptchaToken: string | null
 }
 
 export async function submitFactsCorrection({
-  battleId,
+  page,
+  pageId,
   fact,
   suggested,
   recaptchaToken,
@@ -73,8 +77,8 @@ export async function submitFactsCorrection({
       body: {
         kind: 'feedback',
         recaptchaToken,
-        page: 'battle',
-        pageId: battleId,
+        page,
+        pageId,
         field: 'facts',
         content: factsCorrectionContent(fact, suggested),
       },

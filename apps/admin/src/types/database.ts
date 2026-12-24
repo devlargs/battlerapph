@@ -10,7 +10,7 @@ export type UserRole = 'user' | 'admin' | 'superadmin';
 export type SignedInVia = 'DEFAULT' | 'GOOGLE' | 'REDDIT' | 'FACEBOOK';
 export type BattleType = SharedBattleType;
 export type VerseStatus = 'EMPTY' | 'IN_PROGRESS' | 'PUBLISHED';
-export type FeedbackPage = 'emcee' | 'battle' | 'verse' | 'league' | 'location';
+export type FeedbackPage = 'emcee' | 'battle' | 'verse' | 'league' | 'location' | 'event';
 export type FeedbackStatus = 'pending' | 'rejected' | 'approved' | 'withdrawn';
 export type FeedbackField =
   | 'alias'

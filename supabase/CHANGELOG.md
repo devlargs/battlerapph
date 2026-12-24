@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: signed-in fans can report a wrong event fact (name, league, date, venue, poster, card) for an admin to review
 - feat: signed-in fans can report a wrong battle fact (date, league, event, venue, winner, video) for an admin to review
 - feat: signed-in fans can report a wrong battle lineup (a missing or wrong emcee, or emcees on the wrong side) for an admin to review
 - feat: signed-in fans can list their own feedback with its status, and withdraw an item that is still waiting for review

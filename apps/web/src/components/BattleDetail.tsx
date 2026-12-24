@@ -824,7 +824,8 @@ function BattleDetailContent({
 
             {isCorrectingFacts ? (
               <SuggestFactsCorrectionDialog
-                battleId={apiBattle._id}
+                page="battle"
+                pageId={apiBattle._id}
                 choices={battleFactChoices(factSections, resultsHidden)}
                 onClose={() => setIsCorrectingFacts(false)}
               />
