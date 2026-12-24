@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { STORAGE } from '#/constants/storage'
+import { parseThemePreference, type ResolvedTheme, type ThemePreference } from '#/lib/theme'
 
-export type ThemePreference = 'system' | 'light' | 'dark'
-export type ResolvedTheme = 'light' | 'dark'
+export type { ResolvedTheme, ThemePreference }
 
 const EVENT = 'brph:themechange'
 
 function readPreference(): ThemePreference {
-  if (typeof window === 'undefined') return 'system'
+  if (typeof window === 'undefined') return 'dark'
   try {
-    const raw = window.localStorage.getItem(STORAGE.theme)
-    return raw === 'light' || raw === 'dark' ? raw : 'system'
+    return parseThemePreference(window.localStorage.getItem(STORAGE.theme))
   } catch {
-    return 'system'
+    return 'dark'
   }
 }
 
@@ -49,7 +48,7 @@ export function useTheme() {
   const preference = useSyncExternalStore(
     subscribe,
     readPreference,
-    () => 'system' as ThemePreference,
+    () => 'dark' as ThemePreference,
   )
 
   const resolved = useSyncExternalStore(
@@ -64,11 +63,7 @@ export function useTheme() {
 
   const setPreference = useCallback((next: ThemePreference) => {
     try {
-      if (next === 'system') {
-        window.localStorage.removeItem(STORAGE.theme)
-      } else {
-        window.localStorage.setItem(STORAGE.theme, next)
-      }
+      window.localStorage.setItem(STORAGE.theme, next)
     } catch {
       /* private mode: the attribute below still applies for this session */
     }
