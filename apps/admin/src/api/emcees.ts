@@ -72,6 +72,8 @@ export type EmceeSortBy =
 
 export interface EmceeListParams extends ListParams<EmceeSortBy> {
   isComplete?: boolean;
+  /** Only emcees whose Image cell is empty: no stored picture and no source link. */
+  noPicture?: boolean;
 }
 
 export interface EmceeOption {
@@ -129,7 +131,7 @@ export async function fetchEmceeRecords(ids: string[]): Promise<Map<string, Emce
 }
 
 export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<EmceeListItem>> {
-  const { page = 1, limit = 10, search, isComplete } = params;
+  const { page = 1, limit = 10, search, isComplete, noPicture } = params;
   const order = resolveOrder(
     params,
     {
@@ -151,6 +153,9 @@ export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<Em
   }
   if (isComplete !== undefined) {
     query = query.eq('is_complete', isComplete);
+  }
+  if (noPicture) {
+    query = query.or('image.is.null,image.eq.').or('image_source.is.null,image_source.eq.');
   }
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending, nullsFirst: false })
@@ -224,7 +229,10 @@ export function useEmceeQuery(id: string, options?: { enabled?: boolean }) {
 const invalidate = () => queryClient.invalidateQueries({ queryKey: emceeKeys.all });
 
 const emceeListFields = (params: EmceeListParams) =>
-  listFields<Emcee>(params, ['alias'], { isComplete: 'isComplete' });
+  listFields<Emcee>(params, ['alias'], {
+    isComplete: 'isComplete',
+    noPicture: ['image', 'imageSource'],
+  });
 
 export interface SaveEmceeVariables {
   id?: string;

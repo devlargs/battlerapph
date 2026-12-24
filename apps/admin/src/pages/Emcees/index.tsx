@@ -1,4 +1,4 @@
-import { Chip, Group, SegmentedControl } from '@mantine/core';
+import { SegmentedControl } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
 import { EmceeFormDrawer } from './components/EmceeFormDrawer';
 import { EmceesTable } from './components/EmceesTable';
@@ -10,6 +10,7 @@ export function Emcees() {
   const searchValue = useEmcee((e) => e.searchValue);
   const sortOrder = useEmcee((e) => e.sortOrder);
   const isCompleteFilter = useEmcee((e) => e.isCompleteFilter);
+  const noPictureFilter = useEmcee((e) => e.noPictureFilter);
 
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
@@ -19,6 +20,7 @@ export function Emcees() {
   const setSortBy = useEmcee((e) => e.setSortBy);
   const setSortOrder = useEmcee((e) => e.setSortOrder);
   const setIsCompleteFilter = useEmcee((e) => e.setIsCompleteFilter);
+  const setNoPictureFilter = useEmcee((e) => e.setNoPictureFilter);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -36,9 +38,12 @@ export function Emcees() {
     setSortBy(undefined);
     setSortOrder(undefined);
     setIsCompleteFilter(undefined);
+    setNoPictureFilter(false);
   };
 
-  const hasFilters = Boolean(sortBy || searchValue || sortOrder || isCompleteFilter !== undefined);
+  const hasFilters = Boolean(
+    sortBy || searchValue || sortOrder || isCompleteFilter !== undefined || noPictureFilter
+  );
 
   const isMostBattles = sortBy === 'battleCount' && sortOrder === 'desc';
 
@@ -58,25 +63,39 @@ export function Emcees() {
         onAdd={onAdd}
         title="Emcees"
         leftFilter={
-          <Group gap="xs" wrap="nowrap">
-            <SegmentedControl
-              size="xs"
-              value={isCompleteFilterValue}
-              onChange={(value) => {
-                setPage(1);
-                setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
-              }}
-              data={[
-                { label: 'All', value: 'all' },
-                { label: 'Complete', value: 'complete' },
-                { label: 'Incomplete', value: 'incomplete' },
-              ]}
-            />
-            <Chip size="xs" checked={isMostBattles} onChange={toggleMostBattles}>
-              Most battles
-            </Chip>
-          </Group>
+          <SegmentedControl
+            size="xs"
+            value={isCompleteFilterValue}
+            onChange={(value) => {
+              setPage(1);
+              setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
+            }}
+            data={[
+              { label: 'All', value: 'all' },
+              { label: 'Complete', value: 'complete' },
+              { label: 'Incomplete', value: 'incomplete' },
+            ]}
+          />
         }
+        advancedFilters={[
+          {
+            key: 'mostBattles',
+            label: 'Most battles',
+            description: 'Order by number of battles, highest first.',
+            checked: isMostBattles,
+            onChange: toggleMostBattles,
+          },
+          {
+            key: 'noPicture',
+            label: 'No picture',
+            description: 'Emcees with no stored picture and no picture link.',
+            checked: noPictureFilter,
+            onChange: (checked) => {
+              setPage(1);
+              setNoPictureFilter(checked);
+            },
+          },
+        ]}
         onSearch={setSearchValue}
         searchPlaceholder="Search by Alias"
         onRowsPerPageChange={onRowsPerPageChange}

@@ -2,6 +2,7 @@ import { FC, ReactNode, useEffect, useState } from 'react';
 import { FaFilterCircleXmark } from 'react-icons/fa6';
 import { Button, Flex, Input, Select, Title, Tooltip, UnstyledButton } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
+import { AdvancedFilter, AdvancedFilters } from './AdvancedFilters';
 
 interface BasePageHeaderProps {
   title: string;
@@ -9,6 +10,8 @@ interface BasePageHeaderProps {
   onSearch?: (value: string) => void;
   searchPlaceholder?: string;
   leftFilter?: ReactNode;
+  /** On/off filters shown in the Advanced filters panel; the button is hidden when empty. */
+  advancedFilters?: AdvancedFilter[];
   statusFilter?: ReactNode;
 }
 
@@ -40,6 +43,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
   onSearch,
   searchPlaceholder,
   leftFilter,
+  advancedFilters,
   statusFilter,
   onRowsPerPageChange,
   rowsPerPage,
@@ -58,6 +62,9 @@ export const PageHeader: FC<PageHeaderProps> = ({
       <Flex gap="md" align="center">
         <Title order={3}>{title}</Title>
         {leftFilter}
+        {advancedFilters && advancedFilters.length > 0 && (
+          <AdvancedFilters filters={advancedFilters} />
+        )}
       </Flex>
 
       <Flex gap="md">

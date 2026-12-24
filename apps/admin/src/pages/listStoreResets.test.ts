@@ -42,7 +42,10 @@ const cases: Case[] = [
     isCompleteFilter: false,
     noWinnerFilter: true,
   }),
-  drawerCase('emcees', useEmcee, 'resetEmceeStore', { isCompleteFilter: true }),
+  drawerCase('emcees', useEmcee, 'resetEmceeStore', {
+    isCompleteFilter: true,
+    noPictureFilter: true,
+  }),
   drawerCase('events', useEvent, 'resetEventStore', { isCompleteFilter: true }),
   drawerCase('founders', useFounder, 'resetFounderStore'),
   drawerCase('leagues', useLeague, 'resetLeagueStore', { isCompleteFilter: true }),
