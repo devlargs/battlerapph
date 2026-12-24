@@ -236,11 +236,11 @@ An event page's event SHALL carry a description and an end date, its organiser S
 - **THEN** the venue lists the 20 latest events, each with an end date and its performers
 
 ### Requirement: Tournaments list structured data
-The tournaments page SHALL carry breadcrumbs and a list of the tournament pages it shows.
+The tournaments page SHALL carry breadcrumbs and a list of the tournament pages it shows, each with its name and address.
 
 #### Scenario: Tournaments list
 - **WHEN** a search engine reads `/tournaments` showing 21 tournaments
-- **THEN** it finds breadcrumbs and a list of 21 tournament addresses
+- **THEN** it finds breadcrumbs and a list of 21 tournament names and addresses
 
 ### Requirement: Organisation logo
 The home page SHALL describe the organisation and the website in one structured data graph, each with a fixed identifier (`<site address>/#organization` and `<site address>/#website`), a description and the alternate names "Battle Rap Philippines" and "BattleRapPH". The organisation SHALL include the site logo and the Philippines as the area served. The website SHALL state its languages (English and Filipino), name the organisation as its publisher and carry the site search. A battle page's video SHALL NOT name this organisation as its publisher. Social profiles SHALL be listed only when they are the site's own.
@@ -306,11 +306,23 @@ A venue page's title SHALL include the venue's province when known. Its descript
 - **THEN** the description says 12 events from 2015 to 2024 and names the latest ones
 
 ### Requirement: Tournament search snippets
-The tournaments page's description SHALL say how many tournaments the archive holds and name the latest completed tournament and its champion. A tournament page's description SHALL name the champion once the bracket is complete.
+The tournaments page's title and description SHALL name the tournament series it holds (a tournament's name without its year), with their league when they all share one; a title that would pass 65 characters SHALL name the league only, or "Battle Rap" when they do not share one. The description SHALL say how many tournaments the archive holds and the years they cover, and name the newest tournament that has a champion and that champion. A tournament page's description SHALL name the champion whenever one is recorded.
+
+#### Scenario: Only Isabuhay
+- **WHEN** every tournament is one of FlipTop's Isabuhay tournaments
+- **THEN** the title is "Tournaments | FlipTop Isabuhay Brackets & Champions"
+
+#### Scenario: Another league's tournament is added
+- **WHEN** the archive also holds another league's "Bagsakan 2027"
+- **THEN** the title names Isabuhay and Bagsakan and no league
 
 #### Scenario: Completed bracket
 - **WHEN** a search engine reads a completed Isabuhay 2025 bracket won by Sayadd
 - **THEN** its description says Sayadd won it
+
+#### Scenario: Champion recorded, not marked complete
+- **WHEN** a tournament has a champion but is not marked complete
+- **THEN** its page's description names the champion
 
 ### Requirement: Preview locale
 Every page SHALL state the link preview locale `en_PH`.
@@ -534,3 +546,10 @@ A venue page SHALL describe an event venue with its name, address, a link to it 
 #### Scenario: Map moved off its pin
 - **WHEN** a venue's stored map was dragged away from the pin
 - **THEN** the venue has a Google Maps link and no coordinates
+
+### Requirement: Tournaments list shared picture
+The tournaments page's shared picture SHALL be the picture of the first listed tournament whose picture is at least 600 by 315 pixels, with its width and height, and the site image when there is none.
+
+#### Scenario: Newest picture is too small
+- **WHEN** Isabuhay 2026's picture is 272 by 151 pixels and Isabuhay 2025's is 900 by 444
+- **THEN** the shared picture is Isabuhay 2025's, with width 900 and height 444
