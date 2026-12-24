@@ -8,6 +8,10 @@ export type LocationSummary = {
   imageSource?: string | null
 }
 
+export type TopLocation = LocationSummary & {
+  eventCount: number
+}
+
 export type LocationDetail = LocationSummary & {
   googleEmbedUrl?: string | null
 }

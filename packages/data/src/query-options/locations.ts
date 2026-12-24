@@ -3,8 +3,23 @@ import { queryOptions } from '@tanstack/react-query'
 import {
   fetchEventsByLocation,
   fetchLocation,
+  fetchTopLocations,
 } from '../queries/locations'
 import { apiQueryDefaults } from './defaults'
+
+export const TOP_LOCATIONS_DEFAULT_LIMIT = 8
+export const TOP_LOCATIONS_MIN_EVENTS = 2
+
+export function topLocationsQueryOptions(
+  limit = TOP_LOCATIONS_DEFAULT_LIMIT,
+  minEvents = TOP_LOCATIONS_MIN_EVENTS,
+) {
+  return queryOptions({
+    ...apiQueryDefaults,
+    queryKey: ['top-locations', limit, minEvents],
+    queryFn: () => fetchTopLocations(limit, minEvents),
+  })
+}
 
 export function locationDetailQueryOptions(handle: string) {
   return queryOptions({

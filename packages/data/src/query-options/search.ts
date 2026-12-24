@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query'
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query'
 
 import {
   queryEventsForFilter,
@@ -15,6 +15,8 @@ import {
   type EmceesSortOption,
 } from '../queries/emcees'
 import { queryEvents, type EventsSortOption } from '../queries/events'
+import { queryVerseLines } from '../queries/omnisearch'
+import type { VerseLinesCursor } from '../types/search'
 import { apiQueryDefaults } from './defaults'
 
 export const BATTLES_PAGE_SIZE = 24
@@ -134,5 +136,19 @@ export function eventFilterLeaguesQueryOptions() {
     queryKey: ['event-filter-leagues'],
     queryFn: () => queryLeaguesForFilter(),
     staleTime: FILTER_STALE_TIME,
+  })
+}
+
+export function verseLinesInfiniteQueryOptions(query: string) {
+  const q = query.trim()
+
+  return infiniteQueryOptions({
+    ...apiQueryDefaults,
+    staleTime: 30_000,
+    queryKey: ['verse-lines', q],
+    queryFn: ({ pageParam }) => queryVerseLines(q, pageParam),
+    initialPageParam: null as VerseLinesCursor | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    enabled: q.length >= 2,
   })
 }

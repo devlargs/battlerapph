@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest'
+import type { TournamentHit } from '@battlerapph/data'
+import {
+  emceeSnippet,
+  eventSnippet,
+  judgedResult,
+  latestEvents,
+  longDate,
+  mainLeague,
+  tournamentDescription,
+  tournamentsDescription,
+  venueSnippet,
+} from './page-snippets'
+
+const inLeague = (name: string | null) => ({
+  event: { _id: 'e', name: 'E', date: '2020-01-01', league: name ? { _id: name, name } : null },
+})
+
+describe('longDate', () => {
+  it('writes the Philippine calendar day in words', () => {
+    expect(longDate('2019-08-09T16:00:00Z')).toBe('August 10, 2019')
+    expect(longDate(null)).toBeUndefined()
+  })
+})
+
+describe('emceeSnippet', () => {
+  const damsa = { alias: 'Damsa', wins: 12, losses: 5, shortDescription: 'Damsa is a FlipTop emcee from Laguna.' }
+
+  it('names the main league and ends with the record', () => {
+    const snippet = emceeSnippet(damsa, [inLeague('FlipTop'), inLeague('FlipTop'), inLeague('Sunugan')])
+    expect(snippet.title).toBe('Damsa | FlipTop Battles, Record & Lyrics')
+    expect(snippet.description).toMatch(/^Damsa is a FlipTop emcee from Laguna\. Record: 12 wins, 5 losses/)
+  })
+
+  it('works without a league or a description', () => {
+    const snippet = emceeSnippet({ alias: 'Neo', wins: 1, losses: 1 }, [inLeague(null)])
+    expect(snippet.title).toBe('Neo | Battles, Record & Lyrics')
+    expect(snippet.description).toContain('Record: 1 win, 1 loss')
+  })
+
+  it('breaks a tie in favour of the league seen first', () => {
+    expect(mainLeague([inLeague('Sunugan'), inLeague('FlipTop')])).toBe('Sunugan')
+  })
+})
+
+describe('judgedResult', () => {
+  const winner = { _id: 'emc_d', alias: 'Damsa' }
+  const vote = (id: string) => ({ content: '', votedFor: [id], judge: { id: 'j', alias: 'J' } })
+
+  it('gives the winner and the judges vote count', () => {
+    expect(
+      judgedResult({
+        winners: [winner],
+        judging: [vote('emc_d'), vote('emc_d'), vote('emc_d'), vote('emc_t'), vote('emc_t')],
+      }),
+    ).toBe('Damsa won 3-2.')
+  })
+
+  it('gives the winner alone when no votes are recorded', () => {
+    expect(judgedResult({ winners: [winner], judging: [] })).toBe('Damsa won.')
+  })
+
+  it('is empty without a winner', () => {
+    expect(judgedResult({ winners: [], judging: [vote('emc_d')] })).toBeUndefined()
+  })
+})
+
+describe('eventSnippet', () => {
+  const event = {
+    name: 'Unibersikulo 7',
+    date: '2019-08-09T16:00:00Z',
+    league: { _id: 'l', name: 'FlipTop' },
+    location: { _id: 'v', name: 'TIU Theater' },
+  }
+  const card = Array.from({ length: 9 }, (_, i) => ({ name: `A${i} vs B${i}` }))
+
+  it('leads with the league and gives the date, venue, size and first match-ups', () => {
+    const snippet = eventSnippet(event, card)
+    expect(snippet.title.startsWith('FlipTop Unibersikulo 7 (2019)')).toBe(true)
+    expect(snippet.description).toContain('on August 10, 2019 at TIU Theater with 9 battles: A0 vs B0, A1 vs B1')
+  })
+
+  it('does not repeat a league already in the name', () => {
+    expect(eventSnippet({ ...event, name: 'FlipTop Ahon 16' }, []).title).toBe('FlipTop Ahon 16 (2019) | Battles & Lyrics')
+  })
+})
+
+describe('venueSnippet', () => {
+  const venue = { name: 'TIU Theater', province: 'Metro Manila', region: 'National Capital Region' }
+  const events = [
+    { name: 'Old One', date: '2015-03-01T00:00:00Z' },
+    { name: 'Newest', date: '2024-05-01T00:00:00Z' },
+    { name: 'Middle', date: '2019-08-09T16:00:00Z' },
+  ]
+
+  it('counts the events, gives the years and names the latest', () => {
+    const snippet = venueSnippet(venue, events)
+    expect(snippet.title).toBe('TIU Theater, Metro Manila | Battle Rap Events')
+    expect(snippet.description).toContain('3 battle rap events held at TIU Theater, Metro Manila, National Capital Region from 2015 to 2024, including Newest, Middle, Old One.')
+  })
+
+  it('orders events newest first', () => {
+    expect(latestEvents(events, 2).map((event) => event.name)).toEqual(['Newest', 'Middle'])
+  })
+})
+
+describe('tournament descriptions', () => {
+  const hit = (name: string, isComplete: boolean, champion: string | null): TournamentHit => ({
+    _id: name,
+    name,
+    slug: null,
+    image: null,
+    type: 'ONE_VS_ONE',
+    size: 16,
+    isComplete,
+    leagueId: null,
+    leagueName: 'FlipTop',
+    yearCommenced: null,
+    startDate: null,
+    endDate: null,
+    champion: champion ? [{ _id: champion, alias: champion, slug: null, image: null }] : null,
+  })
+
+  it('counts the tournaments and names the latest champion', () => {
+    const text = tournamentsDescription([hit('Isabuhay 2026', false, null), hit('Isabuhay 2025', true, 'Sayadd')])
+    expect(text).toMatch(/^2 battle rap tournaments/)
+    expect(text).toContain('Isabuhay 2025 was won by Sayadd.')
+  })
+
+  it('names the champion of a complete bracket', () => {
+    const text = tournamentDescription(
+      { name: 'Isabuhay 2025', size: 16, league: { name: 'FlipTop' }, isComplete: true },
+      [{ alias: 'Sayadd' }],
+    )
+    expect(text).toContain('Won by Sayadd.')
+  })
+
+  it('names no champion while the bracket is running', () => {
+    expect(
+      tournamentDescription({ name: 'Isabuhay 2026', size: 16, league: null, isComplete: false }, null),
+    ).not.toContain('Won by')
+  })
+})

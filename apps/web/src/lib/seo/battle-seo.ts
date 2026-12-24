@@ -9,6 +9,7 @@ import {
   truncate,
   youtubeThumbnailUrl,
 } from '@battlerapph/utils'
+import { judgedResult } from '#/lib/seo/page-snippets'
 
 export type BattleSeo = {
   slug: string
@@ -18,6 +19,8 @@ export type BattleSeo = {
   imageUrl?: string
   name: string
   emcees: string[]
+  emceeLinks: Array<{ name: string; path: string }>
+  youtubeViews?: number
   eventName: string
   eventDate?: string
   leagueName?: string
@@ -94,11 +97,13 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
     70,
   )
 
+  const result = judgedResult(battle)
+  const outcome = result ? ` ${result}` : ''
   const description = truncate(
     lineCount > 0
-      ? `Full lyrics and transcript for ${battle.name}${suffix} at ${battle.event.name}${year ? `, ${year}` : ''}. ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
-      : `${battle.name}${suffix} at ${battle.event.name}${year ? `, ${year}` : ''}. Watch the battle on Battle Rap PH.`,
-    170,
+      ? `Full lyrics and transcript for ${battle.name}${suffix} at ${battle.event.name}${year ? `, ${year}` : ''}.${outcome} ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
+      : `${battle.name}${suffix} at ${battle.event.name}${year ? `, ${year}` : ''}.${outcome} Watch the battle on Battle Rap PH.`,
+    220,
   )
 
   const youtubeId = extractYoutubeId(battle)
@@ -111,6 +116,10 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
     imageUrl: youtubeThumbnailUrl(youtubeId),
     name: battle.name,
     emcees,
+    emceeLinks: battle.emcees
+      .filter((emcee) => emcee.alias)
+      .map((emcee) => ({ name: emcee.alias, path: `/emcees/${emcee.slug ?? emcee._id}` })),
+    youtubeViews: battle.youtubeViews ?? undefined,
     eventName: battle.event.name,
     eventDate: battle.event.date ?? undefined,
     leagueName,

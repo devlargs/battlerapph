@@ -84,6 +84,15 @@ export function JudgingModal() {
 
   const maxVotes = getMaxVotes();
 
+  const battleFormatLabel =
+    {
+      2: '1v1',
+      3: '1v1v1',
+      4: '2v2',
+      6: '3v3',
+      10: '5v5',
+    }[battleEmceeIds.length] ?? 'Royal Rumble';
+
   // Split judge IDs by prefix (emc for emcees, jdg for judges)
   const allJudgeIds = judgingFormValues.judges
     .filter((judge) => judge.judgeId !== null)
@@ -172,7 +181,7 @@ export function JudgingModal() {
     if (currentJudge.votedFor.length !== maxVotes) {
       notifications.show({
         title: `Please select exactly ${maxVotes} ${maxVotes === 1 ? 'emcee' : 'emcees'}`,
-        message: `This is a ${battleEmceeIds.length === 2 ? '1v1' : battleEmceeIds.length === 4 ? '2v2' : battleEmceeIds.length === 6 ? '3v3' : battleEmceeIds.length === 10 ? '5v5' : 'Royal Rumble'} battle`,
+        message: `This is a ${battleFormatLabel} battle`,
         color: 'red',
         position: 'top-right',
       });
@@ -496,16 +505,7 @@ export function JudgingModal() {
               Voted For ({currentJudge.votedFor?.length || 0}/{maxVotes})
             </Text>
             <Text size="xs" c="dimmed" mb="sm">
-              Select {maxVotes} {maxVotes === 1 ? 'emcee' : 'emcees'} for this{' '}
-              {battleEmceeIds.length === 2
-                ? '1v1'
-                : battleEmceeIds.length === 4
-                  ? '2v2'
-                  : battleEmceeIds.length === 6
-                    ? '3v3'
-                    : battleEmceeIds.length === 10
-                      ? '5v5'
-                      : 'Royal Rumble'}{' '}
+              Select {maxVotes} {maxVotes === 1 ? 'emcee' : 'emcees'} for this {battleFormatLabel}{' '}
               battle
             </Text>
             <Flex gap="sm" wrap="wrap">

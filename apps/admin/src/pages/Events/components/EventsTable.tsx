@@ -133,7 +133,12 @@ export function EventsTable() {
       )}
 
       {events.length && !isLoading && !isFetching ? (
-        <PaginationControls total={totalPages} value={page} onChange={setPage} />
+        <PaginationControls
+          total={totalPages}
+          value={page}
+          onChange={setPage}
+          totalResults={pageInfo?.totalCount ?? 0}
+        />
       ) : null}
     </>
   );

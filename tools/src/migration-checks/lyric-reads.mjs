@@ -60,7 +60,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       const lines = await rpc(db, 'web_quick_search_lines', ['kalawakan', 8])
       equal(lines.map((hit) => hit.lineId).sort(), [1, 2], 'line search')
       const battles = await rpc(db, 'web_search_battles', ['kalawakan', 'highest_viewed', null, null, null, 24, 0])
-      equal(battles.hits.map((hit) => hit._id), [ids.battle], 'battle search by lyric')
+      equal(battles.hits.map((hit) => hit._id), [], 'battle search ignores lyrics')
       const omni = await rpc(db, 'web_omnisearch', ['kalawakan'])
       if (!omni.verses.length) throw new Error('omnisearch returned no verses')
       const recent = await rpc(db, 'web_recent_battles', [50, null, null])

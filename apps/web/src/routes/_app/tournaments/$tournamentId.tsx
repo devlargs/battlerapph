@@ -6,6 +6,8 @@ import { siteUrl } from '#/config/site'
 import { formerSlugRedirect } from '#/lib/former-slug'
 import { seoHead } from '#/lib/seo/head-tags'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
+import { tournamentDescription } from '#/lib/seo/page-snippets'
+import { buildBracketView } from '#/lib/tournament-view'
 
 export const Route = createFileRoute('/_app/tournaments/$tournamentId')({
   loader: async ({ context, params, location }) => {
@@ -26,7 +28,6 @@ export const Route = createFileRoute('/_app/tournaments/$tournamentId')({
     }
 
     const slug = tournament.slug ?? tournament._id
-    const league = tournament.league?.name
 
     return {
       crumbs: [
@@ -36,10 +37,7 @@ export const Route = createFileRoute('/_app/tournaments/$tournamentId')({
       ],
       seo: {
         title: truncate(`${tournament.name} Bracket | Battle Rap PH`, 70),
-        description: truncate(
-          `The full ${tournament.name} bracket${league ? `, a ${league} tournament` : ''}: ${tournament.size} emcees from the opening round to the champion, with every battle on Battle Rap PH.`,
-          170,
-        ),
+        description: tournamentDescription(tournament, buildBracketView(tournament, false).champion),
         canonicalPath: `/tournaments/${slug}`,
         imageUrl: tournament.image ?? undefined,
       },

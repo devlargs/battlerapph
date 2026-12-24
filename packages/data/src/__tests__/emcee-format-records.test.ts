@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emceeFormatRecords } from '../index'
+import { emceeBattleFormats, emceeFormatRecords } from '../index'
 
 const fliptop = { _id: 'lg_fliptop', name: 'FlipTop' }
 const sunugan = { _id: 'lg_sunugan', name: 'Sunugan' }
@@ -75,5 +75,32 @@ describe('emceeFormatRecords', () => {
       'unknown',
     )
     expect(records.overall.wins).toBe(1)
+  })
+})
+
+describe('emceeBattleFormats', () => {
+  it('lists each format the emcee battled in once, in format order', () => {
+    expect(
+      emceeBattleFormats([
+        { type: 'ROYAL_RUMBLE' },
+        { type: 'TWO_VS_TWO' },
+        { type: 'ONE_VS_ONE' },
+        { type: 'TWO_VS_TWO' },
+      ]),
+    ).toEqual([
+      { type: 'ONE_VS_ONE', label: '1v1' },
+      { type: 'TWO_VS_TWO', label: '2v2' },
+      { type: 'ROYAL_RUMBLE', label: 'Royal Rumble' },
+    ])
+  })
+
+  it('treats a battle without a type as 1v1', () => {
+    expect(emceeBattleFormats([{ type: '' }, { type: 'ONE_VS_ONE' }])).toEqual([
+      { type: 'ONE_VS_ONE', label: '1v1' },
+    ])
+  })
+
+  it('returns nothing for no battles', () => {
+    expect(emceeBattleFormats([])).toEqual([])
   })
 })

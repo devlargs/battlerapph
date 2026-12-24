@@ -37,6 +37,7 @@ export function seoHead(input: SeoInput, baseUrl: string): SeoHead {
     { property: 'og:description', content: description },
     { property: 'og:url', content: url },
     { property: 'og:site_name', content: SITE_NAME },
+    { property: 'og:locale', content: 'en_PH' },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: input.title },
     { name: 'twitter:description', content: description },

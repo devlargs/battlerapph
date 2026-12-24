@@ -241,7 +241,14 @@ export function BattlesTable() {
         />
       )}
 
-      {!isLoading && <PaginationControls total={totalPages} value={page} onChange={setPage} />}
+      {!isLoading && (
+        <PaginationControls
+          total={totalPages}
+          value={page}
+          onChange={setPage}
+          totalResults={pageInfo?.totalCount ?? 0}
+        />
+      )}
     </>
   );
 }

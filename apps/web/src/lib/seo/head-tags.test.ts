@@ -15,6 +15,7 @@ describe('seoHead', () => {
     )
     expect(metaValue(head.meta, 'og:image')).toMatch(/\/og-default\.png$/)
     expect(metaValue(head.meta, 'og:image:width')).toBe('1200')
+    expect(metaValue(head.meta, 'og:locale')).toBe('en_PH')
     expect(metaValue(head.meta, 'og:image:height')).toBe('630')
   })
 

@@ -51,11 +51,19 @@ Each emcee card SHALL show picture, alias with the query highlighted, the emcee'
 - **THEN** their card does not show it, and their profile still shows their bio
 
 ### Requirement: Emcee profile
-`/emcees/<id or slug>` SHALL show the emcee's picture, alias, full name, hometown, bio, social links, accolades, record (W–L), win rate, number of battles, total and average views, and the leagues they battled in with counts. An unknown emcee SHALL show a not-found page.
+`/emcees/<id or slug>` SHALL show the emcee's picture, alias, full name, hometown, bio, social links, accolades, record (W–L), win rate, number of battles, total and average views, and the leagues they battled in with counts. The social links SHALL include each of Facebook, Instagram, Twitter, YouTube and Spotify that the archive holds for the emcee, each opening in a new tab; a network the archive does not hold SHALL be left out. An unknown emcee SHALL show a not-found page.
 
 #### Scenario: Profile stats
 - **WHEN** a visitor opens an emcee with 3 wins and 1 loss
 - **THEN** the profile shows a 3–1 record and a 75% win rate
+
+#### Scenario: Every held social link shown
+- **WHEN** a visitor opens an emcee with a Facebook page and a Spotify artist page recorded
+- **THEN** the profile shows a Facebook link and a Spotify link
+
+#### Scenario: Missing networks left out
+- **WHEN** an emcee has only a YouTube channel recorded
+- **THEN** the profile shows only the YouTube link
 
 ### Requirement: Battle history
 The profile SHALL list all the emcee's battles, including promo battles, filterable by league ("All leagues" default) and sortable by "Most recent" event date (default) or "Most viewed", showing how many of the total are listed. Each listed battle SHALL show the emcee's outcome: a win marker (success colour with the label "W") when the emcee is among the battle's recorded winners, a loss marker (destructive colour with the label "L") when the battle has recorded winners and the emcee is not one of them, a draw marker (white block with the label "D") when the battle is a promo battle with no winner recorded, and no marker when a battle that is not a promo has no winner recorded.
@@ -81,7 +89,7 @@ The profile SHALL list all the emcee's battles, including promo battles, filtera
 - **THEN** that row shows no outcome marker
 
 ### Requirement: Battle history opponents
-Each row in the emcee's battle history SHALL name the emcee's opponents as "vs" followed by their aliases, joined with " & " for two and with commas and a final " & " for more. In a one-on-one battle the opponent is the other emcee. In a Royal Rumble the opponents are every other emcee. In a team battle with a recorded result, the opponents are the emcees on the other side of the result: everyone who did not win when the emcee won, and the winners when the emcee lost. A team battle with no recorded result SHALL show the battle's name with no "vs", because its sides are not known. When a battle that is not a promo has no recorded result, the row's picture SHALL be the battle's YouTube thumbnail, or an empty placeholder when the battle has no YouTube video. The link to an opponent's profile SHALL show in the row's details only when there is exactly one opponent.
+Each row in the emcee's battle history SHALL name the emcee's opponents as "vs" followed by their aliases, joined with " & " for two and with commas and a final " & " for more. In a one-on-one battle the opponent is the other emcee. In a 1v1v1 (three-way) battle and in a Royal Rumble the opponents are every other emcee. In a team battle with a recorded result, the opponents are the emcees on the other side of the result: everyone who did not win when the emcee won, and the winners when the emcee lost. A team battle with no recorded result SHALL show the battle's name with no "vs", because its sides are not known. When a battle that is not a promo has no recorded result, the row's picture SHALL be the battle's YouTube thumbnail, or an empty placeholder when the battle has no YouTube video. The link to an opponent's profile SHALL show in the row's details only when there is exactly one opponent.
 
 #### Scenario: Won dos por dos
 - **WHEN** Sinio and a partner win a 2v2 against Pricetagg and Kris Delano
@@ -107,6 +115,10 @@ Each row in the emcee's battle history SHALL name the emcee's opponents as "vs" 
 - **WHEN** a listed battle has exactly two emcees
 - **THEN** the row reads "vs" and the other emcee, and its details link to that emcee's profile whether or not the battle has a result
 
+#### Scenario: Three-way battle
+- **WHEN** an emcee is listed in a 1v1v1 battle against Emcee B and Emcee C
+- **THEN** the row reads "vs Emcee B & Emcee C" whether or not the battle has a result
+
 ### Requirement: Battles uploaded in parts
 The battle history SHALL list a battle uploaded in parts once, as its main battle, with views totalled across its parts. The profile's number of battles and total and average views SHALL count it once with those totalled views.
 
@@ -115,7 +127,7 @@ The battle history SHALL list a battle uploaded in parts once, as its main battl
 - **THEN** the history lists it once with 25,819,227 views and the profile counts it as one battle
 
 ### Requirement: Records by format
-The emcee profile SHALL show a "Records by format" section listing an "Overall" record across every battle format, followed by one record per battle format in which the emcee has at least one counted battle, in the order 1v1, 2v2, 3v3, 5v5, Royal Rumble. Each record SHALL show wins, losses and win rate (wins divided by counted battles, rounded to a whole percent). A counted battle is one of the emcee's battles that is not a promo battle and has a recorded winner; a battle uploaded in parts counts once. The emcee wins a counted battle when they are among its recorded winners and loses it otherwise, including a Royal Rumble won by someone else. When the emcee has no counted battles the section SHALL say no results are recorded yet.
+The emcee profile SHALL show a "Records by format" section listing an "Overall" record across every battle format, followed by one record per battle format in which the emcee has at least one counted battle, in the order 1v1, 1v1v1, 2v2, 3v3, 5v5, Royal Rumble. Each record SHALL show wins, losses and win rate (wins divided by counted battles, rounded to a whole percent). A counted battle is one of the emcee's battles that is not a promo battle and has a recorded winner; a battle uploaded in parts counts once. The emcee wins a counted battle when they are among its recorded winners and loses it otherwise, including a 1v1v1 or Royal Rumble won by someone else. When the emcee has no counted battles the section SHALL say no results are recorded yet.
 
 #### Scenario: Formats listed
 - **WHEN** an emcee has 3 decided 1v1 battles (2 won) and 2 decided 2v2 battles (1 won)
@@ -135,3 +147,26 @@ The "Records by format" section SHALL have a league filter with "All leagues" se
 #### Scenario: Filter by league
 - **WHEN** a visitor picks "FlipTop" in the section's league filter
 - **THEN** Overall and each format row count only FlipTop battles, and the battle history list is unchanged
+
+### Requirement: Battle history format filter
+The battle history SHALL have a "Format" filter with "All formats" selected by default, followed only by the formats of the emcee's listed battles, in the order 1v1, 1v1v1, 2v2, 3v3, 5v5, Royal Rumble. Picking a format SHALL list only battles of that format, combined with the league filter, and the "x of y" count SHALL reflect both filters. The filter SHALL be hidden when the emcee's battles are all one format.
+
+#### Scenario: Only formats the emcee battled in
+- **WHEN** an emcee has battled only in 1v1 and 2v2
+- **THEN** the format filter offers "All formats", "1v1" and "2v2", and no 3v3, 5v5 or Royal Rumble
+
+#### Scenario: Filter by format
+- **WHEN** a visitor picks "2v2" in the battle history's format filter
+- **THEN** only the emcee's 2v2 battles are listed with an "x of y" count
+
+#### Scenario: Combined with league
+- **WHEN** a visitor picks "FlipTop" as the league and "1v1" as the format
+- **THEN** only the emcee's 1v1 FlipTop battles are listed
+
+#### Scenario: No match
+- **WHEN** the chosen league and format leave no battles
+- **THEN** the history shows an empty state with a button that resets both filters
+
+#### Scenario: Single format
+- **WHEN** every battle of the emcee is a 1v1
+- **THEN** the format filter is not shown

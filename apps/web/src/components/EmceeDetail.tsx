@@ -7,7 +7,9 @@ import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowLeft,
+  AudioLines,
   Award,
+  Facebook,
   Instagram,
   MapPin,
   Twitter,
@@ -20,6 +22,8 @@ import {
   type EmceeBattle,
   type EmceeBattleOutcome,
   type EmceeRecord,
+  emceeBattleFormatType,
+  emceeBattleFormats,
   emceeBattleLeagueId,
   emceeBattleOpponents,
   emceeFormatRecords,
@@ -223,6 +227,7 @@ function FormatRecords({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: 
 export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const [battleSort, setBattleSort] = useState<'recent' | 'highest_viewed'>('recent')
   const [leagueFilter, setLeagueFilter] = useState('All')
+  const [formatFilter, setFormatFilter] = useState('All')
 
   const {
     data: emcee,
@@ -240,11 +245,17 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
     [battles],
   )
 
+  const battleFormats = useMemo(() => emceeBattleFormats(battles), [battles])
+
   const filteredBattles = useMemo(() => {
     return battles.filter(
-      (battle) => leagueFilter === 'All' || battleLeague(battle) === leagueFilter,
+      (battle) =>
+        (leagueFilter === 'All' || battleLeague(battle) === leagueFilter) &&
+        (formatFilter === 'All' || emceeBattleFormatType(battle) === formatFilter),
     )
-  }, [battles, leagueFilter])
+  }, [battles, leagueFilter, formatFilter])
+
+  const isFiltered = leagueFilter !== 'All' || formatFilter !== 'All'
 
   const sortedBattles = useMemo(() => {
     return [...filteredBattles].sort((a, b) => {
@@ -314,10 +325,12 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const bio = emcee.longDescription ?? emcee.shortDescription ?? ''
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
   const socialLinks = [
-    { key: 'twitter', href: emcee.twitter, Icon: Twitter, label: 'Twitter' },
+    { key: 'facebook', href: emcee.facebook, Icon: Facebook, label: 'Facebook' },
     { key: 'instagram', href: emcee.instagram, Icon: Instagram, label: 'Instagram' },
+    { key: 'twitter', href: emcee.twitter, Icon: Twitter, label: 'Twitter' },
     { key: 'youtube', href: emcee.youtube, Icon: Youtube, label: 'YouTube' },
-  ].filter((link) => Boolean(link.href))
+    { key: 'spotify', href: emcee.spotify, Icon: AudioLines, label: 'Spotify' },
+  ].filter((link) => Boolean(link.href?.trim()))
 
   return (
     <div className="pb-16">
@@ -448,6 +461,27 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                     </select>
                   </div>
 
+                  {battleFormats.length > 1 ? (
+                    <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+                      <label htmlFor="emcee-format-filter" className="label text-fg-subtle">
+                        Format
+                      </label>
+                      <select
+                        id="emcee-format-filter"
+                        value={formatFilter}
+                        onChange={(e) => setFormatFilter(e.target.value)}
+                        className="h-11 w-full min-w-0 cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:h-10 sm:w-auto"
+                      >
+                        <option value="All">All formats</option>
+                        {battleFormats.map((format) => (
+                          <option key={format.type} value={format.type}>
+                            {format.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : null}
+
                   <div className="flex min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
                     <label htmlFor="emcee-battle-sort" className="label text-fg-subtle">
                       Sort
@@ -474,21 +508,30 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                   title={
                     battles.length === 0
                       ? 'No battles logged yet'
-                      : 'No battles in that league'
+                      : formatFilter === 'All'
+                        ? 'No battles in that league'
+                        : leagueFilter === 'All'
+                          ? 'No battles in that format'
+                          : 'No battles in that league and format'
                   }
                   hint={
                     battles.length === 0
                       ? 'Battles appear here once they are added to the archive.'
-                      : 'Pick a different league to see more.'
+                      : formatFilter === 'All'
+                        ? 'Pick a different league to see more.'
+                        : 'Pick a different league or format to see more.'
                   }
                   action={
-                    battles.length > 0 ? (
+                    battles.length > 0 && isFiltered ? (
                       <button
                         type="button"
-                        onClick={() => setLeagueFilter('All')}
+                        onClick={() => {
+                          setLeagueFilter('All')
+                          setFormatFilter('All')
+                        }}
                         className="h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
                       >
-                        All leagues
+                        {formatFilter === 'All' ? 'All leagues' : 'Show all battles'}
                       </button>
                     ) : undefined
                   }

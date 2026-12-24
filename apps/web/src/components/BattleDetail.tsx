@@ -174,9 +174,11 @@ function GroupRecord({ record }: { record: BattleGroupRecord | null }) {
         <span className="sr-only">{record.label} </span>
         {record.wins}–{record.losses}
       </p>
-      <p className="pb-0.5 text-xs leading-tight text-fg-subtle">
-        <span className="block uppercase tracking-label">{record.label}</span>
-        {rate !== null ? <span className="tnum block">{rate}% win rate</span> : null}
+      <p className="flex flex-col gap-1.5 pb-1">
+        <span className="label">{record.label}</span>
+        {rate !== null ? (
+          <span className="text-sm leading-none text-fg-muted tabular-nums">{rate}% win rate</span>
+        ) : null}
       </p>
     </div>
   );
@@ -400,7 +402,7 @@ function BattleDetailContent({
             >
               {battle.eventName}
             </Link>
-            <span className="tnum text-sm text-fg-subtle">{battle.date}</span>
+            <span className="ml-1 text-sm text-fg-muted tabular-nums">{battle.date}</span>
           </div>
 
           <h1 className="mt-4 font-display text-display uppercase text-fg">

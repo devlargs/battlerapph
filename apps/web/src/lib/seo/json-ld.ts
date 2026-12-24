@@ -34,6 +34,7 @@ export function organizationJsonLd(baseUrl: string) {
     '@type': 'Organization',
     name: SITE_NAME,
     url: baseUrl,
+    logo: `${baseUrl}/logo512.png`,
   }
 }
 
@@ -107,11 +108,22 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
       name: SITE_NAME,
       url: baseUrl,
     },
-    ...(seo.emcees.length
+    inLanguage: 'fil',
+    ...(seo.youtubeViews
       ? {
-          actor: seo.emcees.map((alias) => ({
+          interactionStatistic: {
+            '@type': 'InteractionCounter',
+            interactionType: { '@type': 'WatchAction' },
+            userInteractionCount: seo.youtubeViews,
+          },
+        }
+      : {}),
+    ...(seo.emceeLinks.length
+      ? {
+          actor: seo.emceeLinks.map((emcee) => ({
             '@type': 'Person',
-            name: alias,
+            name: emcee.name,
+            url: `${baseUrl}${emcee.path}`,
           })),
         }
       : {}),

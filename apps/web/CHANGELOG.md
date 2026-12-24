@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- fix: the browser tab now shows a Battle Rap PH icon instead of the React logo
+- fix: the top three most-viewed battles are tidier and easier to read, with each rank on its thumbnail and the details grouped together
+- feat: the home page's "Where it went down" now shows the venues that held the most events, busiest first, with how many events each one held
+- feat: three-way (1v1v1) battles now show on the site: each emcee's card shows their 1v1 record, their profile lists both opponents, and 1v1v1 gets its own row in records and the format filter
+- feat: Google search results for emcees, battles, events, venues and tournaments now show more useful details, like who won, the record, the date and the line-up, and every tournament bracket can now be found on Google
+- feat: searching a verse now finds every line it appears in, with a running total and "Show more lines" to keep going, instead of stopping at 8
+- fix: verse search results show the battle each line was spat in instead of "Speaker" labels
+- fix: battle facts are easier to read, set in one clean typeface instead of a mix of styles
+- fix: emcee profiles now show their Facebook and Spotify links alongside Twitter, Instagram and YouTube
+- feat: the home page no longer shows the "Freshly transcribed" section for now
+- feat: an emcee's battle history can now be filtered by format (1v1, 2v2, 3v3 and so on), listing only the formats they have battled in
+
 ## [0.9.0] (2026-12-23)
 
 - feat: choosing a line in search now opens watch mode with the lyrics already on that line

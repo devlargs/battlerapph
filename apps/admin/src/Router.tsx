@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AuthGuard } from './components/AuthGuard/AuthGuard';
 import { Layout } from './components/Layout/Layout';
+import { NotFound, RouteError } from './components/RouteStatus';
 import { Auth } from './pages/Auth';
 import { Battles } from './pages/Battles';
 import { Contacts } from './pages/Contacts';
@@ -28,7 +29,7 @@ export const router = createBrowserRouter([
         <Layout />
       </AuthGuard>
     ),
-    errorElement: <div>Error</div>,
+    errorElement: <RouteError />,
     children: [
       { path: '/admin', element: <Emcees /> },
       { path: '/admin/leagues', element: <Leagues /> },
@@ -47,10 +48,17 @@ export const router = createBrowserRouter([
       { path: '/admin/users', element: <Users /> },
       { path: '/admin/site-settings', element: <SiteSettings /> },
       { path: '/admin/dev-stats', element: <DevStats /> },
+      { path: '/admin/*', element: <NotFound /> },
     ],
   },
   {
     path: '/',
     element: <Auth />,
+    errorElement: <RouteError />,
+  },
+  {
+    path: '*',
+    element: <NotFound standalone />,
+    errorElement: <RouteError />,
   },
 ]);

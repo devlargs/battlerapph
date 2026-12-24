@@ -3,11 +3,16 @@ import {
   locationEventsQueryOptions,
   LOCATIONS_DEFAULT_LIMIT,
   locationsQueryOptions,
+  topLocationsQueryOptions,
 } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 
 export function useLocations(limit = LOCATIONS_DEFAULT_LIMIT) {
   return useApiQuery(locationsQueryOptions(limit))
+}
+
+export function useTopLocations() {
+  return useApiQuery(topLocationsQueryOptions())
 }
 
 export function useLocationDetail(handle: string) {

@@ -1,5 +1,5 @@
 import { SITE_NAME } from '#/lib/seo/head-tags'
-import type { EmceeDetail, EventDetail, LocationDetail } from '@battlerapph/data'
+import type { EmceeDetail, EventDetail, LocationDetail, LocationEvent } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
 
 function compact<T extends Record<string, unknown>>(value: T): T {
@@ -28,7 +28,7 @@ function locationAddress(location: {
   return Object.keys(address).length > 2 ? address : undefined
 }
 
-export function personJsonLd(emcee: EmceeDetail, baseUrl: string) {
+export function personJsonLd(emcee: EmceeDetail, baseUrl: string, leagues: string[] = []) {
   const slug = emcee.slug ?? emcee._id
   const summary = emcee.shortDescription ?? emcee.longDescription ?? ''
   const hometown = emcee.hometown?.[0]
@@ -43,6 +43,7 @@ export function personJsonLd(emcee: EmceeDetail, baseUrl: string) {
     description: summary ? truncate(stripHtml(summary), 300) : undefined,
     award: emcee.accolades,
     jobTitle: 'Battle Rapper',
+    memberOf: leagues.map((name) => ({ '@type': 'Organization', name })),
     homeLocation: hometown
       ? compact({
           '@type': 'Place',
@@ -64,20 +65,36 @@ export function personJsonLd(emcee: EmceeDetail, baseUrl: string) {
   })
 }
 
+export function profilePageJsonLd(emcee: EmceeDetail, baseUrl: string, leagues: string[] = []) {
+  const { '@context': _context, ...person } = personJsonLd(emcee, baseUrl, leagues)
+
+  return compact({
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: person.url,
+    dateModified: emcee.updatedAt || undefined,
+    mainEntity: person,
+  })
+}
+
 export function eventJsonLd(
   event: EventDetail,
   performers: string[],
   place: LocationDetail | null,
   baseUrl: string,
+  description?: string,
 ) {
   const slug = event.slug ?? event._id
+  const startDate = event.date ? formatIsoDate(event.date) : undefined
 
   return compact({
     '@context': 'https://schema.org',
     '@type': 'Event',
     name: event.name,
     url: `${baseUrl}/events/${slug}`,
-    startDate: event.date ? formatIsoDate(event.date) : undefined,
+    description,
+    startDate,
+    endDate: startDate,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     image: event.imageSource ?? event.image ?? undefined,
@@ -97,8 +114,13 @@ export function eventJsonLd(
   })
 }
 
-export function placeJsonLd(location: LocationDetail, baseUrl: string) {
+export function placeJsonLd(
+  location: LocationDetail,
+  baseUrl: string,
+  events: LocationEvent[] = [],
+) {
   const slug = location.slug ?? location._id
+  const address = locationAddress(location)
 
   return compact({
     '@context': 'https://schema.org',
@@ -106,6 +128,17 @@ export function placeJsonLd(location: LocationDetail, baseUrl: string) {
     name: location.name,
     url: `${baseUrl}/locations/${slug}`,
     image: location.imageSource ?? undefined,
-    address: locationAddress(location),
+    address,
+    event: events.map((event) =>
+      compact({
+        '@type': 'Event',
+        name: event.name,
+        url: `${baseUrl}/events/${event.slug ?? event._id}`,
+        startDate: event.date ? formatIsoDate(event.date) : undefined,
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: compact({ '@type': 'Place', name: location.name, address }),
+      }),
+    ),
   })
 }

@@ -2,10 +2,10 @@ import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import EmceeDetail from '#/components/EmceeDetail'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
-import { personJsonLd } from '#/lib/seo/entity-json-ld'
+import { profilePageJsonLd } from '#/lib/seo/entity-json-ld'
+import { emceeLeagues, emceeSnippet } from '#/lib/seo/page-snippets'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
 import { emceeBattlesQueryOptions, emceeDetailQueryOptions } from '@battlerapph/data'
-import { stripHtml, truncate } from '@battlerapph/utils'
 import { formerSlugRedirect } from '#/lib/former-slug'
 
 export const Route = createFileRoute('/_app/emcees/$emceeId')({
@@ -25,16 +25,17 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
       })
     }
 
-    await context.queryClient
-      .ensureQueryData(emceeBattlesQueryOptions(emcee._id))
-      .catch(() => undefined)
+    const battles =
+      (await context.queryClient
+        .ensureQueryData(emceeBattlesQueryOptions(emcee._id))
+        .catch(() => undefined)) ?? []
 
     const slug = emcee.slug ?? emcee._id
-    const summary = emcee.shortDescription ?? emcee.longDescription ?? ''
+    const snippet = emceeSnippet(emcee, battles)
 
     return {
       jsonLd: {
-        person: personJsonLd(emcee, siteUrl()),
+        profile: profilePageJsonLd(emcee, siteUrl(), emceeLeagues(battles)),
         crumbs: [
           { name: 'Home', path: '/' },
           { name: 'Emcees', path: '/emcees' },
@@ -42,13 +43,7 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
         ],
       },
       seo: {
-        title: truncate(`${emcee.alias} | Battle Rap Profile & Lyrics`, 70),
-        description: truncate(
-          summary
-            ? stripHtml(summary)
-            : `${emcee.alias} battle rap profile on Battle Rap PH: ${emcee.wins} wins, ${emcee.losses} losses, with full battle transcripts and lyrics.`,
-          170,
-        ),
+        ...snippet,
         canonicalPath: `/emcees/${slug}`,
         imageUrl: emcee.imageSource ?? emcee.image ?? undefined,
       },
@@ -63,7 +58,7 @@ export const Route = createFileRoute('/_app/emcees/$emceeId')({
       ...seoHead({ ...loaderData.seo, type: 'profile' }, base),
       scripts: [
         ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
-        ldScript(loaderData.jsonLd.person),
+        ldScript(loaderData.jsonLd.profile),
       ],
     }
   },

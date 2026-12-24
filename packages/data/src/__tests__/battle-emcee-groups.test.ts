@@ -39,6 +39,15 @@ describe('battleEmceeGroups', () => {
     )
   })
 
+  it('gives 1v1v1 emcees their one-on-one record', () => {
+    const battle = { type: 'ONE_VS_ONE_VS_ONE', emcees: [em('a', 2, 1), em('b'), em('c')] }
+    expect(battleEmceeGroups(battle).map((group) => group.record?.label)).toEqual([
+      '1v1 record',
+      '1v1 record',
+      '1v1 record',
+    ])
+  })
+
   it('gives Royal Rumble emcees their one-on-one record', () => {
     const battle = { type: 'ROYAL_RUMBLE', emcees: [em('a', 2, 1), em('b'), em('c')] }
     expect(battleEmceeGroups(battle).map((group) => group.record?.label)).toEqual([

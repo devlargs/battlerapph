@@ -101,7 +101,7 @@ While the battle video plays, the battle page SHALL NOT redraw because the playb
 - **THEN** the video seeks to that line's time
 
 ### Requirement: Battle facts
-The battle page SHALL show a "Battle facts" panel listing the battle's format, whether it is a promo battle, its league, event and date, its venue with the venue's address and its province and region, and every emcee in the battle. The league, event, venue and each emcee SHALL link to their pages, as links in the page as first served. A fact the archive does not hold SHALL be left out, not shown blank.
+The battle page SHALL show a "Battle facts" panel listing the battle's format, whether it is a promo battle, its league, event and date, its venue with the venue's address and its province and region, and every emcee in the battle. The league, event, venue and each emcee SHALL link to their pages, as links in the page as first served. A fact the archive does not hold SHALL be left out, not shown blank. The panel's values SHALL be set in the page's reading typeface, not the monospace data face, with numbers in aligned (tabular) figures.
 
 #### Scenario: Venue shown
 - **WHEN** a visitor opens a battle whose event has a venue
@@ -118,6 +118,10 @@ The battle page SHALL show a "Battle facts" panel listing the battle's format, w
 #### Scenario: Promo battle
 - **WHEN** a visitor opens a battle marked as a promo battle
 - **THEN** the facts panel says it is a promo battle
+
+#### Scenario: One typeface for values
+- **WHEN** a visitor opens any battle page
+- **THEN** the facts panel's names, links, addresses, dates and counts all appear in the reading typeface, with counts in aligned figures
 
 ### Requirement: Battle result in facts
 The facts panel SHALL show the battle's winner or winners, each linking to their profile, or "Not recorded" when no winner is recorded. While Hide results is on and the visitor has not revealed the results, the winners SHALL be replaced by "Hidden".
@@ -157,7 +161,7 @@ The facts panel SHALL show how many rounds and lines the transcript has and how 
 - **THEN** the facts panel says "No transcript yet"
 
 ### Requirement: One-on-one record on the battle page
-In a one-on-one battle each emcee card SHALL show the emcee's record counted from FlipTop one-on-one battles only. In a Royal Rumble each card SHALL show the same record, labelled "1v1 record".
+In a one-on-one battle each emcee card SHALL show the emcee's record counted from FlipTop one-on-one battles only. In a 1v1v1 (three-way) battle and in a Royal Rumble each card SHALL show the same record, labelled "1v1 record". A 1v1v1 battle SHALL NOT add to that record.
 
 #### Scenario: Emcee with team battles
 - **WHEN** an emcee has won 3 and lost 1 FlipTop one-on-one battles and also lost a 2 vs 2 battle
@@ -170,6 +174,10 @@ In a one-on-one battle each emcee card SHALL show the emcee's record counted fro
 #### Scenario: Royal Rumble
 - **WHEN** a visitor opens a Royal Rumble
 - **THEN** every emcee's card shows their FlipTop one-on-one record labelled "1v1 record"
+
+#### Scenario: Three-way battle
+- **WHEN** a visitor opens a 1v1v1 battle
+- **THEN** all three emcees' cards show their FlipTop one-on-one record labelled "1v1 record", and winning the three-way battle does not change it
 
 ### Requirement: Team record on the battle page
 In a 2 vs 2, 3 vs 3 or 5 vs 5 battle with a recorded result, the winners SHALL form one side and the rest the other, and each side SHALL show one team record: wins and losses from counted battles of the same format in which exactly those emcees were on the same side. Sides SHALL be ordered by the battle's emcee order, not by who won.

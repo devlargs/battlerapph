@@ -74,8 +74,8 @@ export function BattleFacts({
             <dl className="mt-3 grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-base">
               {section.rows.map((row) => (
                 <Fragment key={row.label}>
-                  <dt className="text-sm leading-6 text-fg-subtle">{row.label}</dt>
-                  <dd className="tnum min-w-0 break-words leading-6 text-fg">
+                  <dt className="text-sm leading-6 text-fg-muted">{row.label}</dt>
+                  <dd className="min-w-0 break-words leading-6 text-fg tabular-nums">
                     {row.isResult && resultsHidden ? (
                       <span className="inline-flex flex-wrap items-baseline gap-x-3">
                         <span className="text-fg-subtle">Hidden</span>

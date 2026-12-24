@@ -61,7 +61,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   Write a battle only through `save_battle(p_id, p_battle, p_emcee_ids,
   p_winner_ids)`, which validates the type's emcee/winner counts, promo rules,
   YouTube links and name uniqueness, and replaces the participants in the same
-  transaction. A battle that becomes promo loses its judging, and a main
+  transaction. A battle that becomes promo or changes format loses its
+  judging, a battle bound to a tournament match keeps its format, and a main
   battle's parts always share its promo setting. Errors start with a stable
   `battle_*` key.
 - **`battle_records` is a view**, not a table: every participant of a
@@ -74,8 +75,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   It is most of the database, so it stores no tsvector and has no `uid` index
   (uid lookups go through the primary key with `battle_id`); size any new
   per-line table against the 500 MB Free-plan cap first (issue #13).
-  Battle search matches lyrics through a compact word index kept by the same
-  trigger: `lyric_words` (each distinct word once, `collate "C"`, int id) and
+  `lyric_words.line_count` (lines whose text holds the word) is kept by
+  statement triggers on `battle_lines` and feeds the `web_search_verse_lines`
+  totals.
+  Verse line search narrows battles through a compact word index kept by the
+  same trigger (the `/battles` list does not match lyrics): `lyric_words` (each distinct word once, `collate "C"`, int id) and
   `battle_lyric_words` (per battle, the int array of its word ids, GIN). Look
   prefixes up with an explicit range (`word >= w and word < w || chr(1114111)`),
   not `like w || '%'`, which the planner cannot index (issue #14).

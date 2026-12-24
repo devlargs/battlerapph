@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- fix: in the battle form, the **Promo** and **Complete** switches now only toggle when you click the switch itself, not anywhere along their row or on their label and description
+- feat: the **Battle Type** can now be changed when updating a battle, so a battle saved with the wrong format can be fixed in place: pick the new type and match the emcees and winners to it. Changing it removes the battle's judging, and a battle in a tournament bracket keeps its type
+- feat: a new **1 on 1 on 1 (3-way)** format when adding a battle, for three-way battles: pick three emcees and one winner. Judging asks each judge for one vote
+- feat: every list page now shows **Total Results** below the page numbers: how many records match the current search and filters across all pages
+- feat: opening an address the console doesn't know now shows a proper **Page not found** screen (inside the console, with the sidebar, when you're signed in) naming the address, with Go back and Open Emcees, instead of the "Unexpected Application Error / Hey developer" screen. A page that crashes shows **This page hit an error** with the message and a Reload page button
+
 ## [0.3.0] (2026-12-23)
 
 - feat: the Emcees list shows how many battles each emcee has (a battle uploaded in parts counts once) in a new Battles column, and a **Most battles** toggle next to the All/Complete/Incomplete filter puts the emcees with the most battles first; the Battles column header can also be clicked to sort

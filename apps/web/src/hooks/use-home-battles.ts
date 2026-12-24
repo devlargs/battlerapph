@@ -1,8 +1,4 @@
-import {
-  featuredBattleQueryOptions,
-  HOME_RECENT_LIMIT,
-  recentBattlesQueryOptions,
-} from '@battlerapph/data'
+import { featuredBattleQueryOptions } from '@battlerapph/data'
 import { useApiQuery } from '#/utils/query-helpers'
 import { currentMonthYear } from '@battlerapph/utils'
 
@@ -11,17 +7,11 @@ export function useHomeBattles() {
     featuredBattleQueryOptions(currentMonthYear()),
   )
 
-  const recentQuery = useApiQuery(
-    recentBattlesQueryOptions(HOME_RECENT_LIMIT, featuredQuery.data?.battle._id),
-  )
-
   return {
     featured: featuredQuery.data,
-    recentBattles: recentQuery.data ?? [],
-    isLoading: featuredQuery.isLoading || recentQuery.isLoading,
+    isLoading: featuredQuery.isLoading,
     isFeaturedLoading: featuredQuery.isLoading,
-    isRecentLoading: recentQuery.isLoading,
-    isError: featuredQuery.isError || recentQuery.isError,
-    error: featuredQuery.error ?? recentQuery.error,
+    isError: featuredQuery.isError,
+    error: featuredQuery.error,
   }
 }

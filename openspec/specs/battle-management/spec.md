@@ -57,7 +57,7 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 - **THEN** the battles are listed fewest views first (battles with no views at the top), then most views first, across all pages and within the current search and filters
 
 ### Requirement: Battle form
-The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format SHALL be set only when creating. Event SHALL be required, and SHALL be set when creating and when updating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.
+The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format SHALL be set when creating and when updating. Event SHALL be required, and SHALL be set when creating and when updating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.
 
 #### Scenario: Turning on promo
 - **WHEN** an admin switches promo on with winners chosen
@@ -85,25 +85,41 @@ The battle form SHALL take a name, format (default 1 on 1), event, emcees, winne
 
 #### Scenario: Format on update
 - **WHEN** an admin updates a battle
-- **THEN** the form shows the event picker with the battle's current event, and no format picker
+- **THEN** the form shows the event picker with the battle's current event, and the format picker with the battle's current format
+
+#### Scenario: Fixing a battle's format
+- **WHEN** an admin updates a 1v1 battle that was really a three-way battle, picks 1v1v1, adds the third emcee and keeps one winner
+- **THEN** the battle is saved as 1v1v1 with its three emcees and that winner, keeping its name, event, videos and verses
 
 #### Scenario: Moving a part away from its main battle
 - **WHEN** an admin moves a battle that is part 2 of another battle to a different event
 - **THEN** the save fails with `battle_part_event` and the battle stays in its event
 
 ### Requirement: Participant counts per format
-A saved battle SHALL have exactly 2 emcees for 1v1, 4 for 2v2, 6 for 3v3, 10 for 5v5 and 5 for Royal Rumble, with no emcee repeated; otherwise the save fails with `battle_emcee_count` or `battle_emcee_duplicate`.
+A saved battle SHALL have exactly 2 emcees for 1v1, 3 for 1v1v1, 4 for 2v2, 6 for 3v3, 10 for 5v5 and 5 for Royal Rumble, with no emcee repeated; otherwise the save fails with `battle_emcee_count` or `battle_emcee_duplicate`.
 
 #### Scenario: Too few emcees
 - **WHEN** a 2v2 battle is saved with 3 emcees
 - **THEN** the save fails with `battle_emcee_count`
 
+#### Scenario: Three-way battle
+- **WHEN** an admin creates a 1v1v1 battle with three emcees and one of them as the winner
+- **THEN** the battle is saved with its three emcees and that winner
+
+#### Scenario: Three-way battle with two emcees
+- **WHEN** a 1v1v1 battle is saved with 2 emcees
+- **THEN** the save fails with `battle_emcee_count`
+
 ### Requirement: Winners
-A non-promo battle SHALL have 1 winner (1v1, Royal Rumble), 2 (2v2), 3 (3v3) or 5 (5v5), each one of its emcees; a promo battle SHALL have none. Violations fail with `battle_winner_count`, `battle_winner_not_emcee` or `battle_promo_winners`.
+A non-promo battle SHALL have 1 winner (1v1, 1v1v1, Royal Rumble), 2 (2v2), 3 (3v3) or 5 (5v5), each one of its emcees; a promo battle SHALL have none. Violations fail with `battle_winner_count`, `battle_winner_not_emcee` or `battle_promo_winners`.
 
 #### Scenario: Promo with a winner
 - **WHEN** a promo battle is saved with a winner
 - **THEN** the save fails with `battle_promo_winners`
+
+#### Scenario: Three-way battle with two winners
+- **WHEN** a non-promo 1v1v1 battle is saved with 2 winners
+- **THEN** the save fails with `battle_winner_count`
 
 ### Requirement: Battle names
 A battle SHALL have a non-blank name, stored trimmed, that no other battle has ignoring case and surrounding spaces; otherwise the save fails with `battle_name_required` or `battle_name_taken`.
@@ -143,3 +159,22 @@ Admins SHALL be able to feature a battle for a month, defaulting to the current 
 #### Scenario: Admin abroad
 - **WHEN** an admin whose computer is set to a US time zone opens the dialog at 1 March 03:00 Philippine time
 - **THEN** the month defaults to March
+
+### Requirement: Changing a battle's format
+Saving a battle with a format different from its stored one SHALL check the emcee and winner counts against the new format, and SHALL remove the battle's stored judging. A battle bound to a tournament match SHALL keep its format; changing it SHALL fail with `tournament_battle_type`. Saving a battle without changing its format SHALL keep its judging.
+
+#### Scenario: Judging dropped with the format
+- **WHEN** an admin changes a judged 2v2 battle to 1v1 with two emcees and one winner
+- **THEN** the battle is saved as 1v1 with no judging
+
+#### Scenario: Wrong emcee count for the new format
+- **WHEN** an admin changes a 1v1 battle to 1v1v1 and saves with its two emcees
+- **THEN** the save fails with `battle_emcee_count` and the battle stays 1v1
+
+#### Scenario: Battle in a bracket
+- **WHEN** an admin changes the format of a battle bound to a tournament match
+- **THEN** the save fails with `tournament_battle_type` and the battle keeps its format
+
+#### Scenario: Same format keeps judging
+- **WHEN** an admin renames a judged battle without changing its format
+- **THEN** its judging is kept
