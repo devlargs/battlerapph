@@ -1,16 +1,25 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { act, cleanup, renderHook as renderBareHook, waitFor } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import type { LyricLine } from '@battlerapph/data'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
+import { useAuthStore } from '#/store/useAuthStore'
 
 const submitLineCorrection = vi.hoisted(() => vi.fn())
+const fetchMyPendingLineCorrections = vi.hoisted(() => vi.fn())
 const getRecaptchaToken = vi.hoisted(() => vi.fn())
 const notify = vi.hoisted(() => vi.fn())
 
 vi.mock('@battlerapph/data', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@battlerapph/data')>()),
   submitLineCorrection,
+  myPendingLineCorrectionsQueryOptions: (battleId: string, userId: string | null) => ({
+    queryKey: ['my-pending-line-corrections', battleId, userId],
+    queryFn: () => fetchMyPendingLineCorrections(battleId, userId),
+    enabled: userId !== null,
+  }),
 }))
 
 vi.mock('#/services/recaptcha', () => ({ getRecaptchaToken }))
@@ -21,6 +30,18 @@ import { useLineCorrections } from './use-line-corrections'
 
 const line = { id: 7, text: 'Labang daw siya', timestamp: 312 } as LyricLine
 const otherLine = { id: 8, text: 'Sa akin', timestamp: 316 } as LyricLine
+
+const transcript = [line, otherLine]
+
+let queryClient: QueryClient
+
+function renderHook<T>(hook: () => T) {
+  return renderBareHook(hook, {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
+  })
+}
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -34,7 +55,10 @@ beforeEach(() => {
   submitLineCorrection.mockReset()
   notify.mockReset()
   getRecaptchaToken.mockReset().mockResolvedValue('token')
+  fetchMyPendingLineCorrections.mockReset().mockResolvedValue([])
   useAuthPrompt.setState({ isOpen: false })
+  useAuthStore.setState({ userId: null, user: null })
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 })
 
 afterEach(cleanup)
@@ -43,7 +67,7 @@ describe('useLineCorrections', () => {
   it('shows the line as sending until the server accepts it, then pending', async () => {
     const answer = deferred<string>()
     submitLineCorrection.mockReturnValue(answer.promise)
-    const { result } = renderHook(() => useLineCorrections('btl_1'))
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
@@ -65,7 +89,7 @@ describe('useLineCorrections', () => {
   it('sends a second line while the first is still on its way', async () => {
     const first = deferred<string>()
     submitLineCorrection.mockReturnValueOnce(first.promise).mockResolvedValueOnce('ok')
-    const { result } = renderHook(() => useLineCorrections('btl_1'))
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
     act(() => result.current.send(otherLine, 'Sa kanya'))
@@ -76,7 +100,7 @@ describe('useLineCorrections', () => {
 
   it('does not send the same line twice while it is sending', async () => {
     submitLineCorrection.mockReturnValue(deferred<string>().promise)
-    const { result } = renderHook(() => useLineCorrections('btl_1'))
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
     act(() => result.current.send(line, 'Lamang daw siya'))
@@ -86,7 +110,7 @@ describe('useLineCorrections', () => {
 
   it('keeps the draft, marks the line failed and says why when the send fails', async () => {
     submitLineCorrection.mockResolvedValue('rate_limited')
-    const { result } = renderHook(() => useLineCorrections('btl_1'))
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
@@ -100,7 +124,7 @@ describe('useLineCorrections', () => {
 
   it('turns a failed line into pending when the draft is sent again', async () => {
     submitLineCorrection.mockResolvedValueOnce('network_error').mockResolvedValueOnce('ok')
-    const { result } = renderHook(() => useLineCorrections('btl_1'))
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
     await waitFor(() => expect(result.current.statusOf(7)).toBe('failed'))
@@ -112,7 +136,7 @@ describe('useLineCorrections', () => {
 
   it('marks a line the user already corrected as pending and says so', async () => {
     submitLineCorrection.mockResolvedValue('duplicate')
-    const { result } = renderHook(() => useLineCorrections('btl_1'))
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
@@ -125,11 +149,52 @@ describe('useLineCorrections', () => {
 
   it('opens sign-in when the server says the user is signed out', async () => {
     submitLineCorrection.mockResolvedValue('unauthorized')
-    const { result } = renderHook(() => useLineCorrections('btl_1'))
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
     await waitFor(() => expect(useAuthPrompt.getState().isOpen).toBe(true))
     expect(result.current.draftFor(7)?.suggested).toBe('Lamang daw siya')
+  })
+
+  it('marks the lines the signed-in user already has a correction waiting on', async () => {
+    useAuthStore.setState({ userId: 'user-1' })
+    const lines = [
+      { id: 3, uid: 'aa' },
+      { id: 4, uid: 'bb' },
+      { id: 5, uid: null },
+    ]
+    fetchMyPendingLineCorrections.mockResolvedValue([
+      { lineId: 3, lineUid: 'bb' },
+      { lineId: 5, lineUid: null },
+    ])
+    const { result } = renderHook(() => useLineCorrections('btl_1', lines))
+
+    await waitFor(() => expect(result.current.statusOf(4)).toBe('pending'))
+    expect(result.current.statusOf(5)).toBe('pending')
+    expect(result.current.statusOf(3)).toBeNull()
+    expect(fetchMyPendingLineCorrections).toHaveBeenCalledWith('btl_1', 'user-1')
+  })
+
+  it('asks for nothing when signed out', () => {
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
+
+    expect(result.current.statusOf(7)).toBeNull()
+    expect(fetchMyPendingLineCorrections).not.toHaveBeenCalled()
+  })
+
+  it('keeps a sent line pending for the next panel that opens the battle', async () => {
+    useAuthStore.setState({ userId: 'user-1' })
+    submitLineCorrection.mockResolvedValue('ok')
+    const first = renderHook(() => useLineCorrections('btl_1', transcript))
+    await waitFor(() => expect(fetchMyPendingLineCorrections).toHaveBeenCalledTimes(1))
+
+    act(() => first.result.current.send(line, 'Lamang daw siya'))
+    await waitFor(() => expect(first.result.current.statusOf(7)).toBe('pending'))
+    first.unmount()
+
+    const second = renderHook(() => useLineCorrections('btl_1', transcript))
+    expect(second.result.current.statusOf(7)).toBe('pending')
+    expect(second.result.current.statusOf(8)).toBeNull()
   })
 })

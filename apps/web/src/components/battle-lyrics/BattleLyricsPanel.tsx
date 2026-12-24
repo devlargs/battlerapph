@@ -65,7 +65,7 @@ export function BattleLyricsPanel({
   const [textSize, setTextSize] = useState(2)
   const [selectedAnchor, setSelectedAnchor] = useState<string | null>(null)
   const [correctingLine, setCorrectingLine] = useState<LyricLine | null>(null)
-  const corrections = useLineCorrections(battleId)
+  const corrections = useLineCorrections(battleId, video.lines)
 
   const listRef = useRef<HTMLDivElement>(null)
 

@@ -151,7 +151,7 @@ export function WatchLyricsSidebar({
     send: sendCorrection,
     statusOf: correctionStatus,
     draftFor: correctionDraft,
-  } = useLineCorrections(context.battleId);
+  } = useLineCorrections(context.battleId, video.lines);
 
   const toggleAnnotation = useCallback((line: (typeof video.lines)[number]) => {
     setCorrectingLine(null);

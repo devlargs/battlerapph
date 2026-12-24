@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { configureData, fetchMyFeedback, parseLineCorrectionContent, withdrawFeedback } from '../index'
+import { configureData, fetchMyFeedback, fetchMyPendingLineCorrections, parseLineCorrectionContent, withdrawFeedback } from '../index'
 
 const rpc = vi.fn()
 
@@ -73,5 +73,51 @@ describe('withdrawFeedback', () => {
     expect(await withdrawFeedback('fdb_1')).toEqual({ ok: false, reason: 'not_withdrawable' })
     rpc.mockResolvedValue({ data: null, error: { message: 'Failed to fetch' } })
     expect(await withdrawFeedback('fdb_1')).toEqual({ ok: false, reason: 'network_error' })
+  })
+})
+
+describe('fetchMyPendingLineCorrections', () => {
+  function fakeTable(result: { data: unknown; error: unknown }) {
+    const filters: [string, unknown][] = []
+    const query = {
+      select: vi.fn(() => query),
+      eq: vi.fn((column: string, value: unknown) => {
+        filters.push([column, value])
+        return query
+      }),
+      then: (done: (value: typeof result) => unknown) => Promise.resolve(result).then(done),
+    }
+    const from = vi.fn(() => query)
+    configureData({ getClient: () => ({ from }) as never })
+    return { from, query, filters }
+  }
+
+  it('reads only the caller\'s pending corrections of the battle', async () => {
+    const { from, query, filters } = fakeTable({
+      data: [
+        { content: JSON.stringify({ lineId: 4, lineUid: 'ab', original: 'a', suggested: 'b' }) },
+        { content: JSON.stringify({ lineId: 9, lineUid: null, original: 'a', suggested: 'b' }) },
+        { content: 'Typo in round 2' },
+      ],
+      error: null,
+    })
+
+    expect(await fetchMyPendingLineCorrections('btl_1', 'user-1')).toEqual([
+      { lineId: 4, lineUid: 'ab' },
+      { lineId: 9, lineUid: null },
+    ])
+    expect(from).toHaveBeenCalledWith('feedbacks')
+    expect(query.select).toHaveBeenCalledWith('content')
+    expect(filters).toEqual([
+      ['page', 'verse'],
+      ['page_id', 'btl_1'],
+      ['status', 'pending'],
+      ['created_by', 'user-1'],
+    ])
+  })
+
+  it('rejects when the read fails', async () => {
+    fakeTable({ data: null, error: { message: 'boom' } })
+    await expect(fetchMyPendingLineCorrections('btl_1', 'user-1')).rejects.toThrow('boom')
   })
 })
