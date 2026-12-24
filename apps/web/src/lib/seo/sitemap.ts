@@ -1,4 +1,6 @@
 import type { BattleYear, EmceeLetter, EventYear } from '@battlerapph/data'
+import { PRIVACY_POLICY, TERMS } from '#/constants/legal'
+import { ABOUT_LAST_UPDATED, CONTACT_LAST_UPDATED } from '#/constants/text-pages'
 import { battlesPath, battleYearPath, emceesPath, eventYearPath } from '#/lib/seo/list-search'
 
 export type SitemapEntry = {
@@ -15,6 +17,13 @@ export type SitemapFile = { kind: 'pages' } | { kind: SitemapKind; page: number 
 export type SitemapSlices = Record<SitemapKind, (string | null)[]>
 
 export const SITEMAP_CHUNK_SIZE = 10000
+
+const TEXT_PAGE_ENTRIES = [
+  { path: '/about', lastmod: ABOUT_LAST_UPDATED },
+  { path: '/contact', lastmod: CONTACT_LAST_UPDATED },
+  { path: '/privacy', lastmod: PRIVACY_POLICY.lastUpdated },
+  { path: '/terms', lastmod: TERMS.lastUpdated },
+]
 
 export function escapeXml(value: string): string {
   return value
@@ -79,7 +88,10 @@ ${urls}
 export function sitemapIndexEntries(slices: SitemapSlices): SitemapEntry[] {
   const pages: SitemapEntry = {
     path: `/sitemaps/${sitemapFileName({ kind: 'pages' })}`,
-    lastmod: latestOf(SITEMAP_KINDS.flatMap((kind) => slices[kind])),
+    lastmod: latestOf([
+      ...SITEMAP_KINDS.flatMap((kind) => slices[kind]),
+      ...TEXT_PAGE_ENTRIES.map((entry) => entry.lastmod),
+    ]),
   }
   const kinds = SITEMAP_KINDS.flatMap((kind) =>
     slices[kind].map((lastmod, index) => ({
@@ -131,7 +143,6 @@ export function staticPageEntries(
     })),
     { path: '/locations', lastmod: latest('locations') },
     { path: '/tournaments', lastmod: latest('tournaments') },
-    { path: '/privacy' },
-    { path: '/terms' },
+    ...TEXT_PAGE_ENTRIES,
   ]
 }

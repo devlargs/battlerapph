@@ -3,10 +3,11 @@ import LegalPage from '#/components/LegalPage'
 import { siteUrl } from '#/config/site'
 import { TERMS } from '#/constants/legal'
 import { seoHead } from '#/lib/seo/head-tags'
+import { textPageScripts } from '#/lib/seo/json-ld'
 
 export const Route = createFileRoute('/_app/terms')({
-  head: () =>
-    seoHead(
+  head: () => ({
+    ...seoHead(
       {
         title: 'Terms & conditions | Battle Rap PH',
         description:
@@ -15,5 +16,7 @@ export const Route = createFileRoute('/_app/terms')({
       },
       siteUrl(),
     ),
+    scripts: textPageScripts({ name: TERMS.title, path: '/terms' }, siteUrl()),
+  }),
   component: () => <LegalPage document={TERMS} />,
 })

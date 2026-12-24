@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useHydrated } from '@tanstack/react-router'
 import { Check, Loader2 } from 'lucide-react'
 
 import {
@@ -33,6 +34,7 @@ const FIELDS: Array<{
 
 export default function ContactForm() {
   const form = useContactForm()
+  const isLocked = !useHydrated() || form.isSubmitting
   const refs = useRef<Partial<Record<ContactField, HTMLInputElement | HTMLTextAreaElement | null>>>({})
   const doneRef = useRef<HTMLParagraphElement>(null)
 
@@ -92,7 +94,7 @@ export default function ContactForm() {
               maxLength={maxLength}
               value={form.values[field]}
               onChange={(event) => form.change(field, event.target.value)}
-              disabled={form.isSubmitting}
+              disabled={isLocked}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId(field) : undefined}
               className={`${INPUT} min-h-11`}
@@ -121,7 +123,7 @@ export default function ContactForm() {
           placeholder="A battle we are missing, a takedown request, a question…"
           value={form.values.message}
           onChange={(event) => form.change('message', event.target.value)}
-          disabled={form.isSubmitting}
+          disabled={isLocked}
           aria-invalid={form.fieldError('message') ? true : undefined}
           aria-describedby={form.fieldError('message') ? errorId('message') : undefined}
           className={`${INPUT} resize-y`}
@@ -142,7 +144,7 @@ export default function ContactForm() {
       <div className="sm:col-span-2">
         <button
           type="submit"
-          disabled={form.isSubmitting}
+          disabled={isLocked}
           aria-busy={form.isSubmitting || undefined}
           className={PRIMARY}
         >

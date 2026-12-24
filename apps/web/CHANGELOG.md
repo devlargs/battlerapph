@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: a new About page explains what the archive is, how transcripts are made and corrected, and how to ask for a takedown
+- feat: the contact form now has its own page you can link to, and the footer opens it
+- feat: the privacy policy and terms now show when they were last updated, and open faster
 - feat: tournament pages now say in a sentence who won, who they beat in the final and who reached the semifinals; if you hide results, it stays hidden until you reveal them
 - feat: tournament pages link to the tournament before and after them, and every match in the bracket names its battle
 - fix: search engines can now read when and where each tournament was held, who competed and every battle in it

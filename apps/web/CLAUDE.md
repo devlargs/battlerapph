@@ -162,6 +162,11 @@ the old field names), so the service layer only types and forwards it:
   view, so hidden results remove it. `tournamentJsonLd` returns `null` for an
   undated tournament. Event and tournament neighbours share
   `components/ui/NeighbourLinks.tsx`.
+- Text pages (`/about`, `/contact`, `/privacy`, `/terms`) share `TextPage.tsx`.
+  When their text changes, change its date too (`lastUpdated` in
+  `constants/legal.ts`, `*_LAST_UPDATED` in `constants/text-pages.ts`): the
+  legal pages show it and the sitemap sends it. `ContactForm` stays disabled
+  until hydration, or an early send would put the message in the address.
 - List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
   up to the last page that has results (`lib/seo/list-search.ts`); a deep
   offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is
@@ -329,9 +334,10 @@ CSP violation.
 The entry chunk must stay under 150 KB gzipped (`page-loading` spec). Route
 loaders are split with their components (`codeSplittingOptions` in
 `vite.config.ts`), so a loader's imports (lyric mapping for battle SEO) load
-with its route only. `AppShell` lazy-loads the sign-in dialog and the contact
-form, `Navigation` the omnisearch results; keep anything a first view does not
-need behind `lazy()` or a dynamic `import()`. Barlow and Barlow Condensed are
+with its route only. `AppShell` lazy-loads the sign-in dialog, the contact
+form loads with `/contact` only, and `Navigation` lazy-loads the omnisearch
+results; keep anything a first view does not need behind `lazy()` or a dynamic
+`import()`. Barlow and Barlow Condensed are
 self-hosted in `public/fonts/` (`src/styles/fonts.css`, latin subset, OFL) with
 metric-matched Arial fallback faces named in the token font stacks; the root
 route preloads Barlow Condensed 700. Do not add a Google Fonts link.

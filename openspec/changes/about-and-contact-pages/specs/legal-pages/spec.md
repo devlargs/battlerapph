@@ -7,7 +7,7 @@ Both legal pages SHALL show "Last updated" with the date their text last changed
 
 #### Scenario: Reading the date
 - **WHEN** a visitor opens `/privacy`
-- **THEN** it shows "Last updated Dec 7, 2026", the date the sitemap gives for `/privacy`
+- **THEN** it shows "Last updated Dec 07, 2026", the date the sitemap gives for `/privacy`
 
 ### Requirement: Legal page caching
 The `/privacy` and `/terms` responses SHALL be cacheable for one day.

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { BattleSeo } from './battle-seo'
-import { battleJsonLdScripts, isoDuration, videoObjectJsonLd, videoUploadDate } from './json-ld'
+import {
+  aboutPageJsonLd,
+  battleJsonLdScripts,
+  isoDuration,
+  siteJsonLd,
+  textPageScripts,
+  videoObjectJsonLd,
+  videoUploadDate,
+} from './json-ld'
 
 const base: BattleSeo = {
   slug: 'plazma-vs-hallucinate',
@@ -147,5 +155,29 @@ describe('battleJsonLdScripts', () => {
   it('runs the breadcrumbs through the event, or the battles list without one', () => {
     expect(crumbs(base)).toEqual(['Home', 'Events', 'Ahon 1', 'Plazma vs Hallucinate'])
     expect(crumbs({ ...base, event: undefined })).toEqual(['Home', 'Battles', 'Plazma vs Hallucinate'])
+  })
+})
+
+describe('text page data', () => {
+  it('describes the organisation the home page names and points back at the about page', () => {
+    const base = 'https://battlerapph.com'
+    const organization = siteJsonLd(base)['@graph'][0]
+    const page = aboutPageJsonLd(base)
+
+    expect(page.url).toBe('https://battlerapph.com/about')
+    expect(page.mainEntity).toEqual(organization)
+    expect(organization).toMatchObject({
+      '@id': 'https://battlerapph.com/#organization',
+      mainEntityOfPage: 'https://battlerapph.com/about',
+      contactPoint: { url: 'https://battlerapph.com/contact' },
+    })
+  })
+
+  it('gives a text page the breadcrumbs Home and itself', () => {
+    const [script] = textPageScripts({ name: 'Privacy policy', path: '/privacy' }, 'https://x.test')
+    expect(JSON.parse(script.children).itemListElement).toMatchObject([
+      { position: 1, name: 'Home', item: 'https://x.test' },
+      { position: 2, name: 'Privacy policy', item: 'https://x.test/privacy' },
+    ])
   })
 })

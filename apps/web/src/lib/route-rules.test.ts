@@ -24,6 +24,10 @@ describe('routeRules', () => {
     expect(catchAll.headers).toEqual(securityHeaders)
   })
 
+  it.each(['/about', '/privacy', '/terms'])('caches %s for a day', (path) => {
+    expect((routeRules as Record<string, Rule>)[path]?.swr).toBe(86400)
+  })
+
   it('lets browsers keep the font files for a month', () => {
     const fonts = (routeRules as Record<string, { headers?: Record<string, string> }>)['/fonts/**']
     expect(fonts.headers?.['cache-control']).toBe('public, max-age=2592000')

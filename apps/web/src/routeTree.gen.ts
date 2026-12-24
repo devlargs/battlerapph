@@ -16,6 +16,8 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known/apple-app-site-association'
 import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known/assetlinks[.]json'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAboutRouteImport } from './routes/_app/about'
+import { Route as AppContactRouteImport } from './routes/_app/contact'
 import { Route as AppDebugRouteImport } from './routes/_app/debug'
 import { Route as AppPrivacyRouteImport } from './routes/_app/privacy'
 import { Route as AppTermsRouteImport } from './routes/_app/terms'
@@ -69,6 +71,16 @@ const DotwellKnownAssetlinksDotjsonRoute =
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAboutRoute = AppAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppContactRoute = AppContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDebugRoute = AppDebugRouteImport.update({
@@ -170,6 +182,8 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/about': typeof AppAboutRoute
+  '/contact': typeof AppContactRoute
   '/debug': typeof AppDebugRoute
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
@@ -195,6 +209,8 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/about': typeof AppAboutRoute
+  '/contact': typeof AppContactRoute
   '/debug': typeof AppDebugRoute
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
@@ -222,6 +238,8 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/_app/about': typeof AppAboutRoute
+  '/_app/contact': typeof AppContactRoute
   '/_app/debug': typeof AppDebugRoute
   '/_app/privacy': typeof AppPrivacyRoute
   '/_app/terms': typeof AppTermsRoute
@@ -251,6 +269,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/about'
+    | '/contact'
     | '/debug'
     | '/privacy'
     | '/terms'
@@ -276,6 +296,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/about'
+    | '/contact'
     | '/debug'
     | '/privacy'
     | '/terms'
@@ -302,6 +324,8 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/_app/about'
+    | '/_app/contact'
     | '/_app/debug'
     | '/_app/privacy'
     | '/_app/terms'
@@ -382,6 +406,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/about': {
+      id: '/_app/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AppAboutRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/contact': {
+      id: '/_app/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof AppContactRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/debug': {
@@ -527,6 +565,8 @@ const AppBattlesBattleIdRouteWithChildren =
   AppBattlesBattleIdRoute._addFileChildren(AppBattlesBattleIdRouteChildren)
 
 interface AppRouteChildren {
+  AppAboutRoute: typeof AppAboutRoute
+  AppContactRoute: typeof AppContactRoute
   AppDebugRoute: typeof AppDebugRoute
   AppPrivacyRoute: typeof AppPrivacyRoute
   AppTermsRoute: typeof AppTermsRoute
@@ -546,6 +586,8 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAboutRoute: AppAboutRoute,
+  AppContactRoute: AppContactRoute,
   AppDebugRoute: AppDebugRoute,
   AppPrivacyRoute: AppPrivacyRoute,
   AppTermsRoute: AppTermsRoute,

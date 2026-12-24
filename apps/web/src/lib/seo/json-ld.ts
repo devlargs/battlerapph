@@ -1,5 +1,6 @@
 import type { BattleSeo } from '#/lib/seo/battle-seo'
 import { DEFAULT_DESCRIPTION } from '#/config/site'
+import { ABOUT_TITLE } from '#/constants/text-pages'
 import { compact, leagueRefJsonLd, locationAddress } from '#/lib/seo/entity-json-ld'
 import { SITE_NAME } from '#/lib/seo/head-tags'
 import { formatIsoDate } from '@battlerapph/utils'
@@ -30,6 +31,10 @@ export function breadcrumbJsonLd(crumbs: Crumb[], baseUrl: string) {
   }
 }
 
+export function textPageScripts(page: Crumb, baseUrl: string) {
+  return [ldScript(breadcrumbJsonLd([{ name: 'Home', path: '/' }, page], baseUrl))]
+}
+
 const ALTERNATE_NAMES = ['Battle Rap Philippines', 'BattleRapPH']
 
 export function organizationId(baseUrl: string): string {
@@ -47,6 +52,12 @@ function organizationNode(baseUrl: string) {
     description:
       'A community archive of Philippine battle rap: FlipTop lyrics and transcripts, emcee records, events and venues.',
     areaServed: { '@type': 'Country', name: 'Philippines' },
+    mainEntityOfPage: `${baseUrl}/about`,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      url: `${baseUrl}/contact`,
+    },
   }
 }
 
@@ -68,6 +79,17 @@ function webSiteNode(baseUrl: string) {
       },
       'query-input': 'required name=search_term_string',
     },
+  }
+}
+
+export function aboutPageJsonLd(baseUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': `${baseUrl}/about`,
+    url: `${baseUrl}/about`,
+    name: ABOUT_TITLE,
+    mainEntity: organizationNode(baseUrl),
   }
 }
 
