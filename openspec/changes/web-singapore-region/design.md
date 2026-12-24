@@ -11,6 +11,8 @@ Measured on 2026-12-25 through Railway's Singapore edge, same code on both sites
 
 Staging was first slower than production on uncached battles (1.4 s median) and used about ten times its CPU for the same load. A redeploy of the same build fixed it, so the cause was the host it ran on, not the region or the code.
 
+After the move, production measured about 44 ms (median) for a cached page and 579 ms (median of 70) for uncached battle pages, 743 ms at the 90th percentile.
+
 ## Goals / Non-Goals
 
 **Goals:** cached first byte under 100 ms from the Philippines, with one replica in Singapore.
