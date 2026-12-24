@@ -467,6 +467,13 @@ themes are driven by `data-theme` on `<html>`; see the "Design system" section
 of `README.md` for how to swap the palette and what `.tile`, `.label`,
 `.on-art`, `.reveal` and `.bento` are for.
 
+Small links inside a `.stretched` row take `.over-stretched`, which pads their
+hit area by 6 px above and below without moving the text. Keep 12 px between
+two lines of them and 8 px under the title, and cut long lines with
+`overflow-x-clip text-ellipsis whitespace-nowrap`, not `truncate`, which clips
+the hit area. Bracket links work from `MIN_LINK_ZOOM` up (`lib/bracket-zoom.ts`);
+below it a tap zooms in.
+
 Custom classes live in `@layer components` so Tailwind utilities can override
 them per element. Do not move them out of that layer — unlayered, `.label`
 silently beats every `text-*` utility placed next to it.

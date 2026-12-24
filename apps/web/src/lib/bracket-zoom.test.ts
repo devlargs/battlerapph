@@ -5,6 +5,7 @@ import {
   canvasHeight,
   clampZoom,
   fitScale,
+  linksFitFingers,
   minZoom,
   scrollForAnchor,
   wheelZoomFactor,
@@ -43,8 +44,25 @@ describe('zoomStep', () => {
     expect(zoomStep(1.25, -1, 0.5)).toBe(1)
   })
 
+  it('goes straight to natural size from a scale too small to tap', () => {
+    expect(zoomStep(0.29, 1, 0.29)).toBe(1)
+    expect(zoomStep(0.74, 1, 0.5)).toBe(1)
+    expect(zoomStep(0.75, 1, 0.5)).toBeCloseTo(0.9375)
+  })
+
+  it('still zooms out gradually from a small scale', () => {
+    expect(zoomStep(0.5, -1, 0.5)).toBe(0.4)
+  })
+
   it('respects the limits', () => {
     expect(zoomStep(1.9, 1, 0.5)).toBe(MAX_ZOOM)
+  })
+})
+
+describe('linksFitFingers', () => {
+  it('needs three quarters of the natural size', () => {
+    expect(linksFitFingers(0.74)).toBe(false)
+    expect(linksFitFingers(0.75)).toBe(true)
   })
 })
 

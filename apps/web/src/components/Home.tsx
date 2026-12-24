@@ -394,7 +394,7 @@ export default function Home() {
                           {battle.name}
                         </Link>
                       </h3>
-                      <p className="mt-1 truncate text-xs text-fg-subtle">
+                      <p className="mt-2 overflow-x-clip text-ellipsis whitespace-nowrap text-xs text-fg-subtle">
                         <LeagueLink
                           id={battle.leagueId}
                           slug={battle.leagueSlug}
@@ -416,7 +416,7 @@ export default function Home() {
                         )}
                       </p>
                       {aliases.length > 0 ? (
-                        <p className="mt-1 hidden truncate text-xs text-fg-muted sm:block">
+                        <p className="mt-3 hidden overflow-x-clip text-ellipsis whitespace-nowrap text-xs text-fg-muted sm:block">
                           {aliases.map((alias, i) => (
                             <span key={`${alias}-${i}`}>
                               {i > 0 ? <span className="text-fg-subtle"> vs </span> : null}
@@ -563,7 +563,7 @@ export default function Home() {
                         {event.name}
                       </Link>
                     </h3>
-                    <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-fg-subtle">
+                    <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-3 text-xs text-fg-subtle">
                       <span className="tnum inline-flex items-center gap-1.5 sm:hidden">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                         <EventDate value={event.date}>{formatIsoDate(event.date)}</EventDate>

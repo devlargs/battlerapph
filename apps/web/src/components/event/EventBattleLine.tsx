@@ -31,7 +31,7 @@ export default function EventBattleLine({
 
   return (
     <p
-      className={`mt-1 text-sm leading-relaxed text-fg-muted ${showsResult && !isRevealed ? 'result-line' : ''}`}
+      className={`mt-1 text-sm leading-8 text-fg-muted ${showsResult && !isRevealed ? 'result-line' : ''}`}
     >
       {sides.map((side, sideIndex) => (
         <Fragment key={side[0]._id}>

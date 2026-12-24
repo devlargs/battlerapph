@@ -426,9 +426,23 @@ html[data-hide-results] .result-line {
   visibility: hidden;
 }
 
+.stretched {
+  padding-top: var(--space-2xs);
+  margin-top: calc(var(--space-2xs) * -1);
+}
+
 .over-stretched {
   position: relative;
   z-index: 4;
+}
+
+a.over-stretched:not(.strap) {
+  padding-block: 0.375rem;
+  margin-block: -0.375rem;
+}
+
+a.over-stretched.strap {
+  min-height: 1.5rem;
 }
 
 .lyric-line {

@@ -259,12 +259,11 @@ export default function Navigation({
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() => setIsSearchOpen(true)}
-              aria-label="Search the archive"
               className="hidden h-9 w-56 items-center gap-2 border border-line-strong bg-surface pl-3 pr-1.5 text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:text-fg md:flex xl:w-72"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="text-sm">Search the archive</span>
-              <kbd className="tnum ml-auto border border-line px-1.5 py-0.5 text-2xs text-fg-subtle">
+              <kbd aria-hidden="true" className="tnum ml-auto border border-line px-1.5 py-0.5 text-2xs text-fg-subtle">
                 ⌘K
               </kbd>
             </button>

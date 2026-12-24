@@ -97,7 +97,7 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
 
 function Provenance({ battle }: { battle: BattleHit }) {
   return (
-    <p className="flex min-w-0 flex-wrap items-center gap-x-(--space-xs) gap-y-(--space-2xs) text-sm text-fg-muted">
+    <p className="flex min-w-0 flex-wrap items-center gap-x-(--space-xs) gap-y-3 text-sm text-fg-muted">
       <span className="tag bg-surface-2 text-fg">{battleTypeLabel(battle.type)}</span>
       {battle.leagueName ? (
         <LeagueLink

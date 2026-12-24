@@ -15,10 +15,10 @@ export function EmceeOtherBattles({
         <Link
           to="/emcees/$emceeId"
           params={{ emceeId: list.emceeId }}
-          aria-label={`${list.emceeName}'s profile and every battle`}
           className={actionClassName}
         >
-          All battles →
+          All battles <span aria-hidden="true">→</span>
+          <span className="sr-only">of {list.emceeName}</span>
         </Link>
       </div>
       <ul className="rows border-y border-line">

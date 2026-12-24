@@ -661,7 +661,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                                   : battle.name}
                               </Link>
                             </p>
-                            <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-muted">
+                            <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-3 text-sm text-fg-muted">
                               <span className="tnum whitespace-nowrap sm:hidden"><EventDate value={battle.event.date} /> ·</span>
                               <LeagueLink
                                 id={battle.event.league?._id}

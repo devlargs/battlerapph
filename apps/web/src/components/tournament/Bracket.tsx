@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, createContext, useContext, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Trophy } from 'lucide-react'
 import ZoomViewport from './ZoomViewport'
@@ -9,8 +9,34 @@ import { matchBattleName, type BracketMatchView, type BracketView } from '#/lib/
 
 type Direction = 'left' | 'right'
 
-const MATCH_HEIGHT = 92
+const MATCH_HEIGHT = 104
 const SLOT_GAP = 16
+
+const LinksActive = createContext(true)
+
+function useBracketLinkProps(className: string) {
+  return useContext(LinksActive)
+    ? { className }
+    : { className: `${className} pointer-events-none`, tabIndex: -1 }
+}
+
+function EmceeLink({ emcee }: { emcee: TournamentEmcee }) {
+  const linkProps = useBracketLinkProps('py-1.5 hover:text-accent')
+  return (
+    <Link to="/emcees/$emceeId" params={{ emceeId: emcee.slug ?? emcee._id }} {...linkProps}>
+      {emcee.alias}
+    </Link>
+  )
+}
+
+function BattleLink({ battle }: { battle: NonNullable<BracketMatchView['battle']> }) {
+  const linkProps = useBracketLinkProps('wiki block truncate text-xs leading-8 text-fg-muted')
+  return (
+    <Link to="/battles/$battleId" params={{ battleId: battle.slug ?? battle._id }} {...linkProps}>
+      {matchBattleName(battle.name)}
+    </Link>
+  )
+}
 
 function HorizontalLine({ atEnd }: { atEnd: boolean }) {
   return (
@@ -71,19 +97,13 @@ function SideRow({
         lost ? 'text-fg-subtle' : 'text-fg'
       }`}
     >
-      <span className={`truncate text-sm ${won ? 'font-bold' : ''}`}>
+      <span className={`truncate text-sm leading-8 ${won ? 'font-bold' : ''}`}>
         {emcees.length === 0
           ? '?'
           : emcees.map((emcee, index) => (
               <span key={emcee._id}>
                 {index > 0 ? ' & ' : null}
-                <Link
-                  to="/emcees/$emceeId"
-                  params={{ emceeId: emcee.slug ?? emcee._id }}
-                  className="hover:text-accent"
-                >
-                  {emcee.alias}
-                </Link>
+                <EmceeLink emcee={emcee} />
               </span>
             ))}
       </span>
@@ -96,21 +116,15 @@ function MatchCard({ match }: { match: BracketMatchView | undefined }) {
   const winner = match?.winnerSide ?? null
   return (
     <div
-      className="flex w-44 flex-col justify-center gap-0.5 border border-line-strong bg-surface px-2.5 py-1.5"
+      className="flex w-44 flex-col justify-center border border-line-strong bg-surface px-2.5"
       style={{ height: MATCH_HEIGHT }}
     >
       <SideRow emcees={match?.sides[0] ?? []} won={winner === 1} lost={winner === 2} />
-      <span className="label text-[0.65rem]">vs</span>
+      <span className="label pointer-events-none relative h-0 text-[0.65rem] leading-none">
+        <span className="absolute left-0 top-0 -translate-y-1/2">vs</span>
+      </span>
       <SideRow emcees={match?.sides[1] ?? []} won={winner === 2} lost={winner === 1} />
-      {match?.battle ? (
-        <Link
-          to="/battles/$battleId"
-          params={{ battleId: match.battle.slug ?? match.battle._id }}
-          className="wiki truncate text-xs text-fg-muted"
-        >
-          {matchBattleName(match.battle.name)}
-        </Link>
-      ) : null}
+      {match?.battle ? <BattleLink battle={match.battle} /> : null}
     </div>
   )
 }
@@ -132,13 +146,7 @@ export default function Bracket({
       ? champion.map((emcee, index) => (
           <Fragment key={emcee._id}>
             {index > 0 ? ' & ' : null}
-            <Link
-              to="/emcees/$emceeId"
-              params={{ emceeId: emcee.slug ?? emcee._id }}
-              className="hover:text-accent"
-            >
-              {emcee.alias}
-            </Link>
+            <EmceeLink emcee={emcee} />
           </Fragment>
         ))
       : championLabel
@@ -184,31 +192,35 @@ export default function Bracket({
 
   return (
     <ZoomViewport>
-      <div className="flex w-max items-start" data-testid="tournament-bracket">
-        {renderHalf('left')}
-        <div className="flex flex-col">
-          <p className="label mx-4 mb-2 h-6 border-b border-line text-center">Championship</p>
-          <h3 className="label h-6 text-center text-accent">{roundName(columns.final, size)}</h3>
-          <div className="flex flex-col" style={{ height: bodyHeight }}>
-            <Slot incoming={['left', 'right']} outgoing={null} pair={null}>
-              <div className="flex flex-col items-center">
-                <MatchCard match={matchAt(columns.final, 1)} />
+      {(linksActive) => (
+        <LinksActive value={linksActive}>
+          <div className="flex w-max items-start" data-testid="tournament-bracket">
+            {renderHalf('left')}
+            <div className="flex flex-col">
+              <p className="label mx-4 mb-2 h-6 border-b border-line text-center">Championship</p>
+              <h3 className="label h-6 text-center text-accent">{roundName(columns.final, size)}</h3>
+              <div className="flex flex-col" style={{ height: bodyHeight }}>
+                <Slot incoming={['left', 'right']} outgoing={null} pair={null}>
+                  <div className="flex flex-col items-center">
+                    <MatchCard match={matchAt(columns.final, 1)} />
+                  </div>
+                </Slot>
               </div>
-            </Slot>
+              <div className="flex flex-col items-center gap-2 px-4 pb-2">
+                <span className="label flex items-center gap-1.5 text-accent">
+                  <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  Champion
+                </span>
+                {champion ? <ChampionPictures emcees={champion} size="xl" /> : null}
+                <span className="whitespace-nowrap font-display text-2xl font-bold uppercase leading-none text-fg">
+                  {championNames}
+                </span>
+              </div>
+            </div>
+            {renderHalf('right')}
           </div>
-          <div className="flex flex-col items-center gap-2 px-4 pb-2">
-            <span className="label flex items-center gap-1.5 text-accent">
-              <Trophy className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Champion
-            </span>
-            {champion ? <ChampionPictures emcees={champion} size="xl" /> : null}
-            <span className="whitespace-nowrap font-display text-2xl font-bold uppercase leading-none text-fg">
-              {championNames}
-            </span>
-          </div>
-        </div>
-        {renderHalf('right')}
-      </div>
+        </LinksActive>
+      )}
     </ZoomViewport>
   )
 }

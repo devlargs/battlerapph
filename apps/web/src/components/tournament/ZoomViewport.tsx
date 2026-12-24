@@ -6,6 +6,7 @@ import {
   canvasHeight,
   clampZoom,
   fitScale,
+  linksFitFingers,
   minZoom,
   scrollForAnchor,
   wheelZoomFactor,
@@ -43,7 +44,11 @@ function ControlButton({
   )
 }
 
-export default function ZoomViewport({ children }: { children: ReactNode }) {
+export default function ZoomViewport({
+  children,
+}: {
+  children: (linksActive: boolean) => ReactNode
+}) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const sizerRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -225,10 +230,14 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
   const measured = natural.width > 0
 
   const zoomedPastFit = scale > fit + 0.001
+  const linksActive = linksFitFingers(scale)
 
   return (
     <div className="border border-line bg-bg-inset">
       <div className="flex items-center justify-end gap-2 border-b border-line px-3 py-2">
+        {linksActive ? null : (
+          <span className="mr-auto text-sm leading-tight text-fg-muted">Tap to zoom in</span>
+        )}
         <span className="label mr-1 tabular-nums" aria-live="polite">
           {Math.round(scale * 100)}%
         </span>
@@ -259,8 +268,17 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
       </div>
       <div
         ref={viewportRef}
+        onClick={
+          linksActive
+            ? undefined
+            : (event) => zoomTo(zoomStep(scale, 1, fit), event.clientX, event.clientY)
+        }
         className={`relative flex max-h-[80vh] overflow-auto overscroll-contain [touch-action:pan-x_pan-y] ${
-          dragging ? 'cursor-grabbing select-none' : zoomedPastFit ? 'cursor-grab' : ''
+          dragging
+            ? 'cursor-grabbing select-none'
+            : !linksActive
+              ? 'cursor-zoom-in'
+              : zoomedPastFit ? 'cursor-grab' : ''
         }`}
         style={measured ? { height: canvasHeight(natural.height, fit) } : undefined}
       >
@@ -282,7 +300,7 @@ export default function ZoomViewport({ children }: { children: ReactNode }) {
             className="w-max origin-top-left"
             style={{ transform: `scale(${scale})` }}
           >
-            {children}
+            {children(linksActive)}
           </div>
         </div>
       </div>
