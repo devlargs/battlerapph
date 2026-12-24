@@ -17,6 +17,7 @@ interface ImageSize {
 
 const WEBP_QUALITY = 0.85;
 const MAX_DIMENSION = 2000;
+const CARD_MAX_DIMENSION = 640;
 
 const EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
@@ -48,12 +49,16 @@ const canvasFor = (width: number, height: number) => {
 };
 
 /** Re-encodes a picture as webp. Animated GIFs and browsers without webp keep the original. */
-async function toWebp(blob: Blob, bitmap: ImageBitmap): Promise<{ body: Blob; size: ImageSize }> {
+async function toWebp(
+  blob: Blob,
+  bitmap: ImageBitmap,
+  maxDimension = MAX_DIMENSION
+): Promise<{ body: Blob; size: ImageSize }> {
   const original = { body: blob, size: { width: bitmap.width, height: bitmap.height } };
   if (blob.type === 'image/gif') {
     return original;
   }
-  const { width, height } = scaled(bitmap.width, bitmap.height, MAX_DIMENSION);
+  const { width, height } = scaled(bitmap.width, bitmap.height, maxDimension);
   const { canvas, context } = canvasFor(width, height);
   context.drawImage(bitmap, 0, 0, width, height);
   const webp = await new Promise<Blob | null>((resolve) =>
@@ -80,7 +85,8 @@ export function imageObjectPath(
 export async function uploadImage(
   file: Blob,
   entity: ImageEntity,
-  name: string
+  name: string,
+  maxDimension = MAX_DIMENSION
 ): Promise<UploadedImage> {
   if (!file.type.startsWith('image/')) {
     throw new Error('Only image files can be uploaded.');
@@ -89,7 +95,7 @@ export async function uploadImage(
   const bitmap = await loadBitmap(file);
   let encoded: { body: Blob; size: ImageSize };
   try {
-    encoded = await toWebp(file, bitmap);
+    encoded = await toWebp(file, bitmap, maxDimension);
   } finally {
     bitmap.close();
   }
@@ -137,6 +143,21 @@ export async function uploadImageFromUrl(
   name: string
 ): Promise<UploadedImage> {
   return uploadImage(await fetchImage(url), entity, name);
+}
+
+/** Stores a small copy of an uploaded picture for cards; null when it cannot be made. */
+export async function uploadCardImage(
+  imageUrl: string,
+  entity: ImageEntity,
+  name: string
+): Promise<string | null> {
+  try {
+    const blob = await fetchImage(imageUrl);
+    const { image } = await uploadImage(blob, entity, `${name} card`, CARD_MAX_DIMENSION);
+    return image;
+  } catch {
+    return null;
+  }
 }
 
 /** The object key when the URL points into our images bucket, else null (legacy CDN URLs). */

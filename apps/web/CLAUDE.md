@@ -140,6 +140,12 @@ the old field names), so the service layer only types and forwards it:
   server-rendered result that class. `lib/seo/event-seo.ts` reads the poster's
   size from its address (`--w=640--h=960`) and picks the `summary` card unless
   it is landscape.
+- Venue list: `web_locations` returns each venue with `eventCount`,
+  `firstEventYear` and `lastEventYear`. `lib/venue-regions.ts` groups them into
+  region sections (`/locations#central-visayas`); keep it anchors, not a
+  filter, so crawlers read every region. Venue cards load `cardImage` (a small
+  stored copy) and fall back to `imageSource`. `AppShell` resets the scroll on
+  navigation only when the address has no hash.
 - List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
   up to the last page that has results (`lib/seo/list-search.ts`); a deep
   offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is

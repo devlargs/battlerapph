@@ -619,7 +619,7 @@ export default function Home() {
                 <li key={venue._id} className="tile">
                   <div className="tile-art aspect-[16/10]">
                     {venue.imageSource ? (
-                      <Img src={venue.imageSource} alt={venue.name} width={480} height={300} />
+                      <Img src={venue.cardImage ?? venue.imageSource} alt={venue.name} width={480} height={300} />
                     ) : (
                       <span className="flex h-full w-full items-center justify-center">
                         <MapPin className="h-6 w-6 text-fg-subtle" aria-hidden="true" />

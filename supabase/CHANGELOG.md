@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the website's venue list comes with how many events each venue held and in which years, and a small picture for each venue's card
 - feat: the website can link each event to the league's event before and after it
 - fix: every event picture now states its size, so shared links can show it whole
 - feat: the website can list the events of one year, with how many events each year holds

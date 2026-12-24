@@ -9,6 +9,8 @@ import {
   type LeagueRef,
   type LocationDetail,
   type LocationEvent,
+  locationPath,
+  type LocationSummary,
 } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
 
@@ -184,6 +186,15 @@ export function eventJsonLd(
       name: emcee.alias,
       url: `${baseUrl}/emcees/${emcee.slug ?? emcee._id}`,
     })),
+  })
+}
+
+export function placeRefJsonLd(location: LocationSummary, baseUrl: string) {
+  return compact({
+    '@type': 'Place',
+    name: location.name,
+    url: `${baseUrl}${locationPath(location)}`,
+    address: locationAddress(location),
   })
 }
 

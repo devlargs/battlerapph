@@ -118,6 +118,7 @@ export interface LocationRow extends Audited, WithImage {
   province: string | null;
   region: string | null;
   image_source: string | null;
+  card_image: string | null;
   is_complete: boolean;
 }
 

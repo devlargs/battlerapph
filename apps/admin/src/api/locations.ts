@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { regionLabelForProvince } from '@/constants/philippines';
-import { removeStoredImage } from '@/lib/images';
+import { removeStoredImage, uploadCardImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
 import type { LocationRow } from '@/types/database';
 import { queryClient } from '@/utils/queryClient';
@@ -154,6 +154,13 @@ export interface SaveLocationVariables {
   currentImage?: string | null;
 }
 
+async function fetchCardImage(id: string): Promise<string | null> {
+  const row = unwrap(
+    await supabase.from('locations').select('card_image').eq('id', id).maybeSingle()
+  );
+  return row?.card_image ?? null;
+}
+
 export async function saveLocation({
   id,
   input,
@@ -161,7 +168,14 @@ export async function saveLocation({
   currentName,
   currentImage,
 }: SaveLocationVariables) {
-  const imageValues = await imageColumns(image, 'location', input.name ?? currentName ?? '');
+  const name = input.name ?? currentName ?? '';
+  const imageValues = await imageColumns(image, 'location', name);
+  const cardValues = imageValues && {
+    card_image: imageValues.image
+      ? await uploadCardImage(imageValues.image, 'location', name)
+      : null,
+  };
+  const previousCard = id && cardValues ? await fetchCardImage(id) : null;
   const values = compact({
     name: input.name?.trim(),
     address: input.address === undefined ? undefined : (input.address ?? '').trim(),
@@ -173,6 +187,7 @@ export async function saveLocation({
       input.province === undefined ? undefined : regionLabelForProvince(input.province) || null,
     is_complete: input.isComplete,
     ...imageValues,
+    ...cardValues,
   });
   if (id) {
     const [row] = expectRows(
@@ -181,6 +196,9 @@ export async function saveLocation({
     );
     if (imageValues && imageValues.image !== currentImage) {
       void removeStoredImage(currentImage);
+    }
+    if (cardValues && cardValues.card_image !== previousCard) {
+      void removeStoredImage(previousCard);
     }
     return toLocation(row as unknown as LocationWithAudit);
   }
@@ -201,10 +219,11 @@ export function useSaveLocation() {
 
 export async function deleteLocation(id: string) {
   const rows = expectRows(
-    unwrap(await supabase.from('locations').delete().eq('id', id).select('id, image')),
+    unwrap(await supabase.from('locations').delete().eq('id', id).select('id, image, card_image')),
     'delete the location'
   );
   void removeStoredImage(rows[0].image);
+  void removeStoredImage(rows[0].card_image);
 }
 
 export function useDeleteLocation() {

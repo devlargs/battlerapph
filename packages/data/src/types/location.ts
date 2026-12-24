@@ -6,6 +6,13 @@ export type LocationSummary = {
   region?: string | null
   address?: string | null
   imageSource?: string | null
+  cardImage?: string | null
+}
+
+export type LocationListItem = LocationSummary & {
+  eventCount: number
+  firstEventYear: number | null
+  lastEventYear: number | null
 }
 
 export type TopLocation = LocationSummary & {

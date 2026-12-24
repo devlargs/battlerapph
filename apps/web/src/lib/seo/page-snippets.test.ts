@@ -15,6 +15,7 @@ import {
   mainLeague,
   tournamentDescription,
   tournamentsDescription,
+  venuesDescription,
   venueSnippet,
 } from './page-snippets'
 
@@ -150,6 +151,34 @@ describe('eventSnippet', () => {
     const longest = titled('Grain Assault 4: FlipTop Third Anniversary / Dos Por Dos 2 Tournament')
     expect(longest.length).toBeLessThanOrEqual(70)
     expect(longest.endsWith('(2019)')).toBe(true)
+  })
+})
+
+describe('venuesDescription', () => {
+  const venue = (name: string, province: string | null, region: string | null, eventCount: number) => ({
+    name,
+    province,
+    region,
+    eventCount,
+  })
+
+  it('counts venues and regions and names the most used ones', () => {
+    const text = venuesDescription([
+      venue('Baraks', 'Metro Manila', 'National Capital Region', 15),
+      venue('B-Side', 'Metro Manila', 'National Capital Region', 44),
+      venue('Cap Center', 'Cebu', 'Central Visayas', 10),
+      venue('Classroom Bar', null, null, 1),
+    ])
+    expect(text).toBe(
+      '4 venues across 2 regions that have hosted FlipTop and Philippine battle rap events, from B-Side in Metro Manila (44 events) to Cap Center in Cebu (10 events). See every event held at each one.',
+    )
+  })
+
+  it('leaves out what is not known', () => {
+    expect(venuesDescription([venue('Classroom Bar', null, null, 0)])).toBe(
+      '1 venue that has hosted FlipTop and Philippine battle rap events. See every event held at each one.',
+    )
+    expect(venuesDescription(undefined)).not.toMatch(/\d|undefined/)
   })
 })
 

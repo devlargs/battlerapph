@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: the venues page now groups venues by region with links that jump to each one, and every venue shows how many battle events it held and in which years
+- fix: venue pictures on the venues and home pages are smaller files, so they load faster
+- fix: search engines can now read every venue with its address and region
 - feat: event pages now say who won each battle, open with a short introduction, and link to the league's event before and after; if you hide results, they stay hidden until you reveal them
 - fix: event links shared on social apps no longer crop tall posters to a strip from the middle
 - fix: search engines now see each event's lineup and results, with a link to every emcee and battle on the card

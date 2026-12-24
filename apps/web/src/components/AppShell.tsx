@@ -76,7 +76,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
   ) : null
 
   useEffect(() => {
-    if (isWatchMode) return
+    if (isWatchMode || window.location.hash) return
     window.scrollTo(0, 0)
   }, [currentPath, isWatchMode])
 

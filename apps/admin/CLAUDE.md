@@ -110,6 +110,9 @@ immediately; a pasted link is downloaded in the browser on save
 (`resolveImageColumns`), which fails for sites that block CORS. Old rows may
 still hold CloudFront URLs — render whatever URL is there.
 
+Venues also store a small copy for the website's cards in `card_image`
+(`uploadCardImage`, longest side 640 px); a failed copy never blocks the save.
+
 ## Verse editor
 
 `pages/Verses/lib/battle-verses-editor-cache.ts` keeps unsaved editor state

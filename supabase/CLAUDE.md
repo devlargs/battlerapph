@@ -57,6 +57,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **`created_by` / `updated_by` are stamped by trigger** (`stamp_audit`) from
   `auth.uid()`. A client cannot spoof them; with no caller (service role, the
   import) the supplied values are kept.
+- **`locations.card_image`** is a small webp copy of the venue's picture for
+  cards. A trigger clears it when the picture changes without a new copy;
+  clients then show the picture itself.
 - **Battle participants live in `battle_emcees`** (`position`, `is_winner`).
   Write a battle only through `save_battle(p_id, p_battle, p_emcee_ids,
   p_winner_ids)`, which validates the type's emcee/winner counts, promo rules,

@@ -2,12 +2,13 @@ import { callRpc } from '../client'
 import type {
   LocationDetail,
   LocationEvent,
+  LocationListItem,
   LocationSummary,
   TopLocation,
 } from '../types/location'
 
 export type LocationsResult = {
-  locations: LocationSummary[]
+  locations: LocationListItem[]
   totalCount: number
 }
 

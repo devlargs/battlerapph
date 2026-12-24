@@ -15,6 +15,7 @@ import type {
   LeagueRef,
   LocationDetail,
   LocationEvent,
+  LocationListItem,
   TournamentEmcee,
   TournamentHit,
   YearBattle,
@@ -263,6 +264,34 @@ export function venueSnippet(
     ),
     description: truncate(`${counted} Browse the line-ups and full battle transcripts on Battle Rap PH.`, 300),
   }
+}
+
+const VENUES_FALLBACK =
+  'The venues that have hosted FlipTop and Philippine battle rap events, with the address of each one and every event held there.'
+
+export function venuesDescription(
+  locations: Pick<LocationListItem, 'name' | 'province' | 'region' | 'eventCount'>[] | undefined,
+  totalCount = locations?.length ?? 0,
+): string {
+  if (!locations?.length) return VENUES_FALLBACK
+  const regions = new Set(locations.map((location) => location.region).filter(Boolean)).size
+  const across = regions ? ` across ${plural(regions, 'region')}` : ''
+  const ranked = locations
+    .filter((location) => location.eventCount > 0)
+    .sort((a, b) => b.eventCount - a.eventCount)
+  const [top] = ranked
+  const elsewhere = ranked.find((location) => location.region && location.region !== top.region)
+  const place = (location: (typeof ranked)[number]) =>
+    `${location.name}${location.province ? ` in ${location.province}` : ''} (${plural(location.eventCount, 'event')})`
+  const span = top
+    ? elsewhere
+      ? `, from ${place(top)} to ${place(elsewhere)}`
+      : `, led by ${place(top)}`
+    : ''
+  return truncate(
+    `${plural(totalCount, 'venue')}${across} that ${totalCount === 1 ? 'has' : 'have'} hosted FlipTop and Philippine battle rap events${span}. See every event held at each one.`,
+    300,
+  )
 }
 
 export function latestEvents<T extends Pick<LocationEvent, 'date'>>(events: T[], limit: number): T[] {
