@@ -6,6 +6,7 @@ import {
   emceesSnippet,
   eventsSnippet,
   emceeArchiveSummary,
+  emceeFullName,
   emceeSnippet,
   eventSnippet,
   judgedResult,
@@ -63,6 +64,37 @@ describe('emceeSnippet', () => {
     expect(emceeSnippet({ _id: 'emc_n', alias: 'Neo', wins: 0, losses: 0 }, []).description).toBe(
       'Neo is an emcee in the Battle Rap PH archive, with no battles recorded yet.',
     )
+  })
+
+  it('adds the real name between the bio and the record', () => {
+    const snippet = emceeSnippet({ ...damsa, firstName: 'Juan', lastName: 'Cruz' }, [inLeague('FlipTop')])
+    expect(snippet.description).toMatch(
+      /^Damsa is a FlipTop emcee from Laguna\. Real name: Juan Cruz\. Record: 12 wins, 5 losses/,
+    )
+  })
+
+  it('adds the real name to a description built from the battles', () => {
+    const snippet = emceeSnippet(
+      { _id: 'emc_n', alias: 'Neo', wins: 0, losses: 0, firstName: 'Thomas', lastName: null },
+      [],
+    )
+    expect(snippet.description).toBe(
+      'Neo is an emcee in the Battle Rap PH archive, with no battles recorded yet. Real name: Thomas.',
+    )
+  })
+
+  it('does not repeat a real name the bio already gives', () => {
+    const snippet = emceeSnippet(
+      { ...damsa, shortDescription: 'Damsa (Juan Cruz) is from Laguna.', firstName: 'Juan', lastName: 'Cruz' },
+      [],
+    )
+    expect(snippet.description).not.toContain('Real name')
+  })
+
+  it('has no real name when it is the alias or missing', () => {
+    expect(emceeFullName({ alias: 'Damsa', firstName: ' damsa ', lastName: '' })).toBeUndefined()
+    expect(emceeFullName({ alias: 'Damsa' })).toBeUndefined()
+    expect(emceeFullName({ alias: 'Damsa', firstName: ' Juan ', lastName: 'Cruz' })).toBe('Juan Cruz')
   })
 
   it('breaks a tie in favour of the league seen first', () => {

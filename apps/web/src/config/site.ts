@@ -20,7 +20,7 @@ export function absoluteImageUrl(value?: string | null): string | undefined {
 }
 
 export const DEFAULT_TITLE =
-  'Battle Rap PH | FlipTop Lyrics, Transcripts & Archive'
+  'Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive'
 
 export const DEFAULT_DESCRIPTION =
   'Battle Rap PH (Battle Rap Philippines): search FlipTop battle rap lyrics and transcripts, with emcee records, events, venues and tournaments.'

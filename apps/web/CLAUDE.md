@@ -115,6 +115,8 @@ the old field names), so the service layer only types and forwards it:
   latest events with a date and venue for the person's `performerIn`. An emcee
   with no bio gets `emceeArchiveSummary` (`lib/seo/page-snippets.ts`) on the
   page, in the search description and in the structured data. Never store it.
+  A real name on record (`emceeFullName`) goes into the person's `givenName`,
+  `familyName` and `alternateName`, and into the search description.
 - Battle years: `web_battle_years` (year, count, latest update) and
   `web_year_battles(p_year)` feed `/battles?year=2019` (`BattleYear.tsx`),
   the year links and `/sitemaps/pages.xml`. Years follow the event date in
