@@ -296,6 +296,12 @@ This is the most involved part of the codebase and spans four directories:
 - `components/watch-sidebar/` — the sidebar UI. It has its own local `ui/` primitives and its own light/dark theming via `lib/watch-sidebar/sidebar-theme.ts` helpers (`sidebarThemeClass(theme, ...)`), because the sidebar can be light while the rest of the app is always dark.
 - `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation/correction drawers). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
 
+On the battle page the section order is fixed by the markup (video and emcees,
+lyrics, the rest), never by CSS `order`. `lib/transcript-fold.ts` splits a
+transcript of more than 60 lines after line 40, and `.lyric-list[data-folded]`
+in `styles.css` hides the rest on small screens only. Every line stays in the
+server HTML, and a `#line-…` target opens the fold through `:has(:target)`.
+
 The watch page is `noindex`, so its server HTML stays under 50 KB: the route
 renders only `WatchLoadingFrame` (title, video area, links to the battle page)
 until the browser takes over, and its loader drops the battle from the server's

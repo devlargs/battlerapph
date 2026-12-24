@@ -6,6 +6,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
+  AlignLeft,
   ArrowLeft,
   Check,
   Eye,
@@ -453,6 +454,12 @@ function BattleDetailContent({
                 Watch mode
               </Link>
             ) : null}
+            {lyricsData || plainVerseHtml ? (
+              <a href="#battle-transcript" className={OUTLINE_BUTTON_CLASS}>
+                <AlignLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Read the lyrics
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={() => {
@@ -469,7 +476,7 @@ function BattleDetailContent({
       </header>
 
       <div className="shell pt-8 sm:pt-10">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
 
           <div className="min-w-0 space-y-12">
 
@@ -523,6 +530,53 @@ function BattleDetailContent({
               />
             ) : null}
 
+          </div>
+
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            {lyricsData ? (
+              <BattleLyricsPanel
+                key={apiBattle._id}
+                battleId={apiBattle._id}
+                lyricsData={lyricsData}
+                plainVerseHtml={plainVerseHtml}
+                title={transcriptTitle}
+                activeAnchor={hashAnchor}
+                onSeek={youtubePlayer.seekTo}
+              />
+            ) : plainVerseHtml ? (
+              <BattleLyricsPanel
+                key={apiBattle._id}
+                battleId={apiBattle._id}
+                lyricsData={{
+                  youtubeId: battle.videoId,
+                  video: { title: battle.title, artists: [], lines: [], verseGroups: [] },
+                }}
+                plainVerseHtml={plainVerseHtml}
+                title={transcriptTitle}
+              />
+            ) : (
+              <section aria-labelledby="battle-transcript-missing">
+                <div className="section-head">
+                  <h2 id="battle-transcript-missing">Transcript</h2>
+                </div>
+                <EmptyState
+                  title="No transcript yet"
+                  hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how annotations work."
+                  action={
+                    <Link
+                      to="/battles"
+                      search={BATTLES_SEARCH_DEFAULTS}
+                      className="wiki text-sm text-fg-muted"
+                    >
+                      Browse transcribed battles
+                    </Link>
+                  }
+                />
+              </section>
+            )}
+          </div>
+
+          <div className="min-w-0 space-y-12 lg:col-start-1">
             <section>
               <div className="section-head">
                 <h2>The decision</h2>
@@ -883,48 +937,6 @@ function BattleDetailContent({
                 actionClassName={SECTION_ACTION_CLASS}
               />
             ))}
-          </div>
-
-          <div className="min-w-0">
-            {lyricsData ? (
-              <BattleLyricsPanel
-                battleId={apiBattle._id}
-                lyricsData={lyricsData}
-                plainVerseHtml={plainVerseHtml}
-                title={transcriptTitle}
-                activeAnchor={hashAnchor}
-                onSeek={youtubePlayer.seekTo}
-              />
-            ) : plainVerseHtml ? (
-              <BattleLyricsPanel
-                battleId={apiBattle._id}
-                lyricsData={{
-                  youtubeId: battle.videoId,
-                  video: { title: battle.title, artists: [], lines: [], verseGroups: [] },
-                }}
-                plainVerseHtml={plainVerseHtml}
-                title={transcriptTitle}
-              />
-            ) : (
-              <section aria-labelledby="battle-transcript-missing">
-                <div className="section-head">
-                  <h2 id="battle-transcript-missing">Transcript</h2>
-                </div>
-                <EmptyState
-                  title="No transcript yet"
-                  hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how annotations work."
-                  action={
-                    <Link
-                      to="/battles"
-                      search={BATTLES_SEARCH_DEFAULTS}
-                      className="wiki text-sm text-fg-muted"
-                    >
-                      Browse transcribed battles
-                    </Link>
-                  }
-                />
-              </section>
-            )}
           </div>
         </div>
       </div>

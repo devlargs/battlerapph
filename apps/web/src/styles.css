@@ -507,6 +507,48 @@ html[data-hide-results] .result-line {
   font-size: var(--size-2xl);
 }
 
+.lyric-unfold {
+  display: none;
+}
+
+@media screen and (max-width: 1023px) and (scripting: enabled) {
+  .lyric-list[data-folded]:not(:has([data-after-fold]:target, [data-after-fold] :target)) {
+    & [data-after-fold] {
+      display: none;
+    }
+
+    & + .lyric-unfold {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--spacing) * 2);
+      width: 100%;
+      min-height: calc(var(--spacing) * 12);
+      margin-top: calc(var(--spacing) * 4);
+      border: 1px solid var(--line-strong);
+      font-family: var(--face-display);
+      font-size: var(--size-base);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--fg);
+      transition: background-color var(--dur-fast) var(--curve-out),
+        border-color var(--dur-fast) var(--curve-out),
+        color var(--dur-fast) var(--curve-out);
+    }
+
+    & + .lyric-unfold:hover {
+      border-color: var(--fg);
+      background: var(--fg);
+      color: var(--fg-inverse);
+    }
+
+    & + .lyric-unfold:active {
+      background: var(--fg-muted);
+    }
+  }
+}
+
 .lyric-pending {
   display: flex;
   width: fit-content;

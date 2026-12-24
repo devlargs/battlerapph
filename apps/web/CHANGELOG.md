@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: on phones, a battle's lyrics now come right after the emcees instead of at the bottom of the page, with a Read the lyrics link at the top and a button that shows the rest of a long transcript
 - fix: event posters and emcee pictures in lists, battle pages and tournaments now load as small copies where one is stored, so pages use much less mobile data
 - fix: pages show up sooner on slow connections, because visitor counting now waits until the page has finished loading
 - fix: pages no longer download their content a second time right after opening, which saves mobile data and stops the page from redrawing
