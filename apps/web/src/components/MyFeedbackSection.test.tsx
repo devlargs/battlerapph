@@ -113,4 +113,52 @@ describe('MyFeedbackSection', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText(/You have not sent any corrections yet/)).toBeTruthy()
   })
+
+  it('pages through a long history 20 at a time', async () => {
+    signIn()
+    fetchMyFeedback.mockImplementation(async ({ offset = 0 }: { offset?: number }) => ({
+      items: [item({ id: `fdb_${offset}`, target: { name: `Battle ${offset}`, slug: `b-${offset}` } })],
+      totalCount: 45,
+    }))
+    render(<MyFeedbackSection />)
+    expect(await screen.findByText('Battle 0')).toBeTruthy()
+    expect(screen.getByRole('navigation', { name: 'Pagination' }).textContent).toMatch(/1\/3/)
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('Battle 20')).toBeTruthy()
+    expect(fetchMyFeedback).toHaveBeenLastCalledWith({ status: null, offset: 20 })
+    expect(screen.getByRole('navigation', { name: 'Pagination' }).textContent).toMatch(/2\/3/)
+    expect(screen.getByRole('button', { name: 'Prev' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy()
+  })
+
+  it('shows no pagination when everything fits on one page', async () => {
+    signIn()
+    fetchMyFeedback.mockResolvedValue({ items: [item()], totalCount: 20 })
+    render(<MyFeedbackSection />)
+    await screen.findByRole('link', { name: 'Loonie vs Abra' })
+    expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull()
+  })
+
+  it('goes back to page 1 when the filter changes', async () => {
+    signIn()
+    fetchMyFeedback.mockResolvedValue({ items: [item()], totalCount: 45 })
+    render(<MyFeedbackSection />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(fetchMyFeedback).toHaveBeenLastCalledWith({ status: null, offset: 20 }))
+    fireEvent.click(screen.getByRole('button', { name: 'Approved' }))
+    await waitFor(() => expect(fetchMyFeedback).toHaveBeenLastCalledWith({ status: 'approved', offset: 0 }))
+  })
+
+  it('steps back a page when the last one empties', async () => {
+    signIn()
+    fetchMyFeedback.mockImplementation(async ({ offset = 0 }: { offset?: number }) =>
+      offset >= 20 ? { items: [], totalCount: 20 } : { items: [item({ id: `fdb_${offset}` })], totalCount: offset === 0 ? 20 : 21 },
+    )
+    fetchMyFeedback.mockResolvedValueOnce({ items: [item()], totalCount: 21 })
+    render(<MyFeedbackSection />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(fetchMyFeedback).toHaveBeenLastCalledWith({ status: null, offset: 0 }))
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull())
+  })
 })

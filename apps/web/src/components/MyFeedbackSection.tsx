@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 
 import {
@@ -7,6 +7,7 @@ import {
   type MyFeedbackItem,
 } from '@battlerapph/data'
 import { formatShortDate } from '@battlerapph/utils'
+import Pagination from '#/components/ui/Pagination'
 import { type MyFeedbackFilter, useMyFeedback, type WithdrawOutcome } from '#/hooks/use-my-feedback'
 import { useAuthStore } from '#/store/useAuthStore'
 
@@ -198,8 +199,18 @@ function FeedbackRow({
 export default function MyFeedbackSection() {
   const userId = useAuthStore((state) => state.userId)
   const feedback = useMyFeedback(userId)
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
   if (!userId) return null
+
+  const goToPage = (targetPage: number) => {
+    feedback.setPage(targetPage)
+    const heading = headingRef.current
+    if (!heading) return
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    heading.scrollIntoView?.({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    heading.focus({ preventScroll: true })
+  }
 
   const emptyMessage =
     feedback.filter === 'all'
@@ -209,7 +220,9 @@ export default function MyFeedbackSection() {
   return (
     <section className="mt-12" aria-labelledby="my-feedback-heading">
       <div className="section-head">
-        <h2 id="my-feedback-heading">Your feedback</h2>
+        <h2 id="my-feedback-heading" ref={headingRef} tabIndex={-1} className="scroll-mt-24 outline-none">
+          Your feedback
+        </h2>
         {feedback.totalCount > 0 ? (
           <span className="text-sm text-fg-subtle">
             <span className="tnum">{feedback.totalCount}</span>{' '}
@@ -263,23 +276,38 @@ export default function MyFeedbackSection() {
         <p className="py-6 text-sm text-fg-muted">{emptyMessage}</p>
       ) : (
         <>
-          <ul role="list" className="list-none">
+          <ul
+            role="list"
+            aria-busy={feedback.isChangingPage || undefined}
+            className={`list-none transition-opacity duration-[--dur-fast] ease-out ${feedback.isChangingPage ? 'opacity-50' : ''}`}
+          >
             {feedback.items.map((item) => (
               <FeedbackRow key={item.id} item={item} onWithdraw={feedback.withdraw} />
             ))}
           </ul>
-          {feedback.hasMore ? (
-            <button
-              type="button"
-              onClick={() => void feedback.loadMore()}
-              disabled={feedback.isLoadingMore}
-              aria-busy={feedback.isLoadingMore || undefined}
-              className={`${SMALL_BUTTON} mt-4 w-full border border-line-strong text-fg hover:border-fg hover:bg-fg hover:text-fg-inverse sm:w-auto`}
-            >
-              {feedback.isLoadingMore ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-              Load more
-            </button>
+          {feedback.hasError ? (
+            <p role="alert" className="py-3 text-sm text-destructive">
+              Could not load that page. Check your connection and try again.
+            </p>
           ) : null}
+          <div className="mt-6">
+            <Pagination
+              page={feedback.page}
+              totalPages={feedback.totalPages}
+              total={feedback.totalCount}
+              unit={['item', 'items']}
+              renderLink={(targetPage, children) => (
+                <button
+                  type="button"
+                  onClick={() => goToPage(targetPage)}
+                  disabled={feedback.isChangingPage}
+                  className="disabled:cursor-wait disabled:opacity-50"
+                >
+                  {children}
+                </button>
+              )}
+            />
+          </div>
         </>
       )}
     </section>
