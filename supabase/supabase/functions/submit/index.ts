@@ -1,7 +1,9 @@
 // Contact messages and page feedback from the website. Both tables have no
 // client insert policy: this function validates the body, applies the rate
-// limits, checks reCAPTCHA, records the caller's IP, and inserts with the
-// service role. Feedback also needs a signed-in user.
+// limits, records the caller's IP, and inserts with the service role. Contact
+// messages need reCAPTCHA; feedback needs a signed-in user instead (the site
+// has no reCAPTCHA, and the per-user and per-IP limits still apply). Verse
+// feedback is a lyric line correction, checked against the stored line.
 
 import {
   callerId,
@@ -15,6 +17,14 @@ import {
   serviceClient,
 } from '../_shared/http.ts'
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
+import {
+  ALREADY_PENDING,
+  LINE_CHANGED,
+  type LineCorrection,
+  lineStillMatches,
+  parseLineCorrection,
+  sameLine,
+} from './line-correction.ts'
 
 const FEEDBACK_PAGES = ['emcee', 'battle', 'verse', 'league', 'location'] as const
 type FeedbackPage = (typeof FEEDBACK_PAGES)[number]
@@ -68,6 +78,22 @@ async function insert(service: SupabaseClient, table: 'contacts' | 'feedbacks', 
   if (error) throw error
 }
 
+async function checkLineCorrection(service: SupabaseClient, battleId: string, userId: string, correction: LineCorrection) {
+  const { data: battle, error } = await service.from('battles').select('verses').eq('id', battleId).maybeSingle()
+  if (error) throw error
+  if (!battle || !lineStillMatches(battle.verses, correction)) throw new RequestError(LINE_CHANGED, 409)
+  const { data: pending, error: pendingError } = await service
+    .from('feedbacks')
+    .select('content')
+    .eq('created_by', userId)
+    .eq('page', 'verse')
+    .eq('page_id', battleId)
+    .eq('status', 'pending')
+    .limit(200)
+  if (pendingError) throw pendingError
+  if ((pending ?? []).some((row) => sameLine(row.content, correction))) throw new RequestError(ALREADY_PENDING, 409)
+}
+
 async function requireCaptcha(body: Record<string, unknown>, ip: string) {
   const token = requireString(body, 'recaptchaToken', 4000)
   if (!(await verifyRecaptcha(token, ip))) throw new RequestError('Captcha check failed. Please try again.')
@@ -103,19 +129,16 @@ serve(async (request) => {
     const allowed = FIELDS_BY_PAGE[page]
     if (allowed && !field) throw new RequestError('Pick which detail this feedback is about.')
     if (field && (!allowed || !allowed.includes(field))) throw new RequestError(`\`${field}\` is not a field of a ${page} page.`)
-    const row = {
-      page,
-      page_id: requireString(body, 'pageId', 200),
-      content: requireString(body, 'content', 10000),
-      field,
-      ip_address: ip,
-    }
-    requireString(body, 'recaptchaToken', 4000)
+    const pageId = requireString(body, 'pageId', 200)
+    let content = requireString(body, 'content', 10000)
+    const correction = page === 'verse' ? parseLineCorrection(content) : null
+    if (typeof correction === 'string') throw new RequestError(correction)
+    if (correction) content = JSON.stringify(correction)
     const userId = await callerId(request, service)
     if (!userId) throw new RequestError('Sign in to send feedback.', 401)
     await enforceLimit(service, 'feedback', ip, userId)
-    await requireCaptcha(body, ip)
-    await insert(service, 'feedbacks', { ...row, created_by: userId })
+    if (correction) await checkLineCorrection(service, pageId, userId, correction)
+    await insert(service, 'feedbacks', { page, page_id: pageId, content, field, ip_address: ip, created_by: userId })
     return json({ success: true })
   }
 

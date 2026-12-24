@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { Coffee, X } from 'lucide-react'
 import AuthOverlay from '#/components/auth/AuthOverlay'
+import { useAuthPrompt } from '#/store/useAuthPrompt'
 import Navigation from '#/components/Navigation'
 import { useAppAuth } from '#/hooks/useAppAuth'
 import { useHideResultsAccountSync } from '#/hooks/use-hide-results'
@@ -26,13 +27,13 @@ const MODAL_COPY: Record<
     title: 'About the archive',
     body: [
       'Battle Rap PH is an independent, community-maintained archive of Philippine battle rap: transcripts, multi-syllabic rhyme scheme breakdowns, annotations, and career records.',
-      'Transcriptions and annotations are contributed by listeners. Nothing here is official.',
+      'Transcriptions, corrections and annotations are contributed by listeners. Nothing here is official.',
     ],
   },
   contact: {
     title: 'Submissions & contact',
     body: [
-      'Spot a wrong bar in a transcript? Email us the battle and the line, and we will fix it.',
+      'Spot a wrong bar in a transcript? Open the battle, press the pen next to the line, and send a correction. An admin reviews every correction before it goes live.',
       'For anything else, email us.',
     ],
     callout: 'submissions@battlerapph.com',
@@ -60,7 +61,9 @@ export default function AppShell({ children }: { children?: ReactNode }) {
   const { navUser, handleLogout } = useAppAuth()
   useHideResultsAccountSync()
   const [activeModal, setActiveModal] = useState<ModalId>(null)
-  const [authOpen, setAuthOpen] = useState(false)
+  const authOpen = useAuthPrompt((state) => state.isOpen)
+  const showAuth = useAuthPrompt((state) => state.show)
+  const hideAuth = useAuthPrompt((state) => state.hide)
 
   useEffect(() => {
     if (isWatchMode) return
@@ -94,7 +97,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
     return (
       <div className="keep-dark fixed inset-0 z-50 flex h-[100dvh] w-screen flex-col overflow-hidden">
         {children ?? <Outlet />}
-        <AuthOverlay isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+        <AuthOverlay isOpen={authOpen} onClose={hideAuth} />
       </div>
     )
   }
@@ -107,7 +110,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
         currentPath={currentPath}
         onNavigate={onNavigate}
         user={navUser}
-        onLoginClick={() => setAuthOpen(true)}
+        onLoginClick={showAuth}
         onLogout={handleLogout}
       />
 
@@ -188,7 +191,7 @@ export default function AppShell({ children }: { children?: ReactNode }) {
         </div>
       </footer>
 
-      <AuthOverlay isOpen={authOpen} onClose={() => setAuthOpen(false)} />
+      <AuthOverlay isOpen={authOpen} onClose={hideAuth} />
 
       {modal ? (
         <div

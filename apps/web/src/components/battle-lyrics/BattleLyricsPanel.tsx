@@ -1,4 +1,4 @@
-import { Type } from 'lucide-react'
+import { PenLine, Type } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import {
@@ -7,8 +7,12 @@ import {
   lineAnchorId,
   type LyricLine,
 } from '@battlerapph/data'
+import { formatTimestamp } from '@battlerapph/utils'
+import { LineCorrectionDrawer } from '#/components/battle-lyrics/LineCorrectionDrawer'
+import { useLineCorrections } from '#/hooks/use-line-corrections'
 
 interface BattleLyricsPanelProps {
+  battleId: string
   lyricsData: BattleLyricsData
   plainVerseHtml?: string
   title?: string
@@ -48,6 +52,7 @@ function TranscriptHeading({
 }
 
 export function BattleLyricsPanel({
+  battleId,
   lyricsData,
   plainVerseHtml,
   title = 'Lyrics & transcript',
@@ -57,6 +62,8 @@ export function BattleLyricsPanel({
   const { video } = lyricsData
   const [textSize, setTextSize] = useState(2)
   const [selectedAnchor, setSelectedAnchor] = useState<string | null>(null)
+  const [correctingLine, setCorrectingLine] = useState<LyricLine | null>(null)
+  const corrections = useLineCorrections(battleId)
 
   const outline = useMemo(() => buildTranscriptOutline(video), [video])
 
@@ -194,11 +201,31 @@ export function BattleLyricsPanel({
                         >
                           {stamp}
                         </a>
-                        <p
-                          className={`max-w-measure ${textClass} leading-relaxed text-fg transition-colors`}
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`max-w-measure ${textClass} leading-relaxed text-fg transition-colors`}
+                          >
+                            {line.text}
+                          </p>
+                          {corrections.isPending(line.id) ? (
+                            <span className="mt-1 inline-flex items-center bg-warn-soft px-2 py-0.5 text-2xs font-semibold uppercase tracking-label text-warn">
+                              Pending review
+                            </span>
+                          ) : null}
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
+                          aria-haspopup="dialog"
+                          data-active={correctingLine?.id === line.id ? 'true' : undefined}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            setCorrectingLine(line)
+                          }}
+                          className="-my-1 flex h-11 w-11 shrink-0 items-center justify-center self-start text-fg-subtle transition-[color,background-color,opacity] duration-[--dur-fast] ease-out hover:bg-surface-2 hover:text-fg focus-visible:opacity-100 active:bg-surface-3 data-[active=true]:text-accent data-[active=true]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                         >
-                          {line.text}
-                        </p>
+                          <PenLine className="h-4 w-4" aria-hidden="true" />
+                        </button>
                       </li>
                     )
                   })}
@@ -208,6 +235,15 @@ export function BattleLyricsPanel({
           </section>
         ))}
       </div>
+
+      {correctingLine ? (
+        <LineCorrectionDrawer
+          key={correctingLine.id}
+          line={correctingLine}
+          onClose={() => setCorrectingLine(null)}
+          onSubmit={corrections.submit}
+        />
+      ) : null}
 
       {onSeek ? (
         <p className="mt-10 border-t-[3px] border-fg pt-4 text-sm text-fg-muted">

@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { FeedbackField, FeedbackPage, FeedbackRow, FeedbackStatus } from '@/types/database';
 import { queryClient } from '@/utils/queryClient';
+import { battleKeys } from './battles';
 import {
   expectRows,
   pageRange,
@@ -186,4 +187,32 @@ export async function fetchFeedbackStats(): Promise<Record<FeedbackStatus, numbe
     })
   );
   return Object.fromEntries(counts) as Record<FeedbackStatus, number>;
+}
+
+/** Applies a pending line correction with `approve_line_correction` (one transaction). */
+export function useApproveLineCorrection() {
+  return useMutation({
+    mutationFn: async (id: string) =>
+      unwrap(await supabase.rpc('approve_line_correction', { p_feedback_id: id })) as number,
+    onSuccess: () =>
+      Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: battleKeys.all })]),
+  });
+}
+
+/** How many annotations sit on one line (shown before a correction is approved). */
+export function useLineAnnotationCount(battleId: string, lineUid: string | null, lineId: number) {
+  return useQuery({
+    queryKey: ['line-annotation-count', battleId, lineUid, lineId],
+    enabled: Boolean(battleId),
+    queryFn: async () => {
+      let query = supabase
+        .from('line_annotations')
+        .select('id', { count: 'exact', head: true })
+        .eq('battle_id', battleId);
+      query = lineUid ? query.eq('line_uid', lineUid) : query.eq('line_id', lineId);
+      const { count, error } = await query;
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
 }

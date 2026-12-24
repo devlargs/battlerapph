@@ -847,6 +847,7 @@ function BattleDetailContent({
           <div className="min-w-0">
             {lyricsData ? (
               <BattleLyricsPanel
+                battleId={apiBattle._id}
                 lyricsData={lyricsData}
                 plainVerseHtml={plainVerseHtml}
                 title={transcriptTitle}
@@ -855,6 +856,7 @@ function BattleDetailContent({
               />
             ) : plainVerseHtml ? (
               <BattleLyricsPanel
+                battleId={apiBattle._id}
                 lyricsData={{
                   youtubeId: battle.videoId,
                   video: { title: battle.title, artists: [], lines: [], verseGroups: [] },

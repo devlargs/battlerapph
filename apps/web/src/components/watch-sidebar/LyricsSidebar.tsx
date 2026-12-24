@@ -10,6 +10,8 @@ import {
 } from "react";
 
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
+import { LineCorrectionPanel } from "#/components/watch-sidebar/LineCorrectionPanel";
+import { useLineCorrections } from "#/hooks/use-line-corrections";
 import { LyricLineRow } from "#/components/watch-sidebar/LyricLineRow";
 import { useAnnotations } from "#/hooks/watch/use-watch-annotations";
 import {
@@ -139,9 +141,23 @@ export function WatchLyricsSidebar({
       battleId: context.battleId,
     });
 
+  const [correctingLine, setCorrectingLine] = useState<
+    (typeof video.lines)[number] | null
+  >(null);
+  const { submit: submitCorrection, isPending: isCorrectionPending } =
+    useLineCorrections(context.battleId);
+
   const toggleAnnotation = useCallback((line: (typeof video.lines)[number]) => {
+    setCorrectingLine(null);
     setAnnotatingLine((current) => (current?.id === line.id ? null : line));
   }, []);
+
+  const toggleCorrection = useCallback((line: (typeof video.lines)[number]) => {
+    setAnnotatingLine(null);
+    setCorrectingLine((current) => (current?.id === line.id ? null : line));
+  }, []);
+
+  const closeCorrection = useCallback(() => setCorrectingLine(null), []);
 
   const speakerMetaMap = useMemo(() => buildSpeakerMetaMap(video), [video]);
   const contentBlocks = useMemo(
@@ -268,6 +284,7 @@ export function WatchLyricsSidebar({
         speakerLabel &&
         isNewSpeakerTurn(video.lines, index);
       const isAnnotating = annotatingLine?.id === line.id;
+      const isCorrecting = correctingLine?.id === line.id;
 
       return (
         <div
@@ -297,6 +314,8 @@ export function WatchLyricsSidebar({
             fontScale={lyricsFontScale}
             mcIndex={mcIndex}
             isAnnotating={isAnnotating}
+            isCorrecting={isCorrecting}
+            isPendingReview={isCorrectionPending(line.id)}
             annotationCount={countForLine(line.id)}
             rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
             showRhymeHighlights={showRhymeHighlights}
@@ -309,12 +328,16 @@ export function WatchLyricsSidebar({
             }}
             onSeek={handleSeek}
             onToggleAnnotation={toggleAnnotation}
+            onToggleCorrection={toggleCorrection}
           />
         </div>
       );
     },
     [
       annotatingLine?.id,
+      correctingLine?.id,
+      isCorrectionPending,
+      toggleCorrection,
       countForLine,
       effectiveActiveIndex,
       lyricsFontScale,
@@ -353,6 +376,9 @@ export function WatchLyricsSidebar({
           mcFilter={mcFilter}
           countForLine={countForLine}
           annotatingLineId={annotatingLine?.id ?? null}
+          correctingLineId={correctingLine?.id ?? null}
+          isPendingReview={isCorrectionPending}
+          onToggleCorrection={toggleCorrection}
           onSeek={handleSeek}
           onToggleAnnotation={toggleAnnotation}
           showRhymeHighlights={showRhymeHighlights}
@@ -538,6 +564,16 @@ export function WatchLyricsSidebar({
           canManage={(annotation) =>
             canManageAnnotation(annotation, { userId, role: user?.role })
           }
+        />
+      ) : null}
+
+      {correctingLine ? (
+        <LineCorrectionPanel
+          key={correctingLine.id}
+          theme={theme}
+          line={correctingLine}
+          onClose={closeCorrection}
+          onSubmit={submitCorrection}
         />
       ) : null}
 

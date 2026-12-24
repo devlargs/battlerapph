@@ -1,6 +1,10 @@
 import { Fragment, useCallback, useMemo } from "react";
 import { Highlighter } from "lucide-react";
 
+import {
+  LineCorrectionButton,
+  PendingReviewBadge,
+} from "#/components/watch-sidebar/LineCorrectionButton";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
@@ -47,6 +51,9 @@ interface PlainLyricsContentProps {
   mcFilter: McFilter;
   countForLine: (lineId: number) => number;
   annotatingLineId: number | null;
+  correctingLineId: number | null;
+  isPendingReview: (lineId: number) => boolean;
+  onToggleCorrection: (line: LyricLine) => void;
   onSeek: (seconds: number) => void;
   onToggleAnnotation: (line: LyricLine) => void;
   showRhymeHighlights: boolean;
@@ -65,6 +72,9 @@ export function PlainLyricsContent({
   mcFilter,
   countForLine,
   annotatingLineId,
+  correctingLineId,
+  isPendingReview,
+  onToggleCorrection,
   onSeek,
   onToggleAnnotation,
   showRhymeHighlights,
@@ -174,7 +184,7 @@ export function PlainLyricsContent({
           type="button"
           onClick={() => handleSeek(line.timestamp)}
           className={cn(
-            "group w-full rounded-none py-1.5 pl-2 pr-11 text-left transition-colors duration-[--dur-fast] ease-out",
+            "group w-full rounded-none py-1.5 pl-2 pr-[5.75rem] text-left md:pr-[4.75rem] transition-colors duration-[--dur-fast] ease-out",
             "hover:bg-surface-2",
           )}
         >
@@ -207,6 +217,7 @@ export function PlainLyricsContent({
               enabled={showRhymeHighlights}
             />
           </span>
+          {isPendingReview(line.id) ? <PendingReviewBadge /> : null}
         </button>
 
         {lineReferences.length > 0 ? (
@@ -215,7 +226,7 @@ export function PlainLyricsContent({
             references={lineReferences}
             context={referenceContext}
             variant="line"
-            className="ml-2 mr-11"
+            className="ml-2 mr-[5.75rem] md:mr-[4.75rem]"
           />
         ) : null}
 
@@ -226,7 +237,7 @@ export function PlainLyricsContent({
             context={referenceContext}
             lineText={line.text}
             variant="highlight"
-            className="ml-2 mr-11"
+            className="ml-2 mr-[5.75rem] md:mr-[4.75rem]"
           />
         ) : null}
 
@@ -265,6 +276,14 @@ export function PlainLyricsContent({
         >
           <Highlighter className="size-3.5" />
         </Button>
+
+        <LineCorrectionButton
+          theme={theme}
+          line={line}
+          isCorrecting={correctingLineId === line.id}
+          onToggle={onToggleCorrection}
+          className="top-1 right-11 md:right-9"
+        />
       </div>
     );
   };

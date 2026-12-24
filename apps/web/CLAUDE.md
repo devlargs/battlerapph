@@ -120,9 +120,14 @@ means a new migration plus a check in `tools/src/migration-checks/web.mjs`
 Writes the site makes directly: `line_annotations` inserts (RLS stamps
 `created_by`), updates and deletes (owner or admin by RLS; a refused write
 matches zero rows, so the service selects `id` and treats an empty result as
-`unauthorized`), and the user's own `profiles` row. Lyric line corrections
-are not offered: `submit` needs a reCAPTCHA token and the site has no
-reCAPTCHA yet. Contact and page feedback go
+`unauthorized`), and the user's own `profiles` row. Lyric line
+corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
+feedback through `submit`, no reCAPTCHA). `hooks/use-line-corrections.ts` keeps
+the visit's "Pending review" lines and `hooks/use-line-correction-form.ts` the
+form (watch sidebar `LineCorrectionPanel`, battle page `LineCorrectionDrawer`);
+signed-out visitors can draft, and the submit button opens sign-in through the
+`store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.
+Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`).
 

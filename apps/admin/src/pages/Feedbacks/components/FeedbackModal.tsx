@@ -7,6 +7,7 @@ import { useEmceeQuery, useSaveEmcee, type EmceeInput } from '@/api/emcees';
 import { useUpdateFeedbackStatus } from '@/api/feedbacks';
 import { useLeagueQuery, useSaveLeague, type LeagueInput } from '@/api/leagues';
 import { useLocationQuery, useSaveLocation, type LocationInput } from '@/api/locations';
+import { LineCorrectionReview } from '@/pages/Feedbacks/components/LineCorrectionReview';
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
 import { getTextDifferences } from '@/utils/getTextDifferences';
 import { handleApiError } from '@/utils/handleApiError';
@@ -672,6 +673,8 @@ export function FeedbackModal() {
             </Button>
           </Group>
         </Box>
+      ) : selectedFeedback?.page?.toLowerCase() === 'verse' ? (
+        <LineCorrectionReview feedback={selectedFeedback} onDone={reset} />
       ) : (
         <Box>
           <Text size="sm" c="dimmed">
