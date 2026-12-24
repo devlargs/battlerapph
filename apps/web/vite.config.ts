@@ -20,6 +20,11 @@ const config = defineConfig({
       handlers: [
         {
           route: '/**',
+          handler: './src/server/canonical-address.ts',
+          middleware: true,
+        },
+        {
+          route: '/**',
           handler: './src/server/compression.ts',
           middleware: true,
         },
