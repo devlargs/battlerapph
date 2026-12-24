@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix: battle facts are easier to read, set in one clean typeface instead of a mix of styles
+- fix: emcee profiles now show their Facebook and Spotify links alongside Twitter, Instagram and YouTube
 - feat: the home page no longer shows the "Freshly transcribed" section for now
 - feat: an emcee's battle history can now be filtered by format (1v1, 2v2, 3v3 and so on), listing only the formats they have battled in
 - feat: choosing a line in search now opens watch mode with the lyrics already on that line

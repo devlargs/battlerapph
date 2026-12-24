@@ -7,7 +7,9 @@ import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowLeft,
+  AudioLines,
   Award,
+  Facebook,
   Instagram,
   MapPin,
   Twitter,
@@ -323,10 +325,12 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const bio = emcee.longDescription ?? emcee.shortDescription ?? ''
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
   const socialLinks = [
-    { key: 'twitter', href: emcee.twitter, Icon: Twitter, label: 'Twitter' },
+    { key: 'facebook', href: emcee.facebook, Icon: Facebook, label: 'Facebook' },
     { key: 'instagram', href: emcee.instagram, Icon: Instagram, label: 'Instagram' },
+    { key: 'twitter', href: emcee.twitter, Icon: Twitter, label: 'Twitter' },
     { key: 'youtube', href: emcee.youtube, Icon: Youtube, label: 'YouTube' },
-  ].filter((link) => Boolean(link.href))
+    { key: 'spotify', href: emcee.spotify, Icon: AudioLines, label: 'Spotify' },
+  ].filter((link) => Boolean(link.href?.trim()))
 
   return (
     <div className="pb-16">
