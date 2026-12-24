@@ -129,10 +129,10 @@ function Views({ battle }: { battle: BattleHit }) {
   )
 }
 
-function Marker({ rank, lead = false }: { rank: number; lead?: boolean }) {
+function Marker({ rank }: { rank: number }) {
   return (
     <span
-      className={`score ${lead ? 'text-7xl text-accent sm:text-8xl' : rank <= 3 ? 'text-5xl text-fg' : 'text-4xl text-fg-subtle'}`}
+      className={`score ${rank <= 3 ? 'text-5xl text-fg' : 'text-4xl text-fg-subtle'}`}
       aria-label={`Number ${rank}`}
     >
       {rank}
@@ -140,23 +140,47 @@ function Marker({ rank, lead = false }: { rank: number; lead?: boolean }) {
   )
 }
 
+function RankedThumb({ battle, rank, lead = false }: { battle: BattleHit; rank: number; lead?: boolean }) {
+  return (
+    <div className="relative">
+      <Thumb battle={battle} />
+      <span
+        className={`score absolute bottom-0 left-0 z-[2] ${
+          lead
+            ? 'bg-accent px-(--space-md) pb-(--space-2xs) pt-(--space-xs) text-5xl text-accent-fg sm:text-6xl'
+            : 'bg-fg px-(--space-sm) pb-(--space-3xs) pt-(--space-2xs) text-3xl text-fg-inverse'
+        }`}
+        aria-label={`Number ${rank}`}
+      >
+        {rank}
+      </span>
+    </div>
+  )
+}
+
+function ViewCount({ battle, lead = false }: { battle: BattleHit; lead?: boolean }) {
+  return (
+    <p className="flex items-baseline gap-(--space-xs) text-fg">
+      <span className={`score ${lead ? 'text-3xl' : 'text-xl'}`}>{(battle.youtubeViews ?? 0).toLocaleString()}</span>
+      <span className="label text-fg-subtle">views</span>
+    </p>
+  )
+}
+
 function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
   return (
-    <article className="relative grid gap-(--space-lg) lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-(--space-xl)">
-      <Thumb battle={battle} />
+    <article className="relative grid gap-(--space-lg) lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-(--space-2xl)">
+      <RankedThumb battle={battle} rank={rank} lead />
       <div className="flex min-w-0 flex-col gap-(--space-md)">
-        <div className="flex items-end justify-between gap-(--space-md)">
-          <Marker rank={rank} lead />
-          <Views battle={battle} />
-        </div>
-        <h2 className="font-display text-display-s uppercase leading-[0.92] text-fg">
+        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <h2 className="font-display text-display-s uppercase leading-[0.92] text-fg [overflow-wrap:anywhere]">
           <Link to={battlePath(battle)} className="stretched">
             <Highlight text={battle.name} query={ctx.query} />
           </Link>
         </h2>
         <Corners battle={battle} query={ctx.query} size="lg" />
-        <div className="mt-auto">
-          <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <div className="lg:border-t lg:border-line lg:pt-(--space-md)">
+          <ViewCount battle={battle} lead />
         </div>
       </div>
     </article>
@@ -165,19 +189,16 @@ function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
 
 function RunnerUp({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
   return (
-    <article className="relative grid grid-cols-[minmax(0,1fr)] gap-(--space-md) sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)]">
-      <Thumb battle={battle} />
+    <article className="relative grid grid-cols-[minmax(0,1fr)] gap-(--space-md) sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-center">
+      <RankedThumb battle={battle} rank={rank} />
       <div className="flex min-w-0 flex-col gap-(--space-xs)">
-        <div className="flex items-center justify-between gap-(--space-md)">
-          <Marker rank={rank} />
-          <Views battle={battle} />
-        </div>
-        <h2 className="font-display text-2xl uppercase leading-[0.95] text-fg">
+        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <h2 className="font-display text-2xl uppercase leading-[0.95] text-fg [overflow-wrap:anywhere]">
           <Link to={battlePath(battle)} className="stretched">
             <Highlight text={battle.name} query={ctx.query} />
           </Link>
         </h2>
-        <Provenance battle={battle} sortBy={ctx.sortBy} />
+        <ViewCount battle={battle} />
       </div>
     </article>
   )
@@ -380,7 +401,7 @@ export default function Battles() {
             {podium.length > 0 ? (
               <section aria-label={boardTitle} className="flex flex-col gap-(--space-xl)">
                 <Headliner battle={podium[0]!} rank={firstRank} ctx={ctx} />
-                <div className="grid gap-(--space-lg) lg:grid-cols-2 lg:gap-(--space-xl)">
+                <div className="grid gap-(--space-lg) border-t border-line pt-(--space-xl) lg:grid-cols-2 lg:gap-(--space-xl)">
                   {podium.slice(1).map((battle, i) => (
                     <RunnerUp key={battle._id} battle={battle} rank={firstRank + 1 + i} ctx={ctx} />
                   ))}
