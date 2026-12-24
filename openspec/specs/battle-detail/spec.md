@@ -161,7 +161,7 @@ The facts panel SHALL show how many rounds and lines the transcript has and how 
 - **THEN** the facts panel says "No transcript yet"
 
 ### Requirement: One-on-one record on the battle page
-In a one-on-one battle each emcee card SHALL show the emcee's record counted from FlipTop one-on-one battles only. In a Royal Rumble each card SHALL show the same record, labelled "1v1 record".
+In a one-on-one battle each emcee card SHALL show the emcee's record counted from FlipTop one-on-one battles only. In a 1v1v1 (three-way) battle and in a Royal Rumble each card SHALL show the same record, labelled "1v1 record". A 1v1v1 battle SHALL NOT add to that record.
 
 #### Scenario: Emcee with team battles
 - **WHEN** an emcee has won 3 and lost 1 FlipTop one-on-one battles and also lost a 2 vs 2 battle
@@ -174,6 +174,10 @@ In a one-on-one battle each emcee card SHALL show the emcee's record counted fro
 #### Scenario: Royal Rumble
 - **WHEN** a visitor opens a Royal Rumble
 - **THEN** every emcee's card shows their FlipTop one-on-one record labelled "1v1 record"
+
+#### Scenario: Three-way battle
+- **WHEN** a visitor opens a 1v1v1 battle
+- **THEN** all three emcees' cards show their FlipTop one-on-one record labelled "1v1 record", and winning the three-way battle does not change it
 
 ### Requirement: Team record on the battle page
 In a 2 vs 2, 3 vs 3 or 5 vs 5 battle with a recorded result, the winners SHALL form one side and the rest the other, and each side SHALL show one team record: wins and losses from counted battles of the same format in which exactly those emcees were on the same side. Sides SHALL be ordered by the battle's emcee order, not by who won.
