@@ -27,7 +27,8 @@ import {
 } from '#/config/site'
 import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
 import { isDownForMaintenance } from '#/lib/maintenance'
-import { HEADLINE_FONT_URL, THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
+import { fontPreload, HEADLINE_FONT_URL } from '#/lib/headline-font'
+import { THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
 import {
   GoogleAnalytics,
   GoogleAnalyticsBootstrap,
@@ -91,13 +92,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         ...(isNotFound && !INDEXABLE ? [{ title: NOT_FOUND_TITLE }] : []),
       ],
       links: [
-        {
-          rel: 'preload',
-          href: HEADLINE_FONT_URL,
-          as: 'font',
-          type: 'font/woff2',
-          crossOrigin: 'anonymous',
-        },
+        fontPreload(HEADLINE_FONT_URL),
         {
           rel: 'stylesheet',
           href: appCss,

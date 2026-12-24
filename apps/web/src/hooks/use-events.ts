@@ -14,6 +14,7 @@ export function useEventsSearch(options: {
   page: number
   leagueId?: string
   year?: number
+  limit?: number
 }) {
   const isConfigured = isSupabaseConfigured()
 

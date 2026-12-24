@@ -24,7 +24,7 @@ The home page SHALL also show the 8 most-watched battles, the 16 most viewed emc
 ## ADDED Requirements
 
 ### Requirement: Home page carries only what it shows
-The home page as first served SHALL carry no battles, emcees or events beyond those it lists, and its embedded data SHALL stay under 35 KB before compression. The requests for its data SHALL all start together, none waiting for another's result, and a featured battle that cannot be loaded SHALL NOT stop the rest of the page.
+The home page as first served SHALL carry no battles, emcees or events beyond those it lists, nor an emcee's links, hometown, real name or description, and its embedded data SHALL stay under 35 KB before compression. The requests for its data SHALL all start together, none waiting for another's result, and a featured battle that cannot be loaded SHALL NOT stop the rest of the page.
 
 #### Scenario: Embedded data
 - **WHEN** the home page's HTML is fetched

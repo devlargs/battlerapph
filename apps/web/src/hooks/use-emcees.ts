@@ -3,6 +3,7 @@ import {
   EMCEES_PAGE_SIZE,
   emceeLettersQueryOptions,
   emceesSearchQueryOptions,
+  mostViewedEmceesQueryOptions,
   randomEmceeNamesQueryOptions,
   type EmceesSortOption,
 } from '@battlerapph/data'
@@ -23,6 +24,14 @@ export function useEmceesSearch(options: {
     enabled: isConfigured && options.enabled !== false,
     placeholderData: (prev) => prev,
   })
+}
+
+export function useMostViewedEmcees(limit: number) {
+  const { data } = useArchiveQuery({
+    ...mostViewedEmceesQueryOptions(limit),
+    enabled: isSupabaseConfigured(),
+  })
+  return data ?? []
 }
 
 export function useEmceeLetters() {

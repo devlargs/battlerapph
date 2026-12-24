@@ -234,6 +234,7 @@ export type EmceesSearchParams = {
   offset?: number
   sortBy?: EmceesSortOption
   letter?: string
+  withPicture?: boolean
 }
 
 export type EmceesSearchResult = {
@@ -254,7 +255,22 @@ export async function queryEmcees(
     p_limit: params.limit ?? DEFAULT_LIMIT,
     p_offset: params.offset ?? 0,
     ...(params.letter ? { p_letter: params.letter } : {}),
+    ...(params.withPicture ? { p_with_picture: true } : {}),
   })
+}
+
+export type EmceeTile = Pick<EmceeHit, '_id' | 'alias' | 'slug' | 'imageSource' | 'cardImage'>
+
+/** The most viewed emcees that have a picture, with only what a picture tile needs. */
+export async function fetchMostViewedEmcees(limit: number): Promise<EmceeTile[]> {
+  const { hits } = await queryEmcees({ sortBy: 'views_desc', limit, withPicture: true })
+  return hits.map(({ _id, alias, slug, imageSource, cardImage }) => ({
+    _id,
+    alias,
+    slug,
+    imageSource,
+    cardImage,
+  }))
 }
 
 export async function fetchEmceeLetters(): Promise<EmceeLetter[]> {

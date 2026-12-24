@@ -31,8 +31,10 @@ export function battlesSearchQueryOptions(input: {
   page: number
   leagueId?: string
   eventId?: string
+  limit?: number
 }) {
   const query = input.query.trim()
+  const limit = input.limit ?? BATTLES_PAGE_SIZE
 
   return queryOptions({
     ...apiQueryDefaults,
@@ -43,13 +45,14 @@ export function battlesSearchQueryOptions(input: {
       input.page,
       input.leagueId ?? '',
       input.eventId ?? '',
+      limit,
     ],
     queryFn: () =>
       queryBattles({
         query,
         sortBy: input.sortBy,
-        limit: BATTLES_PAGE_SIZE,
-        offset: (input.page - 1) * BATTLES_PAGE_SIZE,
+        limit,
+        offset: (input.page - 1) * limit,
         leagueId: input.leagueId,
         eventId: input.eventId,
       }),
@@ -98,18 +101,28 @@ export function eventsSearchQueryOptions(input: {
   page: number
   leagueId?: string
   year?: number
+  limit?: number
 }) {
   const query = input.query.trim()
+  const limit = input.limit ?? EVENTS_PAGE_SIZE
 
   return queryOptions({
     ...apiQueryDefaults,
-    queryKey: ['events', query, input.sortBy, input.page, input.leagueId ?? '', input.year ?? 0],
+    queryKey: [
+      'events',
+      query,
+      input.sortBy,
+      input.page,
+      input.leagueId ?? '',
+      input.year ?? 0,
+      limit,
+    ],
     queryFn: () =>
       queryEvents({
         query,
         sortBy: input.sortBy,
-        limit: EVENTS_PAGE_SIZE,
-        offset: (input.page - 1) * EVENTS_PAGE_SIZE,
+        limit,
+        offset: (input.page - 1) * limit,
         leagueId: input.leagueId,
         year: input.year,
       }),

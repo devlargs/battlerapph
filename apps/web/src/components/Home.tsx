@@ -23,7 +23,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BATTLES_SEARCH_DEFAULTS, EMCEES_SEARCH_DEFAULTS, EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
-import { useEmceesSearch, useRandomEmceeNames } from '#/hooks/use-emcees';
+import { useMostViewedEmcees, useRandomEmceeNames } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
 import { useTopLocations } from '#/hooks/use-locations';
@@ -35,7 +35,6 @@ import {
   DataError,
   emceePath,
   eventPath,
-  HOME_ROSTER_POOL as ROSTER_POOL,
   homeBattleLeague,
   homeBattlePath,
   homeBattleThumbnail,
@@ -53,9 +52,7 @@ import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 import { HOME_HEADING, homeIntro } from '#/lib/home-intro'
 
-
-
-const ROSTER_SHOWN = 16;
+import { HOME_LATEST_EVENTS, HOME_ROSTER_SIZE, HOME_TOP_BATTLES } from '#/lib/home-searches'
 
 function Band({
   title,
@@ -105,27 +102,14 @@ export default function Home() {
   } = useHomeBattles();
 
   const { data: stats } = useSiteStats();
-  const { data: topBattles, isLoading: isTopBattlesLoading } = useBattlesSearch({
-    query: '',
-    sortBy: 'highest_viewed',
-    page: 1,
-  });
-  const { data: roster } = useEmceesSearch({
-    query: '',
-    sortBy: 'views_desc',
-    page: 1,
-    limit: ROSTER_POOL,
-  });
+  const { data: topBattles, isLoading: isTopBattlesLoading } = useBattlesSearch(HOME_TOP_BATTLES);
+  const rosterHits = useMostViewedEmcees(HOME_ROSTER_SIZE);
 
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
 
   const { data: tickerRoster } = useRandomEmceeNames({ enabled: isMounted });
-  const { data: latestEvents, isLoading: isEventsLoading } = useEventsSearch({
-    query: '',
-    sortBy: 'date_desc',
-    page: 1,
-  });
+  const { data: latestEvents, isLoading: isEventsLoading } = useEventsSearch(HOME_LATEST_EVENTS);
   const { data: venues } = useTopLocations();
   // section 7 (commented out below)
   // const { data: leaderboards } = useReferenceLeaderboards(8);
@@ -144,13 +128,6 @@ export default function Home() {
         ? homeBattlesError.message
         : 'Unable to load battles';
 
-  const rosterHits = useMemo(
-    () =>
-      (roster?.hits ?? [])
-        .filter((emcee) => emcee.imageSource?.trim())
-        .slice(0, ROSTER_SHOWN),
-    [roster],
-  );
 
   const tickerNames = useMemo(
     () => (tickerRoster ?? []).filter(Boolean),
@@ -383,7 +360,7 @@ export default function Home() {
             <LoadingGrid items={6} />
           ) : (
             <ol className="rows border-b border-line">
-              {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
+              {(topBattles?.hits ?? []).map((battle, index) => {
                 const thumb = youtubeCardThumbnailUrl(battle.youtubeId);
                 const aliases = battle.emceeAliases ?? [];
                 const handles = (battle.emceeIds ?? []).map((id, i) => battle.emceeSlugs?.[i] ?? id);
@@ -563,7 +540,7 @@ export default function Home() {
             <LoadingGrid items={3} />
           ) : (
             <ul className="rows border-b border-line">
-              {(latestEvents?.hits ?? []).slice(0, 6).map((event) => (
+              {(latestEvents?.hits ?? []).map((event) => (
                 <li
                   key={event._id}
                   className="fixture grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[7rem_8rem_minmax(0,1fr)]"

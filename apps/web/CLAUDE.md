@@ -366,7 +366,8 @@ results; keep anything a first view does not need behind `lazy()` or a dynamic
 `import()`. Barlow and Barlow Condensed are
 self-hosted in `public/fonts/` (`src/styles/fonts.css`, latin subset, OFL) with
 metric-matched Arial fallback faces named in the token font stacks; the root
-route preloads Barlow Condensed 700. Do not add a Google Fonts link.
+route preloads Barlow Condensed 700 and the home route also 800, its
+headline's weight (`lib/headline-font.ts`). Do not add a Google Fonts link.
 
 The Google tag (`gtag/js`, 181 KB) is requested only after the window `load`
 event, once the browser is idle (`loadGoogleTagAfterPage` in
