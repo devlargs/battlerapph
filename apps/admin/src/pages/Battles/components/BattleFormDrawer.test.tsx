@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@/test-utils';
 import { useBattle, type UpdateBattleFormInput } from '../store/useBattle';
@@ -160,11 +161,36 @@ describe('BattleFormDrawer event', () => {
     saveBattle.mockReset().mockResolvedValue({});
   });
 
-  it('shows the current event when updating, without a format picker', async () => {
+  it('shows the current event and format when updating', async () => {
     openUpdate(battle);
     await screen.findByRole('button', { name: 'Update Battle' });
     expect(screen.getByTestId('event-select')).toHaveTextContent('evt_1');
-    expect(screen.queryByText('Battle Type')).not.toBeInTheDocument();
+    expect(document.querySelector<HTMLInputElement>('input#type')?.value).toBe('Royal Rumble');
+    expect(screen.getByText(/Changing the type removes the judging/)).toBeInTheDocument();
+  });
+
+  it('sends a changed format with the emcees and winners', async () => {
+    // Mounted closed, then opened, as on the Battles page.
+    useBattle.setState({ openDrawer: false });
+    render(<BattleFormDrawer />);
+    act(() => {
+      useBattle.setState({
+        openDrawer: true,
+        drawerType: 'update',
+        updateBattleFormValues: { ...battle, type: 'ONE_VS_ONE', emcees: ['emc_1', 'emc_2'] },
+      });
+    });
+    await screen.findByRole('button', { name: 'Update Battle' });
+
+    await userEvent.click(screen.getByRole('textbox', { name: /battle type/i }));
+    await userEvent.click(await screen.findByRole('option', { name: /1 on 1 on 1/, hidden: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Update Battle' }));
+
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    const [variables] = saveBattle.mock.calls[0];
+    expect(variables.input).toEqual({ type: 'ONE_VS_ONE_VS_ONE' });
+    expect(variables.emceeIds).toEqual(['emc_1', 'emc_2']);
+    expect(variables.winnerIds).toEqual(['emc_1']);
   });
 
   it('moves an existing battle to another event, keeping its winners', async () => {

@@ -255,22 +255,25 @@ export function BattleFormDrawer() {
               />
             )}
           />
-          {drawerType === 'create' && (
-            <form.Field
-              name="type"
-              children={(field) => (
-                <BattleTypeSelect
-                  disabled={isSubmitting}
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(value) => field.handleChange(value as BattleType)}
-                  required
-                  error={field.state.meta.errors?.[0]}
-                />
-              )}
-            />
-          )}
+          <form.Field
+            name="type"
+            children={(field) => (
+              <BattleTypeSelect
+                disabled={isSubmitting}
+                name={field.name}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(value) => value && field.handleChange(value as BattleType)}
+                description={
+                  drawerType === 'update'
+                    ? 'Changing the type removes the judging. Match the emcees and winners to the new type'
+                    : undefined
+                }
+                required
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
 
           <form.Field
             name="event"
