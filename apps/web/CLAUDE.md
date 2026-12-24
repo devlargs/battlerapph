@@ -152,6 +152,11 @@ the old field names), so the service layer only types and forwards it:
   off its pin). `web_location_stats` feeds the summary
   (`lib/venue-summary.ts`); the loader calls `fetchLocationLineups` outside the
   query cache because only the structured data needs the performers.
+- Tournament list: `web_tournaments` returns each `champion` and `runnerUp`
+  (`ChampionsTable.tsx`). Page text follows the champion, never `isComplete`;
+  the title and description are built from the series names present
+  (`tournamentsTitle`), and the shared picture is the newest one of at least
+  600 by 315 (`tournamentsShareImage`).
 - List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
   up to the last page that has results (`lib/seo/list-search.ts`); a deep
   offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is

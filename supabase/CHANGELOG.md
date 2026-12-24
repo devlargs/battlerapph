@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- fix: a tournament is now marked complete as soon as its final has a winner, and Isabuhay 2020, 2021, 2024 and 2026 show the right status
+- fix: Gubat 10 is now dated 14 May 2022 instead of 2021, so Isabuhay 2022 shows the right dates
+- feat: the website can show each tournament's runner-up
 - feat: the website can show how many battles a venue held, who battled there most, and a Google Maps link for each venue
 - feat: the website's venue list comes with how many events each venue held and in which years, and a small picture for each venue's card
 - feat: the website can link each event to the league's event before and after it

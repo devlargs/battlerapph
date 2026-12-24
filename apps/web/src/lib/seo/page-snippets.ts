@@ -23,7 +23,8 @@ import type {
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
 import { hasRecordedResult } from '#/lib/event-results'
 import { emceeLetterName, OTHER_LETTER } from '#/lib/emcee-letters'
-import { SITE_NAME } from '#/lib/seo/head-tags'
+import { SITE_NAME, type SeoInput } from '#/lib/seo/head-tags'
+import { imageSizeFromUrl } from '#/lib/seo/image-size'
 import { listPageTitle } from '#/lib/seo/list-search'
 
 export type Snippet = { title: string; description: string }
@@ -301,29 +302,76 @@ export function latestEvents<T extends Pick<LocationEvent, 'date'>>(events: T[],
 }
 
 const TOURNAMENTS_FALLBACK =
-  'Every league tournament in the Battle Rap PH archive, from Isabuhay down, with full brackets from the opening round to the champion.'
+  'Philippine battle rap tournaments in the Battle Rap PH archive, with full brackets from the opening round to the champion.'
+
+const TOURNAMENTS_TITLE_MAX = 65
+
+function listNames(names: string[], and: string): string {
+  if (names.length < 2) return names.join('')
+  return `${names.slice(0, -1).join(', ')} ${and} ${names[names.length - 1]}`
+}
+
+export function tournamentSeries(hits: Pick<TournamentHit, 'name'>[]): string[] {
+  const names = hits.map((hit) => hit.name.replace(/\s*\b(?:19|20)\d{2}\b\s*$/, '').trim() || hit.name)
+  return [...new Set(names)]
+}
+
+function sharedLeague(hits: Pick<TournamentHit, 'leagueName'>[]): string | null {
+  const league = hits[0]?.leagueName
+  return league && hits.every((hit) => hit.leagueName === league) ? league : null
+}
+
+export function tournamentYear(
+  hit: Pick<TournamentHit, 'yearCommenced' | 'endDate'>,
+): number | undefined {
+  return hit.yearCommenced ?? yearOf(hit.endDate)
+}
+
+export function tournamentsTitle(hits: TournamentHit[] | undefined): string {
+  const title = (subject: string) => `Tournaments | ${subject} Brackets & Champions`
+  if (!hits?.length) return title('Battle Rap')
+  const league = sharedLeague(hits)
+  const named = title(`${league ? `${league} ` : ''}${listNames(tournamentSeries(hits), '&')}`)
+  return named.length <= TOURNAMENTS_TITLE_MAX ? named : title(league ?? 'Battle Rap')
+}
 
 export function tournamentsDescription(hits: TournamentHit[] | undefined): string {
   if (!hits?.length) return TOURNAMENTS_FALLBACK
-  const latest = hits.find((hit) => hit.isComplete && hit.champion?.length)
-  const champion = latest
-    ? ` ${latest.name} was won by ${joinNames(latest.champion!.map((emcee) => emcee.alias))}.`
+  const league = sharedLeague(hits)
+  const years = hits.map(tournamentYear).filter((year) => year !== undefined)
+  const first = Math.min(...years)
+  const last = Math.max(...years)
+  const span = years.length ? ` (${first === last ? first : `${first} to ${last}`})` : ''
+  const latest = hits.find((hit) => hit.champion?.length)
+  const champion = latest?.champion
+    ? ` ${latest.name} was won by ${joinNames(latest.champion.map((emcee) => emcee.alias))}.`
     : ''
   return truncate(
-    `${plural(hits.length, 'battle rap tournament')} in the Battle Rap PH archive, from Isabuhay down, with full brackets from the opening round to the champion.${champion}`,
+    `${plural(hits.length, `${league ? `${league} ` : ''}${listNames(tournamentSeries(hits), 'and')} battle rap tournament`)}${span}, with every champion, runner-up and full bracket.${champion}`,
     300,
   )
 }
 
+export function tournamentsShareImage(
+  hits: Pick<TournamentHit, 'image'>[] | undefined,
+): Pick<SeoInput, 'imageUrl' | 'imageSize'> {
+  for (const { image } of hits ?? []) {
+    const imageSize = imageSizeFromUrl(image)
+    if (image && imageSize && imageSize.width >= 600 && imageSize.height >= 315) {
+      return { imageUrl: image, imageSize }
+    }
+  }
+  return {}
+}
+
 export function tournamentDescription(
-  tournament: { name: string; size: number; league: { name: string } | null; isComplete: boolean },
+  tournament: { name: string; size: number; league: { name: string } | null },
   champion: Pick<TournamentEmcee, 'alias'>[] | null,
 ): string {
   const league = tournament.league?.name
-  const won =
-    tournament.isComplete && champion?.length
-      ? ` Won by ${joinNames(champion.map((emcee) => emcee.alias))}.`
-      : ''
+  const won = champion?.length
+    ? ` Won by ${joinNames(champion.map((emcee) => emcee.alias))}.`
+    : ''
   return truncate(
     `The full ${tournament.name} bracket${league ? `, a ${league} tournament` : ''}: ${tournament.size} emcees from the opening round to the champion, with every battle on Battle Rap PH.${won}`,
     300,

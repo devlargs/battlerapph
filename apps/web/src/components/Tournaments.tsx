@@ -1,6 +1,7 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { ImageIcon, Trophy } from 'lucide-react'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
+import ChampionsTable from '#/components/tournament/ChampionsTable'
 import { DataError, tournamentPath, type TournamentHit } from '@battlerapph/data'
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournaments } from '#/hooks/use-tournaments'
@@ -53,11 +54,11 @@ function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hid
             <span className="strap strap-accent">Ongoing</span>
           )}
         </div>
-        <h2 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
+        <h3 className="mt-2 min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg [overflow-wrap:anywhere] sm:text-2xl">
           <Link to={tournamentPath(tournament)} className="stretched group-hover:text-accent">
             {tournament.name}
           </Link>
-        </h2>
+        </h3>
         <p className="mt-1 text-xs text-fg-muted sm:text-sm">
           {battleTypeLabel(tournament.type)} · {tournament.size} entrants
         </p>
@@ -67,7 +68,7 @@ function TournamentCard({ tournament, hidden }: { tournament: TournamentHit; hid
         </p>
 
         <div className="mt-auto pt-3 sm:pt-4">
-          <div className="flex items-center gap-2.5 border-t border-line pt-3">
+          <div className="result-line flex items-center gap-2.5 border-t border-line pt-3">
             {showPictures && tournament.champion ? (
               <>
                 <span className="sm:hidden">
@@ -223,15 +224,25 @@ export default function Tournaments() {
             }
           />
         ) : (
-          <ul
-            className={`${GRID_CLASS} transition-opacity duration-[--dur-fast] ${
-              isFetching ? 'opacity-60' : ''
-            }`}
+          <div
+            className={`transition-opacity duration-[--dur-fast] ${isFetching ? 'opacity-60' : ''}`}
           >
-            {tournaments.map((tournament) => (
-              <TournamentCard key={tournament._id} tournament={tournament} hidden={hideResults} />
-            ))}
-          </ul>
+            <ChampionsTable tournaments={tournaments} hidden={hideResults} />
+            <section aria-labelledby="brackets-heading">
+              <div className="section-head">
+                <h2 id="brackets-heading">Brackets</h2>
+              </div>
+              <ul className={GRID_CLASS}>
+                {tournaments.map((tournament) => (
+                  <TournamentCard
+                    key={tournament._id}
+                    tournament={tournament}
+                    hidden={hideResults}
+                  />
+                ))}
+              </ul>
+            </section>
+          </div>
         )}
       </div>
     </div>

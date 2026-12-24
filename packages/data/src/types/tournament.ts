@@ -36,6 +36,7 @@ export type TournamentHit = {
   startDate: string | null
   endDate: string | null
   champion: TournamentEmcee[] | null
+  runnerUp?: TournamentEmcee[] | null
 }
 
 export type TournamentsResult = {

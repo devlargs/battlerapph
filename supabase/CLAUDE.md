@@ -71,6 +71,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   judging, a battle bound to a tournament match keeps its format, and a main
   battle's parts always share its promo setting. Errors start with a stable
   `battle_*` key.
+- **A tournament's `is_complete` follows its bracket**: triggers set it when
+  the final gets a winner and clear it when that winner is removed; it can
+  only be set by hand on a tournament without a champion.
 - **`battle_records` is a view**, not a table: every participant of a
   non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
   (the API's `emceeStats` JSON shape is preserved).

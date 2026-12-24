@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { eventIntro, eventShareImage, imageSizeFromUrl } from './event-seo'
+import { eventIntro, eventShareImage } from './event-seo'
+import { imageSizeFromUrl } from './image-size'
 
 const url = (size: string) => `https://cdn.example.com/event/poster-1${size}.webp`
 

@@ -15,6 +15,8 @@ import {
   mainLeague,
   tournamentDescription,
   tournamentsDescription,
+  tournamentsShareImage,
+  tournamentsTitle,
   venuesDescription,
   venueSnippet,
 } from './page-snippets'
@@ -218,24 +220,45 @@ describe('tournament descriptions', () => {
     champion: champion ? [{ _id: champion, alias: champion, slug: null, image: null }] : null,
   })
 
-  it('counts the tournaments and names the latest champion', () => {
-    const text = tournamentsDescription([hit('Isabuhay 2026', false, null), hit('Isabuhay 2025', true, 'Sayadd')])
-    expect(text).toMatch(/^2 battle rap tournaments/)
-    expect(text).toContain('Isabuhay 2025 was won by Sayadd.')
-  })
-
-  it('names the champion of a complete bracket', () => {
-    const text = tournamentDescription(
-      { name: 'Isabuhay 2025', size: 16, league: { name: 'FlipTop' }, isComplete: true },
-      [{ alias: 'Sayadd' }],
+  it('counts the tournaments and names the latest champion, whatever the flag says', () => {
+    const text = tournamentsDescription([
+      { ...hit('Isabuhay 2026', true, null), yearCommenced: 2026 },
+      { ...hit('Isabuhay 2025', false, 'Sayadd'), yearCommenced: 2025 },
+      { ...hit('Isabuhay 2013', true, 'Aklas'), endDate: '2013-12-21T00:00:00Z' },
+    ])
+    expect(text).toBe(
+      '3 FlipTop Isabuhay battle rap tournaments (2013 to 2026), with every champion, runner-up and full bracket. Isabuhay 2025 was won by Sayadd.',
     )
-    expect(text).toContain('Won by Sayadd.')
+    expect(tournamentsDescription(undefined)).not.toMatch(/\d|undefined/)
   })
 
-  it('names no champion while the bracket is running', () => {
-    expect(
-      tournamentDescription({ name: 'Isabuhay 2026', size: 16, league: null, isComplete: false }, null),
-    ).not.toContain('Won by')
+  it('builds the title from the tournaments present', () => {
+    const isabuhay = [hit('Isabuhay 2026', false, null), hit('Isabuhay 2025', true, 'Sayadd')]
+    expect(tournamentsTitle(isabuhay)).toBe('Tournaments | FlipTop Isabuhay Brackets & Champions')
+    const bagsakan = { ...hit('Bagsakan 2027', false, null), leagueName: 'Sunugan' }
+    expect(tournamentsTitle([bagsakan, ...isabuhay])).toBe(
+      'Tournaments | Bagsakan & Isabuhay Brackets & Champions',
+    )
+    expect(tournamentsTitle([hit('A Very Long Tournament Name Indeed', false, null), ...isabuhay])).toBe(
+      'Tournaments | FlipTop Brackets & Champions',
+    )
+    expect(tournamentsTitle(undefined)).toBe('Tournaments | Battle Rap Brackets & Champions')
+  })
+
+  it('shares the newest picture that is large enough', () => {
+    const small = { image: 'https://x.co/a.webp?--w=272--h=151' }
+    const large = { image: 'https://x.co/b.webp?--w=900--h=444' }
+    expect(tournamentsShareImage([small, { image: null }, large])).toEqual({
+      imageUrl: large.image,
+      imageSize: { width: 900, height: 444 },
+    })
+    expect(tournamentsShareImage([small])).toEqual({})
+  })
+
+  it('names the champion whenever one is recorded', () => {
+    const bracket = { name: 'Isabuhay 2025', size: 16, league: { name: 'FlipTop' } }
+    expect(tournamentDescription(bracket, [{ alias: 'Sayadd' }])).toContain('Won by Sayadd.')
+    expect(tournamentDescription(bracket, null)).not.toContain('Won by')
   })
 })
 

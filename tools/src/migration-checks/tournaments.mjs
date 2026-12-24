@@ -131,6 +131,23 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
     }),
   )
 
+  await check('tournaments: complete follows the winner of the final', () =>
+    as('authenticated', admin, async () => {
+      const complete = async (id) => (await one(`select is_complete from public.tournaments where id = $1`, [id])).is_complete
+      equal(await complete(ids.t), true, 'complete once the final is decided')
+      await db.query(`update public.tournaments set is_complete = false where id = $1`, [ids.t])
+      equal(await complete(ids.t), true, 'stays complete while the final has a winner')
+      await setMatch(ids.t, 2, 1, null, null, null, null)
+      equal(await complete(ids.t), false, 'ongoing again without a winner')
+      await setMatch(ids.t, 2, 1, null, null, null, 2)
+      equal(await complete(ids.t), true, 'complete again')
+      equal(await complete(ids.big), false, 'an opening match does not complete a tournament')
+      await db.query(`update public.tournaments set is_complete = true where id = $1`, [ids.duo])
+      equal(await complete(ids.duo), true, 'can be marked complete without a champion')
+      await db.query(`update public.tournaments set is_complete = false where id = $1`, [ids.duo])
+    }),
+  )
+
   await check('tournaments: deleting a battle unbinds it and keeps the winner', async () => {
     const extra = (await as('authenticated', admin, () => battle('Tourney TE vs TF', 'ONE_VS_ONE', [ids.TE, ids.TF], [ids.TE]))).id
     await as('authenticated', admin, async () => {
@@ -157,6 +174,8 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
       const cup = all.hits[2]
       equal(cup.champion.map((c) => c.alias), ['TourneyTC'], 'champion')
       equal(cup.champion.map((c) => c.image), [null], 'champion image')
+      equal(cup.runnerUp.map((c) => c.alias), ['TourneyTB'], 'runner-up')
+      equal(all.hits[0].runnerUp, null, 'no runner-up yet')
       equal([cup.startDate?.slice(0, 10), cup.endDate?.slice(0, 10)], ['2026-03-01', '2026-03-01'], 'dates from bound battles')
       equal([cup.leagueName, cup.size, cup.type, cup.isComplete], ['Tourney League', 4, 'ONE_VS_ONE', true], 'fields')
       equal(all.hits[0].champion, null, 'no champion yet')
