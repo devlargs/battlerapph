@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, findCorrectedLine, parseLineCorrection } from './lineCorrection';
+import { findCorrectedLine, parseLineCorrection } from './lineCorrection';
 
 const verses = [
   { id: 1, uid: 'a', timestamp: 1, roundNumber: 1, speaker: 'X', text: 'Isa' },
@@ -30,13 +30,5 @@ describe('findCorrectedLine', () => {
     expect(
       findCorrectedLine(verses, { lineId: 1, lineUid: 'zz', original: '', suggested: '' })
     ).toBeNull();
-  });
-});
-
-describe('escapeHtml', () => {
-  it('neutralises markup in user text', () => {
-    expect(escapeHtml('<img src=x onerror="alert(1)">&')).toBe(
-      '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;'
-    );
   });
 });

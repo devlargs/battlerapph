@@ -5,7 +5,7 @@ import { useBattleVersesQuery } from '@/api/battles';
 import { useApproveLineCorrection, useLineAnnotationCount, type Feedback } from '@/api/feedbacks';
 import { getTextDifferences } from '@/utils/getTextDifferences';
 import { handleApiError } from '@/utils/handleApiError';
-import { escapeHtml, findCorrectedLine, parseLineCorrection } from '@/utils/lineCorrection';
+import { findCorrectedLine, parseLineCorrection } from '@/utils/lineCorrection';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 const PANEL = {
@@ -55,10 +55,7 @@ export function LineCorrectionReview({
   const current = line?.text ?? null;
   const isStale = current !== correction.original;
   const hasRhymeTags = Boolean(line && battle?.rhymeTags.some((tag) => tag.lineId === line.id));
-  const { originalText, newText } = getTextDifferences(
-    escapeHtml(current ?? ''),
-    escapeHtml(correction.suggested)
-  );
+  const { originalText, newText } = getTextDifferences(current ?? '', correction.suggested);
   const isPendingFeedback = feedback.status === 'pending';
 
   const confirmApprove = () =>

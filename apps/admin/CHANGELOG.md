@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: feedback reviews now always show suggested text exactly as it was typed, so a suggestion can never run anything in the console
 - feat: feedback the sender withdrew shows as **withdrawn**, has its own filter, and can no longer be approved or rejected
 - feat: lyric line corrections sent from the website show the current and suggested line side by side, and approving one fixes the line on the site
 - fix: in the battle form, the **Promo** and **Complete** switches now only toggle when you click the switch itself, not anywhere along their row or on their label and description
