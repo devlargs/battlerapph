@@ -88,6 +88,8 @@ the old field names), so the service layer only types and forwards it:
 - Detail: `web_battle_detail`, `web_emcee_detail`, `web_event_detail`,
   `web_location_detail`, `web_league_detail` take an id **or** a slug and return `null` when nothing
   matches — loaders turn `null` into `notFound()`.
+  An address by id or former slug answers 301 to the slug address
+  (`lib/former-slug.ts`), so link with `slug ?? id`.
 - Lists: `web_emcee_battles`, `web_event_battles`, `web_location_events`,
   `web_locations`, `web_recent_battles`, `web_featured_battle`.
 - Battle page: `web_battle_emcee_battles(p_battle_id, p_limit)` returns each

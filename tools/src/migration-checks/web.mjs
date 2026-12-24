@@ -118,6 +118,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal((await rpc(db, 'web_recent_battles', [4, null, ids.league])).length, 1, 'league filter')
       const featured = await rpc(db, 'web_featured_battle', [month])
       equal([featured.monthYear, featured.battle._id], [month, ids.battle], 'featured')
+      equal(featured.battle.event.slug, 'web-event', 'featured event slug')
       equal(await rpc(db, 'web_featured_battle', ['1999-01']), null, 'no feature that month')
       equal((await rpc(db, 'web_featured_battle', [null])).monthYear, month, 'defaults to the Philippine month')
       const definition = (await one(`select pg_get_functiondef('public.web_featured_battle(text)'::regprocedure) as d`)).d
@@ -144,6 +145,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal(all.totalHits, Number((await one(`select count(*) as n from public.battles where part_of is null`)).n), 'total')
       const hit = all.hits[0]
       equal([hit.eventName, hit.leagueId, hit.emceeAliases, hit.emceeImageSources[0]], ['Web Event', ids.league, ['WebAlpha', 'WebBravo'], 'https://cdn.example.com/alpha.webp'], 'hit shape')
+      equal([hit.eventSlug, hit.emceeIds, hit.emceeSlugs], ['web-event', [ids.alpha, ids.bravo], ['webalpha', 'webbravo']], 'hit slugs, in the order of the ids')
       equal((await rpc(db, 'web_search_battles', ['webbravo', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [ids.battle], 'by alias')
       equal((await rpc(db, 'web_search_battles', ['entabla', 'recent', null, null, null, 24, 0])).hits.map((h) => h._id), [], 'verse text does not match')
       equal((await rpc(db, 'web_search_battles', ['WebAlfa vs', 'recent', null, null, null, 24, 0])).totalHits >= 1, true, 'typo tolerant')
@@ -252,6 +254,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal((await rpc(db, 'web_random_emcees', [0])).length, 1, 'random sample limit is clamped')
       const events = await rpc(db, 'web_search_events', ['web ev', 'name_asc', ids.league, null, 24, 0])
       equal([events.totalHits, events.hits[0].leagueName], [1, 'Web League'], 'events')
+      equal([events.hits[0].locationId, events.hits[0].locationSlug, events.hits[0].locationName], [ids.location, 'web-venue', 'Web Venue'], 'event venue')
       equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, ids.location, 24, 0])).totalHits, 1, 'location filter')
       const lines = await rpc(db, 'web_quick_search_lines', ['ulan', 8])
       equal(lines.length, 2, 'line matches')

@@ -273,7 +273,7 @@ export default function Home() {
                     <dd className="mt-1.5 truncate text-sm text-fg">
                       <Link
                         to="/events/$eventId"
-                        params={{ eventId: featuredBattle.event._id }}
+                        params={{ eventId: featuredBattle.event.slug ?? featuredBattle.event._id }}
                         className="wiki"
                       >
                         {featuredBattle.event.name}
@@ -386,7 +386,7 @@ export default function Home() {
               {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
                 const thumb = youtubeCardThumbnailUrl(battle.youtubeId);
                 const aliases = battle.emceeAliases ?? [];
-                const ids = battle.emceeIds ?? [];
+                const handles = (battle.emceeIds ?? []).map((id, i) => battle.emceeSlugs?.[i] ?? id);
                 return (
                   <li
                     key={battle._id}
@@ -429,7 +429,7 @@ export default function Home() {
                         {battle.eventId && battle.eventName ? (
                           <Link
                             to="/events/$eventId"
-                            params={{ eventId: battle.eventId }}
+                            params={{ eventId: battle.eventSlug ?? battle.eventId }}
                             className="over-stretched wiki"
                           >
                             {battle.eventName}
@@ -443,10 +443,10 @@ export default function Home() {
                           {aliases.map((alias, i) => (
                             <span key={`${alias}-${i}`}>
                               {i > 0 ? <span className="text-fg-subtle"> vs </span> : null}
-                              {ids[i] ? (
+                              {handles[i] ? (
                                 <Link
                                   to="/emcees/$emceeId"
-                                  params={{ emceeId: ids[i] }}
+                                  params={{ emceeId: handles[i] }}
                                   className="over-stretched wiki"
                                 >
                                   {alias}

@@ -44,10 +44,12 @@ export type BattleHit = {
   youtubeViews?: number
   eventId?: string | null
   eventName?: string | null
+  eventSlug?: string | null
   leagueId?: string | null
   leagueName?: string | null
   leagueSlug?: string | null
   emceeIds?: string[]
+  emceeSlugs?: (string | null)[]
   emceeAliases?: string[]
   emceeImageSources?: (string | null)[]
   updatedAt?: string | null
@@ -94,6 +96,8 @@ export type EventHit = {
   leagueName?: string | null
   leagueSlug?: string | null
   locationId?: string | null
+  locationSlug?: string | null
+  locationName?: string | null
   imageSource?: string | null
   updatedAt?: string | null
 }

@@ -54,6 +54,7 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
   const names = battle.emceeAliases ?? []
   const images = battle.emceeImageSources ?? []
   const ids = battle.emceeIds ?? []
+  const slugs = battle.emceeSlugs ?? []
   if (names.length === 0) return null
 
   const face = size === 'lg' ? 'h-10 w-10' : 'h-7 w-7'
@@ -63,7 +64,7 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
     <ul className="flex min-w-0 flex-wrap items-center gap-x-(--space-md) gap-y-(--space-xs)">
       {names.map((name, i) => {
         const src = images[i]
-        const id = ids[i]
+        const handle = slugs[i] ?? ids[i]
         const label = <Highlight text={name} query={query} />
         return (
           <li key={`${name}-${i}`} className="flex min-w-0 items-center gap-(--space-xs)">
@@ -74,10 +75,10 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
                 <User className="h-3.5 w-3.5 text-fg-subtle" aria-hidden="true" />
               )}
             </span>
-            {id ? (
+            {handle ? (
               <Link
                 to="/emcees/$emceeId"
-                params={{ emceeId: id }}
+                params={{ emceeId: handle }}
                 className={`${QUIET_LINK} truncate font-medium text-fg ${text}`}
               >
                 {label}
@@ -110,7 +111,7 @@ function Provenance({ battle }: { battle: BattleHit }) {
           <span aria-hidden="true" className="text-fg-subtle">/</span>
           <Link
             to="/events/$eventId"
-            params={{ eventId: battle.eventId }}
+            params={{ eventId: battle.eventSlug ?? battle.eventId }}
             className={`${QUIET_LINK} min-w-0 truncate`}
           >
             {battle.eventName ?? 'Event'}

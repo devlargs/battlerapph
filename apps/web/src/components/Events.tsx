@@ -66,10 +66,10 @@ function EventCard({ event, query }: { event: EventHit; query: string }) {
             <EventDate value={event.date} fallback="Date TBA" className="label" />
             {event.locationId ? (
               <Link
-                to={locationPath({ _id: event.locationId, slug: null })}
-                className="over-stretched wiki"
+                to={locationPath({ _id: event.locationId, slug: event.locationSlug })}
+                className="over-stretched wiki min-w-0 truncate"
               >
-                Venue
+                {event.locationName ?? 'Venue'}
               </Link>
             ) : null}
           </div>

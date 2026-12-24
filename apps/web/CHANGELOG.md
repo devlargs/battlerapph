@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: event cards now show the name of the venue
+- fix: links to emcees, events and venues now always use their readable address, and old long addresses lead to it
 - feat: search engines now see "Battle Rap Philippines" in the home page's title, and an emcee's real name on their page, so both are easier to find
 - feat: opening a battle now updates its YouTube views and likes when they are more than a day old
 - feat: you can now suggest a new picture for an emcee from Suggest an edit: browse for a photo, paste a copied one or paste a link, and see it next to the current picture before you send it
