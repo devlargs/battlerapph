@@ -7,7 +7,7 @@ import {
   staticPageEntries,
 } from '#/lib/seo/sitemap'
 import { xmlResponse } from '#/lib/seo/sitemap-response'
-import { fetchSitemapChunk, fetchSitemapIndex } from '#/services/supabase/sitemap'
+import { fetchSitemapChunk, fetchSitemapIndex, fetchSitemapYears } from '#/services/supabase/sitemap'
 
 export const Route = createFileRoute('/sitemaps/$file')({
   server: {
@@ -18,7 +18,8 @@ export const Route = createFileRoute('/sitemaps/$file')({
 
         const slices = await fetchSitemapIndex()
         if (file.kind === 'pages') {
-          return xmlResponse(buildSitemapXml(staticPageEntries(slices), siteUrl()))
+          const years = await fetchSitemapYears()
+          return xmlResponse(buildSitemapXml(staticPageEntries(slices, years), siteUrl()))
         }
 
         if (file.page > slices[file.kind].length) {

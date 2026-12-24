@@ -33,7 +33,7 @@ When results span more than one page the list SHALL show Prev and Next, and numb
 
 #### Scenario: Middle page
 - **WHEN** a visitor is on page 30 of 57
-- **THEN** links to pages 1, 28, 29, 31, 32 and 57 are shown and 30 is marked as the current page
+- **THEN** links to pages 1, 29, 31 and 57 are shown and 30 is marked as the current page
 
 #### Scenario: Any page from the first
 - **WHEN** a visitor on page 1 of 57 opens "All pages"

@@ -21,6 +21,7 @@ import {
   User,
   Users,
 } from 'lucide-react';
+import { BATTLES_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
@@ -50,13 +51,6 @@ interface BattleDetailProps {
   initialTimestamp?: number;
 }
 
-const BATTLES_SEARCH = {
-  q: '',
-  page: 1,
-  sort: 'highest_viewed',
-  league: '',
-  event: '',
-} as const;
 
 export default function BattleDetail({ battleId, initialTimestamp }: BattleDetailProps) {
   const { data: apiBattle, viewModel, isLoading, isError, error } = useBattleDetail(battleId);
@@ -105,7 +99,7 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
         )}
         <Link
           to="/battles"
-          search={BATTLES_SEARCH}
+          search={BATTLES_SEARCH_DEFAULTS}
           className="mt-5 inline-flex min-h-11 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -395,7 +389,7 @@ function BattleDetailContent({
           <Link
             id="back-to-battles"
             to="/battles"
-            search={BATTLES_SEARCH}
+            search={BATTLES_SEARCH_DEFAULTS}
             activeOptions={{ exact: true }}
             className="inline-flex min-h-8 items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
           >
@@ -905,7 +899,7 @@ function BattleDetailContent({
                   action={
                     <Link
                       to="/battles"
-                      search={BATTLES_SEARCH}
+                      search={BATTLES_SEARCH_DEFAULTS}
                       className="wiki text-sm text-fg-muted"
                     >
                       Browse transcribed battles

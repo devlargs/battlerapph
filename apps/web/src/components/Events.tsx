@@ -291,7 +291,7 @@ function EventsList() {
                 total={totalHits}
                 unit={['event', 'events']}
                 renderLink={(targetPage, children) => (
-                  <Link to="/events" search={{ ...searchParams, page: targetPage }}>
+                  <Link to="/events" search={{ ...searchParams, page: targetPage }} activeOptions={{ exact: true }}>
                     {children}
                   </Link>
                 )}

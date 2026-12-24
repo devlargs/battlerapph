@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: battles can now be browsed by year, with every battle of a year on one page under the event it happened at
+- feat: jump straight to any page of the battles, emcees and events lists with page numbers, instead of stepping through Prev and Next
+- fix: search engines can now find every battle from the battles list, and the newest battles have an address of their own
 - feat: the home page now opens by saying what the site is, with how many battles, emcees and lines it holds, and search engines see the same title and description every month
 - fix: the roster on the home page shows the most viewed emcees instead of the first ones in the alphabet
 - feat: FlipTop has its own page with its story, how many events, battles and emcees we hold, its most watched battles, latest events and every tournament champion; tap the league's name anywhere on the site to open it

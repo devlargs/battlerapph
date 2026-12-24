@@ -8,6 +8,7 @@ export type BattlesSearch = {
   sort: BattlesSortOption
   league: string
   event: string
+  year: number
 }
 
 export type EmceesSearch = {
@@ -39,6 +40,7 @@ export const BATTLES_SEARCH_DEFAULTS: BattlesSearch = {
   sort: 'highest_viewed',
   league: '',
   event: '',
+  year: 0,
 }
 
 export const EMCEES_SEARCH_DEFAULTS: EmceesSearch = {
@@ -91,6 +93,9 @@ function parseSort<T extends string>(
 }
 
 export function validateBattlesSearch(search: RawSearch): BattlesSearch {
+  const year = Number(parseYear(search.year))
+  if (year) return { ...BATTLES_SEARCH_DEFAULTS, year }
+
   return {
     ...BATTLES_SEARCH_DEFAULTS,
     q: parseText(search.q),

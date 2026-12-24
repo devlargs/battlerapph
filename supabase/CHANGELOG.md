@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the website can list every battle of a year, with how many battles each year holds
 - feat: the site counts now include about how many lines are transcribed
 - feat: the website can show a league's page with its number of events, battles and emcees, its most watched battles and its latest events, and the sitemap lists leagues
 - fix: the league's name is spelled FlipTop

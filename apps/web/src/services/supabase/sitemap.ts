@@ -3,7 +3,7 @@ import {
   type SitemapKind,
   type SitemapSlices,
 } from '#/lib/seo/sitemap'
-import { callRpc } from '@battlerapph/data'
+import { type BattleYear, callRpc, fetchBattleYears } from '@battlerapph/data'
 
 export type SitemapRef = {
   handle: string
@@ -32,6 +32,10 @@ export function fetchSitemapIndex(): Promise<SitemapSlices> {
   return cached('index', () =>
     callRpc<SitemapSlices>('web_sitemap_index', { p_chunk: SITEMAP_CHUNK_SIZE }),
   )
+}
+
+export function fetchSitemapYears(): Promise<BattleYear[]> {
+  return cached('battle-years', fetchBattleYears)
 }
 
 async function loadChunk(kind: SitemapKind, page: number): Promise<SitemapRef[]> {

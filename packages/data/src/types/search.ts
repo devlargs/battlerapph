@@ -37,6 +37,24 @@ export type BattleHit = {
   updatedAt?: string | null
 }
 
+export type BattleYear = {
+  year: number
+  battles: number
+  updatedAt?: string | null
+}
+
+export type YearBattle = {
+  _id: string
+  name: string
+  slug?: string | null
+  type?: string | null
+  youtubeViews: number
+  eventId: string
+  eventName: string
+  eventSlug?: string | null
+  eventDate: string
+}
+
 export type LeagueOption = {
   _id: string
   name: string

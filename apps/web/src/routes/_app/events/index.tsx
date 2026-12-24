@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import {
+  lastListPage,
   listCanonicalPath,
   listPageTitle,
   shouldNoindexList,
@@ -19,8 +20,7 @@ import {
   eventsSearchQueryOptions,
 } from '@battlerapph/data'
 import { prefetchForSsr } from '#/services/query-options/ssr'
-import { itemListJsonLd } from '#/lib/seo/list-json-ld'
-import { ldScript } from '#/lib/seo/json-ld'
+import { listPageScripts } from '#/lib/seo/list-json-ld'
 
 export const Route = createFileRoute('/_app/events/')({
   validateSearch: validateEventsSearch,
@@ -52,6 +52,7 @@ export const Route = createFileRoute('/_app/events/')({
     const result = context.queryClient.getQueryData(options.queryKey)
 
     return {
+      lastPage: result && lastListPage(result.totalHits, EVENTS_PAGE_SIZE),
       itemPaths: (result?.hits ?? []).map(
         (hit) => `/events/${hit.slug ?? hit._id}`,
       ),
@@ -67,27 +68,22 @@ export const Route = createFileRoute('/_app/events/')({
         description:
           'Every event in the Battle Rap PH archive, from Ahon to Isabuhay, with full line-ups and battle transcripts.',
         canonicalPath: listCanonicalPath('/events', page),
-        noindex: shouldNoindexList({ q, page }),
+        noindex: shouldNoindexList({ q, page, lastPage: loaderData?.lastPage }),
       },
       siteUrl(),
     )
 
-    if (itemPaths.length === 0) return head
-
     return {
       ...head,
-      scripts: [
-        ldScript(
-          itemListJsonLd(
-            {
-              name: 'Events',
-              itemPaths,
-              startPosition: (page - 1) * EVENTS_PAGE_SIZE + 1,
-            },
-            siteUrl(),
-          ),
-        ),
-      ],
+      scripts: listPageScripts(
+        {
+          name: 'Events',
+          path: '/events',
+          itemPaths,
+          startPosition: (page - 1) * EVENTS_PAGE_SIZE + 1,
+        },
+        siteUrl(),
+      ),
     }
   },
   component: EventsListPage,

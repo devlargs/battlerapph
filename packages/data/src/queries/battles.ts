@@ -3,7 +3,7 @@ import type {
   BattleDetail,
   EventBattleSummary,
 } from '../types/battle'
-import type { BattleHit } from '../types/search'
+import type { BattleHit, BattleYear, YearBattle } from '../types/search'
 import { extractYoutubeVideoId } from '@battlerapph/utils'
 
 export async function fetchBattleBySlugOrId(
@@ -47,6 +47,14 @@ export type BattlesSearchResult = {
   totalHits: number
   limit: number
   offset: number
+}
+
+export async function fetchBattleYears(): Promise<BattleYear[]> {
+  return callRpc<BattleYear[]>('web_battle_years')
+}
+
+export async function fetchYearBattles(year: number): Promise<YearBattle[]> {
+  return callRpc<YearBattle[]>('web_year_battles', { p_year: year })
 }
 
 const DEFAULT_LIMIT = 24

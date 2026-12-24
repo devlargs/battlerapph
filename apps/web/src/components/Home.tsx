@@ -20,6 +20,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 // section 10 (commented out below)
 // import { KOFI_DONORS, TOP_CONTRIBUTORS } from '../data';
+import { BATTLES_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
 import { useEmceesSearch, useRandomEmceeNames } from '#/hooks/use-emcees';
@@ -51,13 +52,6 @@ import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 import { HOME_HEADING, homeIntro } from '#/lib/home-intro'
 
-const BATTLES_SEARCH = {
-  q: '',
-  page: 1,
-  sort: 'highest_viewed',
-  league: '',
-  event: '',
-} as const;
 
 const EMCEES_SEARCH = { q: '', page: 1, sort: 'alias_asc' } as const;
 
@@ -209,7 +203,7 @@ export default function Home() {
               action={
                 <Link
                   to="/battles"
-                  search={BATTLES_SEARCH}
+                  search={BATTLES_SEARCH_DEFAULTS}
                   className="inline-flex min-h-11 items-center whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
                 >
                   All battles
@@ -758,7 +752,7 @@ export default function Home() {
           <div className="flex flex-wrap gap-2">
             <Link
               to="/battles"
-              search={BATTLES_SEARCH}
+              search={BATTLES_SEARCH_DEFAULTS}
               className="inline-flex min-h-12 items-center gap-2 whitespace-nowrap bg-accent px-5 font-display text-lg font-bold uppercase tracking-[0.04em] text-accent-fg transition-colors hover:bg-accent-hover"
             >
               <Search className="h-4 w-4" aria-hidden="true" />

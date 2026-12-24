@@ -81,3 +81,19 @@ describe('tournaments search', () => {
     expect(validateTournamentsSearch({ year: 20261 }).year).toBe('')
   })
 })
+
+describe('battles year', () => {
+  it('reads a four-digit year and drops every other setting', () => {
+    expect(validateBattlesSearch({ year: 2019, page: 3, q: 'loonie', sort: 'recent' })).toEqual({
+      ...BATTLES_SEARCH_DEFAULTS,
+      year: 2019,
+    })
+    expect(validateBattlesSearch({ year: '2019' }).year).toBe(2019)
+  })
+
+  it('ignores anything that is not a year', () => {
+    for (const year of ['', 'abc', 20, 20190, '0000', null]) {
+      expect(validateBattlesSearch({ year, page: 3 })).toEqual({ ...BATTLES_SEARCH_DEFAULTS, page: 3 })
+    }
+  })
+})

@@ -228,7 +228,7 @@ export default function Emcees() {
                 total={totalHits}
                 unit={['emcee', 'emcees']}
                 renderLink={(targetPage, children) => (
-                  <Link to="/emcees" search={{ ...searchParams, page: targetPage }}>
+                  <Link to="/emcees" search={{ ...searchParams, page: targetPage }} activeOptions={{ exact: true }}>
                     {children}
                   </Link>
                 )}

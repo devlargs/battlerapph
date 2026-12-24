@@ -1,3 +1,5 @@
+import { breadcrumbJsonLd, type Crumb, ldScript } from '#/lib/seo/json-ld'
+
 export function itemListJsonLd(
   input: {
     name: string
@@ -20,4 +22,41 @@ export function itemListJsonLd(
       url: `${baseUrl}${path}`,
     })),
   }
+}
+
+export function listPageScripts(
+  input: {
+    name: string
+    path: string
+    itemPaths: string[]
+    startPosition?: number
+    parents?: Crumb[]
+  },
+  baseUrl: string,
+) {
+  const crumbs = ldScript(
+    breadcrumbJsonLd(
+      [
+        { name: 'Home', path: '/' },
+        ...(input.parents ?? []),
+        { name: input.name, path: input.path },
+      ],
+      baseUrl,
+    ),
+  )
+  if (input.itemPaths.length === 0) return [crumbs]
+
+  return [
+    crumbs,
+    ldScript(
+      itemListJsonLd(
+        {
+          name: input.name,
+          itemPaths: input.itemPaths,
+          startPosition: input.startPosition,
+        },
+        baseUrl,
+      ),
+    ),
+  ]
 }

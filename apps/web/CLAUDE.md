@@ -104,6 +104,16 @@ the old field names), so the service layer only types and forwards it:
   for 3+ characters (every query word starts a word anywhere in the lyrics).
   `web_search_lines` (full scan and count) is not callable with the anon key;
   do not build a client feature on it.
+- Battle years: `web_battle_years` (year, count, latest update) and
+  `web_year_battles(p_year)` feed `/battles?year=2019` (`BattleYear.tsx`),
+  the year links and `/sitemaps/pages.xml`. Years follow the event date in
+  Philippine time. `year` resets the other search settings, so each year has
+  one address; keep it a query, not `/battles/year/…`, because the mobile app
+  claims `/battles/*` links as battles.
+- List pages are server-rendered up to `SSR_MAX_LIST_PAGE` (500) and indexed
+  up to the last page that has results (`lib/seo/list-search.ts`); a deep
+  offset costs the same as page 1. Only page 1 of `/battles?sort=recent` is
+  indexed.
 - `web_reference_leaderboards`, `web_site_stats`, `web_battle_annotations`,
   `web_previous_editors`.
 - Sitemap: `/sitemap.xml` is an index built from `web_sitemap_index(p_chunk)`

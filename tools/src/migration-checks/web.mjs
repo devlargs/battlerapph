@@ -156,6 +156,38 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     }),
   )
 
+  await check('web: battle years cover every dated battle once', () =>
+    as('anon', null, async () => {
+      const dated = Number((await one(`select count(*) as n from public.battles b join public.events e on e.id = b.event_id where b.part_of is null and e.date is not null`)).n)
+      const years = await rpc(db, 'web_battle_years')
+      equal(years.map((y) => y.year), years.map((y) => y.year).sort((a, b) => b - a), 'newest year first')
+      const listed = []
+      for (const { year, battles, updatedAt } of years) {
+        const rows = await rpc(db, 'web_year_battles', [year])
+        equal(rows.length, battles, `battles in ${year}`)
+        if (!updatedAt) throw new Error(`no date for ${year}`)
+        for (const row of rows) equal(new Date(row.eventDate).toLocaleDateString('en-CA', { timeZone: 'Asia/Manila' }).slice(0, 4), String(year), 'event year')
+        listed.push(...rows.map((row) => row._id))
+      }
+      equal([listed.length, new Set(listed).size], [dated, dated], 'every dated battle once')
+      if (!listed.includes(ids.battle)) throw new Error('seeded battle missing')
+      equal(await rpc(db, 'web_year_battles', [1950]), [], 'year without battles')
+      equal(await rpc(db, 'web_year_battles', [0]), [], 'year out of range')
+      equal(await rpc(db, 'web_year_battles', [null]), [], 'no year')
+    }),
+  )
+
+  await check('web: a battle early on 1 January in Manila belongs to the new year', async () => {
+    const before = (await one(`select date from public.events where id = $1`, [ids.event])).date
+    await db.query(`update public.events set date = '2018-12-31T17:00:00Z' where id = $1`, [ids.event])
+    await as('anon', null, async () => {
+      equal((await rpc(db, 'web_year_battles', [2019])).some((row) => row._id === ids.battle), true, 'listed in 2019')
+      equal((await rpc(db, 'web_year_battles', [2018])).some((row) => row._id === ids.battle), false, 'not listed in 2018')
+      equal((await rpc(db, 'web_battle_years')).some((entry) => entry.year === 2019), true, '2019 has battles')
+    })
+    await db.query(`update public.events set date = $2 where id = $1`, [ids.event, before])
+  })
+
   await check('web: emcees, events, lines and the search box', () =>
     as('anon', null, async () => {
       const emcees = await rpc(db, 'web_search_emcees', ['web', 'alias_desc', 24, 0])

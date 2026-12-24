@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
 import { seoHead } from '#/lib/seo/head-tags'
 import {
+  lastListPage,
   listCanonicalPath,
   listPageTitle,
   shouldNoindexList,
@@ -15,8 +16,7 @@ import {
 } from '#/lib/seo/list-search'
 import { EMCEES_PAGE_SIZE, emceesSearchQueryOptions } from '@battlerapph/data'
 import { prefetchForSsr } from '#/services/query-options/ssr'
-import { itemListJsonLd } from '#/lib/seo/list-json-ld'
-import { ldScript } from '#/lib/seo/json-ld'
+import { listPageScripts } from '#/lib/seo/list-json-ld'
 
 export const Route = createFileRoute('/_app/emcees/')({
   validateSearch: validateEmceesSearch,
@@ -42,6 +42,7 @@ export const Route = createFileRoute('/_app/emcees/')({
     const result = context.queryClient.getQueryData(options.queryKey)
 
     return {
+      lastPage: result && lastListPage(result.totalHits, EMCEES_PAGE_SIZE),
       itemPaths: (result?.hits ?? []).map(
         (hit) => `/emcees/${hit.slug ?? hit._id}`,
       ),
@@ -57,27 +58,22 @@ export const Route = createFileRoute('/_app/emcees/')({
         description:
           'Every emcee in the Battle Rap PH archive, with records, accolades and links to their full battle transcripts.',
         canonicalPath: listCanonicalPath('/emcees', page),
-        noindex: shouldNoindexList({ q, page }),
+        noindex: shouldNoindexList({ q, page, lastPage: loaderData?.lastPage }),
       },
       siteUrl(),
     )
 
-    if (itemPaths.length === 0) return head
-
     return {
       ...head,
-      scripts: [
-        ldScript(
-          itemListJsonLd(
-            {
-              name: 'Emcees',
-              itemPaths,
-              startPosition: (page - 1) * EMCEES_PAGE_SIZE + 1,
-            },
-            siteUrl(),
-          ),
-        ),
-      ],
+      scripts: listPageScripts(
+        {
+          name: 'Emcees',
+          path: '/emcees',
+          itemPaths,
+          startPosition: (page - 1) * EMCEES_PAGE_SIZE + 1,
+        },
+        siteUrl(),
+      ),
     }
   },
   component: EmceesPage,

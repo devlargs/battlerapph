@@ -1,5 +1,6 @@
 import type {
   BattleDetail,
+  BattlesSortOption,
   EmceeBattle,
   EmceeDetail,
   EventBattleSummary,
@@ -10,9 +11,11 @@ import type {
   LocationEvent,
   TournamentEmcee,
   TournamentHit,
+  YearBattle,
 } from '@battlerapph/data'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
 import { SITE_NAME } from '#/lib/seo/head-tags'
+import { listPageTitle } from '#/lib/seo/list-search'
 
 export type Snippet = { title: string; description: string }
 
@@ -208,4 +211,39 @@ export function tournamentDescription(
     `The full ${tournament.name} bracket${league ? `, a ${league} tournament` : ''}: ${tournament.size} emcees from the opening round to the champion, with every battle on Battle Rap PH.${won}`,
     300,
   )
+}
+
+const TRANSCRIPT_FEATURES = 'searchable lyrics, timestamps, rhyme breakdowns and annotations'
+
+export function battlesSnippet(input: {
+  sort: BattlesSortOption
+  page: number
+  lastPage?: number
+  totalHits?: number
+}): Snippet {
+  const { sort, page, lastPage, totalHits } = input
+  const isLatest = sort === 'recent'
+  const count = totalHits
+    ? `${plural(totalHits, 'battle')} with full transcripts`
+    : 'Every Philippine battle rap battle with a full transcript'
+  const order = isLatest ? ', newest first,' : ''
+  const position = page > 1 ? ` Page ${page}${lastPage && page <= lastPage ? ` of ${lastPage}` : ''}.` : ''
+
+  return {
+    title: listPageTitle(
+      isLatest
+        ? 'Latest Battles | New Philippine Battle Rap Transcripts'
+        : 'Battles | Every Philippine Battle Rap Transcript',
+      page,
+    ),
+    description: `${count}${order} on Battle Rap PH: ${TRANSCRIPT_FEATURES}.${position}`,
+  }
+}
+
+export function battleYearSnippet(year: number, battles: Pick<YearBattle, 'eventId'>[]): Snippet {
+  const events = new Set(battles.map((battle) => battle.eventId)).size
+  return {
+    title: `${year} Battles | Philippine Battle Rap Transcripts`,
+    description: `${plural(battles.length, 'battle')} from ${plural(events, 'event')} held in ${year}, with full transcripts on Battle Rap PH: ${TRANSCRIPT_FEATURES}.`,
+  }
 }

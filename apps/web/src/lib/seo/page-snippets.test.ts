@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { TournamentHit } from '@battlerapph/data'
 import {
+  battlesSnippet,
+  battleYearSnippet,
   emceeSnippet,
   eventSnippet,
   judgedResult,
@@ -158,5 +160,36 @@ describe('leagueSnippet', () => {
     const { description } = leagueSnippet({ ...fliptop, about: 'The first league. '.repeat(40) })
     expect(description).toContain('transcripts. The first league.')
     expect(description.length).toBeLessThanOrEqual(300)
+  })
+})
+
+describe('battlesSnippet', () => {
+  it('counts the battles and names the page from page 2', () => {
+    const input = { sort: 'highest_viewed' as const, lastPage: 57, totalHits: 1366 }
+    const first = battlesSnippet({ ...input, page: 1 })
+    expect(first.title).toBe('Battles | Every Philippine Battle Rap Transcript')
+    expect(first.description).toMatch(/^1,366 battles with full transcripts/)
+    expect(first.description).not.toContain('Page')
+    const third = battlesSnippet({ ...input, page: 3 })
+    expect(third.title).toContain('| Page 3')
+    expect(third.description).toContain('Page 3 of 57.')
+  })
+
+  it('leaves out a count it does not know', () => {
+    expect(battlesSnippet({ sort: 'highest_viewed', page: 1 }).description).not.toMatch(/\d/)
+  })
+
+  it('titles the latest battles', () => {
+    expect(battlesSnippet({ sort: 'recent', page: 1 }).title).toBe(
+      'Latest Battles | New Philippine Battle Rap Transcripts',
+    )
+  })
+})
+
+describe('battleYearSnippet', () => {
+  it('counts the battles and events of the year', () => {
+    const { title, description } = battleYearSnippet(2019, [{ eventId: 'a' }, { eventId: 'a' }, { eventId: 'b' }])
+    expect(title).toContain('2019')
+    expect(description).toMatch(/^3 battles from 2 events held in 2019/)
   })
 })

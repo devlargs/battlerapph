@@ -13,6 +13,8 @@ import {
   type BattlesSortOption,
   DataError,
 } from '@battlerapph/data'
+import BattleYearLinks from '#/components/BattleYearLinks'
+import { BATTLES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
@@ -277,20 +279,7 @@ export default function Battles() {
     return () => window.clearTimeout(timer)
   }, [searchInput, q, navigate])
 
-  const updateSearch = (next: { page?: number; sort?: BattlesSortOption }) => {
-    navigate({
-      search: (prev) => ({
-        q: prev.q,
-        page: next.page ?? prev.page,
-        sort: next.sort ?? prev.sort,
-        league: '',
-        event: '',
-      }),
-      replace: true,
-    })
-  }
-
-  const searchParams = { q, sort: sortBy, league: '', event: '' }
+  const searchParams = { ...BATTLES_SEARCH_DEFAULTS, q, sort: sortBy }
   const ctx: RowContext = { query: q }
   const firstRank = (page - 1) * BATTLES_PAGE_SIZE + 1
   const showsPodium = !q && page === 1 && battles.length >= 4
@@ -337,8 +326,7 @@ export default function Battles() {
             />
           </div>
 
-          <div
-            role="radiogroup"
+          <nav
             aria-label="Sort battles"
             id="battle-sort-select"
             className="grid shrink-0 grid-cols-2 bg-surface p-(--space-3xs)"
@@ -346,25 +334,25 @@ export default function Battles() {
             {SORTS.map(({ value, label }) => {
               const active = sortBy === value
               return (
-                <button
+                <Link
                   key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => {
-                    if (!active) updateSearch({ page: 1, sort: value })
-                  }}
-                  className={`h-10 whitespace-nowrap px-(--space-md) font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ${
+                  to="/battles"
+                  search={{ ...searchParams, sort: value, page: 1 }}
+                  replace
+                  resetScroll={false}
+                  activeOptions={{ exact: true }}
+                  aria-current={active ? 'true' : undefined}
+                  className={`flex h-10 items-center justify-center whitespace-nowrap px-(--space-md) font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ${
                     active
                       ? 'bg-fg text-fg-inverse'
                       : 'text-fg-muted hover:text-fg'
                   }`}
                 >
                   {label}
-                </button>
+                </Link>
               )
             })}
-          </div>
+          </nav>
         </div>
       </header>
 
@@ -430,13 +418,14 @@ export default function Battles() {
               total={totalHits}
               unit={['battle', 'battles']}
               renderLink={(targetPage, children) => (
-                <Link to="/battles" search={{ ...searchParams, page: targetPage }}>
+                <Link to="/battles" search={{ ...searchParams, page: targetPage }} activeOptions={{ exact: true }}>
                   {children}
                 </Link>
               )}
             />
           </div>
         )}
+        {q ? null : <BattleYearLinks className="mt-(--space-2xl)" />}
       </div>
     </div>
   )

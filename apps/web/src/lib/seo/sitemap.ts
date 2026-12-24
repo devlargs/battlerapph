@@ -1,3 +1,6 @@
+import type { BattleYear } from '@battlerapph/data'
+import { battlesPath, battleYearPath } from '#/lib/seo/list-search'
+
 export type SitemapEntry = {
   path: string
   lastmod?: string
@@ -99,12 +102,17 @@ ${sitemaps}
 `
 }
 
-export function staticPageEntries(slices: SitemapSlices): SitemapEntry[] {
+export function staticPageEntries(slices: SitemapSlices, years: BattleYear[]): SitemapEntry[] {
   const latest = (kind: SitemapKind) => latestOf(slices[kind])
   const overall = latestOf(SITEMAP_KINDS.flatMap((kind) => slices[kind]))
   return [
     { path: '/', lastmod: overall },
     { path: '/battles', lastmod: latest('battles') },
+    { path: battlesPath({ sort: 'recent', page: 1 }), lastmod: latest('battles') },
+    ...years.map(({ year, updatedAt }) => ({
+      path: battleYearPath(year),
+      lastmod: updatedAt ?? undefined,
+    })),
     { path: '/emcees', lastmod: latest('emcees') },
     { path: '/events', lastmod: latest('events') },
     { path: '/locations', lastmod: latest('locations') },

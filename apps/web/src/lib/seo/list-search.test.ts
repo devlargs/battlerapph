@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   SSR_MAX_LIST_PAGE,
+  battlesPath,
+  battleYearPath,
+  lastListPage,
   shouldNoindexList,
   shouldSsrList,
 } from './list-search'
@@ -25,7 +28,18 @@ describe('shouldNoindexList', () => {
 
   it('keeps pages beyond the server-rendered limit out of the index', () => {
     expect(shouldNoindexList({ q: '', page: SSR_MAX_LIST_PAGE + 1 })).toBe(true)
-    expect(shouldNoindexList({ q: '', page: 58 })).toBe(true)
+  })
+
+  it('indexes every page that has results and none past the last', () => {
+    const lastPage = lastListPage(1366, 24)
+    expect(lastPage).toBe(57)
+    expect(shouldNoindexList({ q: '', page: 30, lastPage })).toBe(false)
+    expect(shouldNoindexList({ q: '', page: 57, lastPage })).toBe(false)
+    expect(shouldNoindexList({ q: '', page: 58, lastPage })).toBe(true)
+  })
+
+  it('keeps a page indexable when the number of results is unknown', () => {
+    expect(shouldNoindexList({ q: '', page: 30 })).toBe(false)
   })
 
   it('keeps text-query pages out of the index', () => {
@@ -40,5 +54,15 @@ describe('shouldNoindexList', () => {
         }
       }
     }
+  })
+})
+
+describe('battles addresses', () => {
+  it('gives the latest battles and each year their own address', () => {
+    expect(battlesPath({ sort: 'highest_viewed', page: 1 })).toBe('/battles')
+    expect(battlesPath({ sort: 'highest_viewed', page: 3 })).toBe('/battles?page=3')
+    expect(battlesPath({ sort: 'recent', page: 1 })).toBe('/battles?sort=recent')
+    expect(battlesPath({ sort: 'recent', page: 2 })).toBe('/battles?sort=recent&page=2')
+    expect(battleYearPath(2019)).toBe('/battles?year=2019')
   })
 })
