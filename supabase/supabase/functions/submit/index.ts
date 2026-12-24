@@ -37,6 +37,10 @@ const FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
   location: ['phone', 'address', 'email'],
 }
 
+const OPTIONAL_FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
+  battle: ['matchup'],
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 async function verifyRecaptcha(token: string, ip: string): Promise<boolean> {
@@ -125,8 +129,9 @@ serve(async (request) => {
     const page = requireString(body, 'page', 20) as FeedbackPage
     if (!FEEDBACK_PAGES.includes(page)) throw new RequestError(`\`page\` must be one of ${FEEDBACK_PAGES.join(', ')}.`)
     const field = optionalString(body, 'field', 40)
-    const allowed = FIELDS_BY_PAGE[page]
-    if (allowed && !field) throw new RequestError('Pick which detail this feedback is about.')
+    const required = FIELDS_BY_PAGE[page]
+    const allowed = required ?? OPTIONAL_FIELDS_BY_PAGE[page]
+    if (required && !field) throw new RequestError('Pick which detail this feedback is about.')
     if (field && (!allowed || !allowed.includes(field))) throw new RequestError(`\`${field}\` is not a field of a ${page} page.`)
     const pageId = requireString(body, 'pageId', 200)
     let content = requireString(body, 'content', 10000)

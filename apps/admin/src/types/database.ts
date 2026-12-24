@@ -28,7 +28,8 @@ export type FeedbackField =
   | 'about'
   | 'phone'
   | 'address'
-  | 'email';
+  | 'email'
+  | 'matchup';
 export type SiteSettingsType =
   'PRIVACY_POLICY' | 'TERMS_AND_CONDITIONS' | 'COPYRIGHT_DISCLAIMER' | 'ABOUT';
 export type VerseReferenceScope = 'line' | 'verse-group' | 'highlight';

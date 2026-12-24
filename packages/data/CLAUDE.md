@@ -24,7 +24,7 @@ The website configures it in `getRouter()` (`apps/web/src/router.tsx`, via
 | Folder | What |
 | --- | --- |
 | `src/client.ts` | `configureData`, `client()`, `callRpc`, `DataError` |
-| `src/queries/` | One file per area: battles, emcees, events, feedback (lyric line corrections), emcee-edit (emcee profile suggestions), my-feedback (own feedback history), locations, home, omnisearch, filters, leaderboards, site stats, annotations, auth, profiles, tournaments |
+| `src/queries/` | One file per area: battles, emcees, events, feedback (lyric line corrections), emcee-edit (emcee profile suggestions), matchup-correction (battle lineup corrections), my-feedback (own feedback history), locations, home, omnisearch, filters, leaderboards, site stats, annotations, auth, profiles, tournaments |
 | `src/types/` | Row types returned by the `web_*` SQL functions |
 | `src/query-options/` | `queryOptions` and query keys; `defaults.ts` holds the shared stale/gc times |
 | `src/lyrics/` | Lyric mapping, references, verse groups, rhyme tags, annotation span/permission/error rules |
