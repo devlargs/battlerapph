@@ -74,7 +74,10 @@ export function parseHyphenPhrase(phrase: string): string[] {
     .filter(Boolean);
 }
 
-/** Resolve syllable spans left-to-right in line text (case-insensitive). */
+/**
+ * Resolve syllable spans left-to-right in line text (case-insensitive). Each syllable starts with
+ * the palette colour at its own position, wrapping after the last one.
+ */
 export function resolveSyllableSpans(
   lineText: string,
   parts: string[]
@@ -87,7 +90,7 @@ export function resolveSyllableSpans(
   let cursor = 0;
   const resolved: EditableRhymeSyllable[] = [];
 
-  for (const part of parts) {
+  for (const [partIndex, part] of parts.entries()) {
     const lowerPart = part.toLowerCase();
     const index = lowerText.indexOf(lowerPart, cursor);
     if (index === -1) {
@@ -95,7 +98,7 @@ export function resolveSyllableSpans(
     }
     resolved.push({
       word: part,
-      color: 'red',
+      color: RHYME_COLORS[partIndex % RHYME_COLORS.length].id,
       start: index,
       end: index + lowerPart.length,
     });
