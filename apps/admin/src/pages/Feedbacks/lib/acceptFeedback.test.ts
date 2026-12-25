@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/api/feedbacks', () => ({
-  feedbackKeys: { all: ['feedbacks'] },
+  showFeedbackStatus: vi.fn(),
   approveLineCorrection: mocks.approveLine,
   updateFeedbackStatus: mocks.updateStatus,
 }));

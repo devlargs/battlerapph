@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { unslugify } from 'largs-utils';
 import { LuGlobe, LuUser } from 'react-icons/lu';
 import { Badge, Box, Button, Group, Loader, Stack, Text } from '@mantine/core';
@@ -31,6 +31,8 @@ export function FeedbacksTable() {
   const setOpenModal = useFeedback((e) => e.setOpenModal);
   const setSelectedFeedback = useFeedback((e) => e.setSelectedFeedback);
 
+  const [reviewedBefore, setReviewedBefore] = useState(0);
+
   const { data, isLoading, isFetching } = useFeedbacksQuery({
     limit,
     page,
@@ -39,6 +41,7 @@ export function FeedbacksTable() {
     status: statusFilter || undefined,
     sortBy,
     sortOrder,
+    reviewedBefore: page > 1 && reviewedBefore ? reviewedBefore : undefined,
   });
 
   const { mutateAsync: updateStatusMutation } = useUpdateFeedbackStatus();
@@ -50,6 +53,15 @@ export function FeedbacksTable() {
 
   const feedbacks = data?.items ?? [];
   const pageInfo = data?.pageInfo;
+
+  const goToPage = (next: number) => {
+    const reviewedHere = statusFilter
+      ? feedbacks.filter((item) => item.status !== statusFilter).length
+      : 0;
+    const before = page > 1 ? reviewedBefore : 0;
+    setReviewedBefore(next > page ? before + reviewedHere : 0);
+    setPage(next);
+  };
 
   const getUserDisplayName = (createdBy: FeedbackNode['createdBy']) => {
     if (!createdBy) return 'Anonymous';
@@ -283,7 +295,7 @@ export function FeedbacksTable() {
         <PaginationControls
           total={totalPages}
           value={page}
-          onChange={setPage}
+          onChange={goToPage}
           totalResults={pageInfo?.totalCount ?? 0}
         />
       ) : null}

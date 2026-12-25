@@ -10,6 +10,7 @@ import { FeedbacksTable } from './FeedbacksTable';
 const mocks = vi.hoisted(() => ({
   accept: vi.fn(),
   items: [] as unknown[],
+  query: vi.fn(),
   success: vi.fn(),
   failure: vi.fn(),
 }));
@@ -17,14 +18,17 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@mantine/modals', () => ({ modals: { openConfirmModal: vi.fn() } }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/api/feedbacks', () => ({
-  useFeedbacksQuery: () => ({
-    isLoading: false,
-    isFetching: false,
-    data: {
-      items: mocks.items,
-      pageInfo: { totalPages: 1, totalCount: mocks.items.length, page: 1, limit: 10 },
-    },
-  }),
+  useFeedbacksQuery: (params: unknown) => {
+    mocks.query(params);
+    return {
+      isLoading: false,
+      isFetching: false,
+      data: {
+        items: mocks.items,
+        pageInfo: { totalPages: 3, totalCount: 30, page: 1, limit: 10 },
+      },
+    };
+  },
   useUpdateFeedbackStatus: () => ({ mutateAsync: vi.fn() }),
 }));
 vi.mock('../lib/acceptFeedback', () => ({
@@ -96,4 +100,27 @@ describe('FeedbacksTable accept', () => {
       expect(screen.getByRole('button', { name: 'View' })).toBeInTheDocument();
     }
   );
+});
+
+describe('FeedbacksTable paging', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it('starts later pages earlier by the rows reviewed so far, and resets on going back', () => {
+    show(
+      feedback({ status: 'approved' }),
+      feedback({ id: 'fdb_2', status: 'rejected' }),
+      feedback({ id: 'fdb_3' })
+    );
+    const open = (page: string) => fireEvent.click(screen.getByRole('button', { name: page }));
+    const expectQuery = (page: number, reviewedBefore?: number) =>
+      expect(mocks.query.mock.lastCall?.[0]).toMatchObject({ page, reviewedBefore });
+
+    expectQuery(1, undefined);
+    open('2');
+    expectQuery(2, 2);
+    open('3');
+    expectQuery(3, 4);
+    open('2');
+    expectQuery(2, undefined);
+  });
 });

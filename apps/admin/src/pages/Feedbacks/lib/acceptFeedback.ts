@@ -3,7 +3,7 @@ import { battleKeys, updateBattleFlags } from '@/api/battles';
 import { emceeKeys, fetchEmcee, saveEmcee, type EmceeInput } from '@/api/emcees';
 import {
   approveLineCorrection,
-  feedbackKeys,
+  showFeedbackStatus,
   updateFeedbackStatus,
   type Feedback,
 } from '@/api/feedbacks';
@@ -188,7 +188,7 @@ export function useAcceptFeedback() {
     onSuccess: (_result, feedback) => {
       const recordKey = RECORD_KEYS[feedbackKind(feedback)];
       return Promise.all([
-        queryClient.invalidateQueries({ queryKey: feedbackKeys.all }),
+        showFeedbackStatus(feedback.id, 'approved'),
         recordKey ? queryClient.invalidateQueries({ queryKey: recordKey }) : null,
       ]);
     },

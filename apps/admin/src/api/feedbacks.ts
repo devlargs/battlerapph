@@ -12,7 +12,6 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
-import { applySavedRecord, listFields } from './listCache';
 import { removeSuggestedPicture } from './suggestedPictures';
 
 export const FEEDBACK_STATUSES: FeedbackStatus[] = ['pending', 'approved', 'rejected', 'withdrawn'];
@@ -39,6 +38,11 @@ export interface FeedbackListParams extends ListParams<FeedbackSortBy> {
   pageFilter?: FeedbackPage;
   /** Profile id of the author. */
   createdBy?: string;
+  /**
+   * Rows reviewed on earlier pages that left the filtered list since: the page
+   * starts that many rows earlier, so none is skipped.
+   */
+  reviewedBefore?: number;
 }
 
 export const feedbackKeys = {
@@ -87,7 +91,7 @@ type FeedbackWithAuthor = FeedbackRow & {
 };
 
 export async function fetchFeedbacks(params: FeedbackListParams): Promise<Paginated<Feedback>> {
-  const { page = 1, limit = 10, status, pageFilter, createdBy } = params;
+  const { page = 1, limit = 10, status, pageFilter, createdBy, reviewedBefore = 0 } = params;
   const order = resolveOrder(params, {
     createdAt: 'created_at',
     page: 'page',
@@ -103,9 +107,10 @@ export async function fetchFeedbacks(params: FeedbackListParams): Promise<Pagina
   if (status) query = query.eq('status', status);
   if (pageFilter) query = query.eq('page', pageFilter);
   if (createdBy) query = query.eq('created_by', createdBy);
+  const [from, to] = pageRange(page, limit).map((row) => Math.max(row - reviewedBefore, 0));
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending })
-    .range(...pageRange(page, limit));
+    .range(from, to);
   const rows = unwrap({ data, error }) as unknown as FeedbackWithAuthor[];
   const slugs = await fetchSlugs(rows);
   return {
@@ -124,7 +129,10 @@ export async function fetchFeedbacks(params: FeedbackListParams): Promise<Pagina
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     })),
-    pageInfo: toPageInfo(count ?? 0, page, limit),
+    pageInfo: {
+      ...toPageInfo((count ?? 0) + reviewedBefore, page, limit),
+      totalCount: count ?? 0,
+    },
   };
 }
 
@@ -134,12 +142,22 @@ export function useFeedbacksQuery(params: FeedbackListParams) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
 
-const feedbackListFields = (params: FeedbackListParams) =>
-  listFields<Feedback>(params, [], {
-    status: 'status',
-    pageFilter: 'page',
-    createdBy: 'createdBy',
-  });
+/**
+ * Shows a review on the feedback's row without fetching the lists again. The row
+ * keeps its place even if it no longer matches the status filter; every feedback
+ * query is marked stale, so it is fetched when next shown.
+ */
+export async function showFeedbackStatus(id: string, status: FeedbackStatus) {
+  queryClient.setQueriesData<Paginated<Feedback>>(
+    { queryKey: [...feedbackKeys.all, 'list'] },
+    (list) =>
+      list && {
+        ...list,
+        items: list.items.map((item) => (item.id === id ? { ...item, status } : item)),
+      }
+  );
+  await queryClient.invalidateQueries({ queryKey: feedbackKeys.all, refetchType: 'none' });
+}
 
 export async function updateFeedbackStatus({ id, status }: { id: string; status: FeedbackStatus }) {
   const [row] = expectRows(
@@ -158,12 +176,7 @@ export async function updateFeedbackStatus({ id, status }: { id: string; status:
 export function useUpdateFeedbackStatus() {
   return useMutation({
     mutationFn: updateFeedbackStatus,
-    onSuccess: (row) =>
-      applySavedRecord(
-        feedbackKeys.all,
-        { id: row.id, status: row.status, updatedAt: row.updated_at },
-        feedbackListFields
-      ),
+    onSuccess: (row) => showFeedbackStatus(row.id, row.status),
   });
 }
 
@@ -207,8 +220,11 @@ export async function approveLineCorrection(id: string) {
 export function useApproveLineCorrection() {
   return useMutation({
     mutationFn: approveLineCorrection,
-    onSuccess: () =>
-      Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: battleKeys.all })]),
+    onSuccess: (_result, id) =>
+      Promise.all([
+        showFeedbackStatus(id, 'approved'),
+        queryClient.invalidateQueries({ queryKey: battleKeys.all }),
+      ]),
   });
 }
 
