@@ -28,4 +28,4 @@
 ## 5. Integration check
 
 - [x] 5.1 Run `npm run test` and `npm run typecheck` from the root, and both pass
-- [ ] 5.2 Locally, as superadmin, generate a verse for a real Empty battle. Verify the status becomes In Progress, the editor shows "Unassigned" lines with times that seek the player to the right bar, and the website does not show the battle's lines while it's unpublished
+- [x] 5.2 Locally, as superadmin, generate a verse for a real Empty battle. Verify the status becomes In Progress, the editor shows "Unassigned" lines with times that seek the player to the right bar, and the website does not show the battle's lines while it's unpublished
