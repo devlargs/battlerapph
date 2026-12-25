@@ -11,7 +11,7 @@ read the one for the folder you are working in.
 | `packages/tokens` | `@battlerapph/tokens`: every design value (colours, type, spacing, radii, shadows, motion) shared by web and the mobile app; generates web's `tokens.css` and the app's `tokens.json` | `packages/tokens/CLAUDE.md` |
 | `packages/data` | `@battlerapph/data`: the public data layer (Supabase queries, query options, lyric and annotation rules) shared by web and the future mobile app | `packages/data/CLAUDE.md` |
 | `supabase` | Schema, migrations, storage, edge functions | `supabase/CLAUDE.md`; run the Supabase CLI from this folder |
-| `tools` | Scripts run by hand (Mongo import, verse generator) and the migration replay used by `npm run test` | `tools/package.json` |
+| `tools` | Scripts run by hand (Mongo import, backfills) and the migration replay used by `npm run test` | `tools/package.json` |
 
 The admin, web and api used to be separate repos
 (`devlargs/battlerapph-{admin,website,api}`). Their full history was imported

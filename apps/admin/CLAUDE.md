@@ -28,6 +28,10 @@ npm run test         # typecheck + prettier + lint + vitest + build (what CI run
 Copy `.env.example` to `.env`:
 
 - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — the Supabase project.
+- `WHISPER_CLI_PATH`, `WHISPER_MODEL_PATH` and the other names in
+  `.env.example` without a `VITE_` prefix: optional, for Generate Verse (below).
+  They go in `.env.local`, are read by `vite.config.mjs` and never reach the
+  browser.
 
 The public site renders every page on request, so saves show up there
 without any refresh step.
@@ -165,6 +169,31 @@ call `remapCollapsedRuns`.
 A hidden line (`hidden` on the line) is kept off the site but is a normal line
 here: it counts in line numbers, verse groups and runs. Code that rebuilds a
 line field by field must carry the flag, or saving shows the line again.
+
+## Generate Verse (local dev only)
+
+Superadmins get a **Generate Verse** button on Empty battles in the Verses
+list, only when the console runs from `npm run admin`. Nothing hosted can run
+yt-dlp, ffmpeg or whisper.cpp, so the Vite dev server does it:
+`dev/generate-verse-plugin.mjs` (`apply: 'serve'`) adds
+`POST /__dev/generate-verse`, which downloads the battle's YouTube audio,
+runs `whisper-cli` and streams NDJSON steps ending in the transcript segments.
+It saves nothing, runs one job at a time (409 otherwise), refuses requests from
+another origin and kills its tools when the request closes. The setup is in
+`README.md`.
+
+The browser does the rest. `src/api/generateVerse.ts` (the one module that
+calls `fetch` itself) re-reads the battle, refuses one that has lines or no
+video, turns the segments into lines with `src/lib/generatedVerse.ts` (pure:
+cleaning, repeated lines, bar splitting, speaker "Unassigned", no round) and
+saves them with `saveBattleVerses` and the revision read at the start, so a
+battle that got lines meanwhile fails the stale check. The run's state is in
+`pages/Verses/store/useGenerateVerse.ts`.
+
+The button, the modal and that code exist only behind `import.meta.env.DEV`
+in `VersesTable.tsx`, so a build drops them. Keep it that way: after a change
+here, `npm run build` and check that `grep -r generate-verse dist` finds
+nothing. Do not pass `-nt` to `whisper-cli`; it breaks the line times.
 
 ## Hosting and security headers
 

@@ -152,7 +152,7 @@ export interface VerseReferenceJson {
   externalUrl?: string;
 }
 
-const generateLineUid = () => `${VERSE_LINE_PREFIX}_${crypto.randomUUID()}`;
+export const generateLineUid = () => `${VERSE_LINE_PREFIX}_${crypto.randomUUID()}`;
 
 const trimmed = (value: string | null | undefined) => value?.trim() || undefined;
 

@@ -32,3 +32,50 @@ This template comes with the following features:
 - `storybook` – starts storybook dev server
 - `storybook:build` – build production storybook bundle to `storybook-static`
 - `prettier:write` – formats all files with Prettier
+
+## Generate Verse (local only)
+
+Superadmins get a **Generate Verse** button on Empty battles in the Verses
+list, but only in the console started with `npm run admin`. It transcribes the
+battle's YouTube audio on your own computer and saves a draft of the lines.
+The deployed console has no such button.
+
+Set it up once:
+
+1. Install the tools. On macOS:
+
+   ```bash
+   brew install yt-dlp ffmpeg whisper-cpp
+   ```
+
+   On Windows, install yt-dlp and ffmpeg (for example
+   `winget install yt-dlp.yt-dlp Gyan.FFmpeg`) and download a
+   [whisper.cpp release](https://github.com/ggml-org/whisper.cpp/releases), or
+   build it from source. You need its `whisper-cli` program.
+
+2. Download a ggml model from
+   <https://huggingface.co/ggerganov/whisper.cpp/tree/main>.
+   `ggml-large-v3-turbo.bin` (1.6 GB) is a good choice for Tagalog:
+
+   ```bash
+   mkdir -p ~/whisper-models
+   curl -L -o ~/whisper-models/ggml-large-v3-turbo.bin \
+     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
+   ```
+
+3. Create `apps/admin/.env.local` (gitignored) with full paths:
+
+   ```bash
+   WHISPER_CLI_PATH=/opt/homebrew/bin/whisper-cli
+   WHISPER_MODEL_PATH=/Users/you/whisper-models/ggml-large-v3-turbo.bin
+   ```
+
+   `.env.example` lists the optional settings (language, threads, line
+   length, tool paths, YouTube cookies).
+
+4. Restart `npm run admin`, sign in as a superadmin and open **Verses**.
+
+A 13-minute battle takes about a minute on an Apple M-series laptop. The
+result is a draft: every line has the speaker "Unassigned" and no round, and
+the battle stays unpublished until you publish it. If YouTube changes and the
+download starts failing, update yt-dlp (`brew upgrade yt-dlp`).

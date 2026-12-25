@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: superadmins running the console on their own computer get a **Generate Verse** button on battles with status Empty in the Verses list. It listens to the battle's YouTube video on that computer and writes a first draft of the lines, each with its time in the video, then saves them like the editor does. The battle becomes In Progress, every line has the speaker "Unassigned" and no round, and nothing is published. It shows the step in progress, can be stopped, and never replaces lines a battle already has. The deployed console does not show the button
+
 ## [0.7.0] (2026-12-25)
 
 - feat: in the verse editor you can now hide a line instead of deleting it, with the eye button on the line or **Hide** for all selected lines. A hidden line stays in the editor, dimmed and marked **Hidden**, and keeps its speaker, round, time, rhyme tags and references. After you save, it no longer appears on the website, in the app or in search until you show it again

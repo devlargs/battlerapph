@@ -63,10 +63,17 @@ request with progress lines is simpler than polling.
 
 ### 3. whisper.cpp does the first bar split
 whisper-cli runs with `-l $WHISPER_LANGUAGE (tl) -t -bs 5 -bo 5` (same as
-today), plus `-ml $WHISPER_MAX_LEN (60) -sow -ojf -nt -np`. `--max-len` with
+today), plus `-ml $WHISPER_MAX_LEN (60) -sow -ojf -np`. `--max-len` with
 `--split-on-word` makes whisper.cpp cut segments near bar length at word
 boundaries, each with its own `offsets.from` (ms). `-ojf` (full JSON) adds
 per-token offsets in case the formatter needs to split further.
+- `-nt` is left out, unlike the old script. Tested on a real battle, it stops
+  Whisper from timing its segments: the text of a bar said at 11 s came back
+  at 0 s, and only the length cuts were left as line breaks.
+- whisper.cpp finishes the word it is in before it cuts, so its segments run a
+  few characters past `--max-len` (61 to 64 characters for 11 of 354 segments
+  in the test battle). The formatter's limit is therefore `--max-len` plus 12
+  characters, so a whole bar isn't cut in half for being two characters over.
 
 ### 4. A pure formatter in `src/lib/generatedVerse.ts`
 `segmentsToVerseLines(segments, { maxLength, newUid })` returns
@@ -79,7 +86,9 @@ with Vitest next to the other admin code and uses the same `vln_` uid rule
    other punctuation and casing;
 3. drops empty segments, and segments whose case-folded text equals the
    previous kept line's (repeated Whisper hallucinations);
-4. splits any segment still over `maxLength` at word boundaries. Each piece's
+4. splits any segment still over `maxLength` (the `--max-len` used plus 12,
+   see decision 3) at word boundaries, into as few pieces as fit and of even
+   length. Each piece's
    time comes from its first token's offset, or from an even spread across
    the segment when tokens are missing;
 5. sets the timestamp to seconds rounded to 0.01, numbers ids from 1, and sets

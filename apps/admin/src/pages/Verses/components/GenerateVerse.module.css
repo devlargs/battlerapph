@@ -1,0 +1,13 @@
+/* The default light-alert title is too faint to read on its tinted background. */
+.failureTitle {
+  color: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-3));
+}
+
+.failedIcon {
+  color: var(--mantine-color-red-filled);
+}
+
+.elapsed {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

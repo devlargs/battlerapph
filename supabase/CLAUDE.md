@@ -245,8 +245,10 @@ signing in with the same verified email is linked to their imported account.
 `--copy-images` also moves every picture from CloudFront into the `images`
 bucket. Run `--dry-run` first.
 
-`tools/src/generate-verse.mjs` replaces the API's "generate verse" mutation
-(yt-dlp + ffmpeg + Whisper on your machine, service role key).
+The API's "generate verse" mutation is now the **Generate Verse** button on
+the admin console's Verses list (superadmin, local dev console only: yt-dlp +
+ffmpeg + whisper.cpp on your machine, saved through `save_battle_verses` with
+your own session). See `apps/admin/CLAUDE.md`.
 
 ## Judging audit
 
