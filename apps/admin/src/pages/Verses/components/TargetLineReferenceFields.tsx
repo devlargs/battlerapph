@@ -14,11 +14,11 @@ type TargetLineReferenceFieldsProps = {
 };
 
 function buildLineOptions(
-  verses: Array<{ id: number; text: string }>
+  verses: Array<{ id: number; text: string; hidden?: boolean }>
 ): { value: string; label: string }[] {
   return verses.map((line, index) => ({
     value: String(line.id),
-    label: `${String(index + 1).padStart(2, '0')} · ${line.text.slice(0, 48)}${line.text.length > 48 ? '…' : ''}`,
+    label: `${String(index + 1).padStart(2, '0')} · ${line.text.slice(0, 48)}${line.text.length > 48 ? '…' : ''}${line.hidden ? ' (hidden)' : ''}`,
   }));
 }
 
@@ -49,6 +49,7 @@ export function TargetLineReferenceFields({
         id: line.id,
         uid: line.uid,
         text: line.text,
+        hidden: line.hidden,
       }));
     }
 
@@ -56,6 +57,7 @@ export function TargetLineReferenceFields({
       id: line.id,
       uid: line.uid ?? undefined,
       text: line.text,
+      hidden: line.hidden,
     }));
   }, [data?.verses, isCurrentBattle, localLines, selectedBattleId]);
 

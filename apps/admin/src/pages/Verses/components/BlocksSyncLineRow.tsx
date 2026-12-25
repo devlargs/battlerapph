@@ -1,6 +1,14 @@
 import { memo, useMemo, type ReactNode } from 'react';
 import { formatTimestamp } from '@battlerapph/utils';
-import { MdDelete, MdFormatColorText, MdLayers, MdLink, MdPlayArrow } from 'react-icons/md';
+import {
+  MdDelete,
+  MdFormatColorText,
+  MdLayers,
+  MdLink,
+  MdPlayArrow,
+  MdVisibility,
+  MdVisibilityOff,
+} from 'react-icons/md';
 import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
 import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
@@ -39,6 +47,7 @@ type BlocksSyncLineRowProps = {
   onOpenRhymes: (lineId: number) => void;
   onOpenReferences: (lineId: number) => void;
   onLineChange: (lineId: number, patch: Partial<EditableVerseLine>) => void;
+  onHiddenChange: (lineId: number, hidden: boolean) => void;
   onDelete: (lineId: number) => void;
   onTextKeyDown: (
     lineId: number,
@@ -81,6 +90,7 @@ export const BlocksSyncLineRow = memo(
     onOpenRhymes,
     onOpenReferences,
     onLineChange,
+    onHiddenChange,
     onDelete,
     onTextKeyDown,
     onTextPaste,
@@ -105,6 +115,7 @@ export const BlocksSyncLineRow = memo(
     const rowClassName = [
       classes.row,
       'blocks-sync-line-row',
+      line.hidden ? classes.rowHidden : '',
       isSelected
         ? classes.rowSelected
         : isActiveSearchMatch
@@ -247,6 +258,17 @@ export const BlocksSyncLineRow = memo(
           />
         </div>
 
+        {line.hidden ? (
+          <Badge
+            className={classes.groupBadge}
+            variant="default"
+            size="sm"
+            leftSection={<MdVisibilityOff size={12} />}
+          >
+            Hidden
+          </Badge>
+        ) : null}
+
         {lineGroups.length > 0 ? (
           <Badge
             className={classes.groupBadge}
@@ -278,6 +300,21 @@ export const BlocksSyncLineRow = memo(
           >
             <MdFormatColorText size={16} />
           </ActionIcon>
+          <Tooltip
+            label={line.hidden ? 'Show on the site' : 'Hide from the site'}
+            withArrow
+            openDelay={400}
+          >
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              size="sm"
+              aria-label={line.hidden ? 'Show line' : 'Hide line'}
+              onClick={() => onHiddenChange(line.id, !line.hidden)}
+            >
+              {line.hidden ? <MdVisibility size={16} /> : <MdVisibilityOff size={16} />}
+            </ActionIcon>
+          </Tooltip>
           <ActionIcon
             variant="subtle"
             color="red"

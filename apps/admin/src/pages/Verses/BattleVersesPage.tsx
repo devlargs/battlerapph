@@ -45,6 +45,7 @@ import {
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
 import {
+  countHiddenLines,
   renumberVerseLinesWithIdMap,
   sortVerseLines,
   toVerseLineInput,
@@ -69,6 +70,7 @@ function mapApiLines(
         roundNumber?: number | null;
         speaker: string;
         text: string;
+        hidden?: boolean;
       }>
     | null
     | undefined
@@ -81,6 +83,7 @@ function mapApiLines(
       roundNumber: line.roundNumber ?? null,
       speaker: line.speaker,
       text: line.text,
+      hidden: line.hidden,
     }))
   );
 }
@@ -482,10 +485,11 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     }
   };
 
-  const lineCountLabel = useMemo(
-    () => `${lines.length.toLocaleString()} line${lines.length === 1 ? '' : 's'}`,
-    [lines.length]
-  );
+  const lineCountLabel = useMemo(() => {
+    const total = `${lines.length.toLocaleString()} line${lines.length === 1 ? '' : 's'}`;
+    const hidden = countHiddenLines(lines);
+    return hidden > 0 ? `${total} · ${hidden.toLocaleString()} hidden` : total;
+  }, [lines]);
 
   if (!isHydrated) {
     return <Loader mt="md" size="sm" />;

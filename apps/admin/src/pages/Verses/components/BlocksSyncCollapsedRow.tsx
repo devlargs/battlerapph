@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { battleRoundShortName, formatTimestamp } from '@battlerapph/utils';
 import { Checkbox } from '@mantine/core';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import { countHiddenLines, type EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import classes from './BlocksSyncLineRow.module.css';
 
 type BlocksSyncCollapsedRowProps = {
@@ -42,6 +42,7 @@ export function BlocksSyncCollapsedRow({
   const first = lines[0]!;
   const last = lines[lines.length - 1]!;
   const selectedCount = lines.filter((line) => selectedLineIds.has(line.id)).length;
+  const hiddenCount = countHiddenLines(lines);
   const isPartlySelected = selectedCount > 0 && selectedCount < lines.length;
   const lastDisplayIndex = firstDisplayIndex + lines.length - 1;
 
@@ -104,6 +105,7 @@ export function BlocksSyncCollapsedRow({
           {isPartlySelected
             ? `${selectedCount} of ${lines.length} selected`
             : `${lines.length} lines`}
+          {hiddenCount > 0 ? ` · ${hiddenCount} hidden` : null}
         </span>
         <span className={classes.runPreview}>{first.text}</span>
       </span>

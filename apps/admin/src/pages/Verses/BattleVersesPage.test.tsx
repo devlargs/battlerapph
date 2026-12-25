@@ -124,6 +124,22 @@ describe('BattleVersesPage unsaved edits', () => {
     expect(saveMock.mock.calls[1][0].input.verses[0].text).toBe('Version five!!');
   });
 
+  it('keeps a hidden line hidden through an edit and save', async () => {
+    const battle = battleAt(1, 'Music');
+    server.battle = { ...battle, verses: [{ ...battle.verses[0], hidden: true }] };
+    openEditor();
+    expect(await screen.findByText(/1 line · 1 hidden/)).toBeInTheDocument();
+    saveMock.mockResolvedValueOnce(2);
+
+    fireEvent.click(screen.getByText('edit'));
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Save' })));
+
+    expect(saveMock.mock.calls[0][0].input.verses[0]).toMatchObject({
+      text: 'Music!',
+      hidden: true,
+    });
+  });
+
   it('opens the editor for a battle with no lines and can save it empty', async () => {
     server.battle = { ...battleAt(3, ''), verses: [] };
     openEditor();

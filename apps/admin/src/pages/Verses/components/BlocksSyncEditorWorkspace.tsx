@@ -22,6 +22,8 @@ import {
   MdRedo,
   MdSearch,
   MdUndo,
+  MdVisibility,
+  MdVisibilityOff,
 } from 'react-icons/md';
 import {
   ActionIcon,
@@ -91,6 +93,7 @@ import {
 import {
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
+  setLinesHidden,
   type EditableVerseLine,
 } from '@/pages/Verses/lib/verse-lines';
 import { getSearchMatchingLineIds } from '@/pages/Verses/lib/verse-lines-filter';
@@ -132,7 +135,7 @@ function getRunToggleId(firstLineId: number) {
 const LIST_PADDING_TOP = 8;
 
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it; save to apply it. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
 
 export function BlocksSyncEditorWorkspace({
   battleId,
@@ -825,6 +828,24 @@ export function BlocksSyncEditorWorkspace({
     [commitHistory, lines, onLinesChange, selectedLineIds]
   );
 
+  const applyHidden = useCallback(
+    (lineIds: ReadonlySet<number>, hidden: boolean) => {
+      flushSync(() => onLinesChange(setLinesHidden(lines, lineIds, hidden)));
+      commitHistory(hidden ? 'lines.hide' : 'lines.show');
+    },
+    [commitHistory, lines, onLinesChange]
+  );
+
+  const handleHiddenChange = useCallback(
+    (lineId: number, hidden: boolean) => applyHidden(new Set([lineId]), hidden),
+    [applyHidden]
+  );
+
+  const isSelectionHidden = useMemo(
+    () => lines.every((line) => line.hidden || !selectedLineIds.has(line.id)),
+    [lines, selectedLineIds]
+  );
+
   const handleTextPaste = useCallback(
     (_lineId: number, lineIndex: number, event: ClipboardEvent<HTMLTextAreaElement>) => {
       const pastedLines = parsePastedLineBlocks(event.clipboardData.getData('text'));
@@ -1458,6 +1479,7 @@ export function BlocksSyncEditorWorkspace({
                       onOpenRhymes={(lineId) => handleOpenRhymes(lineId, lineIndex + 1)}
                       onOpenReferences={(lineId) => handleOpenReferences(lineId, lineIndex + 1)}
                       onLineChange={handleLineChange}
+                      onHiddenChange={handleHiddenChange}
                       onDelete={handleDeleteLine}
                       onTextKeyDown={handleTextKeyDown}
                       onTextPaste={handleTextPaste}
@@ -1528,6 +1550,16 @@ export function BlocksSyncEditorWorkspace({
                 }}
                 w={116}
               />
+              <Button
+                size="xs"
+                variant="default"
+                leftSection={
+                  isSelectionHidden ? <MdVisibility size={14} /> : <MdVisibilityOff size={14} />
+                }
+                onClick={() => applyHidden(selectedLineIds, !isSelectionHidden)}
+              >
+                {isSelectionHidden ? 'Show' : 'Hide'}
+              </Button>
               <ActionIcon
                 variant="light"
                 color="red"

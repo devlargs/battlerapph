@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countHiddenLines,
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
+  setLinesHidden,
   toVerseLineInput,
 } from './verse-lines';
 
@@ -35,6 +37,16 @@ describe('verse-lines', () => {
     expect(renumbered.map((line) => line.id)).toEqual([0, 1, 2, 3, 4]);
     expect(renumbered[2]?.text).toBe('c');
     expect(idMap.get(99)).toBe(2);
+  });
+
+  it('hides and shows only the given lines, and sends the flag only for hidden ones', () => {
+    const hidden = setLinesHidden(sampleLines, new Set([0, 2]), true);
+    expect(countHiddenLines(hidden)).toBe(2);
+    expect(hidden[1]).toBe(sampleLines[1]);
+    expect(toVerseLineInput(hidden).map((line) => line.hidden)).toEqual([true, undefined, true]);
+
+    const shown = setLinesHidden(hidden, new Set([0, 1, 2]), false);
+    expect(toVerseLineInput(shown)).toEqual(sampleLines);
   });
 
   it('serializes lines for mutation input', () => {

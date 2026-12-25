@@ -68,6 +68,7 @@ export interface VerseLineInput {
   roundNumber?: number | null;
   speaker: string;
   text: string;
+  hidden?: boolean;
 }
 
 export interface VerseGroupInput {
@@ -177,6 +178,7 @@ export function normalizeVerseLines(
     roundNumber: line.roundNumber ?? null,
     speaker: (line.speaker ?? '').trim(),
     text: (line.text ?? '').trim(),
+    ...(line.hidden ? { hidden: true as const } : {}),
   }));
 
   if (normalized.some((line) => !line.speaker || !line.text)) {

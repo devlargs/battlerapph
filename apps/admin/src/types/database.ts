@@ -191,6 +191,8 @@ export interface VerseLineJson {
   roundNumber: number | null;
   speaker: string;
   text: string;
+  /** Kept off the site; absent on a shown line. */
+  hidden?: true;
 }
 
 export interface RhymeSyllableJson {

@@ -162,6 +162,10 @@ last line id and expands when an edit changes it. To go to a line, use
 `setPendingReveal`, which expands its run first; code that renumbers lines must
 call `remapCollapsedRuns`.
 
+A hidden line (`hidden` on the line) is kept off the site but is a normal line
+here: it counts in line numbers, verse groups and runs. Code that rebuilds a
+line field by field must carry the flag, or saving shows the line again.
+
 ## Hosting and security headers
 
 Railway builds `Dockerfile` from the repo root (so the root lockfile and

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: in the verse editor you can now hide a line instead of deleting it, with the eye button on the line or **Hide** for all selected lines. A hidden line stays in the editor, dimmed and marked **Hidden**, and keeps its speaker, round, time, rhyme tags and references. After you save, it no longer appears on the website, in the app or in search until you show it again
 - feat: accepting or rejecting a feedback no longer reloads the Feedback list. Only that row changes to its new status and stays in its place, so you can check one item after another. Reviewed rows leave the Pending list the next time it loads, and the next page never skips an item you have not seen
 - fix: when you split a rhyme phrase in the verse editor, its syllables now start with the colours in order (first syllable red, second blue, third green and so on) instead of all red. You can still change each one
 - feat: in the verse editor, two or more lines in a row by the same speaker can now be collapsed into one row with the arrow beside the first line's number, and expanded again. Selecting the collapsed row selects all of its lines, so **Set speaker**, **Set round** and verse groups apply to the whole part. Searching for a hidden line or opening its verse group expands it by itself

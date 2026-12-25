@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: lyric lines an admin has hidden stay stored but no longer appear in battles, search or quotes from other battles
 - fix: contributors can send up to 100 corrections and suggestions an hour instead of 10; uploaded pictures stay at 10 an hour
 - feat: signed-in fans can rate and review a battle, once per battle, and anyone can read the reviews with the average rating
 - fix: pictures from the old site are now kept by browsers for a year instead of an hour, and nine of them no longer state a wrong size in shared links

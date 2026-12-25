@@ -101,6 +101,12 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   console normalises them first. Each save bumps `battles.verses_revision` and
   returns it; given `p_expected_revision`, a save based on an older revision
   raises `battle_verses_stale` (issue #21). `verse_clean` is derived from `verse`.
+- **Hidden lines** carry `"hidden": true` in `battles.verses` (absent on shown
+  lines) and never reach the public. They get no `battle_lines` row, so a
+  function that reads `battle_lines` excludes them by itself; one that reads
+  `battles.verses`, `rhyme_tags`, `verse_groups` or `verse_references` for the
+  site must leave them out, as `web_battle_detail` does (it also clamps verse
+  groups to their shown lines).
 - `set_emcee_links` and `set_league_founders` replace an emcee's reppins and
   techniques, and a league's founders, atomically.
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
