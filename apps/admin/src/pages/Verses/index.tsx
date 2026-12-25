@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/PageHeader';
 import type { VerseStatus } from '@/types/database';
 import { JudgingModal } from './components/JudgingModal';
 import { VersesTable } from './components/VersesTable';
-import { useVerse } from './store/useVerse';
+import { DEFAULT_VERSE_SORT, useVerse } from './store/useVerse';
 
 const STATUS_FILTERS: { status: VerseStatus; label: string; description: string }[] = [
   { status: 'EMPTY', label: 'Empty', description: 'Battles with no verse lines yet.' },
@@ -42,16 +42,16 @@ export function Verses() {
   const clearFilters = () => {
     setLimit(10);
     setPage(1);
-    setSortBy(undefined);
-    setSortOrder(undefined);
+    setSortBy(DEFAULT_VERSE_SORT.sortBy);
+    setSortOrder(DEFAULT_VERSE_SORT.sortOrder);
     setVerseIsCompleteFilter(undefined);
     clearStatusFilter();
   };
 
   const hasFilters = Boolean(
-    sortBy ||
+    sortBy !== DEFAULT_VERSE_SORT.sortBy ||
+    sortOrder !== DEFAULT_VERSE_SORT.sortOrder ||
     searchValue ||
-    sortOrder ||
     verseIsCompleteFilter !== undefined ||
     statusFilter.length > 0
   );

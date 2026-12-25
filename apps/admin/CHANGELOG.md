@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Verses page now shows each battle's **Youtube Views** and lists the most viewed battles first, also while you search or filter. Click any sortable column header to change the order; Clear Filters brings this one back
 - feat: the verse editor now has two tabs, **Lyrics** and **Hidden lyrics**, each with its number of lines. Hiding a line moves it out of Lyrics, so you can ignore it completely: search, dragging, verse groups, collapsed speakers and the line that follows the video skip it. Open Hidden lyrics to check hidden lines or show them again; they return to their place
 - feat: the Verses page now has the **Advanced filters** button, with switches for **Empty**, **In Progress** and **Published**. Turn on one or more to list only battles with those statuses, together with the search and All/Complete/Incomplete
 - feat: superadmins running the console on their own computer get a **Generate Verse** button on battles with status Empty in the Verses list. It listens to the battle's YouTube video on that computer and writes a first draft of the lines, each with its time in the video, then saves them like the editor does. The battle becomes In Progress, every line has the speaker "Unassigned" and no round, and nothing is published. It never replaces lines a battle already has. The deployed console does not show the button

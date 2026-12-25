@@ -36,11 +36,15 @@ Closing or saving a drawer or modal on an admin list page SHALL keep the list's 
 - **THEN** the search box is emptied and the list is no longer filtered by it
 
 ### Requirement: Ordering lists
-Lists SHALL be ordered by the chosen column; with none chosen, by the searched column ascending while searching, otherwise newest first. Clicking a sortable header SHALL flip the direction and return to page 1.
+Lists SHALL be ordered by the chosen column; with none chosen, by the searched column ascending while searching, otherwise newest first, unless the page's own specification names another default order. Clicking a sortable header SHALL flip the direction and return to page 1.
 
 #### Scenario: Default order
-- **WHEN** an admin opens a list without searching or sorting
+- **WHEN** an admin opens a list without searching or sorting, and the page names no default order of its own
 - **THEN** the newest records are first
+
+#### Scenario: Page with its own default order
+- **WHEN** an admin opens the Verses page without searching or sorting
+- **THEN** the most viewed battles are first
 
 ### Requirement: Paging lists
 Lists SHALL offer 5, 10, 25, 50 or 100 rows per page and show "No Data" with a list-specific message when nothing matches. Below the page numbers, each list SHALL show "Total Results: X", where X is the number of records matching the current search and filters across all pages.

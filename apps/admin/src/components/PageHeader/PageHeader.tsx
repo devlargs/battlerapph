@@ -71,6 +71,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
         {hasFilters && (
           <Tooltip label="Clear Filters" withArrow>
             <UnstyledButton
+              aria-label="Clear Filters"
               onClick={() => {
                 clearFilters();
                 setSearchText('');

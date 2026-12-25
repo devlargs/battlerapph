@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { formatNumber } from 'largs-utils';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
@@ -146,6 +147,12 @@ export function VersesTable() {
         </>
       ),
       sortable: true,
+    },
+    {
+      title: 'Youtube Views',
+      accessor: 'youtubeViews',
+      sortable: true,
+      render: (row) => formatNumber(row.youtubeViews ?? 0),
     },
     {
       title: 'Status',

@@ -1,6 +1,6 @@
 import { Verses } from '.';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
@@ -66,5 +66,62 @@ describe('Verses status filter', () => {
     fireEvent.click(clear);
     expect(lastParams().statuses).toBeUndefined();
     expect(screen.getByLabelText(/^Published/)).not.toBeChecked();
+  });
+});
+
+describe('Verses order', () => {
+  const clearButton = () => screen.queryByRole('button', { name: 'Clear Filters' });
+
+  beforeEach(() => {
+    useVerse.setState(useVerse.getInitialState(), true);
+    vi.mocked(useBattlesQuery).mockReturnValue({
+      data: {
+        items: [
+          {
+            id: 'btl_1',
+            name: 'Loonie vs Abra',
+            status: 'EMPTY',
+            youtubeViews: 1234567,
+            judging: [],
+            emcees: [],
+          },
+        ],
+        pageInfo: { totalPages: 0, totalCount: 1 },
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useBattlesQuery>);
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <MantineProvider>
+            <Verses />
+          </MantineProvider>
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+  });
+
+  it('shows the views and lists the most viewed first', () => {
+    expect(screen.getByRole('cell', { name: '1.2m' })).toBeInTheDocument();
+    expect(lastParams()).toMatchObject({ sortBy: 'youtubeViews', sortOrder: 'desc' });
+    expect(clearButton()).toBeNull();
+  });
+
+  it('keeps the order while searching', () => {
+    act(() => useVerse.getState().setSearchValue('loonie'));
+    expect(lastParams()).toMatchObject({
+      search: 'loonie',
+      sortBy: 'youtubeViews',
+      sortOrder: 'desc',
+    });
+  });
+
+  it('returns to the order with Clear Filters', () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Battle' }));
+    expect(lastParams()).toMatchObject({ sortBy: 'name', sortOrder: 'asc' });
+
+    fireEvent.click(clearButton()!);
+    expect(lastParams()).toMatchObject({ sortBy: 'youtubeViews', sortOrder: 'desc' });
+    expect(clearButton()).toBeNull();
   });
 });
