@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- feat: lyric lines an admin has hidden stay stored but no longer appear in battles, search or quotes from other battles
+- fix: contributors can send up to 100 corrections and suggestions an hour instead of 10; uploaded pictures stay at 10 an hour
+- feat: signed-in fans can rate and review a battle, once per battle, and anyone can read the reviews with the average rating
+- fix: pictures from the old site are now kept by browsers for a year instead of an hour, and nine of them no longer state a wrong size in shared links
+- feat: the website can ask for only the emcees that have a picture
+- feat: emcee pictures and event posters come with small copies for the website's lists
+- feat: the website's battle and event lists come with the readable address of every emcee, event and venue, and the venue's name
+
 ## [0.7.0] (2026-12-24)
 
 - feat: a battle's YouTube views and likes can be updated when someone opens it, at most once a day, with limits that stop anyone from overusing it

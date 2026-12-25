@@ -32,13 +32,17 @@ function RegionLinks({ regions }: { regions: VenueRegion<LocationListItem>[] }) 
   )
 }
 
-function VenueCard({ venue }: { venue: LocationListItem }) {
-  const picture = venue.cardImage ?? venue.imageSource
+function venuePicture(venue: LocationListItem) {
+  return venue.cardImage ?? venue.imageSource
+}
+
+function VenueCard({ venue, priority }: { venue: LocationListItem; priority: boolean }) {
+  const picture = venuePicture(venue)
   return (
     <li className="tile">
       <div className="tile-art aspect-[16/9]">
         {picture ? (
-          <Img src={picture} alt={venue.name} width={480} height={270} />
+          <Img src={picture} alt={venue.name} width={480} height={270} priority={priority} />
         ) : (
           <span className="flex h-full w-full items-center justify-center">
             <MapPin className="h-6 w-6 text-fg-subtle" aria-hidden="true" />
@@ -65,7 +69,13 @@ function VenueCard({ venue }: { venue: LocationListItem }) {
   )
 }
 
-function RegionSection({ region }: { region: VenueRegion<LocationListItem> }) {
+function RegionSection({
+  region,
+  leadPictureId,
+}: {
+  region: VenueRegion<LocationListItem>
+  leadPictureId: string | undefined
+}) {
   const count = region.venues.length
   return (
     <section aria-labelledby={region.id} className="pt-10">
@@ -79,7 +89,7 @@ function RegionSection({ region }: { region: VenueRegion<LocationListItem> }) {
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {region.venues.map((venue) => (
-          <VenueCard key={venue._id} venue={venue} />
+          <VenueCard key={venue._id} venue={venue} priority={venue._id === leadPictureId} />
         ))}
       </ul>
     </section>
@@ -90,6 +100,7 @@ export default function Locations() {
   const { data, isLoading, isError, error } = useLocations()
 
   const regions = useMemo(() => groupVenuesByRegion(data?.locations ?? []), [data])
+  const leadPictureId = regions.flatMap((region) => region.venues).find(venuePicture)?._id
   const total = data?.locations.length ?? 0
 
   const errorMessage =
@@ -132,7 +143,7 @@ export default function Locations() {
           <EmptyState title="No venues yet" hint="Venues appear here once the archive has a card from them." />
         </div>
       ) : (
-        regions.map((region) => <RegionSection key={region.id} region={region} />)
+        regions.map((region) => <RegionSection key={region.id} region={region} leadPictureId={leadPictureId} />)
       )}
     </div>
   )

@@ -5,6 +5,7 @@ Changes that span the whole repository rather than one app. Each app and
 
 ## [Unreleased]
 
+- feat: a script makes the small copies for pictures saved before; it leaves pictures hosted on other sites alone unless asked
 - misc: one shared set of helpers for dates, times, video links and labels, ready for the website, the admin console and the coming mobile app
 - misc: set up OpenSpec so planned changes are written down and reviewed before they are built
 - misc: wrote down how the website, admin console and database behave today, as a baseline for future changes

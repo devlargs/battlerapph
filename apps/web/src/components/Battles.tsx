@@ -33,14 +33,15 @@ const QUIET_LINK = 'over-stretched decoration-accent decoration-2 underline-offs
 
 type RowContext = {
   query: string
+  leadPictureId: string | undefined
 }
 
-function Thumb({ battle, className = '' }: { battle: BattleHit; className?: string }) {
+function Thumb({ battle, ctx, className = '' }: { battle: BattleHit; ctx: RowContext; className?: string }) {
   const thumbnail = youtubeCardThumbnailUrl(battle.youtubeId)
   return (
     <div className={`tile-art aspect-video ${className}`}>
       {thumbnail ? (
-        <Img src={thumbnail} alt={`${battle.name} thumbnail`} width={320} height={180} />
+        <Img src={thumbnail} alt={`${battle.name} thumbnail`} width={320} height={180} priority={battle._id === ctx.leadPictureId} />
       ) : (
         <span className="flex h-full w-full items-center justify-center">
           <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -53,7 +54,9 @@ function Thumb({ battle, className = '' }: { battle: BattleHit; className?: stri
 function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: string; size?: 'sm' | 'lg' }) {
   const names = battle.emceeAliases ?? []
   const images = battle.emceeImageSources ?? []
+  const faces = battle.emceeFaceImages ?? []
   const ids = battle.emceeIds ?? []
+  const slugs = battle.emceeSlugs ?? []
   if (names.length === 0) return null
 
   const face = size === 'lg' ? 'h-10 w-10' : 'h-7 w-7'
@@ -62,8 +65,8 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
   return (
     <ul className="flex min-w-0 flex-wrap items-center gap-x-(--space-md) gap-y-(--space-xs)">
       {names.map((name, i) => {
-        const src = images[i]
-        const id = ids[i]
+        const src = faces[i] ?? images[i]
+        const handle = slugs[i] ?? ids[i]
         const label = <Highlight text={name} query={query} />
         return (
           <li key={`${name}-${i}`} className="flex min-w-0 items-center gap-(--space-xs)">
@@ -74,10 +77,10 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
                 <User className="h-3.5 w-3.5 text-fg-subtle" aria-hidden="true" />
               )}
             </span>
-            {id ? (
+            {handle ? (
               <Link
                 to="/emcees/$emceeId"
-                params={{ emceeId: id }}
+                params={{ emceeId: handle }}
                 className={`${QUIET_LINK} truncate font-medium text-fg ${text}`}
               >
                 {label}
@@ -94,7 +97,7 @@ function Corners({ battle, query, size = 'sm' }: { battle: BattleHit; query: str
 
 function Provenance({ battle }: { battle: BattleHit }) {
   return (
-    <p className="flex min-w-0 flex-wrap items-center gap-x-(--space-xs) gap-y-(--space-2xs) text-sm text-fg-muted">
+    <p className="flex min-w-0 flex-wrap items-center gap-x-(--space-xs) gap-y-3 text-sm text-fg-muted">
       <span className="tag bg-surface-2 text-fg">{battleTypeLabel(battle.type)}</span>
       {battle.leagueName ? (
         <LeagueLink
@@ -110,7 +113,7 @@ function Provenance({ battle }: { battle: BattleHit }) {
           <span aria-hidden="true" className="text-fg-subtle">/</span>
           <Link
             to="/events/$eventId"
-            params={{ eventId: battle.eventId }}
+            params={{ eventId: battle.eventSlug ?? battle.eventId }}
             className={`${QUIET_LINK} min-w-0 truncate`}
           >
             {battle.eventName ?? 'Event'}
@@ -143,10 +146,10 @@ function Marker({ rank }: { rank: number }) {
   )
 }
 
-function RankedThumb({ battle, rank, lead = false }: { battle: BattleHit; rank: number; lead?: boolean }) {
+function RankedThumb({ battle, rank, ctx, lead = false }: { battle: BattleHit; rank: number; ctx: RowContext; lead?: boolean }) {
   return (
     <div className="relative">
-      <Thumb battle={battle} />
+      <Thumb battle={battle} ctx={ctx} />
       <span
         className={`score absolute bottom-0 left-0 z-[2] ${
           lead
@@ -173,7 +176,7 @@ function ViewCount({ battle, lead = false }: { battle: BattleHit; lead?: boolean
 function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
   return (
     <article className="relative grid gap-(--space-lg) lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-(--space-2xl)">
-      <RankedThumb battle={battle} rank={rank} lead />
+      <RankedThumb battle={battle} rank={rank} ctx={ctx} lead />
       <div className="flex min-w-0 flex-col gap-(--space-md)">
         <Provenance battle={battle} />
         <h2 className="font-display text-display-s uppercase leading-[0.92] text-fg [overflow-wrap:anywhere]">
@@ -193,7 +196,7 @@ function Headliner({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
 function RunnerUp({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx: RowContext }) {
   return (
     <article className="relative grid grid-cols-[minmax(0,1fr)] gap-(--space-md) sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-center">
-      <RankedThumb battle={battle} rank={rank} />
+      <RankedThumb battle={battle} rank={rank} ctx={ctx} />
       <div className="flex min-w-0 flex-col gap-(--space-xs)">
         <Provenance battle={battle} />
         <h2 className="font-display text-2xl uppercase leading-[0.95] text-fg [overflow-wrap:anywhere]">
@@ -214,7 +217,7 @@ function LedgerRow({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
         <Marker rank={rank} />
       </div>
       <div className="relative">
-        <Thumb battle={battle} />
+        <Thumb battle={battle} ctx={ctx} />
         <span className="score absolute left-0 top-0 z-[2] bg-bg px-(--space-2xs) pt-(--space-3xs) text-base text-fg md:hidden">
           {rank}
         </span>
@@ -280,7 +283,8 @@ export default function Battles() {
   }, [searchInput, q, navigate])
 
   const searchParams = { ...BATTLES_SEARCH_DEFAULTS, q, sort: sortBy }
-  const ctx: RowContext = { query: q }
+  const leadPictureId = battles.find((battle) => youtubeCardThumbnailUrl(battle.youtubeId))?._id
+  const ctx: RowContext = { query: q, leadPictureId }
   const firstRank = (page - 1) * BATTLES_PAGE_SIZE + 1
   const showsPodium = !q && page === 1 && battles.length >= 4
   const podium = showsPodium ? battles.slice(0, 3) : []

@@ -98,7 +98,7 @@ Picture fields SHALL accept a link (default), a browsed file or a pasted image. 
 - **THEN** nothing is uploaded and a message asks for the name first
 
 ### Requirement: Refreshing a list after an edit
-Saving an edit SHALL update the edited row in the list on screen from the saved record without fetching the list again, unless the edit changes the searched field while searching, the column the list is sorted by, or a field the list is filtered by; then the list SHALL be fetched again. Other cached lists of that entity SHALL be fetched again when next shown.
+Saving an edit SHALL update the edited row in the list on screen from the saved record without fetching the list again, unless the edit changes the searched field while searching, the column the list is sorted by, or a field the list is filtered by; then the list SHALL be fetched again. Reviewing a feedback is the exception: its row SHALL be updated in place even when the list is filtered or sorted by status. Other cached lists of that entity SHALL be fetched again when next shown.
 
 #### Scenario: Editing a field the list does not depend on
 - **WHEN** an admin edits an emcee's Instagram link on an unsearched, unsorted, unfiltered emcees list and saves
@@ -111,6 +111,10 @@ Saving an edit SHALL update the edited row in the list on screen from the saved 
 #### Scenario: Editing a filtered field
 - **WHEN** an admin viewing only complete emcees marks one incomplete and saves
 - **THEN** the list is fetched again and the emcee leaves it
+
+#### Scenario: Reviewing a feedback
+- **WHEN** an admin viewing only pending feedback accepts or rejects an item
+- **THEN** its row shows the new status and the list is not fetched again
 
 #### Scenario: Another page after an edit
 - **WHEN** an admin edits a record on page 1 and then opens page 2
@@ -134,3 +138,53 @@ An admin search picker (emcees, judges) that opens with values already selected 
 #### Scenario: Name lookup fails
 - **WHEN** loading a selected value's name fails
 - **THEN** the picker leaves the loading state so the admin can still change the selection
+
+### Requirement: Advanced filters panel
+A list page with on/off filters or orderings beyond All/Complete/Incomplete SHALL offer them in one "Advanced filters" panel, opened from a button in the page header, and SHALL NOT show them as separate controls in the header. Every toggle in the panel SHALL be the same kind of switch with a label and a short description. The button SHALL show the number of toggles that are on, and SHALL show no number when none is on. Turning a toggle on or off SHALL apply at once and return the list to page 1. A list page with no such toggles SHALL NOT show the button.
+
+#### Scenario: Battles page
+- **WHEN** an admin opens the Battles page
+- **THEN** "No winner yet" is not in the header row, and clicking "Advanced filters" shows it as a switch
+
+#### Scenario: Count of active toggles
+- **WHEN** an admin turns on "Most battles" and "No picture" on the Emcees page and closes the panel
+- **THEN** the button reads "Advanced filters" with the number 2
+
+#### Scenario: Clearing filters
+- **WHEN** an admin clicks "Clear Filters" with toggles on
+- **THEN** every toggle turns off and the button shows no number
+
+#### Scenario: Page without toggles
+- **WHEN** an admin opens the Leagues page
+- **THEN** no "Advanced filters" button is shown
+
+### Requirement: Resizable table columns
+Every table in the admin console SHALL let an admin change the width of each column by dragging a handle on the right edge of its header. Resizing one column SHALL leave the other columns' widths unchanged, and the table SHALL scroll sideways when the columns no longer fit. A column SHALL NOT become narrower than 48 px. The handle SHALL be reachable with the keyboard, where the Left and Right arrow keys narrow and widen the column, and SHALL have a name that says which column it resizes. Double-clicking a handle SHALL return the whole table to automatic widths. Widths SHALL be remembered per table in the browser, and SHALL stay as set while the admin pages, sorts, searches or reloads. Until an admin resizes a column, a table SHALL size its columns automatically.
+
+#### Scenario: Widening a column
+- **WHEN** an admin drags the handle of the "Short Description" column on the Emcees page 120 px to the right
+- **THEN** that column is 120 px wider and every other column keeps its width
+
+#### Scenario: Widths survive a reload
+- **WHEN** an admin resizes a column on the Battles page and reloads the page
+- **THEN** the column has the width the admin set
+
+#### Scenario: Each table keeps its own widths
+- **WHEN** an admin resizes a column on the Emcees page and opens the Leagues page
+- **THEN** the Leagues table still sizes its columns automatically
+
+#### Scenario: Resetting
+- **WHEN** an admin double-clicks a column handle on a resized table
+- **THEN** the table returns to automatic widths and stays that way after a reload
+
+#### Scenario: Keyboard
+- **WHEN** an admin focuses the handle named "Resize Alias column" and presses the Right arrow key
+- **THEN** the Alias column becomes wider
+
+#### Scenario: Narrowest width
+- **WHEN** an admin drags a handle far to the left
+- **THEN** the column stops at 48 px
+
+#### Scenario: Sorting is not triggered
+- **WHEN** an admin drags the handle of a sortable column
+- **THEN** the list's sort order does not change

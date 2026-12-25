@@ -1,16 +1,19 @@
-import { PenLine, Type } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { ChevronDown, Loader2, PenLine, Type } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import {
   type BattleLyricsData,
   buildTranscriptOutline,
   lineAnchorId,
   type LyricLine,
+  type TranscriptVerse,
 } from '@battlerapph/data'
 import { formatTimestamp } from '@battlerapph/utils'
 import { LineActionPortal } from '#/components/LineActionPortal'
 import { LineCorrectionDrawer } from '#/components/battle-lyrics/LineCorrectionDrawer'
 import { useLineCorrections } from '#/hooks/use-line-corrections'
+import { foldTranscript } from '#/lib/transcript-fold'
 
 interface BattleLyricsPanelProps {
   battleId: string
@@ -40,7 +43,7 @@ function TranscriptHeading({
 }) {
   return (
     <div className="section-head">
-      <h2 id={id}>{title}</h2>
+      <h2 id={id} className="scroll-mt-20">{title}</h2>
       {count !== undefined ? (
         <span className="text-sm text-fg-subtle">
           <span className="score text-xl text-fg">{count}</span> bars
@@ -62,15 +65,30 @@ export function BattleLyricsPanel({
   const [textSize, setTextSize] = useState(2)
   const [selectedAnchor, setSelectedAnchor] = useState<string | null>(null)
   const [correctingLine, setCorrectingLine] = useState<LyricLine | null>(null)
-  const corrections = useLineCorrections(battleId)
+  const corrections = useLineCorrections(battleId, video.lines)
 
   const listRef = useRef<HTMLDivElement>(null)
 
   const outline = useMemo(() => buildTranscriptOutline(video), [video])
+  const folded = useMemo(() => foldTranscript(outline.rounds), [outline])
+  const [showsAllLines, setShowsAllLines] = useState(false)
   const linesByAnchor = useMemo(
     () => new Map(video.lines.map((line) => [lineAnchorId(line), line])),
     [video],
   )
+
+  useEffect(() => {
+    if (!activeAnchor) return
+    const target = document.getElementById(activeAnchor)
+    if (target?.closest('[data-after-fold]')) setShowsAllLines(true)
+  }, [activeAnchor])
+
+  const revealAllLines = () => {
+    flushSync(() => setShowsAllLines(true))
+    listRef.current
+      ?.querySelector<HTMLElement>('[data-after-fold] .lyric-time')
+      ?.focus({ preventScroll: true })
+  }
 
   const highlighted = selectedAnchor ?? activeAnchor ?? null
 
@@ -113,6 +131,49 @@ export function BattleLyricsPanel({
     onSeek(line.timestamp)
   }
 
+  const renderLine = (line: LyricLine, verse: TranscriptVerse) => {
+    const anchor = lineAnchorId(line)
+    const stamp = formatStamp(line.timestamp)
+    const status = corrections.statusOf(line.id)
+
+    return (
+      <li
+        key={anchor}
+        id={anchor}
+        data-active={highlighted === anchor ? 'true' : undefined}
+        onClick={() => handleLineClick(line)}
+        className="lyric-line"
+      >
+        <a
+          href={`#${anchor}`}
+          onClick={
+            onSeek ? () => onSeek(line.timestamp) : undefined
+          }
+          aria-label={`Play ${
+            verse.isEmcee ? verse.displayName : 'this line'
+          } from ${stamp}`}
+          className="lyric-time"
+        >
+          {stamp}
+        </a>
+        <p className="lyric-text">
+          {line.text}
+          {status === 'pending' ? <span className="lyric-pending">Pending review</span> : null}
+          {status === 'failed' ? (
+            <span className="lyric-pending" data-state="failed">
+              Not sent
+            </span>
+          ) : null}
+        </p>
+        {status === 'sending' ? (
+          <span role="status" aria-label="Sending your correction" className="lyric-fix" data-state="sending">
+            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-pulse" aria-hidden="true" />
+          </span>
+        ) : null}
+      </li>
+    )
+  }
+
   return (
     <section aria-labelledby="battle-transcript">
       <TranscriptHeading
@@ -152,13 +213,15 @@ export function BattleLyricsPanel({
         lang="fil"
         data-size={textSize}
         data-seek={onSeek ? '' : undefined}
+        data-folded={folded.isLong && !showsAllLines ? '' : undefined}
         className="lyric-list pt-2"
       >
-        {outline.rounds.map((round) => (
+        {folded.rounds.map((round) => (
           <section
             key={round.key}
             id={round.key}
             aria-labelledby={round.headingId}
+            data-after-fold={round.startsAfterFold ? '' : undefined}
             className="scroll-mt-32"
           >
             <h3
@@ -174,6 +237,7 @@ export function BattleLyricsPanel({
                 aria-labelledby={
                   verse.displayName ? `${verse.key}-heading` : undefined
                 }
+                data-after-fold={verse.leadLines.length === 0 ? '' : undefined}
               >
                 {verse.displayName && !verse.isEmcee ? (
                   <p
@@ -193,46 +257,32 @@ export function BattleLyricsPanel({
                   </h4>
                 ) : null}
 
-                <ol role="list" className="list-none">
-                  {verse.lines.map((line) => {
-                    const anchor = lineAnchorId(line)
-                    const stamp = formatStamp(line.timestamp)
-
-                    return (
-                      <li
-                        key={anchor}
-                        id={anchor}
-                        data-active={highlighted === anchor ? 'true' : undefined}
-                        onClick={() => handleLineClick(line)}
-                        className="lyric-line"
-                      >
-                        <a
-                          href={`#${anchor}`}
-                          onClick={
-                            onSeek ? () => onSeek(line.timestamp) : undefined
-                          }
-                          aria-label={`Play ${
-                            verse.isEmcee ? verse.displayName : 'this line'
-                          } from ${stamp}`}
-                          className="lyric-time"
-                        >
-                          {stamp}
-                        </a>
-                        <p className="lyric-text">
-                          {line.text}
-                          {corrections.isPending(line.id) ? (
-                            <span className="lyric-pending">Pending review</span>
-                          ) : null}
-                        </p>
-                      </li>
-                    )
-                  })}
-                </ol>
+                {verse.leadLines.length > 0 ? (
+                  <ol role="list" className="list-none">
+                    {verse.leadLines.map((line) => renderLine(line, verse))}
+                  </ol>
+                ) : null}
+                {verse.restLines.length > 0 ? (
+                  <ol role="list" className="list-none" data-after-fold="">
+                    {verse.restLines.map((line) => renderLine(line, verse))}
+                  </ol>
+                ) : null}
               </section>
             ))}
           </section>
         ))}
       </div>
+
+      {folded.isLong && !showsAllLines ? (
+        <button
+          type="button"
+          onClick={revealAllLines}
+          className="lyric-unfold"
+        >
+          Show all {outline.lineCount} lines
+          <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </button>
+      ) : null}
 
       <LineActionPortal
         containerRef={listRef}
@@ -243,7 +293,7 @@ export function BattleLyricsPanel({
       >
         {(anchor) => {
           const line = linesByAnchor.get(anchor)
-          if (!line) return null
+          if (!line || corrections.statusOf(line.id) === 'sending') return null
           return (
             <button
               type="button"
@@ -267,8 +317,9 @@ export function BattleLyricsPanel({
         <LineCorrectionDrawer
           key={correctingLine.id}
           line={correctingLine}
+          draft={corrections.draftFor(correctingLine.id)}
           onClose={() => setCorrectingLine(null)}
-          onSubmit={corrections.submit}
+          onSend={corrections.send}
         />
       ) : null}
 

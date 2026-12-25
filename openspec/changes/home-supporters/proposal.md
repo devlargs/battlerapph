@@ -29,4 +29,4 @@ The home page has a "Support the archive" panel that is commented out because it
 - `packages/data`: public query and query option for recent supporters.
 - `apps/admin`: new Supporters page under `src/pages/Supporters`, its `src/api` module, navigation entry, `CHANGELOG.md`.
 - `apps/web`: `Home.tsx`, home route loader, `AppShell.tsx` (footer link), `data.ts`, `types.ts`, `CHANGELOG.md`.
-- **Open question for the owner:** the archive's Ko-fi page URL. Implementation is blocked on it.
+- The archive's Ko-fi page is https://ko-fi.com/battlerapph (supplied by the owner).

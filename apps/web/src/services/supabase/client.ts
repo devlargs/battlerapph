@@ -5,6 +5,27 @@ import { getSupabaseConfig } from '#/config/supabase'
 
 let browserClient: Promise<SupabaseClient> | null = null
 let serverClient: Promise<SupabaseClient> | null = null
+const browserClientListeners = new Set<() => void>()
+
+export function sessionStorageKey(): string | null {
+  const { url } = getSupabaseConfig()
+  return url ? `sb-${new URL(url).hostname.split('.')[0]}-auth-token` : null
+}
+
+export function hasStoredSession(): boolean {
+  const key = sessionStorageKey()
+  try {
+    return key !== null && window.localStorage.getItem(key) !== null
+  } catch {
+    return false
+  }
+}
+
+export function onBrowserClient(listener: () => void): () => void {
+  browserClientListeners.add(listener)
+  if (browserClient) listener()
+  return () => browserClientListeners.delete(listener)
+}
 
 async function createConfiguredClient(isBrowser: boolean): Promise<SupabaseClient> {
   const { url, anonKey, isConfigured } = getSupabaseConfig()
@@ -17,7 +38,13 @@ async function createConfiguredClient(isBrowser: boolean): Promise<SupabaseClien
   const { createClient } = await import('@supabase/supabase-js')
   return createClient(url, anonKey, {
     auth: isBrowser
-      ? { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      ? {
+          flowType: 'pkce',
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          storageKey: sessionStorageKey() ?? undefined,
+        }
       : { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   })
 }
@@ -27,8 +54,15 @@ export function getSupabase(): Promise<SupabaseClient> {
     serverClient ??= createConfiguredClient(false)
     return serverClient
   }
-  browserClient ??= createConfiguredClient(true)
-  return browserClient
+  if (browserClient) return browserClient
+
+  const created = createConfiguredClient(true)
+  browserClient = created
+  created.catch(() => {
+    if (browserClient === created) browserClient = null
+  })
+  browserClientListeners.forEach((listener) => listener())
+  return created
 }
 
 export function configureWebData(): void {

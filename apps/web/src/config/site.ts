@@ -3,6 +3,8 @@ import { isMaintenanceMode } from '#/lib/maintenance'
 
 const DEFAULT_SITE_URL = 'https://battlerapph.com'
 
+export const KOFI_URL = 'https://ko-fi.com/battlerapph'
+
 export function siteUrl(): string {
   const configured = import.meta.env.VITE_SITE_URL as string | undefined
   return (configured || DEFAULT_SITE_URL).replace(/\/$/, '')
@@ -20,7 +22,7 @@ export function absoluteImageUrl(value?: string | null): string | undefined {
 }
 
 export const DEFAULT_TITLE =
-  'Battle Rap PH | FlipTop Lyrics, Transcripts & Archive'
+  'Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive'
 
 export const DEFAULT_DESCRIPTION =
   'Battle Rap PH (Battle Rap Philippines): search FlipTop battle rap lyrics and transcripts, with emcee records, events, venues and tournaments.'

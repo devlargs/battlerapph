@@ -7,7 +7,7 @@ import Emcees from '#/components/Emcees'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
 import { emceeLetterLabel } from '#/lib/emcee-letters'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import {
   emceesPath,
   isRepeatedEmceesOrder,
@@ -20,10 +20,42 @@ import {
   emceePath,
   EMCEES_PAGE_SIZE,
   emceesSearchQueryOptions,
+  type EmceeHit,
+  type EmceesSortOption,
 } from '@battlerapph/data'
 import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import { emceesSnippet } from '#/lib/seo/page-snippets'
+
+type EmceesDeps = { q: string; page: number; sort: EmceesSortOption; letter: string }
+
+function listSeo(
+  { q, page, sort, letter }: EmceesDeps,
+  result?: { hits: EmceeHit[]; totalHits: number },
+) {
+  const hits = result?.hits ?? []
+  const totalHits = result?.totalHits
+  const lastPage = totalHits === undefined ? undefined : lastListPage(totalHits, EMCEES_PAGE_SIZE)
+
+  return {
+    seo: {
+      ...emceesSnippet({ sort, page, letter, lastPage, totalHits }),
+      canonicalPath: emceesPath({ sort, page, letter }),
+      noindex: isRepeatedEmceesOrder({ sort, page }) || shouldNoindexList({ q, page, lastPage }),
+    },
+    scripts: listPageScripts(
+      {
+        name: letter ? emceeLetterLabel(letter) : 'Emcees',
+        path: emceesPath({ sort: 'alias_asc', page: 1, letter }),
+        parents: letter ? [{ name: 'Emcees', path: '/emcees' }] : undefined,
+        itemPaths: hits.map(emceePath),
+        itemNames: hits.map((hit) => hit.alias),
+        startPosition: (page - 1) * EMCEES_PAGE_SIZE + 1,
+      },
+      siteUrl(),
+    ),
+  }
+}
 
 export const Route = createFileRoute('/_app/emcees/')({
   validateSearch: validateEmceesSearch,
@@ -37,7 +69,7 @@ export const Route = createFileRoute('/_app/emcees/')({
     letter: search.letter,
   }),
   loader: async ({ context, deps }) => {
-    if (!isSupabaseConfigured() || !shouldSsrList(deps)) return
+    if (!isSupabaseConfigured() || !shouldSsrList(deps)) return listSeo(deps)
 
     const options = emceesSearchQueryOptions({
       query: deps.q,
@@ -54,41 +86,9 @@ export const Route = createFileRoute('/_app/emcees/')({
     const result = context.queryClient.getQueryData(options.queryKey)
     if (deps.letter && result?.totalHits === 0) throw notFound()
 
-    const hits = result?.hits ?? []
-    return {
-      totalHits: result?.totalHits,
-      itemPaths: hits.map(emceePath),
-      itemNames: hits.map((hit) => hit.alias),
-    }
+    return listSeo(deps, result)
   },
-  head: ({ match, loaderData }) => {
-    const { q, page, sort, letter } = match.search
-    const base = siteUrl()
-    const totalHits = loaderData?.totalHits
-    const lastPage = totalHits === undefined ? undefined : lastListPage(totalHits, EMCEES_PAGE_SIZE)
-
-    return {
-      ...seoHead(
-        {
-          ...emceesSnippet({ sort, page, letter, lastPage, totalHits }),
-          canonicalPath: emceesPath({ sort, page, letter }),
-          noindex: isRepeatedEmceesOrder({ sort, page }) || shouldNoindexList({ q, page, lastPage }),
-        },
-        base,
-      ),
-      scripts: listPageScripts(
-        {
-          name: letter ? emceeLetterLabel(letter) : 'Emcees',
-          path: emceesPath({ sort: 'alias_asc', page: 1, letter }),
-          parents: letter ? [{ name: 'Emcees', path: '/emcees' }] : undefined,
-          itemPaths: loaderData?.itemPaths ?? [],
-          itemNames: loaderData?.itemNames,
-          startPosition: (page - 1) * EMCEES_PAGE_SIZE + 1,
-        },
-        base,
-      ),
-    }
-  },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: EmceesPage,
 })
 

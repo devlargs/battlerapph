@@ -1,3 +1,4 @@
+import { battleRoundShortName } from '@battlerapph/utils'
 import { getSpeakerLabel } from './lyrics'
 import { getVerseGroupForLineId } from './verse-groups'
 import type { BattleLyricsVideo, LyricLine, VerseGroup } from './types'
@@ -6,9 +7,6 @@ export type BattleVideo = BattleLyricsVideo
 
 const ROUND_MARKER_PATTERN = /^Round\s+(\d+)(?:\s*,|\s*$)/i;
 
-function roundLabel(roundNumber: number): string {
-  return `R${roundNumber}`;
-}
 const ANONYMOUS_SPEAKERS = new Set(["UNKNOWN", "Unassigned"]);
 const USUAL_HOST_SPEAKERS = new Set(["SPEAKER 01", "SPEAKER 04"]);
 
@@ -203,7 +201,7 @@ function mergeDuplicateRounds(
 
       return {
         roundNumber,
-        label: roundLabel(roundNumber),
+        label: battleRoundShortName(roundNumber),
         lineCount: roundLines.length,
         speakers: groupLinesBySpeaker(roundLines, startIndex, speakerMetaMap),
         startIndex,
@@ -238,7 +236,7 @@ function groupLinesByRoundNumberField(
 
     return {
       roundNumber: boundary.roundNumber,
-      label: roundLabel(boundary.roundNumber),
+      label: battleRoundShortName(boundary.roundNumber),
       lineCount: roundLines.length,
       speakers: groupLinesBySpeaker(
         roundLines,
@@ -267,7 +265,7 @@ function groupLinesByTextMarkers(
     return [
       {
         roundNumber: 1,
-        label: roundLabel(1),
+        label: battleRoundShortName(1),
         lineCount: video.lines.length,
         speakers: groupLinesBySpeaker(video.lines, 0, speakerMetaMap),
         startIndex: 0,
@@ -281,7 +279,7 @@ function groupLinesByTextMarkers(
     const introLines = video.lines.slice(0, roundBoundaries[0].startIndex);
     rounds.push({
       roundNumber: 1,
-      label: roundLabel(1),
+      label: battleRoundShortName(1),
       lineCount: introLines.length,
       speakers: groupLinesBySpeaker(introLines, 0, speakerMetaMap),
       startIndex: 0,
@@ -295,7 +293,7 @@ function groupLinesByTextMarkers(
 
     rounds.push({
       roundNumber: boundary.roundNumber,
-      label: roundLabel(boundary.roundNumber),
+      label: battleRoundShortName(boundary.roundNumber),
       lineCount: roundLines.length,
       speakers: groupLinesBySpeaker(
         roundLines,

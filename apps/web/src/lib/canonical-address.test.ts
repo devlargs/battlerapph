@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canonicalRedirect, searchCleanupTarget } from './canonical-address'
+import { canonicalRedirect, redirectKeepingUnreadSearch, searchCleanupTarget } from './canonical-address'
 
 const request = (path: string, method = 'GET', host: string | null = 'battlerapph.com') => ({
   method,
@@ -73,5 +73,34 @@ describe('searchCleanupTarget', () => {
   it('ignores other statuses', () => {
     expect(searchCleanupTarget(url, 301, '/battles')).toBeNull()
     expect(searchCleanupTarget(url, 200, null)).toBeNull()
+  })
+})
+
+describe('redirectKeepingUnreadSearch', () => {
+  const redirect = (path: string, location: string | null, overrides = {}) =>
+    redirectKeepingUnreadSearch({
+      requestUrl: new URL(path, 'http://battlerapph.com'),
+      status: 301,
+      location,
+      readNames: ['page', 't'],
+      ...overrides,
+    })
+
+  it('keeps campaign names when an old address redirects', () => {
+    expect(redirect('/battles/btl_1?fbclid=a&t=9&utm_source=fb', '/battles/damsa-vs-towpher?t=9')).toBe(
+      '/battles/damsa-vs-towpher?t=9&fbclid=a&utm_source=fb',
+    )
+  })
+
+  it('does not bring back a setting the page removed', () => {
+    expect(redirect('/battles?page=1&fbclid=a', '/battles', { status: 307 })).toBe('/battles?fbclid=a')
+    expect(redirect('/battles?page=1', '/battles', { status: 307 })).toBeNull()
+  })
+
+  it('leaves everything else alone', () => {
+    expect(redirect('/battles?fbclid=a', null, { status: 200 })).toBeNull()
+    expect(redirect('/battles?fbclid=a', '/battles?fbclid=a')).toBeNull()
+    expect(redirect('/battles?fbclid=a', 'https://example.com/')).toBeNull()
+    expect(redirect('/about?fbclid=a', '/maintenance', { readNames: null })).toBeNull()
   })
 })

@@ -32,10 +32,18 @@ The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, and to
 - **THEN** the `/privacy` page opens
 
 ### Requirement: Theme toggle
-Visitors SHALL be able to switch between light and dark themes. The choice SHALL be remembered on the device and applied before the page is drawn; with no saved choice the site SHALL follow the device preference, falling back to dark.
+Visitors SHALL be able to switch between light and dark themes. The choice SHALL be remembered on the device and applied before the page is drawn. With no saved choice the site SHALL open in dark, whatever the device preference is. A visitor who saved the System choice SHALL get the device preference, falling back to dark.
 
 #### Scenario: Returning visitor
 - **WHEN** a visitor who chose light reloads the site
+- **THEN** the site opens in light theme without flashing dark first
+
+#### Scenario: First visit on a light device
+- **WHEN** a visitor with no saved theme choice opens the site on a device set to light
+- **THEN** the site opens in dark theme
+
+#### Scenario: Saved System choice
+- **WHEN** a visitor who chose System reloads the site on a device set to light
 - **THEN** the site opens in light theme without flashing dark first
 
 ### Requirement: Scroll to top between sections
@@ -53,11 +61,15 @@ Status messages SHALL appear as a toast in the bottom-right corner for 5 seconds
 - **THEN** it replaces the first
 
 ### Requirement: Page-view tracking
-When an analytics id is configured, the site SHALL record a page view for every change of URL, including changes to search parameters; with no id configured nothing SHALL be tracked.
+When an analytics id is configured, the site SHALL record one page view for the first page and one for every change of URL, including changes to search parameters; with no id configured nothing SHALL be tracked. Page views that happen before the analytics script has loaded SHALL be kept and sent once it has, each with its own URL. A visit that ends before the script has loaded MAY go uncounted.
 
 #### Scenario: Changing the page number
 - **WHEN** analytics is configured and a visitor moves to page 2 of a list
 - **THEN** a page view is recorded for the new URL
+
+#### Scenario: First page
+- **WHEN** a visitor opens a page and stays until the analytics script has loaded
+- **THEN** exactly one page view is sent for that page
 
 ### Requirement: Not-found page
 An address that matches no page, or a battle, emcee, event, venue or league that does not exist, SHALL show a "Page not found" message inside the site's header and footer with a link back to the home page, and SHALL answer with HTTP 404.
@@ -142,3 +154,51 @@ A production build SHALL answer `/debug` with the not-found page and HTTP 404.
 #### Scenario: Debug address on the live site
 - **WHEN** anyone opens `/debug` on the live site
 - **THEN** the answer is 404 and no configuration value is shown on the page
+
+### Requirement: Detail pages without their main list are not cached
+An emcee's battle history, an event's line-up and a venue's events are the main content of their pages. When one of them cannot be read on the server, the answer SHALL be HTTP 500 with the error page and SHALL NOT be cached. A secondary part that cannot be read, such as an event's neighbours, its venue details or a venue's statistics, SHALL NOT fail the page.
+
+#### Scenario: Detail page without its main list
+- **WHEN** no copy is cached, an event can be read but its line-up cannot, and a crawler opens the event's page
+- **THEN** the answer is 500 with the error page and is not cached
+
+#### Scenario: Detail page without a secondary part
+- **WHEN** an event and its line-up can be read but its neighbouring events cannot
+- **THEN** the answer is 200 with the line-up
+
+### Requirement: Detail list that fails in the browser
+When a visitor moves to an emcee, event or venue page within the site and only its main list cannot be read, the page SHALL still show the rest of its content, with an error and a "Try again" button in the list's place. It SHALL NOT say that nothing is logged, and SHALL NOT show counts taken from the missing list as 0.
+
+#### Scenario: Line-up fails after following a link
+- **WHEN** a visitor follows a link to an event and its line-up cannot be read
+- **THEN** the page shows the event's name, date and venue, and an error with "Try again" where the line-up belongs
+
+#### Scenario: Trying again
+- **WHEN** the visitor presses "Try again" and the line-up can be read
+- **THEN** the line-up replaces the error
+
+### Requirement: Links in list rows are easy to tap
+In lists where a row opens one page and also holds smaller links to others (league, event, emcee, venue), each smaller link SHALL have a hit area at least 24 CSS pixels tall. Hit areas of neighbouring links SHALL NOT overlap, also when the links wrap onto more than one line.
+
+#### Scenario: Emcee battle history on a phone
+- **WHEN** a visitor on a phone taps just above or below an event's name in a row of an emcee's battle history
+- **THEN** that event's page opens, not the battle's
+
+#### Scenario: Rest of the row
+- **WHEN** a visitor taps a part of the row away from its smaller links
+- **THEN** the row's main page opens
+
+#### Scenario: Automated check
+- **WHEN** Lighthouse checks touch targets on the home page, an emcee page and a league page
+- **THEN** the check passes
+
+### Requirement: Spoken names match visible text
+A link or button that shows text SHALL have an accessible name that contains that text. A keyboard shortcut shown inside a button SHALL NOT be read out as part of its name.
+
+#### Scenario: Voice control on a battle page
+- **WHEN** a voice control user on a battle page says "click All battles"
+- **THEN** the "All battles" links are matched, each one's name also saying which emcee it is for
+
+#### Scenario: Header search button
+- **WHEN** a screen reader reads the header search button on a wide screen
+- **THEN** it says "Search the archive" without the shortcut

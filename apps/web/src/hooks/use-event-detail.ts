@@ -1,15 +1,15 @@
 import { eventBattlesQueryOptions, eventDetailQueryOptions } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useEventDetail(slugOrId: string) {
-  const eventQuery = useApiQuery({
+  const eventQuery = useArchiveQuery({
     ...eventDetailQueryOptions(slugOrId),
     enabled: Boolean(slugOrId),
   })
 
   const eventId = eventQuery.data?._id
 
-  const battlesQuery = useApiQuery({
+  const battlesQuery = useArchiveQuery({
     ...eventBattlesQueryOptions(eventId),
     enabled: Boolean(eventId),
   })
@@ -19,6 +19,8 @@ export function useEventDetail(slugOrId: string) {
     battles: battlesQuery.data ?? [],
     isLoading: eventQuery.isLoading,
     isBattlesLoading: battlesQuery.isLoading,
+    isBattlesError: battlesQuery.isLoadingError,
+    retryBattles: () => void battlesQuery.refetch(),
     isError: eventQuery.isError,
     error: eventQuery.error,
   }

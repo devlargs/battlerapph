@@ -33,6 +33,7 @@ import {
   formatOpponentAliases,
   formatEmceeLocation,
   resolveBattleYoutubeId,
+  resolveEmceeFace,
   resolveEmceeImage,
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
@@ -43,6 +44,7 @@ import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 import { emceeArchiveSummary } from '#/lib/seo/page-snippets'
+import { pictureSrcSet } from '#/lib/picture-src-set'
 
 interface EmceeDetailProps {
   emceeId: string
@@ -243,7 +245,7 @@ function MostFaced({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: stri
       </div>
       <ul className="rows border-b border-line">
         {opponents.map(({ emcee, battles: count }) => {
-          const picture = resolveEmceeImage(emcee)
+          const picture = resolveEmceeFace(emcee)
           return (
             <li key={emcee._id} className="fixture grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3">
               <span className="flex aspect-square w-10 items-center justify-center overflow-hidden border border-line bg-surface">
@@ -284,9 +286,13 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
     error: emceeError,
   } = useEmceeDetail(emceeId)
 
-  const { data: battles = [], isLoading: isBattlesLoading } = useEmceeBattles(
-    emcee?._id,
-  )
+  const {
+    data: battles = [],
+    isLoading: isBattlesLoading,
+    isLoadingError: isBattlesError,
+    refetch: refetchBattles,
+  } = useEmceeBattles(emcee?._id)
+  const areBattlesUnknown = isBattlesLoading || isBattlesError
 
   const uniqueLeagues = useMemo(
     () => Array.from(new Set(battles.map(battleLeague))),
@@ -373,7 +379,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const bio =
     emcee.longDescription?.trim() ||
     emcee.shortDescription?.trim() ||
-    (isBattlesLoading ? '' : emceeArchiveSummary(emcee, battles))
+    (areBattlesUnknown ? '' : emceeArchiveSummary(emcee, battles))
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
   const socialLinks = [
     { key: 'facebook', href: emcee.facebook, Icon: Facebook, label: 'Facebook' },
@@ -401,7 +407,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           <div className="mt-6 grid gap-6 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:gap-8 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
             <div className="aspect-square w-40 overflow-hidden border border-line bg-surface sm:w-full">
               {avatarUrl ? (
-                <Img src={avatarUrl} alt={emcee.alias} width={400} height={400} priority className="h-full w-full object-cover" />
+                <Img src={avatarUrl} srcSet={pictureSrcSet(emcee.cardImage, avatarUrl)} sizes="(min-width: 1024px) 16rem, (min-width: 640px) 13rem, 10rem" alt={emcee.alias} width={400} height={400} priority className="h-full w-full object-cover" />
               ) : (
                 <span className="flex h-full w-full items-center justify-center bg-[image:var(--hatch)]">
                   <User className="h-10 w-10 text-fg-subtle" aria-hidden="true" />
@@ -469,18 +475,18 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
             <RecordStat wins={emcee.wins} losses={emcee.losses} winRate={emcee.winRate} />
             <Stat
               label="Battles"
-              value={battles.length.toLocaleString('en-US')}
+              value={areBattlesUnknown ? '-' : battles.length.toLocaleString('en-US')}
               hint="In the archive"
             />
             <Stat
               label="Total views"
-              value={compactNumber.format(totalViews)}
-              hint={`${totalViews.toLocaleString('en-US')} on YouTube`}
+              value={areBattlesUnknown ? '-' : compactNumber.format(totalViews)}
+              hint={areBattlesUnknown ? 'On YouTube' : `${totalViews.toLocaleString('en-US')} on YouTube`}
             />
             <Stat
               label="Avg / battle"
-              value={compactNumber.format(averageViews)}
-              hint={`${averageViews.toLocaleString('en-US')} per battle`}
+              value={areBattlesUnknown ? '-' : compactNumber.format(averageViews)}
+              hint={areBattlesUnknown ? 'On YouTube' : `${averageViews.toLocaleString('en-US')} per battle`}
             />
           </div>
         </div>
@@ -489,13 +495,13 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
       <div className="shell pt-10 sm:pt-12">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            {isBattlesLoading ? null : <FormatRecords battles={battles} emceeId={emcee._id} />}
+            {areBattlesUnknown ? null : <FormatRecords battles={battles} emceeId={emcee._id} />}
 
             <section>
               <div className="section-head">
                 <h2>Battle history</h2>
                 <span className="tnum text-xs uppercase tracking-label text-fg-subtle">
-                  {sortedBattles.length} of {battles.length}
+                  {areBattlesUnknown ? '-' : `${sortedBattles.length} of ${battles.length}`}
                 </span>
               </div>
 
@@ -562,6 +568,12 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
               {isBattlesLoading ? (
                 <LoadingRows rows={6} height="h-16" />
+              ) : isBattlesError ? (
+                <ErrorState
+                  title="Could not load the battles"
+                  message="The archive is having trouble right now. Give it a moment and try again."
+                  onRetry={() => void refetchBattles()}
+                />
               ) : sortedBattles.length === 0 ? (
                 <EmptyState
                   title={
@@ -649,7 +661,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                                   : battle.name}
                               </Link>
                             </p>
-                            <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm text-fg-muted">
+                            <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-3 text-sm text-fg-muted">
                               <span className="tnum whitespace-nowrap sm:hidden"><EventDate value={battle.event.date} /> ·</span>
                               <LeagueLink
                                 id={battle.event.league?._id}

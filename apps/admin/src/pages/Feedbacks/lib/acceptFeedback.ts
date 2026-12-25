@@ -1,0 +1,196 @@
+import { useMutation } from '@tanstack/react-query';
+import { battleKeys, updateBattleFlags } from '@/api/battles';
+import { emceeKeys, fetchEmcee, saveEmcee, type EmceeInput } from '@/api/emcees';
+import {
+  approveLineCorrection,
+  showFeedbackStatus,
+  updateFeedbackStatus,
+  type Feedback,
+} from '@/api/feedbacks';
+import { leagueKeys, saveLeague, type LeagueInput } from '@/api/leagues';
+import { locationKeys, saveLocation, type LocationInput } from '@/api/locations';
+import { applySuggestedPicture } from '@/api/suggestedPictures';
+import { getErrorMessage } from '@/utils/handleApiError';
+import { parseLineCorrection } from '@/utils/lineCorrection';
+import { queryClient } from '@/utils/queryClient';
+
+/** Feedback fields are stored camelCase (`shortDescription`); legacy rows may be SHORT_DESCRIPTION. */
+export const feedbackFieldToKey = (field: string) =>
+  field.includes('_') || field === field.toUpperCase()
+    ? field.toLowerCase().replace(/_([a-z])/g, (_: string, c: string) => c.toUpperCase())
+    : field;
+
+export const feedbackFieldToLabel = (field: string) => {
+  const words = feedbackFieldToKey(field)
+    .replace(/([A-Z])/g, ' $1')
+    .trim()
+    .split(' ');
+  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+};
+
+/**
+ * The column a suggestion replaces. Emcee hometowns arrive as JSON
+ * (`[{ city, province }]`); the region is derived from the province on save.
+ */
+export const toFieldInput = (fieldKey: string, content: string) => {
+  if (fieldKey === 'hometown') {
+    const parsed = JSON.parse(content);
+    return { hometown: Array.isArray(parsed) ? parsed : [parsed] };
+  }
+  return { [fieldKey]: content };
+};
+
+export type FeedbackKind =
+  | 'line'
+  | 'avatar'
+  | 'note'
+  | 'battleVerse'
+  | 'emceeField'
+  | 'leagueField'
+  | 'locationField'
+  | 'unknown';
+
+/** What approving does: `note` kinds are only marked approved, the rest change a record. */
+export function feedbackKind({ page, field }: Pick<Feedback, 'page' | 'field'>): FeedbackKind {
+  switch (page) {
+    case 'verse':
+      return 'line';
+    case 'event':
+    case 'tournament':
+      return 'note';
+    case 'battle':
+      return field === 'matchup' || field === 'facts' ? 'note' : 'battleVerse';
+    case 'emcee':
+      return field === 'image' ? 'avatar' : 'emceeField';
+    case 'league':
+      return 'leagueField';
+    case 'location':
+      return field === 'facts' ? 'note' : 'locationField';
+    default:
+      return 'unknown';
+  }
+}
+
+const SUBJECT: Record<string, string> = {
+  battle: 'battle',
+  event: 'event',
+  tournament: 'tournament',
+  location: 'venue',
+  emcee: 'emcee',
+  league: 'league',
+};
+
+/** The confirmation sentence: what accepting this item changes. */
+export function acceptSummary(feedback: Feedback): string {
+  const subject = SUBJECT[feedback.page] ?? 'record';
+  const field = feedback.field ? feedbackFieldToLabel(feedback.field) : 'field';
+  switch (feedbackKind(feedback)) {
+    case 'line':
+      return 'The line will read the suggested text on the site, its rhyme tags are removed and the feedback is marked approved.';
+    case 'avatar':
+      return "The suggested picture replaces the emcee's picture on the site and the feedback is marked approved.";
+    case 'note':
+      return `The feedback is marked approved. Nothing on the ${subject} changes; fix it by hand if needed.`;
+    case 'battleVerse':
+      return "The suggested text replaces the battle's verse and the feedback is marked approved.";
+    case 'emceeField':
+    case 'leagueField':
+    case 'locationField':
+      return `The suggested text replaces the ${subject}'s ${field} and the feedback is marked approved.`;
+    default:
+      return 'The feedback is marked approved.';
+  }
+}
+
+const requireField = (feedback: Feedback) => {
+  if (!feedback.pageId || !feedback.content || !feedback.field) {
+    throw new Error('This feedback is missing data. Open View to check it.');
+  }
+  return feedbackFieldToKey(feedback.field);
+};
+
+const markApproved = (feedback: Feedback) =>
+  updateFeedbackStatus({ id: feedback.id, status: 'approved' });
+
+/** Approves one feedback item the way its review does. Throws, changing nothing, when refused. */
+export async function acceptFeedback(feedback: Feedback): Promise<void> {
+  switch (feedbackKind(feedback)) {
+    case 'line':
+      if (!parseLineCorrection(feedback.content)) {
+        throw new Error('This is not a line correction. Open View to read it.');
+      }
+      // One transaction: applies the line and marks the feedback approved.
+      await approveLineCorrection(feedback.id);
+      return;
+    case 'note':
+      await markApproved(feedback);
+      return;
+    case 'avatar': {
+      const emcee = await fetchEmcee(feedback.pageId);
+      if (!emcee) {
+        throw new Error('This emcee no longer exists.');
+      }
+      try {
+        await applySuggestedPicture({ emcee, content: feedback.content });
+      } catch (error) {
+        throw new Error(
+          `${getErrorMessage(error, 'Could not apply the avatar').replace(/\.$/, '')}. Open View to upload a saved copy.`
+        );
+      }
+      await markApproved(feedback);
+      return;
+    }
+    case 'battleVerse':
+      if (!feedback.pageId || !feedback.content) {
+        throw new Error('This feedback is missing data. Open View to check it.');
+      }
+      await updateBattleFlags(feedback.pageId, { verse: feedback.content });
+      await markApproved(feedback);
+      return;
+    case 'emceeField':
+      await saveEmcee({
+        id: feedback.pageId,
+        input: toFieldInput(requireField(feedback), feedback.content) as Partial<EmceeInput>,
+      });
+      await markApproved(feedback);
+      return;
+    case 'leagueField':
+      await saveLeague({
+        id: feedback.pageId,
+        input: toFieldInput(requireField(feedback), feedback.content) as Partial<LeagueInput>,
+      });
+      await markApproved(feedback);
+      return;
+    case 'locationField':
+      await saveLocation({
+        id: feedback.pageId,
+        input: toFieldInput(requireField(feedback), feedback.content) as Partial<LocationInput>,
+      });
+      await markApproved(feedback);
+      return;
+    default:
+      throw new Error('This kind of feedback cannot be accepted from the list. Open View.');
+  }
+}
+
+const RECORD_KEYS: Partial<Record<FeedbackKind, readonly unknown[]>> = {
+  line: battleKeys.all,
+  battleVerse: battleKeys.all,
+  avatar: emceeKeys.all,
+  emceeField: emceeKeys.all,
+  leagueField: leagueKeys.all,
+  locationField: locationKeys.all,
+};
+
+export function useAcceptFeedback() {
+  return useMutation({
+    mutationFn: acceptFeedback,
+    onSuccess: (_result, feedback) => {
+      const recordKey = RECORD_KEYS[feedbackKind(feedback)];
+      return Promise.all([
+        showFeedbackStatus(feedback.id, 'approved'),
+        recordKey ? queryClient.invalidateQueries({ queryKey: recordKey }) : null,
+      ]);
+    },
+  });
+}

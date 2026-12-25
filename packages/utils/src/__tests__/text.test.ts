@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  accountInitials,
   collapseWhitespace,
   highlightSegments,
   initials,
@@ -80,5 +81,24 @@ describe('display names', () => {
 
   it('gives initials', () => {
     expect(initials('Juan Dela Cruz')).toBe('JDC');
+  });
+});
+
+describe('accountInitials', () => {
+  it('uses the first letter of the first name and of the surname', () => {
+    expect(accountInitials({ firstName: 'ralph', lastName: 'Largo', email: 'x@example.com' })).toBe('RL');
+  });
+
+  it('uses one letter when only one name is set', () => {
+    expect(accountInitials({ firstName: ' Ralph ', lastName: '', email: 'x@example.com' })).toBe('R');
+    expect(accountInitials({ firstName: null, lastName: 'Largo', email: 'x@example.com' })).toBe('L');
+  });
+
+  it('falls back to the first letter of the email', () => {
+    expect(accountInitials({ firstName: '', lastName: ' ', email: 'fan@example.com' })).toBe('F');
+  });
+
+  it('is empty when nothing is known', () => {
+    expect(accountInitials({})).toBe('');
   });
 });

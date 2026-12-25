@@ -5,6 +5,8 @@ export type EditableVerseLine = {
   roundNumber: number | null;
   speaker: string;
   text: string;
+  /** Kept in the editor but not shown on the site. */
+  hidden?: boolean;
 };
 
 export function sortVerseLines(lines: EditableVerseLine[]): EditableVerseLine[] {
@@ -40,5 +42,21 @@ export function toVerseLineInput(lines: EditableVerseLine[]) {
     roundNumber: line.roundNumber,
     speaker: line.speaker.trim(),
     text: line.text.trim(),
+    ...(line.hidden ? { hidden: true } : {}),
   }));
+}
+
+export function countHiddenLines(lines: EditableVerseLine[]): number {
+  return lines.filter((line) => line.hidden).length;
+}
+
+/** Hides or shows the given lines; the other lines keep their identity. */
+export function setLinesHidden(
+  lines: EditableVerseLine[],
+  lineIds: ReadonlySet<number>,
+  hidden: boolean
+): EditableVerseLine[] {
+  return lines.map((line) =>
+    lineIds.has(line.id) && Boolean(line.hidden) !== hidden ? { ...line, hidden } : line
+  );
 }

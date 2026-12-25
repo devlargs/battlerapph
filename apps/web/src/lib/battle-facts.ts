@@ -11,6 +11,7 @@ import {
   formatDuration,
   formatShortDate,
   youtubeWatchUrl,
+  isNumberedRound,
 } from '@battlerapph/utils'
 
 export type BattleFactLink =
@@ -151,7 +152,9 @@ function transcriptSection(api: BattleDetail): BattleFactSection {
     }
   }
 
-  const rounds = new Set(lines.map((line) => line.roundNumber ?? 1)).size
+  const rounds = new Set(
+    lines.map((line) => line.roundNumber ?? 1).filter(isNumberedRound),
+  ).size
   return {
     title: 'Transcript',
     rows: [

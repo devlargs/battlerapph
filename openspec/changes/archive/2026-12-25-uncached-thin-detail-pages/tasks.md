@@ -1,0 +1,15 @@
+# Tasks
+
+## 1. Server
+
+- [x] 1.1 Load the three main lists through a helper that fails the page on the server only; verify with a test that makes each query fail and expects status 500, and 200 when only optional parts fail
+- [x] 1.2 Document the helper in `apps/web/CLAUDE.md`; verify it names when to use it
+
+## 2. Browser
+
+- [x] 2.1 Show an inline error with "Try again" and no zero counts on the three pages; verify with component tests
+
+## 3. Finish
+
+- [x] 3.1 Add the changelog line; verify root tests and typecheck pass
+- [x] 3.2 Run a production build against a database stand-in that fails each query; verify 500 with `no-store`, then 200 once it recovers

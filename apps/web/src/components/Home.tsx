@@ -23,7 +23,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BATTLES_SEARCH_DEFAULTS, EMCEES_SEARCH_DEFAULTS, EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params';
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state';
 import { useBattlesSearch } from '#/hooks/use-battles';
-import { useEmceesSearch, useRandomEmceeNames } from '#/hooks/use-emcees';
+import { useMostViewedEmcees, useRandomEmceeNames } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
 import { useTopLocations } from '#/hooks/use-locations';
@@ -35,7 +35,6 @@ import {
   DataError,
   emceePath,
   eventPath,
-  HOME_ROSTER_POOL as ROSTER_POOL,
   homeBattleLeague,
   homeBattlePath,
   homeBattleThumbnail,
@@ -53,9 +52,7 @@ import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 import { HOME_HEADING, homeIntro } from '#/lib/home-intro'
 
-
-
-const ROSTER_SHOWN = 16;
+import { HOME_LATEST_EVENTS, HOME_ROSTER_SIZE, HOME_TOP_BATTLES } from '#/lib/home-searches'
 
 function Band({
   title,
@@ -105,27 +102,14 @@ export default function Home() {
   } = useHomeBattles();
 
   const { data: stats } = useSiteStats();
-  const { data: topBattles, isLoading: isTopBattlesLoading } = useBattlesSearch({
-    query: '',
-    sortBy: 'highest_viewed',
-    page: 1,
-  });
-  const { data: roster } = useEmceesSearch({
-    query: '',
-    sortBy: 'views_desc',
-    page: 1,
-    limit: ROSTER_POOL,
-  });
+  const { data: topBattles, isLoading: isTopBattlesLoading } = useBattlesSearch(HOME_TOP_BATTLES);
+  const rosterHits = useMostViewedEmcees(HOME_ROSTER_SIZE);
 
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => setIsMounted(true), []);
 
   const { data: tickerRoster } = useRandomEmceeNames({ enabled: isMounted });
-  const { data: latestEvents, isLoading: isEventsLoading } = useEventsSearch({
-    query: '',
-    sortBy: 'date_desc',
-    page: 1,
-  });
+  const { data: latestEvents, isLoading: isEventsLoading } = useEventsSearch(HOME_LATEST_EVENTS);
   const { data: venues } = useTopLocations();
   // section 7 (commented out below)
   // const { data: leaderboards } = useReferenceLeaderboards(8);
@@ -144,13 +128,6 @@ export default function Home() {
         ? homeBattlesError.message
         : 'Unable to load battles';
 
-  const rosterHits = useMemo(
-    () =>
-      (roster?.hits ?? [])
-        .filter((emcee) => emcee.imageSource?.trim())
-        .slice(0, ROSTER_SHOWN),
-    [roster],
-  );
 
   const tickerNames = useMemo(
     () => (tickerRoster ?? []).filter(Boolean),
@@ -273,7 +250,7 @@ export default function Home() {
                     <dd className="mt-1.5 truncate text-sm text-fg">
                       <Link
                         to="/events/$eventId"
-                        params={{ eventId: featuredBattle.event._id }}
+                        params={{ eventId: featuredBattle.event.slug ?? featuredBattle.event._id }}
                         className="wiki"
                       >
                         {featuredBattle.event.name}
@@ -383,10 +360,10 @@ export default function Home() {
             <LoadingGrid items={6} />
           ) : (
             <ol className="rows border-b border-line">
-              {(topBattles?.hits ?? []).slice(0, 8).map((battle, index) => {
+              {(topBattles?.hits ?? []).map((battle, index) => {
                 const thumb = youtubeCardThumbnailUrl(battle.youtubeId);
                 const aliases = battle.emceeAliases ?? [];
-                const ids = battle.emceeIds ?? [];
+                const handles = (battle.emceeIds ?? []).map((id, i) => battle.emceeSlugs?.[i] ?? id);
                 return (
                   <li
                     key={battle._id}
@@ -417,7 +394,7 @@ export default function Home() {
                           {battle.name}
                         </Link>
                       </h3>
-                      <p className="mt-1 truncate text-xs text-fg-subtle">
+                      <p className="mt-2 overflow-x-clip text-ellipsis whitespace-nowrap text-xs text-fg-subtle">
                         <LeagueLink
                           id={battle.leagueId}
                           slug={battle.leagueSlug}
@@ -429,7 +406,7 @@ export default function Home() {
                         {battle.eventId && battle.eventName ? (
                           <Link
                             to="/events/$eventId"
-                            params={{ eventId: battle.eventId }}
+                            params={{ eventId: battle.eventSlug ?? battle.eventId }}
                             className="over-stretched wiki"
                           >
                             {battle.eventName}
@@ -439,14 +416,14 @@ export default function Home() {
                         )}
                       </p>
                       {aliases.length > 0 ? (
-                        <p className="mt-1 hidden truncate text-xs text-fg-muted sm:block">
+                        <p className="mt-3 hidden overflow-x-clip text-ellipsis whitespace-nowrap text-xs text-fg-muted sm:block">
                           {aliases.map((alias, i) => (
                             <span key={`${alias}-${i}`}>
                               {i > 0 ? <span className="text-fg-subtle"> vs </span> : null}
-                              {ids[i] ? (
+                              {handles[i] ? (
                                 <Link
                                   to="/emcees/$emceeId"
-                                  params={{ emceeId: ids[i] }}
+                                  params={{ emceeId: handles[i] }}
                                   className="over-stretched wiki"
                                 >
                                   {alias}
@@ -489,7 +466,7 @@ export default function Home() {
               {rosterHits.map((emcee) => (
                 <li key={emcee._id} className="tile">
                   <div className="tile-art aspect-[4/5]">
-                    <Img src={emcee.imageSource as string} alt={emcee.alias} width={400} height={500} />
+                    <Img src={emcee.cardImage ?? (emcee.imageSource as string)} alt={emcee.alias} width={400} height={500} />
                   </div>
                   <h3 className="truncate border-t border-line px-2 py-2 font-display text-sm font-bold uppercase leading-none text-fg sm:text-base">
                     <Link to={emceePath(emcee)} className="stretched">
@@ -563,7 +540,7 @@ export default function Home() {
             <LoadingGrid items={3} />
           ) : (
             <ul className="rows border-b border-line">
-              {(latestEvents?.hits ?? []).slice(0, 6).map((event) => (
+              {(latestEvents?.hits ?? []).map((event) => (
                 <li
                   key={event._id}
                   className="fixture grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[7rem_8rem_minmax(0,1fr)]"
@@ -573,7 +550,7 @@ export default function Home() {
                   </EventDate>
                   <div className="relative aspect-video w-full overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
                     {event.imageSource ? (
-                      <Img src={event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-cover" />
+                      <Img src={event.cardImage ?? event.imageSource} alt={event.name} width={320} height={180} className="h-full w-full object-cover" />
                     ) : (
                       <span className="flex h-full w-full items-center justify-center">
                         <ImageIcon className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -586,7 +563,7 @@ export default function Home() {
                         {event.name}
                       </Link>
                     </h3>
-                    <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-fg-subtle">
+                    <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-3 text-xs text-fg-subtle">
                       <span className="tnum inline-flex items-center gap-1.5 sm:hidden">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                         <EventDate value={event.date}>{formatIsoDate(event.date)}</EventDate>
@@ -721,7 +698,7 @@ export default function Home() {
             </ul>
 
             <a
-              href="https://ko-fi.com"
+              href={KOFI_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="label mt-5 inline-flex items-center gap-2 border border-accent-line bg-accent-soft px-4 py-3 text-accent transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"

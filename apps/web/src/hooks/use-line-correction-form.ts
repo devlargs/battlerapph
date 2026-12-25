@@ -1,28 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
-  type LineCorrectionFailure,
   lineCorrectionMessage,
   type LyricLine,
   validateLineCorrection,
 } from '@battlerapph/data'
-import type { SubmitLineCorrection } from '#/hooks/use-line-corrections'
+import type { LineCorrectionDraft, SendLineCorrection } from '#/hooks/use-line-corrections'
 import { preloadRecaptcha } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
 export function useLineCorrectionForm({
   line,
-  onSubmit,
+  draft,
+  onSend,
   onClose,
 }: {
   line: LyricLine
-  onSubmit: SubmitLineCorrection
+  draft: LineCorrectionDraft | null
+  onSend: SendLineCorrection
   onClose: () => void
 }) {
-  const [suggested, setSuggested] = useState(line.text)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [failure, setFailure] = useState<LineCorrectionFailure | null>(null)
+  const [suggested, setSuggested] = useState(draft?.suggested ?? line.text)
+  const [failure, setFailure] = useState(draft?.failure ?? null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isSignedIn = useAuthStore((state) => state.userId !== null)
   const showSignIn = useAuthPrompt((state) => state.show)
@@ -47,36 +47,27 @@ export function useLineCorrectionForm({
   }, [isSignInOpen, onClose])
 
   const check = validateLineCorrection(line.text, suggested)
-  const canSubmit = !isSubmitting && check === 'ok'
+  const canSubmit = check === 'ok'
 
   const changeSuggested = useCallback((value: string) => {
     setSuggested(value)
     setFailure(null)
   }, [])
 
-  const submit = useCallback(async () => {
+  const submit = useCallback(() => {
     if (!isSignedIn) {
       showSignIn()
       return
     }
     if (!canSubmit) return
-    setIsSubmitting(true)
-    setFailure(null)
-    const result = await onSubmit(line, suggested)
-    setIsSubmitting(false)
-    if (result === 'ok') {
-      onClose()
-      return
-    }
-    if (result === 'unauthorized') showSignIn()
-    setFailure(result)
-  }, [canSubmit, isSignedIn, line, onClose, onSubmit, showSignIn, suggested])
+    onSend(line, suggested)
+    onClose()
+  }, [canSubmit, isSignedIn, line, onClose, onSend, showSignIn, suggested])
 
   return {
     textareaRef,
     suggested,
     changeSuggested,
-    isSubmitting,
     isSignedIn,
     isSignInOpen,
     canSubmit,

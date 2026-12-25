@@ -10,37 +10,16 @@ import { useLocationQuery, useSaveLocation, type LocationInput } from '@/api/loc
 import { AvatarReview } from '@/pages/Feedbacks/components/AvatarReview';
 import { CorrectionReview } from '@/pages/Feedbacks/components/CorrectionReview';
 import { LineCorrectionReview } from '@/pages/Feedbacks/components/LineCorrectionReview';
+import {
+  feedbackFieldToKey,
+  feedbackFieldToLabel,
+  toFieldInput,
+} from '@/pages/Feedbacks/lib/acceptFeedback';
 import { useFeedback } from '@/pages/Feedbacks/store/useFeedback';
 import { getTextDifferences } from '@/utils/getTextDifferences';
 import { handleApiError } from '@/utils/handleApiError';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-
-/** Feedback fields are stored camelCase (`shortDescription`); legacy rows may be SHORT_DESCRIPTION. */
-const feedbackFieldToKey = (field: string) =>
-  field.includes('_') || field === field.toUpperCase()
-    ? field.toLowerCase().replace(/_([a-z])/g, (_: string, c: string) => c.toUpperCase())
-    : field;
-
-const feedbackFieldToLabel = (field: string) => {
-  const words = feedbackFieldToKey(field)
-    .replace(/([A-Z])/g, ' $1')
-    .trim()
-    .split(' ');
-  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
-};
-
-/**
- * The column a suggestion replaces. Emcee hometowns arrive as JSON
- * (`[{ city, province }]`); the region is derived from the province on save.
- */
-const toFieldInput = (fieldKey: string, content: string) => {
-  if (fieldKey === 'hometown') {
-    const parsed = JSON.parse(content);
-    return { hometown: Array.isArray(parsed) ? parsed : [parsed] };
-  }
-  return { [fieldKey]: content };
-};
 
 export function FeedbackModal() {
   const opened = useFeedback((e) => e.openModal);

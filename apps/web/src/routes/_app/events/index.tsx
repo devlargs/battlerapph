@@ -6,7 +6,7 @@ import {
 import Events from '#/components/Events'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import {
   eventsPath,
   isFilteredEventsList,
@@ -20,10 +20,49 @@ import {
   EVENTS_PAGE_SIZE,
   eventsSearchQueryOptions,
   eventYearsQueryOptions,
+  type EventHit,
+  type EventsSortOption,
 } from '@battlerapph/data'
 import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import { eventsSnippet } from '#/lib/seo/page-snippets'
+
+type EventsDeps = {
+  q: string
+  page: number
+  sort: EventsSortOption
+  league: string
+  year: number
+}
+
+function listSeo(
+  { q, page, sort, league, year }: EventsDeps,
+  result?: { hits: EventHit[]; totalHits: number },
+  years: { year: number }[] = [],
+) {
+  const hits = result?.hits ?? []
+  const totalHits = result?.totalHits
+  const lastPage = totalHits === undefined ? undefined : lastListPage(totalHits, EVENTS_PAGE_SIZE)
+
+  return {
+    seo: {
+      ...eventsSnippet({ page, league, year, years, lastPage, totalHits }),
+      canonicalPath: eventsPath({ sort, page, league, year }),
+      noindex: isFilteredEventsList({ sort, league }) || shouldNoindexList({ q, page, lastPage }),
+    },
+    scripts: listPageScripts(
+      {
+        name: year ? `${year} events` : 'Events',
+        path: eventsPath({ sort: 'date_desc', page: 1, league: '', year }),
+        parents: year ? [{ name: 'Events', path: '/events' }] : undefined,
+        itemPaths: hits.map(eventPath),
+        itemNames: hits.map((hit) => hit.name),
+        startPosition: (page - 1) * EVENTS_PAGE_SIZE + 1,
+      },
+      siteUrl(),
+    ),
+  }
+}
 
 export const Route = createFileRoute('/_app/events/')({
   validateSearch: validateEventsSearch,
@@ -38,14 +77,14 @@ export const Route = createFileRoute('/_app/events/')({
     year: search.year,
   }),
   loader: async ({ context, deps }) => {
-    if (!isSupabaseConfigured()) return
+    if (!isSupabaseConfigured()) return listSeo(deps)
 
     const { queryClient } = context
     const filterPrefetch = prefetchForSsr(queryClient, eventFilterLeaguesQueryOptions())
 
     if (!shouldSsrList(deps)) {
       await filterPrefetch
-      return
+      return listSeo(deps)
     }
 
     const options = eventsSearchQueryOptions({
@@ -65,42 +104,9 @@ export const Route = createFileRoute('/_app/events/')({
     const result = queryClient.getQueryData(options.queryKey)
     if (deps.year && result?.totalHits === 0) throw notFound()
 
-    const hits = result?.hits ?? []
-    return {
-      totalHits: result?.totalHits,
-      years: (queryClient.getQueryData(eventYearsQueryOptions().queryKey) ?? []).map(({ year }) => ({ year })),
-      itemPaths: hits.map(eventPath),
-      itemNames: hits.map((hit) => hit.name),
-    }
+    return listSeo(deps, result, queryClient.getQueryData(eventYearsQueryOptions().queryKey))
   },
-  head: ({ match, loaderData }) => {
-    const { q, page, sort, league, year } = match.search
-    const base = siteUrl()
-    const totalHits = loaderData?.totalHits
-    const lastPage = totalHits === undefined ? undefined : lastListPage(totalHits, EVENTS_PAGE_SIZE)
-
-    return {
-      ...seoHead(
-        {
-          ...eventsSnippet({ page, league, year, years: loaderData?.years ?? [], lastPage, totalHits }),
-          canonicalPath: eventsPath({ sort, page, league, year }),
-          noindex: isFilteredEventsList({ sort, league }) || shouldNoindexList({ q, page, lastPage }),
-        },
-        base,
-      ),
-      scripts: listPageScripts(
-        {
-          name: year ? `${year} events` : 'Events',
-          path: eventsPath({ sort: 'date_desc', page: 1, league: '', year }),
-          parents: year ? [{ name: 'Events', path: '/events' }] : undefined,
-          itemPaths: loaderData?.itemPaths ?? [],
-          itemNames: loaderData?.itemNames,
-          startPosition: (page - 1) * EVENTS_PAGE_SIZE + 1,
-        },
-        base,
-      ),
-    }
-  },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: EventsListPage,
 })
 

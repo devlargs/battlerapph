@@ -36,15 +36,27 @@ Anyone SHALL be able to send a contact message with first name and last name (ea
 - **THEN** the message is refused
 
 ### Requirement: Content feedback
-Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league, location, event or tournament. Emcee, league and location feedback SHALL name a field of that page, and location feedback MAY name the field `facts` (a correction to a fact on the venue page); battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; event feedback SHALL name the field `facts` (a correction to a fact on the event page); tournament feedback SHALL name the field `facts` (a correction to a fact on the tournament page); verse feedback SHALL NOT name a field. Ten feedback items from one user, or thirty from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
+Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league, location, event or tournament. Emcee, league and location feedback SHALL name a field of that page, and location feedback MAY name the field `facts` (a correction to a fact on the venue page); battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; event feedback SHALL name the field `facts` (a correction to a fact on the event page); tournament feedback SHALL name the field `facts` (a correction to a fact on the tournament page); verse feedback SHALL NOT name a field. A hundred feedback items from one user, or five hundred from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." Ten uploaded pictures from one user, or thirty from one IP address, within an hour SHALL make the next uploaded picture be refused the same way, without blocking other feedback; a picture link SHALL NOT count as an uploaded picture. The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
 
 #### Scenario: Signed-out feedback
 - **WHEN** a caller without a session sends feedback
 - **THEN** the response is 401 "Sign in to send feedback."
 
 #### Scenario: Eleventh feedback in an hour
-- **WHEN** a user who sent 10 feedback items in the last hour sends another
+- **WHEN** a user who sent 10 feedback items without pictures in the last hour sends another
+- **THEN** it is stored
+
+#### Scenario: Over the hourly feedback limit
+- **WHEN** a user who sent 100 feedback items in the last hour sends another
 - **THEN** the response is 429 "Too many messages. Please try again later."
+
+#### Scenario: Eleventh uploaded picture in an hour
+- **WHEN** a user who uploaded 10 avatar pictures in the last hour uploads another
+- **THEN** the response is 429 "Too many messages. Please try again later." and no picture is stored
+
+#### Scenario: Text feedback after the picture limit
+- **WHEN** a user who uploaded 10 avatar pictures in the last hour sends a lyric correction
+- **THEN** it is stored
 
 #### Scenario: Matchup correction
 - **WHEN** a signed-in user sends battle feedback with field `matchup`
@@ -278,3 +290,45 @@ An avatar suggestion in the sender's feedback history SHALL show the suggested p
 
 - **WHEN** a user who suggested an avatar opens their feedback history
 - **THEN** that item shows the picture they sent
+
+### Requirement: Accepting feedback from the list
+Every pending item in the admin feedback list SHALL offer Accept next to Reject and View. Accept SHALL ask for confirmation, saying what will change, and on confirmation SHALL do what approving that kind of feedback in the view does: apply a line correction, replace the field of a battle, emcee, league or venue suggestion, store an avatar suggestion as the emcee's picture, or only mark a lineup or facts correction approved. An item that is not pending SHALL NOT offer Accept. When the approval is refused (the line changed, or a linked picture cannot be downloaded) nothing SHALL change, the item SHALL stay pending and the admin SHALL be told why.
+
+#### Scenario: Accepting a line correction from the list
+- **WHEN** an admin presses Accept on a pending line correction whose line still reads the original text, and confirms
+- **THEN** the line reads the suggestion on the site, the feedback is approved and its row shows approved in place
+
+#### Scenario: Cancelling
+- **WHEN** an admin presses Accept and cancels the confirmation
+- **THEN** nothing changes and the item stays pending
+
+#### Scenario: Line changed since it was sent
+- **WHEN** an admin accepts a line correction after the line was edited
+- **THEN** the line and the feedback are unchanged and the admin is told the line has changed
+
+#### Scenario: Accepting a facts correction
+- **WHEN** an admin accepts a pending event facts correction
+- **THEN** the feedback is approved and nothing on the event changes
+
+#### Scenario: Reviewed item
+- **WHEN** an admin looks at an approved, rejected or withdrawn item in the list
+- **THEN** it offers no Accept button
+
+### Requirement: Reviewing feedback in place
+When an admin accepts, approves or rejects a feedback, from its row or from its view, the admin feedback list SHALL update only that row's status and actions, without fetching the list again or showing a loader. The row SHALL keep its place even when it no longer matches the status filter, until the list is next fetched. Moving to a later page SHALL NOT skip items that were not on the pages already seen in that pass.
+
+#### Scenario: Rejecting on the Pending list
+- **WHEN** an admin rejects an item on the list filtered by Pending
+- **THEN** that row shows rejected in the same place, the other rows do not change and the list is not fetched again
+
+#### Scenario: Approving from the view
+- **WHEN** an admin opens an item with View and approves it
+- **THEN** the view closes and that row shows approved in the same place
+
+#### Scenario: Next page after reviewing
+- **WHEN** an admin reviews 4 of the 10 items on page 1 of the Pending list and opens page 2
+- **THEN** page 2 starts with the pending item that followed the last row of page 1
+
+#### Scenario: Coming back to a page
+- **WHEN** an admin returns to page 1 of the Pending list after reviewing items on it
+- **THEN** the list is fetched again and shows only pending items

@@ -8,7 +8,7 @@ import {
   type BattlesSortOption,
   yearBattlesQueryOptions,
 } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useBattlesSearch(options: {
   query: string
@@ -16,10 +16,11 @@ export function useBattlesSearch(options: {
   page: number
   leagueId?: string
   eventId?: string
+  limit?: number
 }) {
   const isConfigured = isSupabaseConfigured()
 
-  return useApiQuery({
+  return useArchiveQuery({
     ...battlesSearchQueryOptions(options),
     enabled: isConfigured,
     placeholderData: (prev) => prev,
@@ -27,7 +28,7 @@ export function useBattlesSearch(options: {
 }
 
 export function useBattleYears() {
-  const { data } = useApiQuery({
+  const { data } = useArchiveQuery({
     ...battleYearsQueryOptions(),
     enabled: isSupabaseConfigured(),
   })
@@ -35,7 +36,7 @@ export function useBattleYears() {
 }
 
 export function useYearBattles(year: number) {
-  return useApiQuery({
+  return useArchiveQuery({
     ...yearBattlesQueryOptions(year),
     enabled: isSupabaseConfigured(),
   })
@@ -44,12 +45,12 @@ export function useYearBattles(year: number) {
 export function useBattleFilterOptions(leagueId?: string) {
   const isConfigured = isSupabaseConfigured()
 
-  const leaguesQuery = useApiQuery({
+  const leaguesQuery = useArchiveQuery({
     ...battleFilterLeaguesQueryOptions(),
     enabled: isConfigured,
   })
 
-  const eventsQuery = useApiQuery({
+  const eventsQuery = useArchiveQuery({
     ...battleFilterEventsQueryOptions(leagueId),
     enabled: isConfigured,
   })

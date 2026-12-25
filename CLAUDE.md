@@ -98,10 +98,14 @@ branch `main`) and `staging` (services `web-staging`, `admin-staging`, branch
 so the root lockfile and `packages/*` are in the build. Build settings
 live on the Railway services; there is no `railway.json`.
 
-| Service | Build | Watch paths |
-| --- | --- | --- |
-| web, web-staging | Railpack, `npm run build -w webapp`, start `npm run start -w webapp`, `RAILPACK_NODE_VERSION=25` | `/apps/web/**`, `/packages/utils/**`, `/packages/data/**`, `/packages/tokens/**`, `/package.json`, `/package-lock.json` |
-| admin, admin-staging | `apps/admin/Dockerfile` (Node build, then Caddy serving `dist`) | `/apps/admin/**`, `/packages/utils/**`, `/package.json`, `/package-lock.json` |
+| Service | Region | Build | Watch paths |
+| --- | --- | --- | --- |
+| web, web-staging | Singapore (`asia-southeast1-eqsg3a`) | Railpack, `npm run build -w webapp`, start `npm run start -w webapp`, `RAILPACK_NODE_VERSION=25` | `/apps/web/**`, `/packages/utils/**`, `/packages/data/**`, `/packages/tokens/**`, `/package.json`, `/package-lock.json` |
+| admin, admin-staging | `admin`: San Francisco (`sfo`); `admin-staging`: Singapore | `apps/admin/Dockerfile` (Node build, then Caddy serving `dist`) | `/apps/admin/**`, `/packages/utils/**`, `/package.json`, `/package-lock.json` |
+
+Keep `web` in Singapore: it is the Railway region closest to the visitors
+(Philippines) and the database (Sydney). If uncached pages turn slow while the
+service's CPU is high for its traffic, it may be on a slow host: redeploy it.
 
 Both listen on `PORT=8080` (set on the service; domains target 8080).
 `VITE_*` values are Railway service variables baked in at build time (the

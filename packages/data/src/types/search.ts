@@ -16,6 +16,8 @@ export type EmceeHit = {
   lastName?: string | null
   shortDescription?: string | null
   imageSource?: string | null
+  faceImage?: string | null
+  cardImage?: string | null
   socials?: EmceeSocials | null
   /** Total YouTube views of the emcee's battles (directory search only). */
   totalViews?: number | null
@@ -44,12 +46,15 @@ export type BattleHit = {
   youtubeViews?: number
   eventId?: string | null
   eventName?: string | null
+  eventSlug?: string | null
   leagueId?: string | null
   leagueName?: string | null
   leagueSlug?: string | null
   emceeIds?: string[]
+  emceeSlugs?: (string | null)[]
   emceeAliases?: string[]
   emceeImageSources?: (string | null)[]
+  emceeFaceImages?: (string | null)[]
   updatedAt?: string | null
 }
 
@@ -94,7 +99,10 @@ export type EventHit = {
   leagueName?: string | null
   leagueSlug?: string | null
   locationId?: string | null
+  locationSlug?: string | null
+  locationName?: string | null
   imageSource?: string | null
+  cardImage?: string | null
   updatedAt?: string | null
 }
 

@@ -95,6 +95,29 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
     }),
   )
 
+  await check('emcees with a picture: others are skipped before the page is cut', async () => {
+    await as('authenticated', admin, async () => {
+      await db.query(`update public.emcees set image = 'https://img.test/high.webp' where id = $1`, [ids.MvSortHigh])
+      await db.query(`update public.emcees set image_source = 'https://img.test/zero.webp' where id = $1`, [ids.MvSortZero])
+      await db.query(`update public.emcees set image = ' ', image_source = '' where id = $1`, [ids.MvSortLow])
+    })
+    await as('anon', null, async () => {
+      const pictured = async (value) =>
+        (
+          await db.query(
+            `select public.web_search_emcees(p_query => 'MvSort', p_sort => 'views_desc', p_limit => 2, p_with_picture => $1) as r`,
+            [value],
+          )
+        ).rows[0].r
+      const withPicture = await pictured(true)
+      equal(withPicture.hits.map((hit) => hit.alias), ['MvSortHigh', 'MvSortZero'], 'only emcees with a picture')
+      equal(withPicture.totalHits, 2, 'total counts only them')
+      for (const value of [false, null]) {
+        equal((await pictured(value)).hits.map((hit) => hit.alias), ['MvSortOpp', 'MvSortHigh'], `everyone (${value})`)
+      }
+    })
+  })
+
   await check('emcee letters: one letter at a time, digits and symbols together, counts add up', async () => {
     await as('authenticated', admin, async () => {
       for (const alias of ['xmvLower', 'XmvUpper', '3mvDigit', '$mvSymbol']) {

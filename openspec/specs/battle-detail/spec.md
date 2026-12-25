@@ -65,7 +65,7 @@ The page SHALL list each official judge with their name, who they voted for and 
 - **THEN** the judges tab says "No official decision recorded"
 
 ### Requirement: Transcript
-The page SHALL show the lyrics grouped by round and speaker, each line with its MM:SS time and its own link anchor. Clicking a line SHALL jump the video to it; opening the page with a line anchor SHALL jump there once the video is ready. Only rounds and the battle's emcees SHALL be headings. A named speaker who is not in the battle SHALL be labelled with their name, and speakers nobody has identified SHALL share the label "Host / others", with consecutive ones under one label; neither label is a heading. When a transcript carries only placeholder speakers, the ones with the most lines SHALL be taken as the emcees, whatever their number. Without lyrics the panel SHALL say "No transcript yet".
+The page SHALL show the lyrics grouped by round and speaker, each line with its MM:SS time and its own link anchor. Clicking a line SHALL jump the video to it; opening the page with a line anchor SHALL jump there once the video is ready. Only rounds and the battle's emcees SHALL be headings. A named speaker who is not in the battle SHALL be labelled with their name, and speakers nobody has identified SHALL share the label "Host / others", with consecutive ones under one label; neither label is a heading. When a transcript carries only placeholder speakers, the ones with the most lines SHALL be taken as the emcees, whatever their number. Lines in a named section SHALL be headed Intro, Judging or Results instead of a round number, here and in the watch page's round buttons. Without lyrics the panel SHALL say "No transcript yet".
 
 #### Scenario: Clicking a line
 - **WHEN** a visitor clicks a transcript line
@@ -86,6 +86,10 @@ The page SHALL show the lyrics grouped by round and speaker, each line with its 
 #### Scenario: Named host
 - **WHEN** the host Anygma speaks between two verses
 - **THEN** those lines are labelled "Anygma", and the label is not a heading
+
+#### Scenario: Named sections
+- **WHEN** a transcript has an introduction, three rounds, judging and results
+- **THEN** its headings read Intro, Round 1, Round 2, Round 3, Judging and Results
 
 ### Requirement: Watch mode entry
 When the battle has both lyrics and a video, the page SHALL offer a "Watch mode" button that opens watch mode at the same start time.
@@ -166,7 +170,7 @@ When the battle has a video, the facts panel SHALL show its YouTube view and lik
 - **THEN** the facts panel shows no video facts
 
 ### Requirement: Transcript facts
-The facts panel SHALL show how many rounds and lines the transcript has and how many verse breakdowns and references are attached to it, or "No transcript yet" when the battle has no transcript.
+The facts panel SHALL show how many rounds and lines the transcript has and how many verse breakdowns and references are attached to it, not counting Intro, Judging and Results as rounds, or "No transcript yet" when the battle has no transcript.
 
 #### Scenario: Transcribed battle
 - **WHEN** a visitor opens a battle with a three-round transcript of 120 lines
@@ -175,6 +179,10 @@ The facts panel SHALL show how many rounds and lines the transcript has and how 
 #### Scenario: Untranscribed battle
 - **WHEN** a visitor opens a battle with no transcript
 - **THEN** the facts panel says "No transcript yet"
+
+#### Scenario: Sections are not rounds
+- **WHEN** a transcript has an introduction, three rounds and judging
+- **THEN** the facts panel shows 3 rounds
 
 ### Requirement: One-on-one record on the battle page
 In a one-on-one battle each emcee card SHALL show the emcee's record counted from FlipTop one-on-one battles only. In a 1v1v1 (three-way) battle and in a Royal Rumble each card SHALL show the same record, labelled "1v1 record". A 1v1v1 battle SHALL NOT add to that record.
@@ -300,3 +308,93 @@ When a visitor opens a battle page whose video was never counted or was last cou
 #### Scenario: Recount fails
 - **WHEN** the recount is refused or YouTube does not answer
 - **THEN** the facts panel keeps the stored counts and their date, and no error is shown
+
+### Requirement: Section order
+The battle page's sections SHALL come in this order in the page as served: video, emcee section, transcript, judges' decision, reviews, battle facts, other battles from the event, other battles of each emcee. Small screens SHALL show them in one column in that order, never reordered by styling alone.
+
+#### Scenario: Lyrics on a phone
+- **WHEN** a visitor opens Damsa vs Towpher on a 412×823 screen
+- **THEN** the first lyric line is within two and a half screens of the top, and the decision comes after the lyrics
+
+#### Scenario: Keyboard order
+- **WHEN** a visitor on a phone-sized screen moves through the page with the Tab key or a screen reader
+- **THEN** the sections are reached in the order they are seen
+
+### Requirement: Transcript beside the page on wide screens
+On wide screens the transcript SHALL be in a second column beside the other sections, starting level with the video.
+
+#### Scenario: Wide screen
+- **WHEN** a visitor opens a battle with a long transcript on a wide screen
+- **THEN** the transcript is in the second column from the top, and the decision follows the emcee section in the first column with no extra gap
+
+### Requirement: Link to the lyrics
+When the battle has a transcript, the page header SHALL show a "Read the lyrics" link beside "Watch mode" that jumps to the transcript heading, leaving the heading visible below the site's sticky header. It SHALL be a link in the page as first served.
+
+#### Scenario: Jumping to the lyrics
+- **WHEN** a visitor on a phone taps "Read the lyrics"
+- **THEN** the page moves to the transcript heading, and the heading is not covered by the sticky header
+
+#### Scenario: Lyrics without a video
+- **WHEN** a battle has lyrics but no video
+- **THEN** "Read the lyrics" is shown without "Watch mode"
+
+#### Scenario: No transcript
+- **WHEN** a battle has no transcript
+- **THEN** no "Read the lyrics" link is shown
+
+### Requirement: Long transcripts on small screens
+On small screens a transcript of more than 60 lines SHALL show its first 40 lines and a "Show all <n> lines" button that reveals the rest and moves keyboard focus to the first revealed line. Every line SHALL be in the served HTML. Opening the page with the anchor of a folded line SHALL show the whole transcript and jump to that line. Wide screens, printing and visitors without scripts SHALL get every line with no button.
+
+#### Scenario: Reaching the decision
+- **WHEN** a visitor on a phone opens a battle with 394 lines
+- **THEN** 40 lines are shown, followed by "Show all 394 lines" and then the decision
+
+#### Scenario: Showing everything
+- **WHEN** the visitor presses "Show all 394 lines"
+- **THEN** all lines are shown, the button is gone and focus is on line 41
+
+#### Scenario: Link to a folded line
+- **WHEN** a visitor on a phone opens a link to line 300
+- **THEN** the whole transcript is shown and line 300 is in view and highlighted
+
+#### Scenario: Short transcript
+- **WHEN** a transcript has 60 lines or fewer
+- **THEN** every line is shown and there is no button
+
+#### Scenario: Crawler
+- **WHEN** a crawler fetches a battle page
+- **THEN** the HTML contains every line's text and anchor
+
+### Requirement: Reviews
+The battle page SHALL have a Reviews section showing the number of reviews, the average rating and the reviews newest first, 20 at a time with "Show more". A signed-in visitor without a review SHALL see a form with a 1–5 star rating and a text field; once they have a review it SHALL be marked as theirs with Edit and Delete. Admins SHALL see Delete on every review. A signed-out visitor SHALL see a "Sign in to review" button that opens the sign-in dialog. The section SHALL NOT ask for a name or say reviews are kept on the device.
+
+#### Scenario: Review survives reload
+- **WHEN** a signed-in visitor posts a review and reloads the page
+- **THEN** the review is listed under their username and the count includes it
+
+#### Scenario: Signed-out visitor
+- **WHEN** a signed-out visitor opens a battle page
+- **THEN** they see the reviews and a "Sign in to review" button instead of the form
+
+#### Scenario: No reviews
+- **WHEN** a battle has no reviews
+- **THEN** the section shows 0 and invites the visitor to write the first one
+
+### Requirement: Hidden lines are not public
+The public data of a battle SHALL leave out lines an admin has hidden, together with their rhyme tags and references. A verse group SHALL cover only its shown lines and SHALL be left out when all of them are hidden. A reference to a hidden line SHALL NOT quote its text or give its time. A battle whose lines are all hidden SHALL be treated as having no transcript. Visitors SHALL NOT be able to annotate a hidden line.
+
+#### Scenario: Hidden line on the battle page
+- **WHEN** a battle has ten lines and one is hidden
+- **THEN** the transcript, watch mode and the transcript facts show nine lines
+
+#### Scenario: Verse group starting with a hidden line
+- **WHEN** the first line of a three-line verse group is hidden
+- **THEN** the group is shown over the other two lines
+
+#### Scenario: Referenced from another battle
+- **WHEN** a line of another battle references a hidden line
+- **THEN** the reference links to the battle without the hidden line's text or time
+
+#### Scenario: Everything hidden
+- **WHEN** every line of a battle is hidden
+- **THEN** the battle page says "No transcript yet" and the battle is not listed among recent battles for its lyrics

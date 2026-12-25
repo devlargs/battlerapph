@@ -2,6 +2,30 @@
 
 ## [Unreleased]
 
+- fix: in watch mode, clicking an emcee, a round or a bar now takes the lyrics straight to that line and stays there, even while the video is still loading
+- feat: lyrics can now have an Intro before round 1 and Judging and Results after the last round, each under its own heading and with its own button in watch mode
+- fix: the Support on Ko-fi button at the bottom of every page now opens Battle Rap PH's own Ko-fi page
+- feat: battle reviews are now saved and shown to everyone: sign in to rate a battle and write your review, then edit or delete it whenever you like
+- fix: Pending review now stays on a lyric line you corrected after you reload the page, and shows in watch mode as well as on the battle page
+- feat: sending a lyric correction no longer makes you wait: the form closes at once, the line's pencil turns into a loading sign while it is sent, and you can fix the next line right away
+- feat: when you are signed in, the top of the page shows your profile picture, or your initials in a circle, instead of your username
+- feat: the site now opens in dark theme unless you pick another one; choose System in settings to follow your device
+- fix: on phones, the small league, event and emcee links in lists are easier to tap without opening the wrong page
+- fix: tapping a tournament bracket that is too small to read now zooms in on that spot, and its links open pages once it is large enough to tap
+- fix: voice control and screen readers now get the same names for the search button and the All battles links as the ones on screen
+- fix: pages now open with less to download, most of all for visitors who are not signed in
+- fix: the home page now opens faster and uses less mobile data, and its headline appears in the right lettering sooner
+- fix: when an emcee's battles, an event's lineup or a venue's events can't be loaded, the page now says so with a Try again button instead of claiming there are none, and the incomplete page is no longer kept for other visitors
+- fix: on phones, a battle's lyrics now come right after the emcees instead of at the bottom of the page, with a Read the lyrics link at the top and a button that shows the rest of a long transcript
+- fix: event posters and emcee pictures in lists, battle pages and tournaments now load as small copies where one is stored, so pages use much less mobile data
+- fix: pages show up sooner on slow connections, because visitor counting now waits until the page has finished loading
+- fix: pages no longer download their content a second time right after opening, which saves mobile data and stops the page from redrawing
+- fix: links opened from Facebook, Messenger and other shared posts now load as fast as any other visit
+- fix: the first picture on the battles, emcees, events and venues lists now shows sooner, most of all on phones
+- feat: event cards now show the name of the venue
+- fix: links to emcees, events and venues now always use their readable address, and old long addresses lead to it
+- feat: search engines now see "Battle Rap Philippines" in the home page's title, and an emcee's real name on their page, so both are easier to find
+
 ## [0.12.0] (2026-12-24)
 
 - feat: opening a battle now updates its YouTube views and likes when they are more than a day old

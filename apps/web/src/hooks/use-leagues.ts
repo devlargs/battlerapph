@@ -1,14 +1,14 @@
 import { leagueDetailQueryOptions, tournamentsQueryOptions } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useLeagueDetail(handle: string) {
-  const leagueQuery = useApiQuery({
+  const leagueQuery = useArchiveQuery({
     ...leagueDetailQueryOptions(handle),
     enabled: Boolean(handle),
   })
   const leagueId = leagueQuery.data?._id
 
-  const tournamentsQuery = useApiQuery({
+  const tournamentsQuery = useArchiveQuery({
     ...tournamentsQueryOptions({ leagueId }),
     enabled: Boolean(leagueId),
   })

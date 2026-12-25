@@ -1,4 +1,4 @@
-import { Group, SegmentedControl, Switch } from '@mantine/core';
+import { SegmentedControl } from '@mantine/core';
 import { useBattleLiveUpdates } from '@/api/battleLive';
 import { PageHeader } from '@/components/PageHeader';
 import { BattleFormDrawer } from './components/BattleFormDrawer';
@@ -60,31 +60,32 @@ export function Battles() {
         onAdd={onAdd}
         title="Battles"
         leftFilter={
-          <Group gap="md" wrap="nowrap">
-            <SegmentedControl
-              size="xs"
-              value={isCompleteFilterValue}
-              onChange={(value) => {
-                setPage(1);
-                setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
-              }}
-              data={[
-                { label: 'All', value: 'all' },
-                { label: 'Complete', value: 'complete' },
-                { label: 'Incomplete', value: 'incomplete' },
-              ]}
-            />
-            <Switch
-              size="xs"
-              label="No winner yet"
-              checked={noWinnerFilter}
-              onChange={(event) => {
-                setPage(1);
-                setNoWinnerFilter(event.currentTarget.checked);
-              }}
-            />
-          </Group>
+          <SegmentedControl
+            size="xs"
+            value={isCompleteFilterValue}
+            onChange={(value) => {
+              setPage(1);
+              setIsCompleteFilter(value === 'all' ? undefined : value === 'complete');
+            }}
+            data={[
+              { label: 'All', value: 'all' },
+              { label: 'Complete', value: 'complete' },
+              { label: 'Incomplete', value: 'incomplete' },
+            ]}
+          />
         }
+        advancedFilters={[
+          {
+            key: 'noWinner',
+            label: 'No winner yet',
+            description: 'Battles with no winner recorded. Promo battles are left out.',
+            checked: noWinnerFilter,
+            onChange: (checked) => {
+              setPage(1);
+              setNoWinnerFilter(checked);
+            },
+          },
+        ]}
         onSearch={setSearchValue}
         searchPlaceholder="Search by name"
         onRowsPerPageChange={onRowsPerPageChange}

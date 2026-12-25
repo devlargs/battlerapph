@@ -6,6 +6,7 @@ import {
   getRoundUsage,
   isRoundInUse,
   removeRoundFromRegistry,
+  toRoundOptions,
 } from './verse-rounds';
 
 const lines = [
@@ -29,12 +30,14 @@ const groups = [
 describe('verse-rounds', () => {
   it('builds round pool from defaults, extras, lines, and groups', () => {
     expect(buildRoundPool(DEFAULT_BATTLE_ROUNDS, [6], [], lines, groups)).toEqual([
-      1, 2, 3, 4, 5, 6,
+      0, 1, 2, 3, 4, 5, 6, 1000, 1001,
     ]);
   });
 
   it('keeps assigned rounds even when removed from defaults', () => {
-    expect(buildRoundPool(DEFAULT_BATTLE_ROUNDS, [], [1], lines, groups)).toEqual([1, 2, 3, 4, 5]);
+    expect(buildRoundPool(DEFAULT_BATTLE_ROUNDS, [], [1], lines, groups)).toEqual([
+      0, 1, 2, 3, 4, 5, 1000, 1001,
+    ]);
   });
 
   it('tracks round usage across lines and groups', () => {
@@ -46,11 +49,32 @@ describe('verse-rounds', () => {
   });
 
   it('adds unique rounds to the registry', () => {
-    const result = addRoundToRegistry(6, [1, 2, 3], [], [6]);
+    const result = addRoundToRegistry('6', [1, 2, 3], [], [6]);
     expect(result).toEqual({
       extraRounds: [6],
       removedRounds: [],
     });
+  });
+
+  it('lists named sections around the numbered rounds', () => {
+    const pool = buildRoundPool(DEFAULT_BATTLE_ROUNDS, [], [4, 5], lines, groups);
+    expect(toRoundOptions(pool).map((option) => option.label)).toEqual([
+      'Intro',
+      'R1',
+      'R2',
+      'R3',
+      'Judging',
+      'Results',
+    ]);
+  });
+
+  it('adds a removed section back by name and refuses unknown or listed names', () => {
+    expect(addRoundToRegistry('judging', [0, 1, 1001], [], [1000])).toEqual({
+      extraRounds: [1000],
+      removedRounds: [],
+    });
+    expect(addRoundToRegistry('Halftime', [1], [], [])).toBeNull();
+    expect(addRoundToRegistry('Intro', [0, 1], [], [])).toBeNull();
   });
 
   it('blocks removing rounds assigned to lines or groups', () => {

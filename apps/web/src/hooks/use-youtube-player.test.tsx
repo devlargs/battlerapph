@@ -5,6 +5,7 @@ import { useYoutubePlayer } from './use-youtube-player'
 
 type FakePlayer = {
   time: number
+  state: number
   duration: number
   seekTo: ReturnType<typeof vi.fn>
   playVideo: ReturnType<typeof vi.fn>
@@ -20,6 +21,7 @@ let fakePlayer: FakePlayer
 function installFakeYoutube() {
   fakePlayer = {
     time: 0,
+    state: 1,
     duration: 0,
     seekTo: vi.fn((seconds: number) => {
       fakePlayer.time = seconds
@@ -28,7 +30,7 @@ function installFakeYoutube() {
     pauseVideo: vi.fn(),
     getCurrentTime: () => fakePlayer.time,
     getDuration: () => fakePlayer.duration,
-    getPlayerState: () => 1,
+    getPlayerState: () => fakePlayer.state,
     destroy: vi.fn(),
   }
   const Player = vi.fn(function (
@@ -142,6 +144,61 @@ describe('useYoutubePlayer', () => {
     expect(fakePlayer.seekTo).toHaveBeenCalledWith(42, true)
     expect(fakePlayer.playVideo).toHaveBeenCalled()
     expect(listener).toHaveBeenCalledWith(42)
+    expect(api.current!.getCurrentTime()).toBe(42)
+  })
+
+  it('ignores the old position the player reports until a jump arrives', async () => {
+    const { api } = renderPlayer()
+    await flushReady()
+    fakePlayer.time = 971
+    fakePlayer.state = 3
+    fakePlayer.seekTo.mockImplementation(() => {})
+    const listener = vi.fn()
+    api.current!.subscribeToTimeUpdates(listener)
+
+    act(() => {
+      api.current!.seekTo(1395)
+      vi.advanceTimersByTime(5000)
+    })
+    expect(listener).not.toHaveBeenCalledWith(971)
+    expect(api.current!.getCurrentTime()).toBe(1395)
+
+    fakePlayer.time = 1395.2
+    fakePlayer.state = 1
+    act(() => {
+      vi.advanceTimersByTime(250)
+    })
+    expect(listener).toHaveBeenLastCalledWith(1395.2)
+
+    fakePlayer.time = 40
+    act(() => {
+      vi.advanceTimersByTime(250)
+    })
+    expect(listener).toHaveBeenLastCalledWith(40)
+  })
+
+  it('trusts a steady player again when a jump never arrives', async () => {
+    const { api } = renderPlayer()
+    await flushReady()
+    fakePlayer.time = 971
+    fakePlayer.seekTo.mockImplementation(() => {})
+
+    act(() => {
+      api.current!.seekTo(1395)
+      vi.advanceTimersByTime(3250)
+    })
+    expect(api.current!.getCurrentTime()).toBe(971)
+  })
+
+  it('applies a jump made before the player is ready', async () => {
+    const { api } = renderPlayer()
+    act(() => {
+      api.current!.seekTo(42)
+    })
+    await flushReady()
+
+    expect(fakePlayer.seekTo).toHaveBeenCalledWith(42, true)
+    expect(fakePlayer.playVideo).toHaveBeenCalled()
     expect(api.current!.getCurrentTime()).toBe(42)
   })
 })

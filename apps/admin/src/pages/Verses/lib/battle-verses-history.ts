@@ -11,6 +11,8 @@ export type BattleVersesHistoryLabel =
   | 'lines.update'
   | 'lines.batch'
   | 'lines.paste'
+  | 'lines.hide'
+  | 'lines.show'
   | 'verseGroups.add'
   | 'verseGroups.delete'
   | 'verseGroups.update'
@@ -77,6 +79,8 @@ const HISTORY_LABEL_MESSAGES: Record<BattleVersesHistoryLabel, string> = {
   'lines.update': 'Edited line',
   'lines.batch': 'Updated lines',
   'lines.paste': 'Pasted lines',
+  'lines.hide': 'Hid line(s)',
+  'lines.show': 'Showed line(s)',
   'verseGroups.add': 'Created verse group',
   'verseGroups.delete': 'Deleted verse group',
   'verseGroups.update': 'Updated verse group',

@@ -1,5 +1,7 @@
 type ImgBase = {
   src: string
+  srcSet?: string
+  sizes?: string
   width: number
   height: number
   className?: string
@@ -12,10 +14,12 @@ type ImgBase = {
 
 type ImgProps = ImgBase & ({ alt: string; decorative?: never } | { decorative: true; alt?: never })
 
-export function Img({ src, alt, width, height, className, priority, eager, decorative, title, onLoad, onError }: ImgProps) {
+export function Img({ src, srcSet, sizes, alt, width, height, className, priority, eager, decorative, title, onLoad, onError }: ImgProps) {
   const lazy = !priority && !eager
   return (
     <img
+      srcSet={srcSet}
+      sizes={srcSet ? sizes : undefined}
       src={src}
       alt={decorative ? '' : alt}
       width={width}

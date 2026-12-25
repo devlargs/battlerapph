@@ -21,7 +21,7 @@ No supporters data exists anywhere. The commented-out markup (section 10, right 
 - **RLS.** `select` for `anon, authenticated` using `is_visible or is_admin()`; insert/update for admins; delete for superadmins, reusing the existing role helper functions.
 - **Public read.** Plain table select from `packages/data` (`recentSupporters(limit)`: visible, order by `supported_on desc, created_at desc`, limit 4) rather than an RPC, since RLS already limits it to visible rows and columns are all public.
 - **Amount display.** `Intl.NumberFormat` with the stored currency, in `@battlerapph/utils` so the mobile app can reuse it.
-- **Ko-fi URL.** A single constant in `apps/web/src/config/site.ts` used by the footer and the panel. It is public, so no env var. Value to be supplied by the owner.
+- **Ko-fi URL.** A single constant in `apps/web/src/config/site.ts` used by the footer and the panel. It is public, so no env var. Value: `https://ko-fi.com/battlerapph` (`KOFI_URL`).
 - **Layout.** Until `home-top-contributors` ships, the panel takes the full width; when both ship they share the original two-column row.
 
 ## Risks / Trade-offs

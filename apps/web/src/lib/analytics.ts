@@ -23,6 +23,41 @@ export function googleTagSrc(measurementId: string): string {
   )}`
 }
 
+const IDLE_TIMEOUT_MS = 2000
+
+function onIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const handle = window.requestIdleCallback(run, { timeout: IDLE_TIMEOUT_MS })
+    return () => window.cancelIdleCallback(handle)
+  }
+  const timer = window.setTimeout(run, 0)
+  return () => window.clearTimeout(timer)
+}
+
+function insertGoogleTag(measurementId: string): void {
+  const src = googleTagSrc(measurementId)
+  if (document.querySelector(`script[src="${src}"]`)) return
+  const script = document.createElement('script')
+  script.async = true
+  script.src = src
+  document.head.appendChild(script)
+}
+
+export function loadGoogleTagAfterPage(measurementId: string): () => void {
+  let cancelIdle: (() => void) | undefined
+  const loadWhenIdle = () => {
+    cancelIdle = onIdle(() => insertGoogleTag(measurementId))
+  }
+
+  if (document.readyState === 'complete') loadWhenIdle()
+  else window.addEventListener('load', loadWhenIdle, { once: true })
+
+  return () => {
+    window.removeEventListener('load', loadWhenIdle)
+    cancelIdle?.()
+  }
+}
+
 function pushGtag(...args: Array<unknown>): void {
   if (!isAnalyticsConfigured || typeof window === 'undefined') return
   if (typeof window.gtag === 'function') {

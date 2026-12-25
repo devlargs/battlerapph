@@ -1,0 +1,63 @@
+/* Hallmark · component: table column resize handle · genre: modern-minimal · theme: Mantine (existing tokens)
+ * states: default · hover · focus · active (dragging); a handle has no disabled, loading, error or success state
+ */
+
+.th {
+  position: relative;
+}
+
+/* Fixed widths: a narrowed column clips instead of painting over its neighbour. */
+.table[data-resized] :where(th, td) {
+  overflow: hidden;
+}
+
+.table[data-resized] :where(td) {
+  overflow-wrap: anywhere;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--mantine-primary-color-filled);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.handle:hover::after {
+  opacity: 0.5;
+}
+
+/* Shown at once, never faded in: focus and the drag must be visible immediately. */
+.handle:focus-visible::after,
+.handle[data-dragging]::after {
+  opacity: 1;
+  transition: none;
+}
+
+@media (pointer: coarse) {
+  .handle {
+    width: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handle::after {
+    transition: none;
+  }
+}

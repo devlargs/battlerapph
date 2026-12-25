@@ -32,7 +32,7 @@ On list pages, page numbers above 1 SHALL appear in the canonical address and ti
 - **THEN** the page is marked `noindex, follow`
 
 ### Requirement: Structured data
-Battle pages SHALL describe the video with up to 10 clips and with the address that opens it at any second (`/battles/<slug>?t=<seconds>`); emcee pages a person, event pages an event and venue pages a place, each with breadcrumbs; the home page the organisation and a site search pointing at `/battles?q=`. A transcript with two or more numbered rounds SHALL give one clip per round, named "Round N: <battle name>"; any other transcript SHALL give one clip per emcee verse, named "Verse N: <battle name>". Clips SHALL be in time order with different start times, and SHALL be left out when there would be only one. A battle page's breadcrumbs SHALL run Home, Events, the event, the battle, or Home, Battles, the battle when it has no event.
+Battle pages SHALL describe the video with up to 10 clips and with the address that opens it at any second (`/battles/<slug>?t=<seconds>`); emcee pages a person, event pages an event and venue pages a place, each with breadcrumbs; the home page the organisation and a site search pointing at `/battles?q=`. A transcript with two or more numbered rounds SHALL give one clip per round, named "Round N: <battle name>", and none for Intro, Judging or Results; any other transcript SHALL give one clip per emcee verse, named "Verse N: <battle name>". Clips SHALL be in time order with different start times, and SHALL be left out when there would be only one. A battle page's breadcrumbs SHALL run Home, Events, the event, the battle, or Home, Battles, the battle when it has no event.
 
 #### Scenario: Battle structured data
 - **WHEN** a search engine reads a battle page with lyrics in three rounds
@@ -53,6 +53,10 @@ Battle pages SHALL describe the video with up to 10 clips and with the address t
 #### Scenario: Battle breadcrumbs
 - **WHEN** a search engine reads the page of Damsa vs Towpher, held at Unibersikulo 7
 - **THEN** its breadcrumbs are Home, Events, Unibersikulo 7, Damsa vs Towpher
+
+#### Scenario: Transcript with named sections
+- **WHEN** a search engine reads a battle page whose transcript has an introduction, three rounds and judging
+- **THEN** it finds three clips, "Round 1" to "Round 3"
 
 ### Requirement: Sitemap
 `/sitemap.xml` SHALL be a sitemap index listing one sitemap for the site's pages and one per kind of content (battles, emcees, events, venues, tournaments, leagues). Each kind's sitemap SHALL hold at most 10,000 addresses; a kind with more SHALL be split into numbered files (`/sitemaps/battles.xml`, `/sitemaps/battles-2.xml`, …), and a kind with nothing in it SHALL be left out. Together the files SHALL list the home, battles, latest battles, emcees, events, locations and tournaments pages, the about, contact, privacy and terms pages, the most viewed emcees page, every battle year page, every event year page and every emcee letter page, plus every battle that has a transcript and every emcee, event, venue, tournament and league by slug (or id when it has none), with no upper limit on how many. Every address SHALL carry a last-modified date: content its last update, a venue or league the later of its own last update and its latest event's, a tournament the later of its own last update and its latest match's, a year page the latest update among its battles or events, a letter page the latest update among its emcees, the battles, latest battles, emcees, most viewed emcees, events, locations and tournaments pages their latest item's, the about, contact, privacy and terms pages the date their text last changed, and the home page the latest across all content. Each index entry SHALL carry the latest date among the addresses in that file. A sitemap file that does not exist SHALL answer 404. Every response SHALL be cacheable for one hour.
@@ -121,7 +125,7 @@ The site SHALL be indexable only when its build is configured with the indexable
 - **THEN** the page is marked `noindex, nofollow`
 
 ### Requirement: Crawlable list pages
-Server requests for `/battles`, `/emcees` and `/events` SHALL answer 200 without a redirect when the address carries no search settings or only non-default ones. Search settings equal to their default (empty `q`, `page` 1, the default `sort`, empty filters) SHALL be left out of the address; an address that spells them out SHALL be redirected once to the address without them, keeping every non-default setting. Cached copies of a page SHALL NOT be shared between different query strings.
+Server requests for `/battles`, `/emcees` and `/events` SHALL answer 200 without a redirect when the address carries no search settings or only non-default ones. Search settings equal to their default (empty `q`, `page` 1, the default `sort`, empty filters) SHALL be left out of the address; an address that spells them out SHALL be redirected once to the address without them, keeping every non-default setting. Cached copies of a page SHALL NOT be shared between addresses that differ in a search setting the page reads.
 
 #### Scenario: Bare list address
 - **WHEN** a crawler requests `/emcees` from the server
@@ -210,7 +214,7 @@ A battle's video description SHALL state its language (Filipino), its YouTube vi
 - **THEN** the video description gives the event's name, date, venue and address
 
 ### Requirement: Emcee profile page data
-An emcee page SHALL describe a profile page about the person, with the leagues they have battled in, each with the address of its league page, and the same description the profile shows. The person SHALL list the 5 latest events they battled at that have a date and a venue, each with its name, page address, date, organising league, and venue with the venue's address. Events without a venue SHALL be left out.
+An emcee page SHALL describe a profile page about the person, with the leagues they have battled in, each with the address of its league page, and the same description the profile shows. The person SHALL list the 5 latest events they battled at that have a date and a venue, each with its name, page address, date, organising league, and venue with the venue's address. Events without a venue SHALL be left out. When the emcee's real name is on record, the person SHALL carry the given name and family name that are known, and the full name among its alternate names, after the emcee's other aliases and without repeating the alias.
 
 #### Scenario: Emcee profile page
 - **WHEN** a search engine reads the page of an emcee who battled in FlipTop and Sunugan
@@ -223,6 +227,14 @@ An emcee page SHALL describe a profile page about the person, with the leagues t
 #### Scenario: Emcee without a bio
 - **WHEN** a search engine reads the page of an emcee with no bio
 - **THEN** the person's description is the one built from their battles
+
+#### Scenario: Real name on record
+- **WHEN** a search engine reads the page of Loonie, whose real name is Marlon Peroramas
+- **THEN** the person has the given name "Marlon", the family name "Peroramas" and "Marlon Peroramas" among its alternate names
+
+#### Scenario: No real name on record
+- **WHEN** a search engine reads the page of an emcee with no real name on record
+- **THEN** the person carries no given name or family name
 
 ### Requirement: Event and venue structured data
 An event page's event SHALL carry a description and an end date, its organiser SHALL be the league with the address of its league page, and every performer SHALL carry the address of their emcee page. An event page with battles SHALL also carry a list of them, each with its name and address. A venue page SHALL list up to 20 of its latest events, each with its name, address, start and end date, and performers with the address of their emcee page.
@@ -270,7 +282,7 @@ The home page SHALL describe the organisation and the website in one structured 
 - **THEN** the organisation points at `<site address>/about`, and that page describes the same organisation identifier
 
 ### Requirement: Emcee search snippet
-An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", naming the league of most of the emcee's battles ("Battles, Record & Lyrics" alone when none has a league). Its description SHALL be the emcee's description followed by their record ("<W> wins, <L> losses"), or, when there is no description, the one the profile builds from their battles.
+An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", naming the league of most of the emcee's battles ("Battles, Record & Lyrics" alone when none has a league). Its description SHALL be the emcee's description followed by their record ("<W> wins, <L> losses"), or, when there is no description, the one the profile builds from their battles. When the emcee's real name is on record and the description does not already contain it, "Real name: <full name>." SHALL follow the description.
 
 #### Scenario: FlipTop emcee
 - **WHEN** a search engine reads the page of Damsa, whose battles are mostly FlipTop, with 12 wins and 5 losses
@@ -279,6 +291,14 @@ An emcee page's title SHALL be "<alias> | <league> Battles, Record & Lyrics", na
 #### Scenario: Emcee without a description
 - **WHEN** a search engine reads the page of an emcee with no description and 5 battles
 - **THEN** the description gives their number of battles, league, years and latest battle
+
+#### Scenario: Real name in the description
+- **WHEN** a search engine reads the page of Loonie, whose real name is Marlon Peroramas and whose description does not mention it
+- **THEN** the description contains "Real name: Marlon Peroramas."
+
+#### Scenario: Description already names them
+- **WHEN** an emcee's description already contains their real name
+- **THEN** the real name is not added a second time
 
 ### Requirement: Battle search snippet
 A battle page's title SHALL be "<battle name> Lyrics | <league> <event> (<year>)" in at most 65 characters, without repeating a league the event name already has. When that is too long the league SHALL be left out; when it is still too long the league SHALL take the event's place, and after that only the year SHALL follow the battle name. A battle with no event SHALL be titled "<battle name> | <league> Lyrics & Transcript", without the league when there is none. The description SHALL say who won when the result is recorded, with the judges' vote count ("won 3-2") when judges' votes are recorded.
@@ -381,11 +401,11 @@ The redirect that removes spelled-out default search settings from an address SH
 - **THEN** the redirect to `/maintenance` is 307
 
 ### Requirement: Brand search signals
-The home page's title SHALL be "Battle Rap PH | FlipTop Lyrics, Transcripts & Archive", and its description SHALL contain "Battle Rap PH", "Battle Rap Philippines" and "FlipTop". A page that sets no title or description of its own SHALL fall back to the same title and description.
+The home page's title SHALL be "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive", and its description SHALL contain "Battle Rap PH", "Battle Rap Philippines" and "FlipTop". A page that sets no title or description of its own SHALL fall back to the same title and description.
 
 #### Scenario: Home page head
 - **WHEN** a search engine reads the home page
-- **THEN** the title is "Battle Rap PH | FlipTop Lyrics, Transcripts & Archive" and the description contains "Battle Rap PH", "Battle Rap Philippines" and "FlipTop"
+- **THEN** the title is "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive" and the description contains "Battle Rap PH", "Battle Rap Philippines" and "FlipTop"
 
 ### Requirement: Latest battles address
 `/battles?sort=recent` SHALL name itself as its canonical address, have the title "Latest Battles | New Philippine Battle Rap Transcripts" and be indexable. Its later pages SHALL carry their own page number in the canonical address and be marked `noindex, follow`.
@@ -660,3 +680,29 @@ A recount of a battle's YouTube views and likes SHALL NOT change the last-modifi
 #### Scenario: Battle recounted
 - **WHEN** a battle last edited on 1 December is recounted on 25 December
 - **THEN** the sitemap still gives 1 December for the battle
+
+### Requirement: Links use the slug address
+On the home page, the battle list, the event list and league pages, every link in the page as first served to a battle, emcee, event, venue or league that has a slug SHALL use its slug address, never its id address.
+
+#### Scenario: Battle list links
+- **WHEN** a crawler reads `/battles`
+- **THEN** no link's path contains the id of an emcee or event that has a slug
+
+#### Scenario: Record without a slug
+- **WHEN** a listed battle's emcee has no slug
+- **THEN** the link uses the emcee's id
+
+### Requirement: Unread address settings share a cached page
+Names in the query string that a battle, emcee, event, venue, tournament or league page does not read, such as `fbclid` and `utm_source`, SHALL NOT create a separate cached copy of the page. They SHALL stay in the visitor's address, including when an old address redirects to the current one, so visit statistics can read them.
+
+#### Scenario: Two Facebook links to one battle
+- **WHEN** `/battles/damsa-vs-towpher` is cached and is then requested with two different `fbclid` values
+- **THEN** both requests are answered from the cached copy
+
+#### Scenario: Campaign name beside a page number
+- **WHEN** a visitor opens `/battles?page=3&utm_source=facebook`
+- **THEN** they get page 3, from the same cached copy as `/battles?page=3`
+
+#### Scenario: Campaign link to an old address
+- **WHEN** a visitor opens a battle by its id with `?fbclid=abc` and the battle has a slug
+- **THEN** they are redirected to the slug address with `fbclid=abc` still in it

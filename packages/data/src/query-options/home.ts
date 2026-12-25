@@ -4,6 +4,7 @@ import {
   fetchFeaturedBattleOfMonth,
   fetchRecentBattlesWithVerses,
 } from '../queries/home'
+import { fetchMostViewedEmcees } from '../queries/emcees'
 import { apiQueryDefaults } from './defaults'
 
 export const HOME_RECENT_LIMIT = 4
@@ -27,5 +28,13 @@ export function recentBattlesQueryOptions(
     queryKey: ['recentBattlesWithVerses', limit, excludeBattleId ?? ''],
     queryFn: () => fetchRecentBattlesWithVerses(limit, excludeBattleId),
     staleTime: 60_000,
+  })
+}
+
+export function mostViewedEmceesQueryOptions(limit: number) {
+  return queryOptions({
+    ...apiQueryDefaults,
+    queryKey: ['emcees', 'most-viewed', limit],
+    queryFn: () => fetchMostViewedEmcees(limit),
   })
 }

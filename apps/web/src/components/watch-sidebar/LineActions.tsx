@@ -13,6 +13,7 @@ interface LineActionsProps {
   line: LyricLine;
   isAnnotating: boolean;
   isCorrecting: boolean;
+  isSendingCorrection: boolean;
   plain: boolean;
   onToggleAnnotation: (line: LyricLine) => void;
   onToggleCorrection: (line: LyricLine) => void;
@@ -23,6 +24,7 @@ export function LineActions({
   line,
   isAnnotating,
   isCorrecting,
+  isSendingCorrection,
   plain,
   onToggleAnnotation,
   onToggleCorrection,
@@ -51,13 +53,15 @@ export function LineActions({
         <Highlighter className={plain ? "size-3.5" : "size-4"} />
       </Button>
 
-      <LineCorrectionButton
-        theme={theme}
-        line={line}
-        isCorrecting={isCorrecting}
-        onToggle={onToggleCorrection}
-        className={cn("right-11 md:right-9", plain ? "top-1" : "top-1.5")}
-      />
+      {isSendingCorrection ? null : (
+        <LineCorrectionButton
+          theme={theme}
+          line={line}
+          isCorrecting={isCorrecting}
+          onToggle={onToggleCorrection}
+          className={cn("right-11 md:right-9", plain ? "top-1" : "top-1.5")}
+        />
+      )}
     </>
   );
 }

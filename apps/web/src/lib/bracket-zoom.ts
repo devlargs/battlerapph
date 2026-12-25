@@ -1,5 +1,11 @@
 export const MAX_ZOOM = 2
 export const ZOOM_STEP = 1.25
+export const NATURAL_ZOOM = 1
+export const MIN_LINK_ZOOM = 0.75
+
+export function linksFitFingers(scale: number) {
+  return scale >= MIN_LINK_ZOOM
+}
 
 export function fitScale(viewportWidth: number, contentWidth: number) {
   if (viewportWidth <= 0 || contentWidth <= 0) return 1
@@ -15,6 +21,7 @@ export function clampZoom(scale: number, fit: number) {
 }
 
 export function zoomStep(scale: number, direction: 1 | -1, fit: number) {
+  if (direction === 1 && !linksFitFingers(scale)) return NATURAL_ZOOM
   return clampZoom(direction === 1 ? scale * ZOOM_STEP : scale / ZOOM_STEP, fit)
 }
 

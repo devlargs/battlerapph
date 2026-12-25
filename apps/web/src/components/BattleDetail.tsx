@@ -6,6 +6,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
+  AlignLeft,
   ArrowLeft,
   Check,
   Eye,
@@ -15,9 +16,7 @@ import {
   MessageSquare,
   PenLine,
   Play,
-  Send,
   Share2,
-  Star,
   User,
   Users,
 } from 'lucide-react';
@@ -42,6 +41,7 @@ import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatchupCorrectionDialog';
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
+import { BattleReviews } from '#/components/battle/BattleReviews';
 import { BattleBreadcrumb } from '#/components/battle/BattleBreadcrumb';
 import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
@@ -161,11 +161,11 @@ function winRate(record: BattleGroupRecord) {
   return Math.round((record.wins / total) * 100);
 }
 
-function EmceeAvatar({ emcee }: { emcee: Emcee }) {
+function EmceeAvatar({ emcee, eager }: { emcee: Emcee; eager: boolean }) {
   return (
     <div className="h-16 w-16 shrink-0 overflow-hidden bg-bg-inset bg-[image:var(--hatch)]">
       {emcee.avatar ? (
-        <Img src={emcee.avatar} alt={emcee.name} width={64} height={64} eager className="h-full w-full object-cover" />
+        <Img src={emcee.avatar} alt={emcee.name} width={64} height={64} eager={eager} className="h-full w-full object-cover" />
       ) : (
         <span className="flex h-full w-full items-center justify-center">
           <User className="h-5 w-5 text-fg-subtle" aria-hidden="true" />
@@ -200,9 +200,9 @@ function CornerCard({ group, corner }: { group?: EmceeGroup; corner: number }) {
   return (
     <div className="relative flex min-w-0 flex-col gap-4 border border-line bg-surface p-4 pt-5">
       <span className={`absolute inset-x-0 top-0 h-[3px] ${bar}`} aria-hidden="true" />
-      {group.emcees.map((emcee) => (
+      {group.emcees.map((emcee, index) => (
         <div key={emcee.id} className="flex min-w-0 items-start gap-3">
-          <EmceeAvatar emcee={emcee} />
+          <EmceeAvatar emcee={emcee} eager={corner === 0 && index === 0} />
           <div className="min-w-0 flex-1">
             <Link
               to="/emcees/$emceeId"
@@ -356,18 +356,6 @@ function BattleDetailContent({
   const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
   const [communityVotes, setCommunityVotes] = useState({ emcee1: 0, emcee2: 0 });
 
-  const [reviews, setReviews] = useState<Array<{
-    id: string;
-    author: string;
-    rating: number;
-    text: string;
-    createdAt: string;
-  }>>([]);
-
-  const [reviewAuthor, setReviewAuthor] = useState('');
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewText, setReviewText] = useState('');
-
   useEffect(() => {
     setUserVotedFor(null);
     setCommunityVotes({ emcee1: 0, emcee2: 0 });
@@ -453,6 +441,12 @@ function BattleDetailContent({
                 Watch mode
               </Link>
             ) : null}
+            {lyricsData || plainVerseHtml ? (
+              <a href="#battle-transcript" className={OUTLINE_BUTTON_CLASS}>
+                <AlignLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Read the lyrics
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={() => {
@@ -469,7 +463,7 @@ function BattleDetailContent({
       </header>
 
       <div className="shell pt-8 sm:pt-10">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
 
           <div className="min-w-0 space-y-12">
 
@@ -523,6 +517,53 @@ function BattleDetailContent({
               />
             ) : null}
 
+          </div>
+
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            {lyricsData ? (
+              <BattleLyricsPanel
+                key={apiBattle._id}
+                battleId={apiBattle._id}
+                lyricsData={lyricsData}
+                plainVerseHtml={plainVerseHtml}
+                title={transcriptTitle}
+                activeAnchor={hashAnchor}
+                onSeek={youtubePlayer.seekTo}
+              />
+            ) : plainVerseHtml ? (
+              <BattleLyricsPanel
+                key={apiBattle._id}
+                battleId={apiBattle._id}
+                lyricsData={{
+                  youtubeId: battle.videoId,
+                  video: { title: battle.title, artists: [], lines: [], verseGroups: [] },
+                }}
+                plainVerseHtml={plainVerseHtml}
+                title={transcriptTitle}
+              />
+            ) : (
+              <section aria-labelledby="battle-transcript-missing">
+                <div className="section-head">
+                  <h2 id="battle-transcript-missing">Transcript</h2>
+                </div>
+                <EmptyState
+                  title="No transcript yet"
+                  hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how annotations work."
+                  action={
+                    <Link
+                      to="/battles"
+                      search={BATTLES_SEARCH_DEFAULTS}
+                      className="wiki text-sm text-fg-muted"
+                    >
+                      Browse transcribed battles
+                    </Link>
+                  }
+                />
+              </section>
+            )}
+          </div>
+
+          <div className="min-w-0 space-y-12 lg:col-start-1">
             <section>
               <div className="section-head">
                 <h2>The decision</h2>
@@ -685,129 +726,7 @@ function BattleDetailContent({
               )}
             </section>
 
-            <section>
-              <div className="section-head">
-                <h2>Reviews</h2>
-                <span className="score text-xl text-fg-subtle">{reviews.length}</span>
-              </div>
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!reviewText.trim()) return;
-                  const newReview = {
-                    id: Date.now().toString(),
-                    author: reviewAuthor.trim() || 'Anonymous',
-                    rating: reviewRating,
-                    text: reviewText.trim(),
-                    createdAt: new Date().toLocaleString()
-                  };
-                  setReviews([newReview, ...reviews]);
-                  setReviewAuthor('');
-                  setReviewRating(5);
-                  setReviewText('');
-                  showToastNotification('Review added on this device');
-                }}
-                className="space-y-4 border border-line bg-surface p-4"
-              >
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="min-w-0">
-                    <label htmlFor="review-author" className="label block text-fg-subtle">
-                      Name or alias
-                    </label>
-                    <input
-                      id="review-author"
-                      type="text"
-                      placeholder="Optional"
-                      value={reviewAuthor}
-                      onChange={(e) => setReviewAuthor(e.target.value)}
-                      className="mt-2 min-h-11 w-full border border-line bg-bg px-3 text-base text-fg outline-none transition-colors focus:border-fg"
-                    />
-                  </div>
-
-                  <div className="min-w-0">
-                    <span className="label block text-fg-subtle">Rating</span>
-                    <div className="mt-2 flex" role="group" aria-label="Rating out of 5">
-                      {[1, 2, 3, 4, 5].map((starNum) => (
-                        <button
-                          type="button"
-                          key={starNum}
-                          onClick={() => setReviewRating(starNum)}
-                          aria-label={`${starNum} star${starNum === 1 ? '' : 's'}`}
-                          aria-pressed={starNum === reviewRating}
-                          className="flex h-11 w-10 items-center justify-center transition-colors"
-                        >
-                          <Star
-                            className={`h-5 w-5 ${
-                              starNum <= reviewRating
-                                ? 'fill-accent text-accent'
-                                : 'text-fg-subtle'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="review-text" className="label block text-fg-subtle">
-                    Your read on the battle
-                  </label>
-                  <textarea
-                    id="review-text"
-                    required
-                    rows={3}
-                    value={reviewText}
-                    onChange={(e) => setReviewText(e.target.value)}
-                    placeholder="Which bars landed, who took which round, and why…"
-                    className="mt-2 w-full resize-none border border-line bg-bg px-3 py-2.5 text-base leading-normal text-fg outline-none transition-colors focus:border-fg"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-fg-subtle">
-                    Not submitted to the archive yet. Kept on this device.
-                  </p>
-                  <button type="submit" className={OUTLINE_BUTTON_CLASS}>
-                    <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Post review
-                  </button>
-                </div>
-              </form>
-
-              {reviews.length === 0 ? (
-                <p className="mt-5 border-y border-line py-4 text-sm text-fg-subtle">
-                  No reviews yet. Be the first to break this one down.
-                </p>
-              ) : null}
-
-              <ul className={`rows mt-5 border-y border-line ${reviews.length === 0 ? 'hidden' : ''}`}>
-                {reviews.map((r) => (
-                  <li key={r.id} className="py-3.5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className="min-w-0 truncate font-display text-lg font-bold uppercase text-fg">
-                        {r.author}
-                      </span>
-                      <span className="flex shrink-0 gap-0.5" aria-label={`${r.rating} out of 5`}>
-                        {[1, 2, 3, 4, 5].map((stIndex) => (
-                          <Star
-                            key={stIndex}
-                            className={`h-3.5 w-3.5 ${
-                              stIndex <= r.rating ? 'fill-accent text-accent' : 'text-fg-subtle'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        ))}
-                      </span>
-                    </div>
-                    <p className="tnum mt-0.5 text-xs text-fg-subtle">{r.createdAt}</p>
-                    <p className="mt-2 max-w-measure text-base leading-normal text-fg-muted">{r.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <BattleReviews key={apiBattle._id} battleId={apiBattle._id} />
 
             <BattleFacts
               sections={factSections}
@@ -883,48 +802,6 @@ function BattleDetailContent({
                 actionClassName={SECTION_ACTION_CLASS}
               />
             ))}
-          </div>
-
-          <div className="min-w-0">
-            {lyricsData ? (
-              <BattleLyricsPanel
-                battleId={apiBattle._id}
-                lyricsData={lyricsData}
-                plainVerseHtml={plainVerseHtml}
-                title={transcriptTitle}
-                activeAnchor={hashAnchor}
-                onSeek={youtubePlayer.seekTo}
-              />
-            ) : plainVerseHtml ? (
-              <BattleLyricsPanel
-                battleId={apiBattle._id}
-                lyricsData={{
-                  youtubeId: battle.videoId,
-                  video: { title: battle.title, artists: [], lines: [], verseGroups: [] },
-                }}
-                plainVerseHtml={plainVerseHtml}
-                title={transcriptTitle}
-              />
-            ) : (
-              <section aria-labelledby="battle-transcript-missing">
-                <div className="section-head">
-                  <h2 id="battle-transcript-missing">Transcript</h2>
-                </div>
-                <EmptyState
-                  title="No transcript yet"
-                  hint="This battle has not been transcribed. Contributions are welcome. Open a battle with a transcript to see how annotations work."
-                  action={
-                    <Link
-                      to="/battles"
-                      search={BATTLES_SEARCH_DEFAULTS}
-                      className="wiki text-sm text-fg-muted"
-                    >
-                      Browse transcribed battles
-                    </Link>
-                  }
-                />
-              </section>
-            )}
           </div>
         </div>
       </div>

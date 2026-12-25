@@ -4,10 +4,10 @@ import {
   tournamentsQueryOptions,
   type TournamentsParams,
 } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useTournaments(params: TournamentsParams) {
-  return useApiQuery({
+  return useArchiveQuery({
     ...tournamentsQueryOptions(params),
     enabled: isSupabaseConfigured(),
     placeholderData: (prev) => prev,
@@ -15,7 +15,7 @@ export function useTournaments(params: TournamentsParams) {
 }
 
 export function useTournamentDetail(slugOrId: string) {
-  return useApiQuery({
+  return useArchiveQuery({
     ...tournamentDetailQueryOptions(slugOrId),
     enabled: isSupabaseConfigured(),
   })

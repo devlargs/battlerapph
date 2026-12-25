@@ -63,6 +63,16 @@ without any refresh step.
   superadmins any account but their own. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
+## Tables
+
+Every table has resizable columns. List pages get them from the shared
+`PaginatedTable` (`src/components/Table`); a hand-written Mantine `Table` must
+use `useResizableColumns` from `components/Table/columnResize.tsx` (spread
+`tableProps` and `thProps(key)`, render `handle(key, label)` in each header
+cell), as `FeaturedBattlesSection` does. Widths live in `localStorage` under
+`admin:table-widths:<key>`; a table stays on automatic layout until its first
+resize.
+
 ## Tournaments
 
 `pages/Tournaments`: single-elimination brackets (1v1/2v2, 4–32 entrants).
@@ -110,8 +120,11 @@ immediately; a pasted link is downloaded in the browser on save
 (`resolveImageColumns`), which fails for sites that block CORS. Old rows may
 still hold CloudFront URLs — render whatever URL is there.
 
-Venues also store a small copy for the website's cards in `card_image`
-(`uploadCardImage`, longest side 640 px); a failed copy never blocks the save.
+Emcees, events and venues also store small copies for the website
+(`uploadImageCopies`, sizes in `COPIES`): `card_image` (longest side 480 px,
+venues 640 px) and, for emcees, `face_image` (a centred 160 px square). Save
+through `imageColumnsWithCopies` (`src/api/images.ts`), which also removes the
+files a save replaced; a failed copy never blocks the save.
 
 Avatar suggestions from the website (emcee feedback, field `image`) are
 reviewed in `pages/Feedbacks/components/AvatarReview.tsx`. Their content is a
@@ -125,6 +138,33 @@ approve). A link that blocks the download can be replaced by a saved copy.
 in memory until reload. It is written only after a real edit and tagged with
 the revision the edits started from; `takeBattleVersesEditorCache` drops it
 when the server's revision has moved on, so an outdated copy is never shown.
+
+A line's or verse group's round is a number; Intro, Judging and Results are
+reserved numbers from `@battlerapph/utils` (`round.ts`), so the lists sort into
+the running order. `lib/verse-rounds.ts` builds the round list.
+
+The line selection follows the playing video (`hooks/usePlaybackFollow.ts`).
+`useYoutubePlayer` reports the time to subscribers, not through state, so the
+editor renders only when the line changes. The selection is the video's while
+it is empty or exactly the line the video ticked last; code that changes the
+selection or renumbers lines must keep that hook informed (`adoptSelection`,
+`remapFollowedLine`).
+
+Each line is its own textarea, so a text highlight cannot span lines.
+`hooks/useBlocksSyncDragSelect.ts` turns a drag that reaches another line into a
+line selection, by line index (rows are virtualized), and scrolls at the list's
+edges. It listens in the capture phase because rows stop the mouse press.
+
+Consecutive lines by one speaker can be collapsed (`lib/speaker-runs.ts`), so a
+list row is not always a line: the virtualizer works in row indexes, everything
+else in line indexes (`getRowIndexOfLine`). A collapsed run is its first and
+last line id and expands when an edit changes it. To go to a line, use
+`setPendingReveal`, which expands its run first; code that renumbers lines must
+call `remapCollapsedRuns`.
+
+A hidden line (`hidden` on the line) is kept off the site but is a normal line
+here: it counts in line numbers, verse groups and runs. Code that rebuilds a
+line field by field must carry the flag, or saving shows the line again.
 
 ## Hosting and security headers
 

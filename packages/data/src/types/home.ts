@@ -16,6 +16,7 @@ export type HomeBattle = {
   event: {
     _id: string
     name: string
+    slug?: string | null
     league?: { _id: string; name: string; slug?: string | null } | null
   }
 }

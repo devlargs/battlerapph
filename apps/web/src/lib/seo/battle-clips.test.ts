@@ -22,6 +22,13 @@ describe('battleClips', () => {
     ])
   })
 
+  it('gives no clip to the intro, judging or results', () => {
+    const clips = battleClips(
+      video([['Damsa', 3, 0], ['Damsa', 10, 1], ['Towpher', 10, 2], ['Damsa', 3, 1000], ['Towpher', 2, 1001]]),
+    )
+    expect(clips.map((clip) => clip.label)).toEqual(['Round 1', 'Round 2'])
+  })
+
   it('gives a clip per emcee verse when no round is recorded', () => {
     const clips = battleClips(video([['SPEAKER 09', 4], ['SPEAKER 06', 12], ['SPEAKER 07', 10], ['SPEAKER 06', 9]]))
     expect(clips).toEqual([

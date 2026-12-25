@@ -5,6 +5,7 @@ export * from './maps';
 export * from './numbers';
 export * from './query';
 export * from './random';
+export * from './round';
 export * from './text';
 export * from './time';
 export * from './youtube';

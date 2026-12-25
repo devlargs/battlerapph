@@ -36,3 +36,24 @@ export function searchCleanupTarget(
   if (target.origin !== requestUrl.origin || target.pathname !== requestUrl.pathname) return null
   return `${target.pathname}${target.search}`
 }
+
+type RedirectAddress = {
+  requestUrl: URL
+  status: number
+  location: string | null
+  readNames: string[] | null
+}
+
+export function redirectKeepingUnreadSearch({ requestUrl, status, location, readNames }: RedirectAddress) {
+  if (status < 300 || status >= 400 || !location || !readNames) return null
+  const target = new URL(location, requestUrl)
+  if (target.origin !== requestUrl.origin) return null
+
+  const unread = [...requestUrl.searchParams].filter(
+    ([name]) => !readNames.includes(name) && !target.searchParams.has(name),
+  )
+  if (unread.length === 0) return null
+
+  for (const [name, value] of unread) target.searchParams.append(name, value)
+  return `${target.pathname}${target.search}${target.hash}`
+}

@@ -4,8 +4,8 @@
 # Railway's "Wait for CI" holds a staging deploy until every workflow on the
 # commit passes, so a failure here also stops the staging deploy.
 #
-# Stricter than ci.yml: it also runs lint and the production build (which
-# Railway runs on deploy), on the result of merging `main` into the branch.
+# Stricter than ci.yml: it also runs lint, the production build (which
+# Railway runs on deploy) and checks on that build, on the result of merging `main` into the branch.
 name: CI staging
 
 on:
@@ -64,6 +64,11 @@ jobs:
         run: npm run build
         env:
           VITE_MAINTENANCE_MODE: "false"
+
+      # Fails when the scripts every page loads first are over the limit in the
+      # page-loading spec (issue #63).
+      - name: Check web entry script size
+        run: npm run check:entry-size -w webapp
 
       # Boots the built site and requests the list pages, failing on a
       # redirect loop or a lost ?page= (issue #1).

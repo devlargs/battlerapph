@@ -4,7 +4,7 @@ import { WatchLyricsSidebar } from '#/components/watch-sidebar/LyricsSidebar'
 import { WatchLoadingFrame } from '#/components/watch-sidebar/WatchLoadingFrame'
 import { useYoutubePlayer } from '#/hooks/use-youtube-player'
 import type { WatchFrame } from '#/lib/watch-frame'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 import {
   battleDetailQueryOptions,
   mapBattleDetailToLyricsData,
@@ -21,7 +21,7 @@ interface BattleWatchProps {
 }
 
 export default function BattleWatch({ battleId, frame, initialTimestamp }: BattleWatchProps) {
-  const { data: apiBattle, isLoading, isError } = useApiQuery(
+  const { data: apiBattle, isLoading, isError } = useArchiveQuery(
     battleDetailQueryOptions(battleId),
   )
 

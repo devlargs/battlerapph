@@ -15,7 +15,7 @@ console (`apps/admin`) and the planned mobile app. The contract is
   app's bundler compiles it. Every module is re-exported from `src/index.ts`;
   apps import from `@battlerapph/utils` only, never deep paths.
 - One module per topic (`youtube`, `time`, `battle`, `bracket`, `maps`, `numbers`, `text`,
-  `random`, `query`), each tested by a `*.test.ts`
+  `random`, `query`, `round`), each tested by a `*.test.ts`
   of the same name in `src/__tests__/` (they import from `../index`).
 - No comments, single quotes, semicolons, printWidth 100.
 - Changing a helper changes both apps: run the root `npm run typecheck` and
@@ -27,6 +27,14 @@ console (`apps/admin`) and the planned mobile app. The contract is
 npm run test -w @battlerapph/utils       # vitest
 npm run typecheck -w @battlerapph/utils  # source without DOM, then tests
 ```
+
+## Battle rounds
+
+`round.ts` reserves round numbers for the named sections of a battle: Intro 0,
+Judging 1000, Results 1001. They are stored in the same integer columns as
+rounds 1–99, so sorting by number gives the running order. Print a round with
+`battleRoundName` / `battleRoundShortName`, never `Round ${n}`, and skip sections with
+`isNumberedRound` where only real rounds count.
 
 ## Tournament brackets
 

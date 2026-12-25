@@ -168,10 +168,10 @@ function BattleRow({ battle }: { battle: BattleHit }) {
           </Link>
         </h3>
         {battle.eventId && battle.eventName ? (
-          <p className="mt-1 truncate text-sm text-fg-muted">
+          <p className="mt-2 overflow-x-clip text-ellipsis whitespace-nowrap text-sm text-fg-muted">
             <Link
               to="/events/$eventId"
-              params={{ eventId: battle.eventId }}
+              params={{ eventId: battle.eventSlug ?? battle.eventId }}
               className="over-stretched wiki"
             >
               {battle.eventName}

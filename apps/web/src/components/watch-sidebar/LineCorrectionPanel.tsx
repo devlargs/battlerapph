@@ -1,10 +1,10 @@
-import { Loader2, LogIn, X } from "lucide-react";
+import { LogIn, X } from "lucide-react";
 import { createPortal } from "react-dom";
 
 import { LINE_CORRECTION_MAX_LENGTH } from "@battlerapph/data";
 import { formatTimestamp } from "@battlerapph/utils";
 import { useLineCorrectionForm } from "#/hooks/use-line-correction-form";
-import type { SubmitLineCorrection } from "#/hooks/use-line-corrections";
+import type { LineCorrectionDraft, SendLineCorrection } from "#/hooks/use-line-corrections";
 import type { Theme } from "#/hooks/watch/use-theme";
 import { cn } from "#/lib/utils";
 import type { LyricLine } from "#/types/watch/battle";
@@ -19,16 +19,18 @@ interface LineCorrectionPanelProps {
   theme: Theme;
   line: LyricLine;
   onClose: () => void;
-  onSubmit: SubmitLineCorrection;
+  draft: LineCorrectionDraft | null;
+  onSend: SendLineCorrection;
 }
 
 export function LineCorrectionPanel({
   theme,
   line,
   onClose,
-  onSubmit,
+  draft,
+  onSend,
 }: LineCorrectionPanelProps) {
-  const form = useLineCorrectionForm({ line, onSubmit, onClose });
+  const form = useLineCorrectionForm({ line, draft, onSend, onClose });
   const titleId = `correction-title-${line.id}`;
   const messageId = `correction-message-${line.id}`;
   const message = form.error ?? form.hint;
@@ -51,7 +53,7 @@ export function LineCorrectionPanel({
           className="battlerap-correction-dialog-body"
           onSubmit={(event) => {
             event.preventDefault();
-            void form.submit();
+            form.submit();
           }}
         >
           <div className="battlerap-correction-dialog-header">
@@ -94,7 +96,6 @@ export function LineCorrectionPanel({
                 maxLength={LINE_CORRECTION_MAX_LENGTH + 50}
                 value={form.suggested}
                 onChange={(event) => form.changeSuggested(event.target.value)}
-                disabled={form.isSubmitting}
                 aria-invalid={form.error ? true : undefined}
                 aria-describedby={message ? messageId : undefined}
                 className="battlerap-correction-input"
@@ -117,15 +118,9 @@ export function LineCorrectionPanel({
             <button
               type="submit"
               disabled={form.isSignedIn ? !form.canSubmit : false}
-              aria-busy={form.isSubmitting || undefined}
               className="battlerap-correction-submit"
             >
-              {form.isSubmitting ? (
-                <>
-                  <Loader2 className="size-5 animate-spin" aria-hidden />
-                  Sending…
-                </>
-              ) : form.isSignedIn ? (
+              {form.isSignedIn ? (
                 "Submit correction"
               ) : (
                 <>
@@ -136,7 +131,6 @@ export function LineCorrectionPanel({
             </button>
             <button
               type="button"
-              disabled={form.isSubmitting}
               onClick={onClose}
               className="battlerap-correction-cancel"
             >

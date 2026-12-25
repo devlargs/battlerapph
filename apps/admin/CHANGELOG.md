@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+- feat: in the verse editor you can now hide a line instead of deleting it, with the eye button on the line or **Hide** for all selected lines. A hidden line stays in the editor, dimmed and marked **Hidden**, and keeps its speaker, round, time, rhyme tags and references. After you save, it no longer appears on the website, in the app or in search until you show it again
+- feat: accepting or rejecting a feedback no longer reloads the Feedback list. Only that row changes to its new status and stays in its place, so you can check one item after another. Reviewed rows leave the Pending list the next time it loads, and the next page never skips an item you have not seen
+- fix: when you split a rhyme phrase in the verse editor, its syllables now start with the colours in order (first syllable red, second blue, third green and so on) instead of all red. You can still change each one
+- feat: in the verse editor, two or more lines in a row by the same speaker can now be collapsed into one row with the arrow beside the first line's number, and expanded again. Selecting the collapsed row selects all of its lines, so **Set speaker**, **Set round** and verse groups apply to the whole part. Searching for a hidden line or opening its verse group expands it by itself
+- fix: in the verse editor you can now drag from one line down (or up) to another, starting anywhere on the line including its text, to select every line in between. The list scrolls along when you reach its edge or use the wheel. Before, the highlight stayed stuck in the line it started in. Dragging within one line still highlights words for a reference
+- feat: while the battle video plays in the verse editor, the highlighted and ticked line now follows it and the list scrolls along, so **Set speaker** and **Set round** are always ready for the line being said. Lines you select yourself stay selected, the highlight waits while you use the bar, and the list stays still while you type
+- fix: **Set speaker** and **Set round** in the verse editor now clear after each use, so the same choice can be applied again to the next line
+- feat: the verse editor now has **Intro**, **Judging** and **Results** next to the numbered rounds, in running order (Intro, R1, R2, R3, Judging, Results), so the host's introduction no longer has to go under round 1. **Manage rounds** takes a number or one of these names, and a verse group's round is picked from the same list
+- feat: pending rows on the Feedback page now have an **Accept** button next to Reject and View. It asks you to confirm, then approves the item right from the list, the same way the review does (a lyric line correction shows the current and suggested line in the confirmation)
+- feat: every table's columns can now be resized: drag the right edge of a column header (or focus it and use the Left and Right arrow keys). The console remembers the widths per table in your browser, and double-clicking an edge puts the table back to automatic widths
+- feat: the extra list toggles now live in one **Advanced filters** button next to All/Complete/Incomplete, all as the same switch, with a number showing how many are on. **No winner yet** (Battles) and **Most battles** (Emcees) moved there, and Emcees gets a new **No picture** toggle that lists emcees with no stored picture and no picture link
+- feat: saving an emcee or event picture also stores small copies, so the website loads faster
+
 ## [0.6.0] (2026-12-24)
 
 - feat: fans can now suggest an emcee's picture; the feedback view shows it next to the current one, and approving it puts it on the emcee. If a linked site blocks the download, you can upload a saved copy instead

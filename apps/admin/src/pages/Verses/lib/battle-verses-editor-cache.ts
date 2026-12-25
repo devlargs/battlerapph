@@ -1,5 +1,6 @@
 import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
+import type { CollapsedRuns } from '@/pages/Verses/lib/speaker-runs';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
@@ -23,6 +24,7 @@ export type BattleVersesEditorCache = {
   showTimestamps: boolean;
   showSpeakers: boolean;
   showRounds: boolean;
+  collapsedRuns?: CollapsedRuns;
 };
 
 const editorCache = new Map<string, BattleVersesEditorCache>();

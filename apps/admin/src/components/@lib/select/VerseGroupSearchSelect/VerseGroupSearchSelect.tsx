@@ -1,4 +1,5 @@
 import { FC, useMemo, useState } from 'react';
+import { battleRoundName } from '@battlerapph/utils';
 import { useDebouncedValue } from '@mantine/hooks';
 import { useSearchVerseGroupsQuery } from '@/api/battles';
 import { AsyncSelect } from '../AsyncSelect/AsyncSelect';
@@ -43,7 +44,8 @@ export const VerseGroupSearchSelect: FC<VerseGroupSearchSelectProps> = ({
     }
 
     for (const group of data ?? []) {
-      const groupLabel = group.label?.trim() || `Round ${group.roundNumber} · ${group.speaker}`;
+      const groupLabel =
+        group.label?.trim() || `${battleRoundName(group.roundNumber)} · ${group.speaker}`;
       const battleLabel = group.battleName?.trim() || group.battleId || 'Unknown battle';
       const prefix =
         currentBattleId && group.battleId === currentBattleId ? '' : `${battleLabel} · `;

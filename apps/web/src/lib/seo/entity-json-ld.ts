@@ -1,4 +1,5 @@
 import { SITE_NAME } from '#/lib/seo/head-tags'
+import { emceeFullName } from '#/lib/seo/page-snippets'
 import { venueMap } from '#/lib/venue-map'
 import {
   leaguePath,
@@ -96,6 +97,14 @@ type ProfileContext = {
   description?: string
 }
 
+function alternateNames(emcee: EmceeDetail): string[] | undefined {
+  const fullName = emceeFullName(emcee)
+  const aliases = emcee.otherAliases ?? []
+  const taken = new Set(aliases.map((alias) => alias.toLowerCase()))
+  const names = fullName && !taken.has(fullName.toLowerCase()) ? [...aliases, fullName] : aliases
+  return names.length ? names : undefined
+}
+
 export function personJsonLd(
   emcee: EmceeDetail,
   baseUrl: string,
@@ -108,7 +117,9 @@ export function personJsonLd(
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: emcee.alias,
-    alternateName: emcee.otherAliases ?? undefined,
+    alternateName: alternateNames(emcee),
+    givenName: emcee.firstName?.trim() || undefined,
+    familyName: emcee.lastName?.trim() || undefined,
     url: `${baseUrl}/emcees/${slug}`,
     image: emcee.imageSource ?? emcee.image ?? undefined,
     description: description ? truncate(description, 300) : undefined,

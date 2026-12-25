@@ -50,8 +50,17 @@ function BackLink() {
 }
 
 export default function EventDetail({ eventId }: EventDetailProps) {
-  const { event, battles, isLoading, isBattlesLoading, isError, error } =
-    useEventDetail(eventId)
+  const {
+    event,
+    battles,
+    isLoading,
+    isBattlesLoading,
+    isBattlesError,
+    retryBattles,
+    isError,
+    error,
+  } = useEventDetail(eventId)
+  const isBattleCountUnknown = isBattlesLoading || isBattlesError
   const [isCorrecting, setIsCorrecting] = useState(false)
   const { hideResults } = useHideResults()
   const [revealedId, setRevealedId] = useState<string | null>(null)
@@ -136,7 +145,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                 <EventFacts
                   date={event.date}
                   location={location}
-                  battleCount={isBattlesLoading ? '-' : String(battles.length)}
+                  battleCount={isBattleCountUnknown ? '-' : String(battles.length)}
                 />
               </dl>
 
@@ -157,7 +166,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
         <SuggestFactsCorrectionDialog
           page="event"
           pageId={event._id}
-          choices={eventFactChoices(event, poster, isBattlesLoading ? null : battles.length)}
+          choices={eventFactChoices(event, poster, isBattleCountUnknown ? null : battles.length)}
           onClose={() => setIsCorrecting(false)}
         />
       ) : null}
@@ -198,6 +207,12 @@ export default function EventDetail({ eventId }: EventDetailProps) {
 
           {isBattlesLoading ? (
             <LoadingRows rows={6} height="h-20" />
+          ) : isBattlesError ? (
+            <ErrorState
+              title="Could not load the lineup"
+              message="The archive is having trouble right now. Give it a moment and try again."
+              onRetry={retryBattles}
+            />
           ) : battles.length === 0 ? (
             <EmptyState
               title="No battles logged yet"

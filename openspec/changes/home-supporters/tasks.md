@@ -2,7 +2,7 @@
 
 ## 0. Before starting
 
-- [ ] 0.1 Get the archive's Ko-fi page URL from the owner
+- [x] 0.1 Get the archive's Ko-fi page URL from the owner: https://ko-fi.com/battlerapph
 
 ## 1. Database
 
@@ -24,7 +24,7 @@
 
 ## 4. Website
 
-- [ ] 4.1 Add the Ko-fi URL constant in `apps/web/src/config/site.ts` and use it in `AppShell.tsx`'s footer link
+- [x] 4.1 Add the Ko-fi URL constant in `apps/web/src/config/site.ts` and use it in `AppShell.tsx`'s footer link
 - [ ] 4.2 Add a `useRecentSupporters` hook and prefetch `recentSupportersQueryOptions(4)` in `apps/web/src/routes/_app/index.tsx`
 - [ ] 4.3 Render the "Support the archive" panel in `Home.tsx` from real data, with the "Be the first to support the archive" empty state and the Ko-fi button
 - [ ] 4.4 Remove `KOFI_DONORS` from `apps/web/src/data.ts` and `KofiDonor` from `apps/web/src/types.ts`

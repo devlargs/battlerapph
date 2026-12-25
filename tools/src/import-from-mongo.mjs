@@ -90,7 +90,9 @@ async function image(value) {
       const bytes = new Uint8Array(await response.arrayBuffer())
       const contentType = response.headers.get('content-type') ?? 'image/webp'
       if (!dryRun) {
-        const { error } = await supabase.storage.from('images').upload(key, bytes, { contentType, upsert: true })
+        const { error } = await supabase.storage
+          .from('images')
+          .upload(key, bytes, { contentType, cacheControl: '31536000', upsert: true })
         if (error) throw error
       }
       result = supabase.storage.from('images').getPublicUrl(key).data.publicUrl

@@ -42,6 +42,15 @@ describe('normalizeVerseLines', () => {
     expect(result[2].roundNumber).toBeNull();
   });
 
+  it('keeps a hidden line and stores no flag on a shown one', () => {
+    const [hidden, shown] = normalizeVerseLines([
+      { ...lines[0], hidden: true },
+      { ...lines[1], hidden: false },
+    ]);
+    expect(hidden).toMatchObject({ uid: 'vln_a', text: 'Unang linya', hidden: true });
+    expect(shown).not.toHaveProperty('hidden');
+  });
+
   it('rejects duplicate ids and blank lines', () => {
     expect(() => normalizeVerseLines([lines[0], lines[0]])).toThrow(
       'Verse line IDs must be unique'

@@ -1,8 +1,8 @@
 import { eventNeighboursQueryOptions } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useEventNeighbours(eventId: string | undefined) {
-  return useApiQuery({
+  return useArchiveQuery({
     ...eventNeighboursQueryOptions(eventId),
     enabled: Boolean(eventId),
   }).data

@@ -16,7 +16,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
-import { imageColumns, type ImageChange } from './images';
+import { imageColumnsWithCopies, type ImageChange } from './images';
 import { applySavedRecord, listFields } from './listCache';
 
 export interface Emcee {
@@ -72,6 +72,8 @@ export type EmceeSortBy =
 
 export interface EmceeListParams extends ListParams<EmceeSortBy> {
   isComplete?: boolean;
+  /** Only emcees whose Image cell is empty: no stored picture and no source link. */
+  noPicture?: boolean;
 }
 
 export interface EmceeOption {
@@ -129,7 +131,7 @@ export async function fetchEmceeRecords(ids: string[]): Promise<Map<string, Emce
 }
 
 export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<EmceeListItem>> {
-  const { page = 1, limit = 10, search, isComplete } = params;
+  const { page = 1, limit = 10, search, isComplete, noPicture } = params;
   const order = resolveOrder(
     params,
     {
@@ -151,6 +153,9 @@ export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<Em
   }
   if (isComplete !== undefined) {
     query = query.eq('is_complete', isComplete);
+  }
+  if (noPicture) {
+    query = query.or('image.is.null,image.eq.').or('image_source.is.null,image_source.eq.');
   }
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending, nullsFirst: false })
@@ -224,7 +229,10 @@ export function useEmceeQuery(id: string, options?: { enabled?: boolean }) {
 const invalidate = () => queryClient.invalidateQueries({ queryKey: emceeKeys.all });
 
 const emceeListFields = (params: EmceeListParams) =>
-  listFields<Emcee>(params, ['alias'], { isComplete: 'isComplete' });
+  listFields<Emcee>(params, ['alias'], {
+    isComplete: 'isComplete',
+    noPicture: ['image', 'imageSource'],
+  });
 
 export interface SaveEmceeVariables {
   id?: string;
@@ -241,7 +249,12 @@ export async function saveEmcee({
   currentName,
   currentImage,
 }: SaveEmceeVariables) {
-  const imageValues = await imageColumns(image, 'emcee', input.alias ?? currentName ?? '');
+  const { values: imageValues, removeReplaced } = await imageColumnsWithCopies(
+    image,
+    'emcee',
+    input.alias ?? currentName ?? '',
+    id ? { id, image: currentImage } : undefined
+  );
   const values = compact({
     alias: input.alias?.trim(),
     first_name: text(input.firstName),
@@ -268,9 +281,7 @@ export async function saveEmcee({
       unwrap(await supabase.from('emcees').update(values).eq('id', id).select('*')),
       'update the emcee'
     );
-    if (imageValues && imageValues.image !== currentImage) {
-      void removeStoredImage(currentImage);
-    }
+    removeReplaced();
     return toEmcee(row as EmceeRow);
   }
   return toEmcee(
@@ -288,10 +299,18 @@ export function useSaveEmcee() {
 
 export async function deleteEmcee(id: string) {
   const rows = expectRows(
-    unwrap(await supabase.from('emcees').delete().eq('id', id).select('id, image')),
+    unwrap(
+      await supabase
+        .from('emcees')
+        .delete()
+        .eq('id', id)
+        .select('id, image, card_image, face_image')
+    ),
     'delete the emcee'
   );
   void removeStoredImage(rows[0].image);
+  void removeStoredImage(rows[0].card_image);
+  void removeStoredImage(rows[0].face_image);
 }
 
 export function useDeleteEmcee() {

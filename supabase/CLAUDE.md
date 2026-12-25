@@ -44,7 +44,7 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 
 - **Ids keep the Mongo shape**: text `<prefix>_<uuid>` (`btl_`, `emc_`, `evt_`,
   `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `vgr_`, `vrf_`,
-  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`) via `public.prefixed_id(prefix)`, so
+  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`, `rev_`) via `public.prefixed_id(prefix)`, so
   every URL and stored reference from the Mongo era still resolves. Users are
   the exception: `profiles.id` is the `auth.users` uuid and `legacy_id` keeps
   the old `usr_` id.
@@ -59,7 +59,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   import) the supplied values are kept.
 - **`locations.card_image`** is a small webp copy of the venue's picture for
   cards. A trigger clears it when the picture changes without a new copy;
-  clients then show the picture itself.
+  clients then show the picture itself. `emcees.card_image`, `emcees.face_image`
+  (a small square) and `events.card_image` work the same way, and storing only
+  copies keeps `updated_at`. Fill in missing ones with
+  `npm run backfill:picture-copies -w battlerapph-tools` (`-- run`; add
+  `external` to copy pictures hosted on other sites, which is the owner's call).
 - **`locations.google_embed_url`** holds only a Google Maps embed address (the
   website frames it); a share link goes in `google_maps_url`. No constraint
   enforces it, the admin form does.
@@ -97,12 +101,22 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   console normalises them first. Each save bumps `battles.verses_revision` and
   returns it; given `p_expected_revision`, a save based on an older revision
   raises `battle_verses_stale` (issue #21). `verse_clean` is derived from `verse`.
+- **Hidden lines** carry `"hidden": true` in `battles.verses` (absent on shown
+  lines) and never reach the public. They get no `battle_lines` row, so a
+  function that reads `battle_lines` excludes them by itself; one that reads
+  `battles.verses`, `rhyme_tags`, `verse_groups` or `verse_references` for the
+  site must leave them out, as `web_battle_detail` does (it also clamps verse
+  groups to their shown lines).
 - `set_emcee_links` and `set_league_founders` replace an emcee's reppins and
   techniques, and a league's founders, atomically.
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
   either keep the old CloudFront URL or point at the `images` bucket after
   `--copy-images`. New uploads go to the public `images` bucket keyed
-  `<entity>/<file>` (admin write only). Nothing writes or reads
+  `<entity>/<file>` (admin write only), always with `cacheControl: '31536000'`:
+  a changed picture gets a new address. `npm run fix:stored-pictures -w
+  battlerapph-tools` (`-- run`) repairs files with a shorter lifetime or a
+  wrong `--w=…--h=…` in their name. Check a lifetime with a GET, not
+  `curl -I`: storage answers every HEAD with `no-cache`. Nothing writes or reads
   `image_blur_hash` any more; the columns are left over from the Mongo data. There is no user picture bucket: `profiles.image` is a link (for
   example the Google picture).
 
@@ -145,8 +159,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **Contacts and feedback have no insert policy.** They arrive through the
   `submit` function, which inserts with the service role. Admins read/update
   them; superadmins delete. Limits (issue #16): contact 5 an hour per IP;
-  feedback 10 an hour per user and 30 an hour per IP. The function validates
-  the body and asks `submission_limit(kind, ip, user)` (service role only)
+  feedback 100 an hour per user and 500 an hour per IP, of which uploaded
+  avatar pictures 10 an hour per user and 30 an hour per IP. The function validates
+  the body and asks `submission_limit(kind, ip, user, picture)` (service role only)
   **before** reCAPTCHA, so rejected requests never cost a siteverify call; the
   `submissions_guard` insert trigger enforces the same limits under an advisory
   lock (SQLSTATE 54000, answered as 429). `clientIp` reads `cf-connecting-ip`,
@@ -178,6 +193,16 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   characters. `web_battle_annotations` returns at most the 500 newest, each with
   `authorId` (the author's profile uuid) so the site shows Edit/Delete only to
   the author or an admin.
+- **Battle reviews** (`battle_reviews`: rating 1 to 5, text 1 to 2,000
+  characters, one per user per battle). Visitors cannot read the table; the
+  public list is `web_battle_reviews(p_battle, p_limit, p_offset)` (security
+  definer, at most 50 a page, `{ items, total, average }`, each item with
+  `author { id, username }` and nothing else of the profile) and
+  `web_my_battle_review(p_battle)` returns the caller's own. Signed-in users
+  insert as themselves (column grants: `battle_id`, `rating`, `body`), update
+  only their own `rating` and `body`, and delete their own; admins delete any
+  but edit none. `battle_reviews_guard` refuses the eleventh review by one
+  user in an hour (`review_rate_limited`, SQLSTATE 54000).
 
 ## Edge functions
 

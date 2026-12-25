@@ -1,4 +1,4 @@
-import { callRpc } from '../client'
+import { callRpc, client, DataError } from '../client'
 import { LINE_ANCHOR_PREFIX } from '../lyrics/line-anchor'
 
 export type FeedbackStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn'
@@ -74,6 +74,38 @@ export async function fetchMyFeedback({
     })),
     totalCount: page?.totalCount ?? 0,
   }
+}
+
+export type PendingLineCorrection = { lineId: number; lineUid: string | null }
+
+// The caller's own corrections still waiting for review on one battle. RLS
+// also shows an admin everyone's rows, hence the author filter.
+export async function fetchMyPendingLineCorrections(
+  battleId: string,
+  userId: string,
+): Promise<PendingLineCorrection[]> {
+  const { data, error } = await (await client())
+    .from('feedbacks')
+    .select('content')
+    .eq('page', 'verse')
+    .eq('page_id', battleId)
+    .eq('status', 'pending')
+    .eq('created_by', userId)
+  if (error) throw new DataError(error.message)
+  const pending: PendingLineCorrection[] = []
+  for (const row of (data ?? []) as { content: string }[]) {
+    try {
+      const value = JSON.parse(row.content) as Record<string, unknown>
+      if (typeof value?.lineId !== 'number') continue
+      pending.push({
+        lineId: value.lineId,
+        lineUid: typeof value.lineUid === 'string' && value.lineUid ? value.lineUid : null,
+      })
+    } catch {
+      continue
+    }
+  }
+  return pending
 }
 
 export type WithdrawFeedbackResult =

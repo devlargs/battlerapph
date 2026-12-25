@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PageInfo } from '@/api/client';
 import { fireEvent, render, screen } from '@/test-utils';
 import { Column, PaginatedTable } from './Table';
@@ -418,6 +418,119 @@ describe('PaginatedTable', () => {
 
       expect(screen.getByText('john@example.com')).toBeInTheDocument();
       expect(screen.getByText('Jane')).toBeInTheDocument();
+    });
+  });
+
+  describe('Column resizing', () => {
+    const mockOnSort = vi.fn();
+    const widthsKey = 'admin:table-widths:name|email|age|isActive';
+    const handle = (name: string) => screen.getByRole('separator', { name });
+    // jsdom has no layout, so every header cell measures 100 px wide.
+    const pointer = (type: string, clientX: number) =>
+      new MouseEvent(type, { bubbles: true, cancelable: true, clientX });
+    const drag = (name: string, from: number, to: number) => {
+      fireEvent(handle(name), pointer('pointerdown', from));
+      fireEvent(handle(name), pointer('pointermove', to));
+      fireEvent(handle(name), pointer('pointerup', to));
+    };
+    const headerWidth = (title: string) => screen.getByText(title).closest('th')!.style.width;
+    const renderTable = () =>
+      render(
+        <PaginatedTable
+          columns={sortableColumns}
+          data={mockData}
+          limit={10}
+          useLegacyPagination={false}
+          onSort={mockOnSort}
+        />
+      );
+
+    beforeEach(() => {
+      localStorage.clear();
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        width: 100,
+      } as DOMRect);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('sizes columns automatically until one is resized', () => {
+      renderTable();
+
+      expect(headerWidth('Name')).toBe('');
+      expect(screen.getByRole('table').style.tableLayout).toBe('');
+    });
+
+    it('widens only the dragged column and remembers it', () => {
+      const { unmount } = renderTable();
+
+      drag('Resize Name column', 200, 320);
+
+      expect(headerWidth('Name')).toBe('220px');
+      expect(headerWidth('Email')).toBe('100px');
+      expect(screen.getByRole('table').style.width).toBe('520px');
+      expect(JSON.parse(localStorage.getItem(widthsKey)!)).toMatchObject({ name: 220, email: 100 });
+
+      unmount();
+      renderTable();
+
+      expect(headerWidth('Name')).toBe('220px');
+    });
+
+    it('stops at the narrowest width', () => {
+      renderTable();
+
+      drag('Resize Email column', 500, 0);
+
+      expect(headerWidth('Email')).toBe('48px');
+    });
+
+    it('does not sort when a sortable column is resized', () => {
+      renderTable();
+
+      drag('Resize Name column', 200, 260);
+      fireEvent.click(handle('Resize Name column'));
+
+      expect(mockOnSort).not.toHaveBeenCalled();
+    });
+
+    it('leaves the table alone on a click without a drag', () => {
+      renderTable();
+
+      drag('Resize Name column', 200, 200);
+
+      expect(headerWidth('Name')).toBe('');
+      expect(localStorage.getItem(widthsKey)).toBeNull();
+    });
+
+    it('resizes with the arrow keys', () => {
+      renderTable();
+
+      fireEvent.keyDown(handle('Resize Age column'), { key: 'ArrowRight' });
+      expect(headerWidth('Age')).toBe('116px');
+
+      fireEvent.keyDown(handle('Resize Age column'), { key: 'ArrowLeft', shiftKey: true });
+      expect(headerWidth('Age')).toBe('52px');
+    });
+
+    it('returns to automatic widths on double-click', () => {
+      renderTable();
+
+      drag('Resize Name column', 200, 320);
+      fireEvent.doubleClick(handle('Resize Name column'));
+
+      expect(headerWidth('Name')).toBe('');
+      expect(screen.getByRole('table').style.tableLayout).toBe('');
+      expect(localStorage.getItem(widthsKey)).toBeNull();
+    });
+
+    it('ignores widths saved for other columns', () => {
+      localStorage.setItem(widthsKey, JSON.stringify({ name: 300 }));
+      renderTable();
+
+      expect(headerWidth('Name')).toBe('');
     });
   });
 });

@@ -8,7 +8,7 @@ import Battles from '#/components/Battles'
 import BattleYear from '#/components/BattleYear'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { siteUrl } from '#/config/site'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import {
   battlesPath,
   battleYearPath,
@@ -23,6 +23,8 @@ import {
   battlesSearchQueryOptions,
   battleYearsQueryOptions,
   yearBattlesQueryOptions,
+  type BattlesSortOption,
+  type YearBattle,
 } from '@battlerapph/data'
 import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 
@@ -37,10 +39,48 @@ async function loadYear(queryClient: QueryClient, year: number) {
   ])
   if (battles.length === 0) throw notFound()
 
+  return yearSeo(year, battles)
+}
+
+function yearSeo(year: number, battles: YearBattle[]) {
+  const canonicalPath = battleYearPath(year)
   return {
-    itemPaths: itemPathsOf(battles),
-    totalHits: battles.length,
-    yearSeo: battleYearSnippet(year, battles),
+    seo: { ...battleYearSnippet(year, battles), canonicalPath },
+    scripts: listPageScripts(
+      {
+        name: `${year} battles`,
+        path: canonicalPath,
+        itemPaths: itemPathsOf(battles),
+        parents: [{ name: 'Battles', path: '/battles' }],
+      },
+      siteUrl(),
+    ),
+  }
+}
+
+function listSeo(
+  { q, page, sort }: { q: string; page: number; sort: BattlesSortOption },
+  result?: { hits: { _id: string; slug?: string | null }[]; totalHits: number },
+) {
+  const totalHits = result?.totalHits
+  const lastPage = totalHits === undefined ? undefined : lastListPage(totalHits, BATTLES_PAGE_SIZE)
+  const isLaterLatestPage = sort === 'recent' && page > 1
+
+  return {
+    seo: {
+      ...battlesSnippet({ sort, page, lastPage, totalHits }),
+      canonicalPath: battlesPath({ sort, page }),
+      noindex: isLaterLatestPage || shouldNoindexList({ q, page, lastPage }),
+    },
+    scripts: listPageScripts(
+      {
+        name: 'Battles',
+        path: '/battles',
+        itemPaths: itemPathsOf(result?.hits ?? []),
+        startPosition: (page - 1) * BATTLES_PAGE_SIZE + 1,
+      },
+      siteUrl(),
+    ),
   }
 }
 
@@ -56,9 +96,9 @@ export const Route = createFileRoute('/_app/battles/')({
     year: search.year,
   }),
   loader: async ({ context, deps }) => {
-    if (!isSupabaseConfigured()) return
+    if (!isSupabaseConfigured()) return deps.year ? yearSeo(deps.year, []) : listSeo(deps)
     if (deps.year) return loadYear(context.queryClient, deps.year)
-    if (!shouldSsrList(deps)) return
+    if (!shouldSsrList(deps)) return listSeo(deps)
 
     const options = battlesSearchQueryOptions({
       query: deps.q,
@@ -71,59 +111,9 @@ export const Route = createFileRoute('/_app/battles/')({
       prefetchForSsr(context.queryClient, battleYearsQueryOptions()),
     ])
 
-    const result = context.queryClient.getQueryData(options.queryKey)
-
-    return {
-      itemPaths: itemPathsOf(result?.hits ?? []),
-      totalHits: result?.totalHits,
-      yearSeo: undefined,
-    }
+    return listSeo(deps, context.queryClient.getQueryData(options.queryKey))
   },
-  head: ({ match, loaderData }) => {
-    const { q, page, sort, year } = match.search
-    const base = siteUrl()
-    const itemPaths = loaderData?.itemPaths ?? []
-
-    if (year) {
-      const canonicalPath = battleYearPath(year)
-      return {
-        ...seoHead({ ...(loaderData?.yearSeo ?? battleYearSnippet(year, [])), canonicalPath }, base),
-        scripts: listPageScripts(
-          {
-            name: `${year} battles`,
-            path: canonicalPath,
-            itemPaths,
-            parents: [{ name: 'Battles', path: '/battles' }],
-          },
-          base,
-        ),
-      }
-    }
-
-    const totalHits = loaderData?.totalHits
-    const lastPage = totalHits === undefined ? undefined : lastListPage(totalHits, BATTLES_PAGE_SIZE)
-    const isLaterLatestPage = sort === 'recent' && page > 1
-
-    return {
-      ...seoHead(
-        {
-          ...battlesSnippet({ sort, page, lastPage, totalHits }),
-          canonicalPath: battlesPath({ sort, page }),
-          noindex: isLaterLatestPage || shouldNoindexList({ q, page, lastPage }),
-        },
-        base,
-      ),
-      scripts: listPageScripts(
-        {
-          name: 'Battles',
-          path: '/battles',
-          itemPaths,
-          startPosition: (page - 1) * BATTLES_PAGE_SIZE + 1,
-        },
-        base,
-      ),
-    }
-  },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: BattlesPage,
 })
 

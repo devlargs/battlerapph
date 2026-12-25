@@ -7,6 +7,7 @@ import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { locationFactChoices } from '#/lib/location-facts'
+import { pictureSrcSet } from '#/lib/picture-src-set'
 import { VenueMapPanel } from '#/components/location/VenueMapPanel'
 import { VenueSummary } from '#/components/location/VenueSummary'
 import LeagueLink from '#/components/ui/LeagueLink'
@@ -26,8 +27,18 @@ function dateParts(iso: string) {
 }
 
 export default function LocationDetail({ locationId }: { locationId: string }) {
-  const { location, events, stats, isLoading, isEventsLoading, isError, error } =
-    useLocationDetail(locationId)
+  const {
+    location,
+    events,
+    stats,
+    isLoading,
+    isEventsLoading,
+    isEventsError,
+    retryEvents,
+    isError,
+    error,
+  } = useLocationDetail(locationId)
+  const isEventCountUnknown = isEventsLoading || isEventsError
   const [isCorrecting, setIsCorrecting] = useState(false)
 
   const errorMessage =
@@ -110,7 +121,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
 
             {location.imageSource ? (
               <div className="aspect-[16/10] w-full overflow-hidden border border-line bg-bg-inset">
-                <Img src={location.imageSource} alt={location.name} width={480} height={300} priority className="h-full w-full object-cover" />
+                <Img src={location.imageSource} srcSet={pictureSrcSet(location.cardImage, location.imageSource)} sizes="(min-width: 768px) 20rem, 100vw" alt={location.name} width={480} height={300} priority className="h-full w-full object-cover" />
               </div>
             ) : null}
           </div>
@@ -121,7 +132,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
         <SuggestFactsCorrectionDialog
           page="location"
           pageId={location._id}
-          choices={locationFactChoices(location, isEventsLoading ? null : events.length)}
+          choices={locationFactChoices(location, isEventCountUnknown ? null : events.length)}
           onClose={() => setIsCorrecting(false)}
         />
       ) : null}
@@ -132,7 +143,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
             <div className="section-head">
               <h2>Events held here</h2>
               <span className="label">
-                {isEventsLoading ? '-' : `${events.length} total`}
+                {isEventCountUnknown ? '-' : `${events.length} total`}
               </span>
             </div>
 
@@ -140,6 +151,12 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
 
             {isEventsLoading ? (
               <LoadingRows rows={5} height="h-16" />
+            ) : isEventsError ? (
+              <ErrorState
+                title="Could not load the events"
+                message="The archive is having trouble right now. Give it a moment and try again."
+                onRetry={retryEvents}
+              />
             ) : events.length === 0 ? (
               <EmptyState
                 title="No events logged at this venue yet"

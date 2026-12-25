@@ -8,6 +8,7 @@ export type TournamentEmcee = {
   alias: string
   slug: string | null
   image: string | null
+  faceImage?: string | null
 }
 
 export type TournamentBattle = {

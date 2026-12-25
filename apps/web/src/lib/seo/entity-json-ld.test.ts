@@ -48,6 +48,33 @@ describe('profilePageJsonLd', () => {
     updatedAt: '2026-12-01T00:00:00Z',
   }
 
+  it('gives the real name after the other aliases', () => {
+    const ld = profilePageJsonLd(
+      { ...emcee, firstName: 'Juan', lastName: 'Cruz', otherAliases: ['D'] },
+      'https://example.com',
+    )
+    expect(ld.mainEntity).toMatchObject({
+      givenName: 'Juan',
+      familyName: 'Cruz',
+      alternateName: ['D', 'Juan Cruz'],
+    })
+  })
+
+  it('carries a first name alone and no name when none is on record', () => {
+    const firstOnly = profilePageJsonLd({ ...emcee, firstName: 'Juan' }, 'https://example.com')
+    expect(firstOnly.mainEntity).toMatchObject({ givenName: 'Juan', alternateName: ['Juan'] })
+    expect(firstOnly.mainEntity).not.toHaveProperty('familyName')
+
+    const none = profilePageJsonLd(emcee, 'https://example.com')
+    expect(none.mainEntity).not.toHaveProperty('givenName')
+    expect(none.mainEntity).not.toHaveProperty('alternateName')
+  })
+
+  it('does not list the alias as an alternate name', () => {
+    const ld = profilePageJsonLd({ ...emcee, firstName: 'Damsa' }, 'https://example.com')
+    expect(ld.mainEntity).not.toHaveProperty('alternateName')
+  })
+
   it('describes a profile page about a person in their leagues', () => {
     const ld = profilePageJsonLd(emcee, 'https://example.com', {
       leagues: [

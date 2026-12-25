@@ -91,6 +91,7 @@ export function LineCorrectionReview({
       <Text size="sm" c="dimmed" mb="md">
         {battle?.name ?? 'Unknown battle'}
         {line ? ` · at ${formatTimestamp(line.timestamp)} · ${line.speaker}` : ''}
+        {line?.hidden ? ' · Hidden from the site' : ''}
       </Text>
 
       {isStale ? (

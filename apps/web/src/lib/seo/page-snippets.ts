@@ -167,10 +167,37 @@ export function emceeDescription(
   )
 }
 
+export function emceeFullName(
+  emcee: Pick<EmceeDetail, 'alias' | 'firstName' | 'lastName'>,
+): string | undefined {
+  const fullName = [emcee.firstName, emcee.lastName]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(' ')
+  if (!fullName || fullName.toLowerCase() === emcee.alias.trim().toLowerCase()) return undefined
+  return fullName
+}
+
+function realNameSentence(
+  emcee: Pick<EmceeDetail, 'alias' | 'firstName' | 'lastName'>,
+  description: string,
+): string {
+  const fullName = emceeFullName(emcee)
+  if (!fullName || description.toLowerCase().includes(fullName.toLowerCase())) return ''
+  return ` Real name: ${fullName}.`
+}
+
 export function emceeSnippet(
   emcee: Pick<
     EmceeDetail,
-    '_id' | 'alias' | 'wins' | 'losses' | 'shortDescription' | 'longDescription'
+    | '_id'
+    | 'alias'
+    | 'firstName'
+    | 'lastName'
+    | 'wins'
+    | 'losses'
+    | 'shortDescription'
+    | 'longDescription'
   >,
   battles: SummaryBattle[],
 ): Snippet {
@@ -180,13 +207,14 @@ export function emceeSnippet(
   )
   const description = emceeDescription(emcee, battles)
   const record = `Record: ${plural(emcee.wins, 'win')}, ${lossCount(emcee.losses)}, with full battle lyrics and transcripts.`
+  const realName = realNameSentence(emcee, description)
 
   return {
     title: truncate(`${emcee.alias} | ${league ? `${league} ` : ''}Battles, Record & Lyrics`, 70),
     description: truncate(
       hasBio
-        ? `${truncate(description, 160)} ${record}`
-        : `${description}${battles.length ? ' Full battle lyrics and transcripts.' : ''}`,
+        ? `${truncate(description, 160)}${realName} ${record}`
+        : `${description}${realName}${battles.length ? ' Full battle lyrics and transcripts.' : ''}`,
       300,
     ),
   }

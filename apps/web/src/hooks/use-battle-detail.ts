@@ -7,10 +7,10 @@ import {
   videoCountsAreOld,
 } from '@battlerapph/data'
 import { type BattleDetailViewModel, mapBattleDetailToView } from '#/lib/battle-view'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useApiQuery, useArchiveQuery } from '#/utils/query-helpers'
 
 export function useBattleDetail(slugOrId: string) {
-  const battleQuery = useApiQuery({
+  const battleQuery = useArchiveQuery({
     ...battleDetailQueryOptions(slugOrId),
     enabled: Boolean(slugOrId),
   })
@@ -29,12 +29,12 @@ export function useBattleDetail(slugOrId: string) {
 
   const eventId = battle?.event._id
 
-  const relatedQuery = useApiQuery({
+  const relatedQuery = useArchiveQuery({
     ...eventBattlesQueryOptions(eventId),
     enabled: Boolean(eventId),
   })
 
-  const emceeBattlesQuery = useApiQuery({
+  const emceeBattlesQuery = useArchiveQuery({
     ...battleEmceeBattlesQueryOptions(battle),
     enabled: Boolean(battle),
   })

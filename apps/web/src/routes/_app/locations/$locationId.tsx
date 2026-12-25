@@ -1,7 +1,7 @@
 import { createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import LocationDetail from '#/components/LocationDetail'
 import { siteUrl } from '#/config/site'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import { venueJsonLd } from '#/lib/seo/entity-json-ld'
 import { breadcrumbJsonLd, ldScript } from '#/lib/seo/json-ld'
 import {
@@ -12,6 +12,7 @@ import {
 } from '@battlerapph/data'
 import { latestEvents, venueSnippet } from '#/lib/seo/page-snippets'
 import { formerSlugRedirect } from '#/lib/former-slug'
+import { loadMainList } from '#/services/query-options/ssr'
 
 export const Route = createFileRoute('/_app/locations/$locationId')({
   loader: async ({ context, params, location: address }) => {
@@ -31,9 +32,7 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
     }
 
     const [events, lineups] = await Promise.all([
-      context.queryClient
-        .ensureQueryData(locationEventsQueryOptions(location._id))
-        .catch(() => []),
+      loadMainList(context.queryClient, locationEventsQueryOptions(location._id)),
       fetchLocationLineups(location._id).catch(() => ({})),
       context.queryClient
         .ensureQueryData(locationStatsQueryOptions(location._id))
@@ -43,14 +42,19 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
     const slug = location.slug ?? location._id
 
     return {
-      jsonLd: {
-        venue: venueJsonLd(location, siteUrl(), latestEvents(events, 20), lineups),
-        crumbs: [
-          { name: 'Home', path: '/' },
-          { name: 'Venues', path: '/locations' },
-          { name: location.name, path: `/locations/${slug}` },
-        ],
-      },
+      scripts: [
+        ldScript(
+          breadcrumbJsonLd(
+            [
+              { name: 'Home', path: '/' },
+              { name: 'Venues', path: '/locations' },
+              { name: location.name, path: `/locations/${slug}` },
+            ],
+            siteUrl(),
+          ),
+        ),
+        ldScript(venueJsonLd(location, siteUrl(), latestEvents(events, 20), lineups)),
+      ],
       seo: {
         ...venueSnippet(location, events),
         canonicalPath: `/locations/${slug}`,
@@ -58,19 +62,7 @@ export const Route = createFileRoute('/_app/locations/$locationId')({
       },
     }
   },
-  head: ({ loaderData }) => {
-    if (!loaderData?.seo) return {}
-
-    const base = siteUrl()
-
-    return {
-      ...seoHead(loaderData.seo, base),
-      scripts: [
-        ldScript(breadcrumbJsonLd(loaderData.jsonLd.crumbs, base)),
-        ldScript(loaderData.jsonLd.venue),
-      ],
-    }
-  },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: LocationDetailPage,
 })
 

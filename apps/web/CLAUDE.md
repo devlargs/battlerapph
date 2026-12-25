@@ -57,6 +57,7 @@ npm run build      # Production build (Nitro output in .output/)
 npm run start      # Serve the built output: node .output/server/index.mjs
 npm run test       # Vitest (run mode, uses vitest.config.ts, not the app's Vite plugins)
 npm run typecheck  # tsc --noEmit
+npm run check:entry-size   # after a build: fails when the entry script is over its limit
 npx vitest run src/lib/watch-search.test.ts   # single test file
 npx vitest -t "name of test"                                    # single test by name
 ```
@@ -88,6 +89,8 @@ the old field names), so the service layer only types and forwards it:
 - Detail: `web_battle_detail`, `web_emcee_detail`, `web_event_detail`,
   `web_location_detail`, `web_league_detail` take an id **or** a slug and return `null` when nothing
   matches — loaders turn `null` into `notFound()`.
+  An address by id or former slug answers 301 to the slug address
+  (`lib/former-slug.ts`), so link with `slug ?? id`.
 - Lists: `web_emcee_battles`, `web_event_battles`, `web_location_events`,
   `web_locations`, `web_recent_battles`, `web_featured_battle`.
 - Battle page: `web_battle_emcee_battles(p_battle_id, p_limit)` returns each
@@ -115,6 +118,8 @@ the old field names), so the service layer only types and forwards it:
   latest events with a date and venue for the person's `performerIn`. An emcee
   with no bio gets `emceeArchiveSummary` (`lib/seo/page-snippets.ts`) on the
   page, in the search description and in the structured data. Never store it.
+  A real name on record (`emceeFullName`) goes into the person's `givenName`,
+  `familyName` and `alternateName`, and into the search description.
 - Battle years: `web_battle_years` (year, count, latest update) and
   `web_year_battles(p_year)` feed `/battles?year=2019` (`BattleYear.tsx`),
   the year links and `/sitemaps/pages.xml`. Years follow the event date in
@@ -197,8 +202,10 @@ matches zero rows, so the service selects `id` and treats an empty result as
 corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
 feedback through `submit`, with a reCAPTCHA v3 token from
 `services/recaptcha.ts`, which loads Google's script only once a correction
-form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` keeps
-the visit's "Pending review" lines and `hooks/use-line-correction-form.ts` the
+form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` sends
+in the background after the form has closed and keeps each line's state for the
+visit (sending: the row draws a spinner where the pencil goes; "Pending
+review"; "Not sent" with the draft and the reason, also shown as a toast) and `hooks/use-line-correction-form.ts` the
 form (watch sidebar `LineCorrectionPanel`, battle page `LineCorrectionDrawer`);
 signed-out visitors can draft, and the submit button opens sign-in through the
 `store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.
@@ -237,6 +244,14 @@ read "Hidden" / "Results hidden" while results are hidden), and so does the
 venue page (`LocationDetail.tsx`, `page="location"`, choices from
 `locationFactChoices` in `lib/location-facts.ts`; sent as `location` feedback
 with field `facts`, next to the older phone/address/email fields).
+Battle reviews (`components/battle/BattleReviews.tsx`,
+`hooks/use-battle-reviews.ts`, `lib/battle-reviews.ts`) are loaded in the
+browser only, never in the battle loader: the page is cached for an hour, so a
+server-rendered list would hide a review its author just posted. The list
+pages through `battleReviewsQueryOptions` (`web_battle_reviews`, 20 at a
+time), the signed-in visitor's own review comes from `web_my_battle_review`
+and is shown above the list instead of inside it, and writes go straight to
+`battle_reviews` (owner by RLS; admins may delete any).
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`): `useBattleDetail` asks for a recount in the
@@ -244,7 +259,11 @@ browser when the counts are a day old (`battleVideoCountsQueryOptions`) and
 merges the answer over the stored battle; a refusal is silent.
 
 Images are stored as full public URLs (`image`, falling back to
-`image_source`); render them as is.
+`image_source`); render them as is. Emcees and events also have small copies,
+null when missing: use `faceImage` for boxes of 80 px or less
+(`resolveEmceeFace`) and `cardImage` for cards, falling back to the picture.
+Do not offer the original in a list's `srcSet`: a 3x phone would pick it. Large
+pictures (emcee and venue pages) offer both through `pictureSrcSet`.
 
 `isSupabaseConfigured()` (`src/config/supabase.ts`) is the guard hooks pass as
 React Query's `enabled`, so missing env degrades gracefully instead of throwing.
@@ -270,7 +289,7 @@ adding on the service (and to `.env.example`), followed by a redeploy. Only the
 `routes/` → `components/` → `hooks/` → `@battlerapph/data` → `utils/`, with `lib/` holding pure website-only logic (`lib/battle-view.ts` maps battle rows to the page's view model).
 
 - **Routes are thin.** A file in `src/routes/` parses params/search and renders a component from `src/components/`; it holds no data logic. Search params are validated with a zod-backed validator (e.g. `lib/watch-search.ts`).
-- **Hooks own fetching.** Every query goes through `useApiQuery`/`useApiMutation` in `utils/query-helpers.ts`, which apply the shared 5-min staleTime / 30-min gcTime / no-refetch-on-focus defaults. Don't call `useQuery` directly.
+- **Hooks own fetching.** Archive data (anything a page is server-rendered with) goes through `useArchiveQuery` in `utils/query-helpers.ts`, which keeps it for an hour; signed-in data and queries with their own lifetime go through `useApiQuery` (5-min staleTime unless the options set one); writes through `useApiMutation`. Don't call `useQuery` directly.
 - **`lib/` is pure.** No React, no fetch — transformation, parsing, and derivation only. This is where tests belong.
 - **Cross-app helpers live in `@battlerapph/utils`** (`packages/utils`): YouTube ids and URLs, `m:ss` timestamps, dates and the featured month, battle-format labels, view counts, text (truncate, strip HTML, search highlights), shuffle, search patterns and paging. Import from there instead of writing a local copy, and put a new helper there when the admin or the mobile app could use it too.
 - Imports use the `#/*` alias for `src/*` (`@/*` also resolves, but `#/` is the convention in existing code).
@@ -287,6 +306,12 @@ This is the most involved part of the codebase and spans four directories:
 - `hooks/watch/` — one hook per piece of UI state (view mode, size, theme, MC filter, rhyme highlights, nav expansion), each persisted through `use-watch-storage.ts` (localStorage, SSR-safe).
 - `components/watch-sidebar/` — the sidebar UI. It has its own local `ui/` primitives and its own light/dark theming via `lib/watch-sidebar/sidebar-theme.ts` helpers (`sidebarThemeClass(theme, ...)`), because the sidebar can be light while the rest of the app is always dark.
 - `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation/correction drawers). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
+
+On the battle page the section order is fixed by the markup (video and emcees,
+lyrics, the rest), never by CSS `order`. `lib/transcript-fold.ts` splits a
+transcript of more than 60 lines after line 40, and `.lyric-list[data-folded]`
+in `styles.css` hides the rest on small screens only. Every line stays in the
+server HTML, and a `#line-…` target opens the fold through `:has(:target)`.
 
 The watch page is `noindex`, so its server HTML stays under 50 KB: the route
 renders only `WatchLoadingFrame` (title, video area, links to the battle page)
@@ -314,7 +339,12 @@ metadata; the database trigger creates the `profiles` row, then the chosen
 username is written to it (if taken, the generated one stays and the user is
 told). Email confirmation is off on the project, so sign-up signs in at once.
 
-`useAppAuth` subscribes to `onAuthStateChange` and keeps the Zustand store in
+`watchAuth` (`services/auth-watch.ts`) creates the browser client on page load
+only for a stored session or a `?code=` in the address. Otherwise it subscribes
+when anything else calls `getSupabase()`, or when another tab stores a session,
+so a signed-out visit to a text page never downloads `supabase-js`.
+
+`useAppAuth` calls `watchAuth` and keeps the Zustand store in
 `store/useAuthStore.ts` (`userId`, `user`) in step; the user object is the
 caller's own `profiles` row (`fetchOwnProfile` in `@battlerapph/data`). Requests made
 through the browser client carry the session automatically — never handle
@@ -343,7 +373,14 @@ CSP violation.
 
 ### Page weight
 
-The entry chunk must stay under 150 KB gzipped (`page-loading` spec). Route
+The entry script must stay within 150,000 bytes gzipped (`page-loading` spec).
+`npm run check:entry-size` measures the last build and runs in
+`ci-staging.yml`. `head()` stays in the entry with everything it imports, so
+build titles, descriptions and structured data in the loader, return
+`{ seo, scripts }` and let `pageHead` (`lib/seo/head-tags.ts`) turn it into
+tags. Messages go through `useToast`, which downloads the toast library with
+the first one (`store/useToastArea.ts`); never import `react-hot-toast`
+elsewhere. Route
 loaders are split with their components (`codeSplittingOptions` in
 `vite.config.ts`), so a loader's imports (lyric mapping for battle SEO) load
 with its route only. `AppShell` lazy-loads the sign-in dialog, the contact
@@ -352,7 +389,14 @@ results; keep anything a first view does not need behind `lazy()` or a dynamic
 `import()`. Barlow and Barlow Condensed are
 self-hosted in `public/fonts/` (`src/styles/fonts.css`, latin subset, OFL) with
 metric-matched Arial fallback faces named in the token font stacks; the root
-route preloads Barlow Condensed 700. Do not add a Google Fonts link.
+route preloads Barlow Condensed 700 and the home route also 800, its
+headline's weight (`lib/headline-font.ts`). Do not add a Google Fonts link.
+
+The Google tag (`gtag/js`, 181 KB) is requested only after the window `load`
+event, once the browser is idle (`loadGoogleTagAfterPage` in
+`src/lib/analytics.ts`). The head keeps only the inline `dataLayer`/`gtag`
+stub, where page views wait until the script arrives. Do not put the external
+script back in the head.
 
 ### Status codes and maintenance
 
@@ -368,6 +412,9 @@ HTML and turns a failed render (`lib/failed-render.ts`) into 500.
 In a list loader, use `requireForSsr` for the page's main query (a failure
 answers 500) and `prefetchForSsr` for optional parts (a failure is ignored).
 Swallowing the main query's error caches an empty list for 15 minutes.
+Detail loaders read their main list (battle history, line-up, venue events)
+through `loadMainList`: a failure answers 500 on the server and gives `[]` in
+the browser, where the page shows an inline error (`isLoadingError`) instead.
 
 `/debug` exists in `vite dev` only. `robots.txt` names no path: pages kept out
 of search carry `noindex`, which a crawler can only read if it is not blocked.
@@ -376,6 +423,26 @@ In `server/compression.ts`, read a response's status before its body: on HEAD
 requests the server library forgets the status once the body is touched.
 `npm run smoke` (add `-- --maintenance` for a maintenance build) checks GET and
 HEAD statuses of a production build.
+
+### Page cache lifetimes
+
+`ARCHIVE_LIFETIME_SECONDS` (`src/lib/archive-lifetime.ts`, one hour) is both the
+oldest copy of an archive page the server may serve (`swr` plus `staleMaxAge` in
+`src/lib/route-rules.ts`) and how long the browser treats archive data as
+current. Keep them equal: if the browser's is shorter, visitors download a
+cached page's data twice. Give every new `swr` rule a `staleMaxAge`. The
+`staleTime` in `@battlerapph/data` applies to the mobile app only for this data,
+because `useArchiveQuery` and `requireForSsr` replace it.
+
+### Page cache and the query string
+
+`searchNamesReadBy` in `src/lib/route-rules.ts` lists the search settings each
+section's pages read. The cache varies only by those, and the server never sees
+any other name (`fbclid`, `utm_*`). List settings come from the
+`*_SEARCH_DEFAULTS` in `lib/list-search-params.ts`; when a detail page starts
+reading a new name, add it to the list or the server ignores it.
+`server/canonical-address.ts` puts the unread names back on redirects, so
+campaign links to an old address still reach analytics.
 
 ### Compression
 
@@ -409,6 +476,13 @@ Nothing else should carry a raw colour. Both
 themes are driven by `data-theme` on `<html>`; see the "Design system" section
 of `README.md` for how to swap the palette and what `.tile`, `.label`,
 `.on-art`, `.reveal` and `.bento` are for.
+
+Small links inside a `.stretched` row take `.over-stretched`, which pads their
+hit area by 6 px above and below without moving the text. Keep 12 px between
+two lines of them and 8 px under the title, and cut long lines with
+`overflow-x-clip text-ellipsis whitespace-nowrap`, not `truncate`, which clips
+the hit area. Bracket links work from `MIN_LINK_ZOOM` up (`lib/bracket-zoom.ts`);
+below it a tap zooms in.
 
 Custom classes live in `@layer components` so Tailwind utilities can override
 them per element. Do not move them out of that layer — unlayered, `.label`

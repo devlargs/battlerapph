@@ -7,7 +7,7 @@ import {
   TOURNAMENTS_SEARCH_DEFAULTS,
   validateTournamentsSearch,
 } from '#/lib/list-search-params'
-import { seoHead } from '#/lib/seo/head-tags'
+import { pageHead } from '#/lib/seo/head-tags'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import {
   tournamentsDescription,
@@ -16,6 +16,27 @@ import {
 } from '#/lib/seo/page-snippets'
 import { requireForSsr } from '#/services/query-options/ssr'
 
+function listSeo(deps: { league: string; year: string }, hits?: TournamentsResult['hits']) {
+  return {
+    seo: {
+      title: tournamentsTitle(hits),
+      description: tournamentsDescription(hits),
+      ...tournamentsShareImage(hits),
+      canonicalPath: '/tournaments',
+      noindex: Boolean(deps.league || deps.year),
+    },
+    scripts: listPageScripts(
+      {
+        name: 'Tournaments',
+        path: '/tournaments',
+        itemPaths: (hits ?? []).map(tournamentPath),
+        itemNames: (hits ?? []).map((hit) => hit.name),
+      },
+      siteUrl(),
+    ),
+  }
+}
+
 export const Route = createFileRoute('/_app/tournaments/')({
   validateSearch: validateTournamentsSearch,
   search: {
@@ -23,48 +44,14 @@ export const Route = createFileRoute('/_app/tournaments/')({
   },
   loaderDeps: ({ search }) => ({ league: search.league, year: search.year }),
   loader: async ({ context, deps }) => {
-    if (!isSupabaseConfigured()) return
+    if (!isSupabaseConfigured()) return listSeo(deps)
     const options = tournamentsQueryOptions({
       leagueId: deps.league || undefined,
       year: deps.year ? Number(deps.year) : undefined,
     })
     await requireForSsr(context.queryClient, options)
-    const hits = context.queryClient.getQueryData<TournamentsResult>(options.queryKey)?.hits
-    return {
-      itemPaths: (hits ?? []).map(tournamentPath),
-      itemNames: (hits ?? []).map((hit) => hit.name),
-      seo: {
-        title: tournamentsTitle(hits),
-        description: tournamentsDescription(hits),
-        ...tournamentsShareImage(hits),
-      },
-    }
+    return listSeo(deps, context.queryClient.getQueryData<TournamentsResult>(options.queryKey)?.hits)
   },
-  head: ({ match, loaderData }) => {
-    const base = siteUrl()
-    const filtered = Boolean(match.search.league || match.search.year)
-    const head = seoHead(
-      {
-        title: tournamentsTitle(undefined),
-        description: tournamentsDescription(undefined),
-        ...loaderData?.seo,
-        canonicalPath: '/tournaments',
-        noindex: filtered,
-      },
-      base,
-    )
-    return {
-      ...head,
-      scripts: listPageScripts(
-        {
-          name: 'Tournaments',
-          path: '/tournaments',
-          itemPaths: loaderData?.itemPaths ?? [],
-          itemNames: loaderData?.itemNames,
-        },
-        base,
-      ),
-    }
-  },
+  head: ({ loaderData }) => pageHead(loaderData),
   component: Tournaments,
 })

@@ -3,34 +3,30 @@ import { useRouterState } from '@tanstack/react-router'
 import {
   googleAnalyticsId,
   googleTagBootstrap,
-  googleTagSrc,
+  loadGoogleTagAfterPage,
   trackPageView,
 } from '#/lib/analytics'
 
-export function GoogleAnalyticsScripts({ nonce }: { nonce?: string }) {
+export function GoogleAnalyticsBootstrap({ nonce }: { nonce?: string }) {
   if (!googleAnalyticsId) return null
 
   return (
-    <>
-      <script
-        async
-        nonce={nonce}
-        suppressHydrationWarning
-        src={googleTagSrc(googleAnalyticsId)}
-      />
-      <script
-        nonce={nonce}
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: googleTagBootstrap(googleAnalyticsId),
-        }}
-      />
-    </>
+    <script
+      nonce={nonce}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{
+        __html: googleTagBootstrap(googleAnalyticsId),
+      }}
+    />
   )
 }
 
-export function GoogleAnalyticsPageViews() {
+export function GoogleAnalytics() {
   const href = useRouterState({ select: (state) => state.location.href })
+
+  useEffect(() => {
+    if (googleAnalyticsId) return loadGoogleTagAfterPage(googleAnalyticsId)
+  }, [])
 
   useEffect(() => {
     trackPageView(href)

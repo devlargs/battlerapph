@@ -5,13 +5,13 @@ import {
   redirect,
   useRouter,
 } from '@tanstack/react-router'
-import { Toaster } from 'react-hot-toast'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import AppShell from '#/components/AppShell'
 import { NavigationProgress } from '#/components/NavigationProgress'
+import { ToastHost } from '#/components/ToastHost'
 import { NotFoundPage, RouteError } from '#/components/RouteFallback'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
@@ -27,10 +27,11 @@ import {
 } from '#/config/site'
 import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
 import { isDownForMaintenance } from '#/lib/maintenance'
-import { HEADLINE_FONT_URL, THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
+import { fontPreload, HEADLINE_FONT_URL } from '#/lib/headline-font'
+import { THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
 import {
-  GoogleAnalyticsPageViews,
-  GoogleAnalyticsScripts,
+  GoogleAnalytics,
+  GoogleAnalyticsBootstrap,
 } from '#/components/GoogleAnalytics'
 
 import type { QueryClient } from '@tanstack/react-query'
@@ -91,13 +92,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         ...(isNotFound && !INDEXABLE ? [{ title: NOT_FOUND_TITLE }] : []),
       ],
       links: [
-        {
-          rel: 'preload',
-          href: HEADLINE_FONT_URL,
-          as: 'font',
-          type: 'font/woff2',
-          crossOrigin: 'anonymous',
-        },
+        fontPreload(HEADLINE_FONT_URL),
         {
           rel: 'stylesheet',
           href: appCss,
@@ -159,24 +154,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP + HIDE_RESULTS_BOOTSTRAP }}
         />
-        <GoogleAnalyticsScripts nonce={nonce} />
+        <GoogleAnalyticsBootstrap nonce={nonce} />
         <HeadContent />
       </head>
       <body className="bg-bg text-fg antialiased">
         <NavigationProgress />
         {children}
-        <GoogleAnalyticsPageViews />
-        <Toaster
-          toastOptions={{
-            style: {
-              background: 'var(--surface)',
-              color: 'var(--fg)',
-              border: '1px solid var(--line-strong)',
-              borderRadius: 'var(--r-xs)',
-              fontSize: 'var(--size-sm)',
-            },
-          }}
-        />
+        <GoogleAnalytics />
+        <ToastHost />
         <TanStackDevtools
           config={{
             position: 'bottom-right',

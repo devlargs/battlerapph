@@ -133,6 +133,18 @@ describe('buildBattleFacts', () => {
     expect(section(buildBattleFacts(battle({ youtubeId: null, youtubeVideoUrls: [] })), 'Video')).toBeUndefined()
   })
 
+  it('does not count the intro, judging or results as rounds', () => {
+    const verses = [0, 1, 2, 1000, 1001].map((roundNumber, id) => ({
+      id,
+      uid: `l${id}`,
+      timestamp: id,
+      roundNumber,
+      speaker: 'Alpha',
+      text: 'a',
+    }))
+    expect(row(buildBattleFacts(battle({ verses })), 'Transcript', 'Rounds')?.text).toBe('2')
+  })
+
   it('counts the transcript', () => {
     const facts = buildBattleFacts(battle({ verseGroups: [{ id: 'g' } as never], references: [{ id: 'r' } as never, { id: 's' } as never] }))
     expect(row(facts, 'Transcript', 'Rounds')?.text).toBe('3')

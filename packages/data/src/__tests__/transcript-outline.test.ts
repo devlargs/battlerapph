@@ -172,6 +172,24 @@ describe('buildTranscriptOutline coverage', () => {
     expect(flatten(video)).toEqual(expectedIds(video))
   })
 
+  it('heads named sections by name', () => {
+    const outline = buildTranscriptOutline(
+      makeVideo({
+        lines: [0, 1, 2, 1000, 1001].map((roundNumber, id) =>
+          line(id, 'Mhot', 'Bar', { roundNumber }),
+        ),
+      }),
+    )
+
+    expect(outline.rounds.map((round) => round.heading)).toEqual([
+      'Intro',
+      'Round 1',
+      'Round 2',
+      'Judging',
+      'Results',
+    ])
+  })
+
   it('falls back to a single section when there is no round signal', () => {
     const video = makeVideo({
       lines: [

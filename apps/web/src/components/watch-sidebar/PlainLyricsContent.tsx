@@ -1,6 +1,10 @@
 import { type CSSProperties, Fragment, useCallback, useMemo } from "react";
 
-import { PendingReviewBadge } from "#/components/watch-sidebar/LineCorrectionButton";
+import {
+  LineCorrectionBadge,
+  LineCorrectionSpinner,
+} from "#/components/watch-sidebar/LineCorrectionButton";
+import type { LineCorrectionStatus } from "#/hooks/use-line-corrections";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
@@ -39,7 +43,7 @@ interface PlainLyricsContentProps {
   >;
   mcFilter: McFilter;
   countForLine: (lineId: number) => number;
-  isPendingReview: (lineId: number) => boolean;
+  correctionStatus: (lineId: number) => LineCorrectionStatus | null;
   onSeek: (seconds: number) => void;
   onToggleAnnotation: (line: LyricLine) => void;
   showRhymeHighlights: boolean;
@@ -57,7 +61,7 @@ export function PlainLyricsContent({
   speakerMetaMap,
   mcFilter,
   countForLine,
-  isPendingReview,
+  correctionStatus,
   onSeek,
   onToggleAnnotation,
   showRhymeHighlights,
@@ -180,8 +184,10 @@ export function PlainLyricsContent({
                 enabled={showRhymeHighlights}
               />
             </span>
-            {isPendingReview(line.id) ? <PendingReviewBadge /> : null}
+            <LineCorrectionBadge status={correctionStatus(line.id)} />
           </button>
+
+          {correctionStatus(line.id) === "sending" ? <LineCorrectionSpinner plain /> : null}
 
           {lineReferences.length > 0 ? (
             <ReferenceChipList

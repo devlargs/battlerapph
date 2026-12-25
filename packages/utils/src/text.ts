@@ -79,3 +79,13 @@ export function initials(name: string): string {
     .map((word) => word.charAt(0))
     .join('');
 }
+
+export function accountInitials(account: {
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+}): string {
+  const first = (value?: string | null) => Array.from(value?.trim() ?? '')[0] ?? '';
+  const fromName = first(account.firstName) + first(account.lastName);
+  return (fromName || first(account.email)).toUpperCase();
+}

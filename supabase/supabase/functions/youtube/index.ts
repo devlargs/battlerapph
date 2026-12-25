@@ -95,7 +95,9 @@ serve(async (request) => {
     const name = requireString(body, 'name', 300)
     const bytes = await downloadThumbnail(id)
     const path = `battle/${slugify(name)}-${Date.now()}.jpg`
-    const { error } = await service.storage.from('images').upload(path, bytes, { contentType: 'image/jpeg', upsert: true })
+    const { error } = await service.storage
+      .from('images')
+      .upload(path, bytes, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: true })
     if (error) throw error
     const { data } = service.storage.from('images').getPublicUrl(path)
     return json({ image: data.publicUrl })

@@ -3,10 +3,11 @@ import {
   EMCEES_PAGE_SIZE,
   emceeLettersQueryOptions,
   emceesSearchQueryOptions,
+  mostViewedEmceesQueryOptions,
   randomEmceeNamesQueryOptions,
   type EmceesSortOption,
 } from '@battlerapph/data'
-import { useApiQuery } from '#/utils/query-helpers'
+import { useApiQuery, useArchiveQuery } from '#/utils/query-helpers'
 
 export function useEmceesSearch(options: {
   query: string
@@ -18,15 +19,23 @@ export function useEmceesSearch(options: {
 }) {
   const isConfigured = isSupabaseConfigured()
 
-  return useApiQuery({
+  return useArchiveQuery({
     ...emceesSearchQueryOptions(options),
     enabled: isConfigured && options.enabled !== false,
     placeholderData: (prev) => prev,
   })
 }
 
+export function useMostViewedEmcees(limit: number) {
+  const { data } = useArchiveQuery({
+    ...mostViewedEmceesQueryOptions(limit),
+    enabled: isSupabaseConfigured(),
+  })
+  return data ?? []
+}
+
 export function useEmceeLetters() {
-  const { data } = useApiQuery({
+  const { data } = useArchiveQuery({
     ...emceeLettersQueryOptions(),
     enabled: isSupabaseConfigured(),
   })

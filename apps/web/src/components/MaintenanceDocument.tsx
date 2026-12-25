@@ -1,5 +1,6 @@
 import Maintenance from '#/components/Maintenance'
-import { HEADLINE_FONT_URL, THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
+import { HEADLINE_FONT_URL } from '#/lib/headline-font'
+import { THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
 import appCss from '../styles.css?url'
 
 export default function MaintenanceDocument({ nonce }: { nonce: string }) {

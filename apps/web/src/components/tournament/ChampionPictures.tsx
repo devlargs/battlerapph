@@ -26,7 +26,7 @@ export default function ChampionPictures({
           title={emcee.alias}
         >
           {emcee.image ? (
-            <Img src={emcee.image} alt={emcee.alias} width={48} height={48} className="h-full w-full object-cover" />
+            <Img src={emcee.faceImage ?? emcee.image} alt={emcee.alias} width={48} height={48} className="h-full w-full object-cover" />
           ) : (
             <span className="flex h-full w-full items-center justify-center">
               <User className={`${icon} text-fg-subtle`} aria-hidden="true" />
