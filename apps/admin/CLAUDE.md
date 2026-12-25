@@ -187,12 +187,22 @@ calls `fetch` itself) re-reads the battle, refuses one that has lines or no
 video, turns the segments into lines with `src/lib/generatedVerse.ts` (pure:
 cleaning, repeated lines, bar splitting, speaker "Unassigned", no round) and
 saves them with `saveBattleVerses` and the revision read at the start, so a
-battle that got lines meanwhile fails the stale check. The run's state is in
-`pages/Verses/store/useGenerateVerse.ts`.
+battle that got lines meanwhile fails the stale check.
 
-The button, the modal and that code exist only behind `import.meta.env.DEV`
-in `VersesTable.tsx`, so a build drops them. Keep it that way: after a change
-here, `npm run build` and check that `grep -r generate-verse dist` finds
+Battles go through a queue, `pages/Verses/store/useTranscriptionQueue.ts`.
+`localStorage` holds it and the store mirrors it: change it only through that
+module's functions, which re-read the stored list first, because other tabs
+change it too. The tab holding the Web Lock does the work, one battle at a
+time, and aborts when its entry leaves the list. A service that is gone or busy
+(`TranscriptionUnavailableError`) is tried again; any other error marks the
+battle failed and the next one starts. `components/TranscriptionQueue.tsx`
+(floating button and panel) runs it and is mounted once, in `Layout`. On macOS
+the plugin runs `caffeinate` during a job, so the Mac does not idle-sleep.
+
+The button, the queue and that code exist only behind `import.meta.env.DEV`
+in `VersesTable.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
+after a change here, `npm run build` and check that
+`grep -rE "generate-verse|transcription-queue" dist` finds
 nothing. Do not pass `-nt` to `whisper-cli`; it breaks the line times.
 
 ## Hosting and security headers

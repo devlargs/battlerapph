@@ -12,10 +12,15 @@ import {
 import { useDisclosure } from '@mantine/hooks';
 import { FloatingVideoPlayer } from '@/components/FloatingVideoPlayer/FloatingVideoPlayer';
 import { UserDropdown } from '@/components/UserDropdown/UserDropdown';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { useSettings } from '@/pages/SiteSettings/store/useSiteSettings';
+import { TranscriptionQueue } from '@/pages/Verses/components/TranscriptionQueue';
 import { Navbar } from '../NavBar/NavBar';
 
 export function Layout() {
+  // Transcribing needs the local dev server; a build drops the queue and its code.
+  const role = useCurrentUserRole();
+  const canTranscribe = import.meta.env.DEV && role === 'superadmin';
   const [opened, { toggle }] = useDisclosure();
   const { setColorScheme, colorScheme } = useMantineColorScheme();
   const menuCollapsed = useSettings((state) => state.menuCollapsed);
@@ -73,6 +78,7 @@ export function Layout() {
       </AppShell.Main>
 
       <FloatingVideoPlayer />
+      {canTranscribe && <TranscriptionQueue />}
     </AppShell>
   );
 }

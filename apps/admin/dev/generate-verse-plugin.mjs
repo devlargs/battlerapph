@@ -48,6 +48,19 @@ const lastLine = (text) => {
   return lines.findLast((line) => /error/i.test(line)) ?? lines.at(-1) ?? '';
 };
 
+/**
+ * Keeps macOS from idle-sleeping, so a queue left alone keeps going. Returns
+ * the function that lets it sleep again. `-w` ends it with the dev server too.
+ */
+function keepAwake() {
+  if (process.platform !== 'darwin') {
+    return () => {};
+  }
+  const child = spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' });
+  child.on('error', () => {});
+  return () => child.kill();
+}
+
 const hostOf = (origin) => {
   try {
     return new URL(origin).host;
@@ -255,7 +268,8 @@ export function generateVersePlugin(env = {}) {
       res.writeHead(status, { 'Content-Type': 'application/x-ndjson; charset=utf-8' });
       res.end(`${JSON.stringify(body)}\n`);
     };
-    const refuse = (status, message) => answer(status, { step: 'error', stage: 'request', message });
+    const refuse = (status, message) =>
+      answer(status, { step: 'error', stage: 'request', message });
 
     if (req.method !== 'POST') {
       refuse(405, 'Use POST.');
@@ -284,6 +298,7 @@ export function generateVersePlugin(env = {}) {
     }
 
     busy = true;
+    const letSleep = keepAwake();
     const job = { child: null, aborted: false, dir: '' };
     const send = (line) => {
       if (!job.aborted) {
@@ -315,6 +330,7 @@ export function generateVersePlugin(env = {}) {
       if (job.dir) {
         await rm(job.dir, { recursive: true, force: true }).catch(() => {});
       }
+      letSleep();
       busy = false;
       res.end();
     }

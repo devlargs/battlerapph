@@ -1,17 +1,22 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
-import { modals } from '@mantine/modals';
 import { fetchBattleVerses, saveBattleVerses, useBattlesQuery } from '@/api/battles';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import type { UserRole } from '@/types/database';
 import { queryClient } from '@/utils/queryClient';
-import { useGenerateVerse } from '../store/useGenerateVerse';
+import {
+  clearFinished,
+  startTranscriptionQueue,
+  UNAVAILABLE_RETRY_MS,
+  useTranscriptionQueue,
+  type QueueEntry,
+} from '../store/useTranscriptionQueue';
+import { TranscriptionQueue } from './TranscriptionQueue';
 import { VersesTable } from './VersesTable';
 
-vi.mock('@mantine/modals', () => ({ modals: { openConfirmModal: vi.fn() } }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/components/BattleLive/BattleLive', () => ({ BattleEditorsBadge: () => null }));
 vi.mock('@/api/battles', () => ({
@@ -40,6 +45,7 @@ const battle = (id: string, name: string, status: string) => ({
 const ROWS = [
   battle('btl_new', 'Loonie vs Abra', 'EMPTY'),
   battle('btl_other', 'BLKD vs Tipsy D', 'EMPTY'),
+  battle('btl_third', 'Mhot vs Sur Henyo', 'EMPTY'),
   battle('btl_draft', 'Sak Maestro vs Zaito', 'IN_PROGRESS'),
 ];
 
@@ -55,8 +61,9 @@ const showTable = (role: UserRole) => {
   render(
     <MemoryRouter>
       <QueryClientProvider client={queryClient}>
-        <MantineProvider>
+        <MantineProvider env="test">
           <VersesTable />
+          {role === 'superadmin' && <TranscriptionQueue />}
         </MantineProvider>
       </QueryClientProvider>
     </MemoryRouter>
@@ -64,8 +71,8 @@ const showTable = (role: UserRole) => {
 };
 
 const rowOf = (name: string) => screen.getByText(name).closest('tr') as HTMLElement;
-const generateButton = (name: string) =>
-  within(rowOf(name)).queryByRole('button', { name: 'Generate Verse' });
+const rowButton = (battleName: string, name: string) =>
+  within(rowOf(battleName)).queryByRole('button', { name });
 
 /** What the local dev server answers, one JSON line per step. */
 const transcript = (...lines: object[]) =>
@@ -98,30 +105,66 @@ const storedVerses = (overrides: object = {}) =>
     ...overrides,
   }) as Awaited<ReturnType<typeof fetchBattleVerses>>;
 
-/** Clicks Generate Verse on a row and answers its confirmation. */
-const generate = async (name: string, answer: 'onConfirm' | 'onCancel' = 'onConfirm') => {
-  fireEvent.click(generateButton(name) as HTMLElement);
-  const options = vi.mocked(modals.openConfirmModal).mock.lastCall?.[0];
+const click = async (element: HTMLElement | null) => {
   await act(async () => {
-    await options?.[answer]?.();
+    fireEvent.click(element as HTMLElement);
   });
+};
+const generate = (name: string) => click(rowButton(name, 'Generate Verse'));
+const addToQueue = (name: string) => click(rowButton(name, 'Add to queue'));
+const openPanel = () => click(screen.getByRole('button', { name: /^Queue ·/ }));
+
+const entries = () => useTranscriptionQueue.getState().entries;
+const statuses = () => entries().map(({ battleId, status }) => [battleId, status]);
+const store = (stored: Partial<QueueEntry>[]) =>
+  localStorage.setItem('admin:transcription-queue', JSON.stringify(stored));
+
+/** One holder at a time, like the browser's Web Locks. */
+const fakeLocks = () => {
+  let last: Promise<unknown> = Promise.resolve();
+  return {
+    request: (_name: string, { signal }: { signal: AbortSignal }, work: () => Promise<unknown>) => {
+      last = last.then(() => (signal.aborted ? undefined : work()));
+      return last;
+    },
+  };
+};
+
+/** Answers each transcription request by hand, in the order they arrive. */
+const answerByHand = () => {
+  const answers: ((response: Response) => void)[] = [];
+  fetchMock.mockImplementation(
+    (_url, init) =>
+      new Promise<Response>((resolve, reject) => {
+        answers.push(resolve);
+        init?.signal?.addEventListener('abort', () =>
+          reject(new DOMException('Aborted', 'AbortError'))
+        );
+      })
+  );
+  return (index: number, ...steps: object[]) =>
+    act(async () => answers[index](transcript(...steps)));
 };
 
 const fetchMock = vi.fn<typeof fetch>();
 
-describe('VersesTable Generate Verse', () => {
+describe('Generate Verse', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
+    useTranscriptionQueue.setState({ entries: [], panelOpen: false });
     vi.stubGlobal('fetch', fetchMock);
-    useGenerateVerse.setState({ run: null });
+    Object.defineProperty(navigator, 'locks', { configurable: true, value: fakeLocks() });
     vi.mocked(fetchBattleVerses).mockResolvedValue(storedVerses());
-    vi.mocked(saveBattleVerses).mockResolvedValue(4);
+    vi.mocked(saveBattleVerses).mockReset().mockResolvedValue(4);
     fetchMock.mockImplementation(async () =>
       transcript({ step: 'downloading' }, { step: 'transcribing' }, DONE)
     );
   });
 
   afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
@@ -129,16 +172,17 @@ describe('VersesTable Generate Verse', () => {
   it('offers it to a superadmin on Empty battles only', () => {
     showTable('superadmin');
 
-    expect(generateButton('Loonie vs Abra')).toBeInTheDocument();
-    expect(generateButton('BLKD vs Tipsy D')).toBeInTheDocument();
-    expect(generateButton('Sak Maestro vs Zaito')).not.toBeInTheDocument();
+    expect(rowButton('Loonie vs Abra', 'Generate Verse')).toBeInTheDocument();
+    expect(rowButton('BLKD vs Tipsy D', 'Generate Verse')).toBeInTheDocument();
+    expect(rowButton('Sak Maestro vs Zaito', 'Generate Verse')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Queue ·/ })).not.toBeInTheDocument();
   });
 
   it('hides it from admins', () => {
     showTable('admin');
 
     expect(screen.queryByRole('button', { name: 'Generate Verse' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Edit verses' })).toHaveLength(3);
+    expect(screen.getAllByRole('button', { name: 'Edit verses' })).toHaveLength(4);
   });
 
   it('hides it in a built console', () => {
@@ -148,20 +192,11 @@ describe('VersesTable Generate Verse', () => {
     expect(screen.queryByRole('button', { name: 'Generate Verse' })).not.toBeInTheDocument();
   });
 
-  it('downloads and saves nothing when the confirmation is cancelled', async () => {
-    showTable('superadmin');
-    await generate('Loonie vs Abra', 'onCancel');
-
-    expect(fetchBattleVerses).not.toHaveBeenCalled();
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(saveBattleVerses).not.toHaveBeenCalled();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
   it('saves the transcript as stored lines and refreshes the list', async () => {
     const invalidate = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedValue();
     showTable('superadmin');
     await generate('Loonie vs Abra');
+    await openPanel();
 
     expect(await screen.findByText(/2 lines saved/)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
@@ -194,143 +229,241 @@ describe('VersesTable Generate Verse', () => {
     });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['battles'] });
     expect(
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Edit verses' })
+      screen.getByRole('button', { name: 'Edit verses of Loonie vs Abra' })
     ).toBeInTheDocument();
   });
 
-  it('shows the step in progress and starts no second generation meanwhile', async () => {
-    let finish: (response: Response) => void = () => {};
-    fetchMock.mockImplementation(() => new Promise<Response>((resolve) => (finish = resolve)));
+  it('queues more battles while one runs and transcribes them one at a time, in order', async () => {
+    const answer = answerByHand();
     showTable('superadmin');
     await generate('Loonie vs Abra');
 
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('Loonie vs Abra')).toBeInTheDocument();
-    expect(within(dialog).getByText('Download audio').closest('button')).toHaveAttribute(
-      'aria-current',
-      'step'
-    );
-    expect(generateButton('BLKD vs Tipsy D')).toBeDisabled();
-
-    await generate('BLKD vs Tipsy D');
-    await act(() =>
-      useGenerateVerse.getState().start({ id: 'btl_other', name: 'BLKD vs Tipsy D' })
-    );
+    expect(rowButton('Loonie vs Abra', 'Generating')).toBeEnabled();
+    await addToQueue('Mhot vs Sur Henyo');
+    await addToQueue('BLKD vs Tipsy D');
+    expect(rowButton('Mhot vs Sur Henyo', 'Queued')).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Queue · 3 left' })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    await act(async () => finish(transcript({ step: 'transcribing' }, DONE)));
-    expect(await screen.findByText(/2 lines saved/)).toBeInTheDocument();
-    expect(generateButton('BLKD vs Tipsy D')).toBeEnabled();
-  });
+    await openPanel();
+    expect(screen.getByText(/Downloading audio/)).toBeInTheDocument();
+    expect(screen.getAllByText('Waiting')).toHaveLength(2);
 
-  it('shows the "changed somewhere else" message when lines were saved meanwhile', async () => {
-    vi.mocked(saveBattleVerses).mockRejectedValue({
-      message: 'battle_verses_stale: expected revision 3, found 4',
-    });
-    showTable('superadmin');
-    await generate('Loonie vs Abra');
+    await answer(0, DONE);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(statuses()).toEqual([
+      ['btl_new', 'done'],
+      ['btl_third', 'running'],
+      ['btl_other', 'waiting'],
+    ]);
 
-    const dialog = await screen.findByRole('dialog');
+    await answer(1, DONE);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    await answer(2, DONE);
     await waitFor(() =>
-      expect(within(dialog).getByText('The lines could not be saved')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Queue · 3 done' })).toBeInTheDocument()
     );
-    expect(within(dialog).getByText(/changed somewhere else/)).toBeInTheDocument();
-    expect(within(dialog).getByText('No generated lines were saved.')).toBeInTheDocument();
-    expect(saveBattleVerses).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(saveBattleVerses).mock.calls.map(([id]) => id)).toEqual([
+      'btl_new',
+      'btl_third',
+      'btl_other',
+    ]);
+
+    await click(screen.getByRole('button', { name: 'Clear finished' }));
+    expect(screen.queryByRole('button', { name: /^Queue ·/ })).not.toBeInTheDocument();
   });
 
-  it('refuses a battle with no video before downloading anything', async () => {
-    vi.mocked(fetchBattleVerses).mockResolvedValue(storedVerses({ youtubeId: null }));
+  it('goes on after a failed battle and can retry it', async () => {
+    const answer = answerByHand();
     showTable('superadmin');
     await generate('Loonie vs Abra');
+    await addToQueue('BLKD vs Tipsy D');
+    await openPanel();
 
-    expect(await screen.findByText(/has no YouTube video/)).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(saveBattleVerses).not.toHaveBeenCalled();
+    await answer(
+      0,
+      { step: 'transcribing' },
+      { step: 'error', stage: 'transcribe', message: 'whisper-cli exited with code 1.' }
+    );
+    expect(await screen.findByText('The transcription failed.')).toBeInTheDocument();
+    expect(screen.getByText(/whisper-cli exited with code 1\./)).toBeInTheDocument();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+    await click(screen.getByRole('button', { name: 'Retry Loonie vs Abra' }));
+    expect(statuses()).toEqual([
+      ['btl_other', 'running'],
+      ['btl_new', 'waiting'],
+    ]);
   });
 
-  it('refuses a battle that got lines since the list loaded', async () => {
-    vi.mocked(fetchBattleVerses).mockResolvedValue(
-      storedVerses({
-        verses: [
-          { id: 1, uid: 'vln_a', timestamp: 0, roundNumber: 1, speaker: 'Loonie', text: 'Una' },
-        ],
-      })
-    );
+  it('stops the running battle without saving it and starts the next', async () => {
+    answerByHand();
     showTable('superadmin');
     await generate('Loonie vs Abra');
+    await addToQueue('BLKD vs Tipsy D');
+    await openPanel();
+    await click(screen.getByRole('button', { name: 'Stop Loonie vs Abra' }));
 
-    expect(await screen.findByText(/already has verse lines/)).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(statuses()).toEqual([['btl_other', 'running']]));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true);
     expect(saveBattleVerses).not.toHaveBeenCalled();
+    expect(rowButton('Loonie vs Abra', 'Add to queue')).toBeInTheDocument();
   });
 
-  it('says Whisper is not set up and saves nothing', async () => {
-    fetchMock.mockImplementation(async () =>
-      transcript({
-        step: 'error',
-        stage: 'setup',
-        message: 'Whisper is not set up: WHISPER_CLI_PATH is not set in apps/admin/.env.local.',
-      })
-    );
+  it('removes a waiting battle', async () => {
+    answerByHand();
     showTable('superadmin');
     await generate('Loonie vs Abra');
+    await addToQueue('BLKD vs Tipsy D');
+    await openPanel();
+    await click(screen.getByRole('button', { name: 'Remove BLKD vs Tipsy D from the queue' }));
 
-    expect(await screen.findByText('Could not start')).toBeInTheDocument();
-    expect(screen.getByText(/Whisper is not set up: WHISPER_CLI_PATH/)).toBeInTheDocument();
-    expect(saveBattleVerses).not.toHaveBeenCalled();
+    expect(statuses()).toEqual([['btl_new', 'running']]);
   });
 
-  it('names the failed step when the transcription fails', async () => {
-    fetchMock.mockImplementation(async () =>
-      transcript(
-        { step: 'downloading' },
-        { step: 'transcribing' },
-        { step: 'error', stage: 'transcribe', message: 'whisper-cli exited with code 1.' }
-      )
-    );
+  it('cannot be stopped while the lines are being saved', async () => {
+    vi.mocked(saveBattleVerses).mockReturnValue(new Promise(() => {}));
     showTable('superadmin');
     await generate('Loonie vs Abra');
+    await openPanel();
 
-    expect(await screen.findByText('The transcription failed')).toBeInTheDocument();
-    expect(screen.getByText('whisper-cli exited with code 1.')).toBeInTheDocument();
-    expect(saveBattleVerses).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Saving lines/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Stop Loonie vs Abra' })).toBeDisabled();
   });
 
-  it('says no speech was found when the transcript is only noise', async () => {
-    fetchMock.mockImplementation(async () =>
-      transcript({
-        step: 'done',
-        maxLength: 60,
-        segments: [
-          { text: ' [Music]', offsets: { from: 0, to: 4000 } },
-          { text: ' (applause)', offsets: { from: 4000, to: 9000 } },
-        ],
-      })
-    );
+  it('resumes a stored queue after a reload, the interrupted battle first', async () => {
+    answerByHand();
+    store([
+      { battleId: 'btl_new', battleName: 'Loonie vs Abra', status: 'running', step: 'saving' },
+      { battleId: 'btl_other', battleName: 'BLKD vs Tipsy D', status: 'waiting' },
+    ]);
     showTable('superadmin');
-    await generate('Loonie vs Abra');
 
-    expect(await screen.findByText('No speech was found in this video.')).toBeInTheDocument();
-    expect(saveBattleVerses).not.toHaveBeenCalled();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(entries()[0]).toMatchObject({
+      battleId: 'btl_new',
+      status: 'running',
+      step: 'downloading',
+    });
+    expect(entries()[1]).toMatchObject({ battleId: 'btl_other', status: 'waiting' });
   });
 
-  it('stops a running generation without saving', async () => {
-    fetchMock.mockImplementation(
-      (_url, init) =>
-        new Promise<Response>((_resolve, reject) => {
-          init?.signal?.addEventListener('abort', () =>
-            reject(new DOMException('Aborted', 'AbortError'))
-          );
-        })
-    );
+  it('waits for a service that is gone or busy instead of failing the queue', async () => {
+    vi.useFakeTimers();
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(new Response('{}', { status: 409 }));
     showTable('superadmin');
     await generate('Loonie vs Abra');
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(entries()[0]).toMatchObject({
+      status: 'running',
+      onHold: expect.stringContaining('does not answer'),
+    });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
+    await act(() => vi.advanceTimersByTimeAsync(UNAVAILABLE_RETRY_MS));
+    expect(entries()[0]).toMatchObject({
+      status: 'running',
+      onHold: expect.stringContaining('busy'),
+    });
 
-    await waitFor(() => expect(useGenerateVerse.getState().run).toBeNull());
-    expect(saveBattleVerses).not.toHaveBeenCalled();
-    expect(generateButton('BLKD vs Tipsy D')).toBeEnabled();
+    await act(() => vi.advanceTimersByTimeAsync(UNAVAILABLE_RETRY_MS));
+    expect(entries()[0]).toMatchObject({ status: 'done', lineCount: 2 });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('works in one tab only and lets the other take over', async () => {
+    answerByHand();
+    showTable('superadmin');
+    const closeSecondTab = startTranscriptionQueue();
+    await generate('Loonie vs Abra');
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    await act(async () => cleanup());
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(statuses()).toEqual([['btl_new', 'running']]);
+    closeSecondTab();
+  });
+
+  it('stops when another tab removes the running battle', async () => {
+    answerByHand();
+    showTable('superadmin');
+    await generate('Loonie vs Abra');
+    store([]);
+    await act(async () => {
+      window.dispatchEvent(new StorageEvent('storage', { key: 'admin:transcription-queue' }));
+    });
+
+    expect(fetchMock.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    expect(entries()).toEqual([]);
+    act(clearFinished);
+  });
+
+  it.each([
+    [
+      'lines were saved meanwhile',
+      () =>
+        vi.mocked(saveBattleVerses).mockRejectedValue({
+          message: 'battle_verses_stale: expected revision 3, found 4',
+        }),
+      /changed somewhere else/,
+      1,
+    ],
+    [
+      'the battle has no video',
+      () => vi.mocked(fetchBattleVerses).mockResolvedValue(storedVerses({ youtubeId: null })),
+      /has no YouTube video/,
+      0,
+    ],
+    [
+      'the battle got lines while it waited',
+      () =>
+        vi.mocked(fetchBattleVerses).mockResolvedValue(
+          storedVerses({
+            verses: [
+              { id: 1, uid: 'vln_a', timestamp: 0, roundNumber: 1, speaker: 'Loonie', text: 'Una' },
+            ],
+          })
+        ),
+      /already has verse lines/,
+      0,
+    ],
+    [
+      'Whisper is not set up',
+      () =>
+        fetchMock.mockImplementation(async () =>
+          transcript({
+            step: 'error',
+            stage: 'setup',
+            message: 'Whisper is not set up: WHISPER_CLI_PATH is not set.',
+          })
+        ),
+      /Whisper is not set up: WHISPER_CLI_PATH/,
+      1,
+    ],
+    [
+      'the transcript is only noise',
+      () =>
+        fetchMock.mockImplementation(async () =>
+          transcript({
+            step: 'done',
+            maxLength: 60,
+            segments: [{ text: ' [Music]', offsets: { from: 0, to: 4000 } }],
+          })
+        ),
+      /No speech was found/,
+      1,
+    ],
+  ])('marks the battle failed when %s', async (_case, arrange, message, requests) => {
+    arrange();
+    showTable('superadmin');
+    await generate('Loonie vs Abra');
+    await openPanel();
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Queue · 1 failed' })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(requests);
   });
 });

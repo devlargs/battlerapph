@@ -1,0 +1,58 @@
+/* Under Mantine's modals (200) and the floating video player (300). */
+.launcher {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 199;
+  box-shadow: var(--mantine-shadow-md);
+}
+
+/* Sits on top of the floating video player: its 16:9 frame plus its title bar. */
+.aboveVideo {
+  bottom: calc(min(400px, 100vw - 32px) * 9 / 16 + 88px);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: start;
+  padding: 10px 16px;
+}
+
+.entry,
+.footer {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.state {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.done {
+  color: light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4));
+}
+
+.failed {
+  color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-4));
+}
+
+.detail {
+  overflow-wrap: anywhere;
+}
+
+.elapsed {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -35,13 +35,20 @@ export class GenerateVerseError extends Error {
   }
 }
 
+/**
+ * The local service is gone, restarting or still busy with another job. That
+ * says nothing about the battle, so it can simply be tried again.
+ */
+export class TranscriptionUnavailableError extends Error {}
+
 type TranscriptLine =
   | { step: 'downloading' | 'transcribing' }
   | { step: 'done'; segments: WhisperSegment[]; maxLength?: number }
   | { step: 'error'; stage?: string; message?: string };
 
-const NO_ENDPOINT =
-  'The local transcription service did not answer. Run the console with `npm run admin` and try again.';
+const NO_SERVICE =
+  'The local transcription service does not answer. Check that `npm run admin` is running.';
+const SERVICE_BUSY = 'The local transcription service is still busy with another video.';
 
 /** Yields each JSON line of an NDJSON response as it arrives. */
 export async function* readNdjson<T>(body: ReadableStream<Uint8Array>): AsyncGenerator<T> {
@@ -74,7 +81,6 @@ async function requestTranscript(
   youtubeId: string,
   { onStep, signal }: GenerateVerseOptions
 ): Promise<{ segments: WhisperSegment[]; maxLength: number }> {
-  let step: GenerateVerseStep = 'downloading';
   try {
     const response = await fetch(ENDPOINT, {
       method: 'POST',
@@ -82,14 +88,16 @@ async function requestTranscript(
       body: JSON.stringify({ youtubeId }),
       signal,
     });
+    if (response.status === 409) {
+      throw new TranscriptionUnavailableError(SERVICE_BUSY);
+    }
     if (!response.body || !response.headers.get('Content-Type')?.includes('ndjson')) {
-      throw new GenerateVerseError('start', NO_ENDPOINT);
+      throw new TranscriptionUnavailableError(NO_SERVICE);
     }
 
     for await (const line of readNdjson<TranscriptLine>(response.body)) {
       if (line.step === 'downloading' || line.step === 'transcribing') {
-        step = line.step;
-        onStep?.(step);
+        onStep?.(line.step);
       } else if (line.step === 'done') {
         return { segments: line.segments ?? [], maxLength: line.maxLength ?? WHISPER_MAX_LENGTH };
       } else if (line.step === 'error') {
@@ -103,22 +111,24 @@ async function requestTranscript(
       }
     }
   } catch (error) {
-    if (error instanceof GenerateVerseError || signal?.aborted) {
+    if (
+      error instanceof GenerateVerseError ||
+      error instanceof TranscriptionUnavailableError ||
+      signal?.aborted
+    ) {
       throw error;
     }
     // The connection dropped or the answer was not ours: the dev server is gone.
-    throw new GenerateVerseError(step, NO_ENDPOINT);
+    throw new TranscriptionUnavailableError(NO_SERVICE);
   }
-  throw new GenerateVerseError(
-    step,
-    'The transcription stopped before it finished. Check that the dev server is still running.'
-  );
+  throw new TranscriptionUnavailableError(NO_SERVICE);
 }
 
 /**
  * Transcribes the battle's video and saves the lines. Rejects with a
- * `GenerateVerseError` naming the failed step; nothing is saved unless it
- * resolves. A battle that already has lines is refused, and a save that lost a
+ * `GenerateVerseError` naming the failed step, or with a
+ * `TranscriptionUnavailableError` when it should be tried again later; nothing
+ * is saved unless it resolves. A battle that already has lines is refused, and a save that lost a
  * race with another admin fails the stale check like any editor save.
  */
 export async function generateBattleVerse(

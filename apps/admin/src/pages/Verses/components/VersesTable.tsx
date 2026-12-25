@@ -13,7 +13,7 @@ import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { useJudging } from '@/pages/Verses/store/useJudging';
 import { useVerse, VerseSortBy } from '@/pages/Verses/store/useVerse';
 import { handleApiError } from '@/utils/handleApiError';
-import { GenerateVerseButton, GenerateVerseModal } from './GenerateVerse';
+import { GenerateVerseButton } from './GenerateVerseButton';
 
 type VerseNode = Battle;
 
@@ -24,7 +24,7 @@ export function VersesTable() {
   const { mutateAsync: updateBattleFlags } = useUpdateBattleFlags();
   // Transcription runs on the machine serving the console, so only the local
   // dev console offers it. `import.meta.env.DEV` is false in a build, which
-  // drops the button, its modal and their code.
+  // drops the button and its code.
   const role = useCurrentUserRole();
   const canGenerateVerse = import.meta.env.DEV && role === 'superadmin';
 
@@ -228,7 +228,6 @@ export function VersesTable() {
 
   return (
     <>
-      {canGenerateVerse && <GenerateVerseModal />}
       {/* Only the first load of a page/search shows the loader; a refetch after an edit keeps the rows. */}
       {isLoading ? (
         <Loader mt="md" size="sm" />

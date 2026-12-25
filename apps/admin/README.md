@@ -79,6 +79,14 @@ Set it up once:
 
 4. Restart `npm run admin`, sign in as a superadmin and open **Verses**.
 
+Click **Generate Verse** on a battle, then **Add to queue** on as many others
+as you like. They are transcribed one at a time while you use the console or
+leave it. The floating **Queue** button shows the progress and lets you stop,
+remove or retry a battle. Keep one console tab and `npm run admin` open; after a
+reload or a restart the queue goes on, and the interrupted battle starts over.
+A Mac does not go to sleep by itself while transcribing, but closing the lid
+still puts it to sleep.
+
 On an Apple M-series laptop a 13-minute battle takes about two minutes with
 `large-v3` and about half a minute with `large-v3-turbo`. The result is a
 draft: every line has the speaker "Unassigned" and no round, and
