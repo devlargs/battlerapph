@@ -57,7 +57,7 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 - **THEN** the battles are listed fewest views first (battles with no views at the top), then most views first, across all pages and within the current search and filters
 
 ### Requirement: Battle form
-The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links, promo and Complete. Format SHALL be set when creating and when updating. Event SHALL be required, and SHALL be set when creating and when updating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.
+The battle form SHALL take a name, format (default 1 on 1), event, emcees, winners chosen from those emcees, YouTube links and promo, and Complete only when updating. A new battle SHALL start as not complete. Format SHALL be set when creating and when updating. Event SHALL be required, and SHALL be set when creating and when updating. Promo SHALL be set when creating and when updating, except on a part, which follows its main battle. Winners SHALL be hidden and cleared when promo is on.
 
 #### Scenario: Turning on promo
 - **WHEN** an admin switches promo on with winners chosen
@@ -94,6 +94,14 @@ The battle form SHALL take a name, format (default 1 on 1), event, emcees, winne
 #### Scenario: Moving a part away from its main battle
 - **WHEN** an admin moves a battle that is part 2 of another battle to a different event
 - **THEN** the save fails with `battle_part_event` and the battle stays in its event
+
+#### Scenario: Creating a battle
+- **WHEN** an admin opens the Create Battle form
+- **THEN** it shows no Complete switch, and the created battle is not complete
+
+#### Scenario: Marking an existing battle complete
+- **WHEN** an admin updates a battle, switches Complete on and saves
+- **THEN** the battle is listed as complete
 
 ### Requirement: Participant counts per format
 A saved battle SHALL have exactly 2 emcees for 1v1, 3 for 1v1v1, 4 for 2v2, 6 for 3v3, 10 for 5v5 and 5 for Royal Rumble, with no emcee repeated; otherwise the save fails with `battle_emcee_count` or `battle_emcee_duplicate`.

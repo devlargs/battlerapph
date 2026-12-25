@@ -439,22 +439,24 @@ export function BattleFormDrawer() {
             }
           />
 
-          <form.Field
-            name="isComplete"
-            children={(field) => (
-              <Switch
-                disabled={isSubmitting}
-                label="Complete"
-                styles={trackOnlySwitchStyles}
-                description="Mark this battle as complete"
-                id={field.name}
-                name={field.name}
-                checked={field.state.value ?? false}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.currentTarget.checked)}
-              />
-            )}
-          />
+          {drawerType === 'update' && (
+            <form.Field
+              name="isComplete"
+              children={(field) => (
+                <Switch
+                  disabled={isSubmitting}
+                  label="Complete"
+                  styles={trackOnlySwitchStyles}
+                  description="Mark this battle as complete"
+                  id={field.name}
+                  name={field.name}
+                  checked={field.state.value ?? false}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.currentTarget.checked)}
+                />
+              )}
+            />
+          )}
 
           <Button
             type="submit"

@@ -468,11 +468,6 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
     throw error;
   }
 
-  // save_battle's insert does not take is_complete.
-  if (!id && input.isComplete) {
-    unwrap(await supabase.from('battles').update({ is_complete: true }).eq('id', saved.id));
-  }
-
   if (id && needsThumbnail && current?.image && current.image !== pBattle.image) {
     void removeStoredImage(current.image);
   }

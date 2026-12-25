@@ -216,3 +216,28 @@ describe('BattleFormDrawer event', () => {
     expect(variables.winnerIds).toEqual(['emc_1']);
   });
 });
+
+describe('BattleFormDrawer complete', () => {
+  beforeEach(() => {
+    saveBattle.mockReset().mockResolvedValue({});
+  });
+
+  it('has no Complete switch when creating a battle', async () => {
+    useBattle.setState({ openDrawer: true, drawerType: 'create' });
+    render(<BattleFormDrawer />);
+    await screen.findByRole('button', { name: 'Create Battle' });
+    expect(document.querySelector('input#promo')).toBeInTheDocument();
+    expect(document.querySelector('input#isComplete')).not.toBeInTheDocument();
+  });
+
+  it('lets an existing battle be marked complete', async () => {
+    openUpdate(battle);
+    await screen.findByRole('button', { name: 'Update Battle' });
+
+    fireEvent.click(document.querySelector('input#isComplete')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Update Battle' }));
+
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    expect(saveBattle.mock.calls[0][0].input).toEqual({ isComplete: true });
+  });
+});
