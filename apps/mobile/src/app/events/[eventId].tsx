@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { Image, ScrollView, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import {
   eventBattlesQueryOptions,
   eventDetailQueryOptions,
   leagueEventsHref,
+  mostViewedFirst,
   resolveEventImage,
   type EventBattleSummary,
   type EventDetail,
@@ -110,10 +112,12 @@ export default function EventScreen() {
     enabled: Boolean(event.data?._id),
   });
 
+  const orderedBattles = useMemo(() => mostViewedFirst(battles.data ?? []), [battles.data]);
+
   return (
     <QueryScreen query={event}>
       {(data) => (
-        <EventView event={data} battles={battles.data ?? []} battlesLoading={battles.isPending} />
+        <EventView event={data} battles={orderedBattles} battlesLoading={battles.isPending} />
       )}
     </QueryScreen>
   );

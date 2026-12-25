@@ -47,7 +47,7 @@ The event list SHALL lay events out as a grid of cards, two across on phones and
 - **THEN** its card has a link reading "The TakeOver Lounge" to that venue's page
 
 ### Requirement: Event page
-`/events/<id or slug>` SHALL show the event's date, location, number of battles, and its battles by name with thumbnail, matchup and views (when above 0), or "No battles logged yet". The location SHALL link to its venue page, as a link in the page as first served. When the event has a poster, the page SHALL show the whole poster, uncropped and at its own proportions, and activating it SHALL open the poster full size over the page until the visitor closes it.
+`/events/<id or slug>` SHALL show the event's date, location, number of battles, and its battles with thumbnail, matchup and views (when above 0), or "No battles logged yet". The location SHALL link to its venue page, as a link in the page as first served. When the event has a poster, the page SHALL show the whole poster, uncropped and at its own proportions, and activating it SHALL open the poster full size over the page until the visitor closes it.
 
 #### Scenario: Event without battles
 - **WHEN** a visitor opens an event with no battles
@@ -157,3 +157,14 @@ An event page SHALL link to the same league's event before it and after it by da
 #### Scenario: Latest event
 - **WHEN** a visitor opens the league's latest event
 - **THEN** only "Previous event" is shown
+
+### Requirement: Order of an event's battles
+An event page SHALL list its battles by YouTube views, most viewed first, then by name. A battle with no recorded views SHALL count as 0. The page's structured list of battles SHALL use the same order.
+
+#### Scenario: Most viewed battle first
+- **WHEN** a visitor opens an event whose battles have 50,000, 2,000,000 and 300,000 views
+- **THEN** they are listed in the order 2,000,000, 300,000, 50,000
+
+#### Scenario: Battles without views
+- **WHEN** two battles of an event have no recorded views
+- **THEN** they are listed after every battle with views, in name order

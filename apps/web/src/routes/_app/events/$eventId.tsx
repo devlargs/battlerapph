@@ -12,6 +12,7 @@ import {
   eventDetailQueryOptions,
   eventNeighboursQueryOptions,
   locationDetailQueryOptions,
+  mostViewedFirst,
   resolveEventImage,
 } from '@battlerapph/data'
 import { ARCHIVE_STALE_TIME } from '#/lib/archive-lifetime'
@@ -37,7 +38,7 @@ export const Route = createFileRoute('/_app/events/$eventId')({
     }
 
     const venueHandle = event.location?.slug ?? event.location?._id
-    const [battles, venue] = await Promise.all([
+    const [eventBattles, venue] = await Promise.all([
       loadMainList(context.queryClient, eventBattlesQueryOptions(event._id)),
       venueHandle
         ? context.queryClient
@@ -50,6 +51,7 @@ export const Route = createFileRoute('/_app/events/$eventId')({
       }),
     ])
 
+    const battles = mostViewedFirst(eventBattles)
     const slug = event.slug ?? event._id
     const snippet = eventSnippet(event, battles)
 

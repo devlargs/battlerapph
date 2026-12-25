@@ -1,4 +1,5 @@
-import { eventBattlesQueryOptions, eventDetailQueryOptions } from '@battlerapph/data'
+import { useMemo } from 'react'
+import { eventBattlesQueryOptions, eventDetailQueryOptions, mostViewedFirst } from '@battlerapph/data'
 import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useEventDetail(slugOrId: string) {
@@ -14,9 +15,11 @@ export function useEventDetail(slugOrId: string) {
     enabled: Boolean(eventId),
   })
 
+  const battles = useMemo(() => mostViewedFirst(battlesQuery.data ?? []), [battlesQuery.data])
+
   return {
     event: eventQuery.data,
-    battles: battlesQuery.data ?? [],
+    battles,
     isLoading: eventQuery.isLoading,
     isBattlesLoading: battlesQuery.isLoading,
     isBattlesError: battlesQuery.isLoadingError,

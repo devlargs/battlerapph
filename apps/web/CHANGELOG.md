@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an event's page now lists its most watched battles first
 - feat: the site now describes itself in the words people search for, such as "rap battle" and "BattleRapPH", so it is easier to find
 - feat: lyrics that nobody has checked yet now carry a "Draft" badge on the battle page; hover or tap it to read what that means
 
