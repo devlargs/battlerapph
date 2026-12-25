@@ -98,7 +98,7 @@ Picture fields SHALL accept a link (default), a browsed file or a pasted image. 
 - **THEN** nothing is uploaded and a message asks for the name first
 
 ### Requirement: Refreshing a list after an edit
-Saving an edit SHALL update the edited row in the list on screen from the saved record without fetching the list again, unless the edit changes the searched field while searching, the column the list is sorted by, or a field the list is filtered by; then the list SHALL be fetched again. Other cached lists of that entity SHALL be fetched again when next shown.
+Saving an edit SHALL update the edited row in the list on screen from the saved record without fetching the list again, unless the edit changes the searched field while searching, the column the list is sorted by, or a field the list is filtered by; then the list SHALL be fetched again. Reviewing a feedback is the exception: its row SHALL be updated in place even when the list is filtered or sorted by status. Other cached lists of that entity SHALL be fetched again when next shown.
 
 #### Scenario: Editing a field the list does not depend on
 - **WHEN** an admin edits an emcee's Instagram link on an unsearched, unsorted, unfiltered emcees list and saves
@@ -111,6 +111,10 @@ Saving an edit SHALL update the edited row in the list on screen from the saved 
 #### Scenario: Editing a filtered field
 - **WHEN** an admin viewing only complete emcees marks one incomplete and saves
 - **THEN** the list is fetched again and the emcee leaves it
+
+#### Scenario: Reviewing a feedback
+- **WHEN** an admin viewing only pending feedback accepts or rejects an item
+- **THEN** its row shows the new status and the list is not fetched again
 
 #### Scenario: Another page after an edit
 - **WHEN** an admin edits a record on page 1 and then opens page 2
