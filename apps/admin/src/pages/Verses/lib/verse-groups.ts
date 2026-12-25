@@ -105,19 +105,6 @@ export function remapVerseGroupLineIds(
   }));
 }
 
-export function isLineInVerseGroup(
-  lineIndex: number,
-  lines: EditableVerseLine[],
-  group: EditableVerseGroup
-): boolean {
-  const range = getVerseGroupLineRange(lines, group);
-  if (!range) {
-    return false;
-  }
-
-  return lineIndex >= range.startIndex && lineIndex <= range.endIndex;
-}
-
 export function getGroupsForLine(
   lineId: number,
   groups: EditableVerseGroup[]

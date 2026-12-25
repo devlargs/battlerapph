@@ -36,6 +36,7 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
+import { BlocksSyncCollapsedRow } from '@/pages/Verses/components/BlocksSyncCollapsedRow';
 import {
   BLOCKS_SYNC_LINE_ROW_GAP,
   BLOCKS_SYNC_LINE_ROW_HEIGHT,
@@ -44,6 +45,7 @@ import {
 import { LineReferencesModal } from '@/pages/Verses/components/LineReferencesModal';
 import { LineRhymeTagsModal } from '@/pages/Verses/components/LineRhymeTagsModal';
 import { RoundsManagerModal } from '@/pages/Verses/components/RoundsManagerModal';
+import { SpeakerRunToggle } from '@/pages/Verses/components/SpeakerRunToggle';
 import { SpeakersManagerModal } from '@/pages/Verses/components/SpeakersManagerModal';
 import { VerseGroupModal } from '@/pages/Verses/components/VerseGroupModal';
 import { VerseGroupReferencesModal } from '@/pages/Verses/components/VerseGroupReferencesModal';
@@ -73,9 +75,16 @@ import {
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
 import {
+  buildEditorRows,
+  getRowIndexOfLine,
+  includeCollapsedLines,
+  pruneCollapsedRuns,
+  remapCollapsedRuns,
+  type CollapsedRuns,
+} from '@/pages/Verses/lib/speaker-runs';
+import {
   getLineIdsForVerseGroup,
   getVerseGroupLineRange,
-  isLineInVerseGroup,
   remapVerseGroupLineIds,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
@@ -116,10 +125,14 @@ function getBlockTextInputId(lineId: number) {
   return `blocks-sync-text-${lineId}`;
 }
 
+function getRunToggleId(firstLineId: number) {
+  return `blocks-sync-run-${firstLineId}`;
+}
+
 const LIST_PADDING_TOP = 8;
 
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
 
 export function BlocksSyncEditorWorkspace({
   battleId,
@@ -158,6 +171,14 @@ export function BlocksSyncEditorWorkspace({
   const [selectedLineIds, setSelectedLineIds] = useState<Set<number>>(
     () => new Set(initialCache?.selectedLineIds ?? [])
   );
+  const [collapsedRuns, setCollapsedRuns] = useState<CollapsedRuns>(
+    () => initialCache?.collapsedRuns ?? new Map()
+  );
+  const rows = useMemo(() => buildEditorRows(lines, collapsedRuns), [collapsedRuns, lines]);
+  const [pendingReveal, setPendingReveal] = useState<{
+    lineId: number;
+    align: 'start' | 'center';
+  } | null>(null);
   const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
   const [pendingFocusLineId, setPendingFocusLineId] = useState<number | null>(null);
@@ -242,8 +263,57 @@ export function BlocksSyncEditorWorkspace({
     return verseGroups.find((group) => group.id === groupId) ?? null;
   }, [activeGroupId, hoveredGroupId, verseGroups]);
 
+  const focusedGroupRange = useMemo(
+    () => (focusedGroup ? getVerseGroupLineRange(lines, focusedGroup) : null),
+    [focusedGroup, lines]
+  );
+
+  useEffect(() => {
+    setCollapsedRuns((current) => pruneCollapsedRuns(current, lines, rows));
+  }, [lines, rows]);
+
+  const setRunCollapsed = useCallback(
+    (startLineId: number, endLineId: number, collapsed: boolean) => {
+      setCollapsedRuns((current) => {
+        const next = new Map(current);
+        if (collapsed) {
+          next.set(startLineId, endLineId);
+        } else {
+          next.delete(startLineId);
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  /** The index of the row showing a line. Expands its run and returns null while it is hidden. */
+  const revealLineRow = useCallback(
+    (lineIndex: number) => {
+      const rowIndex = getRowIndexOfLine(rows, lineIndex);
+      const row = rows[rowIndex];
+      if (row?.isCollapsed) {
+        setRunCollapsed(lines[row.startIndex]!.id, lines[row.endIndex]!.id, false);
+        return null;
+      }
+      return rowIndex;
+    },
+    [lines, rows, setRunCollapsed]
+  );
+
+  const getRowKey = useCallback(
+    (rowIndex: number) => {
+      const row = rows[rowIndex];
+      return row
+        ? `${row.isCollapsed ? 'run' : 'line'}-${lines[row.startIndex]!.id}`
+        : `row-${rowIndex}`;
+    },
+    [lines, rows]
+  );
+
   const virtualizer = useVirtualizer({
-    count: lines.length,
+    count: rows.length,
+    getItemKey: getRowKey,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => BLOCKS_SYNC_LINE_ROW_HEIGHT,
     gap: BLOCKS_SYNC_LINE_ROW_GAP,
@@ -256,14 +326,16 @@ export function BlocksSyncEditorWorkspace({
     selectedLineIds,
     getLineIndexAtOffset: (offset) => {
       const rowsOffset = Math.max(0, offset - LIST_PADDING_TOP);
-      return rowsOffset < virtualizer.getTotalSize()
-        ? (virtualizer.getVirtualItemForOffset(rowsOffset)?.index ?? null)
-        : null;
+      const rowIndex =
+        rowsOffset < virtualizer.getTotalSize()
+          ? virtualizer.getVirtualItemForOffset(rowsOffset)?.index
+          : undefined;
+      return rowIndex === undefined ? null : (rows[rowIndex]?.startIndex ?? null);
     },
     onSelect: (lineIds, anchorLineId) => {
       setActiveGroupId(null);
       selectionAnchorRef.current = anchorLineId;
-      updateSelectedLineIds(lineIds);
+      updateSelectedLineIds(includeCollapsedLines(lineIds, lines, rows));
     },
   });
 
@@ -293,8 +365,15 @@ export function BlocksSyncEditorWorkspace({
     },
     isLineInView: (lineId) => {
       const list = scrollRef.current?.getBoundingClientRect();
+      const editorRow =
+        rows[
+          getRowIndexOfLine(
+            rows,
+            lines.findIndex((line) => line.id === lineId)
+          )
+        ];
       const row = scrollRef.current
-        ?.querySelector(`[data-line-id="${lineId}"]`)
+        ?.querySelector(`[data-line-id="${editorRow ? lines[editorRow.startIndex]!.id : ''}"]`)
         ?.getBoundingClientRect();
       return Boolean(list && row && row.bottom > list.top && row.top < list.bottom);
     },
@@ -305,13 +384,14 @@ export function BlocksSyncEditorWorkspace({
     },
     onScrollToLine: (lineIndex) => {
       const list = scrollRef.current;
-      const offset = virtualizer.getOffsetForIndex(lineIndex, 'center')?.[0];
+      const rowIndex = getRowIndexOfLine(rows, lineIndex);
+      const offset = virtualizer.getOffsetForIndex(rowIndex, 'center')?.[0];
       const isNear =
         list != null &&
         offset !== undefined &&
         Math.abs(offset - list.scrollTop) < list.clientHeight;
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      virtualizer.scrollToIndex(lineIndex, {
+      virtualizer.scrollToIndex(rowIndex, {
         align: 'center',
         behavior: isNear && !reducedMotion ? 'smooth' : 'auto',
       });
@@ -345,12 +425,9 @@ export function BlocksSyncEditorWorkspace({
       selectionAnchorRef.current = lineIds[0] ?? null;
       updateSelectedLineIds(new Set(lineIds));
 
-      const range = getVerseGroupLineRange(lines, group);
-      if (range) {
-        virtualizer.scrollToIndex(range.startIndex, { align: 'start' });
-      }
+      setPendingReveal({ lineId: lineIds[0]!, align: 'start' });
     },
-    [activeGroupId, clearSelection, lines, updateSelectedLineIds, virtualizer]
+    [activeGroupId, clearSelection, lines, updateSelectedLineIds]
   );
 
   const selectionResult = useMemo(
@@ -515,6 +592,7 @@ export function BlocksSyncEditorWorkspace({
         });
 
         remapFollowedLine(idMap);
+        setCollapsedRuns((current) => remapCollapsedRuns(current, idMap));
 
         if (selectionAnchorRef.current !== null) {
           selectionAnchorRef.current =
@@ -623,10 +701,47 @@ export function BlocksSyncEditorWorkspace({
           selectionAnchorRef.current
         );
         selectionAnchorRef.current = result.anchorLineId;
-        return result.selectedLineIds;
+        return shiftKey
+          ? includeCollapsedLines(result.selectedLineIds, lines, rows)
+          : result.selectedLineIds;
       });
     },
-    [isFollowedSelection, lines, selectedLineIds, updateSelectedLineIds]
+    [isFollowedSelection, lines, rows, selectedLineIds, updateSelectedLineIds]
+  );
+
+  const handleToggleSelectRun = useCallback(
+    (firstLineId: number, runLineIds: number[], shiftKey: boolean) => {
+      if (shiftKey && selectionAnchorRef.current !== null) {
+        handleToggleSelect(firstLineId, true);
+        return;
+      }
+
+      setActiveGroupId(null);
+      selectionAnchorRef.current = firstLineId;
+      const kept = isFollowedSelection(selectedLineIds, firstLineId)
+        ? new Set<number>()
+        : selectedLineIds;
+      const isWholeRunSelected = runLineIds.every((lineId) => kept.has(lineId));
+      const next = new Set(kept);
+      for (const lineId of runLineIds) {
+        if (isWholeRunSelected) {
+          next.delete(lineId);
+        } else {
+          next.add(lineId);
+        }
+      }
+      updateSelectedLineIds(next);
+    },
+    [handleToggleSelect, isFollowedSelection, selectedLineIds, updateSelectedLineIds]
+  );
+
+  const handleToggleRun = useCallback(
+    (startLineId: number, endLineId: number, collapsed: boolean) => {
+      flushSync(() => setRunCollapsed(startLineId, endLineId, collapsed));
+      // The row was swapped for another one, so the arrow just used is gone.
+      document.getElementById(getRunToggleId(startLineId))?.focus({ preventScroll: true });
+    },
+    [setRunCollapsed]
   );
 
   const handleDeleteLine = useCallback(
@@ -814,6 +929,7 @@ export function BlocksSyncEditorWorkspace({
         showTimestamps: boolean;
         showSpeakers: boolean;
         showRounds: boolean;
+        collapsedRuns: CollapsedRuns;
       }>
     ) => {
       patchBattleVersesEditorCache(battleId, patch);
@@ -880,6 +996,9 @@ export function BlocksSyncEditorWorkspace({
     persistEditorUi({ showTimestamps, showSpeakers, showRounds });
   }, [persistEditorUi, showRounds, showSpeakers, showTimestamps]);
 
+  // On the way out: the cache only exists after an edit, often later than the collapse.
+  useEffect(() => () => persistEditorUi({ collapsedRuns }), [collapsedRuns, persistEditorUi]);
+
   useEffect(() => {
     if (pendingFocusLineId === null) {
       return;
@@ -891,7 +1010,12 @@ export function BlocksSyncEditorWorkspace({
       return;
     }
 
-    virtualizer.scrollToIndex(lineIndex, { align: 'center' });
+    const rowIndex = revealLineRow(lineIndex);
+    if (rowIndex === null) {
+      return;
+    }
+
+    virtualizer.scrollToIndex(rowIndex, { align: 'center' });
 
     requestAnimationFrame(() => {
       const element = document.getElementById(
@@ -906,7 +1030,24 @@ export function BlocksSyncEditorWorkspace({
 
       setPendingFocusLineId(null);
     });
-  }, [lines, pendingFocusLineId, virtualizer]);
+  }, [lines, pendingFocusLineId, revealLineRow, virtualizer]);
+
+  useEffect(() => {
+    if (pendingReveal === null) {
+      return;
+    }
+
+    const lineIndex = lines.findIndex((line) => line.id === pendingReveal.lineId);
+    const rowIndex = lineIndex === -1 ? -1 : revealLineRow(lineIndex);
+    if (rowIndex === null) {
+      return;
+    }
+
+    if (rowIndex !== -1) {
+      virtualizer.scrollToIndex(rowIndex, { align: pendingReveal.align });
+    }
+    setPendingReveal(null);
+  }, [lines, pendingReveal, revealLineRow, virtualizer]);
 
   useEffect(() => {
     setActiveMatchIndex(0);
@@ -917,13 +1058,8 @@ export function BlocksSyncEditorWorkspace({
       return;
     }
 
-    const lineIndex = lines.findIndex((line) => line.id === activeMatchLineId);
-    if (lineIndex === -1) {
-      return;
-    }
-
-    virtualizer.scrollToIndex(lineIndex, { align: 'center' });
-  }, [activeMatchLineId, lines, virtualizer]);
+    setPendingReveal({ lineId: activeMatchLineId, align: 'center' });
+  }, [activeMatchLineId, lines]);
 
   useEffect(() => {
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -1238,14 +1374,35 @@ export function BlocksSyncEditorWorkspace({
             }}
           >
             {virtualItems.map((virtualRow) => {
-              const line = lines[virtualRow.index]!;
+              const row = rows[virtualRow.index]!;
+              const lineIndex = row.startIndex;
+              const line = lines[lineIndex]!;
+              const runLines = row.isCollapsed ? lines.slice(lineIndex, row.endIndex + 1) : [];
               const isSelected = selectedLineIds.has(line.id);
               const isGroupHovered =
-                focusedGroup != null && isLineInVerseGroup(virtualRow.index, lines, focusedGroup);
+                focusedGroupRange != null &&
+                row.startIndex <= focusedGroupRange.endIndex &&
+                row.endIndex >= focusedGroupRange.startIndex;
+              const runToggle =
+                row.runLineCount > 0 ? (
+                  <SpeakerRunToggle
+                    id={getRunToggleId(line.id)}
+                    speaker={line.speaker}
+                    lineCount={row.runLineCount}
+                    isCollapsed={row.isCollapsed}
+                    onToggle={() =>
+                      handleToggleRun(
+                        line.id,
+                        lines[lineIndex + row.runLineCount - 1]!.id,
+                        !row.isCollapsed
+                      )
+                    }
+                  />
+                ) : undefined;
 
               return (
                 <Box
-                  key={line.id}
+                  key={virtualRow.key}
                   data-index={virtualRow.index}
                   ref={virtualizer.measureElement}
                   style={{
@@ -1256,39 +1413,59 @@ export function BlocksSyncEditorWorkspace({
                     transform: `translateY(${virtualRow.start}px)`,
                   }}
                 >
-                  <BlocksSyncLineRow
-                    line={line}
-                    lineIndex={virtualRow.index}
-                    displayIndex={virtualRow.index + 1}
-                    speakerOptions={speakerOptions}
-                    roundOptions={roundOptions}
-                    verseGroups={verseGroups}
-                    currentBattleId={battleId}
-                    showTimestamps={showTimestamps}
-                    showSpeakers={showSpeakers}
-                    showRounds={showRounds}
-                    isSelected={isSelected}
-                    isGroupHovered={isGroupHovered}
-                    isSearchMatch={matchingLineIdSet.has(line.id)}
-                    isActiveSearchMatch={line.id === activeMatchLineId}
-                    hasRhymeTags={(rhymeTagCountByLineId.get(line.id) ?? 0) > 0}
-                    hasReferences={(referenceCountByLineId.get(line.id) ?? 0) > 0}
-                    lineReferences={lineReferencesByLineId.get(line.id) ?? []}
-                    highlightReferences={highlightReferencesByLineId.get(line.id) ?? []}
-                    allLines={lines}
-                    onToggleSelect={handleToggleSelect}
-                    onOpenRhymes={(lineId) => handleOpenRhymes(lineId, virtualRow.index + 1)}
-                    onOpenReferences={(lineId) =>
-                      handleOpenReferences(lineId, virtualRow.index + 1)
-                    }
-                    onLineChange={handleLineChange}
-                    onDelete={handleDeleteLine}
-                    onTextKeyDown={handleTextKeyDown}
-                    onTextPaste={handleTextPaste}
-                    onHighlightReferenceSave={handleHighlightReferenceSave}
-                    onHighlightReferenceRemove={handleHighlightReferenceRemove}
-                    textInputId={getBlockTextInputId(line.id)}
-                  />
+                  {row.isCollapsed ? (
+                    <BlocksSyncCollapsedRow
+                      lines={runLines}
+                      firstDisplayIndex={lineIndex + 1}
+                      showTimestamps={showTimestamps}
+                      showSpeakers={showSpeakers}
+                      showRounds={showRounds}
+                      selectedLineIds={selectedLineIds}
+                      isGroupHovered={isGroupHovered}
+                      isSearchMatch={runLines.some((runLine) => matchingLineIdSet.has(runLine.id))}
+                      toggle={runToggle}
+                      onToggleSelect={(firstLineId, shiftKey) =>
+                        handleToggleSelectRun(
+                          firstLineId,
+                          runLines.map((runLine) => runLine.id),
+                          shiftKey
+                        )
+                      }
+                    />
+                  ) : (
+                    <BlocksSyncLineRow
+                      line={line}
+                      lineIndex={lineIndex}
+                      displayIndex={lineIndex + 1}
+                      speakerOptions={speakerOptions}
+                      roundOptions={roundOptions}
+                      verseGroups={verseGroups}
+                      currentBattleId={battleId}
+                      showTimestamps={showTimestamps}
+                      showSpeakers={showSpeakers}
+                      showRounds={showRounds}
+                      isSelected={isSelected}
+                      isGroupHovered={isGroupHovered}
+                      isSearchMatch={matchingLineIdSet.has(line.id)}
+                      isActiveSearchMatch={line.id === activeMatchLineId}
+                      hasRhymeTags={(rhymeTagCountByLineId.get(line.id) ?? 0) > 0}
+                      hasReferences={(referenceCountByLineId.get(line.id) ?? 0) > 0}
+                      lineReferences={lineReferencesByLineId.get(line.id) ?? []}
+                      highlightReferences={highlightReferencesByLineId.get(line.id) ?? []}
+                      allLines={lines}
+                      runToggle={runToggle}
+                      onToggleSelect={handleToggleSelect}
+                      onOpenRhymes={(lineId) => handleOpenRhymes(lineId, lineIndex + 1)}
+                      onOpenReferences={(lineId) => handleOpenReferences(lineId, lineIndex + 1)}
+                      onLineChange={handleLineChange}
+                      onDelete={handleDeleteLine}
+                      onTextKeyDown={handleTextKeyDown}
+                      onTextPaste={handleTextPaste}
+                      onHighlightReferenceSave={handleHighlightReferenceSave}
+                      onHighlightReferenceRemove={handleHighlightReferenceRemove}
+                      textInputId={getBlockTextInputId(line.id)}
+                    />
+                  )}
                 </Box>
               );
             })}

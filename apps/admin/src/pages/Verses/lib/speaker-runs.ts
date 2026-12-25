@@ -1,0 +1,111 @@
+import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+
+/**
+ * Collapsed runs as first line id → last line id. Keeping both ends means a run
+ * that an edit made longer, shorter or split no longer matches and shows
+ * expanded, so a line being worked on never disappears.
+ */
+export type CollapsedRuns = ReadonlyMap<number, number>;
+
+/** One row of the editor's list: a line, or a whole run of lines when collapsed. */
+export type EditorRow = {
+  startIndex: number;
+  endIndex: number;
+  isCollapsed: boolean;
+  /** Lines in the run this row starts; 0 when it starts none. */
+  runLineCount: number;
+};
+
+/** The last index of the consecutive lines by the speaker at `startIndex`. */
+function getRunEndIndex(lines: EditableVerseLine[], startIndex: number): number {
+  const speaker = lines[startIndex]?.speaker.trim();
+  let endIndex = startIndex;
+  while (speaker && lines[endIndex + 1]?.speaker.trim() === speaker) {
+    endIndex += 1;
+  }
+  return endIndex;
+}
+
+export function buildEditorRows(
+  lines: EditableVerseLine[],
+  collapsedRuns: CollapsedRuns
+): EditorRow[] {
+  const rows: EditorRow[] = [];
+  let startIndex = 0;
+
+  while (startIndex < lines.length) {
+    const endIndex = getRunEndIndex(lines, startIndex);
+    const lineCount = endIndex - startIndex + 1;
+    const runLineCount = lineCount > 1 ? lineCount : 0;
+
+    if (runLineCount > 0 && collapsedRuns.get(lines[startIndex]!.id) === lines[endIndex]!.id) {
+      rows.push({ startIndex, endIndex, isCollapsed: true, runLineCount });
+    } else {
+      for (let index = startIndex; index <= endIndex; index += 1) {
+        rows.push({
+          startIndex: index,
+          endIndex: index,
+          isCollapsed: false,
+          runLineCount: index === startIndex ? runLineCount : 0,
+        });
+      }
+    }
+
+    startIndex = endIndex + 1;
+  }
+
+  return rows;
+}
+
+/** Index of the row showing a line, or -1. */
+export function getRowIndexOfLine(rows: EditorRow[], lineIndex: number): number {
+  return rows.findIndex((row) => lineIndex >= row.startIndex && lineIndex <= row.endIndex);
+}
+
+/** Drops the runs that no longer exist as they were collapsed. */
+export function pruneCollapsedRuns(
+  collapsedRuns: CollapsedRuns,
+  lines: EditableVerseLine[],
+  rows: EditorRow[]
+): CollapsedRuns {
+  const collapsedRows = rows.filter((row) => row.isCollapsed);
+  return collapsedRows.length === collapsedRuns.size
+    ? collapsedRuns
+    : new Map(
+        collapsedRows.map((row) => [lines[row.startIndex]!.id, lines[row.endIndex]!.id] as const)
+      );
+}
+
+export function remapCollapsedRuns(
+  collapsedRuns: CollapsedRuns,
+  idMap: Map<number, number>
+): CollapsedRuns {
+  const remapped = new Map<number, number>();
+  for (const [startLineId, endLineId] of collapsedRuns) {
+    const nextStart = idMap.get(startLineId);
+    const nextEnd = idMap.get(endLineId);
+    if (nextStart !== undefined && nextEnd !== undefined) {
+      remapped.set(nextStart, nextEnd);
+    }
+  }
+  return remapped;
+}
+
+/** Adds the rest of every collapsed run that a line range reaches into. */
+export function includeCollapsedLines(
+  lineIds: Set<number>,
+  lines: EditableVerseLine[],
+  rows: EditorRow[]
+): Set<number> {
+  const next = new Set(lineIds);
+  for (const row of rows) {
+    if (!row.isCollapsed) {
+      continue;
+    }
+    const rowLines = lines.slice(row.startIndex, row.endIndex + 1);
+    if (rowLines.some((line) => lineIds.has(line.id))) {
+      rowLines.forEach((line) => next.add(line.id));
+    }
+  }
+  return next;
+}

@@ -31,7 +31,7 @@ A collapsed run SHALL expand when the admin goes to one of its lines through sea
 
 #### Scenario: Line added to a collapsed run
 - **WHEN** the last lines are collapsed and an admin clicks Add line
-- **THEN** the run expands and the new line is ready for text
+- **THEN** the run expands and the new line is shown
 
 #### Scenario: Video plays a hidden line
 - **WHEN** the video reaches a line inside a collapsed run

@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, type ReactNode } from 'react';
 import { formatTimestamp } from '@battlerapph/utils';
 import { MdDelete, MdFormatColorText, MdLayers, MdLink, MdPlayArrow } from 'react-icons/md';
 import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
@@ -29,6 +29,8 @@ type BlocksSyncLineRowProps = {
   isGroupHovered: boolean;
   isSearchMatch?: boolean;
   isActiveSearchMatch?: boolean;
+  /** Collapses the run of lines by one speaker that this line starts. */
+  runToggle?: ReactNode;
   hasRhymeTags: boolean;
   hasReferences: boolean;
   lineReferences: EditableVerseReference[];
@@ -70,6 +72,7 @@ export const BlocksSyncLineRow = memo(
     isGroupHovered,
     isSearchMatch = false,
     isActiveSearchMatch = false,
+    runToggle,
     hasRhymeTags,
     hasReferences,
     lineReferences,
@@ -131,6 +134,9 @@ export const BlocksSyncLineRow = memo(
       // Drag-select surface; each control inside stays keyboard reachable.
       // eslint-disable-next-line jsx-a11y/no-static-element-interactions
       <div className={rowClassName} data-line-id={line.id} onMouseDown={handleRowMouseDown}>
+        <div className={classes.runToggle} data-row-control={runToggle ? '' : undefined}>
+          {runToggle}
+        </div>
         <span className={classes.lineIndex}>{String(displayIndex).padStart(2, '0')}</span>
 
         {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}

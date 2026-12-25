@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: in the verse editor, two or more lines in a row by the same speaker can now be collapsed into one row with the arrow beside the first line's number, and expanded again. Selecting the collapsed row selects all of its lines, so **Set speaker**, **Set round** and verse groups apply to the whole part. Searching for a hidden line or opening its verse group expands it by itself
 - fix: in the verse editor you can now drag from one line down (or up) to another, starting anywhere on the line including its text, to select every line in between. The list scrolls along when you reach its edge or use the wheel. Before, the highlight stayed stuck in the line it started in. Dragging within one line still highlights words for a reference
 - feat: while the battle video plays in the verse editor, the highlighted and ticked line now follows it and the list scrolls along, so **Set speaker** and **Set round** are always ready for the line being said. Lines you select yourself stay selected, the highlight waits while you use the bar, and the list stays still while you type
 - fix: **Set speaker** and **Set round** in the verse editor now clear after each use, so the same choice can be applied again to the next line

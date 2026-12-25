@@ -155,6 +155,13 @@ Each line is its own textarea, so a text highlight cannot span lines.
 line selection, by line index (rows are virtualized), and scrolls at the list's
 edges. It listens in the capture phase because rows stop the mouse press.
 
+Consecutive lines by one speaker can be collapsed (`lib/speaker-runs.ts`), so a
+list row is not always a line: the virtualizer works in row indexes, everything
+else in line indexes (`getRowIndexOfLine`). A collapsed run is its first and
+last line id and expands when an edit changes it. To go to a line, use
+`setPendingReveal`, which expands its run first; code that renumbers lines must
+call `remapCollapsedRuns`.
+
 ## Hosting and security headers
 
 Railway builds `Dockerfile` from the repo root (so the root lockfile and
