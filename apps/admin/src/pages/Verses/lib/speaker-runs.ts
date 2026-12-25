@@ -62,18 +62,17 @@ export function getRowIndexOfLine(rows: EditorRow[], lineIndex: number): number 
   return rows.findIndex((row) => lineIndex >= row.startIndex && lineIndex <= row.endIndex);
 }
 
-/** Drops the runs that no longer exist as they were collapsed. */
+/** Drops the runs that no longer exist, as they were collapsed, in any of the lists. */
 export function pruneCollapsedRuns(
   collapsedRuns: CollapsedRuns,
-  lines: EditableVerseLine[],
-  rows: EditorRow[]
+  lists: EditableVerseLine[][]
 ): CollapsedRuns {
-  const collapsedRows = rows.filter((row) => row.isCollapsed);
-  return collapsedRows.length === collapsedRuns.size
-    ? collapsedRuns
-    : new Map(
-        collapsedRows.map((row) => [lines[row.startIndex]!.id, lines[row.endIndex]!.id] as const)
-      );
+  const existing = lists.flatMap((lines) =>
+    buildEditorRows(lines, collapsedRuns)
+      .filter((row) => row.isCollapsed)
+      .map((row) => [lines[row.startIndex]!.id, lines[row.endIndex]!.id] as const)
+  );
+  return existing.length === collapsedRuns.size ? collapsedRuns : new Map(existing);
 }
 
 export function remapCollapsedRuns(

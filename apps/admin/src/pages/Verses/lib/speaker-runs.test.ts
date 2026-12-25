@@ -49,10 +49,13 @@ describe('speaker runs', () => {
     ]) {
       const collapsed = new Map([[0, 2]]);
       expect(spans(changed, [[0, 2]])).toHaveLength(changed.length);
-      expect(pruneCollapsedRuns(collapsed, changed, buildEditorRows(changed, collapsed)).size).toBe(
-        0
-      );
+      expect(pruneCollapsedRuns(collapsed, [changed]).size).toBe(0);
     }
+  });
+
+  it('keeps a run that is collapsed in another list', () => {
+    const collapsed = new Map([[4, 5]]);
+    expect(pruneCollapsedRuns(collapsed, [lines.slice(0, 4), lines.slice(4)])).toBe(collapsed);
   });
 
   it('follows its lines when others are inserted or deleted before it', () => {

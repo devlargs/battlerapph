@@ -115,7 +115,6 @@ export const BlocksSyncLineRow = memo(
     const rowClassName = [
       classes.row,
       'blocks-sync-line-row',
-      line.hidden ? classes.rowHidden : '',
       isSelected
         ? classes.rowSelected
         : isActiveSearchMatch
@@ -257,17 +256,6 @@ export const BlocksSyncLineRow = memo(
             onOpenLineReferences={() => onOpenReferences(line.id)}
           />
         </div>
-
-        {line.hidden ? (
-          <Badge
-            className={classes.groupBadge}
-            variant="default"
-            size="sm"
-            leftSection={<MdVisibilityOff size={12} />}
-          >
-            Hidden
-          </Badge>
-        ) : null}
 
         {lineGroups.length > 0 ? (
           <Badge

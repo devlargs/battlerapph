@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
+import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 
 const commitHistory = vi.fn();
@@ -27,11 +28,24 @@ vi.mock('@/pages/Verses/context/BattleVersesYoutubeContext', () => ({
 }));
 
 vi.mock('@/pages/Verses/components/VerseGroupsSidebar', () => ({
-  VerseGroupsSidebar: () => null,
+  VerseGroupsSidebar: ({
+    verseGroups,
+    onSelectGroup,
+  }: {
+    verseGroups: EditableVerseGroup[];
+    onSelectGroup: (group: EditableVerseGroup) => void;
+  }) =>
+    verseGroups.map((group) => (
+      <button key={group.id} type="button" onClick={() => onSelectGroup(group)}>
+        {group.label}
+      </button>
+    )),
 }));
 
 vi.mock('@/pages/Verses/components/VerseGroupModal', () => ({
-  VerseGroupModal: () => null,
+  VerseGroupModal: ({ startLineId, endLineId }: { startLineId: number; endLineId: number }) => (
+    <output data-testid="group-range">{`${startLineId}-${endLineId}`}</output>
+  ),
 }));
 
 // jsdom has no layout, so the real virtualizer would render no rows.
@@ -52,7 +66,9 @@ vi.mock('@tanstack/react-virtual', () => ({
   }),
 }));
 
-function Editor() {
+let currentLines: EditableVerseLine[] = [];
+
+function Editor({ verseGroups = [] }: { verseGroups?: EditableVerseGroup[] }) {
   const [lines, setLines] = useState<EditableVerseLine[]>(
     ['Music', 'Unang bara', 'Sagot'].map((text, id) => ({
       id,
@@ -62,12 +78,13 @@ function Editor() {
       text,
     }))
   );
+  currentLines = lines;
   const noop = () => {};
   return (
     <BlocksSyncEditorWorkspace
       battleId="btl_hide"
       lines={lines}
-      verseGroups={[]}
+      verseGroups={verseGroups}
       rhymeTags={[]}
       references={[]}
       emceeAliases={[]}
@@ -105,33 +122,113 @@ const select = (lineId: number) => {
   fireEvent.mouseUp(document);
 };
 
-describe('hiding lines', () => {
-  it('hides one line from its row, keeps it in the list and shows it again', () => {
-    render(<Editor />, { wrapper: MantineProvider });
+const openTab = (name: RegExp) => fireEvent.click(screen.getByRole('tab', { name }));
+const listedLines = () =>
+  [...document.querySelectorAll('[data-line-id]')].map((element) =>
+    Number(element.getAttribute('data-line-id'))
+  );
+const hide = (lineId: number) => fireEvent.click(row(lineId).getByLabelText('Hide line'));
 
-    fireEvent.click(row(0).getByLabelText('Hide line'));
-    expect(row(0).getByText('Hidden')).toBeInTheDocument();
-    expect(row(0).getByDisplayValue('Music')).toBeInTheDocument();
-    expect(row(1).queryByText('Hidden')).not.toBeInTheDocument();
+describe('lyrics and hidden lyrics tabs', () => {
+  it('moves a hidden line to its own tab, keeps its number and moves it back', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    expect(screen.getByRole('tab', { name: /^Lyrics/ })).toHaveTextContent('Lyrics3');
+
+    hide(1);
+    expect(listedLines()).toEqual([0, 2]);
+    expect(screen.getByRole('tab', { name: /^Lyrics/ })).toHaveTextContent('Lyrics2');
     expect(commitHistory).toHaveBeenLastCalledWith('lines.hide');
 
-    fireEvent.click(row(0).getByLabelText('Show line'));
-    expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
+    openTab(/^Hidden lyrics/);
+    expect(listedLines()).toEqual([1]);
+    expect(row(1).getByText('02')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add line' })).not.toBeInTheDocument();
+
+    fireEvent.click(row(1).getByLabelText('Show line'));
+    expect(screen.getByText(/^No hidden lines/)).toBeInTheDocument();
     expect(commitHistory).toHaveBeenLastCalledWith('lines.show');
+
+    openTab(/^Lyrics/);
+    expect(listedLines()).toEqual([0, 1, 2]);
   });
 
-  it('hides a mixed selection in one step, then offers to show it', () => {
+  it('hides and shows a selection in one step and leaves nothing selected', () => {
     render(<Editor />, { wrapper: MantineProvider });
-    fireEvent.click(row(0).getByLabelText('Hide line'));
     select(0);
     select(1);
     commitHistory.mockClear();
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
-    expect(screen.getAllByText('Hidden')).toHaveLength(2);
+    expect(listedLines()).toEqual([2]);
     expect(commitHistory).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Hide' })).not.toBeInTheDocument();
 
+    openTab(/^Hidden lyrics/);
+    select(0);
+    select(1);
     fireEvent.click(screen.getByRole('button', { name: 'Show' }));
-    expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
+    expect(currentLines.some((line) => line.hidden)).toBe(false);
+  });
+
+  it('never selects, deletes or finds a hidden line from Lyrics', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    hide(1);
+    fireEvent.change(screen.getByPlaceholderText(/^Search lines/), { target: { value: 'Unang' } });
+    expect(screen.getByText('0/0')).toBeInTheDocument();
+
+    select(0);
+    fireEvent.mouseDown(row(2).getByLabelText('Select line 2'), { shiftKey: true });
+    fireEvent.mouseUp(document);
+    expect(screen.getByRole('button', { name: 'Create verse group' })).toBeEnabled();
+    expect(screen.getByTestId('group-range')).toHaveTextContent('0-2');
+
+    fireEvent.click(screen.getByLabelText('Delete selected lines'));
+    expect(currentLines.map((line) => line.text)).toEqual(['Unang bara']);
+    expect(screen.getByText(/^Every line is hidden/)).toBeInTheDocument();
+  });
+
+  it('clears the selection when switching tabs', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    select(0);
+    openTab(/^Hidden lyrics/);
+    openTab(/^Lyrics/);
+    expect(screen.queryByRole('button', { name: 'Hide' })).not.toBeInTheDocument();
+  });
+
+  it('inserts next to the current line, hidden when that line is', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    hide(1);
+    fireEvent.keyDown(row(2).getByDisplayValue('Sagot'), { key: 'Enter', ctrlKey: true });
+    expect(currentLines.map((line) => line.text)).toEqual(['Music', 'Unang bara', 'Sagot', '']);
+    expect(currentLines[3]!.hidden).toBeFalsy();
+
+    openTab(/^Hidden lyrics/);
+    fireEvent.keyDown(row(1).getByDisplayValue('Unang bara'), { key: 'Enter', ctrlKey: true });
+    expect(listedLines()).toEqual([1, 2]);
+    expect(currentLines.map((line) => line.text)).toEqual(['Music', 'Unang bara', '', 'Sagot', '']);
+  });
+
+  it('opens Hidden lyrics for a verse group whose lines are all hidden', () => {
+    const group = {
+      id: 'g1',
+      label: 'Crowd',
+      speaker: 'Speaker 0',
+      roundNumber: 1,
+      startLineId: 0,
+      endLineId: 1,
+      explanation: '',
+      techniques: [],
+    } as EditableVerseGroup;
+    render(<Editor verseGroups={[group]} />, { wrapper: MantineProvider });
+    hide(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Crowd' }));
+    expect(listedLines()).toEqual([1, 2]);
+    expect(row(1).getByLabelText('Select line 1')).toBeChecked();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hide' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Crowd' }));
+    expect(listedLines()).toEqual([0, 1]);
+    expect(row(0).getByLabelText('Select line 0')).toBeChecked();
+    expect(row(1).getByLabelText('Select line 1')).toBeChecked();
   });
 });

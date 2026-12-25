@@ -166,9 +166,12 @@ last line id and expands when an edit changes it. To go to a line, use
 `setPendingReveal`, which expands its run first; code that renumbers lines must
 call `remapCollapsedRuns`.
 
-A hidden line (`hidden` on the line) is kept off the site but is a normal line
-here: it counts in line numbers, verse groups and runs. Code that rebuilds a
-line field by field must carry the flag, or saving shows the line again.
+A hidden line (`hidden` on the line) is kept off the site and listed in its own
+**Hidden lyrics** tab. `tabLines` is the open tab's lines: rows, runs, the
+selection, dragging, search and playback work on it and on its indexes. `lines`
+is always the whole battle: edits rebuild it, and line numbers and verse group
+ranges come from it, so find a line there by id. Code that rebuilds a line field
+by field must carry the flag, or saving shows the line again.
 
 ## Generate Verse (local dev only)
 

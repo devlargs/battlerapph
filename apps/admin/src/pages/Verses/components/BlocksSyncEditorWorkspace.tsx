@@ -34,6 +34,7 @@ import {
   Paper,
   Select,
   Switch,
+  Tabs,
   Text,
   TextInput,
   Tooltip,
@@ -86,7 +87,6 @@ import {
 } from '@/pages/Verses/lib/speaker-runs';
 import {
   getLineIdsForVerseGroup,
-  getVerseGroupLineRange,
   remapVerseGroupLineIds,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
@@ -134,8 +134,24 @@ function getRunToggleId(firstLineId: number) {
 
 const LIST_PADDING_TOP = 8;
 
+type EditorTab = 'lyrics' | 'hidden';
+
+const EMPTY_LIST_TEXT = {
+  noLines: 'No lines yet. Click Add line, then paste or type the lyrics.',
+  lyrics: 'Every line is hidden. Open Hidden lyrics to show lines again, or click Add line.',
+  hidden: 'No hidden lines. Hide a line in Lyrics with its eye icon and it moves here.',
+};
+
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it; save to apply it. Ctrl+F searches lines. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
+
+function TabCount({ count }: { count: number }) {
+  return (
+    <Text span size="xs" c="dimmed" ff="monospace">
+      {count.toLocaleString()}
+    </Text>
+  );
+}
 
 export function BlocksSyncEditorWorkspace({
   battleId,
@@ -171,13 +187,33 @@ export function BlocksSyncEditorWorkspace({
   const selectionAnchorRef = useRef<number | null>(null);
   const pendingScrollTopRef = useRef(initialCache?.scrollTop ?? 0);
   const hasRestoredScrollRef = useRef(false);
-  const [selectedLineIds, setSelectedLineIds] = useState<Set<number>>(
+  const scrollTopByTabRef = useRef<Record<EditorTab, number>>({ lyrics: 0, hidden: 0 });
+  const [activeTab, setActiveTab] = useState<EditorTab>('lyrics');
+  const linesByTab = useMemo(
+    () => ({
+      lyrics: lines.filter((line) => !line.hidden),
+      hidden: lines.filter((line) => line.hidden),
+    }),
+    [lines]
+  );
+  // The list, the selection and the video work on these; edits rebuild `lines`.
+  const tabLines = linesByTab[activeTab];
+  const lineIndexById = useMemo(
+    () => new Map(lines.map((line, index) => [line.id, index])),
+    [lines]
+  );
+  const [pickedLineIds, setSelectedLineIds] = useState<Set<number>>(
     () => new Set(initialCache?.selectedLineIds ?? [])
+  );
+  // Undo and restored edits can bring back a selection from the other tab.
+  const selectedLineIds = useMemo(
+    () => new Set(tabLines.filter((line) => pickedLineIds.has(line.id)).map((line) => line.id)),
+    [pickedLineIds, tabLines]
   );
   const [collapsedRuns, setCollapsedRuns] = useState<CollapsedRuns>(
     () => initialCache?.collapsedRuns ?? new Map()
   );
-  const rows = useMemo(() => buildEditorRows(lines, collapsedRuns), [collapsedRuns, lines]);
+  const rows = useMemo(() => buildEditorRows(tabLines, collapsedRuns), [collapsedRuns, tabLines]);
   const [pendingReveal, setPendingReveal] = useState<{
     lineId: number;
     align: 'start' | 'center';
@@ -225,8 +261,8 @@ export function BlocksSyncEditorWorkspace({
   }, [selectedLineIds, showRounds, showSpeakers, showTimestamps, syncWorkspaceUiRef]);
 
   const matchingLineIds = useMemo(
-    () => getSearchMatchingLineIds(lines, searchQuery),
-    [lines, searchQuery]
+    () => getSearchMatchingLineIds(tabLines, searchQuery),
+    [searchQuery, tabLines]
   );
   const matchingLineIdSet = useMemo(() => new Set(matchingLineIds), [matchingLineIds]);
   const activeMatchLineId = matchingLineIds[activeMatchIndex] ?? null;
@@ -266,14 +302,16 @@ export function BlocksSyncEditorWorkspace({
     return verseGroups.find((group) => group.id === groupId) ?? null;
   }, [activeGroupId, hoveredGroupId, verseGroups]);
 
-  const focusedGroupRange = useMemo(
-    () => (focusedGroup ? getVerseGroupLineRange(lines, focusedGroup) : null),
+  const focusedGroupLineIds = useMemo(
+    () => new Set(focusedGroup ? getLineIdsForVerseGroup(lines, focusedGroup) : []),
     [focusedGroup, lines]
   );
 
   useEffect(() => {
-    setCollapsedRuns((current) => pruneCollapsedRuns(current, lines, rows));
-  }, [lines, rows]);
+    setCollapsedRuns((current) =>
+      pruneCollapsedRuns(current, [linesByTab.lyrics, linesByTab.hidden])
+    );
+  }, [collapsedRuns, linesByTab]);
 
   const setRunCollapsed = useCallback(
     (startLineId: number, endLineId: number, collapsed: boolean) => {
@@ -290,28 +328,28 @@ export function BlocksSyncEditorWorkspace({
     []
   );
 
-  /** The index of the row showing a line. Expands its run and returns null while it is hidden. */
+  /** The index of the row showing a line. Expands its run and returns null while it is collapsed. */
   const revealLineRow = useCallback(
     (lineIndex: number) => {
       const rowIndex = getRowIndexOfLine(rows, lineIndex);
       const row = rows[rowIndex];
       if (row?.isCollapsed) {
-        setRunCollapsed(lines[row.startIndex]!.id, lines[row.endIndex]!.id, false);
+        setRunCollapsed(tabLines[row.startIndex]!.id, tabLines[row.endIndex]!.id, false);
         return null;
       }
       return rowIndex;
     },
-    [lines, rows, setRunCollapsed]
+    [rows, setRunCollapsed, tabLines]
   );
 
   const getRowKey = useCallback(
     (rowIndex: number) => {
       const row = rows[rowIndex];
       return row
-        ? `${row.isCollapsed ? 'run' : 'line'}-${lines[row.startIndex]!.id}`
+        ? `${row.isCollapsed ? 'run' : 'line'}-${tabLines[row.startIndex]!.id}`
         : `row-${rowIndex}`;
     },
-    [lines, rows]
+    [rows, tabLines]
   );
 
   const virtualizer = useVirtualizer({
@@ -325,7 +363,7 @@ export function BlocksSyncEditorWorkspace({
 
   const { handleMouseDownCapture, isPressed } = useBlocksSyncDragSelect({
     listRef: scrollRef,
-    lines,
+    lines: tabLines,
     selectedLineIds,
     getLineIndexAtOffset: (offset) => {
       const rowsOffset = Math.max(0, offset - LIST_PADDING_TOP);
@@ -338,13 +376,13 @@ export function BlocksSyncEditorWorkspace({
     onSelect: (lineIds, anchorLineId) => {
       setActiveGroupId(null);
       selectionAnchorRef.current = anchorLineId;
-      updateSelectedLineIds(includeCollapsedLines(lineIds, lines, rows));
+      updateSelectedLineIds(includeCollapsedLines(lineIds, tabLines, rows));
     },
   });
 
   const { adoptSelection, remapFollowedLine, isFollowedSelection } = usePlaybackFollow({
     subscribeToPlayback,
-    lines,
+    lines: tabLines,
     selectedLineIds,
     isWaiting: () => {
       const bar = selectionBarRef.current;
@@ -372,11 +410,11 @@ export function BlocksSyncEditorWorkspace({
         rows[
           getRowIndexOfLine(
             rows,
-            lines.findIndex((line) => line.id === lineId)
+            tabLines.findIndex((line) => line.id === lineId)
           )
         ];
       const row = scrollRef.current
-        ?.querySelector(`[data-line-id="${editorRow ? lines[editorRow.startIndex]!.id : ''}"]`)
+        ?.querySelector(`[data-line-id="${editorRow ? tabLines[editorRow.startIndex]!.id : ''}"]`)
         ?.getBoundingClientRect();
       return Boolean(list && row && row.bottom > list.top && row.top < list.bottom);
     },
@@ -412,16 +450,41 @@ export function BlocksSyncEditorWorkspace({
     };
   }, [adoptSelection, workspaceApplyUiRef]);
 
+  const changeTab = useCallback(
+    (tab: EditorTab) => {
+      scrollTopByTabRef.current[activeTab] = scrollRef.current?.scrollTop ?? 0;
+      setActiveTab(tab);
+      setSearchQuery('');
+      clearSelection();
+      adoptSelection([]);
+    },
+    [activeTab, adoptSelection, clearSelection]
+  );
+
+  useLayoutEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollTopByTabRef.current[activeTab];
+    }
+  }, [activeTab]);
+
   const handleSelectGroup = useCallback(
     (group: EditableVerseGroup) => {
-      const lineIds = getLineIdsForVerseGroup(lines, group);
-      if (lineIds.length === 0) {
+      const groupLineIds = getLineIdsForVerseGroup(lines, group);
+      if (groupLineIds.length === 0) {
         return;
       }
+
+      const tabLineIds = new Set(tabLines.map((line) => line.id));
+      const lineIdsInTab = groupLineIds.filter((lineId) => tabLineIds.has(lineId));
+      const lineIds = lineIdsInTab.length > 0 ? lineIdsInTab : groupLineIds;
 
       if (activeGroupId === group.id) {
         clearSelection();
         return;
+      }
+
+      if (lineIdsInTab.length === 0) {
+        changeTab(activeTab === 'lyrics' ? 'hidden' : 'lyrics');
       }
 
       setActiveGroupId(group.id);
@@ -430,12 +493,14 @@ export function BlocksSyncEditorWorkspace({
 
       setPendingReveal({ lineId: lineIds[0]!, align: 'start' });
     },
-    [activeGroupId, clearSelection, lines, updateSelectedLineIds]
+    [activeGroupId, activeTab, changeTab, clearSelection, lines, tabLines, updateSelectedLineIds]
   );
 
+  // Hidden lines do not break up a group of shown lines, but shown ones do break up hidden lines.
+  const groupableLines = activeTab === 'lyrics' ? tabLines : lines;
   const selectionResult = useMemo(
-    () => checkConsecutiveSelection(lines, selectedLineIds),
-    [lines, selectedLineIds]
+    () => checkConsecutiveSelection(groupableLines, selectedLineIds),
+    [groupableLines, selectedLineIds]
   );
 
   const rhymeTagCountByLineId = useMemo(() => {
@@ -502,12 +567,12 @@ export function BlocksSyncEditorWorkspace({
   );
 
   const selectionDefaults = useMemo(() => {
-    const firstLine = lines[selectionResult.startIdx];
+    const firstLine = groupableLines[selectionResult.startIdx];
     return {
       speaker: firstLine?.speaker ?? speakerOptions[0]?.value ?? '',
       roundNumber: firstLine?.roundNumber ?? 1,
     };
-  }, [lines, selectionResult.startIdx, speakerOptions]);
+  }, [groupableLines, selectionResult.startIdx, speakerOptions]);
 
   const handleSaveVerseGroup = useCallback(
     (group: EditableVerseGroup) => {
@@ -697,7 +762,7 @@ export function BlocksSyncEditorWorkspace({
       const replacesFollowedLine = !shiftKey && isFollowedSelection(selectedLineIds, lineId);
       updateSelectedLineIds((prev) => {
         const result = applyCheckboxSelection(
-          lines,
+          tabLines,
           replacesFollowedLine ? new Set() : prev,
           lineId,
           shiftKey,
@@ -705,11 +770,11 @@ export function BlocksSyncEditorWorkspace({
         );
         selectionAnchorRef.current = result.anchorLineId;
         return shiftKey
-          ? includeCollapsedLines(result.selectedLineIds, lines, rows)
+          ? includeCollapsedLines(result.selectedLineIds, tabLines, rows)
           : result.selectedLineIds;
       });
     },
-    [isFollowedSelection, lines, rows, selectedLineIds, updateSelectedLineIds]
+    [isFollowedSelection, rows, selectedLineIds, tabLines, updateSelectedLineIds]
   );
 
   const handleToggleSelectRun = useCallback(
@@ -749,8 +814,7 @@ export function BlocksSyncEditorWorkspace({
 
   const handleDeleteLine = useCallback(
     (lineId: number) => {
-      const lineIndex = lines.findIndex((line) => line.id === lineId);
-      const prevLine = lineIndex > 0 ? lines[lineIndex - 1] : null;
+      const prevLine = tabLines[tabLines.findIndex((line) => line.id === lineId) - 1];
 
       applyOrderedLinesChange(
         lines.filter((line) => line.id !== lineId),
@@ -761,7 +825,7 @@ export function BlocksSyncEditorWorkspace({
         }
       );
     },
-    [applyOrderedLinesChange, lines]
+    [applyOrderedLinesChange, lines, tabLines]
   );
 
   const handleDeleteSelected = useCallback(() => {
@@ -777,7 +841,7 @@ export function BlocksSyncEditorWorkspace({
   }, [applyOrderedLinesChange, clearSelection, lines, selectedLineIds]);
 
   const handleAddLine = useCallback(() => {
-    const last = lines[lines.length - 1];
+    const last = tabLines[tabLines.length - 1];
     const newLine: EditableVerseLine = {
       id: -1,
       timestamp: last?.timestamp ?? 0,
@@ -789,7 +853,7 @@ export function BlocksSyncEditorWorkspace({
       focusIndex: lines.length,
       historyLabel: 'lines.add',
     });
-  }, [applyOrderedLinesChange, lines, speakerOptions]);
+  }, [applyOrderedLinesChange, lines, speakerOptions, tabLines]);
 
   const handleOpenRhymes = useCallback((lineId: number, displayIndex: number) => {
     setRhymeModalLineId(lineId);
@@ -830,20 +894,23 @@ export function BlocksSyncEditorWorkspace({
 
   const applyHidden = useCallback(
     (lineIds: ReadonlySet<number>, hidden: boolean) => {
-      flushSync(() => onLinesChange(setLinesHidden(lines, lineIds, hidden)));
+      const stayingLines = tabLines.filter((line) => !lineIds.has(line.id));
+      flushSync(() => {
+        onLinesChange(setLinesHidden(lines, lineIds, hidden));
+        setActiveGroupId(null);
+        updateSelectedLineIds(
+          (prev) => new Set([...prev].filter((lineId) => !lineIds.has(lineId)))
+        );
+      });
+      remapFollowedLine(new Map(stayingLines.map((line) => [line.id, line.id])));
       commitHistory(hidden ? 'lines.hide' : 'lines.show');
     },
-    [commitHistory, lines, onLinesChange]
+    [commitHistory, lines, onLinesChange, remapFollowedLine, tabLines, updateSelectedLineIds]
   );
 
   const handleHiddenChange = useCallback(
     (lineId: number, hidden: boolean) => applyHidden(new Set([lineId]), hidden),
     [applyHidden]
-  );
-
-  const isSelectionHidden = useMemo(
-    () => lines.every((line) => line.hidden || !selectedLineIds.has(line.id)),
-    [lines, selectedLineIds]
   );
 
   const handleTextPaste = useCallback(
@@ -871,6 +938,7 @@ export function BlocksSyncEditorWorkspace({
         roundNumber: current.roundNumber,
         speaker: current.speaker,
         text,
+        hidden: current.hidden,
       }));
 
       const next = [...lines];
@@ -896,6 +964,7 @@ export function BlocksSyncEditorWorkspace({
           roundNumber: current?.roundNumber ?? 1,
           speaker: current?.speaker ?? speakerOptions[0]?.value ?? '',
           text: '',
+          hidden: current?.hidden,
         };
 
         const next = [...lines];
@@ -904,13 +973,15 @@ export function BlocksSyncEditorWorkspace({
         return;
       }
 
+      const tabIndex = tabLines.findIndex((line) => line.id === lineId);
+
       if (event.key === 'Backspace' && event.currentTarget.value === '') {
         event.preventDefault();
-        if (lines.length <= 1) {
+        if (tabLines.length <= 1) {
           return;
         }
 
-        const prevLine = lines[lineIndex - 1];
+        const prevLine = tabLines[tabIndex - 1];
         applyOrderedLinesChange(
           lines.filter((line) => line.id !== lineId),
           {
@@ -924,7 +995,7 @@ export function BlocksSyncEditorWorkspace({
 
       if (event.key === 'ArrowUp' && event.altKey) {
         event.preventDefault();
-        const prevLine = lines[lineIndex - 1];
+        const prevLine = tabLines[tabIndex - 1];
         if (prevLine) {
           setPendingFocusLineId(prevLine.id);
         }
@@ -933,13 +1004,13 @@ export function BlocksSyncEditorWorkspace({
 
       if (event.key === 'ArrowDown' && event.altKey) {
         event.preventDefault();
-        const nextLine = lines[lineIndex + 1];
+        const nextLine = tabLines[tabIndex + 1];
         if (nextLine) {
           setPendingFocusLineId(nextLine.id);
         }
       }
     },
-    [applyOrderedLinesChange, lines, speakerOptions]
+    [applyOrderedLinesChange, lines, speakerOptions, tabLines]
   );
 
   const persistEditorUi = useCallback(
@@ -983,7 +1054,8 @@ export function BlocksSyncEditorWorkspace({
 
   useEffect(() => {
     const scrollElement = scrollRef.current;
-    if (!scrollElement) {
+    // The editor always reopens on Lyrics, so only that position is worth keeping.
+    if (!scrollElement || activeTab !== 'lyrics') {
       return;
     }
 
@@ -1007,7 +1079,7 @@ export function BlocksSyncEditorWorkspace({
         clearTimeout(timeoutId);
       }
     };
-  }, [persistEditorUi]);
+  }, [activeTab, persistEditorUi]);
 
   useEffect(() => {
     persistEditorUi({ selectedLineIds: [...selectedLineIds] });
@@ -1025,7 +1097,7 @@ export function BlocksSyncEditorWorkspace({
       return;
     }
 
-    const lineIndex = lines.findIndex((line) => line.id === pendingFocusLineId);
+    const lineIndex = tabLines.findIndex((line) => line.id === pendingFocusLineId);
     if (lineIndex === -1) {
       setPendingFocusLineId(null);
       return;
@@ -1051,14 +1123,14 @@ export function BlocksSyncEditorWorkspace({
 
       setPendingFocusLineId(null);
     });
-  }, [lines, pendingFocusLineId, revealLineRow, virtualizer]);
+  }, [pendingFocusLineId, revealLineRow, tabLines, virtualizer]);
 
   useEffect(() => {
     if (pendingReveal === null) {
       return;
     }
 
-    const lineIndex = lines.findIndex((line) => line.id === pendingReveal.lineId);
+    const lineIndex = tabLines.findIndex((line) => line.id === pendingReveal.lineId);
     const rowIndex = lineIndex === -1 ? -1 : revealLineRow(lineIndex);
     if (rowIndex === null) {
       return;
@@ -1068,7 +1140,7 @@ export function BlocksSyncEditorWorkspace({
       virtualizer.scrollToIndex(rowIndex, { align: pendingReveal.align });
     }
     setPendingReveal(null);
-  }, [lines, pendingReveal, revealLineRow, virtualizer]);
+  }, [pendingReveal, revealLineRow, tabLines, virtualizer]);
 
   useEffect(() => {
     setActiveMatchIndex(0);
@@ -1178,7 +1250,9 @@ export function BlocksSyncEditorWorkspace({
 
   return (
     <Flex style={{ flex: 1, minHeight: 0 }} gap={0}>
-      <Box
+      <Tabs
+        value={activeTab}
+        onChange={(tab) => changeTab(tab as EditorTab)}
         style={{
           flex: 1,
           minWidth: 0,
@@ -1187,6 +1261,15 @@ export function BlocksSyncEditorWorkspace({
           position: 'relative',
         }}
       >
+        <Tabs.List px="sm">
+          <Tabs.Tab value="lyrics" rightSection={<TabCount count={linesByTab.lyrics.length} />}>
+            Lyrics
+          </Tabs.Tab>
+          <Tabs.Tab value="hidden" rightSection={<TabCount count={linesByTab.hidden.length} />}>
+            Hidden lyrics
+          </Tabs.Tab>
+        </Tabs.List>
+
         <Paper
           px="sm"
           py="xs"
@@ -1251,14 +1334,16 @@ export function BlocksSyncEditorWorkspace({
             </Group>
 
             <Group gap="sm" wrap="nowrap" align="center">
-              <Button
-                size="compact-xs"
-                variant="light"
-                leftSection={<MdPlaylistAdd size={14} />}
-                onClick={handleAddLine}
-              >
-                Add line
-              </Button>
+              {activeTab === 'lyrics' ? (
+                <Button
+                  size="compact-xs"
+                  variant="light"
+                  leftSection={<MdPlaylistAdd size={14} />}
+                  onClick={handleAddLine}
+                >
+                  Add line
+                </Button>
+              ) : null}
               <Tooltip label="Undo (Ctrl+Z)" withArrow>
                 <ActionIcon
                   variant="subtle"
@@ -1368,7 +1453,8 @@ export function BlocksSyncEditorWorkspace({
           </Group>
         </Paper>
 
-        <Box
+        <Tabs.Panel
+          value={activeTab}
           ref={scrollRef}
           className={classes.list}
           onMouseDownCapture={handleMouseDownCapture}
@@ -1382,9 +1468,13 @@ export function BlocksSyncEditorWorkspace({
             padding: `${LIST_PADDING_TOP}px 10px 8px`,
           }}
         >
-          {lines.length === 0 ? (
+          {tabLines.length === 0 ? (
             <Text ta="center" py="xl" c="dimmed" size="sm">
-              No lines yet. Click Add line, then paste or type the lyrics.
+              {
+                EMPTY_LIST_TEXT[
+                  lines.length === 0 && activeTab === 'lyrics' ? 'noLines' : activeTab
+                ]
+              }
             </Text>
           ) : null}
           <Box
@@ -1396,14 +1486,13 @@ export function BlocksSyncEditorWorkspace({
           >
             {virtualItems.map((virtualRow) => {
               const row = rows[virtualRow.index]!;
-              const lineIndex = row.startIndex;
-              const line = lines[lineIndex]!;
-              const runLines = row.isCollapsed ? lines.slice(lineIndex, row.endIndex + 1) : [];
+              const line = tabLines[row.startIndex]!;
+              const lineIndex = lineIndexById.get(line.id)!;
+              const runLines = tabLines.slice(row.startIndex, row.endIndex + 1);
               const isSelected = selectedLineIds.has(line.id);
-              const isGroupHovered =
-                focusedGroupRange != null &&
-                row.startIndex <= focusedGroupRange.endIndex &&
-                row.endIndex >= focusedGroupRange.startIndex;
+              const isGroupHovered = runLines.some((runLine) =>
+                focusedGroupLineIds.has(runLine.id)
+              );
               const runToggle =
                 row.runLineCount > 0 ? (
                   <SpeakerRunToggle
@@ -1414,7 +1503,7 @@ export function BlocksSyncEditorWorkspace({
                     onToggle={() =>
                       handleToggleRun(
                         line.id,
-                        lines[lineIndex + row.runLineCount - 1]!.id,
+                        tabLines[row.startIndex + row.runLineCount - 1]!.id,
                         !row.isCollapsed
                       )
                     }
@@ -1438,6 +1527,7 @@ export function BlocksSyncEditorWorkspace({
                     <BlocksSyncCollapsedRow
                       lines={runLines}
                       firstDisplayIndex={lineIndex + 1}
+                      lastDisplayIndex={lineIndexById.get(tabLines[row.endIndex]!.id)! + 1}
                       showTimestamps={showTimestamps}
                       showSpeakers={showSpeakers}
                       showRounds={showRounds}
@@ -1492,7 +1582,7 @@ export function BlocksSyncEditorWorkspace({
               );
             })}
           </Box>
-        </Box>
+        </Tabs.Panel>
 
         {selectedLineIds.size > 0 ? (
           <Paper
@@ -1554,11 +1644,15 @@ export function BlocksSyncEditorWorkspace({
                 size="xs"
                 variant="default"
                 leftSection={
-                  isSelectionHidden ? <MdVisibility size={14} /> : <MdVisibilityOff size={14} />
+                  activeTab === 'hidden' ? (
+                    <MdVisibility size={14} />
+                  ) : (
+                    <MdVisibilityOff size={14} />
+                  )
                 }
-                onClick={() => applyHidden(selectedLineIds, !isSelectionHidden)}
+                onClick={() => applyHidden(selectedLineIds, activeTab === 'lyrics')}
               >
-                {isSelectionHidden ? 'Show' : 'Hide'}
+                {activeTab === 'hidden' ? 'Show' : 'Hide'}
               </Button>
               <ActionIcon
                 variant="light"
@@ -1571,7 +1665,7 @@ export function BlocksSyncEditorWorkspace({
             </Group>
           </Paper>
         ) : null}
-      </Box>
+      </Tabs>
 
       <VerseGroupsSidebar
         lines={lines}
@@ -1598,8 +1692,8 @@ export function BlocksSyncEditorWorkspace({
         defaultSpeaker={selectionDefaults.speaker}
         defaultRoundNumber={selectionDefaults.roundNumber}
         selectedLineCount={selectedLineIds.size}
-        startDisplayIndex={selectionResult.startIdx + 1}
-        endDisplayIndex={selectionResult.endIdx + 1}
+        startDisplayIndex={(lineIndexById.get(selectionResult.startLineId) ?? -1) + 1}
+        endDisplayIndex={(lineIndexById.get(selectionResult.endLineId) ?? -1) + 1}
         onSave={handleSaveVerseGroup}
       />
 
