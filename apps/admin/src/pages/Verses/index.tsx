@@ -1,9 +1,20 @@
 import { SegmentedControl } from '@mantine/core';
 import { useBattleLiveUpdates } from '@/api/battleLive';
 import { PageHeader } from '@/components/PageHeader';
+import type { VerseStatus } from '@/types/database';
 import { JudgingModal } from './components/JudgingModal';
 import { VersesTable } from './components/VersesTable';
 import { useVerse } from './store/useVerse';
+
+const STATUS_FILTERS: { status: VerseStatus; label: string; description: string }[] = [
+  { status: 'EMPTY', label: 'Empty', description: 'Battles with no verse lines yet.' },
+  {
+    status: 'IN_PROGRESS',
+    label: 'In Progress',
+    description: 'Battles with lines that are not published.',
+  },
+  { status: 'PUBLISHED', label: 'Published', description: 'Battles with published verses.' },
+];
 
 export function Verses() {
   useBattleLiveUpdates();
@@ -12,6 +23,7 @@ export function Verses() {
   const searchValue = useVerse((e) => e.searchValue);
   const sortOrder = useVerse((e) => e.sortOrder);
   const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
+  const statusFilter = useVerse((e) => e.statusFilter);
 
   const setSearchValue = useVerse((e) => e.setSearchValue);
   const setPage = useVerse((e) => e.setPage);
@@ -19,6 +31,8 @@ export function Verses() {
   const setSortBy = useVerse((e) => e.setSortBy);
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const setVerseIsCompleteFilter = useVerse((e) => e.setVerseIsCompleteFilter);
+  const toggleStatusFilter = useVerse((e) => e.toggleStatusFilter);
+  const clearStatusFilter = useVerse((e) => e.clearStatusFilter);
 
   const onRowsPerPageChange = (value: number) => {
     setLimit(value);
@@ -31,10 +45,15 @@ export function Verses() {
     setSortBy(undefined);
     setSortOrder(undefined);
     setVerseIsCompleteFilter(undefined);
+    clearStatusFilter();
   };
 
   const hasFilters = Boolean(
-    sortBy || searchValue || sortOrder || verseIsCompleteFilter !== undefined
+    sortBy ||
+    searchValue ||
+    sortOrder ||
+    verseIsCompleteFilter !== undefined ||
+    statusFilter.length > 0
   );
 
   const verseIsCompleteFilterValue =
@@ -60,6 +79,16 @@ export function Verses() {
             ]}
           />
         }
+        advancedFilters={STATUS_FILTERS.map(({ status, label, description }) => ({
+          key: status,
+          label,
+          description,
+          checked: statusFilter.includes(status),
+          onChange: (checked) => {
+            setPage(1);
+            toggleStatusFilter(status, checked);
+          },
+        }))}
         onSearch={setSearchValue}
         searchPlaceholder="Search by name or Youtube ID"
         onRowsPerPageChange={onRowsPerPageChange}

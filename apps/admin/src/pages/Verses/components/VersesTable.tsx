@@ -37,12 +37,14 @@ export function VersesTable() {
   const setSortBy = useVerse((e) => e.setSortBy);
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
+  const statusFilter = useVerse((e) => e.statusFilter);
 
   const { data, isLoading } = useBattlesQuery({
     limit,
     page,
     search: searchText || undefined,
     verseIsComplete: verseIsCompleteFilter,
+    statuses: statusFilter.length > 0 ? statusFilter : undefined,
     sortBy,
     sortOrder,
   });
@@ -220,7 +222,7 @@ export function VersesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, verseIsCompleteFilter]);
+  useEffect(() => setPage(1), [searchText, verseIsCompleteFilter, statusFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 

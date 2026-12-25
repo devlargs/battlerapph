@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+import type { VerseStatus } from '@/types/database';
+
+const STATUS_ORDER: VerseStatus[] = ['EMPTY', 'IN_PROGRESS', 'PUBLISHED'];
 
 export type VerseSortBy = 'createdAt' | 'name' | 'status' | 'updatedAt';
 
@@ -15,6 +18,10 @@ type UseVerseStoreProps = {
   setSearchValue: (value: string) => void;
   verseIsCompleteFilter?: boolean;
   setVerseIsCompleteFilter: (value?: boolean) => void;
+  /** Statuses to list, always in the same order so equal selections share a query; empty lists all. */
+  statusFilter: VerseStatus[];
+  toggleStatusFilter: (status: VerseStatus, on: boolean) => void;
+  clearStatusFilter: () => void;
 };
 
 export const useVerse = create<UseVerseStoreProps>((set) => {
@@ -31,5 +38,13 @@ export const useVerse = create<UseVerseStoreProps>((set) => {
     setSearchValue: (value: string) => set({ searchValue: value }),
     verseIsCompleteFilter: undefined,
     setVerseIsCompleteFilter: (value?: boolean) => set({ verseIsCompleteFilter: value }),
+    statusFilter: [],
+    toggleStatusFilter: (status: VerseStatus, on: boolean) =>
+      set((state) => ({
+        statusFilter: STATUS_ORDER.filter((item) =>
+          item === status ? on : state.statusFilter.includes(item)
+        ),
+      })),
+    clearStatusFilter: () => set({ statusFilter: [] }),
   };
 });

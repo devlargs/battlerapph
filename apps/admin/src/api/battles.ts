@@ -77,7 +77,8 @@ export type BattleSortBy =
 export interface BattleListParams extends ListParams<BattleSortBy> {
   isComplete?: boolean;
   verseIsComplete?: boolean;
-  status?: VerseStatus;
+  /** Battles with any of these statuses; leave undefined for every status. */
+  statuses?: VerseStatus[];
   /** Only non-promo battles with no winner recorded yet. */
   noWinner?: boolean;
 }
@@ -98,7 +99,7 @@ const battleListFields = (params: BattleListParams) =>
   listFields<Battle>(params, ['name', 'youtubeId'], {
     isComplete: 'isComplete',
     verseIsComplete: 'verseIsComplete',
-    status: 'status',
+    statuses: 'status',
     noWinner: ['winners', 'promo'],
   });
 
@@ -196,7 +197,7 @@ const withTranscripts = async (rows: BattleWithRelations[]) => {
 };
 
 export async function fetchBattles(params: BattleListParams): Promise<Paginated<Battle>> {
-  const { page = 1, limit = 10, search, isComplete, verseIsComplete, status, noWinner } = params;
+  const { page = 1, limit = 10, search, isComplete, verseIsComplete, statuses, noWinner } = params;
   const order = resolveOrder(
     params,
     {
@@ -237,8 +238,8 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
   if (verseIsComplete !== undefined) {
     query = query.eq('verse_is_complete', verseIsComplete);
   }
-  if (status) {
-    query = query.eq('status', status);
+  if (statuses?.length) {
+    query = query.in('status', statuses);
   }
   const { data, count, error } = await query
     // Battles whose event has no date go last either way; `id` keeps pages stable on ties.
