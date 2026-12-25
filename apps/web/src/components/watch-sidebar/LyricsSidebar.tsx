@@ -131,6 +131,7 @@ export function WatchLyricsSidebar({
   const battleReferences = video.references ?? [];
   const isPlainView = viewMode === "plain";
   const [currentTime, setCurrentTime] = useState(getCurrentTime);
+  const [jump, setJump] = useState<{ lineIndex: number } | null>(null);
   const [isUserScrolling, setIsUserScrolling] = useState(false);
   const userId = useAuthStore((state) => state.userId);
   const user = useAuthStore((state) => state.user);
@@ -273,6 +274,34 @@ export function WatchLyricsSidebar({
     [onSeek],
   );
 
+  const handleJumpToLine = useCallback(
+    (lineIndex: number) => {
+      const line = video.lines[lineIndex];
+      if (!line) return;
+      handleSeek(line.timestamp);
+      setJump({ lineIndex });
+    },
+    [handleSeek, video.lines],
+  );
+
+  useEffect(() => {
+    if (!jump) return;
+
+    const rowsByLineId = new Map(
+      [
+        ...(lyricsScrollRef.current?.querySelectorAll<HTMLElement>("[data-line-id]") ?? []),
+      ].map((row) => [row.dataset.lineId, row]),
+    );
+    const target = video.lines
+      .slice(jump.lineIndex)
+      .find((line) => rowsByLineId.has(String(line.id)));
+    if (!target) return;
+
+    rowsByLineId
+      .get(String(target.id))
+      ?.scrollIntoView({ behavior: "instant", block: "center" });
+  }, [jump, video.lines]);
+
   useMcFilterAutoSeek({
     lines: video.lines,
     activeIndex,
@@ -373,7 +402,7 @@ export function WatchLyricsSidebar({
     video,
     activeIndex: navActiveIndex,
     mcFilter,
-    onSeek: handleSeek,
+    onJumpToLine: handleJumpToLine,
   };
 
   const lyricsScroll = (

@@ -21,7 +21,7 @@ interface LyricsNavigationBarProps {
   video: BattleVideo;
   activeIndex: number;
   mcFilter: McFilter;
-  onSeek: (seconds: number) => void;
+  onJumpToLine: (lineIndex: number) => void;
   placement?: "top" | "bottom";
 }
 
@@ -85,7 +85,7 @@ export function LyricsNavigationBar({
   video,
   activeIndex,
   mcFilter,
-  onSeek,
+  onJumpToLine,
   placement = "top",
 }: LyricsNavigationBarProps) {
   const { isExpanded, toggleExpanded } = useLyricsNavExpanded();
@@ -111,13 +111,11 @@ export function LyricsNavigationBar({
     rounds[0];
 
   const handleRoundClick = (round: RoundSection) => {
-    const line = video.lines[round.startIndex];
-    if (line) onSeek(line.timestamp);
+    onJumpToLine(round.startIndex);
   };
 
   const handleSpeakerClick = (speaker: SpeakerSection) => {
-    const line = speaker.lines[0];
-    if (line) onSeek(line.timestamp);
+    onJumpToLine(speaker.startIndex);
   };
 
   const activeRoundVerseGroups = useMemo(() => {
@@ -130,9 +128,7 @@ export function LyricsNavigationBar({
   }, [activeRound, video.verseGroups]);
 
   const handleVerseGroupClick = (startLineId: number) => {
-    const lineIndex = getGlobalLineIndex(video.lines, startLineId);
-    const line = video.lines[lineIndex];
-    if (line) onSeek(line.timestamp);
+    onJumpToLine(getGlobalLineIndex(video.lines, startLineId));
   };
 
   const activeSpeaker = useMemo(() => {

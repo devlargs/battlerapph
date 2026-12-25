@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
+import { isSeekSettled, type PendingSeek } from '#/lib/watch-seek'
+
 declare global {
   interface Window {
     YT?: {
@@ -74,6 +76,7 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
   const playerRef = useRef<YtPlayer | null>(null)
   const subscribersRef = useRef(new Set<(time: number) => void>())
   const currentTimeRef = useRef(initialTime ?? 0)
+  const pendingSeekRef = useRef<PendingSeek | null>(null)
   const [duration, setDuration] = useState(0)
   const durationRef = useRef(0)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -102,6 +105,7 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
   }, [])
 
   const seekTo = useCallback((seconds: number) => {
+    pendingSeekRef.current = { seconds, startedAt: Date.now() }
     const player = playerRef.current
     if (typeof player?.seekTo === 'function') {
       player.seekTo(seconds, true)
@@ -165,7 +169,12 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
             playerRef.current = event.target
             setIsReady(true)
             updateDuration(event.target.getDuration())
-            if (initialTime && initialTime > 0) {
+            const earlySeek = pendingSeekRef.current
+            if (earlySeek) {
+              pendingSeekRef.current = { ...earlySeek, startedAt: Date.now() }
+              event.target.seekTo(earlySeek.seconds, true)
+              event.target.playVideo()
+            } else if (initialTime && initialTime > 0) {
               event.target.seekTo(initialTime, true)
               notifySubscribers(initialTime)
             }
@@ -186,8 +195,21 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
       pollTimer = setInterval(() => {
         const p = playerRef.current
         if (!p?.getCurrentTime) return
-        notifySubscribers(p.getCurrentTime())
         updateDuration(p.getDuration())
+        const time = p.getCurrentTime()
+        const pendingSeek = pendingSeekRef.current
+        if (
+          pendingSeek &&
+          !isSeekSettled(pendingSeek, {
+            time,
+            playerState: p.getPlayerState?.(),
+            now: Date.now(),
+          })
+        ) {
+          return
+        }
+        pendingSeekRef.current = null
+        notifySubscribers(time)
       }, 250)
     })
 
@@ -196,6 +218,7 @@ export function useYoutubePlayer(videoId: string, initialTime?: number) {
       if (pollTimer) clearInterval(pollTimer)
       if (typeof playerRef.current?.destroy === 'function') playerRef.current.destroy()
       playerRef.current = null
+      pendingSeekRef.current = null
       setIsReady(false)
     }
   }, [videoId, initialTime, notifySubscribers, updateDuration])

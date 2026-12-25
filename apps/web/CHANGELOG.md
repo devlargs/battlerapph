@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: in watch mode, clicking an emcee, a round or a bar now takes the lyrics straight to that line and stays there, even while the video is still loading
 - feat: lyrics can now have an Intro before round 1 and Judging and Results after the last round, each under its own heading and with its own button in watch mode
 - fix: the Support on Ko-fi button at the bottom of every page now opens Battle Rap PH's own Ko-fi page
 - feat: battle reviews are now saved and shown to everyone: sign in to rate a battle and write your review, then edit or delete it whenever you like
