@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: a battle now says whether its lyrics are still an unchecked draft
+
 ## [0.8.0] (2026-12-25)
 
 - feat: lyric lines an admin has hidden stay stored but no longer appear in battles, search or quotes from other battles

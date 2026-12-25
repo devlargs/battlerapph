@@ -11,6 +11,7 @@ import {
 } from '@battlerapph/data'
 import { formatTimestamp } from '@battlerapph/utils'
 import { LineActionPortal } from '#/components/LineActionPortal'
+import { DraftBadge } from '#/components/battle-lyrics/DraftBadge'
 import { LineCorrectionDrawer } from '#/components/battle-lyrics/LineCorrectionDrawer'
 import { useLineCorrections } from '#/hooks/use-line-corrections'
 import { foldTranscript } from '#/lib/transcript-fold'
@@ -20,6 +21,7 @@ interface BattleLyricsPanelProps {
   lyricsData: BattleLyricsData
   plainVerseHtml?: string
   title?: string
+  isDraft?: boolean
   activeAnchor?: string | null
   onSeek?: (seconds: number) => void
 }
@@ -36,14 +38,19 @@ function TranscriptHeading({
   id,
   title,
   count,
+  isDraft = false,
 }: {
   id: string
   title: string
   count?: number
+  isDraft?: boolean
 }) {
   return (
-    <div className="section-head">
-      <h2 id={id} className="scroll-mt-20">{title}</h2>
+    <div className="section-head relative">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:relative sm:min-w-72">
+        <h2 id={id} className="scroll-mt-20">{title}</h2>
+        {isDraft ? <DraftBadge /> : null}
+      </div>
       {count !== undefined ? (
         <span className="text-sm text-fg-subtle">
           <span className="score text-xl text-fg">{count}</span> bars
@@ -58,6 +65,7 @@ export function BattleLyricsPanel({
   lyricsData,
   plainVerseHtml,
   title = 'Lyrics & transcript',
+  isDraft = false,
   activeAnchor,
   onSeek,
 }: BattleLyricsPanelProps) {
@@ -95,7 +103,7 @@ export function BattleLyricsPanel({
   if (!video.lines.length && plainVerseHtml) {
     return (
       <section aria-labelledby="battle-transcript">
-        <TranscriptHeading id="battle-transcript" title={title} />
+        <TranscriptHeading id="battle-transcript" title={title} isDraft={isDraft} />
         <div className="border-y border-line py-5">
           <div
             lang="fil"
@@ -180,6 +188,7 @@ export function BattleLyricsPanel({
         id="battle-transcript"
         title={title}
         count={outline.lineCount}
+        isDraft={isDraft}
       />
 
       <div className="sticky top-14 z-20 -mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-strong bg-bg py-2.5">

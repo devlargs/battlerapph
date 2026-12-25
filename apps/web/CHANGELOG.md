@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: lyrics that nobody has checked yet now carry a "Draft" badge on the battle page; hover or tap it to read what that means
+
 ## [0.13.0] (2026-12-25)
 
 - fix: in watch mode, clicking an emcee, a round or a bar now takes the lyrics straight to that line and stays there, even while the video is still loading

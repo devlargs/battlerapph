@@ -527,6 +527,7 @@ function BattleDetailContent({
                 lyricsData={lyricsData}
                 plainVerseHtml={plainVerseHtml}
                 title={transcriptTitle}
+                isDraft={apiBattle.isDraft ?? false}
                 activeAnchor={hashAnchor}
                 onSeek={youtubePlayer.seekTo}
               />
@@ -540,6 +541,7 @@ function BattleDetailContent({
                 }}
                 plainVerseHtml={plainVerseHtml}
                 title={transcriptTitle}
+                isDraft={apiBattle.isDraft ?? false}
               />
             ) : (
               <section aria-labelledby="battle-transcript-missing">

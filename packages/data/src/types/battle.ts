@@ -137,6 +137,7 @@ export type BattleDetail = BattleParts & {
   type: string
   promo: boolean
   verse?: string | null
+  isDraft?: boolean | null
   youtubeId?: string | null
   youtubeViews?: number | null
   youtubeVideoUrls: string[]
