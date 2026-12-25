@@ -10,7 +10,7 @@ export const Route = createFileRoute('/_app/about')({
     seo: {
       title: 'About the archive | Battle Rap PH',
       description:
-        'What Battle Rap PH is, who maintains it, how its battle rap transcripts are made and corrected, and how to get in touch or ask for a takedown.',
+        'What Battle Rap PH is, who maintains it, how its transcripts of Philippine rap battles are made and corrected, and how to get in touch or ask for a takedown.',
       canonicalPath: '/about',
     },
     scripts: [

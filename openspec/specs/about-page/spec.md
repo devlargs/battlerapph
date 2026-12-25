@@ -7,7 +7,7 @@ Defines the public About page, which tells visitors and search engines what the 
 ## Requirements
 
 ### Requirement: About page
-`/about` SHALL be a page of its own inside the site's header and footer, with its own title and description. It SHALL say what the archive is, who maintains it, how transcripts are made (some begin as an automatic draft from the audio), corrected and annotated, and how the site relates to the leagues whose videos it embeds. It SHALL NOT present the site as official or as speaking for a league.
+`/about` SHALL be a page of its own inside the site's header and footer, with its own title and description. It SHALL say what the archive is, that it is also known as Battle Rap Philippines and BattleRapPH, who maintains it, how transcripts are made (some begin as an automatic draft from the audio), corrected and annotated, and how the site relates to the leagues whose videos it embeds. It SHALL NOT present the site as official or as speaking for a league.
 
 #### Scenario: Opening the page
 - **WHEN** someone opens `https://battlerapph.com/about`

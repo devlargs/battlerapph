@@ -494,8 +494,8 @@ export function battlesSnippet(input: {
   const { sort, page, lastPage, totalHits } = input
   const isLatest = sort === 'recent'
   const count = totalHits
-    ? `${plural(totalHits, 'battle')} with full transcripts`
-    : 'Every Philippine battle rap battle with a full transcript'
+    ? `${plural(totalHits, 'Philippine rap battle')} with full transcripts`
+    : 'Every Philippine rap battle with a full transcript'
   const order = isLatest ? ', newest first,' : ''
   const position = pagePosition(page, lastPage)
 

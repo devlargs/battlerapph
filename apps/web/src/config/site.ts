@@ -25,7 +25,7 @@ export const DEFAULT_TITLE =
   'Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive'
 
 export const DEFAULT_DESCRIPTION =
-  'Battle Rap PH (Battle Rap Philippines): search FlipTop battle rap lyrics and transcripts, with emcee records, events, venues and tournaments.'
+  'Battle Rap PH (Battle Rap Philippines): FlipTop rap battle lyrics and transcripts, with emcee records, events, venues and tournaments.'
 
 export const MAINTENANCE_MODE = isMaintenanceMode(
   import.meta.env.VITE_MAINTENANCE_MODE as string | undefined,

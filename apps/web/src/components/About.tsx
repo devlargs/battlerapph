@@ -12,7 +12,7 @@ export default function About() {
   return (
     <TextPage
       title={ABOUT_TITLE}
-      intro="Battle Rap PH is an independent, non-commercial archive of Philippine battle rap: what was said in each battle, who said it, and where and when it happened."
+      intro="Battle Rap PH is an independent, non-commercial archive of Philippine battle rap: what was said in each battle, who said it, and where and when it happened. It is also known as Battle Rap Philippines or BattleRapPH."
     >
       <TextSection heading="What is in the archive">
         <p>

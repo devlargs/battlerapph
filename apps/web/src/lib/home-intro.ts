@@ -13,7 +13,7 @@ function countsSentence(stats: SiteStats): string {
 
 export function homeIntro(stats: SiteStats | undefined): string {
   return [
-    'Battle Rap PH (Battle Rap Philippines) is a community archive of FlipTop battles: who battled, who won and what was said.',
+    'Battle Rap PH (Battle Rap Philippines, or BattleRapPH) is a community archive of FlipTop rap battles: who battled, who won and what was said.',
     stats ? countsSentence(stats) : null,
     'Search it by battle, emcee or a single bar.',
   ]

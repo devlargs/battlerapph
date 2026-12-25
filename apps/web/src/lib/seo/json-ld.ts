@@ -1,5 +1,5 @@
 import type { BattleSeo } from '#/lib/seo/battle-seo'
-import { DEFAULT_DESCRIPTION } from '#/config/site'
+import { DEFAULT_DESCRIPTION, KOFI_URL } from '#/config/site'
 import { ABOUT_TITLE } from '#/constants/text-pages'
 import { compact, leagueRefJsonLd, locationAddress } from '#/lib/seo/entity-json-ld'
 import { type LdScript, SITE_NAME } from '#/lib/seo/head-tags'
@@ -35,7 +35,9 @@ export function textPageScripts(page: Crumb, baseUrl: string) {
   return [ldScript(breadcrumbJsonLd([{ name: 'Home', path: '/' }, page], baseUrl))]
 }
 
-const ALTERNATE_NAMES = ['Battle Rap Philippines', 'BattleRapPH']
+function alternateNames(baseUrl: string): string[] {
+  return ['Battle Rap Philippines', 'BattleRapPH', new URL(baseUrl).host]
+}
 
 export function organizationId(baseUrl: string): string {
   return `${baseUrl}/#organization`
@@ -46,9 +48,10 @@ function organizationNode(baseUrl: string) {
     '@type': 'Organization',
     '@id': organizationId(baseUrl),
     name: SITE_NAME,
-    alternateName: ALTERNATE_NAMES,
+    alternateName: alternateNames(baseUrl),
     url: baseUrl,
     logo: `${baseUrl}/logo512.png`,
+    sameAs: [KOFI_URL],
     description:
       'A community archive of Philippine battle rap: FlipTop lyrics and transcripts, emcee records, events and venues.',
     areaServed: { '@type': 'Country', name: 'Philippines' },
@@ -66,7 +69,7 @@ function webSiteNode(baseUrl: string) {
     '@type': 'WebSite',
     '@id': `${baseUrl}/#website`,
     name: SITE_NAME,
-    alternateName: ALTERNATE_NAMES,
+    alternateName: alternateNames(baseUrl),
     url: baseUrl,
     description: DEFAULT_DESCRIPTION,
     inLanguage: ['en-PH', 'fil'],

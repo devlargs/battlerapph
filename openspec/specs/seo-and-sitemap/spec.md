@@ -263,7 +263,7 @@ The tournaments page SHALL carry breadcrumbs and a list of the tournament pages 
 - **THEN** it finds breadcrumbs and a list of 21 tournament names and addresses
 
 ### Requirement: Organisation logo
-The home page SHALL describe the organisation and the website in one structured data graph, each with a fixed identifier (`<site address>/#organization` and `<site address>/#website`), a description and the alternate names "Battle Rap Philippines" and "BattleRapPH". The organisation SHALL include the site logo and the Philippines as the area served, name `/about` as the page about it and `/contact` as its contact point. The website SHALL state its languages (English and Filipino), name the organisation as its publisher and carry the site search. A battle page's video SHALL NOT name this organisation as its publisher. Social profiles SHALL be listed only when they are the site's own.
+The home page SHALL describe the organisation and the website in one structured data graph, each with a fixed identifier (`<site address>/#organization` and `<site address>/#website`), a description and the alternate names "Battle Rap Philippines", "BattleRapPH" and the site's domain. The organisation SHALL include the site logo and the Philippines as the area served, name `/about` as the page about it and `/contact` as its contact point. The website SHALL state its languages (English and Filipino), name the organisation as its publisher and carry the site search. A battle page's video SHALL NOT name this organisation as its publisher. Social profiles SHALL be listed only when they are the site's own; the site's Ko-fi page SHALL be listed.
 
 #### Scenario: Home page
 - **WHEN** a search engine reads the home page
@@ -271,7 +271,7 @@ The home page SHALL describe the organisation and the website in one structured 
 
 #### Scenario: Alternate names
 - **WHEN** a search engine reads the home page's organisation and website descriptions
-- **THEN** both list "Battle Rap Philippines" and "BattleRapPH" as alternate names and carry a description
+- **THEN** both list "Battle Rap Philippines", "BattleRapPH" and "battlerapph.com" as alternate names and carry a description
 
 #### Scenario: Battle video publisher
 - **WHEN** a search engine reads a battle page's video description
@@ -401,11 +401,11 @@ The redirect that removes spelled-out default search settings from an address SH
 - **THEN** the redirect to `/maintenance` is 307
 
 ### Requirement: Brand search signals
-The home page's title SHALL be "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive", and its description SHALL contain "Battle Rap PH", "Battle Rap Philippines" and "FlipTop". A page that sets no title or description of its own SHALL fall back to the same title and description.
+The home page's title SHALL be "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive", and its description SHALL contain "Battle Rap PH", "Battle Rap Philippines", "rap battle" and "FlipTop". A page that sets no title or description of its own SHALL fall back to the same title and description.
 
 #### Scenario: Home page head
 - **WHEN** a search engine reads the home page
-- **THEN** the title is "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive" and the description contains "Battle Rap PH", "Battle Rap Philippines" and "FlipTop"
+- **THEN** the title is "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive" and the description contains "Battle Rap PH", "Battle Rap Philippines", "rap battle" and "FlipTop"
 
 ### Requirement: Latest battles address
 `/battles?sort=recent` SHALL name itself as its canonical address, have the title "Latest Battles | New Philippine Battle Rap Transcripts" and be indexable. Its later pages SHALL carry their own page number in the canonical address and be marked `noindex, follow`.
@@ -437,11 +437,11 @@ The battles, emcees, events and locations pages SHALL carry breadcrumbs in struc
 - **THEN** it finds the breadcrumbs Home and Battles, the second with the address `/battles`
 
 ### Requirement: Battles list description
-The description of `/battles` SHALL give the number of battles in the archive and, from page 2, the page number and the last page. When the number is not known the description SHALL leave it out.
+The description of `/battles` SHALL call them Philippine rap battles and give the number of battles in the archive and, from page 2, the page number and the last page. When the number is not known the description SHALL leave it out.
 
 #### Scenario: Later page
 - **WHEN** a search engine opens `/battles?page=3` and there are 1,366 battles
-- **THEN** the description contains "1,366 battles" and "Page 3 of 57"
+- **THEN** the description contains "1,366 Philippine rap battles" and "Page 3 of 57"
 
 ### Requirement: Battle share image
 A battle page's preview image SHALL be the video's 1280×720 YouTube thumbnail when it is known to have one, otherwise the 480×360 thumbnail, and the page SHALL state the image's width and height.

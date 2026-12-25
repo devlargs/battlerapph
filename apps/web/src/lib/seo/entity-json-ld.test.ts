@@ -203,12 +203,22 @@ describe('siteJsonLd', () => {
     expect(organization).toHaveProperty('logo', 'https://example.com/logo512.png')
   })
 
+  it('lists the site\'s own profile', () => {
+    expect(organization).toHaveProperty('sameAs', ['https://ko-fi.com/battlerapph'])
+  })
+
   it('gives both entries a fixed id, a description and the alternate names', () => {
     expect(organization['@id']).toBe('https://example.com/#organization')
     expect(website['@id']).toBe('https://example.com/#website')
     for (const entry of [organization, website]) {
-      expect(entry.alternateName).toEqual(['Battle Rap Philippines', 'BattleRapPH'])
+      expect(entry.alternateName).toEqual(['Battle Rap Philippines', 'BattleRapPH', 'example.com'])
       expect(entry.description).toContain('FlipTop')
+    }
+  })
+
+  it('describes the site in the words people search for', () => {
+    for (const phrase of ['Battle Rap PH', 'Battle Rap Philippines', 'rap battle', 'FlipTop']) {
+      expect(website.description).toContain(phrase)
     }
   })
 

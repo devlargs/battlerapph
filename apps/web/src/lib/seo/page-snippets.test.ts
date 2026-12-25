@@ -333,7 +333,7 @@ describe('battlesSnippet', () => {
     const input = { sort: 'highest_viewed' as const, lastPage: 57, totalHits: 1366 }
     const first = battlesSnippet({ ...input, page: 1 })
     expect(first.title).toBe('Battles | Every Philippine Battle Rap Transcript')
-    expect(first.description).toMatch(/^1,366 battles with full transcripts/)
+    expect(first.description).toMatch(/^1,366 Philippine rap battles with full transcripts/)
     expect(first.description).not.toContain('Page')
     const third = battlesSnippet({ ...input, page: 3 })
     expect(third.title).toContain('| Page 3')
