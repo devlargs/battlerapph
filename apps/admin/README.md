@@ -55,19 +55,23 @@ Set it up once:
 
 2. Download a ggml model from
    <https://huggingface.co/ggerganov/whisper.cpp/tree/main>.
-   `ggml-large-v3-turbo.bin` (1.6 GB) is a good choice for Tagalog:
+   `ggml-large-v3.bin` (3.1 GB) hears the most words:
 
    ```bash
    mkdir -p ~/whisper-models
-   curl -L -o ~/whisper-models/ggml-large-v3-turbo.bin \
-     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin
+   curl -L -o ~/whisper-models/ggml-large-v3.bin \
+     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin
    ```
+
+   `ggml-large-v3-turbo.bin` (1.6 GB) is about four times faster and needs
+   half the memory. It misses a few more words, but its lines follow the
+   bars more closely.
 
 3. Create `apps/admin/.env.local` (gitignored) with full paths:
 
    ```bash
    WHISPER_CLI_PATH=/opt/homebrew/bin/whisper-cli
-   WHISPER_MODEL_PATH=/Users/you/whisper-models/ggml-large-v3-turbo.bin
+   WHISPER_MODEL_PATH=/Users/you/whisper-models/ggml-large-v3.bin
    ```
 
    `.env.example` lists the optional settings (language, threads, line
@@ -75,7 +79,8 @@ Set it up once:
 
 4. Restart `npm run admin`, sign in as a superadmin and open **Verses**.
 
-A 13-minute battle takes about a minute on an Apple M-series laptop. The
-result is a draft: every line has the speaker "Unassigned" and no round, and
+On an Apple M-series laptop a 13-minute battle takes about two minutes with
+`large-v3` and about half a minute with `large-v3-turbo`. The result is a
+draft: every line has the speaker "Unassigned" and no round, and
 the battle stays unpublished until you publish it. If YouTube changes and the
 download starts failing, update yt-dlp (`brew upgrade yt-dlp`).
