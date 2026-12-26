@@ -254,6 +254,9 @@ export function EventFormDrawer() {
                 <div className="flex items-center gap-2">
                   <div className={styles.wrapper}>
                     <DatePicker
+                      // The calendar reads defaultDate only on mount, so each event gets its own.
+                      key={updateEventFormValues.id}
+                      defaultDate={updateEventFormValues.date || undefined}
                       value={field.state.value ?? ''}
                       onChange={(value) => {
                         if (!isSubmitting) {
