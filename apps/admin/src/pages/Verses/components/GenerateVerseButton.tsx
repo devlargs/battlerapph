@@ -6,8 +6,15 @@ import {
   useTranscriptionQueue,
 } from '../store/useTranscriptionQueue';
 
-/** The row action: queues the battle, then shows where it is and opens the queue. */
-export function GenerateVerseButton({ battle }: { battle: { id: string; name: string } }) {
+/**
+ * The row action: queues the battle, then shows where it is and opens the queue.
+ * Disabled while the battle has no YouTube video, since there is nothing to transcribe.
+ */
+export function GenerateVerseButton({
+  battle,
+}: {
+  battle: { id: string; name: string; youtubeId: string | null };
+}) {
   const status = useTranscriptionQueue(
     ({ entries }) => entries.find(({ battleId }) => battleId === battle.id)?.status
   );
@@ -29,7 +36,13 @@ export function GenerateVerseButton({ battle }: { battle: { id: string; name: st
   }
 
   return (
-    <Button size="compact-xs" color="violet" onClick={() => addToQueue(battle)}>
+    <Button
+      size="compact-xs"
+      color="violet"
+      disabled={!battle.youtubeId}
+      title={battle.youtubeId ? undefined : 'No YouTube video yet'}
+      onClick={() => addToQueue(battle)}
+    >
       {queueActive ? 'Add to queue' : 'Generate Verse'}
     </Button>
   );

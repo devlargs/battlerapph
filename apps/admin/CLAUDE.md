@@ -185,7 +185,8 @@ by field must carry the flag, or saving shows the line again.
 ## Generate Verse (local dev only)
 
 Superadmins get a **Generate Verse** button on Empty battles in the Verses
-list, only when the console runs from `npm run admin`. Nothing hosted can run
+list, only when the console runs from `npm run admin`; it is disabled while the
+battle has no `youtubeId`. Nothing hosted can run
 yt-dlp, ffmpeg or whisper.cpp, so the Vite dev server does it:
 `dev/generate-verse-plugin.mjs` (`apply: 'serve'`) adds
 `POST /__dev/generate-verse`, which downloads the battle's YouTube audio,

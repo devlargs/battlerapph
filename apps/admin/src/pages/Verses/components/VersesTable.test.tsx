@@ -28,10 +28,16 @@ vi.mock('@/api/battles', () => ({
   saveBattleVerses: vi.fn(),
 }));
 
-const battle = (id: string, name: string, status: string) => ({
+const battle = (
+  id: string,
+  name: string,
+  status: string,
+  youtubeId: string | null = 'zW-HOvPIiMw'
+) => ({
   id,
   name,
   status,
+  youtubeId,
   promo: false,
   verseIsComplete: false,
   judging: [],
@@ -47,6 +53,7 @@ const ROWS = [
   battle('btl_other', 'BLKD vs Tipsy D', 'EMPTY'),
   battle('btl_third', 'Mhot vs Sur Henyo', 'EMPTY'),
   battle('btl_draft', 'Sak Maestro vs Zaito', 'IN_PROGRESS'),
+  battle('btl_no_video', 'Jabo vs Baltz', 'EMPTY', null),
 ];
 
 const showTable = (role: UserRole) => {
@@ -178,11 +185,30 @@ describe('Generate Verse', () => {
     expect(screen.queryByRole('button', { name: /^Queue ·/ })).not.toBeInTheDocument();
   });
 
+  it('disables it on a battle with no YouTube video, also while the queue is active', async () => {
+    answerByHand();
+    showTable('superadmin');
+
+    expect(rowButton('Loonie vs Abra', 'Generate Verse')).toBeEnabled();
+    expect(rowButton('Jabo vs Baltz', 'Generate Verse')).toBeDisabled();
+    expect(rowButton('Jabo vs Baltz', 'Generate Verse')).toHaveAttribute(
+      'title',
+      'No YouTube video yet'
+    );
+
+    await generate('Loonie vs Abra');
+    expect(rowButton('BLKD vs Tipsy D', 'Add to queue')).toBeEnabled();
+    expect(rowButton('Jabo vs Baltz', 'Add to queue')).toBeDisabled();
+
+    await addToQueue('Jabo vs Baltz');
+    expect(entries().map(({ battleId }) => battleId)).toEqual(['btl_new']);
+  });
+
   it('hides it from admins', () => {
     showTable('admin');
 
     expect(screen.queryByRole('button', { name: 'Generate Verse' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Edit verses' })).toHaveLength(4);
+    expect(screen.getAllByRole('button', { name: 'Edit verses' })).toHaveLength(5);
   });
 
   it('hides it in a built console', () => {
