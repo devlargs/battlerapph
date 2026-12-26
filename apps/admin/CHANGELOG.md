@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: **Advanced filters** on the Battles page has a new **No video yet** switch that lists only battles with no YouTube video, promo battles included. Use it with **No winner yet**, the search and All/Complete/Incomplete. A battle leaves the list once you add its video
 - feat: the **Create Battle** and **Update Battle** forms now have a **No YouTube video yet** switch, so you can record a battle and its winner before the video is out. The Battles page marks it **No video yet**; when the video is released, update the battle, switch it off and add the link
 - fix: the calendar in the **Update Event** form now opens on the month of the event's date, with the day marked. Before, it always opened on the current month, so the selected date was out of sight
 - feat: you can now type in the **Province** field of the location form to find a province, and press Enter to pick the first match. A location no longer saves without a province

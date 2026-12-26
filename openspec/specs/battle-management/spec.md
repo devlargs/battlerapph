@@ -6,7 +6,7 @@ Defines how admins record battles (participants, winners, videos) and choose the
 ## Requirements
 
 ### Requirement: Battle list
-The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, sort by name, by date (oldest or newest first) or by YouTube views (fewest or most first), and show date, format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text.
+The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, filter to battles with no video yet, sort by name, by date (oldest or newest first) or by YouTube views (fewest or most first), and show date, format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text.
 
 #### Scenario: Search by video id
 - **WHEN** an admin searches a battle's YouTube id
@@ -40,9 +40,21 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 - **WHEN** an admin turns on "No winner yet" and a part's main battle has no winner recorded
 - **THEN** both the main battle and the part are listed
 
+#### Scenario: No video yet
+- **WHEN** an admin turns on "No video yet" in the Advanced filters panel
+- **THEN** only battles without a YouTube video are listed, promo battles included, and every one of them is marked "No video yet"
+
+#### Scenario: No video yet with other filters
+- **WHEN** an admin turns on "No video yet" together with "No winner yet", a search or a completeness filter
+- **THEN** only battles that match all of them are listed
+
+#### Scenario: Video added while filtering
+- **WHEN** an admin adds a video to a battle listed under "No video yet"
+- **THEN** the battle leaves the list
+
 #### Scenario: Clearing filters
-- **WHEN** an admin clicks Clear filters with "No winner yet" on
-- **THEN** the toggle turns off and every battle is listed again
+- **WHEN** an admin clicks Clear filters with "No winner yet" or "No video yet" on
+- **THEN** the toggles turn off and every battle is listed again
 
 #### Scenario: Battle date
 - **WHEN** an admin opens the Battles page

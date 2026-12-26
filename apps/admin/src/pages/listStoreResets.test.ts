@@ -41,6 +41,7 @@ const cases: Case[] = [
   drawerCase('battles', useBattle, 'resetBattleStore', {
     isCompleteFilter: false,
     noWinnerFilter: true,
+    noVideoFilter: true,
   }),
   drawerCase('emcees', useEmcee, 'resetEmceeStore', {
     isCompleteFilter: true,

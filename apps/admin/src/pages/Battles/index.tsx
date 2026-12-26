@@ -14,6 +14,7 @@ export function Battles() {
   const sortOrder = useBattle((e) => e.sortOrder);
   const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
   const noWinnerFilter = useBattle((e) => e.noWinnerFilter);
+  const noVideoFilter = useBattle((e) => e.noVideoFilter);
 
   const setOpenDrawer = useBattle((e) => e.setOpenDrawer);
   const setDrawerType = useBattle((e) => e.setDrawerType);
@@ -24,6 +25,7 @@ export function Battles() {
   const setSortOrder = useBattle((e) => e.setSortOrder);
   const setIsCompleteFilter = useBattle((e) => e.setIsCompleteFilter);
   const setNoWinnerFilter = useBattle((e) => e.setNoWinnerFilter);
+  const setNoVideoFilter = useBattle((e) => e.setNoVideoFilter);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -42,10 +44,16 @@ export function Battles() {
     setSortOrder(undefined);
     setIsCompleteFilter(undefined);
     setNoWinnerFilter(false);
+    setNoVideoFilter(false);
   };
 
   const hasFilters = Boolean(
-    sortBy || searchValue || sortOrder || isCompleteFilter !== undefined || noWinnerFilter
+    sortBy ||
+    searchValue ||
+    sortOrder ||
+    isCompleteFilter !== undefined ||
+    noWinnerFilter ||
+    noVideoFilter
   );
 
   const isCompleteFilterValue =
@@ -83,6 +91,16 @@ export function Battles() {
             onChange: (checked) => {
               setPage(1);
               setNoWinnerFilter(checked);
+            },
+          },
+          {
+            key: 'noVideo',
+            label: 'No video yet',
+            description: 'Battles with no YouTube video. Promo battles are included.',
+            checked: noVideoFilter,
+            onChange: (checked) => {
+              setPage(1);
+              setNoVideoFilter(checked);
             },
           },
         ]}

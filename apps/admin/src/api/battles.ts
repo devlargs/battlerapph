@@ -84,6 +84,8 @@ export interface BattleListParams extends ListParams<BattleSortBy> {
   statuses?: VerseStatus[];
   /** Only non-promo battles with no winner recorded yet. */
   noWinner?: boolean;
+  /** Only battles with no YouTube video yet. */
+  noVideo?: boolean;
 }
 
 export const battleKeys = {
@@ -107,6 +109,7 @@ const battleListFields = (params: BattleListParams) =>
     verseIsComplete: 'verseIsComplete',
     statuses: 'status',
     noWinner: ['winners', 'promo'],
+    noVideo: ['youtubeVideoUrls', 'youtubeId'],
   });
 
 /** After an edit, reads the one battle back and updates the cached lists with it. */
@@ -205,7 +208,16 @@ const withTranscripts = async (rows: BattleWithRelations[]) => {
 };
 
 export async function fetchBattles(params: BattleListParams): Promise<Paginated<Battle>> {
-  const { page = 1, limit = 10, search, isComplete, verseIsComplete, statuses, noWinner } = params;
+  const {
+    page = 1,
+    limit = 10,
+    search,
+    isComplete,
+    verseIsComplete,
+    statuses,
+    noWinner,
+    noVideo,
+  } = params;
   const order = resolveOrder(
     params,
     {
@@ -235,6 +247,9 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
       .is('winner_links', null)
       .eq('main.main_winners.is_winner', true)
       .is('main', null);
+  }
+  if (noVideo) {
+    query = query.eq('youtube_video_urls', '{}').is('youtube_id', null);
   }
   if (search?.trim()) {
     const pattern = quotedContainsPattern(search);

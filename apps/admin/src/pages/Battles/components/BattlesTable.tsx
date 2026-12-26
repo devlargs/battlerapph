@@ -35,6 +35,7 @@ export function BattlesTable() {
   const setSortOrder = useBattle((e) => e.setSortOrder);
   const isCompleteFilter = useBattle((e) => e.isCompleteFilter);
   const noWinnerFilter = useBattle((e) => e.noWinnerFilter);
+  const noVideoFilter = useBattle((e) => e.noVideoFilter);
 
   const { data, isLoading } = useBattlesQuery({
     page,
@@ -44,6 +45,7 @@ export function BattlesTable() {
     sortOrder,
     isComplete: isCompleteFilter,
     noWinner: noWinnerFilter || undefined,
+    noVideo: noVideoFilter || undefined,
   });
 
   const { mutateAsync: deleteMutation } = useDeleteBattle();
@@ -213,7 +215,7 @@ export function BattlesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, isCompleteFilter, noWinnerFilter]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter, noWinnerFilter, noVideoFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 

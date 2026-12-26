@@ -37,6 +37,9 @@ type UseBattleStoreProps = CommonPaginationStoreProps & {
   /** Only non-promo battles with no winner recorded yet. */
   noWinnerFilter: boolean;
   setNoWinnerFilter: (value: boolean) => void;
+  /** Only battles with no YouTube video yet. */
+  noVideoFilter: boolean;
+  setNoVideoFilter: (value: boolean) => void;
 };
 
 const initialValues: UpdateBattleFormInput = {
@@ -85,5 +88,7 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
     setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
     noWinnerFilter: false,
     setNoWinnerFilter: (noWinnerFilter: boolean) => set({ noWinnerFilter }),
+    noVideoFilter: false,
+    setNoVideoFilter: (noVideoFilter: boolean) => set({ noVideoFilter }),
   };
 });
