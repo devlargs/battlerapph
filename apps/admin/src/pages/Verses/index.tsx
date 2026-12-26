@@ -20,6 +20,7 @@ export function Verses() {
   const sortOrder = useVerse((e) => e.sortOrder);
   const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
   const statusFilter = useVerse((e) => e.statusFilter);
+  const hasVideoFilter = useVerse((e) => e.hasVideoFilter);
 
   const setSearchValue = useVerse((e) => e.setSearchValue);
   const setPage = useVerse((e) => e.setPage);
@@ -28,6 +29,7 @@ export function Verses() {
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const setVerseIsCompleteFilter = useVerse((e) => e.setVerseIsCompleteFilter);
   const setStatusFilter = useVerse((e) => e.setStatusFilter);
+  const setHasVideoFilter = useVerse((e) => e.setHasVideoFilter);
 
   const onRowsPerPageChange = (value: number) => {
     setLimit(value);
@@ -49,6 +51,7 @@ export function Verses() {
     setSortOrder(DEFAULT_VERSE_SORT.sortOrder);
     setVerseIsCompleteFilter(undefined);
     setStatusFilter([]);
+    setHasVideoFilter(false);
   };
 
   const hasFilters = Boolean(
@@ -56,7 +59,8 @@ export function Verses() {
     sortOrder !== DEFAULT_VERSE_SORT.sortOrder ||
     searchValue ||
     verseIsCompleteFilter !== undefined ||
-    statusFilter.length > 0
+    statusFilter.length > 0 ||
+    hasVideoFilter
   );
 
   const verseIsCompleteFilterValue =
@@ -92,6 +96,16 @@ export function Verses() {
             onChange: (value) => {
               setPage(1);
               setStatusFilter(value as VerseStatus[]);
+            },
+          },
+          {
+            key: 'hasVideo',
+            label: 'Has video',
+            description: 'Battles with a YouTube video. Promo battles are included.',
+            checked: hasVideoFilter,
+            onChange: (checked) => {
+              setPage(1);
+              setHasVideoFilter(checked);
             },
           },
           {

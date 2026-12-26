@@ -86,6 +86,8 @@ export interface BattleListParams extends ListParams<BattleSortBy> {
   noWinner?: boolean;
   /** Only battles with no YouTube video yet. */
   noVideo?: boolean;
+  /** Only battles with a YouTube video. */
+  hasVideo?: boolean;
 }
 
 export const battleKeys = {
@@ -110,6 +112,7 @@ const battleListFields = (params: BattleListParams) =>
     statuses: 'status',
     noWinner: ['winners', 'promo'],
     noVideo: ['youtubeVideoUrls', 'youtubeId'],
+    hasVideo: 'youtubeId',
   });
 
 /** After an edit, reads the one battle back and updates the cached lists with it. */
@@ -217,6 +220,7 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
     statuses,
     noWinner,
     noVideo,
+    hasVideo,
   } = params;
   const order = resolveOrder(
     params,
@@ -250,6 +254,9 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
   }
   if (noVideo) {
     query = query.eq('youtube_video_urls', '{}').is('youtube_id', null);
+  }
+  if (hasVideo) {
+    query = query.not('youtube_id', 'is', null);
   }
   if (search?.trim()) {
     const pattern = quotedContainsPattern(search);

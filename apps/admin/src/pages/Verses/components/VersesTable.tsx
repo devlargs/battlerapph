@@ -37,6 +37,7 @@ export function VersesTable() {
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
   const statusFilter = useVerse((e) => e.statusFilter);
+  const hasVideoFilter = useVerse((e) => e.hasVideoFilter);
 
   const { data, isLoading } = useBattlesQuery({
     limit,
@@ -44,6 +45,7 @@ export function VersesTable() {
     search: searchText || undefined,
     verseIsComplete: verseIsCompleteFilter,
     statuses: statusFilter.length > 0 ? statusFilter : undefined,
+    hasVideo: hasVideoFilter || undefined,
     sortBy,
     sortOrder,
   });
@@ -196,7 +198,7 @@ export function VersesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, verseIsCompleteFilter, statusFilter]);
+  useEffect(() => setPage(1), [searchText, verseIsCompleteFilter, statusFilter, hasVideoFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 

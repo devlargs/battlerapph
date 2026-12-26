@@ -27,6 +27,9 @@ type UseVerseStoreProps = {
   /** Statuses to list, always in the same order so equal selections share a query; empty lists all. */
   statusFilter: VerseStatus[];
   setStatusFilter: (statuses: VerseStatus[]) => void;
+  /** Only battles with a YouTube video. */
+  hasVideoFilter: boolean;
+  setHasVideoFilter: (value: boolean) => void;
 };
 
 export const useVerse = create<UseVerseStoreProps>((set) => {
@@ -46,5 +49,7 @@ export const useVerse = create<UseVerseStoreProps>((set) => {
     statusFilter: [],
     setStatusFilter: (statuses: VerseStatus[]) =>
       set({ statusFilter: STATUS_ORDER.filter((status) => statuses.includes(status)) }),
+    hasVideoFilter: false,
+    setHasVideoFilter: (hasVideoFilter: boolean) => set({ hasVideoFilter }),
   };
 });

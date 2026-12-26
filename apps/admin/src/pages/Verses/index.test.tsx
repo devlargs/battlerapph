@@ -87,6 +87,25 @@ describe('Verses advanced filters', () => {
     expect(lastParams()).toMatchObject({ sortBy: 'updatedAt', sortOrder: 'desc' });
   });
 
+  it('lists only battles with a video, together with a status', async () => {
+    expect(lastParams().hasVideo).toBeUndefined();
+    await pick('Empty');
+    act(() => useVerse.getState().setPage(3));
+    fireEvent.click(screen.getByLabelText(/^Has video/));
+    expect(lastParams()).toMatchObject({ statuses: ['EMPTY'], hasVideo: true, page: 1 });
+    expect(screen.getByLabelText('2 on')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText(/^Has video/));
+    expect(lastParams()).toMatchObject({ statuses: ['EMPTY'], hasVideo: undefined });
+  });
+
+  it('turns Has video off with Clear Filters', async () => {
+    fireEvent.click(await screen.findByLabelText(/^Has video/));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Filters', hidden: true }));
+    expect(lastParams().hasVideo).toBeUndefined();
+    expect(screen.getByLabelText(/^Has video/)).not.toBeChecked();
+  });
+
   it('turns Most Viewed off when another sort is picked', async () => {
     fireEvent.click(await screen.findByLabelText(/^Most Viewed/));
     act(() => useVerse.getState().setSortBy('name'));

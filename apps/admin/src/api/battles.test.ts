@@ -13,6 +13,7 @@ vi.mock('@/lib/supabase', () => {
     select: () => query,
     eq: record('eq'),
     is: record('is'),
+    not: record('not'),
     order: () => query,
     range: async () => ({ data: [], count: 0, error: null }),
   };
@@ -38,6 +39,11 @@ describe('battle list filters', () => {
       ['eq', 'youtube_video_urls', '{}'],
       ['is', 'youtube_id', null],
     ]);
+  });
+
+  it('keeps only battles with a YouTube video', async () => {
+    await fetchBattles({ hasVideo: true });
+    expect(mocks.filter.mock.calls).toEqual([['not', 'youtube_id', 'is', null]]);
   });
 });
 
