@@ -73,7 +73,13 @@ vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 let currentLines: EditableVerseLine[] = [];
 
-function Editor({ verseGroups = [] }: { verseGroups?: EditableVerseGroup[] }) {
+function Editor({
+  verseGroups = [],
+  canMoveToJudging = true,
+}: {
+  verseGroups?: EditableVerseGroup[];
+  canMoveToJudging?: boolean;
+}) {
   const [lines, setLines] = useState<EditableVerseLine[]>(
     ['Music', 'Unang bara', 'Sagot'].map((text, id) => ({
       id,
@@ -89,6 +95,7 @@ function Editor({ verseGroups = [] }: { verseGroups?: EditableVerseGroup[] }) {
     <BlocksSyncEditorWorkspace
       battleId="btl_hide"
       youtubeId="qTxu9t8edV8"
+      canMoveToJudging={canMoveToJudging}
       lines={lines}
       verseGroups={verseGroups}
       rhymeTags={[]}
@@ -299,6 +306,42 @@ describe('generate verse range', () => {
       [4, 'Dulo'],
     ]);
     expect(commitHistory).toHaveBeenLastCalledWith('lines.range');
+  });
+});
+
+describe('move to judging', () => {
+  const button = () => screen.queryByRole('button', { name: 'Move to judging' });
+
+  it('gives each selection its own judge, in one step', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    select(0);
+    select(1);
+    commitHistory.mockClear();
+    fireEvent.click(button()!);
+    expect(commitHistory.mock.calls).toEqual([['bulk.judging']]);
+    expect(button()).not.toBeInTheDocument();
+
+    select(2);
+    fireEvent.click(button()!);
+    expect(currentLines.map(({ speaker, roundNumber }) => [speaker, roundNumber])).toEqual([
+      ['Judge 1', 1000],
+      ['Judge 1', 1000],
+      ['Speaker 2', 1000],
+    ]);
+  });
+
+  it('is not offered for promo battles or in Hidden lyrics', () => {
+    const { unmount } = render(<Editor canMoveToJudging={false} />, { wrapper: MantineProvider });
+    select(0);
+    expect(button()).not.toBeInTheDocument();
+    unmount();
+
+    render(<Editor />, { wrapper: MantineProvider });
+    hide(1);
+    openTab(/^Hidden lyrics/);
+    select(1);
+    expect(screen.getByRole('button', { name: 'Show' })).toBeInTheDocument();
+    expect(button()).not.toBeInTheDocument();
   });
 });
 

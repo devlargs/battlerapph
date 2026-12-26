@@ -1,10 +1,9 @@
 import dayjs from 'dayjs';
 import { useEffect, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { fetchJudgeNames, useBattlesQuery, useUpdateBattleFlags, type Battle } from '@/api/battles';
+import { useBattlesQuery, useUpdateBattleFlags, type Battle } from '@/api/battles';
 import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
@@ -20,8 +19,7 @@ type VerseNode = Battle;
 
 export function VersesTable() {
   const navigate = useNavigate();
-  const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
-  const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
+  const openJudging = useJudging((e) => e.open);
   const { mutateAsync: updateBattleFlags } = useUpdateBattleFlags();
   // Transcription runs on the machine serving the console, so only the local
   // dev console offers it. `import.meta.env.DEV` is false in a build, which
@@ -52,17 +50,6 @@ export function VersesTable() {
 
   const verses = useMemo(() => data?.items ?? [], [data]);
   const pageInfo = data?.pageInfo;
-
-  const judgeIds = useMemo(
-    () =>
-      [...new Set(verses.flatMap((verse) => verse.judging.map((entry) => entry.judgeId)))].sort(),
-    [verses]
-  );
-  const { data: judgeNames } = useQuery({
-    queryKey: ['judgeNames', judgeIds],
-    queryFn: () => fetchJudgeNames(judgeIds),
-    enabled: judgeIds.length > 0,
-  });
 
   const handleEditVerses = (verse: VerseNode) => {
     navigate(`/admin/battles/${verse.id}/verses`);
@@ -113,26 +100,6 @@ export function VersesTable() {
           handleApiError(error);
         }
       },
-    });
-  };
-
-  const handleJudging = (verse: VerseNode) => {
-    setOpenJudgingModal(true);
-
-    // Convert existing judging data to our store format
-    const existingJudges =
-      verse.judging?.map((judgingItem) => ({
-        judgeId: judgingItem.judgeId || null,
-        alias: judgeNames?.get(judgingItem.judgeId) || '',
-        content: judgingItem.content || '',
-        votedFor: judgingItem.votedFor || [],
-      })) || [];
-
-    setJudgingFormValues({
-      id: verse.id,
-      battleId: verse.id, // The verse ID is the battle ID
-      judges: existingJudges,
-      battleEmceeIds: verse.emcees?.map((emcee) => emcee.id) || [],
     });
   };
 
@@ -210,7 +177,7 @@ export function VersesTable() {
               {row.verseIsComplete ? 'Mark Incomplete' : 'Mark Complete'}
             </Button>
             {!row.promo && (
-              <Button size="compact-xs" color="red" onClick={() => handleJudging(row)}>
+              <Button size="compact-xs" color="red" onClick={() => openJudging(row)}>
                 Judging
               </Button>
             )}

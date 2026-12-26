@@ -23,7 +23,6 @@ vi.mock('@/api/battles', () => ({
   battleKeys: { all: ['battles'] },
   useBattlesQuery: vi.fn(),
   useUpdateBattleFlags: () => ({ mutateAsync: vi.fn() }),
-  fetchJudgeNames: vi.fn().mockResolvedValue(new Map()),
   fetchBattleVerses: vi.fn(),
   saveBattleVerses: vi.fn(),
 }));
@@ -103,6 +102,7 @@ const storedVerses = (overrides: object = {}) =>
     name: 'Loonie vs Abra',
     slug: 'loonie-vs-abra',
     youtubeId: 'zW-HOvPIiMw',
+    promo: false,
     verses: [],
     verseGroups: [],
     rhymeTags: [],

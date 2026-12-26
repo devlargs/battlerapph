@@ -26,7 +26,8 @@ export type BattleVersesHistoryLabel =
   | 'ui.toggleRounds'
   | 'ui.toggleVideo'
   | 'bulk.speaker'
-  | 'bulk.round';
+  | 'bulk.round'
+  | 'bulk.judging';
 
 export type BattleVersesWorkspaceUiSnapshot = {
   showTimestamps: boolean;
@@ -96,6 +97,7 @@ const HISTORY_LABEL_MESSAGES: Record<BattleVersesHistoryLabel, string> = {
   'ui.toggleVideo': 'Toggled video',
   'bulk.speaker': 'Bulk speaker change',
   'bulk.round': 'Bulk round change',
+  'bulk.judging': 'Moved lines to judging',
 };
 
 export function formatBattleVersesHistoryLabel(label: string | undefined): string | null {

@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 import {
   MdClose,
   MdDelete,
+  MdGavel,
   MdInfo,
   MdKeyboardArrowDown,
   MdKeyboardArrowUp,
@@ -39,6 +40,7 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncCollapsedRow } from '@/pages/Verses/components/BlocksSyncCollapsedRow';
 import {
@@ -68,6 +70,7 @@ import {
   applyCheckboxSelection,
   checkConsecutiveSelection,
 } from '@/pages/Verses/lib/blocks-sync-selection';
+import { moveLinesToJudging } from '@/pages/Verses/lib/judging-lines';
 import {
   remapReferenceLineIds,
   removeReferencesForLineIds,
@@ -105,6 +108,8 @@ import classes from './BlocksSyncEditorWorkspace.module.css';
 type BlocksSyncEditorWorkspaceProps = {
   battleId: string;
   youtubeId?: string | null;
+  /** Promo battles have no judging. */
+  canMoveToJudging: boolean;
   lines: EditableVerseLine[];
   verseGroups: EditableVerseGroup[];
   rhymeTags: EditableLineRhymeTag[];
@@ -147,7 +152,7 @@ const EMPTY_LIST_TEXT = {
 };
 
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. To record the judging, select everything one judge says and click Move to judging, then do the same for the next judge; Judging in the Verses list then has their comments ready. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
 
 function TabCount({ count }: { count: number }) {
   return (
@@ -160,6 +165,7 @@ function TabCount({ count }: { count: number }) {
 export function BlocksSyncEditorWorkspace({
   battleId,
   youtubeId,
+  canMoveToJudging,
   lines,
   verseGroups,
   rhymeTags,
@@ -906,6 +912,21 @@ export function BlocksSyncEditorWorkspace({
     [commitHistory, lines, onLinesChange, selectedLineIds]
   );
 
+  const handleMoveToJudging = useCallback(() => {
+    const moved = moveLinesToJudging(lines, selectedLineIds, emceeAliases);
+    const count = selectedLineIds.size;
+    flushSync(() => {
+      onLinesChange(moved.lines);
+      clearSelection();
+    });
+    commitHistory('bulk.judging');
+    notifications.show({
+      title: `Moved ${count} line${count === 1 ? '' : 's'} to ${moved.speaker}`,
+      message: 'After saving, open Judging in the Verses list to pick the judge and the vote.',
+      color: 'green',
+    });
+  }, [clearSelection, commitHistory, emceeAliases, lines, onLinesChange, selectedLineIds]);
+
   const applyHidden = useCallback(
     (lineIds: ReadonlySet<number>, hidden: boolean) => {
       const stayingLines = tabLines.filter((line) => !lineIds.has(line.id));
@@ -1646,6 +1667,16 @@ export function BlocksSyncEditorWorkspace({
                 }}
                 w={116}
               />
+              {canMoveToJudging && activeTab === 'lyrics' ? (
+                <Button
+                  size="xs"
+                  variant="default"
+                  leftSection={<MdGavel size={14} />}
+                  onClick={handleMoveToJudging}
+                >
+                  Move to judging
+                </Button>
+              ) : null}
               <Button
                 size="xs"
                 variant="default"

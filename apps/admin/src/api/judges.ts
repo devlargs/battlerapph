@@ -9,6 +9,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { fetchEmceeOptions } from './emcees';
 
 export interface Judge {
   id: string;
@@ -18,7 +19,6 @@ export interface Judge {
 export const judgeKeys = {
   all: ['judges'] as const,
   list: (params: ListParams) => ['judges', 'list', params] as const,
-  byIds: (ids: string[]) => ['judges', 'byIds', ids] as const,
 };
 
 export async function fetchJudges(params: ListParams): Promise<Paginated<Judge>> {
@@ -42,17 +42,16 @@ export function useJudgesQuery(params: ListParams, options?: { enabled?: boolean
   });
 }
 
-export async function fetchJudgesByIds(ids: string[]): Promise<Judge[]> {
-  if (ids.length === 0) {
-    return [];
-  }
-  return unwrap(await supabase.from('judges').select('id, name').in('id', ids)) as Judge[];
-}
-
-export function useJudgesByIdsQuery(ids: string[], options?: { enabled?: boolean }) {
-  return useQuery({
-    queryKey: judgeKeys.byIds(ids),
-    queryFn: () => fetchJudgesByIds(ids),
-    ...options,
-  });
+/** The emcee, else the non-emcee judge, with exactly this name ignoring case. */
+export async function findJudgeByName(name: string): Promise<Judge | null> {
+  const [emcees, judges] = await Promise.all([
+    fetchEmceeOptions(name, 50),
+    fetchJudges({ search: name, limit: 50 }),
+  ]);
+  const candidates = [
+    ...emcees.map((emcee) => ({ id: emcee.id, name: emcee.alias })),
+    ...judges.items,
+  ];
+  const wanted = name.trim().toLowerCase();
+  return candidates.find((judge) => judge.name.trim().toLowerCase() === wanted) ?? null;
 }

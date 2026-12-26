@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: record a battle's judging from its transcript. In the verse editor, select everything one judge says and click **Move to judging**, do the same for the next judge, and save. **Judging** on the Verses page then opens with one card per judge, the comment already filled in and a link to that moment in the video, so you only pick who the judge was and who they voted for. Comments you have not filled in yet stay for next time
+- feat: the **Judging** window has a new layout. One field finds emcees and other judges together and can add a new name, a click moves the vote, and saved judges can be corrected in place instead of being removed and added again. Comments are now plain text, as the website shows them
 - fix: in the verse editor, the bar for the selected lines now has its own place under the list, so it never covers a line. It no longer needs to be dragged out of the way
 - style: the Battles list no longer marks battles with no video with a **No video yet** badge. Their names are plain text, and the blue links are the battles with a video
 - style: the buttons, filters and search box above every list are now the same height and line up. **Clear Filters** is now a proper button next to them

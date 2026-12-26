@@ -758,6 +758,7 @@ export interface BattleVerses {
   name: string;
   slug: string | null;
   youtubeId: string | null;
+  promo: boolean;
   verses: VerseLineJson[];
   verseGroups: VerseGroup[];
   rhymeTags: LineRhymeTagJson[];
@@ -806,7 +807,7 @@ const toVerseReference = (row: VerseReferenceRow): VerseReference => ({
 
 type BattleVersesRow = Pick<
   BattleRow,
-  'id' | 'name' | 'slug' | 'youtube_id' | 'verses_revision'
+  'id' | 'name' | 'slug' | 'youtube_id' | 'promo' | 'verses_revision'
 > & {
   battle_emcees: BattleEmceeLink[];
   verse_groups: VerseGroupRow[];
@@ -818,7 +819,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
     await supabase
       .from('battles')
       .select(
-        'id, name, slug, youtube_id, verses_revision, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
+        'id, name, slug, youtube_id, promo, verses_revision, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
       )
       .eq('id', id)
       .maybeSingle()
@@ -832,6 +833,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
     name: row.name,
     slug: row.slug,
     youtubeId: row.youtube_id,
+    promo: row.promo,
     verses: texts?.verses ?? [],
     rhymeTags: texts?.rhyme_tags ?? [],
     verseGroups: [...(row.verse_groups ?? [])]
