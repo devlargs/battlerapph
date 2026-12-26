@@ -415,21 +415,17 @@ The Verses page SHALL offer a "Most Viewed" switch in its "Advanced filters" pan
 - **WHEN** an admin with "Most Viewed" on sorts by another column
 - **THEN** the switch is off
 
-### Requirement: Moving the selected-lines bar
-Admins SHALL be able to move the selected-lines bar within the editor by dragging its handle, or with the arrow keys while the handle has focus. The bar SHALL start at the bottom centre, SHALL stay where it was put until the editor is closed, and SHALL always remain fully inside the editor when the editor is large enough to hold it. Double-clicking the handle, or pressing Home on it, SHALL put the bar back at the bottom centre. Moving the bar SHALL NOT change the selection or the lines.
+### Requirement: Selected-lines bar never covers a line
+The selected-lines bar SHALL sit in its own strip at the bottom of the editor, below the list of lines, and SHALL NOT overlap any line. The strip SHALL be present in both tabs whether or not lines are selected, and SHALL show a short hint instead of the actions while nothing is selected. Selecting or deselecting lines SHALL NOT change the height or the scroll position of the list at any window width.
 
-#### Scenario: Last line covered
-- **WHEN** the last line is selected, the bar covers it and an admin drags the bar up by its handle
-- **THEN** the last line is visible and still selected
+#### Scenario: Last line selected
+- **WHEN** an admin scrolls to the end of the list and selects the last line
+- **THEN** the whole last line is visible above the bar
 
-#### Scenario: Selecting again
-- **WHEN** an admin has moved the bar, clears the selection and selects another line
-- **THEN** the bar appears where they put it
+#### Scenario: Selecting a line at the bottom edge
+- **WHEN** an admin selects the lowest line in view
+- **THEN** the bar's actions appear and that line stays where it was
 
-#### Scenario: Dragged past the edge
-- **WHEN** an admin drags the bar beyond the edge of the editor, or makes the window smaller after moving it
-- **THEN** the bar stops inside the edge
-
-#### Scenario: Putting it back
-- **WHEN** an admin double-clicks the handle of a moved bar
-- **THEN** the bar returns to the bottom centre
+#### Scenario: Nothing selected
+- **WHEN** no line is selected
+- **THEN** the strip shows a hint and none of the actions

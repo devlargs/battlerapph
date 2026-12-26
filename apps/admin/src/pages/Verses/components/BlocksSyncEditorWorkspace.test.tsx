@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
@@ -302,63 +302,18 @@ describe('generate verse range', () => {
   });
 });
 
-describe('moving the selected-lines bar', () => {
-  const handle = () => screen.getByRole('button', { name: 'Move this bar' });
-  const bar = () => handle().closest<HTMLElement>('.mantine-Paper-root')!;
-  const size = (name: string, value: number) =>
-    vi.spyOn(HTMLElement.prototype, name as 'offsetWidth', 'get').mockReturnValue(value);
-
-  // An 800 x 600 editor with a 400 x 50 bar: 184 px free on each side, 518 px above.
-  beforeEach(() => {
-    vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body);
-    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(800);
-    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(600);
-    size('offsetWidth', 400);
-    size('offsetHeight', 50);
-    HTMLElement.prototype.setPointerCapture = vi.fn();
-  });
-  afterEach(() => vi.restoreAllMocks());
-
-  const drag = (x: number, y: number) => {
-    fireEvent(
-      handle(),
-      new MouseEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 500 })
-    );
-    fireEvent(
-      handle(),
-      new MouseEvent('pointermove', { bubbles: true, clientX: 100 + x, clientY: 500 + y })
-    );
-    fireEvent(handle(), new MouseEvent('pointerup', { bubbles: true }));
-  };
-
-  it('follows the handle, stops at the edges and goes back on a double-click', () => {
+describe('selected-lines bar', () => {
+  it('sits after the list, with a hint until a line is selected', () => {
     render(<Editor />, { wrapper: MantineProvider });
+    const hint = screen.getByText(/^Select lines to/);
+    const strip = hint.parentElement!;
+    const list = screen.getByRole('tabpanel');
+    expect(list.nextElementSibling).toBe(strip);
+    expect(within(strip).queryByRole('button')).not.toBeInTheDocument();
+
     select(2);
-    drag(30, -120);
-    expect(bar().style.transform).toBe('translate(calc(-50% + 30px), -120px)');
-    expect(row(2).getByLabelText('Select line 2')).toBeChecked();
-
-    fireEvent(handle(), new MouseEvent('pointermove', { bubbles: true, clientX: 0, clientY: 0 }));
-    expect(bar().style.transform).toBe('translate(calc(-50% + 30px), -120px)');
-
-    drag(-2000, -2000);
-    expect(bar().style.transform).toBe('translate(calc(-50% + -184px), -518px)');
-
-    fireEvent.doubleClick(handle());
-    expect(bar().style.transform).toBe('translate(calc(-50% + 0px), 0px)');
-  });
-
-  it('moves with the arrow keys and stays there for the next selection', () => {
-    render(<Editor />, { wrapper: MantineProvider });
-    select(2);
-    fireEvent.keyDown(handle(), { key: 'ArrowUp' });
-    fireEvent.keyDown(handle(), { key: 'ArrowRight' });
-    select(2);
-    expect(screen.queryByRole('button', { name: 'Move this bar' })).not.toBeInTheDocument();
-
-    select(0);
-    expect(bar().style.transform).toBe('translate(calc(-50% + 16px), -16px)');
-    fireEvent.keyDown(handle(), { key: 'Home' });
-    expect(bar().style.transform).toBe('translate(calc(-50% + 0px), 0px)');
+    expect(hint).not.toBeInTheDocument();
+    expect(list.nextElementSibling).toBe(strip);
+    expect(within(strip).getByRole('button', { name: 'Hide' })).toBeInTheDocument();
   });
 });

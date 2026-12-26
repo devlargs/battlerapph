@@ -3,12 +3,19 @@
   background: transparent;
 }
 
-.moveHandle {
+/* Always takes its place under the list, so selecting a line never resizes the list. */
+.selectionBar {
   flex-shrink: 0;
-  cursor: grab;
-  touch-action: none;
+  align-items: center;
+  justify-content: safe center;
+  height: 52px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  overflow: auto hidden;
+  user-select: none;
 }
 
-.moveHandle:active {
-  cursor: grabbing;
+/* A narrow editor scrolls the bar sideways instead of cutting off the labels. */
+.selectionBar button {
+  flex-shrink: 0;
 }
