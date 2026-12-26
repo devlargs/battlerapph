@@ -74,9 +74,24 @@ export function parseHyphenPhrase(phrase: string): string[] {
     .filter(Boolean);
 }
 
+function findSyllableStarts(lowerText: string, lowerParts: string[], from: number) {
+  const starts: number[] = [];
+  let cursor = from;
+  for (const part of lowerParts) {
+    const start = lowerText.indexOf(part, cursor);
+    if (start === -1) {
+      return null;
+    }
+    starts.push(start);
+    cursor = start + part.length;
+  }
+  return starts;
+}
+
 /**
- * Resolve syllable spans left-to-right in line text (case-insensitive). Each syllable starts with
- * the palette colour at its own position, wrapping after the last one.
+ * Resolve syllable spans in line text (case-insensitive, in order), at the place where they are
+ * closest together: a short first syllable often also appears earlier in the line. Each syllable
+ * starts with the palette colour at its own position, wrapping after the last one.
  */
 export function resolveSyllableSpans(
   lineText: string,
@@ -87,25 +102,28 @@ export function resolveSyllableSpans(
   }
 
   const lowerText = lineText.toLowerCase();
-  let cursor = 0;
-  const resolved: EditableRhymeSyllable[] = [];
+  const lowerParts = parts.map((part) => part.toLowerCase());
+  let closest: number[] | null = null;
+  let closestDistance = Infinity;
 
-  for (const [partIndex, part] of parts.entries()) {
-    const lowerPart = part.toLowerCase();
-    const index = lowerText.indexOf(lowerPart, cursor);
-    if (index === -1) {
-      return null;
+  let starts = findSyllableStarts(lowerText, lowerParts, 0);
+  while (starts) {
+    const distance = starts[starts.length - 1] - starts[0];
+    if (distance < closestDistance) {
+      closest = starts;
+      closestDistance = distance;
     }
-    resolved.push({
-      word: part,
-      color: RHYME_COLORS[partIndex % RHYME_COLORS.length].id,
-      start: index,
-      end: index + lowerPart.length,
-    });
-    cursor = index + lowerPart.length;
+    starts = findSyllableStarts(lowerText, lowerParts, starts[0] + 1);
   }
 
-  return resolved;
+  return (
+    closest?.map((start, index) => ({
+      word: parts[index],
+      color: RHYME_COLORS[index % RHYME_COLORS.length].id,
+      start,
+      end: start + lowerParts[index].length,
+    })) ?? null
+  );
 }
 
 export function getRhymeColorHex(colorId: string): string {

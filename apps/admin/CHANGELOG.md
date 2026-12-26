@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: a multi-syllable rhyme is now placed where its syllables are closest together. Typing **ng-mun-ti-dyan** colours "ng munti dyan", not the "ng" at the end of an earlier word such as "sinabing"
 - feat: each speaker in the verse editor now has their own colour, shown as a line at the left edge of the list. The line breaks where the speaker changes, so you can see the divisions while scrolling. The arrow that collapses a speaker's lines is still there
 - feat: the play button of each line in the verse editor now also pauses. The line being said shows a pause button; click it to stop the video, and click it again to go on from the same moment. The buttons of the other lines still play from their own time
 - feat: **Advanced filters** on the Verses page has a new **Has video** switch that lists only battles with a YouTube video. Pick the status **Empty** and turn it on to see the transcripts you can work on now. It also works with the search, All/Complete/Incomplete and **Most Viewed**

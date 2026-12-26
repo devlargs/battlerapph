@@ -16,4 +16,25 @@ describe('resolveSyllableSpans', () => {
     const colors = resolveSyllableSpans('abcdefgh', parts)?.map((syllable) => syllable.color);
     expect(colors).toEqual([...RHYME_COLORS.map((color) => color.id), 'red']);
   });
+
+  it.each([
+    ['Pag sinabing Bataan, anong panama ng munti dyan?', 'ng-mun-ti-dyan', 'ng munti dyan'],
+    [
+      'Anim daw yung winning streak at undefeated daw tong Keelan',
+      'daw-tong-kee-lan',
+      'daw tong Keelan',
+    ],
+    ['Speaking of mataba, nakita ko yung baby pics ni Crazy Mix', 'ba-by-pics', 'baby pics'],
+  ])('keeps the syllables close together in "%s"', (text, phrase, expected) => {
+    const spans = resolveSyllableSpans(text, phrase.split('-'));
+    expect(text.slice(spans?.[0].start, spans?.at(-1)?.end)).toBe(expected);
+  });
+
+  it('uses the first of equally close places', () => {
+    expect(resolveSyllableSpans('munti at munti', ['mun', 'ti'])?.[0].start).toBe(0);
+  });
+
+  it('finds nothing when a syllable is missing or out of order', () => {
+    expect(resolveSyllableSpans('munti dyan', ['dyan', 'mun'])).toBeNull();
+  });
 });
