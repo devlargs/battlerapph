@@ -458,3 +458,10 @@ The header of a battle that is its event's main event SHALL show the label "Main
 #### Scenario: Later part of the main event
 - **WHEN** a visitor opens part 2 of a battle whose part 1 is the main event
 - **THEN** the header shows "Main event"
+
+### Requirement: Lyrics heading names the battle
+When a battle has lyrics, the heading above them SHALL be "<A> vs <B> lyrics & verses" for a one-on-one, and the battle's name followed by "lyrics & verses" otherwise.
+
+#### Scenario: One-on-one
+- **WHEN** a visitor opens the battle of Loonie and Zaito
+- **THEN** the heading above the lyrics reads "Loonie vs Zaito lyrics & verses"
