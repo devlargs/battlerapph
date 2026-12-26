@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   AlignLeft,
@@ -25,6 +25,7 @@ import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel'
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
 import { battleFactChoices, buildBattleFacts } from '#/lib/battle-facts';
+import { groupOutcomes } from '#/lib/battle-outcomes';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
@@ -43,6 +44,7 @@ import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatch
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
 import { BattleReviews } from '#/components/battle/BattleReviews';
 import { BattleBreadcrumb } from '#/components/battle/BattleBreadcrumb';
+import { OutcomeBanner } from '#/components/battle/OutcomeBanner';
 import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
 import LeagueLink from '#/components/ui/LeagueLink'
@@ -194,33 +196,44 @@ function GroupRecord({ record }: { record: BattleGroupRecord | null }) {
   );
 }
 
-function CornerCard({ group, corner }: { group?: EmceeGroup; corner: number }) {
+function CornerCard({
+  group,
+  corner,
+  banner,
+}: {
+  group?: EmceeGroup;
+  corner: number;
+  banner: ReactNode;
+}) {
   if (!group) return <div />;
   const bar = CORNER_BAR[corner] ?? CORNER_BAR[0];
   return (
-    <div className="relative flex min-w-0 flex-col gap-4 border border-line bg-surface p-4 pt-5">
+    <div className="relative flex min-w-0 flex-col border border-line bg-surface pt-[3px]">
       <span className={`absolute inset-x-0 top-0 h-[3px] ${bar}`} aria-hidden="true" />
-      {group.emcees.map((emcee, index) => (
-        <div key={emcee.id} className="flex min-w-0 items-start gap-3">
-          <EmceeAvatar emcee={emcee} eager={corner === 0 && index === 0} />
-          <div className="min-w-0 flex-1">
-            <Link
-              to="/emcees/$emceeId"
-              params={emceeParams(emcee)}
-              className="wiki block truncate font-display text-2xl font-bold uppercase leading-tight text-fg"
-            >
-              {emcee.name}
-            </Link>
-            {emcee.bio ? (
-              <p className="mt-1 line-clamp-3 text-sm leading-normal text-fg-muted">
-                {emcee.bio}
-              </p>
-            ) : null}
+      {banner}
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        {group.emcees.map((emcee, index) => (
+          <div key={emcee.id} className="flex min-w-0 items-start gap-3">
+            <EmceeAvatar emcee={emcee} eager={corner === 0 && index === 0} />
+            <div className="min-w-0 flex-1">
+              <Link
+                to="/emcees/$emceeId"
+                params={emceeParams(emcee)}
+                className="wiki block truncate font-display text-2xl font-bold uppercase leading-tight text-fg"
+              >
+                {emcee.name}
+              </Link>
+              {emcee.bio ? (
+                <p className="mt-1 line-clamp-3 text-sm leading-normal text-fg-muted">
+                  {emcee.bio}
+                </p>
+              ) : null}
+            </div>
           </div>
+        ))}
+        <div className="mt-auto border-t border-line pt-3">
+          <GroupRecord record={group.record} />
         </div>
-      ))}
-      <div className="mt-auto border-t border-line pt-3">
-        <GroupRecord record={group.record} />
       </div>
     </div>
   );
@@ -353,6 +366,17 @@ function BattleDetailContent({
   const { hideResults } = useHideResults();
   const [revealedBattleId, setRevealedBattleId] = useState<string | null>(null);
   const resultsHidden = hideResults && revealedBattleId !== battleId;
+  const outcomes = useMemo(
+    () => groupOutcomes(battleEmceeGroups(apiBattle), apiBattle.winners),
+    [apiBattle],
+  );
+  const outcomeBanner = (index: number) => (
+    <OutcomeBanner
+      outcome={outcomes[index] ?? null}
+      resultsHidden={resultsHidden}
+      isRevealed={revealedBattleId === battleId}
+    />
+  );
   const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
   const [communityVotes, setCommunityVotes] = useState({ emcee1: 0, emcee2: 0 });
 
@@ -488,11 +512,11 @@ function BattleDetailContent({
                   <SuggestCorrectionButton onClick={() => setIsCorrectingMatchup(true)} />
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-stretch">
-                  <CornerCard group={emceeGroups[0]} corner={0} />
+                  <CornerCard group={emceeGroups[0]} corner={0} banner={outcomeBanner(0)} />
                   <span className="score self-center justify-self-center text-2xl uppercase text-fg-subtle">
                     vs
                   </span>
-                  <CornerCard group={emceeGroups[1]} corner={1} />
+                  <CornerCard group={emceeGroups[1]} corner={1} banner={outcomeBanner(1)} />
                 </div>
               </section>
             ) : emceeGroups.length > 0 ? (
@@ -503,7 +527,12 @@ function BattleDetailContent({
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {emceeGroups.map((group, index) => (
-                    <CornerCard key={group.emcees[0]?.id} group={group} corner={index} />
+                    <CornerCard
+                      key={group.emcees[0]?.id}
+                      group={group}
+                      corner={index}
+                      banner={outcomeBanner(index)}
+                    />
                   ))}
                 </div>
               </section>
