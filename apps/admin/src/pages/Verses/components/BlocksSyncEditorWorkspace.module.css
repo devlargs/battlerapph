@@ -2,3 +2,13 @@
 .list[data-selecting-lines] textarea::selection {
   background: transparent;
 }
+
+.moveHandle {
+  flex-shrink: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.moveHandle:active {
+  cursor: grabbing;
+}

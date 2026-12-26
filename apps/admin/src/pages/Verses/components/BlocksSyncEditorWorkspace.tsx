@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 import {
   MdClose,
   MdDelete,
+  MdDragIndicator,
   MdInfo,
   MdKeyboardArrowDown,
   MdKeyboardArrowUp,
@@ -58,6 +59,7 @@ import { VerseGroupsSidebar } from '@/pages/Verses/components/VerseGroupsSidebar
 import { useBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import { useBlocksSyncDragSelect } from '@/pages/Verses/hooks/useBlocksSyncDragSelect';
+import { useMovableBar } from '@/pages/Verses/hooks/useMovableBar';
 import { usePlaybackFollow } from '@/pages/Verses/hooks/usePlaybackFollow';
 import {
   patchBattleVersesEditorCache,
@@ -387,6 +389,8 @@ export function BlocksSyncEditorWorkspace({
       updateSelectedLineIds(includeCollapsedLines(lineIds, tabLines, rows));
     },
   });
+
+  const movableBar = useMovableBar(selectionBarRef, selectedLineIds.size > 0);
 
   const { adoptSelection, remapFollowedLine, isFollowedSelection } = usePlaybackFollow({
     subscribeToPlayback,
@@ -1617,7 +1621,7 @@ export function BlocksSyncEditorWorkspace({
               position: 'absolute',
               left: '50%',
               bottom: 16,
-              transform: 'translateX(-50%)',
+              transform: movableBar.transform,
               zIndex: 5,
               width: 'fit-content',
               maxWidth: 'calc(100% - 32px)',
@@ -1625,6 +1629,17 @@ export function BlocksSyncEditorWorkspace({
             }}
           >
             <Group justify="center" align="center" gap="sm" wrap="nowrap">
+              <Tooltip label="Drag to move, double-click to put back" withArrow openDelay={800}>
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  className={classes.moveHandle}
+                  aria-label="Move this bar"
+                  {...movableBar.handleProps}
+                >
+                  <MdDragIndicator size={16} />
+                </ActionIcon>
+              </Tooltip>
               <Button
                 size="xs"
                 variant="light"
