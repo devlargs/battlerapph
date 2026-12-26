@@ -19,6 +19,7 @@ import {
   type GenerateVerseFailure,
   type GenerateVerseStep,
 } from '@/api/generateVerse';
+import type { VerseGap } from '@/lib/generatedVerse';
 import { getErrorMessage } from '@/utils/handleApiError';
 
 const STORAGE_KEY = 'admin:transcription-queue';
@@ -47,6 +48,8 @@ export interface QueueEntry {
   failedAt?: GenerateVerseFailure;
   message?: string;
   lineCount?: number;
+  /** Long stretches of the video that got no line. */
+  gaps?: VerseGap[];
 }
 
 export interface QueuePause {
@@ -249,7 +252,7 @@ async function transcribe({ battleId }: QueueEntry, signal: AbortSignal) {
   try {
     while (!abort.signal.aborted && isRunning(battleId)) {
       try {
-        const { lineCount } = await generateBattleVerse(
+        const { lineCount, gaps } = await generateBattleVerse(
           { id: battleId },
           {
             signal: abort.signal,
@@ -262,7 +265,7 @@ async function transcribe({ battleId }: QueueEntry, signal: AbortSignal) {
             },
           }
         );
-        updateRunning(battleId, { status: 'done', lineCount });
+        updateRunning(battleId, { status: 'done', lineCount, gaps });
       } catch (error) {
         if (abort.signal.aborted) {
           return;

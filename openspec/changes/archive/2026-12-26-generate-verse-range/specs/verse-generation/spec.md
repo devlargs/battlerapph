@@ -44,7 +44,7 @@ The verse editor SHALL show a "Generate verse range" button to superadmins when 
 - **THEN** the button is not shown
 
 ### Requirement: Range lines are added to the open transcript
-The lines of a range SHALL follow the same line format, cleaning and splitting rules as a generated battle, with times counted from the start of the video. They SHALL be added to the lines in the editor, each after the last existing line that is not later than it, as one edit that Undo takes back. Existing lines and unsaved edits SHALL be kept, and nothing SHALL be stored until the superadmin saves.
+The lines of a range SHALL follow the same line format, cleaning and splitting rules as a generated battle, with times counted from the start of the video. They SHALL be added to the lines in the editor, each after the last existing line that is not later than it to the second, as one edit that Undo takes back. Existing lines and unsaved edits SHALL be kept, and nothing SHALL be stored until the superadmin saves.
 
 #### Scenario: Append the missing half
 - **WHEN** a superadmin generates 17:56 to the end on a transcript that stops at 17:56

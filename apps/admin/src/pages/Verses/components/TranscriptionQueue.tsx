@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { formatTimestamp } from '@battlerapph/utils';
-import { MdCheck, MdClose, MdErrorOutline, MdPause } from 'react-icons/md';
+import { MdCheck, MdClose, MdErrorOutline, MdPause, MdWarningAmber } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import {
   ActionIcon,
@@ -17,8 +17,9 @@ import {
   Text,
   VisuallyHidden,
 } from '@mantine/core';
-import type { GenerateVerseFailure, GenerateVerseStep } from '@/api/generateVerse';
+import { formatVerseGaps } from '@/lib/generatedVerse';
 import { useVideoPlayer } from '@/store/useVideoPlayer';
+import { FAILURE_LABELS, STEP_LABELS } from '../lib/generate-verse-labels';
 import {
   addToQueue,
   clearFinished,
@@ -33,26 +34,13 @@ import {
 } from '../store/useTranscriptionQueue';
 import classes from './TranscriptionQueue.module.css';
 
-const STEP_LABELS: Record<GenerateVerseStep, string> = {
-  downloading: 'Downloading audio',
-  transcribing: 'Transcribing',
-  saving: 'Saving lines',
-};
-
-const FAILURE_LABELS: Record<GenerateVerseFailure, string> = {
-  start: 'Could not start',
-  downloading: 'The audio download failed',
-  transcribing: 'The transcription failed',
-  saving: 'The lines could not be saved',
-};
-
 /** What is going on first, then what needs attention, then what is finished. */
 const ORDER: QueueEntry['status'][] = ['running', 'waiting', 'failed', 'done'];
 
 const lines = (count = 0) => `${count} ${count === 1 ? 'line' : 'lines'}`;
 
 /** Time since `since`, ticking. */
-function Elapsed({ since }: { since: number }) {
+export function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -68,7 +56,11 @@ function EntryState({ entry, position }: { entry: QueueEntry; position: number }
     case 'waiting':
       return <>{position}</>;
     case 'done':
-      return <MdCheck size={18} className={classes.done} />;
+      return entry.gaps?.length ? (
+        <MdWarningAmber size={18} className={classes.gaps} />
+      ) : (
+        <MdCheck size={18} className={classes.done} />
+      );
     default:
       return <MdErrorOutline size={18} className={classes.failed} />;
   }
@@ -88,7 +80,17 @@ function EntryDetail({ entry }: { entry: QueueEntry }) {
     case 'waiting':
       return <>Waiting</>;
     case 'done':
-      return <>{lines(entry.lineCount)} saved as a draft</>;
+      return (
+        <>
+          {lines(entry.lineCount)} saved as a draft
+          {entry.gaps?.length ? (
+            <>
+              . <span className={classes.gaps}>No lines from {formatVerseGaps(entry.gaps)}.</span>{' '}
+              If something is said there, use Generate verse range in the editor.
+            </>
+          ) : null}
+        </>
+      );
     default:
       return (
         <>

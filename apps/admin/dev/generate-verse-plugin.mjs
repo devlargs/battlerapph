@@ -3,14 +3,17 @@
 // on this machine. It exists only while `vite` serves (`apply: 'serve'`), so a
 // built console has no such endpoint.
 //
-//   POST /__dev/generate-verse   { "youtubeId": "<11 characters>" }
+//   POST /__dev/generate-verse   { "youtubeId": "<11 characters>", "start"?: 1076, "end"?: 2125 }
+//     (start and end, in seconds, ask for a part of the video: a "range")
 //
 // The answer is NDJSON, one step per line:
+//   {"step":"waiting"}   (a range, while another transcription is running)
 //   {"step":"downloading"}
 //   {"step":"transcribing"}
-//   {"step":"done","maxLength":60,"segments":[{ text, offsets, tokens }]}
-//     (maxLength is the whisper `--max-len` used; offsets are milliseconds)
-//   {"step":"error","stage":"setup|download|blocked|convert|transcribe","message":"…"}
+//   {"step":"done","maxLength":60,"from":0,"to":2125.86,"segments":[{ text, offsets, tokens }]}
+//     (maxLength is the whisper `--max-len` used; offsets are milliseconds and
+//     from/to the seconds that were transcribed, all from the start of the video)
+//   {"step":"error","stage":"setup|download|blocked|convert|range|transcribe","message":"…"}
 //     (blocked: YouTube refuses this machine for now, whatever the video)
 //
 // Nothing is saved here. The browser turns the segments into verse lines and
@@ -18,7 +21,7 @@
 
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -27,6 +30,8 @@ export const GENERATE_VERSE_PATH = '/__dev/generate-verse';
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 const MAX_BODY_BYTES = 1024;
 const STDERR_TAIL = 4000;
+/** 16 kHz mono 16-bit, what whisper-cli wants. */
+const WAV_BYTES_PER_SECOND = 32_000;
 /** A little over the queue's longest pause after a YouTube block (useTranscriptionQueue.ts). */
 const AWAKE_AFTER_BLOCK_MS = 65 * 60_000;
 
@@ -50,6 +55,19 @@ const positiveInt = (value, fallback) => {
   const number = Number.parseInt(value ?? '', 10);
   return Number.isInteger(number) && number > 0 ? String(number) : String(fallback);
 };
+
+/** The range a request asks for, or null when its times make no sense. No end means the video's. */
+export function parseRange({ start, end }) {
+  const range = { start: start ?? 0, end: end ?? null, isPart: start != null || end != null };
+  const isTime = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  if (
+    !isTime(range.start) ||
+    (range.end !== null && !(isTime(range.end) && range.end > range.start))
+  ) {
+    return null;
+  }
+  return range;
+}
 
 /** The last line a tool wrote, which is where yt-dlp, ffmpeg and whisper put the reason. */
 const lastLine = (text) => {
@@ -112,6 +130,8 @@ export function generateVersePlugin(env = {}) {
   const maxLength = positiveInt(env.whisperMaxLen, 60);
 
   let busy = false;
+  /** Ranges waiting for the running job, oldest first. They go before the queue's next battle. */
+  const turns = [];
   let letSleep = null;
   let sleepTimer;
 
@@ -123,6 +143,23 @@ export function generateVersePlugin(env = {}) {
   function rest() {
     letSleep?.();
     letSleep = null;
+  }
+
+  /** Resolves when it is this job's turn, or when its request has closed. */
+  function waitForTurn(job) {
+    return new Promise((resolve) => {
+      turns.push({ job, resolve });
+    });
+  }
+
+  /** Ends a job: `busy` stays set when a waiting range takes over. */
+  function passTurn() {
+    const next = turns.shift();
+    if (next) {
+      next.resolve(true);
+    } else {
+      busy = false;
+    }
   }
 
   /** Runs one tool without a shell. `job.child` is the process to kill if the request closes. */
@@ -208,7 +245,7 @@ export function generateVersePlugin(env = {}) {
     }
   }
 
-  async function transcribe(job, youtubeId, send) {
+  async function transcribe(job, youtubeId, range, send) {
     await checkSetup(job);
 
     send({ step: 'downloading' });
@@ -217,6 +254,8 @@ export function generateVersePlugin(env = {}) {
       'bestaudio/best',
       '--no-playlist',
       '--no-progress',
+      // By default yt-dlp leaves out a part it cannot get and reports success.
+      '--abort-on-unavailable-fragments',
       '--output',
       join(job.dir, 'audio.%(ext)s'),
     ];
@@ -243,8 +282,10 @@ export function generateVersePlugin(env = {}) {
       '-y',
       '-loglevel',
       'error',
+      ...(range.start > 0 ? ['-ss', String(range.start)] : []),
       '-i',
       join(job.dir, audio),
+      ...(range.end === null ? [] : ['-t', String(range.end - range.start)]),
       '-vn',
       '-ar',
       '16000',
@@ -254,11 +295,17 @@ export function generateVersePlugin(env = {}) {
       'pcm_s16le',
       wav,
     ]);
+    const seconds = (await stat(wav)).size / WAV_BYTES_PER_SECOND;
+    if (range.start > 0 && seconds < 0.1) {
+      throw new StageError('range', 'The video ends before the start time.');
+    }
 
     send({ step: 'transcribing' });
     const output = join(job.dir, 'transcript');
     // No `-nt`: it stops Whisper from timing its segments, and the line times
     // then drift by many seconds. `-ml` with `-sow` cuts long runs at a word.
+    // `-mc 0`: with its own last words as context, Whisper that repeats a line
+    // once can go on repeating it until the video ends.
     await run(job, 'transcribe', env.whisperCliPath, [
       '-m',
       env.whisperModelPath,
@@ -272,6 +319,8 @@ export function generateVersePlugin(env = {}) {
       '5',
       '-bo',
       '5',
+      '-mc',
+      '0',
       '-ml',
       maxLength,
       '-sow',
@@ -287,11 +336,20 @@ export function generateVersePlugin(env = {}) {
     } catch {
       throw new StageError('transcribe', 'whisper-cli wrote no transcript.');
     }
-    return (Array.isArray(transcription) ? transcription : []).map((segment) => ({
+    const inVideo = (offsets) =>
+      offsets && {
+        from: offsets.from + range.start * 1000,
+        to: offsets.to + range.start * 1000,
+      };
+    const segments = (Array.isArray(transcription) ? transcription : []).map((segment) => ({
       text: segment.text ?? '',
-      offsets: segment.offsets,
-      tokens: (segment.tokens ?? []).map((token) => ({ text: token.text, offsets: token.offsets })),
+      offsets: inVideo(segment.offsets),
+      tokens: (segment.tokens ?? []).map((token) => ({
+        text: token.text,
+        offsets: inVideo(token.offsets),
+      })),
     }));
+    return { segments, from: range.start, to: range.start + seconds };
   }
 
   async function handle(req, res) {
@@ -313,23 +371,27 @@ export function generateVersePlugin(env = {}) {
       return;
     }
 
-    let youtubeId;
+    let body;
     try {
-      youtubeId = JSON.parse(await readBody(req)).youtubeId;
+      body = JSON.parse(await readBody(req));
     } catch {
-      youtubeId = undefined;
+      body = null;
     }
+    const youtubeId = body?.youtubeId;
     if (typeof youtubeId !== 'string' || !YOUTUBE_ID.test(youtubeId)) {
       refuse(400, 'youtubeId must be an 11-character YouTube video id.');
       return;
     }
-    if (busy) {
+    const range = parseRange(body);
+    if (!range) {
+      refuse(400, 'start and end must be seconds, with the end after the start.');
+      return;
+    }
+    if (busy && !range.isPart) {
       refuse(409, 'A verse is already being generated. Wait for it to finish.');
       return;
     }
 
-    busy = true;
-    stayAwake();
     let blocked = false;
     const job = { child: null, aborted: false, dir: '' };
     const send = (line) => {
@@ -341,17 +403,30 @@ export function generateVersePlugin(env = {}) {
       if (!res.writableEnded) {
         job.aborted = true;
         job.child?.kill();
+        const turn = turns.findIndex((waiting) => waiting.job === job);
+        if (turn !== -1) {
+          turns.splice(turn, 1)[0].resolve(false);
+        }
       }
     });
 
+    res.writeHead(200, {
+      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Cache-Control': 'no-store',
+    });
+    if (busy) {
+      send({ step: 'waiting' });
+      if (!(await waitForTurn(job))) {
+        return;
+      }
+    }
+    busy = true;
+    stayAwake();
+
     try {
-      res.writeHead(200, {
-        'Content-Type': 'application/x-ndjson; charset=utf-8',
-        'Cache-Control': 'no-store',
-      });
       job.dir = await mkdtemp(join(tmpdir(), 'battlerapph-verse-'));
-      const segments = await transcribe(job, youtubeId, send);
-      send({ step: 'done', maxLength: Number(maxLength), segments });
+      const transcript = await transcribe(job, youtubeId, range, send);
+      send({ step: 'done', maxLength: Number(maxLength), ...transcript });
     } catch (error) {
       blocked = error instanceof StageError && error.stage === 'blocked';
       send({
@@ -370,7 +445,7 @@ export function generateVersePlugin(env = {}) {
       } else {
         rest();
       }
-      busy = false;
+      passTurn();
       res.end();
     }
   }
@@ -381,7 +456,6 @@ export function generateVersePlugin(env = {}) {
     configureServer(server) {
       server.middlewares.use(GENERATE_VERSE_PATH, (req, res) => {
         handle(req, res).catch((error) => {
-          busy = false;
           server.config.logger.error(`generate-verse: ${error?.stack ?? error}`);
           res.destroy();
         });

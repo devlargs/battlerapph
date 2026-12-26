@@ -87,6 +87,16 @@ reload or a restart the queue goes on, and the interrupted battle starts over.
 A Mac does not go to sleep by itself while transcribing, but closing the lid
 still puts it to sleep.
 
+When a finished battle has a minute or more without any line, its entry in the
+queue names that part, for example "No lines from 17:56 to 35:25". Music can be
+the reason. If something is said there, open the verse editor and click
+**Generate verse range**: give a start time and an end time (empty means the end
+of the video) and the lines are added to the transcript by their time. Your own
+lines stay as they are, Undo takes the new ones back, and nothing is stored until
+you click **Save**. A range waits for a battle that is already being transcribed
+and then goes before the rest of the queue. Leaving the editor does not stop it;
+reloading the page does.
+
 On an Apple M-series laptop a 13-minute battle takes about two minutes with
 `large-v3` and about half a minute with `large-v3-turbo`. The result is a
 draft: every line has the speaker "Unassigned" and no round, and

@@ -215,10 +215,22 @@ stored `pause` holds every download for 15, 30, then 60 minutes. `components/Tra
 (floating button and panel) runs it and is mounted once, in `Layout`. On macOS
 the plugin runs `caffeinate` during a job and for 65 minutes after a block, so the Mac does not idle-sleep.
 
-The button, the queue and that code exist only behind `import.meta.env.DEV`
-in `VersesTable.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
+**Generate verse range** (`components/GenerateVerseRange.tsx`, in the verse
+editor) sends `start` and `end` to the same endpoint, which cuts the audio and
+answers with times in the whole video. A range waits its turn in the plugin
+instead of getting a 409. `store/useVerseRanges.ts` keeps one job per battle in
+memory; the lines go into the open editor as an edit (`insertLinesByTime`, undo
+label `lines.range`) and are never saved by the job.
+
+Keep `-mc 0` on `whisper-cli`: with its own text as context, one repeated line
+can go on until the video ends, and the cleaning then merges the repeats, so the
+draft just looks short. `findVerseGaps` reports a minute or more without a line,
+whatever the cause.
+
+The buttons, the queue and that code exist only behind `import.meta.env.DEV`
+in `VersesTable.tsx`, `BlocksSyncEditorWorkspace.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
 after a change here, `npm run build` and check that
-`grep -rE "generate-verse|transcription-queue" dist` finds
+`grep -rE "generate-verse|transcription-queue|Generate verse range" dist` finds
 nothing. Do not pass `-nt` to `whisper-cli`; it breaks the line times.
 
 ## Hosting and security headers

@@ -39,12 +39,14 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncCollapsedRow } from '@/pages/Verses/components/BlocksSyncCollapsedRow';
 import {
   BLOCKS_SYNC_LINE_ROW_GAP,
   BLOCKS_SYNC_LINE_ROW_HEIGHT,
   BlocksSyncLineRow,
 } from '@/pages/Verses/components/BlocksSyncLineRow';
+import { GenerateVerseRange } from '@/pages/Verses/components/GenerateVerseRange';
 import { LineReferencesModal } from '@/pages/Verses/components/LineReferencesModal';
 import { LineRhymeTagsModal } from '@/pages/Verses/components/LineRhymeTagsModal';
 import { RoundsManagerModal } from '@/pages/Verses/components/RoundsManagerModal';
@@ -91,6 +93,7 @@ import {
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
 import {
+  insertLinesByTime,
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
   setLinesHidden,
@@ -101,6 +104,7 @@ import classes from './BlocksSyncEditorWorkspace.module.css';
 
 type BlocksSyncEditorWorkspaceProps = {
   battleId: string;
+  youtubeId?: string | null;
   lines: EditableVerseLine[];
   verseGroups: EditableVerseGroup[];
   rhymeTags: EditableLineRhymeTag[];
@@ -155,6 +159,7 @@ function TabCount({ count }: { count: number }) {
 
 export function BlocksSyncEditorWorkspace({
   battleId,
+  youtubeId,
   lines,
   verseGroups,
   rhymeTags,
@@ -179,6 +184,9 @@ export function BlocksSyncEditorWorkspace({
 }: BlocksSyncEditorWorkspaceProps) {
   const { commitHistory, commitDebouncedHistory, undo, redo, canUndo, canRedo } =
     useBattleVersesEditorHistory();
+  // Like Generate Verse: only the local dev console can transcribe, and a build drops it.
+  const role = useCurrentUserRole();
+  const canGenerateRange = import.meta.env.DEV && role === 'superadmin';
   const initialCache = useMemo(() => readBattleVersesEditorCache(battleId), [battleId]);
   const { subscribeToPlayback } = useBattleVersesYoutube();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -628,7 +636,7 @@ export function BlocksSyncEditorWorkspace({
         focusIndex?: number;
         focusLineId?: number;
         removedLineIds?: Set<number>;
-        historyLabel?: 'lines.add' | 'lines.delete' | 'lines.batch' | 'lines.paste';
+        historyLabel?: 'lines.add' | 'lines.delete' | 'lines.batch' | 'lines.paste' | 'lines.range';
       }
     ) => {
       flushSync(() => {
@@ -839,6 +847,12 @@ export function BlocksSyncEditorWorkspace({
     );
     clearSelection();
   }, [applyOrderedLinesChange, clearSelection, lines, selectedLineIds]);
+
+  const handleAddRange = useCallback(
+    (added: EditableVerseLine[]) =>
+      applyOrderedLinesChange(insertLinesByTime(lines, added), { historyLabel: 'lines.range' }),
+    [applyOrderedLinesChange, lines]
+  );
 
   const handleAddLine = useCallback(() => {
     const last = tabLines[tabLines.length - 1];
@@ -1278,7 +1292,7 @@ export function BlocksSyncEditorWorkspace({
             borderBottom: '1px solid var(--mantine-color-default-border)',
           }}
         >
-          <Group justify="space-between" wrap="nowrap" align="center">
+          <Group justify="space-between" gap="xs" align="center">
             <Group gap="lg" wrap="wrap">
               <Switch
                 size="xs"
@@ -1333,7 +1347,15 @@ export function BlocksSyncEditorWorkspace({
               </Group>
             </Group>
 
-            <Group gap="sm" wrap="nowrap" align="center">
+            <Group gap="sm" align="center">
+              {canGenerateRange && youtubeId ? (
+                <GenerateVerseRange
+                  battleId={battleId}
+                  youtubeId={youtubeId}
+                  lines={lines}
+                  onAdd={handleAddRange}
+                />
+              ) : null}
               {activeTab === 'lyrics' ? (
                 <Button
                   size="compact-xs"

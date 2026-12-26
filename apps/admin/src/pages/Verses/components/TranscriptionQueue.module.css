@@ -57,6 +57,10 @@
   color: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-4));
 }
 
+.gaps {
+  color: light-dark(var(--mantine-color-orange-9), var(--mantine-color-orange-4));
+}
+
 .detail {
   overflow-wrap: anywhere;
 }

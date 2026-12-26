@@ -3,6 +3,8 @@ import { buildSaveBattleVersesArgs } from '@/api/verse-normalization';
 import {
   barLengthLimit,
   cleanTranscriptText,
+  findVerseGaps,
+  formatVerseGaps,
   segmentsToVerseLines,
   type WhisperSegment,
 } from './generatedVerse';
@@ -178,5 +180,26 @@ describe('segmentsToVerseLines', () => {
     expect(args.p_verse_groups).toBeNull();
     expect(args.p_rhyme_tags).toBeNull();
     expect(args.p_references).toBeNull();
+  });
+});
+
+describe('findVerseGaps', () => {
+  const at = (...times: number[]) => times.map((timestamp) => ({ timestamp }));
+
+  it('finds a transcript that stops before the video does', () => {
+    const gaps = findVerseGaps(at(30, 80, 130), { from: 0, to: 2125.86 });
+    expect(gaps).toEqual([{ from: 130, to: 2125.86 }]);
+    expect(formatVerseGaps(gaps)).toBe('2:10 to 35:25');
+  });
+
+  it('finds a late start and a hole, from 60 seconds on', () => {
+    expect(findVerseGaps(at(1060, 1119, 1179), { from: 1000, to: 1200 })).toEqual([
+      { from: 1000, to: 1060 },
+      { from: 1119, to: 1179 },
+    ]);
+  });
+
+  it('finds nothing in a full transcript', () => {
+    expect(findVerseGaps(at(20, 70, 125), { from: 0, to: 180 })).toEqual([]);
   });
 });

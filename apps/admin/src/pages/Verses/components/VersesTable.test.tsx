@@ -259,6 +259,17 @@ describe('Generate Verse', () => {
     ).toBeInTheDocument();
   });
 
+  it('names the part of the video that got no lines', async () => {
+    fetchMock.mockResolvedValue(transcript({ ...DONE, from: 0, to: 2125.86 }));
+    showTable('superadmin');
+    await generate('Loonie vs Abra');
+    await openPanel();
+
+    expect(await screen.findByText('No lines from 0:14 to 35:25.')).toBeInTheDocument();
+    expect(screen.getByText(/2 lines saved/)).toBeInTheDocument();
+    expect(saveBattleVerses).toHaveBeenCalledTimes(1);
+  });
+
   it('queues more battles while one runs and transcribes them one at a time, in order', async () => {
     const answer = answerByHand();
     showTable('superadmin');

@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import { useVerseRanges } from '@/pages/Verses/store/useVerseRanges';
+import type { UserRole } from '@/types/database';
 
 const commitHistory = vi.fn();
 
@@ -66,6 +69,8 @@ vi.mock('@tanstack/react-virtual', () => ({
   }),
 }));
 
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+
 let currentLines: EditableVerseLine[] = [];
 
 function Editor({ verseGroups = [] }: { verseGroups?: EditableVerseGroup[] }) {
@@ -83,6 +88,7 @@ function Editor({ verseGroups = [] }: { verseGroups?: EditableVerseGroup[] }) {
   return (
     <BlocksSyncEditorWorkspace
       battleId="btl_hide"
+      youtubeId="qTxu9t8edV8"
       lines={lines}
       verseGroups={verseGroups}
       rhymeTags={[]}
@@ -230,5 +236,68 @@ describe('lyrics and hidden lyrics tabs', () => {
     expect(listedLines()).toEqual([0, 1]);
     expect(row(0).getByLabelText('Select line 0')).toBeChecked();
     expect(row(1).getByLabelText('Select line 1')).toBeChecked();
+  });
+});
+
+describe('generate verse range', () => {
+  const signIn = (role: UserRole) =>
+    useLoginStore.setState({
+      status: 'signed-in',
+      currentUser: { id: 'user_1', name: 'Tester', email: 'tester@example.com', role },
+    });
+  const button = () => screen.queryByRole('button', { name: 'Generate verse range' });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    useLoginStore.setState({ status: 'signed-out', currentUser: null });
+  });
+
+  it('is offered to superadmins in the local console only', () => {
+    signIn('admin');
+    const { unmount } = render(<Editor />, { wrapper: MantineProvider });
+    expect(button()).not.toBeInTheDocument();
+    unmount();
+
+    signIn('superadmin');
+    const local = render(<Editor />, { wrapper: MantineProvider });
+    expect(button()).toBeInTheDocument();
+    local.unmount();
+
+    vi.stubEnv('DEV', false);
+    render(<Editor />, { wrapper: MantineProvider });
+    expect(button()).not.toBeInTheDocument();
+  });
+
+  it('adds finished lines as one numbered edit', async () => {
+    signIn('superadmin');
+    render(<Editor />, { wrapper: MantineProvider });
+    const line = { uid: 'vln_new', roundNumber: null, speaker: 'Unassigned' };
+    await act(async () => {
+      useVerseRanges.setState({
+        jobs: {
+          btl_hide: {
+            status: 'done',
+            range: { start: 1, end: null },
+            verses: [
+              { ...line, id: 1, timestamp: 1.5, text: 'Gitna' },
+              { ...line, id: 2, timestamp: 9, text: 'Dulo' },
+            ],
+            gaps: [],
+          },
+        },
+      });
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      });
+    });
+
+    expect(currentLines.map(({ id, text }) => [id, text])).toEqual([
+      [0, 'Music'],
+      [1, 'Unang bara'],
+      [2, 'Gitna'],
+      [3, 'Sagot'],
+      [4, 'Dulo'],
+    ]);
+    expect(commitHistory).toHaveBeenLastCalledWith('lines.range');
   });
 });

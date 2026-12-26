@@ -60,3 +60,28 @@ export function setLinesHidden(
     lineIds.has(line.id) && Boolean(line.hidden) !== hidden ? { ...line, hidden } : line
   );
 }
+
+/**
+ * Adds lines by their time: each goes after the last existing line that is not
+ * later than it, by the second as the editor shows it, so a range that starts
+ * at a line's time follows that line. The existing lines keep their order and identity. `added` is
+ * in time order.
+ */
+export function insertLinesByTime(
+  lines: EditableVerseLine[],
+  added: EditableVerseLine[]
+): EditableVerseLine[] {
+  const result: EditableVerseLine[] = [];
+  let next = 0;
+  for (const line of added) {
+    const after = lines.findLastIndex(
+      (existing) => Math.floor(existing.timestamp) <= line.timestamp
+    );
+    while (next <= after) {
+      result.push(lines[next]);
+      next += 1;
+    }
+    result.push(line);
+  }
+  return [...result, ...lines.slice(next)];
+}
