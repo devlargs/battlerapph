@@ -31,11 +31,11 @@ Given a YouTube watch, embed or youtu.be link, or a bare 11-character id, the he
 - **THEN** the result is empty
 
 ### Requirement: YouTube URLs
-For a video id, the helpers SHALL build the watch URL `https://www.youtube.com/watch?v=<id>` and the thumbnail URL `https://img.youtube.com/vi/<id>/hqdefault.jpg`. A missing id SHALL give no thumbnail.
+For a video id, the helpers SHALL build the watch URL `https://www.youtube.com/watch?v=<id>` and the thumbnail URL `https://i.ytimg.com/vi/<id>/hqdefault.jpg`. Every thumbnail size SHALL use the `i.ytimg.com` host, which receives no YouTube account cookies. A missing id SHALL give no thumbnail.
 
 #### Scenario: Thumbnail
 - **WHEN** the thumbnail is requested for `dQw4w9WgXcQ`
-- **THEN** the result is `https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg`
+- **THEN** the result is `https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg`
 
 ### Requirement: Clip timestamp
 A number of seconds SHALL format as minutes and two-digit seconds (`m:ss`), dropping fractions. Negative or non-numeric input SHALL format as `0:00`.
