@@ -165,6 +165,8 @@ editor renders only when the line changes. The selection is the video's while
 it is empty or exactly the line the video ticked last; code that changes the
 selection or renumbers lines must keep that hook informed (`adoptSelection`,
 `remapFollowedLine`).
+`hooks/usePlayingLine.ts` tells each row whether the video plays or is paused on
+it, by timestamp, for the play/pause button.
 
 Each line is its own textarea, so a text highlight cannot span lines.
 `hooks/useBlocksSyncDragSelect.ts` turns a drag that reaches another line into a

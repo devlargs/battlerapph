@@ -61,6 +61,7 @@ import { useBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVerse
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import { useBlocksSyncDragSelect } from '@/pages/Verses/hooks/useBlocksSyncDragSelect';
 import { usePlaybackFollow } from '@/pages/Verses/hooks/usePlaybackFollow';
+import { usePlayingLine } from '@/pages/Verses/hooks/usePlayingLine';
 import {
   patchBattleVersesEditorCache,
   readBattleVersesEditorCache,
@@ -393,6 +394,8 @@ export function BlocksSyncEditorWorkspace({
       updateSelectedLineIds(includeCollapsedLines(lineIds, tabLines, rows));
     },
   });
+
+  const playingLine = usePlayingLine(subscribeToPlayback, tabLines);
 
   const { adoptSelection, remapFollowedLine, isFollowedSelection } = usePlaybackFollow({
     subscribeToPlayback,
@@ -1598,6 +1601,9 @@ export function BlocksSyncEditorWorkspace({
                       showTimestamps={showTimestamps}
                       showSpeakers={showSpeakers}
                       showRounds={showRounds}
+                      playback={
+                        playingLine?.timestamp === line.timestamp ? playingLine.playback : undefined
+                      }
                       isSelected={isSelected}
                       isGroupHovered={isGroupHovered}
                       isSearchMatch={matchingLineIdSet.has(line.id)}

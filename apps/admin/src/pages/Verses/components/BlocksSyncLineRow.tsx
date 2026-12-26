@@ -5,6 +5,7 @@ import {
   MdFormatColorText,
   MdLayers,
   MdLink,
+  MdPause,
   MdPlayArrow,
   MdVisibility,
   MdVisibilityOff,
@@ -12,6 +13,7 @@ import {
 import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
 import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
+import type { LinePlayback } from '@/pages/Verses/hooks/usePlayingLine';
 import type { EditableVerseReference } from '@/pages/Verses/lib/references';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
@@ -33,6 +35,8 @@ type BlocksSyncLineRowProps = {
   showTimestamps: boolean;
   showSpeakers: boolean;
   showRounds: boolean;
+  /** Set while the video is on this line. */
+  playback?: LinePlayback;
   isSelected: boolean;
   isGroupHovered: boolean;
   isSearchMatch?: boolean;
@@ -77,6 +81,7 @@ export const BlocksSyncLineRow = memo(
     showTimestamps,
     showSpeakers,
     showRounds,
+    playback,
     isSelected,
     isGroupHovered,
     isSearchMatch = false,
@@ -98,7 +103,17 @@ export const BlocksSyncLineRow = memo(
     onHighlightReferenceRemove,
     textInputId,
   }: BlocksSyncLineRowProps) => {
-    const { hasVideo, seekTo } = useBattleVersesYoutube();
+    const { hasVideo, seekTo, pause, resume } = useBattleVersesYoutube();
+    const playButton =
+      playback === 'playing'
+        ? { tooltip: 'Pause', label: 'Pause video', onClick: pause }
+        : playback === 'paused'
+          ? { tooltip: 'Resume', label: 'Resume video', onClick: () => resume(line.timestamp) }
+          : {
+              tooltip: 'Play from timestamp',
+              label: `Play video at ${formatTimestamp(line.timestamp)}`,
+              onClick: () => seekTo(line.timestamp),
+            };
     const lineGroups = useMemo(
       () => getGroupsForLine(line.id, verseGroups),
       [line.id, verseGroups]
@@ -177,15 +192,15 @@ export const BlocksSyncLineRow = memo(
         {showTimestamps ? (
           <div className={classes.timestampWrap} data-row-control>
             {hasVideo ? (
-              <Tooltip label="Play from timestamp" withArrow openDelay={400}>
+              <Tooltip label={playButton.tooltip} withArrow openDelay={400}>
                 <ActionIcon
-                  variant="subtle"
+                  variant={playback === 'playing' ? 'light' : 'subtle'}
                   color="blue"
                   size="sm"
-                  aria-label={`Play video at ${formatTimestamp(line.timestamp)}`}
-                  onClick={() => seekTo(line.timestamp)}
+                  aria-label={playButton.label}
+                  onClick={playButton.onClick}
                 >
-                  <MdPlayArrow size={16} />
+                  {playback === 'playing' ? <MdPause size={16} /> : <MdPlayArrow size={16} />}
                 </ActionIcon>
               </Tooltip>
             ) : null}

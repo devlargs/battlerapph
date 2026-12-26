@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
+import type { YoutubePlayback } from '@/hooks/useYoutubePlayer';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
@@ -22,12 +23,22 @@ vi.mock('@/pages/Verses/context/BattleVersesEditorHistoryContext', () => ({
   }),
 }));
 
+const video = vi.hoisted(() => ({
+  hasVideo: false,
+  seekTo: vi.fn(),
+  pause: vi.fn(),
+  resume: vi.fn(),
+  listeners: new Set<(playback: YoutubePlayback) => void>(),
+  subscribeToPlayback: (callback: (playback: YoutubePlayback) => void) => {
+    video.listeners.add(callback);
+    return () => {
+      video.listeners.delete(callback);
+    };
+  },
+}));
+
 vi.mock('@/pages/Verses/context/BattleVersesYoutubeContext', () => ({
-  useBattleVersesYoutube: () => ({
-    hasVideo: false,
-    seekTo: vi.fn(),
-    subscribeToPlayback: () => () => {},
-  }),
+  useBattleVersesYoutube: () => video,
 }));
 
 vi.mock('@/pages/Verses/components/VerseGroupsSidebar', () => ({
@@ -64,6 +75,7 @@ vi.mock('@tanstack/react-virtual', () => ({
       Array.from({ length: count }, (_, index) => ({ index, key: getItemKey(index), start: 0 })),
     getTotalSize: () => count * 44,
     getVirtualItemForOffset: () => undefined,
+    getOffsetForIndex: () => undefined,
     measureElement: () => {},
     scrollToIndex: () => {},
   }),
@@ -358,5 +370,44 @@ describe('selected-lines bar', () => {
     expect(hint).not.toBeInTheDocument();
     expect(list.nextElementSibling).toBe(strip);
     expect(within(strip).getByRole('button', { name: 'Hide' })).toBeInTheDocument();
+  });
+});
+
+describe('line play button', () => {
+  const report = (time: number, isPlaying: boolean) =>
+    act(() => video.listeners.forEach((listener) => listener({ time, isPlaying, started: false })));
+
+  beforeEach(() => {
+    video.hasVideo = true;
+  });
+  afterEach(() => {
+    video.hasVideo = false;
+  });
+
+  it('plays, pauses and resumes the line the video is on', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    fireEvent.click(row(1).getByLabelText('Play video at 0:01'));
+    expect(video.seekTo).toHaveBeenCalledWith(1);
+
+    report(1.4, true);
+    fireEvent.click(row(1).getByLabelText('Pause video'));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+
+    report(1.4, false);
+    fireEvent.click(row(1).getByLabelText('Resume video'));
+    expect(video.resume).toHaveBeenCalledWith(1);
+
+    report(2, true);
+    expect(row(1).getByLabelText('Play video at 0:01')).toBeInTheDocument();
+    expect(row(2).getByLabelText('Pause video')).toBeInTheDocument();
+  });
+
+  it('plays from the new time when a paused line is given one', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    report(1.4, true);
+    report(1.4, false);
+    fireEvent.change(row(1).getByDisplayValue('0:01'), { target: { value: '0:09' } });
+    fireEvent.click(row(1).getByLabelText('Play video at 0:09'));
+    expect(video.seekTo).toHaveBeenLastCalledWith(9);
   });
 });
