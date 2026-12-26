@@ -9,6 +9,7 @@ import {
   validateBattlesSearch,
   validateEmceesSearch,
   validateEventsSearch,
+  validateLocationsSearch,
 } from './list-search-params'
 
 const lists = [
@@ -60,6 +61,14 @@ describe('sort options', () => {
     expect(validateEmceesSearch({ sort: 'views_desc' }).sort).toBe('views_desc')
     expect(validateEventsSearch({ sort: 'name_asc' }).sort).toBe('name_asc')
     expect(validateEventsSearch({ league: 'lg_1' }).league).toBe('lg_1')
+  })
+})
+
+describe('venues search', () => {
+  it('reads words and numbers as text', () => {
+    expect(validateLocationsSearch({})).toEqual({ q: '' })
+    expect(validateLocationsSearch({ q: 'cebu bar' })).toEqual({ q: 'cebu bar' })
+    expect(validateLocationsSearch({ q: 21 })).toEqual({ q: '21' })
   })
 })
 

@@ -5,6 +5,13 @@ import { Coffee } from 'lucide-react'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import Navigation from '#/components/Navigation'
 import { KOFI_URL } from '#/config/site'
+import {
+  BATTLES_SEARCH_DEFAULTS,
+  EMCEES_SEARCH_DEFAULTS,
+  EVENTS_SEARCH_DEFAULTS,
+  LOCATIONS_SEARCH_DEFAULTS,
+  TOURNAMENTS_SEARCH_DEFAULTS,
+} from '#/lib/list-search-params'
 import { useAppAuth } from '#/hooks/useAppAuth'
 import { useHideResultsAccountSync } from '#/hooks/use-hide-results'
 import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
@@ -12,11 +19,11 @@ import { useAppNavigate, useNormalizedPath } from '#/hooks/use-app-navigate'
 const AuthOverlay = lazy(() => import('#/components/auth/AuthOverlay'))
 
 const FOOTER_BROWSE = [
-  { to: '/emcees', label: 'Emcees' },
-  { to: '/battles', label: 'Battles' },
-  { to: '/events', label: 'Events' },
-  { to: '/tournaments', label: 'Tournaments' },
-  { to: '/locations', label: 'Venues' },
+  { to: '/emcees', search: EMCEES_SEARCH_DEFAULTS, label: 'Emcees' },
+  { to: '/battles', search: BATTLES_SEARCH_DEFAULTS, label: 'Battles' },
+  { to: '/events', search: EVENTS_SEARCH_DEFAULTS, label: 'Events' },
+  { to: '/tournaments', search: TOURNAMENTS_SEARCH_DEFAULTS, label: 'Tournaments' },
+  { to: '/locations', search: LOCATIONS_SEARCH_DEFAULTS, label: 'Venues' },
 ] as const
 
 const FOOTER_PAGES = [
@@ -117,9 +124,9 @@ export default function AppShell({ children }: { children?: ReactNode }) {
             <nav aria-label="Browse" className="min-w-0">
               <p className="label text-fg-subtle">Browse</p>
               <ul className="mt-4 flex flex-col gap-2.5">
-                {FOOTER_BROWSE.map(({ to, label }) => (
+                {FOOTER_BROWSE.map(({ to, search, label }) => (
                   <li key={to}>
-                    <Link to={to} className={FOOTER_LINK_CLASS}>
+                    <Link to={to} search={search} className={FOOTER_LINK_CLASS}>
                       {label}
                     </Link>
                   </li>

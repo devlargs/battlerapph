@@ -5,6 +5,7 @@ import {
   BATTLES_SEARCH_DEFAULTS,
   EMCEES_SEARCH_DEFAULTS,
   EVENTS_SEARCH_DEFAULTS,
+  LOCATIONS_SEARCH_DEFAULTS,
   TOURNAMENTS_SEARCH_DEFAULTS,
 } from '#/lib/list-search-params'
 
@@ -21,7 +22,7 @@ export default function About() {
           <Link to="/emcees" search={EMCEES_SEARCH_DEFAULTS} className={TEXT_PAGE_LINK}>emcees</Link> who fought them, and the{' '}
           <Link to="/events" search={EVENTS_SEARCH_DEFAULTS} className={TEXT_PAGE_LINK}>events</Link>,{' '}
           <Link to="/tournaments" search={TOURNAMENTS_SEARCH_DEFAULTS} className={TEXT_PAGE_LINK}>tournaments</Link> and{' '}
-          <Link to="/locations" className={TEXT_PAGE_LINK}>venues</Link> they belong to. It is kept
+          <Link to="/locations" search={LOCATIONS_SEARCH_DEFAULTS} className={TEXT_PAGE_LINK}>venues</Link> they belong to. It is kept
           for education, study and anyone who wants to read a bar again.
         </p>
       </TextSection>

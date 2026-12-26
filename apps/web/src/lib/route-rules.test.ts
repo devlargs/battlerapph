@@ -4,6 +4,7 @@ import {
   BATTLES_SEARCH_DEFAULTS,
   EMCEES_SEARCH_DEFAULTS,
   EVENTS_SEARCH_DEFAULTS,
+  LOCATIONS_SEARCH_DEFAULTS,
   TOURNAMENTS_SEARCH_DEFAULTS,
 } from './list-search-params'
 import { cachedSearchNames, routeRules } from './route-rules'
@@ -20,7 +21,7 @@ describe('routeRules', () => {
     ['/emcees/**', EMCEES_SEARCH_DEFAULTS],
     ['/events/**', EVENTS_SEARCH_DEFAULTS],
     ['/tournaments/**', TOURNAMENTS_SEARCH_DEFAULTS],
-    ['/locations/**', {}],
+    ['/locations/**', LOCATIONS_SEARCH_DEFAULTS],
     ['/leagues/**', {}],
   ])('caches %s by exactly the search settings its pages read', (path, settings) => {
     expect((routeRules as Record<string, Rule>)[path]?.swr).toBe(900)

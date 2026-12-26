@@ -2,13 +2,20 @@ import { useEffect } from 'react'
 import { Link, useRouter } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import {
+  BATTLES_SEARCH_DEFAULTS,
+  EMCEES_SEARCH_DEFAULTS,
+  EVENTS_SEARCH_DEFAULTS,
+  LOCATIONS_SEARCH_DEFAULTS,
+  TOURNAMENTS_SEARCH_DEFAULTS,
+} from '#/lib/list-search-params'
 
 const ARCHIVE_LINKS = [
-  { to: '/battles', label: 'Battles' },
-  { to: '/emcees', label: 'Emcees' },
-  { to: '/events', label: 'Events' },
-  { to: '/tournaments', label: 'Tournaments' },
-  { to: '/locations', label: 'Venues' },
+  { to: '/battles', search: BATTLES_SEARCH_DEFAULTS, label: 'Battles' },
+  { to: '/emcees', search: EMCEES_SEARCH_DEFAULTS, label: 'Emcees' },
+  { to: '/events', search: EVENTS_SEARCH_DEFAULTS, label: 'Events' },
+  { to: '/tournaments', search: TOURNAMENTS_SEARCH_DEFAULTS, label: 'Tournaments' },
+  { to: '/locations', search: LOCATIONS_SEARCH_DEFAULTS, label: 'Venues' },
 ] as const
 
 const PRIMARY_ACTION =
@@ -44,10 +51,11 @@ function FallbackFrame({
         <nav aria-label="Keep browsing" className="mt-14 border-t-[3px] border-fg pt-3">
           <p className="font-display text-xl font-bold uppercase text-fg">Keep browsing</p>
           <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-            {ARCHIVE_LINKS.map(({ to, label }) => (
+            {ARCHIVE_LINKS.map(({ to, search, label }) => (
               <li key={to}>
                 <Link
                   to={to}
+                  search={search}
                   className="wiki inline-flex min-h-11 items-center whitespace-nowrap text-base text-fg-muted"
                 >
                   {label}

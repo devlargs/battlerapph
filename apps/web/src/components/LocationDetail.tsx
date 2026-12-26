@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { LOCATIONS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { locationFactChoices } from '#/lib/location-facts'
 import { pictureSrcSet } from '#/lib/picture-src-set'
 import { VenueMapPanel } from '#/components/location/VenueMapPanel'
@@ -69,6 +70,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
         />
         <Link
           to="/locations"
+          search={LOCATIONS_SEARCH_DEFAULTS}
           className="mt-5 inline-flex min-h-11 items-center whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:bg-fg hover:text-fg-inverse"
         >
           All venues
@@ -85,6 +87,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
         <div className="shell pb-8 pt-4 sm:pb-10">
           <Link
             to="/locations"
+            search={LOCATIONS_SEARCH_DEFAULTS}
             className="label inline-flex min-h-11 items-center gap-1.5 text-fg-muted transition-colors hover:text-fg"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

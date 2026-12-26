@@ -3,6 +3,7 @@ import {
   BATTLES_SEARCH_DEFAULTS,
   EMCEES_SEARCH_DEFAULTS,
   EVENTS_SEARCH_DEFAULTS,
+  LOCATIONS_SEARCH_DEFAULTS,
   TOURNAMENTS_SEARCH_DEFAULTS,
 } from './list-search-params'
 import { securityHeaders } from './security-headers'
@@ -26,7 +27,7 @@ const searchNamesReadBy: Record<string, string[]> = {
   '/battles': [...Object.keys(BATTLES_SEARCH_DEFAULTS), 't'],
   '/emcees': Object.keys(EMCEES_SEARCH_DEFAULTS),
   '/events': Object.keys(EVENTS_SEARCH_DEFAULTS),
-  '/locations': [],
+  '/locations': Object.keys(LOCATIONS_SEARCH_DEFAULTS),
   '/tournaments': Object.keys(TOURNAMENTS_SEARCH_DEFAULTS),
   '/leagues': [],
 }
