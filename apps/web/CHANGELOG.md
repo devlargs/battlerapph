@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.14.0] (2026-12-26)
+
 - feat: a battle's Tale of the tape now says who won, with a "Winner" banner on one side and "Lost" on the other
 - misc: emcee pages no longer repeat opponents in a separate list, since the battle history already names them; search results now mention who an emcee has battled
 - feat: battles can now appear with their result before the video is out, marked "No video yet"
