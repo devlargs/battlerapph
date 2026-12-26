@@ -83,6 +83,7 @@ import {
   removeRhymeTagsForLineIds,
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
+import { getSpeakerColors } from '@/pages/Verses/lib/speaker-colors';
 import {
   buildEditorRows,
   getRowIndexOfLine,
@@ -229,6 +230,7 @@ export function BlocksSyncEditorWorkspace({
     () => initialCache?.collapsedRuns ?? new Map()
   );
   const rows = useMemo(() => buildEditorRows(tabLines, collapsedRuns), [collapsedRuns, tabLines]);
+  const speakerColors = useMemo(() => getSpeakerColors(emceeAliases, lines), [emceeAliases, lines]);
   const [pendingReveal, setPendingReveal] = useState<{
     lineId: number;
     align: 'start' | 'center';
@@ -1535,6 +1537,8 @@ export function BlocksSyncEditorWorkspace({
               const line = tabLines[row.startIndex]!;
               const lineIndex = lineIndexById.get(line.id)!;
               const runLines = tabLines.slice(row.startIndex, row.endIndex + 1);
+              const speaker = line.speaker.trim();
+              const speakerColor = speakerColors.get(speaker);
               const isSelected = selectedLineIds.has(line.id);
               const isGroupHovered = runLines.some((runLine) =>
                 focusedGroupLineIds.has(runLine.id)
@@ -1569,6 +1573,23 @@ export function BlocksSyncEditorWorkspace({
                     transform: `translateY(${virtualRow.start}px)`,
                   }}
                 >
+                  {speakerColor ? (
+                    <Box
+                      aria-hidden
+                      className={classes.speakerLine}
+                      data-speaker-color={speakerColor}
+                      data-run-start={
+                        tabLines[row.startIndex - 1]?.speaker.trim() !== speaker || undefined
+                      }
+                      data-run-end={
+                        tabLines[row.endIndex + 1]?.speaker.trim() !== speaker || undefined
+                      }
+                      __vars={{
+                        '--speaker-color': `var(--mantine-color-${speakerColor}-6)`,
+                        '--row-gap': `${BLOCKS_SYNC_LINE_ROW_GAP}px`,
+                      }}
+                    />
+                  ) : null}
                   {row.isCollapsed ? (
                     <BlocksSyncCollapsedRow
                       lines={runLines}

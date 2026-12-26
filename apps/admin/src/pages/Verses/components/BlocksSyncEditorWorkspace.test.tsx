@@ -88,7 +88,9 @@ let currentLines: EditableVerseLine[] = [];
 function Editor({
   verseGroups = [],
   canMoveToJudging = true,
+  speakers = ['Speaker 0', 'Speaker 1', 'Speaker 2'],
 }: {
+  speakers?: string[];
   verseGroups?: EditableVerseGroup[];
   canMoveToJudging?: boolean;
 }) {
@@ -97,7 +99,7 @@ function Editor({
       id,
       timestamp: id,
       roundNumber: 1,
-      speaker: `Speaker ${id}`,
+      speaker: speakers[id]!,
       text,
     }))
   );
@@ -409,5 +411,37 @@ describe('line play button', () => {
     fireEvent.change(row(1).getByDisplayValue('0:01'), { target: { value: '0:09' } });
     fireEvent.click(row(1).getByLabelText('Play video at 0:09'));
     expect(video.seekTo).toHaveBeenLastCalledWith(9);
+  });
+});
+
+describe('speaker colour line', () => {
+  const speakerLines = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-speaker-color]')].map(({ dataset }) => ({
+      color: dataset.speakerColor,
+      start: 'runStart' in dataset,
+      end: 'runEnd' in dataset,
+    }));
+
+  it('joins the lines of one speaker, breaks at the next and keeps the arrow', () => {
+    render(<Editor speakers={['Poison13', 'Poison13', 'Keelan']} />, { wrapper: MantineProvider });
+    expect(speakerLines()).toEqual([
+      { color: 'teal', start: true, end: false },
+      { color: 'teal', start: false, end: true },
+      { color: 'orange', start: true, end: true },
+    ]);
+
+    fireEvent.click(screen.getByLabelText('Collapse 2 lines by Poison13'));
+    expect(speakerLines()).toEqual([
+      { color: 'teal', start: true, end: true },
+      { color: 'orange', start: true, end: true },
+    ]);
+  });
+
+  it('leaves a line without a speaker unmarked', () => {
+    render(<Editor speakers={['Poison13', '', 'Poison13']} />, { wrapper: MantineProvider });
+    expect(speakerLines()).toEqual([
+      { color: 'teal', start: true, end: true },
+      { color: 'teal', start: true, end: true },
+    ]);
   });
 });

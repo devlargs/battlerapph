@@ -19,3 +19,26 @@
 .selectionBar button {
   flex-shrink: 0;
 }
+
+/* In the list's left gutter, so a row's selected, hover and search looks never cover it. */
+.speakerLine {
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--row-gap));
+  left: -7px;
+  width: 4px;
+  background: var(--speaker-color);
+  pointer-events: none;
+}
+
+.speakerLine[data-run-start] {
+  top: 4px;
+  border-start-start-radius: 2px;
+  border-start-end-radius: 2px;
+}
+
+.speakerLine[data-run-end] {
+  bottom: 4px;
+  border-end-start-radius: 2px;
+  border-end-end-radius: 2px;
+}

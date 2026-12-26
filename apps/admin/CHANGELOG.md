@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: each speaker in the verse editor now has their own colour, shown as a line at the left edge of the list. The line breaks where the speaker changes, so you can see the divisions while scrolling. The arrow that collapses a speaker's lines is still there
 - feat: the play button of each line in the verse editor now also pauses. The line being said shows a pause button; click it to stop the video, and click it again to go on from the same moment. The buttons of the other lines still play from their own time
 - feat: **Advanced filters** on the Verses page has a new **Has video** switch that lists only battles with a YouTube video. Pick the status **Empty** and turn it on to see the transcripts you can work on now. It also works with the search, All/Complete/Incomplete and **Most Viewed**
 - feat: record a battle's judging from its transcript. In the verse editor, select everything one judge says and click **Move to judging**, do the same for the next judge, and save. **Judging** on the Verses page then opens with one card per judge, the comment already filled in and a link to that moment in the video, so you only pick who the judge was and who they voted for. Comments you have not filled in yet stay for next time
