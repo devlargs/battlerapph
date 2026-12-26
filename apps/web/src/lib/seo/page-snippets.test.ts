@@ -97,6 +97,57 @@ describe('emceeSnippet', () => {
     expect(emceeFullName({ alias: 'Damsa', firstName: ' Juan ', lastName: 'Cruz' })).toBe('Juan Cruz')
   })
 
+  const against = (aliases: string[], date: string, type = 'ONE_VS_ONE') => ({
+    ...inLeague('FlipTop'),
+    type,
+    emcees: ['Damsa', ...aliases].map((alias) => ({
+      _id: alias === 'Damsa' ? damsa._id : `emc_${alias}`,
+      alias,
+    })),
+    event: { ...inLeague('FlipTop').event, date },
+  })
+
+  it('names the three most faced opponents before the record', () => {
+    const snippet = emceeSnippet(damsa, [
+      against(['Zaito'], '2015-01-01'),
+      against(['Apekz'], '2016-01-01'),
+      against(['Loonie'], '2017-01-01'),
+      against(['Sinio'], '2011-01-01'),
+      against(['Sinio'], '2012-01-01'),
+      against(['Sinio'], '2013-01-01'),
+    ])
+    expect(snippet.description).toBe(
+      'Damsa is a FlipTop emcee from Laguna. Battled Sinio, Loonie & Apekz. Record: 12 wins, 5 losses, with full battle lyrics and transcripts.',
+    )
+  })
+
+  it('names a one-on-one opponent before a later Royal Rumble', () => {
+    const snippet = emceeSnippet(damsa, [
+      against(['Apekz', 'Batas', 'Zaito'], '2020-01-01', 'ROYAL_RUMBLE'),
+      against(['Loonie'], '2012-01-01'),
+    ])
+    expect(snippet.description).toContain('Battled Loonie, Apekz & Batas.')
+  })
+
+  it('does not repeat an opponent the bio already names', () => {
+    const snippet = emceeSnippet({ ...damsa, shortDescription: 'Damsa beat Loonie.' }, [
+      against(['Loonie'], '2017-01-01'),
+      against(['Apekz'], '2016-01-01'),
+    ])
+    expect(snippet.description).toContain('Damsa beat Loonie. Battled Apekz. Record:')
+  })
+
+  it('names fewer opponents rather than cutting off the record', () => {
+    const snippet = emceeSnippet({ ...damsa, shortDescription: 'x'.repeat(200) }, [
+      against(['A'.repeat(30)], '2017-01-01'),
+      against(['B'.repeat(30)], '2016-01-01'),
+      against(['C'.repeat(30)], '2015-01-01'),
+    ])
+    expect(snippet.description.length).toBeLessThanOrEqual(300)
+    expect(snippet.description).toContain(`Battled ${'A'.repeat(30)}. Record: 12 wins, 5 losses`)
+    expect(snippet.description).toMatch(/transcripts\.$/)
+  })
+
   it('breaks a tie in favour of the league seen first', () => {
     expect(mainLeague([inLeague('Sunugan'), inLeague('FlipTop')])).toBe('Sunugan')
   })

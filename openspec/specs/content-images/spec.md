@@ -78,7 +78,7 @@ On the battle, emcee and venue lists the first card picture SHALL load eagerly w
 - **THEN** the first two event pictures have no `loading="lazy"` and the rest do
 
 ### Requirement: Small copies of emcee pictures and event posters
-Where an emcee's picture is drawn in a small square (battle lists, battle pages, champions, most faced opponents, search suggestions), the public site SHALL load the emcee's face copy, a square WebP of at most 160 px. Emcee cards on the emcee list and home page SHALL load the emcee's card copy, and event pictures on the event list and home page SHALL load the event's card copy, each a WebP whose longest side is at most 480 px. When there is no copy the site SHALL load the original.
+Where an emcee's picture is drawn in a small square (battle lists, battle pages, champions, search suggestions), the public site SHALL load the emcee's face copy, a square WebP of at most 160 px. Emcee cards on the emcee list and home page SHALL load the emcee's card copy, and event pictures on the event list and home page SHALL load the event's card copy, each a WebP whose longest side is at most 480 px. When there is no copy the site SHALL load the original.
 
 #### Scenario: Champion portrait
 - **WHEN** `/tournaments` renders a champion who has a face copy

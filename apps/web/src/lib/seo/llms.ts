@@ -67,7 +67,7 @@ function guidance(stats: SiteStats | undefined, baseUrl: string): string {
 ### Page addresses
 
 - Battle: \`${baseUrl}/battles/{slug}\`, for example \`/battles/loonie-vs-tipsy-d\`. Holds the emcees, result, event, date, venue, YouTube video and transcript. This is the page to read and cite for lyrics.
-- Emcee: \`${baseUrl}/emcees/{slug}\`. Holds the biography, wins and losses by format, battle history and most faced opponents.
+- Emcee: \`${baseUrl}/emcees/{slug}\`. Holds the biography, wins and losses by format, battle history with every opponent.
 - Event: \`${baseUrl}/events/{slug}\`. Holds the date, venue, line-up and results.
 - Venue: \`${baseUrl}/locations/{slug}\`. Holds the address and every event held there.
 - Tournament: \`${baseUrl}/tournaments/{slug}\`. Holds the bracket, champion and runner-up.

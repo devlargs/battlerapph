@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- misc: emcee pages no longer repeat opponents in a separate list, since the battle history already names them; search results now mention who an emcee has battled
 - feat: battles can now appear with their result before the video is out, marked "No video yet"
 - fix: the page of a venue that is not on Google Maps no longer leaves an empty space where the map would be
 - feat: search the venues list by name, city, province or region, and share a link to the results

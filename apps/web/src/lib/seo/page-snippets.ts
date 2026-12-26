@@ -1,5 +1,6 @@
 import {
   emceeBattleOpponents,
+  emceeMostFaced,
   formatOpponentAliases,
 } from '@battlerapph/data'
 import type {
@@ -187,6 +188,27 @@ function realNameSentence(
   return ` Real name: ${fullName}.`
 }
 
+const EMCEE_DESCRIPTION_LIMIT = 300
+
+function withOpponents(
+  intro: string,
+  ending: string,
+  emceeId: string,
+  battles: SummaryBattle[],
+): string {
+  const named = intro.toLowerCase()
+  const opponents = emceeMostFaced(battles, emceeId, Infinity)
+    .map(({ emcee }) => emcee)
+    .filter(({ alias }) => !named.includes(alias.toLowerCase()))
+    .slice(0, MAX_NAMED_OPPONENTS)
+
+  for (let count = opponents.length; count > 0; count -= 1) {
+    const text = `${intro} Battled ${formatOpponentAliases(opponents.slice(0, count))}.${ending}`
+    if (text.length <= EMCEE_DESCRIPTION_LIMIT) return text
+  }
+  return truncate(`${intro}${ending}`, EMCEE_DESCRIPTION_LIMIT)
+}
+
 export function emceeSnippet(
   emcee: Pick<
     EmceeDetail,
@@ -211,12 +233,14 @@ export function emceeSnippet(
 
   return {
     title: truncate(`${emcee.alias} | ${league ? `${league} ` : ''}Battles, Record & Lyrics`, 70),
-    description: truncate(
-      hasBio
-        ? `${truncate(description, 160)}${realName} ${record}`
-        : `${description}${realName}${battles.length ? ' Full battle lyrics and transcripts.' : ''}`,
-      300,
-    ),
+    description: hasBio
+      ? withOpponents(`${truncate(description, 160)}${realName}`, ` ${record}`, emcee._id, battles)
+      : withOpponents(
+          `${description}${realName}`,
+          battles.length ? ' Full battle lyrics and transcripts.' : '',
+          emcee._id,
+          battles,
+        ),
   }
 }
 

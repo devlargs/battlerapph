@@ -29,11 +29,9 @@ import {
   emceeBattleOpponents,
   emceeFormatRecords,
   emceeBattleOutcome,
-  emceeMostFaced,
   formatOpponentAliases,
   formatEmceeLocation,
   resolveBattleYoutubeId,
-  resolveEmceeFace,
   resolveEmceeImage,
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
@@ -230,45 +228,6 @@ function FormatRecords({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: 
           ))}
         </ul>
       )}
-    </section>
-  )
-}
-
-function MostFaced({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: string }) {
-  const opponents = useMemo(() => emceeMostFaced(battles, emceeId), [battles, emceeId])
-  if (opponents.length === 0) return null
-
-  return (
-    <section>
-      <div className="section-head">
-        <h2>{opponents[0].battles > 1 ? 'Most faced' : 'Opponents'}</h2>
-      </div>
-      <ul className="rows border-b border-line">
-        {opponents.map(({ emcee, battles: count }) => {
-          const picture = resolveEmceeFace(emcee)
-          return (
-            <li key={emcee._id} className="fixture grid-cols-[2.5rem_minmax(0,1fr)_auto] gap-x-3">
-              <span className="flex aspect-square w-10 items-center justify-center overflow-hidden border border-line bg-surface">
-                {picture ? (
-                  <Img src={picture} alt={emcee.alias} width={80} height={80} className="h-full w-full object-cover" />
-                ) : (
-                  <User className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
-                )}
-              </span>
-              <Link
-                to="/emcees/$emceeId"
-                params={{ emceeId: emcee.slug ?? emcee._id }}
-                className="stretched min-w-0 truncate font-display text-lg uppercase leading-tight text-fg hover:text-accent"
-              >
-                {emcee.alias}
-              </Link>
-              <span className="tnum whitespace-nowrap text-sm text-fg-muted">
-                {count} {count === 1 ? 'battle' : 'battles'}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
     </section>
   )
 }
@@ -726,8 +685,6 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 </ul>
               </section>
             ) : null}
-
-            <MostFaced battles={battles} emceeId={emcee._id} />
 
             <section>
               <div className="section-head">
