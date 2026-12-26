@@ -203,10 +203,15 @@ corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
 feedback through `submit`, with a reCAPTCHA v3 token from
 `services/recaptcha.ts`, which loads Google's script only once a correction
 form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` sends
-in the background after the form has closed and keeps each line's state for the
-visit (sending: the row draws a spinner where the pencil goes; "Pending
-review"; "Not sent" with the draft and the reason, also shown as a toast) and `hooks/use-line-correction-form.ts` the
-form (watch sidebar `LineCorrectionPanel`, battle page `LineCorrectionDrawer`);
+in the background after the editor has closed and keeps each line's state for
+the visit: status and sent text (sending: the row draws a spinner where the
+pencil goes; "Pending review"; "Not sent" with the draft and the reason, also
+shown as a toast) and text typed but not sent. The pencil swaps the line's text
+for `components/line-correction/LineCorrectionEditor` (form state in
+`hooks/use-line-correction-form.ts`; Enter sends, Escape cancels) and
+`LineCorrectionNote` shows the user's own sent text under the line; the battle
+page and both watch views share them. The editor is marked `data-line-editor`
+so `LineActionPortal` still offers the pencil on other lines while it has focus;
 signed-out visitors can draft, and the submit button opens sign-in through the
 `store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.
 The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
@@ -305,7 +310,7 @@ This is the most involved part of the codebase and spans four directories:
 - `@battlerapph/data` (`packages/data/src/lyrics/`) — pure domain, shared with the mobile app. `map-battle-lyrics.ts` converts the `BattleDetail` returned by `web_battle_detail` into the `BattleLyricsData` view model; `lyrics-structure.ts` derives round → speaker → line sections from flat verse lines (round markers are parsed out of the text itself, and speakers are matched back to emcee aliases; `SPEAKER nn` placeholders go to the emcees by line count, so which emcee is which is a guess, and the rest read "Host / others" on the battle page); `rhyme-tags.ts` turns syllable ranges into renderable text segments; `annotation-span.ts`/`annotation-segments.ts` do the same for annotation offsets; `verse-groups.ts`, `mc-filter.ts`, `references.ts` cover the rest. `types.ts` here is the source of truth for lyric types.
 - `hooks/watch/` — one hook per piece of UI state (view mode, size, theme, MC filter, rhyme highlights, nav expansion), each persisted through `use-watch-storage.ts` (localStorage, SSR-safe).
 - `components/watch-sidebar/` — the sidebar UI. It has its own local `ui/` primitives and its own light/dark theming via `lib/watch-sidebar/sidebar-theme.ts` helpers (`sidebarThemeClass(theme, ...)`), because the sidebar can be light while the rest of the app is always dark.
-- `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation/correction drawers). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
+- `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation drawer). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
 
 On the battle page the section order is fixed by the markup (video and emcees,
 lyrics, the rest), never by CSS `order`. `lib/transcript-fold.ts` splits a

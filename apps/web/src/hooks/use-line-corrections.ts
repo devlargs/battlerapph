@@ -19,13 +19,18 @@ export type LineCorrectionDraft = {
   failure: LineCorrectionFailure
 }
 
-export type LineCorrectionStatus = 'sending' | 'pending' | 'failed'
+export type LineCorrection = {
+  status: 'sending' | 'pending' | 'failed'
+  suggested: string | null
+}
 
 export type SendLineCorrection = (line: LyricLine, suggested: string) => void
 
+export type LineCorrections = ReturnType<typeof useLineCorrections>
+
 type LineState =
-  | { status: 'sending' }
-  | { status: 'pending' }
+  | { status: 'sending'; suggested: string }
+  | { status: 'pending'; suggested: string | null }
   | ({ status: 'failed' } & LineCorrectionDraft)
 
 type CorrectableLine = Pick<LyricLine, 'id' | 'uid'>
@@ -42,17 +47,19 @@ export function useLineCorrections(battleId: string, transcript: readonly Correc
   const userId = useAuthStore((state) => state.userId)
   const queryClient = useQueryClient()
   const { data: waiting } = useQuery(myPendingLineCorrectionsQueryOptions(battleId, userId))
-  const waitingIds = useMemo(() => {
-    const ids = new Set<number>()
-    if (!waiting?.length) return ids
+  const waitingByLine = useMemo(() => {
+    const byLine = new Map<number, string>()
+    if (!waiting?.length) return byLine
     for (const line of transcript) {
-      if (waiting.some((correction) => isForLine(correction, line))) ids.add(line.id)
+      const correction = waiting.find((candidate) => isForLine(candidate, line))
+      if (correction) byLine.set(line.id, correction.suggested)
     }
-    return ids
+    return byLine
   }, [waiting, transcript])
 
   const [lines, setLines] = useState<ReadonlyMap<number, LineState>>(() => new Map())
   const sending = useRef(new Set<number>())
+  const unsent = useRef(new Map<number, string>())
   const toast = useToast()
 
   const setLine = useCallback((lineId: number, state: LineState) => {
@@ -63,7 +70,8 @@ export function useLineCorrections(battleId: string, transcript: readonly Correc
     (line, suggested) => {
       if (sending.current.has(line.id)) return
       sending.current.add(line.id)
-      setLine(line.id, { status: 'sending' })
+      unsent.current.delete(line.id)
+      setLine(line.id, { status: 'sending', suggested })
 
       const settle = async () => {
         const recaptchaToken = await getRecaptchaToken('line_correction')
@@ -75,21 +83,22 @@ export function useLineCorrections(battleId: string, transcript: readonly Correc
         }).catch(() => 'network_error' as const)
         sending.current.delete(line.id)
 
-        if (result === 'ok' || result === 'duplicate') {
-          const sender = useAuthStore.getState().userId
-          if (sender) {
-            queryClient.setQueryData(
-              myPendingLineCorrectionsQueryOptions(battleId, sender).queryKey,
-              (current) => [...(current ?? []), { lineId: line.id, lineUid: line.uid ?? null }],
-            )
-          }
-        }
+        const sender = useAuthStore.getState().userId
+        const { queryKey } = myPendingLineCorrectionsQueryOptions(battleId, sender)
         if (result === 'ok') {
-          setLine(line.id, { status: 'pending' })
+          const accepted = suggested.trim()
+          if (sender) {
+            queryClient.setQueryData(queryKey, (current) => [
+              ...(current ?? []),
+              { lineId: line.id, lineUid: line.uid ?? null, suggested: accepted },
+            ])
+          }
+          setLine(line.id, { status: 'pending', suggested: accepted })
           return
         }
         if (result === 'duplicate') {
-          setLine(line.id, { status: 'pending' })
+          void queryClient.invalidateQueries({ queryKey })
+          setLine(line.id, { status: 'pending', suggested: null })
           toast.showWarning(lineCorrectionMessage(result))
           return
         }
@@ -102,10 +111,14 @@ export function useLineCorrections(battleId: string, transcript: readonly Correc
     [battleId, queryClient, setLine, toast],
   )
 
-  const statusOf = useCallback(
-    (lineId: number): LineCorrectionStatus | null =>
-      lines.get(lineId)?.status ?? (waitingIds.has(lineId) ? 'pending' : null),
-    [lines, waitingIds],
+  const correctionOf = useCallback(
+    (lineId: number): LineCorrection | null => {
+      const sent = lines.get(lineId)
+      const waitingText = waitingByLine.get(lineId) ?? null
+      if (sent) return { status: sent.status, suggested: sent.suggested ?? waitingText }
+      return waitingText === null ? null : { status: 'pending', suggested: waitingText }
+    },
+    [lines, waitingByLine],
   )
 
   const draftFor = useCallback(
@@ -118,5 +131,12 @@ export function useLineCorrections(battleId: string, transcript: readonly Correc
     [lines],
   )
 
-  return { send, statusOf, draftFor }
+  const unsentFor = useCallback((lineId: number) => unsent.current.get(lineId) ?? null, [])
+
+  const keepUnsent = useCallback((lineId: number, text: string | null) => {
+    if (text === null) unsent.current.delete(lineId)
+    else unsent.current.set(lineId, text)
+  }, [])
+
+  return { send, correctionOf, draftFor, unsentFor, keepUnsent }
 }

@@ -12,7 +12,8 @@ import {
 import { formatTimestamp } from '@battlerapph/utils'
 import { LineActionPortal } from '#/components/LineActionPortal'
 import { DraftBadge } from '#/components/battle-lyrics/DraftBadge'
-import { LineCorrectionDrawer } from '#/components/battle-lyrics/LineCorrectionDrawer'
+import { LineCorrectionEditor } from '#/components/line-correction/LineCorrectionEditor'
+import { LineCorrectionNote } from '#/components/line-correction/LineCorrectionNote'
 import { useLineCorrections } from '#/hooks/use-line-corrections'
 import { foldTranscript } from '#/lib/transcript-fold'
 
@@ -129,6 +130,14 @@ export function BattleLyricsPanel({
     )
   }
 
+  const closeEditor = (anchor: string) => {
+    flushSync(() => setCorrectingLine(null))
+    document
+      .getElementById(anchor)
+      ?.querySelector<HTMLElement>('.lyric-time')
+      ?.focus({ preventScroll: true })
+  }
+
   const handleLineClick = (line: LyricLine) => {
     if (!onSeek) return
     if (typeof window !== 'undefined') {
@@ -142,7 +151,7 @@ export function BattleLyricsPanel({
   const renderLine = (line: LyricLine, verse: TranscriptVerse) => {
     const anchor = lineAnchorId(line)
     const stamp = formatStamp(line.timestamp)
-    const status = corrections.statusOf(line.id)
+    const correction = corrections.correctionOf(line.id)
 
     return (
       <li
@@ -164,16 +173,21 @@ export function BattleLyricsPanel({
         >
           {stamp}
         </a>
-        <p className="lyric-text">
-          {line.text}
-          {status === 'pending' ? <span className="lyric-pending">Pending review</span> : null}
-          {status === 'failed' ? (
-            <span className="lyric-pending" data-state="failed">
-              Not sent
-            </span>
-          ) : null}
-        </p>
-        {status === 'sending' ? (
+        {correctingLine?.id === line.id ? (
+          <div className="lyric-text">
+            <LineCorrectionEditor
+              line={line}
+              corrections={corrections}
+              onClose={() => closeEditor(anchor)}
+            />
+          </div>
+        ) : (
+          <p className="lyric-text">
+            {line.text}
+            <LineCorrectionNote correction={correction} />
+          </p>
+        )}
+        {correction?.status === 'sending' ? (
           <span role="status" aria-label="Sending your correction" className="lyric-fix" data-state="sending">
             <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-pulse" aria-hidden="true" />
           </span>
@@ -297,19 +311,19 @@ export function BattleLyricsPanel({
         containerRef={listRef}
         lineSelector="li.lyric-line"
         keyAttr="id"
-        open={correctingLine ? lineAnchorId(correctingLine) : null}
+        open={null}
         current={highlighted}
       >
         {(anchor) => {
           const line = linesByAnchor.get(anchor)
-          if (!line || corrections.statusOf(line.id) === 'sending') return null
+          if (!line || correctingLine?.id === line.id) return null
+          const correction = corrections.correctionOf(line.id)
+          if (correction && correction.status !== 'failed') return null
           return (
             <button
               type="button"
               data-line-action=""
               aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
-              aria-haspopup="dialog"
-              data-active={correctingLine?.id === line.id ? 'true' : undefined}
               onClick={(event) => {
                 event.stopPropagation()
                 setCorrectingLine(line)
@@ -321,16 +335,6 @@ export function BattleLyricsPanel({
           )
         }}
       </LineActionPortal>
-
-      {correctingLine ? (
-        <LineCorrectionDrawer
-          key={correctingLine.id}
-          line={correctingLine}
-          draft={corrections.draftFor(correctingLine.id)}
-          onClose={() => setCorrectingLine(null)}
-          onSend={corrections.send}
-        />
-      ) : null}
 
       {onSeek ? (
         <p className="mt-10 border-t-[3px] border-fg pt-4 text-sm text-fg-muted">

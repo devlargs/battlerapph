@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: fix a lyric right on its line: tap the pencil, change the words and press Enter, with no window covering the lyrics
+- feat: a lyric you corrected now shows the words you sent under the line while it waits for review
 - feat: a battle's Tale of the tape now says who won, with a "Winner" banner on one side and "Lost" on the other
 - misc: emcee pages no longer repeat opponents in a separate list, since the battle history already names them; search results now mention who an emcee has battled
 - feat: battles can now appear with their result before the video is out, marked "No video yet"

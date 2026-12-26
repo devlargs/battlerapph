@@ -76,7 +76,7 @@ export async function fetchMyFeedback({
   }
 }
 
-export type PendingLineCorrection = { lineId: number; lineUid: string | null }
+export type PendingLineCorrection = { lineId: number; lineUid: string | null; suggested: string }
 
 // The caller's own corrections still waiting for review on one battle. RLS
 // also shows an admin everyone's rows, hence the author filter.
@@ -96,10 +96,11 @@ export async function fetchMyPendingLineCorrections(
   for (const row of (data ?? []) as { content: string }[]) {
     try {
       const value = JSON.parse(row.content) as Record<string, unknown>
-      if (typeof value?.lineId !== 'number') continue
+      if (typeof value?.lineId !== 'number' || typeof value.suggested !== 'string') continue
       pending.push({
         lineId: value.lineId,
         lineUid: typeof value.lineUid === 'string' && value.lineUid ? value.lineUid : null,
+        suggested: value.suggested,
       })
     } catch {
       continue

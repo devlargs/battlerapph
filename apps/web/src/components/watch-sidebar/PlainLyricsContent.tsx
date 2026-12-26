@@ -1,10 +1,8 @@
-import { type CSSProperties, Fragment, useCallback, useMemo } from "react";
+import { type CSSProperties, Fragment, type ReactNode, useCallback, useMemo } from "react";
 
-import {
-  LineCorrectionBadge,
-  LineCorrectionSpinner,
-} from "#/components/watch-sidebar/LineCorrectionButton";
-import type { LineCorrectionStatus } from "#/hooks/use-line-corrections";
+import { LineCorrectionNote } from "#/components/line-correction/LineCorrectionNote";
+import { LineCorrectionSpinner } from "#/components/watch-sidebar/LineCorrectionButton";
+import type { LineCorrection } from "#/hooks/use-line-corrections";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
@@ -43,7 +41,8 @@ interface PlainLyricsContentProps {
   >;
   mcFilter: McFilter;
   countForLine: (lineId: number) => number;
-  correctionStatus: (lineId: number) => LineCorrectionStatus | null;
+  correctionOf: (lineId: number) => LineCorrection | null;
+  editorFor: (line: LyricLine) => ReactNode;
   onSeek: (seconds: number) => void;
   onToggleAnnotation: (line: LyricLine) => void;
   showRhymeHighlights: boolean;
@@ -61,7 +60,8 @@ export function PlainLyricsContent({
   speakerMetaMap,
   mcFilter,
   countForLine,
-  correctionStatus,
+  correctionOf,
+  editorFor,
   onSeek,
   onToggleAnnotation,
   showRhymeHighlights,
@@ -149,6 +149,8 @@ export function PlainLyricsContent({
       annotationCount === 1
         ? "1 annotation for this line"
         : `${annotationCount} annotations for this line`;
+    const correction = correctionOf(line.id);
+    const editor = editorFor(line);
     const lineReferences = getLineScopedReferencesForLine(battleReferences, line.id);
     const highlightReferences = getHighlightReferencesForLine(battleReferences, line.id);
 
@@ -171,23 +173,31 @@ export function PlainLyricsContent({
           data-noted={annotationCount > 0 ? "" : undefined}
           className="pline"
         >
-          <button
-            type="button"
-            onClick={() => handleSeek(line.timestamp)}
-            className="pline-seek"
-          >
-            <span className="pline-time">{formatTimestamp(line.timestamp)}</span>
-            <span className="pline-text">
-              <RhymeHighlightedText
-                text={line.text}
-                syllables={rhymeSyllablesByLineId.get(line.id)}
-                enabled={showRhymeHighlights}
-              />
-            </span>
-            <LineCorrectionBadge status={correctionStatus(line.id)} />
-          </button>
+          {editor ? (
+            <div className="pline-edit">
+              <span className="pline-time">{formatTimestamp(line.timestamp)}</span>
+              {editor}
+            </div>
+          ) : (
+            <button
+              type="button"
+              data-line-seek=""
+              onClick={() => handleSeek(line.timestamp)}
+              className="pline-seek"
+            >
+              <span className="pline-time">{formatTimestamp(line.timestamp)}</span>
+              <span className="pline-text">
+                <RhymeHighlightedText
+                  text={line.text}
+                  syllables={rhymeSyllablesByLineId.get(line.id)}
+                  enabled={showRhymeHighlights}
+                />
+              </span>
+              <LineCorrectionNote correction={correction} />
+            </button>
+          )}
 
-          {correctionStatus(line.id) === "sending" ? <LineCorrectionSpinner plain /> : null}
+          {correction?.status === "sending" ? <LineCorrectionSpinner plain /> : null}
 
           {lineReferences.length > 0 ? (
             <ReferenceChipList

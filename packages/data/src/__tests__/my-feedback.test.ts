@@ -103,8 +103,8 @@ describe('fetchMyPendingLineCorrections', () => {
     })
 
     expect(await fetchMyPendingLineCorrections('btl_1', 'user-1')).toEqual([
-      { lineId: 4, lineUid: 'ab' },
-      { lineId: 9, lineUid: null },
+      { lineId: 4, lineUid: 'ab', suggested: 'b' },
+      { lineId: 9, lineUid: null, suggested: 'b' },
     ])
     expect(from).toHaveBeenCalledWith('feedbacks')
     expect(query.select).toHaveBeenCalledWith('content')

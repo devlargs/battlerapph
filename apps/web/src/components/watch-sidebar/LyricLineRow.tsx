@@ -1,8 +1,8 @@
-import {
-  LineCorrectionBadge,
-  LineCorrectionSpinner,
-} from "#/components/watch-sidebar/LineCorrectionButton";
-import type { LineCorrectionStatus } from "#/hooks/use-line-corrections";
+import type { ReactNode } from "react";
+
+import { LineCorrectionNote } from "#/components/line-correction/LineCorrectionNote";
+import { LineCorrectionSpinner } from "#/components/watch-sidebar/LineCorrectionButton";
+import type { LineCorrection } from "#/hooks/use-line-corrections";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { RhymeHighlightedText } from "#/components/watch-sidebar/RhymeHighlightedText";
@@ -21,15 +21,15 @@ interface LyricLineRowProps {
   activeIndex: number | null;
   mcIndex: number | null;
   isAnnotating: boolean;
-  isCorrecting: boolean;
-  correctionStatus: LineCorrectionStatus | null;
+  editor: ReactNode;
+  correction: LineCorrection | null;
   annotationCount: number;
   rhymeSyllables?: RhymeSyllable[];
   showRhymeHighlights: boolean;
   lineReferences?: VerseReference[];
   highlightReferences?: VerseReference[];
   referenceContext?: ReferenceDisplayContext;
-  lineRef: (el: HTMLButtonElement | null) => void;
+  lineRef: (el: HTMLElement | null) => void;
   onSeek: (timestamp: number) => void;
   onToggleAnnotation: (line: LyricLine) => void;
 }
@@ -41,8 +41,8 @@ export function LyricLineRow({
   activeIndex,
   mcIndex,
   isAnnotating,
-  isCorrecting,
-  correctionStatus,
+  editor,
+  correction,
   annotationCount,
   rhymeSyllables,
   showRhymeHighlights,
@@ -53,11 +53,11 @@ export function LyricLineRow({
   onSeek,
   onToggleAnnotation,
 }: LyricLineRowProps) {
-  const isActive = activeIndex !== null && index === activeIndex;
+  const isActive = !editor && activeIndex !== null && index === activeIndex;
   const distance = lineDistanceStep(index, activeIndex);
 
   const isPast = activeIndex !== null && index < activeIndex;
-  const ring = isCorrecting ? "fix" : isAnnotating ? "note" : undefined;
+  const ring = isAnnotating ? "note" : undefined;
 
   const annotationSummary =
     annotationCount === 1
@@ -101,24 +101,32 @@ export function LyricLineRow({
       data-noted={annotationCount > 0 ? "" : undefined}
       className="wline"
     >
-      <button
-        ref={lineRef}
-        type="button"
-        onClick={() => onSeek(line.timestamp)}
-        className="wline-seek"
-      >
-        <span className="wline-time">{formatTimestamp(line.timestamp)}</span>
-        <span className="wline-text">
-          <RhymeHighlightedText
-            text={line.text}
-            syllables={rhymeSyllables}
-            enabled={showRhymeHighlights}
-          />
-        </span>
-        <LineCorrectionBadge status={correctionStatus} />
-      </button>
+      {editor ? (
+        <div ref={lineRef} className="wline-edit">
+          <span className="wline-time">{formatTimestamp(line.timestamp)}</span>
+          {editor}
+        </div>
+      ) : (
+        <button
+          ref={lineRef}
+          type="button"
+          data-line-seek=""
+          onClick={() => onSeek(line.timestamp)}
+          className="wline-seek"
+        >
+          <span className="wline-time">{formatTimestamp(line.timestamp)}</span>
+          <span className="wline-text">
+            <RhymeHighlightedText
+              text={line.text}
+              syllables={rhymeSyllables}
+              enabled={showRhymeHighlights}
+            />
+          </span>
+          <LineCorrectionNote correction={correction} />
+        </button>
+      )}
 
-      {correctionStatus === "sending" ? <LineCorrectionSpinner plain={false} /> : null}
+      {correction?.status === "sending" ? <LineCorrectionSpinner plain={false} /> : null}
 
       {referenceContext && lineReferences.length > 0 ? (
         <ReferenceChipList

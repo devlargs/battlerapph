@@ -9,11 +9,12 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 
 import { LineActionPortal } from "#/components/LineActionPortal";
 import { LineActions } from "#/components/watch-sidebar/LineActions";
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
-import { LineCorrectionPanel } from "#/components/watch-sidebar/LineCorrectionPanel";
+import { LineCorrectionEditor } from "#/components/line-correction/LineCorrectionEditor";
 import { useLineCorrections } from "#/hooks/use-line-corrections";
 import { LyricLineRow } from "#/components/watch-sidebar/LyricLineRow";
 import { useAnnotations } from "#/hooks/watch/use-watch-annotations";
@@ -148,23 +149,33 @@ export function WatchLyricsSidebar({
   const [correctingLine, setCorrectingLine] = useState<
     (typeof video.lines)[number] | null
   >(null);
-  const {
-    send: sendCorrection,
-    statusOf: correctionStatus,
-    draftFor: correctionDraft,
-  } = useLineCorrections(context.battleId, video.lines);
+  const corrections = useLineCorrections(context.battleId, video.lines);
+  const { correctionOf } = corrections;
+  const isCorrecting = correctingLine !== null;
 
   const toggleAnnotation = useCallback((line: (typeof video.lines)[number]) => {
     setCorrectingLine(null);
     setAnnotatingLine((current) => (current?.id === line.id ? null : line));
   }, []);
 
-  const toggleCorrection = useCallback((line: (typeof video.lines)[number]) => {
+  const startCorrection = useCallback((line: (typeof video.lines)[number]) => {
     setAnnotatingLine(null);
-    setCorrectingLine((current) => (current?.id === line.id ? null : line));
+    setCorrectingLine(line);
   }, []);
 
-  const closeCorrection = useCallback(() => setCorrectingLine(null), []);
+  const editorFor = (line: (typeof video.lines)[number]) =>
+    correctingLine?.id === line.id ? (
+      <LineCorrectionEditor
+        line={line}
+        corrections={corrections}
+        onClose={() => {
+          flushSync(() => setCorrectingLine(null));
+          lyricsScrollRef.current
+            ?.querySelector<HTMLElement>(`[data-line-id="${line.id}"] [data-line-seek]`)
+            ?.focus({ preventScroll: true });
+        }}
+      />
+    ) : null;
 
   const speakerMetaMap = useMemo(() => buildSpeakerMetaMap(video), [video]);
   const contentBlocks = useMemo(
@@ -196,17 +207,13 @@ export function WatchLyricsSidebar({
       ),
     [video.lines, activeIndex, mcFilter, speakerMetaMap],
   );
-  const lineRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
+  const lineRefs = useRef<Map<number, HTMLElement>>(new Map());
   const lyricsScrollRef = useRef<HTMLDivElement>(null);
   const linesById = useMemo(
     () => new Map(video.lines.map((line) => [String(line.id), line])),
     [video.lines],
   );
-  const openLineId = annotatingLine
-    ? String(annotatingLine.id)
-    : correctingLine
-      ? String(correctingLine.id)
-      : null;
+  const openLineId = annotatingLine ? String(annotatingLine.id) : null;
   const currentLine =
     !isPlainView && effectiveActiveIndex !== null
       ? video.lines[effectiveActiveIndex]
@@ -223,6 +230,7 @@ export function WatchLyricsSidebar({
       isPlainView ||
       !isVideoPlaying ||
       isUserScrolling ||
+      isCorrecting ||
       effectiveActiveIndex === null
     ) {
       return;
@@ -247,6 +255,7 @@ export function WatchLyricsSidebar({
     isPlainView,
     isVideoPlaying,
     isUserScrolling,
+    isCorrecting,
     mcFilter,
     speakerMetaMap,
     video.lines,
@@ -321,81 +330,62 @@ export function WatchLyricsSidebar({
     }, 2500);
   }, []);
 
-  const renderLineItem = useCallback(
-    ({ line, index }: LineItem, inVerseGroup = false) => {
-      if (!isLineVisibleForMcFilter(line, mcFilter, speakerMetaMap)) {
-        return null;
-      }
+  const renderLineItem = ({ line, index }: LineItem, inVerseGroup = false) => {
+    if (!isLineVisibleForMcFilter(line, mcFilter, speakerMetaMap)) {
+      return null;
+    }
 
-      const mcIndex = speakerMetaMap.get(line.speaker)?.mcIndex ?? null;
-      const speakerLabel = getSpeakerDisplayName(line.speaker, speakerMetaMap);
-      const showSpeaker =
-        !inVerseGroup &&
-        speakerLabel &&
-        isNewSpeakerTurn(video.lines, index);
-      const isAnnotating = annotatingLine?.id === line.id;
-      const isCorrecting = correctingLine?.id === line.id;
+    const mcIndex = speakerMetaMap.get(line.speaker)?.mcIndex ?? null;
+    const speakerLabel = getSpeakerDisplayName(line.speaker, speakerMetaMap);
+    const showSpeaker =
+      !inVerseGroup &&
+      speakerLabel &&
+      isNewSpeakerTurn(video.lines, index);
+    const isAnnotating = annotatingLine?.id === line.id;
 
-      return (
-        <div
-          key={line.id}
-          className="wrow"
-          data-grouped={inVerseGroup ? "" : undefined}
-        >
-          {showSpeaker ? (
-            <p
-              className={cn(
-                "flex items-center gap-2 pt-6 font-display text-lg font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
-                sidebarMcSpeaker(theme, mcIndex, index === effectiveActiveIndex),
-              )}
-            >
-              <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
-              {speakerLabel}
-            </p>
-          ) : null}
+    return (
+      <div
+        key={line.id}
+        className="wrow"
+        data-grouped={inVerseGroup ? "" : undefined}
+      >
+        {showSpeaker ? (
+          <p
+            className={cn(
+              "flex items-center gap-2 pt-6 font-display text-lg font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
+              sidebarMcSpeaker(theme, mcIndex, index === effectiveActiveIndex),
+            )}
+          >
+            <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
+            {speakerLabel}
+          </p>
+        ) : null}
 
-          <LyricLineRow
-            theme={theme}
-            line={line}
-            index={index}
-            activeIndex={effectiveActiveIndex}
-            mcIndex={mcIndex}
-            isAnnotating={isAnnotating}
-            isCorrecting={isCorrecting}
-            correctionStatus={correctionStatus(line.id)}
-            annotationCount={countForLine(line.id)}
-            rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
-            showRhymeHighlights={showRhymeHighlights}
-            lineReferences={getLineScopedReferencesForLine(battleReferences, line.id)}
-            highlightReferences={getHighlightReferencesForLine(battleReferences, line.id)}
-            referenceContext={referenceContext}
-            lineRef={(el) => {
-              if (el) lineRefs.current.set(index, el);
-              else lineRefs.current.delete(index);
-            }}
-            onSeek={handleSeek}
-            onToggleAnnotation={toggleAnnotation}
-          />
-        </div>
-      );
-    },
-    [
-      annotatingLine?.id,
-      correctingLine?.id,
-      correctionStatus,
-      countForLine,
-      effectiveActiveIndex,
-      handleSeek,
-      mcFilter,
-      speakerMetaMap,
-      theme,
-      toggleAnnotation,
-      rhymeSyllablesByLineId,
-      showRhymeHighlights,
-      battleReferences,
-      referenceContext,
-    ],
-  );
+        <LyricLineRow
+          theme={theme}
+          line={line}
+          index={index}
+          activeIndex={effectiveActiveIndex}
+          mcIndex={mcIndex}
+          isAnnotating={isAnnotating}
+          editor={editorFor(line)}
+          correction={correctionOf(line.id)}
+          annotationCount={countForLine(line.id)}
+          rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
+          showRhymeHighlights={showRhymeHighlights}
+          lineReferences={getLineScopedReferencesForLine(battleReferences, line.id)}
+          highlightReferences={getHighlightReferencesForLine(battleReferences, line.id)}
+          referenceContext={referenceContext}
+          lineRef={(el) => {
+            if (el) lineRefs.current.set(index, el);
+            else lineRefs.current.delete(index);
+          }}
+          onSeek={handleSeek}
+          onToggleAnnotation={toggleAnnotation}
+        />
+      </div>
+    );
+  };
 
   const navBarProps = {
     theme,
@@ -420,7 +410,8 @@ export function WatchLyricsSidebar({
           speakerMetaMap={speakerMetaMap}
           mcFilter={mcFilter}
           countForLine={countForLine}
-          correctionStatus={correctionStatus}
+          correctionOf={correctionOf}
+          editorFor={editorFor}
           onSeek={handleSeek}
           onToggleAnnotation={toggleAnnotation}
           showRhymeHighlights={showRhymeHighlights}
@@ -508,17 +499,17 @@ export function WatchLyricsSidebar({
       >
         {(key) => {
           const line = linesById.get(key);
-          if (!line) return null;
+          if (!line || correctingLine?.id === line.id) return null;
+          const correction = correctionOf(line.id);
           return (
             <LineActions
               theme={theme}
               line={line}
               isAnnotating={annotatingLine?.id === line.id}
-              isCorrecting={correctingLine?.id === line.id}
-              isSendingCorrection={correctionStatus(line.id) === "sending"}
+              canCorrect={!correction || correction.status === "failed"}
               plain={isPlainView}
               onToggleAnnotation={toggleAnnotation}
-              onToggleCorrection={toggleCorrection}
+              onCorrect={startCorrection}
             />
           );
         }}
@@ -578,7 +569,10 @@ export function WatchLyricsSidebar({
             onViewModeChange={setViewMode}
             mcFilter={mcFilter}
             mcFilterOptions={mcFilterOptions}
-            onMcFilterChange={setMcFilter}
+            onMcFilterChange={(filter) => {
+              setCorrectingLine(null);
+              setMcFilter(filter);
+            }}
             showRhymeHighlights={showRhymeHighlights}
             onShowRhymeHighlightsChange={setShowRhymeHighlights}
             hasRhymeTags={hasRhymeTags}
@@ -635,17 +629,6 @@ export function WatchLyricsSidebar({
           canManage={(annotation) =>
             canManageAnnotation(annotation, { userId, role: user?.role })
           }
-        />
-      ) : null}
-
-      {correctingLine ? (
-        <LineCorrectionPanel
-          key={correctingLine.id}
-          theme={theme}
-          line={correctingLine}
-          draft={correctionDraft(correctingLine.id)}
-          onClose={closeCorrection}
-          onSend={sendCorrection}
         />
       ) : null}
 

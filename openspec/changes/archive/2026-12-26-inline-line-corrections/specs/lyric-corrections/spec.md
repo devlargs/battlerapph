@@ -123,4 +123,4 @@ In synced view, while a line is being edited the lyrics SHALL NOT scroll to foll
 
 #### Scenario: Video playing while editing
 - **WHEN** a visitor edits a line while the video plays through the next five lines
-- **THEN** the edited line stays where it is on the screen at the same size
+- **THEN** the lyrics do not scroll to the playing line and the edited line keeps its size
