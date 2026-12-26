@@ -215,7 +215,8 @@ battle failed and the next one starts. `YoutubeBlockedError` (stage `blocked`,
 recognised by `isYoutubeBlock` in the plugin: YouTube's bot check or a rate
 limit) pauses the whole queue instead: the battle goes back to waiting and the
 stored `pause` holds every download for 15, 30, then 60 minutes. `components/TranscriptionQueue.tsx`
-(floating button and panel) runs it and is mounted once, in `Layout`. On macOS
+runs it and is mounted once, in `Layout`; its look (floating button, panel, rows)
+is `src/components/FloatingQueue`, shared with Generate Details. On macOS
 the plugin runs `caffeinate` during a job and for 65 minutes after a block, so the Mac does not idle-sleep.
 
 **Generate verse range** (`components/GenerateVerseRange.tsx`, in the verse
@@ -244,14 +245,20 @@ adds `POST /__dev/generate-emcee`, which runs the `claude` CLI once (`haiku`,
 medium effort, `--restricted` with only WebSearch and WebFetch, JSON schema
 output) in an empty temp folder. It removes `ANTHROPIC_API_KEY` and the like
 from the environment so the run stays on the signed-in subscription. Keep both:
-web pages are untrusted input.
+web pages are untrusted input. It answers in NDJSON: each search and page Claude
+opens (read from `--output-format stream-json`), then the details or an error.
 
 `src/lib/generatedEmcee.ts` (pure) decides what is saved: 95% confidence, a
 source, a real profile link, and only blank or "N/A" fields.
 `src/api/generateEmcee.ts` re-reads the emcee after the search and saves with
-`saveEmcee`; `pages/Emcees/store/useGenerateEmcee.ts` runs emcees one at a time.
+`saveEmcee`. `pages/Emcees/store/useDetailsQueue.ts` runs emcees one at a time
+and follows the same rules as the transcription queue: change the stored list only
+through its functions, one tab works at a time, and a service that is gone or busy
+(`SearchUnavailableError`) is tried again. `components/DetailsQueue.tsx` shows it,
+next to the transcription queue's button in `Layout`'s `FloatingQueueDock`; only
+one of the two panels is open at a time (`useFloatingQueue`).
 After a change, `npm run build` and check that
-`grep -rE "generate-emcee|Generate Details" dist` finds nothing.
+`grep -rE "generate-emcee|Generate Details|emcee-details-queue" dist` finds nothing.
 
 ## Hosting and security headers
 

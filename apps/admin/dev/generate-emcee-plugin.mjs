@@ -4,8 +4,12 @@
 // console has no such endpoint.
 //
 //   POST /__dev/generate-emcee   { "alias": "…", "otherAliases": ["…"], "battles": ["…"] }
-//   200 { "details": { "firstName": { "value", "confidence", "source" }, … } }
-//   4xx/5xx { "message": "…" }
+//   200 NDJSON, a line for everything Claude does and one for the outcome:
+//     { "step": "searching", "target": "<search text>" }
+//     { "step": "reading", "target": "<page address>" }
+//     { "step": "done", "details": { "firstName": { "value", "confidence", "source" }, … } }
+//     { "step": "error", "message": "…" }
+//   A request that is refused gets a 4xx and only the error line.
 //
 // Nothing is saved here. The browser decides which details are certain enough
 // (src/lib/generatedEmcee.ts) and saves them as the signed-in user.
@@ -14,6 +18,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createInterface } from 'node:readline';
 import { isOwnOrigin, readBody } from './request.mjs';
 
 export const GENERATE_EMCEE_PATH = '/__dev/generate-emcee';
@@ -21,6 +26,12 @@ export const GENERATE_EMCEE_PATH = '/__dev/generate-emcee';
 const MAX_BODY_BYTES = 16 * 1024;
 const TIMEOUT_MS = 5 * 60_000;
 const WEB_TOOLS = 'WebSearch,WebFetch';
+
+/** The tools whose use is reported, with the step and the input that says what for. */
+const STEPS = {
+  WebSearch: { step: 'searching', input: 'query' },
+  WebFetch: { step: 'reading', input: 'url' },
+};
 
 /**
  * Left out of Claude's environment. The first ones would bill an API account
@@ -135,7 +146,7 @@ export function generateEmceePlugin({ claudePath = 'claude', timeoutMs = TIMEOUT
   let busy = false;
 
   /** Runs Claude once in an empty folder, with web access and nothing else. */
-  function askClaude(emcee, cwd, onChild) {
+  function askClaude(emcee, cwd, { onChild, onStep }) {
     const env = { ...process.env };
     for (const name of REMOVED_ENV) {
       delete env[name];
@@ -157,41 +168,55 @@ export function generateEmceePlugin({ claudePath = 'claude', timeoutMs = TIMEOUT
       'dontAsk',
       '--no-session-persistence',
       '--output-format',
-      'json',
+      'stream-json',
+      '--verbose',
       '--json-schema',
       SCHEMA,
     ];
     return new Promise((resolve, reject) => {
       const child = spawn(claudePath, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
       onChild(child);
-      let stdout = '';
+      let answer;
       let stderr = '';
       let timedOut = false;
       const timer = setTimeout(() => {
         timedOut = true;
         child.kill();
       }, timeoutMs);
-      child.stdout.setEncoding('utf8').on('data', (chunk) => {
-        stdout += chunk;
+      // One JSON object per line: what Claude does, then a `result`.
+      createInterface({ input: child.stdout }).on('line', (line) => {
+        let event;
+        try {
+          event = JSON.parse(line);
+        } catch {
+          return;
+        }
+        if (event?.type === 'result') {
+          answer = event;
+        } else if (event?.type === 'assistant' && Array.isArray(event.message?.content)) {
+          for (const { type, name, input } of event.message.content) {
+            const known = type === 'tool_use' && Object.hasOwn(STEPS, name) ? STEPS[name] : null;
+            if (known) {
+              onStep({
+                step: known.step,
+                target: String(input?.[known.input] ?? '').slice(0, 300),
+              });
+            }
+          }
+        }
       });
       child.stderr.setEncoding('utf8').on('data', (chunk) => {
         stderr = (stderr + chunk).slice(-1000);
       });
       child.on('error', (error) => {
         clearTimeout(timer);
-        reject(new RequestError(500, error.code === 'ENOENT' ? NOT_INSTALLED : error.message));
+        reject(new Error(error.code === 'ENOENT' ? NOT_INSTALLED : error.message));
       });
       child.on('close', () => {
         clearTimeout(timer);
         if (timedOut) {
-          reject(new RequestError(504, 'Claude took too long. Try again.'));
+          reject(new Error('Claude took too long. Try again.'));
           return;
-        }
-        let answer;
-        try {
-          answer = JSON.parse(stdout);
-        } catch {
-          answer = null;
         }
         if (answer && !answer.is_error && answer.structured_output) {
           resolve(answer.structured_output);
@@ -199,9 +224,7 @@ export function generateEmceePlugin({ claudePath = 'claude', timeoutMs = TIMEOUT
         }
         // A failed run explains itself in `result`, for example that it is not signed in.
         const reason = (answer?.is_error && answer.result) || stderr.trim();
-        reject(
-          new RequestError(502, reason ? `Claude: ${reason}` : 'Claude gave no usable answer.')
-        );
+        reject(new Error(reason ? `Claude: ${reason}` : 'Claude gave no usable answer.'));
       });
       // Claude can end before it has read the prompt; `close` reports why.
       child.stdin.on('error', () => {});
@@ -210,23 +233,31 @@ export function generateEmceePlugin({ claudePath = 'claude', timeoutMs = TIMEOUT
   }
 
   async function handle(req, res) {
-    const answer = (status, body) => {
+    const start = (status) =>
+      res.writeHead(status, {
+        'Content-Type': 'application/x-ndjson; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+    const send = (line) => {
       if (!res.destroyed) {
-        res.writeHead(status, {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'no-store',
-        });
-        res.end(JSON.stringify(body));
+        res.write(`${JSON.stringify(line)}\n`);
       }
+    };
+    const fail = (status, message) => {
+      if (!res.headersSent) {
+        start(status);
+      }
+      send({ step: 'error', message });
+      res.end();
     };
 
     if (req.method !== 'POST') {
-      answer(405, { message: 'Use POST.' });
+      fail(405, 'Use POST.');
       return;
     }
     // A page on another site must not be able to spend the subscription.
     if (!isOwnOrigin(req)) {
-      answer(403, { message: 'Only the admin console on this dev server may generate details.' });
+      fail(403, 'Only the admin console on this dev server may generate details.');
       return;
     }
 
@@ -249,14 +280,21 @@ export function generateEmceePlugin({ claudePath = 'claude', timeoutMs = TIMEOUT
       if (res.destroyed) {
         return;
       }
-      const details = await askClaude(emcee, folder, (running) => {
-        child = running;
+      start(200);
+      res.flushHeaders();
+      const details = await askClaude(emcee, folder, {
+        onChild: (running) => {
+          child = running;
+        },
+        onStep: send,
       });
-      answer(200, { details });
+      send({ step: 'done', details });
+      res.end();
     } catch (error) {
-      answer(error instanceof RequestError ? error.status : 500, {
-        message: error instanceof Error ? error.message : String(error),
-      });
+      fail(
+        error instanceof RequestError ? error.status : 500,
+        error instanceof Error ? error.message : String(error)
+      );
     } finally {
       if (started) {
         busy = false;

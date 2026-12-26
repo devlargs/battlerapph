@@ -1,36 +1,48 @@
-import { Button } from '@mantine/core';
+import { Button, Loader } from '@mantine/core';
 import type { Emcee } from '@/api/emcees';
+import { openPanel } from '@/components/FloatingQueue/useFloatingQueue';
 import { blankFields } from '@/lib/generatedEmcee';
-import { queueEmcee, useGenerateEmcee } from '../store/useGenerateEmcee';
+import { addToQueue, isActive, useDetailsQueue } from '../store/useDetailsQueue';
 
-/** The row action: looks the emcee up on the web and fills in their blank details. */
+/**
+ * The row action: queues the emcee to be looked up on the web, then shows where
+ * it is and opens the queue. Disabled while no detail is missing.
+ */
 export function GenerateEmceeButton({ emcee }: { emcee: Emcee }) {
-  const position = useGenerateEmcee(({ queue }) => queue.findIndex(({ id }) => id === emcee.id));
-  const isComplete = blankFields(emcee).length === 0;
+  const status = useDetailsQueue(
+    ({ entries }) => entries.find(({ emceeId }) => emceeId === emcee.id)?.status
+  );
+  const queueActive = useDetailsQueue(({ entries }) => entries.some(isActive));
 
-  if (position > 0) {
+  if (status === 'running' || status === 'waiting') {
     return (
-      <Button size="compact-xs" color="violet" variant="light" disabled>
-        Queued
+      <Button
+        size="compact-xs"
+        color="violet"
+        variant="light"
+        title="Show the queue"
+        leftSection={status === 'running' ? <Loader size={10} color="violet" /> : undefined}
+        onClick={() => openPanel('details')}
+      >
+        {status === 'running' ? 'Generating' : 'Queued'}
       </Button>
     );
   }
 
+  const isComplete = blankFields(emcee).length === 0;
   return (
     <Button
       size="compact-xs"
       color="violet"
-      loading={position === 0}
-      aria-label={position === 0 ? 'Generating details' : undefined}
       disabled={isComplete}
       title={
         isComplete
           ? 'Every detail is already filled in'
           : 'Search the web for the missing names, descriptions and social links'
       }
-      onClick={() => queueEmcee(emcee)}
+      onClick={() => addToQueue(emcee)}
     >
-      Generate Details
+      {queueActive ? 'Add to queue' : 'Generate Details'}
     </Button>
   );
 }

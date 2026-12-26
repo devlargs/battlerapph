@@ -1,10 +1,6 @@
 import { Button, Loader } from '@mantine/core';
-import {
-  addToQueue,
-  isActive,
-  setQueuePanelOpen,
-  useTranscriptionQueue,
-} from '../store/useTranscriptionQueue';
+import { openPanel } from '@/components/FloatingQueue/useFloatingQueue';
+import { addToQueue, isActive, useTranscriptionQueue } from '../store/useTranscriptionQueue';
 
 /**
  * The row action: queues the battle, then shows where it is and opens the queue.
@@ -28,7 +24,7 @@ export function GenerateVerseButton({
         variant="light"
         title="Show the queue"
         leftSection={status === 'running' ? <Loader size={10} color="violet" /> : undefined}
-        onClick={() => setQueuePanelOpen(true)}
+        onClick={() => openPanel('transcription')}
       >
         {status === 'running' ? 'Generating' : 'Queued'}
       </Button>

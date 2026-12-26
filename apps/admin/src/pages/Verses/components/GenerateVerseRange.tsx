@@ -8,6 +8,7 @@ import { MdOutlineMic } from 'react-icons/md';
 import { Alert, Button, Group, Loader, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import type { VerseRange } from '@/api/generateVerse';
+import { Elapsed } from '@/components/FloatingQueue/Elapsed';
 import { formatVerseGaps } from '@/lib/generatedVerse';
 import { FAILURE_LABELS, STEP_LABELS } from '@/pages/Verses/lib/generate-verse-labels';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
@@ -19,7 +20,6 @@ import {
   useVerseRanges,
   type VerseRangeJob,
 } from '@/pages/Verses/store/useVerseRanges';
-import { Elapsed } from './TranscriptionQueue';
 
 const TIME_HELP = 'Use minutes and seconds, like 17:56.';
 

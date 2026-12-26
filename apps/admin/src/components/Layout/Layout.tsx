@@ -10,17 +10,19 @@ import {
   useMantineColorScheme,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
+import { FloatingQueueDock } from '@/components/FloatingQueue/FloatingQueue';
 import { FloatingVideoPlayer } from '@/components/FloatingVideoPlayer/FloatingVideoPlayer';
 import { UserDropdown } from '@/components/UserDropdown/UserDropdown';
 import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
+import { DetailsQueue } from '@/pages/Emcees/components/DetailsQueue';
 import { useSettings } from '@/pages/SiteSettings/store/useSiteSettings';
 import { TranscriptionQueue } from '@/pages/Verses/components/TranscriptionQueue';
 import { Navbar } from '../NavBar/NavBar';
 
 export function Layout() {
-  // Transcribing needs the local dev server; a build drops the queue and its code.
+  // These queues need the local dev server; a build drops them and their code.
   const role = useCurrentUserRole();
-  const canTranscribe = import.meta.env.DEV && role === 'superadmin';
+  const canUseLocalTools = import.meta.env.DEV && role === 'superadmin';
   const [opened, { toggle }] = useDisclosure();
   const { setColorScheme, colorScheme } = useMantineColorScheme();
   const menuCollapsed = useSettings((state) => state.menuCollapsed);
@@ -78,7 +80,12 @@ export function Layout() {
       </AppShell.Main>
 
       <FloatingVideoPlayer />
-      {canTranscribe && <TranscriptionQueue />}
+      {canUseLocalTools && (
+        <FloatingQueueDock>
+          <DetailsQueue />
+          <TranscriptionQueue />
+        </FloatingQueueDock>
+      )}
     </AppShell>
   );
 }

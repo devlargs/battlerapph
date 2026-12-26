@@ -1,9 +1,17 @@
 /* Under Mantine's modals (200) and the floating video player (300). */
-.launcher {
+.dock {
   position: fixed;
   right: 16px;
   bottom: 16px;
   z-index: 199;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: 8px;
+  justify-content: flex-end;
+  max-width: calc(100vw - 32px);
+}
+
+.launcher {
   box-shadow: var(--mantine-shadow-md);
 }
 
@@ -65,8 +73,7 @@
   overflow-wrap: anywhere;
 }
 
-.time,
-.elapsed {
+.time {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

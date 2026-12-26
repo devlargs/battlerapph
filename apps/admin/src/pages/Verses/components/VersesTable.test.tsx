@@ -159,7 +159,7 @@ describe('Generate Verse', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    useTranscriptionQueue.setState({ entries: [], pause: null, panelOpen: false });
+    useTranscriptionQueue.setState({ entries: [], pause: null });
     vi.stubGlobal('fetch', fetchMock);
     Object.defineProperty(navigator, 'locks', { configurable: true, value: fakeLocks() });
     vi.mocked(fetchBattleVerses).mockResolvedValue(storedVerses());

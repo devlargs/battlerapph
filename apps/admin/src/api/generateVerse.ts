@@ -16,6 +16,7 @@ import {
   type VerseGap,
   type WhisperSegment,
 } from '@/lib/generatedVerse';
+import { readNdjson } from '@/lib/ndjson';
 import type { VerseLineJson } from '@/types/database';
 import { getErrorMessage } from '@/utils/handleApiError';
 import { queryClient } from '@/utils/queryClient';
@@ -59,27 +60,6 @@ type TranscriptLine =
 const NO_SERVICE =
   'The local transcription service does not answer. Check that `npm run admin` is running.';
 const SERVICE_BUSY = 'The local transcription service is still busy with another video.';
-
-/** Yields each JSON line of an NDJSON response as it arrives. */
-export async function* readNdjson<T>(body: ReadableStream<Uint8Array>): AsyncGenerator<T> {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  let buffered = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    buffered += decoder.decode(value, { stream: !done });
-    const lines = buffered.split('\n');
-    buffered = done ? '' : (lines.pop() ?? '');
-    for (const line of lines) {
-      if (line.trim()) {
-        yield JSON.parse(line) as T;
-      }
-    }
-    if (done) {
-      return;
-    }
-  }
-}
 
 export interface GenerateVerseOptions {
   onStep?: (step: GenerateVerseStep) => void;

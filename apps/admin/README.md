@@ -128,6 +128,9 @@ the native installer, because the npm version cannot be started from here.
 
 Only details with at least 95% confidence and a source are saved, and only
 where the emcee has nothing yet ("N/A" counts as nothing). The confidence is
-Claude's own estimate, so look over what the message says was added. Emcees are
-done one at a time; click as many as you like and keep the tab open. Reloading
-the page drops the ones that are waiting.
+Claude's own estimate, so look over what was added (**Review** in the panel).
+
+Emcees are done one at a time; click **Add to queue** on as many as you like.
+The floating **Details** button shows what Claude is searching for or reading,
+who is waiting, what was added and why one failed. The queue survives a reload,
+but it only moves on while a console tab and the dev server are open.

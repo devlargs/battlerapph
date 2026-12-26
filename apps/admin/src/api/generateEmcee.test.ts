@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchEmcee, saveEmcee, type Emcee } from './emcees';
-import { generateEmceeDetails } from './generateEmcee';
+import { generateEmceeDetails, SearchUnavailableError } from './generateEmcee';
 import { applySavedRecord } from './listCache';
 
 vi.mock('./emcees', () => ({
@@ -26,8 +26,15 @@ const emcee = {
   firstName: null,
 } as unknown as Emcee;
 const found = (value: string, confidence = 97) => ({ value, confidence, source: 'https://a.ph' });
-const answer = (body: unknown, status = 200) =>
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status })));
+const answer = (...lines: object[]) =>
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      new Response(lines.map((line) => `${JSON.stringify(line)}\n`).join(''), {
+        headers: { 'Content-Type': 'application/x-ndjson' },
+      })
+    )
+  );
 
 describe('generateEmceeDetails', () => {
   beforeEach(() => {
@@ -36,9 +43,17 @@ describe('generateEmceeDetails', () => {
   });
 
   it('saves only what is certain and brings it into the list', async () => {
-    answer({ details: { firstName: found('Juan'), lastName: found('Cruz', 80) } });
+    const onProgress = vi.fn();
+    answer(
+      { step: 'searching', target: 'Lucas fliptop' },
+      { step: 'done', details: { firstName: found('Juan'), lastName: found('Cruz', 80) } }
+    );
 
-    await expect(generateEmceeDetails('emcee_1')).resolves.toEqual(['firstName']);
+    await expect(generateEmceeDetails('emcee_1', { onProgress })).resolves.toEqual(['firstName']);
+    expect(onProgress.mock.calls).toEqual([
+      [{ step: 'searching', target: 'Lucas fliptop' }],
+      [{ step: 'saving' }],
+    ]);
     expect(JSON.parse(vi.mocked(fetch).mock.calls[0][1]!.body as string)).toEqual({
       alias: 'Lucas',
       otherAliases: [],
@@ -49,7 +64,7 @@ describe('generateEmceeDetails', () => {
   });
 
   it('keeps a value entered during the search', async () => {
-    answer({ details: { firstName: found('Juan') } });
+    answer({ step: 'done', details: { firstName: found('Juan') } });
     vi.mocked(fetchEmcee)
       .mockResolvedValueOnce(emcee)
       .mockResolvedValueOnce({ ...emcee, firstName: 'Pedro' });
@@ -59,11 +74,34 @@ describe('generateEmceeDetails', () => {
   });
 
   it('passes the reason of a failed search on and saves nothing', async () => {
-    answer({ message: 'Claude: Not logged in' }, 502);
-    await expect(generateEmceeDetails('emcee_1')).rejects.toThrow('Not logged in');
+    answer({ step: 'error', message: 'Claude: Not logged in' });
+    const failed = generateEmceeDetails('emcee_1');
+    await expect(failed).rejects.toThrow('Not logged in');
+    await expect(failed).rejects.not.toBeInstanceOf(SearchUnavailableError);
+    expect(saveEmcee).not.toHaveBeenCalled();
+  });
 
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
-    await expect(generateEmceeDetails('emcee_1')).rejects.toThrow('npm run admin');
+  it.each([
+    ['gone', () => vi.fn().mockRejectedValue(new TypeError('Failed to fetch')), /npm run admin/],
+    ['busy', () => vi.fn().mockResolvedValue(new Response('{}', { status: 409 })), /still busy/],
+    ['cut off', () => vi.fn().mockResolvedValue(new Response('<html>')), /npm run admin/],
+  ])('can be tried again when the service is %s', async (_name, fetchMock, message) => {
+    vi.stubGlobal('fetch', fetchMock());
+    const failed = generateEmceeDetails('emcee_1');
+    await expect(failed).rejects.toBeInstanceOf(SearchUnavailableError);
+    await expect(failed).rejects.toThrow(message);
+  });
+
+  it('saves nothing when it is stopped at the end of the search', async () => {
+    const abort = new AbortController();
+    answer({ step: 'done', details: { firstName: found('Juan') } });
+    vi.mocked(fetchEmcee)
+      .mockResolvedValueOnce(emcee)
+      .mockImplementationOnce(async () => {
+        abort.abort();
+        return emcee;
+      });
+    await expect(generateEmceeDetails('emcee_1', { signal: abort.signal })).rejects.toThrow();
     expect(saveEmcee).not.toHaveBeenCalled();
   });
 });

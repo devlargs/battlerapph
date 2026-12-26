@@ -27,6 +27,11 @@ describe.skipIf(process.platform === 'win32')('the generate-emcee endpoint', () 
     const url = `http://127.0.0.1:${server.address().port}`;
     return (body, headers) => fetch(url, { method: 'POST', body: JSON.stringify(body), headers });
   };
+  const linesOf = async (response) =>
+    (await response.text())
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line));
 
   const claudePath = join(dir, 'claude');
   let post;
@@ -38,13 +43,19 @@ describe.skipIf(process.platform === 'win32')('the generate-emcee endpoint', () 
 const fs = require('node:fs');
 const prompt = fs.readFileSync(0, 'utf8');
 fs.writeFileSync(${JSON.stringify(log)}, JSON.stringify({ args: process.argv.slice(2), env: process.env, cwd: process.cwd(), prompt }));
+const print = (event) => console.log(JSON.stringify(event));
+const use = (name, input) => print({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
 if (prompt.includes('Signed Out')) {
-  console.log(JSON.stringify({ is_error: true, result: 'Not logged in' }));
+  print({ type: 'result', is_error: true, result: 'Not logged in' });
   process.exitCode = 1;
 } else if (prompt.includes('Garbled')) {
   console.log('oops');
 } else {
-  setTimeout(() => console.log(JSON.stringify({ is_error: false, structured_output: ${JSON.stringify(details)} })), prompt.includes('Slow') ? 400 : 0);
+  print({ type: 'system', subtype: 'init' });
+  use('WebSearch', { query: 'Loonie fliptop' });
+  use('WebFetch', { url: 'https://www.fliptop.com.ph/emcees/loonie', prompt: 'Who?' });
+  use('StructuredOutput', {});
+  setTimeout(() => print({ type: 'result', is_error: false, structured_output: ${JSON.stringify(details)} }), prompt.includes('Slow') ? 400 : 0);
 }
 `
     );
@@ -64,10 +75,15 @@ if (prompt.includes('Signed Out')) {
     const response = await post({ alias: 'Loonie', battles: ['Loonie vs Abra'] });
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ details });
+    expect(await linesOf(response)).toEqual([
+      { step: 'searching', target: 'Loonie fliptop' },
+      { step: 'reading', target: 'https://www.fliptop.com.ph/emcees/loonie' },
+      { step: 'done', details },
+    ]);
     const { args, env, cwd, prompt } = JSON.parse(readFileSync(log, 'utf8'));
     const after = (flag) => args[args.indexOf(flag) + 1];
     expect(after('--model')).toBe('haiku');
+    expect(after('--output-format')).toBe('stream-json');
     expect(after('--effort')).toBe('medium');
     expect(after('--tools')).toBe('WebSearch,WebFetch');
     expect(args).toEqual(expect.arrayContaining(['--restricted', '--strict-mcp-config']));
@@ -88,20 +104,33 @@ if (prompt.includes('Signed Out')) {
       setTimeout(resolve, 100);
     });
     expect((await post({ alias: 'Loonie' })).status).toBe(409);
-    expect((await first).status).toBe(200);
+    expect((await linesOf(await first)).at(-1)).toEqual({ step: 'done', details });
     expect((await post({ alias: 'Loonie' })).status).toBe(200);
   });
 
+  it('stops Claude when the request is cancelled', async () => {
+    const response = await post({ alias: 'Slow' });
+    await response.body.cancel();
+    const next = await vi.waitFor(async () => {
+      const answer = await post({ alias: 'Loonie' });
+      expect(answer.status).toBe(200);
+      return answer;
+    }, 300);
+    expect((await linesOf(next)).at(-1)).toEqual({ step: 'done', details });
+  });
+
   it('says why Claude failed', async () => {
-    const signedOut = await post({ alias: 'Signed Out' });
-    expect(signedOut.status).toBe(502);
-    expect((await signedOut.json()).message).toContain('Not logged in');
-    expect((await post({ alias: 'Garbled' })).status).toBe(502);
+    const failure = async (response) => (await linesOf(await response)).at(-1);
+    expect(await failure(post({ alias: 'Signed Out' }))).toEqual({
+      step: 'error',
+      message: 'Claude: Not logged in',
+    });
+    expect((await failure(post({ alias: 'Garbled' }))).message).toMatch(/no usable answer/);
 
     const missing = await listen({ claudePath: join(dir, 'missing') });
-    expect((await (await missing({ alias: 'Loonie' })).json()).message).toMatch(/not found/);
+    expect((await failure(missing({ alias: 'Loonie' }))).message).toMatch(/not found/);
 
     const impatient = await listen({ claudePath, timeoutMs: 150 });
-    expect((await impatient({ alias: 'Slow' })).status).toBe(504);
+    expect((await failure(impatient({ alias: 'Slow' }))).message).toMatch(/too long/);
   });
 });
