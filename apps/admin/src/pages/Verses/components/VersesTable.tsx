@@ -1,7 +1,6 @@
 import dayjs from 'dayjs';
 import { useEffect, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { formatNumber } from 'largs-utils';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
@@ -9,6 +8,7 @@ import { fetchJudgeNames, useBattlesQuery, useUpdateBattleFlags, type Battle } f
 import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
+import { YoutubeViews } from '@/components/YoutubeViews/YoutubeViews';
 import { DATE_FORMAT } from '@/constants/formats';
 import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { useJudging } from '@/pages/Verses/store/useJudging';
@@ -152,7 +152,7 @@ export function VersesTable() {
       title: 'Youtube Views',
       accessor: 'youtubeViews',
       sortable: true,
-      render: (row) => formatNumber(row.youtubeViews ?? 0),
+      render: (row) => <YoutubeViews views={row.youtubeViews} />,
     },
     {
       title: 'Status',

@@ -141,6 +141,11 @@ describe('Verses order', () => {
     expect(clearButton()).toBeNull();
   });
 
+  it('shows the exact views on hover', async () => {
+    fireEvent.mouseEnter(screen.getByText('1.2m'));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('1,234,567');
+  });
+
   it('keeps the order while searching', () => {
     act(() => useVerse.getState().setSearchValue('loonie'));
     expect(lastParams()).toMatchObject({
