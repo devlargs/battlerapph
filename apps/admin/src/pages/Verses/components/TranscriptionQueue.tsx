@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { formatTimestamp } from '@battlerapph/utils';
-import { MdCheck, MdClose, MdErrorOutline } from 'react-icons/md';
+import { MdCheck, MdClose, MdErrorOutline, MdPause } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import {
   ActionIcon,
@@ -27,6 +27,7 @@ import {
   retryFailed,
   setQueuePanelOpen,
   startTranscriptionQueue,
+  tryNow,
   useTranscriptionQueue,
   type QueueEntry,
 } from '../store/useTranscriptionQueue';
@@ -155,6 +156,23 @@ function EntryActions({ entry }: { entry: QueueEntry }) {
   );
 }
 
+const timeOf = (time: number) =>
+  new Date(time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+function PauseNotice({ until }: { until: number }) {
+  return (
+    <div className={classes.pause}>
+      <Text size="xs">
+        YouTube is refusing downloads for now, usually after many in a row. The queue tries again by
+        itself at <span className={classes.time}>{timeOf(until)}</span>.
+      </Text>
+      <Button size="compact-xs" variant="default" onClick={tryNow}>
+        Try now
+      </Button>
+    </div>
+  );
+}
+
 /**
  * Works through the Generate Verse queue and shows it: a floating button with
  * what is left and the panel it opens. Mounted once, by the layout, so the
@@ -162,6 +180,7 @@ function EntryActions({ entry }: { entry: QueueEntry }) {
  */
 export function TranscriptionQueue() {
   const entries = useTranscriptionQueue((state) => state.entries);
+  const pause = useTranscriptionQueue((state) => state.pause);
   const panelOpen = useTranscriptionQueue((state) => state.panelOpen);
   const videoOpen = useVideoPlayer((state) => Boolean(state.video));
 
@@ -183,6 +202,7 @@ export function TranscriptionQueue() {
   const failed = entries.filter(({ status }) => status === 'failed').length;
   const done = entries.length - left - failed;
   const running = entries.find(({ status }) => status === 'running');
+  const paused = left > 0 && !running ? pause : null;
   const summary = [left && `${left} left`, failed && `${failed} failed`, done && `${done} done`]
     .filter(Boolean)
     .join(' · ');
@@ -195,6 +215,7 @@ export function TranscriptionQueue() {
     <>
       <VisuallyHidden role="status">
         {running ? `Transcribing ${running.battleName}. ` : ''}
+        {paused ? `Paused until ${timeOf(paused.until)}, YouTube is refusing downloads. ` : ''}
         {summary}
       </VisuallyHidden>
       <Popover
@@ -212,7 +233,9 @@ export function TranscriptionQueue() {
             radius="xl"
             color={!left && failed ? 'red' : 'violet'}
             leftSection={
-              left ? (
+              paused ? (
+                <MdPause size={18} />
+              ) : left ? (
                 <Loader size={14} color="white" />
               ) : failed ? (
                 <MdErrorOutline size={18} />
@@ -222,7 +245,8 @@ export function TranscriptionQueue() {
             }
             onClick={() => setQueuePanelOpen(!panelOpen)}
           >
-            Queue · {left ? `${left} left` : failed ? `${failed} failed` : `${done} done`}
+            {paused ? 'Paused' : 'Queue'} ·{' '}
+            {left ? `${left} left` : failed ? `${failed} failed` : `${done} done`}
           </Button>
         </Popover.Target>
         <Popover.Dropdown p={0} aria-label="Transcription queue">
@@ -237,6 +261,8 @@ export function TranscriptionQueue() {
             </div>
             <CloseButton aria-label="Close the queue" onClick={() => setQueuePanelOpen(false)} />
           </Group>
+
+          {paused && <PauseNotice until={paused.until} />}
 
           <ScrollArea.Autosize mah="min(420px, 50vh)" type="auto" scrollbarSize={8}>
             <ul className={classes.list}>

@@ -92,3 +92,14 @@ On an Apple M-series laptop a 13-minute battle takes about two minutes with
 draft: every line has the speaker "Unassigned" and no round, and
 the battle stays unpublished until you publish it. If YouTube changes and the
 download starts failing, update yt-dlp (`brew upgrade yt-dlp`).
+
+After many downloads in a row YouTube may refuse your connection for a while
+("Sign in to confirm you're not a bot"). The queue then pauses and tries again
+by itself after 15 minutes, then 30, then every hour; **Try now** in the panel
+skips the wait. If it keeps happening, you can let yt-dlp use a signed-in
+session: export YouTube's cookies to a `cookies.txt` file as
+[yt-dlp describes](https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies),
+keep it outside the repo, set `YOUTUBE_COOKIES_FILE` in `.env.local` to its full
+path and restart `npm run admin`. YouTube may restrict an account used this way,
+so do not use one you cannot lose. The file gives access to that account: never
+share or commit it.

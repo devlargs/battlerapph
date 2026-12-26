@@ -41,6 +41,12 @@ export class GenerateVerseError extends Error {
  */
 export class TranscriptionUnavailableError extends Error {}
 
+/**
+ * YouTube refuses downloads from this machine for now (its bot check or a rate
+ * limit). Any other battle would be refused too, so the queue has to wait.
+ */
+export class YoutubeBlockedError extends Error {}
+
 type TranscriptLine =
   | { step: 'downloading' | 'transcribing' }
   | { step: 'done'; segments: WhisperSegment[]; maxLength?: number }
@@ -101,6 +107,9 @@ async function requestTranscript(
       } else if (line.step === 'done') {
         return { segments: line.segments ?? [], maxLength: line.maxLength ?? WHISPER_MAX_LENGTH };
       } else if (line.step === 'error') {
+        if (line.stage === 'blocked') {
+          throw new YoutubeBlockedError(line.message);
+        }
         const failedAt =
           line.stage === 'setup' || line.stage === 'request'
             ? 'start'
@@ -114,6 +123,7 @@ async function requestTranscript(
     if (
       error instanceof GenerateVerseError ||
       error instanceof TranscriptionUnavailableError ||
+      error instanceof YoutubeBlockedError ||
       signal?.aborted
     ) {
       throw error;
@@ -127,8 +137,8 @@ async function requestTranscript(
 /**
  * Transcribes the battle's video and saves the lines. Rejects with a
  * `GenerateVerseError` naming the failed step, or with a
- * `TranscriptionUnavailableError` when it should be tried again later; nothing
- * is saved unless it resolves. A battle that already has lines is refused, and a save that lost a
+ * `TranscriptionUnavailableError` or `YoutubeBlockedError` when it should be
+ * tried again later; nothing is saved unless it resolves. A battle that already has lines is refused, and a save that lost a
  * race with another admin fails the stale check like any editor save.
  */
 export async function generateBattleVerse(

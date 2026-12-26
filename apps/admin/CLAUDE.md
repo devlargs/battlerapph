@@ -198,9 +198,12 @@ module's functions, which re-read the stored list first, because other tabs
 change it too. The tab holding the Web Lock does the work, one battle at a
 time, and aborts when its entry leaves the list. A service that is gone or busy
 (`TranscriptionUnavailableError`) is tried again; any other error marks the
-battle failed and the next one starts. `components/TranscriptionQueue.tsx`
+battle failed and the next one starts. `YoutubeBlockedError` (stage `blocked`,
+recognised by `isYoutubeBlock` in the plugin: YouTube's bot check or a rate
+limit) pauses the whole queue instead: the battle goes back to waiting and the
+stored `pause` holds every download for 15, 30, then 60 minutes. `components/TranscriptionQueue.tsx`
 (floating button and panel) runs it and is mounted once, in `Layout`. On macOS
-the plugin runs `caffeinate` during a job, so the Mac does not idle-sleep.
+the plugin runs `caffeinate` during a job and for 65 minutes after a block, so the Mac does not idle-sleep.
 
 The button, the queue and that code exist only behind `import.meta.env.DEV`
 in `VersesTable.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:

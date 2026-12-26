@@ -26,6 +26,15 @@
   padding: 10px 16px;
 }
 
+.pause {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 16px;
+}
+
+.pause,
 .entry,
 .footer {
   border-top: 1px solid var(--mantine-color-default-border);
@@ -52,6 +61,7 @@
   overflow-wrap: anywhere;
 }
 
+.time,
 .elapsed {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

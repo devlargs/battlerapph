@@ -152,7 +152,7 @@ describe('Generate Verse', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    useTranscriptionQueue.setState({ entries: [], panelOpen: false });
+    useTranscriptionQueue.setState({ entries: [], pause: null, panelOpen: false });
     vi.stubGlobal('fetch', fetchMock);
     Object.defineProperty(navigator, 'locks', { configurable: true, value: fakeLocks() });
     vi.mocked(fetchBattleVerses).mockResolvedValue(storedVerses());
@@ -371,6 +371,125 @@ describe('Generate Verse', () => {
     await act(() => vi.advanceTimersByTimeAsync(UNAVAILABLE_RETRY_MS));
     expect(entries()[0]).toMatchObject({ status: 'done', lineCount: 2 });
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  describe('when YouTube blocks downloads', () => {
+    const MINUTE = 60_000;
+    const blocked = async () =>
+      transcript(
+        { step: 'downloading' },
+        { step: 'error', stage: 'blocked', message: 'YouTube is refusing downloads.' }
+      );
+    const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+    const bothWaiting = [
+      ['btl_new', 'waiting'],
+      ['btl_other', 'waiting'],
+    ];
+    const showQueue = async () => {
+      store([
+        { battleId: 'btl_new', battleName: 'Loonie vs Abra', status: 'waiting' },
+        { battleId: 'btl_other', battleName: 'BLKD vs Tipsy D', status: 'waiting' },
+      ]);
+      showTable('superadmin');
+      await pass(0);
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    it('pauses the queue in order, waits longer each time and goes on by itself', async () => {
+      fetchMock.mockImplementation(blocked);
+      await showQueue();
+      expect(statuses()).toEqual(bothWaiting);
+
+      let requests = 1;
+      for (const minutes of [15, 30, 60, 60]) {
+        await pass(minutes * MINUTE - 2000);
+        expect(fetchMock).toHaveBeenCalledTimes(requests);
+        await pass(2000);
+        requests += 1;
+        expect(fetchMock).toHaveBeenCalledTimes(requests);
+        expect(statuses()).toEqual(bothWaiting);
+      }
+
+      fetchMock.mockImplementation(async () => transcript({ step: 'transcribing' }, DONE));
+      await pass(60 * MINUTE);
+      expect(statuses()).toEqual([
+        ['btl_new', 'done'],
+        ['btl_other', 'done'],
+      ]);
+      expect(localStorage.getItem('admin:transcription-queue-pause')).toBeNull();
+    });
+
+    it('starts again from 15 minutes once a download went through', async () => {
+      fetchMock
+        .mockImplementationOnce(blocked)
+        .mockImplementationOnce(async () => transcript({ step: 'transcribing' }, DONE))
+        .mockImplementation(blocked);
+      await showQueue();
+      await pass(15 * MINUTE);
+      expect(statuses()).toEqual([
+        ['btl_new', 'done'],
+        ['btl_other', 'waiting'],
+      ]);
+      expect(useTranscriptionQueue.getState().pause).toMatchObject({ refusals: 1 });
+    });
+
+    it('shows the pause and tries again on request', async () => {
+      fetchMock.mockImplementationOnce(blocked);
+      await showQueue();
+      await click(screen.getByRole('button', { name: 'Paused · 2 left' }));
+      expect(screen.getByText(/YouTube is refusing downloads for now/)).toBeInTheDocument();
+
+      answerByHand();
+      await click(screen.getByRole('button', { name: 'Try now' }));
+      await pass(0);
+      expect(statuses()[0]).toEqual(['btl_new', 'running']);
+      expect(screen.getByRole('button', { name: 'Queue · 2 left' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Try now' })).not.toBeInTheDocument();
+    });
+
+    it('stays paused over a reload and while battles are added or removed', async () => {
+      fetchMock.mockImplementation(blocked);
+      await showQueue();
+      const { pause } = useTranscriptionQueue.getState();
+      await addToQueue('Mhot vs Sur Henyo');
+      await act(async () => cleanup());
+      useTranscriptionQueue.setState({ entries: [], pause: null });
+      showTable('superadmin');
+      await pass(5 * MINUTE);
+
+      expect(useTranscriptionQueue.getState().pause).toEqual(pause);
+      await click(screen.getByRole('button', { name: /^Paused ·/ }));
+      await click(screen.getByRole('button', { name: 'Remove Loonie vs Abra from the queue' }));
+      await pass(MINUTE);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts straight away again once nothing was waiting any more', async () => {
+      fetchMock.mockImplementationOnce(blocked);
+      await showQueue();
+      await click(screen.getByRole('button', { name: /^Paused ·/ }));
+      await click(screen.getByRole('button', { name: 'Remove Loonie vs Abra from the queue' }));
+      await click(screen.getByRole('button', { name: 'Remove BLKD vs Tipsy D from the queue' }));
+      expect(useTranscriptionQueue.getState().pause).toBeNull();
+
+      await generate('Mhot vs Sur Henyo');
+      await pass(0);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('fails only the battle when the refusal is about its video', async () => {
+      fetchMock.mockImplementationOnce(async () =>
+        transcript({ step: 'error', stage: 'download', message: 'Sign in to confirm your age.' })
+      );
+      await showQueue();
+      expect(statuses()).toEqual([
+        ['btl_new', 'failed'],
+        ['btl_other', 'done'],
+      ]);
+    });
   });
 
   it('works in one tab only and lets the other take over', async () => {

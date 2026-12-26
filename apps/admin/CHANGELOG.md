@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: when YouTube refuses downloads for a while ("Sign in to confirm you're not a bot"), the **Generate Verse** queue now pauses instead of marking every remaining battle as failed. The battles keep their place, and the queue tries again by itself after 15 minutes, then 30, then every hour. The **Queue** button and its list show that it is paused and until when, with **Try now** to skip the wait. A Mac stays awake during the pause too. Battles that already failed can be queued again with **Retry failed**
 - feat: the **Create Battle** form no longer has the **Complete** switch, since a new battle still needs its verses. You can still mark a battle complete when you update it
 - feat: the Verses page now shows each battle's **Youtube Views** and lists the most viewed battles first, also while you search or filter. Click any sortable column header to change the order; Clear Filters brings this one back
 - feat: the verse editor now has two tabs, **Lyrics** and **Hidden lyrics**, each with its number of lines. Hiding a line moves it out of Lyrics, so you can ignore it completely: search, dragging, verse groups, collapsed speakers and the line that follows the video skip it. Open Hidden lyrics to check hidden lines or show them again; they return to their place

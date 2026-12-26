@@ -10,7 +10,8 @@
 //   {"step":"transcribing"}
 //   {"step":"done","maxLength":60,"segments":[{ text, offsets, tokens }]}
 //     (maxLength is the whisper `--max-len` used; offsets are milliseconds)
-//   {"step":"error","stage":"setup|download|convert|transcribe","message":"…"}
+//   {"step":"error","stage":"setup|download|blocked|convert|transcribe","message":"…"}
+//     (blocked: YouTube refuses this machine for now, whatever the video)
 //
 // Nothing is saved here. The browser turns the segments into verse lines and
 // saves them through the signed-in user's own session.
@@ -26,6 +27,17 @@ export const GENERATE_VERSE_PATH = '/__dev/generate-verse';
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 const MAX_BODY_BYTES = 1024;
 const STDERR_TAIL = 4000;
+/** A little over the queue's longest pause after a YouTube block (useTranscriptionQueue.ts). */
+const AWAKE_AFTER_BLOCK_MS = 65 * 60_000;
+
+const YOUTUBE_BLOCK = /confirm you['’]re not a bot|HTTP Error 429|rate-limited by YouTube/i;
+
+/**
+ * Whether yt-dlp failed because YouTube refuses this machine for now, not
+ * because of the video. Only its error lines count: a warning can be survived.
+ */
+export const isYoutubeBlock = (stderr) =>
+  stderr.split(/\r?\n/).some((line) => /^\s*ERROR:/.test(line) && YOUTUBE_BLOCK.test(line));
 
 class StageError extends Error {
   constructor(stage, message) {
@@ -100,6 +112,18 @@ export function generateVersePlugin(env = {}) {
   const maxLength = positiveInt(env.whisperMaxLen, 60);
 
   let busy = false;
+  let letSleep = null;
+  let sleepTimer;
+
+  function stayAwake() {
+    clearTimeout(sleepTimer);
+    letSleep ??= keepAwake();
+  }
+
+  function rest() {
+    letSleep?.();
+    letSleep = null;
+  }
 
   /** Runs one tool without a shell. `job.child` is the process to kill if the request closes. */
   function run(job, stage, command, args) {
@@ -127,6 +151,13 @@ export function generateVersePlugin(env = {}) {
         job.child = null;
         if (code === 0) {
           resolve();
+        } else if (stage === 'download' && isYoutubeBlock(stderr)) {
+          reject(
+            new StageError(
+              'blocked',
+              'YouTube is refusing downloads from this computer for now. Try again later.'
+            )
+          );
         } else {
           reject(new StageError(stage, lastLine(stderr) || `${command} exited with code ${code}.`));
         }
@@ -298,7 +329,8 @@ export function generateVersePlugin(env = {}) {
     }
 
     busy = true;
-    const letSleep = keepAwake();
+    stayAwake();
+    let blocked = false;
     const job = { child: null, aborted: false, dir: '' };
     const send = (line) => {
       if (!job.aborted) {
@@ -321,6 +353,7 @@ export function generateVersePlugin(env = {}) {
       const segments = await transcribe(job, youtubeId, send);
       send({ step: 'done', maxLength: Number(maxLength), segments });
     } catch (error) {
+      blocked = error instanceof StageError && error.stage === 'blocked';
       send({
         step: 'error',
         stage: error instanceof StageError ? error.stage : 'transcribe',
@@ -330,7 +363,13 @@ export function generateVersePlugin(env = {}) {
       if (job.dir) {
         await rm(job.dir, { recursive: true, force: true }).catch(() => {});
       }
-      letSleep();
+      if (blocked) {
+        // The queue waits and tries again, so the computer has to be awake for it.
+        sleepTimer = setTimeout(rest, AWAKE_AFTER_BLOCK_MS);
+        sleepTimer.unref();
+      } else {
+        rest();
+      }
       busy = false;
       res.end();
     }

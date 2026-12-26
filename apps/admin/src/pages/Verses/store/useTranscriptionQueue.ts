@@ -6,21 +6,33 @@
  * reload and every tab shows the same list. One tab at a time does the work,
  * the one holding the Web Lock (`startTranscriptionQueue`, mounted by the
  * layout). It follows the list: an entry that is removed is stopped.
+ *
+ * When YouTube blocks downloads the whole queue pauses, since every battle
+ * would be refused. The pause is stored beside the list.
  */
 import { create } from 'zustand';
 import {
   generateBattleVerse,
   GenerateVerseError,
   TranscriptionUnavailableError,
+  YoutubeBlockedError,
   type GenerateVerseFailure,
   type GenerateVerseStep,
 } from '@/api/generateVerse';
 import { getErrorMessage } from '@/utils/handleApiError';
 
 const STORAGE_KEY = 'admin:transcription-queue';
+const PAUSE_KEY = 'admin:transcription-queue-pause';
 const LOCK_NAME = 'battlerapph:transcription-queue';
 /** How long to wait before trying a service that is gone or busy again. */
 export const UNAVAILABLE_RETRY_MS = 5000;
+/**
+ * How long the queue pauses after the first, second and every further YouTube
+ * block in a row. The dev-server plugin keeps a Mac awake a little longer than
+ * the longest one.
+ */
+const PAUSE_MINUTES = [15, 30, 60];
+const PAUSE_CHECK_MS = 1000;
 
 export interface QueueEntry {
   battleId: string;
@@ -37,8 +49,16 @@ export interface QueueEntry {
   lineCount?: number;
 }
 
+export interface QueuePause {
+  /** When the queue tries again. Once that has passed, it only counts refusals. */
+  until: number;
+  /** YouTube blocks in a row, without a successful download in between. */
+  refusals: number;
+}
+
 interface TranscriptionQueueState {
   entries: QueueEntry[];
+  pause: QueuePause | null;
   panelOpen: boolean;
 }
 
@@ -51,9 +71,19 @@ function readStored(): QueueEntry[] {
   }
 }
 
+function readPause(): QueuePause | null {
+  try {
+    const stored = JSON.parse(localStorage.getItem(PAUSE_KEY) ?? 'null');
+    return Number.isFinite(stored?.until) && Number.isInteger(stored?.refusals) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
 // Marked pure so a production build, where nothing renders the queue, drops the store.
 export const useTranscriptionQueue = /* @__PURE__ */ create<TranscriptionQueueState>(() => ({
   entries: readStored(),
+  pause: readPause(),
   panelOpen: false,
 }));
 
@@ -62,6 +92,33 @@ function update(change: (entries: QueueEntry[]) => QueueEntry[]) {
   const entries = change(readStored());
   localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
   useTranscriptionQueue.setState({ entries });
+  // With nothing left to wait for, the next battle that is added starts straight away.
+  if (!entries.some(isActive)) {
+    setPause(null);
+  }
+}
+
+function setPause(pause: QueuePause | null) {
+  if (pause) {
+    localStorage.setItem(PAUSE_KEY, JSON.stringify(pause));
+  } else {
+    localStorage.removeItem(PAUSE_KEY);
+  }
+  useTranscriptionQueue.setState({ pause });
+}
+
+function pauseForYoutube() {
+  const refusals = (readPause()?.refusals ?? 0) + 1;
+  const minutes = PAUSE_MINUTES[Math.min(refusals, PAUSE_MINUTES.length) - 1];
+  setPause({ until: Date.now() + minutes * 60_000, refusals });
+}
+
+/** Ends the pause now. Being refused again still makes the next pause longer. */
+export function tryNow() {
+  const pause = readPause();
+  if (pause) {
+    setPause({ ...pause, until: Date.now() });
+  }
 }
 
 export const isActive = ({ status }: QueueEntry) => status === 'waiting' || status === 'running';
@@ -152,6 +209,25 @@ function untilSomethingWaits(signal: AbortSignal) {
   });
 }
 
+/** Waits by the clock, not one long timer, which stands still while the computer sleeps. */
+function untilPauseEnds(signal: AbortSignal) {
+  return new Promise<void>((resolve) => {
+    const check = () => {
+      const { pause } = useTranscriptionQueue.getState();
+      if (signal.aborted || !pause || pause.until <= Date.now()) {
+        clearInterval(timer);
+        unsubscribe();
+        signal.removeEventListener('abort', check);
+        resolve();
+      }
+    };
+    const timer = setInterval(check, PAUSE_CHECK_MS);
+    const unsubscribe = useTranscriptionQueue.subscribe(check);
+    signal.addEventListener('abort', check);
+    check();
+  });
+}
+
 async function transcribe({ battleId }: QueueEntry, signal: AbortSignal) {
   update((entries) =>
     entries.map((entry) =>
@@ -177,8 +253,13 @@ async function transcribe({ battleId }: QueueEntry, signal: AbortSignal) {
           { id: battleId },
           {
             signal: abort.signal,
-            onStep: (step) =>
-              updateRunning(battleId, { step, stepStartedAt: Date.now(), onHold: undefined }),
+            onStep: (step) => {
+              if (step === 'transcribing') {
+                // The download went through, so YouTube is not blocking any more.
+                setPause(null);
+              }
+              updateRunning(battleId, { step, stepStartedAt: Date.now(), onHold: undefined });
+            },
           }
         );
         updateRunning(battleId, { status: 'done', lineCount });
@@ -190,6 +271,13 @@ async function transcribe({ battleId }: QueueEntry, signal: AbortSignal) {
           updateRunning(battleId, { onHold: error.message });
           await sleep(UNAVAILABLE_RETRY_MS, abort.signal);
           continue;
+        }
+        if (error instanceof YoutubeBlockedError) {
+          pauseForYoutube();
+          update((entries) =>
+            entries.map((entry) => (entry.battleId === battleId ? waiting(entry) : entry))
+          );
+          return;
         }
         updateRunning(battleId, {
           status: 'failed',
@@ -213,6 +301,10 @@ async function workThroughQueue(signal: AbortSignal) {
     entries.map((entry) => (entry.status === 'running' ? waiting(entry) : entry))
   );
   while (!signal.aborted) {
+    await untilPauseEnds(signal);
+    if (signal.aborted) {
+      return;
+    }
     const next = useTranscriptionQueue
       .getState()
       .entries.find(({ status }) => status === 'waiting');
@@ -232,12 +324,12 @@ async function workThroughQueue(signal: AbortSignal) {
 export function startTranscriptionQueue(): () => void {
   const stop = new AbortController();
   const follow = (event: StorageEvent) => {
-    if (event.key === STORAGE_KEY || event.key === null) {
-      useTranscriptionQueue.setState({ entries: readStored() });
+    if (event.key === STORAGE_KEY || event.key === PAUSE_KEY || event.key === null) {
+      useTranscriptionQueue.setState({ entries: readStored(), pause: readPause() });
     }
   };
   window.addEventListener('storage', follow);
-  useTranscriptionQueue.setState({ entries: readStored() });
+  useTranscriptionQueue.setState({ entries: readStored(), pause: readPause() });
 
   navigator.locks
     .request(LOCK_NAME, { signal: stop.signal }, () => workThroughQueue(stop.signal))
