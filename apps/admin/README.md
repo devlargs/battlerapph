@@ -113,3 +113,21 @@ keep it outside the repo, set `YOUTUBE_COOKIES_FILE` in `.env.local` to its full
 path and restart `npm run admin`. YouTube may restrict an account used this way,
 so do not use one you cannot lose. The file gives access to that account: never
 share or commit it.
+
+## Generate Details (local only)
+
+Superadmins get a **Generate Details** button on every row of the Emcees page,
+but only in the console started with `npm run admin`. It searches the web for
+the emcee's names, descriptions and social profiles with Claude (Haiku, medium
+effort) and saves them. It runs on your own Claude subscription, also when an
+`ANTHROPIC_API_KEY` is set on your computer.
+
+Set it up once: install [Claude Code](https://code.claude.com/docs), run
+`claude` in a terminal to sign in, and restart `npm run admin`. On Windows use
+the native installer, because the npm version cannot be started from here.
+
+Only details with at least 95% confidence and a source are saved, and only
+where the emcee has nothing yet ("N/A" counts as nothing). The confidence is
+Claude's own estimate, so look over what the message says was added. Emcees are
+done one at a time; click as many as you like and keep the tab open. Reloading
+the page drops the ones that are waiting.

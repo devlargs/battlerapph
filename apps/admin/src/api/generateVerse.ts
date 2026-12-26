@@ -1,8 +1,8 @@
 /**
  * Generate Verse: drafts an Empty battle's lines from its YouTube audio. The
  * transcription runs on this machine, behind the dev server's
- * `/__dev/generate-verse` (dev/generate-verse-plugin.mjs), which is the one
- * place this console calls `fetch` itself. The lines are then saved like an
+ * `/__dev/generate-verse` (dev/generate-verse-plugin.mjs), which this
+ * module calls with `fetch`. The lines are then saved like an
  * editor save, so the same validation and stale check apply.
  *
  * Only the locally running console reaches this module; a built console has

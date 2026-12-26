@@ -198,8 +198,8 @@ It saves nothing, runs one job at a time (409 otherwise), refuses requests from
 another origin and kills its tools when the request closes. The setup is in
 `README.md`.
 
-The browser does the rest. `src/api/generateVerse.ts` (the one module that
-calls `fetch` itself) re-reads the battle, refuses one that has lines or no
+The browser does the rest. `src/api/generateVerse.ts` (with
+`generateEmcee.ts`, the only modules that call `fetch` themselves) re-reads the battle, refuses one that has lines or no
 video, turns the segments into lines with `src/lib/generatedVerse.ts` (pure:
 cleaning, repeated lines, bar splitting, speaker "Unassigned", no round) and
 saves them with `saveBattleVerses` and the revision read at the start, so a
@@ -235,6 +235,23 @@ in `VersesTable.tsx`, `BlocksSyncEditorWorkspace.tsx` and `Layout.tsx`, so a bui
 after a change here, `npm run build` and check that
 `grep -rE "generate-verse|transcription-queue|Generate verse range" dist` finds
 nothing. Do not pass `-nt` to `whisper-cli`; it breaks the line times.
+
+## Generate Details (local dev only)
+
+The same pattern for emcees: superadmins get **Generate Details** in
+`EmceesTable`, behind `import.meta.env.DEV`. `dev/generate-emcee-plugin.mjs`
+adds `POST /__dev/generate-emcee`, which runs the `claude` CLI once (`haiku`,
+medium effort, `--restricted` with only WebSearch and WebFetch, JSON schema
+output) in an empty temp folder. It removes `ANTHROPIC_API_KEY` and the like
+from the environment so the run stays on the signed-in subscription. Keep both:
+web pages are untrusted input.
+
+`src/lib/generatedEmcee.ts` (pure) decides what is saved: 95% confidence, a
+source, a real profile link, and only blank or "N/A" fields.
+`src/api/generateEmcee.ts` re-reads the emcee after the search and saves with
+`saveEmcee`; `pages/Emcees/store/useGenerateEmcee.ts` runs emcees one at a time.
+After a change, `npm run build` and check that
+`grep -rE "generate-emcee|Generate Details" dist` finds nothing.
 
 ## Hosting and security headers
 

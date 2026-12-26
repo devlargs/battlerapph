@@ -24,6 +24,7 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { isOwnOrigin, readBody } from './request.mjs';
 
 export const GENERATE_VERSE_PATH = '/__dev/generate-verse';
 
@@ -89,32 +90,6 @@ function keepAwake() {
   const child = spawn('caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' });
   child.on('error', () => {});
   return () => child.kill();
-}
-
-const hostOf = (origin) => {
-  try {
-    return new URL(origin).host;
-  } catch {
-    return null;
-  }
-};
-
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    let size = 0;
-    const chunks = [];
-    req.on('data', (chunk) => {
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        reject(new Error('The request is too large.'));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-    req.on('error', reject);
-  });
 }
 
 /**
@@ -365,15 +340,14 @@ export function generateVersePlugin(env = {}) {
       return;
     }
     // A page on another site must not be able to start a job on this machine.
-    const origin = req.headers.origin;
-    if (origin && hostOf(origin) !== req.headers.host) {
+    if (!isOwnOrigin(req)) {
       refuse(403, 'Only the admin console on this dev server may generate a verse.');
       return;
     }
 
     let body;
     try {
-      body = JSON.parse(await readBody(req));
+      body = JSON.parse(await readBody(req, MAX_BODY_BYTES));
     } catch {
       body = null;
     }
