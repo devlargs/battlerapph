@@ -84,12 +84,12 @@ describe('toBattleSeo', () => {
 
   it('shares the large thumbnail only when the video has one', () => {
     expect(toBattleSeo({ ...battle, youtubeHdThumbnail: true }).image).toEqual({
-      url: 'https://img.youtube.com/vi/abcdefghijk/maxresdefault.jpg',
+      url: 'https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg',
       width: 1280,
       height: 720,
     })
     expect(toBattleSeo(battle).image).toEqual({
-      url: 'https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg',
+      url: 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg',
       width: 480,
       height: 360,
     })

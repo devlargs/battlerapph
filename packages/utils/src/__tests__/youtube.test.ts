@@ -35,20 +35,20 @@ describe('youtube urls', () => {
 
   it('builds the thumbnail url', () => {
     expect(youtubeThumbnailUrl('dQw4w9WgXcQ')).toBe(
-      'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg'
     );
   });
 
   it('builds the 16:9 card thumbnail url', () => {
     expect(youtubeCardThumbnailUrl('dQw4w9WgXcQ')).toBe(
-      'https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg'
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg'
     );
     expect(youtubeCardThumbnailUrl(null)).toBeUndefined();
   });
 
   it('builds the 1280×720 thumbnail url', () => {
     expect(youtubeHdThumbnailUrl('dQw4w9WgXcQ')).toBe(
-      'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg'
+      'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg'
     );
     expect(youtubeHdThumbnailUrl(null)).toBeUndefined();
   });

@@ -19,7 +19,7 @@ describe('sitemapVideo', () => {
     expect(sitemapVideo(battle)).toEqual({
       title: 'Loonie vs Tipsy D & Co',
       description: 'Watch Loonie vs Tipsy D & Co at Ahon 7, 2016, with the full lyrics and transcript.',
-      thumbnailUrl: 'https://img.youtube.com/vi/abcdefghijk/maxresdefault.jpg',
+      thumbnailUrl: 'https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg',
       playerUrl: 'https://www.youtube.com/embed/abcdefghijk',
       publicationDate: '2024-05-20T10:00:00.000Z',
       durationSeconds: 725,
@@ -41,7 +41,7 @@ describe('sitemapVideo', () => {
 
   it('uses the standard thumbnail when no large one is known', () => {
     expect(sitemapVideo({ ...battle, hdThumbnail: false })?.thumbnailUrl).toBe(
-      'https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg',
+      'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg',
     )
   })
 })

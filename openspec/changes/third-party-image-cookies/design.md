@@ -21,7 +21,7 @@ Measured with Lighthouse on a Chrome profile holding YouTube and FlipTop cookies
 
 - **`Document-Isolation-Policy: isolate-and-credentialless`** rather than `Cross-Origin-Embedder-Policy: credentialless`: the latter also blocks frames that do not send the header themselves, which would break the YouTube player, the map and reCAPTCHA.
 - **Not `crossorigin="anonymous"` on pictures**: `www.fliptop.com.ph` sends no CORS header, so its pictures would not load.
-- **Change the thumbnail host as well**: browsers without support for the header still stop sending YouTube cookies.
+- **One early connection, without a `crossorigin` twin**: Chrome keeps cookie-free connections apart, but a comparison of seven loads each showed no difference in when the first thumbnail arrives with either hint, both or none.
 
 ## Risks / Trade-offs
 

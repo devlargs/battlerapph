@@ -25,7 +25,7 @@ describe('seoHead', () => {
         title: 'Battle',
         description: 'Battle',
         canonicalPath: '/battles/a-vs-b',
-        imageUrl: 'https://img.youtube.com/vi/x/maxresdefault.jpg',
+        imageUrl: 'https://i.ytimg.com/vi/x/maxresdefault.jpg',
         imageSize: { width: 1280, height: 720 },
       },
       base,
@@ -40,7 +40,7 @@ describe('seoHead', () => {
         title: 'Battle',
         description: 'Battle',
         canonicalPath: '/battles/a-vs-b',
-        imageUrl: 'https://img.youtube.com/vi/x/hqdefault.jpg',
+        imageUrl: 'https://i.ytimg.com/vi/x/hqdefault.jpg',
       },
       base,
     )

@@ -364,8 +364,13 @@ allow-list for Google sign-in to return.
 
 Every response gets the static headers in `securityHeaders`
 (`src/lib/security-headers.ts`: HSTS, `nosniff`, `Referrer-Policy`,
-`X-Frame-Options: DENY`, `Permissions-Policy`) through the `'/**'` entry in
-`src/lib/route-rules.ts`. HTML pages also get a nonce-based
+`X-Frame-Options: DENY`, `Permissions-Policy`, `Document-Isolation-Policy`)
+through the `'/**'` entry in `src/lib/route-rules.ts`.
+`Document-Isolation-Policy: isolate-and-credentialless` keeps cookies out of
+requests for other sites' pictures (FlipTop portraits, YouTube thumbnails),
+which Lighthouse counts against Best Practices; do not swap it for
+`Cross-Origin-Embedder-Policy`, which blocks the YouTube, map and reCAPTCHA
+frames. HTML pages also get a nonce-based
 `Content-Security-Policy`: the request middleware in `src/start.ts` makes a
 nonce per render and sets the header (production only; `vite dev` sends no
 CSP), and `getRouter()` hands the nonce to the router, which stamps it on its

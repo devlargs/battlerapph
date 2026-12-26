@@ -90,4 +90,8 @@ describe('securityHeaders', () => {
       'x-frame-options': 'DENY',
     })
   })
+
+  it('loads pictures from other sites without their cookies', () => {
+    expect(securityHeaders['document-isolation-policy']).toBe('isolate-and-credentialless')
+  })
 })
