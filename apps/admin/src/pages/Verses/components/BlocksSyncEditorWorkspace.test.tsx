@@ -5,6 +5,7 @@ import { MantineProvider } from '@mantine/core';
 import type { YoutubePlayback } from '@/hooks/useYoutubePlayer';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
+import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import { useVerseRanges } from '@/pages/Verses/store/useVerseRanges';
@@ -89,7 +90,9 @@ function Editor({
   verseGroups = [],
   canMoveToJudging = true,
   speakers = ['Speaker 0', 'Speaker 1', 'Speaker 2'],
+  rhymeTags = [],
 }: {
+  rhymeTags?: EditableLineRhymeTag[];
   speakers?: string[];
   verseGroups?: EditableVerseGroup[];
   canMoveToJudging?: boolean;
@@ -112,7 +115,7 @@ function Editor({
       canMoveToJudging={canMoveToJudging}
       lines={lines}
       verseGroups={verseGroups}
-      rhymeTags={[]}
+      rhymeTags={rhymeTags}
       references={[]}
       emceeAliases={[]}
       extraSpeakers={[]}
@@ -443,5 +446,33 @@ describe('speaker colour line', () => {
       { color: 'teal', start: true, end: true },
       { color: 'teal', start: true, end: true },
     ]);
+  });
+});
+
+describe('rhymes on the line', () => {
+  it('marks only the tagged syllables of the tagged line, in their colours', () => {
+    const rhymeTags: EditableLineRhymeTag[] = [
+      {
+        id: 'tag',
+        lineId: 1,
+        syllables: [
+          { word: 'ba', color: 'blue', start: 6, end: 8 },
+          { word: 'ra', color: 'green', start: 8, end: 10 },
+        ],
+      },
+    ];
+    render(<Editor rhymeTags={rhymeTags} />, { wrapper: MantineProvider });
+
+    const marks = [...document.querySelectorAll('[data-rhyme-color]')];
+    expect(marks.map((mark) => [mark.textContent, mark.getAttribute('data-rhyme-color')])).toEqual([
+      ['ba', 'blue'],
+      ['ra', 'green'],
+    ]);
+    expect(marks.every((mark) => mark.closest('[data-line-id="1"]'))).toBe(true);
+
+    fireEvent.change(row(1).getByPlaceholderText('Type lyrics...'), {
+      target: { value: 'Unang bata' },
+    });
+    expect(document.querySelectorAll('[data-rhyme-color]')).toHaveLength(1);
   });
 });

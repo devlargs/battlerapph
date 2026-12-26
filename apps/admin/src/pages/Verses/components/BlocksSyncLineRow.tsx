@@ -15,6 +15,7 @@ import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighli
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import type { LinePlayback } from '@/pages/Verses/hooks/usePlayingLine';
 import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import type { EditableRhymeSyllable } from '@/pages/Verses/lib/rhyme-tags';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
@@ -43,7 +44,8 @@ type BlocksSyncLineRowProps = {
   isActiveSearchMatch?: boolean;
   /** Collapses the run of lines by one speaker that this line starts. */
   runToggle?: ReactNode;
-  hasRhymeTags: boolean;
+  /** Marked on the text; set when the line has rhyme tags. */
+  rhymeSyllables?: EditableRhymeSyllable[];
   hasReferences: boolean;
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
@@ -87,7 +89,7 @@ export const BlocksSyncLineRow = memo(
     isSearchMatch = false,
     isActiveSearchMatch = false,
     runToggle,
-    hasRhymeTags,
+    rhymeSyllables,
     hasReferences,
     lineReferences,
     highlightReferences,
@@ -261,6 +263,7 @@ export const BlocksSyncLineRow = memo(
             currentBattleId={currentBattleId}
             verseGroups={verseGroups}
             lines={allLines}
+            rhymeSyllables={rhymeSyllables}
             lineReferences={lineReferences}
             highlightReferences={highlightReferences}
             onTextChange={(text) => onLineChange(line.id, { text })}
@@ -296,7 +299,7 @@ export const BlocksSyncLineRow = memo(
           </ActionIcon>
           <ActionIcon
             variant="subtle"
-            color={hasRhymeTags ? 'blue' : 'gray'}
+            color={rhymeSyllables ? 'blue' : 'gray'}
             size="sm"
             aria-label="Edit multi-syllable rhymes"
             onClick={() => onOpenRhymes(line.id)}

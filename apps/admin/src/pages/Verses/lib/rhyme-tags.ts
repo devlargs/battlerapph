@@ -126,6 +126,49 @@ export function resolveSyllableSpans(
   );
 }
 
+/** Every line's syllables, from all its tags, in the order they appear in the text. */
+export function getRhymeSyllablesByLineId(
+  tags: EditableLineRhymeTag[]
+): Map<number, EditableRhymeSyllable[]> {
+  const byLineId = new Map<number, EditableRhymeSyllable[]>();
+  for (const tag of tags) {
+    byLineId.set(tag.lineId, [...(byLineId.get(tag.lineId) ?? []), ...tag.syllables]);
+  }
+  for (const syllables of byLineId.values()) {
+    syllables.sort((a, b) => a.start - b.start || a.end - b.end);
+  }
+  return byLineId;
+}
+
+export type RhymeTextPart = { text: string; start: number; color?: RhymeColorId };
+
+/**
+ * Split a line at its syllables (sorted by position). As on the website, a syllable that starts
+ * inside an earlier one is skipped; so is one whose position no longer covers its word.
+ */
+export function splitTextByRhymes(
+  lineText: string,
+  syllables: EditableRhymeSyllable[]
+): RhymeTextPart[] {
+  const parts: RhymeTextPart[] = [];
+  let cursor = 0;
+  for (const { word, color, start, end } of syllables) {
+    const text = lineText.slice(start, end);
+    if (start < cursor || !text || text.toLowerCase() !== word.trim().toLowerCase()) {
+      continue;
+    }
+    if (start > cursor) {
+      parts.push({ text: lineText.slice(cursor, start), start: cursor });
+    }
+    parts.push({ text, start, color });
+    cursor = end;
+  }
+  if (cursor < lineText.length) {
+    parts.push({ text: lineText.slice(cursor), start: cursor });
+  }
+  return parts;
+}
+
 export function getRhymeColorHex(colorId: string): string {
   return RHYME_COLORS.find((color) => color.id === colorId)?.hex ?? '#94a3b8';
 }

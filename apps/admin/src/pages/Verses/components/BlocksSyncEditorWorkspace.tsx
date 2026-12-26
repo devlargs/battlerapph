@@ -79,6 +79,7 @@ import {
   type EditableVerseReference,
 } from '@/pages/Verses/lib/references';
 import {
+  getRhymeSyllablesByLineId,
   remapRhymeTagLineIds,
   removeRhymeTagsForLineIds,
   type EditableLineRhymeTag,
@@ -522,15 +523,7 @@ export function BlocksSyncEditorWorkspace({
     [groupableLines, selectedLineIds]
   );
 
-  const rhymeTagCountByLineId = useMemo(() => {
-    const counts = new Map<number, number>();
-
-    for (const tag of rhymeTags) {
-      counts.set(tag.lineId, (counts.get(tag.lineId) ?? 0) + 1);
-    }
-
-    return counts;
-  }, [rhymeTags]);
+  const rhymeSyllablesByLineId = useMemo(() => getRhymeSyllablesByLineId(rhymeTags), [rhymeTags]);
 
   const referenceCountByLineId = useMemo(() => {
     const counts = new Map<number, number>();
@@ -1629,7 +1622,7 @@ export function BlocksSyncEditorWorkspace({
                       isGroupHovered={isGroupHovered}
                       isSearchMatch={matchingLineIdSet.has(line.id)}
                       isActiveSearchMatch={line.id === activeMatchLineId}
-                      hasRhymeTags={(rhymeTagCountByLineId.get(line.id) ?? 0) > 0}
+                      rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
                       hasReferences={(referenceCountByLineId.get(line.id) ?? 0) > 0}
                       lineReferences={lineReferencesByLineId.get(line.id) ?? []}
                       highlightReferences={highlightReferencesByLineId.get(line.id) ?? []}

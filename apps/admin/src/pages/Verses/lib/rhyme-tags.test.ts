@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { resolveSyllableSpans, RHYME_COLORS } from '@/pages/Verses/lib/rhyme-tags';
+import {
+  getRhymeSyllablesByLineId,
+  resolveSyllableSpans,
+  RHYME_COLORS,
+  splitTextByRhymes,
+} from '@/pages/Verses/lib/rhyme-tags';
 
 describe('resolveSyllableSpans', () => {
   it('gives syllables the palette colours in order', () => {
@@ -36,5 +41,39 @@ describe('resolveSyllableSpans', () => {
 
   it('finds nothing when a syllable is missing or out of order', () => {
     expect(resolveSyllableSpans('munti dyan', ['dyan', 'mun'])).toBeNull();
+  });
+});
+
+describe('splitTextByRhymes', () => {
+  const text = 'ulol hindi to pakuntian';
+  const syllables = resolveSyllableSpans(text, ['pa', 'kun', 'ti', 'an'])!;
+  const marked = (lineText: string, spans = syllables) =>
+    splitTextByRhymes(lineText, spans)
+      .filter((part) => part.color)
+      .map((part) => part.text);
+
+  it('marks the syllables of every tag and keeps the whole text', () => {
+    const ulol = resolveSyllableSpans(text, ['u', 'lol'])!;
+    const spans = getRhymeSyllablesByLineId([
+      { id: 'a', lineId: 7, syllables },
+      { id: 'b', lineId: 7, syllables: ulol },
+    ]).get(7)!;
+    expect(marked(text, spans)).toEqual(['u', 'lol', 'pa', 'kun', 'ti', 'an']);
+    expect(
+      splitTextByRhymes(text, spans)
+        .map((part) => part.text)
+        .join('')
+    ).toBe(text);
+  });
+
+  it('skips syllables that no longer cover their word', () => {
+    expect(marked('ulol hindi to pakunxian')).toEqual(['pa', 'kun', 'an']);
+    expect(marked('ulol')).toEqual([]);
+  });
+
+  it('skips a syllable that starts inside an earlier one', () => {
+    const [pa, ...rest] = syllables;
+    const paku = { ...pa!, word: 'paku', end: pa!.start + 4 };
+    expect(marked(text, [paku, ...rest])).toEqual(['paku', 'ti', 'an']);
   });
 });

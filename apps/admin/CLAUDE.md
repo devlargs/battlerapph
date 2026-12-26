@@ -169,6 +169,9 @@ selection or renumbers lines must keep that hook informed (`adoptSelection`,
 it, by timestamp, for the play/pause button.
 
 Each line is its own textarea, so a text highlight cannot span lines.
+Its rhyme colours are painted by a layer behind the textarea
+(`LineTextHighlightField`); style the text only through the shared `.text` class,
+or the two wrap differently and the marks slip off their syllables.
 `hooks/useBlocksSyncDragSelect.ts` turns a drag that reaches another line into a
 line selection, by line index (rows are virtualized), and scrolls at the list's
 edges. It listens in the capture phase because rows stop the mouse press.

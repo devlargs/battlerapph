@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the verse editor now shows each line's multi-syllable rhymes on the line itself. Every tagged syllable is marked in its colour, so you can check your multis and compare them with the lines around them without opening the rhyme window. The marks change as soon as you add or delete a rhyme
 - fix: a multi-syllable rhyme is now placed where its syllables are closest together. Typing **ng-mun-ti-dyan** colours "ng munti dyan", not the "ng" at the end of an earlier word such as "sinabing"
 - feat: each speaker in the verse editor now has their own colour, shown as a line at the left edge of the list. The line breaks where the speaker changes, so you can see the divisions while scrolling. The arrow that collapses a speaker's lines is still there
 - feat: the play button of each line in the verse editor now also pauses. The line being said shows a pause button; click it to stop the video, and click it again to go on from the same moment. The buttons of the other lines still play from their own time
