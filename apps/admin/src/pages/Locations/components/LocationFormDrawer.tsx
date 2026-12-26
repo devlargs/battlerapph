@@ -10,10 +10,12 @@ import { getChangedFields } from '@/utils/getChangedFields';
 import { handleApiError } from '@/utils/handleApiError';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { validateMapEmbedUrl, validateMapsLink } from '@/utils/validateMapUrl';
+import { mapAddressOrEmpty, validateMapEmbedUrl, validateMapsLink } from '@/utils/validateMapUrl';
 import { validateNotAllowed } from '@/utils/validateNotAllowed';
 import { validateUrl } from '@/utils/validateUrl';
 import { useLocation } from '../store/useLocation';
+
+const NOT_AVAILABLE = 'N/A';
 
 export function LocationFormDrawer() {
   const { mutateAsync: saveLocationAsync, isPending: isSaving } = useSaveLocation();
@@ -33,8 +35,8 @@ export function LocationFormDrawer() {
     name: updateLocationFormValues?.name ?? '',
     address: updateLocationFormValues?.address ?? '',
     imageSource: updateLocationFormValues?.imageSource ?? '',
-    phone: updateLocationFormValues?.phone ?? '',
-    email: updateLocationFormValues?.email ?? '',
+    phone: updateLocationFormValues?.phone || NOT_AVAILABLE,
+    email: updateLocationFormValues?.email || NOT_AVAILABLE,
     googleEmbedUrl: updateLocationFormValues?.googleEmbedUrl ?? '',
     googleMapsUrl: updateLocationFormValues?.googleMapsUrl ?? '',
     province: updateLocationFormValues?.province ?? '',
@@ -109,8 +111,8 @@ export function LocationFormDrawer() {
         imageSource,
         phone,
         email,
-        googleEmbedUrl,
-        googleMapsUrl,
+        googleEmbedUrl: mapAddressOrEmpty(googleEmbedUrl),
+        googleMapsUrl: mapAddressOrEmpty(googleMapsUrl),
         province,
         isComplete,
       });
@@ -175,8 +177,8 @@ export function LocationFormDrawer() {
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
-                label="Map embed address"
-                description="In Google Maps: Share, Embed a map, Copy HTML. Paste it here."
+                label="Map embed address (optional)"
+                description="Leave empty if the venue is not on Google Maps. Otherwise, in Google Maps: Share, Embed a map, Copy HTML. Paste it here."
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}
@@ -195,8 +197,8 @@ export function LocationFormDrawer() {
             children={(field) => (
               <TextInput
                 disabled={isSubmitting}
-                label="Google Maps link"
-                description="Optional share link for “Open in Google Maps”. Left empty, the link comes from the map embed address."
+                label="Google Maps link (optional)"
+                description="Share link for “Open in Google Maps”. Left empty, the link comes from the map embed address."
                 id={field.name}
                 name={field.name}
                 value={field.state.value ?? ''}

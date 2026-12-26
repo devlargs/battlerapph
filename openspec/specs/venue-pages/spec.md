@@ -21,7 +21,7 @@ Defines the public list of venues (locations) where battles were held and each v
 - **THEN** it is listed under "Region not recorded" after every region
 
 ### Requirement: Venue page
-`/locations/<id or slug>` SHALL show the venue's name, place and address, the events held there with a total, an embedded map when a Google Maps embed address is set, and an "Open in Google Maps" link when the venue's place on Google Maps is known. An address Google does not allow in a frame SHALL NOT be framed. An unknown venue SHALL show "Venue not found".
+`/locations/<id or slug>` SHALL show the venue's name, place and address, the events held there with a total, an embedded map when a Google Maps embed address is set, and an "Open in Google Maps" link when the venue's place on Google Maps is known. An address Google does not allow in a frame SHALL NOT be framed. A venue with neither SHALL leave no empty space for a map. An unknown venue SHALL show "Venue not found".
 
 #### Scenario: Venue with a map
 - **WHEN** a visitor opens a venue that has a map embed address set
@@ -33,7 +33,7 @@ Defines the public list of venues (locations) where battles were held and each v
 
 #### Scenario: Venue with no usable map
 - **WHEN** a venue has neither an embed address nor a Google Maps link
-- **THEN** "On the map" is not shown
+- **THEN** "On the map" is not shown and the events take the full width of the page
 
 ### Requirement: Suggesting a venue correction
 

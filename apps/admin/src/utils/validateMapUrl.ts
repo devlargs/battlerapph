@@ -1,7 +1,11 @@
 import { isGoogleMapsLink, isMapEmbedUrl } from '@battlerapph/utils';
 
+/** Admins type "N/A" for a venue that is not on Google Maps: it means no map. */
+export const mapAddressOrEmpty = (value: string | undefined | null) =>
+  /^\s*n\/a\s*$/i.test(value ?? '') ? '' : (value ?? '');
+
 export const validateMapEmbedUrl = (value: string | undefined | null) => {
-  if (!value || isMapEmbedUrl(value)) {
+  if (!mapAddressOrEmpty(value) || isMapEmbedUrl(value)) {
     return undefined;
   }
   return isGoogleMapsLink(value)
@@ -10,4 +14,4 @@ export const validateMapEmbedUrl = (value: string | undefined | null) => {
 };
 
 export const validateMapsLink = (value: string | undefined | null) =>
-  !value || isGoogleMapsLink(value) ? undefined : 'Must be a Google Maps link';
+  !mapAddressOrEmpty(value) || isGoogleMapsLink(value) ? undefined : 'Must be a Google Maps link';

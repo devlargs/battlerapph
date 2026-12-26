@@ -8,6 +8,7 @@ import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { LOCATIONS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { locationFactChoices } from '#/lib/location-facts'
+import { venueMap } from '#/lib/venue-map'
 import { pictureSrcSet } from '#/lib/picture-src-set'
 import { VenueMapPanel } from '#/components/location/VenueMapPanel'
 import { VenueSummary } from '#/components/location/VenueSummary'
@@ -80,6 +81,8 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
   }
 
   const place = formatLocationPlace(location)
+  const { embedUrl, linkUrl } = venueMap(location)
+  const hasMap = Boolean(embedUrl || linkUrl)
 
   return (
     <div className="pb-16">
@@ -141,7 +144,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
       ) : null}
 
       <div className="shell pt-10">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className={hasMap ? 'grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : undefined}>
           <section className="min-w-0">
             <div className="section-head">
               <h2>Events held here</h2>
@@ -210,9 +213,11 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
             )}
           </section>
 
-          <aside className="min-w-0">
-            <VenueMapPanel location={location} />
-          </aside>
+          {hasMap ? (
+            <aside className="min-w-0">
+              <VenueMapPanel location={location} />
+            </aside>
+          ) : null}
         </div>
       </div>
     </div>

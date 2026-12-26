@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateMapEmbedUrl, validateMapsLink } from './validateMapUrl';
+import { mapAddressOrEmpty, validateMapEmbedUrl, validateMapsLink } from './validateMapUrl';
 
 const EMBED = 'https://www.google.com/maps/embed?pb=!1m18';
 const SHARE = 'https://maps.app.goo.gl/abc';
@@ -13,6 +13,13 @@ describe('map address checks', () => {
   it('refuses a share link as the embed and says where it goes', () => {
     expect(validateMapEmbedUrl(SHARE)).toContain('Google Maps link field');
     expect(validateMapEmbedUrl('http://abc.com')).toContain('Must start with');
+  });
+
+  it('reads N/A as no map', () => {
+    expect(validateMapEmbedUrl('N/A')).toBeUndefined();
+    expect(validateMapsLink('n/a')).toBeUndefined();
+    expect(mapAddressOrEmpty(' n/A ')).toBe('');
+    expect(mapAddressOrEmpty(EMBED)).toBe(EMBED);
   });
 
   it('accepts only a Google Maps link as the link', () => {
