@@ -11,6 +11,7 @@ import {
   eventSnippet,
   judgedResult,
   latestEvents,
+  leaguesDescription,
   leagueSnippet,
   longDate,
   mainLeague,
@@ -37,6 +38,23 @@ describe('longDate', () => {
   it('writes the Philippine calendar day in words', () => {
     expect(longDate('2019-08-09T16:00:00Z')).toBe('August 10, 2019')
     expect(longDate(null)).toBeUndefined()
+  })
+})
+
+describe('leaguesDescription', () => {
+  it('counts the leagues and names the first ones', () => {
+    expect(
+      leaguesDescription([
+        { name: 'FlipTop', eventCount: 206, battleCount: 1488 },
+        { name: 'Motus', eventCount: 1, battleCount: 6 },
+      ]),
+    ).toBe(
+      '2 Philippine battle rap leagues in the archive: FlipTop (206 events, 1,488 battles), Motus (1 event, 6 battles). See the events, emcees, tournaments and most watched battles of each one.',
+    )
+  })
+
+  it('promises no numbers when the list is missing', () => {
+    expect(leaguesDescription(undefined)).not.toMatch(/\d/)
   })
 })
 

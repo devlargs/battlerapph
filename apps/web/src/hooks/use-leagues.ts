@@ -1,5 +1,13 @@
-import { leagueDetailQueryOptions, tournamentsQueryOptions } from '@battlerapph/data'
+import {
+  leagueDetailQueryOptions,
+  leaguesQueryOptions,
+  tournamentsQueryOptions,
+} from '@battlerapph/data'
 import { useArchiveQuery } from '#/utils/query-helpers'
+
+export function useLeagues() {
+  return useArchiveQuery(leaguesQueryOptions())
+}
 
 export function useLeagueDetail(handle: string) {
   const leagueQuery = useArchiveQuery({

@@ -161,6 +161,9 @@ the old field names), so the service layer only types and forwards it:
   off its pin). `web_location_stats` feeds the summary
   (`lib/venue-summary.ts`); the loader calls `fetchLocationLineups` outside the
   query cache because only the structured data needs the performers.
+- League list: `web_leagues` returns every league, most events first, with its
+  counts and `firstEventYear`/`lastEventYear`. `/leagues` (`Leagues.tsx`) is
+  linked from the footer only, not from the header or the fallback pages.
 - Tournament list: `web_tournaments` returns each `champion` and `runnerUp`
   (`ChampionsTable.tsx`). Page text follows the champion, never `isComplete`;
   the title and description are built from the series names present

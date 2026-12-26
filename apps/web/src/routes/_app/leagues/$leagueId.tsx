@@ -37,6 +37,7 @@ export const Route = createFileRoute('/_app/leagues/$leagueId')({
           breadcrumbJsonLd(
             [
               { name: 'Home', path: '/' },
+              { name: 'Leagues', path: '/leagues' },
               { name: league.name, path: canonicalPath },
             ],
             siteUrl(),

@@ -64,6 +64,12 @@ function LeagueHeader({
               </Link>
             </li>
             <li aria-hidden="true">/</li>
+            <li>
+              <Link to="/leagues" className="inline-flex min-h-11 items-center transition-colors hover:text-fg">
+                Leagues
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
             <li aria-current="page" className="min-w-0 truncate text-fg">
               {league.name}
             </li>

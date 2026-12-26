@@ -123,6 +123,7 @@ function mainSections(): LlmsSection[] {
           path: '/tournaments',
           note: 'every tournament, with a table of champions and runners-up',
         },
+        { name: 'Leagues', path: '/leagues', note: 'every league, with its events, battles and emcees counted' },
       ],
     },
     {

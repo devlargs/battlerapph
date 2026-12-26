@@ -6,6 +6,16 @@ export type LeagueRef = {
   slug?: string | null
 }
 
+export type LeagueListItem = LeagueRef & {
+  about: string | null
+  image: string | null
+  eventCount: number
+  battleCount: number
+  emceeCount: number
+  firstEventYear: number | null
+  lastEventYear: number | null
+}
+
 export type LeagueDetail = LeagueRef & {
   about: string | null
   image: string | null

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: browse every battle rap league in the archive on the new Leagues page, linked at the bottom of every page
 - feat: the emcees page now opens with the most viewed emcees first; A to Z and Z to A are still one tap away
 - feat: tournament brackets are easier to read: every match shows faces, the champion's road to the title is highlighted, and on a phone the names are full size with no zooming needed
 - fix: pictures from YouTube and FlipTop now load without sending those sites' cookies in browsers that support it, so browsing here is more private

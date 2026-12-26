@@ -24,6 +24,7 @@ const FOOTER_BROWSE = [
   { to: '/events', search: EVENTS_SEARCH_DEFAULTS, label: 'Events' },
   { to: '/tournaments', search: TOURNAMENTS_SEARCH_DEFAULTS, label: 'Tournaments' },
   { to: '/locations', search: LOCATIONS_SEARCH_DEFAULTS, label: 'Venues' },
+  { to: '/leagues', search: {}, label: 'Leagues' },
 ] as const
 
 const FOOTER_PAGES = [

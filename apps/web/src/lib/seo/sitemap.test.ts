@@ -138,6 +138,7 @@ describe('staticPageEntries', () => {
       { path: '/events?year=2019', lastmod: '2026-02-20T10:00:00Z' },
       { path: '/locations', lastmod: undefined },
       { path: '/tournaments', lastmod: '2026-02-01T10:00:00Z' },
+      { path: '/leagues', lastmod: '2026-01-01T10:00:00Z' },
       { path: '/about', lastmod: '2026-12-25' },
       { path: '/contact', lastmod: '2026-12-25' },
       { path: '/privacy', lastmod: PRIVACY_POLICY.lastUpdated },

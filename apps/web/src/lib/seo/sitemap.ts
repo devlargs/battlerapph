@@ -177,6 +177,7 @@ export function staticPageEntries(
     })),
     { path: '/locations', lastmod: latest('locations') },
     { path: '/tournaments', lastmod: latest('tournaments') },
+    { path: '/leagues', lastmod: latest('leagues') },
     ...TEXT_PAGE_ENTRIES,
   ]
 }
