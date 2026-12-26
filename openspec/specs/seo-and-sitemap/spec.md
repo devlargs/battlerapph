@@ -59,7 +59,7 @@ Battle pages SHALL describe the video with up to 10 clips and with the address t
 - **THEN** it finds three clips, "Round 1" to "Round 3"
 
 ### Requirement: Sitemap
-`/sitemap.xml` SHALL be a sitemap index listing one sitemap for the site's pages and one per kind of content (battles, emcees, events, venues, tournaments, leagues). Each kind's sitemap SHALL hold at most 10,000 addresses; a kind with more SHALL be split into numbered files (`/sitemaps/battles.xml`, `/sitemaps/battles-2.xml`, …), and a kind with nothing in it SHALL be left out. Together the files SHALL list the home, battles, latest battles, emcees, events, locations and tournaments pages, the about, contact, privacy and terms pages, the most viewed emcees page, every battle year page, every event year page and every emcee letter page, plus every battle that has a transcript and every emcee, event, venue, tournament and league by slug (or id when it has none), with no upper limit on how many. Every address SHALL carry a last-modified date: content its last update, a venue or league the later of its own last update and its latest event's, a tournament the later of its own last update and its latest match's, a year page the latest update among its battles or events, a letter page the latest update among its emcees, the battles, latest battles, emcees, most viewed emcees, events, locations and tournaments pages their latest item's, the about, contact, privacy and terms pages the date their text last changed, and the home page the latest across all content. Each index entry SHALL carry the latest date among the addresses in that file. A sitemap file that does not exist SHALL answer 404. Every response SHALL be cacheable for one hour.
+`/sitemap.xml` SHALL be a sitemap index listing one sitemap for the site's pages and one per kind of content (battles, emcees, events, venues, tournaments, leagues). Each kind's sitemap SHALL hold at most 10,000 addresses; a kind with more SHALL be split into numbered files (`/sitemaps/battles.xml`, `/sitemaps/battles-2.xml`, …), and a kind with nothing in it SHALL be left out. Together the files SHALL list the home, battles, latest battles, emcees, events, locations and tournaments pages, the about, contact, privacy and terms pages, every battle year page, every event year page and every emcee letter page, plus every battle that has a transcript and every emcee, event, venue, tournament and league by slug (or id when it has none), with no upper limit on how many. Every address SHALL carry a last-modified date: content its last update, a venue or league the later of its own last update and its latest event's, a tournament the later of its own last update and its latest match's, a year page the latest update among its battles or events, a letter page the latest update among its emcees, the battles, latest battles, emcees, events, locations and tournaments pages their latest item's, the about, contact, privacy and terms pages the date their text last changed, and the home page the latest across all content. Each index entry SHALL carry the latest date among the addresses in that file. A sitemap file that does not exist SHALL answer 404. Every response SHALL be cacheable for one hour.
 
 #### Scenario: New battle in the sitemap
 - **WHEN** a battle with a transcript is added and the cached sitemap expires
@@ -99,7 +99,7 @@ Battle pages SHALL describe the video with up to 10 clips and with the address t
 
 #### Scenario: Letter pages in the sitemap
 - **WHEN** a crawler reads `/sitemaps/pages.xml`
-- **THEN** it lists `/emcees?sort=views_desc` and `/emcees?letter=a`, each with a last-modified date
+- **THEN** it lists `/emcees` and `/emcees?letter=a`, each with a last-modified date, and no `/emcees` address with a `sort`
 
 #### Scenario: Text pages in the sitemap
 - **WHEN** a crawler reads `/sitemaps/pages.xml`
@@ -474,7 +474,7 @@ The page of a battle with no transcript SHALL be marked `noindex, follow`, and S
 - **THEN** the page is not marked `noindex`
 
 ### Requirement: Emcees list snippet
-The title of `/emcees` SHALL be "Battle Rap Emcees | FlipTop Roster, Records & Lyrics". Its description SHALL give the number of emcees in the archive and, from page 2, the page number and the last page. When the number is not known the description SHALL leave it out. The structured-data list SHALL give each emcee's name and address.
+The title of `/emcees` SHALL be "Battle Rap Emcees | FlipTop Roster, Records & Lyrics". Its description SHALL give the number of emcees in the archive, say they are listed most viewed first and, from page 2, the page number and the last page. When the number is not known the description SHALL leave it out. The structured-data list SHALL give each emcee's name and address.
 
 #### Scenario: Later page
 - **WHEN** a search engine opens `/emcees?page=3` and there are 440 emcees
@@ -496,11 +496,15 @@ An emcee letter page SHALL name `/emcees?letter=<letter>` as its canonical addre
 - **THEN** the response is 404
 
 ### Requirement: Emcee sort addresses
-`/emcees?sort=views_desc` SHALL name itself as its canonical address, have its own title and be indexable. Its later pages, and every page of `/emcees?sort=alias_desc`, SHALL name their own address as canonical and be marked `noindex, follow`.
+`/emcees` SHALL be the only address of the "Most viewed" order. Every page of `/emcees?sort=alias_asc` and `/emcees?sort=alias_desc` SHALL name its own address as canonical and be marked `noindex, follow`.
 
 #### Scenario: Most viewed
-- **WHEN** a search engine opens `/emcees?sort=views_desc`
-- **THEN** the canonical address is `/emcees?sort=views_desc`, the title says "Most Viewed" and the page is not marked `noindex`
+- **WHEN** a crawler requests `/emcees?sort=views_desc`
+- **THEN** it is redirected once to `/emcees`, which answers 200 and is not marked `noindex`
+
+#### Scenario: Alphabetical order
+- **WHEN** a search engine opens `/emcees?sort=alias_asc`
+- **THEN** the canonical address is `/emcees?sort=alias_asc` and the page is marked `noindex, follow`
 
 #### Scenario: Reverse order
 - **WHEN** a search engine opens `/emcees?sort=alias_desc`
