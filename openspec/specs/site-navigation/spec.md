@@ -17,7 +17,7 @@ The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles,
 - **THEN** the Tournaments link is marked active
 
 ### Requirement: Footer
-The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, and to the `/about`, `/contact`, `/terms` and `/privacy` pages. Every one SHALL be a plain link that works without scripts.
+The footer SHALL link to Emcees, Battles, Events, Tournaments, Venues and Leagues, in that order, and to the `/about`, `/contact`, `/terms` and `/privacy` pages. Every one SHALL be a plain link that works without scripts.
 
 #### Scenario: Opening Submissions
 - **WHEN** a visitor clicks Contact in the footer
@@ -30,6 +30,10 @@ The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, and to
 #### Scenario: Opening Privacy
 - **WHEN** a visitor clicks Privacy in the footer
 - **THEN** the `/privacy` page opens
+
+#### Scenario: Opening Leagues
+- **WHEN** a visitor clicks Leagues, below Venues in the footer
+- **THEN** the `/leagues` page opens
 
 ### Requirement: Theme toggle
 Visitors SHALL be able to switch between light and dark themes. The choice SHALL be remembered on the device and applied before the page is drawn. With no saved choice the site SHALL open in dark, whatever the device preference is. A visitor who saved the System choice SHALL get the device preference, falling back to dark.
