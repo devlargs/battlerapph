@@ -292,6 +292,7 @@ export function BattleFormDrawer() {
             }}
             children={(field) => (
               <EventSelect
+                newestFirst
                 disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value ?? ''}

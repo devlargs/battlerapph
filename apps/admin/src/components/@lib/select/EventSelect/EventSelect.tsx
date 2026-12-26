@@ -5,6 +5,8 @@ import { CustomSelectProps } from '@/types/select';
 
 type EventSelectProps = CustomSelectProps & {
   comboboxProps?: SelectProps['comboboxProps'];
+  /** Lists events by event date, latest first, instead of A to Z. */
+  newestFirst?: boolean;
 };
 
 export const EventSelect: FC<EventSelectProps> = ({
@@ -16,8 +18,13 @@ export const EventSelect: FC<EventSelectProps> = ({
   error,
   disabled,
   comboboxProps,
+  newestFirst = false,
 }) => {
-  const { data } = useEventsQuery({ limit: 1000, sortBy: 'name', sortOrder: 'asc' });
+  const { data } = useEventsQuery({
+    limit: 1000,
+    sortBy: newestFirst ? 'date' : 'name',
+    sortOrder: newestFirst ? 'desc' : 'asc',
+  });
 
   const options =
     data?.items.map((event) => ({

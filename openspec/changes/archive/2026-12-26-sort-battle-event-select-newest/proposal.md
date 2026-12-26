@@ -20,7 +20,7 @@ None.
 
 ### Modified Capabilities
 
-- `battle-management`: "Battle form" defines the order of the event picker.
+- `battle-management`: adds "Event picker order" for the battle form.
 
 ## Impact
 
