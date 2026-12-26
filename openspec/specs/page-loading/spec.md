@@ -90,10 +90,10 @@ The website SHALL treat archive data that arrived with a page as current until i
 - **THEN** the data is downloaded again
 
 ### Requirement: Analytics script waits for the page
-When an analytics id is configured, the website SHALL NOT request the analytics script before the page's `load` event, and the page's HTML SHALL NOT reference it as an external script or preload.
+When analytics is on, the website SHALL NOT request the analytics script before the page's `load` event, and the page's HTML SHALL NOT reference it as an external script or preload. When analytics is off, the script SHALL never be requested.
 
 #### Scenario: Opening a page
-- **WHEN** a visitor opens any page with analytics configured
+- **WHEN** a visitor opens any page with analytics on
 - **THEN** the request for the analytics script starts after the page's `load` event
 
 #### Scenario: Analytics not configured
