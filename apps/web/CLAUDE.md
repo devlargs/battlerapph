@@ -283,7 +283,8 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
-| `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); unset means no analytics tag. Read through `src/lib/env.ts` |
+| `VITE_INDEXABLE` | `true` only on the production service: lets search engines index the site and turns Google Analytics on. Anything else (or unset) means `noindex` and no analytics |
+| `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); used only when `VITE_INDEXABLE` is `true`, and never on localhost. Unset means no analytics tag. Read through `src/lib/env.ts` |
 | `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for lyric line corrections, emcee suggestions, lineup and facts corrections; unset means none of them can be sent. Read through `src/lib/env.ts`; its secret is `RECAPTCHA_SECRET_KEY` on the Supabase project |
 | `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) answers every page with 503 and the maintenance notice |
 

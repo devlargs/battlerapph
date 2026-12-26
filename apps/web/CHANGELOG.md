@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- misc: visits to the staging site and to copies run on a developer's computer are no longer counted in Google Analytics
 - feat: battle pages now say "lyrics & verses", so they are easier to find on Google when you search for two emcees and their verses
 - feat: searching for a battle now finds it first with the emcees in either order and with words like "lyrics" or "verses" added
 - feat: the main event of an event is now marked "Main event" on the event's page and on the battle's own page
