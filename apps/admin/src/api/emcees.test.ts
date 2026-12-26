@@ -1,6 +1,6 @@
 import { emceeListFields, fetchEmcees } from './emcees';
 
-const mocks = vi.hoisted(() => ({ or: vi.fn() }));
+const mocks = vi.hoisted(() => ({ or: vi.fn(), order: vi.fn(), rows: [] as object[] }));
 
 vi.mock('@/lib/supabase', () => {
   const query = {
@@ -9,10 +9,13 @@ vi.mock('@/lib/supabase', () => {
       mocks.or(filter);
       return query;
     },
-    order: () => query,
-    range: async () => ({ data: [], count: 0, error: null }),
+    order: (column: string, options: object) => {
+      mocks.order(column, options);
+      return query;
+    },
+    range: async () => ({ data: mocks.rows, count: mocks.rows.length, error: null }),
   };
-  return { supabase: { from: () => query } };
+  return { supabase: { from: () => query, rpc: async () => ({ data: [], error: null }) } };
 });
 
 const filtersFor = async (params: Parameters<typeof fetchEmcees>[0]) => {
@@ -51,5 +54,21 @@ describe('emcee list filters', () => {
       'youtube',
       'spotify',
     ]);
+  });
+});
+
+describe('emcee total views', () => {
+  it('orders by the computed total, then alias, and returns it as a number', async () => {
+    mocks.rows = [
+      { id: 'emc_1', alias: 'Abra', total_views: 190 },
+      { id: 'emc_2', alias: 'Zaito', total_views: null },
+    ];
+    const { items } = await fetchEmcees({ sortBy: 'totalViews', sortOrder: 'desc' });
+    mocks.rows = [];
+    expect(mocks.order.mock.calls.slice(-2)).toEqual([
+      ['emcee_total_views', { ascending: false, nullsFirst: false }],
+      ['alias', { ascending: true }],
+    ]);
+    expect(items.map((item) => item.totalViews)).toEqual([190, 0]);
   });
 });

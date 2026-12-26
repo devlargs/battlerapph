@@ -4,6 +4,7 @@ import { useDeleteEmcee, useEmceesQuery, type EmceeListItem } from '@/api/emcees
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
+import { YoutubeViews } from '@/components/YoutubeViews/YoutubeViews';
 import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '../store/useEmcee';
@@ -108,6 +109,12 @@ export function EmceesTable() {
       render: (row) => (
         <span style={{ fontVariantNumeric: 'tabular-nums' }}>{row.battleCount}</span>
       ),
+    },
+    {
+      title: 'Views',
+      accessor: 'totalViews',
+      sortable: true,
+      render: (row) => <YoutubeViews views={row.totalViews} />,
     },
     {
       title: 'Record',

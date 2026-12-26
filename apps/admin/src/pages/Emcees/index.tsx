@@ -2,7 +2,7 @@ import { SegmentedControl } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
 import { EmceeFormDrawer } from './components/EmceeFormDrawer';
 import { EmceesTable } from './components/EmceesTable';
-import { useEmcee } from './store/useEmcee';
+import { useEmcee, type EmceeSortBy } from './store/useEmcee';
 
 export function Emcees() {
   const limit = useEmcee((e) => e.limit);
@@ -57,11 +57,11 @@ export function Emcees() {
     noSocialsFilter
   );
 
-  const isMostBattles = sortBy === 'battleCount' && sortOrder === 'desc';
+  const isHighestFirst = (key: EmceeSortBy) => sortBy === key && sortOrder === 'desc';
 
-  const toggleMostBattles = (checked: boolean) => {
+  const toggleHighestFirst = (key: EmceeSortBy) => (checked: boolean) => {
     setPage(1);
-    setSortBy(checked ? 'battleCount' : undefined);
+    setSortBy(checked ? key : undefined);
     setSortOrder(checked ? 'desc' : undefined);
   };
 
@@ -94,8 +94,15 @@ export function Emcees() {
             key: 'mostBattles',
             label: 'Most battles',
             description: 'Order by number of battles, highest first.',
-            checked: isMostBattles,
-            onChange: toggleMostBattles,
+            checked: isHighestFirst('battleCount'),
+            onChange: toggleHighestFirst('battleCount'),
+          },
+          {
+            key: 'mostViewed',
+            label: 'Most viewed',
+            description: 'Order by total YouTube views of their battles, highest first.',
+            checked: isHighestFirst('totalViews'),
+            onChange: toggleHighestFirst('totalViews'),
           },
           {
             key: 'noPicture',
