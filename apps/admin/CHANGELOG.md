@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Verses page now lists the most recently updated battles first, so the ones you just worked on are at the top. In **Advanced filters**, the Empty, In Progress and Published switches are now one **Status** dropdown where you can pick several, and a new **Most Viewed** switch lists the battles with the most YouTube views first. Use them together, or with the search and All/Complete/Incomplete
 - fix: **Generate Verse** no longer stops partway through a long video. The transcriber could get stuck on one line and repeat it until the end, so a 35-minute battle came out with only its first 18 minutes. It now goes on to the end, and is faster. If a minute or more of a video still gets no lines, the **Queue** list tells you which part, for example "No lines from 17:56 to 35:25"
 - feat: superadmins running the console on their own computer get a **Generate verse range** button in the verse editor. Give a start and an end time and that part of the video is transcribed and added to the transcript in the right place, for example to fill in a missing ending. The start is already set to your last line, and an empty end means the end of the video. Your own lines and unsaved edits stay, you can undo it, and nothing is stored until you click **Save**
 - fix: **Generate Verse** on the Verses page is now disabled for battles with no YouTube video yet, since there is nothing to transcribe. Hover over it to see why. It works again once you add the video

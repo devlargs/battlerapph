@@ -21,7 +21,7 @@ vi.mock('@/api/battles', () => ({
 
 const lastParams = () => vi.mocked(useBattlesQuery).mock.lastCall![0];
 
-describe('Verses status filter', () => {
+describe('Verses advanced filters', () => {
   beforeEach(() => {
     useVerse.setState(useVerse.getInitialState(), true);
     vi.mocked(useBattlesQuery).mockReturnValue({
@@ -40,32 +40,66 @@ describe('Verses status filter', () => {
     fireEvent.click(screen.getByRole('button', { name: /advanced filters/i }));
   });
 
-  it('lists every status until a switch is on', () => {
+  const pick = async (name: string) => {
+    fireEvent.click(await screen.findByRole('textbox', { name: 'Status', hidden: true }));
+    fireEvent.click(await screen.findByRole('option', { name, hidden: true }));
+  };
+
+  it('lists every status until one is picked', () => {
     expect(lastParams().statuses).toBeUndefined();
   });
 
-  it('combines the switches that are on and returns to page 1', async () => {
-    fireEvent.click(await screen.findByLabelText(/^In Progress/));
+  it('combines the picked statuses and returns to page 1', async () => {
+    await pick('In Progress');
     expect(lastParams().statuses).toEqual(['IN_PROGRESS']);
 
-    useVerse.getState().setPage(3);
-    fireEvent.click(screen.getByLabelText(/^Empty/));
+    act(() => useVerse.getState().setPage(3));
+    await pick('Empty');
     expect(lastParams()).toMatchObject({ statuses: ['EMPTY', 'IN_PROGRESS'], page: 1 });
-    expect(screen.getByLabelText('2 on')).toBeInTheDocument();
+    expect(screen.getByLabelText('1 on')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByLabelText(/^In Progress/));
+    await pick('In Progress');
     expect(lastParams().statuses).toEqual(['EMPTY']);
   });
 
-  it('turns the switches off with Clear Filters', async () => {
-    fireEvent.click(await screen.findByLabelText(/^Published/));
-    // The header's first icon-only button is Clear Filters; it only shows while a filter is on.
-    const clear = screen
-      .getAllByRole('button', { hidden: true })
-      .find((button) => button.textContent === '' && button.querySelector('svg'))!;
-    fireEvent.click(clear);
-    expect(lastParams().statuses).toBeUndefined();
-    expect(screen.getByLabelText(/^Published/)).not.toBeChecked();
+  it('keeps the panel open while picking', async () => {
+    await pick('Empty');
+    const option = screen.getByRole('option', { name: 'Published', hidden: true });
+    fireEvent.mouseDown(option);
+    fireEvent.click(option);
+    expect(screen.getByRole('textbox', { name: 'Status', hidden: true })).toBeInTheDocument();
+    expect(lastParams().statuses).toEqual(['EMPTY', 'PUBLISHED']);
+  });
+
+  it('orders by views with Most Viewed, together with a status', async () => {
+    await pick('Empty');
+    act(() => useVerse.getState().setPage(3));
+    fireEvent.click(screen.getByLabelText(/^Most Viewed/));
+    expect(lastParams()).toMatchObject({
+      statuses: ['EMPTY'],
+      sortBy: 'youtubeViews',
+      sortOrder: 'desc',
+      page: 1,
+    });
+    expect(screen.getByLabelText('2 on')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText(/^Most Viewed/));
+    expect(lastParams()).toMatchObject({ sortBy: 'updatedAt', sortOrder: 'desc' });
+  });
+
+  it('turns Most Viewed off when another sort is picked', async () => {
+    fireEvent.click(await screen.findByLabelText(/^Most Viewed/));
+    act(() => useVerse.getState().setSortBy('name'));
+    expect(screen.getByLabelText(/^Most Viewed/)).not.toBeChecked();
+  });
+
+  it('resets the panel with Clear Filters', async () => {
+    await pick('Published');
+    fireEvent.click(screen.getByLabelText(/^Most Viewed/));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Filters', hidden: true }));
+    expect(lastParams()).toMatchObject({ statuses: undefined, sortBy: 'updatedAt' });
+    expect(screen.getByLabelText(/^Most Viewed/)).not.toBeChecked();
+    expect(screen.queryByLabelText(/^\d+ on$/)).toBeNull();
   });
 });
 
@@ -101,9 +135,9 @@ describe('Verses order', () => {
     );
   });
 
-  it('shows the views and lists the most viewed first', () => {
+  it('shows the views and lists the most recently updated first', () => {
     expect(screen.getByRole('cell', { name: '1.2m' })).toBeInTheDocument();
-    expect(lastParams()).toMatchObject({ sortBy: 'youtubeViews', sortOrder: 'desc' });
+    expect(lastParams()).toMatchObject({ sortBy: 'updatedAt', sortOrder: 'desc' });
     expect(clearButton()).toBeNull();
   });
 
@@ -111,7 +145,7 @@ describe('Verses order', () => {
     act(() => useVerse.getState().setSearchValue('loonie'));
     expect(lastParams()).toMatchObject({
       search: 'loonie',
-      sortBy: 'youtubeViews',
+      sortBy: 'updatedAt',
       sortOrder: 'desc',
     });
   });
@@ -121,7 +155,7 @@ describe('Verses order', () => {
     expect(lastParams()).toMatchObject({ sortBy: 'name', sortOrder: 'asc' });
 
     fireEvent.click(clearButton()!);
-    expect(lastParams()).toMatchObject({ sortBy: 'youtubeViews', sortOrder: 'desc' });
+    expect(lastParams()).toMatchObject({ sortBy: 'updatedAt', sortOrder: 'desc' });
     expect(clearButton()).toBeNull();
   });
 });

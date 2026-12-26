@@ -6,14 +6,10 @@ import { JudgingModal } from './components/JudgingModal';
 import { VersesTable } from './components/VersesTable';
 import { DEFAULT_VERSE_SORT, useVerse } from './store/useVerse';
 
-const STATUS_FILTERS: { status: VerseStatus; label: string; description: string }[] = [
-  { status: 'EMPTY', label: 'Empty', description: 'Battles with no verse lines yet.' },
-  {
-    status: 'IN_PROGRESS',
-    label: 'In Progress',
-    description: 'Battles with lines that are not published.',
-  },
-  { status: 'PUBLISHED', label: 'Published', description: 'Battles with published verses.' },
+const STATUS_OPTIONS: { value: VerseStatus; label: string }[] = [
+  { value: 'EMPTY', label: 'Empty' },
+  { value: 'IN_PROGRESS', label: 'In Progress' },
+  { value: 'PUBLISHED', label: 'Published' },
 ];
 
 export function Verses() {
@@ -31,12 +27,19 @@ export function Verses() {
   const setSortBy = useVerse((e) => e.setSortBy);
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const setVerseIsCompleteFilter = useVerse((e) => e.setVerseIsCompleteFilter);
-  const toggleStatusFilter = useVerse((e) => e.toggleStatusFilter);
-  const clearStatusFilter = useVerse((e) => e.clearStatusFilter);
+  const setStatusFilter = useVerse((e) => e.setStatusFilter);
 
   const onRowsPerPageChange = (value: number) => {
     setLimit(value);
     setPage(1);
+  };
+
+  const isMostViewed = sortBy === 'youtubeViews' && sortOrder === 'desc';
+
+  const toggleMostViewed = (checked: boolean) => {
+    setPage(1);
+    setSortBy(checked ? 'youtubeViews' : DEFAULT_VERSE_SORT.sortBy);
+    setSortOrder(checked ? 'desc' : DEFAULT_VERSE_SORT.sortOrder);
   };
 
   const clearFilters = () => {
@@ -45,7 +48,7 @@ export function Verses() {
     setSortBy(DEFAULT_VERSE_SORT.sortBy);
     setSortOrder(DEFAULT_VERSE_SORT.sortOrder);
     setVerseIsCompleteFilter(undefined);
-    clearStatusFilter();
+    setStatusFilter([]);
   };
 
   const hasFilters = Boolean(
@@ -79,16 +82,26 @@ export function Verses() {
             ]}
           />
         }
-        advancedFilters={STATUS_FILTERS.map(({ status, label, description }) => ({
-          key: status,
-          label,
-          description,
-          checked: statusFilter.includes(status),
-          onChange: (checked) => {
-            setPage(1);
-            toggleStatusFilter(status, checked);
+        advancedFilters={[
+          {
+            key: 'status',
+            label: 'Status',
+            placeholder: 'Any status',
+            options: STATUS_OPTIONS,
+            value: statusFilter,
+            onChange: (value) => {
+              setPage(1);
+              setStatusFilter(value as VerseStatus[]);
+            },
           },
-        }))}
+          {
+            key: 'mostViewed',
+            label: 'Most Viewed',
+            description: 'Order by YouTube views, highest first.',
+            checked: isMostViewed,
+            onChange: toggleMostViewed,
+          },
+        ]}
         onSearch={setSearchValue}
         searchPlaceholder="Search by name or Youtube ID"
         onRowsPerPageChange={onRowsPerPageChange}

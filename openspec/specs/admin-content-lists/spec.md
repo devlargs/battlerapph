@@ -44,7 +44,7 @@ Lists SHALL be ordered by the chosen column; with none chosen, by the searched c
 
 #### Scenario: Page with its own default order
 - **WHEN** an admin opens the Verses page without searching or sorting
-- **THEN** the most viewed battles are first
+- **THEN** the most recently updated battles are first
 
 ### Requirement: Paging lists
 Lists SHALL offer 5, 10, 25, 50 or 100 rows per page and show "No Data" with a list-specific message when nothing matches. Below the page numbers, each list SHALL show "Total Results: X", where X is the number of records matching the current search and filters across all pages.
@@ -144,7 +144,7 @@ An admin search picker (emcees, judges) that opens with values already selected 
 - **THEN** the picker leaves the loading state so the admin can still change the selection
 
 ### Requirement: Advanced filters panel
-A list page with on/off filters or orderings beyond All/Complete/Incomplete SHALL offer them in one "Advanced filters" panel, opened from a button in the page header, and SHALL NOT show them as separate controls in the header. Every toggle in the panel SHALL be the same kind of switch with a label and a short description. The button SHALL show the number of toggles that are on, and SHALL show no number when none is on. Turning a toggle on or off SHALL apply at once and return the list to page 1. A list page with no such toggles SHALL NOT show the button.
+A list page with filters or orderings beyond All/Complete/Incomplete SHALL offer them in one "Advanced filters" panel, opened from a button in the page header, and SHALL NOT show them as separate controls in the header. Every on/off toggle in the panel SHALL be the same kind of switch with a label and a short description. Options of one field that can be combined MAY be offered as one labelled dropdown where several can be picked. The button SHALL show the number of filters in use, counting each toggle that is on and each dropdown with at least one option picked as one, and SHALL show no number when none is in use. Changing a toggle or dropdown SHALL apply at once, keep the panel open and return the list to page 1. A list page with no such filters SHALL NOT show the button.
 
 #### Scenario: Battles page
 - **WHEN** an admin opens the Battles page
@@ -155,12 +155,16 @@ A list page with on/off filters or orderings beyond All/Complete/Incomplete SHAL
 - **THEN** the button reads "Advanced filters" with the number 2
 
 #### Scenario: Clearing filters
-- **WHEN** an admin clicks "Clear Filters" with toggles on
-- **THEN** every toggle turns off and the button shows no number
+- **WHEN** an admin clicks "Clear Filters" with toggles on and dropdown options picked
+- **THEN** every toggle turns off, every dropdown is empty and the button shows no number
 
 #### Scenario: Page without toggles
 - **WHEN** an admin opens the Leagues page
 - **THEN** no "Advanced filters" button is shown
+
+#### Scenario: Count of a dropdown
+- **WHEN** an admin picks two options in one dropdown and turns on one toggle
+- **THEN** the button shows the number 2
 
 ### Requirement: Resizable table columns
 Every table in the admin console SHALL let an admin change the width of each column by dragging a handle on the right edge of its header. Resizing one column SHALL leave the other columns' widths unchanged, and the table SHALL scroll sideways when the columns no longer fit. A column SHALL NOT become narrower than 48 px. The handle SHALL be reachable with the keyboard, where the Left and Right arrow keys narrow and widen the column, and SHALL have a name that says which column it resizes. Double-clicking a handle SHALL return the whole table to automatic widths. Widths SHALL be remembered per table in the browser, and SHALL stay as set while the admin pages, sorts, searches or reloads. Until an admin resizes a column, a table SHALL size its columns automatically.

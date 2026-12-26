@@ -10,7 +10,7 @@ interface BasePageHeaderProps {
   onSearch?: (value: string) => void;
   searchPlaceholder?: string;
   leftFilter?: ReactNode;
-  /** On/off filters shown in the Advanced filters panel; the button is hidden when empty. */
+  /** Switches and dropdowns shown in the Advanced filters panel; the button is hidden when empty. */
   advancedFilters?: AdvancedFilter[];
   statusFilter?: ReactNode;
   /** Buttons shown before Add. */

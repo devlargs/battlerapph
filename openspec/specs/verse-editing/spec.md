@@ -6,7 +6,7 @@ Defines how admins transcribe battle lyrics as timed lines, group them into expl
 ## Requirements
 
 ### Requirement: Verses list
-The Verses page SHALL list battles with search by name or YouTube id, a verse-completeness filter, sorting by battle, YouTube views, status or update time, each battle's YouTube views, and a status of Empty, In Progress or Published. Until an admin picks another sort, the list SHALL show the most viewed battles first, across all pages and also while searching or filtering, with the Youtube Views header marked as sorted; "Clear Filters" SHALL return to this order, and the order alone SHALL NOT count as an active filter. Each battle SHALL have exactly one action for editing its verses, "Edit verses", which opens the editor page; there SHALL be no second editor for the same verses.
+The Verses page SHALL list battles with search by name or YouTube id, a verse-completeness filter, sorting by battle, YouTube views, status or update time, each battle's YouTube views, and a status of Empty, In Progress or Published. Until an admin picks another sort, the list SHALL show the most recently updated battles first, across all pages and also while searching or filtering, with the Updated At header marked as sorted; "Clear Filters" SHALL return to this order, and the order alone SHALL NOT count as an active filter. Each battle SHALL have exactly one action for editing its verses, "Edit verses", which opens the editor page; there SHALL be no second editor for the same verses.
 
 #### Scenario: Status shown
 - **WHEN** a battle has lines but is not published
@@ -17,16 +17,24 @@ The Verses page SHALL list battles with search by name or YouTube id, a verse-co
 - **THEN** the editor page for that battle opens
 
 #### Scenario: Most viewed first
+- **WHEN** an admin sorts the Verses page by YouTube views, highest first
+- **THEN** the most viewed battle is first and "Clear Filters" is shown
+
+#### Scenario: Recently updated first
 - **WHEN** an admin opens the Verses page
-- **THEN** each battle shows its YouTube views, the most viewed battle is first, and "Clear Filters" is not shown
+- **THEN** each battle shows its YouTube views, the battle updated last is first, and "Clear Filters" is not shown
 
 #### Scenario: Searching keeps the order
 - **WHEN** an admin searches the Verses page without picking a sort
-- **THEN** the matching battles are listed most viewed first
+- **THEN** the matching battles are listed most recently updated first
 
 #### Scenario: Returning to the default order
 - **WHEN** an admin sorts the Verses page by battle and clicks "Clear Filters"
-- **THEN** the most viewed battles are first again
+- **THEN** the most recently updated battles are first again
+
+#### Scenario: Refreshed view counts
+- **WHEN** only a battle's stored YouTube views are refreshed
+- **THEN** the battle keeps its place in the default order
 
 ### Requirement: Publishing
 Admins SHALL be able to publish a battle that has lines (status Published) and unpublish it (status In Progress), each after confirmation. Saving lines SHALL set the status to In Progress, or Empty when there are no lines.
@@ -317,18 +325,22 @@ A hidden line SHALL stay stored, SHALL be listed in the Hidden lyrics tab and SH
 - **THEN** all of its lines move to Hidden lyrics and the row leaves Lyrics
 
 ### Requirement: Filtering the Verses list by status
-The Verses page SHALL offer three switches in its "Advanced filters" panel: Empty, In Progress and Published. With one or more on, the list SHALL show only battles whose status is any of those turned on; with none on, it SHALL show every status. The status switches SHALL apply together with the search and the All/Complete/Incomplete filter, and "Clear Filters" SHALL turn them off.
+The Verses page SHALL offer one "Status" dropdown in its "Advanced filters" panel with the options Empty, In Progress and Published, of which an admin can pick several. With one or more picked, the list SHALL show only battles whose status is any of those picked; with none picked, it SHALL show every status. The panel SHALL stay open while picking. The dropdown SHALL apply together with the search, the All/Complete/Incomplete filter and "Most Viewed", and "Clear Filters" SHALL empty it.
 
 #### Scenario: One status
-- **WHEN** an admin turns on "Empty" in the Advanced filters panel
-- **THEN** only battles with status Empty are listed, from page 1, and the button shows the number 1
+- **WHEN** an admin picks "Empty" in the Status dropdown
+- **THEN** only battles with status Empty are listed, from page 1, and the Advanced filters button shows the number 1
 
 #### Scenario: Several statuses
-- **WHEN** an admin turns on "Empty" and "In Progress"
-- **THEN** battles with either status are listed and no Published battle is
+- **WHEN** an admin picks "Empty" and "In Progress"
+- **THEN** battles with either status are listed, no Published battle is, and the button shows the number 1
+
+#### Scenario: Removing a status
+- **WHEN** an admin with "Empty" and "In Progress" picked removes "In Progress"
+- **THEN** only battles with status Empty are listed
 
 #### Scenario: Together with completeness
-- **WHEN** an admin picks "Incomplete" and turns on "Published"
+- **WHEN** an admin picks "Incomplete" and the status "Published"
 - **THEN** only published battles whose verses are marked incomplete are listed
 
 #### Scenario: Status changes while filtered
@@ -336,8 +348,8 @@ The Verses page SHALL offer three switches in its "Advanced filters" panel: Empt
 - **THEN** the list is fetched again and the battle leaves it
 
 #### Scenario: Clearing
-- **WHEN** an admin clicks "Clear Filters" with status switches on
-- **THEN** every status switch turns off and battles of every status are listed
+- **WHEN** an admin clicks "Clear Filters" with statuses picked
+- **THEN** the dropdown is empty and battles of every status are listed
 
 ### Requirement: Lyrics and Hidden lyrics tabs
 The verse editor SHALL split its lines over two tabs: Lyrics with the shown lines and Hidden lyrics with the hidden ones, each with its number of lines. The editor SHALL open on Lyrics. Line numbers SHALL be the line's position in the whole battle in both tabs.
@@ -383,3 +395,22 @@ In Lyrics, selected lines with only hidden lines between them SHALL count as con
 #### Scenario: Group with only hidden lines
 - **WHEN** an admin on Lyrics chooses a verse group whose lines are all hidden
 - **THEN** Hidden lyrics opens with the group's lines selected
+
+### Requirement: Most Viewed switch on the Verses page
+The Verses page SHALL offer a "Most Viewed" switch in its "Advanced filters" panel that orders the list by YouTube views, highest first, across all pages, and returns to page 1. Turning it off SHALL return the list to its default order. It SHALL be on exactly while the list is sorted by YouTube views, highest first, however that order was chosen. It SHALL combine with the search and the other filters, and "Clear Filters" SHALL turn it off.
+
+#### Scenario: Turning it on
+- **WHEN** an admin turns on "Most Viewed"
+- **THEN** the most viewed battle is first, from page 1, and the Youtube Views header is marked as sorted
+
+#### Scenario: Turning it off
+- **WHEN** an admin turns "Most Viewed" off
+- **THEN** the most recently updated battles are first again
+
+#### Scenario: Together with a status
+- **WHEN** an admin picks the status "Empty" and turns on "Most Viewed"
+- **THEN** only Empty battles are listed, most viewed first, and the button shows the number 2
+
+#### Scenario: Picking another sort
+- **WHEN** an admin with "Most Viewed" on sorts by another column
+- **THEN** the switch is off
