@@ -9,6 +9,9 @@ export interface TableColumn {
   label: string;
 }
 
+/** The page toolbar element where a table's Columns button sits, inline with the filters. */
+export const TABLE_COLUMNS_SLOT_ID = 'table-columns-slot';
+
 const storageName = (storageKey: string) => `admin:hidden-columns:${storageKey}`;
 
 function readHidden(storageKey: string): string[] {

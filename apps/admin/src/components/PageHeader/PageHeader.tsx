@@ -1,7 +1,8 @@
 import { FC, ReactNode, useEffect, useState } from 'react';
 import { FaFilterCircleXmark } from 'react-icons/fa6';
-import { Button, Flex, Input, Select, Title, Tooltip, UnstyledButton } from '@mantine/core';
+import { Box, Button, Flex, Input, Select, Title, Tooltip, UnstyledButton } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
+import { TABLE_COLUMNS_SLOT_ID } from '@/components/Table/tableColumns';
 import { AdvancedFilter, AdvancedFilters } from './AdvancedFilters';
 
 interface BasePageHeaderProps {
@@ -106,6 +107,8 @@ export const PageHeader: FC<PageHeaderProps> = ({
           />
         )}
 
+        {/* The page's table puts its Columns button here, in the toolbar row. */}
+        <Box id={TABLE_COLUMNS_SLOT_ID} style={{ display: 'contents' }} />
         {extraActions}
         {onAdd && <Button onClick={onAdd}>Add</Button>}
       </Flex>

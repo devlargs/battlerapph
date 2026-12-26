@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PageInfo } from '@/api/client';
 import { fireEvent, render, screen } from '@/test-utils';
 import { Column, PaginatedTable } from './Table';
+import { TABLE_COLUMNS_SLOT_ID } from './tableColumns';
 
 interface TestData {
   id?: string;
@@ -554,6 +555,18 @@ describe('PaginatedTable', () => {
     const toggle = async (name: string) => fireEvent.click(await checkbox(name));
 
     beforeEach(() => localStorage.clear());
+
+    it('puts the Columns button in the page toolbar slot when there is one', () => {
+      const slot = document.createElement('div');
+      slot.id = TABLE_COLUMNS_SLOT_ID;
+      document.body.appendChild(slot);
+      try {
+        renderTable();
+        expect(slot).toContainElement(screen.getByRole('button', { name: /^Columns/ }));
+      } finally {
+        slot.remove();
+      }
+    });
 
     it('hides a column with its cells and remembers it', async () => {
       const { unmount } = renderTable();

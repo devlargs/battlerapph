@@ -1,3 +1,5 @@
+import { useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FaSort, FaSortDown, FaSortUp } from 'react-icons/fa';
 import { FiInfo } from 'react-icons/fi';
 import {
@@ -13,7 +15,7 @@ import {
 } from '@mantine/core';
 import type { PageInfo } from '@/api/client';
 import { LegacyPagination } from '@/components/LegacyPagination/LegacyPagination';
-import { useTableColumns } from './tableColumns';
+import { TABLE_COLUMNS_SLOT_ID, useTableColumns } from './tableColumns';
 
 export interface Column<T> {
   title: string;
@@ -76,6 +78,14 @@ export function PaginatedTable<T>({
   );
   const visibleColumns = columns.filter((col) => isVisible(String(col.accessor)));
 
+  // On a page with a PageHeader the Columns button moves into its toolbar row;
+  // without one it stays in its own row above the table.
+  const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    const slot = document.getElementById(TABLE_COLUMNS_SLOT_ID);
+    if (slot !== toolbarSlot) setToolbarSlot(slot);
+  });
+
   const rows = data.map((row, index) => (
     <Table.Tr key={(row as { id?: string }).id || index}>
       {visibleColumns.map((col) => (
@@ -96,9 +106,13 @@ export function PaginatedTable<T>({
     </Alert>
   ) : (
     <Box mt="md">
-      <Group justify="flex-end" mb="xs">
-        {columnsMenu}
-      </Group>
+      {toolbarSlot ? (
+        createPortal(columnsMenu, toolbarSlot)
+      ) : (
+        <Group justify="flex-end" mb="xs">
+          {columnsMenu}
+        </Group>
+      )}
       {/* 250px of page around the table, plus the 40px row of the Columns button. */}
       <ScrollArea h="calc(100vh - 290px)">
         <Table stickyHeader highlightOnHover striped withColumnBorders {...resize.tableProps}>
