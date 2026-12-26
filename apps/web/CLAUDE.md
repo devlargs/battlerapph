@@ -134,7 +134,8 @@ the old field names), so the service layer only types and forwards it:
   `/emcees?letter=a` (`other` for digits and symbols) filters
   `web_search_emcees` through `p_letter` and resets the query and sort. Card
   wins and losses are the FlipTop 1v1 record (`emcee_records`), so label them.
-  Page 1 of `/emcees?sort=views_desc` is indexed; Z to A never is.
+  `/emcees` opens on the most viewed; letter pages stay A to Z (`emceesOrder`).
+  Both alphabetical sorts are `noindex`.
 - Event years: `web_event_years` (year, count, latest update) feeds the year
   links (`EventYearLinks.tsx`), the year range in the `/events` description
   and `/sitemaps/pages.xml`; `/events?year=2019` filters `web_search_events`

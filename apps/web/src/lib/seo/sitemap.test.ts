@@ -133,7 +133,6 @@ describe('staticPageEntries', () => {
       { path: '/battles?sort=recent', lastmod: '2026-06-02T10:00:00Z' },
       { path: '/battles?year=2019', lastmod: '2026-04-02T10:00:00Z' },
       { path: '/emcees', lastmod: '2026-04-01T10:00:00Z' },
-      { path: '/emcees?sort=views_desc', lastmod: '2026-04-01T10:00:00Z' },
       { path: '/emcees?letter=a', lastmod: '2026-03-15T10:00:00Z' },
       { path: '/events', lastmod: '2026-03-01T10:00:00Z' },
       { path: '/events?year=2019', lastmod: '2026-02-20T10:00:00Z' },

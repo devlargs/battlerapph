@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   BATTLES_SEARCH_DEFAULTS,
   EMCEES_SEARCH_DEFAULTS,
+  emceesOrder,
   EVENTS_SEARCH_DEFAULTS,
   parsePage,
   TOURNAMENTS_SEARCH_DEFAULTS,
@@ -58,7 +59,7 @@ describe('sort options', () => {
   it('reads each list’s other sorts', () => {
     expect(validateBattlesSearch({ sort: 'recent' }).sort).toBe('recent')
     expect(validateEmceesSearch({ sort: 'alias_desc' }).sort).toBe('alias_desc')
-    expect(validateEmceesSearch({ sort: 'views_desc' }).sort).toBe('views_desc')
+    expect(validateEmceesSearch({ sort: 'alias_asc' }).sort).toBe('alias_asc')
     expect(validateEventsSearch({ sort: 'name_asc' }).sort).toBe('name_asc')
     expect(validateEventsSearch({ league: 'lg_1' }).league).toBe('lg_1')
   })
@@ -127,6 +128,12 @@ describe('emcee letters', () => {
       page: 2,
     })
     expect(validateEmceesSearch({ letter: 'other' }).letter).toBe('other')
+  })
+
+  it('opens the whole list on the most viewed and keeps letter pages in alias order', () => {
+    expect(emceesOrder(validateEmceesSearch({}))).toBe('views_desc')
+    expect(emceesOrder(validateEmceesSearch({ sort: 'alias_desc' }))).toBe('alias_desc')
+    expect(emceesOrder(validateEmceesSearch({ letter: 'a' }))).toBe('alias_asc')
   })
 
   it('ignores anything that is not a letter', () => {

@@ -1,6 +1,7 @@
 import type { BattleYear, EmceeLetter, EventYear } from '@battlerapph/data'
 import { PRIVACY_POLICY, TERMS } from '#/constants/legal'
 import { ABOUT_LAST_UPDATED, CONTACT_LAST_UPDATED } from '#/constants/text-pages'
+import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { battlesPath, battleYearPath, emceesPath, eventYearPath } from '#/lib/seo/list-search'
 
 export type SitemapVideo = {
@@ -165,9 +166,8 @@ export function staticPageEntries(
       lastmod: updatedAt ?? undefined,
     })),
     { path: '/emcees', lastmod: latest('emcees') },
-    { path: emceesPath({ sort: 'views_desc', page: 1, letter: '' }), lastmod: latest('emcees') },
     ...letters.map(({ letter, updatedAt }) => ({
-      path: emceesPath({ sort: 'alias_asc', page: 1, letter }),
+      path: emceesPath({ ...EMCEES_SEARCH_DEFAULTS, letter }),
       lastmod: updatedAt ?? undefined,
     })),
     { path: '/events', lastmod: latest('events') },

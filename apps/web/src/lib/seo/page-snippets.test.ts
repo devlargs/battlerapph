@@ -437,12 +437,12 @@ describe('eventsSnippet', () => {
 })
 
 describe('emceesSnippet', () => {
-  const list = { sort: 'alias_asc' as const, letter: '', lastPage: 19, totalHits: 440 }
+  const list = { sort: 'views_desc' as const, letter: '', lastPage: 19, totalHits: 440 }
 
   it('counts the emcees and names the page from page 2', () => {
     const first = emceesSnippet({ ...list, page: 1 })
     expect(first.title).toBe('Battle Rap Emcees | FlipTop Roster, Records & Lyrics')
-    expect(first.description).toMatch(/^440 emcees/)
+    expect(first.description).toMatch(/^440 emcees, most viewed first,/)
     expect(first.description).not.toContain('Page')
     const third = emceesSnippet({ ...list, page: 3 })
     expect(third.title.endsWith('| Page 3')).toBe(true)
@@ -455,9 +455,9 @@ describe('emceesSnippet', () => {
     expect(description).toMatch(/^42 emcees starting with S /)
   })
 
-  it('titles the most viewed emcees and leaves out an unknown count', () => {
-    const { title, description } = emceesSnippet({ sort: 'views_desc', letter: '', page: 1 })
-    expect(title).toContain('Most Viewed')
+  it('says most viewed first only in that order and leaves out an unknown count', () => {
+    const { description } = emceesSnippet({ sort: 'alias_asc', letter: '', page: 1 })
+    expect(description).not.toContain('most viewed')
     expect(description).not.toMatch(/\d/)
   })
 })

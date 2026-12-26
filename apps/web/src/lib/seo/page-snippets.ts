@@ -476,9 +476,7 @@ export function emceesSnippet(input: {
   const order = isMostViewed ? ', most viewed first,' : ''
   const title = letter
     ? `Battle Rap Emcees Starting With ${letter === OTHER_LETTER ? 'a Number or Symbol' : letter.toUpperCase()} | FlipTop Records`
-    : isMostViewed
-      ? 'Most Viewed Battle Rap Emcees | FlipTop Records & Lyrics'
-      : 'Battle Rap Emcees | FlipTop Roster, Records & Lyrics'
+    : 'Battle Rap Emcees | FlipTop Roster, Records & Lyrics'
 
   return {
     title: listPageTitle(title, page),
