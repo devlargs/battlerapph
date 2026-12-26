@@ -329,8 +329,8 @@ function BattleDetailContent({
 
   const transcriptTitle =
     isOneOnOne
-      ? `${emcee1.name} vs ${emcee2.name} lyrics`
-      : `${battle.title} lyrics`;
+      ? `${emcee1.name} vs ${emcee2.name} lyrics & verses`
+      : `${battle.title} lyrics & verses`;
 
   const emceeLookup = useMemo(() => {
     const map = new Map<string, Emcee>();

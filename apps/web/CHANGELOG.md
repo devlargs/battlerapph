@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: battle pages now say "lyrics & verses", so they are easier to find on Google when you search for two emcees and their verses
+- feat: searching for a battle now finds it first with the emcees in either order and with words like "lyrics" or "verses" added
 - feat: the main event of an event is now marked "Main event" on the event's page and on the battle's own page
 - feat: fix a lyric right on its line: tap the pencil, change the words and press Enter, with no window covering the lyrics
 - feat: a lyric you corrected now shows the words you sent under the line while it waits for review

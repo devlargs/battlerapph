@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a search for two emcees puts their battle first, in any order and with words like "lyrics" or "verses" added
 - feat: the website can now tell which battle is the main event of its event
 - feat: the admin's emcee list can show and order by each emcee's total YouTube views
 - feat: a battle can be saved with its winner before its YouTube video is released

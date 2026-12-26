@@ -112,6 +112,9 @@ the old field names), so the service layer only types and forwards it:
   `lyric_words.line_count`, nothing under 2 characters; omnisearch's own
   `verses` from `web_quick_search_lines` are left for the mobile app), and battle search matches lyrics through the word index only
   for 3+ characters (every query word starts a word anywhere in the lyrics).
+  Battle search ranks battles whose emcees are all named in the query first, in
+  any order, and `web_search_subject` drops words such as "lyrics" and "verses"
+  before comparing names.
   `web_search_lines` (full scan and count) is not callable with the anon key;
   do not build a client feature on it.
 - Emcee page SEO: `web_emcee_latest_events(p_emcee_id, p_limit)` returns the
