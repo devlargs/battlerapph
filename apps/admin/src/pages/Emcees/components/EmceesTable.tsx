@@ -113,10 +113,9 @@ export function EmceesTable() {
       title: 'Record',
       accessor: 'record',
       render: (row) => (
-        <>
-          <span style={{ color: '#2F9E44' }}>{row.wins}W</span> /{' '}
-          <span style={{ color: '#E03131' }}>{row.losses}L</span>
-        </>
+        <span style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+          {`${row.wins}-${row.losses}`}
+        </span>
       ),
     },
     {

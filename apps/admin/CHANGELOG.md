@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- style: the **Record** column on the Emcees page now shows plain wins-losses, for example 31-9, instead of green and red letters
 - feat: superadmins running the console on their own computer get a **Generate Details** button on every emcee. It uses your own Claude subscription to search the web for the emcee's first and last name, short and long description, and Facebook, Instagram, Spotify, Twitter/X and YouTube profiles, then saves what it is at least 95% sure of. Anything less certain stays blank, and details you already entered are never replaced. Click several emcees and they are done one after the other. The deployed console does not show the button
 - feat: hover over a battle's **Youtube Views** on the Battles or Verses page to see the exact count, for example 4,321,321 instead of 4.3m
 - feat: every table now has a **Columns** button at its top right, where you can untick the columns you do not need. The button shows how many are hidden, and **Show all columns** brings them back. Each table remembers your choice in this browser, also after you open another page or reload
