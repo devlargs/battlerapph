@@ -533,4 +533,106 @@ describe('PaginatedTable', () => {
       expect(headerWidth('Name')).toBe('');
     });
   });
+
+  describe('Column visibility', () => {
+    const tableKey = 'name|email|age|isActive';
+    const hiddenKey = `admin:hidden-columns:${tableKey}`;
+    const widthsKey = `admin:table-widths:${tableKey}`;
+    const headers = () => screen.getAllByRole('columnheader').map((th) => th.textContent);
+    const renderTable = () =>
+      render(
+        <PaginatedTable
+          columns={basicColumns}
+          data={mockData}
+          limit={10}
+          useLegacyPagination={false}
+        />
+      );
+    const openMenu = () => fireEvent.click(screen.getByRole('button', { name: /^Columns/ }));
+    // jsdom has no layout, so Mantine takes the button for scrolled away and hides the panel.
+    const checkbox = (name: string) => screen.findByRole('checkbox', { name, hidden: true });
+    const toggle = async (name: string) => fireEvent.click(await checkbox(name));
+
+    beforeEach(() => localStorage.clear());
+
+    it('hides a column with its cells and remembers it', async () => {
+      const { unmount } = renderTable();
+      expect(headers()).toEqual(['Name', 'Email', 'Age', 'Active']);
+
+      openMenu();
+      await toggle('Email');
+
+      expect(headers()).toEqual(['Name', 'Age', 'Active']);
+      expect(screen.queryByText('jane@example.com')).not.toBeInTheDocument();
+      expect(screen.getByLabelText('1 hidden')).toBeInTheDocument();
+      expect(await checkbox('Email')).not.toBeChecked();
+
+      unmount();
+      renderTable();
+
+      expect(headers()).toEqual(['Name', 'Age', 'Active']);
+    });
+
+    it('shows all columns again', async () => {
+      localStorage.setItem(hiddenKey, JSON.stringify(['name', 'age']));
+      renderTable();
+      expect(headers()).toEqual(['Email', 'Active']);
+
+      openMenu();
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Show all columns', hidden: true })
+      );
+
+      expect(headers()).toEqual(['Name', 'Email', 'Age', 'Active']);
+      expect(localStorage.getItem(hiddenKey)).toBeNull();
+    });
+
+    it('keeps the last visible column', async () => {
+      localStorage.setItem(hiddenKey, JSON.stringify(['name', 'age', 'isActive']));
+      renderTable();
+
+      openMenu();
+
+      expect(await checkbox('Email')).toBeDisabled();
+      expect(await checkbox('Name')).toBeEnabled();
+    });
+
+    it.each([
+      ['broken JSON', '{'],
+      ['another shape', '{"name":true}'],
+      ['unknown columns', '["gone"]'],
+      ['every column', '["name","email","age","isActive"]'],
+    ])('shows every column when the stored value is %s', (_, stored) => {
+      localStorage.setItem(hiddenKey, stored);
+      renderTable();
+
+      expect(headers()).toEqual(['Name', 'Email', 'Age', 'Active']);
+    });
+
+    it('keeps the widths of a resized table', async () => {
+      const widths = { name: 200, email: 150, age: 100, isActive: 80 };
+      localStorage.setItem(widthsKey, JSON.stringify(widths));
+      renderTable();
+
+      openMenu();
+      await toggle('Email');
+      expect(screen.getByRole('table').style.width).toBe('380px');
+
+      await toggle('Email');
+      expect(screen.getByRole('table').style.width).toBe('530px');
+      expect(JSON.parse(localStorage.getItem(widthsKey)!)).toEqual(widths);
+    });
+
+    it('gives a width to a column that was hidden before the first resize', async () => {
+      localStorage.setItem(hiddenKey, JSON.stringify(['email']));
+      localStorage.setItem(widthsKey, JSON.stringify({ name: 200, age: 100, isActive: 80 }));
+      renderTable();
+
+      openMenu();
+      await toggle('Email');
+
+      expect(screen.getAllByRole('columnheader')[0].style.width).toBe('200px');
+      expect(screen.getByRole('table').style.width).toBe('540px');
+    });
+  });
 });

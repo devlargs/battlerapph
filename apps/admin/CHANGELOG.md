@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: every table now has a **Columns** button at its top right, where you can untick the columns you do not need. The button shows how many are hidden, and **Show all columns** brings them back. Each table remembers your choice in this browser, also after you open another page or reload
 - feat: in the verse editor, the bar that appears when you select lines can now be moved, so it no longer covers the last line. Drag it by the dotted handle on its left, or use the arrow keys on the handle. It stays where you put it while the editor is open; double-click the handle to put it back
 - feat: the Verses page now lists the most recently updated battles first, so the ones you just worked on are at the top. In **Advanced filters**, the Empty, In Progress and Published switches are now one **Status** dropdown where you can pick several, and a new **Most Viewed** switch lists the battles with the most YouTube views first. Use them together, or with the search and All/Complete/Incomplete
 - fix: **Generate Verse** no longer stops partway through a long video. The transcriber could get stuck on one line and repeat it until the end, so a 35-minute battle came out with only its first 18 minutes. It now goes on to the end, and is faster. If a minute or more of a video still gets no lines, the **Queue** list tells you which part, for example "No lines from 17:56 to 35:25"

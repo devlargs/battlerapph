@@ -13,7 +13,7 @@ import {
 } from '@mantine/core';
 import type { PageInfo } from '@/api/client';
 import { LegacyPagination } from '@/components/LegacyPagination/LegacyPagination';
-import { useResizableColumns } from './columnResize';
+import { useTableColumns } from './tableColumns';
 
 export interface Column<T> {
   title: string;
@@ -32,7 +32,7 @@ interface BasePaginatedTableProps<T> {
   sortKey?: keyof T;
   sortDirection?: 'asc' | 'desc';
   onSort?: (sortBy: string) => void;
-  /** Names the table's remembered column widths; defaults to its column accessors. */
+  /** Names the table's remembered column widths and hidden columns; defaults to its column accessors. */
   resizeKey?: string;
 }
 
@@ -70,11 +70,15 @@ export function PaginatedTable<T>({
   resizeKey,
 }: PaginatedTableProps<T>) {
   const accessors = columns.map((col) => String(col.accessor));
-  const resize = useResizableColumns(resizeKey ?? accessors.join('|'), accessors);
+  const { columnsMenu, isVisible, ...resize } = useTableColumns(
+    resizeKey ?? accessors.join('|'),
+    columns.map((col) => ({ key: String(col.accessor), label: col.title }))
+  );
+  const visibleColumns = columns.filter((col) => isVisible(String(col.accessor)));
 
   const rows = data.map((row, index) => (
     <Table.Tr key={(row as { id?: string }).id || index}>
-      {columns.map((col) => (
+      {visibleColumns.map((col) => (
         <Table.Td key={col.accessor as string}>
           {col.render ? col.render(row) : (row[col.accessor as keyof T] as React.ReactNode)}
         </Table.Td>
@@ -92,11 +96,15 @@ export function PaginatedTable<T>({
     </Alert>
   ) : (
     <Box mt="md">
-      <ScrollArea h="calc(100vh - 250px)">
+      <Group justify="flex-end" mb="xs">
+        {columnsMenu}
+      </Group>
+      {/* 250px of page around the table, plus the 40px row of the Columns button. */}
+      <ScrollArea h="calc(100vh - 290px)">
         <Table stickyHeader highlightOnHover striped withColumnBorders {...resize.tableProps}>
           <Table.Thead>
             <Table.Tr>
-              {columns.map((col) => {
+              {visibleColumns.map((col) => {
                 // Every sortable column shows the same up/down glyph; on the sorted
                 // column the arrow for the current direction is solid, the other dimmed.
                 const ActiveArrow =

@@ -69,13 +69,16 @@ without any refresh step.
 
 ## Tables
 
-Every table has resizable columns. List pages get them from the shared
-`PaginatedTable` (`src/components/Table`); a hand-written Mantine `Table` must
-use `useResizableColumns` from `components/Table/columnResize.tsx` (spread
-`tableProps` and `thProps(key)`, render `handle(key, label)` in each header
-cell), as `FeaturedBattlesSection` does. Widths live in `localStorage` under
-`admin:table-widths:<key>`; a table stays on automatic layout until its first
-resize.
+Every table has columns an admin can resize and hide. List pages get this from
+the shared `PaginatedTable` (`src/components/Table`); a hand-written Mantine
+`Table` must use `useTableColumns` from `components/Table/tableColumns.tsx`
+(spread `tableProps` and `thProps(key)`, render `handle(key, label)` in each
+header cell, render `columnsMenu`, and skip headers and cells that are not
+`isVisible(key)`), as `FeaturedBattlesSection` does. Widths live in
+`localStorage` under `admin:table-widths:<key>` and hidden columns under
+`admin:hidden-columns:<key>`; a table stays on automatic layout until its first
+resize. Tables with the same column accessors would share both, so give one of
+them a `resizeKey`.
 
 ## Tournaments
 
