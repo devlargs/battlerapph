@@ -23,6 +23,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { eventKeys } from './events';
 import { applySavedRecord, listFields } from './listCache';
 import {
   buildSaveBattleVersesArgs,
@@ -59,6 +60,8 @@ export interface Battle {
   /** The main battle (part 1) this battle is a later part of, for early split uploads. */
   partOf: string | null;
   partNumber: number | null;
+  /** The main event of its event (not the same as a main battle, which is part 1). */
+  isMainEvent: boolean;
   /** Participants in battle order (the first half of a team battle is one side). */
   emcees: BattleEmcee[];
   winners: BattleEmcee[];
@@ -95,6 +98,9 @@ export const battleKeys = {
 
 const invalidateBattles = () => queryClient.invalidateQueries({ queryKey: battleKeys.all });
 
+/** The Events page shows each event's main event, which follows its battles. */
+const invalidateEvents = () => queryClient.invalidateQueries({ queryKey: eventKeys.all });
+
 const battleListFields = (params: BattleListParams) =>
   listFields<Battle>(params, ['name', 'youtubeId'], {
     isComplete: 'isComplete',
@@ -125,6 +131,7 @@ type BattleWithRelations = BattleRow & {
 const BATTLE_SELECT = [
   'id, name, slug, type, promo, image, youtube_id, youtube_video_urls, youtube_views,',
   'youtube_likes, hashtags, is_complete, status, verse_is_complete, judging, part_of, part_number,',
+  'is_main_event,',
   'created_at, updated_at,',
   'battle_emcees(position, is_winner, emcee:emcees(id, alias)),',
   'event:events(id, name, date, league:leagues(id, name)),',
@@ -157,6 +164,7 @@ const toBattle = (row: BattleWithRelations): Battle => {
     verseIsComplete: row.verse_is_complete,
     partOf: row.part_of ?? null,
     partNumber: row.part_number ?? null,
+    isMainEvent: row.is_main_event,
     emcees: emceesOf(links),
     winners: emceesOf(links.filter((link) => link.is_winner)),
     event: row.event ?? null,
@@ -329,6 +337,41 @@ export function useBattlePartsQuery(mainId: string, options?: { enabled?: boolea
   });
 }
 
+export interface EventBattle {
+  id: string;
+  name: string;
+  type: BattleType;
+  promo: boolean;
+  /** 2, 3, … for a later part of a battle uploaded in parts; a part cannot be the main event. */
+  partNumber: number | null;
+  isMainEvent: boolean;
+}
+
+/** Every battle of an event: the main event first, then by name. */
+export async function fetchEventBattles(eventId: string): Promise<EventBattle[]> {
+  const rows = unwrap(
+    await supabase
+      .from('battles')
+      .select('id, name, type, promo, part_number, is_main_event')
+      .eq('event_id', eventId)
+      .order('is_main_event', { ascending: false })
+      .order('name')
+  ) as Pick<BattleRow, 'id' | 'name' | 'type' | 'promo' | 'part_number' | 'is_main_event'>[];
+  return rows.map(({ part_number, is_main_event, ...battle }) => ({
+    ...battle,
+    partNumber: part_number,
+    isMainEvent: is_main_event,
+  }));
+}
+
+export function useEventBattlesQuery(eventId: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ['battles', 'ofEvent', eventId] as const,
+    queryFn: () => fetchEventBattles(eventId),
+    ...options,
+  });
+}
+
 export function useEventMainBattlesQuery(
   eventId: string,
   excludeId?: string,
@@ -389,6 +432,8 @@ export interface BattleInput {
   /** Main battle id when this battle is a later part of it; null to unlink. */
   partOf: string | null;
   partNumber: number | null;
+  /** Replaces the event's current main event; left out, moving the battle clears it. */
+  isMainEvent: boolean;
 }
 
 export interface SaveBattleVariables {
@@ -419,6 +464,7 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
   }
   if (input.hashtags !== undefined) pBattle.hashtags = input.hashtags;
   if (input.isComplete !== undefined) pBattle.is_complete = input.isComplete;
+  if (input.isMainEvent !== undefined) pBattle.is_main_event = input.isMainEvent;
   if (input.partOf !== undefined || input.partNumber !== undefined) {
     pBattle.part_of = input.partOf || null;
     pBattle.part_number = input.partOf ? (input.partNumber ?? null) : null;
@@ -478,9 +524,15 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
 export function useSaveBattle() {
   return useMutation({
     mutationFn: saveBattle,
-    // A promo change also moves the battle's parts, so reload every list then.
+    // A promo change also moves the battle's parts, and a main event change its
+    // event's previous main event, so reload every list then.
     onSuccess: (_saved, { id, input }) =>
-      id && input.promo === undefined ? refreshEditedBattle(id) : invalidateBattles(),
+      Promise.all([
+        id && input.promo === undefined && input.isMainEvent === undefined
+          ? refreshEditedBattle(id)
+          : invalidateBattles(),
+        invalidateEvents(),
+      ]),
   });
 }
 
@@ -493,7 +545,10 @@ export async function deleteBattle(id: string) {
 }
 
 export function useDeleteBattle() {
-  return useMutation({ mutationFn: deleteBattle, onSuccess: invalidateBattles });
+  return useMutation({
+    mutationFn: deleteBattle,
+    onSuccess: () => Promise.all([invalidateBattles(), invalidateEvents()]),
+  });
 }
 
 /**
@@ -506,6 +561,7 @@ export interface BattleFlagsInput {
   verse?: string;
   verseIsComplete?: boolean;
   isComplete?: boolean;
+  isMainEvent?: boolean;
 }
 
 export async function updateBattleFlags(id: string, input: BattleFlagsInput) {
@@ -519,6 +575,7 @@ export async function updateBattleFlags(id: string, input: BattleFlagsInput) {
   }
   if (input.verseIsComplete !== undefined) values.verse_is_complete = input.verseIsComplete;
   if (input.isComplete !== undefined) values.is_complete = input.isComplete;
+  if (input.isMainEvent !== undefined) values.is_main_event = input.isMainEvent;
   expectRows(
     unwrap(await supabase.from('battles').update(values).eq('id', id).select('id')),
     'update the battle'
@@ -530,6 +587,15 @@ export function useUpdateBattleFlags() {
     mutationFn: ({ id, input }: { id: string; input: BattleFlagsInput }) =>
       updateBattleFlags(id, input),
     onSuccess: (_result, { id }) => refreshEditedBattle(id),
+  });
+}
+
+/** Makes a battle its event's main event (replacing the current one), or no longer it. */
+export function useSetMainEvent() {
+  return useMutation({
+    mutationFn: ({ id, isMainEvent }: { id: string; isMainEvent: boolean }) =>
+      updateBattleFlags(id, { isMainEvent }),
+    onSuccess: () => Promise.all([invalidateBattles(), invalidateEvents()]),
   });
 }
 

@@ -47,6 +47,7 @@ const battle: UpdateBattleFormInput = {
   isComplete: false,
   partOf: '',
   partNumber: null,
+  isMainEvent: false,
   image: null,
 };
 
@@ -239,5 +240,68 @@ describe('BattleFormDrawer complete', () => {
 
     await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
     expect(saveBattle.mock.calls[0][0].input).toEqual({ isComplete: true });
+  });
+});
+
+describe('BattleFormDrawer main event', () => {
+  beforeEach(() => {
+    linkedParts = [];
+    saveBattle.mockReset().mockResolvedValue({});
+  });
+
+  const mainEventSwitch = () => document.querySelector<HTMLInputElement>('input#isMainEvent');
+
+  // Mounted closed, then opened, as on the Battles page.
+  const openFromPage = async (values: UpdateBattleFormInput) => {
+    useBattle.setState({ openDrawer: false });
+    render(<BattleFormDrawer />);
+    act(() => {
+      useBattle.setState({
+        openDrawer: true,
+        drawerType: 'update',
+        updateBattleFormValues: values,
+      });
+    });
+    await screen.findByRole('button', { name: 'Update Battle' });
+  };
+
+  const submittedInput = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Update Battle' }));
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    return saveBattle.mock.calls[0][0].input;
+  };
+
+  it('is offered, and off, when creating a battle', async () => {
+    useBattle.setState({ openDrawer: true, drawerType: 'create' });
+    render(<BattleFormDrawer />);
+    await screen.findByRole('button', { name: 'Create Battle' });
+    expect(mainEventSwitch()).not.toBeChecked();
+  });
+
+  it('makes an existing battle the main event', async () => {
+    await openFromPage(battle);
+    fireEvent.click(mainEventSwitch()!);
+    expect(await submittedInput()).toEqual({ isMainEvent: true });
+  });
+
+  it('switches off when the battle moves to another event', async () => {
+    await openFromPage({ ...battle, isMainEvent: true });
+    expect(mainEventSwitch()).toBeChecked();
+    fireEvent.click(screen.getByTestId('event-select'));
+    await waitFor(() => expect(mainEventSwitch()).not.toBeChecked());
+    expect(await submittedInput()).toEqual({ eventId: 'evt_2', isMainEvent: false });
+  });
+
+  it('is sent with the move when switched on again', async () => {
+    await openFromPage({ ...battle, isMainEvent: true });
+    fireEvent.click(screen.getByTestId('event-select'));
+    await waitFor(() => expect(mainEventSwitch()).not.toBeChecked());
+    fireEvent.click(mainEventSwitch()!);
+    expect(await submittedInput()).toEqual({ eventId: 'evt_2', isMainEvent: true });
+  });
+
+  it('is not offered on a later part', async () => {
+    await openFromPage({ ...battle, winners: [], partOf: 'btl_main', partNumber: 2 });
+    expect(mainEventSwitch()).not.toBeInTheDocument();
   });
 });

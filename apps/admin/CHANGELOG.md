@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: every event on the Events page now has a **View battles** button that lists its battles. Set one as the **main event** there, replace it or remove it. The table has a new **Main Event** column, and the Create Battle and Update Battle forms have a **Set this battle as main event** switch. An event has one main event at most, so setting another replaces it. Moving a battle to another event switches it off
 - feat: the **Event** picker in the Create Battle and Update Battle forms now lists the newest events first, by event date, instead of A to Z. Events with no date are at the end
 - fix: when YouTube refuses downloads for a while ("Sign in to confirm you're not a bot"), the **Generate Verse** queue now pauses instead of marking every remaining battle as failed. The battles keep their place, and the queue tries again by itself after 15 minutes, then 30, then every hour. The **Queue** button and its list show that it is paused and until when, with **Try now** to skip the wait. A Mac stays awake during the pause too. Battles that already failed can be queued again with **Retry failed**
 - feat: the **Create Battle** form no longer has the **Complete** switch, since a new battle still needs its verses. You can still mark a battle complete when you update it

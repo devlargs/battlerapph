@@ -21,6 +21,7 @@ export interface UpdateBattleFormInput {
   /** Main battle id when this battle is a later part of it (early split uploads). */
   partOf: string;
   partNumber: number | null;
+  isMainEvent: boolean;
   /** Current thumbnail URL, removed from storage when the first video changes. */
   image: string | null;
 }
@@ -51,6 +52,7 @@ const initialValues: UpdateBattleFormInput = {
   isComplete: false,
   partOf: '',
   partNumber: null,
+  isMainEvent: false,
 };
 
 export const useBattle = create<UseBattleStoreProps>((set) => {

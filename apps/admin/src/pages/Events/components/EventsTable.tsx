@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Box, Button, Loader } from '@mantine/core';
 import { useDeleteEvent, useEventsQuery, type Event } from '@/api/events';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
@@ -8,10 +8,13 @@ import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import { DATE_FORMAT } from '@/constants/formats';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { EventSortBy, useEvent } from '../store/useEvent';
+import { EventBattlesModal } from './EventBattlesModal';
 
 type EventNode = Event;
 
 export function EventsTable() {
+  const [battlesModal, setBattlesModal] = useState({ opened: false, eventId: '', eventName: '' });
+
   const setOpenDrawer = useEvent((e) => e.setOpenDrawer);
   const setDrawerType = useEvent((e) => e.setDrawerType);
   const setUpdateEventFormValues = useEvent((e) => e.setUpdateEventFormValues);
@@ -76,6 +79,11 @@ export function EventsTable() {
       render: (row) => dayjs(row.date).format(DATE_FORMAT),
     },
     {
+      title: 'Main Event',
+      accessor: 'mainEvent',
+      render: (row) => row.mainEvent?.name || 'N/A',
+    },
+    {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
@@ -101,6 +109,12 @@ export function EventsTable() {
           <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
             Update
           </Button>
+          <Button
+            size="compact-xs"
+            onClick={() => setBattlesModal({ opened: true, eventId: row.id, eventName: row.name })}
+          >
+            View battles
+          </Button>
         </Box>
       ),
     },
@@ -112,6 +126,10 @@ export function EventsTable() {
 
   return (
     <>
+      <EventBattlesModal
+        {...battlesModal}
+        onClose={() => setBattlesModal((current) => ({ ...current, opened: false }))}
+      />
       {isLoading || (searchText && isFetching) ? (
         <Loader mt="md" size="sm" />
       ) : (

@@ -65,6 +65,7 @@ export function BattlesTable() {
       isComplete: battle.isComplete,
       partOf: battle.partOf ?? '',
       partNumber: battle.partNumber,
+      isMainEvent: battle.isMainEvent,
     };
 
     setOpenDrawer(true);

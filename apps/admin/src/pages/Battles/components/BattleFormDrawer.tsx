@@ -41,6 +41,7 @@ interface BattleFormValues {
   isComplete: boolean;
   partOf: string;
   partNumber: number | null;
+  isMainEvent: boolean;
 }
 
 /** Form field names -> BattleInput keys (the form calls the event id `event`). */
@@ -52,6 +53,7 @@ const toBattleInput = (values: Partial<BattleFormValues>): Partial<BattleInput> 
   if (values.youtubeVideoUrls !== undefined) input.youtubeVideoUrls = values.youtubeVideoUrls;
   if (values.promo !== undefined) input.promo = values.promo;
   if (values.isComplete !== undefined) input.isComplete = values.isComplete;
+  if (values.isMainEvent !== undefined) input.isMainEvent = values.isMainEvent;
   if (values.partOf !== undefined || values.partNumber !== undefined) {
     input.partOf = values.partOf || null;
     input.partNumber = values.partNumber ?? null;
@@ -119,6 +121,7 @@ export function BattleFormDrawer() {
         isComplete: false,
         partOf: '',
         partNumber: null,
+        isMainEvent: false,
       };
     }
     return {
@@ -132,6 +135,7 @@ export function BattleFormDrawer() {
       isComplete: updateBattleFormValues?.isComplete ?? false,
       partOf: updateBattleFormValues?.partOf ?? '',
       partNumber: updateBattleFormValues?.partNumber ?? null,
+      isMainEvent: updateBattleFormValues?.isMainEvent ?? false,
     };
   };
 
@@ -156,6 +160,10 @@ export function BattleFormDrawer() {
     if ('partOf' in changedFields || 'partNumber' in changedFields) {
       changedFields.partOf = values.partOf;
       changedFields.partNumber = values.partNumber;
+    }
+    // Moving a battle drops the setting unless it is sent.
+    if ('event' in changedFields && values.isMainEvent) {
+      changedFields.isMainEvent = true;
     }
 
     if (Object.keys(changedFields).length === 0) {
@@ -296,7 +304,12 @@ export function BattleFormDrawer() {
                 disabled={isSubmitting}
                 name={field.name}
                 value={field.state.value ?? ''}
-                onChange={(value) => field.handleChange(value ?? '')}
+                onChange={(value) => {
+                  field.handleChange(value ?? '');
+                  // It was the main event of the event it came from, not of the new one.
+                  const initial = getInitialValues();
+                  form.setFieldValue('isMainEvent', value === initial.event && initial.isMainEvent);
+                }}
                 onBlur={field.handleBlur}
                 required
                 error={field.state.meta.errors?.[0]}
@@ -338,6 +351,7 @@ export function BattleFormDrawer() {
                   form.setFieldValue('partNumber', next.partNumber);
                   if (next.partOf) {
                     form.setFieldValue('winners', []);
+                    form.setFieldValue('isMainEvent', false);
                   }
                 }}
               />
@@ -428,6 +442,30 @@ export function BattleFormDrawer() {
                           ? 'Turning promo on removes the winners and judging, and applies to its parts too'
                           : ''
                       }
+                      id={field.name}
+                      name={field.name}
+                      checked={field.state.value ?? false}
+                      onBlur={field.handleBlur}
+                      onChange={(e) => field.handleChange(e.currentTarget.checked)}
+                    />
+                  )}
+                />
+              )
+            }
+          />
+
+          <form.Subscribe
+            selector={(state) => state.values.partOf}
+            children={(partOf) =>
+              !partOf && (
+                <form.Field
+                  name="isMainEvent"
+                  children={(field) => (
+                    <Switch
+                      disabled={isSubmitting}
+                      label="Set this battle as main event"
+                      styles={trackOnlySwitchStyles}
+                      description="Replaces the event's current main event, if it has one"
                       id={field.name}
                       name={field.name}
                       checked={field.state.value ?? false}

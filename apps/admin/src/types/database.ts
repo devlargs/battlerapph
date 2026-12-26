@@ -243,6 +243,8 @@ export interface BattleRow extends Audited, WithImage {
   part_of: string | null;
   /** 2, 3, … when part_of is set. */
   part_number: number | null;
+  /** The event's main event; at most one battle per event, never a later part. */
+  is_main_event: boolean;
 }
 
 export interface BattleEmceeRow {

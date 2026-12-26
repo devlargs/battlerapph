@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an event can have one of its battles marked as its main event
 - feat: a battle now says whether its lyrics are still an unchecked draft
 
 ## [0.8.0] (2026-12-25)

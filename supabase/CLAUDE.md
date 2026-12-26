@@ -75,6 +75,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   judging, a battle bound to a tournament match keeps its format, and a main
   battle's parts always share its promo setting. Errors start with a stable
   `battle_*` key.
+- **`battles.is_main_event`** marks an event's main event (not a "main battle",
+  which is part 1 of a split upload). A trigger keeps at most one per event by
+  unmarking the previous one, and never marks a later part. Do not replace it
+  with a battle id on `events`: a second foreign key between the two tables
+  makes every `event:events(...)` read ambiguous for PostgREST.
 - **A tournament's `is_complete` follows its bracket**: triggers set it when
   the final gets a winner and clear it when that winner is removed; it can
   only be set by hand on a tournament without a champion.

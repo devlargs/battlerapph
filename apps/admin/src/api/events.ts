@@ -32,6 +32,8 @@ export interface Event {
   isComplete: boolean;
   league: NamedRef | null;
   location: NamedRef | null;
+  /** The main event battle; only on list rows (undefined elsewhere). */
+  mainEvent?: NamedRef | null;
   createdAt: string;
 }
 
@@ -56,9 +58,15 @@ export const eventKeys = {
   list: (params: EventListParams) => ['events', 'list', params] as const,
 };
 
-type EventWithRefs = EventRow & { league: NamedRef | null; location: NamedRef | null };
+type EventWithRefs = EventRow & {
+  league: NamedRef | null;
+  location: NamedRef | null;
+  /** At most one: a filtered to-many embed. */
+  main_event?: NamedRef[];
+};
 
 const EVENT_SELECT = '*, league:leagues(id, name), location:locations(id, name)';
+const EVENT_LIST_SELECT = `${EVENT_SELECT}, main_event:battles(id, name)`;
 
 const toEvent = (row: EventWithRefs): Event => ({
   id: row.id,
@@ -70,6 +78,8 @@ const toEvent = (row: EventWithRefs): Event => ({
   isComplete: row.is_complete,
   league: row.league ?? null,
   location: row.location ?? null,
+  // Left out when not read, so a saved event keeps the main event its cached list row shows.
+  ...(row.main_event && { mainEvent: row.main_event[0] ?? null }),
   createdAt: row.created_at,
 });
 
@@ -86,7 +96,10 @@ export async function fetchEvents(params: EventListParams): Promise<Paginated<Ev
     },
     'name'
   );
-  let query = supabase.from('events').select(EVENT_SELECT, { count: 'exact' });
+  let query = supabase
+    .from('events')
+    .select(EVENT_LIST_SELECT, { count: 'exact' })
+    .eq('main_event.is_main_event', true);
   if (search?.trim()) {
     query = query.ilike('name', containsPattern(search));
   }
