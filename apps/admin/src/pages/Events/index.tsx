@@ -12,12 +12,14 @@ export function Events() {
   const sortBy = useEvent((e) => e.sortBy);
   const sortOrder = useEvent((e) => e.sortOrder);
   const isCompleteFilter = useEvent((e) => e.isCompleteFilter);
+  const noMainEventFilter = useEvent((e) => e.noMainEventFilter);
   const setLimit = useEvent((e) => e.setLimit);
   const setSearchValue = useEvent((e) => e.setSearchValue);
   const setSortBy = useEvent((e) => e.setSortBy);
   const setSortOrder = useEvent((e) => e.setSortOrder);
   const setPage = useEvent((e) => e.setPage);
   const setIsCompleteFilter = useEvent((e) => e.setIsCompleteFilter);
+  const setNoMainEventFilter = useEvent((e) => e.setNoMainEventFilter);
 
   const onAdd = () => {
     setOpenDrawer(true);
@@ -33,9 +35,12 @@ export function Events() {
     setSortBy(undefined);
     setSortOrder(undefined);
     setIsCompleteFilter(undefined);
+    setNoMainEventFilter(false);
   };
 
-  const hasFilters = Boolean(sortBy || searchValue || sortOrder || isCompleteFilter !== undefined);
+  const hasFilters = Boolean(
+    sortBy || searchValue || sortOrder || isCompleteFilter !== undefined || noMainEventFilter
+  );
 
   const isCompleteFilterValue =
     isCompleteFilter === undefined ? 'all' : isCompleteFilter ? 'complete' : 'incomplete';
@@ -61,6 +66,18 @@ export function Events() {
             ]}
           />
         }
+        advancedFilters={[
+          {
+            key: 'noMainEvent',
+            label: 'No main events yet',
+            description: 'Events with no battle set as the main event.',
+            checked: noMainEventFilter,
+            onChange: (checked) => {
+              setPage(1);
+              setNoMainEventFilter(checked);
+            },
+          },
+        ]}
         onSearch={setSearchValue}
         searchPlaceholder="Search by name"
         rowsPerPage={limit}

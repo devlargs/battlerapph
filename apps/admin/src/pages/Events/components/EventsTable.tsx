@@ -27,12 +27,14 @@ export function EventsTable() {
   const setSortBy = useEvent((e) => e.setSortBy);
   const setSortOrder = useEvent((e) => e.setSortOrder);
   const isCompleteFilter = useEvent((e) => e.isCompleteFilter);
+  const noMainEventFilter = useEvent((e) => e.noMainEventFilter);
 
   const { data, isLoading, isFetching } = useEventsQuery({
     page,
     limit,
     search: searchText || undefined,
     isComplete: isCompleteFilter,
+    noMainEvent: noMainEventFilter || undefined,
     sortBy,
     sortOrder,
   });
@@ -120,7 +122,7 @@ export function EventsTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, isCompleteFilter]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter, noMainEventFilter]);
 
   const totalPages = pageInfo?.totalPages || 0;
 
@@ -139,7 +141,11 @@ export function EventsTable() {
           pageInfo={pageInfo}
           isLoading={isLoading}
           limit={limit}
-          emptyMessage="Create your first event to get started."
+          emptyMessage={
+            noMainEventFilter
+              ? 'No events match your filters.'
+              : 'Create your first event to get started.'
+          }
           sortKey={sortBy as keyof EventNode}
           sortDirection={sortOrder}
           onSort={(key) => {

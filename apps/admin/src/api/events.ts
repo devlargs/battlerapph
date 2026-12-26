@@ -51,6 +51,8 @@ export type EventSortBy = 'createdAt' | 'name' | 'date' | 'location' | 'league';
 export interface EventListParams extends ListParams<EventSortBy> {
   isComplete?: boolean;
   leagueId?: string;
+  /** Only events with no main event, including events with no battles. */
+  noMainEvent?: boolean;
 }
 
 export const eventKeys = {
@@ -84,7 +86,7 @@ const toEvent = (row: EventWithRefs): Event => ({
 });
 
 export async function fetchEvents(params: EventListParams): Promise<Paginated<Event>> {
-  const { page = 1, limit = 10, search, isComplete, leagueId } = params;
+  const { page = 1, limit = 10, search, isComplete, leagueId, noMainEvent } = params;
   const order = resolveOrder(
     params,
     {
@@ -108,6 +110,10 @@ export async function fetchEvents(params: EventListParams): Promise<Paginated<Ev
   }
   if (leagueId) {
     query = query.eq('league_id', leagueId);
+  }
+  if (noMainEvent) {
+    // Keeps the events whose filtered embed (the main event) is empty.
+    query = query.is('main_event', null);
   }
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending, nullsFirst: false })

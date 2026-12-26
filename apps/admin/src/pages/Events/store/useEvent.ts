@@ -21,6 +21,8 @@ type UseEventStoreProps = CommonPaginationStoreProps & {
   setSortBy: (value?: EventSortBy) => void;
   isCompleteFilter?: boolean;
   setIsCompleteFilter: (value?: boolean) => void;
+  noMainEventFilter: boolean;
+  setNoMainEventFilter: (value: boolean) => void;
 };
 
 const initialValues: UpdateEventFormInput = {
@@ -61,5 +63,7 @@ export const useEvent = create<UseEventStoreProps>((set) => {
     setSortOrder: (sortOrder?: 'asc' | 'desc') => set({ sortOrder }),
     isCompleteFilter: undefined,
     setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
+    noMainEventFilter: false,
+    setNoMainEventFilter: (noMainEventFilter: boolean) => set({ noMainEventFilter }),
   };
 });

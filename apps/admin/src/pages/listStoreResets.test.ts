@@ -48,7 +48,10 @@ const cases: Case[] = [
     noNameFilter: true,
     noSocialsFilter: true,
   }),
-  drawerCase('events', useEvent, 'resetEventStore', { isCompleteFilter: true }),
+  drawerCase('events', useEvent, 'resetEventStore', {
+    isCompleteFilter: true,
+    noMainEventFilter: true,
+  }),
   drawerCase('founders', useFounder, 'resetFounderStore'),
   drawerCase('leagues', useLeague, 'resetLeagueStore', { isCompleteFilter: true }),
   drawerCase('locations', useLocation, 'resetLocationStore', { isCompleteFilter: true }),
