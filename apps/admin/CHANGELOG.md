@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: superadmins get an **Add multiple** button on the Battles page, to add a whole event card at once. Pick the event, paste the lineup with one battle per line ("Plazma vs Nasha"), and each line becomes a battle with its emcees and name filled in. Click each winner, or Promo, and create them all together. YouTube links are optional. If a battle cannot be saved, the others still are, and that one stays with the reason. Closing the window keeps your list
 - feat: **Advanced filters** on the Battles page has a new **No video yet** switch that lists only battles with no YouTube video, promo battles included. Use it with **No winner yet**, the search and All/Complete/Incomplete. A battle leaves the list once you add its video
 - feat: the **Create Battle** and **Update Battle** forms now have a **No YouTube video yet** switch, so you can record a battle and its winner before the video is out. The Battles page marks it **No video yet**; when the video is released, update the battle, switch it off and add the link
 - fix: the calendar in the **Update Event** form now opens on the month of the event's date, with the day marked. Before, it always opened on the current month, so the selected date was out of sight

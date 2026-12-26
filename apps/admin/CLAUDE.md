@@ -94,6 +94,15 @@ second half on the right, the Finals in the centre, joined by CSS border
 lines. Side 1 of a match is drawn on top and called "Top" in the match form,
 side 2 "Bottom"; the form's title names the half, round and match.
 
+## Adding multiple battles
+
+`pages/Battles/components/AddBattlesModal.tsx` (superadmins only; a console
+rule, the database lets any admin create battles). `lib/lineup.ts` is the pure
+part: pasted lines to battles, names to emcees, checks, save arguments. A draft
+keeps the pasted name and matches it on render, so an emcee added later is
+picked up. Battles are created one by one with `saveBattle`; a refused one stays
+in `store/useAddBattles.ts`, which holds the list until reload.
+
 ## Live battle updates
 
 `src/api/battleLive.ts`: the Battles, Verses and verse editor pages join the

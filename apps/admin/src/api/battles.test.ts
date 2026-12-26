@@ -1,6 +1,6 @@
-import { fetchBattles } from './battles';
+import { createBattles, fetchBattles } from './battles';
 
-const mocks = vi.hoisted(() => ({ filter: vi.fn() }));
+const mocks = vi.hoisted(() => ({ filter: vi.fn(), rpc: vi.fn() }));
 
 vi.mock('@/lib/supabase', () => {
   const record =
@@ -16,7 +16,12 @@ vi.mock('@/lib/supabase', () => {
     order: () => query,
     range: async () => ({ data: [], count: 0, error: null }),
   };
-  return { supabase: { from: () => query } };
+  return {
+    supabase: {
+      from: () => query,
+      rpc: (...args: unknown[]) => ({ single: () => mocks.rpc(...args) }),
+    },
+  };
 });
 
 describe('battle list filters', () => {
@@ -33,5 +38,26 @@ describe('battle list filters', () => {
       ['eq', 'youtube_video_urls', '{}'],
       ['is', 'youtube_id', null],
     ]);
+  });
+});
+
+describe('createBattles', () => {
+  it('goes on after a refused battle and reports each result', async () => {
+    const refused = new Error('battle_name_taken: A vs B already exists');
+    mocks.rpc
+      .mockResolvedValueOnce({ data: null, error: refused })
+      .mockResolvedValueOnce({ data: { id: 'btl_2' }, error: null });
+    const onResult = vi.fn();
+    const battle = (name: string) => ({
+      input: { name, youtubeVideoUrls: [], noVideoYet: true },
+      emceeIds: ['a', 'b'],
+      winnerIds: ['a'],
+    });
+    await createBattles({ battles: [battle('A vs B'), battle('C vs D')], onResult });
+    expect(onResult.mock.calls).toEqual([[0, refused], [1]]);
+    expect(mocks.rpc.mock.calls[1][1]).toMatchObject({
+      p_id: null,
+      p_battle: { name: 'C vs D', no_video_yet: true },
+    });
   });
 });

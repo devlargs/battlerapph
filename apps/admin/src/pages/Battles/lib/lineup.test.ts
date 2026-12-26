@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import {
+  createEmceeFinder,
+  draftIssues,
+  draftName,
+  parseLineup,
+  PROMO,
+  repeatedNameKeys,
+  toSaveVariables,
+  type DraftBattle,
+} from './lineup';
+
+const find = createEmceeFinder([
+  { id: 'e1', alias: 'John Delo', otherAliases: [] },
+  { id: 'e2', alias: 'SirDeo', otherAliases: ['Sir D'] },
+  { id: 'e3', alias: 'J-King', otherAliases: [] },
+  { id: 'e4', alias: 'Loonie', otherAliases: [] },
+  { id: 'e5', alias: 'Josh G', otherAliases: [] },
+  { id: 'e6', alias: 'joshG', otherAliases: [] },
+]);
+
+const draft = (line: string, changes: Partial<DraftBattle> = {}): DraftBattle => ({
+  ...parseLineup(line).battles[0],
+  key: line,
+  winner: '0',
+  name: null,
+  youtubeUrl: '',
+  ...changes,
+});
+
+describe('parseLineup', () => {
+  it('reads one battle per line and gives back the lines that are not battles', () => {
+    const { battles, rest } = parseLineup(
+      'Day One\n1. PLAZMA VS NASHA\n\nA / B vs. C & D\r\nA vs B vs C\nA vs B vs C vs D vs E\nA / B vs C'
+    );
+    expect(battles.map((battle) => battle.type)).toEqual([
+      'ONE_VS_ONE',
+      'TWO_VS_TWO',
+      'ONE_VS_ONE_VS_ONE',
+      'ROYAL_RUMBLE',
+    ]);
+    expect(battles[0].slots.map((slot) => slot.typed)).toEqual(['PLAZMA', 'NASHA']);
+    expect(battles[1].slots.map((slot) => slot.typed)).toEqual(['A', 'B', 'C', 'D']);
+    expect(rest).toEqual(['Day One', 'A / B vs C']);
+  });
+});
+
+describe('createEmceeFinder', () => {
+  const idOf = (typed: string) => find({ emceeId: null, typed })?.id;
+
+  it('ignores case, spaces and punctuation, then tries other aliases', () => {
+    expect(idOf('JOHNDELO')).toBe('e1');
+    expect(idOf('jking')).toBe('e3');
+    expect(idOf('sir d')).toBe('e2');
+    expect(idOf('Nobody')).toBeUndefined();
+    expect(idOf('')).toBeUndefined();
+  });
+
+  it('does not guess between two emcees, but takes an exact alias', () => {
+    expect(idOf('JOSHG')).toBeUndefined();
+    expect(idOf('Josh G')).toBe('e5');
+  });
+});
+
+describe('drafts', () => {
+  it('names the battle after the matched emcees until the name is edited', () => {
+    expect(draftName(draft('JOHNDELO vs SIRDEO'), find)).toBe('John Delo vs SirDeo');
+    expect(draftName(draft('JOHNDELO/JKING vs SIRDEO/LOONIE'), find)).toBe(
+      'John Delo/J-King vs SirDeo/Loonie'
+    );
+    expect(draftName(draft('JOHNDELO vs SIRDEO', { name: 'Rematch' }), find)).toBe('Rematch');
+  });
+
+  it('reports what is missing', () => {
+    expect(draftIssues(draft('John Delo vs SirDeo'), find)).toEqual({});
+    expect(
+      Object.keys(
+        draftIssues(draft('John Delo vs Nobody', { winner: null, youtubeUrl: 'nope' }), find)
+      )
+    ).toEqual(['emcees', 'winner', 'youtubeUrl']);
+    expect(draftIssues(draft('SirDeo vs Sir D'), find).emcees).toMatch(/twice/);
+  });
+
+  it('finds repeated names whatever their case', () => {
+    const drafts = [
+      draft('John Delo vs SirDeo'),
+      draft('Loonie vs J-King', { name: 'john delo VS sirdeo ' }),
+    ];
+    expect([...repeatedNameKeys(drafts, find)]).toEqual(['Loonie vs J-King']);
+  });
+
+  it('saves the winning side of a team battle, with no video yet', () => {
+    const saved = toSaveVariables(
+      draft('John Delo/J-King vs SirDeo/Loonie', { winner: '1' }),
+      'evt_1',
+      find
+    );
+    expect(saved.emceeIds).toEqual(['e1', 'e3', 'e2', 'e4']);
+    expect(saved.winnerIds).toEqual(['e2', 'e4']);
+    expect(saved.input).toMatchObject({
+      type: 'TWO_VS_TWO',
+      eventId: 'evt_1',
+      promo: false,
+      noVideoYet: true,
+      youtubeVideoUrls: [],
+    });
+  });
+
+  it('saves a promo battle without winners, and a short link in full', () => {
+    const saved = toSaveVariables(
+      draft('John Delo vs SirDeo', {
+        winner: PROMO,
+        youtubeUrl: 'https://youtu.be/LNA4QzZzrEM',
+      }),
+      'evt_1',
+      find
+    );
+    expect(saved.winnerIds).toEqual([]);
+    expect(saved.input).toMatchObject({
+      promo: true,
+      noVideoYet: false,
+      youtubeVideoUrls: ['https://www.youtube.com/watch?v=LNA4QzZzrEM'],
+    });
+  });
+});

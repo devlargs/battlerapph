@@ -13,6 +13,8 @@ interface BasePageHeaderProps {
   /** On/off filters shown in the Advanced filters panel; the button is hidden when empty. */
   advancedFilters?: AdvancedFilter[];
   statusFilter?: ReactNode;
+  /** Buttons shown before Add. */
+  extraActions?: ReactNode;
 }
 
 type RowsPerPageConfig =
@@ -45,6 +47,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
   leftFilter,
   advancedFilters,
   statusFilter,
+  extraActions,
   onRowsPerPageChange,
   rowsPerPage,
   clearFilters,
@@ -103,6 +106,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
           />
         )}
 
+        {extraActions}
         {onAdd && <Button onClick={onAdd}>Add</Button>}
       </Flex>
     </Flex>

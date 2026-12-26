@@ -91,6 +91,7 @@ export const emceeKeys = {
   all: ['emcees'] as const,
   list: (params: EmceeListParams) => ['emcees', 'list', params] as const,
   options: (search: string, limit: number) => ['emcees', 'options', search, limit] as const,
+  directory: () => ['emcees', 'directory'] as const,
   byIds: (ids: string[]) => ['emcees', 'byIds', ids] as const,
   detail: (id: string) => ['emcees', 'detail', id] as const,
 };
@@ -210,6 +211,41 @@ export function useEmceeOptionsQuery(search: string, limit = 20, options?: { ena
     queryFn: () => fetchEmceeOptions(search, limit),
     ...options,
   });
+}
+
+export interface EmceeDirectoryEntry extends EmceeOption {
+  otherAliases: string[];
+}
+
+const DIRECTORY_PAGE_SIZE = 1000;
+
+/** Every emcee with every alias, for matching typed names without a request per name. */
+export async function fetchEmceeDirectory(): Promise<EmceeDirectoryEntry[]> {
+  const entries: EmceeDirectoryEntry[] = [];
+  for (let page = 1; ; page += 1) {
+    const rows = unwrap(
+      await supabase
+        .from('emcees')
+        .select('id, alias, other_aliases')
+        .order('alias', { ascending: true })
+        .order('id', { ascending: true })
+        .range(...pageRange(page, DIRECTORY_PAGE_SIZE))
+    ) as Pick<EmceeRow, 'id' | 'alias' | 'other_aliases'>[];
+    entries.push(
+      ...rows.map(({ id, alias, other_aliases }) => ({
+        id,
+        alias,
+        otherAliases: other_aliases ?? [],
+      }))
+    );
+    if (rows.length < DIRECTORY_PAGE_SIZE) {
+      return entries;
+    }
+  }
+}
+
+export function useEmceeDirectoryQuery() {
+  return useQuery({ queryKey: emceeKeys.directory(), queryFn: fetchEmceeDirectory });
 }
 
 export async function fetchEmceesByIds(ids: string[]): Promise<EmceeOption[]> {

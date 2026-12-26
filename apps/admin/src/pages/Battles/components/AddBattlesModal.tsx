@@ -1,0 +1,215 @@
+import { useMemo, useState } from 'react';
+import { Alert, Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
+import { useCreateBattles } from '@/api/battles';
+import { useEmceeDirectoryQuery } from '@/api/emcees';
+import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
+import { getErrorMessage } from '@/utils/handleApiError';
+import { showErrorToast } from '@/utils/showErrorToast';
+import { showSuccessToast } from '@/utils/showSuccessToast';
+import {
+  createEmceeFinder,
+  draftIssues,
+  parseLineup,
+  repeatedNameKeys,
+  toSaveVariables,
+} from '../lib/lineup';
+import { blankBattle, useAddBattles } from '../store/useAddBattles';
+import { useBattle } from '../store/useBattle';
+import { DraftBattleRow } from './DraftBattleRow';
+
+const countBattles = (count: number) => `${count} ${count === 1 ? 'battle' : 'battles'}`;
+
+interface AddBattlesModalProps {
+  opened: boolean;
+  onClose: () => void;
+}
+
+export function AddBattlesModal({ opened, onClose }: AddBattlesModalProps) {
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const saving = progress !== null;
+
+  return (
+    <Modal
+      opened={opened}
+      onClose={() => !saving && onClose()}
+      withCloseButton={!saving}
+      title="Add multiple battles"
+      size={1120}
+    >
+      <AddBattlesForm progress={progress} setProgress={setProgress} onClose={onClose} />
+    </Modal>
+  );
+}
+
+interface AddBattlesFormProps {
+  progress: { done: number; total: number } | null;
+  setProgress: (progress: { done: number; total: number } | null) => void;
+  onClose: () => void;
+}
+
+function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps) {
+  const { mutateAsync: createBattlesAsync } = useCreateBattles();
+  const { data: directory, error: directoryError } = useEmceeDirectoryQuery();
+
+  const eventId = useAddBattles((e) => e.eventId);
+  const setEventId = useAddBattles((e) => e.setEventId);
+  const lineup = useAddBattles((e) => e.lineup);
+  const setLineup = useAddBattles((e) => e.setLineup);
+  const drafts = useAddBattles((e) => e.drafts);
+  const addDrafts = useAddBattles((e) => e.addDrafts);
+  const updateDraft = useAddBattles((e) => e.updateDraft);
+  const removeDraft = useAddBattles((e) => e.removeDraft);
+  const reset = useAddBattles((e) => e.reset);
+  const setPage = useBattle((e) => e.setPage);
+
+  const [showIssues, setShowIssues] = useState(false);
+  const [lineupError, setLineupError] = useState('');
+
+  const findEmcee = useMemo(() => createEmceeFinder(directory ?? []), [directory]);
+  const emceeOptions = useMemo(
+    () => (directory ?? []).map(({ id, alias }) => ({ value: id, label: alias })),
+    [directory]
+  );
+  const repeatedNames = useMemo(() => repeatedNameKeys(drafts, findEmcee), [drafts, findEmcee]);
+  const parsed = useMemo(() => parseLineup(lineup), [lineup]);
+  const saving = progress !== null;
+
+  const addLineup = () => {
+    addDrafts(parsed.battles);
+    setLineup(parsed.rest.join('\n'));
+    setLineupError(
+      parsed.rest.length > 0
+        ? 'Not added: each line needs a battle like “Plazma vs Nasha”, with equal sides'
+        : ''
+    );
+    setShowIssues(false);
+  };
+
+  const save = async () => {
+    setShowIssues(true);
+    if (parsed.battles.length > 0) {
+      setLineupError('These battles are not in the list yet. Add them or clear the text');
+      return;
+    }
+    const ready =
+      eventId &&
+      repeatedNames.size === 0 &&
+      drafts.every((draft) => Object.keys(draftIssues(draft, findEmcee)).length === 0);
+    if (!ready) {
+      showErrorToast('Some details are missing. Check the fields in red');
+      return;
+    }
+
+    let failed = 0;
+    let done = 0;
+    setProgress({ done, total: drafts.length });
+    try {
+      await createBattlesAsync({
+        battles: drafts.map((draft) => toSaveVariables(draft, eventId, findEmcee)),
+        onResult: (index, error) => {
+          const { key } = drafts[index];
+          if (error) {
+            failed += 1;
+            updateDraft(key, { saveError: getErrorMessage(error) });
+          } else {
+            removeDraft(key);
+          }
+          done += 1;
+          setProgress({ done, total: drafts.length });
+        },
+      });
+    } finally {
+      setProgress(null);
+    }
+
+    setPage(1);
+    if (failed > 0) {
+      showErrorToast(`${countBattles(done - failed)} created, ${failed} not saved`);
+      return;
+    }
+    showSuccessToast(`${countBattles(done)} created`);
+    reset();
+    onClose();
+  };
+
+  return (
+    <Stack gap="md">
+      <EventSelect
+        newestFirst
+        name="add-battles-event"
+        required
+        disabled={saving}
+        value={eventId}
+        onChange={(value) => setEventId(value ?? '')}
+        onBlur={() => {}}
+        error={showIssues && !eventId ? 'Pick the event of these battles' : undefined}
+      />
+
+      <Textarea
+        label="Lineup"
+        description="Paste or type one battle per line. For teams, put a slash between teammates."
+        placeholder={'Plazma vs Nasha\nFrooz vs Negho Gy\nShehyee / Smugglaz vs Loonie / Abra'}
+        autosize
+        minRows={3}
+        maxRows={10}
+        disabled={saving}
+        value={lineup}
+        error={lineupError || undefined}
+        onChange={(e) => {
+          setLineup(e.currentTarget.value);
+          setLineupError('');
+        }}
+      />
+      <Group gap="sm">
+        <Button variant="light" disabled={!lineup.trim() || saving} onClick={addLineup}>
+          {parsed.battles.length > 0
+            ? `Add ${countBattles(parsed.battles.length)} to the list`
+            : 'Add to the list'}
+        </Button>
+        <Button variant="subtle" disabled={saving} onClick={() => addDrafts([blankBattle()])}>
+          Add a blank battle
+        </Button>
+      </Group>
+
+      {directoryError && (
+        <Alert color="red" title="The emcees could not be loaded">
+          {getErrorMessage(directoryError)}
+        </Alert>
+      )}
+
+      {drafts.map((draft, index) => (
+        <DraftBattleRow
+          key={draft.key}
+          draft={draft}
+          number={index + 1}
+          emcees={emceeOptions}
+          findEmcee={findEmcee}
+          emceesReady={Boolean(directory)}
+          repeatedName={repeatedNames.has(draft.key)}
+          showIssues={showIssues}
+          disabled={saving}
+        />
+      ))}
+
+      {drafts.length > 0 && (
+        <Group
+          justify="space-between"
+          pos="sticky"
+          bottom={0}
+          py="sm"
+          bg="var(--mantine-color-body)"
+          style={{ zIndex: 1, borderTop: '1px solid var(--mantine-color-default-border)' }}
+        >
+          <Text size="sm" c="dimmed" aria-live="polite">
+            {progress
+              ? `Creating battles: ${progress.done} of ${progress.total} done`
+              : 'Closing this window keeps the list.'}
+          </Text>
+          <Button loading={saving} onClick={save}>
+            Create {countBattles(drafts.length)}
+          </Button>
+        </Group>
+      )}
+    </Stack>
+  );
+}

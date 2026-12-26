@@ -1,6 +1,9 @@
-import { SegmentedControl } from '@mantine/core';
+import { useState } from 'react';
+import { Button, SegmentedControl } from '@mantine/core';
 import { useBattleLiveUpdates } from '@/api/battleLive';
 import { PageHeader } from '@/components/PageHeader';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
+import { AddBattlesModal } from './components/AddBattlesModal';
 import { BattleFormDrawer } from './components/BattleFormDrawer';
 import { BattlesTable } from './components/BattlesTable';
 // import { FeaturedBattlesSection } from './components/FeaturedBattlesSection';
@@ -8,6 +11,8 @@ import { useBattle } from './store/useBattle';
 
 export function Battles() {
   useBattleLiveUpdates();
+  const isSuperadmin = useCurrentUserRole() === 'superadmin';
+  const [addingMultiple, setAddingMultiple] = useState(false);
   const limit = useBattle((e) => e.limit);
   const sortBy = useBattle((e) => e.sortBy);
   const searchValue = useBattle((e) => e.searchValue);
@@ -62,11 +67,21 @@ export function Battles() {
   return (
     <>
       <BattleFormDrawer />
+      {isSuperadmin && (
+        <AddBattlesModal opened={addingMultiple} onClose={() => setAddingMultiple(false)} />
+      )}
       {/* FeaturedBattlesSection — moving to a dedicated page; per-row Feature action remains in BattlesTable */}
       {/* <FeaturedBattlesSection /> */}
       <PageHeader
         onAdd={onAdd}
         title="Battles"
+        extraActions={
+          isSuperadmin && (
+            <Button variant="default" onClick={() => setAddingMultiple(true)}>
+              Add multiple
+            </Button>
+          )
+        }
         leftFilter={
           <SegmentedControl
             size="xs"
