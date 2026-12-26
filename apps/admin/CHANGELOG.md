@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: you can now type in the **Province** field of the location form to find a province, and press Enter to pick the first match. A location no longer saves without a province
 - feat: you can add a location that is not on Google Maps. Both map fields are now marked optional, and typing **N/A** in them counts as no map. **Phone** and **Email** now start as N/A, so you only fill them in when you have them
 - feat: the Events page now has the **Advanced filters** button, with a **No main events yet** switch that lists only events with no main event set. Use it with the search and All/Complete/Incomplete. An event leaves the list once you set its main event
 - feat: **Advanced filters** on the Emcees page has two new switches. **No First/Last Name** lists emcees missing a first name, a last name or both. **No Socials** lists emcees with no Facebook, Instagram, Spotify, Twitter/X or YouTube link. Use them together, or with the search and the other filters

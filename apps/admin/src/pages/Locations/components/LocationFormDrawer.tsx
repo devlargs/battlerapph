@@ -269,6 +269,9 @@ export function LocationFormDrawer() {
 
           <form.Field
             name="province"
+            validators={{
+              onSubmit: ({ value }) => (value ? undefined : 'Select a province from the list'),
+            }}
             children={(field) => (
               <ProvinceSelect
                 disabled={isSubmitting}

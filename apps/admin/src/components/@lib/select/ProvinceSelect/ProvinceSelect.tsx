@@ -30,6 +30,10 @@ export const ProvinceSelect: FC<CustomSelectProps> = ({
       error={error}
       required={required}
       disabled={disabled}
+      searchable
+      selectFirstOptionOnChange
+      allowDeselect={false}
+      nothingFoundMessage="No province found"
     />
   );
 };
