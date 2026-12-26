@@ -44,7 +44,7 @@ export const AdvancedFilters: FC<AdvancedFiltersProps> = ({ filters }) => {
     <Popover position="bottom-start" shadow="md" withArrow trapFocus returnFocus>
       <Popover.Target>
         <Button
-          size="xs"
+          size="sm"
           variant={activeCount > 0 ? 'light' : 'default'}
           leftSection={<FaSliders aria-hidden />}
           rightSection={

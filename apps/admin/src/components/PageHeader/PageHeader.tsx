@@ -1,6 +1,6 @@
 import { FC, ReactNode, useEffect, useState } from 'react';
 import { FaFilterCircleXmark } from 'react-icons/fa6';
-import { Box, Button, Flex, Input, Select, Title, Tooltip, UnstyledButton } from '@mantine/core';
+import { ActionIcon, Box, Button, Flex, Input, Select, Title, Tooltip } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { TABLE_COLUMNS_SLOT_ID } from '@/components/Table/tableColumns';
 import { AdvancedFilter, AdvancedFilters } from './AdvancedFilters';
@@ -63,18 +63,23 @@ export const PageHeader: FC<PageHeaderProps> = ({
 
   return (
     <Flex gap="md" justify="space-between" align="center" direction="row" wrap="wrap">
-      <Flex gap="md" align="center">
-        <Title order={3}>{title}</Title>
+      {/* Every control in this row is size "sm", so they all share one height. */}
+      <Flex gap="sm" align="center" wrap="wrap">
+        <Title order={3} mr="xs">
+          {title}
+        </Title>
         {leftFilter}
         {advancedFilters && advancedFilters.length > 0 && (
           <AdvancedFilters filters={advancedFilters} />
         )}
       </Flex>
 
-      <Flex gap="md">
+      <Flex gap="sm" align="center" wrap="wrap">
         {hasFilters && (
           <Tooltip label="Clear Filters" withArrow>
-            <UnstyledButton
+            <ActionIcon
+              variant="default"
+              size="input-sm"
               aria-label="Clear Filters"
               onClick={() => {
                 clearFilters();
@@ -83,7 +88,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
               }}
             >
               <FaFilterCircleXmark />
-            </UnstyledButton>
+            </ActionIcon>
           </Tooltip>
         )}
 
@@ -91,7 +96,7 @@ export const PageHeader: FC<PageHeaderProps> = ({
           <Select
             data={['5', '10', '25', '50', '100']}
             size="sm"
-            style={{ width: '70px' }}
+            style={{ width: '80px' }}
             value={rowsPerPage?.toString()}
             onChange={(e) => onRowsPerPageChange(+e!)}
           />

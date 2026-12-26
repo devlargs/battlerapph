@@ -53,7 +53,7 @@ export function Events() {
         onAdd={onAdd}
         leftFilter={
           <SegmentedControl
-            size="xs"
+            size="sm"
             value={isCompleteFilterValue}
             onChange={(value) => {
               setPage(1);

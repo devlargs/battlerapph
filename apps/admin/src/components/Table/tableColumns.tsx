@@ -48,7 +48,7 @@ function ColumnsMenu({ columns, hidden, onChange }: ColumnsMenuProps) {
     <Popover position="bottom-end" shadow="md" withArrow trapFocus returnFocus>
       <Popover.Target>
         <Button
-          size="xs"
+          size="sm"
           variant={hidden.length ? 'light' : 'default'}
           leftSection={<FaTableColumns aria-hidden />}
           rightSection={

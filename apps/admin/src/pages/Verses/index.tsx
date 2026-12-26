@@ -69,7 +69,7 @@ export function Verses() {
         title="Verses"
         leftFilter={
           <SegmentedControl
-            size="xs"
+            size="sm"
             value={verseIsCompleteFilterValue}
             onChange={(value) => {
               setPage(1);

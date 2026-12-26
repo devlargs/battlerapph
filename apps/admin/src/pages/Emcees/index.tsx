@@ -76,7 +76,7 @@ export function Emcees() {
         title="Emcees"
         leftFilter={
           <SegmentedControl
-            size="xs"
+            size="sm"
             value={isCompleteFilterValue}
             onChange={(value) => {
               setPage(1);

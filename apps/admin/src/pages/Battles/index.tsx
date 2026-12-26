@@ -84,7 +84,7 @@ export function Battles() {
         }
         leftFilter={
           <SegmentedControl
-            size="xs"
+            size="sm"
             value={isCompleteFilterValue}
             onChange={(value) => {
               setPage(1);

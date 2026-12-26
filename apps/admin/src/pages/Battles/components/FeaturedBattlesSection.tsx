@@ -62,7 +62,7 @@ export function FeaturedBattlesSection() {
           <Title order={5}>Featured Battles by Month</Title>
           <Group gap="xs">
             {data.length > 0 && columnsMenu}
-            <Button size="xs" variant="light" onClick={() => setModalOpen(true)}>
+            <Button size="sm" variant="light" onClick={() => setModalOpen(true)}>
               Set Featured Battle
             </Button>
           </Group>
