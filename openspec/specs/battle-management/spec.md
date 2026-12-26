@@ -6,7 +6,7 @@ Defines how admins record battles (participants, winners, videos) and choose the
 ## Requirements
 
 ### Requirement: Battle list
-The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, filter to battles with no video yet, sort by name, by date (oldest or newest first) or by YouTube views (fewest or most first), and show date, format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text.
+The Battles page SHALL search by name or YouTube id, filter by completeness, filter to battles with no winner yet, filter to battles with no video yet, sort by name, by date (oldest or newest first) or by YouTube views (fewest or most first), and show date, format, event, league, emcees (winners in green, others in red), promo, YouTube views and likes and picture. Each battle's name SHALL play its first YouTube video in a floating player inside the console, without opening a new tab; a battle with no readable video link SHALL show its name as plain text. The Battles page SHALL NOT mark a battle with a badge for having no video; the plain, unlinked name is the only indicator.
 
 #### Scenario: Search by video id
 - **WHEN** an admin searches a battle's YouTube id
@@ -26,7 +26,7 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 
 #### Scenario: Battle without a video link
 - **WHEN** a listed battle has no readable YouTube link
-- **THEN** its name is shown as plain text, not a link
+- **THEN** its name is shown as plain text, not a link, and no "No video yet" badge is shown
 
 #### Scenario: No winner yet
 - **WHEN** an admin turns on "No winner yet"
@@ -42,7 +42,7 @@ The Battles page SHALL search by name or YouTube id, filter by completeness, fil
 
 #### Scenario: No video yet
 - **WHEN** an admin turns on "No video yet" in the Advanced filters panel
-- **THEN** only battles without a YouTube video are listed, promo battles included, and every one of them is marked "No video yet"
+- **THEN** only battles without a YouTube video are listed, promo battles included, and their names are shown as plain text
 
 #### Scenario: No video yet with other filters
 - **WHEN** an admin turns on "No video yet" together with "No winner yet", a search or a completeness filter
@@ -234,15 +234,15 @@ The battle form SHALL offer a "Set this battle as main event" switch when creati
 - **THEN** the form shows no main event switch
 
 ### Requirement: Battle with no video yet
-The battle form SHALL offer a "No YouTube video yet" switch when creating and when updating a battle, off for a new battle and on for a battle that has no link. While it is on, the form SHALL NOT show or require YouTube links, and saving SHALL store the battle without any. All other rules, winners included, SHALL stay the same. Removing a battle's links SHALL also remove its views, likes, counted date and picture. The Battles list SHALL mark a battle without a link "No video yet".
+The battle form SHALL offer a "No YouTube video yet" switch when creating and when updating a battle, off for a new battle and on for a battle that has no link. While it is on, the form SHALL NOT show or require YouTube links, and saving SHALL store the battle without any. All other rules, winners included, SHALL stay the same. Removing a battle's links SHALL also remove its views, likes, counted date and picture. The Battles list SHALL show a battle without a link as plain, unlinked text, with no "No video yet" badge.
 
 #### Scenario: Decided battle, video not released
 - **WHEN** an admin creates a 1v1 battle with a winner and "No YouTube video yet" on
-- **THEN** the battle is saved with its winner and no video, it counts toward both emcees' records, and the Battles list marks it "No video yet"
+- **THEN** the battle is saved with its winner and no video, it counts toward both emcees' records, and its name is shown as plain text in the Battles list
 
 #### Scenario: Video released
 - **WHEN** an admin updates that battle, switches "No YouTube video yet" off, adds the link and saves
-- **THEN** the battle has the video, its thumbnail as picture and its views, and the mark is gone
+- **THEN** the battle has the video, its thumbnail as picture and its views, and its name becomes a link to the video
 
 #### Scenario: Switched off without a link
 - **WHEN** an admin switches it off and saves without a link

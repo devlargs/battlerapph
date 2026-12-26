@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- style: the Battles list no longer marks battles with no video with a **No video yet** badge. Their names are plain text, and the blue links are the battles with a video
 - style: the buttons, filters and search box above every list are now the same height and line up. **Clear Filters** is now a proper button next to them
 - feat: **Generate Details** on the Emcees page now has a floating **Details** button and panel, like **Generate Verse**. Open it to see what Claude is searching for or which site it is reading, how long it has been at it, who is next, which details were added, and why one failed. While one emcee is running, the button on the others reads **Add to queue**. You can stop, remove and retry emcees, and **Review** opens a finished one in the update form. The queue goes on while you use other pages and survives a reload
 - feat: the Emcees page now has a **Views** column with the total YouTube views of each emcee's battles, the same total the website shows. Hover over it for the exact count, or click the header to sort. **Advanced filters** has a new **Most viewed** switch that lists the emcees with the most views first. It replaces **Most battles** while it is on, and works with the search and the other filters
