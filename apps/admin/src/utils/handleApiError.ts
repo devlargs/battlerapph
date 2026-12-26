@@ -14,7 +14,7 @@ const ERROR_KEYS: Record<string, string | ((detail: string) => string)> = {
   battle_promo_winners: 'Promo battles cannot have winners.',
   battle_winner_count: 'The number of winners does not match the battle type.',
   battle_winner_not_emcee: 'Every winner must be one of the battle emcees.',
-  battle_youtube_required: 'A battle needs at least one YouTube video.',
+  battle_youtube_required: 'Add at least one YouTube video, or switch on “No YouTube video yet”.',
   battle_part_winners: 'The result goes on part 1. A later part cannot have winners.',
   battle_part_event:
     'A part must be in the same event, on the same date, as its part 1. Rematches are separate battles.',

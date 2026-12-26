@@ -64,6 +64,15 @@ describe('list page pictures', () => {
     expect(loading(<Battles />)).toEqual(['priority', 'lazy', 'lazy'])
   })
 
+  it('says a battle has no video yet instead of 0 views', () => {
+    state.rows = ['a', 'b', 'c', 'd'].map((id) => battle(id))
+    expect(renderToString(<Battles />)).not.toContain('No video yet')
+    state.rows = [battle('a', null), battle('b', null), battle('c', null), battle('d', null)]
+    const html = renderToString(<Battles />)
+    expect(html).toContain('No video yet')
+    expect(html).not.toMatch(/class="score[^"]*">0</)
+  })
+
   it('loads the first two emcees eagerly and the first one with priority', () => {
     state.rows = ['a', 'b', 'c', 'd'].map((id) => card(id))
     expect(loading(<Emcees />)).toEqual(['priority', 'eager', 'lazy', 'lazy'])

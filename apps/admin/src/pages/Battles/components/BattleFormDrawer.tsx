@@ -37,6 +37,7 @@ interface BattleFormValues {
   emcees: string[];
   winners: string[];
   youtubeVideoUrls: string[];
+  noVideoYet: boolean;
   promo: boolean;
   isComplete: boolean;
   partOf: string;
@@ -51,6 +52,7 @@ const toBattleInput = (values: Partial<BattleFormValues>): Partial<BattleInput> 
   if (values.type !== undefined) input.type = values.type;
   if (values.event !== undefined) input.eventId = values.event || null;
   if (values.youtubeVideoUrls !== undefined) input.youtubeVideoUrls = values.youtubeVideoUrls;
+  if (values.noVideoYet !== undefined) input.noVideoYet = values.noVideoYet;
   if (values.promo !== undefined) input.promo = values.promo;
   if (values.isComplete !== undefined) input.isComplete = values.isComplete;
   if (values.isMainEvent !== undefined) input.isMainEvent = values.isMainEvent;
@@ -117,6 +119,7 @@ export function BattleFormDrawer() {
         emcees: [],
         winners: [],
         youtubeVideoUrls: [],
+        noVideoYet: false,
         promo: false,
         isComplete: false,
         partOf: '',
@@ -131,6 +134,7 @@ export function BattleFormDrawer() {
       emcees: updateBattleFormValues?.emcees ?? [],
       winners: updateBattleFormValues?.winners ?? [],
       youtubeVideoUrls: updateBattleFormValues?.youtubeVideoUrls ?? [],
+      noVideoYet: !updateBattleFormValues?.youtubeVideoUrls?.length,
       promo: updateBattleFormValues?.promo ?? false,
       isComplete: updateBattleFormValues?.isComplete ?? false,
       partOf: updateBattleFormValues?.partOf ?? '',
@@ -192,11 +196,13 @@ export function BattleFormDrawer() {
 
   const form = useForm({
     defaultValues: getInitialValues(),
-    onSubmit: (values) => {
+    onSubmit: ({ value }) => {
+      // Links typed before the switch went on stay in the form, but are not saved.
+      const values = value.noVideoYet ? { ...value, youtubeVideoUrls: [] } : value;
       if (drawerType === 'create') {
-        createBattle(values.value);
+        createBattle(values);
       } else {
-        updateBattle(values.value);
+        updateBattle(values);
       }
     },
   });
@@ -388,9 +394,28 @@ export function BattleFormDrawer() {
           )}
 
           <form.Field
+            name="noVideoYet"
+            children={(field) => (
+              <Switch
+                disabled={isSubmitting}
+                label="No YouTube video yet"
+                styles={trackOnlySwitchStyles}
+                description="Save the battle now and add the video once it is released"
+                id={field.name}
+                name={field.name}
+                checked={field.state.value ?? false}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.currentTarget.checked)}
+              />
+            )}
+          />
+
+          <form.Field
             name="youtubeVideoUrls"
             validators={{
-              onChange: ({ value }) => {
+              onChangeListenTo: ['noVideoYet'],
+              onChange: ({ value, fieldApi }) => {
+                if (fieldApi.form.getFieldValue('noVideoYet')) return '';
                 if (!Array.isArray(value) || value.length === 0) {
                   return 'At least one Youtube Video URL is required';
                 }
@@ -398,31 +423,36 @@ export function BattleFormDrawer() {
               },
             }}
             children={(field) => (
-              <>
-                <CreatableMultiSelect
-                  disabled={isSubmitting}
-                  label="Youtube Video URLs"
-                  name={field.name}
-                  value={field.state.value ?? []}
-                  onBlur={field.handleBlur}
-                  onChange={(value) => {
-                    const newValue = value
-                      .map((url) => YOUTUBE_WATCH_URL_PREFIX + extractYouTubeVideoID(url))
-                      .filter((url) => !url.includes('null'));
-                    field.handleChange(newValue);
-                  }}
-                  required
-                  error={field.state.meta.errors?.[0]}
-                  disableDropdown
-                />
-                {field.state.value.length
-                  ? field.state.value.map((url) => {
-                      const videoId = extractYouTubeVideoID(url);
-                      const thumbnailUrl = getYoutubeThumbnail(videoId!);
-                      return <Image src={thumbnailUrl} key={url} alt={url} />;
-                    })
-                  : null}
-              </>
+              <form.Subscribe
+                selector={(state) => state.values.noVideoYet}
+                children={(noVideoYet) =>
+                  !noVideoYet && (
+                    <>
+                      <CreatableMultiSelect
+                        disabled={isSubmitting}
+                        label="Youtube Video URLs"
+                        name={field.name}
+                        value={field.state.value ?? []}
+                        onBlur={field.handleBlur}
+                        onChange={(value) => {
+                          const newValue = value
+                            .map((url) => YOUTUBE_WATCH_URL_PREFIX + extractYouTubeVideoID(url))
+                            .filter((url) => !url.includes('null'));
+                          field.handleChange(newValue);
+                        }}
+                        required
+                        error={field.state.meta.errors?.[0]}
+                        disableDropdown
+                      />
+                      {field.state.value.map((url) => {
+                        const videoId = extractYouTubeVideoID(url);
+                        const thumbnailUrl = getYoutubeThumbnail(videoId!);
+                        return <Image src={thumbnailUrl} key={url} alt={url} />;
+                      })}
+                    </>
+                  )
+                }
+              />
             )}
           />
 

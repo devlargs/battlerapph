@@ -427,6 +427,8 @@ export interface BattleInput {
   promo: boolean;
   eventId: string | null;
   youtubeVideoUrls: string[];
+  /** The video is not released yet: lets the battle be saved without links. */
+  noVideoYet: boolean;
   hashtags: string[];
   isComplete: boolean;
   /** Main battle id when this battle is a later part of it; null to unlink. */
@@ -462,6 +464,7 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
   if (input.youtubeVideoUrls !== undefined) {
     pBattle.youtube_video_urls = input.youtubeVideoUrls.map((url) => url.trim()).filter(Boolean);
   }
+  if (input.noVideoYet !== undefined) pBattle.no_video_yet = input.noVideoYet;
   if (input.hashtags !== undefined) pBattle.hashtags = input.hashtags;
   if (input.isComplete !== undefined) pBattle.is_complete = input.isComplete;
   if (input.isMainEvent !== undefined) pBattle.is_main_event = input.isMainEvent;
@@ -477,8 +480,14 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
     Boolean(firstVideo) && (!id || firstVideo !== current?.youtubeVideoUrls[0]);
   const name = input.name ?? current?.name ?? '';
 
+  // The picture is the first video's thumbnail, so it goes with the video.
+  const dropsThumbnail = !firstVideo && Boolean(current?.youtubeVideoUrls.length);
+
   if (needsThumbnail) {
     pBattle.image = await storeYoutubeThumbnail(firstVideo, name);
+  } else if (dropsThumbnail) {
+    pBattle.image = null;
+    pBattle.image_blur_hash = null;
   }
 
   if (videoUrls.length > 0) {
@@ -514,7 +523,12 @@ export async function saveBattle({ id, input, emceeIds, winnerIds, current }: Sa
     throw error;
   }
 
-  if (id && needsThumbnail && current?.image && current.image !== pBattle.image) {
+  if (
+    id &&
+    (needsThumbnail || dropsThumbnail) &&
+    current?.image &&
+    current.image !== pBattle.image
+  ) {
     void removeStoredImage(current.image);
   }
 

@@ -36,9 +36,11 @@ export function EmceeOtherBattles({
                 <p className="mt-0.5 text-sm text-fg-muted">{battle.heldAt}</p>
               ) : null}
             </div>
-            <p className="tnum text-sm text-fg-muted sm:whitespace-nowrap sm:text-right">
-              {battle.views.toLocaleString('en-US')} views
-            </p>
+            {battle.views > 0 ? (
+              <p className="tnum text-sm text-fg-muted sm:whitespace-nowrap sm:text-right">
+                {battle.views.toLocaleString('en-US')} views
+              </p>
+            ) : null}
           </li>
         ))}
       </ul>

@@ -40,11 +40,15 @@ The page SHALL show league, event and date, the heading "A vs B" (or the battle 
 - **THEN** the breadcrumb reads Home / Events / Unibersikulo 7 / Damsa vs Towpher, and "Unibersikulo 7" opens the event page
 
 ### Requirement: Video
-The page SHALL embed the battle's YouTube video without autoplay, starting at `t` when given, or show "No video linked" when there is none.
+The page SHALL embed the battle's YouTube video without autoplay, starting at `t` when given, or say "No video yet" and that the battle has not been released on YouTube when there is none.
 
 #### Scenario: Shared timestamp
 - **WHEN** a visitor opens the battle with `?t=90`
 - **THEN** the video starts at 1:30
+
+#### Scenario: Battle without a video
+- **WHEN** a visitor opens a decided battle that has no video yet
+- **THEN** the page says "No video yet" in place of the player, and shows the emcees and the decision as usual
 
 ### Requirement: Emcee cards
 The page SHALL show each emcee with picture, name linking to their profile and short description, with the record that fits the battle's format. When the emcees form two sides (a one-on-one battle, or a team battle whose result is recorded) they SHALL be shown as "Head to head", one side against the other; otherwise they SHALL be shown together under "Emcees" with no "vs".

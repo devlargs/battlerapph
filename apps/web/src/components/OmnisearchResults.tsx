@@ -183,7 +183,7 @@ export default function OmnisearchResultsPanel({
                     <p className="truncate text-xs text-fg-subtle">
                       {[battle.leagueName, battle.eventName].filter(Boolean).join(' · ') ||
                         'Battle'}{' '}
-                      · {formatViewCount(battle.youtubeViews)}
+                      · {battle.youtubeId ? formatViewCount(battle.youtubeViews) : 'No video yet'}
                     </p>
                   </div>
                 </button>

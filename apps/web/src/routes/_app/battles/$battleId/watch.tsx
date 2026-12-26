@@ -30,7 +30,7 @@ export const Route = createFileRoute('/_app/battles/$battleId/watch')({
       })
     }
 
-    const { name, description, canonicalPath, image } = toBattleSeo(battle)
+    const { name, description, canonicalPath, image, youtubeId } = toBattleSeo(battle)
 
     return {
       seo: {
@@ -39,7 +39,7 @@ export const Route = createFileRoute('/_app/battles/$battleId/watch')({
         canonicalPath,
         imageUrl: image?.url,
         imageSize: image,
-        type: 'video.other' as const,
+        type: youtubeId ? ('video.other' as const) : ('website' as const),
         noindex: true,
       },
       scripts: [],

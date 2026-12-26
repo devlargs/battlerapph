@@ -692,7 +692,9 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                           </div>
 
                           <span className="tnum text-right text-sm text-fg-muted">
-                            {(battle.youtubeViews ?? 0).toLocaleString()}
+                            {resolveBattleYoutubeId(battle)
+                              ? (battle.youtubeViews ?? 0).toLocaleString()
+                              : 'No video yet'}
                           </span>
                         </li>
                       )

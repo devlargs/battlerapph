@@ -87,6 +87,14 @@ describe('toBattleSeo', () => {
     expect(sizes(false)).toEqual(['hqdefault.jpg', 'mqdefault.jpg'])
   })
 
+  it('does not invite people to watch a battle whose video is not out', () => {
+    expect(toBattleSeo(battle).description).toContain('Watch the battle')
+    const unreleased = toBattleSeo({ ...battle, youtubeId: null })
+    expect(unreleased.description).toContain('The video has not been released yet.')
+    expect(unreleased.description).not.toContain('Watch the battle')
+    expect(unreleased.image).toBeUndefined()
+  })
+
   it('knows whether there is a transcript', () => {
     expect(toBattleSeo(battle).hasTranscript).toBe(false)
     expect(toBattleSeo({ ...battle, verse: '<p>Kanta</p>' }).hasTranscript).toBe(true)

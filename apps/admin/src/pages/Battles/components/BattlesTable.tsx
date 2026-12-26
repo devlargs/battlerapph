@@ -92,6 +92,11 @@ export function BattlesTable() {
               </Badge>
             </Tooltip>
           ) : null}
+          {!row.youtubeVideoUrls.length && !row.youtubeId ? (
+            <Badge size="xs" variant="light" color="gray" ml={6}>
+              No video yet
+            </Badge>
+          ) : null}
           <BattleEditorsBadge battleId={row.id} />
         </>
       ),

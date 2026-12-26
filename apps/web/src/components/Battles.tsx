@@ -126,7 +126,12 @@ function Provenance({ battle }: { battle: BattleHit }) {
   )
 }
 
+function NoVideoYet() {
+  return <span className="whitespace-nowrap text-sm text-fg-subtle">No video yet</span>
+}
+
 function Views({ battle }: { battle: BattleHit }) {
+  if (!battle.youtubeId) return <NoVideoYet />
   return (
     <span className="flex items-center gap-(--space-2xs) text-fg">
       <Eye className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
@@ -165,6 +170,7 @@ function RankedThumb({ battle, rank, ctx, lead = false }: { battle: BattleHit; r
 }
 
 function ViewCount({ battle, lead = false }: { battle: BattleHit; lead?: boolean }) {
+  if (!battle.youtubeId) return <NoVideoYet />
   return (
     <p className="flex items-baseline gap-(--space-xs) text-fg">
       <span className={`score ${lead ? 'text-3xl' : 'text-xl'}`}>{(battle.youtubeViews ?? 0).toLocaleString()}</span>

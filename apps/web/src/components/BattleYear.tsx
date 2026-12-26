@@ -60,7 +60,8 @@ function BattleRow({ battle }: { battle: YearBattle }) {
         </Link>
       </h3>
       <p className="tnum text-sm text-fg-muted sm:whitespace-nowrap sm:text-right">
-        {battleTypeLabel(battle.type)} · {battle.youtubeViews.toLocaleString('en-US')} views
+        {battleTypeLabel(battle.type)}
+        {battle.youtubeViews > 0 ? ` · ${battle.youtubeViews.toLocaleString('en-US')} views` : null}
       </p>
     </li>
   )

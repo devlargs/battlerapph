@@ -44,13 +44,14 @@ export default function BattleWatch({ battleId, frame, initialTimestamp }: Battl
     )
   }
 
+  const videoId = resolveBattleYoutubeId(apiBattle)
   const lyricsData = mapBattleDetailToLyricsData(apiBattle)
 
-  if (!lyricsData?.video.lines.length) {
+  if (!videoId || !lyricsData?.video.lines.length) {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-bg-inset px-6 text-center">
         <p className="font-display text-2xl font-bold uppercase leading-tight text-fg">
-          No synced lyrics for watch mode yet.
+          {videoId ? 'No synced lyrics for watch mode yet.' : 'No video yet'}
         </p>
         <Link
           to="/battles/$battleId"
@@ -68,7 +69,7 @@ export default function BattleWatch({ battleId, frame, initialTimestamp }: Battl
       battleId={battleId}
       lyricsData={lyricsData}
       context={mapBattleDetailToWatchContext(apiBattle)}
-      videoId={resolveBattleYoutubeId(apiBattle) ?? ''}
+      videoId={videoId}
       initialTimestamp={initialTimestamp}
     />
   )
@@ -89,13 +90,6 @@ function BattleWatchPlayer({
 }) {
   const navigate = useNavigate()
   const player = useYoutubePlayer(videoId, initialTimestamp)
-  if (!videoId) {
-    return (
-      <div className="label flex h-full w-full items-center justify-center bg-bg-inset text-fg-subtle">
-        No YouTube video linked
-      </div>
-    )
-  }
 
   const videoSlot = (
     <div className="battlerap-watch-video relative aspect-video max-h-[42dvh] w-full overflow-hidden bg-bg-inset md:aspect-auto md:max-h-none md:h-full md:min-h-0">

@@ -256,7 +256,11 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                       />
                     </div>
 
-                    {views > 0 ? (
+                    {!thumb ? (
+                      <span className="col-start-3 text-sm text-fg-subtle sm:col-start-auto sm:whitespace-nowrap">
+                        No video yet
+                      </span>
+                    ) : views > 0 ? (
                       <span className="tnum hidden shrink-0 items-center gap-1.5 text-sm text-fg-subtle sm:flex">
                         <Eye className="h-4 w-4" aria-hidden="true" />
                         {views.toLocaleString()}

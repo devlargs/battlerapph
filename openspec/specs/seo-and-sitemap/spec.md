@@ -706,3 +706,10 @@ Names in the query string that a battle, emcee, event, venue, tournament or leag
 #### Scenario: Campaign link to an old address
 - **WHEN** a visitor opens a battle by its id with `?fbclid=abc` and the battle has a slug
 - **THEN** they are redirected to the slug address with `fbclid=abc` still in it
+
+### Requirement: Description of a battle without a video
+The search description of a battle with no transcript and no video SHALL say that its video has not been released yet and SHALL NOT invite people to watch it. The page SHALL NOT present itself as a video to link previews.
+
+#### Scenario: Decided battle, video not released
+- **WHEN** a search engine or a link preview reads the page of a battle with a winner and no video
+- **THEN** the description names the battle, its event and the winner, says the video is not out yet, and the page type is not a video

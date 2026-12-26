@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a battle can be saved with its winner before its YouTube video is released
 - feat: an event can have one of its battles marked as its main event
 - feat: a battle now says whether its lyrics are still an unchecked draft
 

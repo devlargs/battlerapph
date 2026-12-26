@@ -108,16 +108,16 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
   const suffix = matchupSuffix(battle.name, emcees)
   const heldAt = hasEvent ? ` at ${battle.event.name}${year ? `, ${year}` : ''}` : ''
 
+  const youtubeId = extractYoutubeId(battle)
   const result = judgedResult(battle)
   const outcome = result ? ` ${result}` : ''
   const description = truncate(
     lineCount > 0
       ? `Full lyrics and transcript for ${battle.name}${suffix}${heldAt}.${outcome} ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
-      : `${battle.name}${suffix}${heldAt}.${outcome} Watch the battle on Battle Rap PH.`,
+      : `${battle.name}${suffix}${heldAt}.${outcome} ${youtubeId ? 'Watch the battle on Battle Rap PH.' : 'The video has not been released yet.'}`,
     220,
   )
 
-  const youtubeId = extractYoutubeId(battle)
   const image = shareImage(youtubeId, Boolean(battle.youtubeHdThumbnail))
   const lyricsData = mapBattleDetailToLyricsData(battle)
 

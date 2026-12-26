@@ -258,11 +258,15 @@ export default function Home() {
                     </dd>
                   </div>
                   <div className="border-l border-line-strong py-3 pl-4">
-                    <dt className="label text-fg-subtle">Views</dt>
-                    <dd className="score mt-1.5 flex items-center gap-1.5 text-xl text-fg">
-                      <Eye className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
-                      {(featuredBattle.youtubeViews ?? 0).toLocaleString()}
-                    </dd>
+                    <dt className="label text-fg-subtle">{featuredThumb ? 'Views' : 'Video'}</dt>
+                    {featuredThumb ? (
+                      <dd className="score mt-1.5 flex items-center gap-1.5 text-xl text-fg">
+                        <Eye className="h-4 w-4 text-fg-subtle" aria-hidden="true" />
+                        {(featuredBattle.youtubeViews ?? 0).toLocaleString()}
+                      </dd>
+                    ) : (
+                      <dd className="mt-1.5 whitespace-nowrap text-sm text-fg">No video yet</dd>
+                    )}
                   </div>
                 </dl>
 
@@ -272,8 +276,17 @@ export default function Home() {
                     id="featured-play-btn"
                     className="inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap bg-accent px-5 font-display text-lg font-bold uppercase tracking-[0.04em] text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover"
                   >
-                    <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
-                    Watch with transcript
+                    {featuredThumb ? (
+                      <>
+                        <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
+                        Watch with transcript
+                      </>
+                    ) : (
+                      <>
+                        See the battle
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </>
+                    )}
                   </Link>
                 </div>
               </div>

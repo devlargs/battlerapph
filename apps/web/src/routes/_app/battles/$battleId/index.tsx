@@ -44,7 +44,7 @@ export const Route = createFileRoute('/_app/battles/$battleId/')({
         canonicalPath: seo.canonicalPath,
         imageUrl: seo.image?.url,
         imageSize: seo.image,
-        type: 'video.other' as const,
+        type: seo.youtubeId ? ('video.other' as const) : ('website' as const),
         noindex: !seo.hasTranscript,
       },
       scripts: battleJsonLdScripts(seo, siteUrl()),

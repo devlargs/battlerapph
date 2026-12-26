@@ -305,3 +305,88 @@ describe('BattleFormDrawer main event', () => {
     expect(mainEventSwitch()).not.toBeInTheDocument();
   });
 });
+
+describe('BattleFormDrawer no video yet', () => {
+  beforeEach(() => {
+    linkedParts = [];
+    saveBattle.mockReset().mockResolvedValue({});
+  });
+
+  const noVideoSwitch = () => document.querySelector<HTMLInputElement>('input#noVideoYet')!;
+  const linkField = () => screen.queryByText('Youtube Video URLs');
+
+  // Mounted closed, then opened, as on the Battles page.
+  const openFromPage = async (values?: UpdateBattleFormInput) => {
+    useBattle.setState({ openDrawer: false });
+    render(<BattleFormDrawer />);
+    act(() => {
+      useBattle.setState(
+        values
+          ? { openDrawer: true, drawerType: 'update', updateBattleFormValues: values }
+          : { openDrawer: true, drawerType: 'create' }
+      );
+    });
+    await screen.findByRole('button', { name: values ? 'Update Battle' : 'Create Battle' });
+  };
+
+  const submit = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+  it('creates a battle without a link only when switched on', async () => {
+    await openFromPage();
+    expect(noVideoSwitch()).not.toBeChecked();
+    fireEvent.change(document.querySelector('input#name')!, { target: { value: 'A vs B' } });
+    fireEvent.click(screen.getByTestId('event-select'));
+
+    submit('Create Battle');
+    expect(
+      await screen.findByText('At least one Youtube Video URL is required')
+    ).toBeInTheDocument();
+    expect(saveBattle).not.toHaveBeenCalled();
+
+    fireEvent.click(noVideoSwitch());
+    await waitFor(() => expect(linkField()).not.toBeInTheDocument());
+    submit('Create Battle');
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    expect(saveBattle.mock.calls[0][0].input).toMatchObject({
+      youtubeVideoUrls: [],
+      noVideoYet: true,
+    });
+  });
+
+  it('removes the link of an existing battle and keeps its winners', async () => {
+    await openFromPage(battle);
+    fireEvent.click(noVideoSwitch());
+    submit('Update Battle');
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    const [variables] = saveBattle.mock.calls[0];
+    expect(variables.input).toEqual({ youtubeVideoUrls: [], noVideoYet: true });
+    expect(variables.winnerIds).toEqual(['emc_1']);
+  });
+
+  it('brings the link back when switched off again', async () => {
+    await openFromPage(battle);
+    fireEvent.click(noVideoSwitch());
+    await waitFor(() => expect(linkField()).not.toBeInTheDocument());
+    fireEvent.click(noVideoSwitch());
+    expect(await screen.findByAltText(battle.youtubeVideoUrls[0])).toBeInTheDocument();
+  });
+
+  it('is on for a battle without a video, which can be edited as it is', async () => {
+    await openFromPage({ ...battle, youtubeVideoUrls: [] });
+    expect(noVideoSwitch()).toBeChecked();
+    fireEvent.click(document.querySelector('input#isMainEvent')!);
+    submit('Update Battle');
+    await waitFor(() => expect(saveBattle).toHaveBeenCalledTimes(1));
+    expect(saveBattle.mock.calls[0][0].input).toEqual({ isMainEvent: true });
+  });
+
+  it('asks for the link when switched off', async () => {
+    await openFromPage({ ...battle, youtubeVideoUrls: [] });
+    fireEvent.click(noVideoSwitch());
+    submit('Update Battle');
+    expect(
+      await screen.findByText('At least one Youtube Video URL is required')
+    ).toBeInTheDocument();
+    expect(saveBattle).not.toHaveBeenCalled();
+  });
+});

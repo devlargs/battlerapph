@@ -476,8 +476,8 @@ function BattleDetailContent({
               />
             ) : (
               <EmptyState
-                title="No video linked"
-                hint="This battle has a transcript but no YouTube video attached yet."
+                title="No video yet"
+                hint="This battle has not been released on YouTube. The video appears here once it is out."
               />
             )}
 

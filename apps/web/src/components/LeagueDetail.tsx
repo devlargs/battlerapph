@@ -180,10 +180,16 @@ function BattleRow({ battle }: { battle: BattleHit }) {
         ) : null}
       </div>
       <p className="col-start-2 whitespace-nowrap text-sm text-fg-muted sm:col-start-auto sm:text-right">
-        <span className="score text-xl text-fg">
-          {(battle.youtubeViews ?? 0).toLocaleString('en-US')}
-        </span>{' '}
-        views
+        {battle.youtubeId ? (
+          <>
+            <span className="score text-xl text-fg">
+              {(battle.youtubeViews ?? 0).toLocaleString('en-US')}
+            </span>{' '}
+            views
+          </>
+        ) : (
+          'No video yet'
+        )}
       </p>
     </li>
   )
