@@ -2,6 +2,8 @@ export const MAX_ZOOM = 2
 export const ZOOM_STEP = 1.25
 export const NATURAL_ZOOM = 1
 export const MIN_LINK_ZOOM = 0.75
+export const CANVAS_MAX_SCREEN = 0.8
+export const CANVAS_QUERY = '(min-width: 1024px)'
 
 export function linksFitFingers(scale: number) {
   return scale >= MIN_LINK_ZOOM
@@ -10,6 +12,23 @@ export function linksFitFingers(scale: number) {
 export function fitScale(viewportWidth: number, contentWidth: number) {
   if (viewportWidth <= 0 || contentWidth <= 0) return 1
   return Math.min(1, viewportWidth / contentWidth)
+}
+
+export function fitCanvas({
+  viewportWidth,
+  windowHeight,
+  contentWidth,
+  contentHeight,
+}: {
+  viewportWidth: number
+  windowHeight: number
+  contentWidth: number
+  contentHeight: number
+}) {
+  const room = CANVAS_PADDING * 2
+  const byWidth = fitScale(viewportWidth - room, contentWidth)
+  const byHeight = fitScale(windowHeight * CANVAS_MAX_SCREEN - room, contentHeight)
+  return Math.min(byWidth, Math.max(MIN_LINK_ZOOM, byHeight))
 }
 
 export function minZoom(fit: number) {

@@ -48,7 +48,7 @@ Each match SHALL show its top and bottom sides, each emcee with their picture wh
 - **THEN** both of its sides show "?"
 
 ### Requirement: Bracket fits on first view
-On screens at least 1024 CSS pixels wide, a tournament page's bracket SHALL first be shown at the largest scale, no larger than its natural size, at which its full width fits the page, and SHALL fit again when the page width changes while the visitor has not zoomed.
+On screens at least 1024 CSS pixels wide, a tournament page's bracket SHALL first be shown at the largest scale, no larger than its natural size, at which its full width fits the page and its height fits the canvas, though its height alone SHALL NOT shrink it below 75%, and SHALL fit again when the page width changes while the visitor has not zoomed.
 
 #### Scenario: Wide bracket on a laptop
 - **WHEN** a visitor opens a 16-entrant bracket wider than the page
@@ -57,6 +57,10 @@ On screens at least 1024 CSS pixels wide, a tournament page's bracket SHALL firs
 #### Scenario: Small bracket on a wide screen
 - **WHEN** a visitor opens a 4-entrant bracket narrower than the page
 - **THEN** the bracket is shown at its natural size, not enlarged
+
+#### Scenario: Tall 2v2 bracket
+- **WHEN** a visitor opens a 16-team 2v2 bracket a little taller than the canvas on a laptop
+- **THEN** it is shrunk enough for its bottom matches to be visible, and its links still work
 
 ### Requirement: Bracket zoom
 On screens at least 1024 CSS pixels wide the bracket SHALL be shown inside a canvas: a framed area as wide as the page section, whose height is that of the fitted bracket (capped at most of the screen height), and whose size SHALL NOT change while the visitor zooms. The canvas SHALL offer zoom in, zoom out and fit-to-screen buttons inside it, and SHALL zoom around the pointer with the mouse wheel (with or without ctrl/cmd), trackpad pinch and two-finger touch pinch. A vertical wheel scroll over the canvas SHALL zoom the bracket and SHALL NOT scroll the page. Zooming SHALL scale only the bracket inside the canvas, never the canvas or the rest of the page. Zoom SHALL stay between half the fit scale and twice the natural size. While the bracket is larger than the canvas, the visitor SHALL be able to pan it inside the canvas by dragging in any direction or by scrolling sideways (horizontal scroll or shift + wheel), and dragging SHALL NOT open the bracket's links. While it is smaller, it SHALL stay centred in the canvas. On narrower screens there SHALL be no canvas and no zoom controls, and scrolling over the bracket SHALL scroll the page.

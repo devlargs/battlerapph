@@ -4,6 +4,7 @@ import {
   bracketBattles,
   buildBracketView,
   formatTournamentDates,
+  isChampionSide,
   matchBattleName,
   tournamentSummary,
 } from './tournament-view'
@@ -108,5 +109,26 @@ describe('bracket battles', () => {
       'btl_1',
       'btl_2',
     ])
+  })
+})
+
+describe('isChampionSide', () => {
+  const champions = (hidden: boolean) => {
+    const view = buildBracketView(tournament, hidden)
+    return [...view.matches.values()].map((match) =>
+      match.sides.map((side) => isChampionSide(view, side)),
+    )
+  }
+
+  it('finds the side the champion was on in each match they played', () => {
+    expect(champions(false)).toEqual([
+      [false, false],
+      [true, false],
+      [false, true],
+    ])
+  })
+
+  it('finds nobody while results are hidden', () => {
+    expect(champions(true).flat()).not.toContain(true)
   })
 })

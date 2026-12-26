@@ -20,6 +20,8 @@
 - **Accent only on the champion's route.** Round names become neutral so the colour has one meaning.
 - **32 entrants on a phone** have four rounds per half. Columns keep a minimum width and the half scrolls sideways inside itself.
 
+- **Fit considers height too**, but never below 75%, so a tall 2v2 bracket is not cut off and its links keep working.
+
 ## Risks / Trade-offs
 
 - A stacked bracket is taller than the old thumbnail → it is ordinary page scroll and every link can be tapped at once.

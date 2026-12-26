@@ -4,6 +4,7 @@ import {
   MAX_ZOOM,
   canvasHeight,
   clampZoom,
+  fitCanvas,
   fitScale,
   linksFitFingers,
   minZoom,
@@ -24,6 +25,26 @@ describe('fitScale', () => {
   it('falls back to natural size before anything is measured', () => {
     expect(fitScale(0, 1400)).toBe(1)
     expect(fitScale(700, 0)).toBe(1)
+  })
+})
+
+describe('fitCanvas', () => {
+  const screen = { viewportWidth: 1232, windowHeight: 915 }
+
+  it('keeps a bracket that fits at its natural size', () => {
+    expect(fitCanvas({ ...screen, contentWidth: 1168, contentHeight: 560 })).toBe(1)
+  })
+
+  it('shrinks a tall bracket so its bottom is not cut off', () => {
+    expect(fitCanvas({ ...screen, contentWidth: 1168, contentHeight: 800 })).toBeCloseTo(0.875)
+  })
+
+  it('never shrinks for height past the size where links can be tapped', () => {
+    expect(fitCanvas({ ...screen, contentWidth: 1168, contentHeight: 4000 })).toBe(0.75)
+  })
+
+  it('still shrinks as far as the width needs', () => {
+    expect(fitCanvas({ ...screen, contentWidth: 2400, contentHeight: 560 })).toBe(0.5)
   })
 })
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: tournament brackets are easier to read: every match shows faces, the champion's road to the title is highlighted, and on a phone the names are full size with no zooming needed
 - fix: pictures from YouTube and FlipTop now load without sending those sites' cookies in browsers that support it, so browsing here is more private
 - misc: visits to the staging site and to copies run on a developer's computer are no longer counted in Google Analytics
 - feat: battle pages now say "lyrics & verses", so they are easier to find on Google when you search for two emcees and their verses

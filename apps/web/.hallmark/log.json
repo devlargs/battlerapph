@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-27",
+    "macrostructure": "Component scope (tournament bracket)",
+    "theme": "Ink & Signal (custom)",
+    "theme_axes": "dark paper-band / display-heavy / cool single-signal",
+    "enrichment": "none",
+    "brief": "BattleRapPH · bracket redesign, champion's route in the signal colour, stacked halves on phones"
+  },
+  {
     "date": "2026-12-25",
     "macrostructure": "Index page (split header, counts, ranked list beside dates, champions ledger)",
     "theme": "Ink & Signal (custom)",
