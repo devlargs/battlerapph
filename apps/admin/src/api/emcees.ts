@@ -74,7 +74,13 @@ export interface EmceeListParams extends ListParams<EmceeSortBy> {
   isComplete?: boolean;
   /** Only emcees whose Image cell is empty: no stored picture and no source link. */
   noPicture?: boolean;
+  /** Only emcees missing a first name, a last name or both. */
+  noName?: boolean;
+  /** Only emcees with none of the social links. */
+  noSocials?: boolean;
 }
+
+const SOCIAL_FIELDS = ['facebook', 'instagram', 'twitter', 'youtube', 'spotify'] as const;
 
 export interface EmceeOption {
   id: string;
@@ -131,7 +137,7 @@ export async function fetchEmceeRecords(ids: string[]): Promise<Map<string, Emce
 }
 
 export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<EmceeListItem>> {
-  const { page = 1, limit = 10, search, isComplete, noPicture } = params;
+  const { page = 1, limit = 10, search, isComplete, noPicture, noName, noSocials } = params;
   const order = resolveOrder(
     params,
     {
@@ -156,6 +162,14 @@ export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<Em
   }
   if (noPicture) {
     query = query.or('image.is.null,image.eq.').or('image_source.is.null,image_source.eq.');
+  }
+  if (noName) {
+    query = query.or('first_name.is.null,first_name.eq.,last_name.is.null,last_name.eq.');
+  }
+  if (noSocials) {
+    for (const field of SOCIAL_FIELDS) {
+      query = query.or(`${field}.is.null,${field}.eq.`);
+    }
   }
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending, nullsFirst: false })
@@ -228,10 +242,12 @@ export function useEmceeQuery(id: string, options?: { enabled?: boolean }) {
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: emceeKeys.all });
 
-const emceeListFields = (params: EmceeListParams) =>
+export const emceeListFields = (params: EmceeListParams) =>
   listFields<Emcee>(params, ['alias'], {
     isComplete: 'isComplete',
     noPicture: ['image', 'imageSource'],
+    noName: ['firstName', 'lastName'],
+    noSocials: [...SOCIAL_FIELDS],
   });
 
 export interface SaveEmceeVariables {

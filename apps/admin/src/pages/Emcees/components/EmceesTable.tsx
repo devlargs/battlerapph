@@ -24,6 +24,8 @@ export function EmceesTable() {
   const setSortOrder = useEmcee((e) => e.setSortOrder);
   const isCompleteFilter = useEmcee((e) => e.isCompleteFilter);
   const noPictureFilter = useEmcee((e) => e.noPictureFilter);
+  const noNameFilter = useEmcee((e) => e.noNameFilter);
+  const noSocialsFilter = useEmcee((e) => e.noSocialsFilter);
 
   const { data, isLoading, isFetching } = useEmceesQuery({
     page,
@@ -31,6 +33,8 @@ export function EmceesTable() {
     search: searchText || undefined,
     isComplete: isCompleteFilter,
     noPicture: noPictureFilter || undefined,
+    noName: noNameFilter || undefined,
+    noSocials: noSocialsFilter || undefined,
     sortBy,
     sortOrder,
   });
@@ -133,7 +137,10 @@ export function EmceesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, isCompleteFilter, noPictureFilter]);
+  useEffect(
+    () => setPage(1),
+    [searchText, isCompleteFilter, noPictureFilter, noNameFilter, noSocialsFilter]
+  );
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 

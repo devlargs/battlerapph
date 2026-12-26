@@ -45,6 +45,8 @@ const cases: Case[] = [
   drawerCase('emcees', useEmcee, 'resetEmceeStore', {
     isCompleteFilter: true,
     noPictureFilter: true,
+    noNameFilter: true,
+    noSocialsFilter: true,
   }),
   drawerCase('events', useEvent, 'resetEventStore', { isCompleteFilter: true }),
   drawerCase('founders', useFounder, 'resetFounderStore'),

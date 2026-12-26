@@ -16,6 +16,10 @@ type UseEmceeStoreProps = CommonPaginationStoreProps & {
   setIsCompleteFilter: (value?: boolean) => void;
   noPictureFilter: boolean;
   setNoPictureFilter: (value: boolean) => void;
+  noNameFilter: boolean;
+  setNoNameFilter: (value: boolean) => void;
+  noSocialsFilter: boolean;
+  setNoSocialsFilter: (value: boolean) => void;
   selectedEmcees: SelectOptionProps[];
   setSelectedEmcees: (emcees: SelectOptionProps[]) => void;
 };
@@ -74,5 +78,9 @@ export const useEmcee = create<UseEmceeStoreProps>((set) => {
     setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
     noPictureFilter: false,
     setNoPictureFilter: (noPictureFilter: boolean) => set({ noPictureFilter }),
+    noNameFilter: false,
+    setNoNameFilter: (noNameFilter: boolean) => set({ noNameFilter }),
+    noSocialsFilter: false,
+    setNoSocialsFilter: (noSocialsFilter: boolean) => set({ noSocialsFilter }),
   };
 });
