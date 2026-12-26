@@ -172,6 +172,14 @@ Each line is its own textarea, so a text highlight cannot span lines.
 Its rhyme colours are painted by a layer behind the textarea
 (`LineTextHighlightField`); style the text only through the shared `.text` class,
 or the two wrap differently and the marks slip off their syllables.
+
+**Highlight multis** makes a text highlight open `components/MultiForm` instead
+of the reference form (the line's rhyme window uses the same form).
+`lib/multis.ts` (pure) splits the text into syllables, guesses each one's vowel
+and colours the multi: it is compared with the battle's other multis from the
+last syllable back, by sound (E = I, O = U), and the rhyming end takes their
+colours. The vowel is stored as `sound` on the syllable; tags from before that
+have none and are read by their spelling, so never assume it is set.
 `hooks/useBlocksSyncDragSelect.ts` turns a drag that reaches another line into a
 line selection, by line index (rows are virtualized), and scrolls at the list's
 edges. It listens in the capture phase because rows stop the mouse press.

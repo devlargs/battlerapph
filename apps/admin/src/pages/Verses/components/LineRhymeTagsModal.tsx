@@ -8,6 +8,7 @@ type LineRhymeTagsModalProps = {
   onClose: () => void;
   line: EditableVerseLine | null;
   displayIndex: number | null;
+  lines: EditableVerseLine[];
   allTags: EditableLineRhymeTag[];
   onChange: (tags: EditableLineRhymeTag[]) => void;
 };
@@ -17,16 +18,10 @@ export function LineRhymeTagsModal({
   onClose,
   line,
   displayIndex,
+  lines,
   allTags,
   onChange,
 }: LineRhymeTagsModalProps) {
-  const lineTags = line ? allTags.filter((tag) => tag.lineId === line.id) : [];
-  const otherTags = line ? allTags.filter((tag) => tag.lineId !== line.id) : allTags;
-
-  const handleLineTagsChange = (updatedLineTags: EditableLineRhymeTag[]) => {
-    onChange([...otherTags, ...updatedLineTags]);
-  };
-
   const titleIndex =
     displayIndex != null ? String(displayIndex).padStart(2, '0') : line ? String(line.id) : '';
 
@@ -43,12 +38,7 @@ export function LineRhymeTagsModal({
             {line.text}
           </Text>
 
-          <RhymeTagsEditor
-            lines={[line]}
-            tags={lineTags}
-            selectedLineId={line.id}
-            onChange={handleLineTagsChange}
-          />
+          <RhymeTagsEditor line={line} lines={lines} tags={allTags} onChange={onChange} />
         </>
       ) : null}
     </Modal>

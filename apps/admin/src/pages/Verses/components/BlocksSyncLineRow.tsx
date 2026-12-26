@@ -15,7 +15,7 @@ import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighli
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import type { LinePlayback } from '@/pages/Verses/hooks/usePlayingLine';
 import type { EditableVerseReference } from '@/pages/Verses/lib/references';
-import type { EditableRhymeSyllable } from '@/pages/Verses/lib/rhyme-tags';
+import type { EditableLineRhymeTag, EditableRhymeSyllable } from '@/pages/Verses/lib/rhyme-tags';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
@@ -46,6 +46,8 @@ type BlocksSyncLineRowProps = {
   runToggle?: ReactNode;
   /** Marked on the text; set when the line has rhyme tags. */
   rhymeSyllables?: EditableRhymeSyllable[];
+  /** Every multi of the battle; set while highlighting text tags a multi. */
+  multiTags?: EditableLineRhymeTag[];
   hasReferences: boolean;
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
@@ -65,6 +67,7 @@ type BlocksSyncLineRowProps = {
     lineIndex: number,
     event: React.ClipboardEvent<HTMLTextAreaElement>
   ) => void;
+  onMultiSave: (tag: EditableLineRhymeTag) => void;
   onHighlightReferenceSave: (reference: EditableVerseReference) => void;
   onHighlightReferenceRemove: (referenceId: string) => void;
   textInputId: string;
@@ -90,6 +93,7 @@ export const BlocksSyncLineRow = memo(
     isActiveSearchMatch = false,
     runToggle,
     rhymeSyllables,
+    multiTags,
     hasReferences,
     lineReferences,
     highlightReferences,
@@ -101,6 +105,7 @@ export const BlocksSyncLineRow = memo(
     onDelete,
     onTextKeyDown,
     onTextPaste,
+    onMultiSave,
     onHighlightReferenceSave,
     onHighlightReferenceRemove,
     textInputId,
@@ -264,11 +269,13 @@ export const BlocksSyncLineRow = memo(
             verseGroups={verseGroups}
             lines={allLines}
             rhymeSyllables={rhymeSyllables}
+            multiTags={multiTags}
             lineReferences={lineReferences}
             highlightReferences={highlightReferences}
             onTextChange={(text) => onLineChange(line.id, { text })}
             onTextKeyDown={(event) => onTextKeyDown(line.id, lineIndex, event)}
             onTextPaste={(event) => onTextPaste(line.id, lineIndex, event)}
+            onMultiSave={onMultiSave}
             onHighlightReferenceSave={onHighlightReferenceSave}
             onHighlightReferenceRemove={onHighlightReferenceRemove}
             onOpenLineReferences={() => onOpenReferences(line.id)}

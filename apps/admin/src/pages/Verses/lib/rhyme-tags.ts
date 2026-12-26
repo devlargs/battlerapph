@@ -10,11 +10,12 @@ export const RHYME_COLORS = [
 
 export type RhymeColorId = (typeof RHYME_COLORS)[number]['id'];
 
-export type EditableRhymeSyllable = {
-  word: string;
+export type SyllableSpan = { word: string; start: number; end: number };
+
+export type EditableRhymeSyllable = SyllableSpan & {
   color: RhymeColorId;
-  start: number;
-  end: number;
+  /** The vowel it is said with; missing on multis tagged before sounds were kept. */
+  sound?: string;
 };
 
 export type EditableLineRhymeTag = {
@@ -37,6 +38,7 @@ export function mapApiRhymeTags(
           color: string;
           start: number;
           end: number;
+          sound?: string;
         }>;
       }>
     | null
@@ -50,6 +52,7 @@ export function mapApiRhymeTags(
       color: syllable.color as RhymeColorId,
       start: syllable.start,
       end: syllable.end,
+      sound: syllable.sound,
     })),
   }));
 }
@@ -63,6 +66,7 @@ export function toRhymeTagInput(tags: EditableLineRhymeTag[]) {
       color: syllable.color,
       start: syllable.start,
       end: syllable.end,
+      sound: syllable.sound,
     })),
   }));
 }
@@ -90,13 +94,9 @@ function findSyllableStarts(lowerText: string, lowerParts: string[], from: numbe
 
 /**
  * Resolve syllable spans in line text (case-insensitive, in order), at the place where they are
- * closest together: a short first syllable often also appears earlier in the line. Each syllable
- * starts with the palette colour at its own position, wrapping after the last one.
+ * closest together: a short first syllable often also appears earlier in the line.
  */
-export function resolveSyllableSpans(
-  lineText: string,
-  parts: string[]
-): EditableRhymeSyllable[] | null {
+export function resolveSyllableSpans(lineText: string, parts: string[]): SyllableSpan[] | null {
   if (parts.length === 0) {
     return null;
   }
@@ -119,7 +119,6 @@ export function resolveSyllableSpans(
   return (
     closest?.map((start, index) => ({
       word: parts[index],
-      color: RHYME_COLORS[index % RHYME_COLORS.length].id,
       start,
       end: start + lowerParts[index].length,
     })) ?? null

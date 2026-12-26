@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MdDelete, MdLink } from 'react-icons/md';
 import { Button, Group, Popover, Text, Textarea } from '@mantine/core';
+import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
 import {
   createReferenceId,
@@ -12,6 +13,7 @@ import {
 import {
   getRhymeColorHex,
   splitTextByRhymes,
+  type EditableLineRhymeTag,
   type EditableRhymeSyllable,
 } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
@@ -25,11 +27,14 @@ type LineTextHighlightFieldProps = {
   verseGroups: EditableVerseGroup[];
   lines: EditableVerseLine[];
   rhymeSyllables?: EditableRhymeSyllable[];
+  /** Every multi of the battle; set while highlighting text tags a multi. */
+  multiTags?: EditableLineRhymeTag[];
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
   onTextChange: (text: string) => void;
   onTextKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   onTextPaste: (event: React.ClipboardEvent<HTMLTextAreaElement>) => void;
+  onMultiSave: (tag: EditableLineRhymeTag) => void;
   onHighlightReferenceSave: (reference: EditableVerseReference) => void;
   onHighlightReferenceRemove: (referenceId: string) => void;
   onOpenLineReferences: () => void;
@@ -65,11 +70,13 @@ export function LineTextHighlightField({
   verseGroups,
   lines,
   rhymeSyllables,
+  multiTags,
   lineReferences,
   highlightReferences,
   onTextChange,
   onTextKeyDown,
   onTextPaste,
+  onMultiSave,
   onHighlightReferenceSave,
   onHighlightReferenceRemove,
   onOpenLineReferences,
@@ -136,15 +143,23 @@ export function LineTextHighlightField({
   );
 
   const handleTextareaMouseUp = useCallback(() => {
-    if (popoverOpened) {
+    if (popoverOpened && draftReference) {
       return;
     }
 
     const nextSelection = readSelection();
-    if (nextSelection) {
-      openCreatePopover(nextSelection);
+    if (!nextSelection) {
+      return;
     }
-  }, [openCreatePopover, popoverOpened, readSelection]);
+
+    if (multiTags) {
+      setSelection(nextSelection);
+      setPopoverOpened(true);
+      return;
+    }
+
+    openCreatePopover(nextSelection);
+  }, [draftReference, multiTags, openCreatePopover, popoverOpened, readSelection]);
 
   const closePopover = useCallback(() => {
     setPopoverOpened(false);
@@ -211,7 +226,7 @@ export function LineTextHighlightField({
           </div>
         ) : null}
         <Popover
-          opened={popoverOpened && draftReference !== null}
+          opened={popoverOpened && (draftReference !== null || multiTags !== undefined)}
           position="top"
           withArrow
           shadow="md"
@@ -242,7 +257,27 @@ export function LineTextHighlightField({
             p="sm"
             maw={360}
             onMouseDown={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.stopPropagation();
+                closePopover();
+              }
+            }}
           >
+            {multiTags && selection && !draftReference ? (
+              <MultiForm
+                key={`${selection.start}-${selection.end}`}
+                line={line}
+                lines={lines}
+                tags={multiTags}
+                highlight={selection}
+                onSave={(tag) => {
+                  onMultiSave(tag);
+                  closePopover();
+                }}
+                onCancel={closePopover}
+              />
+            ) : null}
             {draftReference && selection ? (
               <>
                 <Text size="sm" mb="sm">

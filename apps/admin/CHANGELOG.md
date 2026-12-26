@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: tag multis by how they sound instead of picking colours. Turn on **Highlight multis** in the verse editor and highlight a multi, for example "nong panama ng munti dyan". The syllables and their sounds (O-A-A-A-A-O-I-A) are filled in for you; correct them if needed and press Enter. Multis that rhyme get the same colours, matched from the last syllable back, so "daw tong Keelan" (A-O-I-A) takes the last four. The form tells you which line it rhymes with, a new rhyme gets colours that are not used nearby, and you can still change a colour by hand. Multis you already tagged keep their colours and new ones match them too
 - feat: the verse editor now shows each line's multi-syllable rhymes on the line itself. Every tagged syllable is marked in its colour, so you can check your multis and compare them with the lines around them without opening the rhyme window. The marks change as soon as you add or delete a rhyme
 - fix: a multi-syllable rhyme is now placed where its syllables are closest together. Typing **ng-mun-ti-dyan** colours "ng munti dyan", not the "ng" at the end of an earlier word such as "sinabing"
 - feat: each speaker in the verse editor now has their own colour, shown as a line at the left edge of the list. The line breaks where the speaker changes, so you can see the divisions while scrolling. The arrow that collapses a speaker's lines is still there

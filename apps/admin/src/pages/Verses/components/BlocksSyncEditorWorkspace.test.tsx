@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
@@ -63,6 +63,10 @@ vi.mock('@/pages/Verses/components/VerseGroupModal', () => ({
   ),
 }));
 
+vi.mock('@/pages/Verses/components/ReferenceFormFields', () => ({
+  ReferenceFormFields: () => null,
+}));
+
 // jsdom has no layout, so the real virtualizer would render no rows.
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({
@@ -85,12 +89,13 @@ vi.mock('@tanstack/react-virtual', () => ({
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 let currentLines: EditableVerseLine[] = [];
+let currentTags: EditableLineRhymeTag[] = [];
 
 function Editor({
   verseGroups = [],
   canMoveToJudging = true,
   speakers = ['Speaker 0', 'Speaker 1', 'Speaker 2'],
-  rhymeTags = [],
+  rhymeTags: initialTags = [],
 }: {
   rhymeTags?: EditableLineRhymeTag[];
   speakers?: string[];
@@ -107,6 +112,8 @@ function Editor({
     }))
   );
   currentLines = lines;
+  const [rhymeTags, setRhymeTags] = useState(initialTags);
+  currentTags = rhymeTags;
   const noop = () => {};
   return (
     <BlocksSyncEditorWorkspace
@@ -135,7 +142,7 @@ function Editor({
       workspaceApplyUiRef={{ current: noop }}
       onLinesChange={setLines}
       onVerseGroupsChange={noop}
-      onRhymeTagsChange={noop}
+      onRhymeTagsChange={setRhymeTags}
       onReferencesChange={noop}
       onExtraSpeakersChange={noop}
       onRemovedSpeakersChange={noop}
@@ -474,5 +481,78 @@ describe('rhymes on the line', () => {
       target: { value: 'Unang bata' },
     });
     expect(document.querySelectorAll('[data-rhyme-color]')).toHaveLength(1);
+  });
+});
+
+// Opens popovers at once, without their transition.
+function InstantMantine({ children }: { children: ReactNode }) {
+  return <MantineProvider env="test">{children}</MantineProvider>;
+}
+
+describe('highlight multis', () => {
+  const highlight = (text: string, part: string) => {
+    const field = screen.getByDisplayValue<HTMLTextAreaElement>(text);
+    const start = text.indexOf(part);
+    field.setSelectionRange(start, start + part.length);
+    fireEvent.mouseUp(field);
+  };
+  const saveMulti = () =>
+    fireEvent.submit(screen.getByRole('textbox', { name: 'Syllables' }).closest('form')!);
+  const getColors = () => currentTags.at(-1)!.syllables.map((syllable) => syllable.color);
+
+  beforeEach(() => commitHistory.mockClear());
+
+  it('colours a highlighted multi by its sound, like the one it rhymes with', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    fireEvent.click(screen.getByRole('switch', { name: 'Highlight multis' }));
+
+    highlight('Unang bara', 'Unang bara');
+    expect(screen.getByRole('textbox', { name: 'Syllables' })).toHaveValue('U-nang-ba-ra');
+    expect(screen.getByRole('textbox', { name: 'Syllables' })).toHaveFocus();
+    expect(screen.getByRole('textbox', { name: /Sounds like/ })).toHaveValue('U-A-A-A');
+    saveMulti();
+    expect(getColors()).toEqual(['red', 'blue', 'green', 'purple']);
+    expect(commitHistory.mock.calls).toEqual([['rhymeTags.update']]);
+
+    highlight('Sagot', 'Sagot');
+    expect(screen.getByText(/^New rhyme/)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: /Sounds like/ }), {
+      target: { value: 'a' },
+    });
+    expect(screen.getByText('2 syllables need 2 sounds; there are 1.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save multi' })).toBeDisabled();
+
+    fireEvent.change(screen.getByRole('textbox', { name: /Sounds like/ }), {
+      target: { value: 'aa' },
+    });
+    expect(
+      screen.getByText('Rhymes with “U-nang-ba-ra” on line 2, last 2 syllables.')
+    ).toBeInTheDocument();
+    saveMulti();
+    expect(getColors()).toEqual(['green', 'purple']);
+    expect(currentTags.at(-1)).toMatchObject({
+      lineId: 2,
+      syllables: [
+        { word: 'Sa', sound: 'A', start: 0, end: 2 },
+        { word: 'got', sound: 'A', start: 2, end: 5 },
+      ],
+    });
+  });
+
+  it('lets one colour be changed by hand', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    fireEvent.click(screen.getByRole('switch', { name: 'Highlight multis' }));
+    highlight('Unang bara', 'bara');
+    fireEvent.click(screen.getByRole('button', { name: /^ra, sounds like A/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pink' }));
+    saveMulti();
+    expect(getColors()).toEqual(['red', 'pink']);
+  });
+
+  it('leaves highlighting to references while it is off', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    highlight('Unang bara', 'bara');
+    expect(screen.queryByRole('textbox', { name: 'Syllables' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Add highlight reference for/)).toBeInTheDocument();
   });
 });

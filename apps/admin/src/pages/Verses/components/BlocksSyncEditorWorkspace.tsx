@@ -72,6 +72,7 @@ import {
   checkConsecutiveSelection,
 } from '@/pages/Verses/lib/blocks-sync-selection';
 import { moveLinesToJudging } from '@/pages/Verses/lib/judging-lines';
+import { addMulti } from '@/pages/Verses/lib/multis';
 import {
   remapReferenceLineIds,
   removeReferencesForLineIds,
@@ -155,7 +156,7 @@ const EMPTY_LIST_TEXT = {
 };
 
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. To record the judging, select everything one judge says and click Move to judging, then do the same for the next judge; Judging in the Verses list then has their comments ready. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. To record the judging, select everything one judge says and click Move to judging, then do the same for the next judge; Judging in the Verses list then has their comments ready. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Turn on Highlight multis and highlight a multi to colour its syllables by how they sound; multis that rhyme get the same colours. With it off, select text within one line to add highlight references, or use the link icon for line-level references.';
 
 function TabCount({ count }: { count: number }) {
   return (
@@ -247,6 +248,7 @@ export function BlocksSyncEditorWorkspace({
   const [showTimestamps, setShowTimestamps] = useState(initialCache?.showTimestamps ?? true);
   const [showSpeakers, setShowSpeakers] = useState(initialCache?.showSpeakers ?? true);
   const [showRounds, setShowRounds] = useState(initialCache?.showRounds ?? true);
+  const [highlightsMultis, setHighlightsMultis] = useState(false);
   const [rhymeModalLineId, setRhymeModalLineId] = useState<number | null>(null);
   const [rhymeModalDisplayIndex, setRhymeModalDisplayIndex] = useState<number | null>(null);
   const [referenceModalLineId, setReferenceModalLineId] = useState<number | null>(null);
@@ -878,6 +880,21 @@ export function BlocksSyncEditorWorkspace({
     setRhymeModalDisplayIndex(displayIndex);
   }, []);
 
+  const handleRhymeTagsChange = useCallback(
+    (tags: EditableLineRhymeTag[]) => {
+      flushSync(() => {
+        onRhymeTagsChange(tags);
+      });
+      commitHistory('rhymeTags.update');
+    },
+    [commitHistory, onRhymeTagsChange]
+  );
+
+  const handleMultiSave = useCallback(
+    (tag: EditableLineRhymeTag) => handleRhymeTagsChange(addMulti(rhymeTags, tag)),
+    [handleRhymeTagsChange, rhymeTags]
+  );
+
   const applyBulkSpeaker = useCallback(
     (speaker: string) => {
       if (!speaker || selectedLineIds.size === 0) {
@@ -1364,6 +1381,18 @@ export function BlocksSyncEditorWorkspace({
                   Manage
                 </Button>
               </Group>
+              <Tooltip
+                label="Highlight a multi in a line to colour it by its sound"
+                withArrow
+                openDelay={400}
+              >
+                <Switch
+                  size="xs"
+                  label="Highlight multis"
+                  checked={highlightsMultis}
+                  onChange={(event) => setHighlightsMultis(event.currentTarget.checked)}
+                />
+              </Tooltip>
             </Group>
 
             <Group gap="sm" align="center">
@@ -1623,6 +1652,7 @@ export function BlocksSyncEditorWorkspace({
                       isSearchMatch={matchingLineIdSet.has(line.id)}
                       isActiveSearchMatch={line.id === activeMatchLineId}
                       rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
+                      multiTags={highlightsMultis ? rhymeTags : undefined}
                       hasReferences={(referenceCountByLineId.get(line.id) ?? 0) > 0}
                       lineReferences={lineReferencesByLineId.get(line.id) ?? []}
                       highlightReferences={highlightReferencesByLineId.get(line.id) ?? []}
@@ -1636,6 +1666,7 @@ export function BlocksSyncEditorWorkspace({
                       onDelete={handleDeleteLine}
                       onTextKeyDown={handleTextKeyDown}
                       onTextPaste={handleTextPaste}
+                      onMultiSave={handleMultiSave}
                       onHighlightReferenceSave={handleHighlightReferenceSave}
                       onHighlightReferenceRemove={handleHighlightReferenceRemove}
                       textInputId={getBlockTextInputId(line.id)}
@@ -1766,13 +1797,9 @@ export function BlocksSyncEditorWorkspace({
         }}
         line={rhymeModalLine}
         displayIndex={rhymeModalDisplayIndex}
+        lines={lines}
         allTags={rhymeTags}
-        onChange={(tags) => {
-          flushSync(() => {
-            onRhymeTagsChange(tags);
-          });
-          commitHistory('rhymeTags.update');
-        }}
+        onChange={handleRhymeTagsChange}
       />
 
       <LineReferencesModal

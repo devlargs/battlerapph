@@ -89,6 +89,7 @@ export interface RhymeSyllableInput {
   color: string;
   start: number;
   end: number;
+  sound?: string;
 }
 
 export interface LineRhymeTagInput {
@@ -290,7 +291,20 @@ export function normalizeRhymeTags(
         );
       }
 
-      return { word, color, start: syllable.start, end: syllable.end };
+      const sound = syllable.sound?.trim().toUpperCase();
+      if (sound && !/^[AEIOU]$/.test(sound)) {
+        throw new VerseValidationError(
+          `Rhyme tag "${id}" syllable "${word}" has invalid sound "${syllable.sound}"`
+        );
+      }
+
+      return {
+        word,
+        color,
+        start: syllable.start,
+        end: syllable.end,
+        ...(sound ? { sound } : {}),
+      };
     });
 
     return { id, lineId: tag.lineId, syllables };

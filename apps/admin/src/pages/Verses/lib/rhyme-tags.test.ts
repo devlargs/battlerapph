@@ -4,22 +4,17 @@ import {
   resolveSyllableSpans,
   RHYME_COLORS,
   splitTextByRhymes,
+  type EditableRhymeSyllable,
 } from '@/pages/Verses/lib/rhyme-tags';
 
 describe('resolveSyllableSpans', () => {
-  it('gives syllables the palette colours in order', () => {
+  it('finds each syllable in the line', () => {
     expect(resolveSyllableSpans('So fresh at juicy', ['fresh', 'at', 'jui', 'cy'])).toEqual([
-      { word: 'fresh', color: 'red', start: 3, end: 8 },
-      { word: 'at', color: 'blue', start: 9, end: 11 },
-      { word: 'jui', color: 'green', start: 12, end: 15 },
-      { word: 'cy', color: 'purple', start: 15, end: 17 },
+      { word: 'fresh', start: 3, end: 8 },
+      { word: 'at', start: 9, end: 11 },
+      { word: 'jui', start: 12, end: 15 },
+      { word: 'cy', start: 15, end: 17 },
     ]);
-  });
-
-  it('starts again from the first colour after the last', () => {
-    const parts = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-    const colors = resolveSyllableSpans('abcdefgh', parts)?.map((syllable) => syllable.color);
-    expect(colors).toEqual([...RHYME_COLORS.map((color) => color.id), 'red']);
   });
 
   it.each([
@@ -46,14 +41,19 @@ describe('resolveSyllableSpans', () => {
 
 describe('splitTextByRhymes', () => {
   const text = 'ulol hindi to pakuntian';
-  const syllables = resolveSyllableSpans(text, ['pa', 'kun', 'ti', 'an'])!;
+  const colored = (parts: string[]): EditableRhymeSyllable[] =>
+    resolveSyllableSpans(text, parts)!.map((span, index) => ({
+      ...span,
+      color: RHYME_COLORS[index]!.id,
+    }));
+  const syllables = colored(['pa', 'kun', 'ti', 'an']);
   const marked = (lineText: string, spans = syllables) =>
     splitTextByRhymes(lineText, spans)
       .filter((part) => part.color)
       .map((part) => part.text);
 
   it('marks the syllables of every tag and keeps the whole text', () => {
-    const ulol = resolveSyllableSpans(text, ['u', 'lol'])!;
+    const ulol = colored(['u', 'lol']);
     const spans = getRhymeSyllablesByLineId([
       { id: 'a', lineId: 7, syllables },
       { id: 'b', lineId: 7, syllables: ulol },

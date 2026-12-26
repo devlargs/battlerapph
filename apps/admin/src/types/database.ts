@@ -200,6 +200,8 @@ export interface RhymeSyllableJson {
   color: string;
   start: number;
   end: number;
+  /** The vowel it is said with; missing on older tags. */
+  sound?: string;
 }
 
 /** One entry of `battles.rhyme_tags`. */

@@ -125,6 +125,26 @@ describe('normalizeRhymeTags', () => {
       )
     ).toThrow('invalid color');
   });
+
+  it('keeps a sound when there is one and refuses anything but a vowel', () => {
+    const { lineIds, lineTextById } = context();
+    const normalize = (sound?: string) =>
+      normalizeRhymeTags(
+        [
+          {
+            id: 't1',
+            lineId: 1,
+            syllables: [{ word: 'unang', color: 'red', start: 0, end: 5, sound }],
+          },
+        ],
+        lineIds,
+        lineTextById
+      )[0]!.syllables[0]!;
+
+    expect(normalize('u').sound).toBe('U');
+    expect(normalize()).not.toHaveProperty('sound');
+    expect(() => normalize('X')).toThrow('invalid sound');
+  });
 });
 
 describe('normalizeReferences', () => {
