@@ -244,11 +244,14 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                     </div>
 
                     <div className="min-w-0">
-                      <h3 className="font-display text-lg font-bold uppercase leading-tight text-fg sm:text-xl">
-                        <Link to={battleCardPath(battle)} className="stretched hover:text-accent">
-                          {battle.name}
-                        </Link>
-                      </h3>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                        <h3 className="min-w-0 font-display text-lg font-bold uppercase leading-tight text-fg sm:text-xl">
+                          <Link to={battleCardPath(battle)} className="stretched hover:text-accent">
+                            {battle.name}
+                          </Link>
+                        </h3>
+                        {battle.isMainEvent ? <span className="strap strap-accent">Main event</span> : null}
+                      </div>
                       <EventBattleLine
                         battle={battle}
                         resultsHidden={resultsHidden}

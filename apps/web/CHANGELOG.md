@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the main event of an event is now marked "Main event" on the event's page and on the battle's own page
 - feat: fix a lyric right on its line: tap the pencil, change the words and press Enter, with no window covering the lyrics
 - feat: a lyric you corrected now shows the words you sent under the line while it waits for review
 - feat: a battle's Tale of the tape now says who won, with a "Winner" banner on one side and "Lost" on the other

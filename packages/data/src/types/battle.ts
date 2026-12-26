@@ -136,6 +136,7 @@ export type BattleDetail = BattleParts & {
   name: string
   type: string
   promo: boolean
+  isMainEvent?: boolean | null
   verse?: string | null
   isDraft?: boolean | null
   youtubeId?: string | null
@@ -183,6 +184,7 @@ export type EventBattleSummary = {
   youtubeId?: string | null
   youtubeViews?: number | null
   type?: string | null
+  isMainEvent?: boolean | null
   emcees: EventBattleEmcee[]
   winners?: EventBattleEmcee[]
 }

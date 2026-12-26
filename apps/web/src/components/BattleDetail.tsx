@@ -432,6 +432,7 @@ function BattleDetailContent({
             >
               {battle.eventName}
             </Link>
+            {apiBattle.isMainEvent ? <span className="strap strap-accent min-h-8">Main event</span> : null}
             <EventDate value={battle.eventDate} className="ml-1 text-sm text-fg-muted tabular-nums" />
           </div>
 
