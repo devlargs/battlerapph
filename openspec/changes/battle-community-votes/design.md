@@ -12,16 +12,17 @@
 
 ## Decisions
 
-- **Schema.** `public.battle_votes (battle_id text references battles on delete cascade, user_id uuid references profiles on delete cascade default auth.uid(), emcee_id text not null, created_at, updated_at, primary key (battle_id, user_id), foreign key (battle_id, emcee_id) references battle_emcees (battle_id, emcee_id) on delete cascade)`. The composite foreign key guarantees the pick is a participant without a trigger, and removing an emcee from a battle drops votes for them.
-- **Which battles.** Votes are accepted for any battle except `ROYAL_RUMBLE`, enforced by a `before insert or update` trigger; the page already shows only two corners, which a rumble does not have.
-- **RLS.** Select own rows only (`user_id = auth.uid()`); insert/update/delete own rows only. No one, including admins, reads other people's raw votes through the API.
-- **Public tally.** `web_battle_votes(p_battle text)` is `security definer`, returns `{ counts: { [emceeId]: number }, total, mine: emceeId | null }` as JSON. Counts are aggregates only, so no voter is exposed. `mine` is read with `auth.uid()` and is `null` for anon.
-- **Writing.** `castBattleVote(battleId, emceeId)` upserts on `(battle_id, user_id)`; `clearBattleVote(battleId)` deletes. Pressing the already-chosen corner clears the vote.
-- **Client state.** Optimistic update of the tally query, rolled back on error with a toast; the query is not prefetched for SSR (SSR has no session), only the totals are, so the page renders counts on first paint and fills `mine` after hydration.
-- **Opening sign-in from a page.** The sign-in dialog's open state is local to `AppShell` today. Move it into the Zustand auth store (`openAuthDialog()` / `closeAuthDialog()` in `store/useAuthStore.ts`) so any page can ask for it. `battle-scorecards` and `battle-reviews` reuse this.
-- **Index.** `battle_votes (battle_id, emcee_id)` for the count.
+- **Schema.** `public.battle_votes (battle_id references battles on delete cascade, user_id references profiles on delete cascade, emcee_id references emcees on delete cascade, created_at, updated_at, primary key (battle_id, user_id))`. The primary key is what makes a second vote impossible.
+- **No foreign key to `battle_emcees`.** `save_battle` deletes and re-inserts a battle's participants on every admin save, so a cascading key would erase the battle's votes each time. Participation is checked when a vote is written, and the tally counts only votes for current participants.
+- **Which battles.** Exactly two emcees, checked in `set_battle_vote`. Larger battles store no reliable sides.
+- **Writing.** `set_battle_vote(p_battle, p_emcee)` is `security definer`, uses `auth.uid()`, upserts (or deletes when `p_emcee` is null) and returns the fresh tally, so the client needs one request. The table has RLS on and no grants for `anon` or `authenticated`, so there is no other way in and nobody can list voters. Refusals: `battle_vote_signed_out`, `battle_vote_not_allowed`.
+- **Public tally.** `web_battle_votes(p_battle)` returns `{ counts: { [emceeId]: number }, total, mine }`, with a zero for each participant without votes. `mine` is null for anon.
+- **Loaded in the browser only.** The battle page's HTML is cached for an hour, so a server-rendered tally would show old counts, as with reviews. Until the tally arrives the page shows a placeholder, never "0%".
+- **Client state.** Optimistic update of the tally, replaced by the server's answer, rolled back on error with a toast. The query key has the user id, so signing in fetches `mine`.
+- **Sign-in.** `store/useAuthPrompt.ts` already lets any page open the dialog.
+- **Judge links.** Judge ids start with `emc_` for an emcee and `jdg_` for anyone else; only the first has a page.
 
 ## Risks / Trade-offs
 
 - Multiple accounts can stack votes. Acceptable for a community archive; the tally is labelled "Community".
-- Tally reads on every battle page view: a grouped count over an indexed column per battle is cheap at expected volumes.
+- One small tally read per battle page view, over the primary key.
