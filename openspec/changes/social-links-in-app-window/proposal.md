@@ -23,6 +23,7 @@ Out of scope: a league's website link, Ko-fi, YouTube video links, and the admin
 - `emcee-profiles`: social links on the profile and the directory cards follow `social-links` instead of always opening a new tab
 - `league-pages`: the league's social links follow `social-links`; its website link still opens a new tab
 - `security-headers`: frames are also allowed from Facebook, Instagram and Spotify
+- `legal-pages`: the privacy policy covers profiles shown from social networks
 
 ## Impact
 

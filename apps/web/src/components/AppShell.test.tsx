@@ -120,12 +120,15 @@ describe('footer', () => {
 })
 
 describe('legal pages', () => {
-  it.each(['/privacy', '/terms'])('shows when %s was last updated', async (path) => {
+  it.each([
+    ['/privacy', '2026-12-27', 'Dec 27, 2026'],
+    ['/terms', '2026-12-07', 'Dec 07, 2026'],
+  ])('shows when %s was last updated', async (path, day, text) => {
     renderAt(path)
-    const date = await screen.findByText('Dec 07, 2026')
+    const date = await screen.findByText(text)
 
-    expect(date.getAttribute('datetime')).toBe('2026-12-07')
-    expect(date.parentElement?.textContent).toBe('Last updated Dec 07, 2026')
+    expect(date.getAttribute('datetime')).toBe(day)
+    expect(date.parentElement?.textContent).toBe(`Last updated ${text}`)
   })
 
   it('says the mobile app collects no analytics', async () => {

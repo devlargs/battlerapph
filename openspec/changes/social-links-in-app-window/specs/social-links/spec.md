@@ -39,7 +39,7 @@ A social link with no embedded view (Twitter/X, YouTube `@handle` and custom-nam
 - **THEN** it opens in a new tab and no window opens
 
 ### Requirement: Empty profile message
-While the frame loads the window SHALL say so. Where the network shows nothing for a profile, as Facebook does for personal profiles, the visitor SHALL see a message that the profile may only be viewable on the network itself and that "Open in new tab" leads there.
+While the frame loads the window SHALL say so. Where the network shows nothing for a profile, as Facebook does for personal profiles, the visitor SHALL see a message that the network may show little or nothing of the profile here and that "Open in new tab" shows all of it.
 
 #### Scenario: Personal Facebook profile
 - **WHEN** a visitor opens the Facebook link of an emcee whose link is a personal profile

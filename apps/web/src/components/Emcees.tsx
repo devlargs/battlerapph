@@ -15,6 +15,7 @@ import {
   type EmceesSortOption,
   formatEmceeLocation,
 } from '@battlerapph/data'
+import { SocialLink } from '#/components/social/SocialLink'
 import EmceeLetterLinks from '#/components/EmceeLetterLinks'
 import { emceeLetterLabel, emceeLetterName, emceeRecordText } from '#/lib/emcee-letters'
 import { EMCEES_SEARCH_DEFAULTS, emceesOrder } from '#/lib/list-search-params'
@@ -244,17 +245,17 @@ export default function Emcees() {
                       {socialEntries.length > 0 ? (
                         <div className="over-stretched mt-auto flex items-center gap-(--space-3xs) pt-(--space-xs)">
                           {socialEntries.map(({ key, href, Icon, title }) => (
-                            <a
+                            <SocialLink
                               key={key}
                               href={href!}
-                              target="_blank"
+                              owner={emceeDisplayName(emcee)}
                               rel="nofollow noopener noreferrer"
                               title={title}
                               aria-label={`${emceeDisplayName(emcee)} on ${title}`}
                               className="flex h-9 w-9 items-center justify-center border border-line text-fg-subtle transition-colors hover:border-fg hover:text-fg"
                             >
                               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                            </a>
+                            </SocialLink>
                           ))}
                         </div>
                       ) : null}

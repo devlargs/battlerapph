@@ -377,7 +377,10 @@ through the `'/**'` entry in `src/lib/route-rules.ts`.
 requests for other sites' pictures (FlipTop portraits, YouTube thumbnails),
 which Lighthouse counts against Best Practices; do not swap it for
 `Cross-Origin-Embedder-Policy`, which blocks the YouTube, map and reCAPTCHA
-frames. HTML pages also get a nonce-based
+frames. Social links (`components/social/SocialLink.tsx`) show a profile in a
+window through its network's official embed; `lib/social-embed.ts` maps an
+address to that embed, or `null` for one that has none (X, YouTube handles),
+which opens a new tab. HTML pages also get a nonce-based
 `Content-Security-Policy`: the request middleware in `src/start.ts` makes a
 nonce per render and sets the header (production only; `vite dev` sends no
 CSP), and `getRouter()` hands the nonce to the router, which stamps it on its

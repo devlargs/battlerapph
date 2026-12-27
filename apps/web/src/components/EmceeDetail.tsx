@@ -34,6 +34,7 @@ import {
   resolveEmceeImage,
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { SocialLink } from '#/components/social/SocialLink'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
 import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import LeagueLink from '#/components/ui/LeagueLink'
@@ -409,15 +410,14 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                   {socialLinks.map(({ key, href, Icon, label }) => (
                     <li key={key}>
-                      <a
+                      <SocialLink
                         href={href!}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        owner={emcee.alias}
                         className="wiki inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-fg-muted sm:min-h-0"
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                         {label}
-                      </a>
+                      </SocialLink>
                     </li>
                   ))}
                 </ul>

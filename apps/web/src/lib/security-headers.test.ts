@@ -64,11 +64,15 @@ describe('contentSecurityPolicy', () => {
     expect(directive(policy, 'font-src')).toEqual(["'self'", 'data:'])
   })
 
-  it('frames only youtube and google', () => {
+  it('frames only youtube, google and the social profile networks', () => {
     expect(directive(policy, 'frame-src')).toEqual([
       'https://www.youtube.com',
       'https://www.youtube-nocookie.com',
       'https://www.google.com',
+      'https://www.facebook.com',
+      'https://web.facebook.com',
+      'https://www.instagram.com',
+      'https://open.spotify.com',
     ])
   })
 })

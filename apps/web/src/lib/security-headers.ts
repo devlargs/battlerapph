@@ -11,6 +11,13 @@ const GOOGLE_ANALYTICS_HOSTS = [
   'https://*.googletagmanager.com',
 ]
 
+const SOCIAL_PROFILE_HOSTS = [
+  'https://www.facebook.com',
+  'https://web.facebook.com',
+  'https://www.instagram.com',
+  'https://open.spotify.com',
+]
+
 export const securityHeaders = {
   'strict-transport-security': 'max-age=31536000; includeSubDomains',
   'x-content-type-options': 'nosniff',
@@ -66,6 +73,7 @@ export function contentSecurityPolicy({
       'https://www.youtube.com',
       'https://www.youtube-nocookie.com',
       'https://www.google.com',
+      ...SOCIAL_PROFILE_HOSTS,
     ],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
