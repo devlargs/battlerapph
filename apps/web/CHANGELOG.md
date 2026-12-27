@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: your community vote on a battle is now saved to your account and counted for everyone; each account gets one vote per battle, which you can change or take back
+- fix: a judge who is not an emcee no longer has a link to a page that does not exist
+- misc: the community vote is no longer shown on team battles, where it set two teammates against each other
 - fix: on a battle's page, the winner's card now always has the blue top border and the loser's the red one, whichever side they are on
 - feat: browse every battle rap league in the archive on the new Leagues page, linked at the bottom of every page
 - feat: the emcees page now opens with the most viewed emcees first; A to Z and Z to A are still one tap away

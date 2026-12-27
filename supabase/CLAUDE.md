@@ -209,6 +209,14 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   only their own `rating` and `body`, and delete their own; admins delete any
   but edit none. `battle_reviews_guard` refuses the eleventh review by one
   user in an hour (`review_rate_limited`, SQLSTATE 54000).
+- **Community votes** (`battle_votes`, one per user per battle by primary key).
+  No client can touch the table: `web_battle_votes(p_battle)` returns
+  `{ counts, total, mine }` to anyone and `set_battle_vote(p_battle, p_emcee)`
+  stores, moves or (null emcee) removes the caller's vote and returns the same
+  tally. Only battles with exactly two emcees take votes
+  (`battle_vote_not_allowed`). Do not add a foreign key to `battle_emcees`:
+  `save_battle` replaces those rows on every save, so a cascade would erase the
+  votes; the tally skips votes for emcees no longer in the battle.
 
 ## Edge functions
 

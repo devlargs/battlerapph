@@ -264,6 +264,9 @@ pages through `battleReviewsQueryOptions` (`web_battle_reviews`, 20 at a
 time), the signed-in visitor's own review comes from `web_my_battle_review`
 and is shown above the list instead of inside it, and writes go straight to
 `battle_reviews` (owner by RLS; admins may delete any).
+Community votes (`components/battle/CommunityVotes.tsx`,
+`hooks/use-battle-votes.ts`) are browser-only for the same reason: the tally
+comes from `web_battle_votes` and `setBattleVote` answers with the new one.
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`): `useBattleDetail` asks for a recount in the

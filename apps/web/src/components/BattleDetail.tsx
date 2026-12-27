@@ -42,6 +42,7 @@ import type { BattleDetailViewModel } from '#/lib/battle-view';
 import { EmptyState, ErrorState } from '#/components/ui/state';
 import { SuggestMatchupCorrectionDialog } from '#/components/battle/SuggestMatchupCorrectionDialog';
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog';
+import { CommunityVotes } from '#/components/battle/CommunityVotes';
 import { BattleReviews } from '#/components/battle/BattleReviews';
 import { BattleBreadcrumb } from '#/components/battle/BattleBreadcrumb';
 import { OutcomeBanner } from '#/components/battle/OutcomeBanner';
@@ -127,8 +128,6 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
 
 type EmceeGroup = { emcees: Emcee[]; record: BattleGroupRecord | null };
 
-const VOTE_BAR = { emcee1: 'bg-mc-1', emcee2: 'bg-mc-2' } as const;
-
 const SECTION_ACTION_CLASS =
   'whitespace-nowrap font-display text-base font-semibold uppercase tracking-[0.04em] text-fg-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-fg hover:decoration-accent';
 
@@ -153,6 +152,10 @@ const OUTLINE_BUTTON_CLASS =
 
 const ACCENT_BUTTON_CLASS =
   'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap bg-accent px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-accent-fg transition-colors duration-[--dur-fast] ease-out hover:bg-accent-hover';
+
+function isEmceeId(id: string) {
+  return id.startsWith('emc_');
+}
 
 function emceeParams(emcee: Emcee) {
   return { emceeId: emcee.slug ?? emcee.id };
@@ -363,6 +366,7 @@ function BattleDetailContent({
   };
 
   const [activeVerdictTab, setActiveVerdictTab] = useState<'community' | 'official'>('community');
+  const verdictTab = isOneOnOne ? activeVerdictTab : 'official';
   const { hideResults } = useHideResults();
   const [revealedBattleId, setRevealedBattleId] = useState<string | null>(null);
   const resultsHidden = hideResults && revealedBattleId !== battleId;
@@ -375,18 +379,6 @@ function BattleDetailContent({
     resultsHidden,
     isRevealed: revealedBattleId === battleId,
   });
-  const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
-  const [communityVotes, setCommunityVotes] = useState({ emcee1: 0, emcee2: 0 });
-
-  useEffect(() => {
-    setUserVotedFor(null);
-    setCommunityVotes({ emcee1: 0, emcee2: 0 });
-  }, [battleId, emcee1?.id, emcee2?.id]);
-
-  const totalVotes = communityVotes.emcee1 + communityVotes.emcee2;
-  const share1 = totalVotes ? Math.round((communityVotes.emcee1 / totalVotes) * 100) : 0;
-  const share2 = totalVotes ? Math.round((communityVotes.emcee2 / totalVotes) * 100) : 0;
-
   const tabClass = (active: boolean) =>
     `relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 font-display text-base font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
       active
@@ -599,95 +591,36 @@ function BattleDetailContent({
                 <h2>The decision</h2>
               </div>
               <div className="-mt-2 mb-5 flex overflow-x-auto border-b border-line-strong">
-                <button
-                  type="button"
-                  onClick={() => setActiveVerdictTab('community')}
-                  className={tabClass(activeVerdictTab === 'community')}
-                >
-                  <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Community
-                </button>
+                {isOneOnOne ? (
+                  <button
+                    type="button"
+                    onClick={() => setActiveVerdictTab('community')}
+                    aria-pressed={verdictTab === 'community'}
+                    className={tabClass(verdictTab === 'community')}
+                  >
+                    <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    Community
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setActiveVerdictTab('official')}
-                  className={tabClass(activeVerdictTab === 'official')}
+                  aria-pressed={verdictTab === 'official'}
+                  className={tabClass(verdictTab === 'official')}
                 >
                   <Gavel className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Judges ({judging?.length ?? 0})
                 </button>
               </div>
 
-              {activeVerdictTab === 'community' ? (
-                <div className="space-y-4 animate-in fade-in duration-150">
-                  <div className="grid grid-cols-2 gap-px border border-line bg-line">
-                    {[
-                      { emcee: emcee1, votes: communityVotes.emcee1, share: share1, key: 'emcee1' as const, bar: VOTE_BAR.emcee1 },
-                      { emcee: emcee2, votes: communityVotes.emcee2, share: share2, key: 'emcee2' as const, bar: VOTE_BAR.emcee2 },
-                    ].map(({ emcee, votes, share, key, bar }) => {
-                      const isVoted = userVotedFor === emcee?.id;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => {
-                            if (!emcee || userVotedFor === emcee.id) return;
-                            setUserVotedFor(emcee.id);
-                            setCommunityVotes((prev) => ({ ...prev, [key]: prev[key] + 1 }));
-                            showToastNotification(`Voted for ${emcee.name}`);
-                          }}
-                          aria-pressed={isVoted}
-                          className={`relative min-w-0 px-4 pb-4 pt-5 text-left transition-colors duration-[--dur-fast] ease-out ${
-                            isVoted ? 'bg-surface-2' : 'bg-surface hover:bg-surface-2'
-                          }`}
-                        >
-                          <span className={`absolute inset-x-0 top-0 h-[3px] ${bar}`} aria-hidden="true" />
-                          {isVoted ? (
-                            <span className="strap strap-accent absolute right-3 top-3 text-xs">
-                              <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
-                              Yours
-                            </span>
-                          ) : null}
-                          <p className="truncate pr-16 font-display text-lg font-bold uppercase text-fg">
-                            {emcee?.name ?? '-'}
-                          </p>
-                          {resultsHidden ? (
-                            <p className="score mt-2 text-4xl text-fg-subtle" aria-label="Hidden">
-                              ••
-                            </p>
-                          ) : (
-                            <>
-                              <p className="score mt-2 text-4xl text-fg">{share}%</p>
-                              <p className="tnum mt-1 text-xs text-fg-subtle">
-                                {votes.toLocaleString()} votes
-                              </p>
-                            </>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {resultsHidden ? (
-                    <RevealResults onReveal={() => setRevealedBattleId(battleId)} />
-                  ) : (
-                    <div
-                      className="flex h-2 w-full overflow-hidden bg-surface-3"
-                      role="img"
-                      aria-label={`Vote split: ${share1}% to ${share2}%`}
-                    >
-                      <div
-                        className="h-full bg-mc-1 transition-[width] duration-[--dur-slow] ease-out"
-                        style={{ width: `${totalVotes ? share1 : 50}%` }}
-                      />
-                      <div className="h-full flex-1 bg-mc-2" />
-                    </div>
-                  )}
-
-                  <p className="text-sm leading-normal text-fg-subtle">
-                    Voting is not yet connected to an account, so your pick is kept on
-                    this device only and resets when you reload.
-                  </p>
-                </div>
+              {verdictTab === 'community' ? (
+                <CommunityVotes
+                  key={apiBattle._id}
+                  battleId={apiBattle._id}
+                  corners={[emcee1, emcee2]}
+                  resultsHidden={resultsHidden}
+                  revealResults={<RevealResults onReveal={() => setRevealedBattleId(battleId)} />}
+                />
               ) : judging && judging.length > 0 ? (
                 <div className="animate-in fade-in duration-150">
                   <ol className="rows border-y border-line">
@@ -706,13 +639,19 @@ function BattleDetailContent({
                           </span>
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <Link
-                                to="/emcees/$emceeId"
-                                params={{ emceeId: entry.judge.id }}
-                                className="wiki min-w-0 truncate font-display text-xl font-bold uppercase text-fg"
-                              >
-                                {entry.judge.alias}
-                              </Link>
+                              {isEmceeId(entry.judge.id) ? (
+                                <Link
+                                  to="/emcees/$emceeId"
+                                  params={{ emceeId: entry.judge.id }}
+                                  className="wiki min-w-0 truncate font-display text-xl font-bold uppercase text-fg"
+                                >
+                                  {entry.judge.alias}
+                                </Link>
+                              ) : (
+                                <span className="min-w-0 truncate font-display text-xl font-bold uppercase text-fg">
+                                  {entry.judge.alias}
+                                </span>
+                              )}
                               {votedEmcees.length > 0 && !resultsHidden ? (
                                 <span className="flex flex-wrap items-center gap-1.5">
                                   <span className="text-xs uppercase tracking-label text-fg-subtle">
