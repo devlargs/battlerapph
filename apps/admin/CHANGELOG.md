@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.10.0] (2026-12-27)
+
 - feat: in **Add multiple** on the Battles page, a pasted name that is not in the database now has an **Add Emcee** button under its error. One click creates the emcee with that name and fills them in on every battle in your list. The emcee is saved right away, so if you add one by mistake, delete it on the Emcees page
 - feat: deciding a tournament's final or a semifinal now adds the accolade to each emcee by itself: 🏆 Champion, 🥈 Finalist or 🥉 Semi-Finalist, with the tournament's name. Changing or clearing a result, renaming the tournament or deleting it updates them, and accolades you typed yourself stay as they are
 
