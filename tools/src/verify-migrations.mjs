@@ -76,6 +76,17 @@ returns void language sql as $$
   values (topic, 'broadcast', payload, event, private)
 $$;
 grant execute on all functions in schema realtime to anon, authenticated, service_role;
+
+create schema cron;
+create table cron.job (jobname text primary key, schedule text, command text);
+create function cron.schedule(job_name text, schedule text, command text) returns void language sql as $$
+  insert into cron.job values (job_name, schedule, command)
+$$;
+create schema net;
+create table net.http_request_queue (url text, body jsonb, headers jsonb, timeout_milliseconds integer);
+create function net.http_post(url text, body jsonb, headers jsonb, timeout_milliseconds integer) returns void language sql as $$
+  insert into net.http_request_queue values (url, body, headers, timeout_milliseconds)
+$$;
 `
 
 const files = readdirSync(migrationsDir)

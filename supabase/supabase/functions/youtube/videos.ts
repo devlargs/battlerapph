@@ -51,6 +51,73 @@ export async function statsFor(ids: string[], key: string | undefined, fetcher: 
   return { views, likes }
 }
 
+// "PT1H2M3S" / "P1DT2M" -> seconds; null for anything else (live streams
+// report "P0D").
+export function isoDurationSeconds(value: unknown): number | null {
+  if (typeof value !== 'string') return null
+  const match = value.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/)
+  if (!match) return null
+  const [, d, h, m, s] = match.map((part) => Number(part ?? 0))
+  const total = d * 86400 + h * 3600 + m * 60 + s
+  return total > 0 ? total : null
+}
+
+export type VideoDetails = { views: number; likes: number; publishedAt: string | null; durationSeconds: number | null }
+
+// The counts, publish time and duration of up to 50 videos by id, in one
+// videos.list call (1 quota unit). A video YouTube does not return is absent;
+// a failed call returns none.
+export async function detailsFor(ids: string[], key: string | undefined, fetcher: Fetch): Promise<Map<string, VideoDetails>> {
+  const details = new Map<string, VideoDetails>()
+  if (!key || ids.length === 0) return details
+  const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet,contentDetails&id=${ids.join(',')}&key=${key}`
+  try {
+    const response = await fetcher(url)
+    if (!response.ok) return details
+    for (const item of (await response.json()).items ?? []) {
+      const published = typeof item.snippet?.publishedAt === 'string' ? new Date(item.snippet.publishedAt) : null
+      details.set(item.id, {
+        views: Number(item.statistics?.viewCount ?? 0),
+        likes: Number(item.statistics?.likeCount ?? 0),
+        publishedAt: published && !Number.isNaN(published.getTime()) ? published.toISOString() : null,
+        durationSeconds: isoDurationSeconds(item.contentDetails?.duration),
+      })
+    }
+  } catch {
+    // counted as nothing returned
+  }
+  return details
+}
+
+export type RecountBattle = { id: string; videoUrl: string; checkThumbnail: boolean }
+export type RecountRow = VideoDetails & { id: string; videoUrl: string; hdThumbnail: boolean | null }
+
+// What to store for one group of at most 50 battles. A battle YouTube returns
+// no counts for is left out, so it keeps what it has.
+export async function recountRows(
+  battles: RecountBattle[],
+  key: string | undefined,
+  fetcher: Fetch,
+  hdThumbnail: (id: string) => Promise<boolean | null>,
+): Promise<RecountRow[]> {
+  const ids = [...new Set(battles.map((battle) => videoId(battle.videoUrl)).filter((id): id is string => Boolean(id)))]
+  const details = await detailsFor(ids, key, fetcher)
+  const rows = await Promise.all(
+    battles.map(async (battle) => {
+      const id = videoId(battle.videoUrl)
+      const found = id ? details.get(id) : undefined
+      if (!id || !found || (found.views === 0 && found.likes === 0)) return null
+      return {
+        id: battle.id,
+        videoUrl: battle.videoUrl,
+        ...found,
+        hdThumbnail: battle.checkThumbnail ? await hdThumbnail(id) : null,
+      }
+    }),
+  )
+  return rows.filter((row): row is RecountRow => row !== null)
+}
+
 // Whether the video has a 1280x720 thumbnail; null when YouTube's picture
 // server gives no clear answer.
 export async function hasHdThumbnail(id: string, fetcher: (url: string, init: { method: string }) => Promise<Response>): Promise<boolean | null> {

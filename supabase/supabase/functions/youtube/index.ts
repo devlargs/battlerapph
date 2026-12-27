@@ -8,6 +8,8 @@
 // refresh: anyone. The caller only names a battle; claim_youtube_refresh()
 // decides whether YouTube is asked (once a day per battle, 30 an hour per
 // address, 2,000 a day in all; the secret key skips the last two).
+// recount: only the daily schedule, which names a one-time run it logged
+// (start_youtube_recount()); recounts every battle that has a video.
 
 import {
   bearer,
@@ -21,13 +23,19 @@ import {
   serve,
   serviceClient,
 } from '../_shared/http.ts'
+import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
 import {
+  chunk,
+  detailsFor,
   hasHdThumbnail,
+  IDS_PER_CALL,
   looksLikeSecretKey,
+  recountRows,
   refusedClaim,
   statsFor,
   statsIds,
   videoId,
+  type RecountBattle,
   type RefreshClaim,
 } from './videos.ts'
 
@@ -35,41 +43,25 @@ function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'battle'
 }
 
-// "PT1H2M3S" / "P1DT2M" -> seconds; null for anything else (live streams
-// report "P0D").
-function isoDurationSeconds(value: unknown): number | null {
-  if (typeof value !== 'string') return null
-  const match = value.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/)
-  if (!match) return null
-  const [, d, h, m, s] = match.map((part) => Number(part ?? 0))
-  const total = d * 86400 + h * 3600 + m * 60 + s
-  return total > 0 ? total : null
-}
+const youtubeFetch = (url: string) => fetch(url, { signal: AbortSignal.timeout(8000) })
 
-type VideoDetails = { views: number; likes: number; publishedAt: string | null; durationSeconds: number | null }
-
-// One videos.list call (1 quota unit) for the counts, publish time and
-// duration of a single video. Nulls/zeros when YouTube returns nothing.
-async function detailsFor(id: string): Promise<VideoDetails> {
-  const empty = { views: 0, likes: 0, publishedAt: null, durationSeconds: null }
+// Recounts `battles` 50 at a time, three groups at once, saving each group on
+// its own so one failure loses only that group. Returns how many were stored.
+async function recount(service: SupabaseClient, battles: RecountBattle[]): Promise<number> {
   const key = Deno.env.get('YOUTUBE_API_KEY')
-  if (!key) return empty
-  const url = `https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet,contentDetails&id=${id}&key=${key}`
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(8000) })
-    if (!response.ok) return empty
-    const item = (await response.json()).items?.[0]
-    if (!item) return empty
-    const published = typeof item.snippet?.publishedAt === 'string' ? new Date(item.snippet.publishedAt) : null
-    return {
-      views: Number(item.statistics?.viewCount ?? 0),
-      likes: Number(item.statistics?.likeCount ?? 0),
-      publishedAt: published && !Number.isNaN(published.getTime()) ? published.toISOString() : null,
-      durationSeconds: isoDurationSeconds(item.contentDetails?.duration),
+  const groups = chunk(battles, IDS_PER_CALL)
+  let counted = 0
+  const work = async () => {
+    for (let group = groups.shift(); group; group = groups.shift()) {
+      const rows = await recountRows(group, key, youtubeFetch, (id) => hasHdThumbnail(id, fetch))
+      if (!rows.length) continue
+      const { data, error } = await service.rpc('save_youtube_recount', { p_counts: rows })
+      if (error) console.error('save_youtube_recount', error)
+      else counted += data as number
     }
-  } catch {
-    return empty
   }
+  await Promise.all([work(), work(), work()])
+  return counted
 }
 
 async function downloadThumbnail(id: string): Promise<Uint8Array> {
@@ -124,7 +116,11 @@ serve(async (request) => {
     if (refused) return json(refused.body, refused.status)
     const first = videoId(claim.videoUrl ?? '')
     if (!first) return json({ success: false, message: 'This battle has no YouTube video' })
-    const [details, hdThumbnail] = await Promise.all([detailsFor(first), hasHdThumbnail(first, fetch)])
+    const [found, hdThumbnail] = await Promise.all([
+      detailsFor([first], Deno.env.get('YOUTUBE_API_KEY'), youtubeFetch),
+      hasHdThumbnail(first, fetch),
+    ])
+    const details = found.get(first) ?? { views: 0, likes: 0, publishedAt: null, durationSeconds: null }
     const video: Record<string, unknown> = {}
     if (details.publishedAt) video.youtube_published_at = details.publishedAt
     if (details.durationSeconds !== null) video.youtube_duration_seconds = details.durationSeconds
@@ -153,5 +149,20 @@ serve(async (request) => {
     })
   }
 
-  throw new RequestError('`action` must be thumbnail, stats or refresh.')
+  if (action === 'recount') {
+    const run = requireString(body, 'run', 36)
+    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(run)) throw new RequestError('Unknown run.', 403)
+    const { data, error } = await service.rpc('claim_youtube_recount', { p_run: run })
+    if (error) throw error
+    if (!data) throw new RequestError('Unknown run.', 403)
+    const counted = await recount(service, data as RecountBattle[])
+    const { error: logError } = await service
+      .from('youtube_recounts')
+      .update({ finished_at: new Date().toISOString(), counted })
+      .eq('id', run)
+    if (logError) throw logError
+    return json({ success: true, counted })
+  }
+
+  throw new RequestError('`action` must be thumbnail, stats, refresh or recount.')
 })

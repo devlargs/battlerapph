@@ -3,7 +3,7 @@
 // function's pure helper module directly (type stripping).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { hasHdThumbnail, looksLikeSecretKey, refusedClaim, statsFor, statsIds } from '../../../supabase/supabase/functions/youtube/videos.ts'
+import { hasHdThumbnail, looksLikeSecretKey, recountRows, refusedClaim, statsFor, statsIds } from '../../../supabase/supabase/functions/youtube/videos.ts'
 
 const ids = (n) => Array.from({ length: n }, (_, i) => `vid${String(i).padStart(8, '0')}`)
 
@@ -87,4 +87,40 @@ test('refresh: only a claimed battle goes on to YouTube', () => {
       countedAt: '2026-12-25T00:00:00Z',
     },
   })
+})
+
+const battle = (n, checkThumbnail = false) => ({ id: `btl_${n}`, videoUrl: `https://youtu.be/${ids(n + 1)[n]}`, checkThumbnail })
+
+test('recount: one call for the group, and battles without counts are left out', async () => {
+  const calls = []
+  const checked = []
+  const fetcher = async (url) => {
+    const asked = new URL(url).searchParams.get('id').split(',')
+    calls.push(asked)
+    return Response.json({
+      items: [
+        { id: asked[0], statistics: { viewCount: '10', likeCount: '2' }, snippet: { publishedAt: '2026-01-02T03:04:05Z' }, contentDetails: { duration: 'PT1H2M3S' } },
+        { id: asked[1], statistics: {} },
+        { id: asked[3], statistics: { viewCount: '7' } },
+      ],
+    })
+  }
+  const battles = [battle(0), battle(1), battle(2), battle(3, true), { id: 'btl_x', videoUrl: 'nope', checkThumbnail: true }]
+  const rows = await recountRows(battles, 'key', fetcher, async (id) => {
+    checked.push(id)
+    return true
+  })
+  assert.deepEqual(calls, [ids(4)])
+  assert.deepEqual(checked, [ids(4)[3]])
+  assert.deepEqual(rows, [
+    { id: 'btl_0', videoUrl: battle(0).videoUrl, views: 10, likes: 2, publishedAt: '2026-01-02T03:04:05.000Z', durationSeconds: 3723, hdThumbnail: null },
+    { id: 'btl_3', videoUrl: battle(3).videoUrl, views: 7, likes: 0, publishedAt: null, durationSeconds: null, hdThumbnail: true },
+  ])
+})
+
+test('recount: a failed call or a missing key stores nothing', async () => {
+  const thumbnail = async () => true
+  assert.deepEqual(await recountRows([battle(0)], 'key', async () => new Response('quota', { status: 403 }), thumbnail), [])
+  assert.deepEqual(await recountRows([battle(0)], 'key', async () => { throw new Error('offline') }, thumbnail), [])
+  assert.deepEqual(await recountRows([battle(0)], undefined, async () => assert.fail('asked YouTube'), thumbnail), [])
 })
