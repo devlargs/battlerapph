@@ -59,6 +59,16 @@ function renderAt(path: string) {
 }
 
 describe('footer', () => {
+  it('lists Leagues right below Venues', async () => {
+    renderAt('/')
+    await screen.findByText('home page')
+
+    const browse = within(screen.getByRole('navigation', { name: 'Browse' }))
+    const links = browse.getAllByRole('link')
+    expect(links.slice(-2).map((link) => link.textContent)).toEqual(['Venues', 'Leagues'])
+    expect(links.at(-1)?.getAttribute('href')).toBe('/leagues')
+  })
+
   it('links Privacy to the privacy page', async () => {
     const router = renderAt('/')
     await screen.findByText('home page')

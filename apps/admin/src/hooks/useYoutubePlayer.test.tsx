@@ -84,4 +84,26 @@ describe('useYoutubePlayer playback reports', () => {
     vi.advanceTimersByTime(3000);
     expect(reports[0]).toEqual({ time: 60, isPlaying: true, started: true });
   });
+
+  it('resumes where it paused, or from the line when the video was moved or ended', () => {
+    player.seekTo.mockClear();
+    changeState(PlayerState.PLAYING);
+    player.time = 12;
+    api.pause();
+    expect(player.pauseVideo).toHaveBeenCalledTimes(1);
+    changeState(PlayerState.PAUSED);
+
+    api.resume(10);
+    expect(player.playVideo).toHaveBeenCalled();
+    expect(player.seekTo).not.toHaveBeenCalled();
+
+    player.time = 60;
+    api.resume(10);
+    expect(player.seekTo).toHaveBeenLastCalledWith(10, true);
+
+    changeState(PlayerState.PLAYING);
+    changeState(PlayerState.ENDED);
+    api.resume(20);
+    expect(player.seekTo).toHaveBeenLastCalledWith(20, true);
+  });
 });

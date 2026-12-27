@@ -17,7 +17,7 @@ The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles,
 - **THEN** the Tournaments link is marked active
 
 ### Requirement: Footer
-The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, and to the `/about`, `/contact`, `/terms` and `/privacy` pages. Every one SHALL be a plain link that works without scripts.
+The footer SHALL link to Emcees, Battles, Events, Tournaments, Venues and Leagues, in that order, and to the `/about`, `/contact`, `/terms` and `/privacy` pages. Every one SHALL be a plain link that works without scripts.
 
 #### Scenario: Opening Submissions
 - **WHEN** a visitor clicks Contact in the footer
@@ -30,6 +30,10 @@ The footer SHALL link to Emcees, Battles, Events, Tournaments and Venues, and to
 #### Scenario: Opening Privacy
 - **WHEN** a visitor clicks Privacy in the footer
 - **THEN** the `/privacy` page opens
+
+#### Scenario: Opening Leagues
+- **WHEN** a visitor clicks Leagues, below Venues in the footer
+- **THEN** the `/leagues` page opens
 
 ### Requirement: Theme toggle
 Visitors SHALL be able to switch between light and dark themes. The choice SHALL be remembered on the device and applied before the page is drawn. With no saved choice the site SHALL open in dark, whatever the device preference is. A visitor who saved the System choice SHALL get the device preference, falling back to dark.
@@ -61,14 +65,14 @@ Status messages SHALL appear as a toast in the bottom-right corner for 5 seconds
 - **THEN** it replaces the first
 
 ### Requirement: Page-view tracking
-When an analytics id is configured, the site SHALL record one page view for the first page and one for every change of URL, including changes to search parameters; with no id configured nothing SHALL be tracked. Page views that happen before the analytics script has loaded SHALL be kept and sent once it has, each with its own URL. A visit that ends before the script has loaded MAY go uncounted.
+When analytics is on, the site SHALL record one page view for the first page and one for every change of URL, including changes to search parameters; when it is off nothing SHALL be tracked. Page views that happen before the analytics script has loaded SHALL be kept and sent once it has, each with its own URL. A visit that ends before the script has loaded MAY go uncounted.
 
 #### Scenario: Changing the page number
-- **WHEN** analytics is configured and a visitor moves to page 2 of a list
+- **WHEN** analytics is on and a visitor moves to page 2 of a list
 - **THEN** a page view is recorded for the new URL
 
 #### Scenario: First page
-- **WHEN** a visitor opens a page and stays until the analytics script has loaded
+- **WHEN** analytics is on and a visitor opens a page and stays until the analytics script has loaded
 - **THEN** exactly one page view is sent for that page
 
 ### Requirement: Not-found page
@@ -202,3 +206,18 @@ A link or button that shows text SHALL have an accessible name that contains tha
 #### Scenario: Header search button
 - **WHEN** a screen reader reads the header search button on a wide screen
 - **THEN** it says "Search the archive" without the shortcut
+
+### Requirement: Analytics only on the live site
+Analytics SHALL be on only when the site's build has an analytics id and the indexable setting equal to `true`, and the page is not opened on the visitor's own machine (`localhost`, a `.localhost` name, `127.0.0.1` or `[::1]`). A build without the indexable setting SHALL render no analytics code in its pages, even with an analytics id configured.
+
+#### Scenario: Staging
+- **WHEN** a visitor opens a page of a copy built with an analytics id and without the indexable setting
+- **THEN** the page has no analytics code, the analytics script is never requested and no page view is recorded
+
+#### Scenario: Production build on localhost
+- **WHEN** a developer opens a page of a production build on `localhost`
+- **THEN** the analytics script is never requested and no page view is recorded
+
+#### Scenario: Live site
+- **WHEN** a visitor opens a page on the production site
+- **THEN** analytics is on

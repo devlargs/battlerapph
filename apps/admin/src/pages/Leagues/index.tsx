@@ -51,7 +51,7 @@ export function Leagues() {
         title="Leagues"
         leftFilter={
           <SegmentedControl
-            size="xs"
+            size="sm"
             value={isCompleteFilterValue}
             onChange={(value) => {
               setPage(1);

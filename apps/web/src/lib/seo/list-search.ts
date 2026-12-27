@@ -1,4 +1,5 @@
 import type { BattlesSortOption, EmceesSortOption, EventsSortOption } from '@battlerapph/data'
+import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 
 export const SSR_MAX_LIST_PAGE = 500
 
@@ -37,14 +38,14 @@ export function emceesPath(input: {
 }): string {
   const params = new URLSearchParams()
   if (input.letter) params.set('letter', input.letter)
-  else if (input.sort !== 'alias_asc') params.set('sort', input.sort)
+  else if (input.sort !== EMCEES_SEARCH_DEFAULTS.sort) params.set('sort', input.sort)
   if (input.page > 1) params.set('page', String(input.page))
   const query = params.toString()
   return query ? `/emcees?${query}` : '/emcees'
 }
 
-export function isRepeatedEmceesOrder(input: { sort: EmceesSortOption; page: number }): boolean {
-  return input.sort === 'alias_desc' || (input.sort === 'views_desc' && input.page > 1)
+export function isRepeatedEmceesOrder(sort: EmceesSortOption): boolean {
+  return sort !== EMCEES_SEARCH_DEFAULTS.sort
 }
 
 export function eventsPath(input: {

@@ -71,12 +71,15 @@ describe('useLineCorrections', () => {
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
-    expect(result.current.statusOf(7)).toBe('sending')
-    expect(result.current.statusOf(8)).toBeNull()
+    expect(result.current.correctionOf(7)).toEqual({
+      status: 'sending',
+      suggested: 'Lamang daw siya',
+    })
+    expect(result.current.correctionOf(8)).toBeNull()
 
     await act(async () => answer.resolve('ok'))
 
-    expect(result.current.statusOf(7)).toBe('pending')
+    expect(result.current.correctionOf(7)?.status).toBe('pending')
     expect(notify).not.toHaveBeenCalled()
     expect(submitLineCorrection).toHaveBeenCalledWith({
       battleId: 'btl_1',
@@ -94,8 +97,8 @@ describe('useLineCorrections', () => {
     act(() => result.current.send(line, 'Lamang daw siya'))
     act(() => result.current.send(otherLine, 'Sa kanya'))
 
-    await waitFor(() => expect(result.current.statusOf(8)).toBe('pending'))
-    expect(result.current.statusOf(7)).toBe('sending')
+    await waitFor(() => expect(result.current.correctionOf(8)?.status).toBe('pending'))
+    expect(result.current.correctionOf(7)?.status).toBe('sending')
   })
 
   it('does not send the same line twice while it is sending', async () => {
@@ -114,7 +117,7 @@ describe('useLineCorrections', () => {
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
-    await waitFor(() => expect(result.current.statusOf(7)).toBe('failed'))
+    await waitFor(() => expect(result.current.correctionOf(7)?.status).toBe('failed'))
     expect(result.current.draftFor(7)).toEqual({
       suggested: 'Lamang daw siya',
       failure: 'rate_limited',
@@ -127,10 +130,10 @@ describe('useLineCorrections', () => {
     const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
-    await waitFor(() => expect(result.current.statusOf(7)).toBe('failed'))
+    await waitFor(() => expect(result.current.correctionOf(7)?.status).toBe('failed'))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
-    await waitFor(() => expect(result.current.statusOf(7)).toBe('pending'))
+    await waitFor(() => expect(result.current.correctionOf(7)?.status).toBe('pending'))
     expect(result.current.draftFor(7)).toBeNull()
   })
 
@@ -140,11 +143,46 @@ describe('useLineCorrections', () => {
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
-    await waitFor(() => expect(result.current.statusOf(7)).toBe('pending'))
+    await waitFor(() => expect(result.current.correctionOf(7)?.status).toBe('pending'))
     expect(notify).toHaveBeenCalledWith(
       'warning',
       'You already sent a correction for this line. It is waiting for review.',
     )
+  })
+
+  it('shows the text already waiting, not the refused one, for a duplicate', async () => {
+    useAuthStore.setState({ userId: 'user-1' })
+    submitLineCorrection.mockResolvedValue('duplicate')
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
+    await waitFor(() => expect(fetchMyPendingLineCorrections).toHaveBeenCalledTimes(1))
+    fetchMyPendingLineCorrections.mockResolvedValue([
+      { lineId: 7, lineUid: null, suggested: 'Lamang na siya' },
+    ])
+
+    act(() => result.current.send(line, 'Lamang daw siya'))
+
+    await waitFor(() =>
+      expect(result.current.correctionOf(7)).toEqual({
+        status: 'pending',
+        suggested: 'Lamang na siya',
+      }),
+    )
+  })
+
+  it('keeps unsent text per line until it is dropped or sent', async () => {
+    submitLineCorrection.mockResolvedValue('ok')
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
+
+    result.current.keepUnsent(7, 'Lamang')
+    result.current.keepUnsent(8, 'Sa kanya')
+    expect(result.current.unsentFor(7)).toBe('Lamang')
+
+    result.current.keepUnsent(8, null)
+    expect(result.current.unsentFor(8)).toBeNull()
+
+    act(() => result.current.send(line, 'Lamang'))
+    expect(result.current.unsentFor(7)).toBeNull()
+    await waitFor(() => expect(result.current.correctionOf(7)?.status).toBe('pending'))
   })
 
   it('opens sign-in when the server says the user is signed out', async () => {
@@ -165,21 +203,22 @@ describe('useLineCorrections', () => {
       { id: 5, uid: null },
     ]
     fetchMyPendingLineCorrections.mockResolvedValue([
-      { lineId: 3, lineUid: 'bb' },
-      { lineId: 5, lineUid: null },
+      { lineId: 3, lineUid: 'bb', suggested: 'Ikaw' },
+      { lineId: 5, lineUid: null, suggested: 'Ako' },
     ])
     const { result } = renderHook(() => useLineCorrections('btl_1', lines))
 
-    await waitFor(() => expect(result.current.statusOf(4)).toBe('pending'))
-    expect(result.current.statusOf(5)).toBe('pending')
-    expect(result.current.statusOf(3)).toBeNull()
+    await waitFor(() => expect(result.current.correctionOf(4)?.status).toBe('pending'))
+    expect(result.current.correctionOf(4)?.suggested).toBe('Ikaw')
+    expect(result.current.correctionOf(5)).toEqual({ status: 'pending', suggested: 'Ako' })
+    expect(result.current.correctionOf(3)).toBeNull()
     expect(fetchMyPendingLineCorrections).toHaveBeenCalledWith('btl_1', 'user-1')
   })
 
   it('asks for nothing when signed out', () => {
     const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
-    expect(result.current.statusOf(7)).toBeNull()
+    expect(result.current.correctionOf(7)).toBeNull()
     expect(fetchMyPendingLineCorrections).not.toHaveBeenCalled()
   })
 
@@ -190,11 +229,14 @@ describe('useLineCorrections', () => {
     await waitFor(() => expect(fetchMyPendingLineCorrections).toHaveBeenCalledTimes(1))
 
     act(() => first.result.current.send(line, 'Lamang daw siya'))
-    await waitFor(() => expect(first.result.current.statusOf(7)).toBe('pending'))
+    await waitFor(() => expect(first.result.current.correctionOf(7)?.status).toBe('pending'))
     first.unmount()
 
     const second = renderHook(() => useLineCorrections('btl_1', transcript))
-    expect(second.result.current.statusOf(7)).toBe('pending')
-    expect(second.result.current.statusOf(8)).toBeNull()
+    expect(second.result.current.correctionOf(7)).toEqual({
+      status: 'pending',
+      suggested: 'Lamang daw siya',
+    })
+    expect(second.result.current.correctionOf(8)).toBeNull()
   })
 })

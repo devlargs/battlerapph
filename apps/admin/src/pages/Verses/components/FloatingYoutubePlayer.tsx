@@ -52,6 +52,8 @@ type FloatingYoutubePlayerProps = {
   visible: boolean;
   onReady: (api: {
     seekTo: (seconds: number) => void;
+    pause: () => void;
+    resume: (seconds: number) => void;
     subscribeToPlayback: SubscribeToPlayback;
   }) => void;
   onHide: () => void;
@@ -63,7 +65,8 @@ export function FloatingYoutubePlayer({
   onReady,
   onHide,
 }: FloatingYoutubePlayerProps) {
-  const { containerId, isReady, seekTo, subscribeToPlayback } = useYoutubePlayer(youtubeId);
+  const { containerId, isReady, seekTo, pause, resume, subscribeToPlayback } =
+    useYoutubePlayer(youtubeId);
   const playerRef = useRef<HTMLDivElement>(null);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const [dockedPosition, setDockedPosition] = useState<DockedPosition>(getDefaultPosition);
@@ -75,8 +78,8 @@ export function FloatingYoutubePlayer({
       return;
     }
 
-    onReady({ seekTo, subscribeToPlayback });
-  }, [isReady, onReady, seekTo, subscribeToPlayback]);
+    onReady({ seekTo, pause, resume, subscribeToPlayback });
+  }, [isReady, onReady, seekTo, pause, resume, subscribeToPlayback]);
 
   const getPlayerStyle = useCallback((): CSSProperties => {
     if (dragPosition) {

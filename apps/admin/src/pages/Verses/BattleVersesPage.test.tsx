@@ -51,6 +51,7 @@ const battleAt = (revision: number, text: string): BattleVerses => ({
   name: 'Alpha vs Bravo',
   slug: 'alpha-vs-bravo',
   youtubeId: null,
+  promo: false,
   verses: [{ id: 1, uid: 'u1', timestamp: 1, roundNumber: 1, speaker: 'Alpha', text }],
   verseGroups: [],
   rhymeTags: [],

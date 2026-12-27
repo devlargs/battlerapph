@@ -56,7 +56,7 @@ export const BATTLES_SEARCH_DEFAULTS: BattlesSearch = {
 export const EMCEES_SEARCH_DEFAULTS: EmceesSearch = {
   q: '',
   page: 1,
-  sort: 'alias_asc',
+  sort: 'views_desc',
   letter: '',
 }
 
@@ -69,9 +69,9 @@ export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
 }
 
 const EMCEES_SORTS: readonly EmceesSortOption[] = [
+  'views_desc',
   'alias_asc',
   'alias_desc',
-  'views_desc',
 ]
 const BATTLES_SORTS: readonly BattlesSortOption[] = ['highest_viewed', 'recent']
 const EVENTS_SORTS: readonly EventsSortOption[] = [
@@ -131,6 +131,10 @@ export function validateEmceesSearch(search: RawSearch): EmceesSearch {
     page: parsePage(search.page),
     sort: parseSort(search.sort, EMCEES_SORTS, EMCEES_SEARCH_DEFAULTS.sort),
   }
+}
+
+export function emceesOrder(input: Pick<EmceesSearch, 'sort' | 'letter'>): EmceesSortOption {
+  return input.letter ? 'alias_asc' : input.sort
 }
 
 export function validateEventsSearch(search: RawSearch): EventsSearch {

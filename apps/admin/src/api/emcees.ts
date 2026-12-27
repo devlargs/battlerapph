@@ -47,7 +47,7 @@ export interface EmceeRecord {
   winRate: number;
 }
 
-export type EmceeListItem = Emcee & EmceeRecord & { battleCount: number };
+export type EmceeListItem = Emcee & EmceeRecord & { battleCount: number; totalViews: number };
 
 export interface EmceeInput {
   alias: string;
@@ -68,7 +68,7 @@ export interface EmceeInput {
 }
 
 export type EmceeSortBy =
-  'createdAt' | 'alias' | 'firstName' | 'lastName' | 'image' | 'battleCount';
+  'createdAt' | 'alias' | 'firstName' | 'lastName' | 'image' | 'battleCount' | 'totalViews';
 
 export interface EmceeListParams extends ListParams<EmceeSortBy> {
   isComplete?: boolean;
@@ -149,12 +149,16 @@ export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<Em
       image: 'image',
       // PostgREST computed column: every battle, a battle in parts counted once.
       battleCount: 'emcee_battle_count',
+      // PostgREST computed column: YouTube views of those battles, every part included.
+      totalViews: 'emcee_total_views',
     },
     'alias'
   );
   let query = supabase
     .from('emcees')
-    .select('*, battle_count:emcee_battle_count', { count: 'exact' });
+    .select('*, battle_count:emcee_battle_count, total_views:emcee_total_views', {
+      count: 'exact',
+    });
   if (search?.trim()) {
     query = query.ilike('alias', containsPattern(search));
   }
@@ -176,12 +180,16 @@ export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<Em
     .order(order.column, { ascending: order.ascending, nullsFirst: false })
     .order('alias', { ascending: true })
     .range(...pageRange(page, limit));
-  const rows = unwrap({ data, error }) as (EmceeRow & { battle_count: number | null })[];
+  const rows = unwrap({ data, error }) as (EmceeRow & {
+    battle_count: number | null;
+    total_views: number | null;
+  })[];
   const records = await fetchEmceeRecords(rows.map((row) => row.id));
   return {
     items: rows.map((row) => ({
       ...toEmcee(row),
       battleCount: Number(row.battle_count ?? 0),
+      totalViews: Number(row.total_views ?? 0),
       ...(records.get(row.id) ?? { wins: 0, losses: 0, winRate: 0 }),
     })),
     pageInfo: toPageInfo(count ?? 0, page, limit),

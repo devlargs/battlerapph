@@ -5,6 +5,7 @@ import {
   MdFormatColorText,
   MdLayers,
   MdLink,
+  MdPause,
   MdPlayArrow,
   MdVisibility,
   MdVisibilityOff,
@@ -12,7 +13,9 @@ import {
 import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
 import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
+import type { LinePlayback } from '@/pages/Verses/hooks/usePlayingLine';
 import type { EditableVerseReference } from '@/pages/Verses/lib/references';
+import type { EditableLineRhymeTag, EditableRhymeSyllable } from '@/pages/Verses/lib/rhyme-tags';
 import { getGroupsForLine, type EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
@@ -33,13 +36,18 @@ type BlocksSyncLineRowProps = {
   showTimestamps: boolean;
   showSpeakers: boolean;
   showRounds: boolean;
+  /** Set while the video is on this line. */
+  playback?: LinePlayback;
   isSelected: boolean;
   isGroupHovered: boolean;
   isSearchMatch?: boolean;
   isActiveSearchMatch?: boolean;
   /** Collapses the run of lines by one speaker that this line starts. */
   runToggle?: ReactNode;
-  hasRhymeTags: boolean;
+  /** Marked on the text; set when the line has rhyme tags. */
+  rhymeSyllables?: EditableRhymeSyllable[];
+  /** Every multi of the battle; set while highlighting text tags a multi. */
+  multiTags?: EditableLineRhymeTag[];
   hasReferences: boolean;
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
@@ -59,6 +67,7 @@ type BlocksSyncLineRowProps = {
     lineIndex: number,
     event: React.ClipboardEvent<HTMLTextAreaElement>
   ) => void;
+  onMultiSave: (tag: EditableLineRhymeTag) => void;
   onHighlightReferenceSave: (reference: EditableVerseReference) => void;
   onHighlightReferenceRemove: (referenceId: string) => void;
   textInputId: string;
@@ -77,12 +86,14 @@ export const BlocksSyncLineRow = memo(
     showTimestamps,
     showSpeakers,
     showRounds,
+    playback,
     isSelected,
     isGroupHovered,
     isSearchMatch = false,
     isActiveSearchMatch = false,
     runToggle,
-    hasRhymeTags,
+    rhymeSyllables,
+    multiTags,
     hasReferences,
     lineReferences,
     highlightReferences,
@@ -94,11 +105,22 @@ export const BlocksSyncLineRow = memo(
     onDelete,
     onTextKeyDown,
     onTextPaste,
+    onMultiSave,
     onHighlightReferenceSave,
     onHighlightReferenceRemove,
     textInputId,
   }: BlocksSyncLineRowProps) => {
-    const { hasVideo, seekTo } = useBattleVersesYoutube();
+    const { hasVideo, seekTo, pause, resume } = useBattleVersesYoutube();
+    const playButton =
+      playback === 'playing'
+        ? { tooltip: 'Pause', label: 'Pause video', onClick: pause }
+        : playback === 'paused'
+          ? { tooltip: 'Resume', label: 'Resume video', onClick: () => resume(line.timestamp) }
+          : {
+              tooltip: 'Play from timestamp',
+              label: `Play video at ${formatTimestamp(line.timestamp)}`,
+              onClick: () => seekTo(line.timestamp),
+            };
     const lineGroups = useMemo(
       () => getGroupsForLine(line.id, verseGroups),
       [line.id, verseGroups]
@@ -177,15 +199,15 @@ export const BlocksSyncLineRow = memo(
         {showTimestamps ? (
           <div className={classes.timestampWrap} data-row-control>
             {hasVideo ? (
-              <Tooltip label="Play from timestamp" withArrow openDelay={400}>
+              <Tooltip label={playButton.tooltip} withArrow openDelay={400}>
                 <ActionIcon
-                  variant="subtle"
+                  variant={playback === 'playing' ? 'light' : 'subtle'}
                   color="blue"
                   size="sm"
-                  aria-label={`Play video at ${formatTimestamp(line.timestamp)}`}
-                  onClick={() => seekTo(line.timestamp)}
+                  aria-label={playButton.label}
+                  onClick={playButton.onClick}
                 >
-                  <MdPlayArrow size={16} />
+                  {playback === 'playing' ? <MdPause size={16} /> : <MdPlayArrow size={16} />}
                 </ActionIcon>
               </Tooltip>
             ) : null}
@@ -246,11 +268,14 @@ export const BlocksSyncLineRow = memo(
             currentBattleId={currentBattleId}
             verseGroups={verseGroups}
             lines={allLines}
+            rhymeSyllables={rhymeSyllables}
+            multiTags={multiTags}
             lineReferences={lineReferences}
             highlightReferences={highlightReferences}
             onTextChange={(text) => onLineChange(line.id, { text })}
             onTextKeyDown={(event) => onTextKeyDown(line.id, lineIndex, event)}
             onTextPaste={(event) => onTextPaste(line.id, lineIndex, event)}
+            onMultiSave={onMultiSave}
             onHighlightReferenceSave={onHighlightReferenceSave}
             onHighlightReferenceRemove={onHighlightReferenceRemove}
             onOpenLineReferences={() => onOpenReferences(line.id)}
@@ -281,7 +306,7 @@ export const BlocksSyncLineRow = memo(
           </ActionIcon>
           <ActionIcon
             variant="subtle"
-            color={hasRhymeTags ? 'blue' : 'gray'}
+            color={rhymeSyllables ? 'blue' : 'gray'}
             size="sm"
             aria-label="Edit multi-syllable rhymes"
             onClick={() => onOpenRhymes(line.id)}

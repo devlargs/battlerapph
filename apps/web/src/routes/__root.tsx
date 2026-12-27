@@ -117,7 +117,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         },
         {
           rel: 'preconnect',
-          href: 'https://img.youtube.com',
+          href: 'https://i.ytimg.com',
         },
       ],
     }

@@ -2,6 +2,43 @@
   width: 100%;
 }
 
+.field {
+  position: relative;
+}
+
+/* Shared by the text field and the layer of rhyme marks under it, so both wrap alike. */
+.field .text {
+  padding: 4px 0;
+  border: 1px solid transparent;
+  font-family: var(--mantine-font-family);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.field .rhymes {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+
+.field textarea.text {
+  position: relative;
+}
+
+.rhyme {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--rhyme-color) 28%, transparent);
+  box-shadow: inset 0 -2px var(--rhyme-color);
+  color: inherit;
+}
+
 .highlightChips {
   display: flex;
   flex-wrap: wrap;

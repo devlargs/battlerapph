@@ -64,6 +64,15 @@ export function buildBracketView(tournament: TournamentDetail, hidden: boolean):
   return { matches, champion: winners ? toEmcees(winners) : null }
 }
 
+export function isChampionSide(
+  view: Pick<BracketView, 'champion'>,
+  side: TournamentEmcee[],
+): boolean {
+  const champions = view.champion
+  if (!champions?.length || side.length !== champions.length) return false
+  return champions.every((champion) => side.some((emcee) => emcee._id === champion._id))
+}
+
 const aliases = (emcees: TournamentEmcee[]) => emcees.map((emcee) => emcee.alias).join(' & ')
 
 function losingSide(match: BracketMatchView | undefined): TournamentEmcee[] {

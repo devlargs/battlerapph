@@ -6,6 +6,8 @@ import { useOptionalBattleVersesEditorHistory } from '@/pages/Verses/context/Bat
 
 type YoutubePlayerApi = {
   seekTo: (seconds: number) => void;
+  pause: () => void;
+  resume: (seconds: number) => void;
   subscribeToPlayback: SubscribeToPlayback;
 };
 
@@ -17,6 +19,8 @@ type BattleVersesYoutubeContextValue = {
   togglePlayer: () => void;
   setPlayerVisible: (visible: boolean, options?: { recordHistory?: boolean }) => void;
   seekTo: (seconds: number) => void;
+  pause: () => void;
+  resume: (seconds: number) => void;
   subscribeToPlayback: SubscribeToPlayback;
 };
 
@@ -30,6 +34,8 @@ const BattleVersesYoutubeContext = createContext<BattleVersesYoutubeContextValue
   togglePlayer: () => {},
   setPlayerVisible: () => {},
   seekTo: () => {},
+  pause: () => {},
+  resume: () => {},
   subscribeToPlayback: () => unsubscribed,
 });
 
@@ -120,6 +126,16 @@ export function BattleVersesYoutubeProvider({
     [playerApi]
   );
 
+  const pause = useCallback(() => playerApi?.pause(), [playerApi]);
+
+  const resume = useCallback(
+    (seconds: number) => {
+      setIsPlayerVisible(true);
+      playerApi?.resume(seconds);
+    },
+    [playerApi]
+  );
+
   const subscribeToPlayback = useCallback<SubscribeToPlayback>(
     (callback) => playerApi?.subscribeToPlayback(callback) ?? unsubscribed,
     [playerApi]
@@ -134,12 +150,16 @@ export function BattleVersesYoutubeProvider({
       togglePlayer,
       setPlayerVisible,
       seekTo,
+      pause,
+      resume,
       subscribeToPlayback,
     }),
     [
       hasVideo,
       hidePlayer,
       isPlayerVisible,
+      pause,
+      resume,
       seekTo,
       setPlayerVisible,
       showPlayer,

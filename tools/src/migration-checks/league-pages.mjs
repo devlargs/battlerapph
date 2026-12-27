@@ -54,6 +54,22 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
     }),
   )
 
+  await check('leagues list: counts and years match the league page, most events first', () =>
+    as('anon', null, async () => {
+      const leagues = await rpc('web_leagues', [])
+      const league = leagues.find((item) => item._id === ids.league)
+      equal(
+        [league.name, league.slug, league.about, league.eventCount, league.battleCount, league.emceeCount, league.firstEventYear, league.lastEventYear],
+        ['Page League', 'page-league', 'The first.', 7, 7, 3, 2025, 2025],
+        'fields',
+      )
+      const empty = leagues.find((item) => item._id === ids.other)
+      equal([empty.about, empty.image, empty.eventCount, empty.battleCount, empty.emceeCount, empty.firstEventYear, empty.lastEventYear], [null, null, 0, 0, 0, null, null], 'empty league')
+      const sorted = [...leagues].sort((a, b) => b.eventCount - a.eventCount || a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+      equal(leagues.map((item) => item._id), sorted.map((item) => item._id), 'most events first, then name')
+    }),
+  )
+
   await check('league page: list rows carry the league slug', () =>
     as('anon', null, async () => {
       const league = await rpc('web_league_detail', ['page-league'])

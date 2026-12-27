@@ -51,7 +51,7 @@ export function Locations() {
         title="Locations"
         leftFilter={
           <SegmentedControl
-            size="xs"
+            size="sm"
             value={isCompleteFilterValue}
             onChange={(value) => {
               setPage(1);

@@ -443,3 +443,40 @@ When a battle has a recorded winner, each emcee card SHALL state its side's resu
 #### Scenario: Results hidden
 - **WHEN** a visitor with Hide results on opens a decided battle
 - **THEN** both cards read "Result hidden" until they reveal the results, then "Winner" and "Lost"
+
+### Requirement: Main event on the battle page
+The header of a battle that is its event's main event SHALL show the label "Main event" beside the event's name, in the page as first served. A later part of a battle SHALL show it when part 1 is the main event. Any other battle SHALL NOT show it.
+
+#### Scenario: Main event battle
+- **WHEN** a visitor opens the battle set as its event's main event
+- **THEN** the header shows "Main event" beside the event's name
+
+#### Scenario: Another battle of the event
+- **WHEN** a visitor opens a battle that is not its event's main event
+- **THEN** the header shows no "Main event" label
+
+#### Scenario: Later part of the main event
+- **WHEN** a visitor opens part 2 of a battle whose part 1 is the main event
+- **THEN** the header shows "Main event"
+
+### Requirement: Lyrics heading names the battle
+When a battle has lyrics, the heading above them SHALL be "<A> vs <B> lyrics & verses" for a one-on-one, and the battle's name followed by "lyrics & verses" otherwise.
+
+#### Scenario: One-on-one
+- **WHEN** a visitor opens the battle of Loonie and Zaito
+- **THEN** the heading above the lyrics reads "Loonie vs Zaito lyrics & verses"
+
+### Requirement: Result colour on the emcee cards
+When a battle has a recorded winner, the winning side's emcee card SHALL have a blue top border and every other side's card a red one, wherever the card is placed. When no card shows a result, or while results are hidden, every card SHALL have the same neutral top border, and the colour SHALL NOT be visible while the page loads for a visitor with Hide results on.
+
+#### Scenario: Winner listed second
+- **WHEN** a visitor opens a battle whose second emcee won
+- **THEN** the second card has the blue top border and the first card the red one
+
+#### Scenario: No winner recorded
+- **WHEN** a visitor opens a battle with no recorded winner
+- **THEN** every emcee card has the same neutral top border
+
+#### Scenario: Results hidden
+- **WHEN** a visitor with Hide results on opens a decided battle
+- **THEN** every emcee card has the neutral top border until they reveal the results, then blue for the winner and red for the others

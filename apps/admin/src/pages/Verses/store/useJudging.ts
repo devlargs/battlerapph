@@ -1,47 +1,13 @@
 import { create } from 'zustand';
+import type { Battle } from '@/api/battles';
 
-export type Judge = {
-  judgeId: string | null;
-  alias: string;
-  content: string;
-  votedFor: string[];
-};
-
-export type JudgingFormInput = {
-  id: string;
-  battleId: string;
-  judges: Judge[];
-  battleEmceeIds: string[];
-};
-
-type UseJudgingStoreProps = {
-  openModal: boolean;
-  setOpenModal: (open: boolean) => void;
-  judgingFormValues: JudgingFormInput;
-  setJudgingFormValues: (values: JudgingFormInput) => void;
-  resetJudgingStore: () => void;
-};
-
-const initialValues: JudgingFormInput = {
-  id: '',
-  battleId: '',
-  judges: [],
-  battleEmceeIds: [],
-};
-
-export const useJudging = create<UseJudgingStoreProps>((set) => {
-  return {
-    openModal: false,
-    setOpenModal: (open: boolean) => set({ openModal: open }),
-    judgingFormValues: initialValues,
-    setJudgingFormValues: (values: JudgingFormInput) => {
-      set({ judgingFormValues: values });
-    },
-    resetJudgingStore: () => {
-      set({
-        openModal: false,
-        judgingFormValues: initialValues,
-      });
-    },
-  };
-});
+/** The battle whose judging is open. */
+export const useJudging = create<{
+  battle: Battle | null;
+  open: (battle: Battle) => void;
+  close: () => void;
+}>((set) => ({
+  battle: null,
+  open: (battle) => set({ battle }),
+  close: () => set({ battle: null }),
+}));

@@ -49,6 +49,17 @@ export default async ({ db, as, check, equal, one, users: { admin, fan } }) => {
     equal(await mainOf(ids.event), [ids.two], 'sent with the move')
   }))
 
+  await check('main event: the website reads it on the event list, the battle page and later parts', async () => {
+    const part = await asAdmin(() => save(null, { name: 'MainEvent Two Part 2', event_id: ids.event, part_of: ids.two, part_number: 2 }))()
+    await as('anon', null, async () => {
+      const list = (await one(`select public.web_event_battles($1) as r`, [ids.event])).r
+      equal(list.map((battle) => [battle.name, battle.isMainEvent]), [['MainEvent One', false], ['MainEvent Two', true]], 'event list')
+      const detail = async (id) => (await one(`select public.web_battle_detail($1) as r`, [id])).r.isMainEvent
+      equal([await detail(ids.one), await detail(ids.two), await detail(part.id)], [false, true, true], 'battle pages')
+    })
+    await db.query(`delete from public.battles where id = $1`, [part.id])
+  })
+
   await check('main event: a later part cannot be one, and deleting it leaves none', asAdmin(async () => {
     await save(ids.two, { part_of: ids.one, part_number: 2 })
     equal(await mainOf(ids.event), [], 'cleared when linked as a part')

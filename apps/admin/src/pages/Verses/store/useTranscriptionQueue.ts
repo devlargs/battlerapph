@@ -19,6 +19,8 @@ import {
   type GenerateVerseFailure,
   type GenerateVerseStep,
 } from '@/api/generateVerse';
+import type { VerseGap } from '@/lib/generatedVerse';
+import { sleep, untilStore } from '@/lib/waits';
 import { getErrorMessage } from '@/utils/handleApiError';
 
 const STORAGE_KEY = 'admin:transcription-queue';
@@ -47,6 +49,8 @@ export interface QueueEntry {
   failedAt?: GenerateVerseFailure;
   message?: string;
   lineCount?: number;
+  /** Long stretches of the video that got no line. */
+  gaps?: VerseGap[];
 }
 
 export interface QueuePause {
@@ -59,7 +63,6 @@ export interface QueuePause {
 interface TranscriptionQueueState {
   entries: QueueEntry[];
   pause: QueuePause | null;
-  panelOpen: boolean;
 }
 
 function readStored(): QueueEntry[] {
@@ -84,7 +87,6 @@ function readPause(): QueuePause | null {
 export const useTranscriptionQueue = /* @__PURE__ */ create<TranscriptionQueueState>(() => ({
   entries: readStored(),
   pause: readPause(),
-  panelOpen: false,
 }));
 
 /** Changes the stored list, not this tab's copy, which another tab may have outrun. */
@@ -162,10 +164,6 @@ export function clearFinished() {
   update((entries) => entries.filter(isActive));
 }
 
-export function setQueuePanelOpen(panelOpen: boolean) {
-  useTranscriptionQueue.setState({ panelOpen });
-}
-
 const isRunning = (battleId: string) =>
   useTranscriptionQueue
     .getState()
@@ -177,36 +175,6 @@ function updateRunning(battleId: string, changes: Partial<QueueEntry>) {
       entry.battleId === battleId && entry.status === 'running' ? { ...entry, ...changes } : entry
     )
   );
-}
-
-function sleep(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true }
-    );
-  });
-}
-
-function untilSomethingWaits(signal: AbortSignal) {
-  return new Promise<void>((resolve) => {
-    const finish = () => {
-      unsubscribe();
-      signal.removeEventListener('abort', finish);
-      resolve();
-    };
-    const unsubscribe = useTranscriptionQueue.subscribe(({ entries }) => {
-      if (entries.some(({ status }) => status === 'waiting')) {
-        finish();
-      }
-    });
-    signal.addEventListener('abort', finish);
-  });
 }
 
 /** Waits by the clock, not one long timer, which stands still while the computer sleeps. */
@@ -249,7 +217,7 @@ async function transcribe({ battleId }: QueueEntry, signal: AbortSignal) {
   try {
     while (!abort.signal.aborted && isRunning(battleId)) {
       try {
-        const { lineCount } = await generateBattleVerse(
+        const { lineCount, gaps } = await generateBattleVerse(
           { id: battleId },
           {
             signal: abort.signal,
@@ -262,7 +230,7 @@ async function transcribe({ battleId }: QueueEntry, signal: AbortSignal) {
             },
           }
         );
-        updateRunning(battleId, { status: 'done', lineCount });
+        updateRunning(battleId, { status: 'done', lineCount, gaps });
       } catch (error) {
         if (abort.signal.aborted) {
           return;
@@ -311,7 +279,11 @@ async function workThroughQueue(signal: AbortSignal) {
     if (next) {
       await transcribe(next, signal);
     } else {
-      await untilSomethingWaits(signal);
+      await untilStore(
+        useTranscriptionQueue,
+        ({ entries }) => entries.some(({ status }) => status === 'waiting'),
+        signal
+      );
     }
   }
 }

@@ -1,8 +1,8 @@
 /**
  * Generate Verse: drafts an Empty battle's lines from its YouTube audio. The
  * transcription runs on this machine, behind the dev server's
- * `/__dev/generate-verse` (dev/generate-verse-plugin.mjs), which is the one
- * place this console calls `fetch` itself. The lines are then saved like an
+ * `/__dev/generate-verse` (dev/generate-verse-plugin.mjs), which this
+ * module calls with `fetch`. The lines are then saved like an
  * editor save, so the same validation and stale check apply.
  *
  * Only the locally running console reaches this module; a built console has
@@ -10,20 +10,25 @@
  */
 import {
   barLengthLimit,
+  findVerseGaps,
   segmentsToVerseLines,
   WHISPER_MAX_LENGTH,
+  type VerseGap,
   type WhisperSegment,
 } from '@/lib/generatedVerse';
+import { readNdjson } from '@/lib/ndjson';
+import type { VerseLineJson } from '@/types/database';
 import { getErrorMessage } from '@/utils/handleApiError';
 import { queryClient } from '@/utils/queryClient';
 import { battleKeys, fetchBattleVerses, saveBattleVerses } from './battles';
 
 const ENDPOINT = '/__dev/generate-verse';
 
-export type GenerateVerseStep = 'downloading' | 'transcribing' | 'saving';
+/** `waiting` is only for a range: the service is still busy with another video. */
+export type GenerateVerseStep = 'waiting' | 'downloading' | 'transcribing' | 'saving';
 
 /** The step that failed, or `start` when generation could not begin at all. */
-export type GenerateVerseFailure = GenerateVerseStep | 'start';
+export type GenerateVerseFailure = Exclude<GenerateVerseStep, 'waiting'> | 'start';
 
 export class GenerateVerseError extends Error {
   constructor(
@@ -48,34 +53,13 @@ export class TranscriptionUnavailableError extends Error {}
 export class YoutubeBlockedError extends Error {}
 
 type TranscriptLine =
-  | { step: 'downloading' | 'transcribing' }
-  | { step: 'done'; segments: WhisperSegment[]; maxLength?: number }
+  | { step: 'waiting' | 'downloading' | 'transcribing' }
+  | ({ step: 'done'; segments: WhisperSegment[]; maxLength?: number } & Partial<VerseGap>)
   | { step: 'error'; stage?: string; message?: string };
 
 const NO_SERVICE =
   'The local transcription service does not answer. Check that `npm run admin` is running.';
 const SERVICE_BUSY = 'The local transcription service is still busy with another video.';
-
-/** Yields each JSON line of an NDJSON response as it arrives. */
-export async function* readNdjson<T>(body: ReadableStream<Uint8Array>): AsyncGenerator<T> {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  let buffered = '';
-  for (;;) {
-    const { done, value } = await reader.read();
-    buffered += decoder.decode(value, { stream: !done });
-    const lines = buffered.split('\n');
-    buffered = done ? '' : (lines.pop() ?? '');
-    for (const line of lines) {
-      if (line.trim()) {
-        yield JSON.parse(line) as T;
-      }
-    }
-    if (done) {
-      return;
-    }
-  }
-}
 
 export interface GenerateVerseOptions {
   onStep?: (step: GenerateVerseStep) => void;
@@ -83,15 +67,28 @@ export interface GenerateVerseOptions {
   signal?: AbortSignal;
 }
 
-async function requestTranscript(
+/** Seconds of the video. No end means the end of the video. */
+export interface VerseRange {
+  start: number;
+  end: number | null;
+}
+
+interface GeneratedLines {
+  verses: VerseLineJson[];
+  /** Long stretches that got no line. */
+  gaps: VerseGap[];
+}
+
+async function requestLines(
   youtubeId: string,
-  { onStep, signal }: GenerateVerseOptions
-): Promise<{ segments: WhisperSegment[]; maxLength: number }> {
+  { onStep, signal }: GenerateVerseOptions,
+  range?: VerseRange
+): Promise<GeneratedLines> {
   try {
     const response = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ youtubeId }),
+      body: JSON.stringify({ youtubeId, ...range }),
       signal,
     });
     if (response.status === 409) {
@@ -102,16 +99,26 @@ async function requestTranscript(
     }
 
     for await (const line of readNdjson<TranscriptLine>(response.body)) {
-      if (line.step === 'downloading' || line.step === 'transcribing') {
+      if (line.step === 'waiting' || line.step === 'downloading' || line.step === 'transcribing') {
         onStep?.(line.step);
       } else if (line.step === 'done') {
-        return { segments: line.segments ?? [], maxLength: line.maxLength ?? WHISPER_MAX_LENGTH };
+        const verses = segmentsToVerseLines(line.segments ?? [], {
+          maxLength: barLengthLimit(line.maxLength ?? WHISPER_MAX_LENGTH),
+        });
+        if (verses.length === 0) {
+          throw new GenerateVerseError(
+            'transcribing',
+            `No speech was found in this ${range ? 'part of the ' : ''}video.`
+          );
+        }
+        const { from = 0, to = from } = line;
+        return { verses, gaps: findVerseGaps(verses, { from, to }) };
       } else if (line.step === 'error') {
         if (line.stage === 'blocked') {
           throw new YoutubeBlockedError(line.message);
         }
         const failedAt =
-          line.stage === 'setup' || line.stage === 'request'
+          line.stage === 'setup' || line.stage === 'request' || line.stage === 'range'
             ? 'start'
             : line.stage === 'transcribe'
               ? 'transcribing'
@@ -144,7 +151,7 @@ async function requestTranscript(
 export async function generateBattleVerse(
   battle: { id: string },
   options: GenerateVerseOptions = {}
-): Promise<{ lineCount: number }> {
+): Promise<{ lineCount: number; gaps: VerseGap[] }> {
   let current;
   try {
     current = await fetchBattleVerses(battle.id);
@@ -167,11 +174,7 @@ export async function generateBattleVerse(
     );
   }
 
-  const { segments, maxLength } = await requestTranscript(current.youtubeId, options);
-  const verses = segmentsToVerseLines(segments, { maxLength: barLengthLimit(maxLength) });
-  if (verses.length === 0) {
-    throw new GenerateVerseError('transcribing', 'No speech was found in this video.');
-  }
+  const { verses, gaps } = await requestLines(current.youtubeId, options);
 
   options.signal?.throwIfAborted();
   options.onStep?.('saving');
@@ -181,5 +184,15 @@ export async function generateBattleVerse(
     throw new GenerateVerseError('saving', getErrorMessage(error));
   }
   await queryClient.invalidateQueries({ queryKey: battleKeys.all });
-  return { lineCount: verses.length };
+  return { lineCount: verses.length, gaps };
 }
+
+/**
+ * Transcribes a part of a video and saves nothing: the lines, timed from the
+ * start of the video, are for the open editor. Rejects like `generateBattleVerse`.
+ */
+export const generateVerseRange = (
+  youtubeId: string,
+  range: VerseRange,
+  options: GenerateVerseOptions = {}
+) => requestLines(youtubeId, options, range);

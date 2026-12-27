@@ -74,17 +74,16 @@ describe('battles addresses', () => {
 
 describe('emcees list addresses', () => {
   it('names the letter, the sort and the page', () => {
-    expect(emceesPath({ sort: 'alias_asc', page: 1, letter: '' })).toBe('/emcees')
-    expect(emceesPath({ sort: 'alias_asc', page: 3, letter: '' })).toBe('/emcees?page=3')
-    expect(emceesPath({ sort: 'alias_asc', page: 2, letter: 's' })).toBe('/emcees?letter=s&page=2')
-    expect(emceesPath({ sort: 'views_desc', page: 1, letter: '' })).toBe('/emcees?sort=views_desc')
+    expect(emceesPath({ sort: 'views_desc', page: 1, letter: '' })).toBe('/emcees')
+    expect(emceesPath({ sort: 'views_desc', page: 3, letter: '' })).toBe('/emcees?page=3')
+    expect(emceesPath({ sort: 'views_desc', page: 2, letter: 's' })).toBe('/emcees?letter=s&page=2')
+    expect(emceesPath({ sort: 'alias_asc', page: 1, letter: '' })).toBe('/emcees?sort=alias_asc')
   })
 
-  it('indexes only the first page of the most viewed order and none of Z to A', () => {
-    expect(isRepeatedEmceesOrder({ sort: 'alias_asc', page: 9 })).toBe(false)
-    expect(isRepeatedEmceesOrder({ sort: 'views_desc', page: 1 })).toBe(false)
-    expect(isRepeatedEmceesOrder({ sort: 'views_desc', page: 2 })).toBe(true)
-    expect(isRepeatedEmceesOrder({ sort: 'alias_desc', page: 1 })).toBe(true)
+  it('indexes only the most viewed order', () => {
+    expect(isRepeatedEmceesOrder('views_desc')).toBe(false)
+    expect(isRepeatedEmceesOrder('alias_asc')).toBe(true)
+    expect(isRepeatedEmceesOrder('alias_desc')).toBe(true)
   })
 })
 

@@ -17,7 +17,7 @@ import {
 } from '@battlerapph/data'
 import EmceeLetterLinks from '#/components/EmceeLetterLinks'
 import { emceeLetterLabel, emceeLetterName, emceeRecordText } from '#/lib/emcee-letters'
-import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
+import { EMCEES_SEARCH_DEFAULTS, emceesOrder } from '#/lib/list-search-params'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
@@ -28,9 +28,9 @@ const emceesRoute = getRouteApi('/_app/emcees/')
 const PHONE_ROW_SIZE = 2
 
 const SORTS: { value: EmceesSortOption; label: string }[] = [
+  { value: 'views_desc', label: 'Most viewed' },
   { value: 'alias_asc', label: 'A → Z' },
   { value: 'alias_desc', label: 'Z → A' },
-  { value: 'views_desc', label: 'Most viewed' },
 ]
 
 export default function Emcees() {
@@ -40,7 +40,7 @@ export default function Emcees() {
 
   const { data, isLoading, isFetching, isError, error } = useEmceesSearch({
     query: q,
-    sortBy,
+    sortBy: emceesOrder({ sort: sortBy, letter }),
     page,
     letter,
   })
@@ -119,7 +119,7 @@ export default function Emcees() {
 
         <nav
           aria-label="Sort emcees"
-          className="grid shrink-0 grid-cols-[auto_auto_1fr] border border-line-strong bg-surface sm:ml-auto"
+          className="grid shrink-0 grid-cols-[1fr_auto_auto] border border-line-strong bg-surface sm:ml-auto"
         >
           {SORTS.map(({ value, label }) => {
             const isCurrent = !letter && sortBy === value

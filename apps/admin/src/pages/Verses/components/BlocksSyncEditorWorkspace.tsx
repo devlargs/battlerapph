@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
 import {
   MdClose,
   MdDelete,
+  MdGavel,
   MdInfo,
   MdKeyboardArrowDown,
   MdKeyboardArrowUp,
@@ -39,12 +40,15 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncCollapsedRow } from '@/pages/Verses/components/BlocksSyncCollapsedRow';
 import {
   BLOCKS_SYNC_LINE_ROW_GAP,
   BLOCKS_SYNC_LINE_ROW_HEIGHT,
   BlocksSyncLineRow,
 } from '@/pages/Verses/components/BlocksSyncLineRow';
+import { GenerateVerseRange } from '@/pages/Verses/components/GenerateVerseRange';
 import { LineReferencesModal } from '@/pages/Verses/components/LineReferencesModal';
 import { LineRhymeTagsModal } from '@/pages/Verses/components/LineRhymeTagsModal';
 import { RoundsManagerModal } from '@/pages/Verses/components/RoundsManagerModal';
@@ -57,6 +61,7 @@ import { useBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVerse
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import { useBlocksSyncDragSelect } from '@/pages/Verses/hooks/useBlocksSyncDragSelect';
 import { usePlaybackFollow } from '@/pages/Verses/hooks/usePlaybackFollow';
+import { usePlayingLine } from '@/pages/Verses/hooks/usePlayingLine';
 import {
   patchBattleVersesEditorCache,
   readBattleVersesEditorCache,
@@ -66,6 +71,8 @@ import {
   applyCheckboxSelection,
   checkConsecutiveSelection,
 } from '@/pages/Verses/lib/blocks-sync-selection';
+import { moveLinesToJudging } from '@/pages/Verses/lib/judging-lines';
+import { addMulti } from '@/pages/Verses/lib/multis';
 import {
   remapReferenceLineIds,
   removeReferencesForLineIds,
@@ -73,10 +80,12 @@ import {
   type EditableVerseReference,
 } from '@/pages/Verses/lib/references';
 import {
+  getRhymeSyllablesByLineId,
   remapRhymeTagLineIds,
   removeRhymeTagsForLineIds,
   type EditableLineRhymeTag,
 } from '@/pages/Verses/lib/rhyme-tags';
+import { getSpeakerColors } from '@/pages/Verses/lib/speaker-colors';
 import {
   buildEditorRows,
   getRowIndexOfLine,
@@ -91,6 +100,7 @@ import {
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
 import {
+  insertLinesByTime,
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
   setLinesHidden,
@@ -101,6 +111,9 @@ import classes from './BlocksSyncEditorWorkspace.module.css';
 
 type BlocksSyncEditorWorkspaceProps = {
   battleId: string;
+  youtubeId?: string | null;
+  /** Promo battles have no judging. */
+  canMoveToJudging: boolean;
   lines: EditableVerseLine[];
   verseGroups: EditableVerseGroup[];
   rhymeTags: EditableLineRhymeTag[];
@@ -143,7 +156,7 @@ const EMPTY_LIST_TEXT = {
 };
 
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Select text within one line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. To record the judging, select everything one judge says and click Move to judging, then do the same for the next judge; Judging in the Verses list then has their comments ready. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Turn on Highlight multis and highlight a multi to colour its syllables by how they sound; multis that rhyme get the same colours. With it off, select text within one line to add highlight references, or use the link icon for line-level references.';
 
 function TabCount({ count }: { count: number }) {
   return (
@@ -155,6 +168,8 @@ function TabCount({ count }: { count: number }) {
 
 export function BlocksSyncEditorWorkspace({
   battleId,
+  youtubeId,
+  canMoveToJudging,
   lines,
   verseGroups,
   rhymeTags,
@@ -179,6 +194,9 @@ export function BlocksSyncEditorWorkspace({
 }: BlocksSyncEditorWorkspaceProps) {
   const { commitHistory, commitDebouncedHistory, undo, redo, canUndo, canRedo } =
     useBattleVersesEditorHistory();
+  // Like Generate Verse: only the local dev console can transcribe, and a build drops it.
+  const role = useCurrentUserRole();
+  const canGenerateRange = import.meta.env.DEV && role === 'superadmin';
   const initialCache = useMemo(() => readBattleVersesEditorCache(battleId), [battleId]);
   const { subscribeToPlayback } = useBattleVersesYoutube();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -214,6 +232,7 @@ export function BlocksSyncEditorWorkspace({
     () => initialCache?.collapsedRuns ?? new Map()
   );
   const rows = useMemo(() => buildEditorRows(tabLines, collapsedRuns), [collapsedRuns, tabLines]);
+  const speakerColors = useMemo(() => getSpeakerColors(emceeAliases, lines), [emceeAliases, lines]);
   const [pendingReveal, setPendingReveal] = useState<{
     lineId: number;
     align: 'start' | 'center';
@@ -229,6 +248,7 @@ export function BlocksSyncEditorWorkspace({
   const [showTimestamps, setShowTimestamps] = useState(initialCache?.showTimestamps ?? true);
   const [showSpeakers, setShowSpeakers] = useState(initialCache?.showSpeakers ?? true);
   const [showRounds, setShowRounds] = useState(initialCache?.showRounds ?? true);
+  const [highlightsMultis, setHighlightsMultis] = useState(false);
   const [rhymeModalLineId, setRhymeModalLineId] = useState<number | null>(null);
   const [rhymeModalDisplayIndex, setRhymeModalDisplayIndex] = useState<number | null>(null);
   const [referenceModalLineId, setReferenceModalLineId] = useState<number | null>(null);
@@ -380,6 +400,8 @@ export function BlocksSyncEditorWorkspace({
     },
   });
 
+  const playingLine = usePlayingLine(subscribeToPlayback, tabLines);
+
   const { adoptSelection, remapFollowedLine, isFollowedSelection } = usePlaybackFollow({
     subscribeToPlayback,
     lines: tabLines,
@@ -503,15 +525,7 @@ export function BlocksSyncEditorWorkspace({
     [groupableLines, selectedLineIds]
   );
 
-  const rhymeTagCountByLineId = useMemo(() => {
-    const counts = new Map<number, number>();
-
-    for (const tag of rhymeTags) {
-      counts.set(tag.lineId, (counts.get(tag.lineId) ?? 0) + 1);
-    }
-
-    return counts;
-  }, [rhymeTags]);
+  const rhymeSyllablesByLineId = useMemo(() => getRhymeSyllablesByLineId(rhymeTags), [rhymeTags]);
 
   const referenceCountByLineId = useMemo(() => {
     const counts = new Map<number, number>();
@@ -628,7 +642,7 @@ export function BlocksSyncEditorWorkspace({
         focusIndex?: number;
         focusLineId?: number;
         removedLineIds?: Set<number>;
-        historyLabel?: 'lines.add' | 'lines.delete' | 'lines.batch' | 'lines.paste';
+        historyLabel?: 'lines.add' | 'lines.delete' | 'lines.batch' | 'lines.paste' | 'lines.range';
       }
     ) => {
       flushSync(() => {
@@ -840,6 +854,12 @@ export function BlocksSyncEditorWorkspace({
     clearSelection();
   }, [applyOrderedLinesChange, clearSelection, lines, selectedLineIds]);
 
+  const handleAddRange = useCallback(
+    (added: EditableVerseLine[]) =>
+      applyOrderedLinesChange(insertLinesByTime(lines, added), { historyLabel: 'lines.range' }),
+    [applyOrderedLinesChange, lines]
+  );
+
   const handleAddLine = useCallback(() => {
     const last = tabLines[tabLines.length - 1];
     const newLine: EditableVerseLine = {
@@ -859,6 +879,21 @@ export function BlocksSyncEditorWorkspace({
     setRhymeModalLineId(lineId);
     setRhymeModalDisplayIndex(displayIndex);
   }, []);
+
+  const handleRhymeTagsChange = useCallback(
+    (tags: EditableLineRhymeTag[]) => {
+      flushSync(() => {
+        onRhymeTagsChange(tags);
+      });
+      commitHistory('rhymeTags.update');
+    },
+    [commitHistory, onRhymeTagsChange]
+  );
+
+  const handleMultiSave = useCallback(
+    (tag: EditableLineRhymeTag) => handleRhymeTagsChange(addMulti(rhymeTags, tag)),
+    [handleRhymeTagsChange, rhymeTags]
+  );
 
   const applyBulkSpeaker = useCallback(
     (speaker: string) => {
@@ -891,6 +926,21 @@ export function BlocksSyncEditorWorkspace({
     },
     [commitHistory, lines, onLinesChange, selectedLineIds]
   );
+
+  const handleMoveToJudging = useCallback(() => {
+    const moved = moveLinesToJudging(lines, selectedLineIds, emceeAliases);
+    const count = selectedLineIds.size;
+    flushSync(() => {
+      onLinesChange(moved.lines);
+      clearSelection();
+    });
+    commitHistory('bulk.judging');
+    notifications.show({
+      title: `Moved ${count} line${count === 1 ? '' : 's'} to ${moved.speaker}`,
+      message: 'After saving, open Judging in the Verses list to pick the judge and the vote.',
+      color: 'green',
+    });
+  }, [clearSelection, commitHistory, emceeAliases, lines, onLinesChange, selectedLineIds]);
 
   const applyHidden = useCallback(
     (lineIds: ReadonlySet<number>, hidden: boolean) => {
@@ -1278,7 +1328,7 @@ export function BlocksSyncEditorWorkspace({
             borderBottom: '1px solid var(--mantine-color-default-border)',
           }}
         >
-          <Group justify="space-between" wrap="nowrap" align="center">
+          <Group justify="space-between" gap="xs" align="center">
             <Group gap="lg" wrap="wrap">
               <Switch
                 size="xs"
@@ -1331,9 +1381,29 @@ export function BlocksSyncEditorWorkspace({
                   Manage
                 </Button>
               </Group>
+              <Tooltip
+                label="Highlight a multi in a line to colour it by its sound"
+                withArrow
+                openDelay={400}
+              >
+                <Switch
+                  size="xs"
+                  label="Highlight multis"
+                  checked={highlightsMultis}
+                  onChange={(event) => setHighlightsMultis(event.currentTarget.checked)}
+                />
+              </Tooltip>
             </Group>
 
-            <Group gap="sm" wrap="nowrap" align="center">
+            <Group gap="sm" align="center">
+              {canGenerateRange && youtubeId ? (
+                <GenerateVerseRange
+                  battleId={battleId}
+                  youtubeId={youtubeId}
+                  lines={lines}
+                  onAdd={handleAddRange}
+                />
+              ) : null}
               {activeTab === 'lyrics' ? (
                 <Button
                   size="compact-xs"
@@ -1489,6 +1559,8 @@ export function BlocksSyncEditorWorkspace({
               const line = tabLines[row.startIndex]!;
               const lineIndex = lineIndexById.get(line.id)!;
               const runLines = tabLines.slice(row.startIndex, row.endIndex + 1);
+              const speaker = line.speaker.trim();
+              const speakerColor = speakerColors.get(speaker);
               const isSelected = selectedLineIds.has(line.id);
               const isGroupHovered = runLines.some((runLine) =>
                 focusedGroupLineIds.has(runLine.id)
@@ -1523,6 +1595,23 @@ export function BlocksSyncEditorWorkspace({
                     transform: `translateY(${virtualRow.start}px)`,
                   }}
                 >
+                  {speakerColor ? (
+                    <Box
+                      aria-hidden
+                      className={classes.speakerLine}
+                      data-speaker-color={speakerColor}
+                      data-run-start={
+                        tabLines[row.startIndex - 1]?.speaker.trim() !== speaker || undefined
+                      }
+                      data-run-end={
+                        tabLines[row.endIndex + 1]?.speaker.trim() !== speaker || undefined
+                      }
+                      __vars={{
+                        '--speaker-color': `var(--mantine-color-${speakerColor}-6)`,
+                        '--row-gap': `${BLOCKS_SYNC_LINE_ROW_GAP}px`,
+                      }}
+                    />
+                  ) : null}
                   {row.isCollapsed ? (
                     <BlocksSyncCollapsedRow
                       lines={runLines}
@@ -1555,11 +1644,15 @@ export function BlocksSyncEditorWorkspace({
                       showTimestamps={showTimestamps}
                       showSpeakers={showSpeakers}
                       showRounds={showRounds}
+                      playback={
+                        playingLine?.timestamp === line.timestamp ? playingLine.playback : undefined
+                      }
                       isSelected={isSelected}
                       isGroupHovered={isGroupHovered}
                       isSearchMatch={matchingLineIdSet.has(line.id)}
                       isActiveSearchMatch={line.id === activeMatchLineId}
-                      hasRhymeTags={(rhymeTagCountByLineId.get(line.id) ?? 0) > 0}
+                      rhymeSyllables={rhymeSyllablesByLineId.get(line.id)}
+                      multiTags={highlightsMultis ? rhymeTags : undefined}
                       hasReferences={(referenceCountByLineId.get(line.id) ?? 0) > 0}
                       lineReferences={lineReferencesByLineId.get(line.id) ?? []}
                       highlightReferences={highlightReferencesByLineId.get(line.id) ?? []}
@@ -1573,6 +1666,7 @@ export function BlocksSyncEditorWorkspace({
                       onDelete={handleDeleteLine}
                       onTextKeyDown={handleTextKeyDown}
                       onTextPaste={handleTextPaste}
+                      onMultiSave={handleMultiSave}
                       onHighlightReferenceSave={handleHighlightReferenceSave}
                       onHighlightReferenceRemove={handleHighlightReferenceRemove}
                       textInputId={getBlockTextInputId(line.id)}
@@ -1584,25 +1678,9 @@ export function BlocksSyncEditorWorkspace({
           </Box>
         </Tabs.Panel>
 
-        {selectedLineIds.size > 0 ? (
-          <Paper
-            ref={selectionBarRef}
-            p="sm"
-            radius="md"
-            shadow="md"
-            withBorder
-            style={{
-              position: 'absolute',
-              left: '50%',
-              bottom: 16,
-              transform: 'translateX(-50%)',
-              zIndex: 5,
-              width: 'fit-content',
-              maxWidth: 'calc(100% - 32px)',
-              pointerEvents: 'auto',
-            }}
-          >
-            <Group justify="center" align="center" gap="sm" wrap="nowrap">
+        <Flex className={classes.selectionBar}>
+          {selectedLineIds.size > 0 ? (
+            <Group ref={selectionBarRef} gap="sm" wrap="nowrap">
               <Button
                 size="xs"
                 variant="light"
@@ -1640,6 +1718,16 @@ export function BlocksSyncEditorWorkspace({
                 }}
                 w={116}
               />
+              {canMoveToJudging && activeTab === 'lyrics' ? (
+                <Button
+                  size="xs"
+                  variant="default"
+                  leftSection={<MdGavel size={14} />}
+                  onClick={handleMoveToJudging}
+                >
+                  Move to judging
+                </Button>
+              ) : null}
               <Button
                 size="xs"
                 variant="default"
@@ -1663,8 +1751,12 @@ export function BlocksSyncEditorWorkspace({
                 <MdDelete size={16} />
               </ActionIcon>
             </Group>
-          </Paper>
-        ) : null}
+          ) : (
+            <Text size="xs" c="dimmed">
+              Select lines to group, assign, hide or delete them
+            </Text>
+          )}
+        </Flex>
       </Tabs>
 
       <VerseGroupsSidebar
@@ -1705,13 +1797,9 @@ export function BlocksSyncEditorWorkspace({
         }}
         line={rhymeModalLine}
         displayIndex={rhymeModalDisplayIndex}
+        lines={lines}
         allTags={rhymeTags}
-        onChange={(tags) => {
-          flushSync(() => {
-            onRhymeTagsChange(tags);
-          });
-          commitHistory('rhymeTags.update');
-        }}
+        onChange={handleRhymeTagsChange}
       />
 
       <LineReferencesModal

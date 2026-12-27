@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- feat: every battle's YouTube views and likes are now updated once a day, even when nobody opens its page
+- feat: the website can list every league with its number of events, battles and emcees and the years it was active
+- feat: a search for two emcees puts their battle first, in any order and with words like "lyrics" or "verses" added
+- feat: the website can now tell which battle is the main event of its event
+- feat: the admin's emcee list can show and order by each emcee's total YouTube views
+
 ## [0.9.0] (2026-12-26)
 
 - feat: a battle can be saved with its winner before its YouTube video is released

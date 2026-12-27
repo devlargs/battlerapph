@@ -3,6 +3,7 @@ import { useRouterState } from '@tanstack/react-router'
 import {
   googleAnalyticsId,
   googleTagBootstrap,
+  isAnalyticsOn,
   loadGoogleTagAfterPage,
   trackPageView,
 } from '#/lib/analytics'
@@ -25,7 +26,9 @@ export function GoogleAnalytics() {
   const href = useRouterState({ select: (state) => state.location.href })
 
   useEffect(() => {
-    if (googleAnalyticsId) return loadGoogleTagAfterPage(googleAnalyticsId)
+    if (googleAnalyticsId && isAnalyticsOn()) {
+      return loadGoogleTagAfterPage(googleAnalyticsId)
+    }
   }, [])
 
   useEffect(() => {

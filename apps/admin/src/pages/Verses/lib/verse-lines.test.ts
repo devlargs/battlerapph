@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   countHiddenLines,
+  insertLinesByTime,
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
   setLinesHidden,
   toVerseLineInput,
+  type EditableVerseLine,
 } from './verse-lines';
 
 const sampleLines = [
@@ -55,5 +57,45 @@ describe('verse-lines', () => {
       { id: 1, timestamp: 20, roundNumber: 1, speaker: 'B', text: 'two' },
       { id: 2, timestamp: 30, roundNumber: 2, speaker: 'A', text: 'three' },
     ]);
+  });
+});
+
+describe('insertLinesByTime', () => {
+  const line = (id: number, timestamp: number, text = `line ${id}`): EditableVerseLine => ({
+    id,
+    timestamp,
+    roundNumber: null,
+    speaker: 'Unassigned',
+    text,
+  });
+  const existing = [line(0, 10), line(1, 20), line(2, 100)];
+  const texts = (lines: EditableVerseLine[]) => lines.map(({ text }) => text);
+
+  it('appends lines later than all others', () => {
+    const result = insertLinesByTime(existing, [line(-1, 100, 'a'), line(-1, 130, 'b')]);
+    expect(texts(result)).toEqual(['line 0', 'line 1', 'line 2', 'a', 'b']);
+    expect(result[0]).toBe(existing[0]);
+  });
+
+  it('fills a hole and merges with lines already there', () => {
+    const added = [line(-1, 5, 'a'), line(-1, 15, 'b'), line(-1, 50, 'c'), line(-1, 60, 'd')];
+    expect(texts(insertLinesByTime(existing, added))).toEqual([
+      'a',
+      'line 0',
+      'b',
+      'line 1',
+      'c',
+      'd',
+      'line 2',
+    ]);
+  });
+
+  it('follows a line of the same second, whatever its fraction', () => {
+    const last = [line(0, 1076.66)];
+    expect(texts(insertLinesByTime(last, [line(-1, 1076, 'a')]))).toEqual(['line 0', 'a']);
+  });
+
+  it('starts an empty transcript', () => {
+    expect(texts(insertLinesByTime([], [line(-1, 5, 'a')]))).toEqual(['a']);
   });
 });

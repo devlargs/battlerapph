@@ -1,3 +1,4 @@
+import { INDEXABLE } from '#/config/site'
 import { env } from '#/lib/env'
 
 declare global {
@@ -7,9 +8,29 @@ declare global {
   }
 }
 
-export const googleAnalyticsId = env.googleAnalyticsId?.trim() || undefined
+export function liveAnalyticsId(
+  measurementId: string | undefined,
+  isLiveSite: boolean,
+): string | undefined {
+  return isLiveSite ? measurementId?.trim() || undefined : undefined
+}
 
-export const isAnalyticsConfigured = Boolean(googleAnalyticsId)
+export function isLocalHost(hostname: string): boolean {
+  return /^(?:(?:.+\.)?localhost|127\.0\.0\.1|\[::1\])$/i.test(hostname)
+}
+
+export const googleAnalyticsId = liveAnalyticsId(
+  env.googleAnalyticsId,
+  INDEXABLE,
+)
+
+export function isAnalyticsOn(): boolean {
+  return (
+    Boolean(googleAnalyticsId) &&
+    typeof window !== 'undefined' &&
+    !isLocalHost(window.location.hostname)
+  )
+}
 
 export function googleTagBootstrap(measurementId: string): string {
   return `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(
@@ -59,7 +80,7 @@ export function loadGoogleTagAfterPage(measurementId: string): () => void {
 }
 
 function pushGtag(...args: Array<unknown>): void {
-  if (!isAnalyticsConfigured || typeof window === 'undefined') return
+  if (!isAnalyticsOn()) return
   if (typeof window.gtag === 'function') {
     window.gtag(...args)
     return
@@ -69,7 +90,7 @@ function pushGtag(...args: Array<unknown>): void {
 }
 
 export function trackPageView(path: string): void {
-  if (!isAnalyticsConfigured || typeof window === 'undefined') return
+  if (!isAnalyticsOn()) return
   pushGtag('event', 'page_view', {
     page_path: path,
     page_location: window.location.href,

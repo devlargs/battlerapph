@@ -1,10 +1,15 @@
-import { useState } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { useState, type ReactNode } from 'react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
+import type { YoutubePlayback } from '@/hooks/useYoutubePlayer';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncEditorWorkspace } from '@/pages/Verses/components/BlocksSyncEditorWorkspace';
+import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import { useVerseRanges } from '@/pages/Verses/store/useVerseRanges';
+import type { UserRole } from '@/types/database';
 
 const commitHistory = vi.fn();
 
@@ -19,12 +24,22 @@ vi.mock('@/pages/Verses/context/BattleVersesEditorHistoryContext', () => ({
   }),
 }));
 
+const video = vi.hoisted(() => ({
+  hasVideo: false,
+  seekTo: vi.fn(),
+  pause: vi.fn(),
+  resume: vi.fn(),
+  listeners: new Set<(playback: YoutubePlayback) => void>(),
+  subscribeToPlayback: (callback: (playback: YoutubePlayback) => void) => {
+    video.listeners.add(callback);
+    return () => {
+      video.listeners.delete(callback);
+    };
+  },
+}));
+
 vi.mock('@/pages/Verses/context/BattleVersesYoutubeContext', () => ({
-  useBattleVersesYoutube: () => ({
-    hasVideo: false,
-    seekTo: vi.fn(),
-    subscribeToPlayback: () => () => {},
-  }),
+  useBattleVersesYoutube: () => video,
 }));
 
 vi.mock('@/pages/Verses/components/VerseGroupsSidebar', () => ({
@@ -48,6 +63,10 @@ vi.mock('@/pages/Verses/components/VerseGroupModal', () => ({
   ),
 }));
 
+vi.mock('@/pages/Verses/components/ReferenceFormFields', () => ({
+  ReferenceFormFields: () => null,
+}));
+
 // jsdom has no layout, so the real virtualizer would render no rows.
 vi.mock('@tanstack/react-virtual', () => ({
   useVirtualizer: ({
@@ -61,31 +80,49 @@ vi.mock('@tanstack/react-virtual', () => ({
       Array.from({ length: count }, (_, index) => ({ index, key: getItemKey(index), start: 0 })),
     getTotalSize: () => count * 44,
     getVirtualItemForOffset: () => undefined,
+    getOffsetForIndex: () => undefined,
     measureElement: () => {},
     scrollToIndex: () => {},
   }),
 }));
 
-let currentLines: EditableVerseLine[] = [];
+vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 
-function Editor({ verseGroups = [] }: { verseGroups?: EditableVerseGroup[] }) {
+let currentLines: EditableVerseLine[] = [];
+let currentTags: EditableLineRhymeTag[] = [];
+
+function Editor({
+  verseGroups = [],
+  canMoveToJudging = true,
+  speakers = ['Speaker 0', 'Speaker 1', 'Speaker 2'],
+  rhymeTags: initialTags = [],
+}: {
+  rhymeTags?: EditableLineRhymeTag[];
+  speakers?: string[];
+  verseGroups?: EditableVerseGroup[];
+  canMoveToJudging?: boolean;
+}) {
   const [lines, setLines] = useState<EditableVerseLine[]>(
     ['Music', 'Unang bara', 'Sagot'].map((text, id) => ({
       id,
       timestamp: id,
       roundNumber: 1,
-      speaker: `Speaker ${id}`,
+      speaker: speakers[id]!,
       text,
     }))
   );
   currentLines = lines;
+  const [rhymeTags, setRhymeTags] = useState(initialTags);
+  currentTags = rhymeTags;
   const noop = () => {};
   return (
     <BlocksSyncEditorWorkspace
       battleId="btl_hide"
+      youtubeId="qTxu9t8edV8"
+      canMoveToJudging={canMoveToJudging}
       lines={lines}
       verseGroups={verseGroups}
-      rhymeTags={[]}
+      rhymeTags={rhymeTags}
       references={[]}
       emceeAliases={[]}
       extraSpeakers={[]}
@@ -105,7 +142,7 @@ function Editor({ verseGroups = [] }: { verseGroups?: EditableVerseGroup[] }) {
       workspaceApplyUiRef={{ current: noop }}
       onLinesChange={setLines}
       onVerseGroupsChange={noop}
-      onRhymeTagsChange={noop}
+      onRhymeTagsChange={setRhymeTags}
       onReferencesChange={noop}
       onExtraSpeakersChange={noop}
       onRemovedSpeakersChange={noop}
@@ -230,5 +267,292 @@ describe('lyrics and hidden lyrics tabs', () => {
     expect(listedLines()).toEqual([0, 1]);
     expect(row(0).getByLabelText('Select line 0')).toBeChecked();
     expect(row(1).getByLabelText('Select line 1')).toBeChecked();
+  });
+});
+
+describe('generate verse range', () => {
+  const signIn = (role: UserRole) =>
+    useLoginStore.setState({
+      status: 'signed-in',
+      currentUser: { id: 'user_1', name: 'Tester', email: 'tester@example.com', role },
+    });
+  const button = () => screen.queryByRole('button', { name: 'Generate verse range' });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    useLoginStore.setState({ status: 'signed-out', currentUser: null });
+  });
+
+  it('is offered to superadmins in the local console only', () => {
+    signIn('admin');
+    const { unmount } = render(<Editor />, { wrapper: MantineProvider });
+    expect(button()).not.toBeInTheDocument();
+    unmount();
+
+    signIn('superadmin');
+    const local = render(<Editor />, { wrapper: MantineProvider });
+    expect(button()).toBeInTheDocument();
+    local.unmount();
+
+    vi.stubEnv('DEV', false);
+    render(<Editor />, { wrapper: MantineProvider });
+    expect(button()).not.toBeInTheDocument();
+  });
+
+  it('adds finished lines as one numbered edit', async () => {
+    signIn('superadmin');
+    render(<Editor />, { wrapper: MantineProvider });
+    const line = { uid: 'vln_new', roundNumber: null, speaker: 'Unassigned' };
+    await act(async () => {
+      useVerseRanges.setState({
+        jobs: {
+          btl_hide: {
+            status: 'done',
+            range: { start: 1, end: null },
+            verses: [
+              { ...line, id: 1, timestamp: 1.5, text: 'Gitna' },
+              { ...line, id: 2, timestamp: 9, text: 'Dulo' },
+            ],
+            gaps: [],
+          },
+        },
+      });
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      });
+    });
+
+    expect(currentLines.map(({ id, text }) => [id, text])).toEqual([
+      [0, 'Music'],
+      [1, 'Unang bara'],
+      [2, 'Gitna'],
+      [3, 'Sagot'],
+      [4, 'Dulo'],
+    ]);
+    expect(commitHistory).toHaveBeenLastCalledWith('lines.range');
+  });
+});
+
+describe('move to judging', () => {
+  const button = () => screen.queryByRole('button', { name: 'Move to judging' });
+
+  it('gives each selection its own judge, in one step', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    select(0);
+    select(1);
+    commitHistory.mockClear();
+    fireEvent.click(button()!);
+    expect(commitHistory.mock.calls).toEqual([['bulk.judging']]);
+    expect(button()).not.toBeInTheDocument();
+
+    select(2);
+    fireEvent.click(button()!);
+    expect(currentLines.map(({ speaker, roundNumber }) => [speaker, roundNumber])).toEqual([
+      ['Judge 1', 1000],
+      ['Judge 1', 1000],
+      ['Speaker 2', 1000],
+    ]);
+  });
+
+  it('is not offered for promo battles or in Hidden lyrics', () => {
+    const { unmount } = render(<Editor canMoveToJudging={false} />, { wrapper: MantineProvider });
+    select(0);
+    expect(button()).not.toBeInTheDocument();
+    unmount();
+
+    render(<Editor />, { wrapper: MantineProvider });
+    hide(1);
+    openTab(/^Hidden lyrics/);
+    select(1);
+    expect(screen.getByRole('button', { name: 'Show' })).toBeInTheDocument();
+    expect(button()).not.toBeInTheDocument();
+  });
+});
+
+describe('selected-lines bar', () => {
+  it('sits after the list, with a hint until a line is selected', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    const hint = screen.getByText(/^Select lines to/);
+    const strip = hint.parentElement!;
+    const list = screen.getByRole('tabpanel');
+    expect(list.nextElementSibling).toBe(strip);
+    expect(within(strip).queryByRole('button')).not.toBeInTheDocument();
+
+    select(2);
+    expect(hint).not.toBeInTheDocument();
+    expect(list.nextElementSibling).toBe(strip);
+    expect(within(strip).getByRole('button', { name: 'Hide' })).toBeInTheDocument();
+  });
+});
+
+describe('line play button', () => {
+  const report = (time: number, isPlaying: boolean) =>
+    act(() => video.listeners.forEach((listener) => listener({ time, isPlaying, started: false })));
+
+  beforeEach(() => {
+    video.hasVideo = true;
+  });
+  afterEach(() => {
+    video.hasVideo = false;
+  });
+
+  it('plays, pauses and resumes the line the video is on', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    fireEvent.click(row(1).getByLabelText('Play video at 0:01'));
+    expect(video.seekTo).toHaveBeenCalledWith(1);
+
+    report(1.4, true);
+    fireEvent.click(row(1).getByLabelText('Pause video'));
+    expect(video.pause).toHaveBeenCalledTimes(1);
+
+    report(1.4, false);
+    fireEvent.click(row(1).getByLabelText('Resume video'));
+    expect(video.resume).toHaveBeenCalledWith(1);
+
+    report(2, true);
+    expect(row(1).getByLabelText('Play video at 0:01')).toBeInTheDocument();
+    expect(row(2).getByLabelText('Pause video')).toBeInTheDocument();
+  });
+
+  it('plays from the new time when a paused line is given one', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    report(1.4, true);
+    report(1.4, false);
+    fireEvent.change(row(1).getByDisplayValue('0:01'), { target: { value: '0:09' } });
+    fireEvent.click(row(1).getByLabelText('Play video at 0:09'));
+    expect(video.seekTo).toHaveBeenLastCalledWith(9);
+  });
+});
+
+describe('speaker colour line', () => {
+  const speakerLines = () =>
+    [...document.querySelectorAll<HTMLElement>('[data-speaker-color]')].map(({ dataset }) => ({
+      color: dataset.speakerColor,
+      start: 'runStart' in dataset,
+      end: 'runEnd' in dataset,
+    }));
+
+  it('joins the lines of one speaker, breaks at the next and keeps the arrow', () => {
+    render(<Editor speakers={['Poison13', 'Poison13', 'Keelan']} />, { wrapper: MantineProvider });
+    expect(speakerLines()).toEqual([
+      { color: 'teal', start: true, end: false },
+      { color: 'teal', start: false, end: true },
+      { color: 'orange', start: true, end: true },
+    ]);
+
+    fireEvent.click(screen.getByLabelText('Collapse 2 lines by Poison13'));
+    expect(speakerLines()).toEqual([
+      { color: 'teal', start: true, end: true },
+      { color: 'orange', start: true, end: true },
+    ]);
+  });
+
+  it('leaves a line without a speaker unmarked', () => {
+    render(<Editor speakers={['Poison13', '', 'Poison13']} />, { wrapper: MantineProvider });
+    expect(speakerLines()).toEqual([
+      { color: 'teal', start: true, end: true },
+      { color: 'teal', start: true, end: true },
+    ]);
+  });
+});
+
+describe('rhymes on the line', () => {
+  it('marks only the tagged syllables of the tagged line, in their colours', () => {
+    const rhymeTags: EditableLineRhymeTag[] = [
+      {
+        id: 'tag',
+        lineId: 1,
+        syllables: [
+          { word: 'ba', color: 'blue', start: 6, end: 8 },
+          { word: 'ra', color: 'green', start: 8, end: 10 },
+        ],
+      },
+    ];
+    render(<Editor rhymeTags={rhymeTags} />, { wrapper: MantineProvider });
+
+    const marks = [...document.querySelectorAll('[data-rhyme-color]')];
+    expect(marks.map((mark) => [mark.textContent, mark.getAttribute('data-rhyme-color')])).toEqual([
+      ['ba', 'blue'],
+      ['ra', 'green'],
+    ]);
+    expect(marks.every((mark) => mark.closest('[data-line-id="1"]'))).toBe(true);
+
+    fireEvent.change(row(1).getByPlaceholderText('Type lyrics...'), {
+      target: { value: 'Unang bata' },
+    });
+    expect(document.querySelectorAll('[data-rhyme-color]')).toHaveLength(1);
+  });
+});
+
+// Opens popovers at once, without their transition.
+function InstantMantine({ children }: { children: ReactNode }) {
+  return <MantineProvider env="test">{children}</MantineProvider>;
+}
+
+describe('highlight multis', () => {
+  const highlight = (text: string, part: string) => {
+    const field = screen.getByDisplayValue<HTMLTextAreaElement>(text);
+    const start = text.indexOf(part);
+    field.setSelectionRange(start, start + part.length);
+    fireEvent.mouseUp(field);
+  };
+  const saveMulti = () =>
+    fireEvent.submit(screen.getByRole('textbox', { name: 'Syllables' }).closest('form')!);
+  const getColors = () => currentTags.at(-1)!.syllables.map((syllable) => syllable.color);
+
+  beforeEach(() => commitHistory.mockClear());
+
+  it('colours a highlighted multi by its sound, like the one it rhymes with', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    fireEvent.click(screen.getByRole('switch', { name: 'Highlight multis' }));
+
+    highlight('Unang bara', 'Unang bara');
+    expect(screen.getByRole('textbox', { name: 'Syllables' })).toHaveValue('U-nang-ba-ra');
+    expect(screen.getByRole('textbox', { name: 'Syllables' })).toHaveFocus();
+    expect(screen.getByRole('textbox', { name: /Sounds like/ })).toHaveValue('U-A-A-A');
+    saveMulti();
+    expect(getColors()).toEqual(['red', 'blue', 'green', 'purple']);
+    expect(commitHistory.mock.calls).toEqual([['rhymeTags.update']]);
+
+    highlight('Sagot', 'Sagot');
+    expect(screen.getByText(/^New rhyme/)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('textbox', { name: /Sounds like/ }), {
+      target: { value: 'a' },
+    });
+    expect(screen.getByText('2 syllables need 2 sounds; there are 1.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save multi' })).toBeDisabled();
+
+    fireEvent.change(screen.getByRole('textbox', { name: /Sounds like/ }), {
+      target: { value: 'aa' },
+    });
+    expect(
+      screen.getByText('Rhymes with “U-nang-ba-ra” on line 2, last 2 syllables.')
+    ).toBeInTheDocument();
+    saveMulti();
+    expect(getColors()).toEqual(['green', 'purple']);
+    expect(currentTags.at(-1)).toMatchObject({
+      lineId: 2,
+      syllables: [
+        { word: 'Sa', sound: 'A', start: 0, end: 2 },
+        { word: 'got', sound: 'A', start: 2, end: 5 },
+      ],
+    });
+  });
+
+  it('lets one colour be changed by hand', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    fireEvent.click(screen.getByRole('switch', { name: 'Highlight multis' }));
+    highlight('Unang bara', 'bara');
+    fireEvent.click(screen.getByRole('button', { name: /^ra, sounds like A/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pink' }));
+    saveMulti();
+    expect(getColors()).toEqual(['red', 'pink']);
+  });
+
+  it('leaves highlighting to references while it is off', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    highlight('Unang bara', 'bara');
+    expect(screen.queryByRole('textbox', { name: 'Syllables' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Add highlight reference for/)).toBeInTheDocument();
   });
 });

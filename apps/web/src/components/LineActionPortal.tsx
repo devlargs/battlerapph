@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { pickLineActionTarget } from '#/lib/line-action-target'
 
 export const LINE_ACTION_ATTR = 'data-line-action'
+export const LINE_EDITOR_ATTR = 'data-line-editor'
 
 interface LineActionPortalProps {
   containerRef: RefObject<HTMLElement | null>
@@ -16,6 +17,7 @@ interface LineActionPortalProps {
 }
 
 function isKeyboardFocus(element: Element): boolean {
+  if (element.closest(`[${LINE_EDITOR_ATTR}]`)) return false
   if (element.closest(`[${LINE_ACTION_ATTR}]`)) return true
   try {
     return element.matches(':focus-visible')
@@ -50,6 +52,9 @@ export function LineActionPortal({
       const key = lineKey(event.target)
       if (key) setHovered(key)
     }
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.movementX !== 0 || event.movementY !== 0) setFocused(null)
+    }
     const onPointerLeave = (event: PointerEvent) => {
       if (event.pointerType !== 'touch') setHovered(null)
     }
@@ -66,12 +71,14 @@ export function LineActionPortal({
 
     container.addEventListener('pointerover', onPointerOver)
     container.addEventListener('pointerdown', onPointerOver)
+    container.addEventListener('pointermove', onPointerMove)
     container.addEventListener('pointerleave', onPointerLeave)
     container.addEventListener('focusin', onFocusIn)
     container.addEventListener('focusout', onFocusOut)
     return () => {
       container.removeEventListener('pointerover', onPointerOver)
       container.removeEventListener('pointerdown', onPointerOver)
+      container.removeEventListener('pointermove', onPointerMove)
       container.removeEventListener('pointerleave', onPointerLeave)
       container.removeEventListener('focusin', onFocusIn)
       container.removeEventListener('focusout', onFocusOut)

@@ -535,6 +535,8 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
       >
         <BlocksSyncEditorWorkspace
           battleId={battleId}
+          youtubeId={battle.youtubeId}
+          canMoveToJudging={!battle.promo}
           lines={lines}
           verseGroups={verseGroups}
           rhymeTags={rhymeTags}

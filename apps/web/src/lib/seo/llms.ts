@@ -11,6 +11,7 @@ import type {
 import { battleTypeLabel, collapseWhitespace } from '@battlerapph/utils'
 import { emceeLetterLabel, emceeRecordText, OTHER_LETTER } from '#/lib/emcee-letters'
 import { SITE_NAME } from '#/lib/seo/head-tags'
+import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { battlesPath, battleYearPath, emceesPath, eventYearPath } from '#/lib/seo/list-search'
 
 export const LLMS_TOP_LIMIT = 25
@@ -114,12 +115,7 @@ function mainSections(): LlmsSection[] {
           path: battlesPath({ sort: 'recent', page: 1 }),
           note: 'every battle, newest event first',
         },
-        { name: 'Emcees', path: '/emcees', note: 'every emcee, A to Z, with FlipTop 1v1 records' },
-        {
-          name: 'Most viewed emcees',
-          path: emceesPath({ sort: 'views_desc', page: 1, letter: '' }),
-          note: 'ordered by the total YouTube views of their battles',
-        },
+        { name: 'Emcees', path: '/emcees', note: 'every emcee, most viewed first, with FlipTop 1v1 records' },
         { name: 'Events', path: '/events', note: 'every event, newest first' },
         { name: 'Venues', path: '/locations', note: 'every venue, grouped by region' },
         {
@@ -127,6 +123,7 @@ function mainSections(): LlmsSection[] {
           path: '/tournaments',
           note: 'every tournament, with a table of champions and runners-up',
         },
+        { name: 'Leagues', path: '/leagues', note: 'every league, with its events, battles and emcees counted' },
       ],
     },
     {
@@ -222,7 +219,7 @@ function archiveSections(archive: LlmsArchive): LlmsSection[] {
           letter === OTHER_LETTER
             ? 'Emcees starting with a number or symbol'
             : `Emcees starting with ${emceeLetterLabel(letter)}`,
-        path: emceesPath({ sort: 'alias_asc', page: 1, letter }),
+        path: emceesPath({ ...EMCEES_SEARCH_DEFAULTS, letter }),
         note: plural(count, 'emcee'),
       })),
     },

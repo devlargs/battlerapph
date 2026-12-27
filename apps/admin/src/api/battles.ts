@@ -86,6 +86,8 @@ export interface BattleListParams extends ListParams<BattleSortBy> {
   noWinner?: boolean;
   /** Only battles with no YouTube video yet. */
   noVideo?: boolean;
+  /** Only battles with a YouTube video. */
+  hasVideo?: boolean;
 }
 
 export const battleKeys = {
@@ -110,6 +112,7 @@ const battleListFields = (params: BattleListParams) =>
     statuses: 'status',
     noWinner: ['winners', 'promo'],
     noVideo: ['youtubeVideoUrls', 'youtubeId'],
+    hasVideo: 'youtubeId',
   });
 
 /** After an edit, reads the one battle back and updates the cached lists with it. */
@@ -217,6 +220,7 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
     statuses,
     noWinner,
     noVideo,
+    hasVideo,
   } = params;
   const order = resolveOrder(
     params,
@@ -250,6 +254,9 @@ export async function fetchBattles(params: BattleListParams): Promise<Paginated<
   }
   if (noVideo) {
     query = query.eq('youtube_video_urls', '{}').is('youtube_id', null);
+  }
+  if (hasVideo) {
+    query = query.not('youtube_id', 'is', null);
   }
   if (search?.trim()) {
     const pattern = quotedContainsPattern(search);
@@ -758,6 +765,7 @@ export interface BattleVerses {
   name: string;
   slug: string | null;
   youtubeId: string | null;
+  promo: boolean;
   verses: VerseLineJson[];
   verseGroups: VerseGroup[];
   rhymeTags: LineRhymeTagJson[];
@@ -806,7 +814,7 @@ const toVerseReference = (row: VerseReferenceRow): VerseReference => ({
 
 type BattleVersesRow = Pick<
   BattleRow,
-  'id' | 'name' | 'slug' | 'youtube_id' | 'verses_revision'
+  'id' | 'name' | 'slug' | 'youtube_id' | 'promo' | 'verses_revision'
 > & {
   battle_emcees: BattleEmceeLink[];
   verse_groups: VerseGroupRow[];
@@ -818,7 +826,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
     await supabase
       .from('battles')
       .select(
-        'id, name, slug, youtube_id, verses_revision, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
+        'id, name, slug, youtube_id, promo, verses_revision, battle_emcees(position, is_winner, emcee:emcees(id, alias)), verse_groups(*), verse_references(*)'
       )
       .eq('id', id)
       .maybeSingle()
@@ -832,6 +840,7 @@ export async function fetchBattleVerses(id: string): Promise<BattleVerses | null
     name: row.name,
     slug: row.slug,
     youtubeId: row.youtube_id,
+    promo: row.promo,
     verses: texts?.verses ?? [],
     rhymeTags: texts?.rhyme_tags ?? [],
     verseGroups: [...(row.verse_groups ?? [])]

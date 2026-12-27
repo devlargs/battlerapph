@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { googleTagSrc, loadGoogleTagAfterPage } from './analytics'
+import {
+  googleTagSrc,
+  isLocalHost,
+  liveAnalyticsId,
+  loadGoogleTagAfterPage,
+} from './analytics'
 
 const ID = 'G-TEST'
 
@@ -23,7 +28,47 @@ afterEach(() => {
   document.head.replaceChildren()
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
   vi.restoreAllMocks()
+})
+
+describe('liveAnalyticsId', () => {
+  it('is off outside the live site, even with an id', () => {
+    expect(liveAnalyticsId(ID, false)).toBeUndefined()
+  })
+
+  it('is on for the live site when an id is set', () => {
+    expect(liveAnalyticsId(` ${ID} `, true)).toBe(ID)
+    expect(liveAnalyticsId(' ', true)).toBeUndefined()
+    expect(liveAnalyticsId(undefined, true)).toBeUndefined()
+  })
+})
+
+describe('isLocalHost', () => {
+  it.each(['localhost', 'web.localhost', '127.0.0.1', '[::1]'])(
+    'matches %s',
+    (hostname) => expect(isLocalHost(hostname)).toBe(true),
+  )
+
+  it.each(['battlerapph.com', 'www.battlerapph.com', 'localhost.example.com'])(
+    'does not match %s',
+    (hostname) => expect(isLocalHost(hostname)).toBe(false),
+  )
+})
+
+describe('on localhost', () => {
+  it('records no page view on a live build', async () => {
+    vi.stubEnv('VITE_INDEXABLE', 'true')
+    vi.stubEnv('VITE_GOOGLE_ANALYTICS_ID', ID)
+    vi.resetModules()
+    const gtag = vi.fn()
+    vi.stubGlobal('gtag', gtag)
+    const live = await import('./analytics')
+    expect(live.googleAnalyticsId).toBe(ID)
+    expect(live.isAnalyticsOn()).toBe(false)
+    live.trackPageView('/')
+    expect(gtag).not.toHaveBeenCalled()
+  })
 })
 
 describe('loadGoogleTagAfterPage', () => {

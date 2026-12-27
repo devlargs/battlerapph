@@ -112,6 +112,9 @@ the old field names), so the service layer only types and forwards it:
   `lyric_words.line_count`, nothing under 2 characters; omnisearch's own
   `verses` from `web_quick_search_lines` are left for the mobile app), and battle search matches lyrics through the word index only
   for 3+ characters (every query word starts a word anywhere in the lyrics).
+  Battle search ranks battles whose emcees are all named in the query first, in
+  any order, and `web_search_subject` drops words such as "lyrics" and "verses"
+  before comparing names.
   `web_search_lines` (full scan and count) is not callable with the anon key;
   do not build a client feature on it.
 - Emcee page SEO: `web_emcee_latest_events(p_emcee_id, p_limit)` returns the
@@ -131,7 +134,8 @@ the old field names), so the service layer only types and forwards it:
   `/emcees?letter=a` (`other` for digits and symbols) filters
   `web_search_emcees` through `p_letter` and resets the query and sort. Card
   wins and losses are the FlipTop 1v1 record (`emcee_records`), so label them.
-  Page 1 of `/emcees?sort=views_desc` is indexed; Z to A never is.
+  `/emcees` opens on the most viewed; letter pages stay A to Z (`emceesOrder`).
+  Both alphabetical sorts are `noindex`.
 - Event years: `web_event_years` (year, count, latest update) feeds the year
   links (`EventYearLinks.tsx`), the year range in the `/events` description
   and `/sitemaps/pages.xml`; `/events?year=2019` filters `web_search_events`
@@ -157,6 +161,9 @@ the old field names), so the service layer only types and forwards it:
   off its pin). `web_location_stats` feeds the summary
   (`lib/venue-summary.ts`); the loader calls `fetchLocationLineups` outside the
   query cache because only the structured data needs the performers.
+- League list: `web_leagues` returns every league, most events first, with its
+  counts and `firstEventYear`/`lastEventYear`. `/leagues` (`Leagues.tsx`) is
+  linked from the footer only, not from the header or the fallback pages.
 - Tournament list: `web_tournaments` returns each `champion` and `runnerUp`
   (`ChampionsTable.tsx`). Page text follows the champion, never `isComplete`;
   the title and description are built from the series names present
@@ -203,10 +210,15 @@ corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
 feedback through `submit`, with a reCAPTCHA v3 token from
 `services/recaptcha.ts`, which loads Google's script only once a correction
 form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` sends
-in the background after the form has closed and keeps each line's state for the
-visit (sending: the row draws a spinner where the pencil goes; "Pending
-review"; "Not sent" with the draft and the reason, also shown as a toast) and `hooks/use-line-correction-form.ts` the
-form (watch sidebar `LineCorrectionPanel`, battle page `LineCorrectionDrawer`);
+in the background after the editor has closed and keeps each line's state for
+the visit: status and sent text (sending: the row draws a spinner where the
+pencil goes; "Pending review"; "Not sent" with the draft and the reason, also
+shown as a toast) and text typed but not sent. The pencil swaps the line's text
+for `components/line-correction/LineCorrectionEditor` (form state in
+`hooks/use-line-correction-form.ts`; Enter sends, Escape cancels) and
+`LineCorrectionNote` shows the user's own sent text under the line; the battle
+page and both watch views share them. The editor is marked `data-line-editor`
+so `LineActionPortal` still offers the pencil on other lines while it has focus;
 signed-out visitors can draft, and the submit button opens sign-in through the
 `store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.
 The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
@@ -275,7 +287,8 @@ React Query's `enabled`, so missing env degrades gracefully instead of throwing.
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | Public anon key (safe in the bundle; RLS is the boundary) |
 | `VITE_SITE_URL` | Canonical site URL for SEO and sitemaps |
-| `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); unset means no analytics tag. Read through `src/lib/env.ts` |
+| `VITE_INDEXABLE` | `true` only on the production service: lets search engines index the site and turns Google Analytics on. Anything else (or unset) means `noindex` and no analytics |
+| `VITE_GOOGLE_ANALYTICS_ID` | GA4 measurement ID (`G-…`); used only when `VITE_INDEXABLE` is `true`, and never on localhost. Unset means no analytics tag. Read through `src/lib/env.ts` |
 | `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA v3 site key for lyric line corrections, emcee suggestions, lineup and facts corrections; unset means none of them can be sent. Read through `src/lib/env.ts`; its secret is `RECAPTCHA_SECRET_KEY` on the Supabase project |
 | `VITE_MAINTENANCE_MODE` | `false` turns the maintenance page off; anything else (or unset) answers every page with 503 and the maintenance notice |
 
@@ -305,7 +318,7 @@ This is the most involved part of the codebase and spans four directories:
 - `@battlerapph/data` (`packages/data/src/lyrics/`) — pure domain, shared with the mobile app. `map-battle-lyrics.ts` converts the `BattleDetail` returned by `web_battle_detail` into the `BattleLyricsData` view model; `lyrics-structure.ts` derives round → speaker → line sections from flat verse lines (round markers are parsed out of the text itself, and speakers are matched back to emcee aliases; `SPEAKER nn` placeholders go to the emcees by line count, so which emcee is which is a guess, and the rest read "Host / others" on the battle page); `rhyme-tags.ts` turns syllable ranges into renderable text segments; `annotation-span.ts`/`annotation-segments.ts` do the same for annotation offsets; `verse-groups.ts`, `mc-filter.ts`, `references.ts` cover the rest. `types.ts` here is the source of truth for lyric types.
 - `hooks/watch/` — one hook per piece of UI state (view mode, size, theme, MC filter, rhyme highlights, nav expansion), each persisted through `use-watch-storage.ts` (localStorage, SSR-safe).
 - `components/watch-sidebar/` — the sidebar UI. It has its own local `ui/` primitives and its own light/dark theming via `lib/watch-sidebar/sidebar-theme.ts` helpers (`sidebarThemeClass(theme, ...)`), because the sidebar can be light while the rest of the app is always dark.
-- `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation/correction drawers). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
+- `components/battle-lyrics/` — the player-side pieces (YouTube embed, annotation drawer). Some components (`RhymeHighlightedText`) exist in both folders with different theming — check which one you're editing.
 
 On the battle page the section order is fixed by the markup (video and emcees,
 lyrics, the rest), never by CSS `order`. `lib/transcript-fold.ts` splits a
@@ -355,8 +368,13 @@ allow-list for Google sign-in to return.
 
 Every response gets the static headers in `securityHeaders`
 (`src/lib/security-headers.ts`: HSTS, `nosniff`, `Referrer-Policy`,
-`X-Frame-Options: DENY`, `Permissions-Policy`) through the `'/**'` entry in
-`src/lib/route-rules.ts`. HTML pages also get a nonce-based
+`X-Frame-Options: DENY`, `Permissions-Policy`, `Document-Isolation-Policy`)
+through the `'/**'` entry in `src/lib/route-rules.ts`.
+`Document-Isolation-Policy: isolate-and-credentialless` keeps cookies out of
+requests for other sites' pictures (FlipTop portraits, YouTube thumbnails),
+which Lighthouse counts against Best Practices; do not swap it for
+`Cross-Origin-Embedder-Policy`, which blocks the YouTube, map and reCAPTCHA
+frames. HTML pages also get a nonce-based
 `Content-Security-Policy`: the request middleware in `src/start.ts` makes a
 nonce per render and sets the header (production only; `vite dev` sends no
 CSP), and `getRouter()` hands the nonce to the router, which stamps it on its

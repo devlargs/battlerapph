@@ -23,7 +23,7 @@ const base: BattleSeo = {
   ],
   event: { name: 'Ahon 1', path: '/events/ahon-1' },
   league: { _id: 'leg_1', name: 'FlipTop', slug: 'fliptop' },
-  thumbnailUrls: ['https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg'],
+  thumbnailUrls: ['https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg'],
   youtubeId: 'abcdefghijk',
   hasTranscript: false,
   clips: [],

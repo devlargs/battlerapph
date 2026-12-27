@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, stripSearchParams } from '@tanstack/react-router'
 import {
   EMCEES_SEARCH_DEFAULTS,
+  emceesOrder,
   validateEmceesSearch,
 } from '#/lib/list-search-params'
 import Emcees from '#/components/Emcees'
@@ -41,12 +42,12 @@ function listSeo(
     seo: {
       ...emceesSnippet({ sort, page, letter, lastPage, totalHits }),
       canonicalPath: emceesPath({ sort, page, letter }),
-      noindex: isRepeatedEmceesOrder({ sort, page }) || shouldNoindexList({ q, page, lastPage }),
+      noindex: isRepeatedEmceesOrder(sort) || shouldNoindexList({ q, page, lastPage }),
     },
     scripts: listPageScripts(
       {
         name: letter ? emceeLetterLabel(letter) : 'Emcees',
-        path: emceesPath({ sort: 'alias_asc', page: 1, letter }),
+        path: emceesPath({ ...EMCEES_SEARCH_DEFAULTS, letter }),
         parents: letter ? [{ name: 'Emcees', path: '/emcees' }] : undefined,
         itemPaths: hits.map(emceePath),
         itemNames: hits.map((hit) => hit.alias),
@@ -73,7 +74,7 @@ export const Route = createFileRoute('/_app/emcees/')({
 
     const options = emceesSearchQueryOptions({
       query: deps.q,
-      sortBy: deps.sort,
+      sortBy: emceesOrder(deps),
       page: deps.page,
       letter: deps.letter,
     })

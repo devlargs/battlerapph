@@ -69,13 +69,16 @@ without any refresh step.
 
 ## Tables
 
-Every table has resizable columns. List pages get them from the shared
-`PaginatedTable` (`src/components/Table`); a hand-written Mantine `Table` must
-use `useResizableColumns` from `components/Table/columnResize.tsx` (spread
-`tableProps` and `thProps(key)`, render `handle(key, label)` in each header
-cell), as `FeaturedBattlesSection` does. Widths live in `localStorage` under
-`admin:table-widths:<key>`; a table stays on automatic layout until its first
-resize.
+Every table has columns an admin can resize and hide. List pages get this from
+the shared `PaginatedTable` (`src/components/Table`); a hand-written Mantine
+`Table` must use `useTableColumns` from `components/Table/tableColumns.tsx`
+(spread `tableProps` and `thProps(key)`, render `handle(key, label)` in each
+header cell, render `columnsMenu`, and skip headers and cells that are not
+`isVisible(key)`), as `FeaturedBattlesSection` does. Widths live in
+`localStorage` under `admin:table-widths:<key>` and hidden columns under
+`admin:hidden-columns:<key>`; a table stays on automatic layout until its first
+resize. Tables with the same column accessors would share both, so give one of
+them a `resizeKey`.
 
 ## Tournaments
 
@@ -162,8 +165,21 @@ editor renders only when the line changes. The selection is the video's while
 it is empty or exactly the line the video ticked last; code that changes the
 selection or renumbers lines must keep that hook informed (`adoptSelection`,
 `remapFollowedLine`).
+`hooks/usePlayingLine.ts` tells each row whether the video plays or is paused on
+it, by timestamp, for the play/pause button.
 
 Each line is its own textarea, so a text highlight cannot span lines.
+Its rhyme colours are painted by a layer behind the textarea
+(`LineTextHighlightField`); style the text only through the shared `.text` class,
+or the two wrap differently and the marks slip off their syllables.
+
+**Highlight multis** makes a text highlight open `components/MultiForm` instead
+of the reference form (the line's rhyme window uses the same form).
+`lib/multis.ts` (pure) splits the text into syllables, guesses each one's vowel
+and colours the multi: it is compared with the battle's other multis from the
+last syllable back, by sound (E = I, O = U), and the rhyming end takes their
+colours. The vowel is stored as `sound` on the syllable; tags from before that
+have none and are read by their spelling, so never assume it is set.
 `hooks/useBlocksSyncDragSelect.ts` turns a drag that reaches another line into a
 line selection, by line index (rows are virtualized), and scrolls at the list's
 edges. It listens in the capture phase because rows stop the mouse press.
@@ -182,6 +198,18 @@ is always the whole battle: edits rebuild it, and line numbers and verse group
 ranges come from it, so find a line there by id. Code that rebuilds a line field
 by field must carry the flag, or saving shows the line again.
 
+## Judging
+
+A judge's comment comes from the transcript. **Move to judging** in the verse
+editor sets the selected lines to `JUDGING_ROUND` with one speaker: a real name
+they already share, else the next "Judge N". The speaker is what tells the judges
+apart, so nothing extra is stored. `lib/judging-lines.ts` (pure) does the move,
+turns the saved lines into comments and recognises those a saved judge already
+has by their text. `lib/judging-cards.ts` loads the Judging window's cards; a
+transcript card nobody changed (`isLeftOut`) is not saved and comes back next
+time. Comments are plain text, because the website prints them as text.
+`VOTES_PER_JUDGE` mirrors the winners per battle type in `save_battle_judging`.
+
 ## Generate Verse (local dev only)
 
 Superadmins get a **Generate Verse** button on Empty battles in the Verses
@@ -195,8 +223,8 @@ It saves nothing, runs one job at a time (409 otherwise), refuses requests from
 another origin and kills its tools when the request closes. The setup is in
 `README.md`.
 
-The browser does the rest. `src/api/generateVerse.ts` (the one module that
-calls `fetch` itself) re-reads the battle, refuses one that has lines or no
+The browser does the rest. `src/api/generateVerse.ts` (with
+`generateEmcee.ts`, the only modules that call `fetch` themselves) re-reads the battle, refuses one that has lines or no
 video, turns the segments into lines with `src/lib/generatedVerse.ts` (pure:
 cleaning, repeated lines, bar splitting, speaker "Unassigned", no round) and
 saves them with `saveBattleVerses` and the revision read at the start, so a
@@ -212,14 +240,50 @@ battle failed and the next one starts. `YoutubeBlockedError` (stage `blocked`,
 recognised by `isYoutubeBlock` in the plugin: YouTube's bot check or a rate
 limit) pauses the whole queue instead: the battle goes back to waiting and the
 stored `pause` holds every download for 15, 30, then 60 minutes. `components/TranscriptionQueue.tsx`
-(floating button and panel) runs it and is mounted once, in `Layout`. On macOS
+runs it and is mounted once, in `Layout`; its look (floating button, panel, rows)
+is `src/components/FloatingQueue`, shared with Generate Details. On macOS
 the plugin runs `caffeinate` during a job and for 65 minutes after a block, so the Mac does not idle-sleep.
 
-The button, the queue and that code exist only behind `import.meta.env.DEV`
-in `VersesTable.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
+**Generate verse range** (`components/GenerateVerseRange.tsx`, in the verse
+editor) sends `start` and `end` to the same endpoint, which cuts the audio and
+answers with times in the whole video. A range waits its turn in the plugin
+instead of getting a 409. `store/useVerseRanges.ts` keeps one job per battle in
+memory; the lines go into the open editor as an edit (`insertLinesByTime`, undo
+label `lines.range`) and are never saved by the job.
+
+Keep `-mc 0` on `whisper-cli`: with its own text as context, one repeated line
+can go on until the video ends, and the cleaning then merges the repeats, so the
+draft just looks short. `findVerseGaps` reports a minute or more without a line,
+whatever the cause.
+
+The buttons, the queue and that code exist only behind `import.meta.env.DEV`
+in `VersesTable.tsx`, `BlocksSyncEditorWorkspace.tsx` and `Layout.tsx`, so a build drops them. Keep it that way:
 after a change here, `npm run build` and check that
-`grep -rE "generate-verse|transcription-queue" dist` finds
+`grep -rE "generate-verse|transcription-queue|Generate verse range" dist` finds
 nothing. Do not pass `-nt` to `whisper-cli`; it breaks the line times.
+
+## Generate Details (local dev only)
+
+The same pattern for emcees: superadmins get **Generate Details** in
+`EmceesTable`, behind `import.meta.env.DEV`. `dev/generate-emcee-plugin.mjs`
+adds `POST /__dev/generate-emcee`, which runs the `claude` CLI once (`haiku`,
+medium effort, `--restricted` with only WebSearch and WebFetch, JSON schema
+output) in an empty temp folder. It removes `ANTHROPIC_API_KEY` and the like
+from the environment so the run stays on the signed-in subscription. Keep both:
+web pages are untrusted input. It answers in NDJSON: each search and page Claude
+opens (read from `--output-format stream-json`), then the details or an error.
+
+`src/lib/generatedEmcee.ts` (pure) decides what is saved: 95% confidence, a
+source, a real profile link, and only blank or "N/A" fields.
+`src/api/generateEmcee.ts` re-reads the emcee after the search and saves with
+`saveEmcee`. `pages/Emcees/store/useDetailsQueue.ts` runs emcees one at a time
+and follows the same rules as the transcription queue: change the stored list only
+through its functions, one tab works at a time, and a service that is gone or busy
+(`SearchUnavailableError`) is tried again. `components/DetailsQueue.tsx` shows it,
+next to the transcription queue's button in `Layout`'s `FloatingQueueDock`; only
+one of the two panels is open at a time (`useFloatingQueue`).
+After a change, `npm run build` and check that
+`grep -rE "generate-emcee|Generate Details|emcee-details-queue" dist` finds nothing.
 
 ## Hosting and security headers
 

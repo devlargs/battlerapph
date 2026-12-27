@@ -54,18 +54,14 @@ function extractYoutubeId(battle: BattleDetail): string | undefined {
   return undefined
 }
 
-function nameSet(names: string[]): string {
-  return names
-    .map((name) => name.trim().replace(/\s+/g, ' ').toLowerCase())
-    .filter(Boolean)
-    .sort()
-    .join('\n')
+function spacedWords(text: string): string {
+  return ` ${text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).join(' ')} `
 }
 
 export function matchupSuffix(battleName: string, emcees: string[]): string {
   if (!emcees.length) return ''
-  const namedInTitle = battleName.split(/\s+vs\.?\s+/i)
-  if (nameSet(namedInTitle) === nameSet(emcees)) return ''
+  const nameWords = spacedWords(battleName)
+  if (emcees.every((emcee) => nameWords.includes(spacedWords(emcee)))) return ''
   return ` (${emcees.join(' vs ')})`
 }
 
@@ -85,6 +81,7 @@ export function battleTitle(
     .map((place) => dated(place, year))
     .filter(Boolean)
   const titles = [
+    `${name} Lyrics & Verses | ${places[0]}`,
     ...places.map((place) => `${name} Lyrics | ${place}`),
     dated(`${name} Lyrics`, year),
   ]
@@ -113,7 +110,7 @@ export function toBattleSeo(battle: BattleDetail): BattleSeo {
   const outcome = result ? ` ${result}` : ''
   const description = truncate(
     lineCount > 0
-      ? `Full lyrics and transcript for ${battle.name}${suffix}${heldAt}.${outcome} ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
+      ? `Full lyrics, verses and transcript for ${battle.name}${suffix}${heldAt}.${outcome} ${lineCount} lines with timestamps, rhyme breakdowns and annotations.`
       : `${battle.name}${suffix}${heldAt}.${outcome} ${youtubeId ? 'Watch the battle on Battle Rap PH.' : 'The video has not been released yet.'}`,
     220,
   )

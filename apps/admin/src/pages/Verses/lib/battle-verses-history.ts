@@ -11,6 +11,7 @@ export type BattleVersesHistoryLabel =
   | 'lines.update'
   | 'lines.batch'
   | 'lines.paste'
+  | 'lines.range'
   | 'lines.hide'
   | 'lines.show'
   | 'verseGroups.add'
@@ -25,7 +26,8 @@ export type BattleVersesHistoryLabel =
   | 'ui.toggleRounds'
   | 'ui.toggleVideo'
   | 'bulk.speaker'
-  | 'bulk.round';
+  | 'bulk.round'
+  | 'bulk.judging';
 
 export type BattleVersesWorkspaceUiSnapshot = {
   showTimestamps: boolean;
@@ -79,6 +81,7 @@ const HISTORY_LABEL_MESSAGES: Record<BattleVersesHistoryLabel, string> = {
   'lines.update': 'Edited line',
   'lines.batch': 'Updated lines',
   'lines.paste': 'Pasted lines',
+  'lines.range': 'Added transcribed lines',
   'lines.hide': 'Hid line(s)',
   'lines.show': 'Showed line(s)',
   'verseGroups.add': 'Created verse group',
@@ -94,6 +97,7 @@ const HISTORY_LABEL_MESSAGES: Record<BattleVersesHistoryLabel, string> = {
   'ui.toggleVideo': 'Toggled video',
   'bulk.speaker': 'Bulk speaker change',
   'bulk.round': 'Bulk round change',
+  'bulk.judging': 'Moved lines to judging',
 };
 
 export function formatBattleVersesHistoryLabel(label: string | undefined): string | null {

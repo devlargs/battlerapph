@@ -13,6 +13,7 @@ import type {
   EventDetail,
   EventYear,
   LeagueDetail,
+  LeagueListItem,
   LeagueRef,
   LocationDetail,
   LocationEvent,
@@ -103,6 +104,25 @@ export function leagueSnippet(
     title: `${league.name} Battles, Lyrics & Transcripts | ${SITE_NAME}`,
     description: truncate(about ? `${held} ${about}` : held, 300),
   }
+}
+
+const LEAGUES_FALLBACK =
+  'Philippine battle rap leagues in the Battle Rap PH archive, with their events, battles, emcees and tournaments.'
+
+export function leaguesDescription(
+  leagues: Pick<LeagueListItem, 'name' | 'eventCount' | 'battleCount'>[] | undefined,
+): string {
+  if (!leagues?.length) return LEAGUES_FALLBACK
+  const named = leagues
+    .slice(0, 3)
+    .map(
+      (league) =>
+        `${league.name} (${plural(league.eventCount, 'event')}, ${plural(league.battleCount, 'battle')})`,
+    )
+  return truncate(
+    `${plural(leagues.length, 'Philippine battle rap league')} in the archive: ${named.join(', ')}. See the events, emcees, tournaments and most watched battles of each one.`,
+    300,
+  )
 }
 
 type SummaryBattle = Pick<EmceeBattle, 'name' | 'type' | 'emcees' | 'winners' | 'event'>
@@ -476,9 +496,7 @@ export function emceesSnippet(input: {
   const order = isMostViewed ? ', most viewed first,' : ''
   const title = letter
     ? `Battle Rap Emcees Starting With ${letter === OTHER_LETTER ? 'a Number or Symbol' : letter.toUpperCase()} | FlipTop Records`
-    : isMostViewed
-      ? 'Most Viewed Battle Rap Emcees | FlipTop Records & Lyrics'
-      : 'Battle Rap Emcees | FlipTop Roster, Records & Lyrics'
+    : 'Battle Rap Emcees | FlipTop Roster, Records & Lyrics'
 
   return {
     title: listPageTitle(title, page),

@@ -1,0 +1,25 @@
+.watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.add {
+  align-self: flex-start;
+}
+
+/* Save stays in reach while a long list of judges scrolls. */
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 calc(var(--mantine-spacing-md) * -1) calc(var(--mantine-spacing-md) * -1);
+  padding: var(--mantine-spacing-md);
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.note {
+  flex: 1 1 200px;
+}

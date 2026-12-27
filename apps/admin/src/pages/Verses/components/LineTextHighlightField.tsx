@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MdDelete, MdLink } from 'react-icons/md';
 import { Button, Group, Popover, Text, Textarea } from '@mantine/core';
+import { MultiForm } from '@/pages/Verses/components/MultiForm';
 import { ReferenceFormFields } from '@/pages/Verses/components/ReferenceFormFields';
 import {
   createReferenceId,
@@ -9,6 +10,12 @@ import {
   REFERENCE_KINDS_BY_SCOPE,
   type EditableVerseReference,
 } from '@/pages/Verses/lib/references';
+import {
+  getRhymeColorHex,
+  splitTextByRhymes,
+  type EditableLineRhymeTag,
+  type EditableRhymeSyllable,
+} from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseGroup } from '@/pages/Verses/lib/verse-groups';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import classes from './LineTextHighlightField.module.css';
@@ -19,11 +26,15 @@ type LineTextHighlightFieldProps = {
   currentBattleId?: string;
   verseGroups: EditableVerseGroup[];
   lines: EditableVerseLine[];
+  rhymeSyllables?: EditableRhymeSyllable[];
+  /** Every multi of the battle; set while highlighting text tags a multi. */
+  multiTags?: EditableLineRhymeTag[];
   lineReferences: EditableVerseReference[];
   highlightReferences: EditableVerseReference[];
   onTextChange: (text: string) => void;
   onTextKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   onTextPaste: (event: React.ClipboardEvent<HTMLTextAreaElement>) => void;
+  onMultiSave: (tag: EditableLineRhymeTag) => void;
   onHighlightReferenceSave: (reference: EditableVerseReference) => void;
   onHighlightReferenceRemove: (referenceId: string) => void;
   onOpenLineReferences: () => void;
@@ -58,11 +69,14 @@ export function LineTextHighlightField({
   currentBattleId,
   verseGroups,
   lines,
+  rhymeSyllables,
+  multiTags,
   lineReferences,
   highlightReferences,
   onTextChange,
   onTextKeyDown,
   onTextPaste,
+  onMultiSave,
   onHighlightReferenceSave,
   onHighlightReferenceRemove,
   onOpenLineReferences,
@@ -129,15 +143,23 @@ export function LineTextHighlightField({
   );
 
   const handleTextareaMouseUp = useCallback(() => {
-    if (popoverOpened) {
+    if (popoverOpened && draftReference) {
       return;
     }
 
     const nextSelection = readSelection();
-    if (nextSelection) {
-      openCreatePopover(nextSelection);
+    if (!nextSelection) {
+      return;
     }
-  }, [openCreatePopover, popoverOpened, readSelection]);
+
+    if (multiTags) {
+      setSelection(nextSelection);
+      setPopoverOpened(true);
+      return;
+    }
+
+    openCreatePopover(nextSelection);
+  }, [draftReference, multiTags, openCreatePopover, popoverOpened, readSelection]);
 
   const closePopover = useCallback(() => {
     setPopoverOpened(false);
@@ -184,85 +206,122 @@ export function LineTextHighlightField({
 
   return (
     <div className={classes.wrap}>
-      <Popover
-        opened={popoverOpened && draftReference !== null}
-        position="top"
-        withArrow
-        shadow="md"
-        withinPortal
-        closeOnClickOutside={false}
-        trapFocus={false}
-      >
-        <Popover.Target>
-          <Textarea
-            ref={textareaRef}
-            id={textInputId}
-            size="sm"
-            variant="unstyled"
-            autosize
-            minRows={1}
-            value={line.text}
-            placeholder="Type lyrics..."
-            onChange={(event) => onTextChange(event.currentTarget.value)}
-            onKeyDown={onTextKeyDown}
-            onPaste={onTextPaste}
-            onMouseUp={handleTextareaMouseUp}
-            styles={{
-              input: {
-                fontWeight: 600,
-                letterSpacing: '0.02em',
-                paddingTop: 4,
-                paddingBottom: 4,
-              },
-            }}
-          />
-        </Popover.Target>
-
-        <Popover.Dropdown
-          data-highlight-reference-popover
-          p="sm"
-          maw={360}
-          onMouseDown={(event) => event.stopPropagation()}
+      <div className={classes.field}>
+        {rhymeSyllables ? (
+          <div className={`${classes.text} ${classes.rhymes}`} aria-hidden>
+            {splitTextByRhymes(line.text, rhymeSyllables).map((part) =>
+              part.color ? (
+                <mark
+                  key={part.start}
+                  className={classes.rhyme}
+                  data-rhyme-color={part.color}
+                  style={{ '--rhyme-color': getRhymeColorHex(part.color) } as React.CSSProperties}
+                >
+                  {part.text}
+                </mark>
+              ) : (
+                part.text
+              )
+            )}
+          </div>
+        ) : null}
+        <Popover
+          opened={popoverOpened && (draftReference !== null || multiTags !== undefined)}
+          position="top"
+          withArrow
+          shadow="md"
+          withinPortal
+          closeOnClickOutside={false}
+          trapFocus={false}
         >
-          {draftReference && selection ? (
-            <>
-              <Text size="sm" mb="sm">
-                {isEditing ? 'Edit highlight reference for ' : 'Add highlight reference for '}
-                <Text span fw={700}>
-                  “{selection.text}”
-                </Text>
-              </Text>
-              <ReferenceFormFields
-                reference={draftReference}
-                scope="highlight"
-                verseGroups={verseGroups}
+          <Popover.Target>
+            <Textarea
+              ref={textareaRef}
+              id={textInputId}
+              size="sm"
+              variant="unstyled"
+              autosize
+              minRows={1}
+              value={line.text}
+              placeholder="Type lyrics..."
+              onChange={(event) => onTextChange(event.currentTarget.value)}
+              onKeyDown={onTextKeyDown}
+              onPaste={onTextPaste}
+              onMouseUp={handleTextareaMouseUp}
+              classNames={{ input: classes.text }}
+            />
+          </Popover.Target>
+
+          <Popover.Dropdown
+            data-highlight-reference-popover
+            p="sm"
+            maw={360}
+            onMouseDown={(event) => event.stopPropagation()}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.stopPropagation();
+                closePopover();
+              }
+            }}
+          >
+            {multiTags && selection && !draftReference ? (
+              <MultiForm
+                key={`${selection.start}-${selection.end}`}
+                line={line}
                 lines={lines}
-                currentBattleId={currentBattleId}
-                embedDropdowns
-                onChange={(patch) =>
-                  setDraftReference((current) => (current ? { ...current, ...patch } : current))
-                }
+                tags={multiTags}
+                highlight={selection}
+                onSave={(tag) => {
+                  onMultiSave(tag);
+                  closePopover();
+                }}
+                onCancel={closePopover}
               />
-              <Group gap="xs" mt="sm" grow>
-                {isEditing ? (
+            ) : null}
+            {draftReference && selection ? (
+              <>
+                <Text size="sm" mb="sm">
+                  {isEditing ? 'Edit highlight reference for ' : 'Add highlight reference for '}
+                  <Text span fw={700}>
+                    “{selection.text}”
+                  </Text>
+                </Text>
+                <ReferenceFormFields
+                  reference={draftReference}
+                  scope="highlight"
+                  verseGroups={verseGroups}
+                  lines={lines}
+                  currentBattleId={currentBattleId}
+                  embedDropdowns
+                  onChange={(patch) =>
+                    setDraftReference((current) => (current ? { ...current, ...patch } : current))
+                  }
+                />
+                <Group gap="xs" mt="sm" grow>
+                  {isEditing ? (
+                    <Button
+                      size="xs"
+                      variant="light"
+                      color="red"
+                      leftSection={<MdDelete size={14} />}
+                      onClick={handleDeleteReference}
+                    >
+                      Delete
+                    </Button>
+                  ) : null}
                   <Button
                     size="xs"
-                    variant="light"
-                    color="red"
-                    leftSection={<MdDelete size={14} />}
-                    onClick={handleDeleteReference}
+                    leftSection={<MdLink size={14} />}
+                    onClick={handleSaveReference}
                   >
-                    Delete
+                    {isEditing ? 'Save changes' : 'Add highlight reference'}
                   </Button>
-                ) : null}
-                <Button size="xs" leftSection={<MdLink size={14} />} onClick={handleSaveReference}>
-                  {isEditing ? 'Save changes' : 'Add highlight reference'}
-                </Button>
-              </Group>
-            </>
-          ) : null}
-        </Popover.Dropdown>
-      </Popover>
+                </Group>
+              </>
+            ) : null}
+          </Popover.Dropdown>
+        </Popover>
+      </div>
 
       {lineReferences.length > 0 ? (
         <div className={classes.lineReferenceChips} data-row-control>

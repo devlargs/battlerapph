@@ -87,6 +87,16 @@ reload or a restart the queue goes on, and the interrupted battle starts over.
 A Mac does not go to sleep by itself while transcribing, but closing the lid
 still puts it to sleep.
 
+When a finished battle has a minute or more without any line, its entry in the
+queue names that part, for example "No lines from 17:56 to 35:25". Music can be
+the reason. If something is said there, open the verse editor and click
+**Generate verse range**: give a start time and an end time (empty means the end
+of the video) and the lines are added to the transcript by their time. Your own
+lines stay as they are, Undo takes the new ones back, and nothing is stored until
+you click **Save**. A range waits for a battle that is already being transcribed
+and then goes before the rest of the queue. Leaving the editor does not stop it;
+reloading the page does.
+
 On an Apple M-series laptop a 13-minute battle takes about two minutes with
 `large-v3` and about half a minute with `large-v3-turbo`. The result is a
 draft: every line has the speaker "Unassigned" and no round, and
@@ -103,3 +113,24 @@ keep it outside the repo, set `YOUTUBE_COOKIES_FILE` in `.env.local` to its full
 path and restart `npm run admin`. YouTube may restrict an account used this way,
 so do not use one you cannot lose. The file gives access to that account: never
 share or commit it.
+
+## Generate Details (local only)
+
+Superadmins get a **Generate Details** button on every row of the Emcees page,
+but only in the console started with `npm run admin`. It searches the web for
+the emcee's names, descriptions and social profiles with Claude (Haiku, medium
+effort) and saves them. It runs on your own Claude subscription, also when an
+`ANTHROPIC_API_KEY` is set on your computer.
+
+Set it up once: install [Claude Code](https://code.claude.com/docs), run
+`claude` in a terminal to sign in, and restart `npm run admin`. On Windows use
+the native installer, because the npm version cannot be started from here.
+
+Only details with at least 95% confidence and a source are saved, and only
+where the emcee has nothing yet ("N/A" counts as nothing). The confidence is
+Claude's own estimate, so look over what was added (**Review** in the panel).
+
+Emcees are done one at a time; click **Add to queue** on as many as you like.
+The floating **Details** button shows what Claude is searching for or reading,
+who is waiting, what was added and why one failed. The queue survives a reload,
+but it only moves on while a console tab and the dev server are open.

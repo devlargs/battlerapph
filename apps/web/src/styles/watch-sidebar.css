@@ -590,11 +590,6 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   position: relative;
 }
 
-.wline[data-ring='fix'] {
-  outline: 1px solid color-mix(in oklab, var(--accent) 60%, transparent);
-  outline-offset: 2px;
-}
-
 .wline[data-ring='note'] {
   outline: 1px solid color-mix(in oklab, var(--mc-1) 60%, transparent);
   outline-offset: 2px;
@@ -635,6 +630,31 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   color: var(--fg);
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+.wline-edit {
+  padding: 0.75rem;
+  border-left: 3px solid transparent;
+  font-size: calc(1.25rem * var(--ws, 1));
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.wline .line-fix-text {
+  font-size: calc(1.25rem * var(--ws, 1));
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.pline-edit {
+  padding: 0.375rem 0.5rem;
+  font-size: calc(1.125rem * var(--ws, 1));
+  line-height: 1.6;
+}
+
+.pline .line-fix-text {
+  font-size: calc(1.125rem * var(--ws, 1));
+  line-height: 1.6;
 }
 
 .wline-time {

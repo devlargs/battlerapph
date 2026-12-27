@@ -2,10 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { Maximize, ZoomIn, ZoomOut } from 'lucide-react'
 import {
   CANVAS_PADDING,
+  CANVAS_QUERY,
   MAX_ZOOM,
   canvasHeight,
   clampZoom,
-  fitScale,
+  fitCanvas,
   linksFitFingers,
   minZoom,
   scrollForAnchor,
@@ -57,6 +58,7 @@ export default function ZoomViewport({
   const [scale, setScale] = useState(1)
   const [fitted, setFitted] = useState(true)
   const [dragging, setDragging] = useState(false)
+  const [hasCanvas, setHasCanvas] = useState(false)
   const scaleRef = useRef(scale)
   const fitRef = useRef(fit)
   const anchorRef = useRef<Anchor | null>(null)
@@ -64,19 +66,38 @@ export default function ZoomViewport({
   fitRef.current = fit
 
   useClientLayoutEffect(() => {
+    const query = window.matchMedia(CANVAS_QUERY)
+    const update = () => setHasCanvas(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  useClientLayoutEffect(() => {
     const viewport = viewportRef.current
     const content = contentRef.current
-    if (!viewport || !content) return
+    if (!hasCanvas || !viewport || !content) return
     const measure = () => {
       setNatural({ width: content.offsetWidth, height: content.offsetHeight })
-      setFit(fitScale(viewport.clientWidth - CANVAS_PADDING * 2, content.offsetWidth))
+      setFit(
+        fitCanvas({
+          viewportWidth: viewport.clientWidth,
+          windowHeight: window.innerHeight,
+          contentWidth: content.offsetWidth,
+          contentHeight: content.offsetHeight,
+        }),
+      )
     }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(viewport)
     observer.observe(content)
-    return () => observer.disconnect()
-  }, [])
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [hasCanvas])
 
   useClientLayoutEffect(() => {
     if (fitted) setScale(fit)
@@ -124,7 +145,7 @@ export default function ZoomViewport({
 
   useEffect(() => {
     const viewport = viewportRef.current
-    if (!viewport) return
+    if (!hasCanvas || !viewport) return
 
     const onWheel = (event: WheelEvent) => {
       const pinch = event.ctrlKey || event.metaKey
@@ -225,16 +246,16 @@ export default function ZoomViewport({
       viewport.removeEventListener('click', onClick, true)
       viewport.removeEventListener('dragstart', onDragStart)
     }
-  }, [zoomTo])
+  }, [hasCanvas, zoomTo])
 
-  const measured = natural.width > 0
+  const measured = hasCanvas && natural.width > 0
 
   const zoomedPastFit = scale > fit + 0.001
-  const linksActive = linksFitFingers(scale)
+  const linksActive = !hasCanvas || linksFitFingers(scale)
 
   return (
-    <div className="border border-line bg-bg-inset">
-      <div className="flex items-center justify-end gap-2 border-b border-line px-3 py-2">
+    <div className="lg:border lg:border-line lg:bg-bg-inset">
+      <div className="hidden items-center justify-end gap-2 border-b border-line px-3 py-2 lg:flex">
         {linksActive ? null : (
           <span className="mr-auto text-sm leading-tight text-fg-muted">Tap to zoom in</span>
         )}
@@ -273,7 +294,7 @@ export default function ZoomViewport({
             ? undefined
             : (event) => zoomTo(zoomStep(scale, 1, fit), event.clientX, event.clientY)
         }
-        className={`relative flex max-h-[80vh] overflow-auto overscroll-contain [touch-action:pan-x_pan-y] ${
+        className={`relative lg:flex lg:max-h-[80vh] lg:overflow-auto lg:overscroll-contain lg:[touch-action:pan-x_pan-y] ${
           dragging
             ? 'cursor-grabbing select-none'
             : !linksActive
@@ -284,21 +305,21 @@ export default function ZoomViewport({
       >
         <div
           ref={sizerRef}
-          className="m-auto shrink-0"
-          style={{
-            padding: CANVAS_PADDING,
-            ...(measured
+          className="lg:m-auto lg:shrink-0"
+          style={
+            measured
               ? {
+                  padding: CANVAS_PADDING,
                   width: natural.width * scale + CANVAS_PADDING * 2,
                   height: natural.height * scale + CANVAS_PADDING * 2,
                 }
-              : {}),
-          }}
+              : undefined
+          }
         >
           <div
             ref={contentRef}
-            className="w-max origin-top-left"
-            style={{ transform: `scale(${scale})` }}
+            className="origin-top-left lg:w-max"
+            style={hasCanvas ? { transform: `scale(${scale})` } : undefined}
           >
             {children(linksActive)}
           </div>

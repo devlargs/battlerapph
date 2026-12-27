@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- fix: on a battle's page, the winner's card now always has the blue top border and the loser's the red one, whichever side they are on
+- feat: browse every battle rap league in the archive on the new Leagues page, linked at the bottom of every page
+- feat: the emcees page now opens with the most viewed emcees first; A to Z and Z to A are still one tap away
+- feat: tournament brackets are easier to read: every match shows faces, the champion's road to the title is highlighted, and on a phone the names are full size with no zooming needed
+- fix: pictures from YouTube and FlipTop now load without sending those sites' cookies in browsers that support it, so browsing here is more private
+- misc: visits to the staging site and to copies run on a developer's computer are no longer counted in Google Analytics
+- feat: battle pages now say "lyrics & verses", so they are easier to find on Google when you search for two emcees and their verses
+- feat: searching for a battle now finds it first with the emcees in either order and with words like "lyrics" or "verses" added
+- feat: the main event of an event is now marked "Main event" on the event's page and on the battle's own page
+- feat: fix a lyric right on its line: tap the pencil, change the words and press Enter, with no window covering the lyrics
+- feat: a lyric you corrected now shows the words you sent under the line while it waits for review
+
 ## [0.14.0] (2026-12-26)
 
 - feat: a battle's Tale of the tape now says who won, with a "Winner" banner on one side and "Lost" on the other

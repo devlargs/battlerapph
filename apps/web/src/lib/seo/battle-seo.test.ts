@@ -27,6 +27,15 @@ describe('matchupSuffix', () => {
     )
   })
 
+  it('is empty when the name has more than the emcees', () => {
+    expect(matchupSuffix('Loonie vs Zaito pt. 1', ['Loonie', 'Zaito'])).toBe('')
+    expect(matchupSuffix('Loonie/Abra vs Tipsy D/Third D', ['Tipsy D', 'Third D', 'Loonie', 'Abra'])).toBe('')
+  })
+
+  it('does not take part of a word for an emcee', () => {
+    expect(matchupSuffix('Kinggl vs Tweng', ['GL', 'Tweng'])).toBe(' (GL vs Tweng)')
+  })
+
   it('is empty when there are no emcees', () => {
     expect(matchupSuffix('Plazma vs Hallucinate', [])).toBe('')
   })
@@ -35,12 +44,18 @@ describe('matchupSuffix', () => {
 describe('battleTitle', () => {
   it('leads with the search, then the league, event and year', () => {
     expect(battleTitle('Damsa vs Towpher', 'Unibersikulo 7', 'FlipTop', 2019)).toBe(
-      'Damsa vs Towpher Lyrics | FlipTop Unibersikulo 7 (2019)',
+      'Damsa vs Towpher Lyrics & Verses | FlipTop Unibersikulo 7 (2019)',
     )
   })
 
   it('does not repeat a league the event already names', () => {
-    expect(battleTitle('A vs B', 'FlipTop Festival', 'FlipTop', 2020)).toBe('A vs B Lyrics | FlipTop Festival (2020)')
+    expect(battleTitle('A vs B', 'FlipTop Festival', 'FlipTop', 2020)).toBe('A vs B Lyrics & Verses | FlipTop Festival (2020)')
+  })
+
+  it('gives up the verses before the league', () => {
+    expect(battleTitle('Loonie vs Tipsy D', 'Bwelta Balentong 3', 'FlipTop', 2016)).toBe(
+      'Loonie vs Tipsy D Lyrics | FlipTop Bwelta Balentong 3 (2016)',
+    )
   })
 
   it('drops the league, then the event, and keeps the year', () => {
@@ -69,12 +84,12 @@ describe('toBattleSeo', () => {
 
   it('shares the large thumbnail only when the video has one', () => {
     expect(toBattleSeo({ ...battle, youtubeHdThumbnail: true }).image).toEqual({
-      url: 'https://img.youtube.com/vi/abcdefghijk/maxresdefault.jpg',
+      url: 'https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg',
       width: 1280,
       height: 720,
     })
     expect(toBattleSeo(battle).image).toEqual({
-      url: 'https://img.youtube.com/vi/abcdefghijk/hqdefault.jpg',
+      url: 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg',
       width: 480,
       height: 360,
     })
@@ -93,6 +108,13 @@ describe('toBattleSeo', () => {
     expect(unreleased.description).toContain('The video has not been released yet.')
     expect(unreleased.description).not.toContain('Watch the battle')
     expect(unreleased.image).toBeUndefined()
+  })
+
+  it('names the lyrics, verses and transcript in the description', () => {
+    const verses = [{ id: 1, speaker: 'Damsa', text: 'Bara', timestamp: 1 }]
+    expect(toBattleSeo({ ...battle, verses }).description).toMatch(
+      /^Full lyrics, verses and transcript for Damsa vs Towpher at Unibersikulo 7, 2019\./,
+    )
   })
 
   it('knows whether there is a transcript', () => {

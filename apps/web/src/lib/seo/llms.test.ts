@@ -103,6 +103,8 @@ describe('buildLlmsTxt', () => {
     )
     expect(text).toContain(`- [2019 battles](${BASE}/battles?year=2019): 113 battles`)
     expect(text).toContain(`- [2019 events](${BASE}/events?year=2019): 14 events`)
+    expect(text).toContain(`- [Emcees](${BASE}/emcees): every emcee, most viewed first`)
+    expect(text).not.toContain('sort=views_desc')
     expect(text).toContain(`- [Emcees starting with A](${BASE}/emcees?letter=a): 23 emcees`)
     expect(text).toContain(
       `- [Emcees starting with a number or symbol](${BASE}/emcees?letter=other): 1 emcee`,

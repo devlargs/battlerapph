@@ -3,6 +3,7 @@
  * output) into verse lines in the stored format, one line per bar. Pure, so
  * the same rules can be tested without a transcription run.
  */
+import { formatTimestamp } from '@battlerapph/utils';
 import { generateLineUid } from '@/api/verse-normalization';
 import type { VerseLineJson } from '@/types/database';
 
@@ -196,3 +197,25 @@ export function segmentsToVerseLines(
 
   return lines;
 }
+
+/** Seconds from the start of the video. */
+export interface VerseGap {
+  from: number;
+  to: number;
+}
+
+/** The shortest stretch without a line worth pointing out; a pause or a chant is shorter. */
+const GAP_SECONDS = 60;
+
+/** The stretches of the transcribed part in which no line starts, in time order. */
+export function findVerseGaps(lines: { timestamp: number }[], { from, to }: VerseGap): VerseGap[] {
+  const times = [from, ...lines.map((line) => line.timestamp), to];
+  return times
+    .slice(1)
+    .map((time, index) => ({ from: times[index], to: time }))
+    .filter((gap) => gap.to - gap.from >= GAP_SECONDS);
+}
+
+/** "17:56 to 35:25", or several of them joined. */
+export const formatVerseGaps = (gaps: VerseGap[]) =>
+  gaps.map(({ from, to }) => `${formatTimestamp(from)} to ${formatTimestamp(to)}`).join(', ');

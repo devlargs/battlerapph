@@ -30,6 +30,7 @@ import { Route as AppEmceesIndexRouteImport } from './routes/_app/emcees/index'
 import { Route as AppEmceesEmceeIdRouteImport } from './routes/_app/emcees/$emceeId'
 import { Route as AppEventsIndexRouteImport } from './routes/_app/events/index'
 import { Route as AppEventsEventIdRouteImport } from './routes/_app/events/$eventId'
+import { Route as AppLeaguesIndexRouteImport } from './routes/_app/leagues/index'
 import { Route as AppLeaguesLeagueIdRouteImport } from './routes/_app/leagues/$leagueId'
 import { Route as AppLocationsIndexRouteImport } from './routes/_app/locations/index'
 import { Route as AppLocationsLocationIdRouteImport } from './routes/_app/locations/$locationId'
@@ -144,6 +145,11 @@ const AppEventsEventIdRoute = AppEventsEventIdRouteImport.update({
   path: '/events/$eventId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLeaguesIndexRoute = AppLeaguesIndexRouteImport.update({
+  id: '/leagues/',
+  path: '/leagues/',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLeaguesLeagueIdRoute = AppLeaguesLeagueIdRouteImport.update({
   id: '/leagues/$leagueId',
   path: '/leagues/$leagueId',
@@ -205,6 +211,7 @@ export interface FileRoutesByFullPath {
   '/battles/': typeof AppBattlesIndexRoute
   '/emcees/': typeof AppEmceesIndexRoute
   '/events/': typeof AppEventsIndexRoute
+  '/leagues/': typeof AppLeaguesIndexRoute
   '/locations/': typeof AppLocationsIndexRoute
   '/tournaments/': typeof AppTournamentsIndexRoute
   '/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/battles': typeof AppBattlesIndexRoute
   '/emcees': typeof AppEmceesIndexRoute
   '/events': typeof AppEventsIndexRoute
+  '/leagues': typeof AppLeaguesIndexRoute
   '/locations': typeof AppLocationsIndexRoute
   '/tournaments': typeof AppTournamentsIndexRoute
   '/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/_app/battles/': typeof AppBattlesIndexRoute
   '/_app/emcees/': typeof AppEmceesIndexRoute
   '/_app/events/': typeof AppEventsIndexRoute
+  '/_app/leagues/': typeof AppLeaguesIndexRoute
   '/_app/locations/': typeof AppLocationsIndexRoute
   '/_app/tournaments/': typeof AppTournamentsIndexRoute
   '/_app/battles/$battleId/watch': typeof AppBattlesBattleIdWatchRoute
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | '/battles/'
     | '/emcees/'
     | '/events/'
+    | '/leagues/'
     | '/locations/'
     | '/tournaments/'
     | '/battles/$battleId/watch'
@@ -323,6 +333,7 @@ export interface FileRouteTypes {
     | '/battles'
     | '/emcees'
     | '/events'
+    | '/leagues'
     | '/locations'
     | '/tournaments'
     | '/battles/$battleId/watch'
@@ -353,6 +364,7 @@ export interface FileRouteTypes {
     | '/_app/battles/'
     | '/_app/emcees/'
     | '/_app/events/'
+    | '/_app/leagues/'
     | '/_app/locations/'
     | '/_app/tournaments/'
     | '/_app/battles/$battleId/watch'
@@ -519,6 +531,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppEventsEventIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/leagues/': {
+      id: '/_app/leagues/'
+      path: '/leagues'
+      fullPath: '/leagues/'
+      preLoaderRoute: typeof AppLeaguesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/leagues/$leagueId': {
       id: '/_app/leagues/$leagueId'
       path: '/leagues/$leagueId'
@@ -601,6 +620,7 @@ interface AppRouteChildren {
   AppBattlesIndexRoute: typeof AppBattlesIndexRoute
   AppEmceesIndexRoute: typeof AppEmceesIndexRoute
   AppEventsIndexRoute: typeof AppEventsIndexRoute
+  AppLeaguesIndexRoute: typeof AppLeaguesIndexRoute
   AppLocationsIndexRoute: typeof AppLocationsIndexRoute
   AppTournamentsIndexRoute: typeof AppTournamentsIndexRoute
 }
@@ -622,6 +642,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBattlesIndexRoute: AppBattlesIndexRoute,
   AppEmceesIndexRoute: AppEmceesIndexRoute,
   AppEventsIndexRoute: AppEventsIndexRoute,
+  AppLeaguesIndexRoute: AppLeaguesIndexRoute,
   AppLocationsIndexRoute: AppLocationsIndexRoute,
   AppTournamentsIndexRoute: AppTournamentsIndexRoute,
 }

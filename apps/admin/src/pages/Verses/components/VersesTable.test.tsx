@@ -23,7 +23,6 @@ vi.mock('@/api/battles', () => ({
   battleKeys: { all: ['battles'] },
   useBattlesQuery: vi.fn(),
   useUpdateBattleFlags: () => ({ mutateAsync: vi.fn() }),
-  fetchJudgeNames: vi.fn().mockResolvedValue(new Map()),
   fetchBattleVerses: vi.fn(),
   saveBattleVerses: vi.fn(),
 }));
@@ -103,6 +102,7 @@ const storedVerses = (overrides: object = {}) =>
     name: 'Loonie vs Abra',
     slug: 'loonie-vs-abra',
     youtubeId: 'zW-HOvPIiMw',
+    promo: false,
     verses: [],
     verseGroups: [],
     rhymeTags: [],
@@ -159,7 +159,7 @@ describe('Generate Verse', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    useTranscriptionQueue.setState({ entries: [], pause: null, panelOpen: false });
+    useTranscriptionQueue.setState({ entries: [], pause: null });
     vi.stubGlobal('fetch', fetchMock);
     Object.defineProperty(navigator, 'locks', { configurable: true, value: fakeLocks() });
     vi.mocked(fetchBattleVerses).mockResolvedValue(storedVerses());
@@ -257,6 +257,17 @@ describe('Generate Verse', () => {
     expect(
       screen.getByRole('button', { name: 'Edit verses of Loonie vs Abra' })
     ).toBeInTheDocument();
+  });
+
+  it('names the part of the video that got no lines', async () => {
+    fetchMock.mockResolvedValue(transcript({ ...DONE, from: 0, to: 2125.86 }));
+    showTable('superadmin');
+    await generate('Loonie vs Abra');
+    await openPanel();
+
+    expect(await screen.findByText('No lines from 0:14 to 35:25.')).toBeInTheDocument();
+    expect(screen.getByText(/2 lines saved/)).toBeInTheDocument();
+    expect(saveBattleVerses).toHaveBeenCalledTimes(1);
   });
 
   it('queues more battles while one runs and transcribes them one at a time, in order', async () => {

@@ -11,6 +11,7 @@ import {
   eventSnippet,
   judgedResult,
   latestEvents,
+  leaguesDescription,
   leagueSnippet,
   longDate,
   mainLeague,
@@ -37,6 +38,23 @@ describe('longDate', () => {
   it('writes the Philippine calendar day in words', () => {
     expect(longDate('2019-08-09T16:00:00Z')).toBe('August 10, 2019')
     expect(longDate(null)).toBeUndefined()
+  })
+})
+
+describe('leaguesDescription', () => {
+  it('counts the leagues and names the first ones', () => {
+    expect(
+      leaguesDescription([
+        { name: 'FlipTop', eventCount: 206, battleCount: 1488 },
+        { name: 'Motus', eventCount: 1, battleCount: 6 },
+      ]),
+    ).toBe(
+      '2 Philippine battle rap leagues in the archive: FlipTop (206 events, 1,488 battles), Motus (1 event, 6 battles). See the events, emcees, tournaments and most watched battles of each one.',
+    )
+  })
+
+  it('promises no numbers when the list is missing', () => {
+    expect(leaguesDescription(undefined)).not.toMatch(/\d/)
   })
 })
 
@@ -437,12 +455,12 @@ describe('eventsSnippet', () => {
 })
 
 describe('emceesSnippet', () => {
-  const list = { sort: 'alias_asc' as const, letter: '', lastPage: 19, totalHits: 440 }
+  const list = { sort: 'views_desc' as const, letter: '', lastPage: 19, totalHits: 440 }
 
   it('counts the emcees and names the page from page 2', () => {
     const first = emceesSnippet({ ...list, page: 1 })
     expect(first.title).toBe('Battle Rap Emcees | FlipTop Roster, Records & Lyrics')
-    expect(first.description).toMatch(/^440 emcees/)
+    expect(first.description).toMatch(/^440 emcees, most viewed first,/)
     expect(first.description).not.toContain('Page')
     const third = emceesSnippet({ ...list, page: 3 })
     expect(third.title.endsWith('| Page 3')).toBe(true)
@@ -455,9 +473,9 @@ describe('emceesSnippet', () => {
     expect(description).toMatch(/^42 emcees starting with S /)
   })
 
-  it('titles the most viewed emcees and leaves out an unknown count', () => {
-    const { title, description } = emceesSnippet({ sort: 'views_desc', letter: '', page: 1 })
-    expect(title).toContain('Most Viewed')
+  it('says most viewed first only in that order and leaves out an unknown count', () => {
+    const { description } = emceesSnippet({ sort: 'alias_asc', letter: '', page: 1 })
+    expect(description).not.toContain('most viewed')
     expect(description).not.toMatch(/\d/)
   })
 })

@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import classes from './columnResize.module.css';
 
 export const MIN_COLUMN_WIDTH = 48;
+/** For a column shown on a resized table that has no width of its own yet. */
+const DEFAULT_COLUMN_WIDTH = 160;
 const KEY_STEP = 16;
 const KEY_STEP_LARGE = 64;
 
@@ -137,6 +139,17 @@ export function useResizableColumns(storageKey: string, keys: string[]) {
     writeWidths(storageKey, next);
   };
 
+  /** Call before showing more columns: one without a width would reset the others. */
+  const fillWidths = (nextKeys: string[]) => {
+    const missing = widths ? nextKeys.filter((key) => !(widths[key] >= MIN_COLUMN_WIDTH)) : [];
+    if (missing.length) {
+      commit({
+        ...widths,
+        ...Object.fromEntries(missing.map((key) => [key, DEFAULT_COLUMN_WIDTH])),
+      });
+    }
+  };
+
   const resized = (start: Widths, key: string, delta: number): Widths => ({
     ...start,
     [key]: Math.max(MIN_COLUMN_WIDTH, start[key] + delta),
@@ -195,6 +208,7 @@ export function useResizableColumns(storageKey: string, keys: string[]) {
   });
 
   return {
+    fillWidths,
     tableProps: {
       ref: tableRef,
       className: classes.table,

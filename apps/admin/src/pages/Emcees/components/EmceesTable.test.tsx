@@ -21,8 +21,9 @@ const showEmcee = (pictures: { image: string | null; imageSource: string | null 
           accolades: [],
           otherAliases: [],
           battleCount: 17,
-          wins: 0,
-          losses: 0,
+          totalViews: 4321321,
+          wins: 31,
+          losses: 9,
           ...pictures,
         },
       ],
@@ -51,5 +52,20 @@ describe('EmceesTable picture', () => {
     showEmcee({ image: null, imageSource: null });
     expect(screen.getByText('Abra')).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+});
+
+describe('EmceesTable views', () => {
+  it('shows the total views shortened', () => {
+    showEmcee({ image: null, imageSource: null });
+    expect(screen.getByRole('columnheader', { name: /^Views/ })).toBeInTheDocument();
+    expect(screen.getByText('4.3m')).toBeInTheDocument();
+  });
+});
+
+describe('EmceesTable record', () => {
+  it('shows wins and losses as plain numbers', () => {
+    showEmcee({ image: null, imageSource: null });
+    expect(screen.getByText('31-9')).toBeInTheDocument();
   });
 });

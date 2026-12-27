@@ -10,11 +10,12 @@ export const RHYME_COLORS = [
 
 export type RhymeColorId = (typeof RHYME_COLORS)[number]['id'];
 
-export type EditableRhymeSyllable = {
-  word: string;
+export type SyllableSpan = { word: string; start: number; end: number };
+
+export type EditableRhymeSyllable = SyllableSpan & {
   color: RhymeColorId;
-  start: number;
-  end: number;
+  /** The vowel it is said with; missing on multis tagged before sounds were kept. */
+  sound?: string;
 };
 
 export type EditableLineRhymeTag = {
@@ -37,6 +38,7 @@ export function mapApiRhymeTags(
           color: string;
           start: number;
           end: number;
+          sound?: string;
         }>;
       }>
     | null
@@ -50,6 +52,7 @@ export function mapApiRhymeTags(
       color: syllable.color as RhymeColorId,
       start: syllable.start,
       end: syllable.end,
+      sound: syllable.sound,
     })),
   }));
 }
@@ -63,6 +66,7 @@ export function toRhymeTagInput(tags: EditableLineRhymeTag[]) {
       color: syllable.color,
       start: syllable.start,
       end: syllable.end,
+      sound: syllable.sound,
     })),
   }));
 }
@@ -74,38 +78,94 @@ export function parseHyphenPhrase(phrase: string): string[] {
     .filter(Boolean);
 }
 
+function findSyllableStarts(lowerText: string, lowerParts: string[], from: number) {
+  const starts: number[] = [];
+  let cursor = from;
+  for (const part of lowerParts) {
+    const start = lowerText.indexOf(part, cursor);
+    if (start === -1) {
+      return null;
+    }
+    starts.push(start);
+    cursor = start + part.length;
+  }
+  return starts;
+}
+
 /**
- * Resolve syllable spans left-to-right in line text (case-insensitive). Each syllable starts with
- * the palette colour at its own position, wrapping after the last one.
+ * Resolve syllable spans in line text (case-insensitive, in order), at the place where they are
+ * closest together: a short first syllable often also appears earlier in the line.
  */
-export function resolveSyllableSpans(
-  lineText: string,
-  parts: string[]
-): EditableRhymeSyllable[] | null {
+export function resolveSyllableSpans(lineText: string, parts: string[]): SyllableSpan[] | null {
   if (parts.length === 0) {
     return null;
   }
 
   const lowerText = lineText.toLowerCase();
-  let cursor = 0;
-  const resolved: EditableRhymeSyllable[] = [];
+  const lowerParts = parts.map((part) => part.toLowerCase());
+  let closest: number[] | null = null;
+  let closestDistance = Infinity;
 
-  for (const [partIndex, part] of parts.entries()) {
-    const lowerPart = part.toLowerCase();
-    const index = lowerText.indexOf(lowerPart, cursor);
-    if (index === -1) {
-      return null;
+  let starts = findSyllableStarts(lowerText, lowerParts, 0);
+  while (starts) {
+    const distance = starts[starts.length - 1] - starts[0];
+    if (distance < closestDistance) {
+      closest = starts;
+      closestDistance = distance;
     }
-    resolved.push({
-      word: part,
-      color: RHYME_COLORS[partIndex % RHYME_COLORS.length].id,
-      start: index,
-      end: index + lowerPart.length,
-    });
-    cursor = index + lowerPart.length;
+    starts = findSyllableStarts(lowerText, lowerParts, starts[0] + 1);
   }
 
-  return resolved;
+  return (
+    closest?.map((start, index) => ({
+      word: parts[index],
+      start,
+      end: start + lowerParts[index].length,
+    })) ?? null
+  );
+}
+
+/** Every line's syllables, from all its tags, in the order they appear in the text. */
+export function getRhymeSyllablesByLineId(
+  tags: EditableLineRhymeTag[]
+): Map<number, EditableRhymeSyllable[]> {
+  const byLineId = new Map<number, EditableRhymeSyllable[]>();
+  for (const tag of tags) {
+    byLineId.set(tag.lineId, [...(byLineId.get(tag.lineId) ?? []), ...tag.syllables]);
+  }
+  for (const syllables of byLineId.values()) {
+    syllables.sort((a, b) => a.start - b.start || a.end - b.end);
+  }
+  return byLineId;
+}
+
+export type RhymeTextPart = { text: string; start: number; color?: RhymeColorId };
+
+/**
+ * Split a line at its syllables (sorted by position). As on the website, a syllable that starts
+ * inside an earlier one is skipped; so is one whose position no longer covers its word.
+ */
+export function splitTextByRhymes(
+  lineText: string,
+  syllables: EditableRhymeSyllable[]
+): RhymeTextPart[] {
+  const parts: RhymeTextPart[] = [];
+  let cursor = 0;
+  for (const { word, color, start, end } of syllables) {
+    const text = lineText.slice(start, end);
+    if (start < cursor || !text || text.toLowerCase() !== word.trim().toLowerCase()) {
+      continue;
+    }
+    if (start > cursor) {
+      parts.push({ text: lineText.slice(cursor, start), start: cursor });
+    }
+    parts.push({ text, start, color });
+    cursor = end;
+  }
+  if (cursor < lineText.length) {
+    parts.push({ text: lineText.slice(cursor), start: cursor });
+  }
+  return parts;
 }
 
 export function getRhymeColorHex(colorId: string): string {

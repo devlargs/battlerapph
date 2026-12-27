@@ -7,6 +7,7 @@ import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
+import { YoutubeViews } from '@/components/YoutubeViews/YoutubeViews';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getBattleTypeColor } from '@/utils/getBattleTypeUtils';
 import { BattleSortBy, UpdateBattleFormInput, useBattle } from '../store/useBattle';
@@ -94,11 +95,6 @@ export function BattlesTable() {
               </Badge>
             </Tooltip>
           ) : null}
-          {!row.youtubeVideoUrls.length && !row.youtubeId ? (
-            <Badge size="xs" variant="light" color="gray" ml={6}>
-              No video yet
-            </Badge>
-          ) : null}
           <BattleEditorsBadge battleId={row.id} />
         </>
       ),
@@ -164,7 +160,7 @@ export function BattlesTable() {
       title: 'Youtube Views',
       accessor: 'youtubeViews',
       sortable: true,
-      render: (row) => formatNumber(row.youtubeViews ?? 0),
+      render: (row) => <YoutubeViews views={row.youtubeViews} />,
     },
     {
       title: 'Youtube Likes',

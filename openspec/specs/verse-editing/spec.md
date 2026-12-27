@@ -6,7 +6,7 @@ Defines how admins transcribe battle lyrics as timed lines, group them into expl
 ## Requirements
 
 ### Requirement: Verses list
-The Verses page SHALL list battles with search by name or YouTube id, a verse-completeness filter, sorting by battle, YouTube views, status or update time, each battle's YouTube views, and a status of Empty, In Progress or Published. Until an admin picks another sort, the list SHALL show the most viewed battles first, across all pages and also while searching or filtering, with the Youtube Views header marked as sorted; "Clear Filters" SHALL return to this order, and the order alone SHALL NOT count as an active filter. Each battle SHALL have exactly one action for editing its verses, "Edit verses", which opens the editor page; there SHALL be no second editor for the same verses.
+The Verses page SHALL list battles with search by name or YouTube id, a verse-completeness filter, sorting by battle, YouTube views, status or update time, each battle's YouTube views, and a status of Empty, In Progress or Published. Until an admin picks another sort, the list SHALL show the most recently updated battles first, across all pages and also while searching or filtering, with the Updated At header marked as sorted; "Clear Filters" SHALL return to this order, and the order alone SHALL NOT count as an active filter. Each battle SHALL have exactly one action for editing its verses, "Edit verses", which opens the editor page; there SHALL be no second editor for the same verses.
 
 #### Scenario: Status shown
 - **WHEN** a battle has lines but is not published
@@ -17,16 +17,24 @@ The Verses page SHALL list battles with search by name or YouTube id, a verse-co
 - **THEN** the editor page for that battle opens
 
 #### Scenario: Most viewed first
+- **WHEN** an admin sorts the Verses page by YouTube views, highest first
+- **THEN** the most viewed battle is first and "Clear Filters" is shown
+
+#### Scenario: Recently updated first
 - **WHEN** an admin opens the Verses page
-- **THEN** each battle shows its YouTube views, the most viewed battle is first, and "Clear Filters" is not shown
+- **THEN** each battle shows its YouTube views, the battle updated last is first, and "Clear Filters" is not shown
 
 #### Scenario: Searching keeps the order
 - **WHEN** an admin searches the Verses page without picking a sort
-- **THEN** the matching battles are listed most viewed first
+- **THEN** the matching battles are listed most recently updated first
 
 #### Scenario: Returning to the default order
 - **WHEN** an admin sorts the Verses page by battle and clicks "Clear Filters"
-- **THEN** the most viewed battles are first again
+- **THEN** the most recently updated battles are first again
+
+#### Scenario: Refreshed view counts
+- **WHEN** only a battle's stored YouTube views are refreshed
+- **THEN** the battle keeps its place in the default order
 
 ### Requirement: Publishing
 Admins SHALL be able to publish a battle that has lines (status Published) and unpublish it (status In Progress), each after confirmation. Saving lines SHALL set the status to In Progress, or Empty when there are no lines.
@@ -61,11 +69,15 @@ Each verse group SHALL have a unique id, a speaker and a start and end line wher
 - **THEN** saving fails with a message naming the missing line
 
 ### Requirement: Rhyme tag rules
-Each rhyme tag SHALL have a unique id, an existing line and at least one syllable, each with a word, a colour (red, blue, green, purple, cyan, orange or pink) and a position inside the line whose text matches the word ignoring case.
+Each rhyme tag SHALL have a unique id, an existing line and at least one syllable, each with a word, a colour (red, blue, green, purple, cyan, orange or pink) and a position inside the line whose text matches the word ignoring case. A syllable MAY have a sound, which SHALL be A, E, I, O or U.
 
 #### Scenario: Syllable out of place
 - **WHEN** a syllable's position does not cover its word in the line
 - **THEN** saving fails with an error
+
+#### Scenario: Tag without sounds
+- **WHEN** a battle whose rhyme tags have no sounds is saved
+- **THEN** the tags are saved as they were
 
 ### Requirement: Reference rules
 Each reference SHALL use an allowed kind for its scope (line, verse group or highlight) and point at targets that exist: a line, a verse group, an emcee, league, battle or event, a line in another battle, or an external label and URL.
@@ -276,15 +288,19 @@ A collapsed run SHALL expand when the admin goes to one of its lines through sea
 - **THEN** the collapsed row is highlighted and stays collapsed
 
 ### Requirement: Default syllable colours
-When a rhyme phrase is split into syllables in the editor, each syllable SHALL start with the palette colour at its own position, in the order the colours are shown (red, blue, green, purple, cyan, orange, pink), starting again from the first colour after the last. The admin SHALL be able to change each syllable's colour before saving, and tags that are already saved SHALL keep their colours.
+Syllables of a new multi that rhyme with no other multi SHALL start with palette colours in the order red, blue, green, purple, cyan, orange, pink, leaving out the colours of its rhyming ending and taking the colours not used by multis within 16 lines first. The admin SHALL be able to change each syllable's colour before saving, and tags that are already saved SHALL keep their colours.
 
 #### Scenario: Four syllables
-- **WHEN** an admin splits "fresh-at-jui-cy" on a line that contains it
+- **WHEN** an admin splits "fresh-at-jui-cy" on a line that contains it and no multi is near
 - **THEN** FRESH starts red, AT blue, JUI green and CY purple
+
+#### Scenario: Another rhyme close by
+- **WHEN** the line before has a multi in red, blue, green and purple and an admin tags three syllables that do not rhyme with it
+- **THEN** they start cyan, orange and pink
 
 #### Scenario: More syllables than colours
 - **WHEN** a phrase is split into eight syllables
-- **THEN** the seventh starts pink and the eighth starts red
+- **THEN** all seven colours are used and one of them twice
 
 #### Scenario: Colour changed by hand
 - **WHEN** an admin picks another colour for one syllable
@@ -317,18 +333,22 @@ A hidden line SHALL stay stored, SHALL be listed in the Hidden lyrics tab and SH
 - **THEN** all of its lines move to Hidden lyrics and the row leaves Lyrics
 
 ### Requirement: Filtering the Verses list by status
-The Verses page SHALL offer three switches in its "Advanced filters" panel: Empty, In Progress and Published. With one or more on, the list SHALL show only battles whose status is any of those turned on; with none on, it SHALL show every status. The status switches SHALL apply together with the search and the All/Complete/Incomplete filter, and "Clear Filters" SHALL turn them off.
+The Verses page SHALL offer one "Status" dropdown in its "Advanced filters" panel with the options Empty, In Progress and Published, of which an admin can pick several. With one or more picked, the list SHALL show only battles whose status is any of those picked; with none picked, it SHALL show every status. The panel SHALL stay open while picking. The dropdown SHALL apply together with the search, the All/Complete/Incomplete filter and "Most Viewed", and "Clear Filters" SHALL empty it.
 
 #### Scenario: One status
-- **WHEN** an admin turns on "Empty" in the Advanced filters panel
-- **THEN** only battles with status Empty are listed, from page 1, and the button shows the number 1
+- **WHEN** an admin picks "Empty" in the Status dropdown
+- **THEN** only battles with status Empty are listed, from page 1, and the Advanced filters button shows the number 1
 
 #### Scenario: Several statuses
-- **WHEN** an admin turns on "Empty" and "In Progress"
-- **THEN** battles with either status are listed and no Published battle is
+- **WHEN** an admin picks "Empty" and "In Progress"
+- **THEN** battles with either status are listed, no Published battle is, and the button shows the number 1
+
+#### Scenario: Removing a status
+- **WHEN** an admin with "Empty" and "In Progress" picked removes "In Progress"
+- **THEN** only battles with status Empty are listed
 
 #### Scenario: Together with completeness
-- **WHEN** an admin picks "Incomplete" and turns on "Published"
+- **WHEN** an admin picks "Incomplete" and the status "Published"
 - **THEN** only published battles whose verses are marked incomplete are listed
 
 #### Scenario: Status changes while filtered
@@ -336,8 +356,8 @@ The Verses page SHALL offer three switches in its "Advanced filters" panel: Empt
 - **THEN** the list is fetched again and the battle leaves it
 
 #### Scenario: Clearing
-- **WHEN** an admin clicks "Clear Filters" with status switches on
-- **THEN** every status switch turns off and battles of every status are listed
+- **WHEN** an admin clicks "Clear Filters" with statuses picked
+- **THEN** the dropdown is empty and battles of every status are listed
 
 ### Requirement: Lyrics and Hidden lyrics tabs
 The verse editor SHALL split its lines over two tabs: Lyrics with the shown lines and Hidden lyrics with the hidden ones, each with its number of lines. The editor SHALL open on Lyrics. Line numbers SHALL be the line's position in the whole battle in both tabs.
@@ -383,3 +403,227 @@ In Lyrics, selected lines with only hidden lines between them SHALL count as con
 #### Scenario: Group with only hidden lines
 - **WHEN** an admin on Lyrics chooses a verse group whose lines are all hidden
 - **THEN** Hidden lyrics opens with the group's lines selected
+
+### Requirement: Most Viewed switch on the Verses page
+The Verses page SHALL offer a "Most Viewed" switch in its "Advanced filters" panel that orders the list by YouTube views, highest first, across all pages, and returns to page 1. Turning it off SHALL return the list to its default order. It SHALL be on exactly while the list is sorted by YouTube views, highest first, however that order was chosen. It SHALL combine with the search and the other filters, and "Clear Filters" SHALL turn it off.
+
+#### Scenario: Turning it on
+- **WHEN** an admin turns on "Most Viewed"
+- **THEN** the most viewed battle is first, from page 1, and the Youtube Views header is marked as sorted
+
+#### Scenario: Turning it off
+- **WHEN** an admin turns "Most Viewed" off
+- **THEN** the most recently updated battles are first again
+
+#### Scenario: Together with a status
+- **WHEN** an admin picks the status "Empty" and turns on "Most Viewed"
+- **THEN** only Empty battles are listed, most viewed first, and the button shows the number 2
+
+#### Scenario: Picking another sort
+- **WHEN** an admin with "Most Viewed" on sorts by another column
+- **THEN** the switch is off
+
+### Requirement: Selected-lines bar never covers a line
+The selected-lines bar SHALL sit in its own strip at the bottom of the editor, below the list of lines, and SHALL NOT overlap any line. The strip SHALL be present in both tabs whether or not lines are selected, and SHALL show a short hint instead of the actions while nothing is selected. Selecting or deselecting lines SHALL NOT change the height or the scroll position of the list at any window width.
+
+#### Scenario: Last line selected
+- **WHEN** an admin scrolls to the end of the list and selects the last line
+- **THEN** the whole last line is visible above the bar
+
+#### Scenario: Selecting a line at the bottom edge
+- **WHEN** an admin selects the lowest line in view
+- **THEN** the bar's actions appear and that line stays where it was
+
+#### Scenario: Nothing selected
+- **WHEN** no line is selected
+- **THEN** the strip shows a hint and none of the actions
+
+### Requirement: Moving lines to judging
+The selected-lines bar SHALL offer "Move to judging" in the Lyrics tab of a battle that is not promo. It SHALL put every selected line in the Judging section as one judge's comment and SHALL leave the lines in the transcript with their text, time, place and tags. The move SHALL be one undo step, SHALL clear the selection, SHALL say which judge the lines went to, and SHALL be stored when the lines are saved.
+
+#### Scenario: First judge
+- **WHEN** an admin selects ten Unassigned lines and clicks Move to judging
+- **THEN** all ten are in Judging with the speaker "Judge 1", nothing is selected, and a message names Judge 1
+
+#### Scenario: Undo
+- **WHEN** an admin moves lines to judging and presses Ctrl+Z
+- **THEN** the lines have their earlier rounds and speakers again
+
+#### Scenario: Promo battle
+- **WHEN** an admin selects lines of a promo battle
+- **THEN** Move to judging is not offered
+
+### Requirement: Speaker of lines moved to judging
+Lines moved to judging SHALL get one speaker: the one they already share when that is a name other than "Unassigned", a battler or a placeholder used by other lines, otherwise the next free placeholder "Judge 1", "Judge 2" and so on.
+
+#### Scenario: Next judge
+- **WHEN** the admin then selects the following eight lines and clicks Move to judging
+- **THEN** those eight have the speaker "Judge 2" and Judge 1's lines are unchanged
+
+#### Scenario: Speaker already set
+- **WHEN** all selected lines have the speaker "Loonie", who is not in the battle, and the admin clicks Move to judging
+- **THEN** they are in Judging and still have the speaker "Loonie"
+
+### Requirement: Has video switch on the Verses page
+The Verses page SHALL offer a "Has video" switch in its "Advanced filters" panel, off by default, that lists only battles with a YouTube video, promo battles included, and returns to page 1. It SHALL combine with the search, the All/Complete/Incomplete filter, the Status dropdown and "Most Viewed", and "Clear Filters" SHALL turn it off.
+
+#### Scenario: Empty transcripts with a video
+- **WHEN** an admin picks the status "Empty" and turns on "Has video"
+- **THEN** only Empty battles with a YouTube video are listed, from page 1, and the Advanced filters button shows the number 2
+
+#### Scenario: Turning it off
+- **WHEN** an admin turns "Has video" off
+- **THEN** battles without a video are listed again
+
+#### Scenario: Clearing
+- **WHEN** an admin clicks "Clear Filters" with "Has video" on
+- **THEN** the switch is off and battles with and without a video are listed
+
+### Requirement: Line button plays and pauses
+For battles with a video, each line's play button in the editor SHALL be a play/pause toggle. The button of the line being said SHALL pause the video; the button of the line it is paused on SHALL resume from where it stopped, or play from the line's time when the video was moved or ended since. The button of every other line SHALL play from that line's time.
+
+#### Scenario: Pausing
+- **WHEN** the video is playing the 14:10 line and the admin clicks that line's button
+- **THEN** the video pauses and the button shows a play icon
+
+#### Scenario: Resuming
+- **WHEN** the video was paused at 14:12 on the 14:10 line and the admin clicks that line's button
+- **THEN** the video goes on from 14:12 and the button shows a pause icon
+
+#### Scenario: Another line
+- **WHEN** the 14:10 line is playing or paused and the admin clicks the button of the 15:02 line
+- **THEN** the video plays from 15:02
+
+#### Scenario: Time changed while paused
+- **WHEN** the admin changes the time of the paused line and clicks its button
+- **THEN** the video plays from the new time
+
+### Requirement: Line button shows the playback
+The button of the line being said SHALL show a pause icon while the video plays and a play icon otherwise, however the video was started or paused. Lines with the same time SHALL show the same state. The button's tooltip and accessible label SHALL name what a click does.
+
+#### Scenario: Next line starts
+- **WHEN** the video goes from one line to the next
+- **THEN** the pause icon moves to the next line and the earlier line shows a play icon
+
+#### Scenario: Paused in the player
+- **WHEN** the admin pauses the video in the player itself
+- **THEN** the line's button shows a play icon
+
+### Requirement: Speaker colour line
+The verse editor SHALL show a coloured line at the left edge of every line that has a speaker, in both tabs. It SHALL run unbroken through consecutive lines by one speaker and SHALL break where the speaker changes. A collapsed row SHALL have it too. The arrow that collapses a speaker's lines SHALL stay.
+
+#### Scenario: Speaker changes
+- **WHEN** lines 234 to 238 are by Poison13 and lines 239 to 247 are by Keelan
+- **THEN** one line in Poison13's colour runs along 234 to 238, and after a break one in Keelan's colour runs along 239 to 247, with the arrow still on line 239
+
+#### Scenario: Speaker column hidden
+- **WHEN** an admin hides the speaker column
+- **THEN** the coloured line is still shown
+
+#### Scenario: Line without a speaker
+- **WHEN** a line has no speaker
+- **THEN** it has no coloured line
+
+### Requirement: One colour per speaker
+All lines of one speaker SHALL have the same colour in both tabs. The first six speakers SHALL have different colours, the battle's emcees first; after that colours MAY repeat. Selecting, hovering and searching SHALL NOT change the colour.
+
+#### Scenario: Speaker returns
+- **WHEN** Poison13 speaks again later in the battle
+- **THEN** those lines have the same colour as the earlier ones
+
+#### Scenario: Speaker edited
+- **WHEN** an admin changes the speaker of a line
+- **THEN** its colour changes to the new speaker's
+
+### Requirement: Rhyme syllables stay close together
+When a rhyme phrase is split into syllables in the editor, the syllables SHALL be placed in the line in the order typed, ignoring case, at the place where the stretch from the first syllable to the last is shortest. When several places are equally short, the first one in the line SHALL be used. When the line does not contain all the syllables in that order, no syllables SHALL be offered.
+
+#### Scenario: First syllable also appears earlier in the line
+- **WHEN** an admin splits "ng-mun-ti-dyan" on "Pag sinabing Bataan, anong panama ng munti dyan?"
+- **THEN** NG is the word "ng" right before "munti", not the end of "sinabing"
+
+#### Scenario: Same word twice
+- **WHEN** an admin splits "daw-tong-kee-lan" on "Anim daw yung winning streak at undefeated daw tong Keelan"
+- **THEN** DAW is the second "daw", right before "tong"
+
+#### Scenario: Equally close places
+- **WHEN** an admin splits "mun-ti" on "munti at munti"
+- **THEN** the first "munti" is used
+
+### Requirement: Rhymes shown on the line
+The verse editor's list SHALL mark every tagged syllable on the line's own text in that syllable's rhyme colour, without opening the rhyme window. The marks SHALL include rhymes that are not saved yet, and SHALL NOT stop the text from being edited or selected. Where syllables overlap, only the one that starts first SHALL be marked, as on the website.
+
+#### Scenario: Tagged line
+- **WHEN** the line "Most wins kalaban mo, ulol hindi to pakuntian" has the rhyme pa-kun-ti-an in blue, green, purple and cyan
+- **THEN** "pa", "kun", "ti" and "an" in "pakuntian" are marked in those colours in the list and the rest of the line is not marked
+
+#### Scenario: Rhyme added or deleted
+- **WHEN** an admin saves or deletes a rhyme tag in the rhyme window
+- **THEN** the marks on that line change right away, before the verses are saved
+
+#### Scenario: Text no longer matches
+- **WHEN** an admin edits a line so that a syllable's position no longer covers its word
+- **THEN** that syllable is not marked
+
+#### Scenario: Wrapped line
+- **WHEN** a line is too long for one row and wraps
+- **THEN** each mark stays on its own syllable
+
+### Requirement: Multis tagged by highlighting
+The verse editor SHALL have a Highlight multis switch, off at first. While it is on, highlighting text in a line SHALL open a form for a multi instead of the highlight reference form, with the highlighted text split into syllables and one vowel sound (A, E, I, O or U) filled in per syllable. The syllables SHALL be placed inside the highlighted text when it contains them.
+
+#### Scenario: Highlight a multi
+- **WHEN** Highlight multis is on and an admin highlights "nong panama ng munti dyan"
+- **THEN** the form offers "nong-pa-na-ma-ng-mun-ti-dyan" and a sound for each of the eight syllables
+
+#### Scenario: Letters
+- **WHEN** an admin highlights "hev sa Q C"
+- **THEN** the form offers "hev-sa-Q-C" with sounds that rhyme with I-A-U-I
+
+#### Scenario: Switch is off
+- **WHEN** Highlight multis is off and an admin highlights text
+- **THEN** the highlight reference form opens
+
+### Requirement: Multi form
+The multi form, also used in a line's rhyme window, SHALL let the admin correct the syllables and the sounds, with or without hyphens between the sounds, and SHALL show the coloured syllables before saving. It SHALL NOT save while a syllable is not in the line or the number of sounds differs from the number of syllables. Saving SHALL replace a multi of that line that it overlaps, and SHALL be one edit that can be undone.
+
+#### Scenario: Sounds do not add up
+- **WHEN** an admin enters three sounds for four syllables
+- **THEN** the form says so and cannot be saved
+
+#### Scenario: Highlight over a shorter multi
+- **WHEN** an admin saves "nong-pa-na-ma-ng-mun-ti-dyan" on a line where "ma-ng-mun-ti-dyan" is tagged
+- **THEN** the line has only the longer multi
+
+### Requirement: Rhyming multis share colours
+A new multi SHALL be compared with the battle's other multis from the last syllable backwards, by sound, where E and I count as the same sound and so do O and U. When at least the last two syllables rhyme, every syllable of the matching ending SHALL start with the colour of the syllable it rhymes with. A multi saved without sounds SHALL be compared by the sounds of its spelling.
+
+#### Scenario: Same rhyme later on
+- **WHEN** "nong-pa-na-ma-ng-mun-ti-dyan" is tagged and an admin tags "tong-la-la-ban-ng-gul-pi-han" (O-A-A-A-A-O-I-A) some lines later
+- **THEN** all eight syllables take the colours of the first multi, in order
+
+#### Scenario: Shorter multi
+- **WHEN** an admin then tags "daw-tong-kee-lan" as A-O-I-A
+- **THEN** its syllables take the colours of "ng", "mun", "ti" and "dyan"
+
+#### Scenario: Multi tagged before sounds existed
+- **WHEN** "vet-ng-pu-ssy" was tagged by hand in red, blue, green and purple and an admin tags "ben-ta-pu-ri"
+- **THEN** BEN starts red, TA blue, PU green and RI purple
+
+### Requirement: Which multi is matched
+When a new multi rhymes with several others, those within 16 lines SHALL be preferred; among them the longest match SHALL be used, then the nearest. Only when none of them rhymes SHALL the rest of the battle be compared. The form SHALL name the line it rhymes with and the number of syllables, or say that it is a new rhyme.
+
+#### Scenario: Longest match wins
+- **WHEN** an admin tags A-A-A-O-I-A right after a line with A-O-I-A, and the line before that has O-A-A-A-A-O-I-A
+- **THEN** the form names the earlier line, on the last 6 syllables
+
+#### Scenario: Nothing rhymes
+- **WHEN** no other multi shares its last two sounds
+- **THEN** the form says it is a new rhyme
+
+### Requirement: Colours of long multis
+When a new multi has more syllables than there are colours, its last seven syllables SHALL all differ, and the ones before them SHALL repeat a colour: that of a syllable with the same sound when there is one, and never the colour of the syllable right after.
+
+#### Scenario: Eight new syllables
+- **WHEN** a multi has eight syllables and rhymes with nothing
+- **THEN** its last seven syllables have seven different colours and the first repeats one of them

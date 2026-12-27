@@ -1,58 +1,61 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 
 import {
   lineCorrectionMessage,
   type LyricLine,
   validateLineCorrection,
 } from '@battlerapph/data'
-import type { LineCorrectionDraft, SendLineCorrection } from '#/hooks/use-line-corrections'
+import type { LineCorrections } from '#/hooks/use-line-corrections'
 import { preloadRecaptcha } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
 export function useLineCorrectionForm({
   line,
-  draft,
-  onSend,
+  corrections,
   onClose,
 }: {
   line: LyricLine
-  draft: LineCorrectionDraft | null
-  onSend: SendLineCorrection
+  corrections: LineCorrections
   onClose: () => void
 }) {
-  const [suggested, setSuggested] = useState(draft?.suggested ?? line.text)
-  const [failure, setFailure] = useState(draft?.failure ?? null)
+  const { send, draftFor, unsentFor, keepUnsent } = corrections
+  const [suggested, setSuggested] = useState(
+    () => unsentFor(line.id) ?? draftFor(line.id)?.suggested ?? line.text,
+  )
+  const [failure, setFailure] = useState(() => draftFor(line.id)?.failure ?? null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isSignedIn = useAuthStore((state) => state.userId !== null)
   const showSignIn = useAuthPrompt((state) => state.show)
-  const isSignInOpen = useAuthPrompt((state) => state.isOpen)
 
   useEffect(() => {
-    textareaRef.current?.focus()
-    textareaRef.current?.select()
+    const textarea = textareaRef.current
+    if (!textarea) return
+    textarea.focus({ preventScroll: true })
+    textarea.form?.scrollIntoView({ block: 'nearest' })
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length)
   }, [])
 
   useEffect(() => {
     if (isSignedIn) preloadRecaptcha()
   }, [isSignedIn])
 
-  useEffect(() => {
-    if (isSignInOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [isSignInOpen, onClose])
-
   const check = validateLineCorrection(line.text, suggested)
   const canSubmit = check === 'ok'
 
-  const changeSuggested = useCallback((value: string) => {
-    setSuggested(value)
-    setFailure(null)
-  }, [])
+  const changeSuggested = useCallback(
+    (value: string) => {
+      setSuggested(value)
+      setFailure(null)
+      keepUnsent(line.id, value)
+    },
+    [keepUnsent, line.id],
+  )
+
+  const cancel = useCallback(() => {
+    keepUnsent(line.id, null)
+    onClose()
+  }, [keepUnsent, line.id, onClose])
 
   const submit = useCallback(() => {
     if (!isSignedIn) {
@@ -60,19 +63,39 @@ export function useLineCorrectionForm({
       return
     }
     if (!canSubmit) return
-    onSend(line, suggested)
+    send(line, suggested)
     onClose()
-  }, [canSubmit, isSignedIn, line, onClose, onSend, showSignIn, suggested])
+  }, [canSubmit, isSignedIn, line, onClose, send, showSignIn, suggested])
+
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLFormElement>) => {
+      if (event.nativeEvent.isComposing) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        cancel()
+        return
+      }
+      if (event.key === 'Enter' && event.target === textareaRef.current) {
+        event.preventDefault()
+        submit()
+      }
+    },
+    [cancel, submit],
+  )
 
   return {
     textareaRef,
     suggested,
     changeSuggested,
     isSignedIn,
-    isSignInOpen,
     canSubmit,
-    hint: check === 'too_long' ? lineCorrectionMessage('too_long') : null,
-    error: failure ? lineCorrectionMessage(failure) : null,
+    message: failure
+      ? lineCorrectionMessage(failure)
+      : check === 'too_long'
+        ? lineCorrectionMessage('too_long')
+        : null,
+    cancel,
     submit,
+    onKeyDown,
   }
 }

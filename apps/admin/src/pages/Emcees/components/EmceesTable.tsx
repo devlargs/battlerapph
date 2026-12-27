@@ -4,12 +4,21 @@ import { useDeleteEmcee, useEmceesQuery, type EmceeListItem } from '@/api/emcees
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import PaginationControls from '@/components/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
+import { YoutubeViews } from '@/components/YoutubeViews/YoutubeViews';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { EmceeSortBy, UpdateEmceeFormInput, useEmcee } from '../store/useEmcee';
+import { GenerateEmceeButton } from './GenerateEmceeButton';
 
 type EmceeNode = EmceeListItem;
 
 export function EmceesTable() {
+  // The search runs on the machine serving the console, so only the local dev
+  // console offers it. `import.meta.env.DEV` is false in a build, which drops
+  // the button and its code.
+  const role = useCurrentUserRole();
+  const canGenerate = import.meta.env.DEV && role === 'superadmin';
+
   const setOpenDrawer = useEmcee((e) => e.setOpenDrawer);
   const setDrawerType = useEmcee((e) => e.setDrawerType);
   const setUpdateEmceeFormValues = useEmcee((e) => e.setUpdateEmceeFormValues);
@@ -102,13 +111,18 @@ export function EmceesTable() {
       ),
     },
     {
+      title: 'Views',
+      accessor: 'totalViews',
+      sortable: true,
+      render: (row) => <YoutubeViews views={row.totalViews} />,
+    },
+    {
       title: 'Record',
       accessor: 'record',
       render: (row) => (
-        <>
-          <span style={{ color: '#2F9E44' }}>{row.wins}W</span> /{' '}
-          <span style={{ color: '#E03131' }}>{row.losses}L</span>
-        </>
+        <span style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+          {`${row.wins}-${row.losses}`}
+        </span>
       ),
     },
     {
@@ -132,6 +146,7 @@ export function EmceesTable() {
           <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
             Update
           </Button>
+          {canGenerate && <GenerateEmceeButton emcee={row} />}
         </Box>
       ),
     },

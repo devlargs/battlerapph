@@ -12,28 +12,24 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, expect, it } from 'vitest'
 import EventDetail from './EventDetail'
 
-const battle = (name: string, youtubeViews: number | null) => ({
+const battle = (name: string, youtubeViews: number | null, isMainEvent = false) => ({
   _id: name,
   name,
   youtubeViews,
+  isMainEvent,
   emcees: [],
   winners: [],
 })
 
 const RESPONSES: Record<string, unknown> = {
   web_event_detail: { _id: 'event_1', slug: 'ahon-1', name: 'Ahon 1', date: '2019-12-13T16:00:00.000Z' },
-  web_event_battles: [
-    battle('Apoc vs Zero', null),
-    battle('Batas vs Mhot', 50_000),
-    battle('Loonie vs Abra', 2_000_000),
-    battle('Sayadd vs Tipsy', 300_000),
-  ],
 }
 
 afterEach(cleanup)
 
-it('lists the battles of an event from most to least viewed', async () => {
-  const rpc = async (fn: string) => ({ data: RESPONSES[fn] ?? null, error: null })
+async function renderEvent(battles: ReturnType<typeof battle>[]) {
+  const responses: Record<string, unknown> = { ...RESPONSES, web_event_battles: battles }
+  const rpc = async (fn: string) => ({ data: responses[fn] ?? null, error: null })
   configureData({ getClient: () => ({ rpc }) as unknown as SupabaseClient })
   const router = createRouter({
     routeTree: createRootRoute({ component: () => <EventDetail eventId="ahon-1" /> }),
@@ -44,12 +40,32 @@ it('lists the battles of an event from most to least viewed', async () => {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
+  await screen.findByRole('heading', { level: 3, name: battles[0].name })
+}
 
-  await screen.findByRole('heading', { level: 3, name: 'Loonie vs Abra' })
-  expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+const battleNames = () =>
+  screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+
+it('lists the battles of an event from most to least viewed', async () => {
+  await renderEvent([
+    battle('Apoc vs Zero', null),
+    battle('Batas vs Mhot', 50_000),
+    battle('Loonie vs Abra', 2_000_000),
+    battle('Sayadd vs Tipsy', 300_000),
+  ])
+
+  expect(battleNames()).toEqual([
     'Loonie vs Abra',
     'Sayadd vs Tipsy',
     'Batas vs Mhot',
     'Apoc vs Zero',
   ])
+  expect(screen.queryByText('Main event')).toBeNull()
+})
+
+it('labels only the main event and keeps the order by views', async () => {
+  await renderEvent([battle('Batas vs Mhot', 50_000, true), battle('Loonie vs Abra', 2_000_000)])
+
+  expect(battleNames()).toEqual(['Loonie vs Abra', 'Batas vs Mhot'])
+  expect(screen.getByText('Main event').closest('li')?.textContent).toContain('Batas vs Mhot')
 })

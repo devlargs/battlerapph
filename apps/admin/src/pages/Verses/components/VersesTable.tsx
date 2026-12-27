@@ -1,14 +1,13 @@
 import dayjs from 'dayjs';
 import { useEffect, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { formatNumber } from 'largs-utils';
 import { useNavigate } from 'react-router-dom';
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { fetchJudgeNames, useBattlesQuery, useUpdateBattleFlags, type Battle } from '@/api/battles';
+import { useBattlesQuery, useUpdateBattleFlags, type Battle } from '@/api/battles';
 import { BattleEditorsBadge } from '@/components/BattleLive/BattleLive';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
+import { YoutubeViews } from '@/components/YoutubeViews/YoutubeViews';
 import { DATE_FORMAT } from '@/constants/formats';
 import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { useJudging } from '@/pages/Verses/store/useJudging';
@@ -20,8 +19,7 @@ type VerseNode = Battle;
 
 export function VersesTable() {
   const navigate = useNavigate();
-  const setOpenJudgingModal = useJudging((e) => e.setOpenModal);
-  const setJudgingFormValues = useJudging((e) => e.setJudgingFormValues);
+  const openJudging = useJudging((e) => e.open);
   const { mutateAsync: updateBattleFlags } = useUpdateBattleFlags();
   // Transcription runs on the machine serving the console, so only the local
   // dev console offers it. `import.meta.env.DEV` is false in a build, which
@@ -39,6 +37,7 @@ export function VersesTable() {
   const setSortOrder = useVerse((e) => e.setSortOrder);
   const verseIsCompleteFilter = useVerse((e) => e.verseIsCompleteFilter);
   const statusFilter = useVerse((e) => e.statusFilter);
+  const hasVideoFilter = useVerse((e) => e.hasVideoFilter);
 
   const { data, isLoading } = useBattlesQuery({
     limit,
@@ -46,23 +45,13 @@ export function VersesTable() {
     search: searchText || undefined,
     verseIsComplete: verseIsCompleteFilter,
     statuses: statusFilter.length > 0 ? statusFilter : undefined,
+    hasVideo: hasVideoFilter || undefined,
     sortBy,
     sortOrder,
   });
 
   const verses = useMemo(() => data?.items ?? [], [data]);
   const pageInfo = data?.pageInfo;
-
-  const judgeIds = useMemo(
-    () =>
-      [...new Set(verses.flatMap((verse) => verse.judging.map((entry) => entry.judgeId)))].sort(),
-    [verses]
-  );
-  const { data: judgeNames } = useQuery({
-    queryKey: ['judgeNames', judgeIds],
-    queryFn: () => fetchJudgeNames(judgeIds),
-    enabled: judgeIds.length > 0,
-  });
 
   const handleEditVerses = (verse: VerseNode) => {
     navigate(`/admin/battles/${verse.id}/verses`);
@@ -116,26 +105,6 @@ export function VersesTable() {
     });
   };
 
-  const handleJudging = (verse: VerseNode) => {
-    setOpenJudgingModal(true);
-
-    // Convert existing judging data to our store format
-    const existingJudges =
-      verse.judging?.map((judgingItem) => ({
-        judgeId: judgingItem.judgeId || null,
-        alias: judgeNames?.get(judgingItem.judgeId) || '',
-        content: judgingItem.content || '',
-        votedFor: judgingItem.votedFor || [],
-      })) || [];
-
-    setJudgingFormValues({
-      id: verse.id,
-      battleId: verse.id, // The verse ID is the battle ID
-      judges: existingJudges,
-      battleEmceeIds: verse.emcees?.map((emcee) => emcee.id) || [],
-    });
-  };
-
   const columns: Column<VerseNode>[] = [
     {
       title: 'Battle',
@@ -152,7 +121,7 @@ export function VersesTable() {
       title: 'Youtube Views',
       accessor: 'youtubeViews',
       sortable: true,
-      render: (row) => formatNumber(row.youtubeViews ?? 0),
+      render: (row) => <YoutubeViews views={row.youtubeViews} />,
     },
     {
       title: 'Status',
@@ -210,7 +179,7 @@ export function VersesTable() {
               {row.verseIsComplete ? 'Mark Incomplete' : 'Mark Complete'}
             </Button>
             {!row.promo && (
-              <Button size="compact-xs" color="red" onClick={() => handleJudging(row)}>
+              <Button size="compact-xs" color="red" onClick={() => openJudging(row)}>
                 Judging
               </Button>
             )}
@@ -229,7 +198,7 @@ export function VersesTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, verseIsCompleteFilter, statusFilter]);
+  useEffect(() => setPage(1), [searchText, verseIsCompleteFilter, statusFilter, hasVideoFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 

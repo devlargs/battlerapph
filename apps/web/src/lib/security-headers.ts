@@ -17,6 +17,7 @@ export const securityHeaders = {
   'referrer-policy': 'strict-origin-when-cross-origin',
   'x-frame-options': 'DENY',
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  'document-isolation-policy': 'isolate-and-credentialless',
 } as const
 
 function supabaseOrigins(supabaseUrl: string | undefined): Array<string> {
