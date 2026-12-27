@@ -7,7 +7,7 @@ Defines the public list of battle rap leagues and the page of one league: what t
 ## Requirements
 
 ### Requirement: League page
-`/leagues/<slug or id>` SHALL show the league's name, picture, description, links to its website and social pages (only those the archive holds, each opening in a new tab), and how many events, battles, emcees and tournaments the archive holds for it. A battle uploaded in parts SHALL count once, and an emcee SHALL count once however many battles they had. Its content SHALL be in the page as first served. A league that does not exist SHALL show the not-found page, and a former slug SHALL redirect permanently to the current one.
+`/leagues/<slug or id>` SHALL show the league's name, picture, description, links to its website and social pages (only those the archive holds; the website opens in a new tab and the social pages open as `social-links` defines), and how many events, battles, emcees and tournaments the archive holds for it. A battle uploaded in parts SHALL count once, and an emcee SHALL count once however many battles they had. Its content SHALL be in the page as first served. A league that does not exist SHALL show the not-found page, and a former slug SHALL redirect permanently to the current one.
 
 #### Scenario: Opening FlipTop
 - **WHEN** a visitor opens `/leagues/fliptop`
