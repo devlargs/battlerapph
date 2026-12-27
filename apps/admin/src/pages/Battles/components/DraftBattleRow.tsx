@@ -3,6 +3,7 @@ import { BATTLE_TYPES, battleTypeLabel, type BattleType } from '@battlerapph/uti
 import { FaXmark } from 'react-icons/fa6';
 import {
   ActionIcon,
+  Button,
   Chip,
   Flex,
   Group,
@@ -23,6 +24,7 @@ import {
   sideSlots,
   type DraftBattle,
   type FindEmcee,
+  type MatchEmcees,
 } from '../lib/lineup';
 import { useAddBattles } from '../store/useAddBattles';
 
@@ -33,6 +35,10 @@ interface DraftBattleRowProps {
   number: number;
   emcees: ComboboxItem[];
   findEmcee: FindEmcee;
+  matchEmcees: MatchEmcees;
+  /** The name being added to the emcees; only one is added at a time. */
+  addingEmcee: string | null;
+  onAddEmcee: (alias: string) => void;
   /** False until the emcees are loaded, so no name is called unknown too early. */
   emceesReady: boolean;
   repeatedName: boolean;
@@ -47,6 +53,9 @@ export const DraftBattleRow = memo(
     number,
     emcees,
     findEmcee,
+    matchEmcees,
+    addingEmcee,
+    onAddEmcee,
     emceesReady,
     repeatedName,
     showIssues,
@@ -97,26 +106,42 @@ export const DraftBattleRow = memo(
                   {side.map((slotIndex) => {
                     const slot = draft.slots[slotIndex];
                     const emcee = findEmcee(slot);
-                    const unknown = emceesReady && !emcee && Boolean(slot.typed);
+                    const unmatched = emceesReady && !emcee && Boolean(slot.typed);
+                    const unknown = unmatched && matchEmcees(slot).length === 0;
                     return (
-                      <Select
-                        key={slotIndex}
-                        aria-label={`${title} emcee ${slotIndex + 1}`}
-                        placeholder={slot.typed || 'Emcee'}
-                        data={emcees}
-                        value={emcee?.id ?? null}
-                        onChange={(value) => setEmcee(slotIndex, value)}
-                        searchable
-                        limit={50}
-                        nothingFoundMessage="No emcee found"
-                        w={190}
-                        disabled={disabled}
-                        error={
-                          unknown
-                            ? `“${slot.typed}” not matched. Pick the emcee`
-                            : Boolean(issues.emcees && !emcee)
-                        }
-                      />
+                      <Stack key={slotIndex} gap={6} w={190} align="flex-start">
+                        <Select
+                          aria-label={`${title} emcee ${slotIndex + 1}`}
+                          placeholder={slot.typed || 'Emcee'}
+                          data={emcees}
+                          value={emcee?.id ?? null}
+                          onChange={(value) => setEmcee(slotIndex, value)}
+                          searchable
+                          w="100%"
+                          limit={50}
+                          nothingFoundMessage="No emcee found"
+                          disabled={disabled}
+                          error={
+                            unmatched
+                              ? unknown
+                                ? `“${slot.typed}” not matched. Pick the emcee`
+                                : `“${slot.typed}” fits several emcees. Pick one`
+                              : Boolean(issues.emcees && !emcee)
+                          }
+                        />
+                        {unknown && (
+                          <Button
+                            size="compact-xs"
+                            variant="light"
+                            aria-label={`Add Emcee ${slot.typed}`}
+                            loading={addingEmcee === slot.typed}
+                            disabled={disabled || addingEmcee !== null}
+                            onClick={() => onAddEmcee(slot.typed)}
+                          >
+                            Add Emcee
+                          </Button>
+                        )}
+                      </Stack>
                     );
                   })}
                 </Fragment>

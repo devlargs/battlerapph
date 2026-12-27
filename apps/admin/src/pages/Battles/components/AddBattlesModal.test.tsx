@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Notifications, notifications } from '@mantine/notifications';
 import type { CreateBattlesVariables } from '@/api/battles';
 import { fireEvent, render, screen, waitFor, within } from '@/test-utils';
 import { useAddBattles } from '../store/useAddBattles';
@@ -9,13 +10,13 @@ const onClose = vi.fn();
 
 vi.mock('@/api/battles', () => ({ useCreateBattles: () => ({ mutateAsync: createBattles }) }));
 
-const directory = ['Plazma', 'Nasha', 'Frooz', 'Negho Gy'].map((alias) => ({
-  id: alias,
-  alias,
-  otherAliases: [],
-}));
+const toEntry = (alias: string) => ({ id: alias, alias, otherAliases: [] });
+const initialDirectory = ['Plazma', 'Nasha', 'Frooz', 'Negho Gy', 'Josh G', 'joshG'].map(toEntry);
+let directory = initialDirectory;
+const saveEmcee = vi.fn();
 vi.mock('@/api/emcees', () => ({
   useEmceeDirectoryQuery: () => ({ data: directory, error: null }),
+  useSaveEmcee: () => ({ mutateAsync: saveEmcee }),
 }));
 
 vi.mock('@/components/@lib/select/EventSelect/EventSelect', () => ({
@@ -37,12 +38,23 @@ describe('AddBattlesModal', () => {
   beforeEach(() => {
     useAddBattles.setState(useAddBattles.getInitialState(), true);
     onClose.mockReset();
+    directory = initialDirectory;
+    saveEmcee.mockReset().mockImplementation(async ({ input }: { input: { alias: string } }) => {
+      await Promise.resolve();
+      directory = [...directory, toEntry(input.alias)];
+    });
     createBattles
       .mockReset()
       .mockImplementation(async ({ battles, onResult }: CreateBattlesVariables) =>
         battles.forEach((_battle, index) => onResult(index))
       );
-    render(<AddBattlesModal opened onClose={onClose} />);
+    notifications.clean();
+    render(
+      <>
+        <Notifications />
+        <AddBattlesModal opened onClose={onClose} />
+      </>
+    );
   });
 
   it('creates every pasted battle under the event, then closes empty', async () => {
@@ -76,6 +88,35 @@ describe('AddBattlesModal', () => {
     expect(row(1).getByText('Pick every emcee')).toBeInTheDocument();
     expect(screen.getByText(/Pick the event of these battles/)).toBeInTheDocument();
     expect(createBattles).not.toHaveBeenCalled();
+  });
+
+  it('adds a missing emcee once and matches it in every battle', async () => {
+    await paste('Plazma vs New Guy\nNEWGUY vs Nasha');
+    fireEvent.click(row(1).getByRole('button', { name: 'Add Emcee New Guy' }));
+    expect(row(2).getByRole('button', { name: 'Add Emcee NEWGUY' })).toBeDisabled();
+
+    await waitFor(() => expect(screen.queryByText(/not matched/)).not.toBeInTheDocument());
+    expect(saveEmcee).toHaveBeenCalledTimes(1);
+    expect(saveEmcee).toHaveBeenCalledWith({ input: { alias: 'New Guy', isComplete: false } });
+    expect(screen.queryByRole('button', { name: /^Add Emcee/ })).not.toBeInTheDocument();
+    expect(row(2).getByLabelText('Battle name')).toHaveValue('New Guy vs Nasha');
+    expect(createBattles).not.toHaveBeenCalled();
+  });
+
+  it('keeps the button and shows the reason when the emcee is refused', async () => {
+    saveEmcee.mockRejectedValue({ code: '42501' });
+    await paste('Plazma vs New Guy');
+    fireEvent.click(row(1).getByRole('button', { name: 'Add Emcee New Guy' }));
+
+    expect(await screen.findByText('You do not have permission to do that.')).toBeInTheDocument();
+    expect(row(1).getByRole('button', { name: 'Add Emcee New Guy' })).toBeEnabled();
+    expect(row(1).getByText(/“New Guy” not matched/)).toBeInTheDocument();
+  });
+
+  it('offers no new emcee for a name that fits several', async () => {
+    await paste('Plazma vs JOSHG');
+    expect(row(1).getByText(/“JOSHG” fits several emcees/)).toBeInTheDocument();
+    expect(row(1).queryByRole('button', { name: /^Add Emcee/ })).not.toBeInTheDocument();
   });
 
   it('keeps only the refused battle, with its reason', async () => {

@@ -83,10 +83,11 @@ const normalizeName = (name: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, '');
 
+export type MatchEmcees = (slot: DraftSlot) => EmceeOption[];
 export type FindEmcee = (slot: DraftSlot) => EmceeOption | undefined;
 
-/** Finds a slot's emcee; a typed name that fits several emcees finds none. */
-export function createEmceeFinder(directory: EmceeDirectoryEntry[]): FindEmcee {
+/** Lists the emcees a slot can mean: the picked one, or every one its typed name fits. */
+export function createEmceeMatcher(directory: EmceeDirectoryEntry[]): MatchEmcees {
   const byId = new Map(directory.map((emcee) => [emcee.id, emcee]));
   const index = (keysOf: (emcee: EmceeDirectoryEntry) => string[]) => {
     const found = new Map<string, Set<string>>();
@@ -102,10 +103,22 @@ export function createEmceeFinder(directory: EmceeDirectoryEntry[]): FindEmcee {
   const others = index((emcee) => emcee.otherAliases.map(normalizeName));
 
   return ({ emceeId, typed }) => {
-    if (emceeId) return byId.get(emceeId);
     const key = normalizeName(typed);
-    const matches = exact.get(typed) ?? aliases.get(key) ?? others.get(key);
-    return matches?.size === 1 ? byId.get([...matches][0]) : undefined;
+    const ids = emceeId
+      ? [emceeId]
+      : (exact.get(typed) ?? aliases.get(key) ?? others.get(key) ?? []);
+    return [...ids].flatMap((id) => byId.get(id) ?? []);
+  };
+}
+
+/** Finds a slot's emcee; a typed name that fits several emcees finds none. */
+export function createEmceeFinder(
+  directory: EmceeDirectoryEntry[],
+  matchEmcees: MatchEmcees = createEmceeMatcher(directory)
+): FindEmcee {
+  return (slot) => {
+    const matches = matchEmcees(slot);
+    return matches.length === 1 ? matches[0] : undefined;
   };
 }
 

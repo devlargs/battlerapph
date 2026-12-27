@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: in **Add multiple** on the Battles page, a pasted name that is not in the database now has an **Add Emcee** button under its error. One click creates the emcee with that name and fills them in on every battle in your list. The emcee is saved right away, so if you add one by mistake, delete it on the Emcees page
 - feat: deciding a tournament's final or a semifinal now adds the accolade to each emcee by itself: 🏆 Champion, 🥈 Finalist or 🥉 Semi-Finalist, with the tournament's name. Changing or clearing a result, renaming the tournament or deleting it updates them, and accolades you typed yourself stay as they are
 - feat: tag multis by how they sound instead of picking colours. Turn on **Highlight multis** in the verse editor and highlight a multi, for example "nong panama ng munti dyan". The syllables and their sounds (O-A-A-A-A-O-I-A) are filled in for you; correct them if needed and press Enter. Multis that rhyme get the same colours, matched from the last syllable back, so "daw tong Keelan" (A-O-I-A) takes the last four. The form tells you which line it rhymes with, a new rhyme gets colours that are not used nearby, and you can still change a colour by hand. Multis you already tagged keep their colours and new ones match them too
 - feat: the verse editor now shows each line's multi-syllable rhymes on the line itself. Every tagged syllable is marked in its colour, so you can check your multis and compare them with the lines around them without opening the rhyme window. The marks change as soon as you add or delete a rhyme

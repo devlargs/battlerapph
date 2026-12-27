@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { useCreateBattles } from '@/api/battles';
-import { useEmceeDirectoryQuery } from '@/api/emcees';
+import { useEmceeDirectoryQuery, useSaveEmcee } from '@/api/emcees';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
-import { getErrorMessage } from '@/utils/handleApiError';
+import { getErrorMessage, handleApiError } from '@/utils/handleApiError';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import {
   createEmceeFinder,
+  createEmceeMatcher,
   draftIssues,
   parseLineup,
   repeatedNameKeys,
@@ -49,6 +50,7 @@ interface AddBattlesFormProps {
 
 function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps) {
   const { mutateAsync: createBattlesAsync } = useCreateBattles();
+  const { mutateAsync: saveEmceeAsync } = useSaveEmcee();
   const { data: directory, error: directoryError } = useEmceeDirectoryQuery();
 
   const eventId = useAddBattles((e) => e.eventId);
@@ -64,8 +66,13 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
 
   const [showIssues, setShowIssues] = useState(false);
   const [lineupError, setLineupError] = useState('');
+  const [addingEmcee, setAddingEmcee] = useState<string | null>(null);
 
-  const findEmcee = useMemo(() => createEmceeFinder(directory ?? []), [directory]);
+  const matchEmcees = useMemo(() => createEmceeMatcher(directory ?? []), [directory]);
+  const findEmcee = useMemo(
+    () => createEmceeFinder(directory ?? [], matchEmcees),
+    [directory, matchEmcees]
+  );
   const emceeOptions = useMemo(
     () => (directory ?? []).map(({ id, alias }) => ({ value: id, label: alias })),
     [directory]
@@ -84,6 +91,22 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
     );
     setShowIssues(false);
   };
+
+  // Rows match names on render, so every battle with this name picks up the new emcee.
+  const addEmcee = useCallback(
+    async (alias: string) => {
+      setAddingEmcee(alias);
+      try {
+        await saveEmceeAsync({ input: { alias, isComplete: false } });
+        showSuccessToast(`${alias} added to the emcees`);
+      } catch (error) {
+        handleApiError(error);
+      } finally {
+        setAddingEmcee(null);
+      }
+    },
+    [saveEmceeAsync]
+  );
 
   const save = async () => {
     setShowIssues(true);
@@ -184,6 +207,9 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
           number={index + 1}
           emcees={emceeOptions}
           findEmcee={findEmcee}
+          matchEmcees={matchEmcees}
+          addingEmcee={addingEmcee}
+          onAddEmcee={addEmcee}
           emceesReady={Boolean(directory)}
           repeatedName={repeatedNames.has(draft.key)}
           showIssues={showIssues}
