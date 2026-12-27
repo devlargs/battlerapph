@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.15.0] (2026-12-27)
+
 - fix: on a battle's page, the winner's card now always has the blue top border and the loser's the red one, whichever side they are on
 - feat: browse every battle rap league in the archive on the new Leagues page, linked at the bottom of every page
 - feat: the emcees page now opens with the most viewed emcees first; A to Z and Z to A are still one tap away
