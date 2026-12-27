@@ -299,8 +299,31 @@ The "Add multiple" window SHALL turn pasted text into battles, one per line, wit
 
 #### Scenario: Unknown name
 - **WHEN** a pasted name matches no emcee
-- **THEN** the battle is added with that spot empty, showing the pasted name, and it cannot be saved until an emcee is picked
+- **THEN** the battle is added with that spot empty, showing the pasted name, and it cannot be saved until an emcee is picked or added
 
 #### Scenario: Heading in the text
 - **WHEN** the pasted text contains the line "Day One"
 - **THEN** the battles are added and "Day One" stays in the text box with a message
+
+### Requirement: Adding a missing emcee from the lineup
+The "Add multiple" window SHALL show an "Add Emcee" button with the error of every pasted name that matches no emcee. The button SHALL create the emcee immediately, with the pasted name as the alias and not complete, whether or not the battles are saved later. Every battle in the list with that name SHALL then be matched to the new emcee. Only one emcee SHALL be created at a time. A name that fits several emcees SHALL say so and SHALL NOT offer the button.
+
+#### Scenario: Emcee not in the database
+- **WHEN** a superadmin pastes "NonExistentEmcee vs Loonie" and clicks "Add Emcee" under "NonExistentEmcee"
+- **THEN** an emcee with the alias "NonExistentEmcee" exists, the error is gone and the spot holds that emcee
+
+#### Scenario: Same new name in two battles
+- **WHEN** two battles in the list have the same unmatched name and the superadmin adds it from one of them
+- **THEN** one emcee is created and both battles are matched to it
+
+#### Scenario: Emcee cannot be created
+- **WHEN** creating the emcee is refused or the connection fails
+- **THEN** the reason is shown, and the name stays unmatched with its button
+
+#### Scenario: Added by mistake
+- **WHEN** a superadmin adds an emcee and closes the window without creating the battles
+- **THEN** the emcee stays until it is deleted on the Emcees page
+
+#### Scenario: Name of several emcees
+- **WHEN** a pasted name fits two emcees
+- **THEN** the spot asks to pick one of them and has no "Add Emcee" button

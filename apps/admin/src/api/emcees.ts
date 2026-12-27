@@ -352,8 +352,14 @@ export async function saveEmcee({
 export function useSaveEmcee() {
   return useMutation({
     mutationFn: saveEmcee,
-    onSuccess: (emcee, { id }) =>
-      id ? applySavedRecord(emceeKeys.all, emcee, emceeListFields) : invalidate(),
+    onSuccess: (emcee, { id }) => {
+      if (id) return applySavedRecord(emceeKeys.all, emcee, emceeListFields);
+      // The new emcee is known at once, even if the refetch below fails.
+      queryClient.setQueryData<EmceeDirectoryEntry[]>(emceeKeys.directory(), (directory) =>
+        directory?.concat({ id: emcee.id, alias: emcee.alias, otherAliases: emcee.otherAliases })
+      );
+      return invalidate();
+    },
   });
 }
 

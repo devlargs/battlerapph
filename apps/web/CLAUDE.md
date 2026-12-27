@@ -264,6 +264,9 @@ pages through `battleReviewsQueryOptions` (`web_battle_reviews`, 20 at a
 time), the signed-in visitor's own review comes from `web_my_battle_review`
 and is shown above the list instead of inside it, and writes go straight to
 `battle_reviews` (owner by RLS; admins may delete any).
+Community votes (`components/battle/CommunityVotes.tsx`,
+`hooks/use-battle-votes.ts`) are browser-only for the same reason: the tally
+comes from `web_battle_votes` and `setBattleVote` answers with the new one.
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`): `useBattleDetail` asks for a recount in the
@@ -374,7 +377,10 @@ through the `'/**'` entry in `src/lib/route-rules.ts`.
 requests for other sites' pictures (FlipTop portraits, YouTube thumbnails),
 which Lighthouse counts against Best Practices; do not swap it for
 `Cross-Origin-Embedder-Policy`, which blocks the YouTube, map and reCAPTCHA
-frames. HTML pages also get a nonce-based
+frames. Social links (`components/social/SocialLink.tsx`) show a profile in a
+window through its network's official embed; `lib/social-embed.ts` maps an
+address to that embed, or `null` for one that has none (X, YouTube handles),
+which opens a new tab. HTML pages also get a nonce-based
 `Content-Security-Policy`: the request middleware in `src/start.ts` makes a
 nonce per render and sets the header (production only; `vite dev` sends no
 CSP), and `getRouter()` hands the nonce to the router, which stamps it on its

@@ -8,7 +8,6 @@ import { Link } from '@tanstack/react-router'
 import {
   ArrowLeft,
   AudioLines,
-  Award,
   Facebook,
   Instagram,
   MapPin,
@@ -35,6 +34,7 @@ import {
   resolveEmceeImage,
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { SocialLink } from '#/components/social/SocialLink'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
 import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import LeagueLink from '#/components/ui/LeagueLink'
@@ -387,6 +387,19 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 ) : null}
               </div>
 
+              {emcee.accolades.length > 0 ? (
+                <ul aria-label="Accolades" className="mt-5 flex flex-wrap gap-2">
+                  {emcee.accolades.map((accolade) => (
+                    <li
+                      key={accolade}
+                      className="min-w-0 border border-line-strong bg-surface px-2.5 py-1.5 text-sm font-medium leading-snug text-fg [overflow-wrap:anywhere]"
+                    >
+                      {accolade}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
               {bio ? (
                 <p className="mt-5 max-w-measure text-base leading-loose text-fg-muted">
                   {bio}
@@ -397,15 +410,14 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 <ul className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
                   {socialLinks.map(({ key, href, Icon, label }) => (
                     <li key={key}>
-                      <a
+                      <SocialLink
                         href={href!}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        owner={emcee.alias}
                         className="wiki inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-fg-muted sm:min-h-0"
                       >
                         <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                         {label}
-                      </a>
+                      </SocialLink>
                     </li>
                   ))}
                 </ul>
@@ -665,27 +677,6 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           </div>
 
           <aside className="min-w-0 space-y-10">
-            {emcee.accolades.length > 0 ? (
-              <section>
-                <div className="section-head">
-                  <h2>Accolades</h2>
-                </div>
-                <ul className="rows border-b border-line">
-                  {emcee.accolades.map((accolade) => (
-                    <li key={accolade} className="flex items-start gap-2.5 py-3">
-                      <Award
-                        className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0 text-sm leading-normal text-fg">
-                        {accolade}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
             <section>
               <div className="section-head">
                 <h2>Leagues</h2>

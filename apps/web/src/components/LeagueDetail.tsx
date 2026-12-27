@@ -13,6 +13,7 @@ import {
 } from '@battlerapph/data'
 import { EventDate } from '#/components/ui/EventDate'
 import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { SocialLink } from '#/components/social/SocialLink'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
 import { Img } from '#/components/ui/Img'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
@@ -23,6 +24,7 @@ import {
   EVENTS_SEARCH_DEFAULTS,
   TOURNAMENTS_SEARCH_DEFAULTS,
 } from '#/lib/list-search-params'
+import { socialEmbed } from '#/lib/social-embed'
 import { championText } from '#/lib/tournament-view'
 
 const MORE_LINK = 'wiki inline-flex min-h-11 items-center text-sm text-fg-muted'
@@ -101,15 +103,16 @@ function LeagueHeader({
               <ul className="mt-3 flex flex-wrap gap-x-5">
                 {links.map((link) => (
                   <li key={link.label}>
-                    <a
+                    <SocialLink
                       href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      owner={league.name}
                       className="wiki inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm text-fg"
                     >
                       {link.label}
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    </a>
+                      {socialEmbed(link.href) ? null : (
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                    </SocialLink>
                   </li>
                 ))}
               </ul>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createEmceeFinder,
+  createEmceeMatcher,
   draftIssues,
   draftName,
   parseLineup,
@@ -10,14 +11,15 @@ import {
   type DraftBattle,
 } from './lineup';
 
-const find = createEmceeFinder([
+const directory = [
   { id: 'e1', alias: 'John Delo', otherAliases: [] },
   { id: 'e2', alias: 'SirDeo', otherAliases: ['Sir D'] },
   { id: 'e3', alias: 'J-King', otherAliases: [] },
   { id: 'e4', alias: 'Loonie', otherAliases: [] },
   { id: 'e5', alias: 'Josh G', otherAliases: [] },
   { id: 'e6', alias: 'joshG', otherAliases: [] },
-]);
+];
+const find = createEmceeFinder(directory);
 
 const draft = (line: string, changes: Partial<DraftBattle> = {}): DraftBattle => ({
   ...parseLineup(line).battles[0],
@@ -42,6 +44,14 @@ describe('parseLineup', () => {
     expect(battles[0].slots.map((slot) => slot.typed)).toEqual(['PLAZMA', 'NASHA']);
     expect(battles[1].slots.map((slot) => slot.typed)).toEqual(['A', 'B', 'C', 'D']);
     expect(rest).toEqual(['Day One', 'A / B vs C']);
+  });
+});
+
+describe('createEmceeMatcher', () => {
+  it('tells an unknown name from one that fits several emcees', () => {
+    const match = createEmceeMatcher(directory);
+    expect(match({ emceeId: null, typed: 'Nobody' })).toEqual([]);
+    expect(match({ emceeId: null, typed: 'JOSHG' }).map(({ id }) => id)).toEqual(['e5', 'e6']);
   });
 });
 

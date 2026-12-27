@@ -131,6 +131,10 @@ body {
   overflow-x: clip;
 }
 
+html:has(.social-window[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
 }

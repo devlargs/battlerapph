@@ -84,6 +84,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **A tournament's `is_complete` follows its bracket**: triggers set it when
   the final gets a winner and clear it when that winner is removed; it can
   only be set by hand on a tournament without a champion.
+- **Tournament accolades are written by triggers** into `emcees.accolades`
+  (`sync_tournament_accolades`) when the final or a semifinal changes, and
+  follow a rename or delete. The exact text (`tournament_accolades(name)`) is
+  the only link to the tournament, so change its format only with a migration
+  that rewrites the stored ones.
 - **`battle_records` is a view**, not a table: every participant of a
   non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
   (the API's `emceeStats` JSON shape is preserved).
@@ -209,6 +214,14 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   only their own `rating` and `body`, and delete their own; admins delete any
   but edit none. `battle_reviews_guard` refuses the eleventh review by one
   user in an hour (`review_rate_limited`, SQLSTATE 54000).
+- **Community votes** (`battle_votes`, one per user per battle by primary key).
+  No client can touch the table: `web_battle_votes(p_battle)` returns
+  `{ counts, total, mine }` to anyone and `set_battle_vote(p_battle, p_emcee)`
+  stores, moves or (null emcee) removes the caller's vote and returns the same
+  tally. Only battles with exactly two emcees take votes
+  (`battle_vote_not_allowed`). Do not add a foreign key to `battle_emcees`:
+  `save_battle` replaces those rows on every save, so a cascade would erase the
+  votes; the tally skips votes for emcees no longer in the battle.
 
 ## Edge functions
 

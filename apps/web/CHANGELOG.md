@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- feat: an emcee's or a league's Facebook, Instagram, Spotify and some YouTube links now open in a window on the page, so you stay on the site; "Open in new tab" is one tap away
+- feat: an emcee's accolades, such as "🏆 Isabuhay 2013 Champion", are now shown as badges under their name
+- feat: your community vote on a battle is now saved to your account and counted for everyone; each account gets one vote per battle, which you can change or take back
+- fix: a judge who is not an emcee no longer has a link to a page that does not exist
+- misc: the community vote is no longer shown on team battles, where it set two teammates against each other
+
 ## [0.15.0] (2026-12-27)
 
 - fix: on a battle's page, the winner's card now always has the blue top border and the loser's the red one, whichever side they are on

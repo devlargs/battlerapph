@@ -39,7 +39,7 @@ export const TERMS: LegalDocument = {
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: 'Privacy policy',
-  lastUpdated: '2026-12-07',
+  lastUpdated: '2026-12-27',
   intro: 'We do not sell tracking profiles and we do not run advertising cookies.',
   sections: [
     {
@@ -53,6 +53,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       heading: 'The website',
       body: [
         'The website uses Google Analytics to count visits and see which pages people use. It does not run advertising or sell any data.',
+        'Opening an emcee’s or a league’s Facebook, Instagram, Spotify or YouTube link can show that profile in a window on the website. The network loads only when you open it, and its own privacy policy then applies.',
       ],
     },
     {
