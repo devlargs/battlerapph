@@ -8,7 +8,6 @@ import { Link } from '@tanstack/react-router'
 import {
   ArrowLeft,
   AudioLines,
-  Award,
   Facebook,
   Instagram,
   MapPin,
@@ -387,6 +386,19 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 ) : null}
               </div>
 
+              {emcee.accolades.length > 0 ? (
+                <ul aria-label="Accolades" className="mt-5 flex flex-wrap gap-2">
+                  {emcee.accolades.map((accolade) => (
+                    <li
+                      key={accolade}
+                      className="min-w-0 border border-line-strong bg-surface px-2.5 py-1.5 text-sm font-medium leading-snug text-fg [overflow-wrap:anywhere]"
+                    >
+                      {accolade}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
               {bio ? (
                 <p className="mt-5 max-w-measure text-base leading-loose text-fg-muted">
                   {bio}
@@ -665,27 +677,6 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           </div>
 
           <aside className="min-w-0 space-y-10">
-            {emcee.accolades.length > 0 ? (
-              <section>
-                <div className="section-head">
-                  <h2>Accolades</h2>
-                </div>
-                <ul className="rows border-b border-line">
-                  {emcee.accolades.map((accolade) => (
-                    <li key={accolade} className="flex items-start gap-2.5 py-3">
-                      <Award
-                        className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0 text-sm leading-normal text-fg">
-                        {accolade}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-
             <section>
               <div className="section-head">
                 <h2>Leagues</h2>

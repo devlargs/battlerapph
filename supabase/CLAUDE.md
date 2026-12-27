@@ -84,6 +84,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 - **A tournament's `is_complete` follows its bracket**: triggers set it when
   the final gets a winner and clear it when that winner is removed; it can
   only be set by hand on a tournament without a champion.
+- **Tournament accolades are written by triggers** into `emcees.accolades`
+  (`sync_tournament_accolades`) when the final or a semifinal changes, and
+  follow a rename or delete. The exact text (`tournament_accolades(name)`) is
+  the only link to the tournament, so change its format only with a migration
+  that rewrites the stored ones.
 - **`battle_records` is a view**, not a table: every participant of a
   non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
   (the API's `emceeStats` JSON shape is preserved).

@@ -27,6 +27,7 @@ import {
   type ListParams,
   type Paginated,
 } from './client';
+import { emceeKeys } from './emcees';
 import { imageColumns, type ImageChange } from './images';
 
 interface NamedRef {
@@ -319,7 +320,12 @@ export function useTournamentBattleOptionsQuery(
   });
 }
 
-const invalidate = () => queryClient.invalidateQueries({ queryKey: tournamentKeys.all });
+/** Results, names and deletions also change the entrants' accolades (database triggers). */
+const invalidate = () =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: tournamentKeys.all }),
+    queryClient.invalidateQueries({ queryKey: emceeKeys.all }),
+  ]);
 
 export interface SaveTournamentVariables {
   id?: string;

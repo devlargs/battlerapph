@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: tournament results now give each champion, finalist and semi-finalist their accolade, including for every tournament already decided
 - feat: signed-in fans can vote for the winner of a one-on-one battle, once per account, and everyone sees the totals
 - feat: every battle's YouTube views and likes are now updated once a day, even when nobody opens its page
 - feat: the website can list every league with its number of events, battles and emcees and the years it was active

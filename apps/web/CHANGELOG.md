@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an emcee's accolades, such as "🏆 Isabuhay 2013 Champion", are now shown as badges under their name
 - feat: your community vote on a battle is now saved to your account and counted for everyone; each account gets one vote per battle, which you can change or take back
 - fix: a judge who is not an emcee no longer has a link to a page that does not exist
 - misc: the community vote is no longer shown on team battles, where it set two teammates against each other
