@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.11.0] (2026-12-27)
+
 - feat: tournament results now give each champion, finalist and semi-finalist their accolade, including for every tournament already decided
 - feat: signed-in fans can vote for the winner of a one-on-one battle, once per account, and everyone sees the totals
 
