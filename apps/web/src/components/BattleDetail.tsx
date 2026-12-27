@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, useRef, type ComponentProps } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   AlignLeft,
@@ -45,6 +45,7 @@ import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCo
 import { BattleReviews } from '#/components/battle/BattleReviews';
 import { BattleBreadcrumb } from '#/components/battle/BattleBreadcrumb';
 import { OutcomeBanner } from '#/components/battle/OutcomeBanner';
+import { OutcomeBar } from '#/components/battle/OutcomeBar';
 import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
 import LeagueLink from '#/components/ui/LeagueLink'
@@ -126,7 +127,7 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
 
 type EmceeGroup = { emcees: Emcee[]; record: BattleGroupRecord | null };
 
-const CORNER_BAR = ['bg-mc-1', 'bg-mc-2', 'bg-mc-3'] as const;
+const VOTE_BAR = { emcee1: 'bg-mc-1', emcee2: 'bg-mc-2' } as const;
 
 const SECTION_ACTION_CLASS =
   'whitespace-nowrap font-display text-base font-semibold uppercase tracking-[0.04em] text-fg-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-fg hover:decoration-accent';
@@ -199,18 +200,17 @@ function GroupRecord({ record }: { record: BattleGroupRecord | null }) {
 function CornerCard({
   group,
   corner,
-  banner,
+  result,
 }: {
   group?: EmceeGroup;
   corner: number;
-  banner: ReactNode;
+  result: ComponentProps<typeof OutcomeBanner>;
 }) {
   if (!group) return <div />;
-  const bar = CORNER_BAR[corner] ?? CORNER_BAR[0];
   return (
     <div className="relative flex min-w-0 flex-col border border-line bg-surface pt-[3px]">
-      <span className={`absolute inset-x-0 top-0 h-[3px] ${bar}`} aria-hidden="true" />
-      {banner}
+      <OutcomeBar {...result} />
+      <OutcomeBanner {...result} />
       <div className="flex flex-1 flex-col gap-4 p-4">
         {group.emcees.map((emcee, index) => (
           <div key={emcee.id} className="flex min-w-0 items-start gap-3">
@@ -370,13 +370,11 @@ function BattleDetailContent({
     () => groupOutcomes(battleEmceeGroups(apiBattle), apiBattle.winners),
     [apiBattle],
   );
-  const outcomeBanner = (index: number) => (
-    <OutcomeBanner
-      outcome={outcomes[index] ?? null}
-      resultsHidden={resultsHidden}
-      isRevealed={revealedBattleId === battleId}
-    />
-  );
+  const groupResult = (index: number) => ({
+    outcome: outcomes[index] ?? null,
+    resultsHidden,
+    isRevealed: revealedBattleId === battleId,
+  });
   const [userVotedFor, setUserVotedFor] = useState<string | null>(null);
   const [communityVotes, setCommunityVotes] = useState({ emcee1: 0, emcee2: 0 });
 
@@ -513,11 +511,11 @@ function BattleDetailContent({
                   <SuggestCorrectionButton onClick={() => setIsCorrectingMatchup(true)} />
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-stretch">
-                  <CornerCard group={emceeGroups[0]} corner={0} banner={outcomeBanner(0)} />
+                  <CornerCard group={emceeGroups[0]} corner={0} result={groupResult(0)} />
                   <span className="score self-center justify-self-center text-2xl uppercase text-fg-subtle">
                     vs
                   </span>
-                  <CornerCard group={emceeGroups[1]} corner={1} banner={outcomeBanner(1)} />
+                  <CornerCard group={emceeGroups[1]} corner={1} result={groupResult(1)} />
                 </div>
               </section>
             ) : emceeGroups.length > 0 ? (
@@ -532,7 +530,7 @@ function BattleDetailContent({
                       key={group.emcees[0]?.id}
                       group={group}
                       corner={index}
-                      banner={outcomeBanner(index)}
+                      result={groupResult(index)}
                     />
                   ))}
                 </div>
@@ -623,8 +621,8 @@ function BattleDetailContent({
                 <div className="space-y-4 animate-in fade-in duration-150">
                   <div className="grid grid-cols-2 gap-px border border-line bg-line">
                     {[
-                      { emcee: emcee1, votes: communityVotes.emcee1, share: share1, key: 'emcee1' as const, bar: CORNER_BAR[0] },
-                      { emcee: emcee2, votes: communityVotes.emcee2, share: share2, key: 'emcee2' as const, bar: CORNER_BAR[1] },
+                      { emcee: emcee1, votes: communityVotes.emcee1, share: share1, key: 'emcee1' as const, bar: VOTE_BAR.emcee1 },
+                      { emcee: emcee2, votes: communityVotes.emcee2, share: share2, key: 'emcee2' as const, bar: VOTE_BAR.emcee2 },
                     ].map(({ emcee, votes, share, key, bar }) => {
                       const isVoted = userVotedFor === emcee?.id;
                       return (
