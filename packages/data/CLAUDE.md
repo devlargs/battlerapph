@@ -30,7 +30,7 @@ The website configures it in `getRouter()` (`apps/web/src/router.tsx`, via
 | `src/types/` | Row types returned by the `web_*` SQL functions |
 | `src/query-options/` | `queryOptions` and query keys; `defaults.ts` holds the shared stale/gc times |
 | `src/lyrics/` | Lyric mapping, references, verse groups, rhyme tags, annotation span/permission/error rules |
-| `src/links.ts` | Website URL paths that the app shares: `leaguePath` (the website's league page), `leagueEventsHref` (the app's league link, since it has no league screen; the app passes it to `resolveReferenceHref`) |
+| `src/links.ts` | Website URL paths that the app shares: `leaguePath` (the website's league page), `leagueHandle` and `findLeague` (a league named in an address by slug, or by id without one), `leagueEventsHref` (the app's league link, since it has no league screen; the app passes it to `resolveReferenceHref`) |
 
 ## Rules
 

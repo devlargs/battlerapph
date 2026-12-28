@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, stripSearchParams } from '@tanstack/react-router'
+import { createFileRoute, notFound, redirect, stripSearchParams } from '@tanstack/react-router'
 import {
   EVENTS_SEARCH_DEFAULTS,
   validateEventsSearch,
@@ -23,6 +23,7 @@ import {
   type EventHit,
   type EventsSortOption,
 } from '@battlerapph/data'
+import { matchLeagueFilter } from '#/services/query-options/league-filter'
 import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import { eventsSnippet } from '#/lib/seo/page-snippets'
@@ -77,25 +78,30 @@ export const Route = createFileRoute('/_app/events/')({
     year: search.year,
   }),
   loader: async ({ context, deps }) => {
-    if (!isSupabaseConfigured()) return listSeo(deps)
+    if (!isSupabaseConfigured()) return { ...listSeo(deps), leagueId: undefined }
 
     const { queryClient } = context
+    const { leagueId, currentHandle } = await matchLeagueFilter(queryClient, deps.league)
+    if (currentHandle !== deps.league) {
+      throw redirect({ to: '/events', search: { ...deps, league: currentHandle }, statusCode: 301 })
+    }
+
     const filterPrefetch = prefetchForSsr(queryClient, eventFilterLeaguesQueryOptions())
 
     if (!shouldSsrList(deps)) {
       await filterPrefetch
-      return listSeo(deps)
+      return { ...listSeo(deps), leagueId }
     }
 
     const options = eventsSearchQueryOptions({
       query: deps.q,
       sortBy: deps.sort,
       page: deps.page,
-      leagueId: deps.league || undefined,
+      leagueId,
       year: deps.year || undefined,
     })
 
-    const yearsOptions = eventYearsQueryOptions(deps.league)
+    const yearsOptions = eventYearsQueryOptions(leagueId)
 
     await Promise.all([
       filterPrefetch,
@@ -106,7 +112,7 @@ export const Route = createFileRoute('/_app/events/')({
     const result = queryClient.getQueryData(options.queryKey)
     if (deps.year && result?.totalHits === 0) throw notFound()
 
-    return listSeo(deps, result, queryClient.getQueryData(yearsOptions.queryKey))
+    return { ...listSeo(deps, result, queryClient.getQueryData(yearsOptions.queryKey)), leagueId }
   },
   head: ({ loaderData }) => pageHead(loaderData),
   component: EventsListPage,

@@ -84,7 +84,9 @@ export function mapApiReferences(
         targetLineUid?: string | null
         targetVerseGroupId?: string | null
         targetEmceeId?: string | null
+        targetEmceeSlug?: string | null
         targetLeagueId?: string | null
+        targetLeagueSlug?: string | null
         targetBattleId?: string | null
         targetBattleSlug?: string | null
         linkBattleId?: string | null
@@ -92,6 +94,7 @@ export function mapApiReferences(
         targetLineText?: string | null
         linkBattleName?: string | null
         targetEventId?: string | null
+        targetEventSlug?: string | null
         externalLabel?: string | null
         externalUrl?: string | null
       }>
@@ -111,7 +114,9 @@ export function mapApiReferences(
     targetLineUid: reference.targetLineUid ?? undefined,
     targetVerseGroupId: reference.targetVerseGroupId ?? undefined,
     targetEmceeId: reference.targetEmceeId ?? undefined,
+    targetEmceeSlug: reference.targetEmceeSlug ?? undefined,
     targetLeagueId: reference.targetLeagueId ?? undefined,
+    targetLeagueSlug: reference.targetLeagueSlug ?? undefined,
     targetBattleId: reference.targetBattleId ?? undefined,
     targetBattleSlug: reference.targetBattleSlug ?? undefined,
     linkBattleId: reference.linkBattleId ?? undefined,
@@ -119,6 +124,7 @@ export function mapApiReferences(
     targetLineText: reference.targetLineText ?? undefined,
     linkBattleName: reference.linkBattleName ?? undefined,
     targetEventId: reference.targetEventId ?? undefined,
+    targetEventSlug: reference.targetEventSlug ?? undefined,
     externalLabel: reference.externalLabel ?? undefined,
     externalUrl: reference.externalUrl ?? undefined,
   }))
@@ -141,18 +147,23 @@ function verseGroupStartTimestamp(
   return lineTimestamp(lines, group.startLineId)
 }
 
-function emceeHref(emceeId: string, context: ReferenceDisplayContext): string {
-  const slug = context.emceeSlugsById?.[emceeId]
+function emceeHref(
+  emceeId: string,
+  targetSlug: string | undefined,
+  context: ReferenceDisplayContext,
+): string {
+  const slug = targetSlug ?? context.emceeSlugsById?.[emceeId]
   return `/emcees/${slug ?? emceeId}`
 }
 
 
-function eventHref(eventId: string, context: ReferenceDisplayContext): string {
-  if (eventId === context.eventId && context.eventSlug) {
-    return `/events/${context.eventSlug}`
-  }
-
-  return `/events/${eventId}`
+function eventHref(
+  eventId: string,
+  targetSlug: string | undefined,
+  context: ReferenceDisplayContext,
+): string {
+  const battleEventSlug = eventId === context.eventId ? context.eventSlug : null
+  return `/events/${targetSlug || battleEventSlug || eventId}`
 }
 
 function battleWatchHref(
@@ -264,9 +275,13 @@ function resolveLineWatchHref(
   )
 }
 
-function leagueHref(leagueId: string, context: ReferenceDisplayContext): string {
-  const slug = leagueId === context.leagueId ? context.leagueSlug : null
-  return leaguePath({ _id: leagueId, slug })
+function leagueHref(
+  leagueId: string,
+  targetSlug: string | undefined,
+  context: ReferenceDisplayContext,
+): string {
+  const battleLeagueSlug = leagueId === context.leagueId ? context.leagueSlug : null
+  return leaguePath({ _id: leagueId, slug: targetSlug || battleLeagueSlug })
 }
 
 /** `leagueLink` replaces the league page link in an app without one. */
@@ -278,16 +293,16 @@ export function resolveReferenceHref(
   switch (reference.kind) {
     case 'highlight-emcee':
       return reference.targetEmceeId
-        ? emceeHref(reference.targetEmceeId, context)
+        ? emceeHref(reference.targetEmceeId, reference.targetEmceeSlug, context)
         : null
     case 'highlight-league':
       if (!reference.targetLeagueId) return null
       return leagueLink
         ? leagueLink(reference.targetLeagueId)
-        : leagueHref(reference.targetLeagueId, context)
+        : leagueHref(reference.targetLeagueId, reference.targetLeagueSlug, context)
     case 'highlight-event':
       return reference.targetEventId
-        ? eventHref(reference.targetEventId, context)
+        ? eventHref(reference.targetEventId, reference.targetEventSlug, context)
         : null
     case 'highlight-battle': {
       const battleKey = resolveReferenceWatchBattleKey(reference, context)

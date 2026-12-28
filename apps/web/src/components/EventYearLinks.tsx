@@ -7,19 +7,19 @@ const WIDEST_CELL_REM = 6
 
 function YearLink({
   year,
-  leagueId,
+  league,
   isCurrent,
   children,
 }: {
   year: number
-  leagueId: string
+  league: string
   isCurrent: boolean
   children: ReactNode
 }) {
   return (
     <Link
       to="/events"
-      search={{ ...EVENTS_SEARCH_DEFAULTS, year, league: leagueId }}
+      search={{ ...EVENTS_SEARCH_DEFAULTS, year, league }}
       resetScroll={false}
       activeOptions={{ exact: true }}
       aria-current={isCurrent ? 'true' : undefined}
@@ -34,11 +34,13 @@ function YearLink({
 
 export default function EventYearLinks({
   currentYear,
+  league,
   leagueId,
   isWholeList,
 }: {
   currentYear: number
-  leagueId: string
+  league: string
+  leagueId?: string
   isWholeList: boolean
 }) {
   const { years, isUpdating } = useEventYears(leagueId)
@@ -54,13 +56,13 @@ export default function EventYearLinks({
         }`}
       >
         <li>
-          <YearLink year={0} leagueId={leagueId} isCurrent={isWholeList}>
+          <YearLink year={0} league={league} isCurrent={isWholeList}>
             <span className="score text-lg uppercase leading-none">All</span>
           </YearLink>
         </li>
         {years.map(({ year, events }) => (
           <li key={year}>
-            <YearLink year={year} leagueId={leagueId} isCurrent={year === currentYear}>
+            <YearLink year={year} league={league} isCurrent={year === currentYear}>
               <span className="score text-lg leading-none">{year}</span>
               <span className="tnum text-xs leading-none">
                 {events}

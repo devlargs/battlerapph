@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, stripSearchParams } from '@tanstack/react-router'
+import { createFileRoute, notFound, redirect, stripSearchParams } from '@tanstack/react-router'
 import {
   EMCEES_SEARCH_DEFAULTS,
   emceesOrder,
@@ -25,6 +25,7 @@ import {
   type EmceeHit,
   type EmceesSortOption,
 } from '@battlerapph/data'
+import { matchLeagueFilter } from '#/services/query-options/league-filter'
 import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import { emceesSnippet } from '#/lib/seo/page-snippets'
@@ -72,14 +73,20 @@ export const Route = createFileRoute('/_app/emcees/')({
     league: search.league,
   }),
   loader: async ({ context, deps }) => {
-    if (!isSupabaseConfigured() || !shouldSsrList(deps)) return listSeo(deps)
+    if (!isSupabaseConfigured()) return { ...listSeo(deps), leagueId: undefined }
+
+    const { leagueId, currentHandle } = await matchLeagueFilter(context.queryClient, deps.league)
+    if (currentHandle !== deps.league) {
+      throw redirect({ to: '/emcees', search: { ...deps, league: currentHandle }, statusCode: 301 })
+    }
+    if (!shouldSsrList(deps)) return { ...listSeo(deps), leagueId }
 
     const options = emceesSearchQueryOptions({
       query: deps.q,
       sortBy: emceesOrder(deps),
       page: deps.page,
       letter: deps.letter,
-      leagueId: deps.league || undefined,
+      leagueId,
     })
 
     await Promise.all([
@@ -91,7 +98,7 @@ export const Route = createFileRoute('/_app/emcees/')({
     const result = context.queryClient.getQueryData(options.queryKey)
     if (deps.letter && result?.totalHits === 0) throw notFound()
 
-    return listSeo(deps, result)
+    return { ...listSeo(deps, result), leagueId }
   },
   head: ({ loaderData }) => pageHead(loaderData),
   component: EmceesPage,

@@ -37,6 +37,7 @@ const SORTS: { value: EmceesSortOption; label: string }[] = [
 
 export default function Emcees() {
   const { q, page, sort: sortBy, letter, league } = emceesRoute.useSearch()
+  const { leagueId } = emceesRoute.useLoaderData()
   const navigate = emceesRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
@@ -45,7 +46,7 @@ export default function Emcees() {
     sortBy: emceesOrder({ sort: sortBy, letter }),
     page,
     letter,
-    leagueId: league || undefined,
+    leagueId,
   })
 
   const emcees = data?.hits ?? []

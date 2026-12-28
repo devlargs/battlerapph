@@ -43,6 +43,8 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
         { id: 'vrf_web1', scope: 'line', kind: 'line-reference', lineId: 3, lineUid: 'wln_3', targetLineId: 1, targetLineUid: 'wln_1' },
         { id: 'vrf_web2', scope: 'line', kind: 'line-reference', lineId: 3, lineUid: 'wln_3', targetLineId: 1, targetLineUid: 'wln_1' },
         { id: 'vrf_web3', scope: 'highlight', kind: 'highlight-emcee', lineId: 2, lineUid: 'wln_2', targetEmceeId: ids.bravo },
+        { id: 'vrf_web5', scope: 'highlight', kind: 'highlight-league', lineId: 2, lineUid: 'wln_2', targetLeagueId: ids.league },
+        { id: 'vrf_web6', scope: 'highlight', kind: 'highlight-event', lineId: 2, lineUid: 'wln_2', targetEventId: ids.event },
         { id: 'vrf_web4', scope: 'verse-group', kind: 'verse-group-parody', lineId: 3, lineUid: 'wln_3', targetVerseGroupId: 'vgr_web' },
       ]
       await db.query(`select public.save_battle_verses($1, $2, $3, $4, $5)`, [ids.battle, JSON.stringify(verses), JSON.stringify(tags), JSON.stringify(groups), JSON.stringify(references)])
@@ -73,6 +75,12 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       const parody = bySlug.references.find((r) => r.id === 'vrf_web4')
       equal([parody.targetTimestamp, parody.targetLineText], [10, 'Ulan scheme'], 'group reference resolved')
       equal(bySlug.judging.map((j) => j.judge.alias), ['Web Judge', 'WebBravo'], 'judges resolved')
+      equal(bySlug.judging.map((j) => j.judge.slug), [null, 'webbravo'], 'only a judge who is an emcee has a slug')
+      const slugsOf = (id) => {
+        const { targetEmceeSlug, targetLeagueSlug, targetEventSlug } = bySlug.references.find((r) => r.id === id)
+        return [targetEmceeSlug, targetLeagueSlug, targetEventSlug]
+      }
+      equal([slugsOf('vrf_web3'), slugsOf('vrf_web5'), slugsOf('vrf_web6')], [['webbravo', null, null], [null, 'web-league', null], [null, null, 'web-event']], 'highlighted records by slug')
       equal(await rpc(db, 'web_battle_detail', ['no-such-battle']), null, 'missing battle is null')
     }),
   )

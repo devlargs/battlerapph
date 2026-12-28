@@ -25,7 +25,7 @@ export function useEventsSearch(options: {
   })
 }
 
-export function useEventYears(leagueId: string) {
+export function useEventYears(leagueId?: string) {
   const { data, isPlaceholderData } = useArchiveQuery({
     ...eventYearsQueryOptions(leagueId),
     enabled: isSupabaseConfigured(),

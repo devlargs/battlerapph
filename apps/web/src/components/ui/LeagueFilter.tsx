@@ -1,3 +1,4 @@
+import { leagueHandle } from '@battlerapph/data'
 import { useEventLeagueFilterOptions } from '#/hooks/use-events'
 
 export default function LeagueFilter({
@@ -8,7 +9,7 @@ export default function LeagueFilter({
 }: {
   id: string
   value: string
-  onChange: (leagueId: string) => void
+  onChange: (league: string) => void
   className?: string
 }) {
   const { data: leagues = [] } = useEventLeagueFilterOptions()
@@ -26,7 +27,7 @@ export default function LeagueFilter({
       >
         <option value="">All leagues</option>
         {leagues.map((league) => (
-          <option key={league._id} value={league._id}>
+          <option key={league._id} value={leagueHandle(league)}>
             {league.name}
           </option>
         ))}

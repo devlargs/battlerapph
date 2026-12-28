@@ -80,16 +80,16 @@ describe('tournaments search', () => {
   })
 
   it('reads the league and a four-digit year', () => {
-    expect(validateTournamentsSearch({ league: 'leg_1', year: 2026 })).toEqual({
-      league: 'leg_1',
-      year: '2026',
+    expect(validateTournamentsSearch({ league: 'motus', year: 2026 })).toEqual({
+      league: 'motus',
+      year: 2026,
     })
-    expect(validateTournamentsSearch({ year: '2013' }).year).toBe('2013')
+    expect(validateTournamentsSearch({ year: '2013' }).year).toBe(2013)
   })
 
   it('drops a year that is not four digits', () => {
-    expect(validateTournamentsSearch({ year: 'abc' }).year).toBe('')
-    expect(validateTournamentsSearch({ year: 20261 }).year).toBe('')
+    expect(validateTournamentsSearch({ year: 'abc' }).year).toBe(0)
+    expect(validateTournamentsSearch({ year: 20261 }).year).toBe(0)
   })
 })
 

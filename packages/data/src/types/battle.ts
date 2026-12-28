@@ -82,7 +82,9 @@ export type BattleVerseReference = {
   targetLineUid?: string | null
   targetVerseGroupId?: string | null
   targetEmceeId?: string | null
+  targetEmceeSlug?: string | null
   targetLeagueId?: string | null
+  targetLeagueSlug?: string | null
   targetBattleId?: string | null
   targetBattleSlug?: string | null
   linkBattleId?: string | null
@@ -90,6 +92,7 @@ export type BattleVerseReference = {
   targetLineText?: string | null
   linkBattleName?: string | null
   targetEventId?: string | null
+  targetEventSlug?: string | null
   externalLabel?: string | null
   externalUrl?: string | null
 }
@@ -100,6 +103,7 @@ export type BattleJudgingEntry = {
   judge: {
     id: string
     alias: string
+    slug?: string | null
   }
 }
 

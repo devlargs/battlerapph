@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ExternalLink, ImageIcon, Trophy } from 'lucide-react'
 import {
+  leagueHandle,
   battlePath,
   DataError,
   eventPath,
@@ -152,22 +153,22 @@ function LeagueHeader({
           <Count
             label="Events"
             value={league.eventCount}
-            list={{ to: '/events', search: { ...EVENTS_SEARCH_DEFAULTS, league: league._id } }}
+            list={{ to: '/events', search: { ...EVENTS_SEARCH_DEFAULTS, league: leagueHandle(league) } }}
           />
           <Count
             label="Battles"
             value={league.battleCount}
-            list={{ to: '/battles', search: { ...BATTLES_SEARCH_DEFAULTS, league: league._id } }}
+            list={{ to: '/battles', search: { ...BATTLES_SEARCH_DEFAULTS, league: leagueHandle(league) } }}
           />
           <Count
             label="Emcees"
             value={league.emceeCount}
-            list={{ to: '/emcees', search: { ...EMCEES_SEARCH_DEFAULTS, league: league._id } }}
+            list={{ to: '/emcees', search: { ...EMCEES_SEARCH_DEFAULTS, league: leagueHandle(league) } }}
           />
           <Count
             label="Tournaments"
             value={tournamentCount}
-            list={{ to: '/tournaments', search: { ...TOURNAMENTS_SEARCH_DEFAULTS, league: league._id } }}
+            list={{ to: '/tournaments', search: { ...TOURNAMENTS_SEARCH_DEFAULTS, league: leagueHandle(league) } }}
           />
         </dl>
       </div>
@@ -353,7 +354,7 @@ export default function LeagueDetail({ leagueId }: { leagueId: string }) {
               more={
                 <Link
                   to="/events"
-                  search={{ ...EVENTS_SEARCH_DEFAULTS, league: league._id }}
+                  search={{ ...EVENTS_SEARCH_DEFAULTS, league: leagueHandle(league) }}
                   className={MORE_LINK}
                 >
                   All {league.name} events

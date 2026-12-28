@@ -1,4 +1,4 @@
-import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { createFileRoute, redirect, stripSearchParams } from '@tanstack/react-router'
 import { tournamentPath, tournamentsQueryOptions, type TournamentsResult } from '@battlerapph/data'
 import Tournaments from '#/components/Tournaments'
 import { isSupabaseConfigured } from '#/config/supabase'
@@ -14,9 +14,10 @@ import {
   tournamentsShareImage,
   tournamentsTitle,
 } from '#/lib/seo/page-snippets'
+import { matchLeagueFilter } from '#/services/query-options/league-filter'
 import { requireForSsr } from '#/services/query-options/ssr'
 
-function listSeo(deps: { league: string; year: string }, hits?: TournamentsResult['hits']) {
+function listSeo(deps: { league: string; year: number }, hits?: TournamentsResult['hits']) {
   return {
     seo: {
       title: tournamentsTitle(hits),
@@ -44,13 +45,20 @@ export const Route = createFileRoute('/_app/tournaments/')({
   },
   loaderDeps: ({ search }) => ({ league: search.league, year: search.year }),
   loader: async ({ context, deps }) => {
-    if (!isSupabaseConfigured()) return listSeo(deps)
+    if (!isSupabaseConfigured()) return { ...listSeo(deps), leagueId: undefined }
+
+    const { leagueId, currentHandle } = await matchLeagueFilter(context.queryClient, deps.league)
+    if (currentHandle !== deps.league) {
+      throw redirect({ to: '/tournaments', search: { ...deps, league: currentHandle }, statusCode: 301 })
+    }
+
     const options = tournamentsQueryOptions({
-      leagueId: deps.league || undefined,
-      year: deps.year ? Number(deps.year) : undefined,
+      leagueId,
+      year: deps.year || undefined,
     })
     await requireForSsr(context.queryClient, options)
-    return listSeo(deps, context.queryClient.getQueryData<TournamentsResult>(options.queryKey)?.hits)
+    const hits = context.queryClient.getQueryData<TournamentsResult>(options.queryKey)?.hits
+    return { ...listSeo(deps, hits), leagueId }
   },
   head: ({ loaderData }) => pageHead(loaderData),
   component: Tournaments,

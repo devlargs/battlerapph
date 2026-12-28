@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix: picking a year on the tournaments page gives a clean link you can share, such as "?year=2020"
+- fix: links that filter a list by league now show the league's name, such as "?league=motus", instead of a long code; old links still work
 - fix: picking a league on the events page now shows only the years that league held events, with its own counts, and picking a year keeps the league you chose
 - fix: the battle of the month on the home page now shows its picture clearly on phones and tablets, instead of a dark, hard-to-see background
 - misc: "Where it went down" on the home page no longer lists Undisclosed Location and Baraks; the next busiest venues take their places

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: a battle now tells the website the readable address of every emcee, league and event its lyrics mention, and of its judges
 - fix: the website can list the years in which one league held events, with how many it held each year
 - feat: fans can now send corrections to an emcee's battle history
 - feat: admins can see how many battles each event has and how many of them have a video, and filter events by it

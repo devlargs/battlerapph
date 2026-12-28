@@ -125,16 +125,16 @@ function LoadingCards() {
 const eventsRoute = getRouteApi('/_app/events/')
 
 function EventsList() {
-  const { q, page, sort: sortBy, league: leagueId, year } = eventsRoute.useSearch()
+  const { q, page, sort: sortBy, league, year } = eventsRoute.useSearch()
+  const { leagueId } = eventsRoute.useLoaderData()
   const routeNavigate = eventsRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
-  const leagueIdFilter = leagueId || undefined
   const { data, isLoading, isFetching, isError, error } = useEventsSearch({
     query: q,
     sortBy,
     page,
-    leagueId: leagueIdFilter,
+    leagueId,
     year: year || undefined,
   })
 
@@ -177,8 +177,8 @@ function EventsList() {
     })
   }
 
-  const searchParams = { q, sort: sortBy, league: leagueId, year }
-  const hasFilter = Boolean(q || leagueId || year)
+  const searchParams = { q, sort: sortBy, league, year }
+  const hasFilter = Boolean(q || league || year)
   const isWholeList = !q && !year && sortBy === EVENTS_SEARCH_DEFAULTS.sort
 
   return (
@@ -190,7 +190,7 @@ function EventsList() {
           </h1>
           <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
             {year
-              ? `Every battle night ${leagueId ? 'this league' : 'in the archive'} held in ${year}, newest first.`
+              ? `Every battle night ${league ? 'this league' : 'in the archive'} held in ${year}, newest first.`
               : 'Battle nights and tournament brackets across every league in the archive.'}
           </p>
         </div>
@@ -221,8 +221,8 @@ function EventsList() {
 
         <LeagueFilter
           id="event-league-filter"
-          value={leagueId}
-          onChange={(league) => updateSearch({ page: 1, league })}
+          value={league}
+          onChange={(next) => updateSearch({ page: 1, league: next })}
           className="w-full sm:w-48"
         />
 
@@ -245,7 +245,7 @@ function EventsList() {
         </select>
       </div>
 
-      {q ? null : <EventYearLinks currentYear={year} leagueId={leagueId} isWholeList={isWholeList} />}
+      {q ? null : <EventYearLinks currentYear={year} league={league} leagueId={leagueId} isWholeList={isWholeList} />}
 
       <div className="pt-6">
         {isError ? (

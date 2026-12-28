@@ -640,7 +640,7 @@ function BattleDetailContent({
                               {isEmceeId(entry.judge.id) ? (
                                 <Link
                                   to="/emcees/$emceeId"
-                                  params={{ emceeId: entry.judge.id }}
+                                  params={{ emceeId: entry.judge.slug ?? entry.judge.id }}
                                   className="wiki min-w-0 truncate font-display text-xl font-bold uppercase text-fg"
                                 >
                                   {entry.judge.alias}

@@ -134,11 +134,16 @@ the old field names), so the service layer only types and forwards it:
   `/emcees?letter=a` (`other` for digits and symbols) filters
   `web_search_emcees` through `p_letter` and resets the query and sort. Card
   wins and losses are the FlipTop 1v1 record (`emcee_records`), so label them.
-  `/emcees?league=<id>` filters through `p_league_id`, `/battles?league=<id>`
+  `/emcees?league=<slug>` filters through `p_league_id`, `/battles?league=<slug>`
   through `web_search_battles`; both are `noindex`, canonical to themselves, and
   their totals equal the league page's counts, which link to them.
   `/emcees` opens on the most viewed; letter pages stay A to Z (`emceesOrder`).
   Both alphabetical sorts are `noindex`.
+- No ids in addresses: `league` in the address is the league's slug. The
+  loaders of `/events`, `/battles`, `/emcees` and `/tournaments` turn it into
+  an id with `matchLeagueFilter` (`services/query-options/league-filter.ts`),
+  answer 301 when it is an id or a former slug, and return `leagueId` for the
+  page's queries. Links and dropdowns use `leagueHandle(league)`.
 - Event years: `web_event_years` (year, count, latest update; one league's with
   `p_league_id`) feeds the year
   links (`EventYearLinks.tsx`), the year range in the `/events` description

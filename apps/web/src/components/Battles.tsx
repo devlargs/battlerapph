@@ -252,6 +252,7 @@ function LedgerRow({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
 
 export default function Battles() {
   const { q, page, sort: sortBy, league } = battlesRoute.useSearch()
+  const { leagueId } = battlesRoute.useLoaderData()
   const navigate = battlesRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
@@ -259,7 +260,7 @@ export default function Battles() {
     query: q,
     sortBy,
     page,
-    leagueId: league || undefined,
+    leagueId,
   })
 
   const battles = data?.hits ?? []

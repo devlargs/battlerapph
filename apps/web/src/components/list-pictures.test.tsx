@@ -13,7 +13,7 @@ const { state, list } = vi.hoisted(() => {
 })
 
 vi.mock('@tanstack/react-router', () => ({
-  getRouteApi: () => ({ useSearch: () => state.search, useNavigate: () => () => {} }),
+  getRouteApi: () => ({ useSearch: () => state.search, useNavigate: () => () => {}, useLoaderData: () => ({}) }),
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
 }))
 vi.mock('#/hooks/use-battles', () => ({ BATTLES_PAGE_SIZE: 20, useBattlesSearch: list }))

@@ -1,6 +1,18 @@
-/** A league's page on the website, by slug, or by id when it has none. */
-export function leaguePath(league: { _id: string; slug?: string | null }): string {
-  return `/leagues/${encodeURIComponent(league.slug || league._id)}`
+type Addressable = { _id: string; slug?: string | null }
+
+/** How a league is named in an address: its slug, or its id when it has none. */
+export function leagueHandle(league: Addressable): string {
+  return league.slug || league._id
+}
+
+/** The league an address names, by slug or by id. */
+export function findLeague<T extends Addressable>(leagues: T[], handle: string): T | undefined {
+  return leagues.find((league) => league.slug === handle || league._id === handle)
+}
+
+/** A league's page on the website. */
+export function leaguePath(league: Addressable): string {
+  return `/leagues/${encodeURIComponent(leagueHandle(league))}`
 }
 
 /**

@@ -22,7 +22,7 @@ function BackLink() {
   return (
     <Link
       to="/tournaments"
-      search={{ league: '', year: '' }}
+      search={{ league: '', year: 0 }}
       className="label inline-flex min-h-11 items-center gap-1.5 text-fg-muted transition-colors hover:text-fg"
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
