@@ -41,7 +41,7 @@ A signed-out visitor SHALL be able to edit a line. The submit button, and Enter,
 - **THEN** the button reads "Submit correction" and their draft is unchanged
 
 ### Requirement: Sending a correction
-"Submit correction" SHALL be disabled while the suggestion is empty or matches the current line once surrounding spaces are trimmed. A suggestion SHALL be at most 1,000 characters. Pressing "Submit correction" or Enter SHALL return the line to normal at once and send the correction in the background, so the visitor can edit another line without waiting. While a line's correction is being sent, the line SHALL show the text that was sent and a loading indicator in place of its "Suggest correction" control, also when the pointer or focus is on another line, and the control SHALL not be offered for that line. After a successful send the loading indicator SHALL go away and the line SHALL show the sent text with "Pending review" to that user. "Pending review" SHALL NOT show before the send has succeeded.
+"Submit correction" SHALL be disabled while the suggestion is empty or matches the current line once surrounding spaces are trimmed. A suggestion SHALL be at most 1,000 characters. Pressing "Submit correction" or Enter SHALL return the line to normal at once and send the correction in the background, so the visitor can edit another line without waiting. From that moment the line SHALL show the sent text with "Pending review" to that user, without waiting for the server, and SHALL NOT offer "Suggest correction". No loading indicator SHALL be shown for the send.
 
 #### Scenario: Unchanged suggestion
 - **WHEN** the suggestion equals the current line
@@ -49,18 +49,18 @@ A signed-out visitor SHALL be able to edit a line. The submit button, and Enter,
 
 #### Scenario: Form closes at once
 - **WHEN** a signed-in user presses "Submit correction" or Enter on a changed line
-- **THEN** the field closes before the server answers, the line shows the current text, the sent text and a loading indicator in place of its pencil and does not show "Pending review"
+- **THEN** before the server answers, the field closes and the line shows the current text and the sent text with "Pending review", and no loading indicator
 
 #### Scenario: Successful send
 - **WHEN** the server accepts that correction
-- **THEN** the loading indicator goes away and the line shows the sent text with "Pending review"
+- **THEN** the line keeps showing the sent text with "Pending review" and nothing else changes
 
 #### Scenario: Correcting the next line while one is being sent
 - **WHEN** a user submits a correction for the line at 1:05 and, before the server answers, activates "Suggest correction" on the line at 1:09
-- **THEN** the line at 1:09 becomes editable while the line at 1:05 keeps its loading indicator
+- **THEN** the line at 1:09 becomes editable while the line at 1:05 shows "Pending review"
 
 ### Requirement: Failed sends keep the draft
-When sending fails, the reason SHALL be shown as a message, the line SHALL show the unsent text with "Not sent" in place of the loading indicator, and the draft SHALL be kept for the rest of the visit: editing that line again SHALL show the draft and the reason. Too many messages: "Too many messages. Please try again later.". Line changed: "This line was updated since you opened it. Reload the page to see the new version.". Anything else: "Could not send your correction. Check your connection and try again.". When the user already has a correction waiting for that line, the message SHALL be "You already sent a correction for this line. It is waiting for review." and the line SHALL show the text already waiting with "Pending review" instead of "Not sent". Sending the kept draft again and succeeding SHALL replace "Not sent" with "Pending review".
+When sending fails, the reason SHALL be shown as a message, the line SHALL show the unsent text with "Not sent" in place of "Pending review", and the draft SHALL be kept for the rest of the visit: editing that line again SHALL show the draft and the reason. Too many messages: "Too many messages. Please try again later.". Line changed: "This line was updated since you opened it. Reload the page to see the new version.". Anything else: "Could not send your correction. Check your connection and try again.". When the user already has a correction waiting for that line, the message SHALL be "You already sent a correction for this line. It is waiting for review." and the line SHALL show the text already waiting with "Pending review" instead of "Not sent". Sending the kept draft again and succeeding SHALL replace "Not sent" with "Pending review".
 
 #### Scenario: Over the hourly limit
 - **WHEN** a user who sent 100 feedback items in the last hour sends a correction
