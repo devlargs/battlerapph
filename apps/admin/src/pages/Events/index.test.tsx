@@ -39,4 +39,36 @@ describe('Events advanced filters', () => {
     expect(lastParams()).toMatchObject({ noMainEvent: undefined });
     expect(screen.getByLabelText(/^No main events yet/)).not.toBeChecked();
   });
+
+  it('lists events by how many battles have a video, from page 1', async () => {
+    useEvent.getState().setPage(3);
+    fireEvent.click(screen.getByRole('textbox', { name: 'Battle videos', hidden: true }));
+    fireEvent.click(await screen.findByRole('option', { name: 'No videos yet', hidden: true }));
+    fireEvent.click(screen.getByRole('option', { name: 'Some videos missing', hidden: true }));
+    expect(lastParams()).toMatchObject({ videoStatuses: ['NONE', 'SOME'], page: 1 });
+    expect(screen.getByText('No events match your filters.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Filters', hidden: true }));
+    expect(lastParams()).toMatchObject({ videoStatuses: undefined });
+  });
+});
+
+describe('Events table', () => {
+  it('shows the number of battles and how many have a video', () => {
+    useEvent.setState(useEvent.getInitialState(), true);
+    vi.mocked(useEventsQuery).mockReturnValue({
+      data: {
+        items: [
+          { id: 'evt_1', name: 'Ahon', battleCount: 10, videoCount: 3 },
+          { id: 'evt_2', name: 'Hudyat', battleCount: 0, videoCount: 0 },
+        ],
+        pageInfo: { totalPages: 1, totalCount: 2 },
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useEventsQuery>);
+    render(<Events />);
+    expect(screen.getByRole('cell', { name: '10' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '3/10' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: '0/0' })).toBeInTheDocument();
+  });
 });

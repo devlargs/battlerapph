@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: admins can see how many battles each event has and how many of them have a video, and filter events by it
 - feat: the website can list events from most to least viewed, with each event's total YouTube views
 - feat: admins can read the videos of a YouTube playlist, so an event's battles can be added from it
 - feat: the list of emcees can now show only those who battled in a chosen league

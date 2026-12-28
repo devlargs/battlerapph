@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Events page now shows how many **Battles** each event has and, under **Videos**, how many of them have a video: 3/10 means 3 of 10 battles. **Advanced filters** has a new **Battle videos** dropdown to list the events with no battles, no videos, some videos missing or all videos added. A battle uploaded in parts counts as one
 - feat: **Add multiple** on the Battles page can now fill the list from a YouTube playlist. Turn on **Add from video playlist**, paste the playlist's link and click **Get battles**: every battle is added with its emcees, name and video. Videos that are not battles or are already on the site are left out, and you see which. Nothing is saved until you check the list and create the battles
 - feat: in **Add multiple**, a YouTube link turns into a clickable link once you enter it. Click it to watch the battle in the floating player while you pick the winner, or click the pencil to change it
 - feat: in **Add multiple**, you can now mark one battle as the **Main event**. The switch disappears from the other battles until you turn it off. If the event already has a main event, the window tells you which battle it is

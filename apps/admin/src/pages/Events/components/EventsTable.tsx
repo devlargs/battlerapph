@@ -28,6 +28,7 @@ export function EventsTable() {
   const setSortOrder = useEvent((e) => e.setSortOrder);
   const isCompleteFilter = useEvent((e) => e.isCompleteFilter);
   const noMainEventFilter = useEvent((e) => e.noMainEventFilter);
+  const videoStatusFilter = useEvent((e) => e.videoStatusFilter);
 
   const { data, isLoading, isFetching } = useEventsQuery({
     page,
@@ -35,6 +36,7 @@ export function EventsTable() {
     search: searchText || undefined,
     isComplete: isCompleteFilter,
     noMainEvent: noMainEventFilter || undefined,
+    videoStatuses: videoStatusFilter.length ? videoStatusFilter : undefined,
     sortBy,
     sortOrder,
   });
@@ -88,6 +90,16 @@ export function EventsTable() {
       render: (row) => row.mainEvent?.name || 'N/A',
     },
     {
+      title: 'Battles',
+      accessor: 'battleCount',
+      render: (row) => row.battleCount ?? 0,
+    },
+    {
+      title: 'Videos',
+      accessor: 'videoCount',
+      render: (row) => `${row.videoCount ?? 0}/${row.battleCount ?? 0}`,
+    },
+    {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),
@@ -124,7 +136,7 @@ export function EventsTable() {
     },
   ];
 
-  useEffect(() => setPage(1), [searchText, isCompleteFilter, noMainEventFilter]);
+  useEffect(() => setPage(1), [searchText, isCompleteFilter, noMainEventFilter, videoStatusFilter]);
 
   const totalPages = pageInfo?.totalPages || 0;
 
@@ -144,7 +156,7 @@ export function EventsTable() {
           isLoading={isLoading}
           limit={limit}
           emptyMessage={
-            noMainEventFilter
+            noMainEventFilter || videoStatusFilter.length
               ? 'No events match your filters.'
               : 'Create your first event to get started.'
           }

@@ -124,6 +124,9 @@ export interface LocationRow extends Audited, WithImage {
   is_complete: boolean;
 }
 
+/** How many of an event's battles have a video (the computed column event_video_status). */
+export type EventVideoStatus = 'NO_BATTLES' | 'NONE' | 'SOME' | 'ALL';
+
 export interface EventRow extends Audited, WithImage {
   id: string;
   name: string;

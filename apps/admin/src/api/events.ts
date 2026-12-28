@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
-import type { EventRow } from '@/types/database';
+import type { EventRow, EventVideoStatus } from '@/types/database';
 import { queryClient } from '@/utils/queryClient';
 import {
   compact,
@@ -35,6 +35,10 @@ export interface Event {
   location: NamedRef | null;
   /** The main event battle; only on list rows (undefined elsewhere). */
   mainEvent?: NamedRef | null;
+  /** Battles of the event, one in parts counted once; only on list rows. */
+  battleCount?: number;
+  /** How many of those battles have a video; only on list rows. */
+  videoCount?: number;
   createdAt: string;
 }
 
@@ -59,6 +63,8 @@ export interface EventListParams extends ListParams<EventSortBy> {
   leagueId?: string;
   /** Only events with no main event, including events with no battles. */
   noMainEvent?: boolean;
+  /** Only events in any of these states; empty or unset lists every event. */
+  videoStatuses?: EventVideoStatus[];
 }
 
 export const eventKeys = {
@@ -71,10 +77,13 @@ type EventWithRefs = EventRow & {
   location: NamedRef | null;
   /** At most one: a filtered to-many embed. */
   main_event?: NamedRef[];
+  battle_count?: number;
+  video_count?: number;
 };
 
 const EVENT_SELECT = '*, league:leagues(id, name), location:locations(id, name)';
-const EVENT_LIST_SELECT = `${EVENT_SELECT}, main_event:battles(id, name)`;
+// The counts are PostgREST computed columns.
+const EVENT_LIST_SELECT = `${EVENT_SELECT}, main_event:battles(id, name), battle_count:event_battle_count, video_count:event_video_count`;
 
 const toEvent = (row: EventWithRefs): Event => ({
   id: row.id,
@@ -87,13 +96,15 @@ const toEvent = (row: EventWithRefs): Event => ({
   note: row.note,
   league: row.league ?? null,
   location: row.location ?? null,
-  // Left out when not read, so a saved event keeps the main event its cached list row shows.
+  // Left out when not read, so a saved event keeps what its cached list row shows.
   ...(row.main_event && { mainEvent: row.main_event[0] ?? null }),
+  ...(row.battle_count !== undefined && { battleCount: row.battle_count }),
+  ...(row.video_count !== undefined && { videoCount: row.video_count }),
   createdAt: row.created_at,
 });
 
 export async function fetchEvents(params: EventListParams): Promise<Paginated<Event>> {
-  const { page = 1, limit = 10, search, isComplete, leagueId, noMainEvent } = params;
+  const { page = 1, limit = 10, search, isComplete, leagueId, noMainEvent, videoStatuses } = params;
   const order = resolveOrder(
     params,
     {
@@ -121,6 +132,9 @@ export async function fetchEvents(params: EventListParams): Promise<Paginated<Ev
   if (noMainEvent) {
     // Keeps the events whose filtered embed (the main event) is empty.
     query = query.is('main_event', null);
+  }
+  if (videoStatuses?.length) {
+    query = query.in('event_video_status', videoStatuses);
   }
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending, nullsFirst: false })
