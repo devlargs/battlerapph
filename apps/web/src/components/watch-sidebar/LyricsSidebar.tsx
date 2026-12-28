@@ -12,6 +12,7 @@ import {
 import { flushSync } from "react-dom";
 
 import { LineActionPortal } from "#/components/LineActionPortal";
+import { JumpToVerseButton } from "#/components/watch-sidebar/JumpToVerseButton";
 import { LineActions } from "#/components/watch-sidebar/LineActions";
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
 import { LineCorrectionEditor } from "#/components/line-correction/LineCorrectionEditor";
@@ -32,6 +33,7 @@ import {
   getSpeakerDisplayName,
   isLineVisibleForMcFilter,
   isNewSpeakerTurn,
+  shouldSkipLineForMcFilter,
   type LineItem,
   type McFilter,
   type ReferenceDisplayContext,
@@ -42,6 +44,7 @@ import { PlainLyricsContent } from "#/components/watch-sidebar/PlainLyricsConten
 import { SidebarSettings } from "#/components/watch-sidebar/SidebarSettings";
 import { VerseGroupCard } from "#/components/watch-sidebar/VerseGroupCard";
 import { Button } from "#/components/watch-sidebar/ui/button";
+import { useLinePosition } from "#/hooks/watch/use-line-position";
 import { useLyricsSize } from "#/hooks/watch/use-lyrics-size";
 import { useMediaQuery } from "#/hooks/use-media-query";
 import { useLyricsViewMode } from "#/hooks/watch/use-lyrics-view-mode";
@@ -170,9 +173,7 @@ export function WatchLyricsSidebar({
         corrections={corrections}
         onClose={() => {
           flushSync(() => setCorrectingLine(null));
-          lyricsScrollRef.current
-            ?.querySelector<HTMLElement>(`[data-line-id="${line.id}"] [data-line-seek]`)
-            ?.focus({ preventScroll: true });
+          focusLine(line.id);
         }}
       />
     ) : null;
@@ -314,6 +315,60 @@ export function WatchLyricsSidebar({
       .get(String(target.id))
       ?.scrollIntoView({ behavior: "instant", block: "center" });
   }, [jump, video.lines]);
+
+  const spokenLine =
+    effectiveActiveIndex === null ? undefined : video.lines[effectiveActiveIndex];
+  const spokenLinePosition = useLinePosition({
+    scrollRef: lyricsScrollRef,
+    lineId: isVideoPlaying && spokenLine ? String(spokenLine.id) : null,
+    layoutKey: `${viewMode}:${mcFilter}:${correctingLine?.id ?? ""}`,
+  });
+  const firstVerseIndex = useMemo(
+    () =>
+      video.lines.findIndex(
+        (line) => !shouldSkipLineForMcFilter(line, mcFilter, speakerMetaMap),
+      ),
+    [video.lines, mcFilter, speakerMetaMap],
+  );
+  const firstVerseLine = video.lines[firstVerseIndex];
+
+  const focusLine = (lineId: LineItem["line"]["id"]) => {
+    lyricsScrollRef.current
+      ?.querySelector<HTMLElement>(`[data-line-id="${lineId}"] [data-line-seek]`)
+      ?.focus({ preventScroll: true });
+  };
+
+  const renderJumpToVerse = () => {
+    if (!isVideoPlaying) return null;
+
+    if (activeIndex === null && firstVerseLine) {
+      return (
+        <JumpToVerseButton
+          seconds={firstVerseLine.timestamp}
+          direction="ahead"
+          onJump={(byKeyboard) => {
+            if (byKeyboard) focusLine(firstVerseLine.id);
+            handleJumpToLine(firstVerseIndex);
+          }}
+        />
+      );
+    }
+
+    if (!spokenLine || effectiveActiveIndex === null || spokenLinePosition === "visible") {
+      return null;
+    }
+
+    return (
+      <JumpToVerseButton
+        seconds={spokenLine.timestamp}
+        direction={spokenLinePosition}
+        onJump={(byKeyboard) => {
+          if (byKeyboard) focusLine(spokenLine.id);
+          setJump({ lineIndex: effectiveActiveIndex });
+        }}
+      />
+    );
+  };
 
   useMcFilterAutoSeek({
     lines: video.lines,
@@ -615,6 +670,7 @@ export function WatchLyricsSidebar({
         )}
       >
         {lyricsScroll}
+        {renderJumpToVerse()}
       </aside>
 
       <div className="battlerap-watch-nav battlerap-watch-nav--mobile battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact md:hidden">
