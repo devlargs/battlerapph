@@ -62,7 +62,7 @@ The page SHALL show each emcee with picture, name linking to their profile and s
 - **THEN** the page shows all four emcee cards under "Emcees", no "Tale of the tape" pairing and no record
 
 ### Requirement: Judges' decision
-The page SHALL list each official judge with their name, who they voted for and their comment, or "No official decision recorded" when there are none. The name of a judge who is an emcee SHALL link to their profile; any other judge's name SHALL be plain text.
+The page SHALL list each official judge with their name, who they voted for and their comment, or "No official decision recorded" when there are none. The name of a judge who is an emcee SHALL link to their profile by slug; any other judge's name SHALL be plain text.
 
 #### Scenario: Battle without judging
 - **WHEN** a battle has no judges recorded
@@ -71,6 +71,10 @@ The page SHALL list each official judge with their name, who they voted for and 
 #### Scenario: Judge who is not an emcee
 - **WHEN** a battle was judged by someone who is not an emcee in the archive
 - **THEN** their name is shown without a link
+
+#### Scenario: Judge who is an emcee
+- **WHEN** a battle was judged by the emcee with slug `batas`
+- **THEN** the judge's name links to `/emcees/batas`
 
 ### Requirement: Transcript
 The page SHALL show the lyrics grouped by round and speaker, each line with its MM:SS time and its own link anchor. Clicking a line SHALL jump the video to it; opening the page with a line anchor SHALL jump there once the video is ready. Only rounds and the battle's emcees SHALL be headings. A named speaker who is not in the battle SHALL be labelled with their name, and speakers nobody has identified SHALL share the label "Host / others", with consecutive ones under one label; neither label is a heading. When a transcript carries only placeholder speakers, the ones with the most lines SHALL be taken as the emcees, whatever their number. Lines in a named section SHALL be headed Intro, Judging or Results instead of a round number, here and in the watch page's round buttons. Without lyrics the panel SHALL say "No transcript yet".

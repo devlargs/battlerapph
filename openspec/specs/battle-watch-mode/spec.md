@@ -66,8 +66,8 @@ A league highlight chip SHALL link to that league's page (`/leagues/<slug or id>
 - **THEN** its chip links to `/leagues/fliptop`
 
 #### Scenario: Highlighting another league
-- **WHEN** a line highlights a league with id `lg_2` that the battle does not belong to
-- **THEN** its chip links to `/leagues/lg_2`
+- **WHEN** a line highlights a league with id `lg_2` and slug `motus` that the battle does not belong to
+- **THEN** its chip links to `/leagues/motus`
 
 ### Requirement: Playback redraws only the lyrics
 While the video plays in watch mode, only the lyrics that follow playback SHALL update as the position advances; the rest of the watch page SHALL NOT redraw on each position update.
@@ -168,3 +168,10 @@ A line SHALL count as being spoken from its own time until the next line's time,
 #### Scenario: Going back to the intro
 - **WHEN** a visitor moves the video from 10:00 back to 1:00 and the first line is at 4:33
 - **THEN** no line is highlighted
+
+### Requirement: Emcee and event reference links
+A chip that highlights an emcee or an event SHALL link to its page by slug, whether or not it is part of the battle. A record without a slug SHALL be linked by id.
+
+#### Scenario: Emcee who is not in the battle
+- **WHEN** a line highlights an emcee with slug `loonie` who did not take part in the battle
+- **THEN** its chip links to `/emcees/loonie`
