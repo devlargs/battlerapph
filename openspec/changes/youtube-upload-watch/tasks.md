@@ -8,9 +8,9 @@
 
 ## 2. Upload watcher
 
-- [ ] 2.1 Add `tools/src/youtube-feed.mjs` (`parseFeed`, `isBattleTitle`, entity decoding, throwing on a non-feed) and `tools/src/youtube-feed.test.mjs` with a saved FlipTop sample feed. Cover the spec scenarios (battle kept, sound check ignored, "Canvas" ignored, `vs.` and `VS` kept, `&amp;` decoded). Add it to the tools `test` script and verify `npm run test -w battlerapph-tools` passes
-- [ ] 2.2 Add `tools/src/watch-youtube-uploads.mjs`: a `CHANNELS` list (FlipTop `UCBdHwFIE4AJWSa3Wxdu7bAQ`), fetch with a timeout, parse, filter, upsert with `ignoreDuplicates`, log what was new, and exit non-zero on any error. Add the `watch:uploads` npm script. Verify locally with `npm run watch:uploads -w battlerapph-tools` against the project, and that a second run reports nothing new
-- [ ] 2.3 Add `.github/workflows/watch-youtube-uploads.yml` (hourly cron `17 * * * *`, `workflow_dispatch`, Node 24, `npm ci`, secrets `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, 5 min timeout). Add "Watch YouTube uploads" to `report-workflow-failures.yml`, and document the workflow and the new secret in the root `CLAUDE.md` next to `keep-supabase-awake.yml`
+- [ ] 2.1 Add `supabase/supabase/functions/youtube/uploads.ts` (`WATCHED_CHANNELS` with FlipTop `UCBdHwFIE4AJWSa3Wxdu7bAQ` and Motus Battle `UCe-t5kODRLIFwgU9mmor-LQ`, `isBattleTitle`, `battleUploads`) and `tools/src/function-checks/youtube-uploads.test.mjs`. Cover the spec scenarios (both channels' battles kept, sound check ignored, "Canvas" ignored, `vs.` and `VS` kept, errors throw). Add it to the tools `test` script and verify it passes
+- [ ] 2.2 Add the `uploads` action to the `youtube` function (secret key only, upsert with `ignoreDuplicates`, 502 naming a channel that failed), document it in `supabase/CLAUDE.md` and deploy it. Verify a call without the key is refused, a call with it stores uploads from both channels, and a second call reports nothing new
+- [ ] 2.3 Add `.github/workflows/watch-youtube-uploads.yml` (hourly cron `17 * * * *`, `workflow_dispatch`, secret `SUPABASE_SECRET_KEY`, 5 min timeout). Add "Watch YouTube uploads" to `report-workflow-failures.yml`, and document the workflow and the secret in the root `CLAUDE.md` next to `keep-supabase-awake.yml`
 
 ## 3. Admin: New Uploads page
 
@@ -24,8 +24,8 @@
 ## 4. Integration check
 
 - [ ] 4.1 Run `npm run test` and `npm run typecheck` from the root, and both pass
-- [ ] 4.2 After the migration is pushed and the secret is added, run the workflow by hand. Verify New Uploads lists the recent FlipTop battles not on the site, adding one through Add battle removes it from the list, and the nav count matches
+- [ ] 4.2 With the migration and function deployed, verify against the project that the pending list holds the recent FlipTop and Motus Battle uploads not on the site and leaves out those that are
 
 ## Workflow follow-up
 
-- The owner adds the `SUPABASE_SECRET_KEY` repo secret and pushes the migration with the Supabase CLI before the first scheduled run.
+- GitHub runs a schedule (and the "Run workflow" button) only from the default branch, so the hourly check starts once the workflow file is on `main`.

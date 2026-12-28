@@ -2,16 +2,16 @@
 
 ## Purpose
 
-Watches the FlipTop YouTube channel for new battle uploads and lists in the admin console the ones that are not on the site yet, so admins do not miss a battle.
+Watches the FlipTop and Motus Battle YouTube channels for new battle uploads and lists in the admin console the ones that are not on the site yet, so admins do not miss a battle.
 
 ## ADDED Requirements
 
 ### Requirement: Uploads are checked every hour
-The system SHALL check the watched channel's recent uploads every hour and SHALL also allow a check to be started by hand. The watched channel SHALL be FlipTop (`@fliptopbattles`).
+The system SHALL check the watched channels' recent uploads every hour and SHALL also allow a check to be started by hand. The watched channels SHALL be FlipTop (`@fliptopbattles`) and Motus Battle (`@motusbattle`).
 
 #### Scenario: Scheduled check
 - **WHEN** an hour has passed since the last check
-- **THEN** the FlipTop channel's recent uploads are read again
+- **THEN** the recent uploads of FlipTop and Motus Battle are read again
 
 #### Scenario: Started by hand
 - **WHEN** the owner starts the check from GitHub Actions
@@ -22,6 +22,10 @@ An upload SHALL be kept only when its title contains the word "vs" or "vs." on i
 
 #### Scenario: Battle upload
 - **WHEN** the channel posts "FlipTop - Zaito vs K-Ram"
+- **THEN** the upload is kept
+
+#### Scenario: Motus Battle upload
+- **WHEN** Motus Battle posts "Motus Battle - SIEGE vs DAVE DENVER | Pedestal 5 Finals"
 - **THEN** the upload is kept
 
 #### Scenario: Not a battle
@@ -44,14 +48,18 @@ A kept upload SHALL be stored once, by its YouTube video id, with its title, cha
 - **THEN** it stays dismissed
 
 ### Requirement: A failed check changes nothing
-If the channel feed cannot be read or parsed, the check SHALL fail without changing stored uploads, and the failure SHALL be reported like other failed workflows.
+If a channel's uploads cannot be read, the check SHALL fail without changing that channel's stored uploads, SHALL still store what it finds on the other channels, and the failure SHALL be reported like other failed workflows.
 
-#### Scenario: Feed down
-- **WHEN** YouTube answers the feed request with an error
+#### Scenario: YouTube down
+- **WHEN** YouTube answers every request with an error
 - **THEN** no upload is added or changed and the run is marked failed
 
+#### Scenario: One channel fails
+- **WHEN** the Motus Battle uploads cannot be read but the FlipTop ones can
+- **THEN** new FlipTop battles are stored and the run is marked failed
+
 ### Requirement: Uploads are visible only to admins
-Stored uploads SHALL be readable only by admins and superadmins. Only admins and superadmins SHALL be able to dismiss or restore one. Only the scheduled check SHALL be able to add uploads.
+Stored uploads SHALL be readable only by admins and superadmins. Only admins and superadmins SHALL be able to dismiss or restore one. Only the check, called with the project's secret key, SHALL be able to add uploads.
 
 #### Scenario: Signed-in user
 - **WHEN** a user with role user reads uploads
@@ -62,7 +70,7 @@ Stored uploads SHALL be readable only by admins and superadmins. Only admins and
 - **THEN** it is refused
 
 ### Requirement: New Uploads page
-The admin console SHALL have a New Uploads page that lists, newest published first, the kept uploads that are not dismissed and are not used by any battle. Each row shows the thumbnail, title (linking to the video), publish date and when it was found. The nav item SHALL show how many are listed.
+The admin console SHALL have a New Uploads page that lists, newest published first, the kept uploads that are not dismissed and are not used by any battle. Each row shows the thumbnail, title (linking to the video), channel, publish date and when it was found. The nav item SHALL show how many are listed.
 
 #### Scenario: Missed battle listed
 - **WHEN** "FlipTop - CripLi vs Sayadd" was found and no battle uses its video
@@ -80,11 +88,15 @@ An upload SHALL stop being listed as soon as a battle uses its video, either as 
 - **THEN** the upload no longer appears on New Uploads
 
 ### Requirement: Adding a battle from an upload
-"Add battle" on an upload SHALL open the battle create form with the video URL filled in and the name filled in from the title, with the channel prefix (such as "FlipTop - ") and any trailing event part after "|" or "@" removed. Saving the form SHALL create the battle, and the upload SHALL then leave the list.
+"Add battle" on an upload SHALL open the battle create form with the video URL filled in and the name filled in from the title, with the channel prefix (such as "FlipTop - " or "Motus Battle - ") and any trailing event part after "|" or "@" removed. Saving the form SHALL create the battle, and the upload SHALL then leave the list.
 
 #### Scenario: Prefilled form
 - **WHEN** an admin clicks "Add battle" on "FlipTop - Shehyee vs Keelan @ Isabuhay 2026 Semifinals"
 - **THEN** the create form opens with name "Shehyee vs Keelan" and that video's URL
+
+#### Scenario: Motus Battle title
+- **WHEN** an admin clicks "Add battle" on "Motus Battle - SIEGE vs DAVE DENVER | Pedestal 5 Finals"
+- **THEN** the create form opens with name "SIEGE vs DAVE DENVER" and that video's URL
 
 #### Scenario: Form closed without saving
 - **WHEN** the admin closes the prefilled form without saving
