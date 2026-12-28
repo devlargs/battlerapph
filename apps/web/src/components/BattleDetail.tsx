@@ -24,7 +24,7 @@ import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel'
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
 import { battleFactChoices, buildBattleFacts } from '#/lib/battle-facts';
-import { groupOutcomes } from '#/lib/battle-outcomes';
+import { groupOutcomes, judgesScore } from '#/lib/battle-outcomes';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
@@ -366,6 +366,7 @@ function BattleDetailContent({
     outcome: outcomes[index] ?? null,
     resultsHidden,
     isRevealed: revealedBattleId === battleId,
+    score: judgesScore(apiBattle.winners, apiBattle.judging),
   });
   const tabClass = (active: boolean) =>
     `relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 font-display text-base font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${

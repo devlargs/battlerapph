@@ -16,3 +16,13 @@ export function groupOutcomes(
     return isWinner ? 'won' : 'lost'
   })
 }
+
+export function judgesScore(
+  winners: readonly WithId[] | null | undefined,
+  judging: readonly { votedFor: readonly string[] }[] | null | undefined,
+): string | null {
+  const winnerIds = new Set((winners ?? []).map((winner) => winner._id))
+  const votes = judging ?? []
+  const votesFor = votes.filter(({ votedFor }) => votedFor.some((id) => winnerIds.has(id))).length
+  return votesFor > 0 ? `${votesFor}-${votes.length - votesFor}` : null
+}

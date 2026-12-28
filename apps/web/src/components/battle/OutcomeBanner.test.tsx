@@ -29,6 +29,15 @@ describe('OutcomeBanner', () => {
     expect(screen.getByText('Winner').classList).not.toContain('result-line')
   })
 
+  it('adds the judges score to the winner only', () => {
+    const won = render(<OutcomeBanner outcome="won" resultsHidden={false} isRevealed={false} score="6-1" />)
+    const lost = render(<OutcomeBanner outcome="lost" resultsHidden={false} isRevealed={false} score="6-1" />)
+    const hidden = render(<OutcomeBanner outcome="won" resultsHidden isRevealed={false} score="6-1" />)
+    expect(won.container.textContent).toBe('Winner Judges 6-1')
+    expect(lost.container.textContent).toBe('Lost')
+    expect(hidden.container.textContent).toBe('Result hidden')
+  })
+
   it('shows nothing without a result', () => {
     const { container } = render(
       <OutcomeBanner outcome={null} resultsHidden isRevealed={false} />,
