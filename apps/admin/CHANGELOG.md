@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the browser tab now says **Battle Rap PH Admin** instead of "Vite + Mantine App"
 - fix: a syllable in a multi can now run from one word into the next. On "iyong stilo" you can type **i-yongs-ti-lo** (I-O-I-O) so it rhymes with "pustiso". Before, the form said that the line does not have these syllables
 - feat: superadmins can now change their own password. On the Users page, click **Set password** on your own row. You stay signed in
 - feat: the verse editor now has a **Deselect all** button in the bar under the lines. It appears once a line is selected and clears the whole selection in one click. Pressing Escape does the same
