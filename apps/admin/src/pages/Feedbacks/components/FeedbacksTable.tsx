@@ -3,7 +3,12 @@ import { unslugify } from 'largs-utils';
 import { LuGlobe, LuUser } from 'react-icons/lu';
 import { Badge, Box, Button, Group, Loader, Stack, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { useFeedbacksQuery, useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
+import {
+  useFeedbacksQuery,
+  useReviewLineCorrections,
+  useUpdateFeedbackStatus,
+  type Feedback,
+} from '@/api/feedbacks';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import type { FeedbackPage, FeedbackStatus } from '@/types/database';
@@ -45,6 +50,7 @@ export function FeedbacksTable() {
   });
 
   const { mutateAsync: updateStatusMutation } = useUpdateFeedbackStatus();
+  const { mutateAsync: reviewLines } = useReviewLineCorrections();
   const {
     mutateAsync: acceptMutation,
     isPending: isAccepting,
@@ -92,22 +98,34 @@ export function FeedbacksTable() {
     }
   };
 
-  const handleRejectFeedback = (id: string) => {
+  const handleRejectFeedback = (feedback: FeedbackNode) => {
+    const { id, pageId, status, items } = feedback;
+    const isLine = feedbackKind(feedback) === 'line';
     modals.openConfirmModal({
       title: 'Reject Feedback',
       children: (
         <Text size="sm">
-          Are you sure you want to reject this feedback? This will mark the feedback as rejected.
+          {items.length > 1
+            ? `Are you sure you want to reject these ${items.length} corrections? No line changes.`
+            : 'Are you sure you want to reject this feedback? This will mark the feedback as rejected.'}
         </Text>
       ),
       labels: { confirm: 'Reject', cancel: 'Cancel' },
       confirmProps: { color: 'red' },
       onConfirm: async () => {
         try {
-          await updateStatusMutation({
-            id,
-            status: 'rejected',
-          });
+          if (isLine && status === 'pending') {
+            await reviewLines({
+              battleId: pageId,
+              decisions: items.map((item) => ({ id: item.id, decision: 'reject' })),
+            });
+          } else {
+            await updateStatusMutation({
+              id,
+              ids: items.map((item) => item.id),
+              status: 'rejected',
+            });
+          }
           showSuccessToast('Feedback rejected successfully');
         } catch (error) {
           handleApiError(error, 'Error rejecting feedback');
@@ -117,26 +135,36 @@ export function FeedbacksTable() {
   };
 
   const handleAcceptFeedback = (feedback: FeedbackNode) => {
-    const line = feedbackKind(feedback) === 'line' ? parseLineCorrection(feedback.content) : null;
+    const lines =
+      feedbackKind(feedback) === 'line'
+        ? feedback.items.flatMap(({ id, content }) => {
+            const line = parseLineCorrection(content);
+            return line ? [{ id, ...line }] : [];
+          })
+        : [];
     modals.openConfirmModal({
       title: 'Accept feedback',
       children: (
         <Stack gap="sm">
-          {line ? (
-            <Box>
-              <Text size="xs" c="dimmed">
-                Current line
-              </Text>
-              <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
-                {line.original}
-              </Text>
-              <Text size="xs" c="dimmed" mt="xs">
-                Suggested line
-              </Text>
-              <Text size="sm" fw={600} style={{ whiteSpace: 'pre-wrap' }}>
-                {line.suggested}
-              </Text>
-            </Box>
+          {lines.length ? (
+            <Stack gap="md" mah="50vh" style={{ overflowY: 'auto', overflowWrap: 'anywhere' }}>
+              {lines.map((line) => (
+                <Box key={line.id}>
+                  <Text size="xs" c="dimmed">
+                    Current line
+                  </Text>
+                  <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+                    {line.original}
+                  </Text>
+                  <Text size="xs" c="dimmed" mt="xs">
+                    Suggested line
+                  </Text>
+                  <Text size="sm" fw={600} style={{ whiteSpace: 'pre-wrap' }}>
+                    {line.suggested}
+                  </Text>
+                </Box>
+              ))}
+            </Stack>
           ) : null}
           <Text size="sm">{acceptSummary(feedback)}</Text>
         </Stack>
@@ -183,7 +211,9 @@ export function FeedbacksTable() {
       accessor: 'field' as keyof FeedbackNode,
       render: (row) => (
         <Text size="sm" c="dimmed">
-          {row.field || 'N/A'}
+          {feedbackKind(row) === 'line'
+            ? `${row.items.length} ${row.items.length === 1 ? 'line' : 'lines'}`
+            : row.field || 'N/A'}
         </Text>
       ),
     },
@@ -234,7 +264,7 @@ export function FeedbacksTable() {
                 size="compact-xs"
                 color="red"
                 disabled={isRowAccepting}
-                onClick={() => handleRejectFeedback(row.id)}
+                onClick={() => handleRejectFeedback(row)}
               >
                 Reject
               </Button>

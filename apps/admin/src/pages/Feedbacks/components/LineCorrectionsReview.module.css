@@ -1,0 +1,175 @@
+/* Hallmark · component: line corrections diff · genre: modern-minimal · theme: Mantine (existing tokens)
+ * states: default · hover · focus · disabled · loading · error · success come from Mantine controls;
+ * the collapsed marker adds hover · focus-visible · active · expanded
+ */
+
+.diff {
+  /* Keeps the raised labels of the decision controls under the sticky footer. */
+  isolation: isolate;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  overflow: clip;
+}
+
+.sides,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.sides {
+  background: var(--mantine-color-default-hover);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.sides > * {
+  padding: 6px var(--mantine-spacing-sm);
+}
+
+.sides > :last-child,
+.row > :last-child {
+  border-inline-start: 1px solid var(--mantine-color-default-border);
+}
+
+.change {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.changeHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-xs);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+}
+
+.pane {
+  display: grid;
+  grid-template-columns: 4ch 2ch minmax(0, 1fr);
+  padding: 6px var(--mantine-spacing-sm) 6px 0;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.6;
+}
+
+.number,
+.sign {
+  text-align: right;
+  color: var(--mantine-color-dimmed);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.sign {
+  text-align: center;
+}
+
+.text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.text del,
+.text ins {
+  padding: 1px 2px;
+  border-radius: 2px;
+  text-decoration: none;
+}
+
+.removed {
+  background: var(--mantine-color-red-light);
+}
+
+.removed del {
+  background: color-mix(in srgb, var(--mantine-color-red-filled) 45%, transparent);
+}
+
+.added {
+  background: var(--mantine-color-green-light);
+}
+
+.added ins {
+  background: color-mix(in srgb, var(--mantine-color-green-filled) 45%, transparent);
+}
+
+/* A suggestion that will not be applied is not painted as an addition. */
+.change[data-decision='reject'] .added,
+.change[data-decision='later'] .added {
+  background: transparent;
+}
+
+.change[data-decision='reject'] .added .text {
+  text-decoration: line-through;
+}
+
+.gap {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  width: 100%;
+  padding: 6px var(--mantine-spacing-sm);
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.gap:hover {
+  color: var(--mantine-color-text);
+}
+
+.gap:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.gap:active {
+  color: var(--mantine-primary-color-filled);
+}
+
+.gap svg {
+  transition: transform 120ms ease-out;
+}
+
+.gap[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-md) 0;
+  background: var(--mantine-color-body);
+}
+
+@media (max-width: 48em) {
+  .sides {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row > :last-child {
+    border-inline-start: 0;
+  }
+
+  /* Unchanged text reads the same on both sides, so one is enough when stacked. */
+  .context > :last-child {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gap svg {
+    transition: none;
+  }
+}

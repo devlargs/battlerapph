@@ -1,6 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
-import type { FeedbackField, FeedbackPage, FeedbackRow, FeedbackStatus } from '@/types/database';
+import type {
+  FeedbackField,
+  FeedbackInboxRow,
+  FeedbackPage,
+  FeedbackRow,
+  FeedbackStatus,
+  VerseLineJson,
+} from '@/types/database';
 import { queryClient } from '@/utils/queryClient';
 import { battleKeys } from './battles';
 import {
@@ -16,8 +23,19 @@ import { removeSuggestedPicture } from './suggestedPictures';
 
 export const FEEDBACK_STATUSES: FeedbackStatus[] = ['pending', 'approved', 'rejected', 'withdrawn'];
 
+export interface FeedbackItem {
+  id: string;
+  content: string;
+}
+
+/**
+ * One row of the feedback list. A user's line corrections of one battle with the
+ * same status are one row; `items` holds each of them, newest first. Any other
+ * feedback has itself as its only item. `id` and `content` are the newest item's.
+ */
 export interface Feedback {
   id: string;
+  items: FeedbackItem[];
   page: FeedbackPage;
   pageId: string;
   /** Slug of the emcee/battle/league/location the feedback is about. */
@@ -50,46 +68,6 @@ export const feedbackKeys = {
   list: (params: FeedbackListParams) => ['feedbacks', 'list', params] as const,
 };
 
-const SLUG_TABLES: Record<FeedbackPage, string> = {
-  emcee: 'emcees',
-  battle: 'battles',
-  verse: 'battles',
-  league: 'leagues',
-  location: 'locations',
-  event: 'events',
-  tournament: 'tournaments',
-};
-
-/** page -> (id -> slug) for the rows on screen. */
-async function fetchSlugs(rows: FeedbackRow[]): Promise<Map<string, string | null>> {
-  const idsByTable = new Map<string, Set<string>>();
-  for (const row of rows) {
-    const table = SLUG_TABLES[row.page];
-    if (table && row.page_id) {
-      idsByTable.set(table, (idsByTable.get(table) ?? new Set()).add(row.page_id));
-    }
-  }
-  const slugs = new Map<string, string | null>();
-  await Promise.all(
-    [...idsByTable].map(async ([table, ids]) => {
-      const found = unwrap(
-        await supabase
-          .from(table)
-          .select('id, slug')
-          .in('id', [...ids])
-      ) as { id: string; slug: string | null }[];
-      for (const item of found) {
-        slugs.set(item.id, item.slug);
-      }
-    })
-  );
-  return slugs;
-}
-
-type FeedbackWithAuthor = FeedbackRow & {
-  author: { id: string; first_name: string | null; last_name: string | null } | null;
-};
-
 export async function fetchFeedbacks(params: FeedbackListParams): Promise<Paginated<Feedback>> {
   const { page = 1, limit = 10, status, pageFilter, createdBy, reviewedBefore = 0 } = params;
   const order = resolveOrder(params, {
@@ -99,32 +77,33 @@ export async function fetchFeedbacks(params: FeedbackListParams): Promise<Pagina
     content: 'content',
     status: 'status',
   });
-  let query = supabase
-    .from('feedbacks')
-    .select('*, author:profiles!feedbacks_created_by_fkey(id, first_name, last_name)', {
-      count: 'exact',
-    });
+  let query = supabase.from('feedback_inbox').select('*', { count: 'exact' });
   if (status) query = query.eq('status', status);
   if (pageFilter) query = query.eq('page', pageFilter);
   if (createdBy) query = query.eq('created_by', createdBy);
   const [from, to] = pageRange(page, limit).map((row) => Math.max(row - reviewedBefore, 0));
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending })
+    .order('id', { ascending: true })
     .range(from, to);
-  const rows = unwrap({ data, error }) as unknown as FeedbackWithAuthor[];
-  const slugs = await fetchSlugs(rows);
+  const rows = unwrap({ data, error }) as unknown as FeedbackInboxRow[];
   return {
     items: rows.map((row) => ({
       id: row.id,
+      items: row.items,
       page: row.page,
       pageId: row.page_id,
-      slug: slugs.get(row.page_id) ?? null,
+      slug: row.slug,
       content: row.content,
       field: row.field,
       status: row.status,
       ipAddress: row.ip_address,
-      createdBy: row.author
-        ? { id: row.author.id, firstName: row.author.first_name, lastName: row.author.last_name }
+      createdBy: row.created_by
+        ? {
+            id: row.created_by,
+            firstName: row.author_first_name,
+            lastName: row.author_last_name,
+          }
         : null,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -143,34 +122,36 @@ export function useFeedbacksQuery(params: FeedbackListParams) {
 const invalidate = () => queryClient.invalidateQueries({ queryKey: feedbackKeys.all });
 
 /**
- * Shows a review on the feedback's row without fetching the lists again. The row
- * keeps its place even if it no longer matches the status filter; every feedback
- * query is marked stale, so it is fetched when next shown.
+ * Shows a review on its row without fetching the lists again. The row keeps its
+ * place even if it no longer matches the status filter; every feedback query is
+ * marked stale, so it is fetched when next shown.
  */
-export async function showFeedbackStatus(id: string, status: FeedbackStatus) {
+async function changeListedFeedback(change: (item: Feedback) => Feedback) {
   queryClient.setQueriesData<Paginated<Feedback>>(
     { queryKey: [...feedbackKeys.all, 'list'] },
-    (list) =>
-      list && {
-        ...list,
-        items: list.items.map((item) => (item.id === id ? { ...item, status } : item)),
-      }
+    (list) => list && { ...list, items: list.items.map(change) }
   );
   await queryClient.invalidateQueries({ queryKey: feedbackKeys.all, refetchType: 'none' });
 }
 
-export async function updateFeedbackStatus({ id, status }: { id: string; status: FeedbackStatus }) {
-  const [row] = expectRows(
-    unwrap(
-      await supabase
-        .from('feedbacks')
-        .update({ status })
-        .eq('id', id)
-        .select('id, status, updated_at')
-    ),
+export const showFeedbackStatus = (id: string, status: FeedbackStatus) =>
+  changeListedFeedback((item) => (item.id === id ? { ...item, status } : item));
+
+/** `ids` are all items of the row (default: only `id`, the row's own). */
+export async function updateFeedbackStatus({
+  id,
+  ids = [id],
+  status,
+}: {
+  id: string;
+  ids?: string[];
+  status: FeedbackStatus;
+}) {
+  expectRows(
+    unwrap(await supabase.from('feedbacks').update({ status }).in('id', ids).select('id')),
     'update the feedback'
   );
-  return row as Pick<FeedbackRow, 'id' | 'status' | 'updated_at'>;
+  return { id, status };
 }
 
 export function useUpdateFeedbackStatus() {
@@ -212,41 +193,81 @@ export async function fetchFeedbackStats(): Promise<Record<FeedbackStatus, numbe
   return Object.fromEntries(counts) as Record<FeedbackStatus, number>;
 }
 
-/**
- * Applies a pending line correction with `approve_line_correction` (one transaction).
- * `suggested` is the text the admin reviewed: refused when its author changed it since.
- */
-export async function approveLineCorrection({ id, suggested }: { id: string; suggested: string }) {
-  return unwrap(
-    await supabase.rpc('approve_line_correction', { p_feedback_id: id, p_suggested: suggested })
-  ) as number;
+export interface LineCorrectionDecision {
+  id: string;
+  decision: 'approve' | 'reject';
+  /** The text the admin read; an approval is refused when its author changed it since. */
+  suggested?: string;
 }
 
-export function useApproveLineCorrection() {
+/**
+ * Shows a review of line corrections on their row: the ones still waiting stay on
+ * it as pending; with none left it takes the outcome (approved if any line was).
+ */
+export const showLineCorrectionReview = (decisions: LineCorrectionDecision[]) => {
+  const decided = new Map(decisions.map(({ id, decision }) => [id, decision]));
+  return changeListedFeedback((row) => {
+    if (!row.items.some((item) => decided.has(item.id))) {
+      return row;
+    }
+    const waiting = row.items.filter((item) => !decided.has(item.id));
+    if (waiting.length > 0) {
+      return { ...row, items: waiting, content: waiting[0].content };
+    }
+    const approved = row.items.some((item) => decided.get(item.id) === 'approve');
+    return { ...row, status: approved ? 'approved' : 'rejected' };
+  });
+};
+
+/**
+ * Applies every decision about one battle's line corrections in one transaction
+ * and one verse save, or changes nothing (`review_line_corrections`).
+ */
+export async function reviewLineCorrections({
+  battleId,
+  decisions,
+}: {
+  battleId: string;
+  decisions: LineCorrectionDecision[];
+}) {
+  return unwrap(
+    await supabase.rpc('review_line_corrections', { p_battle: battleId, p_decisions: decisions })
+  ) as number | null;
+}
+
+export function useReviewLineCorrections() {
   return useMutation({
-    mutationFn: approveLineCorrection,
-    onSuccess: (_result, { id }) =>
+    mutationFn: reviewLineCorrections,
+    onSuccess: (_result, { decisions }) =>
       Promise.all([
-        showFeedbackStatus(id, 'approved'),
-        queryClient.invalidateQueries({ queryKey: battleKeys.all }),
+        showLineCorrectionReview(decisions),
+        decisions.some(({ decision }) => decision === 'approve')
+          ? queryClient.invalidateQueries({ queryKey: battleKeys.all })
+          : null,
       ]),
   });
 }
 
-/** How many annotations sit on one line (shown before a correction is approved). */
-export function useLineAnnotationCount(battleId: string, lineUid: string | null, lineId: number) {
+export interface LineCorrectionsReviewData {
+  battle: { id: string; name: string } | null;
+  lines: VerseLineJson[];
+  taggedLineIds: number[];
+  annotations: { lineUid: string | null; lineId: number | null; count: number }[];
+  items: { id: string; status: FeedbackStatus; content: string; createdAt: string }[];
+}
+
+/** Everything a review of line corrections shows, in one request, read again on every opening. */
+export function useLineCorrectionsQuery(battleId: string, ids: string[]) {
   return useQuery({
-    queryKey: ['line-annotation-count', battleId, lineUid, lineId],
-    enabled: Boolean(battleId),
-    queryFn: async () => {
-      let query = supabase
-        .from('line_annotations')
-        .select('id', { count: 'exact', head: true })
-        .eq('battle_id', battleId);
-      query = lineUid ? query.eq('line_uid', lineUid) : query.eq('line_id', lineId);
-      const { count, error } = await query;
-      if (error) throw error;
-      return count ?? 0;
-    },
+    queryKey: [...feedbackKeys.all, 'corrections', battleId, ids],
+    refetchOnMount: 'always',
+    // A refetch behind the admin's back could swap a text they already read.
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    gcTime: 0,
+    queryFn: async () =>
+      unwrap(
+        await supabase.rpc('admin_line_corrections', { p_battle: battleId, p_ids: ids })
+      ) as LineCorrectionsReviewData,
   });
 }

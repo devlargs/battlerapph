@@ -165,6 +165,18 @@ reviewed in `pages/Feedbacks/components/AvatarReview.tsx`. Their content is a
 (`src/api/suggestedPictures.ts`: signed URL to show it, copied to `images` on
 approve). A link that blocks the download can be replaced by a saved copy.
 
+## Line corrections
+
+The Feedback list reads the view `feedback_inbox`: one user's line corrections of
+one battle with the same status are one row, whose `items` are the corrections
+(any other feedback has itself as its only item). Act on `items`, never on the
+row's `id`, which is only the newest item's. `LineCorrectionsReview.tsx` loads a
+review with one call (`admin_line_corrections`) and saves every decision with one
+(`review_line_corrections`, all or nothing); `lib/correctionDiff.ts` is the pure
+part (word diff, corrected lines and the collapsed runs between them). An approval
+always sends the text the admin read, and a text that changed after a refused save
+goes back to Later.
+
 ## Verse editor
 
 `pages/Verses/lib/battle-verses-editor-cache.ts` keeps unsaved editor state

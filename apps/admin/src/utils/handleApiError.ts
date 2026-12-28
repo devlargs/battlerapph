@@ -67,12 +67,14 @@ const ERROR_KEYS: Record<string, string | ((detail: string) => string)> = {
   feedback_withdrawn: 'The sender withdrew this feedback, so it can no longer be reviewed.',
   line_correction_forbidden: 'Only admins can approve corrections.',
   line_correction_not_found: 'That correction or its battle no longer exists.',
-  line_correction_not_pending: 'This correction was already reviewed.',
-  line_correction_invalid: 'This correction is empty, unchanged or malformed. Reject it instead.',
+  line_correction_not_pending:
+    'A correction was already reviewed or withdrawn, so nothing was applied.',
+  line_correction_invalid:
+    'A correction is empty, unchanged or malformed, so nothing was applied. Reject it instead.',
   line_correction_changed:
-    'The fan changed this correction after you opened it. Reload the page to see the new text.',
+    'The fan changed a correction after you opened it, so nothing was applied. Read the new text in View first.',
   line_correction_stale:
-    'The line was edited after this correction was sent. Check the current line and reject or fix it by hand.',
+    'A line was edited after its correction was sent, so nothing was applied. View shows which one.',
   profile_role_locked: 'Only a superadmin may change a role.',
   profile_role_self: 'You cannot change your own role.',
   profile_locked: 'This profile cannot be changed that way.',

@@ -31,6 +31,7 @@ vi.mock('@/api/suggestedPictures', () => ({
 
 const feedback = (overrides: Partial<Feedback> = {}): Feedback => ({
   id: 'fdb_1',
+  items: [],
   page: 'emcee',
   pageId: 'emc_1',
   slug: 'loonie',

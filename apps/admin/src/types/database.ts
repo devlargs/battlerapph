@@ -363,6 +363,14 @@ export interface FeedbackRow extends Audited {
   status: FeedbackStatus;
 }
 
+/** View `feedback_inbox`: line corrections of one battle, author and status are one row. */
+export interface FeedbackInboxRow extends Omit<FeedbackRow, 'updated_by'> {
+  items: { id: string; content: string }[];
+  author_first_name: string | null;
+  author_last_name: string | null;
+  slug: string | null;
+}
+
 export interface SiteSettingRow extends Audited {
   id: string;
   type: SiteSettingsType;

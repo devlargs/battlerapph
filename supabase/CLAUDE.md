@@ -200,14 +200,19 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   lets only a pending item become withdrawn (`feedback_withdrawn`,
   `feedback_withdraw_not_pending`, `feedback_not_withdrawable`).
 - **Line corrections** (verse feedback) are applied only by
-  `approve_line_correction(feedback_id, suggested)`: security definer with its own
-  `is_admin()` check, it replaces the line's text in `battles.verses`, drops
-  that line's rhyme tags, bumps `verses_revision` and approves the feedback in
-  one transaction. Errors start with `line_correction_*` (`forbidden`,
-  `not_found`, `not_pending`, `invalid`, `stale` when the line no longer reads
-  the original, `changed` when the author edited it after the admin loaded
-  `suggested`). The author edits a pending one in place with
-  `update_line_correction(id, suggested)`.
+  `review_line_corrections(battle, decisions)`: security definer with its own
+  `is_admin()` check, it takes `[{ id, decision: 'approve' | 'reject', suggested }]`
+  for one battle and, in one transaction, replaces the approved lines' text in
+  `battles.verses`, drops those lines' rhyme tags, bumps `verses_revision` once
+  and sets each feedback's status; if any decision is refused nothing is saved.
+  Errors start with `line_correction_*` (`forbidden`, `not_found`, `not_pending`,
+  `invalid`, `stale` when the line no longer reads the original, `changed` when
+  the author edited it after the admin loaded `suggested`).
+  `approve_line_correction(id, suggested)` is the same for one correction.
+  Admins list feedback through the view `feedback_inbox` (security invoker; one
+  row per battle, author and status for line corrections) and read a review with
+  `admin_line_corrections(battle, ids)`. The author edits a pending one in place
+  with `update_line_correction(id, suggested)`.
 - **Annotations** are written by any signed-in user as themselves; the owner
   or an admin edits or deletes. The `line_annotations_guard` trigger rejects a line
   the battle does not have or a span past the end of the line (offsets are
