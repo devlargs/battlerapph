@@ -111,6 +111,24 @@ describe('Jump to verse', () => {
     expect(scrolledTo).toContain('1')
   })
 
+  it('skips a long break to the next verse', () => {
+    const onSeek = openWatchMode({ time: 200 })
+    expect(findButton()?.textContent).toContain('6:40')
+
+    fireEvent.click(findButton()!)
+    expect(onSeek).toHaveBeenCalledWith(400)
+    expect(scrolledTo).toContain('3')
+  })
+
+  it('returns to the line being said when scrolled away during a break', () => {
+    lineInView = false
+    const onSeek = openWatchMode({ time: 200 })
+    expect(findButton()?.textContent).toContain('2:45')
+
+    fireEvent.click(findButton()!)
+    expect(onSeek).not.toHaveBeenCalled()
+  })
+
   it('works in plain view', async () => {
     localStorage.setItem('battlerap-lyrics-view-mode', JSON.stringify('plain'))
     lineInView = false

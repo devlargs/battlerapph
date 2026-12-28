@@ -59,6 +59,7 @@ import {
   sidebarThemeClass,
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
+import { findLineAfterBreak } from "#/lib/verse-break";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo } from "#/types/watch/battle";
 
@@ -330,7 +331,15 @@ export function WatchLyricsSidebar({
       ),
     [video.lines, mcFilter, speakerMetaMap],
   );
-  const firstVerseLine = video.lines[firstVerseIndex];
+  const lineAfterBreakIndex = findLineAfterBreak({
+    lines: video.lines,
+    activeIndex,
+    currentTime,
+    mcFilter,
+    speakerMetaMap,
+  });
+  const skipToIndex = activeIndex === null ? firstVerseIndex : lineAfterBreakIndex;
+  const skipToLine = skipToIndex === null ? undefined : video.lines[skipToIndex];
 
   const focusLine = (lineId: LineItem["line"]["id"]) => {
     lyricsScrollRef.current
@@ -341,30 +350,28 @@ export function WatchLyricsSidebar({
   const renderJumpToVerse = () => {
     if (!isVideoPlaying) return null;
 
-    if (activeIndex === null && firstVerseLine) {
+    if (spokenLine && effectiveActiveIndex !== null && spokenLinePosition !== "visible") {
       return (
         <JumpToVerseButton
-          seconds={firstVerseLine.timestamp}
-          direction="ahead"
+          seconds={spokenLine.timestamp}
+          direction={spokenLinePosition}
           onJump={(byKeyboard) => {
-            if (byKeyboard) focusLine(firstVerseLine.id);
-            handleJumpToLine(firstVerseIndex);
+            if (byKeyboard) focusLine(spokenLine.id);
+            setJump({ lineIndex: effectiveActiveIndex });
           }}
         />
       );
     }
 
-    if (!spokenLine || effectiveActiveIndex === null || spokenLinePosition === "visible") {
-      return null;
-    }
+    if (!skipToLine || skipToIndex === null) return null;
 
     return (
       <JumpToVerseButton
-        seconds={spokenLine.timestamp}
-        direction={spokenLinePosition}
+        seconds={skipToLine.timestamp}
+        direction="ahead"
         onJump={(byKeyboard) => {
-          if (byKeyboard) focusLine(spokenLine.id);
-          setJump({ lineIndex: effectiveActiveIndex });
+          if (byKeyboard) focusLine(skipToLine.id);
+          handleJumpToLine(skipToIndex);
         }}
       />
     );
