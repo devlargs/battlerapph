@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix: opening an emcee's Facebook no longer shows a message taking up most of the window under their profile
+- fix: tapping an emcee's YouTube link, on their page or in the emcees list, now opens their videos on top of the page for almost every emcee instead of a new tab
 - fix: picking a year on the tournaments page gives a clean link you can share, such as "?year=2020"
 - fix: links that filter a list by league now show the league's name, such as "?league=motus", instead of a long code; old links still work
 - fix: picking a league on the events page now shows only the years that league held events, with its own counts, and picking a year keeps the league you chose

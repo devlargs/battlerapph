@@ -64,6 +64,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   copies keeps `updated_at`. Fill in missing ones with
   `npm run backfill:picture-copies -w battlerapph-tools` (`-- run`; add
   `external` to copy pictures hosted on other sites, which is the owner's call).
+- **`emcees.youtube`** opens on the website's own page only as a
+  `/channel/UC…` (or `/user/…`) address. Convert handles and custom names with
+  `npm run backfill:youtube-channels -w battlerapph-tools` (`-- run`).
 - **`locations.google_embed_url`** holds only a Google Maps embed address (the
   website frames it); a share link goes in `google_maps_url`. No constraint
   enforces it, the admin form does.

@@ -4,6 +4,7 @@ export interface SocialEmbed {
   network: string
   src: string
   shape: SocialEmbedShape
+  mayShowNothing?: boolean
 }
 
 export const PROFILE_FRAME_WIDTH = 500
@@ -35,7 +36,12 @@ function facebookEmbed(url: URL, path: string[], frameWidth: number): SocialEmbe
     height: '640',
     adapt_container_width: 'true',
   })
-  return { network: 'Facebook', src: `https://www.facebook.com/plugins/page.php?${query}`, shape: 'profile' }
+  return {
+    network: 'Facebook',
+    src: `https://www.facebook.com/plugins/page.php?${query}`,
+    shape: 'profile',
+    mayShowNothing: true,
+  }
 }
 
 function instagramEmbed(path: string[]): SocialEmbed | null {

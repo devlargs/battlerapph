@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Empty profile message
-While the frame loads the window SHALL say so. Once a network has shown a profile, the window SHALL NOT show any message of its own below or beside it. Where Facebook shows nothing for a profile, the visitor SHALL see a short note at the top of the window that Facebook shows nothing for it here and to use "Open in new tab"; the note SHALL be hidden behind whatever Facebook does show. The area Facebook leaves empty SHALL be white, like its card.
+While the frame loads the window SHALL say so. Once a network has shown a profile, the window SHALL NOT show any message of its own below or beside it. Where Facebook shows nothing for a profile, the visitor SHALL see a short note at the top of the window that Facebook does not show it here if the window is empty, and to use "Open in new tab"; the note SHALL be hidden behind whatever Facebook does show. The area Facebook leaves empty SHALL be white, like its card.
 
 #### Scenario: Facebook shows only a short card
 - **WHEN** a visitor opens the Facebook link of an emcee for whom Facebook shows only a picture, name and Follow button
