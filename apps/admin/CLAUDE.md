@@ -277,8 +277,9 @@ the plugin runs `caffeinate` during a job and for 65 minutes after a block, so t
 editor) sends `start` and `end` to the same endpoint, which cuts the audio and
 answers with times in the whole video. A range waits its turn in the plugin
 instead of getting a 409. `store/useVerseRanges.ts` keeps one job per battle in
-memory; the lines go into the open editor as an edit (`insertLinesByTime`, undo
-label `lines.range`) and are never saved by the job.
+memory; when it is done, its lines replace those in the range in the open editor
+as one edit (`replaceLinesInRange`, undo label `lines.range`), which also trims
+verse groups (`removeLinesFromVerseGroups`). They are never saved by the job.
 
 Keep `-mc 0` on `whisper-cli`: with its own text as context, one repeated line
 can go on until the video ends, and the cleaning then merges the repeats, so the

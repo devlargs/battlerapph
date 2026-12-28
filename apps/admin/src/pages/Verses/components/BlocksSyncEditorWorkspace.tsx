@@ -41,6 +41,7 @@ import {
   Tooltip,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
+import type { VerseRange } from '@/api/generateVerse';
 import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { BlocksSyncCollapsedRow } from '@/pages/Verses/components/BlocksSyncCollapsedRow';
 import {
@@ -97,12 +98,13 @@ import {
 import {
   getLineIdsForVerseGroup,
   remapVerseGroupLineIds,
+  removeLinesFromVerseGroups,
   type EditableVerseGroup,
 } from '@/pages/Verses/lib/verse-groups';
 import {
-  insertLinesByTime,
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
+  replaceLinesInRange,
   setLinesHidden,
   type EditableVerseLine,
 } from '@/pages/Verses/lib/verse-lines';
@@ -642,6 +644,8 @@ export function BlocksSyncEditorWorkspace({
         focusIndex?: number;
         focusLineId?: number;
         removedLineIds?: Set<number>;
+        /** The groups to go on with, when the change affects them. */
+        verseGroups?: EditableVerseGroup[];
         historyLabel?: 'lines.add' | 'lines.delete' | 'lines.batch' | 'lines.paste' | 'lines.range';
       }
     ) => {
@@ -655,7 +659,7 @@ export function BlocksSyncEditorWorkspace({
         const { lines: renumbered, idMap } = renumberVerseLinesWithIdMap(nextLines);
 
         onLinesChange(renumbered);
-        onVerseGroupsChange(remapVerseGroupLineIds(verseGroups, idMap));
+        onVerseGroupsChange(remapVerseGroupLineIds(options?.verseGroups ?? verseGroups, idMap));
         onRhymeTagsChange(remapRhymeTagLineIds(tagsAfterRemoval, idMap));
         onReferencesChange(remapReferenceLineIds(referencesAfterRemoval, idMap));
 
@@ -854,10 +858,17 @@ export function BlocksSyncEditorWorkspace({
     clearSelection();
   }, [applyOrderedLinesChange, clearSelection, lines, selectedLineIds]);
 
-  const handleAddRange = useCallback(
-    (added: EditableVerseLine[]) =>
-      applyOrderedLinesChange(insertLinesByTime(lines, added), { historyLabel: 'lines.range' }),
-    [applyOrderedLinesChange, lines]
+  const handleReplaceRange = useCallback(
+    (added: EditableVerseLine[], range: VerseRange) => {
+      const { lines: next, removedLineIds } = replaceLinesInRange(lines, added, range);
+      applyOrderedLinesChange(next, {
+        removedLineIds,
+        verseGroups: removeLinesFromVerseGroups(verseGroups, lines, removedLineIds),
+        historyLabel: 'lines.range',
+      });
+      return removedLineIds.size;
+    },
+    [applyOrderedLinesChange, lines, verseGroups]
   );
 
   const handleAddLine = useCallback(() => {
@@ -1401,7 +1412,7 @@ export function BlocksSyncEditorWorkspace({
                   battleId={battleId}
                   youtubeId={youtubeId}
                   lines={lines}
-                  onAdd={handleAddRange}
+                  onReplace={handleReplaceRange}
                 />
               ) : null}
               {activeTab === 'lyrics' ? (

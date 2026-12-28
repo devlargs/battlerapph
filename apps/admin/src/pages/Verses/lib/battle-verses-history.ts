@@ -81,7 +81,7 @@ const HISTORY_LABEL_MESSAGES: Record<BattleVersesHistoryLabel, string> = {
   'lines.update': 'Edited line',
   'lines.batch': 'Updated lines',
   'lines.paste': 'Pasted lines',
-  'lines.range': 'Added transcribed lines',
+  'lines.range': 'Generated verse range',
   'lines.hide': 'Hid line(s)',
   'lines.show': 'Showed line(s)',
   'verseGroups.add': 'Created verse group',
