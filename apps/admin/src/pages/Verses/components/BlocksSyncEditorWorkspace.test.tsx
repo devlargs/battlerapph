@@ -383,6 +383,24 @@ describe('selected-lines bar', () => {
     expect(list.nextElementSibling).toBe(strip);
     expect(within(strip).getByRole('button', { name: 'Hide' })).toBeInTheDocument();
   });
+
+  it('deselects every line at once and leaves the lines alone', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    expect(screen.queryByRole('button', { name: 'Deselect all' })).not.toBeInTheDocument();
+    select(1);
+    select(2);
+    expect(screen.getAllByRole('checkbox', { name: /^Select line/, checked: true })).toHaveLength(
+      2
+    );
+    const linesBefore = currentLines;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deselect all' }));
+    for (const checkbox of screen.getAllByRole('checkbox', { name: /^Select line/ })) {
+      expect(checkbox).not.toBeChecked();
+    }
+    expect(screen.getByText(/^Select lines to/)).toBeInTheDocument();
+    expect(currentLines).toBe(linesBefore);
+  });
 });
 
 describe('line play button', () => {

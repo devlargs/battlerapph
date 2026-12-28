@@ -1683,6 +1683,14 @@ export function BlocksSyncEditorWorkspace({
             <Group ref={selectionBarRef} gap="sm" wrap="nowrap">
               <Button
                 size="xs"
+                variant="default"
+                leftSection={<MdClose size={14} />}
+                onClick={clearSelection}
+              >
+                Deselect all
+              </Button>
+              <Button
+                size="xs"
                 variant="light"
                 leftSection={<MdLayers size={14} />}
                 disabled={!selectionResult.consecutive}
