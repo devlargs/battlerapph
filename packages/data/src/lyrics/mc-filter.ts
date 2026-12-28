@@ -84,11 +84,11 @@ export function findNearestMcLineIndex(
 
 export function getEffectiveActiveIndex(
   lines: LyricLine[],
-  activeIndex: number,
+  activeIndex: number | null,
   mcFilter: McFilter,
   speakerMetaMap: Map<string, SpeakerMeta>,
 ): number | null {
-  if (mcFilter === "all") return activeIndex;
+  if (activeIndex === null || mcFilter === "all") return activeIndex;
 
   const line = lines[activeIndex];
   if (

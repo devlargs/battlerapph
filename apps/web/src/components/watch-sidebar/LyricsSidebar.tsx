@@ -231,6 +231,7 @@ export function WatchLyricsSidebar({
       !isVideoPlaying ||
       isUserScrolling ||
       isCorrecting ||
+      activeIndex === null ||
       effectiveActiveIndex === null
     ) {
       return;
@@ -264,16 +265,19 @@ export function WatchLyricsSidebar({
   const hasLandedOnStartLine = useRef(!(initialTimestamp && initialTimestamp > 0));
 
   useEffect(() => {
-    if (hasLandedOnStartLine.current || isPlainView || effectiveActiveIndex === null) {
+    if (hasLandedOnStartLine.current || isPlainView) return;
+    if (activeIndex === null) {
+      hasLandedOnStartLine.current = true;
       return;
     }
+    if (effectiveActiveIndex === null) return;
 
     const startEl = lineRefs.current.get(effectiveActiveIndex);
     if (!startEl) return;
 
     hasLandedOnStartLine.current = true;
     startEl.scrollIntoView({ behavior: "auto", block: "center" });
-  }, [effectiveActiveIndex, isPlainView, filteredContentBlocks]);
+  }, [activeIndex, effectiveActiveIndex, isPlainView, filteredContentBlocks]);
 
   const handleSeek = useCallback(
     (timestamp: number) => {
@@ -313,7 +317,7 @@ export function WatchLyricsSidebar({
 
   useMcFilterAutoSeek({
     lines: video.lines,
-    activeIndex,
+    activeIndex: activeIndex ?? 0,
     mcFilter,
     speakerMetaMap,
     onSeek: handleSeek,

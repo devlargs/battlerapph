@@ -19,7 +19,7 @@ import { useLyricsNavExpanded } from "#/hooks/watch/use-lyrics-nav-expanded";
 interface LyricsNavigationBarProps {
   theme: Theme;
   video: BattleVideo;
-  activeIndex: number;
+  activeIndex: number | null;
   mcFilter: McFilter;
   onJumpToLine: (lineIndex: number) => void;
   placement?: "top" | "bottom";
@@ -93,18 +93,21 @@ export function LyricsNavigationBar({
   const rounds = useMemo(() => groupLinesIntoRounds(video), [video]);
   const activeContext = useMemo(
     () =>
-      getActiveLyricsContext(
-        rounds,
-        video.lines,
-        activeIndex,
-        video.verseGroups,
-      ),
+      activeIndex === null
+        ? null
+        : getActiveLyricsContext(
+            rounds,
+            video.lines,
+            activeIndex,
+            video.verseGroups,
+          ),
     [rounds, video.lines, video.verseGroups, activeIndex],
   );
 
   const activeRound =
     activeContext?.round ??
     rounds.find((round) => {
+      if (activeIndex === null) return false;
       const endIndex = round.startIndex + round.lineCount - 1;
       return activeIndex >= round.startIndex && activeIndex <= endIndex;
     }) ??
@@ -132,7 +135,8 @@ export function LyricsNavigationBar({
   };
 
   const activeSpeaker = useMemo(() => {
-    if (!activeRound || !activeContext) return null;
+    if (!activeRound) return null;
+    if (!activeContext) return activeRound.speakers[0] ?? null;
 
     return (
       activeRound.speakers.find(
@@ -172,7 +176,9 @@ export function LyricsNavigationBar({
             </div>
             <div className="flex flex-wrap gap-1.5">
               {rounds.map((round) => {
-                const isActive = round.roundNumber === activeRound?.roundNumber;
+                const isActive =
+                  activeIndex !== null &&
+                  round.roundNumber === activeRound?.roundNumber;
 
                 return (
                   <button
@@ -299,7 +305,7 @@ export function LyricsNavigationBar({
                   {renderSpeakerPill(
                     theme,
                     activeSpeaker,
-                    true,
+                    activeContext !== null,
                     mcFilterActive &&
                       activeSpeaker.mcIndex !== null &&
                       activeSpeaker.mcIndex !== mcFilter,

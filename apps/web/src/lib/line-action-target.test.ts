@@ -36,8 +36,13 @@ describe('lineDistanceStep', () => {
     expect(lineDistanceStep(7, 4)).toBe(3)
   })
 
-  it('caps far lines and lines with nothing playing', () => {
+  it('caps far lines', () => {
     expect(lineDistanceStep(40, 4)).toBe(MAX_LINE_DISTANCE)
-    expect(lineDistanceStep(0, null)).toBe(MAX_LINE_DISTANCE)
+  })
+
+  it('counts from the top when nothing is playing, with no line at zero', () => {
+    expect(lineDistanceStep(0, null)).toBe(1)
+    expect(lineDistanceStep(1, null)).toBe(2)
+    expect(lineDistanceStep(40, null)).toBe(MAX_LINE_DISTANCE)
   })
 })

@@ -1,8 +1,8 @@
 export function getActiveLineIndex(
   lines: { timestamp: number }[],
   currentTime: number,
-): number {
-  let active = 0
+): number | null {
+  let active: number | null = null
 
   for (let i = 0; i < lines.length; i++) {
     if (lines[i].timestamp <= currentTime) {

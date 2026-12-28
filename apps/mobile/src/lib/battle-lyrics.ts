@@ -19,7 +19,7 @@ export function activeLineAt(
   seconds: number,
   mcFilter: McFilter,
   speakerMeta: Map<string, SpeakerMeta>
-): { activeIndex: number; effectiveIndex: number | null } {
+): { activeIndex: number | null; effectiveIndex: number | null } {
   const activeIndex = getActiveLineIndex(video.lines, seconds);
   return {
     activeIndex,

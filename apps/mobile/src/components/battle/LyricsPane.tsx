@@ -83,7 +83,7 @@ export function LyricsPane({
   const effectiveIndex = getEffectiveActiveIndex(video.lines, activeIndex, mcFilter, speakerMeta);
 
   const seekTime = useCallback((seconds: number) => player.seekTo(seconds), [player]);
-  useMcFilterAutoSeek({ lines: video.lines, activeIndex, mcFilter, speakerMetaMap: speakerMeta, onSeek: seekTime });
+  useMcFilterAutoSeek({ lines: video.lines, activeIndex: activeIndex ?? 0, mcFilter, speakerMetaMap: speakerMeta, onSeek: seekTime });
 
   const registerRef = useCallback((index: number, view: HostInstance | null) => {
     if (view) lineRefs.current.set(index, view);
@@ -113,7 +113,7 @@ export function LyricsPane({
   }, [centreLine]);
 
   useEffect(() => {
-    if (viewMode === 'plain' || !player.isPlaying || isUserScrolling || effectiveIndex === null) return;
+    if (viewMode === 'plain' || !player.isPlaying || isUserScrolling || activeIndex === null || effectiveIndex === null) return;
     const activeLine = video.lines[activeIndex];
     if (activeLine && !isLineVisibleForMcFilter(activeLine, mcFilter, speakerMeta)) return;
     centreLine(effectiveIndex, true);
@@ -129,7 +129,7 @@ export function LyricsPane({
         <LyricLineRow
           line={line}
           index={index}
-          distance={effectiveIndex === null ? 99 : Math.min(Math.abs(index - effectiveIndex), 4)}
+          distance={Math.min(Math.abs(index - (effectiveIndex ?? -1)), 4)}
           fontScale={fontScale}
           syllables={syllablesByLine.get(line.id)}
           showRhymes={showRhymeHighlights}
