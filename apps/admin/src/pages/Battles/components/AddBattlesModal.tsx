@@ -21,6 +21,9 @@ import { PlaylistField } from './PlaylistField';
 
 const countBattles = (count: number) => `${count} ${count === 1 ? 'battle' : 'battles'}`;
 
+/** How long a created battle takes to leave the list; its animation is in DraftBattleRow.module.css. */
+const CREATED_ROW_MS = 700;
+
 interface AddBattlesModalProps {
   opened: boolean;
   onClose: () => void;
@@ -68,7 +71,11 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
   const setPage = useBattle((e) => e.setPage);
 
   const playlist = useReadPlaylist();
-  const { data: eventBattles } = useEventBattlesQuery(eventId, { enabled: Boolean(eventId) });
+  const saving = progress !== null;
+  // Not reloaded while saving, or a main event just created would show up as the one it replaces.
+  const { data: eventBattles } = useEventBattlesQuery(eventId, {
+    enabled: Boolean(eventId) && !saving,
+  });
   const currentMainEvent = eventId
     ? eventBattles?.find((battle) => battle.isMainEvent)?.name
     : undefined;
@@ -76,6 +83,7 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
 
   const [showIssues, setShowIssues] = useState(false);
   const [lineupError, setLineupError] = useState('');
+  const [createdKeys, setCreatedKeys] = useState<ReadonlySet<string>>(new Set());
   const [addingEmcee, setAddingEmcee] = useState<string | null>(null);
 
   const matchEmcees = useMemo(() => createEmceeMatcher(directory ?? []), [directory]);
@@ -89,7 +97,6 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
   );
   const repeatedNames = useMemo(() => repeatedNameKeys(drafts, findEmcee), [drafts, findEmcee]);
   const parsed = useMemo(() => parseLineup(lineup), [lineup]);
-  const saving = progress !== null;
 
   const addLineup = () => {
     addDrafts(parsed.battles);
@@ -118,6 +125,17 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
     [saveEmceeAsync]
   );
 
+  // A timer, not the animation's end, so the battle is removed even if the window is gone.
+  const removeCreated = (key: string) => {
+    setCreatedKeys((keys) => new Set(keys).add(key));
+    return new Promise<void>((resolve) => {
+      setTimeout(() => {
+        removeDraft(key);
+        resolve();
+      }, CREATED_ROW_MS);
+    });
+  };
+
   const save = async () => {
     setShowIssues(true);
     if (parsed.battles.length > 0) {
@@ -136,6 +154,7 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
 
     let failed = 0;
     let done = 0;
+    const leaving: Promise<void>[] = [];
     setProgress({ done, total: drafts.length });
     try {
       await createBattlesAsync({
@@ -146,13 +165,15 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
             failed += 1;
             updateDraft(key, { saveError: getErrorMessage(error) });
           } else {
-            removeDraft(key);
+            leaving.push(removeCreated(key));
           }
           done += 1;
           setProgress({ done, total: drafts.length });
         },
       });
     } finally {
+      // A created battle still in the list could be saved twice.
+      await Promise.all(leaving);
       setProgress(null);
     }
 
@@ -245,6 +266,7 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
           currentMainEvent={currentMainEvent}
           showIssues={showIssues}
           disabled={saving}
+          created={createdKeys.has(draft.key)}
         />
       ))}
 

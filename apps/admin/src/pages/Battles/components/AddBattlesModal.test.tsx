@@ -77,7 +77,7 @@ describe('AddBattlesModal', () => {
     fireEvent.click(row(2).getByRole('radio', { name: 'Promo' }));
     create();
 
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
     const { battles } = createBattles.mock.calls[0][0] as CreateBattlesVariables;
     expect(battles).toMatchObject([
       {
@@ -143,7 +143,14 @@ describe('AddBattlesModal', () => {
     expect(
       await screen.findByText('Not saved: A battle with that name already exists.')
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('group', { name: /^Battle/ })).toHaveLength(1);
+    // The created one is marked while it leaves, and nothing can be saved again until it is gone.
+    expect(row(2).getByText('Created')).toBeInTheDocument();
+    expect(row(1).queryByText('Created')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Create/ })).toBeDisabled();
+    await waitFor(() => expect(screen.getAllByRole('group', { name: /^Battle/ })).toHaveLength(1), {
+      timeout: 3000,
+    });
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Create/ })).toBeEnabled());
     expect(screen.getByLabelText('Battle name')).toHaveValue('Plazma vs Nasha');
     expect(onClose).not.toHaveBeenCalled();
   });
