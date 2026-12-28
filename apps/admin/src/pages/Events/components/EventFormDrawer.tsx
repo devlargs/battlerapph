@@ -1,10 +1,10 @@
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, Input, Switch, Text, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Input, Switch, Text, Textarea, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { modals } from '@mantine/modals';
-import { useSaveEvent } from '@/api/events';
+import { EVENT_NOTE_MAX_LENGTH, useSaveEvent } from '@/api/events';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
 import ImageSource from '@/components/ImageSource';
@@ -25,6 +25,7 @@ type EventFormValues = {
   location: string;
   imageSource: string;
   isComplete: boolean;
+  note: string;
 };
 
 export function EventFormDrawer() {
@@ -50,6 +51,7 @@ export function EventFormDrawer() {
         location: '',
         imageSource: '',
         isComplete: false,
+        note: '',
       };
     }
     return {
@@ -58,6 +60,7 @@ export function EventFormDrawer() {
       location: updateEventFormValues?.location ?? '',
       imageSource: updateEventFormValues?.imageSource ?? '',
       isComplete: updateEventFormValues?.isComplete ?? false,
+      note: updateEventFormValues?.note ?? '',
     };
   };
 
@@ -70,6 +73,7 @@ export function EventFormDrawer() {
           leagueId: input.league || null,
           locationId: input.location || null,
           isComplete: input.isComplete,
+          note: input.note,
         },
         image: { imageSource: input.imageSource, uploaded: uploadedImage },
       },
@@ -102,6 +106,7 @@ export function EventFormDrawer() {
           locationId:
             changedFields.location === undefined ? undefined : changedFields.location || null,
           isComplete: changedFields.isComplete,
+          note: changedFields.note,
         },
         image: {
           imageSource: input.imageSource,
@@ -124,7 +129,7 @@ export function EventFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { name, date, league, location, imageSource, isComplete } = values.value;
+      const { name, date, league, location, imageSource, isComplete, note } = values.value;
 
       if (drawerType === 'create') {
         modals.openConfirmModal({
@@ -147,6 +152,7 @@ export function EventFormDrawer() {
               imageSource,
               league,
               isComplete,
+              note,
             });
           },
         });
@@ -157,6 +163,7 @@ export function EventFormDrawer() {
           location,
           imageSource,
           isComplete,
+          note,
         });
       }
     },
@@ -299,6 +306,32 @@ export function EventFormDrawer() {
                   `}
                 </style> */}
               </Input.Wrapper>
+            )}
+          />
+
+          <form.Field
+            name="note"
+            validators={{
+              onChange: ({ value }) =>
+                value.trim().length > EVENT_NOTE_MAX_LENGTH
+                  ? `The note can have at most ${EVENT_NOTE_MAX_LENGTH} characters`
+                  : '',
+            }}
+            children={(field) => (
+              <Textarea
+                disabled={isSubmitting}
+                label="Note"
+                description="Optional. Shown on the event page, for example when the exact date is not known."
+                autosize
+                minRows={3}
+                maxRows={8}
+                id={field.name}
+                name={field.name}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+              />
             )}
           />
 

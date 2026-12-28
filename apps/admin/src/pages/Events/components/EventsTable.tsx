@@ -55,6 +55,7 @@ export function EventsTable() {
       imageSource: event.imageSource || '',
       image: event.image,
       isComplete: event.isComplete,
+      note: event.note ?? '',
     });
   };
 

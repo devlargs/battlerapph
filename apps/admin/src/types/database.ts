@@ -134,6 +134,7 @@ export interface EventRow extends Audited, WithImage {
   image_source: string | null;
   card_image: string | null;
   is_complete: boolean;
+  note: string | null;
 }
 
 export interface ReppinRow extends Audited, WithImage {

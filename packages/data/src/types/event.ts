@@ -15,6 +15,7 @@ export type EventDetail = {
   name: string
   slug?: string | null
   date: string
+  note?: string | null
   image?: string | null
   imageSource?: string | null
   league?: EventDetailLeague | null

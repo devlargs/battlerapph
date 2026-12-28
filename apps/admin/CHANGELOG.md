@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: events now have an optional **Note**. Write one when you create or update an event, for example to say that the exact date is not known, and visitors see it on the event's page. Clear it to remove it
 - fix: editing the verses of a **Published** battle no longer puts it back to **In Progress**. It stays Published until you click **Unpublish** or remove every line
 - feat: a new **New Uploads** page lists battles from the FlipTop and Motus Battle YouTube channels that are not on the site yet, checked every hour. The menu shows how many are waiting. **Add battle** opens the form with the name and video already filled in, and the upload leaves the list once the battle is saved. **Dismiss** hides one you do not want to add; turn on **Show dismissed** to restore it
 - feat: in **Add multiple** on the Battles page, a pasted name that is not in the database now has an **Add Emcee** button under its error. One click creates the emcee with that name and fills them in on every battle in your list. The emcee is saved right away, so if you add one by mistake, delete it on the Emcees page

@@ -11,6 +11,7 @@ export type UpdateEventFormInput = {
   imageSource: string;
   image?: string | null;
   isComplete: boolean;
+  note: string;
 };
 
 type UseEventStoreProps = CommonPaginationStoreProps & {
@@ -32,6 +33,7 @@ const initialValues: UpdateEventFormInput = {
   location: '',
   imageSource: '',
   isComplete: false,
+  note: '',
 };
 
 export const useEvent = create<UseEventStoreProps>((set) => {

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an event can now carry a note, such as why its date is not exact
 - fix: saving changes to the lyrics of a published battle keeps it published instead of turning it back into a draft
 - feat: new battles on the FlipTop and Motus Battle YouTube channels are found every hour, and admins can see the ones not on the site yet
 - fix: creating an account with an email and password signs you in right away and keeps the username you chose

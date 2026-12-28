@@ -30,6 +30,7 @@ export interface Event {
   image: string | null;
   imageSource: string | null;
   isComplete: boolean;
+  note: string | null;
   league: NamedRef | null;
   location: NamedRef | null;
   /** The main event battle; only on list rows (undefined elsewhere). */
@@ -44,7 +45,12 @@ export interface EventInput {
   leagueId: string | null;
   locationId: string | null;
   isComplete: boolean;
+  /** Shown on the event page; blank means no note. */
+  note: string | null;
 }
+
+/** The database refuses a longer one (events_note_check). */
+export const EVENT_NOTE_MAX_LENGTH = 500;
 
 export type EventSortBy = 'createdAt' | 'name' | 'date' | 'location' | 'league';
 
@@ -78,6 +84,7 @@ const toEvent = (row: EventWithRefs): Event => ({
   image: row.image,
   imageSource: row.image_source,
   isComplete: row.is_complete,
+  note: row.note,
   league: row.league ?? null,
   location: row.location ?? null,
   // Left out when not read, so a saved event keeps the main event its cached list row shows.
@@ -190,6 +197,7 @@ export async function saveEvent({
     league_id: input.leagueId === undefined ? undefined : input.leagueId || null,
     location_id: input.locationId === undefined ? undefined : input.locationId || null,
     is_complete: input.isComplete,
+    note: input.note === undefined ? undefined : input.note?.trim() || null,
     ...imageValues,
   });
   if (id) {

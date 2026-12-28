@@ -21,14 +21,15 @@ const battle = (name: string, youtubeViews: number | null, isMainEvent = false) 
   winners: [],
 })
 
-const RESPONSES: Record<string, unknown> = {
-  web_event_detail: { _id: 'event_1', slug: 'ahon-1', name: 'Ahon 1', date: '2019-12-13T16:00:00.000Z' },
-}
+const EVENT = { _id: 'event_1', slug: 'ahon-1', name: 'Ahon 1', date: '2019-12-13T16:00:00.000Z' }
 
 afterEach(cleanup)
 
-async function renderEvent(battles: ReturnType<typeof battle>[]) {
-  const responses: Record<string, unknown> = { ...RESPONSES, web_event_battles: battles }
+async function renderEvent(battles: ReturnType<typeof battle>[], note: string | null = null) {
+  const responses: Record<string, unknown> = {
+    web_event_detail: { ...EVENT, note },
+    web_event_battles: battles,
+  }
   const rpc = async (fn: string) => ({ data: responses[fn] ?? null, error: null })
   configureData({ getClient: () => ({ rpc }) as unknown as SupabaseClient })
   const router = createRouter({
@@ -68,4 +69,18 @@ it('labels only the main event and keeps the order by views', async () => {
 
   expect(battleNames()).toEqual(['Loonie vs Abra', 'Batas vs Mhot'])
   expect(screen.getByText('Main event').closest('li')?.textContent).toContain('Batas vs Mhot')
+})
+
+it('shows the note of an event as typed', async () => {
+  await renderEvent([battle('Batas vs Mhot', 50_000)], 'Exact date unknown.\nHeld in <b>March</b> 2011.')
+
+  expect(screen.getByText('Note').nextElementSibling?.textContent).toBe(
+    'Exact date unknown.\nHeld in <b>March</b> 2011.',
+  )
+})
+
+it('shows no note label for an event without a note', async () => {
+  await renderEvent([battle('Batas vs Mhot', 50_000)])
+
+  expect(screen.queryByText('Note')).toBeNull()
 })

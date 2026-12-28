@@ -146,6 +146,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                   date={event.date}
                   location={location}
                   battleCount={isBattleCountUnknown ? '-' : String(battles.length)}
+                  note={event.note}
                 />
               </dl>
 
@@ -359,10 +360,12 @@ function EventFacts({
   date,
   location,
   battleCount,
+  note,
 }: {
   date: string
   location: { _id: string; name: string; slug?: string | null } | null | undefined
   battleCount: string
+  note: string | null | undefined
 }) {
   return (
     <>
@@ -392,6 +395,14 @@ function EventFacts({
         <dt className="label">Battles</dt>
         <dd className="score mt-1 text-2xl text-fg">{battleCount}</dd>
       </div>
+      {note ? (
+        <div className="col-span-3 min-w-0 border-y border-line py-4">
+          <dt className="label">Note</dt>
+          <dd className="mt-2.5 max-w-[60ch] whitespace-pre-line text-pretty break-words text-lg leading-relaxed text-fg">
+            {note}
+          </dd>
+        </div>
+      ) : null}
     </>
   )
 }
