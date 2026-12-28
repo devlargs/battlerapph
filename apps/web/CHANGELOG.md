@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.17.0] (2026-12-28)
+
 - feat: a battle's page now shows the judges' decision, such as 6-1, next to the winner when the judges' votes are recorded
 - fix: in watch mode the winning side is now always blue and the losing side red; with no recorded winner, or with results hidden, both sides are neutral
 - fix: in watch mode you can now reach every judge or emcee under "Speaking" with previous and next buttons on a computer or a swipe on a phone, and the row follows whoever is speaking
