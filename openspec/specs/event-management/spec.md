@@ -39,13 +39,6 @@ The event form SHALL require a name, league, location and date, and offer a pict
 - **WHEN** an admin types a note of more than 500 characters and saves
 - **THEN** the form says the note can have at most 500 characters and nothing is saved
 
-### Requirement: League fixed after creation
-Creating an event SHALL first warn that its league cannot be changed later and ask to proceed; editing an event SHALL NOT offer the league.
-
-#### Scenario: Creating an event
-- **WHEN** an admin saves a new event
-- **THEN** they are asked to confirm before it is created
-
 ### Requirement: Event battles dialog
 Each event on the Events page SHALL have a View battles button that opens a dialog listing every battle of that event with its format, the main event first and the rest by name. The dialog SHALL let an admin set a battle as the main event and remove the current one, and SHALL stay open after a change. A later part of a battle SHALL be marked as a part and SHALL NOT offer to become the main event.
 
@@ -109,3 +102,22 @@ The calendar in the event form SHALL open on the month of the event's saved date
 #### Scenario: Creating an event
 - **WHEN** an admin opens the create form
 - **THEN** the calendar shows the current month with no day selected
+
+### Requirement: Changing an event's league
+The form that updates an event SHALL offer its league, filled in with the current one, and SHALL say that the event's battles move to the new league too. Saving another league SHALL move the event, and with it its battles, to that league everywhere the league is shown or counted. Creating or updating an event SHALL NOT ask for a confirmation.
+
+#### Scenario: Changing the league
+- **WHEN** an admin opens the update form of a FlipTop event, picks Motus and saves
+- **THEN** the event is listed under Motus and its battles show Motus as their league
+
+#### Scenario: Leaving the league alone
+- **WHEN** an admin updates only the name of an event
+- **THEN** its league stays the same
+
+#### Scenario: League cleared
+- **WHEN** an admin clears the league in the update form and saves
+- **THEN** the form shows "League is required" and nothing is saved
+
+#### Scenario: Creating an event
+- **WHEN** an admin saves a new event with every required field filled in
+- **THEN** it is created without a confirmation dialog
