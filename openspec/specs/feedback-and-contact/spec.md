@@ -168,7 +168,7 @@ For a line correction the admin view SHALL show the battle, the line's timestamp
 - **THEN** the current line and the suggested line are shown side by side with the difference highlighted
 
 ### Requirement: Approving a line correction
-Approving a line correction SHALL, in one step, replace that line's text with the suggestion, remove that line's rhyme tags, count as a verse save (the battle's verse revision goes up by one), and mark the feedback approved. It SHALL be refused, changing nothing, when the line no longer exists or its text is no longer `original`, when the feedback is not pending, or when the caller is not an admin.
+Approving a line correction SHALL, in one step, replace that line's text with the suggestion, remove that line's rhyme tags, count as a verse save (the battle's verse revision goes up by one), and mark the feedback approved. It SHALL be refused, changing nothing, when the line no longer exists or its text is no longer `original`, when the feedback is not pending, when its author changed the suggestion after the admin loaded it, or when the caller is not an admin.
 
 #### Scenario: Approving
 - **WHEN** an admin approves a pending correction of a line that still reads `original`
@@ -181,6 +181,10 @@ Approving a line correction SHALL, in one step, replace that line's text with th
 #### Scenario: Non-admin
 - **WHEN** a user with role `user` tries to approve a line correction
 - **THEN** it is refused and nothing changes
+
+#### Scenario: Suggestion changed before approval
+- **WHEN** an admin approves a correction whose author changed the text after the admin opened it
+- **THEN** the approval is refused, nothing changes, and the admin is told to reload to see the new text
 
 ### Requirement: Own feedback history
 A signed-in user SHALL be able to list only their own feedback, newest first, 20 at a time, optionally filtered by status. Each item SHALL give its status, when it was sent, what it is about (the battle for a line correction; the emcee, league or venue and the field otherwise, each with its name and page link when it still exists) and what was suggested. A battle history correction SHALL be labelled "Emcee · Battle history".
@@ -367,3 +371,18 @@ The website SHALL show Google's reCAPTCHA badge only while a form the visitor ca
 #### Scenario: Sending after the editor closes
 - **WHEN** a signed-in user sends a lyric correction, which closes the line editor
 - **THEN** the badge is hidden and the correction is still sent with a reCAPTCHA token
+
+### Requirement: Updating a line correction
+The author of a pending line correction SHALL be able to replace its suggested text, under the same rules as sending one: not empty, at most 1,000 characters, different from the line, and only while the line still reads as it did when the correction was sent. The item SHALL stay pending with its place in the lists, and updating SHALL NOT count towards the feedback limits. Updating an item that is not pending, is not a line correction or belongs to someone else SHALL be refused and change nothing.
+
+#### Scenario: Updating
+- **WHEN** a user updates their pending correction
+- **THEN** admins see the new text on the same pending item
+
+#### Scenario: Reviewed item
+- **WHEN** a user updates a correction that was approved, rejected or withdrawn
+- **THEN** it is refused and the item is unchanged
+
+#### Scenario: Someone else's correction
+- **WHEN** a user tries to update another user's pending correction
+- **THEN** it is refused and nothing changes
