@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Check, LogIn, X } from 'lucide-react'
+import { Check, Loader2, LogIn, X } from 'lucide-react'
 
 import { MATCHUP_CORRECTION_MAX } from '@battlerapph/data'
 import { useMatchupCorrectionForm } from '#/hooks/use-matchup-correction-form'
@@ -41,7 +41,7 @@ export function SuggestMatchupCorrectionDialog({ battleId, lineup, onClose }: Su
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center sm:p-4"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget && !form.isSubmitting) onClose()
       }}
     >
       <div
@@ -93,7 +93,7 @@ export function SuggestMatchupCorrectionDialog({ battleId, lineup, onClose }: Su
           <form
             onSubmit={(event) => {
               event.preventDefault()
-              form.submit()
+              void form.submit()
             }}
             className="space-y-4 p-5 text-sm"
           >
@@ -118,6 +118,7 @@ export function SuggestMatchupCorrectionDialog({ battleId, lineup, onClose }: Su
                 placeholder="A missing or wrong emcee, someone on the wrong side…"
                 value={form.suggested}
                 onChange={(event) => form.changeSuggested(event.target.value)}
+                disabled={form.isSubmitting}
                 aria-invalid={form.error ? true : undefined}
                 aria-describedby={message ? messageId : undefined}
                 className={FIELD_INPUT}
@@ -137,15 +138,20 @@ export function SuggestMatchupCorrectionDialog({ battleId, lineup, onClose }: Su
             </div>
 
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className={SECONDARY}>
+              <button type="button" onClick={onClose} disabled={form.isSubmitting} className={SECONDARY}>
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={form.isSignedIn ? !form.canSubmit : false}
+                aria-busy={form.isSubmitting || undefined}
                 className={PRIMARY}
               >
-                {form.isSignedIn ? (
+                {form.isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending…
+                  </>
+                ) : form.isSignedIn ? (
                   'Send correction'
                 ) : (
                   <>

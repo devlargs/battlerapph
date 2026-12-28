@@ -184,18 +184,6 @@ describe('SuggestEmceeEditDialog avatar', () => {
     expect((await screen.findByRole('status')).textContent).toMatch(/avatar suggestion was sent for review/)
   })
 
-  it('gives the picture back when sending it fails', async () => {
-    submitEmceeEdit.mockResolvedValue('rate_limited')
-    openAvatar()
-    fireEvent.change(screen.getByLabelText('Picture file'), { target: { files: [photo] } })
-    await waitFor(() => expect(suggestedPicture()).toBeTruthy())
-    fireEvent.click(sendButton())
-    expect(screen.getByRole('status').textContent).toMatch(/avatar suggestion was sent for review/)
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Too many messages/)
-    expect(suggestedPicture()?.src).toBe('data:image/webp;base64,QUJD')
-    expect(sendButton().disabled).toBe(false)
-  })
-
   it('takes a picture pasted with the keyboard and can remove it', async () => {
     openAvatar()
     fireEvent.paste(document.body, { clipboardData: { files: [photo], getData: () => '' } })

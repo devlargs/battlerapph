@@ -7,7 +7,6 @@ import { useAuthStore } from '#/store/useAuthStore'
 
 const submitFactsCorrection = vi.hoisted(() => vi.fn())
 const getRecaptchaToken = vi.hoisted(() => vi.fn())
-const notify = vi.hoisted(() => vi.fn())
 
 vi.mock('@battlerapph/data', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@battlerapph/data')>()),
@@ -18,8 +17,6 @@ vi.mock('#/services/recaptcha', () => ({
   getRecaptchaToken,
   preloadRecaptcha: vi.fn(),
 }))
-
-vi.mock('#/store/useToastArea', () => ({ notify }))
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => (
@@ -59,7 +56,6 @@ const sendButton = () => screen.getByRole('button', { name: /Send correction|Sig
 
 beforeEach(() => {
   submitFactsCorrection.mockReset()
-  notify.mockReset()
   getRecaptchaToken.mockReset().mockResolvedValue('token')
 })
 
@@ -216,54 +212,5 @@ describe('SuggestFactsCorrectionDialog', () => {
     fireEvent.click(sendButton())
     expect((await screen.findByRole('alert')).textContent).toBe('Too many messages. Please try again later.')
     expect(textbox().value).toBe('Jul 07')
-  })
-
-  const holdAnswer = () => {
-    let answer!: (result: string) => void
-    submitFactsCorrection.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)))
-    return (result: string) => act(async () => answer(result))
-  }
-
-  const openAndSend = (pageId: string) => {
-    signIn()
-    const view = render(
-      <SuggestFactsCorrectionDialog page="battle" pageId={pageId} choices={choices} onClose={() => {}} />,
-    )
-    fireEvent.change(factSelect(), { target: { value: 'Venue' } })
-    fireEvent.change(textbox(), { target: { value: 'Tondo' } })
-    fireEvent.click(sendButton())
-    return view
-  }
-
-  it('confirms before the server answers', async () => {
-    const answer = holdAnswer()
-    openAndSend('btl_instant')
-    expect(screen.getByRole('status').textContent).toMatch(/sent for review/)
-    expect(screen.queryByText(/Sending/)).toBeNull()
-    await answer('ok')
-    expect(screen.getByRole('status').textContent).toMatch(/sent for review/)
-    expect(notify).not.toHaveBeenCalled()
-  })
-
-  it('keeps a suggestion that fails after closing for the next opening', async () => {
-    const answer = holdAnswer()
-    openAndSend('btl_closed').unmount()
-    await answer('rate_limited')
-    expect(notify).toHaveBeenCalledWith('error', 'Too many messages. Please try again later.')
-
-    render(<SuggestFactsCorrectionDialog page="battle" pageId="btl_closed" choices={choices} onClose={() => {}} />)
-    expect(factSelect().value).toBe('Venue')
-    expect(textbox().value).toBe('Tondo')
-    expect(screen.getByRole('alert').textContent).toBe('Too many messages. Please try again later.')
-  })
-
-  it('leaves another suggestion being written alone when one fails', async () => {
-    const answer = holdAnswer()
-    openAndSend('btl_another')
-    fireEvent.click(screen.getByRole('button', { name: 'Send another' }))
-    fireEvent.change(textbox(), { target: { value: 'Jul 07' } })
-    await answer('network_error')
-    expect(textbox().value).toBe('Jul 07')
-    expect(notify).toHaveBeenCalledTimes(1)
   })
 })

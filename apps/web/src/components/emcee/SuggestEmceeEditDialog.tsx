@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Check, ChevronDown, LogIn, X } from 'lucide-react'
+import { Check, ChevronDown, Loader2, LogIn, X } from 'lucide-react'
 
 import {
   type EditableEmcee,
@@ -50,7 +50,7 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center sm:p-4"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget && !form.isSubmitting) onClose()
       }}
     >
       <div
@@ -102,7 +102,7 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
           <form
             onSubmit={(event) => {
               event.preventDefault()
-              form.submit()
+              void form.submit()
             }}
             className="space-y-4 p-5 text-sm"
           >
@@ -117,6 +117,7 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
                   id="emcee-edit-field"
                   value={fieldKey}
                   onChange={(event) => form.chooseField(event.target.value as EmceeEditFieldKey)}
+                  disabled={form.isSubmitting}
                   className={`${FIELD_INPUT} min-h-11 appearance-none pr-10`}
                 >
                   {EMCEE_EDIT_FIELDS.map((field) => (
@@ -141,6 +142,7 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
                 draft={form.pictureDraft}
                 message={message}
                 isError={form.error !== null}
+                disabled={form.isSubmitting}
                 buttonClassName={SECONDARY}
                 inputClassName={FIELD_INPUT}
               />
@@ -167,6 +169,7 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
                       maxLength={form.field.maxLength + 50}
                       value={form.suggested}
                       onChange={(event) => form.changeSuggested(event.target.value)}
+                      disabled={form.isSubmitting}
                       aria-invalid={form.error ? true : undefined}
                       aria-describedby={message ? messageId : undefined}
                       className={`${FIELD_INPUT} resize-y`}
@@ -182,6 +185,7 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
                       maxLength={form.field.maxLength + 50}
                       value={form.suggested}
                       onChange={(event) => form.changeSuggested(event.target.value)}
+                      disabled={form.isSubmitting}
                       aria-invalid={form.error ? true : undefined}
                       aria-describedby={message ? messageId : undefined}
                       className={`${FIELD_INPUT} min-h-11`}
@@ -207,15 +211,20 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
             ) : null}
 
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} className={SECONDARY}>
+              <button type="button" onClick={onClose} disabled={form.isSubmitting} className={SECONDARY}>
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={form.isSignedIn ? !form.canSubmit : false}
+                aria-busy={form.isSubmitting || undefined}
                 className={PRIMARY}
               >
-                {form.isSignedIn ? (
+                {form.isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending…
+                  </>
+                ) : form.isSignedIn ? (
                   'Send suggestion'
                 ) : (
                   <>

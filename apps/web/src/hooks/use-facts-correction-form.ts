@@ -8,15 +8,10 @@ import {
   submitFactsCorrection,
   validateFactsCorrection,
 } from '@battlerapph/data'
-import { type UnsentFeedback, unsentFeedback, useBackgroundSend } from '#/hooks/use-background-send'
 import { useRecaptchaForm } from '#/hooks/use-recaptcha-form'
+import { getRecaptchaToken } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
-
-type Draft = { fact: string; suggested: string }
-type Unsent = UnsentFeedback<Draft, FactsCorrectionFailure>
-
-const messageOf = ({ failure }: Unsent) => factsCorrectionMessage(failure)
 
 export function useFactsCorrectionForm({
   page,
@@ -29,11 +24,10 @@ export function useFactsCorrectionForm({
   initialFact?: string
   onClose: () => void
 }) {
-  const formKey = `facts:${page}:${pageId}`
-  const [unsent] = useState(() => unsentFeedback<Draft, FactsCorrectionFailure>(formKey))
-  const [fact, setFact] = useState(unsent?.draft.fact ?? initialFact ?? OTHER_FACT)
-  const [suggested, setSuggested] = useState(unsent?.draft.suggested ?? '')
-  const [failure, setFailure] = useState<FactsCorrectionFailure | null>(unsent?.failure ?? null)
+  const [fact, setFact] = useState(initialFact ?? OTHER_FACT)
+  const [suggested, setSuggested] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [failure, setFailure] = useState<FactsCorrectionFailure | null>(null)
   const [isSent, setIsSent] = useState(false)
   const isSignedIn = useAuthStore((state) => state.userId !== null)
   const showSignIn = useAuthPrompt((state) => state.show)
@@ -51,7 +45,7 @@ export function useFactsCorrectionForm({
   }, [isSignInOpen, onClose])
 
   const check = validateFactsCorrection(suggested)
-  const canSubmit = check === 'ok'
+  const canSubmit = !isSubmitting && check === 'ok'
 
   const changeFact = useCallback((value: string) => {
     setFact(value)
@@ -63,35 +57,7 @@ export function useFactsCorrectionForm({
     setFailure(null)
   }, [])
 
-  const isFree = isSent || suggested.trim() === ''
-
-  const takeBack = useCallback(
-    ({ draft, failure: reason }: Unsent) => {
-      if (!isFree) return false
-      setFact(draft.fact)
-      setSuggested(draft.suggested)
-      setFailure(reason)
-      setIsSent(false)
-      return true
-    },
-    [isFree],
-  )
-
-  const request = useCallback(
-    (draft: Draft, recaptchaToken: string | null) =>
-      submitFactsCorrection({ page, pageId, ...draft, recaptchaToken }),
-    [page, pageId],
-  )
-
-  const send = useBackgroundSend({
-    formKey,
-    recaptchaAction: `${page}_facts`,
-    request,
-    messageOf,
-    takeBack,
-  })
-
-  const submit = useCallback(() => {
+  const submit = useCallback(async () => {
     if (!isSignedIn) {
       showSignIn()
       return
@@ -100,17 +66,27 @@ export function useFactsCorrectionForm({
       setFailure(check)
       return
     }
-    send({ fact, suggested })
+    if (isSubmitting) return
+    setIsSubmitting(true)
     setFailure(null)
-    setSuggested('')
-    setIsSent(true)
-  }, [check, fact, isSignedIn, send, showSignIn, suggested])
+    const recaptchaToken = await getRecaptchaToken(`${page}_facts`)
+    const result = await submitFactsCorrection({ page, pageId, fact, suggested, recaptchaToken })
+    setIsSubmitting(false)
+    if (result === 'ok') {
+      setIsSent(true)
+      setSuggested('')
+      return
+    }
+    if (result === 'unauthorized') showSignIn()
+    setFailure(result)
+  }, [check, fact, isSignedIn, isSubmitting, page, pageId, showSignIn, suggested])
 
   return {
     fact,
     changeFact,
     suggested,
     changeSuggested,
+    isSubmitting,
     isSignedIn,
     isSignInOpen,
     canSubmit,

@@ -240,9 +240,6 @@ signed-out visitors can draft, and the submit button opens sign-in through the
 The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
 signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
 and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
-The suggestion dialogs below confirm at once and send through
-`hooks/use-background-send.ts`; a failed send goes back into the open form, or
-waits in memory for the next time that form opens, with a toast.
 The emcee profile's "Suggest an edit" (`components/emcee/SuggestEmceeEditDialog.tsx`,
 `hooks/use-emcee-edit-form.ts`) sends one field at a time through
 `submitEmceeEdit` (`emcee` feedback through `submit`, the fields and limits in
