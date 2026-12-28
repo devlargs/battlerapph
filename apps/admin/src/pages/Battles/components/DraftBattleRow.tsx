@@ -11,6 +11,7 @@ import {
   Paper,
   Select,
   Stack,
+  Switch,
   Text,
   TextInput,
   type ComboboxItem,
@@ -27,6 +28,7 @@ import {
   type MatchEmcees,
 } from '../lib/lineup';
 import { useAddBattles } from '../store/useAddBattles';
+import { DraftVideoField } from './DraftVideoField';
 
 const FORMATS = BATTLE_TYPES.map((type) => ({ value: type, label: battleTypeLabel(type) }));
 
@@ -42,6 +44,10 @@ interface DraftBattleRowProps {
   /** False until the emcees are loaded, so no name is called unknown too early. */
   emceesReady: boolean;
   repeatedName: boolean;
+  /** False while another battle is the main event. */
+  offersMainEvent: boolean;
+  /** The event's main event on the site, which this battle would replace. */
+  currentMainEvent?: string;
   /** Missing fields are pointed out only after a save was tried. */
   showIssues: boolean;
   disabled: boolean;
@@ -58,6 +64,8 @@ export const DraftBattleRow = memo(
     onAddEmcee,
     emceesReady,
     repeatedName,
+    offersMainEvent,
+    currentMainEvent,
     showIssues,
     disabled,
   }: DraftBattleRowProps) => {
@@ -207,16 +215,28 @@ export const DraftBattleRow = memo(
               // An emptied name follows the lineup again.
               onBlur={() => draft.name !== null && !draft.name.trim() && update({ name: null })}
             />
-            <TextInput
-              label="YouTube link (optional)"
-              placeholder="https://www.youtube.com/watch?v=…"
-              flex="1 1 220px"
+            <DraftVideoField
+              title={title}
+              battleName={draftName(draft, findEmcee)}
               value={draft.youtubeUrl}
               disabled={disabled}
-              error={issues.youtubeUrl}
-              onChange={(e) => update({ youtubeUrl: e.currentTarget.value })}
+              onChange={(youtubeUrl) => update({ youtubeUrl })}
             />
           </Flex>
+
+          {(offersMainEvent || draft.isMainEvent) && (
+            <Switch
+              ml={32}
+              w="fit-content"
+              label="Main event"
+              description={
+                draft.isMainEvent && currentMainEvent ? `Replaces ${currentMainEvent}` : undefined
+              }
+              checked={draft.isMainEvent}
+              disabled={disabled}
+              onChange={(e) => update({ isMainEvent: e.currentTarget.checked })}
+            />
+          )}
 
           {(issues.emcees || draft.saveError) && (
             <Text size="sm" c="red" pl={32} role="alert">

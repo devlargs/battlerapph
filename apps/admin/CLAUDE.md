@@ -105,7 +105,11 @@ part: pasted lines to battles, names to emcees, checks, save arguments. A draft
 keeps the pasted name and matches it on render, so an emcee added later is
 picked up. **Add Emcee** under an unmatched name relies on that: it only saves the
 emcee (alias alone), and a name that fits several emcees does not get it. Battles are created one by one with `saveBattle`; a refused one stays
-in `store/useAddBattles.ts`, which holds the list until reload.
+in `store/useAddBattles.ts`, which holds the list until reload. **Add from video
+playlist** (`PlaylistField.tsx`) reads a playlist through the `youtube` function's `playlist`
+action and turns its titles into drafts with `playlistBattles`, by the same rules
+as pasted lines. The window decides which row shows the **Main event** switch, so
+only one draft can have it.
 
 ## Live battle updates
 

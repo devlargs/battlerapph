@@ -17,6 +17,12 @@ export function extractYoutubeVideoId(value: string | null | undefined): string 
   return null;
 }
 
+export function extractYoutubePlaylistId(value: string | null | undefined): string | null {
+  const trimmed = value?.trim() ?? '';
+  const fromLink = trimmed.match(/(?:youtube\.com|youtu\.be)\/[^\s#]*[?&]list=([a-zA-Z0-9_-]+)/);
+  return fromLink?.[1] ?? trimmed.match(/^(?:PL|UU|FL|OL)[a-zA-Z0-9_-]{10,}$/)?.[0] ?? null;
+}
+
 export function battleNameFromTitle(title: string): string {
   const withoutEvent = title.split(/\||\s@\s/)[0].trim();
   const withoutChannel = withoutEvent.replace(/^[^-–|]+?\s[-–]\s+/, '');

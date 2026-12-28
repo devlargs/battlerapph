@@ -5,6 +5,7 @@
 // thumbnail, for the page's structured data and share image).
 //
 // thumbnail / stats: admins only (re-checked against profiles.role).
+// playlist: admins only; a playlist's title and videos, nothing is stored.
 // refresh: anyone. The caller only names a battle; claim_youtube_refresh()
 // decides whether YouTube is asked (once a day per battle, 30 an hour per
 // address, 2,000 a day in all; the secret key skips the last two).
@@ -40,6 +41,7 @@ import {
   type RecountBattle,
   type RefreshClaim,
 } from './videos.ts'
+import { readPlaylist } from './playlist.ts'
 import { battleUploads, WATCHED_CHANNELS } from './uploads.ts'
 
 function slugify(value: string): string {
@@ -103,6 +105,15 @@ serve(async (request) => {
     const parsed = statsIds(body.videoUrls)
     if ('error' in parsed) throw new RequestError(parsed.error)
     return json(await statsFor(parsed.ids, Deno.env.get('YOUTUBE_API_KEY'), fetch))
+  }
+
+  if (action === 'playlist') {
+    await requireRole(request, service, ['admin', 'superadmin'])
+    const id = requireString(body, 'playlistId', 100)
+    if (!/^[\w-]+$/.test(id)) throw new RequestError('That is not a YouTube playlist.')
+    const result = await readPlaylist(id, Deno.env.get('YOUTUBE_API_KEY'), youtubeFetch)
+    if ('error' in result) throw new RequestError(result.error, result.status)
+    return json(result)
   }
 
   if (action === 'refresh') {
@@ -194,5 +205,5 @@ serve(async (request) => {
     return json({ success: true, added })
   }
 
-  throw new RequestError('`action` must be thumbnail, stats, refresh, recount or uploads.')
+  throw new RequestError('`action` must be thumbnail, stats, playlist, refresh, recount or uploads.')
 })

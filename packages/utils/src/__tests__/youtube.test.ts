@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   battleNameFromTitle,
+  extractYoutubePlaylistId,
   extractYoutubeVideoId,
   YOUTUBE_WATCH_URL_PREFIX,
   youtubeCardThumbnailUrl,
@@ -26,6 +27,27 @@ describe('extractYoutubeVideoId', () => {
       expect(extractYoutubeVideoId(input)).toBeNull();
     }
   );
+});
+
+describe('extractYoutubePlaylistId', () => {
+  it.each([
+    'https://www.youtube.com/playlist?list=PLabc_DEF-1234567',
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc_DEF-1234567&index=6',
+    'https://youtu.be/dQw4w9WgXcQ?list=PLabc_DEF-1234567',
+    ' PLabc_DEF-1234567 ',
+  ])('reads %s', (input) => {
+    expect(extractYoutubePlaylistId(input)).toBe('PLabc_DEF-1234567');
+  });
+
+  it.each([
+    'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    'https://example.com/?list=PLabc_DEF-1234567',
+    'KALAYAAN 2',
+    '',
+    null,
+  ])('returns null for %s', (input) => {
+    expect(extractYoutubePlaylistId(input)).toBeNull();
+  });
 });
 
 describe('youtube urls', () => {

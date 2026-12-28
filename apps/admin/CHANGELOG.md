@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: **Add multiple** on the Battles page can now fill the list from a YouTube playlist. Turn on **Add from video playlist**, paste the playlist's link and click **Get battles**: every battle is added with its emcees, name and video. Videos that are not battles or are already on the site are left out, and you see which. Nothing is saved until you check the list and create the battles
+- feat: in **Add multiple**, a YouTube link turns into a clickable link once you enter it. Click it to watch the battle in the floating player while you pick the winner, or click the pencil to change it
+- feat: in **Add multiple**, you can now mark one battle as the **Main event**. The switch disappears from the other battles until you turn it off. If the event already has a main event, the window tells you which battle it is
 - feat: you can now change an event's **League** when you update it. The event's battles move to the new league too. Creating an event no longer asks you to confirm, because the league is no longer permanent
 - feat: events now have an optional **Note**. Write one when you create or update an event, for example to say that the exact date is not known, and visitors see it on the event's page. Clear it to remove it
 - fix: editing the verses of a **Published** battle no longer puts it back to **In Progress**. It stays Published until you click **Unpublish** or remove every line

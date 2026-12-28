@@ -1,3 +1,4 @@
+import { extractYoutubeVideoId, youtubeWatchUrl } from '@battlerapph/utils';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
@@ -447,6 +448,48 @@ export async function storeYoutubeThumbnail(videoUrl: string, name: string) {
     name,
   });
   return image;
+}
+
+export interface PlaylistVideo {
+  id: string;
+  title: string;
+}
+
+const LOOKUP_SIZE = 50;
+
+/** Which of these YouTube videos a battle on the site already uses, in any of its links. */
+export async function fetchUsedVideoIds(ids: string[]): Promise<Set<string>> {
+  const used = new Set<string>();
+  for (let start = 0; start < ids.length; start += LOOKUP_SIZE) {
+    const group = ids.slice(start, start + LOOKUP_SIZE);
+    const links = group.map((id) => `"${youtubeWatchUrl(id)}"`).join();
+    const rows = unwrap(
+      await supabase
+        .from('battles')
+        .select('youtube_id, youtube_video_urls')
+        .or(`youtube_id.in.(${group.join()}),youtube_video_urls.ov.{${links}}`)
+    ) as Pick<BattleRow, 'youtube_id' | 'youtube_video_urls'>[];
+    for (const { youtube_id, youtube_video_urls } of rows) {
+      for (const link of [youtube_id, ...youtube_video_urls]) {
+        const id = extractYoutubeVideoId(link);
+        if (id) used.add(id);
+      }
+    }
+  }
+  return used;
+}
+
+/** A playlist's title and videos in order, and the videos the site already has. */
+export async function readPlaylist(playlistId: string) {
+  const { title, videos } = await invokeFunction<{ title: string; videos: PlaylistVideo[] }>(
+    'youtube',
+    { action: 'playlist', playlistId }
+  );
+  return { title, videos, usedIds: await fetchUsedVideoIds(videos.map(({ id }) => id)) };
+}
+
+export function useReadPlaylist() {
+  return useMutation({ mutationFn: readPlaylist });
 }
 
 // Saving --------------------------------------------------------------------------

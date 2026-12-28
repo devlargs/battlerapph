@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
-import { useCreateBattles } from '@/api/battles';
+import { Alert, Button, Group, Modal, Stack, Switch, Text, Textarea } from '@mantine/core';
+import { useCreateBattles, useEventBattlesQuery, useReadPlaylist } from '@/api/battles';
 import { useEmceeDirectoryQuery, useSaveEmcee } from '@/api/emcees';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
 import { getErrorMessage, handleApiError } from '@/utils/handleApiError';
@@ -17,6 +17,7 @@ import {
 import { blankBattle, useAddBattles } from '../store/useAddBattles';
 import { useBattle } from '../store/useBattle';
 import { DraftBattleRow } from './DraftBattleRow';
+import { PlaylistField } from './PlaylistField';
 
 const countBattles = (count: number) => `${count} ${count === 1 ? 'battle' : 'battles'}`;
 
@@ -57,12 +58,21 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
   const setEventId = useAddBattles((e) => e.setEventId);
   const lineup = useAddBattles((e) => e.lineup);
   const setLineup = useAddBattles((e) => e.setLineup);
+  const fromPlaylist = useAddBattles((e) => e.fromPlaylist);
+  const setFromPlaylist = useAddBattles((e) => e.setFromPlaylist);
   const drafts = useAddBattles((e) => e.drafts);
   const addDrafts = useAddBattles((e) => e.addDrafts);
   const updateDraft = useAddBattles((e) => e.updateDraft);
   const removeDraft = useAddBattles((e) => e.removeDraft);
   const reset = useAddBattles((e) => e.reset);
   const setPage = useBattle((e) => e.setPage);
+
+  const playlist = useReadPlaylist();
+  const { data: eventBattles } = useEventBattlesQuery(eventId, { enabled: Boolean(eventId) });
+  const currentMainEvent = eventId
+    ? eventBattles?.find((battle) => battle.isMainEvent)?.name
+    : undefined;
+  const offersMainEvent = !currentMainEvent && !drafts.some((draft) => draft.isMainEvent);
 
   const [showIssues, setShowIssues] = useState(false);
   const [lineupError, setLineupError] = useState('');
@@ -111,6 +121,7 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
   const save = async () => {
     setShowIssues(true);
     if (parsed.battles.length > 0) {
+      setFromPlaylist(false);
       setLineupError('These battles are not in the list yet. Add them or clear the text');
       return;
     }
@@ -167,28 +178,46 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
         onBlur={() => {}}
         error={showIssues && !eventId ? 'Pick the event of these battles' : undefined}
       />
+      {currentMainEvent && (
+        <Text size="sm" c="dimmed">
+          Main event: {currentMainEvent}. To change it, open View battles on the Events page.
+        </Text>
+      )}
 
-      <Textarea
-        label="Lineup"
-        description="Paste or type one battle per line. For teams, put a slash between teammates."
-        placeholder={'Plazma vs Nasha\nFrooz vs Negho Gy\nShehyee / Smugglaz vs Loonie / Abra'}
-        autosize
-        minRows={3}
-        maxRows={10}
-        disabled={saving}
-        value={lineup}
-        error={lineupError || undefined}
-        onChange={(e) => {
-          setLineup(e.currentTarget.value);
-          setLineupError('');
-        }}
+      <Switch
+        w="fit-content"
+        label="Add from video playlist"
+        checked={fromPlaylist}
+        disabled={saving || playlist.isPending}
+        onChange={(e) => setFromPlaylist(e.currentTarget.checked)}
       />
+      {fromPlaylist ? (
+        <PlaylistField playlist={playlist} disabled={saving} />
+      ) : (
+        <Textarea
+          label="Lineup"
+          description="Paste or type one battle per line. For teams, put a slash between teammates."
+          placeholder={'Plazma vs Nasha\nFrooz vs Negho Gy\nShehyee / Smugglaz vs Loonie / Abra'}
+          autosize
+          minRows={3}
+          maxRows={10}
+          disabled={saving}
+          value={lineup}
+          error={lineupError || undefined}
+          onChange={(e) => {
+            setLineup(e.currentTarget.value);
+            setLineupError('');
+          }}
+        />
+      )}
       <Group gap="sm">
-        <Button variant="light" disabled={!lineup.trim() || saving} onClick={addLineup}>
-          {parsed.battles.length > 0
-            ? `Add ${countBattles(parsed.battles.length)} to the list`
-            : 'Add to the list'}
-        </Button>
+        {!fromPlaylist && (
+          <Button variant="light" disabled={!lineup.trim() || saving} onClick={addLineup}>
+            {parsed.battles.length > 0
+              ? `Add ${countBattles(parsed.battles.length)} to the list`
+              : 'Add to the list'}
+          </Button>
+        )}
         <Button variant="subtle" disabled={saving} onClick={() => addDrafts([blankBattle()])}>
           Add a blank battle
         </Button>
@@ -212,6 +241,8 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
           onAddEmcee={addEmcee}
           emceesReady={Boolean(directory)}
           repeatedName={repeatedNames.has(draft.key)}
+          offersMainEvent={offersMainEvent}
+          currentMainEvent={currentMainEvent}
           showIssues={showIssues}
           disabled={saving}
         />
@@ -231,7 +262,7 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
               ? `Creating battles: ${progress.done} of ${progress.total} done`
               : 'Closing this window keeps the list.'}
           </Text>
-          <Button loading={saving} onClick={save}>
+          <Button loading={saving} disabled={playlist.isPending} onClick={save}>
             Create {countBattles(drafts.length)}
           </Button>
         </Group>
