@@ -15,7 +15,7 @@
 - A new `ImageThumbPreview` mounts its popover only while hovered or focused, so a long list costs one small `<img>` per row instead of one positioned popover per row.
 - Thumbnails use the event's `card_image` (480 px), falling back to `image`, and load lazily. The preview uses the full `image`, so the text on a poster is readable.
 - The preview ignores the pointer (`pointer-events: none`), so it never covers a click target or keeps itself open.
-- It opens on the left and flips to the right when there is no room, which keeps the names visible in the battle form's drawer.
+- It opens below the picture, or above it, so the event's name stays readable. It uses a side only when neither has room.
 - In the field the picture is focusable. In the list it is not, because options are reached through the input.
 
 ## Risks / Trade-offs

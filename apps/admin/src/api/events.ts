@@ -28,6 +28,8 @@ export interface Event {
   slug: string | null;
   date: string | null;
   image: string | null;
+  /** The small copy of `image`; null when it has none. */
+  cardImage: string | null;
   imageSource: string | null;
   isComplete: boolean;
   note: string | null;
@@ -91,6 +93,7 @@ const toEvent = (row: EventWithRefs): Event => ({
   slug: row.slug,
   date: row.date,
   image: row.image,
+  cardImage: row.card_image,
   imageSource: row.image_source,
   isComplete: row.is_complete,
   note: row.note,

@@ -1,6 +1,7 @@
 import { FC } from 'react';
-import { Select, type SelectProps } from '@mantine/core';
+import { CheckIcon, Group, Select, Text, type SelectProps } from '@mantine/core';
 import { useEventsQuery } from '@/api/events';
+import { ImageThumbPreview } from '@/components/ImageThumbPreview/ImageThumbPreview';
 import { CustomSelectProps } from '@/types/select';
 
 type EventSelectProps = CustomSelectProps & {
@@ -32,6 +33,24 @@ export const EventSelect: FC<EventSelectProps> = ({
       label: event.name,
     })) ?? [];
 
+  const events = new Map(data?.items.map((event) => [event.id, event]));
+  const selected = events.get(value);
+
+  const renderOption: SelectProps['renderOption'] = ({ option, checked }) => {
+    const event = events.get(option.value);
+    return (
+      <Group gap="xs" wrap="nowrap" flex={1} miw={0}>
+        <Group w={24} h={24} flex="none">
+          {event?.image && <ImageThumbPreview src={event.image} thumbSrc={event.cardImage} />}
+        </Group>
+        <Text span inherit flex={1} miw={0}>
+          {option.label}
+        </Text>
+        {checked && <CheckIcon size={12} style={{ flex: 'none' }} />}
+      </Group>
+    );
+  };
+
   return (
     <Select
       id={name}
@@ -48,6 +67,18 @@ export const EventSelect: FC<EventSelectProps> = ({
       searchable
       disabled={disabled}
       comboboxProps={comboboxProps}
+      renderOption={renderOption}
+      leftSection={
+        selected?.image && (
+          <ImageThumbPreview
+            key={selected.id}
+            src={selected.image}
+            thumbSrc={selected.cardImage}
+            label={`Picture of ${selected.name}`}
+          />
+        )
+      }
+      leftSectionPointerEvents="all"
     />
   );
 };

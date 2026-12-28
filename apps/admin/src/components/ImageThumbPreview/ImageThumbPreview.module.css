@@ -1,0 +1,52 @@
+/* Hallmark · component: thumbnail with a large preview · genre: modern-minimal · theme: Mantine (existing tokens)
+ * states: default · hover · focus · no picture · picture failed (nothing is drawn)
+ */
+
+.thumb {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--mantine-radius-sm);
+  cursor: zoom-in;
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.anchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Never under the pointer's control, so it cannot cover an option or hold itself open. */
+.preview {
+  pointer-events: none;
+}
+
+.stack {
+  display: grid;
+  place-items: center;
+}
+
+/* The small copy shows until the full picture, on top of it, has loaded. */
+.full {
+  grid-area: 1 / 1;
+  display: block;
+  max-width: min(360px, calc(100vw - 48px));
+  max-height: min(480px, calc(100vh - 48px));
+  border-radius: var(--mantine-radius-sm);
+  object-fit: contain;
+}
