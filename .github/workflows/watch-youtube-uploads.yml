@@ -1,0 +1,33 @@
+# Every hour, asks the `youtube` edge function to look for new battles among
+# the latest uploads of the watched channels (FlipTop and Motus Battle; the list
+# is in supabase/supabase/functions/youtube/uploads.ts). They show up on the
+# admin console's New Uploads page. GitHub runs schedules from `main` only.
+name: Watch YouTube uploads
+
+on:
+  schedule:
+    - cron: '17 * * * *' # every hour, at :17
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watch-youtube-uploads
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Look for new battle uploads
+        env:
+          # Public: the website ships this address too.
+          SUPABASE_URL: https://wlgbcoihtxwrjbjujvls.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 60 --retry 2 \
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H 'Content-Type: application/json' \
+            -d '{"action":"uploads"}' \
+            "$SUPABASE_URL/functions/v1/youtube"

@@ -1,4 +1,4 @@
-import { ChevronDown, Loader2, PenLine, Type } from 'lucide-react'
+import { ChevronDown, PenLine, Type } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
@@ -187,11 +187,6 @@ export function BattleLyricsPanel({
             <LineCorrectionNote correction={correction} />
           </p>
         )}
-        {correction?.status === 'sending' ? (
-          <span role="status" aria-label="Sending your correction" className="lyric-fix" data-state="sending">
-            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-pulse" aria-hidden="true" />
-          </span>
-        ) : null}
       </li>
     )
   }
@@ -317,13 +312,12 @@ export function BattleLyricsPanel({
         {(anchor) => {
           const line = linesByAnchor.get(anchor)
           if (!line || correctingLine?.id === line.id) return null
-          const correction = corrections.correctionOf(line.id)
-          if (correction && correction.status !== 'failed') return null
+          const isPending = corrections.correctionOf(line.id)?.status === 'pending'
           return (
             <button
               type="button"
               data-line-action=""
-              aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
+              aria-label={`${isPending ? 'Edit your' : 'Suggest'} correction for line at ${formatTimestamp(line.timestamp)}`}
               onClick={(event) => {
                 event.stopPropagation()
                 setCorrectingLine(line)

@@ -1,6 +1,6 @@
 import { ScrollView } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { eventFilterLeaguesQueryOptions, type EventHit } from '@battlerapph/data';
+import { eventFilterLeaguesQueryOptions, findLeague, type EventHit } from '@battlerapph/data';
 import { EventRow } from '#/components/cards';
 import { InfiniteList } from '#/components/InfiniteList';
 import { SearchField } from '#/components/SearchField';
@@ -18,8 +18,13 @@ export default function EventsScreen() {
   const [sort, setSort] = useSyncedState(initial.sort);
   const [league, setLeague] = useSyncedState(initial.league);
   const q = useDebouncedValue(text).trim();
-  const query = useAppInfiniteQuery(eventsListQuery({ q, sort, league }));
-  const leagues = useAppQuery(eventFilterLeaguesQueryOptions()).data ?? [];
+  const leaguesQuery = useAppQuery(eventFilterLeaguesQueryOptions());
+  const leagues = leaguesQuery.data ?? [];
+  const leagueId = findLeague(leagues, league)?._id ?? league;
+  const query = useAppInfiniteQuery({
+    ...eventsListQuery({ q, sort, league: leagueId }),
+    enabled: !league || !leaguesQuery.isPending,
+  });
   const hasFilter = Boolean(q || league);
 
   return (
@@ -32,7 +37,7 @@ export default function EventsScreen() {
       isRefetching={query.isRefetching}
       isFetchingNextPage={query.isFetchingNextPage}
       hasNextPage={query.hasNextPage}
-      resetKey={`${q}|${sort}|${league}`}
+      resetKey={`${q}|${sort}|${leagueId}`}
       onEndReached={() => void query.fetchNextPage()}
       onRefresh={() => void query.refetch()}
       onRetry={() => void query.refetch()}
@@ -57,7 +62,7 @@ export default function EventsScreen() {
               <Chip
                 key={option._id}
                 label={option.name}
-                selected={league === option._id}
+                selected={leagueId === option._id}
                 onPress={() => setLeague(option._id)}
               />
             ))}

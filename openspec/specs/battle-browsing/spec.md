@@ -6,7 +6,7 @@ Defines the `/battles` list where visitors find battles by text, sort them and p
 ## Requirements
 
 ### Requirement: Battle list parameters
-`/battles` SHALL read `q` (text, default empty), `page` (whole number from 1, default 1), `sort` (`highest_viewed` default, or `recent`; anything else means `highest_viewed`) and `year` (four digits, default none) from the URL, and show 24 battles per page. When `year` is set the year page SHALL be shown and the other settings SHALL be dropped from the address.
+`/battles` SHALL read `q` (text, default empty), `page` (whole number from 1, default 1), `sort` (`highest_viewed` default, or `recent`; anything else means `highest_viewed`), `league` (a league id, default none) and `year` (four digits, default none) from the URL, and show 24 battles per page. When `year` is set the year page SHALL be shown and the other settings SHALL be dropped from the address.
 
 #### Scenario: Unknown sort value
 - **WHEN** a visitor opens `/battles?sort=oldest`
@@ -59,7 +59,7 @@ Battles SHALL match on battle name, slug, YouTube id, hashtag, participant alias
 - **THEN** the battle from the newer event is listed first
 
 ### Requirement: Sort choice
-Visitors SHALL be able to choose "Most viewed" or "Most recent" through links that keep the search text; changing it SHALL return to page 1.
+Visitors SHALL be able to choose "Most viewed" or "Most recent" through links that keep the search text and the league; changing it SHALL return to page 1.
 
 #### Scenario: Switching sort
 - **WHEN** a visitor picks "Most recent"
@@ -81,7 +81,7 @@ Each result SHALL show the video thumbnail, the format (1v1, 2v2, 3v3, 5v5 or Ro
 - **THEN** the league's page opens
 
 ### Requirement: Empty and error states
-With no query and no results the list SHALL say "No battles yet"; with a query and no results it SHALL say "No battles match" the query and offer "Clear filter"; on failure it SHALL say "Could not load battles".
+With no query, no league and no results the list SHALL say "No battles yet"; with a query and no results it SHALL say "No battles match" the query, with only a league and no results it SHALL say "No battles from this league", and both SHALL offer "Clear filter", which removes the query and the league; on failure it SHALL say "Could not load battles".
 
 #### Scenario: No matches
 - **WHEN** the filter matches no battle
@@ -134,3 +134,14 @@ Every list of battles on the website SHALL keep a battle that has no video yet, 
 #### Scenario: Battle with an uncounted video
 - **WHEN** a listed battle has a video whose views were never counted
 - **THEN** its row in the battles list does not say "No video yet"
+
+### Requirement: Battle league filter
+`/battles` SHALL offer a dropdown of every league. Picking one SHALL list only battles from that league's events, keep the query and the sort, and return to page 1. Page links SHALL keep the league. The address SHALL carry the league's slug.
+
+#### Scenario: Picking a league
+- **WHEN** a visitor on page 3 picks Motus in the league dropdown
+- **THEN** page 1 of the battles from Motus events is listed and the address carries `league=motus`
+
+#### Scenario: Filtered list as first served
+- **WHEN** a visitor opens `/battles?league=motus`
+- **THEN** the served page lists the Motus battles and their total

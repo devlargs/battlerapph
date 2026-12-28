@@ -430,7 +430,7 @@ describe('battleYearSnippet', () => {
 
 describe('eventsSnippet', () => {
   const years = [{ year: 2026 }, { year: 2019 }, { year: 2010 }]
-  const list = { league: '', year: 0, years, lastPage: 8, totalHits: 189 }
+  const list = { year: 0, years, lastPage: 8, totalHits: 189 }
 
   it('counts the events, gives their years and names the page from page 2', () => {
     const first = eventsSnippet({ ...list, page: 1 })
@@ -449,8 +449,7 @@ describe('eventsSnippet', () => {
   })
 
   it('leaves out counts and years it does not know', () => {
-    expect(eventsSnippet({ page: 1, league: '', year: 0, years: [] }).description).not.toMatch(/\d/)
-    expect(eventsSnippet({ ...list, league: 'lg_1', page: 1 }).description).not.toContain('2010')
+    expect(eventsSnippet({ page: 1, year: 0, years: [] }).description).not.toMatch(/\d/)
   })
 })
 

@@ -8,7 +8,8 @@ import {
   submitFactsCorrection,
   validateFactsCorrection,
 } from '@battlerapph/data'
-import { getRecaptchaToken, preloadRecaptcha } from '#/services/recaptcha'
+import { useRecaptchaForm } from '#/hooks/use-recaptcha-form'
+import { getRecaptchaToken } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
@@ -32,9 +33,7 @@ export function useFactsCorrectionForm({
   const showSignIn = useAuthPrompt((state) => state.show)
   const isSignInOpen = useAuthPrompt((state) => state.isOpen)
 
-  useEffect(() => {
-    if (isSignedIn) preloadRecaptcha()
-  }, [isSignedIn])
+  useRecaptchaForm(isSignedIn)
 
   useEffect(() => {
     if (isSignInOpen) return

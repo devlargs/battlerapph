@@ -20,6 +20,5 @@ export function lineDistanceStep(
   index: number,
   activeIndex: number | null,
 ): number {
-  if (activeIndex === null) return MAX_LINE_DISTANCE
-  return Math.min(MAX_LINE_DISTANCE, Math.abs(index - activeIndex))
+  return Math.min(MAX_LINE_DISTANCE, Math.abs(index - (activeIndex ?? -1)))
 }

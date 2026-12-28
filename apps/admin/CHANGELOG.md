@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+- feat: a fan's line corrections of one battle are now one row on the Feedback page, which says how many lines it holds. **View** shows only the corrected lines side by side, with the unchanged lines collapsed. Set each line to approve, reject or later, then save them all with one button. **Accept** and **Reject** on the row act on all its lines at once
+- fix: approving a line correction now stops if the fan changed the text after you opened it, so only the text you read goes live
+- fix: the browser tab now says **Battle Rap PH Admin** instead of "Vite + Mantine App"
+- fix: a syllable in a multi can now run from one word into the next. On "iyong stilo" you can type **i-yongs-ti-lo** (I-O-I-O) so it rhymes with "pustiso". Before, the form said that the line does not have these syllables
+- feat: superadmins can now change their own password. On the Users page, click **Set password** on your own row. You stay signed in
+- feat: the verse editor now has a **Deselect all** button in the bar under the lines. It appears once a line is selected and clears the whole selection in one click. Pressing Escape does the same
+- feat: superadmins can now add several events at once with **Add multiple** on the Events page. Pick the league and location once, paste one event per line with its date at the end ("Ahon 15 - Dec 14, 2024"), check the list and create them all. Each event can still have its own league, location and picture link. If one is refused, for example because its name is taken, it stays in the list with the reason
+- feat: the event form has a new **Date is an estimate** switch. Turn it on to add "Event date is an estimate; no publicly available source fully confirms it." to the note, so you no longer have to type it. Turn it off to remove it. The rest of your note stays as it is
+- feat: the Feedbacks page now receives corrections to an emcee's battle history. **View** shows the emcee's battles next to what the sender says is wrong. Approving only marks it approved, so fix the battle or event yourself
+- feat: **Add multiple** now shows the whole poster of the event you picked beside the lineup, so you can read it while you type. Before, you had to hover a small picture
+- feat: the **Event** dropdown now shows each event's picture beside its name, and the picture of the event you picked. Hover a picture to see it large and check that it is the right event. This works in the battle form and the verse editor, and in the dropdown's list everywhere
+- style: in **Add multiple**, a battle that was just created now shows a green **Created** mark, then slides out of the list while the battles below move up. Before, it vanished at once, as if it had been deleted
+- feat: the Events page now shows how many **Battles** each event has and, under **Videos**, how many of them have a video: 3/10 means 3 of 10 battles. **Advanced filters** has a new **Battle videos** dropdown to list the events with no battles, no videos, some videos missing or all videos added. A battle uploaded in parts counts as one
+- feat: **Add multiple** on the Battles page can now fill the list from a YouTube playlist. Turn on **Add from video playlist**, paste the playlist's link and click **Get battles**: every battle is added with its emcees, name and video. Videos that are not battles or are already on the site are left out, and you see which. Nothing is saved until you check the list and create the battles
+- feat: in **Add multiple**, a YouTube link turns into a clickable link once you enter it. Click it to watch the battle in the floating player while you pick the winner, or click the pencil to change it
+- feat: in **Add multiple**, you can now mark one battle as the **Main event**. The switch disappears from the other battles until you turn it off. If the event already has a main event, the window tells you which battle it is
+- feat: you can now change an event's **League** when you update it. The event's battles move to the new league too. Creating an event no longer asks you to confirm, because the league is no longer permanent
+- feat: events now have an optional **Note**. Write one when you create or update an event, for example to say that the exact date is not known, and visitors see it on the event's page. Clear it to remove it
+- fix: editing the verses of a **Published** battle no longer puts it back to **In Progress**. It stays Published until you click **Unpublish** or remove every line
+- feat: a new **New Uploads** page lists battles from the FlipTop and Motus Battle YouTube channels that are not on the site yet, checked every hour. The menu shows how many are waiting. **Add battle** opens the form with the name and video already filled in, and the upload leaves the list once the battle is saved. **Dismiss** hides one you do not want to add; turn on **Show dismissed** to restore it
+- feat: **Generate verse range** in the verse editor now replaces the lines already in the range you pick, so you can redo a bad part. The form tells you how many lines will be replaced before you start. Lines outside the range stay, you can undo it, and nothing is stored until you click **Save**
+
 ## [0.10.0] (2026-12-27)
 
 - feat: in **Add multiple** on the Battles page, a pasted name that is not in the database now has an **Add Emcee** button under its error. One click creates the emcee with that name and fills them in on every battle in your list. The emcee is saved right away, so if you add one by mistake, delete it on the Emcees page

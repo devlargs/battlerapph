@@ -5,6 +5,7 @@ import {
   draftIssues,
   draftName,
   parseLineup,
+  playlistBattles,
   PROMO,
   repeatedNameKeys,
   toSaveVariables,
@@ -27,6 +28,7 @@ const draft = (line: string, changes: Partial<DraftBattle> = {}): DraftBattle =>
   winner: '0',
   name: null,
   youtubeUrl: '',
+  isMainEvent: false,
   ...changes,
 });
 
@@ -44,6 +46,54 @@ describe('parseLineup', () => {
     expect(battles[0].slots.map((slot) => slot.typed)).toEqual(['PLAZMA', 'NASHA']);
     expect(battles[1].slots.map((slot) => slot.typed)).toEqual(['A', 'B', 'C', 'D']);
     expect(rest).toEqual(['Day One', 'A / B vs C']);
+  });
+});
+
+describe('playlistBattles', () => {
+  const video = (id: string, title: string) => ({ id: id.padEnd(11, '0'), title });
+  const linkOf = (id: string) => `https://www.youtube.com/watch?v=${id.padEnd(11, '0')}`;
+
+  it('reads the battles in order, each with its link', () => {
+    const { battles, leftOut } = playlistBattles(
+      [
+        video('a', 'Motus Battle - Nad vs Maharlika'),
+        video('b', 'Motus Battle - Artnonymous VS Mvrk Cvlizto'),
+        video('c', 'FlipTop - Loonie/Abra vs Shehyee/Smugglaz | Dos Por Dos'),
+      ],
+      new Set(),
+      []
+    );
+    expect(battles.map(({ type }) => type)).toEqual(['ONE_VS_ONE', 'ONE_VS_ONE', 'TWO_VS_TWO']);
+    expect(battles[1].slots.map(({ typed }) => typed)).toEqual(['Artnonymous', 'Mvrk Cvlizto']);
+    expect(battles.map(({ youtubeUrl }) => youtubeUrl)).toEqual(['a', 'b', 'c'].map(linkOf));
+    expect(leftOut).toEqual([]);
+  });
+
+  it('leaves out videos that are not battles, on the site or listed, and says why', () => {
+    const { battles, leftOut } = playlistBattles(
+      [
+        video('a', 'Motus Battle - Trailer'),
+        video('b', 'A vs B'),
+        video('c', 'C vs D'),
+        video('d', 'E vs F'),
+        video('d', 'E vs F'),
+      ],
+      new Set([video('b', '').id]),
+      [{ youtubeUrl: linkOf('c') }]
+    );
+    expect(battles).toHaveLength(1);
+    expect(leftOut.map(({ reason }) => reason)).toEqual([
+      'not a battle',
+      'already on the site',
+      'already in the list',
+      'already in the list',
+    ]);
+  });
+
+  it('keeps the name of a battle whose sides fit no format', () => {
+    const { battles } = playlistBattles([video('a', 'FlipTop - A/B vs C')], new Set(), []);
+    expect(battles[0]).toMatchObject({ type: 'ONE_VS_ONE', name: 'A/B vs C' });
+    expect(battles[0].slots.map(({ typed }) => typed)).toEqual(['', '']);
   });
 });
 

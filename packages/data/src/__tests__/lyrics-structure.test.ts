@@ -4,6 +4,7 @@ import {
   buildSpeakerMetaMap,
   getActiveLyricsContext,
   getSpeakerDisplayName,
+  resolveBattleVoices,
   groupLinesIntoRounds,
 } from '../index'
 import type { BattleLyricsVideo } from '../index'
@@ -43,16 +44,71 @@ describe('buildSpeakerMetaMap', () => {
     const video = makeVideo({
       artists: ['MC A', 'MC B'],
       lines: [
-        { id: 0, timestamp: 1, roundNumber: 1, speaker: 'TRACK A', text: 'one' },
-        { id: 1, timestamp: 2, roundNumber: 1, speaker: 'TRACK A', text: 'two' },
-        { id: 2, timestamp: 3, roundNumber: 1, speaker: 'TRACK B', text: 'three' },
+        { id: 0, timestamp: 1, roundNumber: 1, speaker: 'SPEAKER 06', text: 'one' },
+        { id: 1, timestamp: 2, roundNumber: 1, speaker: 'SPEAKER 06', text: 'two' },
+        { id: 2, timestamp: 3, roundNumber: 1, speaker: 'SPEAKER 07', text: 'three' },
       ],
     })
 
     const map = buildSpeakerMetaMap(video)
 
-    expect(map.get('TRACK A')?.displayName).toBe('MC A')
-    expect(map.get('TRACK B')?.displayName).toBe('MC B')
+    expect(map.get('SPEAKER 06')?.displayName).toBe('MC A')
+    expect(map.get('SPEAKER 07')?.displayName).toBe('MC B')
+  })
+})
+
+describe('speakers in a team battle', () => {
+  const emcees = ['Abra', 'Loonie', 'Shehyee', 'Smugglaz']
+
+  function namesFor(speakers: string[], artists = emcees) {
+    const lines = speakers.map((speaker, id) => ({
+      id,
+      timestamp: id,
+      roundNumber: 1,
+      speaker,
+      text: 'Bar',
+    }))
+    const voices = resolveBattleVoices(artists, lines)
+    const map = buildSpeakerMetaMap(makeVideo({ artists: voices, lines }))
+    return { voices, names: speakers.map((speaker) => map.get(speaker)?.displayName ?? null) }
+  }
+
+  it('names each side instead of guessing one emcee', () => {
+    const { voices, names } = namesFor([
+      'Anygma',
+      'Shehyee/Smugglaz',
+      'Shehyee/Smugglaz',
+      'Loonie/Abra',
+      'SPEAKER 03',
+    ])
+
+    expect(voices).toEqual(['Loonie/Abra', 'Shehyee/Smugglaz'])
+    expect(names).toEqual([null, 'Shehyee/Smugglaz', 'Shehyee/Smugglaz', 'Loonie/Abra', null])
+  })
+
+  it('treats a side as the same whatever the member order and spacing', () => {
+    expect(namesFor(['Loonie/Abra', 'abra / Loonie']).names).toEqual(['Loonie/Abra', 'Loonie/Abra'])
+  })
+
+  it('keeps a member who also has verses alone', () => {
+    expect(namesFor(['Loonie/Abra', 'Loonie']).voices).toEqual([
+      'Loonie/Abra',
+      'Loonie',
+      'Shehyee',
+      'Smugglaz',
+    ])
+  })
+
+  it('does not guess placeholders once a side or an emcee is identified', () => {
+    expect(namesFor(['Loonie/Abra', 'SPEAKER 03']).names).toEqual(['Loonie/Abra', null])
+    expect(namesFor(['Loonie', 'SPEAKER 03']).names).toEqual(['Loonie', null])
+  })
+
+  it('never renames a named speaker, but forgives spacing in an emcee name', () => {
+    const oneOnOne = ['Ru', 'John Delo']
+
+    expect(namesFor(['Johndelo', 'Judges'], oneOnOne).names).toEqual(['John Delo', null])
+    expect(namesFor(['Ru', 'SPEAKER 02'], oneOnOne).names).toEqual(['Ru', 'John Delo'])
   })
 })
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { WatchLyricsSidebar } from '#/components/watch-sidebar/LyricsSidebar'
 import { WatchLoadingFrame } from '#/components/watch-sidebar/WatchLoadingFrame'
 import { useYoutubePlayer } from '#/hooks/use-youtube-player'
+import { useHideResults } from '#/hooks/use-hide-results'
 import type { WatchFrame } from '#/lib/watch-frame'
 import { useArchiveQuery } from '#/utils/query-helpers'
 import {
@@ -10,6 +11,7 @@ import {
   mapBattleDetailToLyricsData,
   mapBattleDetailToWatchContext,
   resolveBattleYoutubeId,
+  resolveVoiceOutcomes,
 } from '@battlerapph/data'
 
 import '#/styles/watch-sidebar.css'
@@ -24,6 +26,8 @@ export default function BattleWatch({ battleId, frame, initialTimestamp }: Battl
   const { data: apiBattle, isLoading, isError } = useArchiveQuery(
     battleDetailQueryOptions(battleId),
   )
+
+  const { hideResults } = useHideResults()
 
   if (isLoading) return <WatchLoadingFrame frame={frame} />
 
@@ -64,10 +68,15 @@ export default function BattleWatch({ battleId, frame, initialTimestamp }: Battl
     )
   }
 
+  const visibleWinners = hideResults
+    ? []
+    : (apiBattle.winners ?? []).map((winner) => winner.alias)
+
   return (
     <BattleWatchPlayer
       battleId={battleId}
       lyricsData={lyricsData}
+      voiceOutcomes={resolveVoiceOutcomes(lyricsData.video.artists, visibleWinners)}
       context={mapBattleDetailToWatchContext(apiBattle)}
       videoId={videoId}
       initialTimestamp={initialTimestamp}
@@ -78,12 +87,14 @@ export default function BattleWatch({ battleId, frame, initialTimestamp }: Battl
 function BattleWatchPlayer({
   battleId,
   lyricsData,
+  voiceOutcomes,
   context,
   videoId,
   initialTimestamp,
 }: {
   battleId: string
   lyricsData: NonNullable<ReturnType<typeof mapBattleDetailToLyricsData>>
+  voiceOutcomes: ReturnType<typeof resolveVoiceOutcomes>
   context: ReturnType<typeof mapBattleDetailToWatchContext>
   videoId: string
   initialTimestamp?: number
@@ -112,6 +123,7 @@ function BattleWatchPlayer({
     >
       <WatchLyricsSidebar
         video={lyricsData.video}
+        voiceOutcomes={voiceOutcomes}
         context={context}
         videoSlot={videoSlot}
         onBack={() => {

@@ -71,6 +71,8 @@ export function BattleFormDrawer() {
   const reset = useBattle((e) => e.resetBattleStore);
   const updateBattleFormValues = useBattle((e) => e.updateBattleFormValues);
 
+  const createDefaults = useBattle((e) => e.createDefaults);
+
   const setPage = useBattle((e) => e.setPage);
 
   const [emceeIds, setEmceeIds] = useState<string[]>([]);
@@ -113,12 +115,12 @@ export function BattleFormDrawer() {
   const getInitialValues = (): BattleFormValues => {
     if (drawerType === 'create') {
       return {
-        name: '',
+        name: createDefaults.name ?? '',
         type: 'ONE_VS_ONE',
         event: '',
         emcees: [],
         winners: [],
-        youtubeVideoUrls: [],
+        youtubeVideoUrls: createDefaults.youtubeVideoUrls ?? [],
         noVideoYet: false,
         promo: false,
         isComplete: false,
@@ -213,7 +215,7 @@ export function BattleFormDrawer() {
     if (opened) {
       form.reset(getInitialValues());
     }
-  }, [opened, drawerType, updateBattleFormValues]);
+  }, [opened, drawerType, updateBattleFormValues, createDefaults]);
 
   useEffect(() => {
     if (formRef.current) {

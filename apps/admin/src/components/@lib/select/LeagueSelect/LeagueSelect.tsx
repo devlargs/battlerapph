@@ -4,6 +4,7 @@ import { useLeaguesQuery } from '@/api/leagues';
 import { CustomSelectProps } from '@/types/select';
 
 type LeagueSelectProps = CustomSelectProps & {
+  description?: string;
   comboboxProps?: SelectProps['comboboxProps'];
 };
 
@@ -15,6 +16,7 @@ export const LeagueSelect: FC<LeagueSelectProps> = ({
   onBlur,
   name,
   disabled,
+  description,
   comboboxProps,
 }) => {
   const { data } = useLeaguesQuery({ limit: 1000, sortBy: 'name', sortOrder: 'asc' });
@@ -30,6 +32,7 @@ export const LeagueSelect: FC<LeagueSelectProps> = ({
       id={name}
       name={name}
       label="League"
+      description={description}
       placeholder="Select a league"
       data={options}
       value={value}

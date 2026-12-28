@@ -23,6 +23,7 @@ import type {
   TournamentHit,
   YearBattle,
 } from '@battlerapph/data'
+import { judgesScore } from '#/lib/battle-outcomes'
 import { formatIsoDate, stripHtml, truncate } from '@battlerapph/utils'
 import { hasRecordedResult } from '#/lib/event-results'
 import { emceeLetterName, OTHER_LETTER } from '#/lib/emcee-letters'
@@ -269,11 +270,8 @@ export function judgedResult(
 ): string | undefined {
   const winners = battle.winners ?? []
   if (!winners.length) return undefined
-  const winnerIds = new Set(winners.map((winner) => winner._id))
-  const judging = battle.judging ?? []
-  const votesFor = judging.filter((entry) => entry.votedFor.some((id) => winnerIds.has(id))).length
-  const score = judging.length && votesFor ? ` ${votesFor}-${judging.length - votesFor}` : ''
-  return `${joinNames(winners.map((winner) => winner.alias))} won${score}.`
+  const score = judgesScore(winners, battle.judging)
+  return `${joinNames(winners.map((winner) => winner.alias))} won${score ? ` ${score}` : ''}.`
 }
 
 export function eventTitlePrefix(eventName: string, league: string | undefined): string {
@@ -506,14 +504,13 @@ export function emceesSnippet(input: {
 
 export function eventsSnippet(input: {
   page: number
-  league: string
   year: number
   years: Pick<EventYear, 'year'>[]
   lastPage?: number
   totalHits?: number
 }): Snippet {
-  const { page, league, year, years, lastPage, totalHits } = input
-  const span = league ? '' : yearRange(year ? [year] : years.map((entry) => entry.year))
+  const { page, year, years, lastPage, totalHits } = input
+  const span = yearRange(year ? [year] : years.map((entry) => entry.year))
   const count = totalHits ? plural(totalHits, 'battle rap event') : 'Philippine battle rap events'
 
   return {

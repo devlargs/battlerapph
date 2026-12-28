@@ -104,6 +104,34 @@ describe('SuggestFactsCorrectionDialog', () => {
     expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/settings')
   })
 
+  it('sends a battle history correction with its own wording', async () => {
+    signIn()
+    submitFactsCorrection.mockResolvedValue('ok')
+    render(
+      <SuggestFactsCorrectionDialog
+        page="emcee"
+        pageId="emc_1"
+        choices={[{ label: 'A missing battle', listed: '12 battles listed' }]}
+        wording={{ choice: 'Which battle?', text: 'What should change?', placeholder: 'Details' }}
+        onClose={() => {}}
+      />,
+    )
+    expect((screen.getByLabelText('Which battle?') as HTMLSelectElement).value).toBe('A missing battle')
+    expect(screen.getByText('12 battles listed')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('What should change?'), { target: { value: 'vs Sinio at Ahon 4' } })
+    fireEvent.click(sendButton())
+    await waitFor(() =>
+      expect(submitFactsCorrection).toHaveBeenCalledWith({
+        page: 'emcee',
+        pageId: 'emc_1',
+        fact: 'A missing battle',
+        suggested: 'vs Sinio at Ahon 4',
+        recaptchaToken: 'token',
+      }),
+    )
+    expect(getRecaptchaToken).toHaveBeenCalledWith('emcee_facts')
+  })
+
   it('sends an event correction with the event action', async () => {
     signIn()
     submitFactsCorrection.mockResolvedValue('ok')

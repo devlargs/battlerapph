@@ -37,15 +37,27 @@ The Verses page SHALL list battles with search by name or YouTube id, a verse-co
 - **THEN** the battle keeps its place in the default order
 
 ### Requirement: Publishing
-Admins SHALL be able to publish a battle that has lines (status Published) and unpublish it (status In Progress), each after confirmation. Saving lines SHALL set the status to In Progress, or Empty when there are no lines.
+Admins SHALL be able to publish a battle that has lines (status Published) and unpublish it (status In Progress), each after confirmation. Saving lines SHALL keep a Published battle Published and set any other battle to In Progress; saving no lines SHALL set the status to Empty. Accepting a verse from feedback SHALL follow the same rule.
 
 #### Scenario: Publishing
 - **WHEN** an admin publishes a battle and confirms
 - **THEN** its status becomes Published
 
 #### Scenario: Saving lines
-- **WHEN** lines are saved for a battle
+- **WHEN** lines are saved for a battle that is Empty or In Progress
 - **THEN** its status becomes In Progress
+
+#### Scenario: Editing a published battle
+- **WHEN** an admin edits the lines of a Published battle and saves
+- **THEN** its status stays Published and the website does not mark its lyrics as a draft
+
+#### Scenario: Removing every line of a published battle
+- **WHEN** an admin saves a Published battle with no lines left
+- **THEN** its status becomes Empty
+
+#### Scenario: Accepting a verse for a published battle
+- **WHEN** an admin accepts a verse from feedback on a Published battle
+- **THEN** its status stays Published
 
 ### Requirement: Marking verses complete
 Admins SHALL be able to mark a battle's verses complete or incomplete after confirmation.
@@ -536,7 +548,7 @@ All lines of one speaker SHALL have the same colour in both tabs. The first six 
 - **THEN** its colour changes to the new speaker's
 
 ### Requirement: Rhyme syllables stay close together
-When a rhyme phrase is split into syllables in the editor, the syllables SHALL be placed in the line in the order typed, ignoring case, at the place where the stretch from the first syllable to the last is shortest. When several places are equally short, the first one in the line SHALL be used. When the line does not contain all the syllables in that order, no syllables SHALL be offered.
+When a rhyme phrase is split into syllables in the editor, the syllables SHALL be placed in the line in the order typed, ignoring case, at the place where the stretch from the first syllable to the last is shortest. When several places are equally short, the first one in the line SHALL be used.
 
 #### Scenario: First syllable also appears earlier in the line
 - **WHEN** an admin splits "ng-mun-ti-dyan" on "Pag sinabing Bataan, anong panama ng munti dyan?"
@@ -627,3 +639,29 @@ When a new multi has more syllables than there are colours, its last seven sylla
 #### Scenario: Eight new syllables
 - **WHEN** a multi has eight syllables and rhymes with nothing
 - **THEN** its last seven syllables have seven different colours and the first repeats one of them
+
+### Requirement: Clearing the selection
+While at least one line is selected, the selected-lines bar SHALL offer a "Deselect all" button, in both the Lyrics and Hidden lyrics tabs. Clicking it, or pressing Escape, SHALL deselect every line. It SHALL NOT change any line, create an undo step or count as an unsaved edit. While the video plays, following it SHALL continue afterwards.
+
+#### Scenario: Several lines selected
+- **WHEN** an admin selects three lines and clicks "Deselect all"
+- **THEN** no line is selected, the lines are unchanged and the bar shows its hint again
+
+#### Scenario: Nothing selected
+- **WHEN** no line is selected
+- **THEN** the bar does not offer "Deselect all"
+
+### Requirement: Syllables across words
+When the line does not contain all the typed syllables in order unbroken, a syllable SHALL also match across the space or punctuation between words, and SHALL then cover the text from its first letter to its last. When the line does not contain them that way either, no syllables SHALL be offered.
+
+#### Scenario: Words run together
+- **WHEN** an admin highlights "iyong stilo" and splits it as "i-yongs-ti-lo"
+- **THEN** the syllables are "i", "yong s", "ti" and "lo", with the sounds I-O-I-O, and the multi can be saved
+
+#### Scenario: Unbroken syllable comes first
+- **WHEN** an admin splits "tong-stilo" on "tong s tilo, tong stilo"
+- **THEN** the syllables are in the second "tong stilo"
+
+#### Scenario: Letters not in the line
+- **WHEN** an admin splits "i-yongs-ti-la" on "iyong stilo"
+- **THEN** the form says that the line does not have these syllables and cannot be saved

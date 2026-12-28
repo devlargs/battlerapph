@@ -1,0 +1,67 @@
+/* Hallmark · component: draft row leaving after its record is created · genre: modern-minimal · theme: Mantine (existing tokens)
+ * states: default · created (the form disables the fields; errors are drawn by the fields)
+ */
+
+.slot {
+  display: grid;
+  grid-template: 1fr / minmax(0, 1fr);
+}
+
+.clip {
+  min-height: 0;
+}
+
+/* "Created" stays readable first, then the row leaves. Ends at CREATED_ROW_MS (useLeavingRows). */
+.slot[data-created] {
+  animation: close-space 300ms cubic-bezier(0.65, 0, 0.35, 1) 400ms forwards;
+}
+
+.slot[data-created] .clip {
+  overflow: hidden;
+}
+
+.slot[data-created] .row {
+  border-color: var(--mantine-color-green-filled);
+  animation: slide-out 240ms cubic-bezier(0.7, 0, 0.84, 0) 350ms forwards;
+}
+
+.created {
+  animation: fade-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The negative margin takes back the list's gap, so nothing jumps when the row is removed. */
+@keyframes close-space {
+  to {
+    grid-template-rows: 0fr;
+    margin-top: calc(-1 * var(--mantine-spacing-md));
+  }
+}
+
+@keyframes slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot[data-created] {
+    animation: none;
+  }
+
+  .slot[data-created] .row {
+    animation: fade-out 150ms linear 550ms forwards;
+  }
+}

@@ -1,7 +1,6 @@
 import { type CSSProperties, Fragment, type ReactNode, useCallback, useMemo } from "react";
 
 import { LineCorrectionNote } from "#/components/line-correction/LineCorrectionNote";
-import { LineCorrectionSpinner } from "#/components/watch-sidebar/LineCorrectionButton";
 import type { LineCorrection } from "#/hooks/use-line-corrections";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
@@ -19,6 +18,7 @@ import {
   type LineItem,
   type McFilter,
   type ReferenceDisplayContext,
+  type VoiceOutcome,
 } from '@battlerapph/data'
 import {
   sidebarMcSpeaker,
@@ -39,6 +39,7 @@ interface PlainLyricsContentProps {
     string,
     { displayName: string; mcIndex: number }
   >;
+  voiceOutcomes: readonly (VoiceOutcome | null)[];
   mcFilter: McFilter;
   countForLine: (lineId: number) => number;
   correctionOf: (lineId: number) => LineCorrection | null;
@@ -58,6 +59,7 @@ export function PlainLyricsContent({
   context,
   fontScale,
   speakerMetaMap,
+  voiceOutcomes,
   mcFilter,
   countForLine,
   correctionOf,
@@ -122,6 +124,11 @@ export function PlainLyricsContent({
     [filteredBlocks],
   );
 
+  const outcomeOf = (speaker: string) => {
+    const mcIndex = speakerMetaMap.get(speaker)?.mcIndex;
+    return mcIndex === undefined ? null : (voiceOutcomes[mcIndex] ?? null);
+  };
+
   const renderPlainLine = (item: LineItem, inVerseGroup = false) => {
     const { line, index } = item;
 
@@ -143,7 +150,7 @@ export function PlainLyricsContent({
       !inVerseGroup &&
       isNavSpeaker(line.speaker) &&
       isNewSpeakerTurn(video.lines, index);
-    const mcIndex = speakerMetaMap.get(line.speaker)?.mcIndex ?? null;
+    const outcome = outcomeOf(line.speaker);
     const annotationCount = countForLine(line.id);
     const annotationSummary =
       annotationCount === 1
@@ -160,7 +167,7 @@ export function PlainLyricsContent({
           <p
             className={cn(
               "flex items-center gap-2 pt-6 pb-1 font-display text-lg font-bold uppercase leading-none tracking-[0.04em]",
-              sidebarMcSpeaker(theme, mcIndex, false),
+              sidebarMcSpeaker(theme, outcome, false),
             )}
           >
             <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
@@ -196,8 +203,6 @@ export function PlainLyricsContent({
               <LineCorrectionNote correction={correction} />
             </button>
           )}
-
-          {correction?.status === "sending" ? <LineCorrectionSpinner plain /> : null}
 
           {lineReferences.length > 0 ? (
             <ReferenceChipList
@@ -253,9 +258,7 @@ export function PlainLyricsContent({
 
         const firstItem = block.items[0];
         const firstLine = firstItem?.line;
-        const mcIndex = firstLine
-          ? (speakerMetaMap.get(firstLine.speaker)?.mcIndex ?? null)
-          : null;
+        const outcome = firstLine ? outcomeOf(firstLine.speaker) : null;
         const showSpeakerBeforeGroup =
           Boolean(firstItem) &&
           Boolean(firstLine) &&
@@ -268,7 +271,7 @@ export function PlainLyricsContent({
               <p
                 className={cn(
                   "flex items-center gap-2 pt-6 pb-1 font-display text-lg font-bold uppercase leading-none tracking-[0.04em]",
-                  sidebarMcSpeaker(theme, mcIndex, false),
+                  sidebarMcSpeaker(theme, outcome, false),
                 )}
               >
                 <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
@@ -278,7 +281,7 @@ export function PlainLyricsContent({
             <VerseGroupCard
               theme={theme}
               group={block.group}
-              mcIndex={mcIndex}
+              outcome={outcome}
               isActive={false}
               groupReferences={getReferencesForVerseGroup(
                 battleReferences,

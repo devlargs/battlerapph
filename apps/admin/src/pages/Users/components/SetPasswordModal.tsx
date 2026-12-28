@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Button, Flex, Modal, PasswordInput, Text } from '@mantine/core';
-import { useSetUserPassword, type User } from '@/api/users';
+import { useSetOwnPassword, useSetUserPassword, type User } from '@/api/users';
+import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { handleApiError } from '@/utils/handleApiError';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 200;
+/** The auth service's own limit, which applies when changing your own password. */
+const MAX_OWN_PASSWORD_LENGTH = 72;
 
 interface SetPasswordModalProps {
   /** The account whose password is set; `null` keeps the modal closed. */
@@ -13,9 +16,14 @@ interface SetPasswordModalProps {
   onClose: () => void;
 }
 
-/** Lets an admin give a user who forgot their password a new one. */
+/** Gives a user who forgot their password a new one, or a superadmin their own. */
 export function SetPasswordModal({ user, onClose }: SetPasswordModalProps) {
-  const { mutateAsync, isPending } = useSetUserPassword();
+  const setUserPassword = useSetUserPassword();
+  const setOwnPassword = useSetOwnPassword();
+  const currentUserId = useLoginStore((e) => e.currentUser?.id);
+  const isOwn = user !== null && user.id === currentUserId;
+  const isPending = setUserPassword.isPending || setOwnPassword.isPending;
+  const maxLength = isOwn ? MAX_OWN_PASSWORD_LENGTH : MAX_PASSWORD_LENGTH;
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -29,8 +37,8 @@ export function SetPasswordModal({ user, onClose }: SetPasswordModalProps) {
   const lengthError =
     password.length < MIN_PASSWORD_LENGTH
       ? `At least ${MIN_PASSWORD_LENGTH} characters`
-      : password.length > MAX_PASSWORD_LENGTH
-        ? `At most ${MAX_PASSWORD_LENGTH} characters`
+      : password.length > maxLength
+        ? `At most ${maxLength} characters`
         : null;
   const matchError = password !== confirmPassword ? 'Passwords do not match' : null;
 
@@ -38,8 +46,13 @@ export function SetPasswordModal({ user, onClose }: SetPasswordModalProps) {
     setSubmitted(true);
     if (!user || lengthError || matchError) return;
     try {
-      await mutateAsync({ userId: user.id, password });
-      showSuccessToast(`Password set for ${user.emailAddress}`);
+      if (isOwn) {
+        await setOwnPassword.mutateAsync(password);
+        showSuccessToast('Your password has been changed');
+      } else {
+        await setUserPassword.mutateAsync({ userId: user.id, password });
+        showSuccessToast(`Password set for ${user.emailAddress}`);
+      }
       onClose();
     } catch (error) {
       handleApiError(error);
@@ -61,8 +74,17 @@ export function SetPasswordModal({ user, onClose }: SetPasswordModalProps) {
       >
         <Flex direction="column" gap="md">
           <Text size="sm">
-            Set a new password for <b>{user?.emailAddress}</b>. They can sign in with it right away;
-            tell them the new password yourself.
+            {isOwn ? (
+              <>
+                Set a new password for your own account, <b>{user.emailAddress}</b>. You stay signed
+                in here.
+              </>
+            ) : (
+              <>
+                Set a new password for <b>{user?.emailAddress}</b>. They can sign in with it right
+                away; tell them the new password yourself.
+              </>
+            )}
           </Text>
           <PasswordInput
             label="New Password"

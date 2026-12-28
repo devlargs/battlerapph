@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+- feat: a battle's page now shows the judges' decision, such as 6-1, next to the winner when the judges' votes are recorded
+- fix: in watch mode the winning side is now always blue and the losing side red; with no recorded winner, or with results hidden, both sides are neutral
+- fix: in watch mode you can now reach every judge or emcee under "Speaking" with previous and next buttons on a computer or a swipe on a phone, and the row follows whoever is speaking
+- fix: in watch mode, "Jump to verse" now also shows during long breaks after the first verse, so you can skip straight to the next line
+- feat: you can now change or withdraw a verse correction while it is pending review, right on the line
+- feat: a correction you suggest for a verse line now shows as pending review right away, so you can keep watching without waiting for it to send
+- feat: in watch mode, a "Jump to verse" button now takes you back to the line being said after you scroll away, and skips the intro to the first verse
+- fix: verses in team battles now show the side that performed them, such as "Shehyee/Smugglaz", instead of the name of an emcee from the other team
+- fix: opening an emcee's Facebook no longer shows a message taking up most of the window under their profile
+- fix: tapping an emcee's YouTube link, on their page or in the emcees list, now opens their videos on top of the page for almost every emcee instead of a new tab
+- fix: picking a year on the tournaments page gives a clean link you can share, such as "?year=2020"
+- fix: links that filter a list by league now show the league's name, such as "?league=motus", instead of a long code; old links still work
+- fix: picking a league on the events page now shows only the years that league held events, with its own counts, and picking a year keeps the league you chose
+- fix: the battle of the month on the home page now shows its picture clearly on phones and tablets, instead of a dark, hard-to-see background
+- misc: "Where it went down" on the home page no longer lists Undisclosed Location and Baraks; the next busiest venues take their places
+- feat: spotted a mistake in an emcee's battle history, or a battle that is missing? Tap "Suggest a correction" next to it and an admin will check it
+- fix: in watch mode the first line no longer lights up while the video is still in its intro; it is highlighted only once the video reaches it
+- feat: the events list can now be sorted by most viewed, and an event's page shows how many YouTube views its battles have in total
+- feat: a tournament's page now shows its champion up front, with a bigger picture and name; tap it to open the emcee's page
+- feat: tap the number of events, battles, emcees or tournaments on a league's page to see them all; the battles and emcees lists can now be filtered by league
+- feat: tap a tournament accolade under an emcee's name, such as "🥈 Dos Por Dos Squared Finalist", to open that tournament
+- feat: an event's page can now show a note about the event, for example when its exact date is not known
+- feat: the first time you open a battle, a short tour points out Watch mode, the Tale of the tape, the decision and the reviews; skip it, or choose not to see it again
+- fix: creating an account with an email and password now signs you in right away, with the username you chose
+- fix: the reCAPTCHA badge in the corner now only shows while a form that needs it is open, instead of following you to every page
+- feat: Leagues is now in the menu at the top of every page, and the menu no longer runs off the edge of small laptop screens
+
 ## [0.16.0] (2026-12-27)
 
 - feat: an emcee's or a league's Facebook, Instagram, Spotify and some YouTube links now open in a window on the page, so you stay on the site; "Open in new tab" is one tap away

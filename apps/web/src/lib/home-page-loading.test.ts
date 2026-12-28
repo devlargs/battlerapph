@@ -62,6 +62,7 @@ describe('home page rendered on the server', () => {
     expect(calls.get('web_search_battles')).toMatchObject({ p_limit: 8 })
     expect(calls.get('web_search_emcees')).toMatchObject({ p_limit: 16, p_with_picture: true })
     expect(calls.get('web_search_events')).toMatchObject({ p_limit: 6 })
+    expect(calls.get('web_top_locations')).toMatchObject({ p_limit: 10 })
   })
 
   it('still answers 200 when the featured battle fails', async () => {

@@ -9,7 +9,7 @@ import { useLeagueQuery, useSaveLeague, type LeagueInput } from '@/api/leagues';
 import { useLocationQuery, useSaveLocation, type LocationInput } from '@/api/locations';
 import { AvatarReview } from '@/pages/Feedbacks/components/AvatarReview';
 import { CorrectionReview } from '@/pages/Feedbacks/components/CorrectionReview';
-import { LineCorrectionReview } from '@/pages/Feedbacks/components/LineCorrectionReview';
+import { LineCorrectionsReview } from '@/pages/Feedbacks/components/LineCorrectionsReview';
 import {
   feedbackFieldToKey,
   feedbackFieldToLabel,
@@ -35,6 +35,7 @@ export function FeedbackModal() {
       ? selectedFeedback.field
       : null;
   const isAvatar = page === 'emcee' && selectedFeedback?.field === 'image';
+  const isBattleHistory = page === 'emcee' && selectedFeedback?.field === 'facts';
   const isLocationFacts = page === 'location' && selectedFeedback?.field === 'facts';
   const correctionKind =
     page === 'event'
@@ -43,14 +44,16 @@ export function FeedbackModal() {
         ? 'tournament'
         : isLocationFacts
           ? 'location'
-          : battleCorrectionKind;
+          : isBattleHistory
+            ? 'battleHistory'
+            : battleCorrectionKind;
 
   const { data: battle, isLoading: isBattleLoading } = useBattleQuery(pageId, {
     enabled: page === 'battle' && !battleCorrectionKind && Boolean(pageId),
   });
 
   const { data: emceeDetails, isLoading: isEmceeLoading } = useEmceeQuery(pageId, {
-    enabled: page === 'emcee' && !isAvatar && Boolean(pageId),
+    enabled: page === 'emcee' && !isAvatar && !isBattleHistory && Boolean(pageId),
   });
 
   const { data: leagueDetails, isLoading: isLeagueLoading } = useLeagueQuery(pageId, {
@@ -689,7 +692,7 @@ export function FeedbackModal() {
           </Group>
         </Box>
       ) : selectedFeedback?.page?.toLowerCase() === 'verse' ? (
-        <LineCorrectionReview feedback={selectedFeedback} onDone={reset} />
+        <LineCorrectionsReview feedback={selectedFeedback} onDone={reset} />
       ) : (
         <Box>
           <Text size="sm" c="dimmed">

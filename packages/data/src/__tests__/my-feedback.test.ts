@@ -95,19 +95,19 @@ describe('fetchMyPendingLineCorrections', () => {
   it('reads only the caller\'s pending corrections of the battle', async () => {
     const { from, query, filters } = fakeTable({
       data: [
-        { content: JSON.stringify({ lineId: 4, lineUid: 'ab', original: 'a', suggested: 'b' }) },
-        { content: JSON.stringify({ lineId: 9, lineUid: null, original: 'a', suggested: 'b' }) },
-        { content: 'Typo in round 2' },
+        { id: 'fdb_4', content: JSON.stringify({ lineId: 4, lineUid: 'ab', original: 'a', suggested: 'b' }) },
+        { id: 'fdb_9', content: JSON.stringify({ lineId: 9, lineUid: null, original: 'a', suggested: 'b' }) },
+        { id: 'fdb_1', content: 'Typo in round 2' },
       ],
       error: null,
     })
 
     expect(await fetchMyPendingLineCorrections('btl_1', 'user-1')).toEqual([
-      { lineId: 4, lineUid: 'ab', suggested: 'b' },
-      { lineId: 9, lineUid: null, suggested: 'b' },
+      { id: 'fdb_4', lineId: 4, lineUid: 'ab', suggested: 'b' },
+      { id: 'fdb_9', lineId: 9, lineUid: null, suggested: 'b' },
     ])
     expect(from).toHaveBeenCalledWith('feedbacks')
-    expect(query.select).toHaveBeenCalledWith('content')
+    expect(query.select).toHaveBeenCalledWith('id, content')
     expect(filters).toEqual([
       ['page', 'verse'],
       ['page_id', 'btl_1'],

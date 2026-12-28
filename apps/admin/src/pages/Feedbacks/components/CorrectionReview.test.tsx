@@ -42,6 +42,23 @@ vi.mock('@/api/battles', () => ({
   }),
 }));
 
+vi.mock('@/api/emcees', () => ({
+  useEmceeQuery: () => ({ isLoading: false, data: { id: 'emc_1', alias: 'Batas' } }),
+  useEmceeHistoryQuery: () => ({
+    isLoading: false,
+    isError: false,
+    data: [
+      {
+        name: 'Batas vs Sinio',
+        type: 'ONE_VS_ONE',
+        promo: false,
+        winners: [{ _id: 'emc_2' }],
+        event: { name: 'Ahon 4', date: '2013-11-08T16:00:00Z', league: { name: 'FlipTop' } },
+      },
+    ],
+  }),
+}));
+
 vi.mock('@/api/events', () => ({
   useEventQuery: () => ({
     isLoading: false,
@@ -189,6 +206,23 @@ describe('CorrectionReview', () => {
     expect(screen.getByText('Tondo Covered Court', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText(/Address: 12 Rizal St, Tondo/)).toBeInTheDocument();
     expect(screen.getByText('Address: 14 Rizal St')).toBeInTheDocument();
+    vi.mocked(modals.openConfirmModal).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];
+    updateStatus.mockClear();
+    await options.onConfirm?.();
+    expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
+  });
+
+  it('shows the battle history next to its correction and approves only the status', async () => {
+    renderReview(
+      { page: 'emcee', pageId: 'emc_1', field: 'facts', content: 'A missing battle: vs Abra' },
+      'battleHistory'
+    );
+    expect(screen.getByText('Battle history correction')).toBeInTheDocument();
+    expect(screen.getByText('Batas', { selector: 'p' })).toBeInTheDocument();
+    expect(screen.getByText(/Batas vs Sinio · Lost/)).toBeInTheDocument();
+    expect(screen.getByText('A missing battle: vs Abra')).toBeInTheDocument();
     vi.mocked(modals.openConfirmModal).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];

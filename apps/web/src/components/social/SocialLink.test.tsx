@@ -38,12 +38,21 @@ describe('SocialLink', () => {
     expect(newTab.getAttribute('target')).toBe('_blank')
   })
 
-  it('explains an empty profile once the frame has loaded', async () => {
+  it('says nothing of its own once a profile has loaded', async () => {
     fireEvent.click(renderLink(INSTAGRAM))
     const frame = await screen.findByTitle('Thike on Instagram')
     expect(screen.getByText('Loading Instagram…')).toBeTruthy()
     fireEvent.load(frame)
-    expect(screen.getByText(/Instagram may show little or nothing/)).toBeTruthy()
+    expect(screen.queryByText('Loading Instagram…')).toBeNull()
+    expect(screen.queryByText(/If this is empty/)).toBeNull()
+  })
+
+  it('leaves a note behind a Facebook frame, which can be empty', async () => {
+    fireEvent.click(renderLink('https://www.facebook.com/ThikeCruz'))
+    const frame = await screen.findByTitle('Thike on Facebook')
+    expect(screen.queryByText(/If this is empty/)).toBeNull()
+    fireEvent.load(frame)
+    expect(screen.getByText(/If this is empty, Facebook does not show this profile/)).toBeTruthy()
   })
 
   it('closes and gives the focus back to the link', async () => {

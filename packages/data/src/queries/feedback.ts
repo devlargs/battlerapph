@@ -1,4 +1,4 @@
-import { client } from '../client'
+import { callRpc, client } from '../client'
 import { type FunctionFailure, readFailure } from './submit-failure'
 import type { LyricLine } from '../lyrics/types'
 
@@ -13,6 +13,7 @@ export type LineCorrectionResult =
   | 'rate_limited'
   | 'stale'
   | 'duplicate'
+  | 'not_pending'
   | 'captcha_failed'
   | 'captcha_unavailable'
   | 'invalid'
@@ -35,6 +36,7 @@ const MESSAGES: Record<LineCorrectionFailure, string> = {
   rate_limited: 'Too many messages. Please try again later.',
   stale: 'This line was updated since you opened it. Reload the page to see the new version.',
   duplicate: 'You already sent a correction for this line. It is waiting for review.',
+  not_pending: 'This correction was already reviewed. Reload the page to see the current line.',
   captcha_failed: 'Captcha check failed. Please try again.',
   captcha_unavailable: 'Corrections cannot be sent right now. Please try again later.',
   invalid: 'This correction could not be sent. Check the line and try again.',
@@ -91,6 +93,29 @@ export async function submitLineCorrection({
     if (!error) return 'ok'
     return failureResult(await readFailure(error))
   } catch {
+    return 'network_error'
+  }
+}
+
+export async function updateLineCorrection({
+  id,
+  originalText,
+  suggested,
+}: {
+  id: string
+  originalText: string
+  suggested: string
+}): Promise<LineCorrectionResult> {
+  const check = validateLineCorrection(originalText, suggested)
+  if (check !== 'ok') return check
+  try {
+    await callRpc('update_line_correction', { p_id: id, p_suggested: suggested.trim() })
+    return 'ok'
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ''
+    if (message.startsWith('line_correction_not_pending')) return 'not_pending'
+    if (message.startsWith('line_correction_stale')) return 'stale'
+    if (message.startsWith('line_correction_invalid')) return 'invalid'
     return 'network_error'
   }
 }

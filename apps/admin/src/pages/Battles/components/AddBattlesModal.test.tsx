@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Notifications, notifications } from '@mantine/notifications';
 import type { CreateBattlesVariables } from '@/api/battles';
+import { useVideoPlayer } from '@/store/useVideoPlayer';
 import { fireEvent, render, screen, waitFor, within } from '@/test-utils';
 import { useAddBattles } from '../store/useAddBattles';
 import { AddBattlesModal } from './AddBattlesModal';
@@ -8,7 +9,19 @@ import { AddBattlesModal } from './AddBattlesModal';
 const createBattles = vi.fn();
 const onClose = vi.fn();
 
-vi.mock('@/api/battles', () => ({ useCreateBattles: () => ({ mutateAsync: createBattles }) }));
+const readPlaylist = vi.fn();
+let eventBattles: { name: string; isMainEvent: boolean }[] = [];
+vi.mock('@/api/battles', () => ({
+  useCreateBattles: () => ({ mutateAsync: createBattles }),
+  useEventBattlesQuery: () => ({ data: eventBattles }),
+  useReadPlaylist: () => ({ mutateAsync: readPlaylist, isPending: false }),
+}));
+
+vi.mock('@/api/events', () => ({
+  useEventQuery: (id: string) => ({
+    data: id ? { name: 'Ahon 1', image: 'https://example.com/a.webp', cardImage: null } : undefined,
+  }),
+}));
 
 const toEntry = (alias: string) => ({ id: alias, alias, otherAliases: [] });
 const initialDirectory = ['Plazma', 'Nasha', 'Frooz', 'Negho Gy', 'Josh G', 'joshG'].map(toEntry);
@@ -37,7 +50,10 @@ const create = () => fireEvent.click(screen.getByRole('button', { name: /^Create
 describe('AddBattlesModal', () => {
   beforeEach(() => {
     useAddBattles.setState(useAddBattles.getInitialState(), true);
+    useVideoPlayer.setState({ video: null });
     onClose.mockReset();
+    readPlaylist.mockReset();
+    eventBattles = [];
     directory = initialDirectory;
     saveEmcee.mockReset().mockImplementation(async ({ input }: { input: { alias: string } }) => {
       await Promise.resolve();
@@ -67,7 +83,7 @@ describe('AddBattlesModal', () => {
     fireEvent.click(row(2).getByRole('radio', { name: 'Promo' }));
     create();
 
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
     const { battles } = createBattles.mock.calls[0][0] as CreateBattlesVariables;
     expect(battles).toMatchObject([
       {
@@ -78,6 +94,12 @@ describe('AddBattlesModal', () => {
       { input: { name: 'Frooz vs Negho Gy', promo: true }, winnerIds: [] },
     ]);
     expect(useAddBattles.getState().drafts).toEqual([]);
+  });
+
+  it('shows the poster of the picked event', async () => {
+    expect(screen.queryByRole('img', { name: /^Poster/ })).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /^Event/ }));
+    expect(screen.getByRole('img', { name: 'Poster of Ahon 1' })).toBeInTheDocument();
   });
 
   it('saves nothing while details are missing, and says where', async () => {
@@ -133,8 +155,113 @@ describe('AddBattlesModal', () => {
     expect(
       await screen.findByText('Not saved: A battle with that name already exists.')
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('group', { name: /^Battle/ })).toHaveLength(1);
+    // The created one is marked while it leaves, and nothing can be saved again until it is gone.
+    expect(row(2).getByText('Created')).toBeInTheDocument();
+    expect(row(1).queryByText('Created')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Create/ })).toBeDisabled();
+    await waitFor(() => expect(screen.getAllByRole('group', { name: /^Battle/ })).toHaveLength(1), {
+      timeout: 3000,
+    });
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Create/ })).toBeEnabled());
     expect(screen.getByLabelText('Battle name')).toHaveValue('Plazma vs Nasha');
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  const enterPlaylist = async (link: string) => {
+    fireEvent.click(await screen.findByRole('switch', { name: 'Add from video playlist' }));
+    fireEvent.change(screen.getByLabelText('Playlist link'), { target: { value: link } });
+    fireEvent.click(screen.getByRole('button', { name: 'Get battles' }));
+  };
+
+  it('fills the list from a playlist and names the videos left out', async () => {
+    readPlaylist.mockResolvedValue({
+      title: 'KALAYAAN 2',
+      videos: [
+        { id: 'aaaaaaaaaaa', title: 'Motus Battle - Plazma vs Nasha' },
+        { id: 'bbbbbbbbbbb', title: 'Motus Battle - Trailer' },
+        { id: 'ccccccccccc', title: 'Motus Battle - Frooz VS Negho Gy' },
+      ],
+      usedIds: new Set(['ccccccccccc']),
+    });
+    await enterPlaylist('https://www.youtube.com/watch?v=aaaaaaaaaaa&list=PL1234567890');
+
+    expect(await screen.findByText('KALAYAAN 2: 1 battle added to the list')).toBeInTheDocument();
+    expect(readPlaylist).toHaveBeenCalledWith('PL1234567890');
+    expect(screen.getByText('Motus Battle - Trailer (not a battle)')).toBeInTheDocument();
+    expect(screen.getByText(/Frooz VS Negho Gy \(already on the site\)/)).toBeInTheDocument();
+    expect(row(1).getByLabelText('Battle name')).toHaveValue('Plazma vs Nasha');
+    expect(row(1).getByRole('link')).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/watch?v=aaaaaaaaaaa'
+    );
+    expect(createBattles).not.toHaveBeenCalled();
+  });
+
+  it('keeps the playlist link and says why it cannot be read', async () => {
+    readPlaylist.mockRejectedValue(new Error('That playlist is private or does not exist.'));
+    await enterPlaylist('https://www.youtube.com/playlist?list=PL1234567890');
+    expect(
+      await screen.findByText('That playlist is private or does not exist.')
+    ).toBeInTheDocument();
+
+    const field = screen.getByLabelText('Playlist link');
+    expect(field).toHaveValue('https://www.youtube.com/playlist?list=PL1234567890');
+    fireEvent.change(field, { target: { value: 'KALAYAAN 2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Get battles' }));
+    expect(await screen.findByText('This is not a YouTube playlist link')).toBeInTheDocument();
+    expect(readPlaylist).toHaveBeenCalledTimes(1);
+  });
+
+  it('turns an entered link into one that plays, and back into a field', async () => {
+    await paste('Plazma vs Nasha');
+    const field = row(1).getByLabelText(/^YouTube link/);
+    fireEvent.change(field, { target: { value: 'https://vimeo.com/123' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(row(1).getByText('This is not a YouTube video link')).toBeInTheDocument();
+
+    fireEvent.change(field, { target: { value: 'https://youtu.be/aaaaaaaaaaa' } });
+    expect(row(1).queryByRole('link')).not.toBeInTheDocument();
+    fireEvent.keyDown(field, { key: 'Enter' });
+    const link = row(1).getByRole('link');
+    expect(link).toHaveFocus();
+    fireEvent.click(link);
+    expect(useVideoPlayer.getState().video).toEqual({
+      videoId: 'aaaaaaaaaaa',
+      title: 'Plazma vs Nasha',
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(row(1).getByRole('button', { name: 'Change the YouTube link of battle 1' }));
+    expect(row(1).getByLabelText(/^YouTube link/)).toHaveValue('https://youtu.be/aaaaaaaaaaa');
+  });
+
+  it('offers the main event on one battle at a time and saves it', async () => {
+    await paste('Plazma vs Nasha\nFrooz vs Negho Gy');
+    fireEvent.click(row(2).getByRole('switch', { name: 'Main event' }));
+    expect(row(1).queryByRole('switch')).not.toBeInTheDocument();
+    fireEvent.click(row(2).getByRole('switch', { name: 'Main event' }));
+    fireEvent.click(row(1).getByRole('switch', { name: 'Main event' }));
+    expect(row(2).queryByRole('switch')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Event/ }));
+    fireEvent.click(row(1).getByRole('radio', { name: 'Plazma' }));
+    fireEvent.click(row(2).getByRole('radio', { name: 'Frooz' }));
+    create();
+    await waitFor(() => expect(createBattles).toHaveBeenCalled());
+    const { battles } = createBattles.mock.calls[0][0] as CreateBattlesVariables;
+    expect(battles.map(({ input }) => input.isMainEvent)).toEqual([true, false]);
+  });
+
+  it('offers no main event when the event has one, except to the battle replacing it', async () => {
+    await paste('Plazma vs Nasha\nFrooz vs Negho Gy');
+    fireEvent.click(row(1).getByRole('switch', { name: 'Main event' }));
+    eventBattles = [{ name: 'Loonie vs Abra', isMainEvent: true }];
+    fireEvent.click(screen.getByRole('button', { name: /^Event/ }));
+
+    expect(await screen.findByText(/^Main event: Loonie vs Abra/)).toBeInTheDocument();
+    expect(row(1).getByText('Replaces Loonie vs Abra')).toBeInTheDocument();
+    fireEvent.click(row(1).getByRole('switch', { name: /^Main event/ }));
+    expect(row(1).queryByRole('switch')).not.toBeInTheDocument();
+    expect(row(2).queryByRole('switch')).not.toBeInTheDocument();
   });
 });

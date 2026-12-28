@@ -76,7 +76,13 @@ export async function fetchMyFeedback({
   }
 }
 
-export type PendingLineCorrection = { lineId: number; lineUid: string | null; suggested: string }
+// `id` is null for a correction sent a moment ago: `submit` does not return it.
+export type PendingLineCorrection = {
+  id: string | null
+  lineId: number
+  lineUid: string | null
+  suggested: string
+}
 
 // The caller's own corrections still waiting for review on one battle. RLS
 // also shows an admin everyone's rows, hence the author filter.
@@ -86,18 +92,19 @@ export async function fetchMyPendingLineCorrections(
 ): Promise<PendingLineCorrection[]> {
   const { data, error } = await (await client())
     .from('feedbacks')
-    .select('content')
+    .select('id, content')
     .eq('page', 'verse')
     .eq('page_id', battleId)
     .eq('status', 'pending')
     .eq('created_by', userId)
   if (error) throw new DataError(error.message)
   const pending: PendingLineCorrection[] = []
-  for (const row of (data ?? []) as { content: string }[]) {
+  for (const row of (data ?? []) as { id: string; content: string }[]) {
     try {
       const value = JSON.parse(row.content) as Record<string, unknown>
       if (typeof value?.lineId !== 'number' || typeof value.suggested !== 'string') continue
       pending.push({
+        id: row.id,
         lineId: value.lineId,
         lineUid: typeof value.lineUid === 'string' && value.lineUid ? value.lineUid : null,
         suggested: value.suggested,

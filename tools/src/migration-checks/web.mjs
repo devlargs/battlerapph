@@ -43,6 +43,8 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
         { id: 'vrf_web1', scope: 'line', kind: 'line-reference', lineId: 3, lineUid: 'wln_3', targetLineId: 1, targetLineUid: 'wln_1' },
         { id: 'vrf_web2', scope: 'line', kind: 'line-reference', lineId: 3, lineUid: 'wln_3', targetLineId: 1, targetLineUid: 'wln_1' },
         { id: 'vrf_web3', scope: 'highlight', kind: 'highlight-emcee', lineId: 2, lineUid: 'wln_2', targetEmceeId: ids.bravo },
+        { id: 'vrf_web5', scope: 'highlight', kind: 'highlight-league', lineId: 2, lineUid: 'wln_2', targetLeagueId: ids.league },
+        { id: 'vrf_web6', scope: 'highlight', kind: 'highlight-event', lineId: 2, lineUid: 'wln_2', targetEventId: ids.event },
         { id: 'vrf_web4', scope: 'verse-group', kind: 'verse-group-parody', lineId: 3, lineUid: 'wln_3', targetVerseGroupId: 'vgr_web' },
       ]
       await db.query(`select public.save_battle_verses($1, $2, $3, $4, $5)`, [ids.battle, JSON.stringify(verses), JSON.stringify(tags), JSON.stringify(groups), JSON.stringify(references)])
@@ -73,6 +75,12 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       const parody = bySlug.references.find((r) => r.id === 'vrf_web4')
       equal([parody.targetTimestamp, parody.targetLineText], [10, 'Ulan scheme'], 'group reference resolved')
       equal(bySlug.judging.map((j) => j.judge.alias), ['Web Judge', 'WebBravo'], 'judges resolved')
+      equal(bySlug.judging.map((j) => j.judge.slug), [null, 'webbravo'], 'only a judge who is an emcee has a slug')
+      const slugsOf = (id) => {
+        const { targetEmceeSlug, targetLeagueSlug, targetEventSlug } = bySlug.references.find((r) => r.id === id)
+        return [targetEmceeSlug, targetLeagueSlug, targetEventSlug]
+      }
+      equal([slugsOf('vrf_web3'), slugsOf('vrf_web5'), slugsOf('vrf_web6')], [['webbravo', null, null], [null, 'web-league', null], [null, null, 'web-event']], 'highlighted records by slug')
       equal(await rpc(db, 'web_battle_detail', ['no-such-battle']), null, 'missing battle is null')
     }),
   )
@@ -207,6 +215,19 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       }
       equal([listed.length, new Set(listed).size], [dated, dated], 'every dated event once')
       equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, null, 24, 0, 1950])).totalHits, 0, 'year without events')
+
+      const inLeague = await rpc(db, 'web_event_years', [ids.league])
+      equal(inLeague.some((entry) => entry.year === 2019), true, 'the league has 2019')
+      for (const { year, events } of inLeague) {
+        const { totalHits } = await rpc(db, 'web_search_events', ['', 'date_desc', ids.league, null, 24, 0, year])
+        equal(totalHits, events, `the league's events in ${year}`)
+      }
+      equal(
+        inLeague.reduce((sum, entry) => sum + entry.events, 0),
+        Number((await one(`select count(*) as n from public.events where date is not null and league_id = $1`, [ids.league])).n),
+        'only the events of the league',
+      )
+      equal(await rpc(db, 'web_event_years', ['leg_unknown']), [], 'a league without events has no years')
     })
     await db.query(`update public.events set date = $2 where id = $1`, [ids.event, before])
   })
@@ -248,7 +269,9 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal((await rpc(db, 'web_search_emcees', ['punchline', 'alias_asc', 24, 0])).hits[0]._id, ids.bravo, 'descriptions')
       equal(emcees.hits[1].socials.facebook, null, 'socials')
       const sample = await rpc(db, 'web_random_emcees', [100])
-      equal(sample.includes('WebAlpha') && sample.includes('WebBravo'), true, 'random sample covers the roster')
+      const roster = new Set((await db.query(`select alias from public.emcees`)).rows.map((row) => row.alias))
+      equal(sample.length, Math.min(100, roster.size), 'random sample is as large as asked, or the whole roster')
+      equal(sample.every((alias) => roster.has(alias)), true, 'random sample comes from the roster')
       equal(new Set(sample).size, sample.length, 'random sample has no repeats')
       equal((await rpc(db, 'web_random_emcees', [1])).length, 1, 'random sample limit')
       equal((await rpc(db, 'web_random_emcees', [0])).length, 1, 'random sample limit is clamped')

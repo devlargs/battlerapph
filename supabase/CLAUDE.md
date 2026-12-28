@@ -44,7 +44,7 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
 
 - **Ids keep the Mongo shape**: text `<prefix>_<uuid>` (`btl_`, `emc_`, `evt_`,
   `leg_`, `loc_`, `rpn_`, `tch_`, `jdg_`, `fnd_`, `vgr_`, `vrf_`,
-  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`, `rev_`) via `public.prefixed_id(prefix)`, so
+  `ann_`, `fbt_`, `ctc_`, `fdb_`, `sts_`, `rev_`, `ytu_`) via `public.prefixed_id(prefix)`, so
   every URL and stored reference from the Mongo era still resolves. Users are
   the exception: `profiles.id` is the `auth.users` uuid and `legacy_id` keeps
   the old `usr_` id.
@@ -64,6 +64,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   copies keeps `updated_at`. Fill in missing ones with
   `npm run backfill:picture-copies -w battlerapph-tools` (`-- run`; add
   `external` to copy pictures hosted on other sites, which is the owner's call).
+- **`emcees.youtube`** opens on the website's own page only as a
+  `/channel/UC…` (or `/user/…`) address. Convert handles and custom names with
+  `npm run backfill:youtube-channels -w battlerapph-tools` (`-- run`).
 - **`locations.google_embed_url`** holds only a Google Maps embed address (the
   website frames it); a share link goes in `google_maps_url`. No constraint
   enforces it, the admin form does.
@@ -88,7 +91,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   (`sync_tournament_accolades`) when the final or a semifinal changes, and
   follow a rename or delete. The exact text (`tournament_accolades(name)`) is
   the only link to the tournament, so change its format only with a migration
-  that rewrites the stored ones.
+  that rewrites the stored ones. `web_emcee_detail` matches the same text to
+  return `accoladeTournaments`, which the website links.
 - **`battle_records` is a view**, not a table: every participant of a
   non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
   (the API's `emceeStats` JSON shape is preserved).
@@ -111,13 +115,20 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   when given, rhyme tags, verse groups and references atomically; the admin
   console normalises them first. Each save bumps `battles.verses_revision` and
   returns it; given `p_expected_revision`, a save based on an older revision
-  raises `battle_verses_stale` (issue #21). `verse_clean` is derived from `verse`.
+  raises `battle_verses_stale` (issue #21). A save keeps a `PUBLISHED` battle
+  published, sets any other to `IN_PROGRESS`, and `EMPTY` when no line is left. `verse_clean` is derived from `verse`.
 - **Hidden lines** carry `"hidden": true` in `battles.verses` (absent on shown
   lines) and never reach the public. They get no `battle_lines` row, so a
   function that reads `battle_lines` excludes them by itself; one that reads
   `battles.verses`, `rhyme_tags`, `verse_groups` or `verse_references` for the
   site must leave them out, as `web_battle_detail` does (it also clamps verse
   groups to their shown lines).
+- **`youtube_uploads`** holds battle uploads found on the watched channels
+  (`functions/youtube/uploads.ts`: add a channel there and redeploy). Only the
+  `youtube` function's `uploads` action adds rows; admins read them and may set
+  only `dismissed_at` (a trigger stamps the time and admin). The view
+  `youtube_uploads_pending` leaves out those a battle already uses, in any of
+  its links; that is computed, never stored.
 - `set_emcee_links` and `set_league_founders` replace an emcee's reppins and
   techniques, and a league's founders, atomically.
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
@@ -189,12 +200,19 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   lets only a pending item become withdrawn (`feedback_withdrawn`,
   `feedback_withdraw_not_pending`, `feedback_not_withdrawable`).
 - **Line corrections** (verse feedback) are applied only by
-  `approve_line_correction(feedback_id)`: security definer with its own
-  `is_admin()` check, it replaces the line's text in `battles.verses`, drops
-  that line's rhyme tags, bumps `verses_revision` and approves the feedback in
-  one transaction. Errors start with `line_correction_*` (`forbidden`,
-  `not_found`, `not_pending`, `invalid`, `stale` when the line no longer reads
-  the original).
+  `review_line_corrections(battle, decisions)`: security definer with its own
+  `is_admin()` check, it takes `[{ id, decision: 'approve' | 'reject', suggested }]`
+  for one battle and, in one transaction, replaces the approved lines' text in
+  `battles.verses`, drops those lines' rhyme tags, bumps `verses_revision` once
+  and sets each feedback's status; if any decision is refused nothing is saved.
+  Errors start with `line_correction_*` (`forbidden`, `not_found`, `not_pending`,
+  `invalid`, `stale` when the line no longer reads the original, `changed` when
+  the author edited it after the admin loaded `suggested`).
+  `approve_line_correction(id, suggested)` is the same for one correction.
+  Admins list feedback through the view `feedback_inbox` (security invoker; one
+  row per battle, author and status for line corrections) and read a review with
+  `admin_line_corrections(battle, ids)`. The author edits a pending one in place
+  with `update_line_correction(id, suggested)`.
 - **Annotations** are written by any signed-in user as themselves; the owner
   or an admin edits or deletes. The `line_annotations_guard` trigger rejects a line
   the battle does not have or a span past the end of the line (offsets are
@@ -229,11 +247,11 @@ All share `functions/_shared/http.ts` (CORS, JSON, caller and role checks).
 
 | Function | verify_jwt | Who | What |
 | --- | --- | --- | --- |
-| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Both need reCAPTCHA (v3, score ≥ 0.3), checked after the limits; feedback also needs a session. `page: 'verse'` is a lyric line correction: `pageId` is the battle id and `content` the JSON `{ lineId, lineUid, original, suggested }` (rules in `submit/line-correction.ts`, tested by `tools/src/function-checks/line-correction.test.mjs`); 409 when the stored line no longer reads `original` or the user already has a pending correction of that line. `page: 'battle'` may carry `field: 'matchup'` (a lineup correction in free text) or `field: 'facts'` (a battle facts correction, content `<Fact>: <text>`); the admin never applies either; any other battle field is 400. `page: 'event'` and `page: 'tournament'` need `field: 'facts'` (an event or tournament correction, content `<Fact>: <text>`, never applied by the admin). `page: 'location'` takes `phone`, `address`, `email` (applied as a difference) or `facts` (a venue correction, content `<Fact>: <text>`, never applied). `page: 'emcee'` with `field: 'image'` is an avatar suggestion: `picture` (base64, type read from its bytes, at most 2 MiB, stored after the limits and reCAPTCHA) instead of `content`, or a `https://` link in `content` (rules in `submit/picture.ts`, tested by `tools/src/function-checks/picture.test.mjs`); no other feedback takes a `picture`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
-| `youtube` | false | `thumbnail`/`stats`: admin; `refresh`: anyone, within limits; `recount`: the daily schedule | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'refresh', battleSlug }` → `{ success, message, views?, likes?, countedAt? }`, called by the website's battle page when the counts are a day old. The caller only names a battle. `claim_youtube_refresh(slug, ip, trusted)` (service role only) decides first: one attempt a day per battle, 30 an hour per address (IPv6 by /64), 2,000 a day in all, else 429; the secret key skips the last two. Attempts are in the private `youtube_refresh_attempts`, so `youtube_stats_updated_at` moves only when counts are stored, and a recount keeps `updated_at` (`battles_recount_keeps_date`). It also stores the first video's `youtube_published_at` / `youtube_duration_seconds` / `youtube_hd_thumbnail` (whether `maxresdefault.jpg` exists, null when never checked; all cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). `{ action: 'recount', run }` → `{ success, counted }` recounts every battle with a video: `pg_cron` job `youtube-recount` (19:00 UTC) runs `start_youtube_recount()`, which logs a run in the private `youtube_recounts` and posts its one-time id (valid 10 minutes, else 403). Check it with `select * from youtube_recounts order by started_at desc`; run it by hand with `select public.start_youtube_recount()`. The hosted function's address is written in that SQL function. Secret: `YOUTUBE_API_KEY`. |
+| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Both need reCAPTCHA (v3, score ≥ 0.3), checked after the limits; feedback also needs a session. `page: 'verse'` is a lyric line correction: `pageId` is the battle id and `content` the JSON `{ lineId, lineUid, original, suggested }` (rules in `submit/line-correction.ts`, tested by `tools/src/function-checks/line-correction.test.mjs`); 409 when the stored line no longer reads `original` or the user already has a pending correction of that line. `page: 'battle'` may carry `field: 'matchup'` (a lineup correction in free text) or `field: 'facts'` (a battle facts correction, content `<Fact>: <text>`); the admin never applies either; any other battle field is 400. `page: 'event'` and `page: 'tournament'` need `field: 'facts'` (an event or tournament correction, content `<Fact>: <text>`, never applied by the admin). `page: 'location'` takes `phone`, `address`, `email` (applied as a difference) or `facts` (a venue correction, content `<Fact>: <text>`, never applied). `page: 'emcee'` with `field: 'facts'` is a battle history correction (content `<Battle>: <text>`, never applied). `page: 'emcee'` with `field: 'image'` is an avatar suggestion: `picture` (base64, type read from its bytes, at most 2 MiB, stored after the limits and reCAPTCHA) instead of `content`, or a `https://` link in `content` (rules in `submit/picture.ts`, tested by `tools/src/function-checks/picture.test.mjs`); no other feedback takes a `picture`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
+| `youtube` | false | `thumbnail`/`stats`/`playlist`: admin; `refresh`: anyone, within limits; `recount`: the daily schedule; `uploads`: the secret key | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'playlist', playlistId }` → `{ title, videos: [{ id, title }] }` in playlist order (at most 200 videos, else 400; 404 when private or missing), for the admin's **Add multiple**; `{ action: 'refresh', battleSlug }` → `{ success, message, views?, likes?, countedAt? }`, called by the website's battle page when the counts are a day old. The caller only names a battle. `claim_youtube_refresh(slug, ip, trusted)` (service role only) decides first: one attempt a day per battle, 30 an hour per address (IPv6 by /64), 2,000 a day in all, else 429; the secret key skips the last two. Attempts are in the private `youtube_refresh_attempts`, so `youtube_stats_updated_at` moves only when counts are stored, and a recount keeps `updated_at` (`battles_recount_keeps_date`). It also stores the first video's `youtube_published_at` / `youtube_duration_seconds` / `youtube_hd_thumbnail` (whether `maxresdefault.jpg` exists, null when never checked; all cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). `{ action: 'recount', run }` → `{ success, counted }` recounts every battle with a video: `pg_cron` job `youtube-recount` (19:00 UTC) runs `start_youtube_recount()`, which logs a run in the private `youtube_recounts` and posts its one-time id (valid 10 minutes, else 403). Check it with `select * from youtube_recounts order by started_at desc`; run it by hand with `select public.start_youtube_recount()`. The hosted function's address is written in that SQL function. `{ action: 'uploads' }` → `{ success, added }` (titles newly stored) reads the 50 latest uploads of each watched channel (1 quota unit each), keeps titles with the word "vs" and adds new ones to `youtube_uploads`; 502 naming any channel that failed, the others are still stored. `.github/workflows/watch-youtube-uploads.yml` calls it every hour. Secret: `YOUTUBE_API_KEY`. |
 | `admin-users` | true | `create`/`delete`: superadmin; `set-password`: admin (only on `user` accounts) or superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`; `{ action: 'set-password', userId, password }` (8–200 characters, not trimmed, never your own account) → `{ success: true }`. Existing sessions of that user are not signed out. |
 
-The pure helpers in `youtube/videos.ts` have no imports so `tools/src/function-checks/*.test.mjs` can run them under Node (`npm run test`).
+The pure helpers in `youtube/videos.ts`, `youtube/uploads.ts` and `youtube/playlist.ts` have no imports so `tools/src/function-checks/*.test.mjs` can run them under Node (`npm run test`).
 
 Errors are non-2xx with `{ error: string }`. The service role key is used only
 inside these functions; each re-checks the caller's `profiles.role` itself.
@@ -245,9 +263,9 @@ Email/password and Google (`[auth.external.google]`, credentials from
 least 8 characters (`minimum_password_length`, the same on the hosted project;
 `tools/src/migration-checks/auth-config.mjs` keeps it there), because a
 scripted sign-up skips the form's own rule (issue #15). Email confirmation is
-off in `config.toml` (`enable_confirmations = false`, as the `user-accounts`
-spec wants), but as of 2026-12-06 it is **on** in the hosted project, so a new
-email account there gets no session until it confirms. There is no sign-up
+off (`enable_confirmations = false`, checked by the same file; the hosted
+project matches since 2026-12-28), so a sign-up returns a session at once, as
+the `user-accounts` spec wants. There is no sign-up
 CAPTCHA yet (issue #15). To change one hosted auth setting without touching the
 rest, run `supabase config push --remote=<ref>` from a scratch folder whose
 `supabase/config.toml` declares only that setting: undeclared ones are left

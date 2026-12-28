@@ -12,6 +12,7 @@ import {
 import { flushSync } from "react-dom";
 
 import { LineActionPortal } from "#/components/LineActionPortal";
+import { JumpToVerseButton } from "#/components/watch-sidebar/JumpToVerseButton";
 import { LineActions } from "#/components/watch-sidebar/LineActions";
 import { LineAnnotationsPanel } from "#/components/watch-sidebar/LineAnnotationsPanel";
 import { LineCorrectionEditor } from "#/components/line-correction/LineCorrectionEditor";
@@ -32,9 +33,11 @@ import {
   getSpeakerDisplayName,
   isLineVisibleForMcFilter,
   isNewSpeakerTurn,
+  shouldSkipLineForMcFilter,
   type LineItem,
   type McFilter,
   type ReferenceDisplayContext,
+  type VoiceOutcome,
 } from '@battlerapph/data'
 import { useAuthStore } from "#/store/useAuthStore";
 import { LyricsNavigationBar } from "#/components/watch-sidebar/LyricsNavigationBar";
@@ -42,6 +45,7 @@ import { PlainLyricsContent } from "#/components/watch-sidebar/PlainLyricsConten
 import { SidebarSettings } from "#/components/watch-sidebar/SidebarSettings";
 import { VerseGroupCard } from "#/components/watch-sidebar/VerseGroupCard";
 import { Button } from "#/components/watch-sidebar/ui/button";
+import { useLinePosition } from "#/hooks/watch/use-line-position";
 import { useLyricsSize } from "#/hooks/watch/use-lyrics-size";
 import { useMediaQuery } from "#/hooks/use-media-query";
 import { useLyricsViewMode } from "#/hooks/watch/use-lyrics-view-mode";
@@ -56,6 +60,7 @@ import {
   sidebarThemeClass,
 } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
+import { findLineAfterBreak } from "#/lib/verse-break";
 import type { BattleContext } from "#/types/watch/battle-context";
 import type { BattleVideo } from "#/types/watch/battle";
 
@@ -64,6 +69,7 @@ const MOBILE_LYRICS_SCALE = 0.72;
 
 interface WatchLyricsSidebarProps {
   video: BattleVideo;
+  voiceOutcomes: readonly (VoiceOutcome | null)[];
   context: BattleContext;
   videoSlot: ReactNode;
   onBack: () => void;
@@ -76,6 +82,7 @@ interface WatchLyricsSidebarProps {
 
 export function WatchLyricsSidebar({
   video,
+  voiceOutcomes,
   context,
   videoSlot,
   onBack,
@@ -170,9 +177,7 @@ export function WatchLyricsSidebar({
         corrections={corrections}
         onClose={() => {
           flushSync(() => setCorrectingLine(null));
-          lyricsScrollRef.current
-            ?.querySelector<HTMLElement>(`[data-line-id="${line.id}"] [data-line-seek]`)
-            ?.focus({ preventScroll: true });
+          focusLine(line.id);
         }}
       />
     ) : null;
@@ -231,6 +236,7 @@ export function WatchLyricsSidebar({
       !isVideoPlaying ||
       isUserScrolling ||
       isCorrecting ||
+      activeIndex === null ||
       effectiveActiveIndex === null
     ) {
       return;
@@ -264,16 +270,19 @@ export function WatchLyricsSidebar({
   const hasLandedOnStartLine = useRef(!(initialTimestamp && initialTimestamp > 0));
 
   useEffect(() => {
-    if (hasLandedOnStartLine.current || isPlainView || effectiveActiveIndex === null) {
+    if (hasLandedOnStartLine.current || isPlainView) return;
+    if (activeIndex === null) {
+      hasLandedOnStartLine.current = true;
       return;
     }
+    if (effectiveActiveIndex === null) return;
 
     const startEl = lineRefs.current.get(effectiveActiveIndex);
     if (!startEl) return;
 
     hasLandedOnStartLine.current = true;
     startEl.scrollIntoView({ behavior: "auto", block: "center" });
-  }, [effectiveActiveIndex, isPlainView, filteredContentBlocks]);
+  }, [activeIndex, effectiveActiveIndex, isPlainView, filteredContentBlocks]);
 
   const handleSeek = useCallback(
     (timestamp: number) => {
@@ -311,9 +320,69 @@ export function WatchLyricsSidebar({
       ?.scrollIntoView({ behavior: "instant", block: "center" });
   }, [jump, video.lines]);
 
-  useMcFilterAutoSeek({
+  const spokenLine =
+    effectiveActiveIndex === null ? undefined : video.lines[effectiveActiveIndex];
+  const spokenLinePosition = useLinePosition({
+    scrollRef: lyricsScrollRef,
+    lineId: isVideoPlaying && spokenLine ? String(spokenLine.id) : null,
+    layoutKey: `${viewMode}:${mcFilter}:${correctingLine?.id ?? ""}`,
+  });
+  const firstVerseIndex = useMemo(
+    () =>
+      video.lines.findIndex(
+        (line) => !shouldSkipLineForMcFilter(line, mcFilter, speakerMetaMap),
+      ),
+    [video.lines, mcFilter, speakerMetaMap],
+  );
+  const lineAfterBreakIndex = findLineAfterBreak({
     lines: video.lines,
     activeIndex,
+    currentTime,
+    mcFilter,
+    speakerMetaMap,
+  });
+  const skipToIndex = activeIndex === null ? firstVerseIndex : lineAfterBreakIndex;
+  const skipToLine = skipToIndex === null ? undefined : video.lines[skipToIndex];
+
+  const focusLine = (lineId: LineItem["line"]["id"]) => {
+    lyricsScrollRef.current
+      ?.querySelector<HTMLElement>(`[data-line-id="${lineId}"] [data-line-seek]`)
+      ?.focus({ preventScroll: true });
+  };
+
+  const renderJumpToVerse = () => {
+    if (!isVideoPlaying) return null;
+
+    if (spokenLine && effectiveActiveIndex !== null && spokenLinePosition !== "visible") {
+      return (
+        <JumpToVerseButton
+          seconds={spokenLine.timestamp}
+          direction={spokenLinePosition}
+          onJump={(byKeyboard) => {
+            if (byKeyboard) focusLine(spokenLine.id);
+            setJump({ lineIndex: effectiveActiveIndex });
+          }}
+        />
+      );
+    }
+
+    if (!skipToLine || skipToIndex === null) return null;
+
+    return (
+      <JumpToVerseButton
+        seconds={skipToLine.timestamp}
+        direction="ahead"
+        onJump={(byKeyboard) => {
+          if (byKeyboard) focusLine(skipToLine.id);
+          handleJumpToLine(skipToIndex);
+        }}
+      />
+    );
+  };
+
+  useMcFilterAutoSeek({
+    lines: video.lines,
+    activeIndex: activeIndex ?? 0,
     mcFilter,
     speakerMetaMap,
     onSeek: handleSeek,
@@ -330,12 +399,17 @@ export function WatchLyricsSidebar({
     }, 2500);
   }, []);
 
+  const outcomeOf = (speaker: string) => {
+    const mcIndex = speakerMetaMap.get(speaker)?.mcIndex;
+    return mcIndex === undefined ? null : (voiceOutcomes[mcIndex] ?? null);
+  };
+
   const renderLineItem = ({ line, index }: LineItem, inVerseGroup = false) => {
     if (!isLineVisibleForMcFilter(line, mcFilter, speakerMetaMap)) {
       return null;
     }
 
-    const mcIndex = speakerMetaMap.get(line.speaker)?.mcIndex ?? null;
+    const outcome = outcomeOf(line.speaker);
     const speakerLabel = getSpeakerDisplayName(line.speaker, speakerMetaMap);
     const showSpeaker =
       !inVerseGroup &&
@@ -353,7 +427,7 @@ export function WatchLyricsSidebar({
           <p
             className={cn(
               "flex items-center gap-2 pt-6 font-display text-lg font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
-              sidebarMcSpeaker(theme, mcIndex, index === effectiveActiveIndex),
+              sidebarMcSpeaker(theme, outcome, index === effectiveActiveIndex),
             )}
           >
             <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
@@ -366,7 +440,7 @@ export function WatchLyricsSidebar({
           line={line}
           index={index}
           activeIndex={effectiveActiveIndex}
-          mcIndex={mcIndex}
+          outcome={outcome}
           isAnnotating={isAnnotating}
           editor={editorFor(line)}
           correction={correctionOf(line.id)}
@@ -390,6 +464,7 @@ export function WatchLyricsSidebar({
   const navBarProps = {
     theme,
     video,
+    voiceOutcomes,
     activeIndex: navActiveIndex,
     mcFilter,
     onJumpToLine: handleJumpToLine,
@@ -408,6 +483,7 @@ export function WatchLyricsSidebar({
           context={context}
           fontScale={fontScale}
           speakerMetaMap={speakerMetaMap}
+          voiceOutcomes={voiceOutcomes}
           mcFilter={mcFilter}
           countForLine={countForLine}
           correctionOf={correctionOf}
@@ -440,9 +516,7 @@ export function WatchLyricsSidebar({
 
             const firstItem = block.items[0];
             const firstLine = firstItem?.line;
-            const mcIndex = firstLine
-              ? (speakerMetaMap.get(firstLine.speaker)?.mcIndex ?? null)
-              : null;
+            const outcome = firstLine ? outcomeOf(firstLine.speaker) : null;
             const isActive = block.items.some(
               ({ index }) => index === activeIndex,
             );
@@ -462,7 +536,7 @@ export function WatchLyricsSidebar({
                       "flex items-center gap-2 pt-6 font-display text-lg font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
                       sidebarMcSpeaker(
                         theme,
-                        mcIndex,
+                        outcome,
                         firstItem.index === effectiveActiveIndex,
                       ),
                     )}
@@ -474,7 +548,7 @@ export function WatchLyricsSidebar({
                 <VerseGroupCard
                   theme={theme}
                   group={block.group}
-                  mcIndex={mcIndex}
+                  outcome={outcome}
                   isActive={isActive}
                   groupReferences={getReferencesForVerseGroup(
                     battleReferences,
@@ -500,13 +574,12 @@ export function WatchLyricsSidebar({
         {(key) => {
           const line = linesById.get(key);
           if (!line || correctingLine?.id === line.id) return null;
-          const correction = correctionOf(line.id);
           return (
             <LineActions
               theme={theme}
               line={line}
               isAnnotating={annotatingLine?.id === line.id}
-              canCorrect={!correction || correction.status === "failed"}
+              isCorrectionPending={correctionOf(line.id)?.status === "pending"}
               plain={isPlainView}
               onToggleAnnotation={toggleAnnotation}
               onCorrect={startCorrection}
@@ -611,6 +684,7 @@ export function WatchLyricsSidebar({
         )}
       >
         {lyricsScroll}
+        {renderJumpToVerse()}
       </aside>
 
       <div className="battlerap-watch-nav battlerap-watch-nav--mobile battlerap-watch-panel battlerap-sidebar battlerap-sidebar-compact md:hidden">

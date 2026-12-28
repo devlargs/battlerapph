@@ -39,11 +39,15 @@ The Battle tab SHALL show league, event and date, the heading "A vs B" (or the b
 - **THEN** that emcee's profile opens
 
 ### Requirement: Synced lyrics
-In synced view the Lyrics tab SHALL highlight the line being spoken and keep it centred while playing, pausing the auto-scroll for 2.5 seconds after the user scrolls. Tapping a line SHALL jump the video to it and play. A battle without timed lyrics SHALL say "No synced lyrics for watch mode yet."
+In synced view the Lyrics tab SHALL highlight the line being spoken and keep it centred while playing, pausing the auto-scroll for 2.5 seconds after the user scrolls. Before the first line's time no line SHALL be highlighted. Tapping a line SHALL jump the video to it and play. A battle without timed lyrics SHALL say "No synced lyrics for watch mode yet."
 
 #### Scenario: Following playback
 - **WHEN** the video plays past the start of the next line
 - **THEN** that line becomes highlighted and scrolls to the centre
+
+#### Scenario: Video still in its intro
+- **WHEN** the first line is at 4:33 and the video is at 0:01
+- **THEN** no line is highlighted
 
 #### Scenario: Tapping a line
 - **WHEN** a user taps a line

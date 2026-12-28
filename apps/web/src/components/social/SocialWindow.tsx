@@ -19,7 +19,7 @@ const FRAME_SIZE = { profile: 'h-[min(640px,calc(92dvh-5rem))]', video: 'aspect-
 export default function SocialWindow({ embed, href, owner, onClose }: SocialWindowProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [isLoaded, setIsLoaded] = useState(false)
-  const { network, shape, src } = embed
+  const { network, shape, src, mayShowNothing } = embed
   const title = `${owner} on ${network}`
 
   useEffect(() => {
@@ -65,12 +65,17 @@ export default function SocialWindow({ embed, href, owner, onClose }: SocialWind
           </button>
         </div>
 
-        <div className={`relative ${FRAME_SIZE[shape]}`}>
-          <p className="absolute inset-0 m-auto h-fit max-w-[36ch] px-5 text-center text-base leading-relaxed text-fg-muted">
-            {isLoaded
-              ? `${network} may show little or nothing of this profile here. Use “Open in new tab” above to see all of it.`
-              : `Loading ${network}…`}
-          </p>
+        <div className={`relative ${FRAME_SIZE[shape]} ${isLoaded && mayShowNothing ? 'bg-white' : ''}`}>
+          {isLoaded ? null : (
+            <p className="absolute inset-0 m-auto h-fit px-5 text-center text-base text-fg-muted">
+              Loading {network}…
+            </p>
+          )}
+          {isLoaded && mayShowNothing ? (
+            <p className="absolute inset-x-0 top-0 flex h-32 items-center justify-center overflow-hidden px-5 text-center text-base leading-snug text-black">
+              If this is empty, {network} does not show this profile here. Use “Open in new tab” to see it.
+            </p>
+          ) : null}
           <iframe
             src={src}
             title={title}

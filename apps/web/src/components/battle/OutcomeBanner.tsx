@@ -8,10 +8,12 @@ export function OutcomeBanner({
   outcome,
   resultsHidden,
   isRevealed,
+  score = null,
 }: {
   outcome: BattleOutcome | null
   resultsHidden: boolean
   isRevealed: boolean
+  score?: string | null
 }) {
   if (!outcome) return null
   if (resultsHidden) {
@@ -24,7 +26,13 @@ export function OutcomeBanner({
   return (
     <p className={`${BANNER_CLASS} ${untilHydrated} bg-accent text-accent-fg`}>
       <Trophy className="h-5 w-5 shrink-0" aria-hidden="true" />
-      Winner
+      Winner{' '}
+      {score ? (
+        <span className="ml-auto flex items-baseline gap-1.5 whitespace-nowrap">
+          <span className="text-sm">Judges</span>{' '}
+          <span className="tabular-nums">{score}</span>
+        </span>
+      ) : null}
     </p>
   )
 }

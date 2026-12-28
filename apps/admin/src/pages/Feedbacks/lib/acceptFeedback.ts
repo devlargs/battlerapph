@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { battleKeys, updateBattleFlags } from '@/api/battles';
 import { emceeKeys, fetchEmcee, saveEmcee, type EmceeInput } from '@/api/emcees';
 import {
-  approveLineCorrection,
+  reviewLineCorrections,
   showFeedbackStatus,
   updateFeedbackStatus,
   type Feedback,
@@ -61,6 +61,9 @@ export function feedbackKind({ page, field }: Pick<Feedback, 'page' | 'field'>):
     case 'battle':
       return field === 'matchup' || field === 'facts' ? 'note' : 'battleVerse';
     case 'emcee':
+      if (field === 'facts') {
+        return 'note';
+      }
       return field === 'image' ? 'avatar' : 'emceeField';
     case 'league':
       return 'leagueField';
@@ -86,7 +89,9 @@ export function acceptSummary(feedback: Feedback): string {
   const field = feedback.field ? feedbackFieldToLabel(feedback.field) : 'field';
   switch (feedbackKind(feedback)) {
     case 'line':
-      return 'The line will read the suggested text on the site, its rhyme tags are removed and the feedback is marked approved.';
+      return feedback.items.length > 1
+        ? `These ${feedback.items.length} lines will read the suggested text on the site, their rhyme tags are removed and the corrections are marked approved.`
+        : 'The line will read the suggested text on the site, its rhyme tags are removed and the feedback is marked approved.';
     case 'avatar':
       return "The suggested picture replaces the emcee's picture on the site and the feedback is marked approved.";
     case 'note':
@@ -116,11 +121,17 @@ const markApproved = (feedback: Feedback) =>
 export async function acceptFeedback(feedback: Feedback): Promise<void> {
   switch (feedbackKind(feedback)) {
     case 'line':
-      if (!parseLineCorrection(feedback.content)) {
-        throw new Error('This is not a line correction. Open View to read it.');
-      }
-      // One transaction: applies the line and marks the feedback approved.
-      await approveLineCorrection(feedback.id);
+      // One transaction: applies every line of the row and marks its items approved.
+      await reviewLineCorrections({
+        battleId: feedback.pageId,
+        decisions: feedback.items.map(({ id, content }) => {
+          const correction = parseLineCorrection(content);
+          if (!correction) {
+            throw new Error('This is not a line correction. Open View to read it.');
+          }
+          return { id, decision: 'approve' as const, suggested: correction.suggested };
+        }),
+      });
       return;
     case 'note':
       await markApproved(feedback);

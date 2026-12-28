@@ -19,10 +19,10 @@ export function eventNeighboursQueryOptions(eventId: string | undefined) {
   })
 }
 
-export function eventYearsQueryOptions() {
+export function eventYearsQueryOptions(leagueId = '') {
   return queryOptions({
     ...apiQueryDefaults,
-    queryKey: ['event-years'],
-    queryFn: () => fetchEventYears(),
+    queryKey: ['event-years', leagueId],
+    queryFn: () => fetchEventYears(leagueId),
   })
 }

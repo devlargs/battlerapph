@@ -1,5 +1,10 @@
-import { extractYoutubeVideoId, youtubeWatchUrl, type BattleType } from '@battlerapph/utils';
-import type { SaveBattleVariables } from '@/api/battles';
+import {
+  battleNameFromTitle,
+  extractYoutubeVideoId,
+  youtubeWatchUrl,
+  type BattleType,
+} from '@battlerapph/utils';
+import type { PlaylistVideo, SaveBattleVariables } from '@/api/battles';
 import type { EmceeDirectoryEntry, EmceeOption } from '@/api/emcees';
 
 /** Emcees per side of each format. */
@@ -13,6 +18,8 @@ const SIDES: Record<BattleType, number[]> = {
 };
 
 export const PROMO = 'promo';
+
+export const NOT_A_VIDEO_LINK = 'This is not a YouTube video link';
 
 export interface DraftSlot {
   /** The emcee picked by hand; otherwise `typed` is matched. */
@@ -31,11 +38,13 @@ export interface DraftBattle {
   /** Null while the name follows the lineup. */
   name: string | null;
   youtubeUrl: string;
+  isMainEvent: boolean;
   /** Why the last save was refused. */
   saveError?: string;
 }
 
-export type LineupBattle = Pick<DraftBattle, 'type' | 'slots'>;
+export type LineupBattle = Pick<DraftBattle, 'type' | 'slots'> &
+  Partial<Pick<DraftBattle, 'name' | 'youtubeUrl'>>;
 
 const emptySlot = (): DraftSlot => ({ emceeId: null, typed: '' });
 
@@ -75,6 +84,45 @@ export function parseLineup(text: string): { battles: LineupBattle[]; rest: stri
     }
   }
   return { battles, rest };
+}
+
+export interface LeftOutVideo extends PlaylistVideo {
+  reason: 'not a battle' | 'already on the site' | 'already in the list';
+}
+
+const isBattleTitle = (title: string) => /(^|\s)vs\.?(\s|$)/i.test(title);
+
+/** The battles among a playlist's videos, in order, and the videos that are not added. */
+export function playlistBattles(
+  videos: PlaylistVideo[],
+  usedIds: Set<string>,
+  drafts: Pick<DraftBattle, 'youtubeUrl'>[]
+): { battles: LineupBattle[]; leftOut: LeftOutVideo[] } {
+  const listed = new Set(drafts.map((draft) => extractYoutubeVideoId(draft.youtubeUrl)));
+  const battles: LineupBattle[] = [];
+  const leftOut: LeftOutVideo[] = [];
+  for (const video of videos) {
+    const reason = !isBattleTitle(video.title)
+      ? 'not a battle'
+      : usedIds.has(video.id)
+        ? 'already on the site'
+        : listed.has(video.id)
+          ? 'already in the list'
+          : null;
+    if (reason) {
+      leftOut.push({ ...video, reason });
+      continue;
+    }
+    listed.add(video.id);
+    const shortName = battleNameFromTitle(video.title);
+    const name = isBattleTitle(shortName) ? shortName : video.title;
+    const [battle] = parseLineup(name).battles;
+    battles.push({
+      ...(battle ?? { type: 'ONE_VS_ONE', slots: resizeSlots('ONE_VS_ONE'), name }),
+      youtubeUrl: youtubeWatchUrl(video.id),
+    });
+  }
+  return { battles, leftOut };
 }
 
 const normalizeName = (name: string) =>
@@ -158,7 +206,7 @@ export function draftIssues(draft: DraftBattle, find: FindEmcee): DraftIssues {
   if (draft.winner === null) issues.winner = 'Pick the winner, or Promo';
   if (!draftName(draft, find).trim()) issues.name = 'Enter a name';
   if (draft.youtubeUrl.trim() && !extractYoutubeVideoId(draft.youtubeUrl)) {
-    issues.youtubeUrl = 'This is not a YouTube video link';
+    issues.youtubeUrl = NOT_A_VIDEO_LINK;
   }
   return issues;
 }
@@ -193,7 +241,7 @@ export function toSaveVariables(
       youtubeVideoUrls: videoId ? [youtubeWatchUrl(videoId)] : [],
       noVideoYet: !videoId,
       isComplete: false,
-      isMainEvent: false,
+      isMainEvent: draft.isMainEvent,
     },
     emceeIds,
     winnerIds: promo

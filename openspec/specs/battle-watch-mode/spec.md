@@ -38,11 +38,15 @@ The settings panel SHALL offer: synced or plain view; all emcees or one emcee; r
 - **THEN** the lyrics are drawn at 120%
 
 ### Requirement: Single-emcee filter
-Choosing one emcee SHALL hide the other emcees' lines and skip playback past them.
+Choosing one emcee SHALL hide the other emcees' lines and skip playback past them. Emcees whose lines are credited to their side together SHALL be offered as that side, not one by one.
 
 #### Scenario: Following one emcee
 - **WHEN** a visitor picks one emcee and playback reaches another emcee's verse
 - **THEN** playback skips ahead to the chosen emcee's next line
+
+#### Scenario: Following one side
+- **WHEN** a visitor opens the filter on a 2 vs 2 battle whose verses are credited to "Loonie/Abra" and "Shehyee/Smugglaz"
+- **THEN** the choices are All, "Loonie/Abra" and "Shehyee/Smugglaz"
 
 ### Requirement: Remembered preferences
 View, text size, sidebar light/dark theme (default light, separate from the site theme), emcee filter, rhyme highlights (default on) and navigation expanded state SHALL be remembered on the device.
@@ -66,8 +70,8 @@ A league highlight chip SHALL link to that league's page (`/leagues/<slug or id>
 - **THEN** its chip links to `/leagues/fliptop`
 
 #### Scenario: Highlighting another league
-- **WHEN** a line highlights a league with id `lg_2` that the battle does not belong to
-- **THEN** its chip links to `/leagues/lg_2`
+- **WHEN** a line highlights a league with id `lg_2` and slug `motus` that the battle does not belong to
+- **THEN** its chip links to `/leagues/motus`
 
 ### Requirement: Playback redraws only the lyrics
 While the video plays in watch mode, only the lyrics that follow playback SHALL update as the position advances; the rest of the watch page SHALL NOT redraw on each position update.
@@ -153,3 +157,122 @@ After any jump, the highlight SHALL stay on the new position while the player st
 #### Scenario: Jumping before the video has loaded
 - **WHEN** a visitor clicks "R2" while the video is still loading
 - **THEN** the lyrics scroll to round 2 and the video starts there once it is ready
+
+### Requirement: Highlight only while a line is being said
+A line SHALL count as being spoken from its own time until the next line's time, and the last line until the video ends. Before the first line's time no line, speaker name or verse group SHALL be highlighted, no round or emcee SHALL be marked as current in the navigation, and the lyrics SHALL NOT scroll by themselves.
+
+#### Scenario: Video still in its intro
+- **WHEN** the first line is at 4:33 and the video is at 0:01
+- **THEN** no line is highlighted, and neither "R1" nor an emcee under "Speaking" is marked as current
+
+#### Scenario: Reaching the first line
+- **WHEN** the video reaches 4:33
+- **THEN** the 4:33 line is highlighted, and stays so until the next line's time
+
+#### Scenario: Going back to the intro
+- **WHEN** a visitor moves the video from 10:00 back to 1:00 and the first line is at 4:33
+- **THEN** no line is highlighted
+
+### Requirement: Emcee and event reference links
+A chip that highlights an emcee or an event SHALL link to its page by slug, whether or not it is part of the battle. A record without a slug SHALL be linked by id.
+
+#### Scenario: Emcee who is not in the battle
+- **WHEN** a line highlights an emcee with slug `loonie` who did not take part in the battle
+- **THEN** its chip links to `/emcees/loonie`
+
+### Requirement: Jump back to the verse being said
+While the video plays and the line being said is outside the visible lyrics, in synced or plain view, a "Jump to verse" button with that line's time SHALL float over the bottom of the lyrics. Pressing it SHALL centre that line at once and SHALL NOT move the video. The button SHALL NOT be shown while the video is paused, nor while the line is in view, except to skip the intro or a long break.
+
+#### Scenario: Scrolled away during playback
+- **WHEN** the video plays at 2:45 and a visitor scrolls the lyrics until the 2:45 line is out of view
+- **THEN** "Jump to verse 2:45" is shown, and pressing it centres the 2:45 line while the video plays on
+
+#### Scenario: Plain view
+- **WHEN** a visitor in plain view plays the video and the line being said is further down
+- **THEN** the button is shown and pressing it scrolls to that line
+
+#### Scenario: Line in view
+- **WHEN** the video plays, the line being said is visible and the next line is 3 seconds after it
+- **THEN** the button is not shown
+
+#### Scenario: Paused video
+- **WHEN** the video is paused and the visitor scrolls away
+- **THEN** the button is not shown
+
+### Requirement: Skip the intro to the first verse
+While the video plays before the first line's time, the "Jump to verse" button SHALL be shown with the time of the first line, and pressing it SHALL move the video there and centre that line. With an emcee filter on, the first line SHALL be the first one of the chosen emcee.
+
+#### Scenario: Video still in its intro
+- **WHEN** the first line is at 2:38 and the video plays at 0:10
+- **THEN** "Jump to verse 2:38" is shown, and pressing it plays the video from 2:38 with that line centred
+
+### Requirement: Skip a long break to the next verse
+When the next line starts 15 seconds or more after the line being said and that line is in view, the "Jump to verse" button SHALL be shown with the next line's time while the video plays, from 8 seconds after the current line's time until 3 seconds before the next line. Pressing it SHALL move the video to the next line and centre it.
+
+#### Scenario: Break between two lines
+- **WHEN** a line is at 1:01, the next one is at 1:49 and the video plays at 1:15 with the 1:01 line in view
+- **THEN** "Jump to verse 1:49" is shown, and pressing it plays the video from 1:49 with that line centred
+
+#### Scenario: Line just said
+- **WHEN** the same video plays at 1:04
+- **THEN** the button is not shown
+
+#### Scenario: Next line about to start
+- **WHEN** the same video plays at 1:47
+- **THEN** the button is not shown
+
+#### Scenario: After the last line
+- **WHEN** the video plays on after the last line and that line is in view
+- **THEN** the button is not shown
+
+### Requirement: Line a skipped break leads to
+The line a break is skipped to SHALL NOT be a round marker and, with an emcee filter on, SHALL be one of the chosen emcee.
+
+#### Scenario: Round change during a break
+- **WHEN** a line at 2:03 is followed by a "Round 2" marker at 2:20 and a line at 2:40, and the video plays at 2:15
+- **THEN** "Jump to verse 2:40" is shown
+
+### Requirement: Going back comes before skipping a break
+While the line being said is out of view during a long break, the "Jump to verse" button SHALL go back to that line, without moving the video, instead of skipping the break.
+
+#### Scenario: Scrolled away during a break
+- **WHEN** a line is at 1:01, the next one is at 1:49, the video plays at 1:15 and the 1:01 line is out of view
+- **THEN** "Jump to verse 1:01" is shown, and pressing it centres that line without moving the video
+
+### Requirement: Speaker colours follow the result
+When a battle has a decided result, watch mode SHALL colour the winning side's emcees blue and every other side's red, in the navigation, speaker names, verse groups and the current line's time, whatever order they are listed in. When no result singles out a side, or while Hide results is on, every emcee SHALL have the same neutral colour. People who are not in the battle, such as judges, SHALL always be neutral.
+
+#### Scenario: Winning side listed second
+- **WHEN** a visitor watches "Loonie/Abra vs Shehyee/Smugglaz", which Shehyee and Smugglaz won
+- **THEN** "Shehyee/Smugglaz" is blue and "Loonie/Abra" is red
+
+#### Scenario: No winner recorded
+- **WHEN** a visitor watches a battle with no recorded winner
+- **THEN** neither emcee is blue or red
+
+#### Scenario: Results hidden
+- **WHEN** a visitor with Hide results on watches a decided battle
+- **THEN** neither emcee is blue or red
+
+### Requirement: Reaching every speaker of a round
+When the names under "Speaking" do not fit their row, the row SHALL scroll sideways by touch, and a visitor with a mouse or trackpad SHALL get previous and next buttons beside the "Speaking" label. Each button SHALL move the row along, and SHALL be disabled when that end is reached. When the speaker changes, the row SHALL bring the current speaker into view. When all names fit, or the navigation is collapsed, the buttons SHALL NOT be shown.
+
+#### Scenario: Judges past the edge
+- **WHEN** a visitor with a mouse opens the judging round of "Poison13 vs Keelan" and only GL and Zend Luke fit
+- **THEN** pressing the next button brings the following judges into view, and they can be clicked
+
+#### Scenario: On a phone
+- **WHEN** a visitor swipes the row on a phone
+- **THEN** the following judges come into view and can be tapped, and the expand and collapse button stays on screen
+
+#### Scenario: End of the row
+- **WHEN** the last judge is in view
+- **THEN** the next button is disabled
+
+#### Scenario: Next judge starts speaking
+- **WHEN** playback reaches a judge whose name is past the edge
+- **THEN** the row moves to show that judge's name
+
+#### Scenario: Names that fit
+- **WHEN** a round has two emcees and both names fit
+- **THEN** no previous or next button is shown

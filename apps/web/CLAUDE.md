@@ -134,13 +134,26 @@ the old field names), so the service layer only types and forwards it:
   `/emcees?letter=a` (`other` for digits and symbols) filters
   `web_search_emcees` through `p_letter` and resets the query and sort. Card
   wins and losses are the FlipTop 1v1 record (`emcee_records`), so label them.
+  `/emcees?league=<slug>` filters through `p_league_id`, `/battles?league=<slug>`
+  through `web_search_battles`; both are `noindex`, canonical to themselves, and
+  their totals equal the league page's counts, which link to them.
   `/emcees` opens on the most viewed; letter pages stay A to Z (`emceesOrder`).
   Both alphabetical sorts are `noindex`.
-- Event years: `web_event_years` (year, count, latest update) feeds the year
+- No ids in addresses: `league` in the address is the league's slug. The
+  loaders of `/events`, `/battles`, `/emcees` and `/tournaments` turn it into
+  an id with `matchLeagueFilter` (`services/query-options/league-filter.ts`),
+  answer 301 when it is an id or a former slug, and return `leagueId` for the
+  page's queries. Links and dropdowns use `leagueHandle(league)`.
+- Event years: `web_event_years` (year, count, latest update; one league's with
+  `p_league_id`) feeds the year
   links (`EventYearLinks.tsx`), the year range in the `/events` description
   and `/sitemaps/pages.xml`; `/events?year=2019` filters `web_search_events`
-  through `p_year` and resets everything but the page. `/events` with a league
+  through `p_year` and resets everything but the league and the page. `/events` with a league
   or another sort is `noindex` and canonical to itself (`eventsPath`).
+- Event views are YouTube views, never page visits: each `web_search_events` hit
+  carries `totalViews` (main battles and their parts; `/events?sort=views_desc`
+  orders by it and shows it on the cards), and the event page adds up its loaded
+  battles with `totalYoutubeViews`. Both must count the same battles.
 - Event page: `web_event_neighbours(p_event_id)` returns the league's previous
   and next event (Philippine day, then name). Results are in the server HTML
   (`EventBattleLine.tsx`, `lib/event-results.ts`); the inline script in
@@ -209,13 +222,19 @@ matches zero rows, so the service selects `id` and treats an empty result as
 corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
 feedback through `submit`, with a reCAPTCHA v3 token from
 `services/recaptcha.ts`, which loads Google's script only once a correction
-form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` sends
+form opens; with no site key nothing is sent). A form that sends a token calls
+`useRecaptchaForm` (`hooks/use-recaptcha-form.ts`), which loads the script and
+sets `data-recaptcha-form` on `<html>` while the form is open; `styles.css`
+hides Google's badge without it. `hooks/use-line-corrections.ts` sends
 in the background after the editor has closed and keeps each line's state for
-the visit: status and sent text (sending: the row draws a spinner where the
-pencil goes; "Pending review"; "Not sent" with the draft and the reason, also
-shown as a toast) and text typed but not sent. The pencil swaps the line's text
+the visit: status and sent text ("Pending review" from the moment it is
+submitted, with no loading indicator; "Not sent" with the draft and the reason,
+also shown as a toast, when the send fails; actions on one line run one after
+the other, and only the latest changes what it shows) and text typed but not sent. The pencil swaps the line's text
 for `components/line-correction/LineCorrectionEditor` (form state in
-`hooks/use-line-correction-form.ts`; Enter sends, Escape cancels) and
+`hooks/use-line-correction-form.ts`; Enter sends, Escape cancels; on a pending
+line it holds the sent text and offers "Update correction", through
+`updateLineCorrection`, and "Withdraw") and
 `LineCorrectionNote` shows the user's own sent text under the line; the battle
 page and both watch views share them. The editor is marked `data-line-editor`
 so `LineActionPortal` still offers the pencil on other lines while it has focus;
@@ -256,6 +275,10 @@ read "Hidden" / "Results hidden" while results are hidden), and so does the
 venue page (`LocationDetail.tsx`, `page="location"`, choices from
 `locationFactChoices` in `lib/location-facts.ts`; sent as `location` feedback
 with field `facts`, next to the older phone/address/email fields).
+The emcee page's Battle history head has it too (`EmceeDetail.tsx`,
+`page="emcee"`, its own `wording`, choices from `battleHistoryChoices` in
+`lib/battle-history-choices.ts`: "A missing battle", then every battle whatever
+the filters; sent as `emcee` feedback with field `facts`, never applied).
 Battle reviews (`components/battle/BattleReviews.tsx`,
 `hooks/use-battle-reviews.ts`, `lib/battle-reviews.ts`) are loaded in the
 browser only, never in the battle loader: the page is cached for an hour, so a
@@ -267,6 +290,11 @@ and is shown above the list instead of inside it, and writes go straight to
 Community votes (`components/battle/CommunityVotes.tsx`,
 `hooks/use-battle-votes.ts`) are browser-only for the same reason: the tally
 comes from `web_battle_votes` and `setBattleVote` answers with the new one.
+The battle page's guided tour (`components/battle/BattleTour.tsx`, loaded on
+demand; `hooks/use-battle-tour.ts`; steps and card placement in
+`lib/battle-tour.ts`) finds its parts by `data-tour`; a missing part drops its
+step. "Skip" is kept in session storage, "Do not show this again" and "Done" in
+local storage, both under `STORAGE.battleTour`.
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`): `useBattleDetail` asks for a recount in the
@@ -329,6 +357,10 @@ transcript of more than 60 lines after line 40, and `.lyric-list[data-folded]`
 in `styles.css` hides the rest on small screens only. Every line stays in the
 server HTML, and a `#line-…` target opens the fold through `:has(:target)`.
 
+Speaker colours follow the result, not the listing order: `resolveVoiceOutcomes`
+(`@battlerapph/data`) gives each voice won (`mc-1`, blue), lost (`mc-2`, red) or
+none (neutral: undecided, or Hide results on). `mcIndex` is only the filter key.
+
 The watch page is `noindex`, so its server HTML stays under 50 KB: the route
 renders only `WatchLoadingFrame` (title, video area, links to the battle page)
 until the browser takes over, and its loader drops the battle from the server's
@@ -379,8 +411,12 @@ which Lighthouse counts against Best Practices; do not swap it for
 `Cross-Origin-Embedder-Policy`, which blocks the YouTube, map and reCAPTCHA
 frames. Social links (`components/social/SocialLink.tsx`) show a profile in a
 window through its network's official embed; `lib/social-embed.ts` maps an
-address to that embed, or `null` for one that has none (X, YouTube handles),
-which opens a new tab. HTML pages also get a nonce-based
+address to that embed, or `null` for one that has none (X, which refuses
+browsers with a rate limit, and YouTube handles), which opens a new tab. Turn
+stored YouTube handles into channel addresses, which can be shown, with
+`npm run backfill:youtube-channels -w battlerapph-tools` (`-- run`). Facebook
+leaves some frames empty and the page cannot tell: the note for them sits
+behind the top 128px of the frame, where Facebook's shortest card covers it. HTML pages also get a nonce-based
 `Content-Security-Policy`: the request middleware in `src/start.ts` makes a
 nonce per render and sets the header (production only; `vite dev` sends no
 CSP), and `getRouter()` hands the nonce to the router, which stamps it on its

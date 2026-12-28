@@ -6,11 +6,11 @@ Defines the public event list and event pages showing each event's card of battl
 ## Requirements
 
 ### Requirement: Event list
-`/events` SHALL list events 24 per page and read `q`, `page`, `league` (empty for all), `sort` and `year` (four digits, default none) from the URL. Sorts SHALL be "Newest first" (`date_desc`, default), "Oldest first", "A → Z" and "Z → A". When `year` is set only that year's events SHALL be listed, newest first, and every other setting except the page SHALL be dropped from the address. Searching, or picking a league or a sort, on a year page SHALL return to the whole list.
+`/events` SHALL list events 24 per page and read `q`, `page`, `league` (a league's slug, empty for all), `sort` and `year` (four digits, default none) from the URL. Sorts SHALL be "Newest first" (`date_desc`, default), "Oldest first", "Most viewed" (`views_desc`), "A → Z" and "Z → A". When `year` is set only that year's events SHALL be listed, newest first, narrowed to `league` when one is set, and the text query and the sort SHALL be dropped from the address. Searching, or picking a league or a sort, on a year page SHALL return to every year.
 
 #### Scenario: League filter
 - **WHEN** a visitor picks a league in the league dropdown
-- **THEN** only that league's events are listed, from page 1
+- **THEN** only that league's events are listed, from page 1, and the address carries the league's slug, such as `/events?league=motus`
 
 #### Scenario: Year address
 - **WHEN** a visitor opens `/events?year=2019&sort=name_asc`
@@ -20,6 +20,22 @@ Defines the public event list and event pages showing each event's card of battl
 - **WHEN** a visitor on `/events?year=2019` types "ahon" in the filter box
 - **THEN** events of every year matching "ahon" are listed
 
+#### Scenario: Most viewed events
+- **WHEN** a visitor picks "Most viewed" on `/events`
+- **THEN** the address becomes `/events?sort=views_desc` and the event whose battles have the most YouTube views in total is listed first
+
+#### Scenario: Most viewed in one league
+- **WHEN** a visitor picks a league and then "Most viewed"
+- **THEN** only that league's events are listed, most viewed first
+
+#### Scenario: Year of one league
+- **WHEN** a visitor opens `/events?league=motus&year=2022`
+- **THEN** only Motus events held in 2022 are listed, newest first
+
+#### Scenario: Another league from a year page
+- **WHEN** a visitor on a league's 2022 page picks another league
+- **THEN** that league's events of every year are listed, from page 1
+
 ### Requirement: Event matching
 Event search SHALL match names or slugs containing the query, then close spellings of the name.
 
@@ -28,7 +44,7 @@ Event search SHALL match names or slugs containing the query, then close spellin
 - **THEN** that event is listed
 
 ### Requirement: Event cards
-The event list SHALL lay events out as a grid of cards, two across on phones and more on wider screens. Each event card SHALL show picture, league, name and date, and, when the event has a venue, a link to it that reads as the venue's name. When filters match nothing the list SHALL offer "Clear filters".
+The event list SHALL lay events out as a grid of cards, two across on phones and more on wider screens. Each event card SHALL show picture, league, name and date, and, when the event has a venue, a link to it that reads as the venue's name. Under "Most viewed" each card SHALL also show the event's views when above 0. When filters match nothing the list SHALL offer "Clear filters".
 
 #### Scenario: Clearing filters
 - **WHEN** a visitor clicks "Clear filters" on an empty result
@@ -45,6 +61,10 @@ The event list SHALL lay events out as a grid of cards, two across on phones and
 #### Scenario: Venue named on the card
 - **WHEN** an event held at "The TakeOver Lounge" is listed
 - **THEN** its card has a link reading "The TakeOver Lounge" to that venue's page
+
+#### Scenario: Views on the card
+- **WHEN** a visitor sorts events by "Most viewed"
+- **THEN** each card with views shows its total, and the other sorts show none
 
 ### Requirement: Event page
 `/events/<id or slug>` SHALL show the event's date, location, number of battles, and its battles with thumbnail, matchup and views (when above 0), or "No battles logged yet". The location SHALL link to its venue page, as a link in the page as first served. When the event has a poster, the page SHALL show the whole poster, uncropped and at its own proportions, and activating it SHALL open the poster full size over the page until the visitor closes it.
@@ -99,7 +119,7 @@ The event page SHALL offer "Suggest a correction" in its header, a form where th
 - **THEN** the item reads "Event · Facts" with the event's name, linking to the event page
 
 ### Requirement: Events by year
-The events list SHALL link, above the events and when not searching, to one page per year that has events, newest first, each with its number of events, and to the whole list. The links SHALL be in the page as first served, and the year being viewed SHALL be marked. Years SHALL follow the event's date in the Philippines; an event without a date SHALL be in no year. A year page's heading SHALL name the year.
+The events list SHALL link, above the events and when not searching, to one page per year that has events, newest first, each with its number of events, and to the whole list. With a league chosen the links SHALL cover only the years that league held events, each with that league's number of events, and SHALL keep the league. The links SHALL be in the page as first served, and the year being viewed SHALL be marked, or the link to the whole list when every year is shown newest first. Years SHALL follow the event's date in the Philippines; an event without a date SHALL be in no year. A year page's heading SHALL name the year.
 
 #### Scenario: Year links
 - **WHEN** a visitor opens `/events` and events were held in every year from 2010 to 2026
@@ -116,6 +136,18 @@ The events list SHALL link, above the events and when not searching, to one page
 #### Scenario: Reaching any event
 - **WHEN** a crawler starts at `/events` and follows links in the served pages
 - **THEN** every event with a date is at most 3 clicks away
+
+#### Scenario: Years of one league
+- **WHEN** a visitor picks Motus, whose first event was in 2020, in the league dropdown
+- **THEN** no year before 2020 is shown, and each year's number counts only Motus events
+
+#### Scenario: Picking a year with a league chosen
+- **WHEN** a visitor with Motus chosen picks 2022
+- **THEN** the Motus events of 2022 are listed, as many as the link said, and Motus is still chosen
+
+#### Scenario: Back to every year of a league
+- **WHEN** a visitor on the Motus 2022 page picks "All"
+- **THEN** every Motus event is listed and "All" is marked
 
 ### Requirement: Event results
 Each battle on an event page SHALL state its result in words, "<winners> def. <the others>", or its match-up when no result is recorded, with each emcee linking to their profile. The results SHALL be in the page as first served. While Hide results is on and the visitor has not revealed them, every battle SHALL show its match-up only, results SHALL NOT be visible at any moment while the page loads, and a button SHALL reveal them when at least one is recorded.
@@ -179,3 +211,29 @@ An event page SHALL mark the event's main event battle with the label "Main even
 #### Scenario: Event without a main event
 - **WHEN** a visitor opens an event with no main event set
 - **THEN** no battle is labelled "Main event"
+
+### Requirement: Event note
+An event page SHALL show the event's note, labelled "Note", with its date, venue and number of battles, in the page as first served. The note SHALL be shown as plain text with its line breaks kept. An event without a note SHALL show neither the label nor an empty space for it.
+
+#### Scenario: Event with a note
+- **WHEN** a visitor opens an event whose note is "Exact date unknown. Held sometime in March 2011."
+- **THEN** that text is shown under the event's date, venue and number of battles, labelled "Note"
+
+#### Scenario: Event without a note
+- **WHEN** a visitor opens an event that has no note
+- **THEN** no "Note" label is shown
+
+#### Scenario: Markup in a note
+- **WHEN** a note contains "<b>March</b>"
+- **THEN** the page shows those characters as typed
+
+### Requirement: Event views
+An event's views SHALL be the YouTube views of all its battles added up, every part of a split battle included. "Most viewed" SHALL list the highest total first, and events without views last, newest first. The event page SHALL show the event's views next to its date, venue and number of battles, or "None yet" when there are none.
+
+#### Scenario: Views on the event page
+- **WHEN** a visitor opens an event whose battles have 2,000,000 and 50,000 views
+- **THEN** the page shows 2,050,000 views for the event
+
+#### Scenario: Event without views
+- **WHEN** a visitor opens an event whose battles have no counted views
+- **THEN** its views read "None yet"

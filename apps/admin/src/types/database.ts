@@ -124,6 +124,9 @@ export interface LocationRow extends Audited, WithImage {
   is_complete: boolean;
 }
 
+/** How many of an event's battles have a video (the computed column event_video_status). */
+export type EventVideoStatus = 'NO_BATTLES' | 'NONE' | 'SOME' | 'ALL';
+
 export interface EventRow extends Audited, WithImage {
   id: string;
   name: string;
@@ -134,6 +137,7 @@ export interface EventRow extends Audited, WithImage {
   image_source: string | null;
   card_image: string | null;
   is_complete: boolean;
+  note: string | null;
 }
 
 export interface ReppinRow extends Audited, WithImage {
@@ -327,6 +331,18 @@ export interface FeaturedBattleRow extends Audited {
   battle_id: string;
 }
 
+/** The `youtube_uploads_pending` view: uploads no battle uses yet. */
+export interface YoutubeUploadPendingRow {
+  id: string;
+  youtube_id: string;
+  channel_name: string;
+  title: string;
+  published_at: string;
+  thumbnail_url: string | null;
+  first_seen_at: string;
+  dismissed: boolean;
+}
+
 export interface ContactRow extends Audited {
   id: string;
   first_name: string;
@@ -345,6 +361,14 @@ export interface FeedbackRow extends Audited {
   field: FeedbackField | null;
   ip_address: string;
   status: FeedbackStatus;
+}
+
+/** View `feedback_inbox`: line corrections of one battle, author and status are one row. */
+export interface FeedbackInboxRow extends Omit<FeedbackRow, 'updated_by'> {
+  items: { id: string; content: string }[];
+  author_first_name: string | null;
+  author_last_name: string | null;
+  slug: string | null;
 }
 
 export interface SiteSettingRow extends Audited {

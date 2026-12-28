@@ -16,6 +16,7 @@ export type EmceesSearch = {
   page: number
   sort: EmceesSortOption
   letter: string
+  league: string
 }
 
 export type EventsSearch = {
@@ -28,7 +29,7 @@ export type EventsSearch = {
 
 export type TournamentsSearch = {
   league: string
-  year: string
+  year: number
 }
 
 export type LocationsSearch = {
@@ -41,7 +42,7 @@ export const LOCATIONS_SEARCH_DEFAULTS: LocationsSearch = {
 
 export const TOURNAMENTS_SEARCH_DEFAULTS: TournamentsSearch = {
   league: '',
-  year: '',
+  year: 0,
 }
 
 export const BATTLES_SEARCH_DEFAULTS: BattlesSearch = {
@@ -58,6 +59,7 @@ export const EMCEES_SEARCH_DEFAULTS: EmceesSearch = {
   page: 1,
   sort: 'views_desc',
   letter: '',
+  league: '',
 }
 
 export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
@@ -77,6 +79,7 @@ const BATTLES_SORTS: readonly BattlesSortOption[] = ['highest_viewed', 'recent']
 const EVENTS_SORTS: readonly EventsSortOption[] = [
   'date_desc',
   'date_asc',
+  'views_desc',
   'name_asc',
   'name_desc',
 ]
@@ -105,7 +108,7 @@ function parseSort<T extends string>(
 }
 
 export function validateBattlesSearch(search: RawSearch): BattlesSearch {
-  const year = Number(parseYear(search.year))
+  const year = parseYear(search.year)
   if (year) return { ...BATTLES_SEARCH_DEFAULTS, year }
 
   return {
@@ -113,6 +116,7 @@ export function validateBattlesSearch(search: RawSearch): BattlesSearch {
     q: parseText(search.q),
     page: parsePage(search.page),
     sort: parseSort(search.sort, BATTLES_SORTS, BATTLES_SEARCH_DEFAULTS.sort),
+    league: parseText(search.league),
   }
 }
 
@@ -130,6 +134,7 @@ export function validateEmceesSearch(search: RawSearch): EmceesSearch {
     q: parseText(search.q),
     page: parsePage(search.page),
     sort: parseSort(search.sort, EMCEES_SORTS, EMCEES_SEARCH_DEFAULTS.sort),
+    league: parseText(search.league),
   }
 }
 
@@ -138,8 +143,15 @@ export function emceesOrder(input: Pick<EmceesSearch, 'sort' | 'letter'>): Emcee
 }
 
 export function validateEventsSearch(search: RawSearch): EventsSearch {
-  const year = Number(parseYear(search.year))
-  if (year) return { ...EVENTS_SEARCH_DEFAULTS, year, page: parsePage(search.page) }
+  const year = parseYear(search.year)
+  if (year) {
+    return {
+      ...EVENTS_SEARCH_DEFAULTS,
+      year,
+      league: parseText(search.league),
+      page: parsePage(search.page),
+    }
+  }
 
   return {
     ...EVENTS_SEARCH_DEFAULTS,
@@ -150,9 +162,9 @@ export function validateEventsSearch(search: RawSearch): EventsSearch {
   }
 }
 
-function parseYear(raw: unknown): string {
+function parseYear(raw: unknown): number {
   const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw : ''
-  return /^\d{4}$/.test(text) ? text : ''
+  return /^\d{4}$/.test(text) ? Number(text) : 0
 }
 
 export function validateLocationsSearch(search: RawSearch): LocationsSearch {

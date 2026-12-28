@@ -6,7 +6,7 @@ Defines how admins list, create and edit events, and the rules that apply to an 
 ## Requirements
 
 ### Requirement: Event list
-The Events page SHALL search by name, filter by completeness, sort by name or date, and show league, location ("N/A" if none), date, main event ("N/A" if none) and picture.
+The Events page SHALL search by name, filter by completeness, sort by name or date, and show league, location ("N/A" if none), date, main event ("N/A" if none), number of battles, videos and picture. The Videos column SHALL read "videos/battles": how many of the event's battles have a video, out of all of them. A battle uploaded in parts SHALL count once and SHALL have a video when any of its parts has one. Promo battles SHALL count.
 
 #### Scenario: Sorting by date
 - **WHEN** an admin sorts by date
@@ -20,19 +20,36 @@ The Events page SHALL search by name, filter by completeness, sort by name or da
 - **WHEN** an event has no main event
 - **THEN** its Main Event column shows "N/A"
 
+#### Scenario: Some battles have a video
+- **WHEN** an event has 10 battles and 3 of them have a video
+- **THEN** its row shows "10" under Battles and "3/10" under Videos
+
+#### Scenario: No battles
+- **WHEN** an event has no battles
+- **THEN** its row shows "0" under Battles and "0/0" under Videos
+
+#### Scenario: Battle in two parts
+- **WHEN** an event's only battle was uploaded in two parts, each with a video
+- **THEN** its row shows "1" under Battles and "1/1" under Videos
+
 ### Requirement: Event form
-The event form SHALL require a name, league, location and date, and offer a picture link and a Complete switch.
+The event form SHALL require a name, league, location and date, and offer a picture link, a note and a Complete switch. The note SHALL be optional plain text of at most 500 characters that keeps its line breaks. Spaces around it SHALL be removed, and a blank note SHALL be saved as no note.
 
 #### Scenario: No date
 - **WHEN** an admin saves an event without a date
 - **THEN** the form shows "At least one date is required"
 
-### Requirement: League fixed after creation
-Creating an event SHALL first warn that its league cannot be changed later and ask to proceed; editing an event SHALL NOT offer the league.
+#### Scenario: Adding a note
+- **WHEN** an admin updates an event with the note "Exact date unknown. Held sometime in March 2011."
+- **THEN** the note is saved and is in the form the next time that event is opened
 
-#### Scenario: Creating an event
-- **WHEN** an admin saves a new event
-- **THEN** they are asked to confirm before it is created
+#### Scenario: Removing a note
+- **WHEN** an admin clears the note of an event and saves
+- **THEN** the event has no note
+
+#### Scenario: Note too long
+- **WHEN** an admin types a note of more than 500 characters and saves
+- **THEN** the form says the note can have at most 500 characters and nothing is saved
 
 ### Requirement: Event battles dialog
 Each event on the Events page SHALL have a View battles button that opens a dialog listing every battle of that event with its format, the main event first and the rest by name. The dialog SHALL let an admin set a battle as the main event and remove the current one, and SHALL stay open after a change. A later part of a battle SHALL be marked as a part and SHALL NOT offer to become the main event.
@@ -97,3 +114,108 @@ The calendar in the event form SHALL open on the month of the event's saved date
 #### Scenario: Creating an event
 - **WHEN** an admin opens the create form
 - **THEN** the calendar shows the current month with no day selected
+
+### Requirement: Changing an event's league
+The form that updates an event SHALL offer its league, filled in with the current one, and SHALL say that the event's battles move to the new league too. Saving another league SHALL move the event, and with it its battles, to that league everywhere the league is shown or counted. Creating or updating an event SHALL NOT ask for a confirmation.
+
+#### Scenario: Changing the league
+- **WHEN** an admin opens the update form of a FlipTop event, picks Motus and saves
+- **THEN** the event is listed under Motus and its battles show Motus as their league
+
+#### Scenario: Leaving the league alone
+- **WHEN** an admin updates only the name of an event
+- **THEN** its league stays the same
+
+#### Scenario: League cleared
+- **WHEN** an admin clears the league in the update form and saves
+- **THEN** the form shows "League is required" and nothing is saved
+
+#### Scenario: Creating an event
+- **WHEN** an admin saves a new event with every required field filled in
+- **THEN** it is created without a confirmation dialog
+
+### Requirement: Battle videos filter
+The Events page SHALL offer a "Battle videos" dropdown in the Advanced filters panel with the options "No battles yet", "No videos yet" (has battles, none with a video), "Some videos missing" (at least one battle with a video and one without) and "All videos added". Picking several SHALL list the events that match any of them. It SHALL combine with the search, the other filters and sorting, and Clear filters SHALL empty it.
+
+#### Scenario: Events with work left
+- **WHEN** events show 0/0, 0/10, 3/10 and 10/10 and an admin picks "No videos yet" and "Some videos missing"
+- **THEN** only the events showing 0/10 and 3/10 are listed
+
+#### Scenario: Events without battles
+- **WHEN** an admin picks "No battles yet"
+- **THEN** only events showing 0/0 are listed, not those showing 0/10
+
+#### Scenario: Nothing matches
+- **WHEN** an option is picked and no event matches
+- **THEN** the list says no events match the filters
+
+### Requirement: Estimated date switch
+The event form SHALL offer a "Date is an estimate" switch, both when creating and when updating an event. Turning it on SHALL add "Event date is an estimate; no publicly available source fully confirms it." to the note, on its own line after any text already there. Turning it off SHALL remove that sentence and keep the rest of the note. The switch SHALL be on exactly when the note contains the sentence.
+
+#### Scenario: Empty note
+- **WHEN** an admin turns on "Date is an estimate" with an empty note and saves
+- **THEN** the event's note is "Event date is an estimate; no publicly available source fully confirms it."
+
+#### Scenario: Note with other text
+- **WHEN** the note says "Held in Quezon City." and an admin turns the switch on, then off
+- **THEN** the sentence is added on a new line below that text, then removed, leaving "Held in Quezon City."
+
+#### Scenario: Event that already has the sentence
+- **WHEN** an admin opens the update form of an event whose note contains the sentence
+- **THEN** the switch is on
+
+#### Scenario: Sentence deleted by hand
+- **WHEN** the switch is on and an admin clears the note
+- **THEN** the switch turns off
+
+### Requirement: Adding multiple events
+The Events page SHALL offer only superadmins an "Add multiple" button that opens a window for creating several events at once. Each event SHALL take a name, league, location and date, all required, and an optional picture link and "Date is an estimate" switch, which saves the same note as in the event form. Events SHALL be created as not complete. An event SHALL also be addable without pasting.
+
+#### Scenario: Superadmin adds several events
+- **WHEN** a superadmin adds three events with a name, league, location and date and saves
+- **THEN** three events exist with those details, none complete, and the window closes
+
+#### Scenario: Admin
+- **WHEN** an admin who is not a superadmin opens the Events page
+- **THEN** there is no "Add multiple" button, and Add still works
+
+#### Scenario: Something missing
+- **WHEN** a superadmin saves while a name, league, location or date is missing, a picture link is not a link, or two events in the list have the same name
+- **THEN** nothing is saved and each problem is shown where it is
+
+#### Scenario: One event fails
+- **WHEN** one of several events is refused, for example because its name is taken
+- **THEN** the others are saved and leave the window, and that event stays with the reason and can be saved again
+
+### Requirement: Shared league and location
+The "Add multiple" window for events SHALL let a superadmin pick a league and a location once. Every event in the list SHALL use them, also when they are changed later, except where the superadmin picked another league or location on the event itself.
+
+#### Scenario: One event at another venue
+- **WHEN** a superadmin picks a league and location for the list and another location on the second of three events
+- **THEN** all three are created under that league, and only the second has the other location
+
+### Requirement: Pasting events
+The "Add multiple" window for events SHALL turn pasted text into events, one per line. A date at the end of a line, written like "Dec 14, 2024", "14 Dec 2024" or "2024-12-14", SHALL become the event's date and the rest its name. A line without a date it can read SHALL become an event with the whole line as its name and no date.
+
+#### Scenario: Name and date
+- **WHEN** a superadmin pastes "Ahon 15 - Dec 14, 2024"
+- **THEN** an event named "Ahon 15" dated Dec 14, 2024 is in the list and nothing is saved
+
+#### Scenario: Number in the name
+- **WHEN** a superadmin pastes "Ahon 15 December 2024"
+- **THEN** the event is named "Ahon 15 December 2024" and has no date
+
+#### Scenario: Date that does not exist
+- **WHEN** a superadmin pastes "Ahon 15 - Feb 30, 2024"
+- **THEN** the whole line is the name and the event has no date
+
+#### Scenario: Text not added yet
+- **WHEN** a superadmin saves while the text box still has events that are not in the list
+- **THEN** nothing is saved and the text box says to add them or clear the text
+
+### Requirement: Unsaved events are kept
+The "Add multiple" window for events SHALL keep the league, the location and the events being prepared when it is closed or another page is opened, until they are saved, removed or the console is reloaded. It SHALL NOT close or accept another save while events are being created. Each created event SHALL be marked "Created" before it leaves the list.
+
+#### Scenario: Closing the window
+- **WHEN** a superadmin closes the window with events in it and opens it again
+- **THEN** the league, the location and the events are still there

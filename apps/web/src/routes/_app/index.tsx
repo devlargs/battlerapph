@@ -3,6 +3,7 @@ import Home from '#/components/Home'
 import { isSupabaseConfigured } from '#/config/supabase'
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, siteUrl } from '#/config/site'
 import { HOME_LATEST_EVENTS, HOME_ROSTER_SIZE, HOME_TOP_BATTLES } from '#/lib/home-searches'
+import { homeVenuesQueryOptions } from '#/lib/home-venues'
 import { pageHead } from '#/lib/seo/head-tags'
 import { ldScript, siteJsonLd } from '#/lib/seo/json-ld'
 import {
@@ -10,7 +11,6 @@ import {
   eventsSearchQueryOptions,
   featuredBattleQueryOptions,
   mostViewedEmceesQueryOptions,
-  topLocationsQueryOptions,
   siteStatsQueryOptions,
 } from '@battlerapph/data'
 import { fontPreload, HOME_HEADLINE_FONT_URL } from '#/lib/headline-font'
@@ -34,7 +34,7 @@ export const Route = createFileRoute('/_app/')({
         .ensureQueryData(featuredBattleQueryOptions(currentMonthYear()))
         .catch(() => null),
       prefetchForSsr(queryClient, siteStatsQueryOptions()),
-      prefetchForSsr(queryClient, topLocationsQueryOptions()),
+      prefetchForSsr(queryClient, homeVenuesQueryOptions()),
       ...searchPrefetches,
     ])
 

@@ -9,6 +9,8 @@ import { FeedbacksTable } from './FeedbacksTable';
 
 const mocks = vi.hoisted(() => ({
   accept: vi.fn(),
+  review: vi.fn(),
+  status: vi.fn(),
   items: [] as unknown[],
   query: vi.fn(),
   success: vi.fn(),
@@ -29,7 +31,8 @@ vi.mock('@/api/feedbacks', () => ({
       },
     };
   },
-  useUpdateFeedbackStatus: () => ({ mutateAsync: vi.fn() }),
+  useUpdateFeedbackStatus: () => ({ mutateAsync: mocks.status }),
+  useReviewLineCorrections: () => ({ mutateAsync: mocks.review }),
 }));
 vi.mock('../lib/acceptFeedback', () => ({
   acceptSummary: () => 'What changes.',
@@ -42,6 +45,7 @@ vi.mock('@/utils/handleApiError', () => ({ handleApiError: mocks.failure }));
 
 const feedback = (overrides: Partial<Feedback> = {}): Feedback => ({
   id: 'fdb_1',
+  items: [],
   page: 'verse',
   pageId: 'btl_1',
   slug: 'harlem-vs-katana',
@@ -100,6 +104,45 @@ describe('FeedbacksTable accept', () => {
       expect(screen.getByRole('button', { name: 'View' })).toBeInTheDocument();
     }
   );
+});
+
+describe('FeedbacksTable line corrections', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  const line = (id: string, original: string, suggested: string) => ({
+    id,
+    content: JSON.stringify({ lineId: 3, lineUid: id, original, suggested }),
+  });
+  const items = [line('fdb_1', 'old one', 'new one'), line('fdb_2', 'old two', 'new two')];
+
+  it('shows how many lines a row holds and lists them all before accepting', () => {
+    show(feedback({ items }));
+    expect(screen.getByText('2 lines')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+    render(
+      <MantineProvider>
+        {vi.mocked(modals.openConfirmModal).mock.lastCall?.[0].children}
+      </MantineProvider>
+    );
+    ['old one', 'new one', 'old two', 'new two'].forEach((text) =>
+      expect(screen.getByText(text)).toBeInTheDocument()
+    );
+  });
+
+  it('rejects every pending line of the row in one request', async () => {
+    show(feedback({ items }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
+    await confirm();
+    expect(mocks.review).toHaveBeenCalledTimes(1);
+    expect(mocks.review).toHaveBeenCalledWith({
+      battleId: 'btl_1',
+      decisions: [
+        { id: 'fdb_1', decision: 'reject' },
+        { id: 'fdb_2', decision: 'reject' },
+      ],
+    });
+    expect(mocks.status).not.toHaveBeenCalled();
+  });
 });
 
 describe('FeedbacksTable paging', () => {

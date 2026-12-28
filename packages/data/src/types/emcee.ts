@@ -5,6 +5,12 @@ export type EmceeHometown = {
   province: string
 }
 
+export type AccoladeTournament = {
+  accolade: string
+  _id: string
+  slug?: string | null
+}
+
 export type EmceeDetail = {
   _id: string
   alias: string
@@ -20,6 +26,7 @@ export type EmceeDetail = {
   losses: number
   winRate: number
   accolades: string[]
+  accoladeTournaments?: AccoladeTournament[]
   otherAliases?: string[] | null
   twitter?: string | null
   youtube?: string | null

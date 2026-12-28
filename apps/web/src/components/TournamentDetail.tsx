@@ -8,7 +8,7 @@ import { useHideResults } from '#/hooks/use-hide-results'
 import { buildBracketView, formatTournamentDates, tournamentSummary } from '#/lib/tournament-view'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import Bracket from '#/components/tournament/Bracket'
-import ChampionPictures from '#/components/tournament/ChampionPictures'
+import ChampionPlates from '#/components/tournament/ChampionPlates'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { tournamentFactChoices } from '#/lib/tournament-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
@@ -22,7 +22,7 @@ function BackLink() {
   return (
     <Link
       to="/tournaments"
-      search={{ league: '', year: '' }}
+      search={{ league: '', year: 0 }}
       className="label inline-flex min-h-11 items-center gap-1.5 text-fg-muted transition-colors hover:text-fg"
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -33,9 +33,9 @@ function BackLink() {
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 border-r border-line px-3 py-3 first:pl-0 last:border-r-0">
+    <div className="min-w-0">
       <dt className="label">{label}</dt>
-      <dd className="mt-1.5 truncate text-sm text-fg">{children}</dd>
+      <dd className="mt-1.5 text-base text-fg">{children}</dd>
     </div>
   )
 }
@@ -99,8 +99,8 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
       <header className="border-b-[3px] border-fg">
         <div className="shell pb-8 pt-4 sm:pb-10">
           <BackLink />
-          <div className="mt-4 grid grid-cols-[6rem_minmax(0,1fr)] gap-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-8">
-            <div className="aspect-[3/4] w-full overflow-hidden border border-line bg-bg-inset bg-[image:var(--hatch)]">
+          <div className="mt-4 grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-8">
+            <div className="aspect-[3/4] w-full self-start overflow-hidden sm:row-span-2 border border-line bg-bg-inset bg-[image:var(--hatch)]">
               {tournament.image ? (
                 <Img src={tournament.image} alt={tournament.name} width={300} height={400} priority className="h-full w-full object-cover" />
               ) : (
@@ -121,7 +121,15 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
               <h1 className="mt-3 font-display text-display-s uppercase text-fg">
                 {tournament.name}
               </h1>
-              <dl className="mt-5 grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:grid-cols-5">
+            </div>
+            <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2">
+              {shownChampion ? (
+                <ChampionPlates
+                  emcees={shownChampion}
+                  className={`mb-6 ${isRevealed ? '' : 'result-line'}`}
+                />
+              ) : null}
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10">
                 <Fact label="Format">
                   {battleTypeLabel(tournament.type)} · {tournament.size} entrants
                 </Fact>
@@ -130,22 +138,13 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
                   {formatTournamentDates(tournament.startDate, tournament.endDate)}
                 </Fact>
                 <Fact label="Status">{tournament.isComplete ? 'Complete' : 'Ongoing'}</Fact>
-                <Fact label="Champion">
-                  {shownChampion ? (
-                    <span className="flex items-center gap-2">
-                      <ChampionPictures emcees={shownChampion} size="sm" />
-                      {championName}
-                    </span>
-                  ) : (
-                    championName
-                  )}
-                </Fact>
+                {shownChampion ? null : <Fact label="Champion">{championName}</Fact>}
               </dl>
 
               <button
                 type="button"
                 onClick={() => setIsCorrecting(true)}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
+                className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-fg-muted underline decoration-line-strong underline-offset-4 transition-colors duration-[--dur-fast] ease-out hover:text-fg hover:decoration-fg"
               >
                 <PenLine className="h-4 w-4" aria-hidden="true" />
                 Suggest a correction

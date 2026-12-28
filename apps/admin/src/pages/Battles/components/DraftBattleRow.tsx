@@ -8,13 +8,14 @@ import {
   Flex,
   Group,
   Input,
-  Paper,
   Select,
   Stack,
+  Switch,
   Text,
   TextInput,
   type ComboboxItem,
 } from '@mantine/core';
+import { CreatedMark, LeavingRow } from '@/components/LeavingRow/LeavingRow';
 import {
   draftIssues,
   draftName,
@@ -27,6 +28,7 @@ import {
   type MatchEmcees,
 } from '../lib/lineup';
 import { useAddBattles } from '../store/useAddBattles';
+import { DraftVideoField } from './DraftVideoField';
 
 const FORMATS = BATTLE_TYPES.map((type) => ({ value: type, label: battleTypeLabel(type) }));
 
@@ -42,9 +44,15 @@ interface DraftBattleRowProps {
   /** False until the emcees are loaded, so no name is called unknown too early. */
   emceesReady: boolean;
   repeatedName: boolean;
+  /** False while another battle is the main event. */
+  offersMainEvent: boolean;
+  /** The event's main event on the site, which this battle would replace. */
+  currentMainEvent?: string;
   /** Missing fields are pointed out only after a save was tried. */
   showIssues: boolean;
   disabled: boolean;
+  /** The battle is saved and its row is on the way out of the list. */
+  created: boolean;
 }
 
 export const DraftBattleRow = memo(
@@ -58,8 +66,11 @@ export const DraftBattleRow = memo(
     onAddEmcee,
     emceesReady,
     repeatedName,
+    offersMainEvent,
+    currentMainEvent,
     showIssues,
     disabled,
+    created,
   }: DraftBattleRowProps) => {
     const updateDraft = useAddBattles((e) => e.updateDraft);
     const removeDraft = useAddBattles((e) => e.removeDraft);
@@ -77,7 +88,7 @@ export const DraftBattleRow = memo(
       });
 
     return (
-      <Paper withBorder p="sm" role="group" aria-label={title}>
+      <LeavingRow label={title} created={created}>
         <Stack gap="sm">
           <Flex gap="sm" align="flex-start">
             <Text size="sm" c="dimmed" w={20} lh="36px" ta="right" aria-hidden>
@@ -147,16 +158,20 @@ export const DraftBattleRow = memo(
                 </Fragment>
               ))}
             </Group>
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size={36}
-              aria-label={`Remove battle ${number}`}
-              disabled={disabled}
-              onClick={() => removeDraft(draft.key)}
-            >
-              <FaXmark aria-hidden />
-            </ActionIcon>
+            {created ? (
+              <CreatedMark />
+            ) : (
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size={36}
+                aria-label={`Remove battle ${number}`}
+                disabled={disabled}
+                onClick={() => removeDraft(draft.key)}
+              >
+                <FaXmark aria-hidden />
+              </ActionIcon>
+            )}
           </Flex>
 
           <Flex gap="md" wrap="wrap" align="flex-start" pl={32}>
@@ -207,16 +222,28 @@ export const DraftBattleRow = memo(
               // An emptied name follows the lineup again.
               onBlur={() => draft.name !== null && !draft.name.trim() && update({ name: null })}
             />
-            <TextInput
-              label="YouTube link (optional)"
-              placeholder="https://www.youtube.com/watch?v=…"
-              flex="1 1 220px"
+            <DraftVideoField
+              title={title}
+              battleName={draftName(draft, findEmcee)}
               value={draft.youtubeUrl}
               disabled={disabled}
-              error={issues.youtubeUrl}
-              onChange={(e) => update({ youtubeUrl: e.currentTarget.value })}
+              onChange={(youtubeUrl) => update({ youtubeUrl })}
             />
           </Flex>
+
+          {(offersMainEvent || draft.isMainEvent) && (
+            <Switch
+              ml={32}
+              w="fit-content"
+              label="Main event"
+              description={
+                draft.isMainEvent && currentMainEvent ? `Replaces ${currentMainEvent}` : undefined
+              }
+              checked={draft.isMainEvent}
+              disabled={disabled}
+              onChange={(e) => update({ isMainEvent: e.currentTarget.checked })}
+            />
+          )}
 
           {(issues.emcees || draft.saveError) && (
             <Text size="sm" c="red" pl={32} role="alert">
@@ -224,7 +251,7 @@ export const DraftBattleRow = memo(
             </Text>
           )}
         </Stack>
-      </Paper>
+      </LeavingRow>
     );
   }
 );

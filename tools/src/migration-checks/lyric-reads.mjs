@@ -104,4 +104,9 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     const row = await one(`select verse, hashtags from public.battles where id = $1`, [ids.battle])
     equal([row.verse, row.hashtags], ['Edited transcript', ['lyr']], 'saved without losing the transcript')
   })
+
+  // Leave no published battle behind for the later home-page checks.
+  await check('lyric reads: clean up', () =>
+    as('authenticated', users.superadmin, () => db.query(`delete from public.battles where id = $1`, [ids.battle])),
+  )
 }

@@ -62,7 +62,7 @@ The page SHALL show each emcee with picture, name linking to their profile and s
 - **THEN** the page shows all four emcee cards under "Emcees", no "Tale of the tape" pairing and no record
 
 ### Requirement: Judges' decision
-The page SHALL list each official judge with their name, who they voted for and their comment, or "No official decision recorded" when there are none. The name of a judge who is an emcee SHALL link to their profile; any other judge's name SHALL be plain text.
+The page SHALL list each official judge with their name, who they voted for and their comment, or "No official decision recorded" when there are none. The name of a judge who is an emcee SHALL link to their profile by slug; any other judge's name SHALL be plain text.
 
 #### Scenario: Battle without judging
 - **WHEN** a battle has no judges recorded
@@ -71,6 +71,10 @@ The page SHALL list each official judge with their name, who they voted for and 
 #### Scenario: Judge who is not an emcee
 - **WHEN** a battle was judged by someone who is not an emcee in the archive
 - **THEN** their name is shown without a link
+
+#### Scenario: Judge who is an emcee
+- **WHEN** a battle was judged by the emcee with slug `batas`
+- **THEN** the judge's name links to `/emcees/batas`
 
 ### Requirement: Transcript
 The page SHALL show the lyrics grouped by round and speaker, each line with its MM:SS time and its own link anchor. Clicking a line SHALL jump the video to it; opening the page with a line anchor SHALL jump there once the video is ready. Only rounds and the battle's emcees SHALL be headings. A named speaker who is not in the battle SHALL be labelled with their name, and speakers nobody has identified SHALL share the label "Host / others", with consecutive ones under one label; neither label is a heading. When a transcript carries only placeholder speakers, the ones with the most lines SHALL be taken as the emcees, whatever their number. Lines in a named section SHALL be headed Intro, Judging or Results instead of a round number, here and in the watch page's round buttons. Without lyrics the panel SHALL say "No transcript yet".
@@ -517,3 +521,37 @@ A signed-in visitor SHALL be able to vote for a corner, see their pick marked, c
 #### Scenario: Signed-out press
 - **WHEN** a signed-out visitor presses a corner
 - **THEN** the sign-in dialog opens and the counts do not change
+
+### Requirement: Transcript speaker names
+A speaker naming two or more of the battle's emcees together SHALL be shown as that side, whatever the order of the members, and SHALL be a heading like an emcee. Emcee names SHALL match regardless of capitals, spaces and punctuation. A named speaker SHALL never be shown as a different emcee. Once any emcee or side is identified, a remaining placeholder speaker SHALL be taken as an emcee only when the battle has two voices.
+
+#### Scenario: Sides in a team battle
+- **WHEN** the verses of "Loonie/Abra vs Shehyee/Smugglaz" have the speakers "Loonie/Abra" and "Shehyee/Smugglaz"
+- **THEN** they are headed "Loonie/Abra" and "Shehyee/Smugglaz", and none is headed with one emcee's name
+
+#### Scenario: Team battle with one side identified
+- **WHEN** a 2 vs 2 transcript has verses by "Loonie/Abra" and by "SPEAKER 03"
+- **THEN** the "SPEAKER 03" verses are labelled "Host / others", not with an emcee's name
+
+#### Scenario: Name spelled without its space
+- **WHEN** the emcee is "John Delo" and the speaker is "Johndelo"
+- **THEN** the verse is headed "John Delo"
+
+### Requirement: Judges' score on the winner's card
+When a battle has a recorded winner and judges' votes, the winning side's card SHALL show the judges' decision beside "Winner" as "Judges <votes for the winner>-<all other votes>", the same count the search description gives. When no judges' votes are recorded, when none went to the winner, or when no card shows a result, no score SHALL be shown. While Hide results is on and the visitor has not revealed the results, the score SHALL NOT be shown, also not while the page loads.
+
+#### Scenario: Judged battle
+- **WHEN** a visitor opens a battle Poison13 won against Keelan with 6 of 7 judges' votes
+- **THEN** Poison13's card reads "Winner" and "Judges 6-1", and Keelan's card shows no score
+
+#### Scenario: Unanimous decision
+- **WHEN** all 5 judges voted for the winner
+- **THEN** the winner's card reads "Judges 5-0"
+
+#### Scenario: No judging data
+- **WHEN** a visitor opens a battle with a recorded winner and no judges' votes
+- **THEN** the winner's card reads "Winner" without a score
+
+#### Scenario: Results hidden
+- **WHEN** a visitor with Hide results on opens a judged battle
+- **THEN** no score is shown until they reveal the results

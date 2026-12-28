@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { EventSortBy } from '@/api/events';
+import type { EventVideoStatus } from '@/types/database';
 import { CommonPaginationStoreProps, DrawerType } from '@/types/pagination';
 
 export type { EventSortBy };
@@ -7,10 +8,12 @@ export type UpdateEventFormInput = {
   id: string;
   name: string;
   date: string;
+  league: string;
   location: string;
   imageSource: string;
   image?: string | null;
   isComplete: boolean;
+  note: string;
 };
 
 type UseEventStoreProps = CommonPaginationStoreProps & {
@@ -23,15 +26,19 @@ type UseEventStoreProps = CommonPaginationStoreProps & {
   setIsCompleteFilter: (value?: boolean) => void;
   noMainEventFilter: boolean;
   setNoMainEventFilter: (value: boolean) => void;
+  videoStatusFilter: EventVideoStatus[];
+  setVideoStatusFilter: (value: EventVideoStatus[]) => void;
 };
 
 const initialValues: UpdateEventFormInput = {
   id: '',
   name: '',
   date: '',
+  league: '',
   location: '',
   imageSource: '',
   isComplete: false,
+  note: '',
 };
 
 export const useEvent = create<UseEventStoreProps>((set) => {
@@ -65,5 +72,7 @@ export const useEvent = create<UseEventStoreProps>((set) => {
     setIsCompleteFilter: (isCompleteFilter?: boolean) => set({ isCompleteFilter }),
     noMainEventFilter: false,
     setNoMainEventFilter: (noMainEventFilter: boolean) => set({ noMainEventFilter }),
+    videoStatusFilter: [],
+    setVideoStatusFilter: (videoStatusFilter: EventVideoStatus[]) => set({ videoStatusFilter }),
   };
 });

@@ -6,7 +6,7 @@ Defines the public emcee directory and each emcee's profile with their record an
 ## Requirements
 
 ### Requirement: Emcee directory
-`/emcees` SHALL list emcees 24 per page, read `q`, `page` and `sort` (`views_desc` "Most viewed" by default, `alias_asc` "A → Z", or `alias_desc` "Z → A"; anything else means `views_desc`) from the URL, and filter by the filter box after 300 ms. "Most viewed" SHALL order emcees by the total YouTube views of all their battles, highest first, with ties and emcees without battles ordered by alias A → Z. With a filter query, match rank SHALL come before the chosen sort. The sort choices SHALL be links, with "Most viewed" first.
+`/emcees` SHALL list emcees 24 per page, read `q`, `page`, `league` (a league id, default none) and `sort` (`views_desc` "Most viewed" by default, `alias_asc` "A → Z", or `alias_desc` "Z → A"; anything else means `views_desc`) from the URL, and filter by the filter box after 300 ms. "Most viewed" SHALL order emcees by the total YouTube views of all their battles, highest first, with ties and emcees without battles ordered by alias A → Z. With a filter query, match rank SHALL come before the chosen sort. The sort choices SHALL be links, with "Most viewed" first.
 
 #### Scenario: Default order
 - **WHEN** a visitor opens `/emcees`
@@ -224,7 +224,7 @@ A suggestion SHALL be refused before sending when it is empty, unchanged from th
 - **THEN** the send button stays disabled
 
 ### Requirement: Emcees by letter
-`/emcees?letter=<a to z>` SHALL list only the emcees whose alias starts with that letter, ignoring case, in alias order, 24 per page. `/emcees?letter=other` SHALL list those whose alias starts with anything else. A letter page SHALL stay in alias order even though the whole list opens on "Most viewed". `letter` SHALL reset the query and the sort, so each letter has one address; any other value SHALL be ignored.
+`/emcees?letter=<a to z>` SHALL list only the emcees whose alias starts with that letter, ignoring case, in alias order, 24 per page. `/emcees?letter=other` SHALL list those whose alias starts with anything else. A letter page SHALL stay in alias order even though the whole list opens on "Most viewed". `letter` SHALL reset the query, the league and the sort, so each letter has one address; any other value SHALL be ignored.
 
 #### Scenario: Letter page
 - **WHEN** a visitor opens `/emcees?letter=t` and 17 aliases start with T
@@ -315,3 +315,56 @@ The emcee profile SHALL show each of the emcee's accolades as its own badge unde
 #### Scenario: No accolades
 - **WHEN** a visitor opens an emcee with no accolades
 - **THEN** no badge is shown
+
+### Requirement: Accolade badges link to their tournament
+On the emcee profile, an accolade badge earned in a tournament of the archive SHALL link to that tournament's page and SHALL be recognisable as a link by pointer, touch and keyboard. An accolade that belongs to no tournament SHALL stay plain text.
+
+#### Scenario: Tournament accolade
+- **WHEN** a visitor presses "🥈 Dos Por Dos Squared Finalist" on Caspher's profile
+- **THEN** the page of the tournament "Dos Por Dos Squared" opens
+
+#### Scenario: Accolade typed by hand
+- **WHEN** an emcee has the accolade "Hall of Fame", which no tournament gives
+- **THEN** its badge is shown as plain text without a link
+
+#### Scenario: Renamed tournament
+- **WHEN** a tournament is renamed
+- **THEN** the renamed accolade still links to that tournament
+
+### Requirement: Emcee league filter
+`/emcees` SHALL offer a dropdown of every league. Picking one SHALL list only emcees with at least one battle from that league's events, keep the query and the sort, and return to page 1 of the whole list. A battle uploaded in parts SHALL count by its main battle, as on the league page. Sort and page links SHALL keep the league. When nothing matches, the page SHALL say so and offer "Clear filter", which removes the query and the league.
+
+#### Scenario: Picking a league
+- **WHEN** a visitor picks Motus in the league dropdown
+- **THEN** only emcees who battled at a Motus event are listed and the address carries that league
+
+#### Scenario: Picking a league on a letter page
+- **WHEN** a visitor on `/emcees?letter=a` picks a league
+- **THEN** every emcee of that league is listed and the letter is gone from the address
+
+#### Scenario: Searching within a league
+- **WHEN** a visitor filtered to FlipTop types "loonie"
+- **THEN** only FlipTop emcees matching "loonie" are listed
+
+### Requirement: Suggesting a battle history correction
+The emcee profile's battle history SHALL offer "Suggest a correction", a form to pick what is wrong ("A missing battle", any battle of the emcee's history, or "Something else"), see what is listed now for it and describe the fix in up to 1000 characters. Battles SHALL be offered newest first and SHALL include every battle of the history whatever its league and format filters; each SHALL be named by its opponents (or the battle's name when its sides are not known), event and date. Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending emcee feedback item that starts with the picked choice. A signed-out visitor SHALL be able to write the correction; the send button SHALL open sign-in and keep the draft. The control SHALL be offered when the history is empty, and SHALL NOT be offered while the history is loading or could not be loaded.
+
+#### Scenario: Wrong result
+- **WHEN** a signed-in fan picks "vs Sinio · Ahon 4 · Nov 09, 2013", writes that the emcee won and sends it
+- **THEN** a pending emcee feedback item starting with that battle is stored and the form says it was sent for review, with a link to the settings page
+
+#### Scenario: Missing battle
+- **WHEN** a fan opens the form on an emcee with 12 listed battles
+- **THEN** "A missing battle" is picked and the form says 12 battles are listed
+
+#### Scenario: Filtered history
+- **WHEN** the battle history is filtered to one league and the fan opens the form
+- **THEN** battles from every league can still be picked
+
+#### Scenario: Signed out
+- **WHEN** a signed-out visitor writes a correction and presses the send button
+- **THEN** sign-in opens and the correction is still there afterwards
+
+#### Scenario: Empty history
+- **WHEN** the emcee has no battles logged
+- **THEN** the form offers "A missing battle" and "Something else"

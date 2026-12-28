@@ -105,6 +105,25 @@ export function remapVerseGroupLineIds(
   }));
 }
 
+/** Shrinks groups to the lines they keep, and drops those that keep none. */
+export function removeLinesFromVerseGroups(
+  groups: EditableVerseGroup[],
+  lines: EditableVerseLine[],
+  removedLineIds: ReadonlySet<number>
+): EditableVerseGroup[] {
+  return groups.flatMap((group) => {
+    if (!removedLineIds.has(group.startLineId) && !removedLineIds.has(group.endLineId)) {
+      return [group];
+    }
+    const keptIds = lines
+      .map(({ id }) => id)
+      .filter((id) => id >= group.startLineId && id <= group.endLineId && !removedLineIds.has(id));
+    return keptIds.length === 0
+      ? []
+      : [{ ...group, startLineId: Math.min(...keptIds), endLineId: Math.max(...keptIds) }];
+  });
+}
+
 export function getGroupsForLine(
   lineId: number,
   groups: EditableVerseGroup[]

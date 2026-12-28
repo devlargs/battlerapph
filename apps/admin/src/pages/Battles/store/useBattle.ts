@@ -26,9 +26,17 @@ export interface UpdateBattleFormInput {
   image: string | null;
 }
 
+/** What a new battle's form starts with, e.g. from a YouTube upload. */
+export interface CreateBattleDefaults {
+  name?: string;
+  youtubeVideoUrls?: string[];
+}
+
 type UseBattleStoreProps = CommonPaginationStoreProps & {
   updateBattleFormValues: UpdateBattleFormInput;
   setUpdateBattleFormValues: (values: UpdateBattleFormInput) => void;
+  createDefaults: CreateBattleDefaults;
+  openCreate: (defaults: CreateBattleDefaults) => void;
   resetBattleStore: () => void;
   sortBy?: BattleSortBy;
   setSortBy: (value?: BattleSortBy) => void;
@@ -68,11 +76,20 @@ export const useBattle = create<UseBattleStoreProps>((set) => {
     setUpdateBattleFormValues: (values: UpdateBattleFormInput) => {
       set({ updateBattleFormValues: values });
     },
+    createDefaults: {},
+    openCreate: (createDefaults: CreateBattleDefaults) =>
+      set({
+        openDrawer: true,
+        drawerType: 'create',
+        updateBattleFormValues: initialValues,
+        createDefaults,
+      }),
     resetBattleStore: () => {
       set({
         openDrawer: false,
         drawerType: 'create',
         updateBattleFormValues: initialValues,
+        createDefaults: {},
       });
     },
     searchValue: '',

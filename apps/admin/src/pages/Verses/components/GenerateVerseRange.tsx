@@ -12,7 +12,7 @@ import { Elapsed } from '@/components/FloatingQueue/Elapsed';
 import { formatVerseGaps } from '@/lib/generatedVerse';
 import { FAILURE_LABELS, STEP_LABELS } from '@/pages/Verses/lib/generate-verse-labels';
 import { parseTimestampInput } from '@/pages/Verses/lib/verse-line-timestamp';
-import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import { getLinesInRange, type EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import {
   startVerseRange,
   stopVerseRange,
@@ -55,9 +55,7 @@ function RangeForm({ lines, failed, onSubmit }: RangeFormProps) {
   const existing =
     startTime === null || endError
       ? 0
-      : lines.filter(
-          ({ timestamp }) => timestamp >= startTime && (endTime === null || timestamp < endTime)
-        ).length;
+      : getLinesInRange(lines, { start: startTime, end: endTime }).length;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -72,8 +70,8 @@ function RangeForm({ lines, failed, onSubmit }: RangeFormProps) {
     <form onSubmit={submit} noValidate>
       <Stack gap="md">
         <Text size="sm">
-          Transcribes this part of the video and adds the lines to the transcript by their time.
-          Your lines stay as they are, and nothing is stored until you save.
+          Transcribes this part of the video and replaces the lines in it. Lines outside the range
+          stay as they are, and nothing is stored until you save.
         </Text>
         {failed && (
           <Alert color="red" title={FAILURE_LABELS[failed.failedAt]}>
@@ -99,12 +97,13 @@ function RangeForm({ lines, failed, onSubmit }: RangeFormProps) {
           />
         </Group>
         {existing > 0 && (
-          <Text size="sm" c="dimmed">
+          <Alert color="orange">
             {existing === 1
-              ? '1 line is already in this range. It stays'
-              : `${existing} lines are already in this range. They stay`}
-            , so check for repeats afterwards.
-          </Text>
+              ? '1 line in this range will be replaced, with its'
+              : `${existing} lines in this range will be replaced, with their`}{' '}
+            speaker, round, highlights and references. Hidden lines count too. Undo brings them
+            back.
+          </Alert>
         )}
         <Group justify="flex-end">
           <Button type="submit" color="violet">
@@ -120,21 +119,29 @@ type GenerateVerseRangeProps = {
   battleId: string;
   youtubeId: string;
   lines: EditableVerseLine[];
-  /** Adds the lines to the editor as one edit. They come in time order. */
-  onAdd: (lines: EditableVerseLine[]) => void;
+  /**
+   * Puts the lines, in time order, in place of those in the range, as one edit.
+   * Returns how many lines were replaced.
+   */
+  onReplace: (lines: EditableVerseLine[], range: VerseRange) => number;
 };
 
 /** Transcribes a part of the battle's video into the open editor. */
-export function GenerateVerseRange({ battleId, youtubeId, lines, onAdd }: GenerateVerseRangeProps) {
+export function GenerateVerseRange({
+  battleId,
+  youtubeId,
+  lines,
+  onReplace,
+}: GenerateVerseRangeProps) {
   const [opened, setOpened] = useState(false);
   const job = useVerseRanges((state) => state.jobs[battleId]);
   const running = job?.status === 'running' ? job : null;
   const failed = job?.status === 'failed' ? job : null;
   const isDone = job?.status === 'done';
 
-  const onAddRef = useRef(onAdd);
+  const onReplaceRef = useRef(onReplace);
   useEffect(() => {
-    onAddRef.current = onAdd;
+    onReplaceRef.current = onReplace;
   });
 
   useEffect(() => {
@@ -148,13 +155,16 @@ export function GenerateVerseRange({ battleId, youtubeId, lines, onAdd }: Genera
         return;
       }
       const { verses, gaps, range } = finished;
-      onAddRef.current(
+      const replaced = onReplaceRef.current(
         // The editor numbers its lines itself; -1 marks a new one.
-        verses.map((line) => ({ ...line, id: -1, roundNumber: line.roundNumber ?? null }))
+        verses.map((line) => ({ ...line, id: -1, roundNumber: line.roundNumber ?? null })),
+        range
       );
       setOpened(false);
       notifications.show({
-        title: `${verses.length} ${verses.length === 1 ? 'line' : 'lines'} added`,
+        title: `${verses.length} ${verses.length === 1 ? 'line' : 'lines'} added${
+          replaced ? `, ${replaced} replaced` : ''
+        }`,
         message: `From ${rangeLabel(range)}. Check them, then save.${
           gaps.length ? ` No lines from ${formatVerseGaps(gaps)}.` : ''
         }`,
@@ -194,8 +204,8 @@ export function GenerateVerseRange({ battleId, youtubeId, lines, onAdd }: Genera
               {STEP_LABELS[running.step]}, {rangeLabel(running.range)}.
             </Text>
             <Text size="sm" c="dimmed">
-              You can keep editing. If you open another page, the lines are added when you come
-              back. Reloading stops it.
+              You can keep editing, but edits inside this range are replaced too. If you open
+              another page, the lines are added when you come back. Reloading stops it.
             </Text>
             <Group justify="flex-end">
               <Button variant="default" onClick={() => stopVerseRange(battleId)}>

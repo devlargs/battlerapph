@@ -85,18 +85,15 @@ describe('correcting a line in place', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('sends on Enter and shows the sent text on the line', async () => {
+  it('shows the sent text as pending at once on Enter', () => {
     edit(7)
     type('Lamang daw siya')
     press('Enter')
 
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(screen.getByText('Lamang daw siya')).toBeTruthy()
-    expect(screen.queryByText('Pending review')).toBeNull()
-
-    await waitFor(() => expect(screen.getByText('Pending review')).toBeTruthy())
+    expect(screen.getByText('Pending review')).toBeTruthy()
     expect(screen.getByTestId('line-7').textContent).toContain('Labang daw siya')
-    expect(screen.getByText('Lamang daw siya')).toBeTruthy()
   })
 
   it('sends nothing on Enter while the line is unchanged', () => {
@@ -130,11 +127,31 @@ describe('correcting a line in place', () => {
     type('Lamang daw siya')
     press('Enter')
     await waitFor(() => expect(screen.getByText('Not sent')).toBeTruthy())
+    expect(screen.queryByText('Pending review')).toBeNull()
     expect(screen.getByText('Lamang daw siya')).toBeTruthy()
 
     edit(7)
     expect(field().value).toBe('Lamang daw siya')
     expect(screen.getByRole('alert').textContent).toContain('Too many messages')
+  })
+
+  it('edits or withdraws a pending correction from the same field', () => {
+    edit(7)
+    expect(screen.queryByText('Withdraw')).toBeNull()
+    type('Lamang daw siya')
+    press('Enter')
+
+    edit(7)
+    expect(field().value).toBe('Lamang daw siya')
+    expect(screen.getByText<HTMLButtonElement>('Update correction').disabled).toBe(true)
+    type('Lamang na siya')
+    press('Enter')
+    expect(screen.getByText('Lamang na siya')).toBeTruthy()
+
+    edit(7)
+    fireEvent.click(screen.getByText('Withdraw'))
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.queryByText('Pending review')).toBeNull()
   })
 
   it('asks a signed-out visitor to sign in and keeps the draft', () => {

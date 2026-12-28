@@ -90,9 +90,10 @@ vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 
 let currentLines: EditableVerseLine[] = [];
 let currentTags: EditableLineRhymeTag[] = [];
+let currentGroups: EditableVerseGroup[] = [];
 
 function Editor({
-  verseGroups = [],
+  verseGroups: initialGroups = [],
   canMoveToJudging = true,
   speakers = ['Speaker 0', 'Speaker 1', 'Speaker 2'],
   rhymeTags: initialTags = [],
@@ -114,6 +115,8 @@ function Editor({
   currentLines = lines;
   const [rhymeTags, setRhymeTags] = useState(initialTags);
   currentTags = rhymeTags;
+  const [verseGroups, setVerseGroups] = useState(initialGroups);
+  currentGroups = verseGroups;
   const noop = () => {};
   return (
     <BlocksSyncEditorWorkspace
@@ -141,7 +144,7 @@ function Editor({
       }}
       workspaceApplyUiRef={{ current: noop }}
       onLinesChange={setLines}
-      onVerseGroupsChange={noop}
+      onVerseGroupsChange={setVerseGroups}
       onRhymeTagsChange={setRhymeTags}
       onReferencesChange={noop}
       onExtraSpeakersChange={noop}
@@ -299,19 +302,30 @@ describe('generate verse range', () => {
     expect(button()).not.toBeInTheDocument();
   });
 
-  it('adds finished lines as one numbered edit', async () => {
+  it('replaces the lines in the range, with what was attached to them, as one edit', async () => {
     signIn('superadmin');
-    render(<Editor />, { wrapper: MantineProvider });
+    const group = (id: string, startLineId: number, endLineId: number) =>
+      ({ id, label: id, startLineId, endLineId }) as EditableVerseGroup;
+    const tag = (id: string, lineId: number) =>
+      ({ id, lineId, syllables: [] }) as unknown as EditableLineRhymeTag;
+    render(
+      <Editor
+        verseGroups={[group('partly', 0, 1), group('inside', 1, 1), group('around', 0, 2)]}
+        rhymeTags={[tag('replaced', 1), tag('kept', 2)]}
+      />,
+      { wrapper: MantineProvider }
+    );
+    commitHistory.mockClear();
     const line = { uid: 'vln_new', roundNumber: null, speaker: 'Unassigned' };
     await act(async () => {
       useVerseRanges.setState({
         jobs: {
           btl_hide: {
             status: 'done',
-            range: { start: 1, end: null },
+            range: { start: 1, end: 2 },
             verses: [
               { ...line, id: 1, timestamp: 1.5, text: 'Gitna' },
-              { ...line, id: 2, timestamp: 9, text: 'Dulo' },
+              { ...line, id: 2, timestamp: 1.8, text: 'Dulo' },
             ],
             gaps: [],
           },
@@ -324,12 +338,16 @@ describe('generate verse range', () => {
 
     expect(currentLines.map(({ id, text }) => [id, text])).toEqual([
       [0, 'Music'],
-      [1, 'Unang bara'],
-      [2, 'Gitna'],
+      [1, 'Gitna'],
+      [2, 'Dulo'],
       [3, 'Sagot'],
-      [4, 'Dulo'],
     ]);
-    expect(commitHistory).toHaveBeenLastCalledWith('lines.range');
+    expect(currentGroups.map((item) => [item.id, item.startLineId, item.endLineId])).toEqual([
+      ['partly', 0, 0],
+      ['around', 0, 3],
+    ]);
+    expect(currentTags.map(({ id, lineId }) => [id, lineId])).toEqual([['kept', 3]]);
+    expect(commitHistory.mock.calls).toEqual([['lines.range']]);
   });
 });
 
@@ -382,6 +400,24 @@ describe('selected-lines bar', () => {
     expect(hint).not.toBeInTheDocument();
     expect(list.nextElementSibling).toBe(strip);
     expect(within(strip).getByRole('button', { name: 'Hide' })).toBeInTheDocument();
+  });
+
+  it('deselects every line at once and leaves the lines alone', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    expect(screen.queryByRole('button', { name: 'Deselect all' })).not.toBeInTheDocument();
+    select(1);
+    select(2);
+    expect(screen.getAllByRole('checkbox', { name: /^Select line/, checked: true })).toHaveLength(
+      2
+    );
+    const linesBefore = currentLines;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deselect all' }));
+    for (const checkbox of screen.getAllByRole('checkbox', { name: /^Select line/ })) {
+      expect(checkbox).not.toBeChecked();
+    }
+    expect(screen.getByText(/^Select lines to/)).toBeInTheDocument();
+    expect(currentLines).toBe(linesBefore);
   });
 });
 
@@ -537,6 +573,21 @@ describe('highlight multis', () => {
         { word: 'got', sound: 'A', start: 2, end: 5 },
       ],
     });
+  });
+
+  it('takes a syllable that runs from one word into the next', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    fireEvent.click(screen.getByRole('switch', { name: 'Highlight multis' }));
+    highlight('Unang bara', 'Unang bara');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Syllables' }), {
+      target: { value: 'u-nangb-a-ra' },
+    });
+    expect(screen.getByRole('textbox', { name: /Sounds like/ })).toHaveValue('U-A-A-A');
+    saveMulti();
+    expect(currentTags.at(-1)!.syllables[1]).toMatchObject({ word: 'nang b', start: 1, end: 7 });
+    expect(
+      [...document.querySelectorAll('[data-rhyme-color]')].map((mark) => mark.textContent)
+    ).toContain('nang b');
   });
 
   it('lets one colour be changed by hand', () => {

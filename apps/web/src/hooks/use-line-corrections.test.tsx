@@ -8,6 +8,8 @@ import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
 const submitLineCorrection = vi.hoisted(() => vi.fn())
+const updateLineCorrection = vi.hoisted(() => vi.fn())
+const withdrawFeedback = vi.hoisted(() => vi.fn())
 const fetchMyPendingLineCorrections = vi.hoisted(() => vi.fn())
 const getRecaptchaToken = vi.hoisted(() => vi.fn())
 const notify = vi.hoisted(() => vi.fn())
@@ -15,6 +17,8 @@ const notify = vi.hoisted(() => vi.fn())
 vi.mock('@battlerapph/data', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@battlerapph/data')>()),
   submitLineCorrection,
+  updateLineCorrection,
+  withdrawFeedback,
   myPendingLineCorrectionsQueryOptions: (battleId: string, userId: string | null) => ({
     queryKey: ['my-pending-line-corrections', battleId, userId],
     queryFn: () => fetchMyPendingLineCorrections(battleId, userId),
@@ -53,6 +57,8 @@ function deferred<T>() {
 
 beforeEach(() => {
   submitLineCorrection.mockReset()
+  updateLineCorrection.mockReset().mockResolvedValue('ok')
+  withdrawFeedback.mockReset().mockResolvedValue({ ok: true, status: 'withdrawn', updatedAt: '' })
   notify.mockReset()
   getRecaptchaToken.mockReset().mockResolvedValue('token')
   fetchMyPendingLineCorrections.mockReset().mockResolvedValue([])
@@ -64,22 +70,20 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('useLineCorrections', () => {
-  it('shows the line as sending until the server accepts it, then pending', async () => {
+  it('shows the line as pending before the server answers', async () => {
     const answer = deferred<string>()
     submitLineCorrection.mockReturnValue(answer.promise)
     const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
-    expect(result.current.correctionOf(7)).toEqual({
-      status: 'sending',
-      suggested: 'Lamang daw siya',
-    })
+    const shown = { status: 'pending', suggested: 'Lamang daw siya' }
+    expect(result.current.correctionOf(7)).toEqual(shown)
     expect(result.current.correctionOf(8)).toBeNull()
 
     await act(async () => answer.resolve('ok'))
 
-    expect(result.current.correctionOf(7)?.status).toBe('pending')
+    expect(result.current.correctionOf(7)).toEqual(shown)
     expect(notify).not.toHaveBeenCalled()
     expect(submitLineCorrection).toHaveBeenCalledWith({
       battleId: 'btl_1',
@@ -97,11 +101,12 @@ describe('useLineCorrections', () => {
     act(() => result.current.send(line, 'Lamang daw siya'))
     act(() => result.current.send(otherLine, 'Sa kanya'))
 
-    await waitFor(() => expect(result.current.correctionOf(8)?.status).toBe('pending'))
-    expect(result.current.correctionOf(7)?.status).toBe('sending')
+    await waitFor(() => expect(submitLineCorrection).toHaveBeenCalledTimes(2))
+    expect(result.current.correctionOf(7)?.status).toBe('pending')
+    expect(result.current.correctionOf(8)?.status).toBe('pending')
   })
 
-  it('does not send the same line twice while it is sending', async () => {
+  it('does not send the same line twice while it is on its way', async () => {
     submitLineCorrection.mockReturnValue(deferred<string>().promise)
     const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
@@ -143,11 +148,13 @@ describe('useLineCorrections', () => {
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
-    await waitFor(() => expect(result.current.correctionOf(7)?.status).toBe('pending'))
-    expect(notify).toHaveBeenCalledWith(
-      'warning',
-      'You already sent a correction for this line. It is waiting for review.',
+    await waitFor(() =>
+      expect(notify).toHaveBeenCalledWith(
+        'warning',
+        'You already sent a correction for this line. It is waiting for review.',
+      ),
     )
+    expect(result.current.correctionOf(7)?.status).toBe('pending')
   })
 
   it('shows the text already waiting, not the refused one, for a duplicate', async () => {
@@ -229,7 +236,9 @@ describe('useLineCorrections', () => {
     await waitFor(() => expect(fetchMyPendingLineCorrections).toHaveBeenCalledTimes(1))
 
     act(() => first.result.current.send(line, 'Lamang daw siya'))
-    await waitFor(() => expect(first.result.current.correctionOf(7)?.status).toBe('pending'))
+    await waitFor(() =>
+      expect(queryClient.getQueryData(['my-pending-line-corrections', 'btl_1', 'user-1'])).toHaveLength(1),
+    )
     first.unmount()
 
     const second = renderHook(() => useLineCorrections('btl_1', transcript))
@@ -238,5 +247,114 @@ describe('useLineCorrections', () => {
       suggested: 'Lamang daw siya',
     })
     expect(second.result.current.correctionOf(8)).toBeNull()
+  })
+})
+
+describe('changing a correction that is waiting', () => {
+  const waiting = { id: 'fdb_1', lineId: 7, lineUid: null, suggested: 'Lamang daw siya' }
+
+  const openWithWaiting = async () => {
+    useAuthStore.setState({ userId: 'user-1' })
+    fetchMyPendingLineCorrections.mockResolvedValue([waiting])
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
+    await waitFor(() => expect(result.current.correctionOf(7)?.status).toBe('pending'))
+    return result
+  }
+
+  it('updates it in place and shows the new text at once', async () => {
+    const answer = deferred<string>()
+    updateLineCorrection.mockReturnValue(answer.promise)
+    const result = await openWithWaiting()
+
+    act(() => result.current.send(line, 'Lamang na siya'))
+    expect(result.current.correctionOf(7)).toEqual({ status: 'pending', suggested: 'Lamang na siya' })
+    await act(async () => answer.resolve('ok'))
+
+    expect(updateLineCorrection).toHaveBeenCalledWith({
+      id: 'fdb_1',
+      originalText: 'Labang daw siya',
+      suggested: 'Lamang na siya',
+    })
+    expect(submitLineCorrection).not.toHaveBeenCalled()
+    expect(queryClient.getQueryData(['my-pending-line-corrections', 'btl_1', 'user-1'])).toEqual([
+      { ...waiting, suggested: 'Lamang na siya' },
+    ])
+  })
+
+  it('goes back to the waiting text and keeps the typed one when the update fails', async () => {
+    updateLineCorrection.mockResolvedValue('network_error')
+    const result = await openWithWaiting()
+
+    act(() => result.current.send(line, 'Lamang na siya'))
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('error', expect.stringContaining('Could not send')))
+
+    expect(result.current.correctionOf(7)).toEqual({ status: 'pending', suggested: 'Lamang daw siya' })
+    expect(result.current.unsentFor(7)).toBe('Lamang na siya')
+  })
+
+  it('drops it when it was reviewed in the meantime', async () => {
+    updateLineCorrection.mockResolvedValue('not_pending')
+    const result = await openWithWaiting()
+
+    act(() => result.current.send(line, 'Lamang na siya'))
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('error', expect.stringContaining('already reviewed')))
+
+    expect(result.current.correctionOf(7)).toBeNull()
+  })
+
+  it('withdraws it at once', async () => {
+    const result = await openWithWaiting()
+
+    act(() => result.current.withdraw(line))
+    expect(result.current.correctionOf(7)).toBeNull()
+
+    await waitFor(() =>
+      expect(queryClient.getQueryData(['my-pending-line-corrections', 'btl_1', 'user-1'])).toEqual([]),
+    )
+    expect(withdrawFeedback).toHaveBeenCalledWith('fdb_1')
+    expect(result.current.correctionOf(7)).toBeNull()
+    expect(notify).not.toHaveBeenCalled()
+  })
+
+  it('shows it again when withdrawing fails', async () => {
+    withdrawFeedback.mockResolvedValue({ ok: false, reason: 'network_error' })
+    const result = await openWithWaiting()
+
+    act(() => result.current.withdraw(line))
+    await waitFor(() => expect(notify).toHaveBeenCalledWith('error', expect.stringContaining('Could not withdraw')))
+
+    expect(result.current.correctionOf(7)).toEqual({ status: 'pending', suggested: 'Lamang daw siya' })
+  })
+
+  it('withdraws a correction that is still being sent once it has arrived', async () => {
+    useAuthStore.setState({ userId: 'user-1' })
+    const answer = deferred<string>()
+    submitLineCorrection.mockReturnValue(answer.promise)
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
+    await waitFor(() => expect(fetchMyPendingLineCorrections).toHaveBeenCalledTimes(1))
+
+    act(() => result.current.send(line, 'Lamang daw siya'))
+    act(() => result.current.withdraw(line))
+    expect(withdrawFeedback).not.toHaveBeenCalled()
+
+    fetchMyPendingLineCorrections.mockResolvedValue([waiting])
+    await act(async () => answer.resolve('ok'))
+
+    await waitFor(() => expect(withdrawFeedback).toHaveBeenCalledWith('fdb_1'))
+    expect(result.current.correctionOf(7)).toBeNull()
+  })
+
+  it('sends the new text when the first send failed before the edit', async () => {
+    const answer = deferred<string>()
+    submitLineCorrection.mockReturnValueOnce(answer.promise).mockResolvedValueOnce('ok')
+    const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
+
+    act(() => result.current.send(line, 'Lamang daw siya'))
+    act(() => result.current.send(line, 'Lamang na siya'))
+    await act(async () => answer.resolve('network_error'))
+
+    await waitFor(() => expect(submitLineCorrection).toHaveBeenCalledTimes(2))
+    expect(result.current.correctionOf(7)).toEqual({ status: 'pending', suggested: 'Lamang na siya' })
+    expect(notify).not.toHaveBeenCalled()
   })
 })

@@ -52,7 +52,7 @@ export function factsCorrectionMessage(result: FactsCorrectionFailure): string {
   }
 }
 
-export type FactsCorrectionPage = 'battle' | 'event' | 'tournament' | 'location'
+export type FactsCorrectionPage = 'battle' | 'event' | 'tournament' | 'location' | 'emcee'
 
 export type FactsCorrectionInput = {
   page: FactsCorrectionPage

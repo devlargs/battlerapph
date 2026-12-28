@@ -5,10 +5,9 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { ImageIcon, Search } from 'lucide-react'
+import { Eye, ImageIcon, Search } from 'lucide-react'
 import {
   EVENTS_PAGE_SIZE,
-  useEventLeagueFilterOptions,
   useEventsSearch,
 } from '#/hooks/use-events'
 import {
@@ -18,11 +17,13 @@ import {
   type EventHit,
   type EventsSortOption,
 } from '@battlerapph/data'
+import { formatViewCount } from '@battlerapph/utils'
 import EventYearLinks from '#/components/EventYearLinks'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState } from '#/components/ui/state'
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
+import LeagueFilter from '#/components/ui/LeagueFilter'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
@@ -32,7 +33,19 @@ const PHONE_ROW_SIZE = 2
 const GRID_CLASS =
   'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
 
-function EventCard({ event, query, eager }: { event: EventHit; query: string; eager: boolean }) {
+function EventCard({
+  event,
+  query,
+  eager,
+  showViews,
+}: {
+  event: EventHit
+  query: string
+  eager: boolean
+  showViews: boolean
+}) {
+  const totalViews = event.totalViews ?? 0
+
   return (
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
       <div className="relative aspect-video overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
@@ -62,6 +75,16 @@ function EventCard({ event, query, eager }: { event: EventHit; query: string; ea
             <Highlight text={event.name} query={query} />
           </Link>
         </h2>
+
+        {showViews && totalViews > 0 ? (
+          <p
+            className="mt-2 flex items-center gap-1.5 text-sm text-fg-muted"
+            title={`${totalViews.toLocaleString('en-US')} views on YouTube`}
+          >
+            <Eye className="h-3.5 w-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
+            <span className="tnum">{formatViewCount(totalViews)}</span>
+          </p>
+        ) : null}
 
         <div className="mt-auto pt-3 sm:pt-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-fg-muted sm:text-sm">
@@ -102,17 +125,16 @@ function LoadingCards() {
 const eventsRoute = getRouteApi('/_app/events/')
 
 function EventsList() {
-  const { q, page, sort: sortBy, league: leagueId, year } = eventsRoute.useSearch()
+  const { q, page, sort: sortBy, league, year } = eventsRoute.useSearch()
+  const { leagueId } = eventsRoute.useLoaderData()
   const routeNavigate = eventsRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
-  const leagueIdFilter = leagueId || undefined
-  const { data: leagues = [] } = useEventLeagueFilterOptions()
   const { data, isLoading, isFetching, isError, error } = useEventsSearch({
     query: q,
     sortBy,
     page,
-    leagueId: leagueIdFilter,
+    leagueId,
     year: year || undefined,
   })
 
@@ -155,9 +177,9 @@ function EventsList() {
     })
   }
 
-  const searchParams = { q, sort: sortBy, league: leagueId, year }
-  const hasFilter = Boolean(q || leagueId || year)
-  const isWholeList = !hasFilter && sortBy === EVENTS_SEARCH_DEFAULTS.sort
+  const searchParams = { q, sort: sortBy, league, year }
+  const hasFilter = Boolean(q || league || year)
+  const isWholeList = !q && !year && sortBy === EVENTS_SEARCH_DEFAULTS.sort
 
   return (
     <div className="shell py-8 sm:py-12">
@@ -168,7 +190,7 @@ function EventsList() {
           </h1>
           <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
             {year
-              ? `Every battle night in the archive held in ${year}, newest first.`
+              ? `Every battle night ${league ? 'this league' : 'in the archive'} held in ${year}, newest first.`
               : 'Battle nights and tournament brackets across every league in the archive.'}
           </p>
         </div>
@@ -197,27 +219,12 @@ function EventsList() {
           />
         </div>
 
-        <label htmlFor="event-league-filter" className="sr-only">
-          League
-        </label>
-        <select
+        <LeagueFilter
           id="event-league-filter"
-          value={leagueId || 'all'}
-          onChange={(e) =>
-            updateSearch({
-              page: 1,
-              league: e.target.value === 'all' ? '' : e.target.value,
-            })
-          }
-          className="h-11 w-full cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-48"
-        >
-          <option value="all">All leagues</option>
-          {leagues.map((l) => (
-            <option key={l._id} value={l._id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
+          value={league}
+          onChange={(next) => updateSearch({ page: 1, league: next })}
+          className="w-full sm:w-48"
+        />
 
         <label htmlFor="event-sort" className="sr-only">
           Sort
@@ -232,12 +239,13 @@ function EventsList() {
         >
           <option value="date_desc">Newest first</option>
           <option value="date_asc">Oldest first</option>
+          <option value="views_desc">Most viewed</option>
           <option value="name_asc">A → Z</option>
           <option value="name_desc">Z → A</option>
         </select>
       </div>
 
-      {q ? null : <EventYearLinks currentYear={year} isWholeList={isWholeList} />}
+      {q ? null : <EventYearLinks currentYear={year} league={league} leagueId={leagueId} isWholeList={isWholeList} />}
 
       <div className="pt-6">
         {isError ? (
@@ -275,7 +283,13 @@ function EventsList() {
               }`}
             >
               {events.map((event, i) => (
-                <EventCard key={event._id} event={event} query={q} eager={i < PHONE_ROW_SIZE} />
+                <EventCard
+                  key={event._id}
+                  event={event}
+                  query={q}
+                  eager={i < PHONE_ROW_SIZE}
+                  showViews={sortBy === 'views_desc'}
+                />
               ))}
             </ul>
 

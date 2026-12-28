@@ -1,3 +1,4 @@
+import type { VoiceOutcome } from "@battlerapph/data";
 import type { Theme } from "#/hooks/watch/use-theme";
 import { cn } from "#/lib/utils";
 
@@ -36,20 +37,16 @@ export function sidebarSpeaker(
 
 export function sidebarMcSpeaker(
   theme: Theme,
-  mcIndex: number | null,
+  outcome: VoiceOutcome | null,
   isActive: boolean,
   ...classes: string[]
 ) {
-  if (mcIndex === 0) {
+  if (outcome === "won") {
     return cn(isActive ? "text-mc-1" : "text-mc-1/80", ...classes);
   }
 
-  if (mcIndex === 1) {
+  if (outcome === "lost") {
     return cn(isActive ? "text-mc-2" : "text-mc-2/80", ...classes);
-  }
-
-  if (mcIndex === 2) {
-    return cn(isActive ? "text-mc-3" : "text-mc-3/80", ...classes);
   }
 
   return cn(isActive ? "text-fg" : sidebarMutedText(theme), ...classes);

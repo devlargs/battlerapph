@@ -1,3 +1,4 @@
+import type { BattleType } from '@battlerapph/utils';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { regionIdForProvince } from '@/constants/philippines';
 import { removeStoredImage } from '@/lib/images';
@@ -94,6 +95,7 @@ export const emceeKeys = {
   directory: () => ['emcees', 'directory'] as const,
   byIds: (ids: string[]) => ['emcees', 'byIds', ids] as const,
   detail: (id: string) => ['emcees', 'detail', id] as const,
+  history: (id: string) => ['emcees', 'history', id] as const,
 };
 
 export const toEmcee = (row: EmceeRow): Emcee => ({
@@ -282,6 +284,28 @@ export async function fetchEmcee(id: string): Promise<Emcee | null> {
 
 export function useEmceeQuery(id: string, options?: { enabled?: boolean }) {
   return useQuery({ queryKey: emceeKeys.detail(id), queryFn: () => fetchEmcee(id), ...options });
+}
+
+/** One battle of an emcee's history, as the website lists it (`web_emcee_battles`). */
+export interface EmceeHistoryBattle {
+  name: string;
+  type?: BattleType | null;
+  promo: boolean;
+  winners?: Array<{ _id: string }> | null;
+  event?: { name: string; date?: string | null; league?: { name: string } | null } | null;
+}
+
+export async function fetchEmceeHistory(id: string): Promise<EmceeHistoryBattle[]> {
+  const battles = unwrap(await supabase.rpc('web_emcee_battles', { p_emcee_id: id }));
+  return (battles ?? []) as EmceeHistoryBattle[];
+}
+
+export function useEmceeHistoryQuery(id: string, options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: emceeKeys.history(id),
+    queryFn: () => fetchEmceeHistory(id),
+    ...options,
+  });
 }
 
 const invalidate = () => queryClient.invalidateQueries({ queryKey: emceeKeys.all });

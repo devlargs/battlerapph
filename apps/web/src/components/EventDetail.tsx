@@ -8,7 +8,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowLeft, Eye, EyeOff, ImageIcon, Maximize2, PenLine } from 'lucide-react'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useEventDetail } from '#/hooks/use-event-detail'
-import { DataError, type EventBattleSummary, resolveEventImage } from '@battlerapph/data'
+import { DataError, type EventBattleSummary, resolveEventImage, totalYoutubeViews } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
@@ -141,11 +141,13 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                 {event.name}
               </h1>
 
-              <dl className="mt-5 grid grid-cols-3 border-t border-line">
+              <dl className="mt-5 grid grid-cols-2 border-t border-line">
                 <EventFacts
                   date={event.date}
                   location={location}
                   battleCount={isBattleCountUnknown ? '-' : String(battles.length)}
+                  views={isBattleCountUnknown ? null : totalYoutubeViews(battles)}
+                  note={event.note}
                 />
               </dl>
 
@@ -359,20 +361,24 @@ function EventFacts({
   date,
   location,
   battleCount,
+  views,
+  note,
 }: {
   date: string
   location: { _id: string; name: string; slug?: string | null } | null | undefined
   battleCount: string
+  views: number | null
+  note: string | null | undefined
 }) {
   return (
     <>
-      <div className="min-w-0 border-r border-line py-3 pr-3">
+      <div className="min-w-0 border-b border-r border-line py-3 pr-3">
         <dt className="label">Date</dt>
         <dd className="tnum mt-1.5 text-sm text-fg">
           <EventDate value={date} />
         </dd>
       </div>
-      <div className="min-w-0 border-r border-line px-3 py-3">
+      <div className="min-w-0 border-b border-line px-3 py-3">
         <dt className="label">Venue</dt>
         <dd className="mt-1.5 truncate text-sm text-fg">
           {location?.name ? (
@@ -388,10 +394,26 @@ function EventFacts({
           )}
         </dd>
       </div>
-      <div className="min-w-0 px-3 py-3">
+      <div className="min-w-0 border-r border-line py-3 pr-3">
         <dt className="label">Battles</dt>
         <dd className="score mt-1 text-2xl text-fg">{battleCount}</dd>
       </div>
+      <div className="min-w-0 px-3 py-3">
+        <dt className="label">YouTube views</dt>
+        {views === 0 ? (
+          <dd className="mt-1.5 text-sm text-fg-subtle">None yet</dd>
+        ) : (
+          <dd className="score mt-1 text-2xl text-fg">{views?.toLocaleString('en-US') ?? '-'}</dd>
+        )}
+      </div>
+      {note ? (
+        <div className="col-span-2 min-w-0 border-y border-line py-4">
+          <dt className="label">Note</dt>
+          <dd className="mt-2.5 max-w-[60ch] whitespace-pre-line text-pretty break-words text-lg leading-relaxed text-fg">
+            {note}
+          </dd>
+        </div>
+      ) : null}
     </>
   )
 }

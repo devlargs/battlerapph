@@ -14,6 +14,7 @@ export function useEmceesSearch(options: {
   sortBy: EmceesSortOption
   page: number
   letter?: string
+  leagueId?: string
   enabled?: boolean
   limit?: number
 }) {

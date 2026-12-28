@@ -19,6 +19,7 @@ import { SocialLink } from '#/components/social/SocialLink'
 import EmceeLetterLinks from '#/components/EmceeLetterLinks'
 import { emceeLetterLabel, emceeLetterName, emceeRecordText } from '#/lib/emcee-letters'
 import { EMCEES_SEARCH_DEFAULTS, emceesOrder } from '#/lib/list-search-params'
+import LeagueFilter from '#/components/ui/LeagueFilter'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingGrid } from '#/components/ui/state'
@@ -35,7 +36,8 @@ const SORTS: { value: EmceesSortOption; label: string }[] = [
 ]
 
 export default function Emcees() {
-  const { q, page, sort: sortBy, letter } = emceesRoute.useSearch()
+  const { q, page, sort: sortBy, letter, league } = emceesRoute.useSearch()
+  const { leagueId } = emceesRoute.useLoaderData()
   const navigate = emceesRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
@@ -44,6 +46,7 @@ export default function Emcees() {
     sortBy: emceesOrder({ sort: sortBy, letter }),
     page,
     letter,
+    leagueId,
   })
 
   const emcees = data?.hits ?? []
@@ -75,7 +78,7 @@ export default function Emcees() {
     return () => window.clearTimeout(timer)
   }, [searchInput, q, navigate])
 
-  const searchParams = { q, sort: sortBy, letter }
+  const searchParams = { q, sort: sortBy, letter, league }
 
   return (
     <div className="shell pb-14 pt-8 sm:pt-12">
@@ -101,26 +104,40 @@ export default function Emcees() {
         </p>
       </header>
 
-      <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="relative min-w-0 flex-1 sm:max-w-md">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
-            aria-hidden="true"
-          />
-          <input
-            id="emcee-search-field"
-            type="text"
-            aria-label="Filter emcees by name"
-            placeholder="Filter by name or alias…"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="h-11 w-full border border-line-strong bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors focus:border-fg"
+      <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-2 border-b border-line bg-bg px-4 py-3 sm:-mx-6 sm:px-6 md:flex-row md:items-center lg:-mx-8 lg:px-8">
+        <div className="flex min-w-0 flex-1 gap-2 md:max-w-xl">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
+              aria-hidden="true"
+            />
+            <input
+              id="emcee-search-field"
+              type="text"
+              aria-label="Filter emcees by name"
+              placeholder="Filter by name or alias…"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="h-11 w-full border border-line-strong bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors focus:border-fg"
+            />
+          </div>
+          <LeagueFilter
+            id="emcee-league-filter"
+            value={league}
+            onChange={(next) =>
+              navigate({
+                search: (prev) => ({ ...prev, league: next, letter: '', page: 1 }),
+                replace: true,
+                resetScroll: false,
+              })
+            }
+            className="w-32 shrink-0 sm:w-44"
           />
         </div>
 
         <nav
           aria-label="Sort emcees"
-          className="grid shrink-0 grid-cols-[1fr_auto_auto] border border-line-strong bg-surface sm:ml-auto"
+          className="grid shrink-0 grid-cols-[1fr_auto_auto] border border-line-strong bg-surface md:ml-auto"
         >
           {SORTS.map(({ value, label }) => {
             const isCurrent = !letter && sortBy === value
@@ -128,7 +145,7 @@ export default function Emcees() {
               <Link
                 key={value}
                 to="/emcees"
-                search={{ ...EMCEES_SEARCH_DEFAULTS, q, sort: value }}
+                search={{ ...EMCEES_SEARCH_DEFAULTS, q, league, sort: value }}
                 replace
                 resetScroll={false}
                 activeOptions={{ exact: true }}
@@ -144,7 +161,7 @@ export default function Emcees() {
         </nav>
       </div>
 
-      {q ? null : <EmceeLetterLinks currentLetter={letter} />}
+      {q ? null : <EmceeLetterLinks currentLetter={letter} isWholeList={!letter && !league} />}
 
       <div className="pt-6">
         {isError ? (
@@ -153,17 +170,22 @@ export default function Emcees() {
           <LoadingGrid items={12} />
         ) : emcees.length === 0 ? (
           <EmptyState
-            title={q ? `No emcees match “${q}”` : 'No emcees yet'}
+            title={q ? `No emcees match “${q}”` : league ? 'No emcees from this league' : 'No emcees yet'}
             hint={
               q
                 ? 'Check the spelling, or try an alias instead of a full name.'
-                : 'Emcees appear here once they are added to the archive.'
+                : league
+                  ? 'Pick another league, or clear the filter to see every emcee.'
+                  : 'Emcees appear here once they are added to the archive.'
             }
             action={
-              q ? (
+              q || league ? (
                 <button
                   type="button"
-                  onClick={() => setSearchInput('')}
+                  onClick={() => {
+                    setSearchInput('')
+                    navigate({ search: (prev) => ({ ...prev, q: '', league: '', page: 1 }), replace: true })
+                  }}
                   className="h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
                 >
                   Clear filter

@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- feat: admins can review all of a fan's line corrections of one battle together, saved as a single change to its lyrics
+- feat: fans can change a line correction while it waits for review, and admins can only approve the text they have read
+- fix: a battle now tells the website the readable address of every emcee, league and event its lyrics mention, and of its judges
+- fix: the website can list the years in which one league held events, with how many it held each year
+- feat: fans can now send corrections to an emcee's battle history
+- feat: admins can see how many battles each event has and how many of them have a video, and filter events by it
+- feat: the website can list events from most to least viewed, with each event's total YouTube views
+- feat: admins can read the videos of a YouTube playlist, so an event's battles can be added from it
+- feat: the list of emcees can now show only those who battled in a chosen league
+- feat: an emcee's accolades now say which tournament they came from, so the website can link to it
+- feat: an event can now carry a note, such as why its date is not exact
+- fix: saving changes to the lyrics of a published battle keeps it published instead of turning it back into a draft
+- feat: new battles on the FlipTop and Motus Battle YouTube channels are found every hour, and admins can see the ones not on the site yet
+- fix: creating an account with an email and password signs you in right away and keeps the username you chose
+
 ## [0.11.0] (2026-12-27)
 
 - feat: tournament results now give each champion, finalist and semi-finalist their accolade, including for every tournament already decided

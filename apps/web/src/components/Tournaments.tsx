@@ -2,7 +2,7 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { ImageIcon, Trophy } from 'lucide-react'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
 import ChampionsTable from '#/components/tournament/ChampionsTable'
-import { DataError, tournamentPath, type TournamentHit } from '@battlerapph/data'
+import { DataError, leagueHandle, tournamentPath, type TournamentHit } from '@battlerapph/data'
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournaments } from '#/hooks/use-tournaments'
 import { useHideResults } from '#/hooks/use-hide-results'
@@ -115,11 +115,12 @@ function LoadingCards() {
 
 export default function Tournaments() {
   const { league, year } = tournamentsRoute.useSearch()
+  const { leagueId } = tournamentsRoute.useLoaderData()
   const navigate = tournamentsRoute.useNavigate()
   const { hideResults } = useHideResults()
   const { data, isLoading, isFetching, isError, error } = useTournaments({
-    leagueId: league || undefined,
-    year: year ? Number(year) : undefined,
+    leagueId,
+    year: year || undefined,
   })
 
   const tournaments = data?.hits ?? []
@@ -127,7 +128,7 @@ export default function Tournaments() {
   const years = data?.years ?? []
   const hasFilter = Boolean(league || year)
 
-  const update = (next: { league?: string; year?: string }) =>
+  const update = (next: { league?: string; year?: number }) =>
     navigate({ search: (prev) => ({ ...prev, ...next }), replace: true })
 
   const errorMessage =
@@ -164,7 +165,7 @@ export default function Tournaments() {
         >
           <option value="all">All leagues</option>
           {leagues.map((item) => (
-            <option key={item._id} value={item._id}>
+            <option key={item._id} value={leagueHandle(item)}>
               {item.name}
             </option>
           ))}
@@ -176,7 +177,7 @@ export default function Tournaments() {
         <select
           id="tournament-year-filter"
           value={year || 'all'}
-          onChange={(e) => update({ year: e.target.value === 'all' ? '' : e.target.value })}
+          onChange={(e) => update({ year: e.target.value === 'all' ? 0 : Number(e.target.value) })}
           className={SELECT_CLASS}
         >
           <option value="all">All years</option>
@@ -190,7 +191,7 @@ export default function Tournaments() {
         {hasFilter ? (
           <button
             type="button"
-            onClick={() => update({ league: '', year: '' })}
+            onClick={() => update({ league: '', year: 0 })}
             className="min-h-11 self-start whitespace-nowrap px-2 text-sm text-fg-muted underline underline-offset-4 transition-colors hover:text-fg sm:self-auto"
           >
             Clear filters
@@ -215,7 +216,7 @@ export default function Tournaments() {
               hasFilter ? (
                 <button
                   type="button"
-                  onClick={() => update({ league: '', year: '' })}
+                  onClick={() => update({ league: '', year: 0 })}
                   className={CLEAR_CLASS}
                 >
                   Clear filters

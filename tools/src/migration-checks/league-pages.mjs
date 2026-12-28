@@ -54,6 +54,26 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
     }),
   )
 
+  await check('league page: the battle and emcee lists filtered by the league hold as many as it counts', () =>
+    as('anon', null, async () => {
+      const league = await rpc('web_league_detail', [ids.league])
+      const emcees = async (query, limit, leagueId) =>
+        (await db.query(
+          `select public.web_search_emcees(p_query => $1, p_sort => 'alias_asc', p_limit => $2, p_league_id => $3) as r`,
+          [query, limit, leagueId],
+        )).rows[0].r
+      const all = await emcees('', 24, ids.league)
+      equal(all.hits.map((e) => e.alias), ['PageEmcee1', 'PageEmcee2', 'PageEmcee3'], 'only the league emcees')
+      equal(all.totalHits, league.emceeCount, 'emcee total is the count')
+      const firstPage = await emcees('', 1, ids.league)
+      equal([firstPage.hits.length, firstPage.totalHits], [1, league.emceeCount], 'total covers every page')
+      equal((await emcees('PageEmcee2', 24, ids.league)).hits[0].alias, 'PageEmcee2', 'query within the league')
+      equal((await emcees('', 24, ids.other)).totalHits, 0, 'league without battles')
+      equal((await emcees('', 24, '')).totalHits > league.emceeCount, true, 'no league lists everyone')
+      equal((await rpc('web_search_battles', ['', 'highest_viewed', ids.league])).totalHits, league.battleCount, 'battle total is the count')
+    }),
+  )
+
   await check('leagues list: counts and years match the league page, most events first', () =>
     as('anon', null, async () => {
       const leagues = await rpc('web_leagues', [])

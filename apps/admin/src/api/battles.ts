@@ -1,3 +1,4 @@
+import { extractYoutubeVideoId, youtubeWatchUrl } from '@battlerapph/utils';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
@@ -13,6 +14,7 @@ import type {
 } from '@/types/database';
 import { queryClient } from '@/utils/queryClient';
 import {
+  createEach,
   expectRows,
   invokeFunction,
   pageRange,
@@ -21,6 +23,7 @@ import {
   toPageInfo,
   unwrap,
   type ListParams,
+  type OnCreateResult,
   type Paginated,
 } from './client';
 import { eventKeys } from './events';
@@ -30,6 +33,7 @@ import {
   referencedVerseGroupIds,
   type BattleVersesSave,
 } from './verse-normalization';
+import { invalidateYoutubeUploads } from './youtubeUploads';
 
 interface Ref {
   id: string;
@@ -100,7 +104,12 @@ export const battleKeys = {
     ['battles', 'verseGroupSearch', query, battleId ?? '', limit] as const,
 };
 
-const invalidateBattles = () => queryClient.invalidateQueries({ queryKey: battleKeys.all });
+/** New Uploads leaves out the videos battles use, so it follows them. */
+const invalidateBattles = () =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: battleKeys.all }),
+    invalidateYoutubeUploads(),
+  ]);
 
 /** The Events page shows each event's main event, which follows its battles. */
 const invalidateEvents = () => queryClient.invalidateQueries({ queryKey: eventKeys.all });
@@ -118,7 +127,9 @@ const battleListFields = (params: BattleListParams) =>
 /** After an edit, reads the one battle back and updates the cached lists with it. */
 export async function refreshEditedBattle(id: string) {
   const battle = await fetchBattle(id);
-  return battle ? applySavedRecord(battleKeys.all, battle, battleListFields) : invalidateBattles();
+  if (!battle) return invalidateBattles();
+  void invalidateYoutubeUploads();
+  return applySavedRecord(battleKeys.all, battle, battleListFields);
 }
 
 type BattleEmceeLink = {
@@ -441,6 +452,48 @@ export async function storeYoutubeThumbnail(videoUrl: string, name: string) {
   return image;
 }
 
+export interface PlaylistVideo {
+  id: string;
+  title: string;
+}
+
+const LOOKUP_SIZE = 50;
+
+/** Which of these YouTube videos a battle on the site already uses, in any of its links. */
+export async function fetchUsedVideoIds(ids: string[]): Promise<Set<string>> {
+  const used = new Set<string>();
+  for (let start = 0; start < ids.length; start += LOOKUP_SIZE) {
+    const group = ids.slice(start, start + LOOKUP_SIZE);
+    const links = group.map((id) => `"${youtubeWatchUrl(id)}"`).join();
+    const rows = unwrap(
+      await supabase
+        .from('battles')
+        .select('youtube_id, youtube_video_urls')
+        .or(`youtube_id.in.(${group.join()}),youtube_video_urls.ov.{${links}}`)
+    ) as Pick<BattleRow, 'youtube_id' | 'youtube_video_urls'>[];
+    for (const { youtube_id, youtube_video_urls } of rows) {
+      for (const link of [youtube_id, ...youtube_video_urls]) {
+        const id = extractYoutubeVideoId(link);
+        if (id) used.add(id);
+      }
+    }
+  }
+  return used;
+}
+
+/** A playlist's title and videos in order, and the videos the site already has. */
+export async function readPlaylist(playlistId: string) {
+  const { title, videos } = await invokeFunction<{ title: string; videos: PlaylistVideo[] }>(
+    'youtube',
+    { action: 'playlist', playlistId }
+  );
+  return { title, videos, usedIds: await fetchUsedVideoIds(videos.map(({ id }) => id)) };
+}
+
+export function useReadPlaylist() {
+  return useMutation({ mutationFn: readPlaylist });
+}
+
 // Saving --------------------------------------------------------------------------
 
 export interface BattleInput {
@@ -574,22 +627,11 @@ export function useSaveBattle() {
 
 export interface CreateBattlesVariables {
   battles: SaveBattleVariables[];
-  /** Called after each battle; `error` is undefined when it was saved. */
-  onResult: (index: number, error?: unknown) => void;
+  onResult: OnCreateResult;
 }
 
-/** Creates battles one after the other. A refused battle does not stop the rest. */
-export async function createBattles({ battles, onResult }: CreateBattlesVariables) {
-  for (const [index, battle] of battles.entries()) {
-    try {
-      await saveBattle(battle);
-    } catch (error) {
-      onResult(index, error);
-      continue;
-    }
-    onResult(index);
-  }
-}
+export const createBattles = ({ battles, onResult }: CreateBattlesVariables) =>
+  createEach(battles, saveBattle, onResult);
 
 export function useCreateBattles() {
   return useMutation({
@@ -630,13 +672,21 @@ export interface BattleFlagsInput {
   isMainEvent?: boolean;
 }
 
+/** Same rule as `save_battle_verses`: an edit never takes a published battle back to draft. */
+async function statusAfterVerseSave(id: string): Promise<VerseStatus> {
+  const battle = unwrap(
+    await supabase.from('battles').select('status').eq('id', id).maybeSingle()
+  ) as { status: VerseStatus } | null;
+  return battle?.status === 'PUBLISHED' ? 'PUBLISHED' : 'IN_PROGRESS';
+}
+
 export async function updateBattleFlags(id: string, input: BattleFlagsInput) {
   const values: Record<string, unknown> = {};
   if (input.status !== undefined) values.status = input.status;
   if (input.verse !== undefined) {
     values.verse = input.verse;
     if (input.status === undefined) {
-      values.status = input.verse ? 'IN_PROGRESS' : 'EMPTY';
+      values.status = input.verse ? await statusAfterVerseSave(id) : 'EMPTY';
     }
   }
   if (input.verseIsComplete !== undefined) values.verse_is_complete = input.verseIsComplete;

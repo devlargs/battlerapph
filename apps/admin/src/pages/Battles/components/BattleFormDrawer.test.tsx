@@ -390,3 +390,25 @@ describe('BattleFormDrawer no video yet', () => {
     expect(saveBattle).not.toHaveBeenCalled();
   });
 });
+
+describe('BattleFormDrawer create from an upload', () => {
+  const nameField = () => screen.getByRole('textbox', { name: /Battle Name/ });
+
+  it('starts with the given name and video, and a later plain create starts empty', async () => {
+    render(<BattleFormDrawer />);
+    act(() =>
+      useBattle.getState().openCreate({
+        name: 'Zaito vs K-Ram',
+        youtubeVideoUrls: ['https://www.youtube.com/watch?v=X767Yydwv7M'],
+      })
+    );
+    await screen.findByRole('button', { name: 'Create Battle' });
+    expect(nameField()).toHaveValue('Zaito vs K-Ram');
+    expect(screen.getByAltText('https://www.youtube.com/watch?v=X767Yydwv7M')).toBeInTheDocument();
+
+    act(() => useBattle.getState().resetBattleStore());
+    act(() => useBattle.setState({ openDrawer: true, drawerType: 'create' }));
+    await waitFor(() => expect(nameField()).toHaveValue(''));
+    expect(screen.queryByAltText(/X767Yydwv7M/)).not.toBeInTheDocument();
+  });
+});

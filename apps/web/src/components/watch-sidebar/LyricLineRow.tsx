@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import { LineCorrectionNote } from "#/components/line-correction/LineCorrectionNote";
-import { LineCorrectionSpinner } from "#/components/watch-sidebar/LineCorrectionButton";
 import type { LineCorrection } from "#/hooks/use-line-corrections";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
@@ -10,7 +9,7 @@ import { lineDistanceStep } from "#/lib/line-action-target";
 import { sidebarSubtleText } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
-import { isRoundMarker, type ReferenceDisplayContext } from '@battlerapph/data'
+import { isRoundMarker, type ReferenceDisplayContext, type VoiceOutcome } from '@battlerapph/data'
 import type { LyricLine, RhymeSyllable, VerseReference } from "#/types/watch/battle";
 import { formatTimestamp } from "@battlerapph/utils";
 
@@ -19,7 +18,7 @@ interface LyricLineRowProps {
   line: LyricLine;
   index: number;
   activeIndex: number | null;
-  mcIndex: number | null;
+  outcome: VoiceOutcome | null;
   isAnnotating: boolean;
   editor: ReactNode;
   correction: LineCorrection | null;
@@ -39,7 +38,7 @@ export function LyricLineRow({
   line,
   index,
   activeIndex,
-  mcIndex,
+  outcome,
   isAnnotating,
   editor,
   correction,
@@ -96,7 +95,7 @@ export function LyricLineRow({
       data-active={isActive ? "" : undefined}
       data-past={isPast ? "" : undefined}
       data-d={isActive ? undefined : distance}
-      data-mc={isActive && mcIndex !== null ? mcIndex : undefined}
+      data-outcome={isActive && outcome ? outcome : undefined}
       data-ring={ring}
       data-noted={annotationCount > 0 ? "" : undefined}
       className="wline"
@@ -125,8 +124,6 @@ export function LyricLineRow({
           <LineCorrectionNote correction={correction} />
         </button>
       )}
-
-      {correction?.status === "sending" ? <LineCorrectionSpinner plain={false} /> : null}
 
       {referenceContext && lineReferences.length > 0 ? (
         <ReferenceChipList

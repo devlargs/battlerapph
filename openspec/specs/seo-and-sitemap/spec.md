@@ -526,7 +526,7 @@ Every battle or event date shown on the home, battle, year, event, events list, 
 - **THEN** both show August 10, 2019
 
 ### Requirement: Events list snippet
-The title of `/events` SHALL be "Battle Rap Events | Every FlipTop Line-up, Results & Lyrics". Its description SHALL give the number of events in the archive, the first and last year they were held and, from page 2, the page number and the last page. When the number or the years are not known the description SHALL leave them out. The structured-data list SHALL give each event's name and address.
+The title of `/events` SHALL be "Battle Rap Events | Every FlipTop Line-up, Results & Lyrics". Its description SHALL give the number of events in the archive, the first and last year they were held and, from page 2, the page number and the last page. With a league chosen the number and the years SHALL be that league's. When the number or the years are not known the description SHALL leave them out. The structured-data list SHALL give each event's name and address.
 
 #### Scenario: First page
 - **WHEN** a search engine opens `/events` and there are 189 events held from 2010 to 2026
@@ -540,19 +540,27 @@ The title of `/events` SHALL be "Battle Rap Events | Every FlipTop Line-up, Resu
 - **WHEN** a search engine reads the structured data of `/events`
 - **THEN** each of the 24 list entries has an event's name and address
 
+#### Scenario: One league
+- **WHEN** `/events?league=motus` is opened for a league with 20 events held from 2020 to 2022
+- **THEN** the description contains "20 battle rap events from 2020 to 2022"
+
 ### Requirement: Filtered events lists
-A page of `/events` with a league, or with a sort other than "Newest first", SHALL name its own address as canonical and be marked `noindex, follow`.
+A page of `/events` with a league, with or without a year, or with a sort other than "Newest first", SHALL name its own address as canonical and be marked `noindex, follow`.
 
 #### Scenario: League filter
-- **WHEN** a search engine opens `/events?league=<id>`
-- **THEN** the page is marked `noindex, follow` and its canonical address keeps `league=<id>`
+- **WHEN** a search engine opens `/events?league=motus`
+- **THEN** the page is marked `noindex, follow` and its canonical address keeps `league=motus`
 
 #### Scenario: Other sort
 - **WHEN** a search engine opens `/events?sort=name_asc`
 - **THEN** the page is marked `noindex, follow` and its canonical address is `/events?sort=name_asc`
 
+#### Scenario: Year of one league
+- **WHEN** a search engine opens `/events?league=motus&year=2022`
+- **THEN** the page is marked `noindex, follow` and its canonical address keeps both the league and the year
+
 ### Requirement: Event year page metadata
-An event year page SHALL name `/events?year=<year>` as its canonical address, with its page number from page 2, and be indexable. Its title SHALL name the year, and its description SHALL give the year and its number of events. It SHALL carry the breadcrumbs Home, Events, the year and a list of the events it shows. A year with no events SHALL answer 404.
+An event year page without a league SHALL name `/events?year=<year>` as its canonical address, with its page number from page 2, and be indexable. Its title SHALL name the year, and its description SHALL give the year and its number of events. It SHALL carry the breadcrumbs Home, Events, the year and a list of the events it shows. A year with no events, or none by the chosen league, SHALL answer 404.
 
 #### Scenario: Year page head
 - **WHEN** a search engine opens `/events?year=2019` and 14 events were held that year
@@ -698,7 +706,7 @@ A recount of a battle's YouTube views and likes SHALL NOT change the last-modifi
 - **THEN** the sitemap still gives 1 December for the battle
 
 ### Requirement: Links use the slug address
-On the home page, the battle list, the event list and league pages, every link in the page as first served to a battle, emcee, event, venue or league that has a slug SHALL use its slug address, never its id address.
+On every page, a link to a battle, emcee, event, venue, tournament or league that has a slug SHALL use its slug address, never its id address, whether the link is in the page as first served or appears later. A link or an address the site builds that filters a list by league SHALL name the league by its slug.
 
 #### Scenario: Battle list links
 - **WHEN** a crawler reads `/battles`
@@ -707,6 +715,10 @@ On the home page, the battle list, the event list and league pages, every link i
 #### Scenario: Record without a slug
 - **WHEN** a listed battle's emcee has no slug
 - **THEN** the link uses the emcee's id
+
+#### Scenario: Filtered lists linked from a league page
+- **WHEN** a crawler reads `/leagues/motus`
+- **THEN** its links to the league's events, battles, emcees and tournaments end in `?league=motus`
 
 ### Requirement: Unread address settings share a cached page
 Names in the query string that a battle, emcee, event, venue, tournament or league page does not read, such as `fbclid` and `utm_source`, SHALL NOT create a separate cached copy of the page. They SHALL stay in the visitor's address, including when an old address redirects to the current one, so visit statistics can read them.
@@ -748,3 +760,14 @@ An emcee page's description SHALL name up to 3 of the emcee's opponents before t
 #### Scenario: Long description
 - **WHEN** naming 3 opponents would push the description past 300 characters
 - **THEN** fewer opponents are named and the record is not cut off
+
+### Requirement: League-filtered battle and emcee lists
+A page of `/battles` or `/emcees` with a league SHALL name its own address as canonical and be marked `noindex, follow`.
+
+#### Scenario: Battles of a league
+- **WHEN** a search engine opens `/battles?league=motus`
+- **THEN** the page is marked `noindex, follow` and its canonical address keeps `league=motus`
+
+#### Scenario: Emcees of a league
+- **WHEN** a search engine opens `/emcees?league=motus`
+- **THEN** the page is marked `noindex, follow` and its canonical address keeps `league=motus`

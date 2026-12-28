@@ -91,9 +91,10 @@ When a finished battle has a minute or more without any line, its entry in the
 queue names that part, for example "No lines from 17:56 to 35:25". Music can be
 the reason. If something is said there, open the verse editor and click
 **Generate verse range**: give a start time and an end time (empty means the end
-of the video) and the lines are added to the transcript by their time. Your own
-lines stay as they are, Undo takes the new ones back, and nothing is stored until
-you click **Save**. A range waits for a battle that is already being transcribed
+of the video) and the new lines replace every line in that range, hidden ones
+included, with their highlights and references. The form says how many that is.
+Lines outside the range stay as they are, Undo brings the old lines back, and
+nothing is stored until you click **Save**. A range that fails replaces nothing. A range waits for a battle that is already being transcribed
 and then goes before the rest of the queue. Leaving the editor does not stop it;
 reloading the page does.
 

@@ -1,10 +1,9 @@
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, Input, Switch, Text, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Input, Switch, Textarea, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
-import { modals } from '@mantine/modals';
-import { useSaveEvent } from '@/api/events';
+import { EVENT_NOTE_MAX_LENGTH, useSaveEvent } from '@/api/events';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
 import ImageSource from '@/components/ImageSource';
@@ -16,15 +15,17 @@ import { handleApiError } from '@/utils/handleApiError';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
+import { hasEstimatedDateNote, setEstimatedDateNote } from '../lib/estimatedDateNote';
 import { useEvent } from '../store/useEvent';
 
 type EventFormValues = {
   name: string;
   date: string;
-  league?: string;
+  league: string;
   location: string;
   imageSource: string;
   isComplete: boolean;
+  note: string;
 };
 
 export function EventFormDrawer() {
@@ -50,14 +51,17 @@ export function EventFormDrawer() {
         location: '',
         imageSource: '',
         isComplete: false,
+        note: '',
       };
     }
     return {
       name: updateEventFormValues?.name ?? '',
       date: updateEventFormValues?.date ?? '',
+      league: updateEventFormValues?.league ?? '',
       location: updateEventFormValues?.location ?? '',
       imageSource: updateEventFormValues?.imageSource ?? '',
       isComplete: updateEventFormValues?.isComplete ?? false,
+      note: updateEventFormValues?.note ?? '',
     };
   };
 
@@ -70,6 +74,7 @@ export function EventFormDrawer() {
           leagueId: input.league || null,
           locationId: input.location || null,
           isComplete: input.isComplete,
+          note: input.note,
         },
         image: { imageSource: input.imageSource, uploaded: uploadedImage },
       },
@@ -99,9 +104,11 @@ export function EventFormDrawer() {
         input: {
           name: changedFields.name,
           date: changedFields.date === undefined ? undefined : changedFields.date || null,
+          leagueId: changedFields.league === undefined ? undefined : changedFields.league || null,
           locationId:
             changedFields.location === undefined ? undefined : changedFields.location || null,
           isComplete: changedFields.isComplete,
+          note: changedFields.note,
         },
         image: {
           imageSource: input.imageSource,
@@ -124,40 +131,10 @@ export function EventFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { name, date, league, location, imageSource, isComplete } = values.value;
-
       if (drawerType === 'create') {
-        modals.openConfirmModal({
-          title: 'Confirm',
-          children: (
-            <Text>
-              Once you create this event, you will not be able to change its league. Are you sure
-              you want to proceed?
-            </Text>
-          ),
-          labels: {
-            confirm: 'Yes, proceed.',
-            cancel: 'Cancel',
-          },
-          onConfirm: () => {
-            createEvent({
-              name,
-              date,
-              location,
-              imageSource,
-              league,
-              isComplete,
-            });
-          },
-        });
+        createEvent(values.value);
       } else {
-        updateEvent({
-          name,
-          date,
-          location,
-          imageSource,
-          isComplete,
-        });
+        updateEvent(values.value);
       }
     },
   });
@@ -205,25 +182,28 @@ export function EventFormDrawer() {
             )}
           />
 
-          {drawerType === 'create' && (
-            <form.Field
-              name="league"
-              validators={{
-                onChange: ({ value }) => (!value ? 'League is required' : ''),
-              }}
-              children={(field) => (
-                <LeagueSelect
-                  disabled={isSubmitting}
-                  name={field.name}
-                  required
-                  error={field.state.meta.errors?.[0]}
-                  value={field.state.value ?? ''}
-                  onChange={(value) => field.handleChange(value ?? '')}
-                  onBlur={field.handleBlur}
-                />
-              )}
-            />
-          )}
+          <form.Field
+            name="league"
+            validators={{
+              onChange: ({ value }) => (!value ? 'League is required' : ''),
+            }}
+            children={(field) => (
+              <LeagueSelect
+                disabled={isSubmitting}
+                name={field.name}
+                required
+                description={
+                  drawerType === 'update'
+                    ? "This event's battles move to the new league too."
+                    : undefined
+                }
+                error={field.state.meta.errors?.[0]}
+                value={field.state.value ?? ''}
+                onChange={(value) => field.handleChange(value ?? '')}
+                onBlur={field.handleBlur}
+              />
+            )}
+          />
 
           <form.Field
             name="location"
@@ -299,6 +279,45 @@ export function EventFormDrawer() {
                   `}
                 </style> */}
               </Input.Wrapper>
+            )}
+          />
+
+          <form.Field
+            name="note"
+            validators={{
+              onChange: ({ value }) =>
+                value.trim().length > EVENT_NOTE_MAX_LENGTH
+                  ? `The note can have at most ${EVENT_NOTE_MAX_LENGTH} characters`
+                  : '',
+            }}
+            children={(field) => (
+              <>
+                <Switch
+                  disabled={isSubmitting}
+                  label="Date is an estimate"
+                  description="Adds a sentence to the note saying the date is not confirmed"
+                  checked={hasEstimatedDateNote(field.state.value)}
+                  onChange={(e) =>
+                    field.handleChange(
+                      setEstimatedDateNote(field.state.value, e.currentTarget.checked)
+                    )
+                  }
+                />
+                <Textarea
+                  disabled={isSubmitting}
+                  label="Note"
+                  description="Optional. Shown on the event page, for example when the exact date is not known."
+                  autosize
+                  minRows={3}
+                  maxRows={8}
+                  id={field.name}
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  error={field.state.meta.errors?.[0]}
+                />
+              </>
             )}
           />
 

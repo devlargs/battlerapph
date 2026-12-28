@@ -61,6 +61,7 @@ describe('sort options', () => {
     expect(validateEmceesSearch({ sort: 'alias_desc' }).sort).toBe('alias_desc')
     expect(validateEmceesSearch({ sort: 'alias_asc' }).sort).toBe('alias_asc')
     expect(validateEventsSearch({ sort: 'name_asc' }).sort).toBe('name_asc')
+    expect(validateEventsSearch({ sort: 'views_desc' }).sort).toBe('views_desc')
     expect(validateEventsSearch({ league: 'lg_1' }).league).toBe('lg_1')
   })
 })
@@ -79,16 +80,16 @@ describe('tournaments search', () => {
   })
 
   it('reads the league and a four-digit year', () => {
-    expect(validateTournamentsSearch({ league: 'leg_1', year: 2026 })).toEqual({
-      league: 'leg_1',
-      year: '2026',
+    expect(validateTournamentsSearch({ league: 'motus', year: 2026 })).toEqual({
+      league: 'motus',
+      year: 2026,
     })
-    expect(validateTournamentsSearch({ year: '2013' }).year).toBe('2013')
+    expect(validateTournamentsSearch({ year: '2013' }).year).toBe(2013)
   })
 
   it('drops a year that is not four digits', () => {
-    expect(validateTournamentsSearch({ year: 'abc' }).year).toBe('')
-    expect(validateTournamentsSearch({ year: 20261 }).year).toBe('')
+    expect(validateTournamentsSearch({ year: 'abc' }).year).toBe(0)
+    expect(validateTournamentsSearch({ year: 20261 }).year).toBe(0)
   })
 })
 
@@ -109,10 +110,10 @@ describe('battles year', () => {
 })
 
 describe('events year', () => {
-  it('gives each year one address, keeping only the page', () => {
+  it('keeps only the league and the page of a year address', () => {
     expect(
       validateEventsSearch({ year: 2019, page: 2, q: 'ahon', sort: 'name_asc', league: 'lg_1' }),
-    ).toEqual({ ...EVENTS_SEARCH_DEFAULTS, year: 2019, page: 2 })
+    ).toEqual({ ...EVENTS_SEARCH_DEFAULTS, year: 2019, league: 'lg_1', page: 2 })
   })
 
   it('ignores anything that is not a year', () => {
@@ -138,5 +139,26 @@ describe('emcee letters', () => {
 
   it('ignores anything that is not a letter', () => {
     expect(validateEmceesSearch({ letter: 'ab', q: 'loonie' })).toEqual({ ...EMCEES_SEARCH_DEFAULTS, q: 'loonie' })
+  })
+})
+
+describe('league filter', () => {
+  it('is read with the other settings of the battles and emcees lists', () => {
+    expect(validateBattlesSearch({ league: 'lg_1', sort: 'recent', page: 2 })).toEqual({
+      ...BATTLES_SEARCH_DEFAULTS,
+      league: 'lg_1',
+      sort: 'recent',
+      page: 2,
+    })
+    expect(validateEmceesSearch({ league: 'lg_1', q: 'loonie' })).toEqual({
+      ...EMCEES_SEARCH_DEFAULTS,
+      league: 'lg_1',
+      q: 'loonie',
+    })
+  })
+
+  it('is dropped on year and letter pages', () => {
+    expect(validateBattlesSearch({ year: 2019, league: 'lg_1' }).league).toBe('')
+    expect(validateEmceesSearch({ letter: 'a', league: 'lg_1' }).league).toBe('')
   })
 })

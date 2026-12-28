@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useMemo, useRef, type ComponentProps } from 'react';
+import { Suspense, lazy, useState, useEffect, useMemo, useRef, type ComponentProps } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   AlignLeft,
@@ -14,7 +14,6 @@ import {
   Gavel,
   ImageIcon,
   MessageSquare,
-  PenLine,
   Play,
   Share2,
   User,
@@ -25,11 +24,12 @@ import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel'
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
 import { battleFactChoices, buildBattleFacts } from '#/lib/battle-facts';
-import { groupOutcomes } from '#/lib/battle-outcomes';
+import { groupOutcomes, judgesScore } from '#/lib/battle-outcomes';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
 import { useHideResults } from '#/hooks/use-hide-results';
+import { useBattleTour } from '#/hooks/use-battle-tour';
 import {
   battleEmceeGroups,
   DataError,
@@ -50,8 +50,11 @@ import { OutcomeBar } from '#/components/battle/OutcomeBar';
 import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
 import LeagueLink from '#/components/ui/LeagueLink'
+import { SECTION_ACTION_CLASS, SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
+
+const BattleTour = lazy(() => import('#/components/battle/BattleTour'));
 
 interface BattleDetailProps {
   battleId: string;
@@ -127,22 +130,6 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
 }
 
 type EmceeGroup = { emcees: Emcee[]; record: BattleGroupRecord | null };
-
-const SECTION_ACTION_CLASS =
-  'whitespace-nowrap font-display text-base font-semibold uppercase tracking-[0.04em] text-fg-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-fg hover:decoration-accent';
-
-function SuggestCorrectionButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`${SECTION_ACTION_CLASS} inline-flex min-h-11 items-center gap-2 sm:min-h-0`}
-    >
-      <PenLine className="h-4 w-4 shrink-0" aria-hidden="true" />
-      Suggest a correction
-    </button>
-  );
-}
 
 const STRAP_LINK_CLASS =
   'inline-flex min-h-8 items-center whitespace-nowrap border border-line-strong px-2.5 py-1 font-display text-sm font-semibold uppercase leading-none tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse';
@@ -368,6 +355,7 @@ function BattleDetailContent({
   const [activeVerdictTab, setActiveVerdictTab] = useState<'community' | 'official'>('community');
   const verdictTab = isOneOnOne ? activeVerdictTab : 'official';
   const { hideResults } = useHideResults();
+  const tour = useBattleTour(battleId);
   const [revealedBattleId, setRevealedBattleId] = useState<string | null>(null);
   const resultsHidden = hideResults && revealedBattleId !== battleId;
   const outcomes = useMemo(
@@ -378,6 +366,7 @@ function BattleDetailContent({
     outcome: outcomes[index] ?? null,
     resultsHidden,
     isRevealed: revealedBattleId === battleId,
+    score: judgesScore(apiBattle.winners, apiBattle.judging),
   });
   const tabClass = (active: boolean) =>
     `relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 font-display text-base font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
@@ -388,6 +377,15 @@ function BattleDetailContent({
 
   return (
     <div className="pb-16">
+      {tour.isOpen ? (
+        <Suspense fallback={null}>
+          <BattleTour
+            hasCommunityVote={isOneOnOne}
+            onSkip={tour.skip}
+            onDismissForGood={tour.dismissForGood}
+          />
+        </Suspense>
+      ) : null}
 
       <header className="border-b border-line-strong bg-bg-inset">
         <div className="shell py-6 sm:py-10">
@@ -451,6 +449,7 @@ function BattleDetailContent({
                     : {}
                 }
                 className={ACCENT_BUTTON_CLASS}
+                data-tour="watch-mode"
               >
                 <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                 Watch mode
@@ -497,7 +496,7 @@ function BattleDetailContent({
             )}
 
             {emceeGroups.length === 2 ? (
-              <section>
+              <section data-tour="tale-of-the-tape">
                 <div className="section-head">
                   <h2>Tale of the tape</h2>
                   <SuggestCorrectionButton onClick={() => setIsCorrectingMatchup(true)} />
@@ -586,7 +585,7 @@ function BattleDetailContent({
           </div>
 
           <div className="min-w-0 space-y-12 lg:col-start-1">
-            <section>
+            <section data-tour="decision">
               <div className="section-head">
                 <h2>The decision</h2>
               </div>
@@ -642,7 +641,7 @@ function BattleDetailContent({
                               {isEmceeId(entry.judge.id) ? (
                                 <Link
                                   to="/emcees/$emceeId"
-                                  params={{ emceeId: entry.judge.id }}
+                                  params={{ emceeId: entry.judge.slug ?? entry.judge.id }}
                                   className="wiki min-w-0 truncate font-display text-xl font-bold uppercase text-fg"
                                 >
                                   {entry.judge.alias}

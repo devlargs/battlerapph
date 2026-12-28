@@ -37,15 +37,15 @@ A tournament's dates SHALL run from the earliest to the latest event date of its
 - **THEN** its dates show "Dates TBA"
 
 ### Requirement: Tournament filters
-The list SHALL read `league` and `year` from the URL (empty for all) and offer a league dropdown of leagues that have tournaments and a year dropdown of years that tournaments ran in. A year SHALL match a tournament whose dates include any day of that year; an undated tournament SHALL match no year. Filters at their default SHALL be left out of the address. When nothing matches, the page SHALL say so and offer to clear the filters.
+The list SHALL read `league` and `year` from the URL (a league's slug and four digits, empty for all) and offer a league dropdown of leagues that have tournaments and a year dropdown of years that tournaments ran in. A year SHALL match a tournament whose dates include any day of that year; an undated tournament SHALL match no year. Filters at their default SHALL be left out of the address. When nothing matches, the page SHALL say so and offer to clear the filters.
 
 #### Scenario: Filtering by league
 - **WHEN** a visitor picks FlipTop in the league dropdown
-- **THEN** only FlipTop's tournaments are listed and the address carries that league
+- **THEN** only FlipTop's tournaments are listed and the address is `/tournaments?league=fliptop`
 
 #### Scenario: Filtering by year
 - **WHEN** a visitor picks 2026 in the year dropdown
-- **THEN** only tournaments whose dates fall in 2026 are listed
+- **THEN** only tournaments whose dates fall in 2026 are listed and the address is `/tournaments?year=2026`
 
 #### Scenario: Nothing matches
 - **WHEN** a visitor filters to a league and year with no tournament
@@ -284,3 +284,18 @@ In a decided tournament the bracket SHALL draw the champion's side of every matc
 #### Scenario: Results hidden
 - **WHEN** a visitor with Hide results on opens that tournament
 - **THEN** no side and no line is highlighted
+
+### Requirement: Champion opens the emcee's profile
+In a tournament page's details, a shown champion SHALL stand apart from the other facts, directly under the tournament's name, and its picture and name together SHALL link to that emcee's profile. Each emcee of a winning 2 on 2 team SHALL have their own link. The link SHALL look clickable without hovering and be in the page as first served. While the champion is shown as "Hidden" or "—", it SHALL be plain text among the other facts.
+
+#### Scenario: Opening the champion
+- **WHEN** a visitor on a tournament won by Steven clicks Steven's picture or name in the page's details
+- **THEN** Steven's emcee page opens
+
+#### Scenario: Winning team
+- **WHEN** a 2 on 2 tournament has a champion
+- **THEN** each of the two emcees links to their own page
+
+#### Scenario: Hidden champion
+- **WHEN** a visitor with Hide results on opens a decided tournament
+- **THEN** the details read "Hidden" for the champion and link to no emcee

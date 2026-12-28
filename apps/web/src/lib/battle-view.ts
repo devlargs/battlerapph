@@ -35,7 +35,7 @@ function resolveSpeakerId(
   )
   if (byAlias) return byAlias._id
 
-  return emcees[0]?._id ?? speaker
+  return speaker
 }
 
 const RHYME_COLORS = [

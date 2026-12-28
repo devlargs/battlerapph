@@ -2,7 +2,7 @@ import type { Feedback } from '@/api/feedbacks';
 import { acceptFeedback, acceptSummary, feedbackKind } from './acceptFeedback';
 
 const mocks = vi.hoisted(() => ({
-  approveLine: vi.fn(),
+  reviewLines: vi.fn(),
   updateStatus: vi.fn(),
   updateBattleFlags: vi.fn(),
   fetchEmcee: vi.fn(),
@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('@/api/feedbacks', () => ({
   showFeedbackStatus: vi.fn(),
-  approveLineCorrection: mocks.approveLine,
+  reviewLineCorrections: mocks.reviewLines,
   updateFeedbackStatus: mocks.updateStatus,
 }));
 vi.mock('@/api/battles', () => ({
@@ -39,6 +39,7 @@ vi.mock('@/api/suggestedPictures', () => ({ applySuggestedPicture: mocks.applyPi
 
 const feedback = (overrides: Partial<Feedback>): Feedback => ({
   id: 'fdb_1',
+  items: [],
   page: 'verse',
   pageId: 'btl_1',
   slug: 'harlem-vs-katana',
@@ -52,22 +53,34 @@ const feedback = (overrides: Partial<Feedback>): Feedback => ({
   ...overrides,
 });
 
+const line = (id: string, suggested: string) => ({
+  id,
+  content: JSON.stringify({ lineId: 3, lineUid: 'u3', original: 'old', suggested }),
+});
+
 const approved = { id: 'fdb_1', status: 'approved' };
 
 describe('acceptFeedback', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('applies a line correction in one step', async () => {
-    await acceptFeedback(feedback({}));
-    expect(mocks.approveLine).toHaveBeenCalledWith('fdb_1');
+  it('applies every line correction of the row in one step', async () => {
+    await acceptFeedback(feedback({ items: [line('fdb_1', 'new'), line('fdb_2', 'newer')] }));
+    expect(mocks.reviewLines).toHaveBeenCalledTimes(1);
+    expect(mocks.reviewLines).toHaveBeenCalledWith({
+      battleId: 'btl_1',
+      decisions: [
+        { id: 'fdb_1', decision: 'approve', suggested: 'new' },
+        { id: 'fdb_2', decision: 'approve', suggested: 'newer' },
+      ],
+    });
     expect(mocks.updateStatus).not.toHaveBeenCalled();
   });
 
   it('refuses verse feedback that is not a line correction', async () => {
-    await expect(acceptFeedback(feedback({ content: 'hello' }))).rejects.toThrow(
-      'not a line correction'
-    );
-    expect(mocks.approveLine).not.toHaveBeenCalled();
+    await expect(
+      acceptFeedback(feedback({ items: [line('fdb_1', 'new'), { id: 'fdb_2', content: 'hello' }] }))
+    ).rejects.toThrow('not a line correction');
+    expect(mocks.reviewLines).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -76,11 +89,13 @@ describe('acceptFeedback', () => {
     ['event', 'facts'],
     ['tournament', 'facts'],
     ['location', 'facts'],
+    ['emcee', 'facts'],
   ] as const)('only marks a %s %s correction approved', async (page, field) => {
     await acceptFeedback(feedback({ page, field, content: 'note' }));
     expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
     expect(mocks.updateBattleFlags).not.toHaveBeenCalled();
     expect(mocks.saveLocation).not.toHaveBeenCalled();
+    expect(mocks.saveEmcee).not.toHaveBeenCalled();
   });
 
   it('replaces the field of an emcee suggestion, then approves', async () => {
@@ -137,6 +152,9 @@ describe('acceptSummary', () => {
   it('says what changes for each kind', () => {
     expect(feedbackKind(feedback({}))).toBe('line');
     expect(acceptSummary(feedback({}))).toContain('line will read the suggested text');
+    expect(acceptSummary(feedback({ items: [line('fdb_1', 'a'), line('fdb_2', 'b')] }))).toContain(
+      'These 2 lines'
+    );
     expect(acceptSummary(feedback({ page: 'event', field: 'facts' }))).toContain(
       'Nothing on the event changes'
     );

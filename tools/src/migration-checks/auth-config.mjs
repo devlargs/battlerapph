@@ -28,4 +28,8 @@ export default async ({ check }) => {
   await check('auth keeps anonymous sign-ins off', () => {
     if (setting('auth', 'enable_anonymous_sign_ins') !== 'false') throw new Error('enable_anonymous_sign_ins must be false')
   })
+
+  await check('a new email account is signed in at once, with no confirmation email', () => {
+    if (setting('auth.email', 'enable_confirmations') !== 'false') throw new Error('enable_confirmations must be false')
+  })
 }

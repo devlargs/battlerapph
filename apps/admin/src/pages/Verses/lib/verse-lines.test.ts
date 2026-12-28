@@ -4,6 +4,7 @@ import {
   insertLinesByTime,
   parsePastedLineBlocks,
   renumberVerseLinesWithIdMap,
+  replaceLinesInRange,
   setLinesHidden,
   toVerseLineInput,
   type EditableVerseLine,
@@ -97,5 +98,39 @@ describe('insertLinesByTime', () => {
 
   it('starts an empty transcript', () => {
     expect(texts(insertLinesByTime([], [line(-1, 5, 'a')]))).toEqual(['a']);
+  });
+});
+
+describe('replaceLinesInRange', () => {
+  const line = (id: number, timestamp: number, hidden = false): EditableVerseLine => ({
+    id,
+    timestamp,
+    roundNumber: null,
+    speaker: 'Unassigned',
+    text: `at ${timestamp}`,
+    hidden,
+  });
+  const existing = [line(0, 9.9), line(1, 10), line(2, 15, true), line(3, 20), line(4, 30)];
+  const replace = (start: number, end: number | null) => {
+    const { lines, removedLineIds } = replaceLinesInRange(existing, [line(-1, 12)], { start, end });
+    return [lines.map(({ timestamp }) => timestamp), [...removedLineIds]];
+  };
+
+  it('takes the start and hidden lines but not the end', () => {
+    expect(replace(10, 20)).toEqual([
+      [9.9, 12, 20, 30],
+      [1, 2],
+    ]);
+  });
+
+  it('goes to the last line without an end', () => {
+    expect(replace(10, null)).toEqual([
+      [9.9, 12],
+      [1, 2, 3, 4],
+    ]);
+  });
+
+  it('replaces nothing in a hole', () => {
+    expect(replace(11, 14)).toEqual([[9.9, 10, 12, 15, 20, 30], []]);
   });
 });

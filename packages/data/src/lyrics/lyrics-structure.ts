@@ -1,5 +1,6 @@
 import { battleRoundShortName } from '@battlerapph/utils'
 import { getSpeakerLabel } from './lyrics'
+import { speakerKey } from './speaker-voices'
 import { getVerseGroupForLineId } from './verse-groups'
 import type { BattleLyricsVideo, LyricLine, VerseGroup } from './types'
 
@@ -8,6 +9,7 @@ export type BattleVideo = BattleLyricsVideo
 const ROUND_MARKER_PATTERN = /^Round\s+(\d+)(?:\s*,|\s*$)/i;
 
 const ANONYMOUS_SPEAKERS = new Set(["UNKNOWN", "Unassigned"]);
+const PLACEHOLDER_SPEAKER = /^SPEAKER\s+\d+$/i;
 const USUAL_HOST_SPEAKERS = new Set(["SPEAKER 01", "SPEAKER 04"]);
 
 export interface SpeakerSection {
@@ -47,17 +49,13 @@ export interface SpeakerMeta {
   mcIndex: number;
 }
 
-function normalizeSpeakerMatch(value: string): string {
-  return value.trim().toLowerCase();
-}
-
 function resolveArtistIndexForSpeaker(
   speaker: string,
   artists: string[],
 ): number | null {
-  const normalized = normalizeSpeakerMatch(speaker);
+  const normalized = speakerKey(speaker);
   const index = artists.findIndex(
-    (artist) => normalizeSpeakerMatch(artist) === normalized,
+    (artist) => speakerKey(artist) === normalized,
   );
   return index >= 0 ? index : null;
 }
@@ -93,12 +91,14 @@ export function buildSpeakerMetaMap(
         displayName: video.artists[artistIndex],
         mcIndex: artistIndex,
       });
-    } else {
+    } else if (PLACEHOLDER_SPEAKER.test(speaker.trim())) {
       unmatchedSpeakers.push(speaker);
     }
   }
 
-  if (unmatchedSpeakers.length > 0) {
+  const canFillOpenSlots = map.size === 0 || video.artists.length <= 2;
+
+  if (unmatchedSpeakers.length > 0 && canFillOpenSlots) {
     const usedIndices = new Set(
       [...map.values()].map((meta) => meta.mcIndex),
     );

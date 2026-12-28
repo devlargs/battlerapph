@@ -66,7 +66,9 @@ export type VerseReference = {
   targetLineUid?: string
   targetVerseGroupId?: string
   targetEmceeId?: string
+  targetEmceeSlug?: string
   targetLeagueId?: string
+  targetLeagueSlug?: string
   targetBattleId?: string
   targetBattleSlug?: string
   linkBattleId?: string
@@ -74,6 +76,7 @@ export type VerseReference = {
   targetLineText?: string
   linkBattleName?: string
   targetEventId?: string
+  targetEventSlug?: string
   externalLabel?: string
   externalUrl?: string
 }

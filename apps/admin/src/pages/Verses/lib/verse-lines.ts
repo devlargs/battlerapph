@@ -85,3 +85,24 @@ export function insertLinesByTime(
   }
   return [...result, ...lines.slice(next)];
 }
+
+/** Seconds of the video. No end means the end of the video. */
+type TimeRange = { start: number; end: number | null };
+
+export function getLinesInRange(
+  lines: EditableVerseLine[],
+  { start, end }: TimeRange
+): EditableVerseLine[] {
+  return lines.filter(({ timestamp }) => timestamp >= start && (end === null || timestamp < end));
+}
+
+/** Puts `added`, in time order, in place of every line of the range. */
+export function replaceLinesInRange(
+  lines: EditableVerseLine[],
+  added: EditableVerseLine[],
+  range: TimeRange
+): { lines: EditableVerseLine[]; removedLineIds: Set<number> } {
+  const removedLineIds = new Set(getLinesInRange(lines, range).map(({ id }) => id));
+  const kept = lines.filter(({ id }) => !removedLineIds.has(id));
+  return { lines: insertLinesByTime(kept, added), removedLineIds };
+}

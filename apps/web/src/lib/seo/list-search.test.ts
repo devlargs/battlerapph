@@ -67,6 +67,7 @@ describe('battles addresses', () => {
     expect(battlesPath({ sort: 'highest_viewed', page: 1 })).toBe('/battles')
     expect(battlesPath({ sort: 'highest_viewed', page: 3 })).toBe('/battles?page=3')
     expect(battlesPath({ sort: 'recent', page: 1 })).toBe('/battles?sort=recent')
+    expect(battlesPath({ sort: 'recent', page: 2, league: 'lg_1' })).toBe('/battles?league=lg_1&sort=recent&page=2')
     expect(battlesPath({ sort: 'recent', page: 2 })).toBe('/battles?sort=recent&page=2')
     expect(battleYearPath(2019)).toBe('/battles?year=2019')
   })
@@ -77,6 +78,7 @@ describe('emcees list addresses', () => {
     expect(emceesPath({ sort: 'views_desc', page: 1, letter: '' })).toBe('/emcees')
     expect(emceesPath({ sort: 'views_desc', page: 3, letter: '' })).toBe('/emcees?page=3')
     expect(emceesPath({ sort: 'views_desc', page: 2, letter: 's' })).toBe('/emcees?letter=s&page=2')
+    expect(emceesPath({ sort: 'views_desc', page: 2, letter: '', league: 'lg_1' })).toBe('/emcees?league=lg_1&page=2')
     expect(emceesPath({ sort: 'alias_asc', page: 1, letter: '' })).toBe('/emcees?sort=alias_asc')
   })
 
@@ -95,6 +97,7 @@ describe('events list addresses', () => {
     expect(eventsPath({ ...list, page: 3 })).toBe('/events?page=3')
     expect(eventsPath({ ...list, league: 'lg_1', sort: 'name_asc' })).toBe('/events?league=lg_1&sort=name_asc')
     expect(eventsPath({ ...list, year: 2019, page: 2 })).toBe('/events?year=2019&page=2')
+    expect(eventsPath({ ...list, year: 2019, league: 'lg_1' })).toBe('/events?year=2019&league=lg_1')
     expect(eventYearPath(2019)).toBe('/events?year=2019')
   })
 

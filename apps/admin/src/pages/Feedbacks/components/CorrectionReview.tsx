@@ -1,11 +1,13 @@
 import { Box, Button, Grid, Group, Loader, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { useBattleQuery } from '@/api/battles';
+import { useEmceeHistoryQuery, useEmceeQuery } from '@/api/emcees';
 import { useEventQuery } from '@/api/events';
 import { useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
 import { useLocationQuery } from '@/api/locations';
 import { useTournamentQuery } from '@/api/tournaments';
 import { battleFactsSummary } from '@/utils/battleFacts';
+import { battleHistorySummary } from '@/utils/battleHistory';
 import { battleLineup } from '@/utils/battleLineup';
 import { eventFactsSummary } from '@/utils/eventFacts';
 import { handleApiError } from '@/utils/handleApiError';
@@ -22,16 +24,28 @@ const PANEL = {
   whiteSpace: 'pre-wrap' as const,
   overflowWrap: 'anywhere' as const,
   lineHeight: 1.7,
+  maxHeight: '60vh',
+  overflowY: 'auto' as const,
 };
 
-/** `matchup` and `facts` are battle corrections; `event`, `tournament` and `location` are facts corrections of those pages. */
-export type CorrectionKind = 'matchup' | 'facts' | 'event' | 'tournament' | 'location';
+/** `matchup` and `facts` are battle corrections; `event`, `tournament` and `location` are facts corrections of those pages; `battleHistory` is about an emcee's battles. */
+export type CorrectionKind =
+  'matchup' | 'facts' | 'event' | 'tournament' | 'location' | 'battleHistory';
 
 const COPY: Record<
   CorrectionKind,
-  { title: string; listed: string; empty: string; fixIn: string; approved: string; missing: string }
+  {
+    subject: string;
+    title: string;
+    listed: string;
+    empty: string;
+    fixIn: string;
+    approved: string;
+    missing: string;
+  }
 > = {
   matchup: {
+    subject: 'battle',
     title: 'Battle lineup correction',
     listed: 'Listed now',
     empty: 'No emcees listed',
@@ -40,6 +54,7 @@ const COPY: Record<
     missing: 'This battle no longer exists',
   },
   facts: {
+    subject: 'battle',
     title: 'Battle facts correction',
     listed: 'Battle facts now',
     empty: 'No facts listed',
@@ -48,6 +63,7 @@ const COPY: Record<
     missing: 'This battle no longer exists',
   },
   event: {
+    subject: 'event',
     title: 'Event correction',
     listed: 'Event facts now',
     empty: 'No facts listed',
@@ -56,6 +72,7 @@ const COPY: Record<
     missing: 'This event no longer exists',
   },
   tournament: {
+    subject: 'tournament',
     title: 'Tournament correction',
     listed: 'Tournament facts now',
     empty: 'No facts listed',
@@ -64,12 +81,22 @@ const COPY: Record<
     missing: 'This tournament no longer exists',
   },
   location: {
+    subject: 'venue',
     title: 'Venue correction',
     listed: 'Venue facts now',
     empty: 'No facts listed',
     fixIn: 'fix it in the location form or its events yourself',
     approved: 'Venue correction approved',
     missing: 'This venue no longer exists',
+  },
+  battleHistory: {
+    subject: 'emcee or their battles',
+    title: 'Battle history correction',
+    listed: 'Battle history now',
+    empty: 'No battles listed',
+    fixIn: 'fix it in the battle or event form yourself',
+    approved: 'Battle history correction approved',
+    missing: 'This emcee no longer exists',
   },
 };
 
@@ -83,71 +110,76 @@ export function CorrectionReview({
   onDone: () => void;
 }) {
   const copy = COPY[kind];
-  const isEvent = kind === 'event';
-  const isTournament = kind === 'tournament';
-  const isLocation = kind === 'location';
-  const isBattle = !isEvent && !isTournament && !isLocation;
-  const hasId = Boolean(feedback.pageId);
-  const { data: battle, isLoading: isBattleLoading } = useBattleQuery(feedback.pageId, {
-    enabled: isBattle && hasId,
-  });
-  const { data: event, isLoading: isEventLoading } = useEventQuery(feedback.pageId, {
-    enabled: isEvent && hasId,
-  });
-  const { data: tournament, isLoading: isTournamentLoading } = useTournamentQuery(feedback.pageId, {
-    enabled: isTournament && hasId,
-  });
-  const { data: location, isLoading: isLocationLoading } = useLocationQuery(feedback.pageId, {
-    enabled: isLocation && hasId,
-  });
-  const isLoading = isEvent
-    ? isEventLoading
-    : isTournament
-      ? isTournamentLoading
-      : isLocation
-        ? isLocationLoading
-        : isBattleLoading;
+  const id = feedback.pageId;
+  const isBattle = kind === 'matchup' || kind === 'facts';
+  const isHistory = kind === 'battleHistory';
+  const battleQuery = useBattleQuery(id, { enabled: isBattle && Boolean(id) });
+  const eventQuery = useEventQuery(id, { enabled: kind === 'event' && Boolean(id) });
+  const tournamentQuery = useTournamentQuery(id, { enabled: kind === 'tournament' && Boolean(id) });
+  const locationQuery = useLocationQuery(id, { enabled: kind === 'location' && Boolean(id) });
+  const emceeQuery = useEmceeQuery(id, { enabled: isHistory && Boolean(id) });
+  const historyQuery = useEmceeHistoryQuery(id, { enabled: isHistory && Boolean(id) });
   const { mutateAsync: updateStatus, isPending } = useUpdateFeedbackStatus();
+
+  const isLoading = {
+    matchup: battleQuery.isLoading,
+    facts: battleQuery.isLoading,
+    event: eventQuery.isLoading,
+    tournament: tournamentQuery.isLoading,
+    location: locationQuery.isLoading,
+    battleHistory: emceeQuery.isLoading || historyQuery.isLoading,
+  }[kind];
 
   if (isLoading) {
     return <Loader size="sm" />;
   }
 
-  const listed = isEvent
-    ? event
-      ? eventFactsSummary(event)
-      : ''
-    : isTournament
-      ? tournament
-        ? tournamentFactsSummary(tournament)
-        : ''
-      : isLocation
-        ? location
-          ? locationFactsSummary(location)
-          : ''
-        : !battle
-          ? ''
-          : kind === 'facts'
-            ? battleFactsSummary(battle)
-            : battleLineup(
-                battle.type,
-                battle.emcees.map((emcee) => emcee.alias)
-              );
-  const name = isEvent
-    ? event?.name
-    : isTournament
-      ? tournament?.name
-      : isLocation
-        ? location?.name
-        : battle?.name;
-  const subject = isEvent ? 'event' : isTournament ? 'tournament' : isLocation ? 'venue' : 'battle';
+  const current = (): { name?: string; listed: string } => {
+    switch (kind) {
+      case 'event':
+        return {
+          name: eventQuery.data?.name,
+          listed: eventQuery.data ? eventFactsSummary(eventQuery.data) : '',
+        };
+      case 'tournament':
+        return {
+          name: tournamentQuery.data?.name,
+          listed: tournamentQuery.data ? tournamentFactsSummary(tournamentQuery.data) : '',
+        };
+      case 'location':
+        return {
+          name: locationQuery.data?.name,
+          listed: locationQuery.data ? locationFactsSummary(locationQuery.data) : '',
+        };
+      case 'battleHistory':
+        return {
+          name: emceeQuery.data?.alias,
+          listed: historyQuery.isError
+            ? 'Could not load the battle history'
+            : battleHistorySummary(historyQuery.data ?? [], id),
+        };
+      default: {
+        const battle = battleQuery.data;
+        if (!battle) {
+          return { listed: '' };
+        }
+        const aliases = battle.emcees.map((emcee) => emcee.alias);
+        return {
+          name: battle.name,
+          listed:
+            kind === 'facts' ? battleFactsSummary(battle) : battleLineup(battle.type, aliases),
+        };
+      }
+    }
+  };
+  const { name, listed } = current();
 
   const confirmApprove = () =>
     modals.openConfirmModal({
       title: `Approve ${copy.title.toLowerCase()}`,
       children: (
         <Text size="sm">
-          The feedback is marked approved. Nothing on the {subject} changes: {copy.fixIn}.
+          The feedback is marked approved. Nothing on the {copy.subject} changes: {copy.fixIn}.
         </Text>
       ),
       labels: { confirm: 'Approve', cancel: 'Cancel' },

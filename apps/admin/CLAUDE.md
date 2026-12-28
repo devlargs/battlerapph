@@ -64,7 +64,9 @@ without any refresh step.
 - Edge functions: `youtube` (`thumbnail`, `stats`) on battle save;
   `admin-users` (`create`, `delete`, `set-password`) for auth users; the
   Users page's Set password modal lets admins reset `user` accounts and
-  superadmins any account but their own. Role changes are a plain
+  superadmins any account. A superadmin's own password goes through
+  `supabase.auth.updateUser` (`useSetOwnPassword`), because the function
+  refuses the caller's own account. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
 ## Tables
@@ -105,7 +107,21 @@ part: pasted lines to battles, names to emcees, checks, save arguments. A draft
 keeps the pasted name and matches it on render, so an emcee added later is
 picked up. **Add Emcee** under an unmatched name relies on that: it only saves the
 emcee (alias alone), and a name that fits several emcees does not get it. Battles are created one by one with `saveBattle`; a refused one stays
-in `store/useAddBattles.ts`, which holds the list until reload.
+in `store/useAddBattles.ts`, which holds the list until reload. A created one leaves
+after its animation (`components/LeavingRow`, shared with Add multiple events: `CREATED_ROW_MS`, matched in its CSS), and
+saving ends only once all have left, so none is saved twice. **Add from video
+playlist** (`PlaylistField.tsx`) reads a playlist through the `youtube` function's `playlist`
+action and turns its titles into drafts with `playlistBattles`, by the same rules
+as pasted lines. The window decides which row shows the **Main event** switch, so
+only one draft can have it.
+
+## Adding multiple events
+
+`pages/Events/components/AddEventsModal.tsx` follows the battles window: superadmins
+only, drafts in `store/useAddEvents.ts` until reload, one `saveEvent` per event.
+`lib/eventDrafts.ts` is the pure part (pasted lines, dates, checks, save arguments).
+A draft's `leagueId` and `locationId` stay `null` until picked on its own row and
+read the shared pick on render, so never copy the shared one into the draft.
 
 ## Live battle updates
 
@@ -148,6 +164,18 @@ reviewed in `pages/Feedbacks/components/AvatarReview.tsx`. Their content is a
 `https://` link or a path in the private `suggestions` bucket
 (`src/api/suggestedPictures.ts`: signed URL to show it, copied to `images` on
 approve). A link that blocks the download can be replaced by a saved copy.
+
+## Line corrections
+
+The Feedback list reads the view `feedback_inbox`: one user's line corrections of
+one battle with the same status are one row, whose `items` are the corrections
+(any other feedback has itself as its only item). Act on `items`, never on the
+row's `id`, which is only the newest item's. `LineCorrectionsReview.tsx` loads a
+review with one call (`admin_line_corrections`) and saves every decision with one
+(`review_line_corrections`, all or nothing); `lib/correctionDiff.ts` is the pure
+part (word diff, corrected lines and the collapsed runs between them). An approval
+always sends the text the admin read, and a text that changed after a refused save
+goes back to Later.
 
 ## Verse editor
 
@@ -249,8 +277,9 @@ the plugin runs `caffeinate` during a job and for 65 minutes after a block, so t
 editor) sends `start` and `end` to the same endpoint, which cuts the audio and
 answers with times in the whole video. A range waits its turn in the plugin
 instead of getting a 409. `store/useVerseRanges.ts` keeps one job per battle in
-memory; the lines go into the open editor as an edit (`insertLinesByTime`, undo
-label `lines.range`) and are never saved by the job.
+memory; when it is done, its lines replace those in the range in the open editor
+as one edit (`replaceLinesInRange`, undo label `lines.range`), which also trims
+verse groups (`removeLinesFromVerseGroups`). They are never saved by the job.
 
 Keep `-mc 0` on `whisper-cli`: with its own text as context, one repeated line
 can go on until the video ends, and the cleaning then merges the repeats, so the

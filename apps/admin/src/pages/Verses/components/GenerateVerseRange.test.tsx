@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MantineProvider } from '@mantine/core';
 import { Notifications, notifications } from '@mantine/notifications';
 import { GenerateVerseError, generateVerseRange } from '@/api/generateVerse';
-import { insertLinesByTime, type EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
+import { replaceLinesInRange, type EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import { useVerseRanges } from '@/pages/Verses/store/useVerseRanges';
 import { GenerateVerseRange } from './GenerateVerseRange';
 
@@ -40,7 +40,11 @@ function Editor() {
         battleId="btl_1"
         youtubeId="qTxu9t8edV8"
         lines={lines}
-        onAdd={(added) => setLines(insertLinesByTime(lines, added))}
+        onReplace={(added, range) => {
+          const result = replaceLinesInRange(lines, added, range);
+          setLines(result.lines);
+          return result.removedLineIds.size;
+        }}
       />
       <button
         type="button"
@@ -83,13 +87,13 @@ describe('GenerateVerseRange', () => {
     vi.mocked(generateVerseRange).mockReset();
   });
 
-  it('continues from the last line to the end of the video, keeping edits made meanwhile', async () => {
+  it('replaces the lines in the range, keeping edits made outside it meanwhile', async () => {
     const answer = answerByHand();
     render(<Editor />);
     openForm();
     expect(screen.getByLabelText('Start time')).toHaveValue('17:56');
     expect(screen.getByLabelText('End time')).toHaveValue('');
-    expect(screen.getByText(/1 line is already in this range/)).toBeInTheDocument();
+    expect(screen.getByText(/1 line in this range will be replaced/)).toBeInTheDocument();
 
     await submit();
     expect(generateVerseRange).toHaveBeenCalledWith(
@@ -102,8 +106,8 @@ describe('GenerateVerseRange', () => {
 
     await answer({ ...generated(1080, 1090), gaps: [{ from: 1090, to: 1200 }] });
     expect(await screen.findByText('new 1090')).toBeInTheDocument();
-    expect(texts()).toEqual(['first!', 'last!', 'new 1080', 'new 1090']);
-    expect(await screen.findByText('2 lines added')).toBeInTheDocument();
+    expect(texts()).toEqual(['first!', 'new 1080', 'new 1090']);
+    expect(await screen.findByText('2 lines added, 1 replaced')).toBeInTheDocument();
     expect(screen.getByText(/No lines from 18:10 to 20:00/)).toBeInTheDocument();
   });
 
@@ -130,6 +134,9 @@ describe('GenerateVerseRange', () => {
     const answer = answerByHand();
     const editor = render(<Editor />);
     openForm();
+    type('Start time', '5:00');
+    type('End time', '10:00');
+    expect(screen.queryByText(/will be replaced/)).not.toBeInTheDocument();
     await submit();
     editor.unmount();
     await answer(generated(500));
@@ -137,6 +144,7 @@ describe('GenerateVerseRange', () => {
     render(<Editor />);
     expect(await screen.findByText('new 500')).toBeInTheDocument();
     expect(texts()).toEqual(['first', 'new 500', 'last']);
+    expect(await screen.findByText('1 line added')).toBeInTheDocument();
   });
 
   it('can be stopped', async () => {
@@ -158,13 +166,13 @@ describe('GenerateVerseRange', () => {
     );
     render(<Editor />);
     openForm();
-    type('Start time', '20:00');
+    type('Start time', '10:00');
     type('End time', '30:00');
     await submit();
     fireEvent.click(await screen.findByRole('button', { name: 'Verse range failed' }));
 
     expect(screen.getByText('Private video')).toBeInTheDocument();
-    expect(screen.getByLabelText('Start time')).toHaveValue('20:00');
+    expect(screen.getByLabelText('Start time')).toHaveValue('10:00');
     expect(screen.getByLabelText('End time')).toHaveValue('30:00');
     expect(texts()).toEqual(['first', 'last']);
   });

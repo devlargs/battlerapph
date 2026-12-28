@@ -3,6 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, mockSiteSettings, render, screen } from '@/test-utils';
 import { Navbar } from './NavBar';
 
+let uploadCount = 0;
+
+vi.mock('@/api/youtubeUploads', () => ({
+  usePendingUploadCount: () => ({ data: uploadCount }),
+}));
+
 vi.mock('@mantine/modals', () => ({
   modals: {
     openConfirmModal: vi.fn(),
@@ -40,6 +46,17 @@ describe('Navbar', () => {
     expect(screen.getByText('Verses')).toBeInTheDocument();
     expect(screen.getByText('Events')).toBeInTheDocument();
     expect(screen.getByText('Battles')).toBeInTheDocument();
+  });
+
+  it('shows how many uploads are waiting, and no count when there are none', () => {
+    uploadCount = 3;
+    const { unmount } = render(<Navbar />);
+    expect(screen.getByLabelText('3 waiting')).toBeInTheDocument();
+    unmount();
+
+    uploadCount = 0;
+    render(<Navbar />);
+    expect(screen.queryByLabelText(/waiting/)).not.toBeInTheDocument();
   });
 
   it('hides labels when menu is collapsed', () => {
