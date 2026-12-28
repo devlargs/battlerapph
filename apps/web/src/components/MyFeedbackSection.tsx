@@ -68,6 +68,7 @@ function kindLabel(item: MyFeedbackItem): string {
   const field = item.field ? (FIELD_LABEL[item.field] ?? item.field) : null
   if (item.page === 'verse') return 'Lyric line'
   if (item.page === 'battle') return field ? `Battle · ${field}` : 'Battle transcript'
+  if (item.page === 'emcee' && item.field === 'facts') return 'Emcee · Battle history'
   const page =
     item.page === 'location' ? 'Venue' : item.page === 'league' ? 'League' : item.page === 'event'
           ? 'Event'
@@ -229,7 +230,7 @@ export default function MyFeedbackSection() {
 
   const emptyMessage =
     feedback.filter === 'all'
-      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, Suggest an edit on an emcee’s page, Suggest a correction to a battle’s lineup or facts, or Suggest a correction on an event, tournament or venue page.'
+      ? 'You have not sent any corrections yet. Press the pen next to a lyric line, Suggest an edit on an emcee’s page, Suggest a correction to an emcee’s battle history or a battle’s lineup or facts, or Suggest a correction on an event, tournament or venue page.'
       : `Nothing ${FILTERS.find((option) => option.value === feedback.filter)?.label.toLowerCase()} right now.`
 
   return (

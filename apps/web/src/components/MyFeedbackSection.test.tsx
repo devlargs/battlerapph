@@ -101,6 +101,25 @@ describe('MyFeedbackSection', () => {
     expect(screen.queryByText('emcee/a.webp')).toBeNull()
   })
 
+  it('labels a battle history correction and links to its emcee', async () => {
+    signIn()
+    fetchMyFeedback.mockResolvedValue({
+      items: [
+        item({
+          page: 'emcee',
+          field: 'facts',
+          content: 'A missing battle: vs Abra',
+          target: { name: 'Loonie', slug: 'loonie' },
+          lineCorrection: null,
+        }),
+      ],
+      totalCount: 1,
+    })
+    render(<MyFeedbackSection />)
+    expect(await screen.findByText('Emcee · Battle history')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Loonie' }).getAttribute('href')).toBe('/emcees/loonie')
+  })
+
   it('says when the target is gone and offers no withdraw for reviewed items', async () => {
     signIn()
     fetchMyFeedback.mockResolvedValue({

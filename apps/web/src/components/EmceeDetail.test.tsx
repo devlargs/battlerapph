@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   RouterProvider,
@@ -12,9 +12,24 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it } from 'vitest'
 import EmceeDetail from './EmceeDetail'
 
-function renderEmcee(accolades: string[], accoladeTournaments?: AccoladeTournament[]) {
+const battles = [
+  {
+    _id: 'btl_1',
+    name: 'Batas vs Sinio',
+    type: 'ONE_VS_ONE',
+    promo: false,
+    emcees: [{ _id: 'emcee_1', alias: 'Batas' }, { _id: 'emcee_2', alias: 'Sinio' }],
+    winners: [{ _id: 'emcee_2', alias: 'Sinio' }],
+    event: { _id: 'evt_1', name: 'Ahon 4', date: '2013-11-08T16:00:00.000Z', league: { _id: 'lg_1', name: 'FlipTop' } },
+  },
+]
+
+function renderEmcee(accolades: string[], accoladeTournaments?: AccoladeTournament[], history: unknown[] | null = []) {
   const emcee = { _id: 'emcee_1', slug: 'batas', alias: 'Batas', accolades, accoladeTournaments, wins: 3, losses: 1 }
-  const rpc = async (fn: string) => ({ data: fn === 'web_emcee_detail' ? emcee : [], error: null })
+  const rpc = async (fn: string) => {
+    if (fn === 'web_emcee_detail') return { data: emcee, error: null }
+    return history ? { data: history, error: null } : new Promise<never>(() => {})
+  }
   configureData({ getClient: () => ({ rpc }) as unknown as SupabaseClient })
   const router = createRouter({
     routeTree: createRootRoute({ component: () => <EmceeDetail emceeId="batas" /> }),
@@ -54,5 +69,26 @@ describe('accolade badges', () => {
     renderEmcee([])
     await screen.findByRole('heading', { level: 1 })
     expect(screen.queryByRole('list', { name: 'Accolades' })).toBeNull()
+  })
+})
+
+describe('battle history correction', () => {
+  it('opens the form with a missing battle picked and the listed battles to choose from', async () => {
+    renderEmcee([], undefined, battles)
+    fireEvent.click(await screen.findByRole('button', { name: 'Suggest a correction' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Suggest a correction' }))
+    const select = dialog.getByLabelText('Which battle?') as HTMLSelectElement
+    expect([...select.options].map((option) => option.text)).toEqual([
+      'A missing battle',
+      'vs Sinio · Ahon 4 · Nov 09, 2013',
+      'Something else',
+    ])
+    expect(dialog.getByText('1 battle listed')).toBeTruthy()
+  })
+
+  it('is not offered while the history is loading', async () => {
+    renderEmcee([], undefined, null)
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByRole('button', { name: 'Suggest a correction' })).toBeNull()
   })
 })

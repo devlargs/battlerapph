@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Feedbacks page now receives corrections to an emcee's battle history. **View** shows the emcee's battles next to what the sender says is wrong. Approving only marks it approved, so fix the battle or event yourself
 - feat: **Add multiple** now shows the whole poster of the event you picked beside the lineup, so you can read it while you type. Before, you had to hover a small picture
 - feat: the **Event** dropdown now shows each event's picture beside its name, and the picture of the event you picked. Hover a picture to see it large and check that it is the right event. This works in the battle form and the verse editor, and in the dropdown's list everywhere
 - style: in **Add multiple**, a battle that was just created now shows a green **Created** mark, then slides out of the list while the battles below move up. Before, it vanished at once, as if it had been deleted

@@ -76,11 +76,13 @@ describe('acceptFeedback', () => {
     ['event', 'facts'],
     ['tournament', 'facts'],
     ['location', 'facts'],
+    ['emcee', 'facts'],
   ] as const)('only marks a %s %s correction approved', async (page, field) => {
     await acceptFeedback(feedback({ page, field, content: 'note' }));
     expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
     expect(mocks.updateBattleFlags).not.toHaveBeenCalled();
     expect(mocks.saveLocation).not.toHaveBeenCalled();
+    expect(mocks.saveEmcee).not.toHaveBeenCalled();
   });
 
   it('replaces the field of an emcee suggestion, then approves', async () => {

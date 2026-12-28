@@ -61,6 +61,9 @@ export function feedbackKind({ page, field }: Pick<Feedback, 'page' | 'field'>):
     case 'battle':
       return field === 'matchup' || field === 'facts' ? 'note' : 'battleVerse';
     case 'emcee':
+      if (field === 'facts') {
+        return 'note';
+      }
       return field === 'image' ? 'avatar' : 'emceeField';
     case 'league':
       return 'leagueField';

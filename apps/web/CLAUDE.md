@@ -266,6 +266,10 @@ read "Hidden" / "Results hidden" while results are hidden), and so does the
 venue page (`LocationDetail.tsx`, `page="location"`, choices from
 `locationFactChoices` in `lib/location-facts.ts`; sent as `location` feedback
 with field `facts`, next to the older phone/address/email fields).
+The emcee page's Battle history head has it too (`EmceeDetail.tsx`,
+`page="emcee"`, its own `wording`, choices from `battleHistoryChoices` in
+`lib/battle-history-choices.ts`: "A missing battle", then every battle whatever
+the filters; sent as `emcee` feedback with field `facts`, never applied).
 Battle reviews (`components/battle/BattleReviews.tsx`,
 `hooks/use-battle-reviews.ts`, `lib/battle-reviews.ts`) are loaded in the
 browser only, never in the battle loader: the page is cached for an hour, so a

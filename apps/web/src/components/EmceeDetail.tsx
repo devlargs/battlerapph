@@ -37,12 +37,15 @@ import {
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { SocialLink } from '#/components/social/SocialLink'
+import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
 import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
+import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
+import { BATTLE_HISTORY_WORDING, battleHistoryChoices } from '#/lib/battle-history-choices'
 import { emceeArchiveSummary } from '#/lib/seo/page-snippets'
 import { pictureSrcSet } from '#/lib/picture-src-set'
 
@@ -265,6 +268,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const [leagueFilter, setLeagueFilter] = useState('All')
   const [formatFilter, setFormatFilter] = useState('All')
   const [isSuggestingEdit, setIsSuggestingEdit] = useState(false)
+  const [isCorrectingHistory, setIsCorrectingHistory] = useState(false)
 
   const {
     data: emcee,
@@ -468,6 +472,16 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
         <SuggestEmceeEditDialog emcee={emcee} onClose={() => setIsSuggestingEdit(false)} />
       ) : null}
 
+      {isCorrectingHistory ? (
+        <SuggestFactsCorrectionDialog
+          page="emcee"
+          pageId={emcee._id}
+          choices={battleHistoryChoices(battles, emcee._id)}
+          wording={BATTLE_HISTORY_WORDING}
+          onClose={() => setIsCorrectingHistory(false)}
+        />
+      ) : null}
+
       <section className="border-b border-line-strong" aria-label="Career record">
         <div className="shell px-0 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 gap-px bg-line sm:grid-cols-3 sm:border-x sm:border-line lg:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
@@ -498,10 +512,15 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
 
             <section>
               <div className="section-head">
-                <h2>Battle history</h2>
-                <span className="tnum text-xs uppercase tracking-label text-fg-subtle">
-                  {areBattlesUnknown ? '-' : `${sortedBattles.length} of ${battles.length}`}
-                </span>
+                <h2>
+                  Battle history
+                  <span className="tnum whitespace-nowrap text-xs font-normal uppercase tracking-label text-fg-subtle">
+                    {areBattlesUnknown ? '-' : `${sortedBattles.length} of ${battles.length}`}
+                  </span>
+                </h2>
+                {areBattlesUnknown ? null : (
+                  <SuggestCorrectionButton onClick={() => setIsCorrectingHistory(true)} />
+                )}
               </div>
 
               {battles.length > 0 ? (

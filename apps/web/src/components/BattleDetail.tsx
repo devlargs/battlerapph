@@ -14,7 +14,6 @@ import {
   Gavel,
   ImageIcon,
   MessageSquare,
-  PenLine,
   Play,
   Share2,
   User,
@@ -51,6 +50,7 @@ import { OutcomeBar } from '#/components/battle/OutcomeBar';
 import { EmceeOtherBattles } from '#/components/battle/EmceeOtherBattles';
 import type { Emcee } from '../types';
 import LeagueLink from '#/components/ui/LeagueLink'
+import { SECTION_ACTION_CLASS, SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 
@@ -130,22 +130,6 @@ export default function BattleDetail({ battleId, initialTimestamp }: BattleDetai
 }
 
 type EmceeGroup = { emcees: Emcee[]; record: BattleGroupRecord | null };
-
-const SECTION_ACTION_CLASS =
-  'whitespace-nowrap font-display text-base font-semibold uppercase tracking-[0.04em] text-fg-muted underline decoration-transparent decoration-2 underline-offset-4 transition-colors hover:text-fg hover:decoration-accent';
-
-function SuggestCorrectionButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`${SECTION_ACTION_CLASS} inline-flex min-h-11 items-center gap-2 sm:min-h-0`}
-    >
-      <PenLine className="h-4 w-4 shrink-0" aria-hidden="true" />
-      Suggest a correction
-    </button>
-  );
-}
 
 const STRAP_LINK_CLASS =
   'inline-flex min-h-8 items-center whitespace-nowrap border border-line-strong px-2.5 py-1 font-display text-sm font-semibold uppercase leading-none tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse';

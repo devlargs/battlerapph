@@ -10,10 +10,23 @@ export type FactChoice = {
   listed: string
 }
 
+export type CorrectionWording = {
+  choice: string
+  text: string
+  placeholder: string
+}
+
+const FACT_WORDING: CorrectionWording = {
+  choice: 'Which fact?',
+  text: 'What should it be?',
+  placeholder: 'The right value, and where you saw it if you can…',
+}
+
 interface SuggestFactsCorrectionDialogProps {
   page: FactsCorrectionPage
   pageId: string
   choices: FactChoice[]
+  wording?: CorrectionWording
   onClose: () => void
 }
 
@@ -27,7 +40,13 @@ const PRIMARY = `${BUTTON} bg-accent text-accent-fg hover:bg-accent-hover active
 const FIELD_INPUT =
   'w-full resize-y border border-line bg-bg px-3 py-2.5 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-fg disabled:opacity-60 aria-[invalid=true]:border-destructive'
 
-export function SuggestFactsCorrectionDialog({ page, pageId, choices, onClose }: SuggestFactsCorrectionDialogProps) {
+export function SuggestFactsCorrectionDialog({
+  page,
+  pageId,
+  choices,
+  wording = FACT_WORDING,
+  onClose,
+}: SuggestFactsCorrectionDialogProps) {
   const form = useFactsCorrectionForm({ page, pageId, initialFact: choices[0]?.label, onClose })
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const doneRef = useRef<HTMLButtonElement>(null)
@@ -109,7 +128,7 @@ export function SuggestFactsCorrectionDialog({ page, pageId, choices, onClose }:
 
             <div className="space-y-1.5">
               <label htmlFor={factId} className="label block text-fg-subtle">
-                Which fact?
+                {wording.choice}
               </label>
               <div className="relative">
                 <select
@@ -142,14 +161,14 @@ export function SuggestFactsCorrectionDialog({ page, pageId, choices, onClose }:
 
             <div className="space-y-1.5">
               <label htmlFor={inputId} className="label block text-fg-subtle">
-                What should it be?
+                {wording.text}
               </label>
               <textarea
                 ref={inputRef}
                 id={inputId}
                 rows={4}
                 maxLength={FACTS_CORRECTION_MAX + 50}
-                placeholder="The right value, and where you saw it if you can…"
+                placeholder={wording.placeholder}
                 value={form.suggested}
                 onChange={(event) => form.changeSuggested(event.target.value)}
                 disabled={form.isSubmitting}

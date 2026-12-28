@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: spotted a mistake in an emcee's battle history, or a battle that is missing? Tap "Suggest a correction" next to it and an admin will check it
 - fix: in watch mode the first line no longer lights up while the video is still in its intro; it is highlighted only once the video reaches it
 - feat: a superadmin can now set a new password for their own account from the settings page
 - feat: the events list can now be sorted by most viewed, and an event's page shows how many YouTube views its battles have in total

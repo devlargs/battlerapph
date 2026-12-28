@@ -34,7 +34,7 @@ type FeedbackPage = (typeof FEEDBACK_PAGES)[number]
 const FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
   emcee: [
     'alias', 'firstName', 'lastName', 'shortDescription', 'location', 'longDescription', 'hometown',
-    'facebook', 'instagram', 'twitter', 'youtube', 'spotify', 'image',
+    'facebook', 'instagram', 'twitter', 'youtube', 'spotify', 'image', 'facts',
   ],
   league: ['about'],
   location: ['phone', 'address', 'email', 'facts'],
