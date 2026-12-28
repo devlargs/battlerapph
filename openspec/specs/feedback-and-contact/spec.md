@@ -36,7 +36,7 @@ Anyone SHALL be able to send a contact message with first name and last name (ea
 - **THEN** the message is refused
 
 ### Requirement: Content feedback
-Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league, location, event or tournament. Emcee, league and location feedback SHALL name a field of that page, and location feedback MAY name the field `facts` (a correction to a fact on the venue page); battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; event feedback SHALL name the field `facts` (a correction to a fact on the event page); tournament feedback SHALL name the field `facts` (a correction to a fact on the tournament page); verse feedback SHALL NOT name a field. A hundred feedback items from one user, or five hundred from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." Ten uploaded pictures from one user, or thirty from one IP address, within an hour SHALL make the next uploaded picture be refused the same way, without blocking other feedback; a picture link SHALL NOT count as an uploaded picture. The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
+Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league, location, event or tournament. Emcee, league and location feedback SHALL name a field of that page, location feedback MAY name the field `facts` (a correction to a fact on the venue page), and emcee feedback MAY name the field `facts` (a correction to the emcee's battle history); battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; event feedback SHALL name the field `facts` (a correction to a fact on the event page); tournament feedback SHALL name the field `facts` (a correction to a fact on the tournament page); verse feedback SHALL NOT name a field. A hundred feedback items from one user, or five hundred from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." Ten uploaded pictures from one user, or thirty from one IP address, within an hour SHALL make the next uploaded picture be refused the same way, without blocking other feedback; a picture link SHALL NOT count as an uploaded picture. The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
 
 #### Scenario: Signed-out feedback
 - **WHEN** a caller without a session sends feedback
@@ -82,8 +82,12 @@ Signed-in users SHALL be able to send feedback (up to 10000 characters) about an
 - **WHEN** a user sends battle feedback with field `alias`
 - **THEN** the response is 400 and nothing is stored
 
+#### Scenario: Battle history correction
+- **WHEN** a signed-in user sends emcee feedback with field `facts`
+- **THEN** it is stored as pending emcee feedback with that field
+
 ### Requirement: Reviewing feedback
-Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle (without a field), emcee, league and location feedback (other than a location facts correction) the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. A battle matchup correction SHALL be shown as the battle's current lineup next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the battle. A battle facts correction SHALL be shown as the battle's current facts next to the suggestion, and approving it SHALL likewise only mark it approved. An event facts correction SHALL be shown as the event's current name, league, date, venue and poster next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the event. A tournament facts correction SHALL be shown as the tournament's current name, league, format, bracket size, year commenced, status and picture next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the tournament. A location facts correction SHALL be shown as the venue's current name, region, province, address, email, phone, picture and map next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the venue.
+Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle (without a field), emcee, league and location feedback (other than a location facts correction or an emcee battle history correction) the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. A battle matchup correction SHALL be shown as the battle's current lineup next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the battle. A battle facts correction SHALL be shown as the battle's current facts next to the suggestion, and approving it SHALL likewise only mark it approved. An event facts correction SHALL be shown as the event's current name, league, date, venue and poster next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the event. A tournament facts correction SHALL be shown as the tournament's current name, league, format, bracket size, year commenced, status and picture next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the tournament. A location facts correction SHALL be shown as the venue's current name, region, province, address, email, phone, picture and map next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the venue. An emcee battle history correction SHALL be shown as the emcee's current battle history, one battle per line with its date, name, result, format, event and league, next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the emcee or any battle.
 
 #### Scenario: Approving emcee feedback
 - **WHEN** an admin approves feedback suggesting a new emcee bio
@@ -108,6 +112,10 @@ Admins SHALL see feedback filtered by status (Pending by default, Approved, Reje
 #### Scenario: Approving a location facts correction
 - **WHEN** an admin approves a location facts correction
 - **THEN** the feedback is approved and nothing on the venue changes
+
+#### Scenario: Approving a battle history correction
+- **WHEN** an admin approves an emcee battle history correction
+- **THEN** the feedback is approved and nothing on the emcee or their battles changes
 
 ### Requirement: Contact inbox
 Admins SHALL see contact messages filtered Active (default), Archived or All, view a message, and archive it; deleting a message SHALL work only for superadmins.
@@ -175,7 +183,7 @@ Approving a line correction SHALL, in one step, replace that line's text with th
 - **THEN** it is refused and nothing changes
 
 ### Requirement: Own feedback history
-A signed-in user SHALL be able to list only their own feedback, newest first, 20 at a time, optionally filtered by status. Each item SHALL give its status, when it was sent, what it is about (the battle for a line correction; the emcee, league or venue and the field otherwise, each with its name and page link when it still exists) and what was suggested.
+A signed-in user SHALL be able to list only their own feedback, newest first, 20 at a time, optionally filtered by status. Each item SHALL give its status, when it was sent, what it is about (the battle for a line correction; the emcee, league or venue and the field otherwise, each with its name and page link when it still exists) and what was suggested. A battle history correction SHALL be labelled "Emcee · Battle history".
 
 #### Scenario: Listing
 - **WHEN** a user who sent three feedback items opens their history
@@ -184,6 +192,10 @@ A signed-in user SHALL be able to list only their own feedback, newest first, 20
 #### Scenario: Signed out
 - **WHEN** a caller without a session asks for a feedback history
 - **THEN** nothing is returned
+
+#### Scenario: Battle history correction
+- **WHEN** a user who sent a correction to an emcee's battle history opens their history
+- **THEN** the item reads "Emcee · Battle history" and links to that emcee
 
 ### Requirement: Withdrawing feedback
 The author of a pending feedback item SHALL be able to withdraw it, which marks it withdrawn. A withdrawn item SHALL stay stored and still count towards the feedback limits. Withdrawing an item that is not pending, or that belongs to someone else, SHALL be refused and change nothing.
@@ -292,7 +304,7 @@ An avatar suggestion in the sender's feedback history SHALL show the suggested p
 - **THEN** that item shows the picture they sent
 
 ### Requirement: Accepting feedback from the list
-Every pending item in the admin feedback list SHALL offer Accept next to Reject and View. Accept SHALL ask for confirmation, saying what will change, and on confirmation SHALL do what approving that kind of feedback in the view does: apply a line correction, replace the field of a battle, emcee, league or venue suggestion, store an avatar suggestion as the emcee's picture, or only mark a lineup or facts correction approved. An item that is not pending SHALL NOT offer Accept. When the approval is refused (the line changed, or a linked picture cannot be downloaded) nothing SHALL change, the item SHALL stay pending and the admin SHALL be told why.
+Every pending item in the admin feedback list SHALL offer Accept next to Reject and View. Accept SHALL ask for confirmation, saying what will change, and on confirmation SHALL do what approving that kind of feedback in the view does: apply a line correction, replace the field of a battle, emcee, league or venue suggestion, store an avatar suggestion as the emcee's picture, or only mark a lineup, facts or battle history correction approved. An item that is not pending SHALL NOT offer Accept. When the approval is refused (the line changed, or a linked picture cannot be downloaded) nothing SHALL change, the item SHALL stay pending and the admin SHALL be told why.
 
 #### Scenario: Accepting a line correction from the list
 - **WHEN** an admin presses Accept on a pending line correction whose line still reads the original text, and confirms
@@ -313,6 +325,10 @@ Every pending item in the admin feedback list SHALL offer Accept next to Reject 
 #### Scenario: Reviewed item
 - **WHEN** an admin looks at an approved, rejected or withdrawn item in the list
 - **THEN** it offers no Accept button
+
+#### Scenario: Accepting a battle history correction
+- **WHEN** an admin accepts a pending emcee battle history correction
+- **THEN** the feedback is approved and nothing on the emcee or their battles changes
 
 ### Requirement: Reviewing feedback in place
 When an admin accepts, approves or rejects a feedback, from its row or from its view, the admin feedback list SHALL update only that row's status and actions, without fetching the list again or showing a loader. The row SHALL keep its place even when it no longer matches the status filter, until the list is next fetched. Moving to a later page SHALL NOT skip items that were not on the pages already seen in that pass.
