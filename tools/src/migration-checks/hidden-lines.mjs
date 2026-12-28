@@ -120,4 +120,9 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     const annotations = await as('anon', null, () => rpc(db, 'web_battle_annotations', [ids.battle]))
     equal(annotations.map((item) => item.lineUid), ['hid_1'], 'annotation kept')
   })
+
+  // Leave no published battle behind for the later home-page checks.
+  await check('hidden lines: clean up', () =>
+    as('authenticated', users.superadmin, () => db.query(`delete from public.battles where id = $1`, [ids.battle])),
+  )
 }

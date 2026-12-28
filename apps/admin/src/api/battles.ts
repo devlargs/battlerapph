@@ -638,13 +638,21 @@ export interface BattleFlagsInput {
   isMainEvent?: boolean;
 }
 
+/** Same rule as `save_battle_verses`: an edit never takes a published battle back to draft. */
+async function statusAfterVerseSave(id: string): Promise<VerseStatus> {
+  const battle = unwrap(
+    await supabase.from('battles').select('status').eq('id', id).maybeSingle()
+  ) as { status: VerseStatus } | null;
+  return battle?.status === 'PUBLISHED' ? 'PUBLISHED' : 'IN_PROGRESS';
+}
+
 export async function updateBattleFlags(id: string, input: BattleFlagsInput) {
   const values: Record<string, unknown> = {};
   if (input.status !== undefined) values.status = input.status;
   if (input.verse !== undefined) {
     values.verse = input.verse;
     if (input.status === undefined) {
-      values.status = input.verse ? 'IN_PROGRESS' : 'EMPTY';
+      values.status = input.verse ? await statusAfterVerseSave(id) : 'EMPTY';
     }
   }
   if (input.verseIsComplete !== undefined) values.verse_is_complete = input.verseIsComplete;

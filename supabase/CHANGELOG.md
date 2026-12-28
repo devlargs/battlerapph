@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: saving changes to the lyrics of a published battle keeps it published instead of turning it back into a draft
 - feat: new battles on the FlipTop and Motus Battle YouTube channels are found every hour, and admins can see the ones not on the site yet
 - fix: creating an account with an email and password signs you in right away and keeps the username you chose
 - feat: tournament results now give each champion, finalist and semi-finalist their accolade, including for every tournament already decided

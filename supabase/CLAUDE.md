@@ -111,7 +111,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   when given, rhyme tags, verse groups and references atomically; the admin
   console normalises them first. Each save bumps `battles.verses_revision` and
   returns it; given `p_expected_revision`, a save based on an older revision
-  raises `battle_verses_stale` (issue #21). `verse_clean` is derived from `verse`.
+  raises `battle_verses_stale` (issue #21). A save keeps a `PUBLISHED` battle
+  published, sets any other to `IN_PROGRESS`, and `EMPTY` when no line is left. `verse_clean` is derived from `verse`.
 - **Hidden lines** carry `"hidden": true` in `battles.verses` (absent on shown
   lines) and never reach the public. They get no `battle_lines` row, so a
   function that reads `battle_lines` excludes them by itself; one that reads
