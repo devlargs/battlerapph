@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-28",
+    "macrostructure": "Component scope (settings password form)",
+    "theme": "Ink & Signal (custom)",
+    "theme_axes": "dark paper-band / display-heavy / cool single-signal",
+    "enrichment": "none",
+    "brief": "BattleRapPH · superadmin sets their own password, form opens on request"
+  },
+  {
+    "date": "2026-12-28",
     "macrostructure": "Component scope (tournament header)",
     "theme": "Ink & Signal (custom)",
     "theme_axes": "dark paper-band / display-heavy / cool single-signal",
