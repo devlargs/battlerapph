@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowLeft,
+  ArrowRight,
   AudioLines,
   Facebook,
   Instagram,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react'
 import { useEmceeBattles, useEmceeDetail } from '#/hooks/use-emcee-detail'
 import {
+  type AccoladeTournament,
   DataError,
   type EmceeBattle,
   type EmceeBattleOutcome,
@@ -50,6 +52,32 @@ interface EmceeDetailProps {
 
 function battleLeague(battle: EmceeBattle): string {
   return battle.event.league?.name ?? 'Unknown League'
+}
+
+const ACCOLADE_BADGE =
+  'inline-flex min-w-0 items-center gap-2 border border-line-strong bg-surface px-2.5 py-1.5 text-sm font-medium leading-snug text-fg'
+
+function AccoladeBadge({
+  accolade,
+  tournament,
+}: {
+  accolade: string
+  tournament?: AccoladeTournament
+}) {
+  const label = <span className="min-w-0 [overflow-wrap:anywhere]">{accolade}</span>
+
+  if (!tournament) return <span className={ACCOLADE_BADGE}>{label}</span>
+
+  return (
+    <Link
+      to="/tournaments/$tournamentId"
+      params={{ tournamentId: tournament.slug ?? tournament._id }}
+      className={`${ACCOLADE_BADGE} transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px pointer-coarse:min-h-11`}
+    >
+      {label}
+      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+    </Link>
+  )
 }
 
 const OUTCOME_STYLE: Record<
@@ -390,11 +418,11 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
               {emcee.accolades.length > 0 ? (
                 <ul aria-label="Accolades" className="mt-5 flex flex-wrap gap-2">
                   {emcee.accolades.map((accolade) => (
-                    <li
-                      key={accolade}
-                      className="min-w-0 border border-line-strong bg-surface px-2.5 py-1.5 text-sm font-medium leading-snug text-fg [overflow-wrap:anywhere]"
-                    >
-                      {accolade}
+                    <li key={accolade} className="flex min-w-0">
+                      <AccoladeBadge
+                        accolade={accolade}
+                        tournament={emcee.accoladeTournaments?.find((item) => item.accolade === accolade)}
+                      />
                     </li>
                   ))}
                 </ul>

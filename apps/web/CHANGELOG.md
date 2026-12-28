@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: tap a tournament accolade under an emcee's name, such as "🥈 Dos Por Dos Squared Finalist", to open that tournament
 - feat: an event's page can now show a note about the event, for example when its exact date is not known
 - feat: the first time you open a battle, a short tour points out Watch mode, the Tale of the tape, the decision and the reviews; skip it, or choose not to see it again
 - fix: creating an account with an email and password now signs you in right away, with the username you chose

@@ -75,9 +75,30 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
     }),
   )
 
+  const linked = async (alias) =>
+    (await one(`select public.web_emcee_detail($1) ->> 'accoladeTournaments' as links`, [ids[alias]])).links
+
+  await check('accolades: a visitor gets the tournament behind each one', () =>
+    as('anon', null, async () => {
+      const links = JSON.parse(await linked('C'))
+      equal(
+        links.map(({ accolade, _id }) => [accolade, _id]),
+        [['🏆 Acco Cup Champion', ids.cup], ['🥉 Acco Duo Semi-Finalist', ids.duo]],
+        'both tournaments, in order',
+      )
+      equal(links[0].slug, 'acco-cup', 'slug')
+      equal(
+        JSON.parse(await linked('A')).some(({ accolade }) => accolade === 'Hall of Fame'),
+        false,
+        'hand-typed accolade has no tournament',
+      )
+    }),
+  )
+
   await check('accolades: follow a rename and a delete', async () => {
     await as('authenticated', admin, () => db.query(`update public.tournaments set name = 'Acco Cup 2026 ' where id = $1`, [ids.cup]))
     equal((await accolades('C')).C, ['🏆 Acco Cup 2026 Champion', '🥉 Acco Duo Semi-Finalist'], 'renamed in place')
+    equal(JSON.parse(await linked('C')).map(({ _id }) => _id), [ids.cup, ids.duo], 'still linked after the rename')
     await as('authenticated', superadmin, () => db.query(`delete from public.tournaments where id = any($1)`, [[ids.cup, ids.duo]]))
     equal(await accolades('A', 'B', 'C', 'G'), { A: ['Hall of Fame'], B: [], C: [], G: [] }, 'only the hand-typed one is left')
   })

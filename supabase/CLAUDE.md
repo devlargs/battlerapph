@@ -88,7 +88,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   (`sync_tournament_accolades`) when the final or a semifinal changes, and
   follow a rename or delete. The exact text (`tournament_accolades(name)`) is
   the only link to the tournament, so change its format only with a migration
-  that rewrites the stored ones.
+  that rewrites the stored ones. `web_emcee_detail` matches the same text to
+  return `accoladeTournaments`, which the website links.
 - **`battle_records` is a view**, not a table: every participant of a
   non-promo battle that has a winner. `emcee_stats` and `emcee_records` read it
   (the API's `emceeStats` JSON shape is preserved).
