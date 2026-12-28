@@ -7,6 +7,7 @@ export type UpdateEventFormInput = {
   id: string;
   name: string;
   date: string;
+  league: string;
   location: string;
   imageSource: string;
   image?: string | null;
@@ -30,6 +31,7 @@ const initialValues: UpdateEventFormInput = {
   id: '',
   name: '',
   date: '',
+  league: '',
   location: '',
   imageSource: '',
   isComplete: false,

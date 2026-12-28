@@ -1,9 +1,8 @@
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
-import { Button, Drawer, Flex, Input, Switch, Text, Textarea, TextInput } from '@mantine/core';
+import { Button, Drawer, Flex, Input, Switch, Textarea, TextInput } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
-import { modals } from '@mantine/modals';
 import { EVENT_NOTE_MAX_LENGTH, useSaveEvent } from '@/api/events';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
@@ -21,7 +20,7 @@ import { useEvent } from '../store/useEvent';
 type EventFormValues = {
   name: string;
   date: string;
-  league?: string;
+  league: string;
   location: string;
   imageSource: string;
   isComplete: boolean;
@@ -57,6 +56,7 @@ export function EventFormDrawer() {
     return {
       name: updateEventFormValues?.name ?? '',
       date: updateEventFormValues?.date ?? '',
+      league: updateEventFormValues?.league ?? '',
       location: updateEventFormValues?.location ?? '',
       imageSource: updateEventFormValues?.imageSource ?? '',
       isComplete: updateEventFormValues?.isComplete ?? false,
@@ -103,6 +103,7 @@ export function EventFormDrawer() {
         input: {
           name: changedFields.name,
           date: changedFields.date === undefined ? undefined : changedFields.date || null,
+          leagueId: changedFields.league === undefined ? undefined : changedFields.league || null,
           locationId:
             changedFields.location === undefined ? undefined : changedFields.location || null,
           isComplete: changedFields.isComplete,
@@ -129,42 +130,10 @@ export function EventFormDrawer() {
   const form = useForm({
     defaultValues: getInitialValues(),
     onSubmit: (values) => {
-      const { name, date, league, location, imageSource, isComplete, note } = values.value;
-
       if (drawerType === 'create') {
-        modals.openConfirmModal({
-          title: 'Confirm',
-          children: (
-            <Text>
-              Once you create this event, you will not be able to change its league. Are you sure
-              you want to proceed?
-            </Text>
-          ),
-          labels: {
-            confirm: 'Yes, proceed.',
-            cancel: 'Cancel',
-          },
-          onConfirm: () => {
-            createEvent({
-              name,
-              date,
-              location,
-              imageSource,
-              league,
-              isComplete,
-              note,
-            });
-          },
-        });
+        createEvent(values.value);
       } else {
-        updateEvent({
-          name,
-          date,
-          location,
-          imageSource,
-          isComplete,
-          note,
-        });
+        updateEvent(values.value);
       }
     },
   });
@@ -212,25 +181,28 @@ export function EventFormDrawer() {
             )}
           />
 
-          {drawerType === 'create' && (
-            <form.Field
-              name="league"
-              validators={{
-                onChange: ({ value }) => (!value ? 'League is required' : ''),
-              }}
-              children={(field) => (
-                <LeagueSelect
-                  disabled={isSubmitting}
-                  name={field.name}
-                  required
-                  error={field.state.meta.errors?.[0]}
-                  value={field.state.value ?? ''}
-                  onChange={(value) => field.handleChange(value ?? '')}
-                  onBlur={field.handleBlur}
-                />
-              )}
-            />
-          )}
+          <form.Field
+            name="league"
+            validators={{
+              onChange: ({ value }) => (!value ? 'League is required' : ''),
+            }}
+            children={(field) => (
+              <LeagueSelect
+                disabled={isSubmitting}
+                name={field.name}
+                required
+                description={
+                  drawerType === 'update'
+                    ? "This event's battles move to the new league too."
+                    : undefined
+                }
+                error={field.state.meta.errors?.[0]}
+                value={field.state.value ?? ''}
+                onChange={(value) => field.handleChange(value ?? '')}
+                onBlur={field.handleBlur}
+              />
+            )}
+          />
 
           <form.Field
             name="location"
