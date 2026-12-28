@@ -34,6 +34,26 @@ describe('resolveSyllableSpans', () => {
     expect(resolveSyllableSpans('munti at munti', ['mun', 'ti'])?.[0].start).toBe(0);
   });
 
+  it('lets a syllable run from one word into the next', () => {
+    expect(resolveSyllableSpans('sining sa iyong stilo', ['i', 'yongs', 'ti', 'lo'])).toEqual([
+      { word: 'i', start: 10, end: 11 },
+      { word: 'yong s', start: 11, end: 17 },
+      { word: 'ti', start: 17, end: 19 },
+      { word: 'lo', start: 19, end: 21 },
+    ]);
+    expect(resolveSyllableSpans('Iyong, stilo', ['yongs', 'ti'])?.[0].word).toBe('yong, s');
+    expect(resolveSyllableSpans('iyong stilo', ['i', 'yongs', 'ti', 'la'])).toBeNull();
+  });
+
+  it('prefers syllables that are in the line unbroken', () => {
+    expect(resolveSyllableSpans('tong s tilo, tong stilo', ['tong', 'stilo'])?.[0].start).toBe(13);
+  });
+
+  it('reads punctuation in a syllable as it is', () => {
+    expect(resolveSyllableSpans('ano (ba) to?', ['(ba)', 'to?'])?.[0].start).toBe(4);
+    expect(resolveSyllableSpans('ano ba', ['a.o'])).toBeNull();
+  });
+
   it('finds nothing when a syllable is missing or out of order', () => {
     expect(resolveSyllableSpans('munti dyan', ['dyan', 'mun'])).toBeNull();
   });

@@ -78,50 +78,58 @@ export function parseHyphenPhrase(phrase: string): string[] {
     .filter(Boolean);
 }
 
-function findSyllableStarts(lowerText: string, lowerParts: string[], from: number) {
-  const starts: number[] = [];
+/** With `acrossWords`, "yongs" also matches the "yong s" of "iyong stilo". */
+function toSyllablePattern(part: string, acrossWords: boolean): RegExp {
+  const letters = [...part].map((letter) => letter.replace(/[\\^$.*+?()[\]{}|/]/, '\\$&'));
+  return new RegExp(letters.join(acrossWords ? '[^\\p{L}\\p{N}]*' : ''), 'giu');
+}
+
+function findSyllables(text: string, patterns: RegExp[], parts: string[], from: number) {
+  const spans: SyllableSpan[] = [];
   let cursor = from;
-  for (const part of lowerParts) {
-    const start = lowerText.indexOf(part, cursor);
-    if (start === -1) {
+  for (const [index, pattern] of patterns.entries()) {
+    pattern.lastIndex = cursor;
+    const match = pattern.exec(text);
+    if (!match) {
       return null;
     }
-    starts.push(start);
-    cursor = start + part.length;
+    const [found] = match;
+    cursor = match.index + found.length;
+    // Across words, the word is the line's own text: it has to match its position when saved.
+    const word = found.length === parts[index]!.length ? parts[index]! : found;
+    spans.push({ word, start: match.index, end: cursor });
   }
-  return starts;
+  return spans;
+}
+
+function findClosestSyllables(text: string, parts: string[], acrossWords: boolean) {
+  const patterns = parts.map((part) => toSyllablePattern(part, acrossWords));
+  let closest: SyllableSpan[] | null = null;
+  let closestDistance = Infinity;
+
+  let spans = findSyllables(text, patterns, parts, 0);
+  while (spans) {
+    const distance = spans.at(-1)!.start - spans[0]!.start;
+    if (distance < closestDistance) {
+      closest = spans;
+      closestDistance = distance;
+    }
+    spans = findSyllables(text, patterns, parts, spans[0]!.start + 1);
+  }
+  return closest;
 }
 
 /**
  * Resolve syllable spans in line text (case-insensitive, in order), at the place where they are
- * closest together: a short first syllable often also appears earlier in the line.
+ * closest together: a short first syllable often also appears earlier in the line. Only when they
+ * are not there unbroken may a syllable run from one word into the next.
  */
 export function resolveSyllableSpans(lineText: string, parts: string[]): SyllableSpan[] | null {
   if (parts.length === 0) {
     return null;
   }
-
-  const lowerText = lineText.toLowerCase();
-  const lowerParts = parts.map((part) => part.toLowerCase());
-  let closest: number[] | null = null;
-  let closestDistance = Infinity;
-
-  let starts = findSyllableStarts(lowerText, lowerParts, 0);
-  while (starts) {
-    const distance = starts[starts.length - 1] - starts[0];
-    if (distance < closestDistance) {
-      closest = starts;
-      closestDistance = distance;
-    }
-    starts = findSyllableStarts(lowerText, lowerParts, starts[0] + 1);
-  }
-
   return (
-    closest?.map((start, index) => ({
-      word: parts[index],
-      start,
-      end: start + lowerParts[index].length,
-    })) ?? null
+    findClosestSyllables(lineText, parts, false) ?? findClosestSyllables(lineText, parts, true)
   );
 }
 

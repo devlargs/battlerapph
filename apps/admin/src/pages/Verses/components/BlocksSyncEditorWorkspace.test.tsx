@@ -557,6 +557,21 @@ describe('highlight multis', () => {
     });
   });
 
+  it('takes a syllable that runs from one word into the next', () => {
+    render(<Editor />, { wrapper: InstantMantine });
+    fireEvent.click(screen.getByRole('switch', { name: 'Highlight multis' }));
+    highlight('Unang bara', 'Unang bara');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Syllables' }), {
+      target: { value: 'u-nangb-a-ra' },
+    });
+    expect(screen.getByRole('textbox', { name: /Sounds like/ })).toHaveValue('U-A-A-A');
+    saveMulti();
+    expect(currentTags.at(-1)!.syllables[1]).toMatchObject({ word: 'nang b', start: 1, end: 7 });
+    expect(
+      [...document.querySelectorAll('[data-rhyme-color]')].map((mark) => mark.textContent)
+    ).toContain('nang b');
+  });
+
   it('lets one colour be changed by hand', () => {
     render(<Editor />, { wrapper: InstantMantine });
     fireEvent.click(screen.getByRole('switch', { name: 'Highlight multis' }));
