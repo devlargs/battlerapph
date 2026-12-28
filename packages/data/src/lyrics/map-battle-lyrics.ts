@@ -1,6 +1,7 @@
 import { resolveBattleYoutubeId } from '../queries/battles'
 import type { BattleDetail } from '../types/battle'
 import { mapApiReferences } from './references'
+import { resolveBattleVoices } from './speaker-voices'
 import type { BattleLyricsData, BattleLyricsVideo } from './types'
 import type { BattleContext } from './battle-context'
 
@@ -14,7 +15,10 @@ export function mapBattleDetailToLyricsData(
 
   const video: BattleLyricsVideo = {
     title: api.name,
-    artists: api.emcees.map((emcee) => emcee.alias).filter(Boolean),
+    artists: resolveBattleVoices(
+      api.emcees.map((emcee) => emcee.alias).filter(Boolean),
+      api.verses,
+    ),
     lines: api.verses.map((line) => ({
       id: line.id,
       uid: line.uid,

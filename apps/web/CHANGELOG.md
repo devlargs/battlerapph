@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: verses in team battles now show the side that performed them, such as "Shehyee/Smugglaz", instead of the name of an emcee from the other team
 - fix: opening an emcee's Facebook no longer shows a message taking up most of the window under their profile
 - fix: tapping an emcee's YouTube link, on their page or in the emcees list, now opens their videos on top of the page for almost every emcee instead of a new tab
 - fix: picking a year on the tournaments page gives a clean link you can share, such as "?year=2020"
