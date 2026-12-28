@@ -69,6 +69,7 @@ export function Navbar({ onMobileMenuToggle }: NavbarProps) {
         key={`${item.label}-${index}`}
         active={index === active}
         label={!menuCollapsed ? item.label : ''}
+        noWrap
         leftSection={<item.icon size={16} />}
         rightSection={
           waiting > 0 && !menuCollapsed ? (
