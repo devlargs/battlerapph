@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.12.0] (2026-12-28)
+
 - feat: admins can review all of a fan's line corrections of one battle together, saved as a single change to its lyrics
 - feat: fans can change a line correction while it waits for review, and admins can only approve the text they have read
 - fix: a battle now tells the website the readable address of every emcee, league and event its lyrics mention, and of its judges
