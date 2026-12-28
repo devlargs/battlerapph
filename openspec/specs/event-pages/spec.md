@@ -6,7 +6,7 @@ Defines the public event list and event pages showing each event's card of battl
 ## Requirements
 
 ### Requirement: Event list
-`/events` SHALL list events 24 per page and read `q`, `page`, `league` (empty for all), `sort` and `year` (four digits, default none) from the URL. Sorts SHALL be "Newest first" (`date_desc`, default), "Oldest first", "A → Z" and "Z → A". When `year` is set only that year's events SHALL be listed, newest first, and every other setting except the page SHALL be dropped from the address. Searching, or picking a league or a sort, on a year page SHALL return to the whole list.
+`/events` SHALL list events 24 per page and read `q`, `page`, `league` (empty for all), `sort` and `year` (four digits, default none) from the URL. Sorts SHALL be "Newest first" (`date_desc`, default), "Oldest first", "Most viewed" (`views_desc`), "A → Z" and "Z → A". When `year` is set only that year's events SHALL be listed, newest first, and every other setting except the page SHALL be dropped from the address. Searching, or picking a league or a sort, on a year page SHALL return to the whole list.
 
 #### Scenario: League filter
 - **WHEN** a visitor picks a league in the league dropdown
@@ -20,6 +20,14 @@ Defines the public event list and event pages showing each event's card of battl
 - **WHEN** a visitor on `/events?year=2019` types "ahon" in the filter box
 - **THEN** events of every year matching "ahon" are listed
 
+#### Scenario: Most viewed events
+- **WHEN** a visitor picks "Most viewed" on `/events`
+- **THEN** the address becomes `/events?sort=views_desc` and the event whose battles have the most YouTube views in total is listed first
+
+#### Scenario: Most viewed in one league
+- **WHEN** a visitor picks a league and then "Most viewed"
+- **THEN** only that league's events are listed, most viewed first
+
 ### Requirement: Event matching
 Event search SHALL match names or slugs containing the query, then close spellings of the name.
 
@@ -28,7 +36,7 @@ Event search SHALL match names or slugs containing the query, then close spellin
 - **THEN** that event is listed
 
 ### Requirement: Event cards
-The event list SHALL lay events out as a grid of cards, two across on phones and more on wider screens. Each event card SHALL show picture, league, name and date, and, when the event has a venue, a link to it that reads as the venue's name. When filters match nothing the list SHALL offer "Clear filters".
+The event list SHALL lay events out as a grid of cards, two across on phones and more on wider screens. Each event card SHALL show picture, league, name and date, and, when the event has a venue, a link to it that reads as the venue's name. Under "Most viewed" each card SHALL also show the event's views when above 0. When filters match nothing the list SHALL offer "Clear filters".
 
 #### Scenario: Clearing filters
 - **WHEN** a visitor clicks "Clear filters" on an empty result
@@ -45,6 +53,10 @@ The event list SHALL lay events out as a grid of cards, two across on phones and
 #### Scenario: Venue named on the card
 - **WHEN** an event held at "The TakeOver Lounge" is listed
 - **THEN** its card has a link reading "The TakeOver Lounge" to that venue's page
+
+#### Scenario: Views on the card
+- **WHEN** a visitor sorts events by "Most viewed"
+- **THEN** each card with views shows its total, and the other sorts show none
 
 ### Requirement: Event page
 `/events/<id or slug>` SHALL show the event's date, location, number of battles, and its battles with thumbnail, matchup and views (when above 0), or "No battles logged yet". The location SHALL link to its venue page, as a link in the page as first served. When the event has a poster, the page SHALL show the whole poster, uncropped and at its own proportions, and activating it SHALL open the poster full size over the page until the visitor closes it.
@@ -194,3 +206,14 @@ An event page SHALL show the event's note, labelled "Note", with its date, venue
 #### Scenario: Markup in a note
 - **WHEN** a note contains "<b>March</b>"
 - **THEN** the page shows those characters as typed
+
+### Requirement: Event views
+An event's views SHALL be the YouTube views of all its battles added up, every part of a split battle included. "Most viewed" SHALL list the highest total first, and events without views last, newest first. The event page SHALL show the event's views next to its date, venue and number of battles, or "None yet" when there are none.
+
+#### Scenario: Views on the event page
+- **WHEN** a visitor opens an event whose battles have 2,000,000 and 50,000 views
+- **THEN** the page shows 2,050,000 views for the event
+
+#### Scenario: Event without views
+- **WHEN** a visitor opens an event whose battles have no counted views
+- **THEN** its views read "None yet"
