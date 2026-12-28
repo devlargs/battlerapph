@@ -6,7 +6,7 @@ import {
   validateLineCorrection,
 } from '@battlerapph/data'
 import type { LineCorrections } from '#/hooks/use-line-corrections'
-import { preloadRecaptcha } from '#/services/recaptcha'
+import { useRecaptchaForm } from '#/hooks/use-recaptcha-form'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
@@ -36,9 +36,7 @@ export function useLineCorrectionForm({
     textarea.setSelectionRange(textarea.value.length, textarea.value.length)
   }, [])
 
-  useEffect(() => {
-    if (isSignedIn) preloadRecaptcha()
-  }, [isSignedIn])
+  useRecaptchaForm(isSignedIn)
 
   const check = validateLineCorrection(line.text, suggested)
   const canSubmit = check === 'ok'

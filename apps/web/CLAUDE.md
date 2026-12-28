@@ -209,7 +209,10 @@ matches zero rows, so the service selects `id` and treats an empty result as
 corrections go through `submitLineCorrection` (`@battlerapph/data`, `verse`
 feedback through `submit`, with a reCAPTCHA v3 token from
 `services/recaptcha.ts`, which loads Google's script only once a correction
-form opens; with no site key nothing is sent). `hooks/use-line-corrections.ts` sends
+form opens; with no site key nothing is sent). A form that sends a token calls
+`useRecaptchaForm` (`hooks/use-recaptcha-form.ts`), which loads the script and
+sets `data-recaptcha-form` on `<html>` while the form is open; `styles.css`
+hides Google's badge without it. `hooks/use-line-corrections.ts` sends
 in the background after the editor has closed and keeps each line's state for
 the visit: status and sent text (sending: the row draws a spinner where the
 pencil goes; "Pending review"; "Not sent" with the draft and the reason, also

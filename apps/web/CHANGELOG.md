@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the reCAPTCHA badge in the corner now only shows while a form that needs it is open, instead of following you to every page
 - feat: Leagues is now in the menu at the top of every page, and the menu no longer runs off the edge of small laptop screens
 - feat: an emcee's or a league's Facebook, Instagram, Spotify and some YouTube links now open in a window on the page, so you stay on the site; "Open in new tab" is one tap away
 - feat: an emcee's accolades, such as "🏆 Isabuhay 2013 Champion", are now shown as badges under their name

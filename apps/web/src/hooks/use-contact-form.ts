@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import {
   type ContactField,
@@ -9,7 +9,8 @@ import {
   submitContactMessage,
   validateContactMessage,
 } from '@battlerapph/data'
-import { getRecaptchaToken, preloadRecaptcha } from '#/services/recaptcha'
+import { useRecaptchaForm } from '#/hooks/use-recaptcha-form'
+import { getRecaptchaToken } from '#/services/recaptcha'
 
 const EMPTY: ContactMessageInput = { firstName: '', lastName: '', email: '', message: '' }
 
@@ -19,9 +20,7 @@ export function useContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSent, setIsSent] = useState(false)
 
-  useEffect(() => {
-    preloadRecaptcha()
-  }, [])
+  useRecaptchaForm()
 
   const change = useCallback((field: ContactField, value: string) => {
     setValues((current) => ({ ...current, [field]: value }))

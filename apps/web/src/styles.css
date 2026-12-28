@@ -430,6 +430,10 @@ html[data-hide-results] .result-line {
   visibility: hidden;
 }
 
+html:not([data-recaptcha-form]) .grecaptcha-badge {
+  visibility: hidden;
+}
+
 .stretched {
   padding-top: var(--space-2xs);
   margin-top: calc(var(--space-2xs) * -1);

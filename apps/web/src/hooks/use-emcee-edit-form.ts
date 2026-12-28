@@ -11,7 +11,8 @@ import {
   validateEmceeEdit,
 } from '@battlerapph/data'
 import { usePictureDraft } from '#/hooks/use-picture-draft'
-import { getRecaptchaToken, preloadRecaptcha } from '#/services/recaptcha'
+import { useRecaptchaForm } from '#/hooks/use-recaptcha-form'
+import { getRecaptchaToken } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
@@ -25,9 +26,7 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee & { 
   const showSignIn = useAuthPrompt((state) => state.show)
   const isSignInOpen = useAuthPrompt((state) => state.isOpen)
 
-  useEffect(() => {
-    if (isSignedIn) preloadRecaptcha()
-  }, [isSignedIn])
+  useRecaptchaForm(isSignedIn)
 
   useEffect(() => {
     if (isSignInOpen) return
