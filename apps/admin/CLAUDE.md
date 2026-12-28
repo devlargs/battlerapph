@@ -64,7 +64,9 @@ without any refresh step.
 - Edge functions: `youtube` (`thumbnail`, `stats`) on battle save;
   `admin-users` (`create`, `delete`, `set-password`) for auth users; the
   Users page's Set password modal lets admins reset `user` accounts and
-  superadmins any account but their own. Role changes are a plain
+  superadmins any account. A superadmin's own password goes through
+  `supabase.auth.updateUser` (`useSetOwnPassword`), because the function
+  refuses the caller's own account. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
 ## Tables

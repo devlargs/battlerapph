@@ -149,3 +149,18 @@ export function useSetUserPassword() {
       }),
   });
 }
+
+/**
+ * Sets the signed-in account's own password through its session, which stays
+ * signed in. Takes no user id, so it can never reach another account.
+ */
+export function useSetOwnPassword() {
+  return useMutation({
+    mutationFn: async (password: string) => {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        throw error;
+      }
+    },
+  });
+}

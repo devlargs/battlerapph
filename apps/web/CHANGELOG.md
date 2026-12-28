@@ -12,7 +12,6 @@
 - misc: "Where it went down" on the home page no longer lists Undisclosed Location and Baraks; the next busiest venues take their places
 - feat: spotted a mistake in an emcee's battle history, or a battle that is missing? Tap "Suggest a correction" next to it and an admin will check it
 - fix: in watch mode the first line no longer lights up while the video is still in its intro; it is highlighted only once the video reaches it
-- feat: a superadmin can now set a new password for their own account from the settings page
 - feat: the events list can now be sorted by most viewed, and an event's page shows how many YouTube views its battles have in total
 - feat: a tournament's page now shows its champion up front, with a bigger picture and name; tap it to open the emcee's page
 - feat: tap the number of events, battles, emcees or tournaments on a league's page to see them all; the battles and emcees lists can now be filtered by league

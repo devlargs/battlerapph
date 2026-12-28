@@ -77,9 +77,8 @@ export function UsersTable() {
           return null;
         }
 
-        // Admins may set only `user` passwords; nobody sets their own here.
-        const canSetPassword =
-          currentUser?.id !== row.id && (currentUserRole === 'superadmin' || row.role === 'user');
+        // Admins may set only `user` passwords; superadmins any, their own included.
+        const canSetPassword = currentUserRole === 'superadmin' || row.role === 'user';
 
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>

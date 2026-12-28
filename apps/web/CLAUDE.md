@@ -380,10 +380,6 @@ metadata; the database trigger creates the `profiles` row, then the chosen
 username is written to it (if taken, the generated one stays and the user is
 told). Email confirmation is off on the project, so sign-up signs in at once.
 
-`SetPasswordSection` on `/account/settings` shows only to a `superadmin` and
-calls `setOwnPassword`, which changes the session's own account and takes no
-user id. Setting someone else's password stays in the admin console.
-
 `watchAuth` (`services/auth-watch.ts`) creates the browser client on page load
 only for a stored session or a `?code=` in the address. Otherwise it subscribes
 when anything else calls `getSupabase()`, or when another tab stores a session,

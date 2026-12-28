@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: superadmins can now change their own password. On the Users page, click **Set password** on your own row. You stay signed in
 - feat: the verse editor now has a **Deselect all** button in the bar under the lines. It appears once a line is selected and clears the whole selection in one click. Pressing Escape does the same
 - feat: superadmins can now add several events at once with **Add multiple** on the Events page. Pick the league and location once, paste one event per line with its date at the end ("Ahon 15 - Dec 14, 2024"), check the list and create them all. Each event can still have its own league, location and picture link. If one is refused, for example because its name is taken, it stays in the list with the reason
 - feat: the event form has a new **Date is an estimate** switch. Turn it on to add "Event date is an estimate; no publicly available source fully confirms it." to the note, so you no longer have to type it. Turn it off to remove it. The rest of your note stays as it is

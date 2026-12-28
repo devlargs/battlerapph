@@ -100,13 +100,6 @@ export async function deleteAccount(username: string): Promise<void> {
   await supabase.auth.signOut({ scope: 'local' })
 }
 
-// Acts on the session's own account: the auth service takes no user id here, so
-// this can never change another account's password.
-export async function setOwnPassword(password: string): Promise<void> {
-  const { error } = await (await client()).auth.updateUser({ password })
-  if (error) throw new DataError(error.message || 'Could not change your password. Please try again.')
-}
-
 export async function signOut(): Promise<void> {
   const { error } = await (await client()).auth.signOut()
   if (error) throw new DataError(error.message)

@@ -3,7 +3,6 @@ import { useTheme, type ThemePreference } from '#/hooks/use-theme'
 import { useHideResults } from '#/hooks/use-hide-results'
 import DeleteAccountSection from '#/components/DeleteAccountSection'
 import MyFeedbackSection from '#/components/MyFeedbackSection'
-import SetPasswordSection from '#/components/SetPasswordSection'
 
 interface AccountSettingsProps {
   onNavigate: (path: string) => void
@@ -130,8 +129,6 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
         </section>
 
         <MyFeedbackSection />
-
-        <SetPasswordSection />
 
         <DeleteAccountSection />
       </div>
