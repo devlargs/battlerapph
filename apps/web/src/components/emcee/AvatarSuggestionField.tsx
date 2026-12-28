@@ -13,7 +13,6 @@ interface AvatarSuggestionFieldProps {
   draft: PictureDraft
   message: string | null
   isError: boolean
-  disabled: boolean
   buttonClassName: string
   inputClassName: string
 }
@@ -50,7 +49,6 @@ export function AvatarSuggestionField({
   draft,
   message,
   isError,
-  disabled,
   buttonClassName,
   inputClassName,
 }: AvatarSuggestionFieldProps) {
@@ -66,7 +64,6 @@ export function AvatarSuggestionField({
   }, [])
 
   useEffect(() => {
-    if (disabled) return
     const onPaste = (event: ClipboardEvent) => {
       const file = Array.from(event.clipboardData?.files ?? []).find((item) => item.type.startsWith('image/'))
       if (file) {
@@ -80,7 +77,7 @@ export function AvatarSuggestionField({
     }
     document.addEventListener('paste', onPaste)
     return () => document.removeEventListener('paste', onPaste)
-  }, [addFile, disabled, pasteText])
+  }, [addFile, pasteText])
 
   const removeSuggestion = () => {
     draft.clear()
@@ -140,13 +137,12 @@ export function AvatarSuggestionField({
             type="button"
             ref={browseRef}
             onClick={() => fileRef.current?.click()}
-            disabled={disabled}
             className={buttonClassName}
           >
             <FolderOpen className="h-4 w-4" aria-hidden="true" /> Browse
           </button>
           {canReadClipboard() ? (
-            <button type="button" onClick={() => void draft.pasteFromClipboard()} disabled={disabled} className={buttonClassName}>
+            <button type="button" onClick={() => void draft.pasteFromClipboard()} className={buttonClassName}>
               <ClipboardPaste className="h-4 w-4" aria-hidden="true" /> Paste
             </button>
           ) : null}
@@ -154,7 +150,6 @@ export function AvatarSuggestionField({
             <button
               type="button"
               onClick={removeSuggestion}
-              disabled={disabled}
               className="inline-flex min-h-11 items-center px-3 text-sm text-fg-muted underline underline-offset-4 transition-colors hover:text-fg active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50"
             >
               Remove
@@ -167,7 +162,6 @@ export function AvatarSuggestionField({
           accept={PICTURE_FILE_TYPES}
           aria-label="Picture file"
           tabIndex={-1}
-          disabled={disabled}
           className="hidden"
           onChange={(event) => {
             const file = event.target.files?.[0]
@@ -190,7 +184,6 @@ export function AvatarSuggestionField({
           placeholder="https://"
           value={link}
           onChange={(event) => draft.setLink(event.target.value.trim())}
-          disabled={disabled}
           aria-invalid={isError && link !== '' ? true : undefined}
           aria-describedby={message ? MESSAGE_ID : undefined}
           className={`${inputClassName} min-h-11`}

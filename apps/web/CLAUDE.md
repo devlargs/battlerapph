@@ -227,9 +227,9 @@ form opens; with no site key nothing is sent). A form that sends a token calls
 sets `data-recaptcha-form` on `<html>` while the form is open; `styles.css`
 hides Google's badge without it. `hooks/use-line-corrections.ts` sends
 in the background after the editor has closed and keeps each line's state for
-the visit: status and sent text (sending: the row draws a spinner where the
-pencil goes; "Pending review"; "Not sent" with the draft and the reason, also
-shown as a toast) and text typed but not sent. The pencil swaps the line's text
+the visit: status and sent text ("Pending review" from the moment it is
+submitted, with no loading indicator; "Not sent" with the draft and the reason,
+also shown as a toast, when the send fails) and text typed but not sent. The pencil swaps the line's text
 for `components/line-correction/LineCorrectionEditor` (form state in
 `hooks/use-line-correction-form.ts`; Enter sends, Escape cancels) and
 `LineCorrectionNote` shows the user's own sent text under the line; the battle
@@ -240,6 +240,9 @@ signed-out visitors can draft, and the submit button opens sign-in through the
 The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
 signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
 and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
+The suggestion dialogs below confirm at once and send through
+`hooks/use-background-send.ts`; a failed send goes back into the open form, or
+waits in memory for the next time that form opens, with a toast.
 The emcee profile's "Suggest an edit" (`components/emcee/SuggestEmceeEditDialog.tsx`,
 `hooks/use-emcee-edit-form.ts`) sends one field at a time through
 `submitEmceeEdit` (`emcee` feedback through `submit`, the fields and limits in

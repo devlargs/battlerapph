@@ -20,7 +20,7 @@ export type LineCorrectionDraft = {
 }
 
 export type LineCorrection = {
-  status: 'sending' | 'pending' | 'failed'
+  status: 'pending' | 'failed'
   suggested: string | null
 }
 
@@ -29,7 +29,6 @@ export type SendLineCorrection = (line: LyricLine, suggested: string) => void
 export type LineCorrections = ReturnType<typeof useLineCorrections>
 
 type LineState =
-  | { status: 'sending'; suggested: string }
   | { status: 'pending'; suggested: string | null }
   | ({ status: 'failed' } & LineCorrectionDraft)
 
@@ -71,7 +70,8 @@ export function useLineCorrections(battleId: string, transcript: readonly Correc
       if (sending.current.has(line.id)) return
       sending.current.add(line.id)
       unsent.current.delete(line.id)
-      setLine(line.id, { status: 'sending', suggested })
+      const accepted = suggested.trim()
+      setLine(line.id, { status: 'pending', suggested: accepted })
 
       const settle = async () => {
         const recaptchaToken = await getRecaptchaToken('line_correction')
@@ -86,14 +86,12 @@ export function useLineCorrections(battleId: string, transcript: readonly Correc
         const sender = useAuthStore.getState().userId
         const { queryKey } = myPendingLineCorrectionsQueryOptions(battleId, sender)
         if (result === 'ok') {
-          const accepted = suggested.trim()
           if (sender) {
             queryClient.setQueryData(queryKey, (current) => [
               ...(current ?? []),
               { lineId: line.id, lineUid: line.uid ?? null, suggested: accepted },
             ])
           }
-          setLine(line.id, { status: 'pending', suggested: accepted })
           return
         }
         if (result === 'duplicate') {

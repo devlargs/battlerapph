@@ -22,8 +22,16 @@ const LINK_FAILED = 'That link does not open a picture. Copy the picture itself 
 
 const LOOKS_LIKE_LINK = /^https?:\/\/\S+$/i
 
-export function usePictureDraft({ link, changeLink }: { link: string; changeLink: (value: string) => void }) {
-  const [picture, setPicture] = useState<PreparedPicture | null>(null)
+export function usePictureDraft({
+  link,
+  changeLink,
+  initialPicture = null,
+}: {
+  link: string
+  changeLink: (value: string) => void
+  initialPicture?: PreparedPicture | null
+}) {
+  const [picture, setPicture] = useState<PreparedPicture | null>(initialPicture)
   const [isPreparing, setIsPreparing] = useState(false)
   const [problem, setProblem] = useState<Problem | null>(null)
   const [preview, setPreview] = useState<{ link: string; state: LinkPreview } | null>(null)
@@ -75,6 +83,13 @@ export function usePictureDraft({ link, changeLink }: { link: string; changeLink
     else setProblem(content.kind === 'blocked' ? 'clipboard_blocked' : 'nothing_copied')
   }, [addFile, pasteText])
 
+  const restore = useCallback((restored: PreparedPicture) => {
+    latestRequest.current += 1
+    setIsPreparing(false)
+    setProblem(null)
+    setPicture(restored)
+  }, [])
+
   const showLinkPreview = useCallback((shownLink: string, state: LinkPreview) => {
     setPreview({ link: shownLink, state })
   }, [])
@@ -93,6 +108,7 @@ export function usePictureDraft({ link, changeLink }: { link: string; changeLink
     pasteFromClipboard,
     setLink,
     clear: () => setLink(''),
+    restore,
     showLinkPreview,
   }
 }

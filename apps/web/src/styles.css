@@ -586,10 +586,6 @@ a.over-stretched.strap {
   color: var(--warn);
 }
 
-.line-fix-note[data-state='sending'] .line-fix-text {
-  color: var(--fg-muted);
-}
-
 .line-fix-note[data-state='failed'] .line-fix-text {
   color: var(--destructive);
 }
@@ -784,12 +780,6 @@ a.over-stretched.strap {
 
 .lyric-fix:active {
   background: var(--surface-3);
-}
-
-.lyric-fix[data-state='sending'] {
-  background: none;
-  color: var(--fg-muted);
-  cursor: default;
 }
 
 .wiki {

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Check, ChevronDown, Loader2, LogIn, X } from 'lucide-react'
+import { Check, ChevronDown, LogIn, X } from 'lucide-react'
 
 import { FACTS_CORRECTION_MAX, type FactsCorrectionPage, OTHER_FACT } from '@battlerapph/data'
 import { useFactsCorrectionForm } from '#/hooks/use-facts-correction-form'
@@ -68,7 +68,7 @@ export function SuggestFactsCorrectionDialog({
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-overlay sm:items-center sm:p-4"
       onClick={(event) => {
-        if (event.target === event.currentTarget && !form.isSubmitting) onClose()
+        if (event.target === event.currentTarget) onClose()
       }}
     >
       <div
@@ -120,7 +120,7 @@ export function SuggestFactsCorrectionDialog({
           <form
             onSubmit={(event) => {
               event.preventDefault()
-              void form.submit()
+              form.submit()
             }}
             className="space-y-4 p-5 text-sm"
           >
@@ -135,7 +135,6 @@ export function SuggestFactsCorrectionDialog({
                   id={factId}
                   value={form.fact}
                   onChange={(event) => form.changeFact(event.target.value)}
-                  disabled={form.isSubmitting}
                   className={`${FIELD_INPUT} min-h-11 appearance-none pr-10`}
                 >
                   {choices.map((choice) => (
@@ -171,7 +170,6 @@ export function SuggestFactsCorrectionDialog({
                 placeholder={wording.placeholder}
                 value={form.suggested}
                 onChange={(event) => form.changeSuggested(event.target.value)}
-                disabled={form.isSubmitting}
                 aria-invalid={form.error ? true : undefined}
                 aria-describedby={message ? messageId : undefined}
                 className={FIELD_INPUT}
@@ -191,20 +189,15 @@ export function SuggestFactsCorrectionDialog({
             </div>
 
             <div className="flex gap-2">
-              <button type="button" onClick={onClose} disabled={form.isSubmitting} className={SECONDARY}>
+              <button type="button" onClick={onClose} className={SECONDARY}>
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={form.isSignedIn ? !form.canSubmit : false}
-                aria-busy={form.isSubmitting || undefined}
                 className={PRIMARY}
               >
-                {form.isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending…
-                  </>
-                ) : form.isSignedIn ? (
+                {form.isSignedIn ? (
                   'Send correction'
                 ) : (
                   <>

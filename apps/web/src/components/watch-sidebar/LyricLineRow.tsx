@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import { LineCorrectionNote } from "#/components/line-correction/LineCorrectionNote";
-import { LineCorrectionSpinner } from "#/components/watch-sidebar/LineCorrectionButton";
 import type { LineCorrection } from "#/hooks/use-line-corrections";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
@@ -125,8 +124,6 @@ export function LyricLineRow({
           <LineCorrectionNote correction={correction} />
         </button>
       )}
-
-      {correction?.status === "sending" ? <LineCorrectionSpinner plain={false} /> : null}
 
       {referenceContext && lineReferences.length > 0 ? (
         <ReferenceChipList

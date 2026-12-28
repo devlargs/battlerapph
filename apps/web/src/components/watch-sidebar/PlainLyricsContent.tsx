@@ -1,7 +1,6 @@
 import { type CSSProperties, Fragment, type ReactNode, useCallback, useMemo } from "react";
 
 import { LineCorrectionNote } from "#/components/line-correction/LineCorrectionNote";
-import { LineCorrectionSpinner } from "#/components/watch-sidebar/LineCorrectionButton";
 import type { LineCorrection } from "#/hooks/use-line-corrections";
 import { LineNoteBlock } from "#/components/watch-sidebar/LineNoteBlock";
 import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList";
@@ -196,8 +195,6 @@ export function PlainLyricsContent({
               <LineCorrectionNote correction={correction} />
             </button>
           )}
-
-          {correction?.status === "sending" ? <LineCorrectionSpinner plain /> : null}
 
           {lineReferences.length > 0 ? (
             <ReferenceChipList

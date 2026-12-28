@@ -6,15 +6,20 @@ import {
   submitMatchupCorrection,
   validateMatchupCorrection,
 } from '@battlerapph/data'
+import { type UnsentFeedback, unsentFeedback, useBackgroundSend } from '#/hooks/use-background-send'
 import { useRecaptchaForm } from '#/hooks/use-recaptcha-form'
-import { getRecaptchaToken } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
+type Unsent = UnsentFeedback<string, MatchupCorrectionFailure>
+
+const messageOf = ({ failure }: Unsent) => matchupCorrectionMessage(failure)
+
 export function useMatchupCorrectionForm({ battleId, onClose }: { battleId: string; onClose: () => void }) {
-  const [suggested, setSuggested] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [failure, setFailure] = useState<MatchupCorrectionFailure | null>(null)
+  const formKey = `matchup:${battleId}`
+  const [unsent] = useState(() => unsentFeedback<string, MatchupCorrectionFailure>(formKey))
+  const [suggested, setSuggested] = useState(unsent?.draft ?? '')
+  const [failure, setFailure] = useState<MatchupCorrectionFailure | null>(unsent?.failure ?? null)
   const [isSent, setIsSent] = useState(false)
   const isSignedIn = useAuthStore((state) => state.userId !== null)
   const showSignIn = useAuthPrompt((state) => state.show)
@@ -32,14 +37,41 @@ export function useMatchupCorrectionForm({ battleId, onClose }: { battleId: stri
   }, [isSignInOpen, onClose])
 
   const check = validateMatchupCorrection(suggested)
-  const canSubmit = !isSubmitting && check === 'ok'
+  const canSubmit = check === 'ok'
 
   const changeSuggested = useCallback((value: string) => {
     setSuggested(value)
     setFailure(null)
   }, [])
 
-  const submit = useCallback(async () => {
+  const isFree = isSent || suggested.trim() === ''
+
+  const takeBack = useCallback(
+    ({ draft, failure: reason }: Unsent) => {
+      if (!isFree) return false
+      setSuggested(draft)
+      setFailure(reason)
+      setIsSent(false)
+      return true
+    },
+    [isFree],
+  )
+
+  const request = useCallback(
+    (draft: string, recaptchaToken: string | null) =>
+      submitMatchupCorrection({ battleId, suggested: draft, recaptchaToken }),
+    [battleId],
+  )
+
+  const send = useBackgroundSend({
+    formKey,
+    recaptchaAction: 'battle_matchup',
+    request,
+    messageOf,
+    takeBack,
+  })
+
+  const submit = useCallback(() => {
     if (!isSignedIn) {
       showSignIn()
       return
@@ -48,25 +80,15 @@ export function useMatchupCorrectionForm({ battleId, onClose }: { battleId: stri
       setFailure(check)
       return
     }
-    if (isSubmitting) return
-    setIsSubmitting(true)
+    send(suggested)
     setFailure(null)
-    const recaptchaToken = await getRecaptchaToken('battle_matchup')
-    const result = await submitMatchupCorrection({ battleId, suggested, recaptchaToken })
-    setIsSubmitting(false)
-    if (result === 'ok') {
-      setIsSent(true)
-      setSuggested('')
-      return
-    }
-    if (result === 'unauthorized') showSignIn()
-    setFailure(result)
-  }, [battleId, check, isSignedIn, isSubmitting, showSignIn, suggested])
+    setSuggested('')
+    setIsSent(true)
+  }, [check, isSignedIn, send, showSignIn, suggested])
 
   return {
     suggested,
     changeSuggested,
-    isSubmitting,
     isSignedIn,
     isSignInOpen,
     canSubmit,

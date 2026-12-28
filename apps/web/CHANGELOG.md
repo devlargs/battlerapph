@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: suggestions and lyric corrections now show as sent right away instead of making you wait, and if one fails you get your text back
 - feat: in watch mode, a "Jump to verse" button now takes you back to the line being said after you scroll away, and skips the intro to the first verse
 - fix: verses in team battles now show the side that performed them, such as "Shehyee/Smugglaz", instead of the name of an emcee from the other team
 - fix: opening an emcee's Facebook no longer shows a message taking up most of the window under their profile

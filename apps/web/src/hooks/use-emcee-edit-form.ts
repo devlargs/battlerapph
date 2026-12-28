@@ -11,16 +11,30 @@ import {
   validateEmceeEdit,
 } from '@battlerapph/data'
 import { usePictureDraft } from '#/hooks/use-picture-draft'
+import { type UnsentFeedback, unsentFeedback, useBackgroundSend } from '#/hooks/use-background-send'
 import { useRecaptchaForm } from '#/hooks/use-recaptcha-form'
-import { getRecaptchaToken } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
+import type { PreparedPicture } from '#/services/suggested-picture'
+
+type Draft = {
+  fieldKey: EmceeEditFieldKey
+  current: string
+  suggested: string
+  picture: PreparedPicture | null
+}
+type Unsent = UnsentFeedback<Draft, EmceeEditFailure>
+
+const messageOf = ({ draft, failure }: Unsent) => emceeEditMessage(failure, draft.fieldKey)
 
 export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee & { _id: string }; onClose: () => void }) {
-  const [fieldKey, setFieldKey] = useState<EmceeEditFieldKey>('longDescription')
-  const [drafts, setDrafts] = useState<Partial<Record<EmceeEditFieldKey, string>>>({})
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [failure, setFailure] = useState<EmceeEditFailure | null>(null)
+  const formKey = `emcee:${emcee._id}`
+  const [unsent] = useState(() => unsentFeedback<Draft, EmceeEditFailure>(formKey))
+  const [fieldKey, setFieldKey] = useState<EmceeEditFieldKey>(unsent?.draft.fieldKey ?? 'longDescription')
+  const [drafts, setDrafts] = useState<Partial<Record<EmceeEditFieldKey, string>>>(
+    unsent ? { [unsent.draft.fieldKey]: unsent.draft.suggested } : {},
+  )
+  const [failure, setFailure] = useState<EmceeEditFailure | null>(unsent?.failure ?? null)
   const [sentField, setSentField] = useState<EmceeEditFieldKey | null>(null)
   const isSignedIn = useAuthStore((state) => state.userId !== null)
   const showSignIn = useAuthPrompt((state) => state.show)
@@ -55,15 +69,57 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee & { 
     [fieldKey],
   )
 
-  const pictureDraft = usePictureDraft({ link: drafts.image ?? '', changeLink: changeSuggested })
-  const picture = isPicture ? (pictureDraft.picture?.base64 ?? null) : null
+  const pictureDraft = usePictureDraft({
+    link: drafts.image ?? '',
+    changeLink: changeSuggested,
+    initialPicture: unsent?.draft.picture ?? null,
+  })
+  const picture = isPicture ? pictureDraft.picture : null
   const check = picture ? 'ok' : validateEmceeEdit(fieldKey, current, suggested)
   const isPictureReady = !isPicture || (!pictureDraft.isPreparing && (picture !== null || pictureDraft.linkPreview === 'shown'))
-  const canSubmit = !isSubmitting && check === 'ok' && isPictureReady
+  const canSubmit = check === 'ok' && isPictureReady
 
-  const clearPicture = pictureDraft.clear
+  const { clear: clearPicture, restore: restorePicture } = pictureDraft
 
-  const submit = useCallback(async () => {
+  const isFree =
+    sentField !== null ||
+    (!pictureDraft.picture && !pictureDraft.isPreparing && Object.values(drafts).every((draft) => !draft))
+
+  const takeBack = useCallback(
+    ({ draft, failure: reason }: Unsent) => {
+      if (!isFree) return false
+      setFieldKey(draft.fieldKey)
+      setDrafts((current) => ({ ...current, [draft.fieldKey]: draft.suggested }))
+      if (draft.picture) restorePicture(draft.picture)
+      setFailure(reason)
+      setSentField(null)
+      return true
+    },
+    [isFree, restorePicture],
+  )
+
+  const request = useCallback(
+    (draft: Draft, recaptchaToken: string | null) =>
+      submitEmceeEdit({
+        emceeId: emcee._id,
+        field: draft.fieldKey,
+        current: draft.current,
+        suggested: draft.suggested,
+        ...(draft.picture ? { picture: draft.picture.base64 } : {}),
+        recaptchaToken,
+      }),
+    [emcee._id],
+  )
+
+  const send = useBackgroundSend({
+    formKey,
+    recaptchaAction: 'emcee_edit',
+    request,
+    messageOf,
+    takeBack,
+  })
+
+  const submit = useCallback(() => {
     if (!isSignedIn) {
       showSignIn()
       return
@@ -73,31 +129,16 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee & { 
       return
     }
     if (!canSubmit) return
-    setIsSubmitting(true)
+    send({ fieldKey, current, suggested, picture })
     setFailure(null)
-    const recaptchaToken = await getRecaptchaToken('emcee_edit')
-    const result = await submitEmceeEdit({
-      emceeId: emcee._id,
-      field: fieldKey,
-      current,
-      suggested,
-      ...(picture ? { picture } : {}),
-      recaptchaToken,
+    setSentField(fieldKey)
+    if (isPicture) clearPicture()
+    setDrafts((current) => {
+      const next = { ...current }
+      delete next[fieldKey]
+      return next
     })
-    setIsSubmitting(false)
-    if (result === 'ok') {
-      setSentField(fieldKey)
-      if (isPicture) clearPicture()
-      setDrafts((current) => {
-        const next = { ...current }
-        delete next[fieldKey]
-        return next
-      })
-      return
-    }
-    if (result === 'unauthorized') showSignIn()
-    setFailure(result)
-  }, [canSubmit, check, clearPicture, current, emcee._id, fieldKey, isPicture, isSignedIn, picture, showSignIn, suggested])
+  }, [canSubmit, check, clearPicture, current, fieldKey, isPicture, isSignedIn, picture, send, showSignIn, suggested])
 
   return {
     field,
@@ -107,7 +148,6 @@ export function useEmceeEditForm({ emcee, onClose }: { emcee: EditableEmcee & { 
     changeSuggested,
     pictureDraft,
     isLinkValid: check === 'ok' || check === 'unchanged',
-    isSubmitting,
     isSignedIn,
     isSignInOpen,
     canSubmit,

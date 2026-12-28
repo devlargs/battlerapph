@@ -64,22 +64,20 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('useLineCorrections', () => {
-  it('shows the line as sending until the server accepts it, then pending', async () => {
+  it('shows the line as pending before the server answers', async () => {
     const answer = deferred<string>()
     submitLineCorrection.mockReturnValue(answer.promise)
     const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
-    expect(result.current.correctionOf(7)).toEqual({
-      status: 'sending',
-      suggested: 'Lamang daw siya',
-    })
+    const shown = { status: 'pending', suggested: 'Lamang daw siya' }
+    expect(result.current.correctionOf(7)).toEqual(shown)
     expect(result.current.correctionOf(8)).toBeNull()
 
     await act(async () => answer.resolve('ok'))
 
-    expect(result.current.correctionOf(7)?.status).toBe('pending')
+    expect(result.current.correctionOf(7)).toEqual(shown)
     expect(notify).not.toHaveBeenCalled()
     expect(submitLineCorrection).toHaveBeenCalledWith({
       battleId: 'btl_1',
@@ -97,11 +95,12 @@ describe('useLineCorrections', () => {
     act(() => result.current.send(line, 'Lamang daw siya'))
     act(() => result.current.send(otherLine, 'Sa kanya'))
 
-    await waitFor(() => expect(result.current.correctionOf(8)?.status).toBe('pending'))
-    expect(result.current.correctionOf(7)?.status).toBe('sending')
+    await waitFor(() => expect(submitLineCorrection).toHaveBeenCalledTimes(2))
+    expect(result.current.correctionOf(7)?.status).toBe('pending')
+    expect(result.current.correctionOf(8)?.status).toBe('pending')
   })
 
-  it('does not send the same line twice while it is sending', async () => {
+  it('does not send the same line twice while it is on its way', async () => {
     submitLineCorrection.mockReturnValue(deferred<string>().promise)
     const { result } = renderHook(() => useLineCorrections('btl_1', transcript))
 
@@ -143,11 +142,13 @@ describe('useLineCorrections', () => {
 
     act(() => result.current.send(line, 'Lamang daw siya'))
 
-    await waitFor(() => expect(result.current.correctionOf(7)?.status).toBe('pending'))
-    expect(notify).toHaveBeenCalledWith(
-      'warning',
-      'You already sent a correction for this line. It is waiting for review.',
+    await waitFor(() =>
+      expect(notify).toHaveBeenCalledWith(
+        'warning',
+        'You already sent a correction for this line. It is waiting for review.',
+      ),
     )
+    expect(result.current.correctionOf(7)?.status).toBe('pending')
   })
 
   it('shows the text already waiting, not the refused one, for a duplicate', async () => {
@@ -229,7 +230,9 @@ describe('useLineCorrections', () => {
     await waitFor(() => expect(fetchMyPendingLineCorrections).toHaveBeenCalledTimes(1))
 
     act(() => first.result.current.send(line, 'Lamang daw siya'))
-    await waitFor(() => expect(first.result.current.correctionOf(7)?.status).toBe('pending'))
+    await waitFor(() =>
+      expect(queryClient.getQueryData(['my-pending-line-corrections', 'btl_1', 'user-1'])).toHaveLength(1),
+    )
     first.unmount()
 
     const second = renderHook(() => useLineCorrections('btl_1', transcript))

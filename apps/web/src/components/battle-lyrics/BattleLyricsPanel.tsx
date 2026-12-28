@@ -1,4 +1,4 @@
-import { ChevronDown, Loader2, PenLine, Type } from 'lucide-react'
+import { ChevronDown, PenLine, Type } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
@@ -187,11 +187,6 @@ export function BattleLyricsPanel({
             <LineCorrectionNote correction={correction} />
           </p>
         )}
-        {correction?.status === 'sending' ? (
-          <span role="status" aria-label="Sending your correction" className="lyric-fix" data-state="sending">
-            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-pulse" aria-hidden="true" />
-          </span>
-        ) : null}
       </li>
     )
   }
