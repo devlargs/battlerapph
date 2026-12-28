@@ -6,7 +6,7 @@ Defines the public site's shared frame: header navigation, footer, light/dark th
 ## Requirements
 
 ### Requirement: Header navigation
-The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles, Events, Tournaments and Locations, marking the link whose section matches the first part of the current path. On narrow screens the links SHALL move into a menu drawer that closes with Esc.
+The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles, Events, Tournaments, Venues and Leagues, in that order, marking the link whose section matches the first part of the current path. On screens narrower than 1024 px the links SHALL move into a menu drawer that closes with Esc.
 
 #### Scenario: Active section
 - **WHEN** a visitor is on `/emcees/some-emcee`
@@ -15,6 +15,14 @@ The header SHALL show the Battle Rap PH logo and links to Home, Emcees, Battles,
 #### Scenario: Tournament page
 - **WHEN** a visitor is on `/tournaments/isabuhay-2026`
 - **THEN** the Tournaments link is marked active
+
+#### Scenario: League page
+- **WHEN** a visitor is on `/leagues/fliptop`
+- **THEN** the Leagues link is marked active
+
+#### Scenario: Opening Leagues from the menu drawer
+- **WHEN** a visitor on a phone opens the menu and taps Leagues
+- **THEN** the `/leagues` page opens and the menu closes
 
 ### Requirement: Footer
 The footer SHALL link to Emcees, Battles, Events, Tournaments, Venues and Leagues, in that order, and to the `/about`, `/contact`, `/terms` and `/privacy` pages. Every one SHALL be a plain link that works without scripts.
@@ -221,3 +229,10 @@ Analytics SHALL be on only when the site's build has an analytics id and the ind
 #### Scenario: Live site
 - **WHEN** a visitor opens a page on the production site
 - **THEN** analytics is on
+
+### Requirement: Header fits on one row
+From 1024 px up, the header's logo, links, search, theme and account controls SHALL fit on one row without overlapping or running past the edge, signed in or out. Where there is no room for the search box, an icon button that opens the same search SHALL take its place.
+
+#### Scenario: Small desktop window
+- **WHEN** a signed-in visitor opens the site in a window 1024 px wide
+- **THEN** all seven links, the search icon button and the account controls show on one row, inside the page

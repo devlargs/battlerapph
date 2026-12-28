@@ -139,12 +139,13 @@ export default function Navigation({
     { id: 'nav-events', mobId: 'mob-nav-events', to: '/events', label: 'Events' },
     { id: 'nav-tournaments', mobId: 'mob-nav-tournaments', to: '/tournaments', label: 'Tournaments' },
     { id: 'nav-locations', mobId: 'mob-nav-locations', to: '/locations', label: 'Venues' },
+    { id: 'nav-leagues', mobId: 'mob-nav-leagues', to: '/leagues', label: 'Leagues' },
   ] as const;
 
   const desktopNavClass = (path: string) =>
-    `relative flex h-14 items-center whitespace-nowrap px-3 font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
+    `relative flex h-14 items-center whitespace-nowrap px-2 font-display text-base font-semibold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out xl:px-3 ${
       isActive(path)
-        ? 'text-fg after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-accent'
+        ? 'text-fg after:absolute after:inset-x-2 xl:after:inset-x-3 after:bottom-0 after:h-[3px] after:bg-accent'
         : 'text-fg-muted hover:text-fg'
     }`;
 
@@ -260,7 +261,7 @@ export default function Navigation({
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="hidden h-9 w-56 items-center gap-2 border border-line-strong bg-surface pl-3 pr-1.5 text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:text-fg md:flex xl:w-72"
+              className="hidden h-9 w-56 items-center gap-2 border border-line-strong bg-surface pl-3 pr-1.5 text-fg-muted transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:text-fg md:flex lg:hidden xl:flex"
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="text-sm">Search the archive</span>
@@ -272,7 +273,7 @@ export default function Navigation({
             <button
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search the archive"
-              className="flex h-9 w-9 items-center justify-center border border-line-strong text-fg-muted transition-colors hover:border-fg hover:text-fg md:hidden"
+              className="flex h-9 w-9 items-center justify-center border border-line-strong text-fg-muted transition-colors hover:border-fg hover:text-fg md:hidden lg:flex xl:hidden"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: Leagues is now in the menu at the top of every page, and the menu no longer runs off the edge of small laptop screens
 - feat: an emcee's or a league's Facebook, Instagram, Spotify and some YouTube links now open in a window on the page, so you stay on the site; "Open in new tab" is one tap away
 - feat: an emcee's accolades, such as "🏆 Isabuhay 2013 Champion", are now shown as badges under their name
 - feat: your community vote on a battle is now saved to your account and counted for everyone; each account gets one vote per battle, which you can change or take back
