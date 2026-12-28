@@ -312,13 +312,12 @@ export function BattleLyricsPanel({
         {(anchor) => {
           const line = linesByAnchor.get(anchor)
           if (!line || correctingLine?.id === line.id) return null
-          const correction = corrections.correctionOf(line.id)
-          if (correction && correction.status !== 'failed') return null
+          const isPending = corrections.correctionOf(line.id)?.status === 'pending'
           return (
             <button
               type="button"
               data-line-action=""
-              aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
+              aria-label={`${isPending ? 'Edit your' : 'Suggest'} correction for line at ${formatTimestamp(line.timestamp)}`}
               onClick={(event) => {
                 event.stopPropagation()
                 setCorrectingLine(line)

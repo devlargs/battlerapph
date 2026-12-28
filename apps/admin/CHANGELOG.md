@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: approving a line correction now stops if the fan changed the text after you opened it, so only the text you read goes live
 - fix: the browser tab now says **Battle Rap PH Admin** instead of "Vite + Mantine App"
 - fix: a syllable in a multi can now run from one word into the next. On "iyong stilo" you can type **i-yongs-ti-lo** (I-O-I-O) so it rhymes with "pustiso". Before, the form said that the line does not have these syllables
 - feat: superadmins can now change their own password. On the Users page, click **Set password** on your own row. You stay signed in

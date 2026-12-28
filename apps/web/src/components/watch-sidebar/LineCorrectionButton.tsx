@@ -10,11 +10,13 @@ import type { LyricLine } from "#/types/watch/battle";
 export function LineCorrectionButton({
   theme,
   line,
+  isPending,
   onCorrect,
   className,
 }: {
   theme: Theme;
   line: LyricLine;
+  isPending: boolean;
   onCorrect: (line: LyricLine) => void;
   className?: string;
 }) {
@@ -24,7 +26,7 @@ export function LineCorrectionButton({
       variant="ghost"
       size="icon"
       data-line-action=""
-      aria-label={`Suggest correction for line at ${formatTimestamp(line.timestamp)}`}
+      aria-label={`${isPending ? "Edit your" : "Suggest"} correction for line at ${formatTimestamp(line.timestamp)}`}
       onClick={(event) => {
         event.stopPropagation();
         onCorrect(line);

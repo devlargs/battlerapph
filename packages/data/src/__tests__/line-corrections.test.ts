@@ -5,6 +5,7 @@ import {
   LINE_CORRECTION_MAX_LENGTH,
   lineCorrectionMessage,
   submitLineCorrection,
+  updateLineCorrection,
   validateLineCorrection,
 } from '../index'
 
@@ -82,5 +83,37 @@ describe('submitLineCorrection', () => {
   it('treats a failed request as a network error', async () => {
     invoke.mockRejectedValue(new TypeError('Failed to fetch'))
     expect(await submitLineCorrection({ battleId: 'btl_1', line, suggested: 'Tama', recaptchaToken: 'tok' })).toBe('network_error')
+  })
+})
+
+describe('updateLineCorrection', () => {
+  const rpc = vi.fn()
+  const update = (suggested: string) =>
+    updateLineCorrection({ id: 'fdb_1', originalText: 'Mali ang linya', suggested })
+
+  beforeEach(() => {
+    rpc.mockReset()
+    configureData({ getClient: () => ({ rpc }) as never })
+  })
+
+  it('replaces the text of the waiting correction', async () => {
+    rpc.mockResolvedValue({ data: { id: 'fdb_1' }, error: null })
+    expect(await update(' Tama ang linya ')).toBe('ok')
+    expect(rpc).toHaveBeenCalledWith('update_line_correction', { p_id: 'fdb_1', p_suggested: 'Tama ang linya' })
+  })
+
+  it('sends nothing when the text is the line itself', async () => {
+    expect(await update('Mali ang linya')).toBe('unchanged')
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['line_correction_not_pending: fdb_1', 'not_pending'],
+    ['line_correction_stale: changed', 'stale'],
+    ['line_correction_invalid: empty', 'invalid'],
+    ['Failed to fetch', 'network_error'],
+  ])('maps %s to %s', async (message, expected) => {
+    rpc.mockResolvedValue({ data: null, error: { message } })
+    expect(await update('Tama')).toBe(expected)
   })
 })

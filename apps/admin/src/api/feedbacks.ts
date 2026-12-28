@@ -212,15 +212,20 @@ export async function fetchFeedbackStats(): Promise<Record<FeedbackStatus, numbe
   return Object.fromEntries(counts) as Record<FeedbackStatus, number>;
 }
 
-/** Applies a pending line correction with `approve_line_correction` (one transaction). */
-export async function approveLineCorrection(id: string) {
-  return unwrap(await supabase.rpc('approve_line_correction', { p_feedback_id: id })) as number;
+/**
+ * Applies a pending line correction with `approve_line_correction` (one transaction).
+ * `suggested` is the text the admin reviewed: refused when its author changed it since.
+ */
+export async function approveLineCorrection({ id, suggested }: { id: string; suggested: string }) {
+  return unwrap(
+    await supabase.rpc('approve_line_correction', { p_feedback_id: id, p_suggested: suggested })
+  ) as number;
 }
 
 export function useApproveLineCorrection() {
   return useMutation({
     mutationFn: approveLineCorrection,
-    onSuccess: (_result, id) =>
+    onSuccess: (_result, { id }) =>
       Promise.all([
         showFeedbackStatus(id, 'approved'),
         queryClient.invalidateQueries({ queryKey: battleKeys.all }),

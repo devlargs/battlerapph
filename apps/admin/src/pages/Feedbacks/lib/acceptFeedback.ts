@@ -118,13 +118,15 @@ const markApproved = (feedback: Feedback) =>
 /** Approves one feedback item the way its review does. Throws, changing nothing, when refused. */
 export async function acceptFeedback(feedback: Feedback): Promise<void> {
   switch (feedbackKind(feedback)) {
-    case 'line':
-      if (!parseLineCorrection(feedback.content)) {
+    case 'line': {
+      const correction = parseLineCorrection(feedback.content);
+      if (!correction) {
         throw new Error('This is not a line correction. Open View to read it.');
       }
       // One transaction: applies the line and marks the feedback approved.
-      await approveLineCorrection(feedback.id);
+      await approveLineCorrection({ id: feedback.id, suggested: correction.suggested });
       return;
+    }
     case 'note':
       await markApproved(feedback);
       return;

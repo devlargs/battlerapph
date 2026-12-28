@@ -135,6 +135,25 @@ describe('correcting a line in place', () => {
     expect(screen.getByRole('alert').textContent).toContain('Too many messages')
   })
 
+  it('edits or withdraws a pending correction from the same field', () => {
+    edit(7)
+    expect(screen.queryByText('Withdraw')).toBeNull()
+    type('Lamang daw siya')
+    press('Enter')
+
+    edit(7)
+    expect(field().value).toBe('Lamang daw siya')
+    expect(screen.getByText<HTMLButtonElement>('Update correction').disabled).toBe(true)
+    type('Lamang na siya')
+    press('Enter')
+    expect(screen.getByText('Lamang na siya')).toBeTruthy()
+
+    edit(7)
+    fireEvent.click(screen.getByText('Withdraw'))
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.queryByText('Pending review')).toBeNull()
+  })
+
   it('asks a signed-out visitor to sign in and keeps the draft', () => {
     useAuthStore.setState({ userId: null })
     edit(7)

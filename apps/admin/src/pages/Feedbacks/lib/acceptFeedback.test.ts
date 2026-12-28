@@ -59,7 +59,7 @@ describe('acceptFeedback', () => {
 
   it('applies a line correction in one step', async () => {
     await acceptFeedback(feedback({}));
-    expect(mocks.approveLine).toHaveBeenCalledWith('fdb_1');
+    expect(mocks.approveLine).toHaveBeenCalledWith({ id: 'fdb_1', suggested: 'new' });
     expect(mocks.updateStatus).not.toHaveBeenCalled();
   });
 

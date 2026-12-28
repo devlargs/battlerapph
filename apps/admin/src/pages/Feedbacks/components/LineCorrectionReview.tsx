@@ -74,7 +74,7 @@ export function LineCorrectionReview({
       confirmProps: { color: 'green' },
       onConfirm: async () => {
         try {
-          await approve(feedback.id);
+          await approve({ id: feedback.id, suggested: correction.suggested });
           showSuccessToast('Correction approved and applied');
           onDone();
         } catch (error) {

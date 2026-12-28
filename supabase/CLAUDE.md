@@ -200,12 +200,14 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   lets only a pending item become withdrawn (`feedback_withdrawn`,
   `feedback_withdraw_not_pending`, `feedback_not_withdrawable`).
 - **Line corrections** (verse feedback) are applied only by
-  `approve_line_correction(feedback_id)`: security definer with its own
+  `approve_line_correction(feedback_id, suggested)`: security definer with its own
   `is_admin()` check, it replaces the line's text in `battles.verses`, drops
   that line's rhyme tags, bumps `verses_revision` and approves the feedback in
   one transaction. Errors start with `line_correction_*` (`forbidden`,
   `not_found`, `not_pending`, `invalid`, `stale` when the line no longer reads
-  the original).
+  the original, `changed` when the author edited it after the admin loaded
+  `suggested`). The author edits a pending one in place with
+  `update_line_correction(id, suggested)`.
 - **Annotations** are written by any signed-in user as themselves; the owner
   or an admin edits or deletes. The `line_annotations_guard` trigger rejects a line
   the battle does not have or a span past the end of the line (offsets are

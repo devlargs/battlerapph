@@ -69,6 +69,8 @@ const ERROR_KEYS: Record<string, string | ((detail: string) => string)> = {
   line_correction_not_found: 'That correction or its battle no longer exists.',
   line_correction_not_pending: 'This correction was already reviewed.',
   line_correction_invalid: 'This correction is empty, unchanged or malformed. Reject it instead.',
+  line_correction_changed:
+    'The fan changed this correction after you opened it. Reload the page to see the new text.',
   line_correction_stale:
     'The line was edited after this correction was sent. Check the current line and reject or fix it by hand.',
   profile_role_locked: 'Only a superadmin may change a role.',

@@ -711,6 +711,15 @@ a.over-stretched.strap {
   cursor: not-allowed;
 }
 
+.line-editor-button[data-danger] {
+  border-color: var(--destructive);
+  color: var(--destructive);
+}
+
+.line-editor-button[data-danger]:hover {
+  background: var(--destructive-soft);
+}
+
 .line-editor-keys {
   display: none;
   color: var(--fg-subtle);

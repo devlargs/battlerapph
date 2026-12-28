@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: you can now change or withdraw a verse correction while it is pending review, right on the line
 - feat: a correction you suggest for a verse line now shows as pending review right away, so you can keep watching without waiting for it to send
 - feat: in watch mode, a "Jump to verse" button now takes you back to the line being said after you scroll away, and skips the intro to the first verse
 - fix: verses in team battles now show the side that performed them, such as "Shehyee/Smugglaz", instead of the name of an emcee from the other team

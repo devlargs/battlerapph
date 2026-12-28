@@ -559,13 +559,12 @@ export function WatchLyricsSidebar({
         {(key) => {
           const line = linesById.get(key);
           if (!line || correctingLine?.id === line.id) return null;
-          const correction = correctionOf(line.id);
           return (
             <LineActions
               theme={theme}
               line={line}
               isAnnotating={annotatingLine?.id === line.id}
-              canCorrect={!correction || correction.status === "failed"}
+              isCorrectionPending={correctionOf(line.id)?.status === "pending"}
               plain={isPlainView}
               onToggleAnnotation={toggleAnnotation}
               onCorrect={startCorrection}

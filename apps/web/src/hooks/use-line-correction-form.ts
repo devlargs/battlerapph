@@ -19,9 +19,12 @@ export function useLineCorrectionForm({
   corrections: LineCorrections
   onClose: () => void
 }) {
-  const { send, draftFor, unsentFor, keepUnsent } = corrections
+  const { send, withdraw, correctionOf, draftFor, unsentFor, keepUnsent } = corrections
+  const correction = correctionOf(line.id)
+  const isPending = correction?.status === 'pending'
+  const waitingText = isPending ? correction.suggested : null
   const [suggested, setSuggested] = useState(
-    () => unsentFor(line.id) ?? draftFor(line.id)?.suggested ?? line.text,
+    () => unsentFor(line.id) ?? draftFor(line.id)?.suggested ?? waitingText ?? line.text,
   )
   const [failure, setFailure] = useState(() => draftFor(line.id)?.failure ?? null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -39,7 +42,7 @@ export function useLineCorrectionForm({
   useRecaptchaForm(isSignedIn)
 
   const check = validateLineCorrection(line.text, suggested)
-  const canSubmit = check === 'ok'
+  const canSubmit = check === 'ok' && suggested.trim() !== waitingText
 
   const changeSuggested = useCallback(
     (value: string) => {
@@ -65,6 +68,11 @@ export function useLineCorrectionForm({
     onClose()
   }, [canSubmit, isSignedIn, line, onClose, send, showSignIn, suggested])
 
+  const withdrawPending = useCallback(() => {
+    withdraw(line)
+    onClose()
+  }, [line, onClose, withdraw])
+
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLFormElement>) => {
       if (event.nativeEvent.isComposing) return
@@ -86,6 +94,7 @@ export function useLineCorrectionForm({
     suggested,
     changeSuggested,
     isSignedIn,
+    isPending,
     canSubmit,
     message: failure
       ? lineCorrectionMessage(failure)
@@ -94,6 +103,7 @@ export function useLineCorrectionForm({
         : null,
     cancel,
     submit,
+    withdraw: withdrawPending,
     onKeyDown,
   }
 }

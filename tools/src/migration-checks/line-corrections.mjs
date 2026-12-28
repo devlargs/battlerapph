@@ -94,4 +94,51 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       await rejects(approve('fdb_missing'), 'line_correction_not_found')
     })
   })
+
+  const update = (id, suggested) => db.query(`select public.update_line_correction($1, $2) as r`, [id, suggested])
+  const content = async (id) => JSON.parse((await one(`select content from public.feedbacks where id = $1`, [id])).content)
+
+  await check('line corrections: the author changes a pending correction in place', async () => {
+    ids.editable = await addFeedback(correction(2, 'lc_2', 'Tama na talaga ito', 'Tama na iyan'))
+    await as('authenticated', ids.author, () => update(ids.editable, '  Tama na yan '))
+    equal(
+      await content(ids.editable),
+      { lineId: 2, lineUid: 'lc_2', original: 'Tama na talaga ito', suggested: 'Tama na yan' },
+      'only the suggestion changes',
+    )
+    equal(await status(ids.editable), 'pending', 'still pending')
+  })
+
+  await check('line corrections: an update follows the rules of a new correction', () =>
+    as('authenticated', ids.author, async () => {
+      await rejects(update(ids.editable, '  '), 'line_correction_invalid')
+      await rejects(update(ids.editable, 'x'.repeat(1001)), 'line_correction_invalid')
+      await rejects(update(ids.editable, ' Tama na talaga ito '), 'line_correction_invalid')
+    }),
+  )
+
+  await check('line corrections: only the author can update, and only a pending line correction', async () => {
+    await as('authenticated', users.fan, () => rejects(update(ids.editable, 'Iba'), 'line_correction_not_pending'))
+    await as('authenticated', users.admin, () => rejects(update(ids.editable, 'Iba'), 'line_correction_not_pending'))
+    await as('anon', null, () => rejects(update(ids.editable, 'Iba'), 'permission denied'))
+    const battleFeedback = await addFeedback('Typo in round 2', 'battle')
+    const stale = await addFeedback(correction(1, 'lc_1', 'Mali ang linya', 'Iba pa'))
+    await as('authenticated', ids.author, async () => {
+      await rejects(update(ids.first, 'Iba'), 'line_correction_not_pending')
+      await rejects(update(battleFeedback, 'Iba'), 'line_correction_not_pending')
+      await rejects(update(stale, 'Iba'), 'line_correction_stale')
+    })
+    equal((await content(ids.editable)).suggested, 'Tama na yan', 'unchanged')
+  })
+
+  await check('line corrections: approving a text the admin did not review is refused', async () => {
+    const approveReviewed = (suggested) =>
+      db.query(`select public.approve_line_correction($1, $2) as r`, [ids.editable, suggested])
+    await as('authenticated', users.admin, async () => {
+      await rejects(approveReviewed('Tama na iyan'), 'line_correction_changed')
+      equal(await status(ids.editable), 'pending', 'still pending')
+      await approveReviewed('Tama na yan')
+    })
+    equal((await stored()).verses[1].text, 'Tama na yan', 'the reviewed text is applied')
+  })
 }

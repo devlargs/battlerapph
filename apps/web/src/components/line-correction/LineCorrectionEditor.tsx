@@ -56,7 +56,7 @@ export function LineCorrectionEditor({
           data-primary=""
         >
           {form.isSignedIn ? (
-            'Submit correction'
+            form.isPending ? 'Update correction' : 'Submit correction'
           ) : (
             <>
               <LogIn className="h-4 w-4" aria-hidden="true" /> Sign in to submit
@@ -66,6 +66,11 @@ export function LineCorrectionEditor({
         <button type="button" onClick={form.cancel} className="line-editor-button">
           Cancel
         </button>
+        {form.isPending ? (
+          <button type="button" onClick={form.withdraw} className="line-editor-button" data-danger="">
+            Withdraw
+          </button>
+        ) : null}
         <span className="line-editor-keys">Enter sends, Esc cancels</span>
       </div>
     </form>

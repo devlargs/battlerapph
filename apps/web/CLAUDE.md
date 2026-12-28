@@ -229,9 +229,12 @@ hides Google's badge without it. `hooks/use-line-corrections.ts` sends
 in the background after the editor has closed and keeps each line's state for
 the visit: status and sent text ("Pending review" from the moment it is
 submitted, with no loading indicator; "Not sent" with the draft and the reason,
-also shown as a toast, when the send fails) and text typed but not sent. The pencil swaps the line's text
+also shown as a toast, when the send fails; actions on one line run one after
+the other, and only the latest changes what it shows) and text typed but not sent. The pencil swaps the line's text
 for `components/line-correction/LineCorrectionEditor` (form state in
-`hooks/use-line-correction-form.ts`; Enter sends, Escape cancels) and
+`hooks/use-line-correction-form.ts`; Enter sends, Escape cancels; on a pending
+line it holds the sent text and offers "Update correction", through
+`updateLineCorrection`, and "Withdraw") and
 `LineCorrectionNote` shows the user's own sent text under the line; the battle
 page and both watch views share them. The editor is marked `data-line-editor`
 so `LineActionPortal` still offers the pencil on other lines while it has focus;

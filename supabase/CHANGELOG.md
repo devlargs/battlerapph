@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: fans can change a line correction while it waits for review, and admins can only approve the text they have read
 - fix: a battle now tells the website the readable address of every emcee, league and event its lyrics mention, and of its judges
 - fix: the website can list the years in which one league held events, with how many it held each year
 - feat: fans can now send corrections to an emcee's battle history
