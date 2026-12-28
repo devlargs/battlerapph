@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the battle of the month on the home page now shows its picture clearly on phones and tablets, instead of a dark, hard-to-see background
 - misc: "Where it went down" on the home page no longer lists Undisclosed Location and Baraks; the next busiest venues take their places
 - feat: spotted a mistake in an emcee's battle history, or a battle that is missing? Tap "Suggest a correction" next to it and an admin will check it
 - fix: in watch mode the first line no longer lights up while the video is still in its intro; it is highlighted only once the video reaches it

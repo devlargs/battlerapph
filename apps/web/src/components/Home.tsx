@@ -190,7 +190,7 @@ export default function Home() {
         ) : (
           <>
             {featuredThumb ? (
-              <div className="absolute inset-0" aria-hidden="true">
+              <div className="absolute inset-0 hidden lg:block" aria-hidden="true">
                 <Img src={featuredThumb} decorative width={480} height={360} priority className="h-full w-full object-cover opacity-30" />
                 <div
                   className="absolute inset-0"
@@ -203,7 +203,7 @@ export default function Home() {
               </div>
             ) : null}
 
-            <div className="shell relative grid gap-8 py-10 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-end lg:gap-12">
+            <div className="shell relative grid gap-6 py-6 sm:py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:items-end md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-12 lg:py-16">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="strap strap-accent">Battle of the month</span>
@@ -297,10 +297,10 @@ export default function Home() {
                   to={homeBattlePath(featuredBattle)}
                   tabIndex={-1}
                   aria-hidden="true"
-                  className="group relative hidden aspect-video w-full overflow-hidden border border-line-strong lg:block"
+                  className="group relative order-first block aspect-video w-full overflow-hidden border border-line-strong md:order-none"
                 >
                   <Img src={featuredThumb} decorative width={480} height={270} eager className="h-full w-full object-cover transition-opacity duration-[--dur] group-hover:opacity-85" />
-                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-fg px-3 py-2 text-fg-inverse">
+                  <span className="absolute inset-x-0 bottom-0 hidden items-center justify-between gap-3 bg-fg px-3 py-2 text-fg-inverse md:flex">
                     <span className="truncate font-display text-base font-bold uppercase leading-none">
                       {featuredBattle.name}
                     </span>
