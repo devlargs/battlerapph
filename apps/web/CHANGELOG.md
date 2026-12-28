@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the events list can now be sorted by most viewed, and an event's page shows how many YouTube views its battles have in total
 - feat: a tournament's page now shows its champion up front, with a bigger picture and name; tap it to open the emcee's page
 - feat: tap the number of events, battles, emcees or tournaments on a league's page to see them all; the battles and emcees lists can now be filtered by league
 - feat: tap a tournament accolade under an emcee's name, such as "🥈 Dos Por Dos Squared Finalist", to open that tournament

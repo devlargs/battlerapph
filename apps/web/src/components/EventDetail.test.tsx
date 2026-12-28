@@ -84,3 +84,19 @@ it('shows no note label for an event without a note', async () => {
 
   expect(screen.queryByText('Note')).toBeNull()
 })
+
+it('adds up the views of the battles of an event', async () => {
+  await renderEvent([
+    battle('Loonie vs Abra', 2_000_000),
+    battle('Batas vs Mhot', 50_000),
+    battle('Apoc vs Zero', null),
+  ])
+
+  expect(screen.getByText('YouTube views').nextElementSibling?.textContent).toBe('2,050,000')
+})
+
+it('says an event has no views yet instead of 0', async () => {
+  await renderEvent([battle('Apoc vs Zero', null)])
+
+  expect(screen.getByText('YouTube views').nextElementSibling?.textContent).toBe('None yet')
+})

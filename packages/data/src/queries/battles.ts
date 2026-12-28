@@ -28,6 +28,12 @@ export function mostViewedFirst<T extends Pick<EventBattleSummary, 'youtubeViews
   return [...battles].sort((a, b) => (b.youtubeViews ?? 0) - (a.youtubeViews ?? 0))
 }
 
+export function totalYoutubeViews(
+  battles: readonly Pick<EventBattleSummary, 'youtubeViews'>[],
+): number {
+  return battles.reduce((total, battle) => total + (battle.youtubeViews ?? 0), 0)
+}
+
 export function otherBattlesPerEmcee(emceeCount: number): number {
   return emceeCount > 2 ? 3 : 6
 }

@@ -22,7 +22,7 @@ export function resolveEventImage(
   return url || null
 }
 
-export type EventsSortOption = 'date_desc' | 'date_asc' | 'name_asc' | 'name_desc'
+export type EventsSortOption = 'date_desc' | 'date_asc' | 'views_desc' | 'name_asc' | 'name_desc'
 
 export type EventsSearchParams = {
   query?: string

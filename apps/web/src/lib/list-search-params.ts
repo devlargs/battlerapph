@@ -79,6 +79,7 @@ const BATTLES_SORTS: readonly BattlesSortOption[] = ['highest_viewed', 'recent']
 const EVENTS_SORTS: readonly EventsSortOption[] = [
   'date_desc',
   'date_asc',
+  'views_desc',
   'name_asc',
   'name_desc',
 ]

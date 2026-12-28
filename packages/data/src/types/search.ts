@@ -103,6 +103,7 @@ export type EventHit = {
   locationName?: string | null
   imageSource?: string | null
   cardImage?: string | null
+  totalViews?: number
   updatedAt?: string | null
 }
 

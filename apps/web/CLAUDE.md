@@ -144,6 +144,10 @@ the old field names), so the service layer only types and forwards it:
   and `/sitemaps/pages.xml`; `/events?year=2019` filters `web_search_events`
   through `p_year` and resets everything but the page. `/events` with a league
   or another sort is `noindex` and canonical to itself (`eventsPath`).
+- Event views are YouTube views, never page visits: each `web_search_events` hit
+  carries `totalViews` (main battles and their parts; `/events?sort=views_desc`
+  orders by it and shows it on the cards), and the event page adds up its loaded
+  battles with `totalYoutubeViews`. Both must count the same battles.
 - Event page: `web_event_neighbours(p_event_id)` returns the league's previous
   and next event (Philippine day, then name). Results are in the server HTML
   (`EventBattleLine.tsx`, `lib/event-results.ts`); the inline script in

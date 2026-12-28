@@ -5,7 +5,7 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { ImageIcon, Search } from 'lucide-react'
+import { Eye, ImageIcon, Search } from 'lucide-react'
 import {
   EVENTS_PAGE_SIZE,
   useEventsSearch,
@@ -17,6 +17,7 @@ import {
   type EventHit,
   type EventsSortOption,
 } from '@battlerapph/data'
+import { formatViewCount } from '@battlerapph/utils'
 import EventYearLinks from '#/components/EventYearLinks'
 import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
@@ -32,7 +33,19 @@ const PHONE_ROW_SIZE = 2
 const GRID_CLASS =
   'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))] lg:gap-5'
 
-function EventCard({ event, query, eager }: { event: EventHit; query: string; eager: boolean }) {
+function EventCard({
+  event,
+  query,
+  eager,
+  showViews,
+}: {
+  event: EventHit
+  query: string
+  eager: boolean
+  showViews: boolean
+}) {
+  const totalViews = event.totalViews ?? 0
+
   return (
     <li className="group relative flex min-w-0 flex-col border border-line bg-bg transition-colors duration-[--dur-fast] hover:border-line-strong focus-within:border-fg">
       <div className="relative aspect-video overflow-hidden border-b border-line bg-bg-inset bg-[image:var(--hatch)]">
@@ -62,6 +75,16 @@ function EventCard({ event, query, eager }: { event: EventHit; query: string; ea
             <Highlight text={event.name} query={query} />
           </Link>
         </h2>
+
+        {showViews && totalViews > 0 ? (
+          <p
+            className="mt-2 flex items-center gap-1.5 text-sm text-fg-muted"
+            title={`${totalViews.toLocaleString('en-US')} views on YouTube`}
+          >
+            <Eye className="h-3.5 w-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
+            <span className="tnum">{formatViewCount(totalViews)}</span>
+          </p>
+        ) : null}
 
         <div className="mt-auto pt-3 sm:pt-4">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line pt-3 text-xs text-fg-muted sm:text-sm">
@@ -216,6 +239,7 @@ function EventsList() {
         >
           <option value="date_desc">Newest first</option>
           <option value="date_asc">Oldest first</option>
+          <option value="views_desc">Most viewed</option>
           <option value="name_asc">A → Z</option>
           <option value="name_desc">Z → A</option>
         </select>
@@ -259,7 +283,13 @@ function EventsList() {
               }`}
             >
               {events.map((event, i) => (
-                <EventCard key={event._id} event={event} query={q} eager={i < PHONE_ROW_SIZE} />
+                <EventCard
+                  key={event._id}
+                  event={event}
+                  query={q}
+                  eager={i < PHONE_ROW_SIZE}
+                  showViews={sortBy === 'views_desc'}
+                />
               ))}
             </ul>
 
