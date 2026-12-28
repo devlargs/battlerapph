@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- fix: in watch mode the winning side is now always blue and the losing side red; with no recorded winner, or with results hidden, both sides are neutral
+- fix: in watch mode you can now reach every judge or emcee under "Speaking" with previous and next buttons on a computer or a swipe on a phone, and the row follows whoever is speaking
 - fix: in watch mode, "Jump to verse" now also shows during long breaks after the first verse, so you can skip straight to the next line
 - feat: you can now change or withdraw a verse correction while it is pending review, right on the line
 - feat: a correction you suggest for a verse line now shows as pending review right away, so you can keep watching without waiting for it to send

@@ -9,7 +9,7 @@ import { lineDistanceStep } from "#/lib/line-action-target";
 import { sidebarSubtleText } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
-import { isRoundMarker, type ReferenceDisplayContext } from '@battlerapph/data'
+import { isRoundMarker, type ReferenceDisplayContext, type VoiceOutcome } from '@battlerapph/data'
 import type { LyricLine, RhymeSyllable, VerseReference } from "#/types/watch/battle";
 import { formatTimestamp } from "@battlerapph/utils";
 
@@ -18,7 +18,7 @@ interface LyricLineRowProps {
   line: LyricLine;
   index: number;
   activeIndex: number | null;
-  mcIndex: number | null;
+  outcome: VoiceOutcome | null;
   isAnnotating: boolean;
   editor: ReactNode;
   correction: LineCorrection | null;
@@ -38,7 +38,7 @@ export function LyricLineRow({
   line,
   index,
   activeIndex,
-  mcIndex,
+  outcome,
   isAnnotating,
   editor,
   correction,
@@ -95,7 +95,7 @@ export function LyricLineRow({
       data-active={isActive ? "" : undefined}
       data-past={isPast ? "" : undefined}
       data-d={isActive ? undefined : distance}
-      data-mc={isActive && mcIndex !== null ? mcIndex : undefined}
+      data-outcome={isActive && outcome ? outcome : undefined}
       data-ring={ring}
       data-noted={annotationCount > 0 ? "" : undefined}
       className="wline"

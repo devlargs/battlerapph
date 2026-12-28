@@ -52,3 +52,23 @@ export function resolveBattleVoices(
   }
   return [...voices]
 }
+
+export type VoiceOutcome = 'won' | 'lost'
+
+/** Result of each voice, or all null when the winners do not single out a side. */
+export function resolveVoiceOutcomes(
+  voices: string[],
+  winners: string[],
+): (VoiceOutcome | null)[] {
+  const winnerKeys = new Set(winners.map(speakerKey))
+  const won = voices.map(
+    (voice) =>
+      winnerKeys.has(speakerKey(voice)) ||
+      memberKeys(voice).every((member) => winnerKeys.has(member)),
+  )
+  const isDecided = won.includes(true) && won.includes(false)
+  return won.map((isWinner) => {
+    if (!isDecided) return null
+    return isWinner ? 'won' : 'lost'
+  })
+}

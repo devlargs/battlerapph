@@ -40,6 +40,7 @@ function openWatchMode({ time, isPlaying = true }: { time: number; isPlaying?: b
     <QueryClientProvider client={new QueryClient()}>
       <WatchLyricsSidebar
         video={video}
+        voiceOutcomes={[null, null]}
         context={context}
         videoSlot={null}
         onBack={vi.fn()}
@@ -62,6 +63,7 @@ beforeEach(() => {
   lineInView = true
   scrolledTo.length = 0
   vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
   vi.stubGlobal('CSS', { escape: (value: string) => value })
   vi.stubGlobal('matchMedia', () => ({
     matches: false,

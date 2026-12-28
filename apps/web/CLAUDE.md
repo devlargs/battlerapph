@@ -357,6 +357,10 @@ transcript of more than 60 lines after line 40, and `.lyric-list[data-folded]`
 in `styles.css` hides the rest on small screens only. Every line stays in the
 server HTML, and a `#line-…` target opens the fold through `:has(:target)`.
 
+Speaker colours follow the result, not the listing order: `resolveVoiceOutcomes`
+(`@battlerapph/data`) gives each voice won (`mc-1`, blue), lost (`mc-2`, red) or
+none (neutral: undecided, or Hide results on). `mcIndex` is only the filter key.
+
 The watch page is `noindex`, so its server HTML stays under 50 KB: the route
 renders only `WatchLoadingFrame` (title, video area, links to the battle page)
 until the browser takes over, and its loader drops the battle from the server's

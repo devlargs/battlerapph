@@ -37,6 +37,7 @@ import {
   type LineItem,
   type McFilter,
   type ReferenceDisplayContext,
+  type VoiceOutcome,
 } from '@battlerapph/data'
 import { useAuthStore } from "#/store/useAuthStore";
 import { LyricsNavigationBar } from "#/components/watch-sidebar/LyricsNavigationBar";
@@ -68,6 +69,7 @@ const MOBILE_LYRICS_SCALE = 0.72;
 
 interface WatchLyricsSidebarProps {
   video: BattleVideo;
+  voiceOutcomes: readonly (VoiceOutcome | null)[];
   context: BattleContext;
   videoSlot: ReactNode;
   onBack: () => void;
@@ -80,6 +82,7 @@ interface WatchLyricsSidebarProps {
 
 export function WatchLyricsSidebar({
   video,
+  voiceOutcomes,
   context,
   videoSlot,
   onBack,
@@ -396,12 +399,17 @@ export function WatchLyricsSidebar({
     }, 2500);
   }, []);
 
+  const outcomeOf = (speaker: string) => {
+    const mcIndex = speakerMetaMap.get(speaker)?.mcIndex;
+    return mcIndex === undefined ? null : (voiceOutcomes[mcIndex] ?? null);
+  };
+
   const renderLineItem = ({ line, index }: LineItem, inVerseGroup = false) => {
     if (!isLineVisibleForMcFilter(line, mcFilter, speakerMetaMap)) {
       return null;
     }
 
-    const mcIndex = speakerMetaMap.get(line.speaker)?.mcIndex ?? null;
+    const outcome = outcomeOf(line.speaker);
     const speakerLabel = getSpeakerDisplayName(line.speaker, speakerMetaMap);
     const showSpeaker =
       !inVerseGroup &&
@@ -419,7 +427,7 @@ export function WatchLyricsSidebar({
           <p
             className={cn(
               "flex items-center gap-2 pt-6 font-display text-lg font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
-              sidebarMcSpeaker(theme, mcIndex, index === effectiveActiveIndex),
+              sidebarMcSpeaker(theme, outcome, index === effectiveActiveIndex),
             )}
           >
             <span aria-hidden className="h-4 w-[3px] shrink-0 bg-current" />
@@ -432,7 +440,7 @@ export function WatchLyricsSidebar({
           line={line}
           index={index}
           activeIndex={effectiveActiveIndex}
-          mcIndex={mcIndex}
+          outcome={outcome}
           isAnnotating={isAnnotating}
           editor={editorFor(line)}
           correction={correctionOf(line.id)}
@@ -456,6 +464,7 @@ export function WatchLyricsSidebar({
   const navBarProps = {
     theme,
     video,
+    voiceOutcomes,
     activeIndex: navActiveIndex,
     mcFilter,
     onJumpToLine: handleJumpToLine,
@@ -474,6 +483,7 @@ export function WatchLyricsSidebar({
           context={context}
           fontScale={fontScale}
           speakerMetaMap={speakerMetaMap}
+          voiceOutcomes={voiceOutcomes}
           mcFilter={mcFilter}
           countForLine={countForLine}
           correctionOf={correctionOf}
@@ -506,9 +516,7 @@ export function WatchLyricsSidebar({
 
             const firstItem = block.items[0];
             const firstLine = firstItem?.line;
-            const mcIndex = firstLine
-              ? (speakerMetaMap.get(firstLine.speaker)?.mcIndex ?? null)
-              : null;
+            const outcome = firstLine ? outcomeOf(firstLine.speaker) : null;
             const isActive = block.items.some(
               ({ index }) => index === activeIndex,
             );
@@ -528,7 +536,7 @@ export function WatchLyricsSidebar({
                       "flex items-center gap-2 pt-6 font-display text-lg font-bold uppercase leading-none tracking-[0.04em] transition-colors duration-[--dur] ease-out",
                       sidebarMcSpeaker(
                         theme,
-                        mcIndex,
+                        outcome,
                         firstItem.index === effectiveActiveIndex,
                       ),
                     )}
@@ -540,7 +548,7 @@ export function WatchLyricsSidebar({
                 <VerseGroupCard
                   theme={theme}
                   group={block.group}
-                  mcIndex={mcIndex}
+                  outcome={outcome}
                   isActive={isActive}
                   groupReferences={getReferencesForVerseGroup(
                     battleReferences,

@@ -6,14 +6,14 @@ import { ReferenceChipList } from "#/components/watch-sidebar/ReferenceChipList"
 import { TECHNIQUE_LABELS } from "#/lib/watch-sidebar/techniques";
 import { sidebarMcSpeaker, sidebarMutedText } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
-import type { ReferenceDisplayContext } from '@battlerapph/data'
+import type { ReferenceDisplayContext, VoiceOutcome } from '@battlerapph/data'
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { VerseGroup, VerseReference } from "#/types/watch/battle";
 
 interface VerseGroupCardProps {
   theme: Theme;
   group: VerseGroup;
-  mcIndex: number | null;
+  outcome: VoiceOutcome | null;
   isActive: boolean;
   groupReferences?: VerseReference[];
   referenceContext?: ReferenceDisplayContext;
@@ -23,7 +23,7 @@ interface VerseGroupCardProps {
 export function VerseGroupCard({
   theme,
   group,
-  mcIndex,
+  outcome,
   isActive,
   groupReferences = [],
   referenceContext,
@@ -38,13 +38,11 @@ export function VerseGroupCard({
   }, [isActive]);
 
   const borderColor =
-    mcIndex === 0
+    outcome === "won"
       ? "border-l-mc-1"
-      : mcIndex === 1
+      : outcome === "lost"
         ? "border-l-mc-2"
-        : mcIndex === 2
-          ? "border-l-mc-3"
-          : "border-l-line-strong";
+        : "border-l-line-strong";
 
   const activeBg = "bg-surface-2";
 
@@ -80,7 +78,7 @@ export function VerseGroupCard({
               <p
                 className={cn(
                   "font-display text-lg font-bold uppercase leading-[1.1] tracking-[0.01em] sm:text-xl",
-                  sidebarMcSpeaker(theme, mcIndex, isActive),
+                  sidebarMcSpeaker(theme, outcome, isActive),
                 )}
               >
                 {group.label}

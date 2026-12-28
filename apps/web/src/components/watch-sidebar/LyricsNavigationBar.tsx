@@ -6,19 +6,25 @@ import {
   type McFilter,
   type RoundSection,
   type SpeakerSection,
+  type VoiceOutcome,
 } from '@battlerapph/data'
 import { sidebarMcSpeaker, sidebarMutedText } from "#/lib/watch-sidebar/sidebar-theme";
 import { cn } from "#/lib/utils";
 import type { Theme } from "#/hooks/watch/use-theme";
 import type { BattleVideo } from "#/types/watch/battle";
-import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import { useMemo } from "react";
 
 import { useLyricsNavExpanded } from "#/hooks/watch/use-lyrics-nav-expanded";
+import { useRowScroller } from "#/hooks/watch/use-row-scroller";
+
+const NAV_ICON_BUTTON =
+  "flex size-9 shrink-0 items-center justify-center rounded-none text-fg-subtle transition-colors duration-[--dur-fast] ease-out enabled:hover:bg-surface-2 enabled:hover:text-fg enabled:active:bg-surface-3 disabled:opacity-40 md:size-6 pointer-fine:size-6";
 
 interface LyricsNavigationBarProps {
   theme: Theme;
   video: BattleVideo;
+  voiceOutcomes: readonly (VoiceOutcome | null)[];
   activeIndex: number | null;
   mcFilter: McFilter;
   onJumpToLine: (lineIndex: number) => void;
@@ -27,7 +33,7 @@ interface LyricsNavigationBarProps {
 
 function getSpeakerPillStyles(
   theme: Theme,
-  speaker: SpeakerSection,
+  outcome: VoiceOutcome | null,
   isActive: boolean,
   isDisabled: boolean,
 ) {
@@ -39,27 +45,25 @@ function getSpeakerPillStyles(
   }
 
   if (isActive) {
-    if (speaker.mcIndex === 0) {
+    if (outcome === "won") {
       return "border-l-mc-1 bg-mc-1/15 text-mc-1";
     }
-    if (speaker.mcIndex === 1) {
+    if (outcome === "lost") {
       return "border-l-mc-2 bg-mc-2/15 text-mc-2";
-    }
-    if (speaker.mcIndex === 2) {
-      return "border-l-mc-3 bg-mc-3/15 text-mc-3";
     }
     return "border-l-fg bg-surface-3 text-fg";
   }
 
   return cn(
     "border-l-line-strong bg-surface-2 hover:bg-surface-3",
-    sidebarMcSpeaker(theme, speaker.mcIndex, false),
+    sidebarMcSpeaker(theme, outcome, false),
   );
 }
 
 function renderSpeakerPill(
   theme: Theme,
   speaker: SpeakerSection,
+  outcome: VoiceOutcome | null,
   isActive: boolean,
   isDisabled: boolean,
   onClick: () => void,
@@ -72,7 +76,7 @@ function renderSpeakerPill(
       onClick={onClick}
       className={cn(
         "min-h-9 min-w-[4.25rem] rounded-none border-l-[3px] px-2 font-display text-sm font-bold uppercase tracking-[0.03em] transition-colors duration-[--dur-fast] ease-out md:min-h-7",
-        getSpeakerPillStyles(theme, speaker, isActive, isDisabled),
+        getSpeakerPillStyles(theme, outcome, isActive, isDisabled),
       )}
     >
       {speaker.displayName}
@@ -83,6 +87,7 @@ function renderSpeakerPill(
 export function LyricsNavigationBar({
   theme,
   video,
+  voiceOutcomes,
   activeIndex,
   mcFilter,
   onJumpToLine,
@@ -144,6 +149,14 @@ export function LyricsNavigationBar({
       ) ?? activeContext.speaker
     );
   }, [activeRound, activeContext]);
+
+  const { rowRef, edges, page } = useRowScroller(
+    activeRound?.roundNumber,
+    activeContext?.speaker.startIndex ?? null,
+  );
+
+  const outcomeOf = (speaker: SpeakerSection) =>
+    speaker.mcIndex === null ? null : (voiceOutcomes[speaker.mcIndex] ?? null);
 
   if (rounds.length === 0) return null;
 
@@ -213,37 +226,58 @@ export function LyricsNavigationBar({
                 >
                   Speaking
                 </p>
-                {hasExpandableContent ? (
-                  <button
-                    type="button"
-                    onClick={toggleExpanded}
-                    aria-expanded={isExpanded}
-                    aria-label={
-                      isExpanded
-                        ? "Collapse navigation"
-                        : "Expand navigation"
-                    }
-                    className={cn(
-                      "flex size-9 shrink-0 items-center justify-center rounded-none transition-colors md:size-6",
-                      "text-fg-subtle hover:bg-surface-2 hover:text-fg",
-                    )}
-                  >
-                    {isExpanded ? (
-                      <ChevronUp className="size-4" />
-                    ) : (
-                      <ChevronDown className="size-4" />
-                    )}
-                  </button>
-                ) : (
-                  <div
-                    className="battlerap-lyrics-nav-label-row-spacer"
-                    aria-hidden
-                  />
-                )}
+                <div className="flex shrink-0 items-center gap-1">
+                  {edges.overflows ? (
+                    <div className="flex items-center gap-1 pointer-coarse:hidden">
+                      <button
+                        type="button"
+                        aria-label="Previous speakers"
+                        disabled={edges.atStart}
+                        onClick={() => page(-1)}
+                        className={NAV_ICON_BUTTON}
+                      >
+                        <ChevronLeft className="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next speakers"
+                        disabled={edges.atEnd}
+                        onClick={() => page(1)}
+                        className={NAV_ICON_BUTTON}
+                      >
+                        <ChevronRight className="size-4" />
+                      </button>
+                    </div>
+                  ) : null}
+                  {hasExpandableContent ? (
+                    <button
+                      type="button"
+                      onClick={toggleExpanded}
+                      aria-expanded={isExpanded}
+                      aria-label={
+                        isExpanded
+                          ? "Collapse navigation"
+                          : "Expand navigation"
+                      }
+                      className={NAV_ICON_BUTTON}
+                    >
+                      {isExpanded ? (
+                        <ChevronUp className="size-4" />
+                      ) : (
+                        <ChevronDown className="size-4" />
+                      )}
+                    </button>
+                  ) : (
+                    <div
+                      className="battlerap-lyrics-nav-label-row-spacer"
+                      aria-hidden
+                    />
+                  )}
+                </div>
               </div>
 
               {isExpanded ? (
-                <div className="battlerap-lyrics-nav-timeline">
+                <div ref={rowRef} className="battlerap-lyrics-nav-timeline">
                   <div className="flex min-w-max items-center">
                     {activeRound.speakers.map((speaker, index) => {
                       const isDisabled =
@@ -259,12 +293,14 @@ export function LyricsNavigationBar({
 
                       return (
                         <div
-                          key={speaker.speaker}
+                          key={speaker.startIndex}
+                          data-row-key={speaker.startIndex}
                           className="flex items-center"
                         >
                           {renderSpeakerPill(
                             theme,
                             speaker,
+                            outcomeOf(speaker),
                             isActive,
                             isDisabled,
                             () => {
@@ -305,6 +341,7 @@ export function LyricsNavigationBar({
                   {renderSpeakerPill(
                     theme,
                     activeSpeaker,
+                    outcomeOf(activeSpeaker),
                     activeContext !== null,
                     mcFilterActive &&
                       activeSpeaker.mcIndex !== null &&

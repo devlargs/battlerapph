@@ -18,11 +18,15 @@ When a battle has a decided result, watch mode SHALL colour the winning side's e
 - **THEN** neither emcee is blue or red
 
 ### Requirement: Reaching every speaker of a round
-When the names under "Speaking" do not fit their row, previous and next buttons SHALL be shown beside the "Speaking" label. Each SHALL move the row along, and SHALL be disabled when that end is reached. When the speaker changes, the row SHALL bring the current speaker into view. When all names fit, or the navigation is collapsed, the buttons SHALL NOT be shown.
+When the names under "Speaking" do not fit their row, the row SHALL scroll sideways by touch, and a visitor with a mouse or trackpad SHALL get previous and next buttons beside the "Speaking" label. Each button SHALL move the row along, and SHALL be disabled when that end is reached. When the speaker changes, the row SHALL bring the current speaker into view. When all names fit, or the navigation is collapsed, the buttons SHALL NOT be shown.
 
 #### Scenario: Judges past the edge
-- **WHEN** a visitor opens the judging round of "Poison13 vs Keelan" and only GL and Zend Luke fit
+- **WHEN** a visitor with a mouse opens the judging round of "Poison13 vs Keelan" and only GL and Zend Luke fit
 - **THEN** pressing the next button brings the following judges into view, and they can be clicked
+
+#### Scenario: On a phone
+- **WHEN** a visitor swipes the row on a phone
+- **THEN** the following judges come into view and can be tapped, and the expand and collapse button stays on screen
 
 #### Scenario: End of the row
 - **WHEN** the last judge is in view

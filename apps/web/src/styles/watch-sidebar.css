@@ -677,9 +677,8 @@ body.battlerap-sidebar-docked #secondary.battlerap-secondary-hidden {
   color: var(--fg);
 }
 
-.wline[data-active][data-mc='0'] .wline-time { color: var(--mc-1); }
-.wline[data-active][data-mc='1'] .wline-time { color: var(--mc-2); }
-.wline[data-active][data-mc='2'] .wline-time { color: var(--mc-3); }
+.wline[data-active][data-outcome='won'] .wline-time { color: var(--mc-1); }
+.wline[data-active][data-outcome='lost'] .wline-time { color: var(--mc-2); }
 
 .wline-text {
   display: block;

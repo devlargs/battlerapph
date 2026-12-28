@@ -18,7 +18,7 @@ A speaker's `mcIndex` is both the key of the saved emcee filter and the source o
 
 - **Colour is separate from `mcIndex`.** Outcomes ("won", "lost" or none) are worked out per voice and looked up by `mcIndex`. Reordering the voices instead would change the emcee filter.
 - **Neutral without a visible result.** Keeping blue and red by listing order would make an undecided battle look decided, and would look like a spoiler with Hide results on. The battle page already goes neutral in both cases.
-- **Buttons rather than wrapping.** A round can have dozens of speaker changes; wrapped rows would push the lyrics off the screen, most of all on phones. The buttons sit beside the "Speaking" label so they never cover a name, and only show when the row overflows.
+- **Buttons rather than wrapping.** A round can have dozens of speaker changes; wrapped rows would push the lyrics off the screen, most of all on phones. The buttons sit beside the "Speaking" label so they never cover a name, and only show when the row overflows. Touch screens already swipe the row and have no width to spare beside the label, so they do not get the buttons.
 - **The row follows playback only when the speaker changes**, so it does not fight a visitor who moves it by hand.
 
 ## Risks / Trade-offs
