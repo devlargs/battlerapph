@@ -8,6 +8,8 @@ type EventSelectProps = CustomSelectProps & {
   comboboxProps?: SelectProps['comboboxProps'];
   /** Lists events by event date, latest first, instead of A to Z. */
   newestFirst?: boolean;
+  /** Shows the picked event's small picture in the field. Off where the whole poster is on screen. */
+  pictureInField?: boolean;
 };
 
 export const EventSelect: FC<EventSelectProps> = ({
@@ -20,6 +22,7 @@ export const EventSelect: FC<EventSelectProps> = ({
   disabled,
   comboboxProps,
   newestFirst = false,
+  pictureInField = true,
 }) => {
   const { data } = useEventsQuery({
     limit: 1000,
@@ -69,6 +72,7 @@ export const EventSelect: FC<EventSelectProps> = ({
       comboboxProps={comboboxProps}
       renderOption={renderOption}
       leftSection={
+        pictureInField &&
         selected?.image && (
           <ImageThumbPreview
             key={selected.id}

@@ -17,6 +17,12 @@ vi.mock('@/api/battles', () => ({
   useReadPlaylist: () => ({ mutateAsync: readPlaylist, isPending: false }),
 }));
 
+vi.mock('@/api/events', () => ({
+  useEventQuery: (id: string) => ({
+    data: id ? { name: 'Ahon 1', image: 'https://example.com/a.webp', cardImage: null } : undefined,
+  }),
+}));
+
 const toEntry = (alias: string) => ({ id: alias, alias, otherAliases: [] });
 const initialDirectory = ['Plazma', 'Nasha', 'Frooz', 'Negho Gy', 'Josh G', 'joshG'].map(toEntry);
 let directory = initialDirectory;
@@ -88,6 +94,12 @@ describe('AddBattlesModal', () => {
       { input: { name: 'Frooz vs Negho Gy', promo: true }, winnerIds: [] },
     ]);
     expect(useAddBattles.getState().drafts).toEqual([]);
+  });
+
+  it('shows the poster of the picked event', async () => {
+    expect(screen.queryByRole('img', { name: /^Poster/ })).not.toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: /^Event/ }));
+    expect(screen.getByRole('img', { name: 'Poster of Ahon 1' })).toBeInTheDocument();
   });
 
   it('saves nothing while details are missing, and says where', async () => {

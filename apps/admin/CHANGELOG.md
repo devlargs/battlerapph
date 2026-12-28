@@ -2,7 +2,8 @@
 
 ## [Unreleased]
 
-- feat: the **Event** dropdown now shows each event's picture beside its name, and the picture of the event you picked. Hover a picture to see it large and check that it is the right event. This works in **Add multiple**, the battle form and the verse editor
+- feat: **Add multiple** now shows the whole poster of the event you picked beside the lineup, so you can read it while you type. Before, you had to hover a small picture
+- feat: the **Event** dropdown now shows each event's picture beside its name, and the picture of the event you picked. Hover a picture to see it large and check that it is the right event. This works in the battle form and the verse editor, and in the dropdown's list everywhere
 - style: in **Add multiple**, a battle that was just created now shows a green **Created** mark, then slides out of the list while the battles below move up. Before, it vanished at once, as if it had been deleted
 - feat: the Events page now shows how many **Battles** each event has and, under **Videos**, how many of them have a video: 3/10 means 3 of 10 battles. **Advanced filters** has a new **Battle videos** dropdown to list the events with no battles, no videos, some videos missing or all videos added. A battle uploaded in parts counts as one
 - feat: **Add multiple** on the Battles page can now fill the list from a YouTube playlist. Turn on **Add from video playlist**, paste the playlist's link and click **Get battles**: every battle is added with its emcees, name and video. Videos that are not battles or are already on the site are left out, and you see which. Nothing is saved until you check the list and create the battles

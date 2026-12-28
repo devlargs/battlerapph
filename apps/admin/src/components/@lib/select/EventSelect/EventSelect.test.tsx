@@ -63,6 +63,13 @@ describe('EventSelect', () => {
     expect(preview.querySelector('img[src="https://example.com/zoning.webp"]')).toBeInTheDocument();
   });
 
+  it('leaves the picture out of the field when told to', () => {
+    render(<EventSelect {...props} value="evt_2" pictureInField={false} />);
+
+    expect(screen.getByRole('textbox', { name: /event/i })).toHaveValue('Zoning 20');
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  });
+
   it('shows no picture for an event without one', () => {
     render(<EventSelect {...props} value="evt_1" />);
 

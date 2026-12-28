@@ -1,0 +1,39 @@
+/* Hallmark · component: event poster beside a form · genre: modern-minimal · theme: Mantine (existing tokens)
+ * states: small copy while loading · loaded · no picture or failed (nothing is drawn, the form takes the width)
+ */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--mantine-spacing-md);
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+/* The small copy shows until the full picture, on top of it, has loaded. */
+.picture {
+  grid-area: 1 / 1;
+  display: block;
+  max-width: 100%;
+  max-height: min(520px, 70vh);
+  border-radius: var(--mantine-radius-sm);
+  object-fit: contain;
+}
+
+@media (min-width: 48em) {
+  .layout:has(.poster) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--mantine-spacing-xl);
+  }
+
+  .poster {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    place-items: start end;
+  }
+}

@@ -17,7 +17,9 @@ import {
 import { blankBattle, useAddBattles } from '../store/useAddBattles';
 import { useBattle } from '../store/useBattle';
 import { DraftBattleRow } from './DraftBattleRow';
+import { EventPoster } from './EventPoster';
 import { PlaylistField } from './PlaylistField';
+import classes from './EventPoster.module.css';
 
 const countBattles = (count: number) => `${count} ${count === 1 ? 'battle' : 'battles'}`;
 
@@ -189,60 +191,69 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
 
   return (
     <Stack gap="md">
-      <EventSelect
-        newestFirst
-        name="add-battles-event"
-        required
-        disabled={saving}
-        value={eventId}
-        onChange={(value) => setEventId(value ?? '')}
-        onBlur={() => {}}
-        error={showIssues && !eventId ? 'Pick the event of these battles' : undefined}
-      />
-      {currentMainEvent && (
-        <Text size="sm" c="dimmed">
-          Main event: {currentMainEvent}. To change it, open View battles on the Events page.
-        </Text>
-      )}
-
-      <Switch
-        w="fit-content"
-        label="Add from video playlist"
-        checked={fromPlaylist}
-        disabled={saving || playlist.isPending}
-        onChange={(e) => setFromPlaylist(e.currentTarget.checked)}
-      />
-      {fromPlaylist ? (
-        <PlaylistField playlist={playlist} disabled={saving} />
-      ) : (
-        <Textarea
-          label="Lineup"
-          description="Paste or type one battle per line. For teams, put a slash between teammates."
-          placeholder={'Plazma vs Nasha\nFrooz vs Negho Gy\nShehyee / Smugglaz vs Loonie / Abra'}
-          autosize
-          minRows={3}
-          maxRows={10}
-          disabled={saving}
-          value={lineup}
-          error={lineupError || undefined}
-          onChange={(e) => {
-            setLineup(e.currentTarget.value);
-            setLineupError('');
-          }}
-        />
-      )}
-      <Group gap="sm">
-        {!fromPlaylist && (
-          <Button variant="light" disabled={!lineup.trim() || saving} onClick={addLineup}>
-            {parsed.battles.length > 0
-              ? `Add ${countBattles(parsed.battles.length)} to the list`
-              : 'Add to the list'}
-          </Button>
-        )}
-        <Button variant="subtle" disabled={saving} onClick={() => addDrafts([blankBattle()])}>
-          Add a blank battle
-        </Button>
-      </Group>
+      <div className={classes.layout}>
+        <Stack gap="md">
+          <EventSelect
+            newestFirst
+            pictureInField={false}
+            name="add-battles-event"
+            required
+            disabled={saving}
+            value={eventId}
+            onChange={(value) => setEventId(value ?? '')}
+            onBlur={() => {}}
+            error={showIssues && !eventId ? 'Pick the event of these battles' : undefined}
+          />
+          {currentMainEvent && (
+            <Text size="sm" c="dimmed">
+              Main event: {currentMainEvent}. To change it, open View battles on the Events page.
+            </Text>
+          )}
+        </Stack>
+        <EventPoster eventId={eventId} />
+        <Stack gap="md">
+          <Switch
+            w="fit-content"
+            label="Add from video playlist"
+            checked={fromPlaylist}
+            disabled={saving || playlist.isPending}
+            onChange={(e) => setFromPlaylist(e.currentTarget.checked)}
+          />
+          {fromPlaylist ? (
+            <PlaylistField playlist={playlist} disabled={saving} />
+          ) : (
+            <Textarea
+              label="Lineup"
+              description="Paste or type one battle per line. For teams, put a slash between teammates."
+              placeholder={
+                'Plazma vs Nasha\nFrooz vs Negho Gy\nShehyee / Smugglaz vs Loonie / Abra'
+              }
+              autosize
+              minRows={3}
+              maxRows={10}
+              disabled={saving}
+              value={lineup}
+              error={lineupError || undefined}
+              onChange={(e) => {
+                setLineup(e.currentTarget.value);
+                setLineupError('');
+              }}
+            />
+          )}
+          <Group gap="sm">
+            {!fromPlaylist && (
+              <Button variant="light" disabled={!lineup.trim() || saving} onClick={addLineup}>
+                {parsed.battles.length > 0
+                  ? `Add ${countBattles(parsed.battles.length)} to the list`
+                  : 'Add to the list'}
+              </Button>
+            )}
+            <Button variant="subtle" disabled={saving} onClick={() => addDrafts([blankBattle()])}>
+              Add a blank battle
+            </Button>
+          </Group>
+        </Stack>
+      </div>
 
       {directoryError && (
         <Alert color="red" title="The emcees could not be loaded">
