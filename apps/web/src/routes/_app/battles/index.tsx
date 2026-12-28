@@ -22,6 +22,7 @@ import {
   BATTLES_PAGE_SIZE,
   battlesSearchQueryOptions,
   battleYearsQueryOptions,
+  eventFilterLeaguesQueryOptions,
   yearBattlesQueryOptions,
   type BattlesSortOption,
   type YearBattle,
@@ -59,7 +60,7 @@ function yearSeo(year: number, battles: YearBattle[]) {
 }
 
 function listSeo(
-  { q, page, sort }: { q: string; page: number; sort: BattlesSortOption },
+  { q, page, sort, league }: { q: string; page: number; sort: BattlesSortOption; league: string },
   result?: { hits: { _id: string; slug?: string | null }[]; totalHits: number },
 ) {
   const totalHits = result?.totalHits
@@ -69,8 +70,8 @@ function listSeo(
   return {
     seo: {
       ...battlesSnippet({ sort, page, lastPage, totalHits }),
-      canonicalPath: battlesPath({ sort, page }),
-      noindex: isLaterLatestPage || shouldNoindexList({ q, page, lastPage }),
+      canonicalPath: battlesPath({ sort, page, league }),
+      noindex: league !== '' || isLaterLatestPage || shouldNoindexList({ q, page, lastPage }),
     },
     scripts: listPageScripts(
       {
@@ -93,6 +94,7 @@ export const Route = createFileRoute('/_app/battles/')({
     q: search.q,
     page: search.page,
     sort: search.sort,
+    league: search.league,
     year: search.year,
   }),
   loader: async ({ context, deps }) => {
@@ -104,9 +106,11 @@ export const Route = createFileRoute('/_app/battles/')({
       query: deps.q,
       sortBy: deps.sort,
       page: deps.page,
+      leagueId: deps.league || undefined,
     })
 
     await Promise.all([
+      prefetchForSsr(context.queryClient, eventFilterLeaguesQueryOptions()),
       requireForSsr(context.queryClient, options),
       prefetchForSsr(context.queryClient, battleYearsQueryOptions()),
     ])

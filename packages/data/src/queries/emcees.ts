@@ -234,6 +234,7 @@ export type EmceesSearchParams = {
   offset?: number
   sortBy?: EmceesSortOption
   letter?: string
+  leagueId?: string
   withPicture?: boolean
 }
 
@@ -255,6 +256,7 @@ export async function queryEmcees(
     p_limit: params.limit ?? DEFAULT_LIMIT,
     p_offset: params.offset ?? 0,
     ...(params.letter ? { p_letter: params.letter } : {}),
+    ...(params.leagueId ? { p_league_id: params.leagueId } : {}),
     ...(params.withPicture ? { p_with_picture: true } : {}),
   })
 }

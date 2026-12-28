@@ -65,13 +65,14 @@ export function emceesSearchQueryOptions(input: {
   page: number
   limit?: number
   letter?: string
+  leagueId?: string
 }) {
   const query = input.query.trim()
   const limit = input.limit ?? EMCEES_PAGE_SIZE
 
   return queryOptions({
     ...apiQueryDefaults,
-    queryKey: ['emcees', query, input.sortBy, input.page, limit, input.letter ?? ''],
+    queryKey: ['emcees', query, input.sortBy, input.page, limit, input.letter ?? '', input.leagueId ?? ''],
     queryFn: () =>
       queryEmcees({
         query,
@@ -79,6 +80,7 @@ export function emceesSearchQueryOptions(input: {
         limit,
         offset: (input.page - 1) * limit,
         letter: input.letter,
+        leagueId: input.leagueId,
       }),
   })
 }

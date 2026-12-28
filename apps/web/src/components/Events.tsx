@@ -8,7 +8,6 @@ import { useEffect, useState } from 'react'
 import { ImageIcon, Search } from 'lucide-react'
 import {
   EVENTS_PAGE_SIZE,
-  useEventLeagueFilterOptions,
   useEventsSearch,
 } from '#/hooks/use-events'
 import {
@@ -23,6 +22,7 @@ import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState } from '#/components/ui/state'
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
+import LeagueFilter from '#/components/ui/LeagueFilter'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
@@ -107,7 +107,6 @@ function EventsList() {
   const [searchInput, setSearchInput] = useState(q)
 
   const leagueIdFilter = leagueId || undefined
-  const { data: leagues = [] } = useEventLeagueFilterOptions()
   const { data, isLoading, isFetching, isError, error } = useEventsSearch({
     query: q,
     sortBy,
@@ -197,27 +196,12 @@ function EventsList() {
           />
         </div>
 
-        <label htmlFor="event-league-filter" className="sr-only">
-          League
-        </label>
-        <select
+        <LeagueFilter
           id="event-league-filter"
-          value={leagueId || 'all'}
-          onChange={(e) =>
-            updateSearch({
-              page: 1,
-              league: e.target.value === 'all' ? '' : e.target.value,
-            })
-          }
-          className="h-11 w-full cursor-pointer truncate border border-line-strong bg-surface pl-3 pr-10 text-sm text-fg outline-none transition-colors focus:border-fg sm:w-48"
-        >
-          <option value="all">All leagues</option>
-          {leagues.map((l) => (
-            <option key={l._id} value={l._id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
+          value={leagueId}
+          onChange={(league) => updateSearch({ page: 1, league })}
+          className="w-full sm:w-48"
+        />
 
         <label htmlFor="event-sort" className="sr-only">
           Sort

@@ -140,3 +140,24 @@ describe('emcee letters', () => {
     expect(validateEmceesSearch({ letter: 'ab', q: 'loonie' })).toEqual({ ...EMCEES_SEARCH_DEFAULTS, q: 'loonie' })
   })
 })
+
+describe('league filter', () => {
+  it('is read with the other settings of the battles and emcees lists', () => {
+    expect(validateBattlesSearch({ league: 'lg_1', sort: 'recent', page: 2 })).toEqual({
+      ...BATTLES_SEARCH_DEFAULTS,
+      league: 'lg_1',
+      sort: 'recent',
+      page: 2,
+    })
+    expect(validateEmceesSearch({ league: 'lg_1', q: 'loonie' })).toEqual({
+      ...EMCEES_SEARCH_DEFAULTS,
+      league: 'lg_1',
+      q: 'loonie',
+    })
+  })
+
+  it('is dropped on year and letter pages', () => {
+    expect(validateBattlesSearch({ year: 2019, league: 'lg_1' }).league).toBe('')
+    expect(validateEmceesSearch({ letter: 'a', league: 'lg_1' }).league).toBe('')
+  })
+})

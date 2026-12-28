@@ -21,6 +21,7 @@ import {
   emceePath,
   EMCEES_PAGE_SIZE,
   emceesSearchQueryOptions,
+  eventFilterLeaguesQueryOptions,
   type EmceeHit,
   type EmceesSortOption,
 } from '@battlerapph/data'
@@ -28,10 +29,10 @@ import { prefetchForSsr, requireForSsr } from '#/services/query-options/ssr'
 import { listPageScripts } from '#/lib/seo/list-json-ld'
 import { emceesSnippet } from '#/lib/seo/page-snippets'
 
-type EmceesDeps = { q: string; page: number; sort: EmceesSortOption; letter: string }
+type EmceesDeps = { q: string; page: number; sort: EmceesSortOption; letter: string; league: string }
 
 function listSeo(
-  { q, page, sort, letter }: EmceesDeps,
+  { q, page, sort, letter, league }: EmceesDeps,
   result?: { hits: EmceeHit[]; totalHits: number },
 ) {
   const hits = result?.hits ?? []
@@ -41,8 +42,8 @@ function listSeo(
   return {
     seo: {
       ...emceesSnippet({ sort, page, letter, lastPage, totalHits }),
-      canonicalPath: emceesPath({ sort, page, letter }),
-      noindex: isRepeatedEmceesOrder(sort) || shouldNoindexList({ q, page, lastPage }),
+      canonicalPath: emceesPath({ sort, page, letter, league }),
+      noindex: league !== '' || isRepeatedEmceesOrder(sort) || shouldNoindexList({ q, page, lastPage }),
     },
     scripts: listPageScripts(
       {
@@ -68,6 +69,7 @@ export const Route = createFileRoute('/_app/emcees/')({
     page: search.page,
     sort: search.sort,
     letter: search.letter,
+    league: search.league,
   }),
   loader: async ({ context, deps }) => {
     if (!isSupabaseConfigured() || !shouldSsrList(deps)) return listSeo(deps)
@@ -77,9 +79,11 @@ export const Route = createFileRoute('/_app/emcees/')({
       sortBy: emceesOrder(deps),
       page: deps.page,
       letter: deps.letter,
+      leagueId: deps.league || undefined,
     })
 
     await Promise.all([
+      prefetchForSsr(context.queryClient, eventFilterLeaguesQueryOptions()),
       requireForSsr(context.queryClient, options),
       prefetchForSsr(context.queryClient, emceeLettersQueryOptions()),
     ])

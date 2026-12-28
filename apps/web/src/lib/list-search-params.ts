@@ -16,6 +16,7 @@ export type EmceesSearch = {
   page: number
   sort: EmceesSortOption
   letter: string
+  league: string
 }
 
 export type EventsSearch = {
@@ -58,6 +59,7 @@ export const EMCEES_SEARCH_DEFAULTS: EmceesSearch = {
   page: 1,
   sort: 'views_desc',
   letter: '',
+  league: '',
 }
 
 export const EVENTS_SEARCH_DEFAULTS: EventsSearch = {
@@ -113,6 +115,7 @@ export function validateBattlesSearch(search: RawSearch): BattlesSearch {
     q: parseText(search.q),
     page: parsePage(search.page),
     sort: parseSort(search.sort, BATTLES_SORTS, BATTLES_SEARCH_DEFAULTS.sort),
+    league: parseText(search.league),
   }
 }
 
@@ -130,6 +133,7 @@ export function validateEmceesSearch(search: RawSearch): EmceesSearch {
     q: parseText(search.q),
     page: parsePage(search.page),
     sort: parseSort(search.sort, EMCEES_SORTS, EMCEES_SEARCH_DEFAULTS.sort),
+    league: parseText(search.league),
   }
 }
 

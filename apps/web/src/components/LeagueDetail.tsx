@@ -21,19 +21,47 @@ import { useHideResults } from '#/hooks/use-hide-results'
 import { useLeagueDetail } from '#/hooks/use-leagues'
 import {
   BATTLES_SEARCH_DEFAULTS,
+  type BattlesSearch,
+  EMCEES_SEARCH_DEFAULTS,
+  type EmceesSearch,
   EVENTS_SEARCH_DEFAULTS,
+  type EventsSearch,
   TOURNAMENTS_SEARCH_DEFAULTS,
+  type TournamentsSearch,
 } from '#/lib/list-search-params'
 import { socialEmbed } from '#/lib/social-embed'
 import { championText } from '#/lib/tournament-view'
 
 const MORE_LINK = 'wiki inline-flex min-h-11 items-center text-sm text-fg-muted'
 
-function Count({ label, value }: { label: string; value: number | null }) {
+type CountList =
+  | { to: '/events'; search: EventsSearch }
+  | { to: '/battles'; search: BattlesSearch }
+  | { to: '/emcees'; search: EmceesSearch }
+  | { to: '/tournaments'; search: TournamentsSearch }
+
+function Count({ label, value, list }: { label: string; value: number | null; list: CountList }) {
+  const text = value?.toLocaleString('en-US') ?? '—'
   return (
-    <div className="flex min-w-0 flex-col-reverse justify-end gap-2 bg-bg py-4 pr-3">
-      <dt className="label">{label}</dt>
-      <dd className="score text-3xl text-fg sm:text-4xl">{value?.toLocaleString('en-US') ?? '—'}</dd>
+    <div className="group relative flex min-w-0 flex-col-reverse justify-end gap-2 bg-bg py-4 pr-3">
+      <dt className="label">
+        <span className={value ? 'wiki group-hover:text-fg group-hover:decoration-accent' : undefined}>
+          {label}
+        </span>
+      </dt>
+      <dd className="score text-3xl text-fg sm:text-4xl">
+        {value ? (
+          <Link
+            {...list}
+            aria-label={`${text} ${label.toLowerCase()}`}
+            className="stretched transition-colors duration-[--dur-fast] group-hover:text-accent"
+          >
+            {text}
+          </Link>
+        ) : (
+          text
+        )}
+      </dd>
     </div>
   )
 }
@@ -121,10 +149,26 @@ function LeagueHeader({
         </div>
 
         <dl className="mt-8 grid grid-cols-2 border-t border-line sm:grid-cols-4">
-          <Count label="Events" value={league.eventCount} />
-          <Count label="Battles" value={league.battleCount} />
-          <Count label="Emcees" value={league.emceeCount} />
-          <Count label="Tournaments" value={tournamentCount} />
+          <Count
+            label="Events"
+            value={league.eventCount}
+            list={{ to: '/events', search: { ...EVENTS_SEARCH_DEFAULTS, league: league._id } }}
+          />
+          <Count
+            label="Battles"
+            value={league.battleCount}
+            list={{ to: '/battles', search: { ...BATTLES_SEARCH_DEFAULTS, league: league._id } }}
+          />
+          <Count
+            label="Emcees"
+            value={league.emceeCount}
+            list={{ to: '/emcees', search: { ...EMCEES_SEARCH_DEFAULTS, league: league._id } }}
+          />
+          <Count
+            label="Tournaments"
+            value={tournamentCount}
+            list={{ to: '/tournaments', search: { ...TOURNAMENTS_SEARCH_DEFAULTS, league: league._id } }}
+          />
         </dl>
       </div>
     </header>

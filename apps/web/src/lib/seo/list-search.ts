@@ -24,19 +24,27 @@ export function listCanonicalPath(basePath: string, page: number): string {
   return page > 1 ? `${basePath}?page=${page}` : basePath
 }
 
-export function battlesPath(input: { sort: BattlesSortOption; page: number }): string {
-  if (input.sort !== 'recent') return listCanonicalPath('/battles', input.page)
-  return input.page > 1
-    ? `/battles?sort=recent&page=${input.page}`
-    : '/battles?sort=recent'
+export function battlesPath(input: {
+  sort: BattlesSortOption
+  page: number
+  league?: string
+}): string {
+  const params = new URLSearchParams()
+  if (input.league) params.set('league', input.league)
+  if (input.sort === 'recent') params.set('sort', input.sort)
+  if (input.page > 1) params.set('page', String(input.page))
+  const query = params.toString()
+  return query ? `/battles?${query}` : '/battles'
 }
 
 export function emceesPath(input: {
   sort: EmceesSortOption
   page: number
   letter: string
+  league?: string
 }): string {
   const params = new URLSearchParams()
+  if (input.league) params.set('league', input.league)
   if (input.letter) params.set('letter', input.letter)
   else if (input.sort !== EMCEES_SEARCH_DEFAULTS.sort) params.set('sort', input.sort)
   if (input.page > 1) params.set('page', String(input.page))

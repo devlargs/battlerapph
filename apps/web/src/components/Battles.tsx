@@ -19,6 +19,7 @@ import Highlight from '#/components/ui/Highlight'
 import Pagination from '#/components/ui/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { battleTypeLabel, youtubeCardThumbnailUrl } from '@battlerapph/utils'
+import LeagueFilter from '#/components/ui/LeagueFilter'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { Img } from '#/components/ui/Img'
 
@@ -250,7 +251,7 @@ function LedgerRow({ battle, rank, ctx }: { battle: BattleHit; rank: number; ctx
 }
 
 export default function Battles() {
-  const { q, page, sort: sortBy } = battlesRoute.useSearch()
+  const { q, page, sort: sortBy, league } = battlesRoute.useSearch()
   const navigate = battlesRoute.useNavigate()
   const [searchInput, setSearchInput] = useState(q)
 
@@ -258,6 +259,7 @@ export default function Battles() {
     query: q,
     sortBy,
     page,
+    leagueId: league || undefined,
   })
 
   const battles = data?.hits ?? []
@@ -288,7 +290,7 @@ export default function Battles() {
     return () => window.clearTimeout(timer)
   }, [searchInput, q, navigate])
 
-  const searchParams = { ...BATTLES_SEARCH_DEFAULTS, q, sort: sortBy }
+  const searchParams = { ...BATTLES_SEARCH_DEFAULTS, q, sort: sortBy, league }
   const leadPictureId = battles.find((battle) => youtubeCardThumbnailUrl(battle.youtubeId))?._id
   const ctx: RowContext = { query: q, leadPictureId }
   const firstRank = (page - 1) * BATTLES_PAGE_SIZE + 1
@@ -319,20 +321,30 @@ export default function Battles() {
           </p>
         </div>
 
-        <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-(--space-sm) bg-bg px-4 py-(--space-sm) sm:-mx-6 sm:flex-row sm:items-center sm:px-6 lg:-mx-8 lg:px-8">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
-              aria-hidden="true"
-            />
-            <input
-              id="battle-search-input"
-              type="text"
-              aria-label="Filter battles"
-              placeholder="Search a matchup, a league, or a line you remember…"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="h-11 w-full bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus-visible:ring-2 focus-visible:ring-focus"
+        <div className="sticky top-14 z-30 -mx-4 flex flex-col gap-(--space-sm) bg-bg px-4 py-(--space-sm) sm:-mx-6 sm:px-6 md:flex-row md:items-center lg:-mx-8 lg:px-8">
+          <div className="flex min-w-0 flex-1 gap-(--space-sm)">
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
+                aria-hidden="true"
+              />
+              <input
+                id="battle-search-input"
+                type="text"
+                aria-label="Filter battles"
+                placeholder="Search a matchup, a league, or a line you remember…"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="h-11 w-full bg-surface pl-10 pr-3 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus-visible:ring-2 focus-visible:ring-focus"
+              />
+            </div>
+            <LeagueFilter
+              id="battle-league-filter"
+              value={league}
+              onChange={(next) =>
+                navigate({ search: (prev) => ({ ...prev, league: next, page: 1 }), replace: true, resetScroll: false })
+              }
+              className="w-32 shrink-0 sm:w-44"
             />
           </div>
 
@@ -373,17 +385,22 @@ export default function Battles() {
           <LoadingRows rows={8} height="h-24" />
         ) : battles.length === 0 ? (
           <EmptyState
-            title={q ? `No battles match “${q}”` : 'No battles yet'}
+            title={q ? `No battles match “${q}”` : league ? 'No battles from this league' : 'No battles yet'}
             hint={
               q
                 ? 'Try an emcee alias, or the league name on its own.'
-                : 'Battles appear here once their transcripts are published.'
+                : league
+                  ? 'Pick another league, or clear the filter to see every battle.'
+                  : 'Battles appear here once their transcripts are published.'
             }
             action={
-              q ? (
+              q || league ? (
                 <button
                   type="button"
-                  onClick={() => setSearchInput('')}
+                  onClick={() => {
+                    setSearchInput('')
+                    navigate({ search: (prev) => ({ ...prev, q: '', league: '', page: 1 }), replace: true })
+                  }}
                   className="h-11 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors hover:border-fg hover:bg-fg hover:text-fg-inverse"
                 >
                   Clear filter

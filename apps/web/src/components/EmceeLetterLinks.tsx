@@ -29,7 +29,13 @@ function LetterLink({
   )
 }
 
-export default function EmceeLetterLinks({ currentLetter }: { currentLetter: string }) {
+export default function EmceeLetterLinks({
+  currentLetter,
+  isWholeList,
+}: {
+  currentLetter: string
+  isWholeList: boolean
+}) {
   const letters = useEmceeLetters()
   if (letters.length === 0) return null
 
@@ -37,7 +43,7 @@ export default function EmceeLetterLinks({ currentLetter }: { currentLetter: str
     <nav aria-label="Emcees by first letter" className="border-b border-line py-(--space-xs)">
       <ul className="grid grid-cols-9 sm:grid-cols-[repeat(auto-fit,minmax(2rem,1fr))]">
         <li>
-          <LetterLink letter="" isCurrent={!currentLetter}>
+          <LetterLink letter="" isCurrent={isWholeList}>
             All
           </LetterLink>
         </li>

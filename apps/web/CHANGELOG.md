@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: tap the number of events, battles, emcees or tournaments on a league's page to see them all; the battles and emcees lists can now be filtered by league
 - feat: tap a tournament accolade under an emcee's name, such as "🥈 Dos Por Dos Squared Finalist", to open that tournament
 - feat: an event's page can now show a note about the event, for example when its exact date is not known
 - feat: the first time you open a battle, a short tour points out Watch mode, the Tale of the tape, the decision and the reviews; skip it, or choose not to see it again
