@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useMemo, useRef, type ComponentProps } from 'react';
+import { Suspense, lazy, useState, useEffect, useMemo, useRef, type ComponentProps } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   AlignLeft,
@@ -30,6 +30,7 @@ import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
 import { useHideResults } from '#/hooks/use-hide-results';
+import { useBattleTour } from '#/hooks/use-battle-tour';
 import {
   battleEmceeGroups,
   DataError,
@@ -52,6 +53,8 @@ import type { Emcee } from '../types';
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
+
+const BattleTour = lazy(() => import('#/components/battle/BattleTour'));
 
 interface BattleDetailProps {
   battleId: string;
@@ -368,6 +371,7 @@ function BattleDetailContent({
   const [activeVerdictTab, setActiveVerdictTab] = useState<'community' | 'official'>('community');
   const verdictTab = isOneOnOne ? activeVerdictTab : 'official';
   const { hideResults } = useHideResults();
+  const tour = useBattleTour(battleId);
   const [revealedBattleId, setRevealedBattleId] = useState<string | null>(null);
   const resultsHidden = hideResults && revealedBattleId !== battleId;
   const outcomes = useMemo(
@@ -388,6 +392,15 @@ function BattleDetailContent({
 
   return (
     <div className="pb-16">
+      {tour.isOpen ? (
+        <Suspense fallback={null}>
+          <BattleTour
+            hasCommunityVote={isOneOnOne}
+            onSkip={tour.skip}
+            onDismissForGood={tour.dismissForGood}
+          />
+        </Suspense>
+      ) : null}
 
       <header className="border-b border-line-strong bg-bg-inset">
         <div className="shell py-6 sm:py-10">
@@ -451,6 +464,7 @@ function BattleDetailContent({
                     : {}
                 }
                 className={ACCENT_BUTTON_CLASS}
+                data-tour="watch-mode"
               >
                 <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden="true" />
                 Watch mode
@@ -497,7 +511,7 @@ function BattleDetailContent({
             )}
 
             {emceeGroups.length === 2 ? (
-              <section>
+              <section data-tour="tale-of-the-tape">
                 <div className="section-head">
                   <h2>Tale of the tape</h2>
                   <SuggestCorrectionButton onClick={() => setIsCorrectingMatchup(true)} />
@@ -586,7 +600,7 @@ function BattleDetailContent({
           </div>
 
           <div className="min-w-0 space-y-12 lg:col-start-1">
-            <section>
+            <section data-tour="decision">
               <div className="section-head">
                 <h2>The decision</h2>
               </div>

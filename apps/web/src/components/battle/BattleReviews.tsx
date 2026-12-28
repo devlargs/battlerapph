@@ -279,7 +279,7 @@ export function BattleReviews({ battleId }: { battleId: string }) {
   }
 
   return (
-    <section aria-labelledby="battle-reviews-heading">
+    <section aria-labelledby="battle-reviews-heading" data-tour="reviews">
       <div className="section-head">
         <h2 id="battle-reviews-heading">Reviews</h2>
         {reviews.isLoading || reviews.isError ? null : (

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the first time you open a battle, a short tour points out Watch mode, the Tale of the tape, the decision and the reviews; skip it, or choose not to see it again
 - fix: creating an account with an email and password now signs you in right away, with the username you chose
 - fix: the reCAPTCHA badge in the corner now only shows while a form that needs it is open, instead of following you to every page
 - feat: Leagues is now in the menu at the top of every page, and the menu no longer runs off the edge of small laptop screens

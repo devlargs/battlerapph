@@ -270,6 +270,11 @@ and is shown above the list instead of inside it, and writes go straight to
 Community votes (`components/battle/CommunityVotes.tsx`,
 `hooks/use-battle-votes.ts`) are browser-only for the same reason: the tally
 comes from `web_battle_votes` and `setBattleVote` answers with the new one.
+The battle page's guided tour (`components/battle/BattleTour.tsx`, loaded on
+demand; `hooks/use-battle-tour.ts`; steps and card placement in
+`lib/battle-tour.ts`) finds its parts by `data-tour`; a missing part drops its
+step. "Skip" is kept in session storage, "Do not show this again" and "Done" in
+local storage, both under `STORAGE.battleTour`.
 Contact and page feedback go
 through the `submit` edge function, YouTube view refreshes through `youtube`
 (contracts in `supabase/CLAUDE.md`): `useBattleDetail` asks for a recount in the

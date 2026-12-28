@@ -4,4 +4,5 @@ export const STORAGE = {
   theme: 'brph.theme',
   hideResults: 'hideResults',
   hideResultsAccount: 'hideResults.account',
+  battleTour: 'battleTour.dismissed',
 } as const
