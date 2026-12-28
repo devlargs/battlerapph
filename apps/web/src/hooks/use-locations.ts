@@ -4,16 +4,16 @@ import {
   LOCATIONS_DEFAULT_LIMIT,
   locationsQueryOptions,
   locationStatsQueryOptions,
-  topLocationsQueryOptions,
 } from '@battlerapph/data'
+import { homeVenuesQueryOptions } from '#/lib/home-venues'
 import { useArchiveQuery } from '#/utils/query-helpers'
 
 export function useLocations(limit = LOCATIONS_DEFAULT_LIMIT) {
   return useArchiveQuery(locationsQueryOptions(limit))
 }
 
-export function useTopLocations() {
-  return useArchiveQuery(topLocationsQueryOptions())
+export function useHomeVenues() {
+  return useArchiveQuery(homeVenuesQueryOptions())
 }
 
 export function useLocationDetail(handle: string) {

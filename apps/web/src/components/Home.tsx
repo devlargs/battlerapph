@@ -26,7 +26,7 @@ import { useBattlesSearch } from '#/hooks/use-battles';
 import { useMostViewedEmcees, useRandomEmceeNames } from '#/hooks/use-emcees';
 import { useEventsSearch } from '#/hooks/use-events';
 import { useHomeBattles } from '#/hooks/use-home-battles';
-import { useTopLocations } from '#/hooks/use-locations';
+import { useHomeVenues } from '#/hooks/use-locations';
 // section 7 (commented out below)
 // import { useReferenceLeaderboards } from '#/hooks/use-reference-leaderboards';
 import { useSiteStats } from '#/hooks/use-site-stats';
@@ -52,6 +52,7 @@ import { EventDate } from '#/components/ui/EventDate'
 import { Img } from '#/components/ui/Img'
 import { HOME_HEADING, homeIntro } from '#/lib/home-intro'
 
+import { homeVenues } from '#/lib/home-venues'
 import { HOME_LATEST_EVENTS, HOME_ROSTER_SIZE, HOME_TOP_BATTLES } from '#/lib/home-searches'
 
 function Band({
@@ -110,7 +111,7 @@ export default function Home() {
 
   const { data: tickerRoster } = useRandomEmceeNames({ enabled: isMounted });
   const { data: latestEvents, isLoading: isEventsLoading } = useEventsSearch(HOME_LATEST_EVENTS);
-  const { data: venues } = useTopLocations();
+  const { data: venues } = useHomeVenues();
   // section 7 (commented out below)
   // const { data: leaderboards } = useReferenceLeaderboards(8);
 
@@ -135,7 +136,7 @@ export default function Home() {
   );
   // section 7 (commented out below)
   // const referencedEmcees = leaderboards?.referencedEmcees?.slice(0, 6) ?? [];
-  const venueList = venues?.locations ?? [];
+  const venueList = homeVenues(venues?.locations ?? []);
 
   return (
     <div className="pb-0">
