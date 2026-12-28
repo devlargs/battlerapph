@@ -1,6 +1,9 @@
-import { SegmentedControl } from '@mantine/core';
+import { useState } from 'react';
+import { Button, SegmentedControl } from '@mantine/core';
 import { PageHeader } from '@/components/PageHeader';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import type { EventVideoStatus } from '@/types/database';
+import { AddEventsModal } from './components/AddEventsModal';
 import { EventFormDrawer } from './components/EventFormDrawer';
 import { EventsTable } from './components/EventsTable';
 import { useEvent } from './store/useEvent';
@@ -13,6 +16,8 @@ const VIDEO_STATUS_OPTIONS: { value: EventVideoStatus; label: string }[] = [
 ];
 
 export function Events() {
+  const isSuperadmin = useCurrentUserRole() === 'superadmin';
+  const [addingMultiple, setAddingMultiple] = useState(false);
   const setOpenDrawer = useEvent((e) => e.setOpenDrawer);
   const setDrawerType = useEvent((e) => e.setDrawerType);
   const limit = useEvent((e) => e.limit);
@@ -64,9 +69,19 @@ export function Events() {
   return (
     <>
       <EventFormDrawer />
+      {isSuperadmin && (
+        <AddEventsModal opened={addingMultiple} onClose={() => setAddingMultiple(false)} />
+      )}
       <PageHeader
         title="Events"
         onAdd={onAdd}
+        extraActions={
+          isSuperadmin && (
+            <Button variant="default" onClick={() => setAddingMultiple(true)}>
+              Add multiple
+            </Button>
+          )
+        }
         leftFilter={
           <SegmentedControl
             size="sm"

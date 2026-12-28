@@ -1,4 +1,4 @@
-/* Hallmark · component: queue row leaving after its battle is created · genre: modern-minimal · theme: Mantine (existing tokens)
+/* Hallmark · component: draft row leaving after its record is created · genre: modern-minimal · theme: Mantine (existing tokens)
  * states: default · created (the form disables the fields; errors are drawn by the fields)
  */
 
@@ -11,7 +11,7 @@
   min-height: 0;
 }
 
-/* "Created" stays readable first, then the row leaves. Ends at CREATED_ROW_MS (AddBattlesModal). */
+/* "Created" stays readable first, then the row leaves. Ends at CREATED_ROW_MS (useLeavingRows). */
 .slot[data-created] {
   animation: close-space 300ms cubic-bezier(0.65, 0, 0.35, 1) 400ms forwards;
 }

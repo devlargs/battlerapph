@@ -78,6 +78,26 @@ export async function invokeFunction<T>(name: string, body: Record<string, unkno
   return data as T;
 }
 
+/** Called after each record; `error` is undefined when it was saved. */
+export type OnCreateResult = (index: number, error?: unknown) => void;
+
+/** Creates records one after the other. A refused one does not stop the rest. */
+export async function createEach<T>(
+  records: T[],
+  save: (record: T) => Promise<unknown>,
+  onResult: OnCreateResult
+) {
+  for (const [index, record] of records.entries()) {
+    try {
+      await save(record);
+    } catch (error) {
+      onResult(index, error);
+      continue;
+    }
+    onResult(index);
+  }
+}
+
 /** A trimmed text column value: undefined stays absent, blank becomes null. */
 export function text(value: string | null | undefined): string | null | undefined {
   if (value === undefined) {

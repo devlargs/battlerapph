@@ -1,6 +1,7 @@
 import { Events } from '.';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useEventsQuery } from '@/api/events';
+import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { fireEvent, render, screen } from '@/test-utils';
 import { useEvent } from './store/useEvent';
 
@@ -10,6 +11,10 @@ vi.mock('@/api/events', () => ({
   useEventsQuery: vi.fn(),
   useDeleteEvent: () => ({ mutateAsync: vi.fn() }),
 }));
+vi.mock('./components/AddEventsModal', () => ({
+  AddEventsModal: ({ opened }: { opened: boolean }) => (opened ? <p>Adding multiple</p> : null),
+}));
+vi.mock('@/pages/Auth/store/useLogin', () => ({ useCurrentUserRole: vi.fn() }));
 
 const lastParams = () => vi.mocked(useEventsQuery).mock.lastCall![0];
 
@@ -70,5 +75,25 @@ describe('Events table', () => {
     expect(screen.getByRole('cell', { name: '10' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '3/10' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '0/0' })).toBeInTheDocument();
+  });
+});
+
+describe('Add multiple', () => {
+  beforeEach(() => {
+    vi.mocked(useEventsQuery).mockReturnValue({} as ReturnType<typeof useEventsQuery>);
+  });
+
+  it('opens for superadmins', () => {
+    vi.mocked(useCurrentUserRole).mockReturnValue('superadmin');
+    render(<Events />);
+    fireEvent.click(screen.getByRole('button', { name: 'Add multiple' }));
+    expect(screen.getByText('Adding multiple')).toBeInTheDocument();
+  });
+
+  it('is not offered to other admins', () => {
+    vi.mocked(useCurrentUserRole).mockReturnValue('admin');
+    render(<Events />);
+    expect(screen.queryByRole('button', { name: 'Add multiple' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Add/ })).toBeInTheDocument();
   });
 });

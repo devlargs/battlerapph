@@ -6,12 +6,14 @@ import { queryClient } from '@/utils/queryClient';
 import {
   compact,
   containsPattern,
+  createEach,
   expectRows,
   pageRange,
   resolveOrder,
   toPageInfo,
   unwrap,
   type ListParams,
+  type OnCreateResult,
   type Paginated,
 } from './client';
 import { imageColumnsWithCopies, type ImageChange } from './images';
@@ -237,6 +239,22 @@ export function useSaveEvent() {
     mutationFn: saveEvent,
     onSuccess: (event, { id }) =>
       id ? applySavedRecord(eventKeys.all, event, eventListFields) : invalidate(),
+  });
+}
+
+export interface CreateEventsVariables {
+  events: SaveEventVariables[];
+  onResult: OnCreateResult;
+}
+
+export function useCreateEvents() {
+  return useMutation({
+    mutationFn: ({ events, onResult }: CreateEventsVariables) =>
+      createEach(events, saveEvent, onResult),
+    // Not awaited: the results are already shown, so the list can reload behind them.
+    onSettled: () => {
+      void invalidate();
+    },
   });
 }
 

@@ -106,12 +106,20 @@ keeps the pasted name and matches it on render, so an emcee added later is
 picked up. **Add Emcee** under an unmatched name relies on that: it only saves the
 emcee (alias alone), and a name that fits several emcees does not get it. Battles are created one by one with `saveBattle`; a refused one stays
 in `store/useAddBattles.ts`, which holds the list until reload. A created one leaves
-after its animation (`CREATED_ROW_MS`, matched in `DraftBattleRow.module.css`), and
+after its animation (`components/LeavingRow`, shared with Add multiple events: `CREATED_ROW_MS`, matched in its CSS), and
 saving ends only once all have left, so none is saved twice. **Add from video
 playlist** (`PlaylistField.tsx`) reads a playlist through the `youtube` function's `playlist`
 action and turns its titles into drafts with `playlistBattles`, by the same rules
 as pasted lines. The window decides which row shows the **Main event** switch, so
 only one draft can have it.
+
+## Adding multiple events
+
+`pages/Events/components/AddEventsModal.tsx` follows the battles window: superadmins
+only, drafts in `store/useAddEvents.ts` until reload, one `saveEvent` per event.
+`lib/eventDrafts.ts` is the pure part (pasted lines, dates, checks, save arguments).
+A draft's `leagueId` and `locationId` stay `null` until picked on its own row and
+read the shared pick on render, so never copy the shared one into the draft.
 
 ## Live battle updates
 

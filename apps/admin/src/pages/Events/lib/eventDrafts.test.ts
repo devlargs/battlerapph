@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { ESTIMATED_DATE_NOTE } from './estimatedDateNote';
+import {
+  eventDraftIssues,
+  parseEventDate,
+  parseEventLines,
+  repeatedEventNames,
+  toSaveEventVariables,
+  type EventDraft,
+} from './eventDrafts';
+
+const draft = (changes: Partial<EventDraft> = {}): EventDraft => ({
+  key: '1',
+  name: 'Ahon 15',
+  date: '2024-12-14',
+  leagueId: null,
+  locationId: null,
+  isEstimate: false,
+  imageUrl: '',
+  ...changes,
+});
+const shared = { leagueId: 'lea_1', locationId: 'loc_1' };
+
+describe('parseEventLines', () => {
+  it.each([
+    ['Ahon 15 - Dec 14, 2024', 'Ahon 15', '2024-12-14'],
+    ['Ahon 15 December 14, 2024', 'Ahon 15', '2024-12-14'],
+    ['Ahon 15 (14 Dec 2024)', 'Ahon 15', '2024-12-14'],
+    ['Ahon 15, 14th December 2024', 'Ahon 15', '2024-12-14'],
+    ['Ahon 15\t2024-12-14', 'Ahon 15', '2024-12-14'],
+    ['Write Off - Way 3 – Sept. 1, 2019', 'Write Off - Way 3', '2019-09-01'],
+    ['Dec 14, 2024', '', '2024-12-14'],
+    ['Ahon 15', 'Ahon 15', null],
+    ['Ahon 15 December 2024', 'Ahon 15 December 2024', null],
+    ['Ahon 15 - Feb 30, 2024', 'Ahon 15 - Feb 30, 2024', null],
+    ['Ahon 15 - 12/11/2024', 'Ahon 15 - 12/11/2024', null],
+  ])('reads %j', (line, name, date) => {
+    expect(parseEventLines(line)).toEqual([{ name, date }]);
+  });
+
+  it('makes one event per line and skips blank lines', () => {
+    expect(parseEventLines('Ahon 1\r\n\n  Ahon 2  \n')).toHaveLength(2);
+  });
+});
+
+it('does not read a date that is still being typed', () => {
+  expect(parseEventDate('Dec 14, 20')).toBeNull();
+  expect(parseEventDate('dec 14 2024')).toBe('2024-12-14');
+});
+
+describe('event drafts', () => {
+  it('follows the shared league and location until its own are picked', () => {
+    expect(eventDraftIssues(draft(), shared)).toEqual({});
+    expect(toSaveEventVariables(draft({ locationId: 'loc_2' }), shared)).toEqual({
+      input: {
+        name: 'Ahon 15',
+        date: '2024-12-14',
+        leagueId: 'lea_1',
+        locationId: 'loc_2',
+        isComplete: false,
+        note: null,
+      },
+    });
+  });
+
+  it('saves the estimate sentence and the picture link', () => {
+    expect(
+      toSaveEventVariables(draft({ isEstimate: true, imageUrl: ' https://a.com/b.jpg ' }), shared)
+    ).toMatchObject({
+      input: { note: ESTIMATED_DATE_NOTE },
+      image: { imageSource: 'https://a.com/b.jpg', uploaded: null },
+    });
+  });
+
+  it('names every missing or wrong field', () => {
+    const issues = eventDraftIssues(draft({ name: ' ', date: null, imageUrl: 'poster' }), {
+      leagueId: '',
+      locationId: '',
+    });
+    expect(Object.keys(issues)).toEqual(['name', 'league', 'location', 'date', 'imageUrl']);
+  });
+
+  it('finds repeated names, ignoring case and blank ones', () => {
+    const names = ['Ahon 1', 'ahon 1 ', 'Ahon 2', '', ''];
+    const drafts = names.map((name, index) => draft({ name, key: String(index) }));
+    expect([...repeatedEventNames(drafts)]).toEqual(['0', '1']);
+  });
+});

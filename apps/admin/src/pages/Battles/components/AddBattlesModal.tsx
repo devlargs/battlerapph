@@ -3,6 +3,7 @@ import { Alert, Button, Group, Modal, Stack, Switch, Text, Textarea } from '@man
 import { useCreateBattles, useEventBattlesQuery, useReadPlaylist } from '@/api/battles';
 import { useEmceeDirectoryQuery, useSaveEmcee } from '@/api/emcees';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
+import { useLeavingRows } from '@/components/LeavingRow/useLeavingRows';
 import { getErrorMessage, handleApiError } from '@/utils/handleApiError';
 import { showErrorToast } from '@/utils/showErrorToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
@@ -22,9 +23,6 @@ import { PlaylistField } from './PlaylistField';
 import classes from './EventPoster.module.css';
 
 const countBattles = (count: number) => `${count} ${count === 1 ? 'battle' : 'battles'}`;
-
-/** How long a created battle takes to leave the list; its animation is in DraftBattleRow.module.css. */
-const CREATED_ROW_MS = 700;
 
 interface AddBattlesModalProps {
   opened: boolean;
@@ -85,7 +83,7 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
 
   const [showIssues, setShowIssues] = useState(false);
   const [lineupError, setLineupError] = useState('');
-  const [createdKeys, setCreatedKeys] = useState<ReadonlySet<string>>(new Set());
+  const { createdKeys, leave } = useLeavingRows(removeDraft);
   const [addingEmcee, setAddingEmcee] = useState<string | null>(null);
 
   const matchEmcees = useMemo(() => createEmceeMatcher(directory ?? []), [directory]);
@@ -127,17 +125,6 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
     [saveEmceeAsync]
   );
 
-  // A timer, not the animation's end, so the battle is removed even if the window is gone.
-  const removeCreated = (key: string) => {
-    setCreatedKeys((keys) => new Set(keys).add(key));
-    return new Promise<void>((resolve) => {
-      setTimeout(() => {
-        removeDraft(key);
-        resolve();
-      }, CREATED_ROW_MS);
-    });
-  };
-
   const save = async () => {
     setShowIssues(true);
     if (parsed.battles.length > 0) {
@@ -167,7 +154,7 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
             failed += 1;
             updateDraft(key, { saveError: getErrorMessage(error) });
           } else {
-            leaving.push(removeCreated(key));
+            leaving.push(leave(key));
           }
           done += 1;
           setProgress({ done, total: drafts.length });

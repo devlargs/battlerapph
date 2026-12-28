@@ -14,6 +14,7 @@ import type {
 } from '@/types/database';
 import { queryClient } from '@/utils/queryClient';
 import {
+  createEach,
   expectRows,
   invokeFunction,
   pageRange,
@@ -22,6 +23,7 @@ import {
   toPageInfo,
   unwrap,
   type ListParams,
+  type OnCreateResult,
   type Paginated,
 } from './client';
 import { eventKeys } from './events';
@@ -625,22 +627,11 @@ export function useSaveBattle() {
 
 export interface CreateBattlesVariables {
   battles: SaveBattleVariables[];
-  /** Called after each battle; `error` is undefined when it was saved. */
-  onResult: (index: number, error?: unknown) => void;
+  onResult: OnCreateResult;
 }
 
-/** Creates battles one after the other. A refused battle does not stop the rest. */
-export async function createBattles({ battles, onResult }: CreateBattlesVariables) {
-  for (const [index, battle] of battles.entries()) {
-    try {
-      await saveBattle(battle);
-    } catch (error) {
-      onResult(index, error);
-      continue;
-    }
-    onResult(index);
-  }
-}
+export const createBattles = ({ battles, onResult }: CreateBattlesVariables) =>
+  createEach(battles, saveBattle, onResult);
 
 export function useCreateBattles() {
   return useMutation({
