@@ -541,7 +541,7 @@ The title of `/events` SHALL be "Battle Rap Events | Every FlipTop Line-up, Resu
 - **THEN** each of the 24 list entries has an event's name and address
 
 #### Scenario: One league
-- **WHEN** `/events?league=<id>` is opened for a league with 20 events held from 2020 to 2022
+- **WHEN** `/events?league=motus` is opened for a league with 20 events held from 2020 to 2022
 - **THEN** the description contains "20 battle rap events from 2020 to 2022"
 
 ### Requirement: Filtered events lists
