@@ -66,7 +66,7 @@ The home page SHALL show a scrolling strip of emcee names below the featured bat
 - **THEN** the ticker is not shown and the rest of the home page still loads
 
 ### Requirement: Most-used venues
-The home page's "Where it went down" band SHALL list up to 8 venues that held 2 or more events, ordered by the number of events held (most first, then by name). Each venue SHALL show its picture, name, province and the number of events it held, and link to its venue page. The band SHALL also show the total number of venues on file and link to `/locations`. The band SHALL be hidden when no venue held 2 or more events.
+The home page's "Where it went down" band SHALL list up to 8 venues that held 2 or more events, ordered by the number of events held (most first, then by name). Each venue SHALL show its picture, name, province and the number of events it held, and link to its venue page. The band SHALL leave out the venues Undisclosed Location and Baraks, whatever they are renamed to, and the next busiest venues SHALL take their places. The band SHALL also show the total number of venues on file and link to `/locations`. The band SHALL be hidden when no other venue held 2 or more events.
 
 #### Scenario: Busiest venue first
 - **WHEN** B-Side held 44 events and TIU Theater held 20
@@ -83,6 +83,10 @@ The home page's "Where it went down" band SHALL list up to 8 venues that held 2 
 #### Scenario: No frequent venues
 - **WHEN** no venue held 2 or more events
 - **THEN** the band is not shown
+
+#### Scenario: Left-out venues
+- **WHEN** Baraks held 15 events and Undisclosed Location held 11, enough to rank among the 8 busiest
+- **THEN** neither is listed in the band, the next two busiest venues are, and both still count toward the venues on file and stay on `/locations`
 
 ### Requirement: Site statement
 The home page SHALL open with a statement of what the site is, above the featured battle: the heading "Philippine battle rap lyrics and transcripts", which SHALL be the page's only top-level heading and the same every month, and two or three sentences naming Battle Rap PH, Battle Rap Philippines, BattleRapPH and FlipTop, calling the battles rap battles, with the number of battles and emcees and about how many lines are transcribed. The line count SHALL be an estimate rounded down to the nearest 10,000, and SHALL be left out when it is unknown or lower than that. The sentence with counts SHALL be left out when the counts cannot be loaded. The featured match-up SHALL be a second-level heading whose text reads with spaces around "vs". The footer's description of the site SHALL name Battle Rap Philippines.
