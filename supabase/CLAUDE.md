@@ -245,9 +245,9 @@ Email/password and Google (`[auth.external.google]`, credentials from
 least 8 characters (`minimum_password_length`, the same on the hosted project;
 `tools/src/migration-checks/auth-config.mjs` keeps it there), because a
 scripted sign-up skips the form's own rule (issue #15). Email confirmation is
-off in `config.toml` (`enable_confirmations = false`, as the `user-accounts`
-spec wants), but as of 2026-12-06 it is **on** in the hosted project, so a new
-email account there gets no session until it confirms. There is no sign-up
+off (`enable_confirmations = false`, checked by the same file; the hosted
+project matches since 2026-12-28), so a sign-up returns a session at once, as
+the `user-accounts` spec wants. There is no sign-up
 CAPTCHA yet (issue #15). To change one hosted auth setting without touching the
 rest, run `supabase config push --remote=<ref>` from a scratch folder whose
 `supabase/config.toml` declares only that setting: undeclared ones are left
