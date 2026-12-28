@@ -207,6 +207,19 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       }
       equal([listed.length, new Set(listed).size], [dated, dated], 'every dated event once')
       equal((await rpc(db, 'web_search_events', ['', 'date_desc', null, null, 24, 0, 1950])).totalHits, 0, 'year without events')
+
+      const inLeague = await rpc(db, 'web_event_years', [ids.league])
+      equal(inLeague.some((entry) => entry.year === 2019), true, 'the league has 2019')
+      for (const { year, events } of inLeague) {
+        const { totalHits } = await rpc(db, 'web_search_events', ['', 'date_desc', ids.league, null, 24, 0, year])
+        equal(totalHits, events, `the league's events in ${year}`)
+      }
+      equal(
+        inLeague.reduce((sum, entry) => sum + entry.events, 0),
+        Number((await one(`select count(*) as n from public.events where date is not null and league_id = $1`, [ids.league])).n),
+        'only the events of the league',
+      )
+      equal(await rpc(db, 'web_event_years', ['leg_unknown']), [], 'a league without events has no years')
     })
     await db.query(`update public.events set date = $2 where id = $1`, [ids.event, before])
   })

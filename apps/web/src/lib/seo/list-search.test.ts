@@ -97,6 +97,7 @@ describe('events list addresses', () => {
     expect(eventsPath({ ...list, page: 3 })).toBe('/events?page=3')
     expect(eventsPath({ ...list, league: 'lg_1', sort: 'name_asc' })).toBe('/events?league=lg_1&sort=name_asc')
     expect(eventsPath({ ...list, year: 2019, page: 2 })).toBe('/events?year=2019&page=2')
+    expect(eventsPath({ ...list, year: 2019, league: 'lg_1' })).toBe('/events?year=2019&league=lg_1')
     expect(eventYearPath(2019)).toBe('/events?year=2019')
   })
 

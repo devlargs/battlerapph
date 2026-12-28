@@ -110,10 +110,10 @@ describe('battles year', () => {
 })
 
 describe('events year', () => {
-  it('gives each year one address, keeping only the page', () => {
+  it('keeps only the league and the page of a year address', () => {
     expect(
       validateEventsSearch({ year: 2019, page: 2, q: 'ahon', sort: 'name_asc', league: 'lg_1' }),
-    ).toEqual({ ...EVENTS_SEARCH_DEFAULTS, year: 2019, page: 2 })
+    ).toEqual({ ...EVENTS_SEARCH_DEFAULTS, year: 2019, league: 'lg_1', page: 2 })
   })
 
   it('ignores anything that is not a year', () => {

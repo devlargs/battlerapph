@@ -144,7 +144,14 @@ export function emceesOrder(input: Pick<EmceesSearch, 'sort' | 'letter'>): Emcee
 
 export function validateEventsSearch(search: RawSearch): EventsSearch {
   const year = Number(parseYear(search.year))
-  if (year) return { ...EVENTS_SEARCH_DEFAULTS, year, page: parsePage(search.page) }
+  if (year) {
+    return {
+      ...EVENTS_SEARCH_DEFAULTS,
+      year,
+      league: parseText(search.league),
+      page: parsePage(search.page),
+    }
+  }
 
   return {
     ...EVENTS_SEARCH_DEFAULTS,

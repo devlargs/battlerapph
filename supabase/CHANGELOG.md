@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the website can list the years in which one league held events, with how many it held each year
 - feat: fans can now send corrections to an emcee's battle history
 - feat: admins can see how many battles each event has and how many of them have a video, and filter events by it
 - feat: the website can list events from most to least viewed, with each event's total YouTube views

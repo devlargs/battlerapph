@@ -179,7 +179,7 @@ function EventsList() {
 
   const searchParams = { q, sort: sortBy, league: leagueId, year }
   const hasFilter = Boolean(q || leagueId || year)
-  const isWholeList = !hasFilter && sortBy === EVENTS_SEARCH_DEFAULTS.sort
+  const isWholeList = !q && !year && sortBy === EVENTS_SEARCH_DEFAULTS.sort
 
   return (
     <div className="shell py-8 sm:py-12">
@@ -190,7 +190,7 @@ function EventsList() {
           </h1>
           <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
             {year
-              ? `Every battle night in the archive held in ${year}, newest first.`
+              ? `Every battle night ${leagueId ? 'this league' : 'in the archive'} held in ${year}, newest first.`
               : 'Battle nights and tournament brackets across every league in the archive.'}
           </p>
         </div>
@@ -245,7 +245,7 @@ function EventsList() {
         </select>
       </div>
 
-      {q ? null : <EventYearLinks currentYear={year} isWholeList={isWholeList} />}
+      {q ? null : <EventYearLinks currentYear={year} leagueId={leagueId} isWholeList={isWholeList} />}
 
       <div className="pt-6">
         {isError ? (

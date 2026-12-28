@@ -506,14 +506,13 @@ export function emceesSnippet(input: {
 
 export function eventsSnippet(input: {
   page: number
-  league: string
   year: number
   years: Pick<EventYear, 'year'>[]
   lastPage?: number
   totalHits?: number
 }): Snippet {
-  const { page, league, year, years, lastPage, totalHits } = input
-  const span = league ? '' : yearRange(year ? [year] : years.map((entry) => entry.year))
+  const { page, year, years, lastPage, totalHits } = input
+  const span = yearRange(year ? [year] : years.map((entry) => entry.year))
   const count = totalHits ? plural(totalHits, 'battle rap event') : 'Philippine battle rap events'
 
   return {

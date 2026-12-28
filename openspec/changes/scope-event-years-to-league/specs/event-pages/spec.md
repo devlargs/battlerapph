@@ -51,8 +51,8 @@ The events list SHALL link, above the events and when not searching, to one page
 - **THEN** every event with a date is at most 3 clicks away
 
 #### Scenario: Years of one league
-- **WHEN** a visitor picks Motus, whose first event was in 2021, in the league dropdown
-- **THEN** no year before 2021 is shown, and each year's number counts only Motus events
+- **WHEN** a visitor picks Motus, whose first event was in 2020, in the league dropdown
+- **THEN** no year before 2020 is shown, and each year's number counts only Motus events
 
 #### Scenario: Picking a year with a league chosen
 - **WHEN** a visitor with Motus chosen picks 2022

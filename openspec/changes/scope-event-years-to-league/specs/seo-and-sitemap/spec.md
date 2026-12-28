@@ -16,8 +16,8 @@ The title of `/events` SHALL be "Battle Rap Events | Every FlipTop Line-up, Resu
 - **THEN** each of the 24 list entries has an event's name and address
 
 #### Scenario: One league
-- **WHEN** `/events?league=<id>` is opened for a league with 20 events held from 2021 to 2026
-- **THEN** the description contains "20 battle rap events from 2021 to 2026"
+- **WHEN** `/events?league=<id>` is opened for a league with 20 events held from 2020 to 2022
+- **THEN** the description contains "20 battle rap events from 2020 to 2022"
 
 ### Requirement: Filtered events lists
 A page of `/events` with a league, with or without a year, or with a sort other than "Newest first", SHALL name its own address as canonical and be marked `noindex, follow`.

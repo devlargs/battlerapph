@@ -41,8 +41,9 @@ export type EventsSearchResult = {
   offset: number
 }
 
-export async function fetchEventYears(): Promise<EventYear[]> {
-  return (await callRpc<EventYear[] | null>('web_event_years')) ?? []
+export async function fetchEventYears(leagueId?: string): Promise<EventYear[]> {
+  const params = leagueId ? { p_league_id: leagueId } : undefined
+  return (await callRpc<EventYear[] | null>('web_event_years', params)) ?? []
 }
 
 const DEFAULT_LIMIT = 24

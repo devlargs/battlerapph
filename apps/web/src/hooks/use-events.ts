@@ -25,12 +25,13 @@ export function useEventsSearch(options: {
   })
 }
 
-export function useEventYears() {
-  const { data } = useArchiveQuery({
-    ...eventYearsQueryOptions(),
+export function useEventYears(leagueId: string) {
+  const { data, isPlaceholderData } = useArchiveQuery({
+    ...eventYearsQueryOptions(leagueId),
     enabled: isSupabaseConfigured(),
+    placeholderData: (prev) => prev,
   })
-  return data ?? []
+  return { years: data ?? [], isUpdating: isPlaceholderData }
 }
 
 export function useEventLeagueFilterOptions() {

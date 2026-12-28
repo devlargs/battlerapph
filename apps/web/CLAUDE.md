@@ -139,10 +139,11 @@ the old field names), so the service layer only types and forwards it:
   their totals equal the league page's counts, which link to them.
   `/emcees` opens on the most viewed; letter pages stay A to Z (`emceesOrder`).
   Both alphabetical sorts are `noindex`.
-- Event years: `web_event_years` (year, count, latest update) feeds the year
+- Event years: `web_event_years` (year, count, latest update; one league's with
+  `p_league_id`) feeds the year
   links (`EventYearLinks.tsx`), the year range in the `/events` description
   and `/sitemaps/pages.xml`; `/events?year=2019` filters `web_search_events`
-  through `p_year` and resets everything but the page. `/events` with a league
+  through `p_year` and resets everything but the league and the page. `/events` with a league
   or another sort is `noindex` and canonical to itself (`eventsPath`).
 - Event views are YouTube views, never page visits: each `web_search_events` hit
   carries `totalViews` (main battles and their parts; `/events?sort=views_desc`

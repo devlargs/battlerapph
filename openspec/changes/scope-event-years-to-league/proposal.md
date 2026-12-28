@@ -2,7 +2,7 @@
 
 ## Why
 
-On `/events`, the year links ignore the chosen league. With Motus picked, whose first event was in 2021, the row still runs back to 2010 with every league's counts, and picking a year silently drops the league.
+On `/events`, the year links ignore the chosen league. With Motus picked, whose first event in the archive is from 2020, the row still runs back to 2010 with every league's counts, and picking a year silently drops the league.
 
 ## What Changes
 

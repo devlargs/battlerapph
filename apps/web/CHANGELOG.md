@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: picking a league on the events page now shows only the years that league held events, with its own counts, and picking a year keeps the league you chose
 - fix: the battle of the month on the home page now shows its picture clearly on phones and tablets, instead of a dark, hard-to-see background
 - misc: "Where it went down" on the home page no longer lists Undisclosed Location and Baraks; the next busiest venues take their places
 - feat: spotted a mistake in an emcee's battle history, or a battle that is missing? Tap "Suggest a correction" next to it and an admin will check it

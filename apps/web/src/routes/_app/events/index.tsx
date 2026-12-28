@@ -46,7 +46,7 @@ function listSeo(
 
   return {
     seo: {
-      ...eventsSnippet({ page, league, year, years, lastPage, totalHits }),
+      ...eventsSnippet({ page, year, years, lastPage, totalHits }),
       canonicalPath: eventsPath({ sort, page, league, year }),
       noindex: isFilteredEventsList({ sort, league }) || shouldNoindexList({ q, page, lastPage }),
     },
@@ -95,16 +95,18 @@ export const Route = createFileRoute('/_app/events/')({
       year: deps.year || undefined,
     })
 
+    const yearsOptions = eventYearsQueryOptions(deps.league)
+
     await Promise.all([
       filterPrefetch,
       requireForSsr(queryClient, options),
-      prefetchForSsr(queryClient, eventYearsQueryOptions()),
+      prefetchForSsr(queryClient, yearsOptions),
     ])
 
     const result = queryClient.getQueryData(options.queryKey)
     if (deps.year && result?.totalHits === 0) throw notFound()
 
-    return listSeo(deps, result, queryClient.getQueryData(eventYearsQueryOptions().queryKey))
+    return listSeo(deps, result, queryClient.getQueryData(yearsOptions.queryKey))
   },
   head: ({ loaderData }) => pageHead(loaderData),
   component: EventsListPage,
