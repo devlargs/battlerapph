@@ -10,6 +10,8 @@
 // address, 2,000 a day in all; the secret key skips the last two).
 // recount: only the daily schedule, which names a one-time run it logged
 // (start_youtube_recount()); recounts every battle that has a video.
+// uploads: only the project's secret key (the hourly GitHub workflow); stores
+// new battles found on the watched channels in youtube_uploads.
 
 import {
   bearer,
@@ -38,6 +40,7 @@ import {
   type RecountBattle,
   type RefreshClaim,
 } from './videos.ts'
+import { battleUploads, WATCHED_CHANNELS } from './uploads.ts'
 
 function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'battle'
@@ -164,5 +167,32 @@ serve(async (request) => {
     return json({ success: true, counted })
   }
 
-  throw new RequestError('`action` must be thumbnail, stats, refresh or recount.')
+  if (action === 'uploads') {
+    const token = bearer(request)
+    if (!looksLikeSecretKey(token) || !(await isSecretKey(token))) {
+      throw new RequestError('You do not have permission to do that.', 403)
+    }
+    const added: string[] = []
+    const failed: string[] = []
+    // One channel's failure does not keep the others from being stored.
+    for (const channel of WATCHED_CHANNELS) {
+      try {
+        const rows = await battleUploads(channel, Deno.env.get('YOUTUBE_API_KEY'), youtubeFetch)
+        if (!rows.length) continue
+        const { data, error } = await service
+          .from('youtube_uploads')
+          .upsert(rows, { onConflict: 'youtube_id', ignoreDuplicates: true })
+          .select('title')
+        if (error) throw error
+        added.push(...data.map((row) => row.title as string))
+      } catch (error) {
+        console.error('uploads', channel.name, error)
+        failed.push(channel.name)
+      }
+    }
+    if (failed.length) return json({ error: `Could not check ${failed.join(' and ')}.`, added }, 502)
+    return json({ success: true, added })
+  }
+
+  throw new RequestError('`action` must be thumbnail, stats, refresh, recount or uploads.')
 })

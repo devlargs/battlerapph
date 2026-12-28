@@ -30,6 +30,7 @@ import {
   referencedVerseGroupIds,
   type BattleVersesSave,
 } from './verse-normalization';
+import { invalidateYoutubeUploads } from './youtubeUploads';
 
 interface Ref {
   id: string;
@@ -100,7 +101,12 @@ export const battleKeys = {
     ['battles', 'verseGroupSearch', query, battleId ?? '', limit] as const,
 };
 
-const invalidateBattles = () => queryClient.invalidateQueries({ queryKey: battleKeys.all });
+/** New Uploads leaves out the videos battles use, so it follows them. */
+const invalidateBattles = () =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: battleKeys.all }),
+    invalidateYoutubeUploads(),
+  ]);
 
 /** The Events page shows each event's main event, which follows its battles. */
 const invalidateEvents = () => queryClient.invalidateQueries({ queryKey: eventKeys.all });
@@ -118,7 +124,9 @@ const battleListFields = (params: BattleListParams) =>
 /** After an edit, reads the one battle back and updates the cached lists with it. */
 export async function refreshEditedBattle(id: string) {
   const battle = await fetchBattle(id);
-  return battle ? applySavedRecord(battleKeys.all, battle, battleListFields) : invalidateBattles();
+  if (!battle) return invalidateBattles();
+  void invalidateYoutubeUploads();
+  return applySavedRecord(battleKeys.all, battle, battleListFields);
 }
 
 type BattleEmceeLink = {

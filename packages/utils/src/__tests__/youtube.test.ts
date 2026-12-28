@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  battleNameFromTitle,
   extractYoutubeVideoId,
   YOUTUBE_WATCH_URL_PREFIX,
   youtubeCardThumbnailUrl,
@@ -56,5 +57,18 @@ describe('youtube urls', () => {
   it('gives no thumbnail without an id', () => {
     expect(youtubeThumbnailUrl(null)).toBeUndefined();
     expect(youtubeThumbnailUrl('')).toBeUndefined();
+  });
+});
+
+describe('battleNameFromTitle', () => {
+  it.each([
+    ['FlipTop - Shehyee vs Keelan @ Isabuhay 2026 Semifinals', 'Shehyee vs Keelan'],
+    ['FlipTop - Poison13 vs Keelan | Isabuhay 2026 Finals', 'Poison13 vs Keelan'],
+    ['Motus Battle - SIEGE vs DAVE DENVER | Pedestal 5 Finals', 'SIEGE vs DAVE DENVER'],
+    ['Motus Battle - DEN-O vs KENJIE', 'DEN-O vs KENJIE'],
+    ['Zaito vs K-Ram', 'Zaito vs K-Ram'],
+    ['Loonie vs Abra - Finals', 'Loonie vs Abra - Finals'],
+  ])('reads %s', (title, expected) => {
+    expect(battleNameFromTitle(title)).toBe(expected);
   });
 });

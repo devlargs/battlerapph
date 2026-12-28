@@ -327,6 +327,18 @@ export interface FeaturedBattleRow extends Audited {
   battle_id: string;
 }
 
+/** The `youtube_uploads_pending` view: uploads no battle uses yet. */
+export interface YoutubeUploadPendingRow {
+  id: string;
+  youtube_id: string;
+  channel_name: string;
+  title: string;
+  published_at: string;
+  thumbnail_url: string | null;
+  first_seen_at: string;
+  dismissed: boolean;
+}
+
 export interface ContactRow extends Audited {
   id: string;
   first_name: string;
