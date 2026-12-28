@@ -15,6 +15,7 @@ import { handleApiError } from '@/utils/handleApiError';
 import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
+import { hasEstimatedDateNote, setEstimatedDateNote } from '../lib/estimatedDateNote';
 import { useEvent } from '../store/useEvent';
 
 type EventFormValues = {
@@ -290,20 +291,33 @@ export function EventFormDrawer() {
                   : '',
             }}
             children={(field) => (
-              <Textarea
-                disabled={isSubmitting}
-                label="Note"
-                description="Optional. Shown on the event page, for example when the exact date is not known."
-                autosize
-                minRows={3}
-                maxRows={8}
-                id={field.name}
-                name={field.name}
-                value={field.state.value}
-                onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value)}
-                error={field.state.meta.errors?.[0]}
-              />
+              <>
+                <Switch
+                  disabled={isSubmitting}
+                  label="Date is an estimate"
+                  description="Adds a sentence to the note saying the date is not confirmed"
+                  checked={hasEstimatedDateNote(field.state.value)}
+                  onChange={(e) =>
+                    field.handleChange(
+                      setEstimatedDateNote(field.state.value, e.currentTarget.checked)
+                    )
+                  }
+                />
+                <Textarea
+                  disabled={isSubmitting}
+                  label="Note"
+                  description="Optional. Shown on the event page, for example when the exact date is not known."
+                  autosize
+                  minRows={3}
+                  maxRows={8}
+                  id={field.name}
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  error={field.state.meta.errors?.[0]}
+                />
+              </>
             )}
           />
 

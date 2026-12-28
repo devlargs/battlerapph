@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@/test-utils';
+import { ESTIMATED_DATE_NOTE } from '../lib/estimatedDateNote';
 import { useEvent } from '../store/useEvent';
 import { EventFormDrawer } from './EventFormDrawer';
 
@@ -109,6 +110,34 @@ describe('EventFormDrawer note', () => {
     await submit();
     await waitFor(() => expect(mocks.save).toHaveBeenCalledTimes(1));
     expect(savedInput().note).toBe('');
+  });
+
+  const estimateSwitch = () => screen.getByRole('switch', { name: /^Date is an estimate/ });
+
+  it('adds the estimated date sentence to an empty note and saves it', async () => {
+    const field = await openNote('');
+    expect(estimateSwitch()).not.toBeChecked();
+    await userEvent.click(estimateSwitch());
+    expect(field).toHaveValue(ESTIMATED_DATE_NOTE);
+    expect(estimateSwitch()).toBeChecked();
+    await submit();
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledTimes(1));
+    expect(savedInput().note).toBe(ESTIMATED_DATE_NOTE);
+  });
+
+  it('keeps the rest of the note when the estimate is turned on and off', async () => {
+    const field = await openNote('Held in Quezon City.');
+    await userEvent.click(estimateSwitch());
+    expect(field).toHaveValue(`Held in Quezon City.\n${ESTIMATED_DATE_NOTE}`);
+    await userEvent.click(estimateSwitch());
+    expect(field).toHaveValue('Held in Quezon City.');
+  });
+
+  it('shows the estimate as on for a note that has the sentence, until it is cleared', async () => {
+    const field = await openNote(ESTIMATED_DATE_NOTE);
+    expect(estimateSwitch()).toBeChecked();
+    await userEvent.clear(field);
+    expect(estimateSwitch()).not.toBeChecked();
   });
 
   it('refuses a note of more than 500 characters', async () => {
