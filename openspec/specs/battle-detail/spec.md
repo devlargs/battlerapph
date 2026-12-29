@@ -133,7 +133,7 @@ While the battle video plays, the battle page SHALL NOT redraw because the playb
 - **THEN** the video seeks to that line's time
 
 ### Requirement: Battle facts
-The battle page SHALL show a "Battle facts" panel listing the battle's format, whether it is a promo battle, its league, event and date, its venue with the venue's address and its province and region, and every emcee in the battle. The league, event, venue and each emcee SHALL link to their pages, as links in the page as first served. A fact the archive does not hold SHALL be left out, not shown blank. The panel's values SHALL be set in the page's reading typeface, not the monospace data face, with numbers in aligned (tabular) figures.
+The battle page SHALL show a facts panel headed "Battle details" listing the battle's format, whether it is a promo battle, its league, event and date, its venue with the venue's address and its province and region, and every emcee in the battle. The league, event, venue and each emcee SHALL link to their pages, as links in the page as first served. A fact the archive does not hold SHALL be left out, not shown blank. The panel's values SHALL be set in the page's reading typeface, not the monospace data face, with numbers in aligned (tabular) figures.
 
 #### Scenario: Venue shown
 - **WHEN** a visitor opens a battle whose event has a venue
@@ -167,11 +167,11 @@ The facts panel SHALL show the battle's winner or winners, each linking to their
 - **THEN** the facts panel shows "Hidden" instead of the winner until they reveal the results
 
 ### Requirement: Video facts
-When the battle has a video, the facts panel SHALL show its YouTube view and like counts with the date they were last counted, its upload date, its length, and a "Watch on YouTube" link that opens the video on YouTube. A battle with more than one video SHALL also link each further video. Counts SHALL show in full with thousands separators.
+When the battle has a video, the facts panel SHALL show its YouTube view and like counts, its upload date, its length, and a "Watch on YouTube" link that opens the video on YouTube. A battle with more than one video SHALL also link each further video. Counts SHALL show in full with thousands separators, without the date they were counted.
 
 #### Scenario: Counted video
 - **WHEN** a visitor opens a battle whose video has 1,234,567 views and 8,910 likes counted on 12 Dec 2026, uploaded 4 Mar 2024 and 15 minutes 7 seconds long
-- **THEN** the facts panel shows "1,234,567" views, "8,910" likes, the counted date, the upload date and the length "15:07"
+- **THEN** the facts panel shows "1,234,567" views, "8,910" likes, the upload date and the length "15:07", and no "Counted" row
 
 #### Scenario: Not yet counted
 - **WHEN** a battle's video has never been counted
@@ -258,11 +258,11 @@ The battle page's emcee section (both "Tale of the tape" and "Emcees") SHALL off
 
 ### Requirement: Suggesting a battle facts correction
 
-The battle page's "Battle facts" section SHALL offer "Suggest a correction", a form where the visitor picks which fact is wrong (any fact shown in the Match, Result and Video groups except the YouTube view count, like count and counted date, or "Something else"), sees what is listed now for that fact, and describes the fix in free text. While the page hides results, the winner's listed value SHALL read "Hidden". Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending battle feedback item with the field `facts` whose content starts with the fact's name. Signed-out visitors SHALL be able to open the form and write; the send button SHALL open sign-in and keep the draft. A description that is empty or longer than 1,000 characters SHALL NOT be sent.
+The battle page's "Battle details" section SHALL offer "Suggest a correction", a form where the visitor picks which fact is wrong (any fact shown in the Match, Result and Video groups except the YouTube view count and like count, or "Something else"), sees what is listed now for that fact, and describes the fix in free text. While the page hides results, the winner's listed value SHALL read "Hidden". Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending battle feedback item with the field `facts` whose content starts with the fact's name. Signed-out visitors SHALL be able to open the form and write; the send button SHALL open sign-in and keep the draft. A description that is empty or longer than 1,000 characters SHALL NOT be sent.
 
 #### Scenario: Reporting a wrong date
 
-- **WHEN** a signed-in fan opens "Suggest a correction" in Battle facts, picks "Date", writes "It was Jul 07, 2012" and sends it
+- **WHEN** a signed-in fan opens "Suggest a correction" in Battle details, picks "Date", writes "It was Jul 07, 2012" and sends it
 - **THEN** a pending battle feedback item with field `facts` and content "Date: It was Jul 07, 2012" is stored, and the form says it was sent for review with a link to the settings page
 
 #### Scenario: Results hidden
@@ -307,11 +307,11 @@ The page SHALL list, for each emcee, their most viewed other battles under "More
 - **THEN** the page shows no "More from" list for them
 
 ### Requirement: Counts recounted on visit
-When a visitor opens a battle page whose video was never counted or was last counted 24 hours ago or more, the page SHALL ask for a recount once, after it is shown, and SHALL replace the views, likes and counted date in the facts panel with the answer without a reload. The request SHALL NOT delay the page or the video. When the recount is refused or fails, the page SHALL keep the counts it has and show no error. Counts under 24 hours old SHALL cause no request.
+When a visitor opens a battle page whose video was never counted or was last counted 24 hours ago or more, the page SHALL ask for a recount once, after it is shown, and SHALL replace the views and likes in the facts panel with the answer without a reload. The request SHALL NOT delay the page or the video. When the recount is refused or fails, the page SHALL keep the counts it has and show no error. Counts under 24 hours old SHALL cause no request.
 
 #### Scenario: Old counts
 - **WHEN** a visitor opens a battle last counted three days ago
-- **THEN** the facts panel first shows the stored counts, then the new counts with today's date
+- **THEN** the facts panel first shows the stored counts, then the new counts
 
 #### Scenario: Recent counts
 - **WHEN** a visitor opens a battle counted two hours ago
@@ -319,10 +319,10 @@ When a visitor opens a battle page whose video was never counted or was last cou
 
 #### Scenario: Recount fails
 - **WHEN** the recount is refused or YouTube does not answer
-- **THEN** the facts panel keeps the stored counts and their date, and no error is shown
+- **THEN** the facts panel keeps the stored counts, and no error is shown
 
 ### Requirement: Section order
-The battle page's sections SHALL come in this order in the page as served: video, emcee section, transcript, judges' decision, reviews, battle facts, other battles from the event, other battles of each emcee. Small screens SHALL show them in one column in that order, never reordered by styling alone.
+The battle page's sections SHALL come in this order in the page as served: video, emcee section, transcript, judges' decision, reviews, battle details, other battles from the event, other battles of each emcee. Small screens SHALL show them in one column in that order, never reordered by styling alone.
 
 #### Scenario: Lyrics on a phone
 - **WHEN** a visitor opens Damsa vs Towpher on a 412×823 screen
