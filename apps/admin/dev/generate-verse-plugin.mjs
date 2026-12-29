@@ -35,6 +35,11 @@ const STDERR_TAIL = 4000;
 const WAV_BYTES_PER_SECOND = 32_000;
 /** A little over the queue's longest pause after a YouTube block (useTranscriptionQueue.ts). */
 const AWAKE_AFTER_BLOCK_MS = 65 * 60_000;
+/**
+ * The queue starts its next battle some seconds after the last one, and later
+ * from a background tab. With the display off, a Mac can fall asleep before that.
+ */
+const AWAKE_AFTER_JOB_MS = 2 * 60_000;
 
 const YOUTUBE_BLOCK = /confirm you['’]re not a bot|HTTP Error 429|rate-limited by YouTube/i;
 
@@ -412,13 +417,9 @@ export function generateVersePlugin(env = {}) {
       if (job.dir) {
         await rm(job.dir, { recursive: true, force: true }).catch(() => {});
       }
-      if (blocked) {
-        // The queue waits and tries again, so the computer has to be awake for it.
-        sleepTimer = setTimeout(rest, AWAKE_AFTER_BLOCK_MS);
-        sleepTimer.unref();
-      } else {
-        rest();
-      }
+      // After a block the queue waits and tries again, so the computer has to be awake for it.
+      sleepTimer = setTimeout(rest, blocked ? AWAKE_AFTER_BLOCK_MS : AWAKE_AFTER_JOB_MS);
+      sleepTimer.unref();
       passTurn();
       res.end();
     }

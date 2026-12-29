@@ -271,7 +271,9 @@ limit) pauses the whole queue instead: the battle goes back to waiting and the
 stored `pause` holds every download for 15, 30, then 60 minutes. `components/TranscriptionQueue.tsx`
 runs it and is mounted once, in `Layout`; its look (floating button, panel, rows)
 is `src/components/FloatingQueue`, shared with Generate Details. On macOS
-the plugin runs `caffeinate` during a job and for 65 minutes after a block, so the Mac does not idle-sleep.
+the plugin runs `caffeinate` during a job, for 2 minutes after it (the next battle
+starts seconds later) and for 65 minutes after a block, so the Mac does not
+idle-sleep. The display may still turn off; that does not stop the queue.
 
 **Generate verse range** (`components/GenerateVerseRange.tsx`, in the verse
 editor) sends `start` and `end` to the same endpoint, which cuts the audio and

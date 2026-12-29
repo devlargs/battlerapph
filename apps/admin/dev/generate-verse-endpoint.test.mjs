@@ -60,6 +60,7 @@ if (!/^--?version$/.test(args[0])) { ${work} }
     return path;
   };
 
+  const systemPath = process.env.PATH;
   let server;
   let url;
   const post = (body) => fetch(url, { method: 'POST', body: JSON.stringify(body) });
@@ -72,6 +73,8 @@ if (!/^--?version$/.test(args[0])) { ${work} }
 
   beforeAll(async () => {
     writeFileSync(join(dir, 'model.bin'), '');
+    fakeTool('caffeinate', '');
+    process.env.PATH = `${dir}:${systemPath}`;
     const plugin = generateVersePlugin({
       ytDlpPath: fakeTool(
         'yt-dlp',
@@ -108,10 +111,20 @@ if (!/^--?version$/.test(args[0])) { ${work} }
   beforeEach(() => writeFileSync(log, ''));
 
   afterAll(async () => {
+    process.env.PATH = systemPath;
     await new Promise((resolve) => {
       server.close(resolve);
     });
     rmSync(dir, { recursive: true, force: true });
+  });
+
+  // First, because the jobs of the tests after it share the same `caffeinate`.
+  it.runIf(process.platform === 'darwin')('keeps a Mac awake between two jobs', async () => {
+    await steps(await post({ youtubeId }));
+    await steps(await post({ youtubeId }));
+
+    expect(calls().filter(({ tool }) => tool === 'whisper')).toHaveLength(2);
+    expect(calls().filter(({ tool }) => tool === 'caffeinate')).toHaveLength(1);
   });
 
   it('transcribes a whole video without carrying Whisper’s own text over', async () => {
