@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, X } from 'lucide-react'
+import { useSocialFraming } from '#/hooks/useSocialFraming'
 import type { SocialEmbed, SocialView } from '#/lib/social-embed'
 
 interface SocialWindowProps {
@@ -34,20 +35,15 @@ function NewTabLink({ href, className }: { href: string; className: string }) {
 
 function SocialFrame({ embed, title }: { embed: SocialEmbed; title: string }) {
   const [isLoaded, setIsLoaded] = useState(false)
-  const { network, shape, src, mayShowNothing } = embed
+  const { network, shape, src } = embed
 
   return (
-    <div className={`relative ${FRAME_SIZE[shape]} ${isLoaded && mayShowNothing ? 'bg-white' : ''}`}>
+    <div className={`relative ${FRAME_SIZE[shape]}`}>
       {isLoaded ? null : (
         <p className="absolute inset-0 m-auto h-fit px-5 text-center text-base text-fg-muted">
           Loading {network}…
         </p>
       )}
-      {isLoaded && mayShowNothing ? (
-        <p className="absolute inset-x-0 top-0 flex h-32 items-center justify-center overflow-hidden px-5 text-center text-base leading-snug text-black">
-          If this is empty, {network} does not show this profile here. Use “Open in new tab” to see it.
-        </p>
-      ) : null}
       <iframe
         src={src}
         title={title}
@@ -61,9 +57,31 @@ function SocialFrame({ embed, title }: { embed: SocialEmbed; title: string }) {
   )
 }
 
+function panelMessage(view: SocialView, isChecking: boolean) {
+  if (isChecking) return `Loading ${view.network}…`
+  if (view.embed) return `${view.network} shows this page only on ${view.network}.`
+  return `${view.network} cannot be shown inside Battle Rap PH.`
+}
+
+function SocialPanel({ view, href, isChecking }: { view: SocialView; href: string; isChecking: boolean }) {
+  return (
+    <div className="flex flex-col items-start gap-5 px-4 py-8">
+      <div className="min-w-0 max-w-full">
+        <p role="status" className="text-base leading-normal text-fg-muted">
+          {panelMessage(view, isChecking)}
+        </p>
+        <p className="mt-2 break-words text-base font-medium text-fg">{view.address}</p>
+      </div>
+      <NewTabLink href={href} className={`${NEW_TAB_CLASS} bg-fg text-fg-inverse hover:bg-surface hover:text-fg`} />
+    </div>
+  )
+}
+
 export default function SocialWindow({ view, href, owner, onClose }: SocialWindowProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const { network, address, embed } = view
+  const { network, embed } = view
+  const framing = useSocialFraming(embed, href)
+  const framedEmbed = framing === 'framed' ? embed : null
   const title = `${owner} on ${network}`
 
   useEffect(() => {
@@ -90,7 +108,7 @@ export default function SocialWindow({ view, href, owner, onClose }: SocialWindo
             <span className="block truncate text-xl text-fg">{owner}</span>{' '}
             <span className="block truncate text-sm text-fg-muted">on {network}</span>
           </h2>
-          {embed ? (
+          {framedEmbed ? (
             <NewTabLink
               href={href}
               className={`${NEW_TAB_CLASS} text-fg hover:border-fg hover:bg-fg hover:text-fg-inverse`}
@@ -106,18 +124,10 @@ export default function SocialWindow({ view, href, owner, onClose }: SocialWindo
           </button>
         </div>
 
-        {embed ? (
-          <SocialFrame embed={embed} title={title} />
+        {framedEmbed ? (
+          <SocialFrame embed={framedEmbed} title={title} />
         ) : (
-          <div className="flex flex-col items-start gap-5 px-4 py-8">
-            <div className="min-w-0 max-w-full">
-              <p className="text-base leading-normal text-fg-muted">
-                {network} cannot be shown inside Battle Rap PH.
-              </p>
-              <p className="mt-2 break-words text-base font-medium text-fg">{address}</p>
-            </div>
-            <NewTabLink href={href} className={`${NEW_TAB_CLASS} bg-fg text-fg-inverse hover:bg-surface hover:text-fg`} />
-          </div>
+          <SocialPanel view={view} href={href} isChecking={framing === 'checking'} />
         )}
       </div>
     </dialog>

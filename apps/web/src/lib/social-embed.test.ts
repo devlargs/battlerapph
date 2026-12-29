@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { socialView } from './social-embed'
+import { isFullFacebookCard, socialView } from './social-embed'
 
 const socialEmbed = (address: string, frameWidth?: number) => socialView(address, frameWidth)?.embed ?? null
 
@@ -61,11 +61,22 @@ describe('socialEmbed', () => {
     ['https://www.youtube.com/@KuyaPams', 'YouTube', 'youtube.com/@KuyaPams'],
     ['https://www.fliptop.com.ph', 'fliptop.com.ph', 'fliptop.com.ph'],
     ['https://example.com/', 'example.com', 'example.com'],
+    ['https://www.facebook.com/profile.php?id=100013203911445&sk=about', 'Facebook', 'facebook.com/profile.php?id=100013203911445'],
   ])('names %s', (address, network, shown) => {
     expect(socialView(address)).toMatchObject({ network, address: shown })
   })
 
   it.each(['javascript:alert(1)', 'mailto:a@example.com', 'not an address'])('does not open %s', (address) => {
     expect(socialView(address)).toBeNull()
+  })
+})
+
+describe('isFullFacebookCard', () => {
+  it.each([
+    ['the full card', '{"__dr":"PagePluginV2.react"}', true],
+    ['the short strip', '<div class="_2p3a"><div class="_1drm"></div></div>["PagePluginTabContainer"]', false],
+    ['an empty answer', '["XPagePluginController"]', false],
+  ])('recognises %s', (_, html, isFull) => {
+    expect(isFullFacebookCard(html)).toBe(isFull)
   })
 })

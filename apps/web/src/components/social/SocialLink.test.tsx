@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { SocialLink } from './SocialLink'
 
+const FACEBOOK = 'https://www.facebook.com/ThikeCruz'
 const INSTAGRAM = 'https://www.instagram.com/thikecruz'
 
 beforeAll(() => {
@@ -15,13 +17,18 @@ beforeAll(() => {
   }
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 function renderLink(href: string) {
   render(
-    <SocialLink href={href} owner="Thike">
-      Profile
-    </SocialLink>,
+    <QueryClientProvider client={new QueryClient()}>
+      <SocialLink href={href} owner="Thike">
+        Profile
+      </SocialLink>
+    </QueryClientProvider>,
   )
   return screen.getByRole('link', { name: 'Profile' })
 }
@@ -44,15 +51,30 @@ describe('SocialLink', () => {
     expect(screen.getByText('Loading Instagram…')).toBeTruthy()
     fireEvent.load(frame)
     expect(screen.queryByText('Loading Instagram…')).toBeNull()
-    expect(screen.queryByText(/If this is empty/)).toBeNull()
   })
 
-  it('leaves a note behind a Facebook frame, which can be empty', async () => {
-    fireEvent.click(renderLink('https://www.facebook.com/ThikeCruz'))
-    const frame = await screen.findByTitle('Thike on Facebook')
-    expect(screen.queryByText(/If this is empty/)).toBeNull()
-    fireEvent.load(frame)
-    expect(screen.getByText(/If this is empty, Facebook does not show this profile/)).toBeTruthy()
+  it('frames a Facebook page that has a full card', async () => {
+    const ask = vi.fn(async (_address: string) => Response.json({ framed: true }))
+    vi.stubGlobal('fetch', ask)
+    const link = renderLink(FACEBOOK)
+    expect(ask).not.toHaveBeenCalled()
+    fireEvent.click(link)
+    expect(await screen.findByText('Loading Facebook…')).toBeTruthy()
+    expect(await screen.findByTitle('Thike on Facebook')).toBeTruthy()
+    expect(ask.mock.calls[0][0]).toBe(`/social/facebook?page=${encodeURIComponent(FACEBOOK)}`)
+    expect(screen.getAllByRole('link', { name: 'Open in new tab' })).toHaveLength(1)
+  })
+
+  it.each([
+    ['has no full card', async () => Response.json({ framed: false })],
+    ['cannot be asked about', async () => Promise.reject(new Error('offline'))],
+  ])('shows the panel for a Facebook page that %s', async (_, ask) => {
+    vi.stubGlobal('fetch', ask)
+    fireEvent.click(renderLink(FACEBOOK))
+    expect(await screen.findByText('Facebook shows this page only on Facebook.')).toBeTruthy()
+    expect(document.querySelector('iframe')).toBeNull()
+    expect(screen.getByText('facebook.com/ThikeCruz')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Open in new tab' }).getAttribute('href')).toBe(FACEBOOK)
   })
 
   it('closes and gives the focus back to the link', async () => {

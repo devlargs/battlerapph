@@ -467,8 +467,10 @@ in `FRAMEABLE_WEBSITES`, which also feeds the CSP; add one after checking that
 it sends no `X-Frame-Options` or `frame-ancestors`. Turn
 stored YouTube handles into channel addresses, which can be shown, with
 `npm run backfill:youtube-channels -w battlerapph-tools` (`-- run`). Facebook
-leaves some frames empty and the page cannot tell: the note for them sits
-behind the top 128px of the frame, where Facebook's shortest card covers it. HTML pages also get a nonce-based
+gives some pages a full card, some a cut-off strip and some nothing, and the
+browser cannot tell which, so the window first asks `/social/facebook`
+(`src/server/facebook-frame.ts`), which reads Facebook's HTML. Anything but a
+full card, a failure included, shows the panel. HTML pages also get a nonce-based
 `Content-Security-Policy`: the request middleware in `src/start.ts` makes a
 nonce per render and sets the header (production only; `vite dev` sends no
 CSP), and `getRouter()` hands the nonce to the router, which stamps it on its

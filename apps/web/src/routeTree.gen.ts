@@ -23,6 +23,7 @@ import { Route as AppDebugRouteImport } from './routes/_app/debug'
 import { Route as AppPrivacyRouteImport } from './routes/_app/privacy'
 import { Route as AppTermsRouteImport } from './routes/_app/terms'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps/$file'
+import { Route as SocialFacebookRouteImport } from './routes/social/facebook'
 import { Route as AppAccountSettingsRouteImport } from './routes/_app/account/settings'
 import { Route as AppBattlesIndexRouteImport } from './routes/_app/battles/index'
 import { Route as AppBattlesBattleIdRouteImport } from './routes/_app/battles/$battleId'
@@ -109,6 +110,11 @@ const AppTermsRoute = AppTermsRouteImport.update({
 const SitemapsFileRoute = SitemapsFileRouteImport.update({
   id: '/sitemaps/$file',
   path: '/sitemaps/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SocialFacebookRoute = SocialFacebookRouteImport.update({
+  id: '/social/facebook',
+  path: '/social/facebook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAccountSettingsRoute = AppAccountSettingsRouteImport.update({
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/social/facebook': typeof SocialFacebookRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/social/facebook': typeof SocialFacebookRoute
   '/': typeof AppIndexRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/_app/privacy': typeof AppPrivacyRoute
   '/_app/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/social/facebook': typeof SocialFacebookRoute
   '/_app/': typeof AppIndexRoute
   '/_app/account/settings': typeof AppAccountSettingsRoute
   '/_app/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
@@ -303,6 +312,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/sitemaps/$file'
+    | '/social/facebook'
     | '/account/settings'
     | '/battles/$battleId'
     | '/emcees/$emceeId'
@@ -333,6 +343,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/sitemaps/$file'
+    | '/social/facebook'
     | '/'
     | '/account/settings'
     | '/emcees/$emceeId'
@@ -364,6 +375,7 @@ export interface FileRouteTypes {
     | '/_app/privacy'
     | '/_app/terms'
     | '/sitemaps/$file'
+    | '/social/facebook'
     | '/_app/'
     | '/_app/account/settings'
     | '/_app/battles/$battleId'
@@ -392,6 +404,7 @@ export interface RootRouteChildren {
   DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
   DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   SitemapsFileRoute: typeof SitemapsFileRoute
+  SocialFacebookRoute: typeof SocialFacebookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -492,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemaps/$file'
       fullPath: '/sitemaps/$file'
       preLoaderRoute: typeof SitemapsFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/social/facebook': {
+      id: '/social/facebook'
+      path: '/social/facebook'
+      fullPath: '/social/facebook'
+      preLoaderRoute: typeof SocialFacebookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/account/settings': {
@@ -680,6 +700,7 @@ const rootRouteChildren: RootRouteChildren = {
     DotwellKnownAppleAppSiteAssociationRoute,
   DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
   SitemapsFileRoute: SitemapsFileRoute,
+  SocialFacebookRoute: SocialFacebookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

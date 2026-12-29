@@ -4,7 +4,7 @@ export interface SocialEmbed {
   network: string
   src: string
   shape: SocialEmbedShape
-  mayShowNothing?: boolean
+  framedOnlyWithFullCard?: boolean
 }
 
 export interface SocialView {
@@ -61,8 +61,12 @@ function facebookEmbed(url: URL, path: string[], frameWidth: number): SocialEmbe
     network: 'Facebook',
     src: `https://www.facebook.com/plugins/page.php?${query}`,
     shape: 'profile',
-    mayShowNothing: true,
+    framedOnlyWithFullCard: true,
   }
+}
+
+export function isFullFacebookCard(html: string): boolean {
+  return /"PagePluginV\d/.test(html)
 }
 
 function instagramEmbed(path: string[]): SocialEmbed | null {
@@ -113,6 +117,12 @@ function embedFor(url: URL, host: string, path: string[], frameWidth: number): S
   return websiteEmbed(url, host)
 }
 
+function shownAddress(url: URL, host: string, path: string[]): string {
+  const address = [host, ...path].join('/')
+  const id = url.searchParams.get('id')
+  return path[0] === 'profile.php' && id ? `${address}?id=${id}` : address
+}
+
 export function socialView(address: string, frameWidth = PROFILE_FRAME_WIDTH): SocialView | null {
   const url = parseWebAddress(address)
   if (!url) return null
@@ -120,7 +130,7 @@ export function socialView(address: string, frameWidth = PROFILE_FRAME_WIDTH): S
   const path = url.pathname.split('/').filter(Boolean)
   return {
     network: NETWORK_NAMES[host] ?? host,
-    address: [host, ...path].join('/'),
+    address: shownAddress(url, host, path),
     embed: embedFor(url, host, path, frameWidth),
   }
 }
