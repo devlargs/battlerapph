@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: pasting a Google Maps snippet for a venue whose name has an apostrophe (like Yam's Pool) now keeps the whole map address instead of cutting it off, and a cut-off map address is refused with a message asking you to paste the snippet again
 - feat: you can now block an abusive user. On the Users page, click **Block** and confirm: they are signed out on every device right away and cannot sign in again. Blocked accounts show a red **Blocked** mark, and **Unblock** lets them back in. Admins can block users; superadmins can also block admins
 - feat: when a fan's event or battle correction names a venue we already have, **View** on the Feedback page now has an **Apply and approve** button. It changes the event's venue and approves the feedback in one step. **Approve only** leaves the event as it is, and **Accept** in the list also applies the venue. A venue we do not have yet still has to be added by hand
 - feat: fans can now send corrections about a league. **View** shows the league's current details next to what the fan says is wrong, and approving only marks the feedback approved, so fix the league in its form

@@ -17,6 +17,15 @@ describe('extractGoogleEmbedUrl', () => {
     expect(extractGoogleEmbedUrl(iframe)).toBe('https://www.google.com/maps/embed?pb=abc');
   });
 
+  it('keeps an apostrophe inside a double-quoted src', () => {
+    const iframe =
+      '<iframe src="https://www.google.com/maps/embed?pb=!1m3!2sYam\'s%20Pool!5e0" width="600"></iframe>';
+
+    expect(extractGoogleEmbedUrl(iframe)).toBe(
+      "https://www.google.com/maps/embed?pb=!1m3!2sYam's%20Pool!5e0"
+    );
+  });
+
   it('returns a raw url unchanged', () => {
     const url = 'https://www.google.com/maps/embed?pb=abc';
     expect(extractGoogleEmbedUrl(url)).toBe(url);
