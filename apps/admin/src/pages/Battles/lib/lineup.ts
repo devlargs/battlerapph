@@ -170,6 +170,23 @@ export function createEmceeFinder(
   };
 }
 
+/**
+ * The typed names in the list that match no emcee, once each (ignoring case, spaces and
+ * punctuation, first spelling kept), in list order. Names that fit several emcees are left out.
+ */
+export function unknownNames(drafts: Pick<DraftBattle, 'slots'>[], match: MatchEmcees): string[] {
+  const names = new Map<string, string>();
+  for (const { slots } of drafts) {
+    for (const slot of slots) {
+      const key = normalizeName(slot.typed);
+      if (!slot.emceeId && key && !names.has(key) && match(slot).length === 0) {
+        names.set(key, slot.typed.trim());
+      }
+    }
+  }
+  return [...names.values()];
+}
+
 const slotLabel = (slot: DraftSlot, find: FindEmcee) => find(slot)?.alias ?? slot.typed;
 
 /** Each side's emcees, for example `['Loonie/Abra', 'Shehyee/Smugglaz']`. */

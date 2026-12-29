@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ModalsProvider } from '@mantine/modals';
 import { Notifications, notifications } from '@mantine/notifications';
 import type { CreateBattlesVariables } from '@/api/battles';
 import { useVideoPlayer } from '@/store/useVideoPlayer';
@@ -76,10 +77,10 @@ describe('AddBattlesModal', () => {
       );
     notifications.clean();
     render(
-      <>
+      <ModalsProvider>
         <Notifications />
         <AddBattlesModal opened onClose={onClose} />
-      </>
+      </ModalsProvider>
     );
   });
 
@@ -145,10 +146,63 @@ describe('AddBattlesModal', () => {
     expect(row(1).getByText(/“New Guy” not matched/)).toBeInTheDocument();
   });
 
+  const addAllButton = () => screen.queryByRole('button', { name: /^Add \d+ new emcees?$/ });
+
+  it('adds every new name at once after confirming', async () => {
+    await paste('NewOne vs Plazma\nNewTwo vs new one\nJOSHG vs Nasha');
+    fireEvent.click(addAllButton()!);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add 2 new emcees?' }));
+    expect(dialog.getByText('NewOne')).toBeInTheDocument();
+    expect(dialog.getByText('NewTwo')).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Add 2 new emcees' }));
+
+    await waitFor(() => expect(screen.queryByText(/not matched/)).not.toBeInTheDocument());
+    expect(saveEmcee.mock.calls.map(([{ input }]) => input)).toEqual([
+      { alias: 'NewOne', isComplete: false },
+      { alias: 'NewTwo', isComplete: false },
+    ]);
+    await waitFor(() => expect(addAllButton()).not.toBeInTheDocument());
+    expect(screen.getByText('2 new emcees added to the emcees')).toBeInTheDocument();
+    expect(row(2).getByLabelText('Battle name')).toHaveValue('NewTwo vs NewOne');
+    expect(createBattles).not.toHaveBeenCalled();
+  });
+
+  it('adds nothing when the confirmation is cancelled', async () => {
+    await paste('NewOne vs Plazma');
+    fireEvent.click(addAllButton()!);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add 1 new emcee?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /new emcee/ })).toBeNull());
+    expect(saveEmcee).not.toHaveBeenCalled();
+    expect(row(1).getByText(/“NewOne” not matched/)).toBeInTheDocument();
+  });
+
+  it('keeps adding the others when one new name is refused', async () => {
+    saveEmcee.mockImplementation(async ({ input }: { input: { alias: string } }) => {
+      if (input.alias === 'NewTwo') throw Object.assign(new Error('denied'), { code: '42501' });
+      directory = [...directory, toEntry(input.alias)];
+    });
+    await paste('NewOne vs NewTwo\nNewThree vs Plazma');
+    fireEvent.click(addAllButton()!);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add 3 new emcees?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Add 3 new emcees' }));
+
+    expect(
+      await screen.findByText(
+        '2 new emcees added. Not added: NewTwo: You do not have permission to do that.'
+      )
+    ).toBeInTheDocument();
+    expect(saveEmcee).toHaveBeenCalledTimes(3);
+    expect(row(1).getByText(/“NewTwo” not matched/)).toBeInTheDocument();
+    await waitFor(() => expect(addAllButton()).toHaveTextContent('Add 1 new emcee'));
+  });
+
   it('offers no new emcee for a name that fits several', async () => {
     await paste('Plazma vs JOSHG');
     expect(row(1).getByText(/“JOSHG” fits several emcees/)).toBeInTheDocument();
     expect(row(1).queryByRole('button', { name: /^Add Emcee/ })).not.toBeInTheDocument();
+    expect(addAllButton()).not.toBeInTheDocument();
   });
 
   it('keeps only the refused battle, with its reason', async () => {

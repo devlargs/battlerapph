@@ -108,7 +108,9 @@ rule, the database lets any admin create battles). `lib/lineup.ts` is the pure
 part: pasted lines to battles, names to emcees, checks, save arguments. A draft
 keeps the pasted name and matches it on render, so an emcee added later is
 picked up. **Add Emcee** under an unmatched name relies on that: it only saves the
-emcee (alias alone), and a name that fits several emcees does not get it. Battles are created one by one with `saveBattle`; a refused one stays
+emcee (alias alone), and a name that fits several emcees does not get it. **Add N new emcees** beside Create does the same for every unknown name
+(`unknownNames`, deduplicated like the matcher) after a confirmation, one save at a time so a
+refused name does not stop the others. Battles are created one by one with `saveBattle`; a refused one stays
 in `store/useAddBattles.ts`, which holds the list until reload. A created one leaves
 after its animation (`components/LeavingRow`, shared with Add multiple events: `CREATED_ROW_MS`, matched in its CSS), and
 saving ends only once all have left, so none is saved twice. **Add from video

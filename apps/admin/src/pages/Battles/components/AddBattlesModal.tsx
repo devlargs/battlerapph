@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Group, Modal, Stack, Switch, Text, Textarea } from '@mantine/core';
+import { Alert, Button, Group, List, Modal, Stack, Switch, Text, Textarea } from '@mantine/core';
+import { modals } from '@mantine/modals';
 import { useCreateBattles, useEventBattlesQuery, useReadPlaylist } from '@/api/battles';
 import { useEmceeDirectoryQuery, useSaveEmcee } from '@/api/emcees';
 import { useEventQuery } from '@/api/events';
@@ -15,6 +16,7 @@ import {
   parseLineup,
   repeatedNameKeys,
   toSaveVariables,
+  unknownNames,
 } from '../lib/lineup';
 import { blankBattle, useAddBattles } from '../store/useAddBattles';
 import { useBattle } from '../store/useBattle';
@@ -24,6 +26,7 @@ import { PlaylistField } from './PlaylistField';
 import classes from './EventPoster.module.css';
 
 const countBattles = (count: number) => `${count} ${count === 1 ? 'battle' : 'battles'}`;
+const countNewEmcees = (count: number) => `${count} new ${count === 1 ? 'emcee' : 'emcees'}`;
 
 interface AddBattlesModalProps {
   opened: boolean;
@@ -94,6 +97,7 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
   const [lineupError, setLineupError] = useState('');
   const { createdKeys, leave } = useLeavingRows(removeDraft);
   const [addingEmcee, setAddingEmcee] = useState<string | null>(null);
+  const [addingAll, setAddingAll] = useState(false);
 
   const matchEmcees = useMemo(() => createEmceeMatcher(directory ?? []), [directory]);
   const findEmcee = useMemo(
@@ -106,6 +110,10 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
   );
   const repeatedNames = useMemo(() => repeatedNameKeys(drafts, findEmcee), [drafts, findEmcee]);
   const parsed = useMemo(() => parseLineup(lineup), [lineup]);
+  const newNames = useMemo(
+    () => (directory ? unknownNames(drafts, matchEmcees) : []),
+    [directory, drafts, matchEmcees]
+  );
 
   const addLineup = () => {
     addDrafts(parsed.battles);
@@ -133,6 +141,54 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
     },
     [saveEmceeAsync]
   );
+
+  // One at a time, like Add Emcee, so one refused name does not stop the others.
+  const addAllEmcees = async (names: string[]) => {
+    setAddingAll(true);
+    const refused: string[] = [];
+    try {
+      for (const alias of names) {
+        setAddingEmcee(alias);
+        try {
+          await saveEmceeAsync({ input: { alias, isComplete: false } });
+        } catch (error) {
+          refused.push(`${alias}: ${getErrorMessage(error)}`);
+        }
+      }
+    } finally {
+      setAddingEmcee(null);
+      setAddingAll(false);
+    }
+    const added = names.length - refused.length;
+    if (refused.length === 0) {
+      showSuccessToast(`${countNewEmcees(added)} added to the emcees`);
+      return;
+    }
+    const prefix = added > 0 ? `${countNewEmcees(added)} added. ` : '';
+    showErrorToast(`${prefix}Not added: ${refused.join('; ')}`);
+  };
+
+  const confirmAddAllEmcees = () => {
+    const names = newNames;
+    modals.openConfirmModal({
+      title: `Add ${countNewEmcees(names.length)}?`,
+      children: (
+        <Stack gap="xs">
+          <Text size="sm">
+            {names.length === 1 ? 'This name matches' : 'These names match'} no emcee. Each is added
+            with the name as its alias and marked not complete, even if the battles are not created.
+          </Text>
+          <List size="sm" spacing={2} mah={240} style={{ overflowY: 'auto' }}>
+            {names.map((name) => (
+              <List.Item key={name}>{name}</List.Item>
+            ))}
+          </List>
+        </Stack>
+      ),
+      labels: { confirm: `Add ${countNewEmcees(names.length)}`, cancel: 'Cancel' },
+      onConfirm: () => void addAllEmcees(names),
+    });
+  };
 
   const save = async () => {
     setShowIssues(true);
@@ -291,9 +347,21 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
               ? `Creating battles: ${progress.done} of ${progress.total} done`
               : 'Closing this window keeps the list.'}
           </Text>
-          <Button loading={saving} disabled={playlist.isPending} onClick={save}>
-            Create {countBattles(drafts.length)}
-          </Button>
+          <Group gap="sm">
+            {newNames.length > 0 && (
+              <Button
+                variant="light"
+                loading={addingAll}
+                disabled={saving || addingEmcee !== null}
+                onClick={confirmAddAllEmcees}
+              >
+                Add {countNewEmcees(newNames.length)}
+              </Button>
+            )}
+            <Button loading={saving} disabled={playlist.isPending || addingAll} onClick={save}>
+              Create {countBattles(drafts.length)}
+            </Button>
+          </Group>
         </Group>
       )}
     </Stack>

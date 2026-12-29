@@ -9,6 +9,7 @@ import {
   PROMO,
   repeatedNameKeys,
   toSaveVariables,
+  unknownNames,
   type DraftBattle,
 } from './lineup';
 
@@ -119,6 +120,25 @@ describe('createEmceeFinder', () => {
   it('does not guess between two emcees, but takes an exact alias', () => {
     expect(idOf('JOSHG')).toBeUndefined();
     expect(idOf('Josh G')).toBe('e5');
+  });
+});
+
+describe('unknownNames', () => {
+  const match = createEmceeMatcher(directory);
+
+  it('lists each unknown name once, in list order, without names that fit several', () => {
+    const drafts = [
+      draft('New One vs Loonie'),
+      draft('NEWTWO vs newone'),
+      draft('JOSHG vs New Two'),
+    ];
+    expect(unknownNames(drafts, match)).toEqual(['New One', 'NEWTWO']);
+  });
+
+  it('skips picked spots', () => {
+    const picked = draft('Nobody vs Loonie');
+    picked.slots[0] = { emceeId: 'e1', typed: 'Nobody' };
+    expect(unknownNames([picked], match)).toEqual([]);
   });
 });
 
