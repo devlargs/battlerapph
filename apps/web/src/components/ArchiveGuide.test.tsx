@@ -31,4 +31,15 @@ it('links to every part of the archive without any data', async () => {
     '/locations',
     '/tournaments',
   ])
+  for (const link of screen.getAllByRole('link')) {
+    expect(link.parentElement?.tagName).toBe('LI')
+  }
+  expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+    'What a rap battle is',
+    'Read the lyrics',
+    'Correct a mistake',
+    'Follow an emcee',
+    'Go back to an event',
+    'Who runs it',
+  ])
 })

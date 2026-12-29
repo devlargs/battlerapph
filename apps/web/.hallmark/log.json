@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-29",
+    "macrostructure": "Component scope (home archive guide)",
+    "theme": "Ink & Signal (custom)",
+    "theme_axes": "dark paper-band / display-heavy / cool single-signal",
+    "enrichment": "none",
+    "brief": "BattleRapPH · definition as two turns and a vote, uneven topic columns, links as ruled rows"
+  },
+  {
+    "date": "2026-12-29",
     "macrostructure": "Component scope (user page lists and like/dislike control)",
     "theme": "Ink & Signal (custom)",
     "theme_axes": "dark paper-band / display-heavy / cool single-signal",
