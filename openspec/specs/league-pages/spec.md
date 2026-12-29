@@ -115,7 +115,7 @@ The league page SHALL show the league's founders in the order set in the admin, 
 - **THEN** the heading reads "Founders" and both are shown
 
 #### Scenario: Founder with few details
-- **WHEN** a founder has no picture, real name or social links
+- **WHEN** a founder has no picture, real name or social links, and no linked emcee who has them
 - **THEN** a neutral placeholder stands in for the picture and the other details are left out
 
 #### Scenario: League without founders
@@ -123,11 +123,15 @@ The league page SHALL show the league's founders in the order set in the admin, 
 - **THEN** the page has no founder heading
 
 ### Requirement: Founders in structured data
-The organisation a league page describes SHALL name each founder as a person with, when known, their picture, their social links and the address of their emcee page.
+The organisation a league page describes SHALL name each founder as a person with, when known, their picture, their social links and the address of their emcee page. These SHALL be the same details the page shows.
 
 #### Scenario: Founder in search
 - **WHEN** a search engine reads the page of a league whose founder is linked to an emcee
 - **THEN** the organisation's founder carries the address of that emcee's page
+
+#### Scenario: Linked founder's details in search
+- **WHEN** a linked founder has no details of their own and the emcee has a real name and social links
+- **THEN** the organisation's founder carries the emcee's real name and social links
 
 ### Requirement: Suggesting a league correction
 The league page SHALL offer "Suggest a correction" in its header, a form where the visitor picks which fact is wrong ("League name", "Picture", "Description", "Website", "Facebook", "Instagram", "X", "Founders", "Events", "Battles", "Emcees", "Tournaments" or "Something else"), sees what is listed now for that fact, and describes the fix in free text. Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending league feedback item with the field `facts` whose content starts with the fact's name. Signed-out visitors SHALL be able to open the form and write; the send button SHALL open sign-in and keep the draft. A description that is empty or longer than 1,000 characters SHALL NOT be sent. "Your feedback" in settings SHALL label it "League · Facts" and link to the league.
@@ -162,3 +166,14 @@ The league page header SHALL show the league's logo and name together, followed 
 #### Scenario: League without founders
 - **WHEN** a league has no founders
 - **THEN** its name and description use the full width of the header, with no empty founder column
+
+### Requirement: Linked founder's details from the emcee
+A first name, last name, Facebook, Instagram or X link that is empty on a linked founder SHALL be the emcee's, each on its own, and the emcee's YouTube and Spotify links SHALL be shown with the founder's links. A detail filled in on the founder SHALL be shown as it is.
+
+#### Scenario: Linked founder without details of their own
+- **WHEN** a founder has only an alias and is linked to an emcee with a real name, Facebook, Instagram and YouTube
+- **THEN** the page shows the emcee's real name and those three links with the founder
+
+#### Scenario: Linked founder with some details
+- **WHEN** a linked founder has their own Facebook link but no Instagram link, and the emcee has both
+- **THEN** the page shows the founder's Facebook link and the emcee's Instagram link
