@@ -24,7 +24,7 @@ Every HTML page the public site serves in production SHALL carry a `Content-Secu
 - **THEN** the browser console reports no Content-Security-Policy violations
 
 ### Requirement: Site CSP limits connections, frames and embedding
-The site's CSP SHALL set `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`; allow connections only to its own origin, the configured Supabase project (https and wss) and Google Analytics; allow frames only from YouTube, Google Maps, Facebook, Instagram and Spotify; allow images from any https source.
+The site's CSP SHALL set `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'` and `frame-ancestors 'none'`; allow connections only to its own origin, the configured Supabase project (https and wss) and Google Analytics; allow frames only from YouTube, Google Maps, Facebook, Instagram, Spotify and the websites the social window can show; allow images from any https source.
 
 #### Scenario: Other sites cannot frame the site
 - **WHEN** another origin puts a site page in an iframe
@@ -39,8 +39,8 @@ The site's CSP SHALL set `default-src 'self'`, `object-src 'none'`, `base-uri 's
 - **THEN** the map from `https://www.google.com/maps/embed` loads and the console reports no Content-Security-Policy violations
 
 #### Scenario: Social profile window
-- **WHEN** a visitor opens a Facebook, Instagram or Spotify link in the window on a production build
-- **THEN** the profile loads and the site's own policy blocks nothing
+- **WHEN** a visitor opens a Facebook, Instagram, Spotify or listed website link in the window on a production build
+- **THEN** the page loads and the site's own policy blocks nothing
 
 ### Requirement: Site responses send transport and sniffing headers
 Every response from the public site SHALL send `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` and a `Permissions-Policy` that disables camera, microphone and geolocation.
