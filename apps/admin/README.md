@@ -51,7 +51,10 @@ Set it up once:
    On Windows, install yt-dlp and ffmpeg (for example
    `winget install yt-dlp.yt-dlp Gyan.FFmpeg`) and download a
    [whisper.cpp release](https://github.com/ggml-org/whisper.cpp/releases), or
-   build it from source. You need its `whisper-cli` program.
+   build it from source. You need its `whisper-cli` program. With an NVIDIA
+   card, take `whisper-bin-win-cuda-12.4.0-x64.zip` (it runs on the GPU);
+   otherwise `whisper-bin-x64.zip`. Unzip it anywhere: `whisper-cli.exe` is in
+   its `Release` folder.
 
 2. Download a ggml model from
    <https://huggingface.co/ggerganov/whisper.cpp/tree/main>.
@@ -73,6 +76,18 @@ Set it up once:
    WHISPER_CLI_PATH=/opt/homebrew/bin/whisper-cli
    WHISPER_MODEL_PATH=/Users/you/whisper-models/ggml-large-v3.bin
    ```
+
+   On Windows, use forward slashes:
+
+   ```bash
+   WHISPER_CLI_PATH=C:/Users/you/whisper.cpp/Release/whisper-cli.exe
+   WHISPER_MODEL_PATH=C:/Users/you/whisper-models/ggml-large-v3.bin
+   ```
+
+   winget adds `yt-dlp` to `PATH` only for terminals opened after the
+   install. If the console still says yt-dlp is not installed, open a new
+   terminal or set `YT_DLP_PATH` to the full path of `yt-dlp.exe`
+   (`where yt-dlp` prints it).
 
    `.env.example` lists the optional settings (language, threads, line
    length, tool paths, YouTube cookies).
