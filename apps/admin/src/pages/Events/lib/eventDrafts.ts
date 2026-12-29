@@ -1,4 +1,5 @@
 import type { SaveEventVariables } from '@/api/events';
+import { DAY_FIRST, ISO, MONTH_FIRST, parseEventDate } from '@/utils/eventDate';
 import { validateUrl } from '@/utils/validateUrl';
 import { ESTIMATED_DATE_NOTE } from './estimatedDateNote';
 
@@ -25,41 +26,14 @@ export interface SharedPicks {
   locationId: string;
 }
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const MONTH =
-  '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
-const DAY = '\\d{1,2}(?:st|nd|rd|th)?';
-const MONTH_FIRST = `${MONTH}\\s+${DAY},?\\s+\\d{4}`;
-const DAY_FIRST = `${DAY}\\s+${MONTH},?\\s+\\d{4}`;
-const ISO = '\\d{4}-\\d{1,2}-\\d{1,2}';
 const SEPARATOR = '[-–—|,:(\\t]';
 
-const WHOLE_DATE = new RegExp(`^(?:${MONTH_FIRST}|${DAY_FIRST}|${ISO})$`, 'i');
 // A day-first date needs a separator: "Ahon 15 December 2024" is a name, not the 15th.
 const DATE_AT_END = new RegExp(
   `^(.*?)(?:(?:^|\\s|${SEPARATOR})(${MONTH_FIRST}|${ISO})|(?:^|${SEPARATOR})\\s*(${DAY_FIRST}))\\)?$`,
   'i'
 );
 const TRAILING_SEPARATORS = new RegExp(`(?:\\s|${SEPARATOR})+$`);
-
-/** "Dec 14, 2024", "14 Dec 2024" or "2024-12-14" as "YYYY-MM-DD"; null when it is not a real date. */
-export function parseEventDate(text: string): string | null {
-  const value = text.trim();
-  if (!WHOLE_DATE.test(value)) {
-    return null;
-  }
-  const numbers = value.match(/\d+/g)!.map(Number);
-  const monthName = value
-    .match(/[a-z]{3,}/i)?.[0]
-    .slice(0, 3)
-    .toLowerCase();
-  const [year, month, day] = monthName
-    ? [numbers[1], MONTHS.indexOf(monthName) + 1, numbers[0]]
-    : numbers;
-  const date = new Date(Date.UTC(year, month - 1, day));
-  const isReal = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-  return isReal ? date.toISOString().slice(0, 10) : null;
-}
 
 function parseEventLine(line: string): EventLine {
   const match = line.match(DATE_AT_END);

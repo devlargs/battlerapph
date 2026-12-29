@@ -8,7 +8,7 @@ space they reserve, which ones load first, and the thumbnail size cards use.
 ## Requirements
 
 ### Requirement: Content images have alt text
-The public site SHALL give every content picture an `alt` built from data it already has: the emcee alias for a portrait, `<battle name> thumbnail` for a battle thumbnail, the venue name for a venue photo, the tournament name for tournament art, the event name for event art and poster, and the champion's alias for a champion picture. An image MAY have `alt=""` only when it is marked decorative in code: a backdrop that repeats a picture shown elsewhere on the page, or a picture inside a link whose own text already names it. A unit test SHALL fail when a component renders a raw `<img>` or an empty `alt` outside the shared image component.
+The public site SHALL give every content picture an `alt` built from data it already has: the emcee alias for a portrait, `<battle name> thumbnail` for a battle thumbnail, the home page's featured battle included wherever its picture is drawn, the venue name for a venue photo, the tournament name for tournament art, the event name for event art and poster, and the champion's alias for a champion picture. An image MAY have `alt=""` only when it is marked decorative in code: a backdrop that repeats a picture shown elsewhere on the page, or a picture inside a link whose own text already names it. A unit test SHALL fail when a component renders a raw `<img>` or an empty `alt` outside the shared image component.
 
 #### Scenario: Emcee portrait
 - **WHEN** a visitor opens `/emcees/damsa`
@@ -21,6 +21,10 @@ The public site SHALL give every content picture an `alt` built from data it alr
 #### Scenario: Unmarked empty alt
 - **WHEN** a component adds `<img alt="">` or a raw `<img>`
 - **THEN** `npm run test` fails
+
+#### Scenario: Featured battle
+- **WHEN** the home page features "Poison13 vs Keelan"
+- **THEN** both places its picture is drawn have `alt="Poison13 vs Keelan thumbnail"`
 
 ### Requirement: Content images reserve their space
 Every `<img>` the public site renders on the server SHALL carry `width` and `height` attributes, so the page does not shift as pictures load.

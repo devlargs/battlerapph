@@ -1,6 +1,7 @@
+import { formatShortDate } from '@battlerapph/utils';
 import { Box, Button, Grid, Group, Loader, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { useBattleQuery } from '@/api/battles';
+import { useBattleQuery, useJudgeNamesQuery } from '@/api/battles';
 import { useEmceeHistoryQuery, useEmceeQuery } from '@/api/emcees';
 import { useEventQuery } from '@/api/events';
 import { useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
@@ -9,11 +10,13 @@ import { useTournamentQuery } from '@/api/tournaments';
 import { battleFactsSummary } from '@/utils/battleFacts';
 import { battleHistorySummary } from '@/utils/battleHistory';
 import { battleLineup } from '@/utils/battleLineup';
+import { correctedEventDate } from '@/utils/eventDate';
 import { eventFactsSummary } from '@/utils/eventFacts';
 import { handleApiError } from '@/utils/handleApiError';
 import { locationFactsSummary } from '@/utils/locationFacts';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { tournamentFactsSummary } from '@/utils/tournamentFacts';
+import { useAcceptFeedback } from '../lib/acceptFeedback';
 
 const PANEL = {
   border: '1px solid var(--mantine-color-dark-4)',
@@ -58,7 +61,7 @@ const COPY: Record<
     title: 'Battle facts correction',
     listed: 'Battle facts now',
     empty: 'No facts listed',
-    fixIn: 'fix the fact in the battle or event form yourself',
+    fixIn: 'fix the fact in the battle form, the event form or the Judging window yourself',
     approved: 'Facts correction approved',
     missing: 'This battle no longer exists',
   },
@@ -114,16 +117,20 @@ export function CorrectionReview({
   const isBattle = kind === 'matchup' || kind === 'facts';
   const isHistory = kind === 'battleHistory';
   const battleQuery = useBattleQuery(id, { enabled: isBattle && Boolean(id) });
+  const judgeNamesQuery = useJudgeNamesQuery(
+    kind === 'facts' ? (battleQuery.data?.judging ?? []).map((entry) => entry.judgeId) : []
+  );
   const eventQuery = useEventQuery(id, { enabled: kind === 'event' && Boolean(id) });
   const tournamentQuery = useTournamentQuery(id, { enabled: kind === 'tournament' && Boolean(id) });
   const locationQuery = useLocationQuery(id, { enabled: kind === 'location' && Boolean(id) });
   const emceeQuery = useEmceeQuery(id, { enabled: isHistory && Boolean(id) });
   const historyQuery = useEmceeHistoryQuery(id, { enabled: isHistory && Boolean(id) });
   const { mutateAsync: updateStatus, isPending } = useUpdateFeedbackStatus();
+  const { mutateAsync: acceptFeedback, isPending: isApplying } = useAcceptFeedback();
 
   const isLoading = {
     matchup: battleQuery.isLoading,
-    facts: battleQuery.isLoading,
+    facts: battleQuery.isLoading || judgeNamesQuery.isLoading,
     event: eventQuery.isLoading,
     tournament: tournamentQuery.isLoading,
     location: locationQuery.isLoading,
@@ -167,12 +174,41 @@ export function CorrectionReview({
         return {
           name: battle.name,
           listed:
-            kind === 'facts' ? battleFactsSummary(battle) : battleLineup(battle.type, aliases),
+            kind === 'facts'
+              ? battleFactsSummary(battle, judgeNamesQuery.data)
+              : battleLineup(battle.type, aliases),
         };
       }
     }
   };
   const { name, listed } = current();
+
+  const event = kind === 'event' ? eventQuery.data : null;
+  const suggestedDate = event ? formatShortDate(correctedEventDate(feedback.content)) : '-';
+  const listedDate = formatShortDate(event?.date);
+  const canApplyDate = suggestedDate !== '-' && suggestedDate !== listedDate;
+
+  const confirmApply = () =>
+    modals.openConfirmModal({
+      title: 'Apply and approve event correction',
+      children: (
+        <Text size="sm">
+          The date of {name} changes from {listedDate === '-' ? 'not recorded' : listedDate} to{' '}
+          <strong>{suggestedDate}</strong> on the site, and the feedback is marked approved.
+        </Text>
+      ),
+      labels: { confirm: 'Apply and approve', cancel: 'Cancel' },
+      confirmProps: { color: 'green' },
+      onConfirm: async () => {
+        try {
+          await acceptFeedback(feedback);
+          showSuccessToast('Event date updated and correction approved');
+          onDone();
+        } catch (error) {
+          handleApiError(error, 'Could not apply the correction');
+        }
+      },
+    });
 
   const confirmApprove = () =>
     modals.openConfirmModal({
@@ -225,9 +261,20 @@ export function CorrectionReview({
 
       {feedback.status === 'pending' ? (
         <Group justify="flex-end" mt="md">
-          <Button color="green" onClick={confirmApprove} loading={isPending}>
-            Approve
+          <Button
+            color="green"
+            variant={canApplyDate ? 'default' : 'filled'}
+            onClick={confirmApprove}
+            loading={isPending}
+            disabled={isApplying}
+          >
+            {canApplyDate ? 'Approve only' : 'Approve'}
           </Button>
+          {canApplyDate ? (
+            <Button color="green" onClick={confirmApply} loading={isApplying} disabled={isPending}>
+              Apply and approve
+            </Button>
+          ) : null}
         </Group>
       ) : null}
     </Box>

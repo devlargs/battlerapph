@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- feat: the home page now explains what is inside the archive: how to read lyrics, follow an emcee, go back to an event and correct a mistake
+- misc: the site's title on Google is now shorter, so it shows in full
+- misc: the battle of the month's picture on the home page now has a description for search engines
+- misc: the "Most watched battles" list on a league's page is now called "Most viewed battles"
+- fix: the emcees list now shows every social link an emcee has, including Facebook and Spotify, the same as their own page
+- misc: the emcees and events pages now show up on Google as covering FlipTop, Motus and more, not FlipTop alone
+- feat: every battle with lyrics now tells search engines it has that matchup's lyrics and verses, so it stays easy to find on Google
+- misc: the site now introduces itself as an archive of FlipTop, Motus and other leagues, not FlipTop alone
+- misc: a battle's lyrics now start right away, without the repeated battle name and bar count above them
+- misc: "Battle facts" on a battle's page is now called "Battle details", and it no longer shows the date the YouTube views and likes were counted
+- feat: know who judged a battle, or spotted a wrong vote? Tap "Suggest a correction" in the Judges tab and an admin will check it
+
 ## [0.17.0] (2026-12-28)
 
 - feat: a battle's page now shows the judges' decision, such as 6-1, next to the winner when the judges' votes are recorded

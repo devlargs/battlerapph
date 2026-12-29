@@ -49,7 +49,7 @@ describe('leaguesDescription', () => {
         { name: 'Motus', eventCount: 1, battleCount: 6 },
       ]),
     ).toBe(
-      '2 Philippine battle rap leagues in the archive: FlipTop (206 events, 1,488 battles), Motus (1 event, 6 battles). See the events, emcees, tournaments and most watched battles of each one.',
+      '2 Philippine battle rap leagues in the archive: FlipTop (206 events, 1,488 battles), Motus (1 event, 6 battles). See the events, emcees, tournaments and most viewed battles of each one.',
     )
   })
 
@@ -434,7 +434,7 @@ describe('eventsSnippet', () => {
 
   it('counts the events, gives their years and names the page from page 2', () => {
     const first = eventsSnippet({ ...list, page: 1 })
-    expect(first.title).toBe('Battle Rap Events | Every FlipTop Line-up, Results & Lyrics')
+    expect(first.title).toBe('Battle Rap Events | FlipTop, Motus & More: Line-ups & Results')
     expect(first.description).toMatch(/^189 battle rap events from 2010 to 2026 /)
     expect(first.description).not.toContain('Page')
     const third = eventsSnippet({ ...list, page: 3 })
@@ -444,7 +444,7 @@ describe('eventsSnippet', () => {
 
   it('names the year of a year page', () => {
     const { title, description } = eventsSnippet({ ...list, year: 2019, page: 1, lastPage: 1, totalHits: 14 })
-    expect(title).toContain('2019 Battle Rap Events')
+    expect(title).toBe('2019 Battle Rap Events | FlipTop & More: Line-ups & Results')
     expect(description).toMatch(/^14 battle rap events in 2019 /)
   })
 
@@ -458,7 +458,7 @@ describe('emceesSnippet', () => {
 
   it('counts the emcees and names the page from page 2', () => {
     const first = emceesSnippet({ ...list, page: 1 })
-    expect(first.title).toBe('Battle Rap Emcees | FlipTop Roster, Records & Lyrics')
+    expect(first.title).toBe('Battle Rap Emcees | FlipTop, Motus & More: Records & Lyrics')
     expect(first.description).toMatch(/^440 emcees, most viewed first,/)
     expect(first.description).not.toContain('Page')
     const third = emceesSnippet({ ...list, page: 3 })
@@ -468,7 +468,7 @@ describe('emceesSnippet', () => {
 
   it('names the letter', () => {
     const { title, description } = emceesSnippet({ ...list, letter: 's', page: 1, lastPage: 2, totalHits: 42 })
-    expect(title).toContain('Starting With S')
+    expect(title).toBe('Battle Rap Emcees Starting With S | FlipTop & More')
     expect(description).toMatch(/^42 emcees starting with S /)
   })
 

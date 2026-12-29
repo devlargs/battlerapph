@@ -8,12 +8,18 @@ import type { Feedback } from '@/api/feedbacks';
 import { CorrectionReview, type CorrectionKind } from './CorrectionReview';
 
 const updateStatus = vi.fn();
+const acceptFeedback = vi.fn();
 
 vi.mock('@mantine/modals', () => ({
   modals: { openConfirmModal: vi.fn() },
 }));
 
+vi.mock('../lib/acceptFeedback', () => ({
+  useAcceptFeedback: () => ({ mutateAsync: acceptFeedback, isPending: false }),
+}));
+
 vi.mock('@/api/battles', () => ({
+  useJudgeNamesQuery: () => ({ isLoading: false, data: new Map([['jdg_1', 'Boss Toyo']]) }),
   useBattleQuery: () => ({
     isLoading: false,
     data: {
@@ -28,6 +34,7 @@ vi.mock('@/api/battles', () => ({
         date: '2012-07-06T12:00:00Z',
         league: { id: 'lea_1', name: 'FlipTop' },
       },
+      judging: [{ judgeId: 'jdg_1', content: 'Close one', votedFor: ['e3', 'e4'] }],
       winners: [
         { id: 'e3', alias: 'Shehyee' },
         { id: 'e4', alias: 'Smugglaz' },
@@ -160,6 +167,7 @@ describe('CorrectionReview', () => {
     const facts = screen.getByText(/Event: Dos Por Dos/, { selector: 'div' });
     expect(facts.textContent).toContain('Date: Jul 06, 2012');
     expect(facts.textContent).toContain('Winner: Shehyee, Smugglaz');
+    expect(facts.textContent).toContain('Judges: Boss Toyo (voted for Shehyee, Smugglaz)');
     expect(screen.getByText('Date: It was Jul 07, 2012')).toBeInTheDocument();
   });
 
@@ -179,6 +187,37 @@ describe('CorrectionReview', () => {
     await options.onConfirm?.();
     expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
   });
+
+  it('applies the suggested date of an event correction, or only approves it', async () => {
+    const date = { page: 'event', pageId: 'evt_2', field: 'facts' } as const;
+    renderReview({ ...date, content: 'Date: June 26, 2022' }, 'event');
+    vi.mocked(modals.openConfirmModal).mockClear();
+    updateStatus.mockClear();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apply and approve' }));
+    const apply = vi.mocked(modals.openConfirmModal).mock.calls[0][0];
+    const { container } = render(<MantineProvider>{apply.children}</MantineProvider>);
+    expect(container).toHaveTextContent('Ahon 13 changes from Jul 07, 2012 to Jun 26, 2022');
+    await apply.onConfirm?.();
+    expect(acceptFeedback).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'fdb_1', content: 'Date: June 26, 2022' })
+    );
+    expect(updateStatus).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Approve only' }));
+    await vi.mocked(modals.openConfirmModal).mock.calls[1][0].onConfirm?.();
+    expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
+    expect(acceptFeedback).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['Date: sometime in 2022', 'Date: July 7, 2012'])(
+    'offers only Approve when there is no new date to apply: %s',
+    (content) => {
+      renderReview({ page: 'event', pageId: 'evt_2', field: 'facts', content }, 'event');
+      expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Apply and approve' })).toBeNull();
+    }
+  );
 
   it('shows the tournament facts next to a tournament correction and approves only the status', async () => {
     renderReview(

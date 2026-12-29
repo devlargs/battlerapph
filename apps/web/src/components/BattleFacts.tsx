@@ -60,7 +60,7 @@ export function BattleFacts({
   return (
     <section aria-labelledby="battle-facts-heading">
       <div className="section-head">
-        <h2 id="battle-facts-heading">Battle facts</h2>
+        <h2 id="battle-facts-heading">Battle details</h2>
         {action}
       </div>
       <div className="border-y border-line">

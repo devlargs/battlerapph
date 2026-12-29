@@ -17,6 +17,7 @@ const battle = {
     { id: 'e2', alias: 'Bravo' },
   ],
   winners: [{ id: 'e1', alias: 'Alpha' }],
+  judging: [{ judgeId: 'jdg_1', content: 'Clean rounds', votedFor: ['e1'] }],
 };
 
 describe('battleFactsSummary', () => {
@@ -28,6 +29,14 @@ describe('battleFactsSummary', () => {
     expect(summary).toContain('Winner: Alpha');
     expect(summary).toContain('Video: https://www.youtube.com/watch?v=abcdefghijk');
     expect(summary.some((line) => line.startsWith('Promo battle'))).toBe(false);
+  });
+
+  it('lists the recorded judges with their votes', () => {
+    expect(battleFactsSummary(battle, new Map([['jdg_1', 'Batas']]))).toContain(
+      'Judges: Batas (voted for Alpha)'
+    );
+    expect(battleFactsSummary({ ...battle, judging: [] })).toContain('Judges: Not recorded');
+    expect(battleFactsSummary({ ...battle, judging: [], promo: true })).not.toContain('Judges');
   });
 
   it('says when no winner is recorded and leaves out what is missing', () => {

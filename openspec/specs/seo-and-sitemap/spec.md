@@ -413,11 +413,11 @@ The redirect that removes spelled-out default search settings from an address SH
 - **THEN** the redirect to `/maintenance` is 307
 
 ### Requirement: Brand search signals
-The home page's title SHALL be "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive", and its description SHALL contain "Battle Rap PH", "Battle Rap Philippines", "rap battle" and "FlipTop". A page that sets no title or description of its own SHALL fall back to the same title and description.
+The home page's title SHALL be "Battle Rap PH (Philippines) | FlipTop, Motus & More Lyrics", which is under 60 characters and repeats no word, and its description SHALL be at most 160 characters and contain "Battle Rap PH", "Battle Rap Philippines", "rap battle", "FlipTop" and "other leagues". A page that sets no title or description of its own SHALL fall back to the same title and description. Text that describes the site as a whole SHALL NOT present it as an archive of FlipTop only.
 
 #### Scenario: Home page head
 - **WHEN** a search engine reads the home page
-- **THEN** the title is "Battle Rap PH | Battle Rap Philippines & FlipTop Lyrics Archive" and the description contains "Battle Rap PH", "Battle Rap Philippines", "rap battle" and "FlipTop"
+- **THEN** the title is "Battle Rap PH (Philippines) | FlipTop, Motus & More Lyrics" and the description contains "Battle Rap PH", "Battle Rap Philippines", "rap battle", "FlipTop" and "other leagues"
 
 ### Requirement: Latest battles address
 `/battles?sort=recent` SHALL name itself as its canonical address, have the title "Latest Battles | New Philippine Battle Rap Transcripts" and be indexable. Its later pages SHALL carry their own page number in the canonical address and be marked `noindex, follow`.
@@ -478,7 +478,7 @@ The page of a battle with no transcript SHALL be marked `noindex, follow`, and S
 - **THEN** the page is not marked `noindex`
 
 ### Requirement: Emcees list snippet
-The title of `/emcees` SHALL be "Battle Rap Emcees | FlipTop Roster, Records & Lyrics". Its description SHALL give the number of emcees in the archive, say they are listed most viewed first and, from page 2, the page number and the last page. When the number is not known the description SHALL leave it out. The structured-data list SHALL give each emcee's name and address.
+The title of `/emcees` SHALL be "Battle Rap Emcees | FlipTop, Motus & More: Records & Lyrics". Its description SHALL give the number of emcees in the archive, say they are listed most viewed first and, from page 2, the page number and the last page. When the number is not known the description SHALL leave it out. The structured-data list SHALL give each emcee's name and address.
 
 #### Scenario: Later page
 - **WHEN** a search engine opens `/emcees?page=3` and there are 440 emcees
@@ -489,7 +489,7 @@ The title of `/emcees` SHALL be "Battle Rap Emcees | FlipTop Roster, Records & L
 - **THEN** each of the 24 list entries has an emcee's name and address
 
 ### Requirement: Emcee letter page metadata
-An emcee letter page SHALL name `/emcees?letter=<letter>` as its canonical address, with its page number from page 2, and be indexable. Its title and description SHALL name the letter, and the description SHALL give the number of emcees. It SHALL carry the breadcrumbs Home, Emcees, the letter. A letter with no emcees SHALL answer 404.
+An emcee letter page SHALL name `/emcees?letter=<letter>` as its canonical address, with its page number from page 2, and be indexable. Its title SHALL be "Battle Rap Emcees Starting With <letter> | FlipTop & More". Its description SHALL name the letter, and SHALL give the number of emcees. It SHALL carry the breadcrumbs Home, Emcees, the letter. A letter with no emcees SHALL answer 404.
 
 #### Scenario: Letter page head
 - **WHEN** a search engine opens `/emcees?letter=s` and 42 aliases start with S
@@ -526,7 +526,7 @@ Every battle or event date shown on the home, battle, year, event, events list, 
 - **THEN** both show August 10, 2019
 
 ### Requirement: Events list snippet
-The title of `/events` SHALL be "Battle Rap Events | Every FlipTop Line-up, Results & Lyrics". Its description SHALL give the number of events in the archive, the first and last year they were held and, from page 2, the page number and the last page. With a league chosen the number and the years SHALL be that league's. When the number or the years are not known the description SHALL leave them out. The structured-data list SHALL give each event's name and address.
+The title of `/events` SHALL be "Battle Rap Events | FlipTop, Motus & More: Line-ups & Results". Its description SHALL give the number of events in the archive, the first and last year they were held and, from page 2, the page number and the last page. With a league chosen the number and the years SHALL be that league's. When the number or the years are not known the description SHALL leave them out. The structured-data list SHALL give each event's name and address.
 
 #### Scenario: First page
 - **WHEN** a search engine opens `/events` and there are 189 events held from 2010 to 2026
@@ -560,7 +560,7 @@ A page of `/events` with a league, with or without a year, or with a sort other 
 - **THEN** the page is marked `noindex, follow` and its canonical address keeps both the league and the year
 
 ### Requirement: Event year page metadata
-An event year page without a league SHALL name `/events?year=<year>` as its canonical address, with its page number from page 2, and be indexable. Its title SHALL name the year, and its description SHALL give the year and its number of events. It SHALL carry the breadcrumbs Home, Events, the year and a list of the events it shows. A year with no events, or none by the chosen league, SHALL answer 404.
+An event year page without a league SHALL name `/events?year=<year>` as its canonical address, with its page number from page 2, and be indexable. Its title SHALL be "<year> Battle Rap Events | FlipTop & More: Line-ups & Results", and its description SHALL give the year and its number of events. It SHALL carry the breadcrumbs Home, Events, the year and a list of the events it shows. A year with no events, or none by the chosen league, SHALL answer 404.
 
 #### Scenario: Year page head
 - **WHEN** a search engine opens `/events?year=2019` and 14 events were held that year
@@ -771,3 +771,14 @@ A page of `/battles` or `/emcees` with a league SHALL name its own address as ca
 #### Scenario: Emcees of a league
 - **WHEN** a search engine opens `/emcees?league=motus`
 - **THEN** the page is marked `noindex, follow` and its canonical address keeps `league=motus`
+
+### Requirement: Battle lyrics named in structured data
+Every battle page with a transcript SHALL carry structured data describing the page by the same name as its lyrics heading, "<A> vs <B> lyrics & verses" for a one-on-one and the battle's name followed by "lyrics & verses" otherwise, with its address, its description and its emcees. A battle without a transcript SHALL carry none.
+
+#### Scenario: Battle with lyrics
+- **WHEN** a search engine reads the page of Poison13 vs Keelan, which has a transcript
+- **THEN** it finds a web page named "Poison13 vs Keelan lyrics & verses" about Poison13 and Keelan, and a heading with the same text
+
+#### Scenario: Battle without lyrics
+- **WHEN** a search engine reads the page of a battle that has no transcript
+- **THEN** no structured data claims it has lyrics

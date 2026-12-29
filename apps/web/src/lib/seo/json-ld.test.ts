@@ -4,6 +4,7 @@ import {
   aboutPageJsonLd,
   battleJsonLdScripts,
   isoDuration,
+  lyricsPageJsonLd,
   siteJsonLd,
   textPageScripts,
   videoObjectJsonLd,
@@ -143,6 +144,21 @@ describe('videoObjectJsonLd', () => {
 
   it('is null without a video', () => {
     expect(videoObjectJsonLd({ ...base, youtubeId: undefined }, 'https://battlerap.ph')).toBeNull()
+  })
+})
+
+describe('lyricsPageJsonLd', () => {
+  it('names the lyrics of a battle with a transcript', () => {
+    expect(lyricsPageJsonLd({ ...base, hasTranscript: true }, 'https://battlerap.ph')).toMatchObject({
+      '@type': 'WebPage',
+      url: 'https://battlerap.ph/battles/plazma-vs-hallucinate',
+      name: 'Plazma vs Hallucinate lyrics & verses',
+      about: [{ name: 'Plazma' }, { name: 'Hallucinate' }],
+    })
+  })
+
+  it('claims no lyrics without a transcript', () => {
+    expect(lyricsPageJsonLd(base, 'https://battlerap.ph')).toBeNull()
   })
 })
 

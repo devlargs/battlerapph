@@ -773,6 +773,14 @@ export async function fetchJudgeNames(ids: string[]): Promise<Map<string, string
   return names;
 }
 
+export function useJudgeNamesQuery(ids: string[]) {
+  return useQuery({
+    queryKey: ['judges', 'names', ids],
+    queryFn: () => fetchJudgeNames(ids),
+    enabled: ids.length > 0,
+  });
+}
+
 // Verses --------------------------------------------------------------------------------
 
 export interface VerseGroup {

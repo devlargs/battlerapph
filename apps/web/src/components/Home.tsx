@@ -40,6 +40,7 @@ import {
   homeBattleThumbnail,
   locationPath,
 } from '@battlerapph/data';
+import ArchiveGuide from '#/components/ArchiveGuide';
 import CountUp from '#/components/ui/CountUp';
 import {
   battleTypeLabel,
@@ -191,7 +192,7 @@ export default function Home() {
           <>
             {featuredThumb ? (
               <div className="absolute inset-0 hidden lg:block" aria-hidden="true">
-                <Img src={featuredThumb} decorative width={480} height={360} priority className="h-full w-full object-cover opacity-30" />
+                <Img src={featuredThumb} alt={`${featuredBattle.name} thumbnail`} width={480} height={360} priority className="h-full w-full object-cover opacity-30" />
                 <div
                   className="absolute inset-0"
                   style={{ background: 'var(--scrim)' }}
@@ -299,7 +300,7 @@ export default function Home() {
                   aria-hidden="true"
                   className="group relative order-first block aspect-video w-full overflow-hidden border border-line-strong md:order-none"
                 >
-                  <Img src={featuredThumb} decorative width={480} height={270} eager className="h-full w-full object-cover transition-opacity duration-[--dur] group-hover:opacity-85" />
+                  <Img src={featuredThumb} alt={`${featuredBattle.name} thumbnail`} width={480} height={270} eager className="h-full w-full object-cover transition-opacity duration-[--dur] group-hover:opacity-85" />
                   <span className="absolute inset-x-0 bottom-0 hidden items-center justify-between gap-3 bg-fg px-3 py-2 text-fg-inverse md:flex">
                     <span className="truncate font-display text-base font-bold uppercase leading-none">
                       {featuredBattle.name}
@@ -482,11 +483,11 @@ export default function Home() {
                   <div className="tile-art aspect-[4/5]">
                     <Img src={emcee.cardImage ?? (emcee.imageSource as string)} alt={emcee.alias} width={400} height={500} />
                   </div>
-                  <h3 className="truncate border-t border-line px-2 py-2 font-display text-sm font-bold uppercase leading-none text-fg sm:text-base">
+                  <p className="truncate border-t border-line px-2 py-2 font-display text-sm font-bold uppercase leading-none text-fg sm:text-base">
                     <Link to={emceePath(emcee)} className="stretched">
                       {emcee.alias}
                     </Link>
-                  </h3>
+                  </p>
                 </li>
               ))}
             </ul>
@@ -572,11 +573,11 @@ export default function Home() {
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="truncate font-display text-lg font-bold uppercase leading-tight text-fg sm:text-2xl">
+                    <p className="truncate font-display text-lg font-bold uppercase leading-tight text-fg sm:text-2xl">
                       <Link to={eventPath(event)} className="stretched">
                         {event.name}
                       </Link>
-                    </h3>
+                    </p>
                     <p className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-3 text-xs text-fg-subtle">
                       <span className="tnum inline-flex items-center gap-1.5 sm:hidden">
                         <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
@@ -618,11 +619,11 @@ export default function Home() {
                     )}
                   </div>
                   <div className="border-t border-line p-3">
-                    <h3 className="truncate font-display text-base font-bold uppercase leading-tight text-fg sm:text-lg">
+                    <p className="truncate font-display text-base font-bold uppercase leading-tight text-fg sm:text-lg">
                       <Link to={locationPath(venue)} className="stretched">
                         {venue.name}
                       </Link>
-                    </h3>
+                    </p>
                     <p className="mt-1 flex min-w-0 items-baseline justify-between gap-2 text-xs text-fg-subtle">
                       <span className="truncate">{venue.province ?? ''}</span>
                       <span className="tnum shrink-0 font-semibold text-fg-muted">
@@ -635,6 +636,8 @@ export default function Home() {
             </ul>
           </Band>
         ) : null}
+
+        <ArchiveGuide />
 
         {/* ═══ 10 · TWO-UP: CONTRIBUTORS + SUPPORT ════════════════════════
             Hidden for now. Both halves are still driven by the placeholder

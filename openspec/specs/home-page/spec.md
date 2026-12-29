@@ -93,7 +93,7 @@ The home page's "Where it went down" band SHALL list up to 8 venues that held 2 
 - **THEN** neither is listed in the band, the next two busiest venues are, and both still count toward the venues on file and stay on `/locations`
 
 ### Requirement: Site statement
-The home page SHALL open with a statement of what the site is, above the featured battle: the heading "Philippine battle rap lyrics and transcripts", which SHALL be the page's only top-level heading and the same every month, and two or three sentences naming Battle Rap PH, Battle Rap Philippines, BattleRapPH and FlipTop, calling the battles rap battles, with the number of battles and emcees and about how many lines are transcribed. The line count SHALL be an estimate rounded down to the nearest 10,000, and SHALL be left out when it is unknown or lower than that. The sentence with counts SHALL be left out when the counts cannot be loaded. The featured match-up SHALL be a second-level heading whose text reads with spaces around "vs". The footer's description of the site SHALL name Battle Rap Philippines.
+The home page SHALL open with a statement of what the site is, above the featured battle: the heading "Philippine battle rap lyrics and transcripts", which SHALL be the page's only top-level heading and the same every month, and two or three sentences naming Battle Rap PH, Battle Rap Philippines, BattleRapPH, FlipTop and other leagues, calling the battles rap battles, with the number of battles and emcees and about how many lines are transcribed. The line count SHALL be an estimate rounded down to the nearest 10,000, and SHALL be left out when it is unknown or lower than that. The sentence with counts SHALL be left out when the counts cannot be loaded. The featured match-up SHALL be a second-level heading whose text reads with spaces around "vs". The footer's description of the site SHALL name Battle Rap Philippines.
 
 #### Scenario: One top-level heading
 - **WHEN** a search engine reads the home page while Si7ick vs Ivar is the featured battle
@@ -121,3 +121,21 @@ The home page as first served SHALL carry no battles, emcees or events beyond th
 #### Scenario: Featured battle fails
 - **WHEN** the featured battle cannot be loaded and the rest can
 - **THEN** the page answers 200 with its other parts
+
+### Requirement: Archive guide
+The home page SHALL have an "Inside the archive" section, after the venues and before the search prompt, that explains in plain sentences what a Philippine rap battle is, how to read a battle's lyrics, what an emcee's page and record hold, how events, venues and tournaments are listed, and how to correct a mistake. It SHALL link to the battles, emcees, events, venues, tournaments, leagues, about and contact pages. Its text SHALL be in the page as first served and SHALL NOT need any data to load. It SHALL say that not every battle has a transcript and that transcripts can hold mistakes.
+
+#### Scenario: Read by a search engine
+- **WHEN** a search engine reads the home page as first served
+- **THEN** it finds the "Inside the archive" section with its full text and links
+
+#### Scenario: Archive data not loaded
+- **WHEN** the lists on the home page cannot be loaded
+- **THEN** the section still shows
+
+### Requirement: Home page headings
+On the home page the names of battles in "Most watched" SHALL be headings. The names of emcees, events and venues in the previews SHALL be links but SHALL NOT be headings.
+
+#### Scenario: Roster names
+- **WHEN** a search engine reads "The roster"
+- **THEN** "The roster" is a heading and each emcee's name is a link to their page, not a heading

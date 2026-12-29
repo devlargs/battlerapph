@@ -20,11 +20,13 @@ import {
   Users,
 } from 'lucide-react';
 import { BATTLES_SEARCH_DEFAULTS } from '#/lib/list-search-params';
+import { lyricsTitle } from '#/lib/lyrics-title';
 import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
 import { battleFactChoices, buildBattleFacts } from '#/lib/battle-facts';
 import { groupOutcomes, judgesScore } from '#/lib/battle-outcomes';
+import { JUDGES_WORDING, judgeChoices } from '#/lib/judge-choices';
 import { useBattleDetail } from '#/hooks/use-battle-detail';
 import { useYoutubePlayer } from '#/hooks/use-youtube-player';
 import { useHashAnchor } from '#/hooks/use-hash-anchor';
@@ -317,10 +319,10 @@ function BattleDetailContent({
   const emcee2 = emcees[1];
   const isOneOnOne = emcees.length === 2;
 
-  const transcriptTitle =
-    isOneOnOne
-      ? `${emcee1.name} vs ${emcee2.name} lyrics & verses`
-      : `${battle.title} lyrics & verses`;
+  const transcriptTitle = lyricsTitle(
+    battle.title,
+    emcees.map((emcee) => emcee.name),
+  );
 
   const emceeLookup = useMemo(() => {
     const map = new Map<string, Emcee>();
@@ -341,6 +343,8 @@ function BattleDetailContent({
 
   const [isCorrectingMatchup, setIsCorrectingMatchup] = useState(false);
   const [isCorrectingFacts, setIsCorrectingFacts] = useState(false);
+  const [isCorrectingJudges, setIsCorrectingJudges] = useState(false);
+  const emceeNames = useMemo(() => new Map(emcees.map((emcee) => [emcee.id, emcee.name])), [emcees]);
   const lineup = useMemo(
     () => matchupLineup(emceeGroups.map((group) => group.emcees.map((emcee) => emcee.name))),
     [emceeGroups],
@@ -368,6 +372,9 @@ function BattleDetailContent({
     isRevealed: revealedBattleId === battleId,
     score: judgesScore(apiBattle.winners, apiBattle.judging),
   });
+  const judgesCorrectionButton = apiBattle.promo ? null : (
+    <SuggestCorrectionButton onClick={() => setIsCorrectingJudges(true)} />
+  );
   const tabClass = (active: boolean) =>
     `relative flex min-h-11 items-center gap-2 whitespace-nowrap px-3 font-display text-base font-bold uppercase tracking-[0.04em] transition-colors duration-[--dur-fast] ease-out ${
       active
@@ -685,13 +692,24 @@ function BattleDetailContent({
                       <RevealResults onReveal={() => setRevealedBattleId(battleId)} />
                     </div>
                   ) : null}
+                  {judgesCorrectionButton ? <div className="mt-4">{judgesCorrectionButton}</div> : null}
                 </div>
               ) : (
                 <EmptyState
                   title="No official decision recorded"
                   hint="Judge scorecards appear here once they are added to the archive."
+                  action={judgesCorrectionButton}
                 />
               )}
+              {isCorrectingJudges ? (
+                <SuggestFactsCorrectionDialog
+                  page="battle"
+                  pageId={apiBattle._id}
+                  choices={judgeChoices(judging, emceeNames, resultsHidden)}
+                  wording={JUDGES_WORDING}
+                  onClose={() => setIsCorrectingJudges(false)}
+                />
+              ) : null}
             </section>
 
             <BattleReviews key={apiBattle._id} battleId={apiBattle._id} />

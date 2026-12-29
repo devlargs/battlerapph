@@ -20,6 +20,31 @@ The only comments allowed:
 
 Put explanation in the chat response, not in the file.
 
+### SEO first
+
+Search is how people find this site. Weigh the effect on search before writing
+or removing anything on a public page.
+
+- Main content, headings and links are in the server HTML, never added by
+  JavaScript only.
+- Before removing or hiding text that names a battle, emcee, event, league,
+  "lyrics" or "verses", keep it crawlable: visible text elsewhere on the page
+  first, else a hidden heading that labels real content, plus the title,
+  description or structured data. Never hide text that does not describe what
+  is on the page.
+- Every new public page has its own title, description, canonical address, one
+  `h1`, structured data where a type fits, a sitemap entry and a link from
+  another page.
+- Keep addresses stable; answer 301 from the old one when one must change.
+- Structured data describes only what the page shows, from the same source as
+  the page's text (`lib/lyrics-title.ts` feeds both the lyrics heading and
+  `lyricsPageJsonLd`).
+- Speed is part of it: see "Page weight".
+- Text about the whole site covers every league (FlipTop, Motus and others),
+  never FlipTop alone. Keep the word "FlipTop" in it: people search for it.
+- When a request would hurt search, do it in the way that hurts least and say
+  so.
+
 ### Every prompt gets a CHANGELOG entry
 
 Every prompt that changes the code adds a line to `CHANGELOG.md` under the
@@ -258,7 +283,7 @@ The battle page's emcee section head has "Suggest a correction"
 `hooks/use-matchup-correction-form.ts`): free text about the lineup, sent
 through `submitMatchupCorrection` (`battle` feedback with field `matchup`),
 same gate and reCAPTCHA; the admin reviews it but never applies the text.
-The Battle facts section head has one too
+The Battle details section head (`BattleFacts.tsx`) has one too
 (`components/battle/SuggestFactsCorrectionDialog.tsx`,
 `hooks/use-facts-correction-form.ts`): the visitor picks a fact from
 `battleFactChoices` (`lib/battle-facts.ts`; Match, Result and Video rows minus

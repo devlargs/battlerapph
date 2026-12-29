@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { parseEventDate } from '@/utils/eventDate';
 import { ESTIMATED_DATE_NOTE } from './estimatedDateNote';
 import {
   eventDraftIssues,
-  parseEventDate,
   parseEventLines,
   repeatedEventNames,
   toSaveEventVariables,

@@ -8,14 +8,9 @@ import { Link } from '@tanstack/react-router'
 import {
   ArrowLeft,
   ArrowRight,
-  AudioLines,
-  Facebook,
-  Instagram,
   MapPin,
   PenLine,
-  Twitter,
   User,
-  Youtube,
 } from 'lucide-react'
 import { useEmceeBattles, useEmceeDetail } from '#/hooks/use-emcee-detail'
 import {
@@ -36,6 +31,7 @@ import {
   resolveEmceeImage,
 } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
+import { heldSocialLinks } from '#/components/social/social-networks'
 import { SocialLink } from '#/components/social/SocialLink'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { SuggestEmceeEditDialog } from '#/components/emcee/SuggestEmceeEditDialog'
@@ -372,13 +368,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
     emcee.shortDescription?.trim() ||
     (areBattlesUnknown ? '' : emceeArchiveSummary(emcee, battles))
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
-  const socialLinks = [
-    { key: 'facebook', href: emcee.facebook, Icon: Facebook, label: 'Facebook' },
-    { key: 'instagram', href: emcee.instagram, Icon: Instagram, label: 'Instagram' },
-    { key: 'twitter', href: emcee.twitter, Icon: Twitter, label: 'Twitter' },
-    { key: 'youtube', href: emcee.youtube, Icon: Youtube, label: 'YouTube' },
-    { key: 'spotify', href: emcee.spotify, Icon: AudioLines, label: 'Spotify' },
-  ].filter((link) => Boolean(link.href?.trim()))
+  const socialLinks = heldSocialLinks(emcee)
 
   return (
     <div className="pb-16">
@@ -443,7 +433,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                   {socialLinks.map(({ key, href, Icon, label }) => (
                     <li key={key}>
                       <SocialLink
-                        href={href!}
+                        href={href}
                         owner={emcee.alias}
                         className="wiki inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm font-medium text-fg-muted sm:min-h-0"
                       >

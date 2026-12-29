@@ -22,6 +22,14 @@ Both apps talk to Supabase directly (supabase-js, RLS), and the few things
 that need a secret run as edge functions. Meilisearch was replaced by Postgres
 full-text and trigram search.
 
+## SEO first
+
+Every change to the public website is made with search in mind, before looks or
+convenience. The rules are in `apps/web/CLAUDE.md` ("SEO first"). The same goes
+for shared code, migrations and `web_*` functions that feed public pages: do
+not drop or slow down data that titles, descriptions, structured data or the
+sitemap read.
+
 ## Commands
 
 ```bash

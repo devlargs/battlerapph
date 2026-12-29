@@ -14,6 +14,7 @@ export type CorrectionWording = {
   choice: string
   text: string
   placeholder: string
+  other?: string
 }
 
 const FACT_WORDING: CorrectionWording = {
@@ -62,6 +63,7 @@ export function SuggestFactsCorrectionDialog({
   const inputId = 'facts-correction-value'
   const messageId = 'facts-correction-message'
   const message = form.error ?? form.hint
+  const other = wording.other ?? OTHER_FACT
   const chosen = choices.find((choice) => choice.label === form.fact)
 
   return (
@@ -143,7 +145,7 @@ export function SuggestFactsCorrectionDialog({
                       {choice.label}
                     </option>
                   ))}
-                  <option value={OTHER_FACT}>{OTHER_FACT}</option>
+                  <option value={other}>{other}</option>
                 </select>
                 <ChevronDown
                   className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"

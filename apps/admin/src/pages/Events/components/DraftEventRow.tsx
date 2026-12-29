@@ -6,7 +6,8 @@ import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect
 import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
 import { CreatedMark, LeavingRow } from '@/components/LeavingRow/LeavingRow';
 import { DATE_FORMAT } from '@/constants/formats';
-import { eventDraftIssues, parseEventDate, type EventDraft } from '../lib/eventDrafts';
+import { parseEventDate } from '@/utils/eventDate';
+import { eventDraftIssues, type EventDraft } from '../lib/eventDrafts';
 import { useAddEvents } from '../store/useAddEvents';
 
 interface DraftEventRowProps {

@@ -36,7 +36,7 @@ Anyone SHALL be able to send a contact message with first name and last name (ea
 - **THEN** the message is refused
 
 ### Requirement: Content feedback
-Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league, location, event or tournament. Emcee, league and location feedback SHALL name a field of that page, location feedback MAY name the field `facts` (a correction to a fact on the venue page), and emcee feedback MAY name the field `facts` (a correction to the emcee's battle history); battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel) and SHALL NOT name any other; event feedback SHALL name the field `facts` (a correction to a fact on the event page); tournament feedback SHALL name the field `facts` (a correction to a fact on the tournament page); verse feedback SHALL NOT name a field. A hundred feedback items from one user, or five hundred from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." Ten uploaded pictures from one user, or thirty from one IP address, within an hour SHALL make the next uploaded picture be refused the same way, without blocking other feedback; a picture link SHALL NOT count as an uploaded picture. The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
+Signed-in users SHALL be able to send feedback (up to 10000 characters) about an emcee, battle, verse, league, location, event or tournament. Emcee, league and location feedback SHALL name a field of that page, location feedback MAY name the field `facts` (a correction to a fact on the venue page), and emcee feedback MAY name the field `facts` (a correction to the emcee's battle history); battle feedback MAY name the field `matchup` (a correction to who battled on which side) or `facts` (a correction to a fact in the battle facts panel or to the judges' decision) and SHALL NOT name any other; event feedback SHALL name the field `facts` (a correction to a fact on the event page); tournament feedback SHALL name the field `facts` (a correction to a fact on the tournament page); verse feedback SHALL NOT name a field. A hundred feedback items from one user, or five hundred from one IP address, within an hour SHALL make the next one be refused with 429 "Too many messages. Please try again later." Ten uploaded pictures from one user, or thirty from one IP address, within an hour SHALL make the next uploaded picture be refused the same way, without blocking other feedback; a picture link SHALL NOT count as an uploaded picture. The database SHALL enforce the same limits on insert, so concurrent requests cannot exceed them.
 
 #### Scenario: Signed-out feedback
 - **WHEN** a caller without a session sends feedback
@@ -87,7 +87,7 @@ Signed-in users SHALL be able to send feedback (up to 10000 characters) about an
 - **THEN** it is stored as pending emcee feedback with that field
 
 ### Requirement: Reviewing feedback
-Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle (without a field), emcee, league and location feedback (other than a location facts correction or an emcee battle history correction) the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. A battle matchup correction SHALL be shown as the battle's current lineup next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the battle. A battle facts correction SHALL be shown as the battle's current facts next to the suggestion, and approving it SHALL likewise only mark it approved. An event facts correction SHALL be shown as the event's current name, league, date, venue and poster next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the event. A tournament facts correction SHALL be shown as the tournament's current name, league, format, bracket size, year commenced, status and picture next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the tournament. A location facts correction SHALL be shown as the venue's current name, region, province, address, email, phone, picture and map next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the venue. An emcee battle history correction SHALL be shown as the emcee's current battle history, one battle per line with its date, name, result, format, event and league, next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the emcee or any battle.
+Admins SHALL see feedback filtered by status (Pending by default, Approved, Rejected or All) and be able to reject it or view it. For battle (without a field), emcee, league and location feedback (other than a location facts correction or an emcee battle history correction) the view SHALL show the change as a difference, and approving SHALL apply it to the record and mark the feedback approved. A battle matchup correction SHALL be shown as the battle's current lineup next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the battle. A battle facts correction SHALL be shown as the battle's current facts, with each recorded judge and who they voted for, next to the suggestion, and approving it SHALL likewise only mark it approved. An event facts correction SHALL be shown as the event's current name, league, date, venue and poster next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the event, unless it is an event date correction that can be applied (see "Applying an event date correction"). A tournament facts correction SHALL be shown as the tournament's current name, league, format, bracket size, year commenced, status and picture next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the tournament. A location facts correction SHALL be shown as the venue's current name, region, province, address, email, phone, picture and map next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the venue. An emcee battle history correction SHALL be shown as the emcee's current battle history, one battle per line with its date, name, result, format, event and league, next to the suggestion, and approving it SHALL only mark it approved, changing nothing on the emcee or any battle.
 
 #### Scenario: Approving emcee feedback
 - **WHEN** an admin approves feedback suggesting a new emcee bio
@@ -101,8 +101,12 @@ Admins SHALL see feedback filtered by status (Pending by default, Approved, Reje
 - **WHEN** an admin approves a battle facts correction
 - **THEN** the feedback is approved and nothing on the battle or its event changes
 
+#### Scenario: Reviewing a judges correction
+- **WHEN** an admin views a battle facts correction starting with "A missing judge" on a battle judged by Batas, who voted for Loonie
+- **THEN** the battle's current facts list Batas with the vote for Loonie, and approving changes no judging
+
 #### Scenario: Approving an event facts correction
-- **WHEN** an admin approves an event facts correction
+- **WHEN** an admin approves an event facts correction about the venue
 - **THEN** the feedback is approved and nothing on the event changes
 
 #### Scenario: Approving a tournament facts correction
@@ -312,7 +316,7 @@ An avatar suggestion in the sender's feedback history SHALL show the suggested p
 - **THEN** that item shows the picture they sent
 
 ### Requirement: Accepting feedback from the list
-Every pending item in the admin feedback list SHALL offer Accept next to Reject and View. Accept SHALL ask for confirmation, saying what will change, and on confirmation SHALL do what approving that kind of feedback in the view does: apply every line correction of the row, replace the field of a battle, emcee, league or venue suggestion, store an avatar suggestion as the emcee's picture, or only mark a lineup, facts or battle history correction approved. For line corrections the confirmation SHALL list each line as it is and as suggested. Accept and Reject on a row of line corrections SHALL act on all of its corrections in one request. An item that is not pending SHALL NOT offer Accept. When the approval is refused (the line changed, or a linked picture cannot be downloaded) nothing SHALL change, the item SHALL stay pending and the admin SHALL be told why.
+Every pending item in the admin feedback list SHALL offer Accept next to Reject and View. Accept SHALL ask for confirmation, saying what will change, and on confirmation SHALL do what approving that kind of feedback in the view does: apply every line correction of the row, replace the field of a battle, emcee, league or venue suggestion, store an avatar suggestion as the emcee's picture, set the event's date from an event date correction that gives one date, or only mark any other lineup, facts or battle history correction approved. For line corrections the confirmation SHALL list each line as it is and as suggested. Accept and Reject on a row of line corrections SHALL act on all of its corrections in one request. An item that is not pending SHALL NOT offer Accept. When the approval is refused (the line changed, or a linked picture cannot be downloaded) nothing SHALL change, the item SHALL stay pending and the admin SHALL be told why.
 
 #### Scenario: Accepting a line correction from the list
 - **WHEN** an admin presses Accept on a pending line correction whose line still reads the original text, and confirms
@@ -327,8 +331,12 @@ Every pending item in the admin feedback list SHALL offer Accept next to Reject 
 - **THEN** the line and the feedback are unchanged and the admin is told the line has changed
 
 #### Scenario: Accepting a facts correction
-- **WHEN** an admin accepts a pending event facts correction
+- **WHEN** an admin accepts a pending event facts correction about the venue
 - **THEN** the feedback is approved and nothing on the event changes
+
+#### Scenario: Accepting an event date correction
+- **WHEN** an admin presses Accept on a pending event correction reading "Date: June 26, 2022"
+- **THEN** the confirmation says the event's date becomes Jun 26, 2022, and on confirming the event has that date and the feedback is approved
 
 #### Scenario: Reviewed item
 - **WHEN** an admin looks at an approved, rejected or withdrawn item in the list
@@ -450,3 +458,26 @@ A review of line corrections SHALL NOT show lines without a correction. Each run
 #### Scenario: Expanding unchanged lines
 - **WHEN** the admin expands the marker between lines 3 and 40
 - **THEN** those 36 lines are shown on both sides, without another request
+
+### Requirement: Applying an event date correction
+When a pending event facts correction is about the date and its text gives exactly one full date (month name, day and year in either order, or `YYYY-MM-DD`), its view SHALL offer "Apply and approve" and "Approve only". "Apply and approve" SHALL ask for confirmation, showing the event's date now and the new one, and on confirming SHALL set the event's date to the suggested one, change nothing else on the event, and then mark the feedback approved. "Approve only" SHALL only mark it approved. When the event cannot be saved, the feedback SHALL stay pending and the admin SHALL be told why. When the text gives no full date, several dates, a range of days or a date in numbers whose order is unclear, when the event already has that date, or when the event no longer exists, the view SHALL offer only "Approve", which changes nothing on the event.
+
+#### Scenario: Applying the suggested date
+- **WHEN** an admin opens a pending correction "Date: June 26, 2022" for the event Sinag, dated May 20, 2020, presses "Apply and approve" and confirms
+- **THEN** Sinag's date is Jun 26, 2022, its name, league, venue, poster and note are unchanged, and the feedback is approved
+
+#### Scenario: Date with a source
+- **WHEN** the correction reads "Date: It was June 26, 2022, see the poster on Facebook"
+- **THEN** "Apply and approve" is offered with Jun 26, 2022
+
+#### Scenario: Approving without applying
+- **WHEN** an admin presses "Approve only" on a date correction and confirms
+- **THEN** the feedback is approved and the event keeps its date
+
+#### Scenario: No single clear date
+- **WHEN** the correction reads "Date: June 26-27, 2022", "Date: 06/07/2022" or "Date: sometime in 2022"
+- **THEN** only "Approve" is offered
+
+#### Scenario: Save refused
+- **WHEN** the event cannot be saved while applying
+- **THEN** the admin is told why and the feedback stays pending

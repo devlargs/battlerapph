@@ -35,29 +35,13 @@ function formatStamp(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-function TranscriptHeading({
-  id,
-  title,
-  count,
-  isDraft = false,
-}: {
-  id: string
-  title: string
-  count?: number
-  isDraft?: boolean
-}) {
+const PANEL_CLASS = 'relative border-t-[3px] border-fg'
+
+function TranscriptHeading({ title }: { title: string }) {
   return (
-    <div className="section-head relative">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:relative sm:min-w-72">
-        <h2 id={id} className="scroll-mt-20">{title}</h2>
-        {isDraft ? <DraftBadge /> : null}
-      </div>
-      {count !== undefined ? (
-        <span className="text-sm text-fg-subtle">
-          <span className="score text-xl text-fg">{count}</span> bars
-        </span>
-      ) : null}
-    </div>
+    <h2 id="battle-transcript" className="sr-only scroll-mt-20">
+      {title}
+    </h2>
   )
 }
 
@@ -103,9 +87,16 @@ export function BattleLyricsPanel({
 
   if (!video.lines.length && plainVerseHtml) {
     return (
-      <section aria-labelledby="battle-transcript">
-        <TranscriptHeading id="battle-transcript" title={title} isDraft={isDraft} />
-        <div className="border-y border-line py-5">
+      <section aria-labelledby="battle-transcript" className={PANEL_CLASS}>
+        <TranscriptHeading title={title} />
+        {isDraft ? (
+          <div className="relative flex border-b border-line py-2.5">
+            <div className="sm:relative sm:min-w-72">
+              <DraftBadge />
+            </div>
+          </div>
+        ) : null}
+        <div className="border-b border-line py-5">
           <div
             lang="fil"
             className="max-w-measure text-base leading-loose text-fg [&_p+p]:mt-4"
@@ -118,9 +109,9 @@ export function BattleLyricsPanel({
 
   if (!video.lines.length) {
     return (
-      <section aria-labelledby="battle-transcript">
-        <TranscriptHeading id="battle-transcript" title={title} />
-        <div className="flex flex-col items-start gap-2 border border-line bg-surface bg-[image:var(--hatch)] px-5 py-8">
+      <section aria-labelledby="battle-transcript" className={PANEL_CLASS}>
+        <TranscriptHeading title={title} />
+        <div className="flex flex-col items-start gap-2 border border-t-0 border-line bg-surface bg-[image:var(--hatch)] px-5 py-8">
           <p className="font-display text-2xl font-bold uppercase leading-none text-fg">
             No transcript available yet.
           </p>
@@ -192,16 +183,11 @@ export function BattleLyricsPanel({
   }
 
   return (
-    <section aria-labelledby="battle-transcript">
-      <TranscriptHeading
-        id="battle-transcript"
-        title={title}
-        count={outline.lineCount}
-        isDraft={isDraft}
-      />
+    <section aria-labelledby="battle-transcript" className={PANEL_CLASS}>
+      <TranscriptHeading title={title} />
 
-      <div className="sticky top-14 z-20 -mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-strong bg-bg py-2.5">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="sticky top-14 z-20 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line-strong bg-bg py-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 sm:relative">
           <label
             htmlFor="lyrics-size"
             className="flex shrink-0 items-center gap-1.5 text-sm text-fg-subtle"
@@ -219,6 +205,7 @@ export function BattleLyricsPanel({
             className="h-11 w-28 cursor-pointer accent-[var(--fg)] sm:w-36"
           />
           <span className="tnum shrink-0 text-xs text-fg-subtle">{textSize}/5</span>
+          {isDraft ? <DraftBadge /> : null}
         </div>
 
         {onSeek ? (

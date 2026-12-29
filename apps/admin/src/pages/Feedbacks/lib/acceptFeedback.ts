@@ -1,6 +1,8 @@
+import { formatShortDate } from '@battlerapph/utils';
 import { useMutation } from '@tanstack/react-query';
 import { battleKeys, updateBattleFlags } from '@/api/battles';
 import { emceeKeys, fetchEmcee, saveEmcee, type EmceeInput } from '@/api/emcees';
+import { eventKeys, saveEvent } from '@/api/events';
 import {
   reviewLineCorrections,
   showFeedbackStatus,
@@ -10,6 +12,7 @@ import {
 import { leagueKeys, saveLeague, type LeagueInput } from '@/api/leagues';
 import { locationKeys, saveLocation, type LocationInput } from '@/api/locations';
 import { applySuggestedPicture } from '@/api/suggestedPictures';
+import { correctedEventDate } from '@/utils/eventDate';
 import { getErrorMessage } from '@/utils/handleApiError';
 import { parseLineCorrection } from '@/utils/lineCorrection';
 import { queryClient } from '@/utils/queryClient';
@@ -44,6 +47,7 @@ export type FeedbackKind =
   | 'line'
   | 'avatar'
   | 'note'
+  | 'eventDate'
   | 'battleVerse'
   | 'emceeField'
   | 'leagueField'
@@ -51,11 +55,16 @@ export type FeedbackKind =
   | 'unknown';
 
 /** What approving does: `note` kinds are only marked approved, the rest change a record. */
-export function feedbackKind({ page, field }: Pick<Feedback, 'page' | 'field'>): FeedbackKind {
+export function feedbackKind({
+  page,
+  field,
+  content,
+}: Pick<Feedback, 'page' | 'field' | 'content'>): FeedbackKind {
   switch (page) {
     case 'verse':
       return 'line';
     case 'event':
+      return correctedEventDate(content) ? 'eventDate' : 'note';
     case 'tournament':
       return 'note';
     case 'battle':
@@ -96,6 +105,8 @@ export function acceptSummary(feedback: Feedback): string {
       return "The suggested picture replaces the emcee's picture on the site and the feedback is marked approved.";
     case 'note':
       return `The feedback is marked approved. Nothing on the ${subject} changes; fix it by hand if needed.`;
+    case 'eventDate':
+      return `The event's date becomes ${formatShortDate(correctedEventDate(feedback.content))} and the feedback is marked approved.`;
     case 'battleVerse':
       return "The suggested text replaces the battle's verse and the feedback is marked approved.";
     case 'emceeField':
@@ -134,6 +145,13 @@ export async function acceptFeedback(feedback: Feedback): Promise<void> {
       });
       return;
     case 'note':
+      await markApproved(feedback);
+      return;
+    case 'eventDate':
+      await saveEvent({
+        id: feedback.pageId,
+        input: { date: correctedEventDate(feedback.content) },
+      });
       await markApproved(feedback);
       return;
     case 'avatar': {
@@ -186,6 +204,7 @@ export async function acceptFeedback(feedback: Feedback): Promise<void> {
 
 const RECORD_KEYS: Partial<Record<FeedbackKind, readonly unknown[]>> = {
   line: battleKeys.all,
+  eventDate: eventKeys.all,
   battleVerse: battleKeys.all,
   avatar: emceeKeys.all,
   emceeField: emceeKeys.all,

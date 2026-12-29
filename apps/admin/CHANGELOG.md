@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- feat: when a fan's event correction gives a new date, **View** on the Feedback page now has an **Apply and approve** button. It changes the event's date and approves the feedback in one step, so you no longer edit the event yourself. **Approve only** leaves the event as it is, and **Accept** in the list also applies the date
+- feat: fans can now send corrections about a battle's judges. They arrive as battle facts corrections, and **View** lists the recorded judges and who each one voted for
+- fix: the transcription queue no longer stops when you leave the Mac alone. It could fall asleep in the few seconds between two battles once the screen was off. It now stays awake until 2 minutes after the last battle. The screen can still turn off, but keep the lid open
+
 ## [0.11.0] (2026-12-28)
 
 - feat: a fan's line corrections of one battle are now one row on the Feedback page, which says how many lines it holds. **View** shows only the corrected lines side by side, with the unchanged lines collapsed. Set each line to approve, reject or later, then save them all with one button. **Accept** and **Reject** on the row act on all its lines at once

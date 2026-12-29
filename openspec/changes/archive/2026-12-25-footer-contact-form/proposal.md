@@ -2,7 +2,7 @@
 
 ## Why
 
-The footer Submissions dialog tells visitors to email `submissions@battlerapph.com`. Messages sent that way never reach the admin console, while a contact inbox (the `contacts` table, the `submit` edge function's `contact` kind and the admin Contacts page) already exists and nothing on the website uses it.
+The footer Submissions dialog tells visitors to email `dev@battlerapph.com`. Messages sent that way never reach the admin console, while a contact inbox (the `contacts` table, the `submit` edge function's `contact` kind and the admin Contacts page) already exists and nothing on the website uses it.
 
 ## What Changes
 
@@ -17,6 +17,7 @@ The footer Submissions dialog tells visitors to email `submissions@battlerapph.c
 ### New Capabilities
 
 ### Modified Capabilities
+
 - `site-navigation`: the Submissions dialog shows a contact form instead of the email address.
 - `feedback-and-contact`: the website offers a contact form that sends contact messages to the inbox.
 

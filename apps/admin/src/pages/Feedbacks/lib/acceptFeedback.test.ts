@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   updateBattleFlags: vi.fn(),
   fetchEmcee: vi.fn(),
   saveEmcee: vi.fn(),
+  saveEvent: vi.fn(),
   saveLeague: vi.fn(),
   saveLocation: vi.fn(),
   applyPicture: vi.fn(),
@@ -26,6 +27,10 @@ vi.mock('@/api/emcees', () => ({
   emceeKeys: { all: ['emcees'] },
   fetchEmcee: mocks.fetchEmcee,
   saveEmcee: mocks.saveEmcee,
+}));
+vi.mock('@/api/events', () => ({
+  eventKeys: { all: ['events'] },
+  saveEvent: mocks.saveEvent,
 }));
 vi.mock('@/api/leagues', () => ({
   leagueKeys: { all: ['leagues'] },
@@ -94,8 +99,29 @@ describe('acceptFeedback', () => {
     await acceptFeedback(feedback({ page, field, content: 'note' }));
     expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
     expect(mocks.updateBattleFlags).not.toHaveBeenCalled();
+    expect(mocks.saveEvent).not.toHaveBeenCalled();
     expect(mocks.saveLocation).not.toHaveBeenCalled();
     expect(mocks.saveEmcee).not.toHaveBeenCalled();
+  });
+
+  it('sets only the date from an event date correction, then approves', async () => {
+    const date = feedback({
+      page: 'event',
+      pageId: 'evt_1',
+      field: 'facts',
+      content: 'Date: June 26, 2022',
+    });
+    expect(acceptSummary(date)).toContain("The event's date becomes Jun 26, 2022");
+    mocks.saveEvent.mockRejectedValueOnce(new Error('nope'));
+    await expect(acceptFeedback(date)).rejects.toThrow('nope');
+    expect(mocks.updateStatus).not.toHaveBeenCalled();
+
+    await acceptFeedback(date);
+    expect(mocks.saveEvent).toHaveBeenLastCalledWith({
+      id: 'evt_1',
+      input: { date: '2022-06-26' },
+    });
+    expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
   });
 
   it('replaces the field of an emcee suggestion, then approves', async () => {
