@@ -72,6 +72,7 @@ export interface ProfileRow {
   role: UserRole;
   signed_in_via: SignedInVia;
   ip_address: string | null;
+  blocked_at: string | null;
   created_at: string;
   updated_at: string;
 }

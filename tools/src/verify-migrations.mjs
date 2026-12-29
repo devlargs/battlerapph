@@ -11,6 +11,7 @@ const supabaseStubs = `
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
+create role authenticator noinherit login;
 create schema extensions;
 grant usage on schema extensions to anon, authenticated, service_role;
 
@@ -22,7 +23,12 @@ create table auth.users (
   encrypted_password text,
   raw_user_meta_data jsonb default '{}'::jsonb,
   raw_app_meta_data jsonb default '{}'::jsonb,
+  banned_until timestamptz,
   created_at timestamptz default now()
+);
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade
 );
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid

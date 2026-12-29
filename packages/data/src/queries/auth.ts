@@ -1,3 +1,5 @@
+import { ACCOUNT_BLOCKED_AUTH_CODE, ACCOUNT_BLOCKED_MESSAGE } from '@battlerapph/utils'
+
 import { DataError, client } from '../client'
 
 export type SignInParams = {
@@ -24,6 +26,7 @@ export async function signInWithPassword(params: SignInParams): Promise<void> {
     email: params.emailAddress.trim(),
     password: params.password,
   })
+  if (error?.code === ACCOUNT_BLOCKED_AUTH_CODE) throw new DataError(ACCOUNT_BLOCKED_MESSAGE)
   if (error) throw new DataError(error.message || 'Invalid credentials')
 }
 

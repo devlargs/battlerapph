@@ -189,6 +189,18 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   policies go through the `SECURITY DEFINER` helpers `is_admin()`,
   `is_superadmin()` and `current_user_role()` so `profiles` policies never
   recurse.
+- **Blocked accounts**: `set_user_blocked(p_user_id, p_blocked)` (security
+  definer: an admin for `user` accounts, a superadmin for any but their own) is
+  the only way to write `profiles.blocked_at`; it also sets
+  `auth.users.banned_until` and deletes the account's sessions. An access token
+  outlives its session by up to an hour, so PostgREST runs
+  `refuse_blocked_user()` before **every** API request (`pgrst.db_pre_request` on
+  the `authenticator` role) and answers `account_blocked` (403). An error in that
+  function takes the whole API down: keep it tiny, and undo with
+  `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config'`.
+  Storage and realtime skip that check, so their policies must go through
+  `is_admin()`, `is_superadmin()` or `has_avatar_room()`, which all refuse
+  blocked accounts; a new upload policy for users needs the same condition.
 - **`profiles` is owner-or-admin to read.** What anyone may see of a user
   (annotation and edit bylines) goes through `public_profiles(uuid[])`, which
   names its columns; adding one publishes it to everyone.

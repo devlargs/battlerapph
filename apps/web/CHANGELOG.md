@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an account blocked for abusive behaviour is signed out everywhere at once and told why; it can no longer sign in, but the site stays readable
 - fix: usernames now show exactly as their owner typed them, instead of in all capitals
 - feat: a user's page now also lists the lines they explained, next to the corrections they sent
 - feat: like or dislike other people's annotations and corrections, on their page and while watching a battle

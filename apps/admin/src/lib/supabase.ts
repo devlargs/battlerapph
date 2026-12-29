@@ -1,3 +1,4 @@
+import { isAccountBlockedResponse } from '@battlerapph/utils';
 import { createClient } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
@@ -7,6 +8,15 @@ if (!url || !anonKey) {
   // eslint-disable-next-line no-console
   console.warn('VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must be set (see .env.example).');
 }
+
+/** Signs a blocked admin out of an open console: the database refuses all their requests. */
+const fetchUnlessBlocked: typeof fetch = async (input, init) => {
+  const response = await fetch(input, init);
+  if (await isAccountBlockedResponse(response)) {
+    void supabase.auth.signOut({ scope: 'local' });
+  }
+  return response;
+};
 
 /**
  * The one Supabase client of the admin console. The session lives in localStorage
@@ -22,6 +32,7 @@ export const supabase = createClient(
       detectSessionInUrl: false,
       storageKey: 'battlerapph-admin-auth',
     },
+    global: { fetch: fetchUnlessBlocked },
   }
 );
 

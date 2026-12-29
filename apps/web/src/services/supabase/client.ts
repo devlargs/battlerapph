@@ -2,6 +2,7 @@ import { configureData, DataError } from '@battlerapph/data'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getSupabaseConfig } from '#/config/supabase'
+import { fetchWatchingForBlock } from '#/services/blocked-account'
 
 let browserClient: Promise<SupabaseClient> | null = null
 let serverClient: Promise<SupabaseClient> | null = null
@@ -36,7 +37,7 @@ async function createConfiguredClient(isBrowser: boolean): Promise<SupabaseClien
   }
 
   const { createClient } = await import('@supabase/supabase-js')
-  return createClient(url, anonKey, {
+  const supabase: SupabaseClient = createClient(url, anonKey, {
     auth: isBrowser
       ? {
           flowType: 'pkce',
@@ -46,7 +47,9 @@ async function createConfiguredClient(isBrowser: boolean): Promise<SupabaseClien
           storageKey: sessionStorageKey() ?? undefined,
         }
       : { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: isBrowser ? { fetch: fetchWatchingForBlock(() => supabase.auth) } : undefined,
   })
+  return supabase
 }
 
 export function getSupabase(): Promise<SupabaseClient> {

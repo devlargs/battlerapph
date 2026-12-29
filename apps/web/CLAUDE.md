@@ -464,6 +464,12 @@ through the browser client carry the session automatically — never handle
 tokens by hand. The production URL must be on the project's auth redirect
 allow-list for Google sign-in to return.
 
+A blocked account (`supabase/CLAUDE.md`) gets `account_blocked` on every
+request. `services/blocked-account.ts` wraps the browser client's `fetch`, signs
+out on this device and tells `useAppAuth`, which shows the message and reloads
+the page's data as a visitor. The own-profile query repeats every minute and on
+returning to the tab, so an idle page notices too.
+
 ### Security headers
 
 Every response gets the static headers in `securityHeaders`

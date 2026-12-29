@@ -66,7 +66,9 @@ without any refresh step.
   Users page's Set password modal lets admins reset `user` accounts and
   superadmins any account. A superadmin's own password goes through
   `supabase.auth.updateUser` (`useSetOwnPassword`), because the function
-  refuses the caller's own account. Role changes are a plain
+  refuses the caller's own account. Block/Unblock is the `set_user_blocked` RPC
+  (`useSetUserBlocked`); `src/lib/supabase.ts` signs a blocked admin out when a
+  request comes back `account_blocked`. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
 ## Tables
