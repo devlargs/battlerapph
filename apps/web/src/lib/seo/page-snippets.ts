@@ -493,8 +493,8 @@ export function emceesSnippet(input: {
     : `Philippine battle rap emcees${startingWith}`
   const order = isMostViewed ? ', most viewed first,' : ''
   const title = letter
-    ? `Battle Rap Emcees Starting With ${letter === OTHER_LETTER ? 'a Number or Symbol' : letter.toUpperCase()} | FlipTop Records`
-    : 'Battle Rap Emcees | FlipTop Roster, Records & Lyrics'
+    ? `Battle Rap Emcees Starting With ${letter === OTHER_LETTER ? 'a Number or Symbol' : letter.toUpperCase()} | FlipTop & More`
+    : 'Battle Rap Emcees | FlipTop, Motus & More: Records & Lyrics'
 
   return {
     title: listPageTitle(title, page),
@@ -516,8 +516,8 @@ export function eventsSnippet(input: {
   return {
     title: listPageTitle(
       year
-        ? `${year} Battle Rap Events | FlipTop Line-ups, Results & Lyrics`
-        : 'Battle Rap Events | Every FlipTop Line-up, Results & Lyrics',
+        ? `${year} Battle Rap Events | FlipTop & More: Line-ups & Results`
+        : 'Battle Rap Events | FlipTop, Motus & More: Line-ups & Results',
       page,
     ),
     description: `${count}${span} on Battle Rap PH, from FlipTop and the rest of Philippine battle rap, with full line-ups, results and battle lyrics.${pagePosition(page, lastPage)}`,
