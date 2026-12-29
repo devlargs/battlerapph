@@ -177,6 +177,13 @@ part (word diff, corrected lines and the collapsed runs between them). An approv
 always sends the text the admin read, and a text that changed after a refused save
 goes back to Later.
 
+## Facts corrections
+
+`CorrectionReview.tsx` shows a fan's free-text correction (`<Fact>: <text>`) next to
+the record. Approving changes only the feedback, except for an event's date:
+`correctedEventDate` (`src/utils/eventDate.ts`) reads the one clear date in the text,
+and `acceptFeedback` saves it on the event before it marks the feedback approved.
+
 ## Verse editor
 
 `pages/Verses/lib/battle-verses-editor-cache.ts` keeps unsaved editor state

@@ -1,3 +1,4 @@
+import { formatShortDate } from '@battlerapph/utils';
 import { Box, Button, Grid, Group, Loader, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { useBattleQuery, useJudgeNamesQuery } from '@/api/battles';
@@ -9,11 +10,13 @@ import { useTournamentQuery } from '@/api/tournaments';
 import { battleFactsSummary } from '@/utils/battleFacts';
 import { battleHistorySummary } from '@/utils/battleHistory';
 import { battleLineup } from '@/utils/battleLineup';
+import { correctedEventDate } from '@/utils/eventDate';
 import { eventFactsSummary } from '@/utils/eventFacts';
 import { handleApiError } from '@/utils/handleApiError';
 import { locationFactsSummary } from '@/utils/locationFacts';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { tournamentFactsSummary } from '@/utils/tournamentFacts';
+import { useAcceptFeedback } from '../lib/acceptFeedback';
 
 const PANEL = {
   border: '1px solid var(--mantine-color-dark-4)',
@@ -123,6 +126,7 @@ export function CorrectionReview({
   const emceeQuery = useEmceeQuery(id, { enabled: isHistory && Boolean(id) });
   const historyQuery = useEmceeHistoryQuery(id, { enabled: isHistory && Boolean(id) });
   const { mutateAsync: updateStatus, isPending } = useUpdateFeedbackStatus();
+  const { mutateAsync: acceptFeedback, isPending: isApplying } = useAcceptFeedback();
 
   const isLoading = {
     matchup: battleQuery.isLoading,
@@ -179,6 +183,33 @@ export function CorrectionReview({
   };
   const { name, listed } = current();
 
+  const event = kind === 'event' ? eventQuery.data : null;
+  const suggestedDate = event ? formatShortDate(correctedEventDate(feedback.content)) : '-';
+  const listedDate = formatShortDate(event?.date);
+  const canApplyDate = suggestedDate !== '-' && suggestedDate !== listedDate;
+
+  const confirmApply = () =>
+    modals.openConfirmModal({
+      title: 'Apply and approve event correction',
+      children: (
+        <Text size="sm">
+          The date of {name} changes from {listedDate === '-' ? 'not recorded' : listedDate} to{' '}
+          <strong>{suggestedDate}</strong> on the site, and the feedback is marked approved.
+        </Text>
+      ),
+      labels: { confirm: 'Apply and approve', cancel: 'Cancel' },
+      confirmProps: { color: 'green' },
+      onConfirm: async () => {
+        try {
+          await acceptFeedback(feedback);
+          showSuccessToast('Event date updated and correction approved');
+          onDone();
+        } catch (error) {
+          handleApiError(error, 'Could not apply the correction');
+        }
+      },
+    });
+
   const confirmApprove = () =>
     modals.openConfirmModal({
       title: `Approve ${copy.title.toLowerCase()}`,
@@ -230,9 +261,20 @@ export function CorrectionReview({
 
       {feedback.status === 'pending' ? (
         <Group justify="flex-end" mt="md">
-          <Button color="green" onClick={confirmApprove} loading={isPending}>
-            Approve
+          <Button
+            color="green"
+            variant={canApplyDate ? 'default' : 'filled'}
+            onClick={confirmApprove}
+            loading={isPending}
+            disabled={isApplying}
+          >
+            {canApplyDate ? 'Approve only' : 'Approve'}
           </Button>
+          {canApplyDate ? (
+            <Button color="green" onClick={confirmApply} loading={isApplying} disabled={isPending}>
+              Apply and approve
+            </Button>
+          ) : null}
         </Group>
       ) : null}
     </Box>
