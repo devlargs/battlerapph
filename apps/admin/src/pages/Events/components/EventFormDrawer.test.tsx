@@ -28,10 +28,13 @@ vi.mock('@/components/@lib/select/LeagueSelect/LeagueSelect', () => ({
   ),
 }));
 vi.mock('@/components/@lib/select/LocationSelect/LocationSelect', () => ({
-  LocationSelect: ({ onChange }: any) => (
-    <button type="button" onClick={() => onChange('loc')}>
-      Pick location
-    </button>
+  LocationSelect: ({ onChange, error }: any) => (
+    <>
+      <button type="button" onClick={() => onChange('loc')}>
+        Pick location
+      </button>
+      <span>{error}</span>
+    </>
   ),
 }));
 
@@ -49,6 +52,7 @@ const openUpdate = (id: string, date: string, note = '') =>
       imageSource: '',
       isComplete: true,
       note,
+      youtubePlaylistUrl: '',
     });
   });
 
@@ -191,6 +195,50 @@ describe('EventFormDrawer league', () => {
     await submit();
     expect(await screen.findByText('League is required')).toBeInTheDocument();
     expect(mocks.save).not.toHaveBeenCalled();
+  });
+
+  it('creates an event that is not complete without a location or date', async () => {
+    render(<EventFormDrawer />);
+    act(() => useEvent.getState().setOpenDrawer(true));
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Ahon 2');
+    await userEvent.selectOptions(screen.getByLabelText(/League/), 'motus');
+    await userEvent.click(screen.getByRole('button', { name: 'Create Event' }));
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledTimes(1));
+    expect(mocks.save.mock.calls[0][0].input).toMatchObject({
+      name: 'Ahon 2',
+      date: null,
+      locationId: null,
+      isComplete: false,
+    });
+  });
+
+  it('needs a date for a complete event', async () => {
+    render(<EventFormDrawer />);
+    act(() => useEvent.getState().setOpenDrawer(true));
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Name' }), 'Ahon 3');
+    await userEvent.selectOptions(screen.getByLabelText(/League/), 'motus');
+    await userEvent.click(screen.getByRole('switch', { name: /^Complete/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create Event' }));
+    expect(await screen.findByText('At least one date is required')).toBeInTheDocument();
+    expect(screen.getByText('Location is required for a complete event')).toBeInTheDocument();
+    expect(mocks.save).not.toHaveBeenCalled();
+  });
+
+  it('saves a playlist link and refuses one that is not a playlist', async () => {
+    await openLeague();
+    const field = screen.getByRole('textbox', { name: 'Video playlist' });
+    await userEvent.type(field, 'https://www.youtube.com/watch?v=abc');
+    await submit();
+    expect(await screen.findByText('This is not a YouTube playlist link')).toBeInTheDocument();
+    expect(mocks.save).not.toHaveBeenCalled();
+
+    await userEvent.clear(field);
+    await userEvent.type(field, 'https://www.youtube.com/playlist?list=PL1234567890');
+    await submit();
+    await waitFor(() => expect(mocks.save).toHaveBeenCalledTimes(1));
+    expect(mocks.save.mock.calls[0][0].input.youtubePlaylistUrl).toBe(
+      'https://www.youtube.com/playlist?list=PL1234567890'
+    );
   });
 
   it('creates an event without asking to confirm', async () => {

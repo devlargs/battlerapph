@@ -10,7 +10,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
       const venue = async (name, dates) => {
         ids[name] = (await one(`insert into public.locations (name, province, image, card_image, google_embed_url, is_complete) values ($1, 'Cebu', 'https://cdn.example.com/a.webp', 'https://cdn.example.com/a-card.webp', 'https://maps.example.com', true) returning id`, [name])).id
         for (const [n, date] of dates.entries()) {
-          await one(`insert into public.events (name, location_id, date) values ($1, $2, $3) returning id`, [`${name} Night ${n}`, ids[name], date])
+          await one(`insert into public.events (name, location_id, date, is_complete) values ($1, $2, $3, true) returning id`, [`${name} Night ${n}`, ids[name], date])
         }
       }
       await venue('List Long Hall', ['2014-12-31T17:00:00Z', '2024-05-01T00:00:00Z', null])

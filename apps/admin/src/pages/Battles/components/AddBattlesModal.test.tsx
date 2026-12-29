@@ -17,9 +17,18 @@ vi.mock('@/api/battles', () => ({
   useReadPlaylist: () => ({ mutateAsync: readPlaylist, isPending: false }),
 }));
 
+let eventPlaylist: string | null = null;
 vi.mock('@/api/events', () => ({
   useEventQuery: (id: string) => ({
-    data: id ? { name: 'Ahon 1', image: 'https://example.com/a.webp', cardImage: null } : undefined,
+    data: id
+      ? {
+          id,
+          name: 'Ahon 1',
+          image: 'https://example.com/a.webp',
+          cardImage: null,
+          youtubePlaylistUrl: eventPlaylist,
+        }
+      : undefined,
   }),
 }));
 
@@ -54,6 +63,7 @@ describe('AddBattlesModal', () => {
     onClose.mockReset();
     readPlaylist.mockReset();
     eventBattles = [];
+    eventPlaylist = null;
     directory = initialDirectory;
     saveEmcee.mockReset().mockImplementation(async ({ input }: { input: { alias: string } }) => {
       await Promise.resolve();
@@ -195,6 +205,28 @@ describe('AddBattlesModal', () => {
       'https://www.youtube.com/watch?v=aaaaaaaaaaa'
     );
     expect(createBattles).not.toHaveBeenCalled();
+  });
+
+  it("fills an empty playlist field with the event's playlist", async () => {
+    eventPlaylist = 'https://www.youtube.com/playlist?list=PLevent12345';
+    fireEvent.click(await screen.findByRole('switch', { name: 'Add from video playlist' }));
+    expect(screen.getByLabelText('Playlist link')).toHaveValue('');
+
+    fireEvent.click(screen.getByRole('button', { name: /^Event/ }));
+    expect(await screen.findByLabelText('Playlist link')).toHaveValue(eventPlaylist);
+    expect(readPlaylist).not.toHaveBeenCalled();
+  });
+
+  it('keeps a typed playlist link when the event has another', async () => {
+    eventPlaylist = 'https://www.youtube.com/playlist?list=PLevent12345';
+    fireEvent.click(await screen.findByRole('switch', { name: 'Add from video playlist' }));
+    fireEvent.change(screen.getByLabelText('Playlist link'), {
+      target: { value: 'https://www.youtube.com/playlist?list=PLtyped12345' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Event/ }));
+    expect(screen.getByLabelText('Playlist link')).toHaveValue(
+      'https://www.youtube.com/playlist?list=PLtyped12345'
+    );
   });
 
   it('keeps the playlist link and says why it cannot be read', async () => {

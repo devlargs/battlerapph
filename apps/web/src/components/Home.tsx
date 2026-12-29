@@ -250,13 +250,17 @@ export default function Home() {
                   <div className="min-w-0 py-3 pr-4">
                     <dt className="label text-fg-subtle">Event</dt>
                     <dd className="mt-1.5 truncate text-sm text-fg">
-                      <Link
-                        to="/events/$eventId"
-                        params={{ eventId: featuredBattle.event.slug ?? featuredBattle.event._id }}
-                        className="wiki"
-                      >
-                        {featuredBattle.event.name}
-                      </Link>
+                      {featuredBattle.event._id ? (
+                        <Link
+                          to="/events/$eventId"
+                          params={{ eventId: featuredBattle.event.slug ?? featuredBattle.event._id }}
+                          className="wiki"
+                        >
+                          {featuredBattle.event.name}
+                        </Link>
+                      ) : (
+                        'Not recorded'
+                      )}
                     </dd>
                   </div>
                   <div className="border-l border-line-strong py-3 pl-4">

@@ -6,7 +6,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
     as('authenticated', admin, async () => {
       const ids = {}
       for (const name of ['ECount Empty', 'ECount None', 'ECount Some', 'ECount All']) {
-        ids[name] = (await one(`insert into public.events (name, date) values ($1, '2013-05-10') returning id`, [name])).id
+        ids[name] = (await one(`insert into public.events (name, date, is_complete) values ($1, '2013-05-10', true) returning id`, [name])).id
       }
       const emcees = []
       for (const alias of ['ECountOne', 'ECountTwo']) {

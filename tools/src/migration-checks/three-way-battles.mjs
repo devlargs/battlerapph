@@ -14,7 +14,7 @@ export default async ({ db, as, check, rejects, equal, one, users: { admin } }) 
   await check('three-way battles: saved with three emcees and one winner', () =>
     as('authenticated', admin, async () => {
       const fliptop = (await one(`select id from public.leagues where slug = 'fliptop'`)).id
-      ids.event = (await one(`insert into public.events (name, league_id, date) values ('Three Way Event', $1, now()) returning id`, [fliptop])).id
+      ids.event = (await one(`insert into public.events (name, league_id, date, is_complete) values ('Three Way Event', $1, now(), true) returning id`, [fliptop])).id
       for (const key of ['a', 'b', 'c']) {
         ids[key] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [`ThreeWay${key.toUpperCase()}`])).id
       }

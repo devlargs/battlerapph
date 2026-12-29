@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Group, Modal, Stack, Switch, Text, Textarea } from '@mantine/core';
 import { useCreateBattles, useEventBattlesQuery, useReadPlaylist } from '@/api/battles';
 import { useEmceeDirectoryQuery, useSaveEmcee } from '@/api/emcees';
+import { useEventQuery } from '@/api/events';
 import { EventSelect } from '@/components/@lib/select/EventSelect/EventSelect';
 import { useLeavingRows } from '@/components/LeavingRow/useLeavingRows';
 import { getErrorMessage, handleApiError } from '@/utils/handleApiError';
@@ -80,6 +81,14 @@ function AddBattlesForm({ progress, setProgress, onClose }: AddBattlesFormProps)
     ? eventBattles?.find((battle) => battle.isMainEvent)?.name
     : undefined;
   const offersMainEvent = !currentMainEvent && !drafts.some((draft) => draft.isMainEvent);
+
+  // The event's own playlist fills an empty playlist field; a typed link is never replaced.
+  const { data: event } = useEventQuery(eventId, { enabled: Boolean(eventId) });
+  const eventPlaylist = event?.id === eventId ? event.youtubePlaylistUrl : null;
+  useEffect(() => {
+    const { playlistUrl, setPlaylistUrl } = useAddBattles.getState();
+    if (fromPlaylist && eventPlaylist && !playlistUrl.trim()) setPlaylistUrl(eventPlaylist);
+  }, [fromPlaylist, eventPlaylist]);
 
   const [showIssues, setShowIssues] = useState(false);
   const [lineupError, setLineupError] = useState('');

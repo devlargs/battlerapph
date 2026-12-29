@@ -7,7 +7,7 @@ export default async ({ db, as, check, equal, one, rejects, users: { admin, fan 
 
   await check('event note: none by default, then saved and cleared by an admin', async () => {
     await as('authenticated', admin, async () => {
-      id = (await one(`insert into public.events (name, date) values ('Event Note Night', '2011-03-01') returning id`)).id
+      id = (await one(`insert into public.events (name, date, is_complete) values ('Event Note Night', '2011-03-01', true) returning id`)).id
     })
     equal(await pageNote(), null, 'no note yet')
     await as('authenticated', admin, () => setNote('Exact date unknown.\nHeld sometime in March 2011.'))

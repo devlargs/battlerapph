@@ -12,8 +12,8 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
     as('authenticated', admin, async () => {
       const fliptop = (await one(`select id from public.leagues where slug = 'fliptop'`)).id
       const other = (await one(`insert into public.leagues (name) values ('Other Record League') returning id`)).id
-      ids.ft = (await one(`insert into public.events (name, league_id, date) values ('FT Record Event', $1, now()) returning id`, [fliptop])).id
-      ids.other = (await one(`insert into public.events (name, league_id, date) values ('Other Record Event', $1, now()) returning id`, [other])).id
+      ids.ft = (await one(`insert into public.events (name, league_id, date, is_complete) values ('FT Record Event', $1, now(), true) returning id`, [fliptop])).id
+      ids.other = (await one(`insert into public.events (name, league_id, date, is_complete) values ('Other Record Event', $1, now(), true) returning id`, [other])).id
       for (const key of ['a', 'b', 'c', 'd', 'e', 't']) {
         ids[key] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [`FtRecord${key.toUpperCase()}`])).id
       }

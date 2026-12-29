@@ -17,6 +17,7 @@ const draft = (changes: Partial<EventDraft> = {}): EventDraft => ({
   locationId: 'loc_1',
   isEstimate: false,
   imageUrl: '',
+  playlistUrl: '',
   ...changes,
 });
 const sharedLeagueId = 'lea_1';
@@ -59,6 +60,7 @@ describe('event drafts', () => {
         locationId: 'loc_1',
         isComplete: false,
         note: null,
+        youtubePlaylistUrl: null,
       },
     });
     expect(toSaveEventVariables(draft({ leagueId: 'lea_2' }), sharedLeagueId)).toMatchObject({
@@ -80,10 +82,33 @@ describe('event drafts', () => {
 
   it('names every missing or wrong field', () => {
     const issues = eventDraftIssues(
-      draft({ name: ' ', date: null, locationId: '', imageUrl: 'poster' }),
+      draft({ name: ' ', imageUrl: 'poster', playlistUrl: 'https://www.youtube.com/watch?v=abc' }),
       ''
     );
-    expect(Object.keys(issues)).toEqual(['name', 'league', 'location', 'date', 'imageUrl']);
+    expect(Object.keys(issues)).toEqual(['name', 'league', 'imageUrl', 'playlistUrl']);
+  });
+
+  it('leaves the location, date and picture for later', () => {
+    const later = draft({ date: null, locationId: '' });
+    expect(eventDraftIssues(later, sharedLeagueId)).toEqual({});
+    expect(toSaveEventVariables(later, sharedLeagueId)).toEqual({
+      input: {
+        name: 'Ahon 15',
+        date: null,
+        leagueId: 'lea_1',
+        locationId: null,
+        isComplete: false,
+        note: null,
+        youtubePlaylistUrl: null,
+      },
+    });
+  });
+
+  it('saves the playlist link', () => {
+    const url = 'https://www.youtube.com/playlist?list=PLabc_DEF-1234567';
+    expect(toSaveEventVariables(draft({ playlistUrl: ` ${url} ` }), sharedLeagueId)).toMatchObject({
+      input: { youtubePlaylistUrl: url },
+    });
   });
 
   it('finds repeated names, ignoring case and blank ones', () => {

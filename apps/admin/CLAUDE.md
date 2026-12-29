@@ -125,6 +125,11 @@ only, drafts in `store/useAddEvents.ts` until reload, one `saveEvent` per event.
 Only the league is shared: a draft's `leagueId` stays `null` until picked on its own
 row and reads the shared pick on render, so never copy the shared one into the draft.
 The location is always the draft's own, because events of one league differ in venue.
+Location, date and picture are optional there: events are created not complete, and the
+website hides an event until it is complete (the event form asks for a location and date only
+when Complete is on). `playlistUrl` is stored as `events.youtube_playlist_url` (canonical
+`https://www.youtube.com/playlist?list=…`, `toPlaylistUrl`), and Add multiple battles copies the
+picked event's playlist into an empty playlist field.
 
 ## Live battle updates
 

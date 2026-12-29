@@ -20,7 +20,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
 
   await check('emcee battle count: seed battles, a split upload, a promo and an emcee without battles', () =>
     as('authenticated', admin, async () => {
-      ids.event = (await one(`insert into public.events (name, date) values ('BCount Ahon', '2013-04-10') returning id`)).id
+      ids.event = (await one(`insert into public.events (name, date, is_complete) values ('BCount Ahon', '2013-04-10', true) returning id`)).id
       for (const alias of ['BCountOpp', 'BCountMid', 'BCountLow', 'BCountZero']) {
         ids[alias] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [alias])).id
       }

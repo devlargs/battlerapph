@@ -18,7 +18,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
         const events = []
         for (let n = 1; n <= 2; n += 1) {
           const event = (await one(
-            `insert into public.events (name, location_id, date) values ($1, $2, $3) returning id, slug`,
+            `insert into public.events (name, location_id, date, is_complete) values ($1, $2, $3, true) returning id, slug`,
             [`${name} Night ${n}`, venue.id, `202${n}-01-01T00:00:00Z`],
           ))
           const battle = (await one(

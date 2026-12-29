@@ -18,8 +18,8 @@ export default async ({ db, as, check, equal, one, users: { admin, fan } }) => {
   const asAdmin = (run) => () => as('authenticated', admin, run)
 
   await check('main event: a new battle is not the main event unless asked', asAdmin(async () => {
-    ids.event = (await one(`insert into public.events (name, date) values ('Main Event Night', '2010-06-01') returning id`)).id
-    ids.other = (await one(`insert into public.events (name, date) values ('Main Event Other', '2010-07-01') returning id`)).id
+    ids.event = (await one(`insert into public.events (name, date, is_complete) values ('Main Event Night', '2010-06-01', true) returning id`)).id
+    ids.other = (await one(`insert into public.events (name, date, is_complete) values ('Main Event Other', '2010-07-01', true) returning id`)).id
     ids.a = (await one(`insert into public.emcees (alias) values ('MainEventA') returning id`)).id
     ids.b = (await one(`insert into public.emcees (alias) values ('MainEventB') returning id`)).id
     ids.one = (await save(null, { name: 'MainEvent One', event_id: ids.event })).id

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: **Add multiple** on the Events page no longer needs a location, date or picture for each event, so you can add the names now and fill those in later. The events are saved as not complete and stay off the website until you switch **Complete** on, which needs a location and a date
+- feat: an event can now have a **Video playlist**, in the event form and in **Add multiple**. When you add battles with **Add from video playlist**, the playlist field is filled in with the event's playlist
 - fix: pasting a Google Maps snippet for a venue whose name has an apostrophe (like Yam's Pool) now keeps the whole map address instead of cutting it off, and a cut-off map address is refused with a message asking you to paste the snippet again
 - feat: you can now block an abusive user. On the Users page, click **Block** and confirm: they are signed out on every device right away and cannot sign in again. Blocked accounts show a red **Blocked** mark, and **Unblock** lets them back in. Admins can block users; superadmins can also block admins
 - feat: when a fan's event or battle correction names a venue we already have, **View** on the Feedback page now has an **Apply and approve** button. It changes the event's venue and approves the feedback in one step. **Approve only** leaves the event as it is, and **Accept** in the list also applies the venue. A venue we do not have yet still has to be added by hand

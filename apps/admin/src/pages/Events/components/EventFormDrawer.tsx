@@ -16,6 +16,7 @@ import { showInfoToast } from '@/utils/showInfoToast';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { validateUrl } from '@/utils/validateUrl';
 import { hasEstimatedDateNote, setEstimatedDateNote } from '../lib/estimatedDateNote';
+import { validatePlaylistUrl } from '../lib/eventDrafts';
 import { useEvent } from '../store/useEvent';
 
 type EventFormValues = {
@@ -26,6 +27,7 @@ type EventFormValues = {
   imageSource: string;
   isComplete: boolean;
   note: string;
+  youtubePlaylistUrl: string;
 };
 
 export function EventFormDrawer() {
@@ -52,6 +54,7 @@ export function EventFormDrawer() {
         imageSource: '',
         isComplete: false,
         note: '',
+        youtubePlaylistUrl: '',
       };
     }
     return {
@@ -62,6 +65,7 @@ export function EventFormDrawer() {
       imageSource: updateEventFormValues?.imageSource ?? '',
       isComplete: updateEventFormValues?.isComplete ?? false,
       note: updateEventFormValues?.note ?? '',
+      youtubePlaylistUrl: updateEventFormValues?.youtubePlaylistUrl ?? '',
     };
   };
 
@@ -75,6 +79,7 @@ export function EventFormDrawer() {
           locationId: input.location || null,
           isComplete: input.isComplete,
           note: input.note,
+          youtubePlaylistUrl: input.youtubePlaylistUrl,
         },
         image: { imageSource: input.imageSource, uploaded: uploadedImage },
       },
@@ -109,6 +114,7 @@ export function EventFormDrawer() {
             changedFields.location === undefined ? undefined : changedFields.location || null,
           isComplete: changedFields.isComplete,
           note: changedFields.note,
+          youtubePlaylistUrl: changedFields.youtubePlaylistUrl,
         },
         image: {
           imageSource: input.imageSource,
@@ -208,7 +214,11 @@ export function EventFormDrawer() {
           <form.Field
             name="location"
             validators={{
-              onChange: ({ value }) => (!value ? 'Location is required' : ''),
+              onChangeListenTo: ['isComplete'],
+              onChange: ({ value, fieldApi }) =>
+                !value && fieldApi.form.getFieldValue('isComplete')
+                  ? 'Location is required for a complete event'
+                  : '',
             }}
             children={(field) => (
               <LocationSelect
@@ -218,7 +228,8 @@ export function EventFormDrawer() {
                 onBlur={field.handleBlur}
                 onChange={(value) => field.handleChange(value ?? '')}
                 error={field.state.meta.errors?.[0]}
-                required
+                required={false}
+                placeholder="Optional until the event is complete"
               />
             )}
           />
@@ -226,11 +237,14 @@ export function EventFormDrawer() {
           <form.Field
             name="date"
             validators={{
-              onChange: ({ value }) =>
-                !value || value.length === 0 ? 'At least one date is required' : '',
+              onChangeListenTo: ['isComplete'],
+              onChange: ({ value, fieldApi }) =>
+                (!value || value.length === 0) && fieldApi.form.getFieldValue('isComplete')
+                  ? 'At least one date is required'
+                  : '',
             }}
             children={(field) => (
-              <Input.Wrapper label="Event Dates" required error={field.state.meta.errors?.[0]}>
+              <Input.Wrapper label="Event Dates" error={field.state.meta.errors?.[0]}>
                 <div className="flex items-center gap-2">
                   <div className={styles.wrapper}>
                     <DatePicker
@@ -338,12 +352,33 @@ export function EventFormDrawer() {
           />
 
           <form.Field
+            name="youtubePlaylistUrl"
+            validators={{
+              onChange: ({ value }) => validatePlaylistUrl(value),
+            }}
+            children={(field) => (
+              <TextInput
+                disabled={isSubmitting}
+                label="Video playlist"
+                description="Optional. The YouTube playlist of this event's battles, read by Add multiple battles."
+                placeholder="https://www.youtube.com/playlist?list=…"
+                id={field.name}
+                name={field.name}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(e) => field.handleChange(e.target.value)}
+                error={field.state.meta.errors?.[0]}
+              />
+            )}
+          />
+
+          <form.Field
             name="isComplete"
             children={(field) => (
               <Switch
                 disabled={isSubmitting}
                 label="Complete"
-                description="Mark this event as complete"
+                description="Only complete events are shown on the website. Needs a location and a date."
                 id={field.name}
                 name={field.name}
                 checked={field.state.value ?? false}

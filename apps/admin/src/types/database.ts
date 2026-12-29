@@ -140,6 +140,8 @@ export interface EventRow extends Audited, WithImage {
   card_image: string | null;
   is_complete: boolean;
   note: string | null;
+  /** A canonical https://www.youtube.com/playlist?list=… link (events_youtube_playlist_url_check). */
+  youtube_playlist_url: string | null;
 }
 
 export interface ReppinRow extends Audited, WithImage {

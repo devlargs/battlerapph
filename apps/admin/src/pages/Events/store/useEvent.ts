@@ -14,6 +14,7 @@ export type UpdateEventFormInput = {
   image?: string | null;
   isComplete: boolean;
   note: string;
+  youtubePlaylistUrl: string;
 };
 
 type UseEventStoreProps = CommonPaginationStoreProps & {
@@ -39,6 +40,7 @@ const initialValues: UpdateEventFormInput = {
   imageSource: '',
   isComplete: false,
   note: '',
+  youtubePlaylistUrl: '',
 };
 
 export const useEvent = create<UseEventStoreProps>((set) => {

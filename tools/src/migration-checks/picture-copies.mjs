@@ -9,7 +9,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
   await check('picture copies: seed', () =>
     as('authenticated', admin, async () => {
       ids.emcee = (await one(`insert into public.emcees (alias, image) values ('Copy Cat', $1) returning id`, [cdn('a')])).id
-      ids.event = (await one(`insert into public.events (name, image, date) values ('Copy Night', $1, '2024-05-01') returning id`, [cdn('p')])).id
+      ids.event = (await one(`insert into public.events (name, image, date, is_complete) values ('Copy Night', $1, '2024-05-01', true) returning id`, [cdn('p')])).id
     }),
   )
 

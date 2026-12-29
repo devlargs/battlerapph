@@ -421,13 +421,15 @@ function BattleDetailContent({
               className="strap min-h-8 transition-colors duration-[--dur-fast] ease-out hover:bg-accent hover:text-accent-fg"
               plainClassName="strap min-h-8"
             />
-            <Link
-              to="/events/$eventId"
-              params={{ eventId: battle.eventHandle }}
-              className={STRAP_LINK_CLASS}
-            >
-              {battle.eventName}
-            </Link>
+            {apiBattle.event._id ? (
+              <Link
+                to="/events/$eventId"
+                params={{ eventId: battle.eventHandle }}
+                className={STRAP_LINK_CLASS}
+              >
+                {battle.eventName}
+              </Link>
+            ) : null}
             {apiBattle.isMainEvent ? <span className="strap strap-accent min-h-8">Main event</span> : null}
             <EventDate value={battle.eventDate} className="ml-1 text-sm text-fg-muted tabular-nums" />
           </div>

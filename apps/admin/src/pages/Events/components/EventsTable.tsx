@@ -59,6 +59,7 @@ export function EventsTable() {
       image: event.image,
       isComplete: event.isComplete,
       note: event.note ?? '',
+      youtubePlaylistUrl: event.youtubePlaylistUrl ?? '',
     });
   };
 

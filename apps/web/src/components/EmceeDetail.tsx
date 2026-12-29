@@ -701,13 +701,17 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                                 className="over-stretched wiki whitespace-nowrap font-medium text-fg"
                                 plainClassName="whitespace-nowrap font-medium text-fg"
                               />
-                              <span aria-hidden="true">·</span>
-                              <Link
-                                to={eventHref}
-                                className="over-stretched wiki min-w-0 truncate"
-                              >
-                                {battle.event.name}
-                              </Link>
+                              {battle.event._id ? (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <Link
+                                    to={eventHref}
+                                    className="over-stretched wiki min-w-0 truncate"
+                                  >
+                                    {battle.event.name}
+                                  </Link>
+                                </>
+                              ) : null}
                               {opponentPath ? (
                                 <>
                                   <span aria-hidden="true">·</span>

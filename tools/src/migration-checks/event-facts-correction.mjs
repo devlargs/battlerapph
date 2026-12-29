@@ -5,7 +5,7 @@ export default async ({ as, check, equal, one, users }) => {
     const author = (await one(`insert into auth.users (email) values ('eventfacts@example.com') returning id`)).id
     let event
     await as('authenticated', users.admin, async () => {
-      event = await one(`insert into public.events (name, date) values ('Ahon Facts Check', now()) returning id, slug`)
+      event = await one(`insert into public.events (name, date, is_complete) values ('Ahon Facts Check', now(), true) returning id, slug`)
     })
     const row = await one(
       `insert into public.feedbacks (page, page_id, content, field, ip_address, created_by)
