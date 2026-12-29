@@ -37,6 +37,9 @@ import {
 } from '#/lib/list-search-params'
 import { championText } from '#/lib/tournament-view'
 
+const WITH_FOUNDERS_GRID =
+  'md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12'
+
 const MORE_LINK = 'wiki inline-flex min-h-11 items-center text-sm text-fg-muted'
 
 type CountList =
@@ -80,6 +83,8 @@ function LeagueHeader({
   tournamentCount: number | null
   onCorrect: () => void
 }) {
+  const hasFounders = league.founderProfiles.length > 0
+
   return (
     <header className="border-b-[3px] border-fg">
       <div className="shell pt-4">
@@ -103,35 +108,37 @@ function LeagueHeader({
           </ol>
         </nav>
 
-        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
-          <div className="min-w-0">
-            {league.image ? (
-              <Img
-                src={league.image}
-                alt={`${league.name} logo`}
-                width={155}
-                height={70}
-                priority
-                className="h-auto max-h-24 w-auto max-w-full border border-line object-contain"
-              />
-            ) : null}
-            <h1 className="mt-4 font-display text-display font-extrabold text-fg [overflow-wrap:anywhere]">
-              {league.name}
-            </h1>
-          </div>
+        <div className={`mt-4 grid gap-8 ${hasFounders ? WITH_FOUNDERS_GRID : ''}`}>
+          <div className={hasFounders ? 'min-w-0' : 'grid min-w-0 gap-4 lg:grid-cols-[repeat(2,minmax(0,1fr))] lg:gap-12'}>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 self-start">
+              {league.image ? (
+                <Img
+                  src={league.image}
+                  alt={`${league.name} logo`}
+                  width={155}
+                  height={70}
+                  priority
+                  className="h-auto max-h-20 w-auto max-w-full border border-line object-contain"
+                />
+              ) : null}
+              <h1 className="min-w-0 font-display text-display font-extrabold text-fg [overflow-wrap:anywhere]">
+                {league.name}
+              </h1>
+            </div>
 
-          <div className="min-w-0 lg:self-end">
-            {league.about ? (
-              <p className="max-w-measure text-base leading-relaxed text-fg-muted">{league.about}</p>
-            ) : null}
-            <OfficialLinks source={league} owner={league.name} className="mt-3" />
-            <div className="mt-5">
-              <SuggestCorrectionButton onClick={onCorrect} />
+            <div className={hasFounders ? 'mt-5 min-w-0' : 'min-w-0'}>
+              {league.about ? (
+                <p className="max-w-measure text-base leading-relaxed text-fg-muted">{league.about}</p>
+              ) : null}
+              <div className="mt-3 flex max-w-measure flex-wrap items-center justify-between gap-x-8">
+                <OfficialLinks source={league} owner={league.name} />
+                <SuggestCorrectionButton onClick={onCorrect} />
+              </div>
             </div>
           </div>
-        </div>
 
-        <LeagueFounders founders={league.founderProfiles} />
+          <LeagueFounders founders={league.founderProfiles} />
+        </div>
 
         <dl className="mt-8 grid grid-cols-2 border-t border-line sm:grid-cols-4">
           <Count

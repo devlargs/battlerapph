@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- misc: the top of a league's page no longer leaves big empty gaps: the founder now stands beside the league's description with a larger picture, so the numbers and battles come sooner
 - feat: spotted a mistake on a league's page, such as a missing founder or a wrong link? Tap "Suggest a correction" there and an admin will check it
 - misc: "Suggest a correction" now has the same name and look on every page; on an emcee's page it used to be called "Suggest an edit"
 - feat: Twitter and website links of emcees, leagues and founders now open in a window on the page, like their other social links; X does not let its profiles be shown there, so that window has a button to open it

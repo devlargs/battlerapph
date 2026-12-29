@@ -208,7 +208,8 @@ the old field names), so the service layer only types and forwards it:
   linked from the footer only, not from the header or the fallback pages.
 - League page founders: `founderProfiles` of `web_league_detail` feeds
   `LeagueFounders.tsx` and the organisation's `founder`; a founder linked to an
-  emcee in the admin links to the emcee page.
+  emcee in the admin links to the emcee page. One founder gets a portrait that
+  stretches to the league column's height from 1024px; several get a list.
 - Tournament list: `web_tournaments` returns each `champion` and `runnerUp`
   (`ChampionsTable.tsx`). Page text follows the champion, never `isComplete`;
   the title and description are built from the series names present

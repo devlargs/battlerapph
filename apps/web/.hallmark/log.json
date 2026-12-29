@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-29",
+    "macrostructure": "Component scope (league page header)",
+    "theme": "Ink & Signal (custom)",
+    "theme_axes": "dark paper-band / display-heavy / cool single-signal",
+    "enrichment": "none",
+    "brief": "BattleRapPH · league identity and founder portrait side by side, counts strip below"
+  },
+  {
+    "date": "2026-12-29",
     "macrostructure": "Component scope (suggest a correction control)",
     "theme": "Ink & Signal (custom)",
     "theme_axes": "dark paper-band / display-heavy / cool single-signal",
