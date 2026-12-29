@@ -37,6 +37,7 @@ export const Route = createFileRoute('/_app/battles/$battleId/watch')({
         title: `${name} | Watch with Transcript`,
         description,
         canonicalPath,
+        sharePath: `${canonicalPath}/watch`,
         imageUrl: image?.url,
         imageSize: image,
         type: youtubeId ? ('video.other' as const) : ('website' as const),
