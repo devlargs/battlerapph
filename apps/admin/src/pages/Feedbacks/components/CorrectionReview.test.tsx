@@ -9,12 +9,18 @@ import { CorrectionReview, type CorrectionKind } from './CorrectionReview';
 
 const updateStatus = vi.fn();
 const acceptFeedback = vi.fn();
+const venueCorrection = vi.hoisted(() => ({ data: null as unknown }));
 
 vi.mock('@mantine/modals', () => ({
   modals: { openConfirmModal: vi.fn() },
 }));
 
+vi.mock('@/api/venueCorrections', () => ({
+  useVenueCorrectionQuery: () => ({ isLoading: false, data: venueCorrection.data }),
+}));
+
 vi.mock('../lib/acceptFeedback', () => ({
+  acceptSummary: () => 'What changes.',
   useAcceptFeedback: () => ({ mutateAsync: acceptFeedback, isPending: false }),
 }));
 
@@ -227,6 +233,26 @@ describe('CorrectionReview', () => {
     expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
     expect(acceptFeedback).toHaveBeenCalledTimes(1);
   });
+
+  it.each([
+    ['event', 'event'],
+    ['battle', 'facts'],
+  ] as const)(
+    'applies the known venue of a %s correction, or only approves it',
+    async (page, kind) => {
+      venueCorrection.data = { to: { id: 'loc_2', name: 'Tiu Theater' } };
+      renderReview({ page, field: 'facts', content: 'Venue: Tiu Theater' }, kind);
+      vi.mocked(modals.openConfirmModal).mockClear();
+      acceptFeedback.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Apply and approve' }));
+      await vi.mocked(modals.openConfirmModal).mock.calls[0][0].onConfirm?.();
+      expect(acceptFeedback).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'fdb_1', venue: venueCorrection.data })
+      );
+      expect(screen.getByRole('button', { name: 'Approve only' })).toBeInTheDocument();
+      venueCorrection.data = null;
+    }
+  );
 
   it.each(['Date: sometime in 2022', 'Date: July 7, 2012'])(
     'offers only Approve when there is no new date to apply: %s',

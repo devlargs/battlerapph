@@ -8,6 +8,7 @@ import { useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
 import { useLeagueQuery } from '@/api/leagues';
 import { useLocationQuery } from '@/api/locations';
 import { useTournamentQuery } from '@/api/tournaments';
+import { useVenueCorrectionQuery } from '@/api/venueCorrections';
 import { battleFactsSummary } from '@/utils/battleFacts';
 import { battleHistorySummary } from '@/utils/battleHistory';
 import { battleLineup } from '@/utils/battleLineup';
@@ -18,7 +19,7 @@ import { leagueFactsSummary } from '@/utils/leagueFacts';
 import { locationFactsSummary } from '@/utils/locationFacts';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { tournamentFactsSummary } from '@/utils/tournamentFacts';
-import { useAcceptFeedback } from '../lib/acceptFeedback';
+import { acceptSummary, useAcceptFeedback } from '../lib/acceptFeedback';
 
 const PANEL = {
   border: '1px solid var(--mantine-color-dark-4)',
@@ -137,6 +138,9 @@ export function CorrectionReview({
   const leagueQuery = useLeagueQuery(id, { enabled: kind === 'league' && Boolean(id) });
   const emceeQuery = useEmceeQuery(id, { enabled: isHistory && Boolean(id) });
   const historyQuery = useEmceeHistoryQuery(id, { enabled: isHistory && Boolean(id) });
+  const venueQuery = useVenueCorrectionQuery(feedback, {
+    enabled: feedback.status === 'pending',
+  });
   const { mutateAsync: updateStatus, isPending } = useUpdateFeedbackStatus();
   const { mutateAsync: acceptFeedback, isPending: isApplying } = useAcceptFeedback();
 
@@ -150,7 +154,7 @@ export function CorrectionReview({
     battleHistory: emceeQuery.isLoading || historyQuery.isLoading,
   }[kind];
 
-  if (isLoading) {
+  if (isLoading || venueQuery.isLoading) {
     return <Loader size="sm" />;
   }
 
@@ -206,7 +210,27 @@ export function CorrectionReview({
   const listedDate = formatShortDate(event?.date);
   const canApplyDate = suggestedDate !== '-' && suggestedDate !== listedDate;
 
-  const confirmApply = () =>
+  const venue = venueQuery.data ?? null;
+  const canApply = canApplyDate || Boolean(venue);
+
+  const confirmApplyVenue = () =>
+    modals.openConfirmModal({
+      title: 'Apply and approve venue correction',
+      children: <Text size="sm">{acceptSummary({ ...feedback, venue })}</Text>,
+      labels: { confirm: 'Apply and approve', cancel: 'Cancel' },
+      confirmProps: { color: 'green' },
+      onConfirm: async () => {
+        try {
+          await acceptFeedback({ ...feedback, venue });
+          showSuccessToast('Event venue updated and correction approved');
+          onDone();
+        } catch (error) {
+          handleApiError(error, 'Could not apply the correction');
+        }
+      },
+    });
+
+  const confirmApplyDate = () =>
     modals.openConfirmModal({
       title: 'Apply and approve event correction',
       children: (
@@ -281,15 +305,20 @@ export function CorrectionReview({
         <Group justify="flex-end" mt="md">
           <Button
             color="green"
-            variant={canApplyDate ? 'default' : 'filled'}
+            variant={canApply ? 'default' : 'filled'}
             onClick={confirmApprove}
             loading={isPending}
             disabled={isApplying}
           >
-            {canApplyDate ? 'Approve only' : 'Approve'}
+            {canApply ? 'Approve only' : 'Approve'}
           </Button>
-          {canApplyDate ? (
-            <Button color="green" onClick={confirmApply} loading={isApplying} disabled={isPending}>
+          {canApply ? (
+            <Button
+              color="green"
+              onClick={venue ? confirmApplyVenue : confirmApplyDate}
+              loading={isApplying}
+              disabled={isPending}
+            >
               Apply and approve
             </Button>
           ) : null}

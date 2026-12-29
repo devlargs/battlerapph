@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: when you report a wrong venue on an event or battle page, you now pick the right one from a list of every venue on the site. If it is not there, choose "Something else" and write it
 - fix: opening a Facebook link no longer shows a cut-off strip on an empty white window; pages Facebook does not show in full now get a clear button to open them
 - feat: a league founder who is also an emcee now shows the real name and social links from their emcee page, YouTube and Spotify included
 - feat: a user's page now also shows how many of their corrections and suggestions were rejected, next to sent and approved

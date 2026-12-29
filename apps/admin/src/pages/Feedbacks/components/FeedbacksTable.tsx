@@ -9,6 +9,7 @@ import {
   useUpdateFeedbackStatus,
   type Feedback,
 } from '@/api/feedbacks';
+import { fetchVenueCorrection, suggestedVenueName } from '@/api/venueCorrections';
 import PaginationControls from '@/components/PaginationControls/PaginationControls';
 import { Column, PaginatedTable as Table } from '@/components/Table/Table';
 import type { FeedbackPage, FeedbackStatus } from '@/types/database';
@@ -16,7 +17,12 @@ import { formatDate } from '@/utils/global';
 import { handleApiError } from '@/utils/handleApiError';
 import { parseLineCorrection } from '@/utils/lineCorrection';
 import { showSuccessToast } from '@/utils/showSuccessToast';
-import { acceptSummary, feedbackKind, useAcceptFeedback } from '../lib/acceptFeedback';
+import {
+  acceptSummary,
+  feedbackKind,
+  useAcceptFeedback,
+  type ReviewedFeedback,
+} from '../lib/acceptFeedback';
 import { FeedbackSortBy, useFeedback } from '../store/useFeedback';
 import { FeedbackModal } from './FeedbackModal';
 
@@ -36,6 +42,7 @@ export function FeedbacksTable() {
   const setOpenModal = useFeedback((e) => e.setOpenModal);
   const setSelectedFeedback = useFeedback((e) => e.setSelectedFeedback);
 
+  const [checkingId, setCheckingId] = useState<string | null>(null);
   const [reviewedBefore, setReviewedBefore] = useState(0);
 
   const { data, isLoading, isFetching } = useFeedbacksQuery({
@@ -134,7 +141,22 @@ export function FeedbacksTable() {
     });
   };
 
-  const handleAcceptFeedback = (feedback: FeedbackNode) => {
+  const handleAcceptFeedback = async (feedback: FeedbackNode) => {
+    if (!suggestedVenueName(feedback)) {
+      confirmAccept(feedback);
+      return;
+    }
+    setCheckingId(feedback.id);
+    try {
+      confirmAccept({ ...feedback, venue: await fetchVenueCorrection(feedback) });
+    } catch (error) {
+      handleApiError(error, 'Could not check the venue');
+    } finally {
+      setCheckingId(null);
+    }
+  };
+
+  const confirmAccept = (feedback: ReviewedFeedback) => {
     const lines =
       feedbackKind(feedback) === 'line'
         ? feedback.items.flatMap(({ id, content }) => {
@@ -256,7 +278,7 @@ export function FeedbacksTable() {
       title: 'Actions',
       accessor: 'actions',
       render: (row) => {
-        const isRowAccepting = isAccepting && accepting?.id === row.id;
+        const isRowAccepting = checkingId === row.id || (isAccepting && accepting?.id === row.id);
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>
             {row.status !== 'rejected' && row.status !== 'withdrawn' && (
@@ -274,7 +296,7 @@ export function FeedbacksTable() {
                 size="compact-xs"
                 color="green"
                 loading={isRowAccepting}
-                onClick={() => handleAcceptFeedback(row)}
+                onClick={() => void handleAcceptFeedback(row)}
               >
                 Accept
               </Button>

@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   items: [] as unknown[],
   query: vi.fn(),
   success: vi.fn(),
+  venue: vi.fn(),
   failure: vi.fn(),
 }));
 
@@ -38,6 +39,10 @@ vi.mock('../lib/acceptFeedback', () => ({
   acceptSummary: () => 'What changes.',
   feedbackKind: () => 'line',
   useAcceptFeedback: () => ({ mutateAsync: mocks.accept, isPending: false, variables: undefined }),
+}));
+vi.mock('@/api/venueCorrections', () => ({
+  suggestedVenueName: ({ content }: Feedback) => content.match(/^Venue: (.+)$/)?.[1] ?? null,
+  fetchVenueCorrection: mocks.venue,
 }));
 vi.mock('./FeedbackModal', () => ({ FeedbackModal: () => null }));
 vi.mock('@/utils/showSuccessToast', () => ({ showSuccessToast: mocks.success }));
@@ -84,6 +89,16 @@ describe('FeedbacksTable accept', () => {
     await confirm();
     expect(mocks.accept).toHaveBeenCalledWith(item);
     expect(mocks.success).toHaveBeenCalledWith('Feedback accepted');
+  });
+
+  it('looks up the venue a correction names before the confirmation', async () => {
+    const venue = { to: { id: 'loc_2', name: 'Tiu Theater' } };
+    mocks.venue.mockResolvedValue(venue);
+    const row = feedback({ page: 'event', field: 'facts', content: 'Venue: Tiu Theater' });
+    show(row);
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Accept' })));
+    await confirm();
+    expect(mocks.accept).toHaveBeenCalledWith({ ...row, venue });
   });
 
   it('says why when the approval is refused', async () => {

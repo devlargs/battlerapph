@@ -310,7 +310,10 @@ The Battle details section head (`BattleFacts.tsx`) has one too
 `battleFactChoices` (`lib/battle-facts.ts`; Match, Result and Video rows minus
 the YouTube counts, winner "Hidden" while results are hidden) or "Something
 else", and `submitFactsCorrection` sends `battle` feedback with field `facts`
-and content `<Fact>: <text>`; never applied by the admin either.
+and content `<Fact>: <text>`. On the event and battle pages "Venue" lists every
+venue (`VenueChoiceField.tsx`) and "Something else" brings the text box back; a
+picked venue is sent as `Venue: <exact name>`, which the admin matches by name to
+apply it, so never add anything to that text. No other battle fact is applied.
 The event page header has "Suggest a correction" too (`EventDetail.tsx`):
 the same dialog with `page="event"` and choices from `eventFactChoices`
 (`lib/event-facts.ts`: name, league, date, venue, poster, battles on the card),

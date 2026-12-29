@@ -181,9 +181,13 @@ goes back to Later.
 ## Facts corrections
 
 `CorrectionReview.tsx` shows a fan's free-text correction (`<Fact>: <text>`) next to
-the record. Approving changes only the feedback, except for an event's date:
+the record. Approving changes only the feedback, except for an event's date and venue:
 `correctedEventDate` (`src/utils/eventDate.ts`) reads the one clear date in the text,
 and `acceptFeedback` saves it on the event before it marks the feedback approved.
+`fetchVenueCorrection` (`src/api/venueCorrections.ts`) matches `Venue: <name>` of an
+event or battle correction with exactly one venue by name; the venue is saved on the
+event (the battle's event for a battle). Pass its result as `venue` to `acceptSummary`
+and `acceptFeedback`, so what is applied is what the admin confirmed.
 
 ## Verse editor
 
