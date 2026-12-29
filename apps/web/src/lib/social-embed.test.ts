@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { socialEmbed } from './social-embed'
+import { socialView } from './social-embed'
+
+const socialEmbed = (address: string, frameWidth?: number) => socialView(address, frameWidth)?.embed ?? null
 
 function facebookHref(address: string) {
   const embed = socialEmbed(address)
@@ -30,6 +32,9 @@ describe('socialEmbed', () => {
       'https://www.youtube-nocookie.com/embed/videoseries?list=UUK0274wMtFPGlJY3goJBi5A',
     ],
     ['https://www.youtube.com/user/delloinks', 'https://www.youtube-nocookie.com/embed?listType=user_uploads&list=delloinks'],
+    ['https://www.fliptop.com.ph', 'https://www.fliptop.com.ph/'],
+    ['http://fliptop.com.ph/news?page=2', 'https://www.fliptop.com.ph/news?page=2'],
+    ['https://www.uprisingrecords.com.ph/artists/anygma', 'https://www.uprisingrecords.com.ph/artists/anygma'],
   ])('shows %s', (address, src) => {
     expect(socialEmbed(address)?.src).toBe(src)
   })
@@ -44,9 +49,23 @@ describe('socialEmbed', () => {
     'https://www.facebook.com/',
     'https://www.instagram.com/p/abc123/',
     'https://facebook.com.example.org/page',
-    'javascript:alert(1)',
-    'not an address',
-  ])('leaves %s to a new tab', (address) => {
+    'https://fliptop.com.ph.example.org/',
+    'https://example.com/',
+  ])('has nothing to frame for %s', (address) => {
     expect(socialEmbed(address)).toBeNull()
+  })
+
+  it.each([
+    ['https://www.x.com/FlipTop_Battles', 'X', 'x.com/FlipTop_Battles'],
+    ['https://twitter.com/jonprotege/', 'X', 'twitter.com/jonprotege'],
+    ['https://www.youtube.com/@KuyaPams', 'YouTube', 'youtube.com/@KuyaPams'],
+    ['https://www.fliptop.com.ph', 'fliptop.com.ph', 'fliptop.com.ph'],
+    ['https://example.com/', 'example.com', 'example.com'],
+  ])('names %s', (address, network, shown) => {
+    expect(socialView(address)).toMatchObject({ network, address: shown })
+  })
+
+  it.each(['javascript:alert(1)', 'mailto:a@example.com', 'not an address'])('does not open %s', (address) => {
+    expect(socialView(address)).toBeNull()
   })
 })

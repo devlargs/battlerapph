@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react'
-import { PROFILE_FRAME_WIDTH, socialEmbed, type SocialEmbed } from '#/lib/social-embed'
+import { PROFILE_FRAME_WIDTH, socialView, type SocialView } from '#/lib/social-embed'
 
 const SocialWindow = lazy(() => import('#/components/social/SocialWindow'))
 
@@ -13,18 +13,18 @@ function isPlainClick(event: MouseEvent) {
 }
 
 export function SocialLink({ href, owner, rel = 'noopener noreferrer', children, ...anchorProps }: SocialLinkProps) {
-  const [openEmbed, setOpenEmbed] = useState<SocialEmbed | null>(null)
+  const [openView, setOpenView] = useState<SocialView | null>(null)
   const linkRef = useRef<HTMLAnchorElement>(null)
-  const hasEmbed = socialEmbed(href) !== null
+  const opensWindow = socialView(href) !== null
 
   function openWindow(event: MouseEvent) {
-    if (!hasEmbed || !isPlainClick(event)) return
+    if (!opensWindow || !isPlainClick(event)) return
     event.preventDefault()
-    setOpenEmbed(socialEmbed(href, Math.min(PROFILE_FRAME_WIDTH, window.innerWidth)))
+    setOpenView(socialView(href, Math.min(PROFILE_FRAME_WIDTH, window.innerWidth)))
   }
 
   function closeWindow() {
-    setOpenEmbed(null)
+    setOpenView(null)
     linkRef.current?.focus()
   }
 
@@ -36,14 +36,14 @@ export function SocialLink({ href, owner, rel = 'noopener noreferrer', children,
         href={href}
         target="_blank"
         rel={rel}
-        aria-haspopup={hasEmbed ? 'dialog' : undefined}
+        aria-haspopup={opensWindow ? 'dialog' : undefined}
         onClick={openWindow}
       >
         {children}
       </a>
-      {openEmbed ? (
+      {openView ? (
         <Suspense fallback={null}>
-          <SocialWindow embed={openEmbed} href={href} owner={owner} onClose={closeWindow} />
+          <SocialWindow view={openView} href={href} owner={owner} onClose={closeWindow} />
         </Suspense>
       ) : null}
     </>

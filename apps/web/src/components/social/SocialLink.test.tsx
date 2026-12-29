@@ -68,10 +68,18 @@ describe('SocialLink', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('opens a network without an embedded view in a new tab', () => {
+  it('shows a listed website in the window', async () => {
+    expect(fireEvent.click(renderLink('https://www.fliptop.com.ph'))).toBe(false)
+    const frame = await screen.findByTitle('Thike on fliptop.com.ph')
+    expect(frame.getAttribute('src')).toBe('https://www.fliptop.com.ph/')
+  })
+
+  it('names a profile that cannot be shown and offers it in a new tab', async () => {
     const link = renderLink('https://twitter.com/jonprotege')
-    expect(link.getAttribute('target')).toBe('_blank')
-    expect(fireEvent.click(link)).toBe(true)
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(fireEvent.click(link)).toBe(false)
+    await screen.findByRole('dialog', { name: 'Thike on X' })
+    expect(document.querySelector('iframe')).toBeNull()
+    expect(screen.getByText('twitter.com/jonprotege')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Open in new tab' }).getAttribute('href')).toBe('https://twitter.com/jonprotege')
   })
 })

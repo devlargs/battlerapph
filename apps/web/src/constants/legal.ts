@@ -56,7 +56,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       heading: "The website",
       body: [
         "The website uses Google Analytics to count visits and see which pages people use. It does not run advertising or sell any data.",
-        "Opening an emcee’s or a league’s Facebook, Instagram, Spotify or YouTube link can show that profile in a window on the website. The network loads only when you open it, and its own privacy policy then applies.",
+        "Opening an emcee’s or a league’s Facebook, Instagram, Spotify, YouTube or website link can show that page in a window on the website. It loads only when you open it, and its own privacy policy then applies.",
       ],
     },
     {

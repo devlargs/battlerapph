@@ -1,6 +1,4 @@
-import { ExternalLink } from 'lucide-react'
 import { SocialLink } from '#/components/social/SocialLink'
-import { socialEmbed } from '#/lib/social-embed'
 
 interface OfficialLinksProps {
   source: {
@@ -30,12 +28,9 @@ export function OfficialLinks({ source, owner, className = '' }: OfficialLinksPr
           <SocialLink
             href={link.href}
             owner={owner}
-            className="wiki inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm text-fg"
+            className="wiki inline-flex min-h-11 items-center whitespace-nowrap text-sm text-fg"
           >
             {link.label}
-            {socialEmbed(link.href) ? null : (
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            )}
           </SocialLink>
         </li>
       ))}

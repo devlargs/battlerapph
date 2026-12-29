@@ -451,8 +451,11 @@ which Lighthouse counts against Best Practices; do not swap it for
 `Cross-Origin-Embedder-Policy`, which blocks the YouTube, map and reCAPTCHA
 frames. Social links (`components/social/SocialLink.tsx`) show a profile in a
 window through its network's official embed; `lib/social-embed.ts` maps an
-address to that embed, or `null` for one that has none (X, which refuses
-browsers with a rate limit, and YouTube handles), which opens a new tab. Turn
+address to that embed. One that has none (X, which refuses browsers with a
+rate limit, and YouTube handles) gets a panel with "Open in new tab" in the
+same window. A league's or founder's website is framed only when its origin is
+in `FRAMEABLE_WEBSITES`, which also feeds the CSP; add one after checking that
+it sends no `X-Frame-Options` or `frame-ancestors`. Turn
 stored YouTube handles into channel addresses, which can be shown, with
 `npm run backfill:youtube-channels -w battlerapph-tools` (`-- run`). Facebook
 leaves some frames empty and the page cannot tell: the note for them sits

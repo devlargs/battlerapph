@@ -1,4 +1,4 @@
-export type SocialEmbedShape = 'profile' | 'video'
+export type SocialEmbedShape = 'profile' | 'video' | 'website'
 
 export interface SocialEmbed {
   network: string
@@ -7,7 +7,28 @@ export interface SocialEmbed {
   mayShowNothing?: boolean
 }
 
+export interface SocialView {
+  network: string
+  address: string
+  embed: SocialEmbed | null
+}
+
 export const PROFILE_FRAME_WIDTH = 500
+
+export const FRAMEABLE_WEBSITES = ['https://www.fliptop.com.ph', 'https://www.uprisingrecords.com.ph']
+
+const NETWORK_NAMES: Record<string, string> = {
+  'facebook.com': 'Facebook',
+  'm.facebook.com': 'Facebook',
+  'web.facebook.com': 'Facebook',
+  'instagram.com': 'Instagram',
+  'open.spotify.com': 'Spotify',
+  'youtube.com': 'YouTube',
+  'm.youtube.com': 'YouTube',
+  'twitter.com': 'X',
+  'mobile.twitter.com': 'X',
+  'x.com': 'X',
+}
 
 const FACEBOOK_HOSTS = ['facebook.com', 'm.facebook.com', 'web.facebook.com']
 const FACEBOOK_NON_PAGES = ['share', 'sharer', 'sharer.php', 'groups', 'watch', 'events', 'reel', 'login', 'story.php', 'photo.php']
@@ -69,19 +90,37 @@ function youtubeEmbed(path: string[]): SocialEmbed | null {
   return null
 }
 
-export function socialEmbed(address: string, frameWidth = PROFILE_FRAME_WIDTH): SocialEmbed | null {
-  let url: URL
+function websiteEmbed(url: URL, host: string): SocialEmbed | null {
+  const origin = `https://www.${host}`
+  if (!FRAMEABLE_WEBSITES.includes(origin)) return null
+  return { network: host, src: `${origin}${url.pathname}${url.search}${url.hash}`, shape: 'website' }
+}
+
+function parseWebAddress(address: string): URL | null {
   try {
-    url = new URL(address.trim())
+    const url = new URL(address.trim())
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url : null
   } catch {
     return null
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
-  const host = url.hostname.replace(/^www\./, '')
-  const path = url.pathname.split('/').filter(Boolean)
+}
+
+function embedFor(url: URL, host: string, path: string[], frameWidth: number): SocialEmbed | null {
   if (FACEBOOK_HOSTS.includes(host)) return facebookEmbed(url, path, frameWidth)
   if (host === 'instagram.com') return instagramEmbed(path)
   if (host === 'open.spotify.com') return spotifyEmbed(path)
   if (host === 'youtube.com' || host === 'm.youtube.com') return youtubeEmbed(path)
-  return null
+  return websiteEmbed(url, host)
+}
+
+export function socialView(address: string, frameWidth = PROFILE_FRAME_WIDTH): SocialView | null {
+  const url = parseWebAddress(address)
+  if (!url) return null
+  const host = url.hostname.replace(/^www\./, '')
+  const path = url.pathname.split('/').filter(Boolean)
+  return {
+    network: NETWORK_NAMES[host] ?? host,
+    address: [host, ...path].join('/'),
+    embed: embedFor(url, host, path, frameWidth),
+  }
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import {
   emceeBattleOpponents,
@@ -13,6 +13,7 @@ import {
 } from '@battlerapph/data';
 import { formatShortDate } from '@battlerapph/utils';
 import { Avatar, Tappable } from './cards';
+import { InAppBrowser, type BrowserPage } from './InAppBrowser';
 import { ShareButton } from './ShareButton';
 import { Button, Chip, EmptyState, Label, Loading, SectionTitle } from './ui';
 import {
@@ -58,6 +59,7 @@ export function EmceeProfile({
   const leagues = emceeLeagues(battles);
   const visible = filterAndSortEmceeBattles(battles, league, sort);
   const stats = emceeCareerStats(battles);
+  const [browserPage, setBrowserPage] = useState<BrowserPage | null>(null);
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ');
   const place = formatEmceeLocation(emcee.hometown);
   const bio = emcee.longDescription ?? emcee.shortDescription ?? '';
@@ -84,9 +86,10 @@ export function EmceeProfile({
             <Button
               key={social.key}
               label={social.label}
-              onPress={() => void Linking.openURL(emcee[social.key] as string)}
+              onPress={() => setBrowserPage({ url: emcee[social.key] as string, title: emcee.alias })}
             />
           ))}
+          <InAppBrowser page={browserPage} onClose={() => setBrowserPage(null)} />
         </View>
       ) : null}
 
