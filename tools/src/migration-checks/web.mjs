@@ -425,7 +425,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       recent.oldEvent = await event('Recent Old Event', '2020-01-01')
       recent.newEvent = await event('Recent New Event', '2024-01-01')
       recent.undated = await event('Recent Undated Event', null)
-      const battle = async (name, eventId) => (await one(`insert into public.battles (name, type, promo, event_id) values ($1, 'ONE_VS_ONE', false, $2) returning id`, [name, eventId])).id
+      const battle = async (name, eventId) => (await one(`insert into public.battles (name, type, promo, event_id, youtube_id) values ($1, 'ONE_VS_ONE', false, $2, md5($1)) returning id`, [name, eventId])).id
       recent.newBattle = await battle('Recent New Battle', recent.newEvent)
       recent.undatedBattle = await battle('Recent Undated Battle', recent.undated)
       recent.oldBattle = await battle('Recent Old Battle', recent.oldEvent)

@@ -1,5 +1,7 @@
 // A battle can be saved before its video is released, but only on purpose.
 export default async ({ as, check, equal, one, rejects, users: { admin } }) => {
+  const searchIds = async (sort) =>
+    (await one(`select public.web_search_battles($1, $2) as r`, ['NoVideo', sort])).r.hits.map((hit) => hit._id)
   const ids = {}
   const link = 'https://www.youtube.com/watch?v=novideoyet1'
   const save = (id, battle) =>
@@ -33,5 +35,12 @@ export default async ({ as, check, equal, one, rejects, users: { admin } }) => {
   await check('no video yet: a forgotten link still fails', asAdmin(async () => {
     await rejects(save(null, { ...base, name: 'NoVideo Forgotten', youtube_video_urls: [] }), 'battle_youtube_required')
     await rejects(save(ids.battle, { youtube_video_urls: [], no_video_yet: false }), 'battle_youtube_required')
+  }))
+  await check('no video yet: most recent leaves out battles without a video', asAdmin(async () => {
+    const withVideo = await save(null, { ...base, name: 'NoVideo Watchable', youtube_video_urls: ['https://www.youtube.com/watch?v=novideoyet2'] })
+    const recent = await searchIds('recent')
+    equal([recent.includes(withVideo.id), recent.includes(ids.battle)], [true, false], 'recent')
+    const viewed = await searchIds('highest_viewed')
+    equal([viewed.includes(withVideo.id), viewed.includes(ids.battle)], [true, true], 'most viewed')
   }))
 }
