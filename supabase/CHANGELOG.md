@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.13.0] (2026-12-29)
+
 - feat: admins can block an account, which ends all its sessions at once and refuses every request and sign-in until it is unblocked
 - feat: users can like or dislike each other's annotations and corrections, and the website can show the counts, never who voted
 - feat: the website can show a user's props and the annotations they wrote
