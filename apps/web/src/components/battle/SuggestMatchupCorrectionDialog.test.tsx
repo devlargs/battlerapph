@@ -40,6 +40,7 @@ const signIn = () =>
       role: 'USER',
       signedInVia: 'DEFAULT',
       hideResults: false,
+      showFeedback: false,
     },
   })
 

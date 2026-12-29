@@ -5,6 +5,7 @@ import LeagueDetail from './LeagueDetail'
 
 const { state } = vi.hoisted(() => ({ state: { tournaments: [] as object[] | undefined } }))
 
+vi.mock('#/components/ui/LastUpdatedBy', () => ({ LastUpdatedBy: () => null }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     to,

@@ -16,6 +16,7 @@ import { EventDate } from '#/components/ui/EventDate'
 import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
 import { SocialLink } from '#/components/social/SocialLink'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { useHideResults } from '#/hooks/use-hide-results'
@@ -387,6 +388,7 @@ export default function LeagueDetail({ leagueId }: { leagueId: string }) {
           </Section>
         ) : null}
       </div>
+      <LastUpdatedBy recordId={league._id} />
     </div>
   )
 }

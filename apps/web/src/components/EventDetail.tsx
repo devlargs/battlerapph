@@ -16,6 +16,7 @@ import { eventFactChoices } from '#/lib/event-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { EventDate } from '#/components/ui/EventDate'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
 import EventBattleLine from '#/components/event/EventBattleLine'
 import EventNeighbourLinks from '#/components/event/EventNeighbourLinks'
@@ -308,6 +309,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
           </div>
         </section>
       </div>
+      <LastUpdatedBy recordId={event._id} />
     </div>
   )
 }

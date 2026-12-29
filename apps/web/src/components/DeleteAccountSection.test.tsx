@@ -28,6 +28,7 @@ const signIn = (role: string) =>
       role,
       signedInVia: 'DEFAULT',
       hideResults: false,
+      showFeedback: false,
     },
   })
 

@@ -12,6 +12,7 @@ import ChampionPlates from '#/components/tournament/ChampionPlates'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { tournamentFactChoices } from '#/lib/tournament-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
 import NeighbourLinks from '#/components/ui/NeighbourLinks'
 
@@ -204,6 +205,7 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
           />
         </section>
       </div>
+      <LastUpdatedBy recordId={tournament._id} />
     </div>
   )
 }

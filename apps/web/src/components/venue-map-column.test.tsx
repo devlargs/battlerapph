@@ -6,6 +6,7 @@ import LocationDetail from './LocationDetail'
 
 const state = vi.hoisted(() => ({ location: {} as Record<string, unknown> }))
 
+vi.mock('#/components/ui/LastUpdatedBy', () => ({ LastUpdatedBy: () => null }))
 vi.mock('#/hooks/use-locations', () => ({
   useLocationDetail: () => ({ location: state.location, events: [], stats: null }),
 }))

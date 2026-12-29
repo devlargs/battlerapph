@@ -99,7 +99,7 @@ describe('buildSitemapIndexXml', () => {
     expect(xml).not.toContain('<urlset')
     expect(xml.match(/<sitemap>/g)).toHaveLength(7)
     expect(xml).toContain(
-      '<loc>https://battlerapph.com/sitemaps/pages.xml</loc>\n    <lastmod>2026-12-27</lastmod>',
+      '<loc>https://battlerapph.com/sitemaps/pages.xml</loc>\n    <lastmod>2026-12-29</lastmod>',
     )
     expect(xml).toContain(
       '<loc>https://battlerapph.com/sitemaps/battles.xml</loc>\n    <lastmod>2026-05-01</lastmod>',

@@ -63,6 +63,12 @@ describe('routeRules', () => {
     expect((routeRules as Record<string, Rule>)[path]?.swr).toBe(86400)
   })
 
+  it.each(['/account/**', '/user/**'])('never keeps a copy of %s', (path) => {
+    const rule = (routeRules as Record<string, Rule & { headers?: Record<string, string> }>)[path]
+    expect(rule.headers?.['cache-control']).toBe('no-store')
+    expect(rule.swr).toBeUndefined()
+  })
+
   it('lets browsers keep the font files for a month', () => {
     const fonts = (routeRules as Record<string, { headers?: Record<string, string> }>)['/fonts/**']
     expect(fonts.headers?.['cache-control']).toBe('public, max-age=2592000')

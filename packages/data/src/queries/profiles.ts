@@ -10,6 +10,7 @@ type ProfileRow = {
   role: string
   signed_in_via: string
   hide_results: boolean | null
+  show_feedback: boolean | null
 }
 
 export type SignedInUser = {
@@ -22,12 +23,13 @@ export type SignedInUser = {
   role: string
   signedInVia: string
   hideResults: boolean
+  showFeedback: boolean
 }
 
 export async function fetchOwnProfile(userId: string): Promise<SignedInUser | null> {
   const { data, error } = await (await client())
     .from('profiles')
-    .select('id, email, username, first_name, last_name, image, role, signed_in_via, hide_results')
+    .select('id, email, username, first_name, last_name, image, role, signed_in_via, hide_results, show_feedback')
     .eq('id', userId)
     .maybeSingle<ProfileRow>()
 
@@ -44,10 +46,11 @@ export async function fetchOwnProfile(userId: string): Promise<SignedInUser | nu
     role: data.role,
     signedInVia: data.signed_in_via,
     hideResults: data.hide_results === true,
+    showFeedback: data.show_feedback === true,
   }
 }
 
-export async function updateHideResults(value: boolean): Promise<void> {
+async function updateOwnSetting(setting: { hide_results: boolean } | { show_feedback: boolean }): Promise<void> {
   const supabase = await client()
   const { data: sessionData } = await supabase.auth.getSession()
   const userId = sessionData.session?.user.id
@@ -55,8 +58,16 @@ export async function updateHideResults(value: boolean): Promise<void> {
 
   const { error } = await supabase
     .from('profiles')
-    .update({ hide_results: value })
+    .update(setting)
     .eq('id', userId)
 
   if (error) throw new DataError(error.message)
+}
+
+export function updateHideResults(value: boolean): Promise<void> {
+  return updateOwnSetting({ hide_results: value })
+}
+
+export function updateShowFeedback(value: boolean): Promise<void> {
+  return updateOwnSetting({ show_feedback: value })
 }

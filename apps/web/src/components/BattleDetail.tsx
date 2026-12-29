@@ -54,6 +54,7 @@ import type { Emcee } from '../types';
 import LeagueLink from '#/components/ui/LeagueLink'
 import { SECTION_ACTION_CLASS, SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { EventDate } from '#/components/ui/EventDate'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy';
 import { Img } from '#/components/ui/Img'
 
 const BattleTour = lazy(() => import('#/components/battle/BattleTour'));
@@ -791,6 +792,8 @@ function BattleDetailContent({
           </div>
         </div>
       </div>
+
+      <LastUpdatedBy recordId={apiBattle._id} />
 
       {toastMessage ? (
         <div

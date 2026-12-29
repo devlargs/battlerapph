@@ -268,6 +268,14 @@ signed-out visitors can draft, and the submit button opens sign-in through the
 The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
 signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
 and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
+`components/feedback/FeedbackEntry.tsx` draws one item there and on the public
+user page (`/user/$username`, `UserPage.tsx`, `userFeedbackQueryOptions`), which
+lists a user's feedback only while they turned on "Show my feedback publicly"
+(`PrivacySection.tsx`, `hooks/use-show-feedback.ts`). User pages are `noindex`,
+not in the sitemap (they repeat lyrics and text of other pages) and `no-store`,
+so turning the switch off works at once. `components/ui/LastUpdatedBy.tsx` ends
+each detail page; it loads in the browser near the foot of the page for the same
+reason, so never put the name in the cached HTML. Link to a user with `UserLink`.
 The emcee profile's "Suggest an edit" (`components/emcee/SuggestEmceeEditDialog.tsx`,
 `hooks/use-emcee-edit-form.ts`) sends one field at a time through
 `submitEmceeEdit` (`emcee` feedback through `submit`, the fields and limits in

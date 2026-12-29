@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: users can choose to make the feedback they sent public, and the website can show it on their own page
+- feat: the website can show who last updated a page
+- misc: two usernames can no longer differ only by capital letters
 - feat: admins can review all of a fan's line corrections of one battle together, saved as a single change to its lyrics
 - feat: fans can change a line correction while it waits for review, and admins can only approve the text they have read
 - fix: a battle now tells the website the readable address of every emcee, league and event its lyrics mention, and of its judges

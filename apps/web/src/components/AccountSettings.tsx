@@ -3,6 +3,8 @@ import { useTheme, type ThemePreference } from '#/hooks/use-theme'
 import { useHideResults } from '#/hooks/use-hide-results'
 import DeleteAccountSection from '#/components/DeleteAccountSection'
 import MyFeedbackSection from '#/components/MyFeedbackSection'
+import PrivacySection from '#/components/PrivacySection'
+import { SettingSwitch } from '#/components/ui/SettingSwitch'
 
 interface AccountSettingsProps {
   onNavigate: (path: string) => void
@@ -42,7 +44,7 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
           <h1 className="mt-3 font-display text-display-s uppercase text-fg">Settings</h1>
           <p className="mt-4 max-w-measure text-base leading-normal text-fg-muted">
             {followsAccount
-              ? 'Hide results is saved to your account and applies on every device. The theme is kept in this browser.'
+              ? 'Hide results and Privacy are saved to your account and apply on every device. The theme is kept in this browser.'
               : 'Preferences are kept in this browser. Sign in to keep Hide results on every device.'}
           </p>
         </header>
@@ -101,24 +103,7 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
               </p>
             </div>
 
-            <button
-              type="button"
-              role="switch"
-              aria-checked={hideResults}
-              aria-label="Hide results"
-              onClick={handleToggle}
-              className={`relative mt-0.5 h-7 w-12 shrink-0 border transition-colors duration-[--dur-fast] ease-out ${
-                hideResults
-                  ? 'border-accent bg-accent'
-                  : 'border-line-strong bg-surface-2'
-              }`}
-            >
-              <span
-                className={`absolute left-0.5 top-0.5 h-[1.375rem] w-[1.375rem] transition-transform duration-[--dur-fast] ease-out ${
-                  hideResults ? 'translate-x-5 bg-accent-fg' : 'translate-x-0 bg-fg-muted'
-                }`}
-              />
-            </button>
+            <SettingSwitch label="Hide results" checked={hideResults} onToggle={handleToggle} />
           </div>
 
           {hideResults ? (
@@ -127,6 +112,8 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
             </p>
           ) : null}
         </section>
+
+        <PrivacySection />
 
         <MyFeedbackSection />
 

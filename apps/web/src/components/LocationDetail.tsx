@@ -14,6 +14,7 @@ import { VenueMapPanel } from '#/components/location/VenueMapPanel'
 import { VenueSummary } from '#/components/location/VenueSummary'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EventDate } from '#/components/ui/EventDate'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
 
 function dateParts(iso: string) {
@@ -220,6 +221,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
           ) : null}
         </div>
       </div>
+      <LastUpdatedBy recordId={location._id} />
     </div>
   )
 }

@@ -40,6 +40,7 @@ import LeagueLink from '#/components/ui/LeagueLink'
 import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { EventDate } from '#/components/ui/EventDate'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
 import { BATTLE_HISTORY_WORDING, battleHistoryChoices } from '#/lib/battle-history-choices'
 import { emceeArchiveSummary } from '#/lib/seo/page-snippets'
@@ -746,6 +747,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
           </aside>
         </div>
       </div>
+      <LastUpdatedBy recordId={emcee._id} />
     </div>
   )
 }

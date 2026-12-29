@@ -39,7 +39,7 @@ export const TERMS: LegalDocument = {
 
 export const PRIVACY_POLICY: LegalDocument = {
   title: "Privacy policy",
-  lastUpdated: "2026-12-27",
+  lastUpdated: "2026-12-29",
   intro:
     "We do not sell tracking profiles and we do not run advertising cookies.",
   sections: [
@@ -47,6 +47,8 @@ export const PRIVACY_POLICY: LegalDocument = {
       heading: "Accounts",
       body: [
         "Accounts store an email address and a display name, used only to attribute your contributions such as annotations.",
+        "Corrections and suggestions you send are seen only by you and the admins, unless you turn on “Show my feedback publicly” in your settings. Your user page then lists them to anyone, and pages updated with your corrections name you. Turning it off hides them again.",
+        "Your username is public next to annotations and reviews you post, and admins are named on pages they update.",
         "Browsing the archive does not need an account.",
       ],
     },

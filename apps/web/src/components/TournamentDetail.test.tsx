@@ -7,6 +7,7 @@ const { state } = vi.hoisted(() => ({
   state: { hideResults: false, type: 'ONE_VS_ONE', winnerSide: 1 as 1 | null },
 }))
 
+vi.mock('#/components/ui/LastUpdatedBy', () => ({ LastUpdatedBy: () => null }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     to,

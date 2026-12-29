@@ -199,6 +199,16 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   the limits. `feedbacks_status_guard` keeps `withdrawn` final for everyone and
   lets only a pending item become withdrawn (`feedback_withdrawn`,
   `feedback_withdraw_not_pending`, `feedback_not_withdrawable`).
+- **Public user pages**: `profiles.show_feedback` (off by default, set by the
+  owner) lets anyone read a user's feedback, only through
+  `web_user_feedback(p_username, p_limit, p_offset)` (security definer; every
+  field it returns is public). It leaves out withdrawn items, corrections of
+  lines not in `battle_lines` (hidden ones) and the content of picture
+  suggestions; keep it so when adding fields. `web_last_updated_by(p_id)`
+  names the later of a record's last editor and the author of its latest
+  approved feedback, skipping superadmins and authors who do not share.
+  Usernames are unique whatever their capitals (`profiles_username_lower_key`),
+  because the website lowercases addresses.
 - **Line corrections** (verse feedback) are applied only by
   `review_line_corrections(battle, decisions)`: security definer with its own
   `is_admin()` check, it takes `[{ id, decision: 'approve' | 'reject', suggested }]`
