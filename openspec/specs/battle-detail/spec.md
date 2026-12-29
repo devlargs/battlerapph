@@ -258,7 +258,7 @@ The battle page's emcee section (both "Tale of the tape" and "Emcees") SHALL off
 
 ### Requirement: Suggesting a battle facts correction
 
-The battle page's "Battle details" section SHALL offer "Suggest a correction", a form where the visitor picks which fact is wrong (any fact shown in the Match, Result and Video groups except the YouTube view count and like count, or "Something else"), sees what is listed now for that fact, and describes the fix in free text. While the page hides results, the winner's listed value SHALL read "Hidden". Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending battle feedback item with the field `facts` whose content starts with the fact's name. Signed-out visitors SHALL be able to open the form and write; the send button SHALL open sign-in and keep the draft. A description that is empty or longer than 1,000 characters SHALL NOT be sent.
+The battle page's "Battle details" section SHALL offer "Suggest a correction", a form where the visitor picks which fact is wrong (any fact shown in the Match, Result and Video groups except the YouTube view count and like count, or "Something else"), sees what is listed now for that fact, and describes the fix in free text. For "Venue" the form SHALL offer every venue of the archive in a list, A to Z, without the one listed now, and end it with "Something else", which SHALL bring the free text so a venue the archive does not have can be named. Nothing SHALL be sent until a venue is picked or written. A picked venue SHALL be stored as "Venue: <name>". When the venues cannot be loaded, the form SHALL say so and still offer "Something else". While the page hides results, the winner's listed value SHALL read "Hidden". Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending battle feedback item with the field `facts` whose content starts with the fact's name. Signed-out visitors SHALL be able to open the form and write; the send button SHALL open sign-in and keep the draft. A description that is empty or longer than 1,000 characters SHALL NOT be sent.
 
 #### Scenario: Reporting a wrong date
 
@@ -279,6 +279,11 @@ The battle page's "Battle details" section SHALL offer "Suggest a correction", a
 
 - **WHEN** the description is longer than 1,000 characters
 - **THEN** the form says so and nothing is sent
+
+#### Scenario: Picking a venue of the archive
+
+- **WHEN** a signed-in fan picks "Venue" in Battle details, picks "Tiu Theater" and sends it
+- **THEN** a pending battle feedback item with field `facts` and content "Venue: Tiu Theater" is stored
 
 ### Requirement: Transcript page weight
 The battle page's server-rendered HTML SHALL NOT repeat per-line controls or icons: each transcript line SHALL carry only its time link, its text and its anchor, with any "Pending review" mark. The line text, the `line-…` anchors, the Filipino language marking and the round and speaker headings SHALL stay in the HTML.
