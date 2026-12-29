@@ -131,6 +131,20 @@ export default async ({ db, as, check, equal, one, rejects, users: { admin } }) 
     })
   })
 
+  await check('league page: a linked founder falls back on the emcee for each empty detail', async () => {
+    await as('authenticated', admin, async () => {
+      await db.query(`update public.emcees set first_name = 'Pedro', last_name = 'Cruz', facebook = 'https://facebook.com/emcee', instagram = 'https://instagram.com/emcee', twitter = ' ', youtube = 'https://youtube.com/@emcee' where id = $1`, [ids.emcees[0]])
+      await db.query(`update public.founders set first_name = ' ', last_name = null, facebook = 'https://facebook.com/founder', instagram = '' where id = $1`, [ids.founder])
+    })
+    await as('anon', null, async () => {
+      const [plain, linked] = (await rpc('web_league_detail', [ids.league])).founderProfiles
+      equal([linked.firstName, linked.lastName, linked.instagram, linked.youtube], ['Pedro', 'Cruz', 'https://instagram.com/emcee', 'https://youtube.com/@emcee'], "the emcee's details")
+      equal([linked.facebook, linked.website], ['https://facebook.com/founder', 'https://founder.example.com'], "the founder's own details win")
+      equal([linked.twitter, linked.spotify], [null, null], 'empty on both')
+      equal([plain.firstName, plain.facebook, plain.youtube, plain.spotify], [null, null, null, null], 'no emcee to fall back on')
+    })
+  })
+
   await check('founders: an emcee is linked once, and deleting the emcee keeps the founder', async () => {
     await as('authenticated', admin, async () => {
       await rejects(db.query(`update public.founders set emcee_id = $2 where id = $1`, [ids.plainFounder, ids.emcees[0]]), 'founders_emcee_id_key')

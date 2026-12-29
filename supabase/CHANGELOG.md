@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a founder linked to an emcee now uses the emcee's real name and social links wherever the founder's own are empty
 - feat: the website can show how many of a user's corrections were rejected
 - misc: new accounts now share the feedback they send on their public page, unless they turn that off; existing accounts keep their setting
 - feat: fans can send a correction to a league's facts

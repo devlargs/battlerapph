@@ -80,6 +80,8 @@ const anygma = {
   facebook: null,
   instagram: null,
   twitter: null,
+  youtube: 'https://www.youtube.com/@anygma',
+  spotify: null,
   emcee: { _id: 'emc_1', alias: 'Anygma', slug: 'anygma' },
 }
 
@@ -89,6 +91,7 @@ it('shows a founder who is an emcee with a link to the emcee page', () => {
   expect(html).toContain('>Founder</h2>')
   expect(html).toContain('<a href="/emcees/anygma">Anygma</a>')
   expect(html).toContain('Alaric Riam Yuson')
+  expect(html).toContain('https://www.youtube.com/@anygma')
 })
 
 it('shows other founders as plain text, and no heading without founders', () => {

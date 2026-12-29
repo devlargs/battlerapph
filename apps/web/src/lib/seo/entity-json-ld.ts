@@ -63,9 +63,14 @@ function founderJsonLd(founder: LeagueFounder, baseUrl: string) {
     alternateName: emceeFullName(founder) ?? undefined,
     url: founder.emcee ? `${baseUrl}${emceePath(founder.emcee)}` : undefined,
     image: founder.image ?? undefined,
-    sameAs: [founder.website, founder.facebook, founder.instagram, founder.twitter].filter(
-      (entry): entry is string => Boolean(entry),
-    ),
+    sameAs: [
+      founder.website,
+      founder.facebook,
+      founder.instagram,
+      founder.twitter,
+      founder.youtube,
+      founder.spotify,
+    ].filter((entry): entry is string => Boolean(entry)),
   })
 }
 

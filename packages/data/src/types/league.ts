@@ -26,6 +26,8 @@ export type LeagueFounder = {
   facebook: string | null
   instagram: string | null
   twitter: string | null
+  youtube: string | null
+  spotify: string | null
   emcee: { _id: string; alias: string; slug: string | null } | null
 }
 

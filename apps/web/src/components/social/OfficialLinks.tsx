@@ -6,6 +6,8 @@ interface OfficialLinksProps {
     facebook: string | null
     instagram: string | null
     twitter: string | null
+    youtube?: string | null
+    spotify?: string | null
   }
   owner: string
   className?: string
@@ -17,6 +19,8 @@ export function OfficialLinks({ source, owner, className = '' }: OfficialLinksPr
     { label: 'Facebook', href: source.facebook },
     { label: 'Instagram', href: source.instagram },
     { label: 'X', href: source.twitter },
+    { label: 'YouTube', href: source.youtube },
+    { label: 'Spotify', href: source.spotify },
   ].filter((link): link is { label: string; href: string } => Boolean(link.href))
 
   if (links.length === 0) return null

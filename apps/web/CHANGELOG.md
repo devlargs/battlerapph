@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a league founder who is also an emcee now shows the real name and social links from their emcee page, YouTube and Spotify included
 - feat: a user's page now also shows how many of their corrections and suggestions were rejected, next to sent and approved
 - fix: Spotify links on emcee cards and pages now show the Spotify logo instead of a soundwave
 - misc: the top of a league's page no longer leaves big empty gaps: the founder now stands beside the league's description with a larger picture, so the numbers and battles come sooner

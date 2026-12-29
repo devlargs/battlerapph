@@ -134,7 +134,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   techniques, and a league's founders, atomically.
 - **`founders.emcee_id`** links a founder to the emcee they are (unique, cleared
   when the emcee is deleted). `web_league_detail` returns `founderProfiles`, with
-  the linked emcee's picture first; its older `founders` list of names is only
+  the linked emcee's picture first, and the emcee's name and links where the
+  founder's are empty (never copied into the founder); its older `founders` list of names is only
   for website builds from before that field.
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
   either keep the old CloudFront URL or point at the `images` bucket after
