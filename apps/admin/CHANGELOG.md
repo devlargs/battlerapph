@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the Feedback page can now accept or reject many items at once. Tick the pending rows you want (the header box picks every pending row on the page), press **Accept** or **Reject**, and check the one review that lists what each item suggests and what will change. Nothing happens until you confirm. An item that cannot be applied stays pending and ticked, and you are told why
 - feat: **Add multiple** on the Events page no longer needs a location, date or picture for each event, so you can add the names now and fill those in later. The events are saved as not complete and stay off the website until you switch **Complete** on, which needs a location and a date
 - feat: an event can now have a **Video playlist**, in the event form and in **Add multiple**. When you add battles with **Add from video playlist**, the playlist field is filled in with the event's playlist
 - fix: pasting a Google Maps snippet for a venue whose name has an apostrophe (like Yam's Pool) now keeps the whole map address instead of cutting it off, and a cut-off map address is refused with a message asking you to paste the snippet again
