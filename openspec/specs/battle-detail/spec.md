@@ -340,11 +340,11 @@ On wide screens the transcript SHALL be in a second column beside the other sect
 - **THEN** the transcript is in the second column from the top, and the decision follows the emcee section in the first column with no extra gap
 
 ### Requirement: Link to the lyrics
-When the battle has a transcript, the page header SHALL show a "Read the lyrics" link beside "Watch mode" that jumps to the transcript heading, leaving the heading visible below the site's sticky header. It SHALL be a link in the page as first served.
+When the battle has a transcript, the page header SHALL show a "Read the lyrics" link beside "Watch mode" that jumps to the top of the transcript, leaving it visible below the site's sticky header. It SHALL be a link in the page as first served.
 
 #### Scenario: Jumping to the lyrics
 - **WHEN** a visitor on a phone taps "Read the lyrics"
-- **THEN** the page moves to the transcript heading, and the heading is not covered by the sticky header
+- **THEN** the page moves to the top of the transcript, and it is not covered by the sticky header
 
 #### Scenario: Lyrics without a video
 - **WHEN** a battle has lyrics but no video
@@ -412,11 +412,15 @@ The public data of a battle SHALL leave out lines an admin has hidden, together 
 - **THEN** the battle page says "No transcript yet" and the battle is not listed among recent battles for its lyrics
 
 ### Requirement: Draft lyrics are marked
-While a battle's verses are not published, the lyrics heading on the battle page SHALL show a "Draft" badge with an icon beside the title. The badge SHALL NOT be part of the heading's text. Published lyrics and battles without lyrics SHALL show no badge.
+While a battle's verses are not published, the battle page SHALL show a "Draft" badge with an icon beside the lyrics' text size control, or directly above the lyrics when they have no such control. The badge SHALL NOT be part of the lyrics heading's text. Published lyrics and battles without lyrics SHALL show no badge.
 
 #### Scenario: Unchecked lyrics
 - **WHEN** a visitor opens a battle whose verses are "In Progress"
-- **THEN** the lyrics heading shows "Draft" with an icon beside it
+- **THEN** "Draft" with an icon is shown beside the text size control
+
+#### Scenario: Unchecked lyrics without timed lines
+- **WHEN** a visitor opens a battle whose unpublished lyrics have no timed lines
+- **THEN** "Draft" with an icon is shown directly above the lyrics
 
 #### Scenario: Published lyrics
 - **WHEN** a visitor opens a battle whose verses are published
@@ -468,11 +472,15 @@ The header of a battle that is its event's main event SHALL show the label "Main
 - **THEN** the header shows "Main event"
 
 ### Requirement: Lyrics heading names the battle
-When a battle has lyrics, the heading above them SHALL be "<A> vs <B> lyrics & verses" for a one-on-one, and the battle's name followed by "lyrics & verses" otherwise.
+When a battle has lyrics, they SHALL have a visually hidden heading, in the page as first served, reading "<A> vs <B> lyrics & verses" for a one-on-one, and the battle's name followed by "lyrics & verses" otherwise. The page SHALL NOT show that title or a count of bars above the lyrics.
 
 #### Scenario: One-on-one
-- **WHEN** a visitor opens the battle of Loonie and Zaito
-- **THEN** the heading above the lyrics reads "Loonie vs Zaito lyrics & verses"
+- **WHEN** a screen reader user moves by headings on the battle of Loonie and Zaito
+- **THEN** the heading of the lyrics reads "Loonie vs Zaito lyrics & verses"
+
+#### Scenario: Nothing repeated above the lyrics
+- **WHEN** a visitor opens a battle with timed lyrics
+- **THEN** the lyrics panel starts with the text size control, with no title and no bar count above it
 
 ### Requirement: Result colour on the emcee cards
 When a battle has a recorded winner, the winning side's emcee card SHALL have a blue top border and every other side's card a red one, wherever the card is placed. When no card shows a result, or while results are hidden, every card SHALL have the same neutral top border, and the colour SHALL NOT be visible while the page loads for a visitor with Hide results on.
