@@ -5,9 +5,6 @@ interface AddEventsStore {
   /** Used by every event that has no league of its own. */
   leagueId: string;
   setLeagueId: (leagueId: string) => void;
-  /** Used by every event that has no location of its own. */
-  locationId: string;
-  setLocationId: (locationId: string) => void;
   /** Text in the box that is not in the list yet. */
   lines: string;
   setLines: (lines: string) => void;
@@ -20,13 +17,12 @@ interface AddEventsStore {
 
 let nextKey = 0;
 
-const empty = { leagueId: '', locationId: '', lines: '', drafts: [] };
+const empty = { leagueId: '', lines: '', drafts: [] };
 
 /** The events being prepared in "Add multiple"; kept in memory until saved or reloaded. */
 export const useAddEvents = create<AddEventsStore>((set) => ({
   ...empty,
   setLeagueId: (leagueId) => set({ leagueId }),
-  setLocationId: (locationId) => set({ locationId }),
   setLines: (lines) => set({ lines }),
   addDrafts: (events) =>
     set(({ drafts }) => ({
@@ -34,7 +30,7 @@ export const useAddEvents = create<AddEventsStore>((set) => ({
         ...drafts,
         ...events.map((event) => ({
           leagueId: null,
-          locationId: null,
+          locationId: '',
           isEstimate: false,
           imageUrl: '',
           ...event,

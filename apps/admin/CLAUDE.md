@@ -120,8 +120,9 @@ only one draft can have it.
 `pages/Events/components/AddEventsModal.tsx` follows the battles window: superadmins
 only, drafts in `store/useAddEvents.ts` until reload, one `saveEvent` per event.
 `lib/eventDrafts.ts` is the pure part (pasted lines, dates, checks, save arguments).
-A draft's `leagueId` and `locationId` stay `null` until picked on its own row and
-read the shared pick on render, so never copy the shared one into the draft.
+Only the league is shared: a draft's `leagueId` stays `null` until picked on its own
+row and reads the shared pick on render, so never copy the shared one into the draft.
+The location is always the draft's own, because events of one league differ in venue.
 
 ## Live battle updates
 

@@ -14,12 +14,12 @@ const draft = (changes: Partial<EventDraft> = {}): EventDraft => ({
   name: 'Ahon 15',
   date: '2024-12-14',
   leagueId: null,
-  locationId: null,
+  locationId: 'loc_1',
   isEstimate: false,
   imageUrl: '',
   ...changes,
 });
-const shared = { leagueId: 'lea_1', locationId: 'loc_1' };
+const sharedLeagueId = 'lea_1';
 
 describe('parseEventLines', () => {
   it.each([
@@ -49,23 +49,29 @@ it('does not read a date that is still being typed', () => {
 });
 
 describe('event drafts', () => {
-  it('follows the shared league and location until its own are picked', () => {
-    expect(eventDraftIssues(draft(), shared)).toEqual({});
-    expect(toSaveEventVariables(draft({ locationId: 'loc_2' }), shared)).toEqual({
+  it('follows the shared league until its own is picked', () => {
+    expect(eventDraftIssues(draft(), sharedLeagueId)).toEqual({});
+    expect(toSaveEventVariables(draft(), sharedLeagueId)).toEqual({
       input: {
         name: 'Ahon 15',
         date: '2024-12-14',
         leagueId: 'lea_1',
-        locationId: 'loc_2',
+        locationId: 'loc_1',
         isComplete: false,
         note: null,
       },
+    });
+    expect(toSaveEventVariables(draft({ leagueId: 'lea_2' }), sharedLeagueId)).toMatchObject({
+      input: { leagueId: 'lea_2' },
     });
   });
 
   it('saves the estimate sentence and the picture link', () => {
     expect(
-      toSaveEventVariables(draft({ isEstimate: true, imageUrl: ' https://a.com/b.jpg ' }), shared)
+      toSaveEventVariables(
+        draft({ isEstimate: true, imageUrl: ' https://a.com/b.jpg ' }),
+        sharedLeagueId
+      )
     ).toMatchObject({
       input: { note: ESTIMATED_DATE_NOTE },
       image: { imageSource: 'https://a.com/b.jpg', uploaded: null },
@@ -73,10 +79,10 @@ describe('event drafts', () => {
   });
 
   it('names every missing or wrong field', () => {
-    const issues = eventDraftIssues(draft({ name: ' ', date: null, imageUrl: 'poster' }), {
-      leagueId: '',
-      locationId: '',
-    });
+    const issues = eventDraftIssues(
+      draft({ name: ' ', date: null, locationId: '', imageUrl: 'poster' }),
+      ''
+    );
     expect(Object.keys(issues)).toEqual(['name', 'league', 'location', 'date', 'imageUrl']);
   });
 

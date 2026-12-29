@@ -34,10 +34,9 @@ const paste = async (text: string) => {
   fireEvent.click(screen.getByRole('button', { name: /to the list/ }));
 };
 const row = (number: number) => within(screen.getByRole('group', { name: `Event ${number}` }));
-const pickShared = () => {
-  type(screen.getAllByLabelText(/^League/)[0], 'lea_1');
-  type(screen.getAllByLabelText(/^Location/)[0], 'loc_1');
-};
+const pickLeague = () => type(screen.getAllByLabelText(/^League/)[0], 'lea_1');
+const pickLocations = (...ids: string[]) =>
+  ids.forEach((id, index) => type(row(index + 1).getByLabelText(/^Location/), id));
 const create = () => fireEvent.click(screen.getByRole('button', { name: /^Create/ }));
 
 describe('AddEventsModal', () => {
@@ -58,11 +57,12 @@ describe('AddEventsModal', () => {
     );
   });
 
-  it('creates every pasted event with the shared picks, then closes empty', async () => {
+  it('creates every pasted event with the shared league and its own location, then closes empty', async () => {
     await paste('Ahon 1 - Dec 14, 2024\nAhon 2 - 2024-12-15');
-    type(row(2).getByLabelText(/^Location/), 'loc_2');
+    expect(screen.getAllByLabelText(/^Location/)).toHaveLength(2);
+    pickLocations('loc_1', 'loc_2');
     // Picked after the events were added, so the rows must follow.
-    pickShared();
+    pickLeague();
     fireEvent.click(row(1).getByRole('switch', { name: 'Date is an estimate' }));
     expect(row(1).getByLabelText(/^Date \*/)).toHaveValue('Dec 14, 2024');
     create();
@@ -99,9 +99,20 @@ describe('AddEventsModal', () => {
     expect(createEvents).not.toHaveBeenCalled();
   });
 
+  it('does not use the location of one event for another', async () => {
+    await paste('Ahon 1 - Dec 14, 2024\nAhon 2 - Dec 15, 2024');
+    pickLeague();
+    pickLocations('loc_1');
+    create();
+    expect(await row(2).findByText('Location is required')).toBeInTheDocument();
+    expect(row(1).queryByText('Location is required')).not.toBeInTheDocument();
+    expect(createEvents).not.toHaveBeenCalled();
+  });
+
   it('does not forget text that is not in the list yet', async () => {
     await paste('Ahon 1 - Dec 14, 2024');
-    pickShared();
+    pickLeague();
+    pickLocations('loc_1');
     type(screen.getByLabelText('Events'), 'Ahon 2');
     create();
     expect(await screen.findByText(/not in the list yet/)).toBeInTheDocument();
@@ -114,7 +125,8 @@ describe('AddEventsModal', () => {
       onResult(1);
     });
     await paste('Ahon 1 - Dec 14, 2024\nAhon 2 - Dec 15, 2024');
-    pickShared();
+    pickLeague();
+    pickLocations('loc_1', 'loc_2');
     create();
 
     expect(await screen.findByText('Not saved: "Ahon 1" already exists.')).toBeInTheDocument();
