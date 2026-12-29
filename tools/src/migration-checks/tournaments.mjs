@@ -41,7 +41,7 @@ export default async ({ db, as, check, rejects, equal, one, users: { superadmin,
   await check('tournaments: seed a league, emcees, battles and a 4-entrant bracket', () =>
     as('authenticated', admin, async () => {
       ids.league = (await one(`insert into public.leagues (name) values ('Tourney League') returning id`)).id
-      ids.venue = (await one(`insert into public.locations (name, address, province) values ('Tourney Hall', '1 Hall St', 'Metro Manila') returning id`)).id
+      ids.venue = (await one(`insert into public.locations (name, address, province, is_complete) values ('Tourney Hall', '1 Hall St', 'Metro Manila', true) returning id`)).id
       ids.event = (await one(`insert into public.events (name, date, league_id, location_id) values ('Tourney Night', '2026-03-01', $1, $2) returning id`, [ids.league, ids.venue])).id
       for (const alias of ['TA', 'TB', 'TC', 'TD', 'TE', 'TF', 'TG', 'TH']) {
         ids[alias] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [`Tourney${alias}`])).id

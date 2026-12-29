@@ -10,7 +10,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
   await check('emcee latest events: seed events with and without a venue', () =>
     as('authenticated', admin, async () => {
       const league = (await one(`insert into public.leagues (name) values ('Latest League') returning id`)).id
-      const venue = (await one(`insert into public.locations (name, address, province) values ('Latest Hall', ' 1 Rizal St ', 'Laguna') returning id`)).id
+      const venue = (await one(`insert into public.locations (name, address, province, is_complete) values ('Latest Hall', ' 1 Rizal St ', 'Laguna', true) returning id`)).id
       emcee = (await one(`insert into public.emcees (alias) values ('LatestEmcee') returning id`)).id
       bystander = (await one(`insert into public.emcees (alias) values ('LatestBystander') returning id`)).id
       const battleAt = async (name, date, location, battles = 1) => {

@@ -14,7 +14,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
   await check('web: seed a battle with verses, groups, references and judging', () =>
     as('authenticated', users.admin, async () => {
       ids.league = (await one(`insert into public.leagues (name) values ('Web League') returning id`)).id
-      ids.location = (await one(`insert into public.locations (name, address, province, region, image) values ('Web Venue', 'Makati', 'Metro Manila', 'NCR', 'https://cdn.example.com/venue.webp') returning id`)).id
+      ids.location = (await one(`insert into public.locations (name, address, province, region, image, is_complete) values ('Web Venue', 'Makati', 'Metro Manila', 'NCR', 'https://cdn.example.com/venue.webp', true) returning id`)).id
       ids.event = (await one(`insert into public.events (name, league_id, location_id, date) values ('Web Event', $1, $2, now()) returning id`, [ids.league, ids.location])).id
       ids.alpha = (await one(`insert into public.emcees (alias, first_name, image, other_aliases) values ('WebAlpha', 'Juan', 'https://cdn.example.com/alpha.webp', '{Alfa}') returning id`)).id
       ids.bravo = (await one(`insert into public.emcees (alias, short_description) values ('WebBravo', 'Kilala sa punchline') returning id`)).id
@@ -390,7 +390,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await as('authenticated', users.admin, async () => {
       slugs.a = (await one(`insert into public.emcees (alias) values ('Slug Old') returning id`)).id
       await db.query(`update public.emcees set alias = 'Slug New' where id = $1`, [slugs.a])
-      slugs.loc = (await one(`insert into public.locations (name) values ('Old Venue') returning id`)).id
+      slugs.loc = (await one(`insert into public.locations (name, is_complete) values ('Old Venue', true) returning id`)).id
       await db.query(`update public.locations set name = 'New Venue' where id = $1`, [slugs.loc])
     })
     await as('anon', null, async () => {

@@ -206,7 +206,7 @@ await check('an admin creates reference data with slugs and audit stamps', () =>
     const league = await one(`select slug, created_by from public.leagues where id = $1`, [ids.league])
     equal(league.slug, 'fliptop-battle-league', 'slug')
     equal(league.created_by, admin, 'created_by')
-    ids.location = (await one(`insert into public.locations (name, address) values ('Tipsy Pig', 'Quezon City') returning id`)).id
+    ids.location = (await one(`insert into public.locations (name, address, is_complete) values ('Tipsy Pig', 'Quezon City', true) returning id`)).id
     ids.event = (await one(`insert into public.events (name, league_id, location_id, date) values ('Ahon 15', $1, $2, now()) returning id`, [ids.league, ids.location])).id
     ids.emcees = []
     for (const alias of ['Loonie', 'Abra', 'Sinio', 'Shehyee', 'Smugglaz', 'Batas']) {

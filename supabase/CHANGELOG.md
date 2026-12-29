@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the website no longer shows a venue that is not marked Complete: it leaves the venue lists, the sitemap and the events held there, and its page is not found
 - feat: admins can block an account, which ends all its sessions at once and refuses every request and sign-in until it is unblocked
 - feat: users can like or dislike each other's annotations and corrections, and the website can show the counts, never who voted
 - feat: the website can show a user's props and the annotations they wrote

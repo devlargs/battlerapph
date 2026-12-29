@@ -12,8 +12,8 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
         const keys = Object.keys(values)
         return (await one(`insert into public.${table} (${keys.join(', ')}) values (${keys.map((_, i) => `$${i + 1}`).join(', ')}) returning id`, Object.values(values))).id
       }
-      ids.venue = await add('locations', { name: 'Stats Hall', google_maps_url: 'https://maps.app.goo.gl/stats' })
-      ids.empty = await add('locations', { name: 'Stats Empty Room' })
+      ids.venue = await add('locations', { name: 'Stats Hall', google_maps_url: 'https://maps.app.goo.gl/stats', is_complete: true })
+      ids.empty = await add('locations', { name: 'Stats Empty Room', is_complete: true })
       ids.old = await add('events', { name: 'Stats Old', location_id: ids.venue, date: '2020-01-01' })
       ids.new = await add('events', { name: 'Stats New', location_id: ids.venue, date: '2021-01-01' })
       ids.undated = await add('events', { name: 'Stats Undated', location_id: ids.venue })
