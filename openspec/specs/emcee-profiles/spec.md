@@ -202,7 +202,7 @@ The emcee profile SHALL offer "Suggest a correction" in its header, a form to pi
 #### Scenario: Suggesting a bio
 
 - **WHEN** a signed-in fan picks Bio, writes a new bio and sends it
-- **THEN** a pending emcee feedback item for the bio is stored and the form says it was sent for review, with a link to the settings page
+- **THEN** a pending emcee feedback item for the bio is stored and the form says it was sent for review, with a link to the Feedbacks page
 
 ### Requirement: Signed-out emcee suggestions
 
@@ -355,7 +355,7 @@ The emcee profile's battle history SHALL offer "Suggest a correction", a form to
 
 #### Scenario: Wrong result
 - **WHEN** a signed-in fan picks "vs Sinio · Ahon 4 · Nov 09, 2013", writes that the emcee won and sends it
-- **THEN** a pending emcee feedback item starting with that battle is stored and the form says it was sent for review, with a link to the settings page
+- **THEN** a pending emcee feedback item starting with that battle is stored and the form says it was sent for review, with a link to the Feedbacks page
 
 #### Scenario: Missing battle
 - **WHEN** a fan opens the form on an emcee with 12 listed battles

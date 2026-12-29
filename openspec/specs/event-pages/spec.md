@@ -96,7 +96,7 @@ The event page SHALL offer "Suggest a correction" in its header, a form where th
 #### Scenario: Reporting a wrong venue
 
 - **WHEN** a signed-in fan opens "Suggest a correction" on an event page, picks "Venue", then "Something else", writes "It was at Tondo Covered Court" and sends it
-- **THEN** a pending event feedback item with field `facts` and content "Venue: It was at Tondo Covered Court" is stored, and the form says it was sent for review with a link to the settings page
+- **THEN** a pending event feedback item with field `facts` and content "Venue: It was at Tondo Covered Court" is stored, and the form says it was sent for review with a link to the Feedbacks page
 
 #### Scenario: Seeing what is listed
 

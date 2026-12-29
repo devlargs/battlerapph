@@ -138,7 +138,7 @@ The league page SHALL offer "Suggest a correction" in its header, a form where t
 
 #### Scenario: Reporting a missing founder
 - **WHEN** a signed-in fan opens "Suggest a correction" on a league page, picks "Founders", writes "Anygma founded it" and sends it
-- **THEN** a pending league feedback item with field `facts` and content "Founders: Anygma founded it" is stored, and the form says it was sent for review with a link to the settings page
+- **THEN** a pending league feedback item with field `facts` and content "Founders: Anygma founded it" is stored, and the form says it was sent for review with a link to the Feedbacks page
 
 #### Scenario: Seeing what is listed
 - **WHEN** the fan picks "Website" on a league without one

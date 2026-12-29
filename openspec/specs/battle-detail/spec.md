@@ -244,7 +244,7 @@ The battle page's emcee section (both "Tale of the tape" and "Emcees") SHALL off
 #### Scenario: Reporting a wrong emcee
 
 - **WHEN** a signed-in fan opens "Suggest a correction", writes "Loonie was not in this battle, it was Ron Henley" and sends it
-- **THEN** a pending battle feedback item with field `matchup` is stored and the form says it was sent for review, with a link to the settings page
+- **THEN** a pending battle feedback item with field `matchup` is stored and the form says it was sent for review, with a link to the Feedbacks page
 
 #### Scenario: Signed out
 
@@ -263,7 +263,7 @@ The battle page's "Battle details" section SHALL offer "Suggest a correction", a
 #### Scenario: Reporting a wrong date
 
 - **WHEN** a signed-in fan opens "Suggest a correction" in Battle details, picks "Date", writes "It was Jul 07, 2012" and sends it
-- **THEN** a pending battle feedback item with field `facts` and content "Date: It was Jul 07, 2012" is stored, and the form says it was sent for review with a link to the settings page
+- **THEN** a pending battle feedback item with field `facts` and content "Date: It was Jul 07, 2012" is stored, and the form says it was sent for review with a link to the Feedbacks page
 
 #### Scenario: Results hidden
 
@@ -574,7 +574,7 @@ The judges' tab of a battle that is not promo SHALL offer "Suggest a correction"
 
 #### Scenario: No judges recorded
 - **WHEN** a signed-in fan opens "Suggest a correction" on a battle without judges, writes "Batas voted for Loonie" and sends it
-- **THEN** a pending battle feedback item with field `facts` and content "A missing judge: Batas voted for Loonie" is stored, and the form says it was sent for review with a link to the settings page
+- **THEN** a pending battle feedback item with field `facts` and content "A missing judge: Batas voted for Loonie" is stored, and the form says it was sent for review with a link to the Feedbacks page
 
 #### Scenario: Wrong vote
 - **WHEN** a fan picks the listed judge Batas
