@@ -107,7 +107,7 @@ describe('buildBattleFacts', () => {
     const facts = buildBattleFacts(battle())
     expect(row(facts, 'Video', 'YouTube views')?.text).toBe('1,234,567')
     expect(row(facts, 'Video', 'YouTube likes')?.text).toBe('8,910')
-    expect(row(facts, 'Video', 'Counted')?.text).toBe('Dec 12, 2026')
+    expect(row(facts, 'Video', 'Counted')).toBeUndefined()
     expect(row(facts, 'Video', 'Uploaded')?.text).toBe('Mar 04, 2024')
     expect(row(facts, 'Video', 'Length')?.text).toBe('15:07')
     expect(row(facts, 'Video', 'Video')?.links).toEqual([
@@ -167,7 +167,6 @@ describe('battleFactChoices', () => {
     expect(labels).toContain('Video')
     expect(labels).not.toContain('YouTube views')
     expect(labels).not.toContain('YouTube likes')
-    expect(labels).not.toContain('Counted')
     expect(labels).not.toContain('Lines')
     expect(choices.find((choice) => choice.label === 'League')?.listed).toBe('FlipTop')
     expect(choices.find((choice) => choice.label === 'Emcees')?.listed).toBe('Alpha, Bravo')

@@ -113,15 +113,11 @@ function videoSection(api: BattleDetail): BattleFactSection | null {
   if (ids.length === 0) return null
 
   const counted = Boolean(api.youtubeStatsUpdatedAt) || (api.youtubeViews ?? 0) > 0
-  const countedOn = api.youtubeStatsUpdatedAt
-    ? formatShortDate(api.youtubeStatsUpdatedAt)
-    : undefined
   const duration = formatDuration(api.youtubeDurationSeconds)
 
   const rows: Array<BattleFactRow | null> = [
     counted ? { label: 'YouTube views', text: formatCount(api.youtubeViews) } : null,
     counted ? { label: 'YouTube likes', text: formatCount(api.youtubeLikes) } : null,
-    countedOn && countedOn !== '-' ? { label: 'Counted', text: countedOn } : null,
     api.youtubePublishedAt
       ? { label: 'Uploaded', text: formatShortDate(api.youtubePublishedAt) }
       : null,
@@ -180,7 +176,7 @@ export type BattleFactChoice = {
   listed: string
 }
 
-const SELF_UPDATING_FACTS = new Set(['YouTube views', 'YouTube likes', 'Counted'])
+const SELF_UPDATING_FACTS = new Set(['YouTube views', 'YouTube likes'])
 const CORRECTABLE_SECTIONS = new Set(['Match', 'Result', 'Video'])
 
 export function battleFactChoices(

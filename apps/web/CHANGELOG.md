@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- misc: "Battle facts" on a battle's page is now called "Battle details", and it no longer shows the date the YouTube views and likes were counted
 - feat: know who judged a battle, or spotted a wrong vote? Tap "Suggest a correction" in the Judges tab and an admin will check it
 - feat: a battle's page now shows the judges' decision, such as 6-1, next to the winner when the judges' votes are recorded
 - fix: in watch mode the winning side is now always blue and the losing side red; with no recorded winner, or with results hidden, both sides are neutral

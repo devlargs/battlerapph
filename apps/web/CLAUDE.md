@@ -258,7 +258,7 @@ The battle page's emcee section head has "Suggest a correction"
 `hooks/use-matchup-correction-form.ts`): free text about the lineup, sent
 through `submitMatchupCorrection` (`battle` feedback with field `matchup`),
 same gate and reCAPTCHA; the admin reviews it but never applies the text.
-The Battle facts section head has one too
+The Battle details section head (`BattleFacts.tsx`) has one too
 (`components/battle/SuggestFactsCorrectionDialog.tsx`,
 `hooks/use-facts-correction-form.ts`): the visitor picks a fact from
 `battleFactChoices` (`lib/battle-facts.ts`; Match, Result and Video rows minus
