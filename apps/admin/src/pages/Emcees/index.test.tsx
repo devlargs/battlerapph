@@ -46,6 +46,14 @@ describe('Emcees advanced filters', () => {
     expect(lastParams()).toMatchObject({ sortBy: undefined, sortOrder: undefined });
   });
 
+  it('orders by accolades from page 1 and takes over from Most battles', async () => {
+    fireEvent.click(await screen.findByLabelText(/^Most battles/));
+    useEmcee.getState().setPage(3);
+    fireEvent.click(screen.getByLabelText(/^Most accolades/));
+    expect(lastParams()).toMatchObject({ sortBy: 'accolades', sortOrder: 'desc', page: 1 });
+    expect(screen.getByLabelText(/^Most battles/)).not.toBeChecked();
+  });
+
   it('turns every filter off with Clear Filters', async () => {
     fireEvent.click(await screen.findByLabelText(/^No First\/Last Name/));
     fireEvent.click(screen.getByLabelText(/^No Socials/));

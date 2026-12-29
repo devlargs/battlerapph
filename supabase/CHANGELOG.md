@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the admin's emcee list can be ordered by how many accolades each emcee has
 - feat: a league's founder can be linked to their emcee record, and the website can show a league's founders with their pictures and links
 - feat: users can choose to make the feedback they sent public, and the website can show it on their own page
 - feat: the website can show who last updated a page

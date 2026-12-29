@@ -72,3 +72,14 @@ describe('emcee total views', () => {
     expect(items.map((item) => item.totalViews)).toEqual([190, 0]);
   });
 });
+
+describe('emcee accolades sort', () => {
+  it('orders by the number of accolades, then alias, and refetches when they are edited', async () => {
+    await fetchEmcees({ sortBy: 'accolades', sortOrder: 'desc' });
+    expect(mocks.order.mock.calls.slice(-2)).toEqual([
+      ['emcee_accolade_count', { ascending: false, nullsFirst: false }],
+      ['alias', { ascending: true }],
+    ]);
+    expect(emceeListFields({ sortBy: 'accolades' })).toEqual(['accolades']);
+  });
+});
