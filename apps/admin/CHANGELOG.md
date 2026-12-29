@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: fans can now send corrections about a battle's judges. They arrive as battle facts corrections, and **View** lists the recorded judges and who each one voted for
 - feat: a fan's line corrections of one battle are now one row on the Feedback page, which says how many lines it holds. **View** shows only the corrected lines side by side, with the unchanged lines collapsed. Set each line to approve, reject or later, then save them all with one button. **Accept** and **Reject** on the row act on all its lines at once
 - fix: approving a line correction now stops if the fan changed the text after you opened it, so only the text you read goes live
 - fix: the browser tab now says **Battle Rap PH Admin** instead of "Vite + Mantine App"

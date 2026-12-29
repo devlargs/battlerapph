@@ -1,6 +1,6 @@
 import { Box, Button, Grid, Group, Loader, Text, Title } from '@mantine/core';
 import { modals } from '@mantine/modals';
-import { useBattleQuery } from '@/api/battles';
+import { useBattleQuery, useJudgeNamesQuery } from '@/api/battles';
 import { useEmceeHistoryQuery, useEmceeQuery } from '@/api/emcees';
 import { useEventQuery } from '@/api/events';
 import { useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
@@ -58,7 +58,7 @@ const COPY: Record<
     title: 'Battle facts correction',
     listed: 'Battle facts now',
     empty: 'No facts listed',
-    fixIn: 'fix the fact in the battle or event form yourself',
+    fixIn: 'fix the fact in the battle form, the event form or the Judging window yourself',
     approved: 'Facts correction approved',
     missing: 'This battle no longer exists',
   },
@@ -114,6 +114,9 @@ export function CorrectionReview({
   const isBattle = kind === 'matchup' || kind === 'facts';
   const isHistory = kind === 'battleHistory';
   const battleQuery = useBattleQuery(id, { enabled: isBattle && Boolean(id) });
+  const judgeNamesQuery = useJudgeNamesQuery(
+    kind === 'facts' ? (battleQuery.data?.judging ?? []).map((entry) => entry.judgeId) : []
+  );
   const eventQuery = useEventQuery(id, { enabled: kind === 'event' && Boolean(id) });
   const tournamentQuery = useTournamentQuery(id, { enabled: kind === 'tournament' && Boolean(id) });
   const locationQuery = useLocationQuery(id, { enabled: kind === 'location' && Boolean(id) });
@@ -123,7 +126,7 @@ export function CorrectionReview({
 
   const isLoading = {
     matchup: battleQuery.isLoading,
-    facts: battleQuery.isLoading,
+    facts: battleQuery.isLoading || judgeNamesQuery.isLoading,
     event: eventQuery.isLoading,
     tournament: tournamentQuery.isLoading,
     location: locationQuery.isLoading,
@@ -167,7 +170,9 @@ export function CorrectionReview({
         return {
           name: battle.name,
           listed:
-            kind === 'facts' ? battleFactsSummary(battle) : battleLineup(battle.type, aliases),
+            kind === 'facts'
+              ? battleFactsSummary(battle, judgeNamesQuery.data)
+              : battleLineup(battle.type, aliases),
         };
       }
     }

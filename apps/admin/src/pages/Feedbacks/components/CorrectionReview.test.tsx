@@ -14,6 +14,7 @@ vi.mock('@mantine/modals', () => ({
 }));
 
 vi.mock('@/api/battles', () => ({
+  useJudgeNamesQuery: () => ({ isLoading: false, data: new Map([['jdg_1', 'Boss Toyo']]) }),
   useBattleQuery: () => ({
     isLoading: false,
     data: {
@@ -28,6 +29,7 @@ vi.mock('@/api/battles', () => ({
         date: '2012-07-06T12:00:00Z',
         league: { id: 'lea_1', name: 'FlipTop' },
       },
+      judging: [{ judgeId: 'jdg_1', content: 'Close one', votedFor: ['e3', 'e4'] }],
       winners: [
         { id: 'e3', alias: 'Shehyee' },
         { id: 'e4', alias: 'Smugglaz' },
@@ -160,6 +162,7 @@ describe('CorrectionReview', () => {
     const facts = screen.getByText(/Event: Dos Por Dos/, { selector: 'div' });
     expect(facts.textContent).toContain('Date: Jul 06, 2012');
     expect(facts.textContent).toContain('Winner: Shehyee, Smugglaz');
+    expect(facts.textContent).toContain('Judges: Boss Toyo (voted for Shehyee, Smugglaz)');
     expect(screen.getByText('Date: It was Jul 07, 2012')).toBeInTheDocument();
   });
 

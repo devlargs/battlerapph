@@ -4,7 +4,7 @@ import { battleLineup } from '@/utils/battleLineup';
 
 type BattleFactsInput = Pick<
   Battle,
-  'type' | 'promo' | 'event' | 'emcees' | 'winners' | 'youtubeId' | 'youtubeVideoUrls'
+  'type' | 'promo' | 'event' | 'emcees' | 'winners' | 'youtubeId' | 'youtubeVideoUrls' | 'judging'
 >;
 
 function videoLinks(battle: BattleFactsInput): string[] {
@@ -15,7 +15,20 @@ function videoLinks(battle: BattleFactsInput): string[] {
   return [...new Set(links)];
 }
 
-export function battleFactsSummary(battle: BattleFactsInput): string {
+function judgesSummary(battle: BattleFactsInput, judgeNames?: Map<string, string>): string {
+  const aliases = new Map(battle.emcees.map((emcee) => [emcee.id, emcee.alias]));
+  return battle.judging
+    .map(({ judgeId, votedFor }) => {
+      const votes = votedFor.map((id) => aliases.get(id) ?? 'an emcee not in this battle');
+      return `${judgeNames?.get(judgeId) ?? 'Unknown judge'} (${votes.length ? `voted for ${votes.join(', ')}` : 'no vote'})`;
+    })
+    .join('\n');
+}
+
+export function battleFactsSummary(
+  battle: BattleFactsInput,
+  judgeNames?: Map<string, string>
+): string {
   const lineup = battleLineup(
     battle.type,
     battle.emcees.map((emcee) => emcee.alias)
@@ -31,6 +44,7 @@ export function battleFactsSummary(battle: BattleFactsInput): string {
     ['Date', date === '-' ? '' : date],
     ['Emcees', lineup],
     ['Winner', winners || 'Not recorded'],
+    ['Judges', judgesSummary(battle, judgeNames) || (battle.promo ? '' : 'Not recorded')],
     ['Video', videos.join('\n')],
   ];
   return rows

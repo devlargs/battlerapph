@@ -26,6 +26,7 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }))
 
+import { JUDGES_WORDING, judgeChoices } from '#/lib/judge-choices'
 import { SuggestFactsCorrectionDialog } from './SuggestFactsCorrectionDialog'
 
 const signIn = () =>
@@ -130,6 +131,35 @@ describe('SuggestFactsCorrectionDialog', () => {
       }),
     )
     expect(getRecaptchaToken).toHaveBeenCalledWith('emcee_facts')
+  })
+
+  it('names its last choice as the wording says', async () => {
+    signIn()
+    submitFactsCorrection.mockResolvedValue('ok')
+    render(
+      <SuggestFactsCorrectionDialog
+        page="battle"
+        pageId="btl_1"
+        choices={judgeChoices(null, new Map(), false)}
+        wording={JUDGES_WORDING}
+        onClose={() => {}}
+      />,
+    )
+    expect((screen.getByLabelText('Which judge?') as HTMLSelectElement).value).toBe('A missing judge')
+    expect(screen.getByText('No judges listed yet')).toBeTruthy()
+    expect(screen.queryByRole('option', { name: 'Something else' })).toBeNull()
+    fireEvent.change(screen.getByLabelText('Which judge?'), { target: { value: JUDGES_WORDING.other } })
+    fireEvent.change(screen.getByLabelText('What should change?'), { target: { value: 'There were five' } })
+    fireEvent.click(sendButton())
+    await waitFor(() =>
+      expect(submitFactsCorrection).toHaveBeenCalledWith({
+        page: 'battle',
+        pageId: 'btl_1',
+        fact: 'Something else about the judges',
+        suggested: 'There were five',
+        recaptchaToken: 'token',
+      }),
+    )
   })
 
   it('sends an event correction with the event action', async () => {
