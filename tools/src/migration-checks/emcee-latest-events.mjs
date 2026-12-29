@@ -10,11 +10,11 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
   await check('emcee latest events: seed events with and without a venue', () =>
     as('authenticated', admin, async () => {
       const league = (await one(`insert into public.leagues (name) values ('Latest League') returning id`)).id
-      const venue = (await one(`insert into public.locations (name, address, province) values ('Latest Hall', ' 1 Rizal St ', 'Laguna') returning id`)).id
+      const venue = (await one(`insert into public.locations (name, address, province, is_complete) values ('Latest Hall', ' 1 Rizal St ', 'Laguna', true) returning id`)).id
       emcee = (await one(`insert into public.emcees (alias) values ('LatestEmcee') returning id`)).id
       bystander = (await one(`insert into public.emcees (alias) values ('LatestBystander') returning id`)).id
       const battleAt = async (name, date, location, battles = 1) => {
-        const event = (await one(`insert into public.events (name, league_id, location_id, date) values ($1, $2, $3, $4) returning id`, [name, league, location, date])).id
+        const event = (await one(`insert into public.events (name, league_id, location_id, date, is_complete) values ($1, $2, $3, $4, true) returning id`, [name, league, location, date])).id
         for (let n = 1; n <= battles; n += 1) {
           const battle = (await one(`insert into public.battles (name, type, promo, event_id) values ($1, 'ONE_VS_ONE', false, $2) returning id`, [`${name} ${n}`, event])).id
           await db.query(`insert into public.battle_emcees (battle_id, emcee_id, position) values ($1, $2, 0)`, [battle, emcee])

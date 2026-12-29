@@ -11,12 +11,42 @@ export type MapEmbedPlace = {
   coordinates: MapCoordinates | null;
 };
 
-export function isMapEmbedUrl(url: string | null | undefined): url is string {
+const PB_PARAM = /[?&]pb=([^&#]*)/;
+const PB_TOKEN = /^\d+([a-zA-Z])(.*)$/;
+
+function isWellFormedPb(pb: string): boolean {
+  const tokens = pb.split('!');
+  if (tokens.shift() !== '' || tokens.length === 0) return false;
+  const open: number[] = [];
+  for (const token of tokens) {
+    const match = PB_TOKEN.exec(token);
+    if (!match) return false;
+    for (let i = 0; i < open.length; i++) open[i] -= 1;
+    if (match[1] === 'm') {
+      if (!/^\d+$/.test(match[2])) return false;
+      const count = Number(match[2]);
+      if (open.some((left) => count > left)) return false;
+      while (open.length && open[open.length - 1] === 0) open.pop();
+      if (count > 0) open.push(count);
+    } else {
+      while (open.length && open[open.length - 1] === 0) open.pop();
+    }
+  }
+  return open.length === 0;
+}
+
+function hasEmbedPrefix(url: string | null | undefined): url is string {
   return EMBED_PREFIX.test(url ?? '');
 }
 
+export function isMapEmbedUrl(url: string | null | undefined): url is string {
+  if (!hasEmbedPrefix(url)) return false;
+  const pb = PB_PARAM.exec(url);
+  return !pb || isWellFormedPb(pb[1]);
+}
+
 export function isGoogleMapsLink(url: string | null | undefined): url is string {
-  return LINK_PREFIX.test(url ?? '') && !isMapEmbedUrl(url);
+  return LINK_PREFIX.test(url ?? '') && !hasEmbedPrefix(url);
 }
 
 function pinnedDegrees(value: number): number | null {
@@ -26,7 +56,7 @@ function pinnedDegrees(value: number): number | null {
 }
 
 export function mapEmbedPlace(url: string | null | undefined): MapEmbedPlace {
-  if (!isMapEmbedUrl(url)) return { placeUrl: null, coordinates: null };
+  if (!hasEmbedPrefix(url)) return { placeUrl: null, coordinates: null };
 
   const centre = url.match(/!2d(-?\d+(?:\.\d+)?)!3d(-?\d+(?:\.\d+)?)/);
   const placeId = url.match(/!1s0x[0-9a-f]+(?::|%3A)(0x[0-9a-f]+)/i);

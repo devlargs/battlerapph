@@ -113,7 +113,7 @@ The profile SHALL list all the emcee's battles, including promo battles, filtera
 - **THEN** that row shows no outcome marker
 
 ### Requirement: Battle history opponents
-Each row in the emcee's battle history SHALL name the emcee's opponents as "vs" followed by their aliases, joined with " & " for two and with commas and a final " & " for more. In a one-on-one battle the opponent is the other emcee. In a 1v1v1 (three-way) battle and in a Royal Rumble the opponents are every other emcee. In a team battle with a recorded result, the opponents are the emcees on the other side of the result: everyone who did not win when the emcee won, and the winners when the emcee lost. A team battle with no recorded result SHALL show the battle's name with no "vs", because its sides are not known. When a battle that is not a promo has no recorded result, the row's picture SHALL be the battle's YouTube thumbnail, or an empty placeholder when the battle has no YouTube video. The link to an opponent's profile SHALL show in the row's details only when there is exactly one opponent.
+Each row in the emcee's battle history SHALL name the emcee's opponents as "vs" followed by their aliases, joined with " & " for two and with commas and a final " & " for more. In a one-on-one battle the opponent is the other emcee. In a 1v1v1 (three-way) battle and in a Royal Rumble the opponents are every other emcee. In a team battle with a recorded result, the opponents are the emcees on the other side of the result: everyone who did not win when the emcee won, and the winners when the emcee lost. A team battle with no recorded result SHALL show the battle's name with no "vs", because its sides are not known. When a battle that is not a promo has no recorded result, the row's picture SHALL be the battle's YouTube thumbnail, or an empty placeholder when the battle has no YouTube video. The row's details SHALL link to the profile of every opponent it names, in the battle's emcee order.
 
 #### Scenario: Won dos por dos
 - **WHEN** Sinio and a partner win a 2v2 against Pricetagg and Kris Delano
@@ -142,6 +142,14 @@ Each row in the emcee's battle history SHALL name the emcee's opponents as "vs" 
 #### Scenario: Three-way battle
 - **WHEN** an emcee is listed in a 1v1v1 battle against Emcee B and Emcee C
 - **THEN** the row reads "vs Emcee B & Emcee C" whether or not the battle has a result
+
+#### Scenario: Royal Rumble links
+- **WHEN** an emcee is listed in a Royal Rumble against Lhipkram, M Zhayt, Pistolero and Romano
+- **THEN** the row's details link to each of those four profiles
+
+#### Scenario: Dos por dos links
+- **WHEN** Sinio and a partner win a 2v2 against Pricetagg and Kris Delano
+- **THEN** the row's details link to Pricetagg's and Kris Delano's profiles and not to the partner's
 
 ### Requirement: Battles uploaded in parts
 The battle history SHALL list a battle uploaded in parts once, as its main battle, with views totalled across its parts. The profile's number of battles and total and average views SHALL count it once with those totalled views.

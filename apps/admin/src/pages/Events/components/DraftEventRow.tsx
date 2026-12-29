@@ -53,7 +53,6 @@ export const DraftEventRow = memo(
               />
               <DateInput
                 label="Date"
-                required
                 clearable
                 flex="1 1 150px"
                 placeholder="Dec 14, 2024"
@@ -61,7 +60,6 @@ export const DraftEventRow = memo(
                 dateParser={parseEventDate}
                 value={draft.date}
                 disabled={disabled}
-                error={issues.date}
                 onChange={(date) => update({ date })}
               />
             </Flex>
@@ -80,12 +78,13 @@ export const DraftEventRow = memo(
               <Box flex="1 1 220px" miw={0}>
                 <LocationSelect
                   name={`event-${draft.key}-location`}
-                  required
+                  required={false}
+                  error={undefined}
+                  placeholder="Optional"
                   disabled={disabled}
                   value={draft.locationId}
                   onChange={(value) => update({ locationId: value ?? '' })}
                   onBlur={() => {}}
-                  error={issues.location}
                 />
               </Box>
               <TextInput
@@ -98,6 +97,14 @@ export const DraftEventRow = memo(
                 onChange={(e) => update({ imageUrl: e.currentTarget.value })}
               />
             </Flex>
+            <TextInput
+              label="Video playlist"
+              placeholder="Optional: https://www.youtube.com/playlist?list=…"
+              value={draft.playlistUrl}
+              disabled={disabled}
+              error={issues.playlistUrl}
+              onChange={(e) => update({ playlistUrl: e.currentTarget.value })}
+            />
             <Switch
               w="fit-content"
               label="Date is an estimate"

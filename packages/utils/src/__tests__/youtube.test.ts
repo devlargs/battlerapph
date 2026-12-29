@@ -3,6 +3,7 @@ import {
   battleNameFromTitle,
   extractYoutubePlaylistId,
   extractYoutubeVideoId,
+  youtubePlaylistUrl,
   YOUTUBE_WATCH_URL_PREFIX,
   youtubeCardThumbnailUrl,
   youtubeHdThumbnailUrl,
@@ -51,6 +52,12 @@ describe('extractYoutubePlaylistId', () => {
 });
 
 describe('youtube urls', () => {
+  it('builds a playlist address', () => {
+    expect(youtubePlaylistUrl('PLabc_DEF-1234567')).toBe(
+      'https://www.youtube.com/playlist?list=PLabc_DEF-1234567'
+    );
+  });
+
   it('builds the watch url', () => {
     expect(youtubeWatchUrl('dQw4w9WgXcQ')).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
     expect(YOUTUBE_WATCH_URL_PREFIX).toBe('https://www.youtube.com/watch?v=');

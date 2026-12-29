@@ -8,7 +8,7 @@ const location = {
   province: 'Metro Manila',
   address: '12 Rizal St, Tondo',
   imageSource: 'venue.jpg',
-  googleEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m18',
+  googleEmbedUrl: 'https://www.google.com/maps/embed?pb=!1m3!1d3862.0!2d121.07!3d14.63',
 }
 
 describe('locationFactChoices', () => {

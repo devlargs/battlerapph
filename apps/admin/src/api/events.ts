@@ -1,3 +1,4 @@
+import { extractYoutubePlaylistId, youtubePlaylistUrl } from '@battlerapph/utils';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { removeStoredImage } from '@/lib/images';
 import { supabase } from '@/lib/supabase';
@@ -35,6 +36,8 @@ export interface Event {
   imageSource: string | null;
   isComplete: boolean;
   note: string | null;
+  /** The event's YouTube playlist link; null when it has none. */
+  youtubePlaylistUrl: string | null;
   league: NamedRef | null;
   location: NamedRef | null;
   /** The main event battle; only on list rows (undefined elsewhere). */
@@ -55,6 +58,14 @@ export interface EventInput {
   isComplete: boolean;
   /** Shown on the event page; blank means no note. */
   note: string | null;
+  /** A YouTube playlist link or id; blank means no playlist. */
+  youtubePlaylistUrl: string | null;
+}
+
+/** The canonical link stored for a playlist link or id; null when blank or not a playlist. */
+export function toPlaylistUrl(value: string | null | undefined): string | null {
+  const id = extractYoutubePlaylistId(value);
+  return id ? youtubePlaylistUrl(id) : null;
 }
 
 /** The database refuses a longer one (events_note_check). */
@@ -99,6 +110,7 @@ const toEvent = (row: EventWithRefs): Event => ({
   imageSource: row.image_source,
   isComplete: row.is_complete,
   note: row.note,
+  youtubePlaylistUrl: row.youtube_playlist_url,
   league: row.league ?? null,
   location: row.location ?? null,
   // Left out when not read, so a saved event keeps what its cached list row shows.
@@ -217,6 +229,8 @@ export async function saveEvent({
     location_id: input.locationId === undefined ? undefined : input.locationId || null,
     is_complete: input.isComplete,
     note: input.note === undefined ? undefined : input.note?.trim() || null,
+    youtube_playlist_url:
+      input.youtubePlaylistUrl === undefined ? undefined : toPlaylistUrl(input.youtubePlaylistUrl),
     ...imageValues,
   });
   if (id) {

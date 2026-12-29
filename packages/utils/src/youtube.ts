@@ -23,6 +23,11 @@ export function extractYoutubePlaylistId(value: string | null | undefined): stri
   return fromLink?.[1] ?? trimmed.match(/^(?:PL|UU|FL|OL)[a-zA-Z0-9_-]{10,}$/)?.[0] ?? null;
 }
 
+/** The canonical address of a YouTube playlist. */
+export function youtubePlaylistUrl(playlistId: string): string {
+  return `https://www.youtube.com/playlist?list=${playlistId}`;
+}
+
 export function battleNameFromTitle(title: string): string {
   const withoutEvent = title.split(/\||\s@\s/)[0].trim();
   const withoutChannel = withoutEvent.replace(/^[^-–|]+?\s[-–]\s+/, '');

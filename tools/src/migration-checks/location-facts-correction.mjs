@@ -6,7 +6,7 @@ export default async ({ as, check, equal, one, users }) => {
     let location
     await as('authenticated', users.admin, async () => {
       location = await one(
-        `insert into public.locations (name, address) values ('Facts Covered Court', '12 Rizal St') returning id, slug`,
+        `insert into public.locations (name, address, is_complete) values ('Facts Covered Court', '12 Rizal St', true) returning id, slug`,
       )
     })
     const row = await one(

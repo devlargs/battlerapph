@@ -11,9 +11,9 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
   await check('home top venues: seed venues with events', () =>
     as('authenticated', admin, async () => {
       const venue = async (name, events) => {
-        ids[name] = (await one(`insert into public.locations (name, province) values ($1, 'Cebu') returning id`, [name])).id
+        ids[name] = (await one(`insert into public.locations (name, province, is_complete) values ($1, 'Cebu', true) returning id`, [name])).id
         for (let n = 0; n < events; n += 1) {
-          await one(`insert into public.events (name, location_id, date) values ($1, $2, now()) returning id`, [`${name} Night ${n}`, ids[name]])
+          await one(`insert into public.events (name, location_id, date, is_complete) values ($1, $2, now(), true) returning id`, [`${name} Night ${n}`, ids[name]])
         }
       }
       await venue('Top Busy Hall', 30)

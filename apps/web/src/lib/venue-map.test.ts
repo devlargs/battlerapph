@@ -22,6 +22,14 @@ describe('venueMap', () => {
     expect(venueMap({ googleEmbedUrl: SHARE })).toEqual({ embedUrl: null, linkUrl: SHARE, coordinates: null })
   })
 
+  it('never frames a cut-off embed address but still links to its place', () => {
+    const cutOff = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3960.0!2d125.0654247!3d6.997974!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x32f8f99c36848f13%3A0x999f4f6db6cdf8ef!2sYam'
+    expect(venueMap({ googleEmbedUrl: cutOff })).toMatchObject({
+      embedUrl: null,
+      linkUrl: 'https://www.google.com/maps?cid=11069653741736949999',
+    })
+  })
+
   it('ignores addresses that are not Google Maps', () => {
     expect(venueMap({ googleEmbedUrl: 'http://abc.com', googleMapsUrl: 'javascript:alert(1)' })).toEqual({
       embedUrl: null,

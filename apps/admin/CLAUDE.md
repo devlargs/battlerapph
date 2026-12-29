@@ -84,6 +84,16 @@ header cell, render `columnsMenu`, and skip headers and cells that are not
 resize. Tables with the same column accessors would share both, so give one of
 them a `resizeKey`.
 
+## Floating video
+
+Every floating YouTube window is `components/YoutubeFloater/YoutubeFloater`
+(header, close, drag-to-dock, resize from the inner bottom corner). Pass the
+video as `children`; never build another floating player. Its width is shared
+by every page through `videoFloaterSize.ts` and kept in `localStorage` under
+`admin:video-player-width`. `PlayingVideo` (in `Layout`, fed by
+`store/useVideoPlayer`) is the Battles list player; the verse editor's
+`pages/Verses/components/BattleVideo` uses the IFrame API so lines can seek it.
+
 ## Tournaments
 
 `pages/Tournaments`: single-elimination brackets (1v1/2v2, 4–32 entrants).
@@ -108,7 +118,9 @@ rule, the database lets any admin create battles). `lib/lineup.ts` is the pure
 part: pasted lines to battles, names to emcees, checks, save arguments. A draft
 keeps the pasted name and matches it on render, so an emcee added later is
 picked up. **Add Emcee** under an unmatched name relies on that: it only saves the
-emcee (alias alone), and a name that fits several emcees does not get it. Battles are created one by one with `saveBattle`; a refused one stays
+emcee (alias alone), and a name that fits several emcees does not get it. **Add N new emcees** beside Create does the same for every unknown name
+(`unknownNames`, deduplicated like the matcher) after a confirmation, one save at a time so a
+refused name does not stop the others. Battles are created one by one with `saveBattle`; a refused one stays
 in `store/useAddBattles.ts`, which holds the list until reload. A created one leaves
 after its animation (`components/LeavingRow`, shared with Add multiple events: `CREATED_ROW_MS`, matched in its CSS), and
 saving ends only once all have left, so none is saved twice. **Add from video
@@ -125,6 +137,11 @@ only, drafts in `store/useAddEvents.ts` until reload, one `saveEvent` per event.
 Only the league is shared: a draft's `leagueId` stays `null` until picked on its own
 row and reads the shared pick on render, so never copy the shared one into the draft.
 The location is always the draft's own, because events of one league differ in venue.
+Location, date and picture are optional there: events are created not complete, and the
+website hides an event until it is complete (the event form asks for a location and date only
+when Complete is on). `playlistUrl` is stored as `events.youtube_playlist_url` (canonical
+`https://www.youtube.com/playlist?list=…`, `toPlaylistUrl`), and Add multiple battles copies the
+picked event's playlist into an empty playlist field.
 
 ## Live battle updates
 
@@ -179,6 +196,19 @@ review with one call (`admin_line_corrections`) and saves every decision with on
 part (word diff, corrected lines and the collapsed runs between them). An approval
 always sends the text the admin read, and a text that changed after a refused save
 goes back to Later.
+
+## Bulk review
+
+Pending rows of the Feedback list can be picked (the header checkbox picks every
+pending row on the page; changing page, filter, sort or size clears the pick).
+`BulkReviewBar` then offers Accept/Reject, and `BulkReviewModal` lists every picked
+row with what it does before anything is sent. `lib/bulkReview.ts` does the work in
+as few requests as it can: a reject is one `setPendingFeedbackStatus` for every item;
+an accept marks every `note` kind in one request, sends each battle's line
+corrections as one `review_line_corrections`, and runs `acceptFeedback` once per
+record change. Rows are independent: a refused one stays pending and picked, and the
+window lists why. Venue corrections are looked up when the window opens, and a row
+whose lookup fails is left out.
 
 ## Facts corrections
 

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- feat: the website can show a user's picture on their public page
+- feat: the battles list sorted by most recent leaves out battles that have no video yet
+- feat: the website no longer shows an event that is not marked Complete: it leaves the event lists, search, the sitemap and every count, and its page is not found; its battles stay on the site without the event
+- feat: an event can hold the link of its YouTube playlist
+- feat: the website no longer shows a venue that is not marked Complete: it leaves the venue lists, the sitemap and the events held there, and its page is not found
+
 ## [0.13.0] (2026-12-29)
 
 - feat: admins can block an account, which ends all its sessions at once and refuses every request and sign-in until it is unblocked

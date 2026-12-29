@@ -137,6 +137,32 @@ async function changeListedFeedback(change: (item: Feedback) => Feedback) {
 export const showFeedbackStatus = (id: string, status: FeedbackStatus) =>
   changeListedFeedback((item) => (item.id === id ? { ...item, status } : item));
 
+/** Shows one review on many rows at once (rows are matched by their own `id`). */
+export const showFeedbackStatuses = (ids: string[], status: FeedbackStatus) => {
+  const reviewed = new Set(ids);
+  return changeListedFeedback((item) => (reviewed.has(item.id) ? { ...item, status } : item));
+};
+
+/**
+ * Sets the status of many feedback items in one request, touching only those
+ * still pending. Returns the ids it changed; the others were no longer pending.
+ */
+export async function setPendingFeedbackStatus(
+  ids: string[],
+  status: 'approved' | 'rejected'
+): Promise<string[]> {
+  if (!ids.length) return [];
+  const rows = unwrap(
+    await supabase
+      .from('feedbacks')
+      .update({ status })
+      .in('id', ids)
+      .eq('status', 'pending')
+      .select('id')
+  ) as { id: string }[];
+  return rows.map((row) => row.id);
+}
+
 /** `ids` are all items of the row (default: only `id`, the row's own). */
 export async function updateFeedbackStatus({
   id,

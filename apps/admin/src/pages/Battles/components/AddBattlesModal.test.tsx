@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ModalsProvider } from '@mantine/modals';
 import { Notifications, notifications } from '@mantine/notifications';
 import type { CreateBattlesVariables } from '@/api/battles';
 import { useVideoPlayer } from '@/store/useVideoPlayer';
@@ -17,9 +18,18 @@ vi.mock('@/api/battles', () => ({
   useReadPlaylist: () => ({ mutateAsync: readPlaylist, isPending: false }),
 }));
 
+let eventPlaylist: string | null = null;
 vi.mock('@/api/events', () => ({
   useEventQuery: (id: string) => ({
-    data: id ? { name: 'Ahon 1', image: 'https://example.com/a.webp', cardImage: null } : undefined,
+    data: id
+      ? {
+          id,
+          name: 'Ahon 1',
+          image: 'https://example.com/a.webp',
+          cardImage: null,
+          youtubePlaylistUrl: eventPlaylist,
+        }
+      : undefined,
   }),
 }));
 
@@ -54,6 +64,7 @@ describe('AddBattlesModal', () => {
     onClose.mockReset();
     readPlaylist.mockReset();
     eventBattles = [];
+    eventPlaylist = null;
     directory = initialDirectory;
     saveEmcee.mockReset().mockImplementation(async ({ input }: { input: { alias: string } }) => {
       await Promise.resolve();
@@ -66,10 +77,10 @@ describe('AddBattlesModal', () => {
       );
     notifications.clean();
     render(
-      <>
+      <ModalsProvider>
         <Notifications />
         <AddBattlesModal opened onClose={onClose} />
-      </>
+      </ModalsProvider>
     );
   });
 
@@ -135,10 +146,63 @@ describe('AddBattlesModal', () => {
     expect(row(1).getByText(/“New Guy” not matched/)).toBeInTheDocument();
   });
 
+  const addAllButton = () => screen.queryByRole('button', { name: /^Add \d+ new emcees?$/ });
+
+  it('adds every new name at once after confirming', async () => {
+    await paste('NewOne vs Plazma\nNewTwo vs new one\nJOSHG vs Nasha');
+    fireEvent.click(addAllButton()!);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add 2 new emcees?' }));
+    expect(dialog.getByText('NewOne')).toBeInTheDocument();
+    expect(dialog.getByText('NewTwo')).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: 'Add 2 new emcees' }));
+
+    await waitFor(() => expect(screen.queryByText(/not matched/)).not.toBeInTheDocument());
+    expect(saveEmcee.mock.calls.map(([{ input }]) => input)).toEqual([
+      { alias: 'NewOne', isComplete: false },
+      { alias: 'NewTwo', isComplete: false },
+    ]);
+    await waitFor(() => expect(addAllButton()).not.toBeInTheDocument());
+    expect(screen.getByText('2 new emcees added to the emcees')).toBeInTheDocument();
+    expect(row(2).getByLabelText('Battle name')).toHaveValue('NewTwo vs NewOne');
+    expect(createBattles).not.toHaveBeenCalled();
+  });
+
+  it('adds nothing when the confirmation is cancelled', async () => {
+    await paste('NewOne vs Plazma');
+    fireEvent.click(addAllButton()!);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add 1 new emcee?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: /new emcee/ })).toBeNull());
+    expect(saveEmcee).not.toHaveBeenCalled();
+    expect(row(1).getByText(/“NewOne” not matched/)).toBeInTheDocument();
+  });
+
+  it('keeps adding the others when one new name is refused', async () => {
+    saveEmcee.mockImplementation(async ({ input }: { input: { alias: string } }) => {
+      if (input.alias === 'NewTwo') throw Object.assign(new Error('denied'), { code: '42501' });
+      directory = [...directory, toEntry(input.alias)];
+    });
+    await paste('NewOne vs NewTwo\nNewThree vs Plazma');
+    fireEvent.click(addAllButton()!);
+    const dialog = within(await screen.findByRole('dialog', { name: 'Add 3 new emcees?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Add 3 new emcees' }));
+
+    expect(
+      await screen.findByText(
+        '2 new emcees added. Not added: NewTwo: You do not have permission to do that.'
+      )
+    ).toBeInTheDocument();
+    expect(saveEmcee).toHaveBeenCalledTimes(3);
+    expect(row(1).getByText(/“NewTwo” not matched/)).toBeInTheDocument();
+    await waitFor(() => expect(addAllButton()).toHaveTextContent('Add 1 new emcee'));
+  });
+
   it('offers no new emcee for a name that fits several', async () => {
     await paste('Plazma vs JOSHG');
     expect(row(1).getByText(/“JOSHG” fits several emcees/)).toBeInTheDocument();
     expect(row(1).queryByRole('button', { name: /^Add Emcee/ })).not.toBeInTheDocument();
+    expect(addAllButton()).not.toBeInTheDocument();
   });
 
   it('keeps only the refused battle, with its reason', async () => {
@@ -195,6 +259,28 @@ describe('AddBattlesModal', () => {
       'https://www.youtube.com/watch?v=aaaaaaaaaaa'
     );
     expect(createBattles).not.toHaveBeenCalled();
+  });
+
+  it("fills an empty playlist field with the event's playlist", async () => {
+    eventPlaylist = 'https://www.youtube.com/playlist?list=PLevent12345';
+    fireEvent.click(await screen.findByRole('switch', { name: 'Add from video playlist' }));
+    expect(screen.getByLabelText('Playlist link')).toHaveValue('');
+
+    fireEvent.click(screen.getByRole('button', { name: /^Event/ }));
+    expect(await screen.findByLabelText('Playlist link')).toHaveValue(eventPlaylist);
+    expect(readPlaylist).not.toHaveBeenCalled();
+  });
+
+  it('keeps a typed playlist link when the event has another', async () => {
+    eventPlaylist = 'https://www.youtube.com/playlist?list=PLevent12345';
+    fireEvent.click(await screen.findByRole('switch', { name: 'Add from video playlist' }));
+    fireEvent.change(screen.getByLabelText('Playlist link'), {
+      target: { value: 'https://www.youtube.com/playlist?list=PLtyped12345' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Event/ }));
+    expect(screen.getByLabelText('Playlist link')).toHaveValue(
+      'https://www.youtube.com/playlist?list=PLtyped12345'
+    );
   });
 
   it('keeps the playlist link and says why it cannot be read', async () => {

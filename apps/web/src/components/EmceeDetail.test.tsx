@@ -132,3 +132,53 @@ describe('battle history correction', () => {
     expect(head.queryByRole('button', { name: 'Suggest a correction' })).toBeNull()
   })
 })
+
+describe('battle history opponent links', () => {
+  const event = { _id: 'evt_2', name: 'Ahon 10', date: '2019-12-13T16:00:00.000Z', league: { _id: 'lg_1', name: 'FlipTop' } }
+
+  it('links every opponent of a Royal Rumble', async () => {
+    renderEmcee([], undefined, [
+      {
+        _id: 'btl_rr',
+        name: 'Royal Rumble',
+        type: 'ROYAL_RUMBLE',
+        promo: false,
+        emcees: [
+          { _id: 'emcee_1', alias: 'Batas' },
+          { _id: 'emcee_3', slug: 'lhipkram', alias: 'Lhipkram' },
+          { _id: 'emcee_4', slug: 'm-zhayt', alias: 'M Zhayt' },
+          { _id: 'emcee_5', alias: 'Romano' },
+        ],
+        winners: [{ _id: 'emcee_4', alias: 'M Zhayt' }],
+        event,
+      },
+    ])
+    const profiles = await screen.findAllByRole('link', { name: /’s profile$/ })
+    expect(profiles.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Lhipkram’s profile', '/emcees/lhipkram'],
+      ['M Zhayt’s profile', '/emcees/m-zhayt'],
+      ['Romano’s profile', '/emcees/emcee_5'],
+    ])
+  })
+
+  it('links both opponents of a 2v2 and not the partner', async () => {
+    renderEmcee([], undefined, [
+      {
+        _id: 'btl_2v2',
+        name: 'Batas & Sinio vs Pricetagg & Kris Delano',
+        type: 'TWO_VS_TWO',
+        promo: false,
+        emcees: [
+          { _id: 'emcee_1', alias: 'Batas' },
+          { _id: 'emcee_2', slug: 'sinio', alias: 'Sinio' },
+          { _id: 'emcee_6', slug: 'pricetagg', alias: 'Pricetagg' },
+          { _id: 'emcee_7', slug: 'kris-delano', alias: 'Kris Delano' },
+        ],
+        winners: [{ _id: 'emcee_1', alias: 'Batas' }, { _id: 'emcee_2', alias: 'Sinio' }],
+        event,
+      },
+    ])
+    const profiles = await screen.findAllByRole('link', { name: /’s profile$/ })
+    expect(profiles.map((link) => link.getAttribute('href'))).toEqual(['/emcees/pricetagg', '/emcees/kris-delano'])
+  })
+})

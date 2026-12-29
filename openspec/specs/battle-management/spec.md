@@ -406,3 +406,41 @@ While the "Add multiple" window creates battles, each battle that is saved SHALL
 #### Scenario: Reduced motion
 - **WHEN** a battle is saved on a device set to reduce motion
 - **THEN** its row shows "Created" and fades without sliding, and is then removed
+
+### Requirement: Event playlist prefilled
+When "Add from video playlist" is on in the "Add multiple" battles window and the playlist field is empty, the field SHALL be filled in with the picked event's video playlist, if it has one. Nothing SHALL be read until the superadmin asks for the battles.
+
+#### Scenario: Event with a playlist
+- **WHEN** a superadmin picks an event whose playlist is "https://www.youtube.com/playlist?list=PL123" and turns on "Add from video playlist"
+- **THEN** the playlist field holds that link and the list does not change
+
+#### Scenario: Event picked after the switch
+- **WHEN** the switch is on with an empty field and a superadmin then picks an event with a playlist
+- **THEN** the field holds that event's playlist
+
+#### Scenario: Link already typed
+- **WHEN** the field already holds a link and the event has another playlist
+- **THEN** the typed link stays
+
+#### Scenario: Event without a playlist
+- **WHEN** the picked event has no playlist
+- **THEN** the field stays empty
+
+### Requirement: Adding every missing emcee at once
+While at least one name in the "Add multiple" window's list matches no emcee, the window SHALL show an "Add N new emcees" button beside the button that creates the battles, where N counts each such name once, ignoring case, spaces and punctuation. Clicking it SHALL ask for confirmation and name every emcee to be created. Confirming SHALL create each name as the "Add Emcee" button does, one at a time; cancelling SHALL create nothing. A name that fits several emcees SHALL NOT be counted. A name that cannot be created SHALL stay unmatched with its reason, and the others SHALL still be created. The button SHALL NOT be usable while battles are being created or an emcee is being added.
+
+#### Scenario: Several new names
+- **WHEN** a superadmin pastes "NewOne vs Loonie" and "NewTwo vs new one", clicks "Add 2 new emcees" and confirms
+- **THEN** emcees "NewOne" and "NewTwo" exist, not complete, every spot holding those names is matched, and the button is gone
+
+#### Scenario: Cancelled
+- **WHEN** a superadmin clicks the button and cancels the confirmation
+- **THEN** no emcee is created and the names stay unmatched
+
+#### Scenario: One name refused
+- **WHEN** one of three new names is refused
+- **THEN** the other two are created, a message names the refused one with the reason, and the button offers to add 1 new emcee
+
+#### Scenario: Nothing missing
+- **WHEN** every name in the list matches an emcee or fits several
+- **THEN** there is no button to add new emcees

@@ -23,7 +23,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
 
   await check('emcee total views: seed battles, a split upload, a promo and an emcee without battles', () =>
     as('authenticated', admin, async () => {
-      ids.event = (await one(`insert into public.events (name, date) values ('TViews Ahon', '2013-05-10') returning id`)).id
+      ids.event = (await one(`insert into public.events (name, date, is_complete) values ('TViews Ahon', '2013-05-10', true) returning id`)).id
       for (const alias of ['TViewsOpp', 'TViewsHigh', 'TViewsLow', 'TViewsZero']) {
         ids[alias] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [alias])).id
       }

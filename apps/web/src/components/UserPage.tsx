@@ -7,10 +7,12 @@ import {
   type UserAnnotations,
   type UserFeedback,
 } from '@battlerapph/data'
+import { accountInitials } from '@battlerapph/utils'
 
 import { AnnotationEntry } from '#/components/feedback/AnnotationEntry'
 import { FeedbackEntry } from '#/components/feedback/FeedbackEntry'
 import Pagination from '#/components/ui/Pagination'
+import { UserAvatar } from '#/components/ui/UserAvatar'
 import { EmptyState } from '#/components/ui/state'
 import { VoteButtons } from '#/components/votes/VoteButtons'
 import { useContributionVotes } from '#/hooks/use-contribution-votes'
@@ -86,10 +88,20 @@ export default function UserPage({
     <div className="pb-16">
       <header className="border-b-[3px] border-fg">
         <div className="shell pb-8 pt-8 sm:pb-10 sm:pt-12">
-          <p className="strap">User</p>
-          <h1 className="mt-3 min-w-0 font-display text-display-s normal-case text-fg [overflow-wrap:anywhere]">
-            {user.username}
-          </h1>
+          <div className="flex items-center gap-4 sm:gap-6">
+            <UserAvatar
+              size="large"
+              image={user.image}
+              // The email is never public, so a user without names falls back to the username.
+              initials={accountInitials({ firstName: user.firstName, lastName: user.lastName, email: user.username })}
+            />
+            <div className="min-w-0">
+              <p className="strap">User</p>
+              <h1 className="mt-3 min-w-0 font-display text-display-s normal-case text-fg [overflow-wrap:anywhere]">
+                {user.username}
+              </h1>
+            </div>
+          </div>
           <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
             <Stat label="Props" value={formatProps(user.props)} />
             <Stat label="Annotations" value={annotations.totalCount.toLocaleString('en-US')} />

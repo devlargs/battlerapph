@@ -12,7 +12,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
   await check('battle page: seed two emcees with other battles', () =>
     as('authenticated', admin, async () => {
       const league = (await one(`insert into public.leagues (name) values ('Seo League') returning id`)).id
-      const event = (await one(`insert into public.events (name, league_id, date) values ('Seo Night', $1, '2024-05-01T00:00:00Z') returning id`, [league])).id
+      const event = (await one(`insert into public.events (name, league_id, date, is_complete) values ('Seo Night', $1, '2024-05-01T00:00:00Z', true) returning id`, [league])).id
       for (const alias of ['SeoOne', 'SeoTwo', 'SeoThree']) {
         emcees.push((await one(`insert into public.emcees (alias) values ($1) returning id`, [alias])).id)
       }

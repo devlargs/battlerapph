@@ -22,10 +22,11 @@ import { STORAGE } from '#/constants/storage'
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
+  defaultOgImage,
   INDEXABLE,
   MAINTENANCE_MODE,
 } from '#/config/site'
-import { NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
+import { basicHead, NOT_FOUND_TITLE, notFoundHead } from '#/lib/seo/head-tags'
 import { isDownForMaintenance } from '#/lib/maintenance'
 import { fontPreload, HEADLINE_FONT_URL } from '#/lib/headline-font'
 import { THEME_BOOTSTRAP } from '#/lib/theme-bootstrap'
@@ -72,6 +73,22 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
           content: DEFAULT_DESCRIPTION,
         },
         {
+          property: 'og:title',
+          content: DEFAULT_TITLE,
+        },
+        {
+          property: 'og:description',
+          content: DEFAULT_DESCRIPTION,
+        },
+        {
+          property: 'og:image',
+          content: defaultOgImage(),
+        },
+        {
+          name: 'twitter:image',
+          content: defaultOgImage(),
+        },
+        {
           property: 'og:site_name',
           content: 'Battle Rap PH',
         },
@@ -89,7 +106,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         },
         ...(INDEXABLE ? [] : [{ name: 'robots', content: 'noindex, nofollow' }]),
         ...(isNotFound && INDEXABLE ? notFoundHead().meta : []),
-        ...(isNotFound && !INDEXABLE ? [{ title: NOT_FOUND_TITLE }] : []),
+        ...(isNotFound && !INDEXABLE ? basicHead(NOT_FOUND_TITLE) : []),
       ],
       links: [
         fontPreload(HEADLINE_FONT_URL),

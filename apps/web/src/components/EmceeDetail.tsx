@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   ArrowLeft,
@@ -653,11 +653,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                   <ul className="rows border-b border-line">
                     {sortedBattles.map((battle) => {
                       const opponents = emceeBattleOpponents(battle, emcee._id)
-                      const soleOpponent = opponents?.length === 1 ? opponents[0] : null
                       const thumbnail = youtubeCardThumbnailUrl(resolveBattleYoutubeId(battle))
-                      const opponentPath = soleOpponent
-                        ? `/emcees/${soleOpponent.slug ?? soleOpponent._id}`
-                        : null
                       const battleHref = `/battles/${battle.slug ?? battle._id}`
                       const eventHref = `/events/${battle.event.slug ?? battle.event._id}`
                       const league = battleLeague(battle)
@@ -701,24 +697,29 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                                 className="over-stretched wiki whitespace-nowrap font-medium text-fg"
                                 plainClassName="whitespace-nowrap font-medium text-fg"
                               />
-                              <span aria-hidden="true">·</span>
-                              <Link
-                                to={eventHref}
-                                className="over-stretched wiki min-w-0 truncate"
-                              >
-                                {battle.event.name}
-                              </Link>
-                              {opponentPath ? (
+                              {battle.event._id ? (
                                 <>
                                   <span aria-hidden="true">·</span>
                                   <Link
-                                    to={opponentPath}
-                                    className="over-stretched wiki whitespace-nowrap"
+                                    to={eventHref}
+                                    className="over-stretched wiki min-w-0 truncate"
                                   >
-                                    {soleOpponent?.alias ?? 'Opponent'}’s profile
+                                    {battle.event.name}
                                   </Link>
                                 </>
                               ) : null}
+                              {(opponents ?? []).map((opponent) => (
+                                <Fragment key={opponent._id}>
+                                  <span aria-hidden="true">·</span>
+                                  <Link
+                                    to="/emcees/$emceeId"
+                                    params={{ emceeId: opponent.slug ?? opponent._id }}
+                                    className="over-stretched wiki whitespace-nowrap"
+                                  >
+                                    {opponent.alias ?? 'Opponent'}’s profile
+                                  </Link>
+                                </Fragment>
+                              ))}
                             </p>
                           </div>
 

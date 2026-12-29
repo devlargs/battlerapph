@@ -80,6 +80,12 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   judging, a battle bound to a tournament match keeps its format, and a main
   battle's parts always share its promo setting. Errors start with a stable
   `battle_*` key.
+- **Incomplete events and venues are not public.** Every `web_*` read leaves out an event or
+  venue whose `is_complete` is false: lists, counts, search, sitemap, and its page (null). A
+  battle of a hidden event stays public, with no event (card `event._id` is `''`, hit
+  `eventId` null) but with its league, so join `events` twice where both are needed (`vev` for
+  the visible event). A new `web_*` function that reads events must do the same.
+  `events.youtube_playlist_url` (canonical playlist link, checked) is read only by the admin.
 - **`battles.is_main_event`** marks an event's main event (not a "main battle",
   which is part 1 of a split upload). A trigger keeps at most one per event by
   unmarking the previous one, and never marks a later part. Do not replace it

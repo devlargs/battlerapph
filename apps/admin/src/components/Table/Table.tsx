@@ -18,7 +18,10 @@ import { LegacyPagination } from '@/components/LegacyPagination/LegacyPagination
 import { TABLE_COLUMNS_SLOT_ID, useTableColumns } from './tableColumns';
 
 export interface Column<T> {
+  /** Names the column in the Columns panel; also its header unless `header` is set. */
   title: string;
+  /** Rendered in the header cell instead of the title (a select-all checkbox, say). */
+  header?: React.ReactNode;
   accessor: keyof T | string;
   render?: (row: T) => React.ReactNode;
   sortable?: boolean;
@@ -130,7 +133,9 @@ export function PaginatedTable<T>({
 
                 return (
                   <Table.Th key={col.accessor as string} {...resize.thProps(String(col.accessor))}>
-                    {col.sortable ? (
+                    {col.header ? (
+                      col.header
+                    ) : col.sortable ? (
                       <UnstyledButton onClick={() => onSort?.(col.accessor as string)}>
                         <Group justify="space-between" style={{ flexWrap: 'nowrap' }}>
                           <Text fw={500} fz="sm">

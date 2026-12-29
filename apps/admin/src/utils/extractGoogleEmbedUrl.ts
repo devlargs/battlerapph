@@ -12,7 +12,7 @@ export const extractGoogleEmbedUrl = (value: string | undefined | null): string 
   const trimmed = value.trim();
 
   // Match the src attribute of an <iframe> tag (single or double quoted).
-  const match = trimmed.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
+  const match = trimmed.match(/<iframe[^>]*\ssrc=(["'])(.+?)\1/i);
 
-  return match ? match[1].trim() : trimmed;
+  return match ? match[2].trim() : trimmed;
 };

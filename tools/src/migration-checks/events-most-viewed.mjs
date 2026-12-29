@@ -16,7 +16,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
       ids.league = await league('EvView League')
       ids.other = await league('EvView Other League')
       const event = async (name, date, leagueId = ids.league) =>
-        (await one(`insert into public.events (name, date, league_id) values ($1, $2, $3) returning id`, [name, date, leagueId])).id
+        (await one(`insert into public.events (name, date, league_id, is_complete) values ($1, $2, $3, true) returning id`, [name, date, leagueId])).id
       ids.split = await event('EvView Split', '2012-01-10')
       ids.single = await event('EvView Single', '2014-01-10', ids.other)
       ids.uncounted = await event('EvView Uncounted', '2013-01-10')

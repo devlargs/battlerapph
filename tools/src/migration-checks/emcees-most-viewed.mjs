@@ -23,7 +23,7 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
 
   await check('emcees most viewed: seed battles, a split upload and emcees without battles', () =>
     as('authenticated', admin, async () => {
-      ids.event = (await one(`insert into public.events (name, date, league_id) select 'MvSort Ahon', '2012-03-10', id from public.leagues where slug = 'fliptop' returning id`)).id
+      ids.event = (await one(`insert into public.events (name, date, league_id, is_complete) select 'MvSort Ahon', '2012-03-10', id, true from public.leagues where slug = 'fliptop' returning id`)).id
       for (const alias of ['MvSortOpp', 'MvSortHigh', 'MvSortLow', 'MvSortZero', 'MvSortAlpha']) {
         ids[alias] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [alias])).id
       }

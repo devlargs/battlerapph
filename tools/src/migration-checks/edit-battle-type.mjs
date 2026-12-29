@@ -22,7 +22,7 @@ export default async ({ db, as, check, rejects, equal, one, users: { admin } }) 
   await check('edit battle type: seed emcees, a judged 2v2 and a 1v1', () =>
     as('authenticated', admin, async () => {
       const league = (await one(`insert into public.leagues (name) values ('Edit Type League') returning id`)).id
-      ids.event = (await one(`insert into public.events (name, league_id, date) values ('Edit Type Event', $1, now()) returning id`, [league])).id
+      ids.event = (await one(`insert into public.events (name, league_id, date, is_complete) values ('Edit Type Event', $1, now(), true) returning id`, [league])).id
       for (const key of ['a', 'b', 'c', 'd']) {
         ids[key] = (await one(`insert into public.emcees (alias) values ($1) returning id`, [`EditType${key.toUpperCase()}`])).id
       }

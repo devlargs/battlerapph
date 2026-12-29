@@ -10,9 +10,9 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
 
   await check('battle page details: seed battles with and without a venue', () =>
     as('authenticated', admin, async () => {
-      ids.location = (await one(`insert into public.locations (name, address, province, region) values ('Facts Venue', ' Quezon Ave ', 'Metro Manila', '  ') returning id`)).id
-      ids.event = (await one(`insert into public.events (name, location_id, date) values ('Facts Event', $1, now()) returning id`, [ids.location])).id
-      ids.bare = (await one(`insert into public.events (name, date) values ('Facts Bare Event', now()) returning id`)).id
+      ids.location = (await one(`insert into public.locations (name, address, province, region, is_complete) values ('Facts Venue', ' Quezon Ave ', 'Metro Manila', '  ', true) returning id`)).id
+      ids.event = (await one(`insert into public.events (name, location_id, date, is_complete) values ('Facts Event', $1, now(), true) returning id`, [ids.location])).id
+      ids.bare = (await one(`insert into public.events (name, date, is_complete) values ('Facts Bare Event', now(), true) returning id`)).id
       ids.alpha = (await one(`insert into public.emcees (alias) values ('FactsAlpha') returning id`)).id
       ids.bravo = (await one(`insert into public.emcees (alias) values ('FactsBravo') returning id`)).id
       const save = async (name, eventId, video) =>

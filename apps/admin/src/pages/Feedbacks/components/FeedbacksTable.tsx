@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { unslugify } from 'largs-utils';
 import { LuGlobe, LuUser } from 'react-icons/lu';
-import { Badge, Box, Button, Group, Loader, Stack, Text } from '@mantine/core';
+import { Badge, Box, Button, Checkbox, Group, Loader, Stack, Text } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import {
   useFeedbacksQuery,
@@ -24,6 +24,8 @@ import {
   type ReviewedFeedback,
 } from '../lib/acceptFeedback';
 import { FeedbackSortBy, useFeedback } from '../store/useFeedback';
+import { BulkReviewBar, type BulkAction } from './BulkReviewBar';
+import { BulkReviewModal, rowLabel } from './BulkReviewModal';
 import { FeedbackModal } from './FeedbackModal';
 
 type FeedbackNode = Feedback;
@@ -43,7 +45,11 @@ export function FeedbacksTable() {
   const setSelectedFeedback = useFeedback((e) => e.setSelectedFeedback);
 
   const [checkingId, setCheckingId] = useState<string | null>(null);
+  // Every row whose accept is in flight; several can run at once.
+  const [acceptingIds, setAcceptingIds] = useState<ReadonlySet<string>>(new Set());
   const [reviewedBefore, setReviewedBefore] = useState(0);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [bulkAction, setBulkAction] = useState<BulkAction | null>(null);
 
   const { data, isLoading, isFetching } = useFeedbacksQuery({
     limit,
@@ -58,14 +64,25 @@ export function FeedbacksTable() {
 
   const { mutateAsync: updateStatusMutation } = useUpdateFeedbackStatus();
   const { mutateAsync: reviewLines } = useReviewLineCorrections();
-  const {
-    mutateAsync: acceptMutation,
-    isPending: isAccepting,
-    variables: accepting,
-  } = useAcceptFeedback();
+  const { mutateAsync: acceptMutation } = useAcceptFeedback();
 
   const feedbacks = data?.items ?? [];
   const pageInfo = data?.pageInfo;
+
+  // Only pending rows on this page can be picked; a row reviewed meanwhile drops out.
+  const pendingRows = feedbacks.filter((row) => row.status === 'pending');
+  const pickedRows = pendingRows.filter((row) => picked.has(row.id));
+  const allPicked = pendingRows.length > 0 && pickedRows.length === pendingRows.length;
+
+  const togglePicked = (id: string) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const clearPicked = () => setPicked(new Set());
 
   const goToPage = (next: number) => {
     const reviewedHere = statusFilter
@@ -194,17 +211,49 @@ export function FeedbacksTable() {
       labels: { confirm: 'Accept', cancel: 'Cancel' },
       confirmProps: { color: 'green' },
       onConfirm: async () => {
+        setAcceptingIds((current) => new Set(current).add(feedback.id));
         try {
           await acceptMutation(feedback);
           showSuccessToast('Feedback accepted');
         } catch (error) {
           handleApiError(error, 'Could not accept the feedback');
+        } finally {
+          setAcceptingIds((current) => {
+            const next = new Set(current);
+            next.delete(feedback.id);
+            return next;
+          });
         }
       },
     });
   };
 
   const columns: Column<FeedbackNode>[] = [
+    {
+      title: 'Select',
+      accessor: 'select',
+      header: (
+        <Checkbox
+          size="xs"
+          aria-label="Pick every pending row on this page"
+          checked={allPicked}
+          indeterminate={pickedRows.length > 0 && !allPicked}
+          disabled={!pendingRows.length}
+          onChange={() =>
+            setPicked(allPicked ? new Set() : new Set(pendingRows.map((row) => row.id)))
+          }
+        />
+      ),
+      render: (row) => (
+        <Checkbox
+          size="xs"
+          aria-label={`Pick ${rowLabel(row)}`}
+          checked={row.status === 'pending' && picked.has(row.id)}
+          disabled={row.status !== 'pending'}
+          onChange={() => togglePicked(row.id)}
+        />
+      ),
+    },
     {
       title: 'Slug',
       accessor: 'slug',
@@ -278,7 +327,7 @@ export function FeedbacksTable() {
       title: 'Actions',
       accessor: 'actions',
       render: (row) => {
-        const isRowAccepting = checkingId === row.id || (isAccepting && accepting?.id === row.id);
+        const isRowAccepting = checkingId === row.id || acceptingIds.has(row.id);
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>
             {row.status !== 'rejected' && row.status !== 'withdrawn' && (
@@ -318,11 +367,15 @@ export function FeedbacksTable() {
   ];
 
   useEffect(() => setPage(1), [pageFilter, userFilter, statusFilter]);
+  useEffect(() => setPicked(new Set()), [page, limit, sortBy, sortOrder, statusFilter]);
 
   const totalPages = useMemo(() => pageInfo?.totalPages || 0, [pageInfo?.totalPages]);
 
   return (
     <>
+      {pickedRows.length && !isLoading && !isFetching ? (
+        <BulkReviewBar count={pickedRows.length} onAction={setBulkAction} onClear={clearPicked} />
+      ) : null}
       {isLoading || isFetching ? (
         <Loader mt="md" size="sm" />
       ) : (
@@ -353,6 +406,14 @@ export function FeedbacksTable() {
       ) : null}
 
       <FeedbackModal />
+      <BulkReviewModal
+        action={bulkAction}
+        rows={pickedRows}
+        onClose={() => setBulkAction(null)}
+        onApplied={(ids) =>
+          setPicked((current) => new Set([...current].filter((id) => !ids.includes(id))))
+        }
+      />
     </>
   );
 }

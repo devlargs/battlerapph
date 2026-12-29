@@ -8,6 +8,7 @@ import {
   showFeedbackStatus,
   updateFeedbackStatus,
   type Feedback,
+  type LineCorrectionDecision,
 } from '@/api/feedbacks';
 import { leagueKeys, saveLeague, type LeagueInput } from '@/api/leagues';
 import { locationKeys, saveLocation, type LocationInput } from '@/api/locations';
@@ -143,6 +144,16 @@ const requireField = (feedback: Feedback) => {
   return feedbackFieldToKey(feedback.field);
 };
 
+/** Approves every correction of a line row, with the text the admin read. Throws on a row that is not one. */
+export const lineApprovals = (feedback: Feedback): LineCorrectionDecision[] =>
+  feedback.items.map(({ id, content }) => {
+    const correction = parseLineCorrection(content);
+    if (!correction) {
+      throw new Error('This is not a line correction. Open View to read it.');
+    }
+    return { id, decision: 'approve' as const, suggested: correction.suggested };
+  });
+
 const markApproved = (feedback: Feedback) =>
   updateFeedbackStatus({ id: feedback.id, status: 'approved' });
 
@@ -153,13 +164,7 @@ export async function acceptFeedback(feedback: ReviewedFeedback): Promise<void> 
       // One transaction: applies every line of the row and marks its items approved.
       await reviewLineCorrections({
         battleId: feedback.pageId,
-        decisions: feedback.items.map(({ id, content }) => {
-          const correction = parseLineCorrection(content);
-          if (!correction) {
-            throw new Error('This is not a line correction. Open View to read it.');
-          }
-          return { id, decision: 'approve' as const, suggested: correction.suggested };
-        }),
+        decisions: lineApprovals(feedback),
       });
       return;
     case 'note':
@@ -227,7 +232,8 @@ export async function acceptFeedback(feedback: ReviewedFeedback): Promise<void> 
   }
 }
 
-const RECORD_KEYS: Partial<Record<FeedbackKind, readonly unknown[]>> = {
+/** The records an approval of each kind changes, refreshed after it. */
+export const RECORD_KEYS: Partial<Record<FeedbackKind, readonly unknown[]>> = {
   line: battleKeys.all,
   eventDate: eventKeys.all,
   eventVenue: eventKeys.all,

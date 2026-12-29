@@ -64,7 +64,7 @@ describe('AddEventsModal', () => {
     // Picked after the events were added, so the rows must follow.
     pickLeague();
     fireEvent.click(row(1).getByRole('switch', { name: 'Date is an estimate' }));
-    expect(row(1).getByLabelText(/^Date \*/)).toHaveValue('Dec 14, 2024');
+    expect(row(1).getByLabelText(/^Date$/)).toHaveValue('Dec 14, 2024');
     create();
 
     await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
@@ -89,24 +89,40 @@ describe('AddEventsModal', () => {
     await paste('Ahon 1');
     fireEvent.click(screen.getByRole('button', { name: 'Add a blank event' }));
     create();
-    expect(await row(1).findByText('Date is required')).toBeInTheDocument();
-    expect(row(1).getByText('League is required')).toBeInTheDocument();
-    expect(row(1).getByText('Location is required')).toBeInTheDocument();
+    expect(await row(1).findByText('League is required')).toBeInTheDocument();
     expect(row(2).getByText('Name is required')).toBeInTheDocument();
+    type(row(1).getByLabelText('Video playlist'), 'https://www.youtube.com/watch?v=abc');
+    expect(row(1).getByText('This is not a YouTube playlist link')).toBeInTheDocument();
 
     type(row(2).getByLabelText(/^Name/), 'AHON 1');
     expect(row(1).getByText('Another event in this list has this name')).toBeInTheDocument();
     expect(createEvents).not.toHaveBeenCalled();
   });
 
-  it('does not use the location of one event for another', async () => {
-    await paste('Ahon 1 - Dec 14, 2024\nAhon 2 - Dec 15, 2024');
+  it('does not use the location of one event for another, and leaves details for later', async () => {
+    await paste('Ahon 1 - Dec 14, 2024\nAhon 2');
     pickLeague();
     pickLocations('loc_1');
+    type(
+      row(2).getByLabelText('Video playlist'),
+      'https://www.youtube.com/playlist?list=PL1234567890'
+    );
     create();
-    expect(await row(2).findByText('Location is required')).toBeInTheDocument();
-    expect(row(1).queryByText('Location is required')).not.toBeInTheDocument();
-    expect(createEvents).not.toHaveBeenCalled();
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 3000 });
+    const { events } = createEvents.mock.calls[0][0] as CreateEventsVariables;
+    expect(events).toMatchObject([
+      { input: { name: 'Ahon 1', locationId: 'loc_1', youtubePlaylistUrl: null } },
+      {
+        input: {
+          name: 'Ahon 2',
+          date: null,
+          locationId: null,
+          isComplete: false,
+          youtubePlaylistUrl: 'https://www.youtube.com/playlist?list=PL1234567890',
+        },
+      },
+    ]);
   });
 
   it('does not forget text that is not in the list yet', async () => {

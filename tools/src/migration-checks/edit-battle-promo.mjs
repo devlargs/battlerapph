@@ -23,7 +23,7 @@ export default async ({ db, as, check, rejects, equal, one, users: { admin } }) 
 
   await check('edit promo: seed a judged battle and a split battle', () =>
     as('authenticated', admin, async () => {
-      ids.event = (await one(`insert into public.events (name, date) values ('Promo Edit Night', '2010-06-01') returning id`)).id
+      ids.event = (await one(`insert into public.events (name, date, is_complete) values ('Promo Edit Night', '2010-06-01', true) returning id`)).id
       ids.a = (await one(`insert into public.emcees (alias) values ('PromoEditA') returning id`)).id
       ids.b = (await one(`insert into public.emcees (alias) values ('PromoEditB') returning id`)).id
       ids.judge = (await one(`insert into public.emcees (alias) values ('PromoEditJudge') returning id`)).id

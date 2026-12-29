@@ -21,7 +21,7 @@ Defines the public list of venues (locations) where battles were held and each v
 - **THEN** it is listed under "Region not recorded" after every region
 
 ### Requirement: Venue page
-`/locations/<id or slug>` SHALL show the venue's name, place and address, the events held there with a total, an embedded map when a Google Maps embed address is set, and an "Open in Google Maps" link when the venue's place on Google Maps is known. An address Google does not allow in a frame SHALL NOT be framed. A venue with neither SHALL leave no empty space for a map. An unknown venue SHALL show "Venue not found".
+`/locations/<id or slug>` SHALL show the venue's name, place and address, the events held there with a total, an embedded map when a Google Maps embed address is set, and an "Open in Google Maps" link when the venue's place on Google Maps is known. An address Google does not allow in a frame SHALL NOT be framed, and neither SHALL an embed address whose map description is cut short or malformed (one Google answers with an error instead of a map); the server HTML SHALL already leave such a frame out. A venue with neither SHALL leave no empty space for a map. An unknown venue SHALL show "Venue not found".
 
 #### Scenario: Venue with a map
 - **WHEN** a visitor opens a venue that has a map embed address set
@@ -30,6 +30,10 @@ Defines the public list of venues (locations) where battles were held and each v
 #### Scenario: Venue with only a map link
 - **WHEN** a visitor opens a venue that has a Google Maps link and no embed address
 - **THEN** "On the map" shows the link and no empty box
+
+#### Scenario: Venue with a broken embed address
+- **WHEN** a visitor opens a venue whose embed address was cut off part-way through its map description, but still names the place
+- **THEN** no map frame and no Google error are shown, and "On the map" shows only the "Open in Google Maps" link
 
 #### Scenario: Venue with no usable map
 - **WHEN** a venue has neither an embed address nor a Google Maps link
@@ -136,3 +140,26 @@ The search SHALL be kept in the address as `q` and SHALL be left out when empty.
 #### Scenario: Region link during a search
 - **WHEN** a visitor searches "bar" and taps a region link
 - **THEN** the page moves to that region and the search stays
+
+### Requirement: Incomplete venues are hidden
+A venue whose Complete switch is off SHALL NOT be shown on the public website. It SHALL be left out of the `/locations` list and its total, the home page's top venues, the sitemap and the site's venue count. Its page SHALL answer "Venue not found" like an unknown venue. Event, battle, emcee and tournament pages, event lists and search results SHALL show an event held there as having no venue recorded, with no venue name, link or address. The admin console SHALL keep listing every venue.
+
+#### Scenario: Venue list
+- **WHEN** a venue is not complete
+- **THEN** `/locations` does not list it and its total does not count it
+
+#### Scenario: Venue page
+- **WHEN** someone opens the page of a venue that is not complete
+- **THEN** the page says "Venue not found" and answers 404
+
+#### Scenario: Event held there
+- **WHEN** a visitor opens an event or one of its battles whose venue is not complete
+- **THEN** no venue name, address or venue link is shown for it
+
+#### Scenario: Sitemap
+- **WHEN** a crawler reads the venue sitemap
+- **THEN** it lists only complete venues
+
+#### Scenario: Venue completed
+- **WHEN** an admin switches a venue's Complete on
+- **THEN** it appears on the list, its page and the events held there again

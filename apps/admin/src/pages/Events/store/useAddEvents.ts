@@ -33,6 +33,7 @@ export const useAddEvents = create<AddEventsStore>((set) => ({
           locationId: '',
           isEstimate: false,
           imageUrl: '',
+          playlistUrl: '',
           ...event,
           key: String(nextKey++),
         })),

@@ -14,8 +14,8 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
   await check('web: seed a battle with verses, groups, references and judging', () =>
     as('authenticated', users.admin, async () => {
       ids.league = (await one(`insert into public.leagues (name) values ('Web League') returning id`)).id
-      ids.location = (await one(`insert into public.locations (name, address, province, region, image) values ('Web Venue', 'Makati', 'Metro Manila', 'NCR', 'https://cdn.example.com/venue.webp') returning id`)).id
-      ids.event = (await one(`insert into public.events (name, league_id, location_id, date) values ('Web Event', $1, $2, now()) returning id`, [ids.league, ids.location])).id
+      ids.location = (await one(`insert into public.locations (name, address, province, region, image, is_complete) values ('Web Venue', 'Makati', 'Metro Manila', 'NCR', 'https://cdn.example.com/venue.webp', true) returning id`)).id
+      ids.event = (await one(`insert into public.events (name, league_id, location_id, date, is_complete) values ('Web Event', $1, $2, now(), true) returning id`, [ids.league, ids.location])).id
       ids.alpha = (await one(`insert into public.emcees (alias, first_name, image, other_aliases) values ('WebAlpha', 'Juan', 'https://cdn.example.com/alpha.webp', '{Alfa}') returning id`)).id
       ids.bravo = (await one(`insert into public.emcees (alias, short_description) values ('WebBravo', 'Kilala sa punchline') returning id`)).id
       ids.judge = (await one(`insert into public.judges (name) values ('Web Judge') returning id`)).id
@@ -237,7 +237,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await as('authenticated', users.admin, async () => {
       const league = (await one(`insert into public.leagues (name) values ('Neighbour League') returning id`)).id
       const add = async (name, date, leagueId = league) =>
-        (await one(`insert into public.events (name, league_id, date) values ($1, $2, $3) returning id`, [name, leagueId, date])).id
+        (await one(`insert into public.events (name, league_id, date, is_complete) values ($1, $2, $3, true) returning id`, [name, leagueId, date])).id
       made.dayTwo = await add('Neighbour Day 2', '2020-05-01T16:00:00Z')
       made.dayOne = await add('Neighbour Day 1', '2020-05-02T03:00:00Z')
       made.first = await add('Neighbour First', '2020-04-01T16:00:00Z')
@@ -390,7 +390,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await as('authenticated', users.admin, async () => {
       slugs.a = (await one(`insert into public.emcees (alias) values ('Slug Old') returning id`)).id
       await db.query(`update public.emcees set alias = 'Slug New' where id = $1`, [slugs.a])
-      slugs.loc = (await one(`insert into public.locations (name) values ('Old Venue') returning id`)).id
+      slugs.loc = (await one(`insert into public.locations (name, is_complete) values ('Old Venue', true) returning id`)).id
       await db.query(`update public.locations set name = 'New Venue' where id = $1`, [slugs.loc])
     })
     await as('anon', null, async () => {
@@ -421,11 +421,11 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     const recent = {}
     await as('authenticated', users.admin, async () => {
       recent.league = (await one(`insert into public.leagues (name) values ('Recent League') returning id`)).id
-      const event = async (name, date) => (await one(`insert into public.events (name, league_id, date) values ($1, $2, $3) returning id`, [name, recent.league, date])).id
+      const event = async (name, date) => (await one(`insert into public.events (name, league_id, date, is_complete) values ($1, $2, $3, true) returning id`, [name, recent.league, date])).id
       recent.oldEvent = await event('Recent Old Event', '2020-01-01')
       recent.newEvent = await event('Recent New Event', '2024-01-01')
       recent.undated = await event('Recent Undated Event', null)
-      const battle = async (name, eventId) => (await one(`insert into public.battles (name, type, promo, event_id) values ($1, 'ONE_VS_ONE', false, $2) returning id`, [name, eventId])).id
+      const battle = async (name, eventId) => (await one(`insert into public.battles (name, type, promo, event_id, youtube_id) values ($1, 'ONE_VS_ONE', false, $2, md5($1)) returning id`, [name, eventId])).id
       recent.newBattle = await battle('Recent New Battle', recent.newEvent)
       recent.undatedBattle = await battle('Recent Undated Battle', recent.undated)
       recent.oldBattle = await battle('Recent Old Battle', recent.oldEvent)

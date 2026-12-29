@@ -143,7 +143,7 @@ function AddEventsForm({ progress, setProgress, onClose }: AddEventsFormProps) {
       />
       <Textarea
         label="Events"
-        description="Paste or type one event per line, with its date at the end."
+        description="Paste or type one event per line, with its date at the end if you know it. Location, date and picture can be filled in later: events are saved as not complete and stay off the website until marked complete."
         placeholder={'Ahon 15 - Dec 14, 2024\nIsabuhay 2025 - 2025-03-22'}
         autosize
         minRows={3}

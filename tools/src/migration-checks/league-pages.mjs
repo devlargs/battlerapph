@@ -14,9 +14,9 @@ export default async ({ db, as, check, equal, one, rejects, users: { admin } }) 
       ids.other = (await one(`insert into public.leagues (name) values ('Page Empty League') returning id`)).id
       ids.founder = (await one(`insert into public.founders (alias) values ('Page Founder') returning id`)).id
       await db.query(`select public.set_league_founders($1, $2)`, [ids.league, [ids.founder]])
-      ids.location = (await one(`insert into public.locations (name) values ('Page League Hall') returning id`)).id
+      ids.location = (await one(`insert into public.locations (name, is_complete) values ('Page League Hall', true) returning id`)).id
       for (let n = 1; n <= 7; n += 1) {
-        ids.events.push((await one(`insert into public.events (name, league_id, location_id, date) values ($1, $2, $3, $4) returning id`, [`Page Night ${n}`, ids.league, ids.location, `2025-0${n}-01T00:00:00Z`])).id)
+        ids.events.push((await one(`insert into public.events (name, league_id, location_id, date, is_complete) values ($1, $2, $3, $4, true) returning id`, [`Page Night ${n}`, ids.league, ids.location, `2025-0${n}-01T00:00:00Z`])).id)
       }
       for (let n = 1; n <= 3; n += 1) {
         ids.emcees.push((await one(`insert into public.emcees (alias) values ($1) returning id`, [`PageEmcee${n}`])).id)

@@ -36,9 +36,9 @@ export default async ({ db, as, check, rejects, equal, one, users: { admin } }) 
 
   await check('battle parts: seed a split battle, a rematch and an undated event', () =>
     as('authenticated', admin, async () => {
-      ids.event = (await one(`insert into public.events (name, date) values ('Parts Ahon', '2010-05-15') returning id`)).id
-      ids.later = (await one(`insert into public.events (name, date) values ('Parts Later', '2021-10-07') returning id`)).id
-      ids.undated = (await one(`insert into public.events (name) values ('Parts Undated') returning id`)).id
+      ids.event = (await one(`insert into public.events (name, date, is_complete) values ('Parts Ahon', '2010-05-15', true) returning id`)).id
+      ids.later = (await one(`insert into public.events (name, date, is_complete) values ('Parts Later', '2021-10-07', true) returning id`)).id
+      ids.undated = (await one(`insert into public.events (name, is_complete) values ('Parts Undated', true) returning id`)).id
       ids.loonie = (await one(`insert into public.emcees (alias) values ('PartsLoonie') returning id`)).id
       ids.zaito = (await one(`insert into public.emcees (alias) values ('PartsZaito') returning id`)).id
       const pair = [ids.loonie, ids.zaito]
