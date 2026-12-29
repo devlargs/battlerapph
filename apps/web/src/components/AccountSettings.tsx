@@ -108,7 +108,8 @@ export default function AccountSettings({ onNavigate }: AccountSettingsProps) {
 
           {hideResults ? (
             <p className="mt-4 border-l-[3px] border-accent bg-accent-soft px-4 py-3 text-sm text-fg">
-              Spoiler mode is on. Results are masked on battle pages.
+              Spoiler mode is on. Results are hidden on battle, emcee, event, league and
+              tournament pages.
             </p>
           ) : null}
         </section>

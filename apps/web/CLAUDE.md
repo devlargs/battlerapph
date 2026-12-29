@@ -184,7 +184,9 @@ the old field names), so the service layer only types and forwards it:
   (`EventBattleLine.tsx`, `lib/event-results.ts`); the inline script in
   `__root.tsx` sets `data-hide-results` on `<html>` so `.result-line` stays
   invisible until hydration for visitors who hide results. Give any other
-  server-rendered result that class. `lib/seo/event-seo.ts` reads the poster's
+  server-rendered result that class; the emcee page's outcome markers and
+  "Records by format" have it too, and `HiddenResultsNotice` is the shared
+  "Reveal results" bar. `lib/seo/event-seo.ts` reads the poster's
   size from its address (`--w=640--h=960`) and picks the `summary` card unless
   it is landscape.
 - Venue list: `web_locations` returns each venue with `eventCount`,

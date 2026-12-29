@@ -41,7 +41,9 @@ import { EMCEES_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { EventDate } from '#/components/ui/EventDate'
 import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
+import { HiddenResultsNotice } from '#/components/ui/HiddenResultsNotice'
 import { Img } from '#/components/ui/Img'
+import { useHideResults } from '#/hooks/use-hide-results'
 import { BATTLE_HISTORY_WORDING, battleHistoryChoices } from '#/lib/battle-history-choices'
 import { emceeArchiveSummary } from '#/lib/seo/page-snippets'
 import { pictureSrcSet } from '#/lib/picture-src-set'
@@ -80,8 +82,14 @@ function AccoladeBadge({
   )
 }
 
+type ShownOutcome = EmceeBattleOutcome | 'draw'
+
+function shownOutcome(battle: EmceeBattle, emceeId: string): ShownOutcome | null {
+  return emceeBattleOutcome(battle, emceeId) ?? (battle.promo ? 'draw' : null)
+}
+
 const OUTCOME_STYLE: Record<
-  EmceeBattleOutcome | 'draw',
+  ShownOutcome,
   { label: string; title: string; badge: string }
 > = {
   won: {
@@ -101,12 +109,12 @@ const OUTCOME_STYLE: Record<
   },
 }
 
-function OutcomeBadge({ outcome }: { outcome: EmceeBattleOutcome | 'draw' }) {
+function OutcomeBadge({ outcome, isRevealed }: { outcome: ShownOutcome; isRevealed: boolean }) {
   const style = OUTCOME_STYLE[outcome]
   return (
     <span
       title={style.title}
-      className={`score inline-flex h-8 w-8 items-center justify-center text-lg ${style.badge}`}
+      className={`score inline-flex h-8 w-8 items-center justify-center text-lg ${style.badge} ${isRevealed ? '' : 'result-line'}`}
     >
       <span aria-hidden="true">{style.label}</span>
       <span className="sr-only">{style.title}</span>
@@ -200,7 +208,15 @@ function FormatRecordRow({ label, record, emphasis }: { label: string; record: E
   )
 }
 
-function FormatRecords({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: string }) {
+function FormatRecords({
+  battles,
+  emceeId,
+  isRevealed,
+}: {
+  battles: EmceeBattle[]
+  emceeId: string
+  isRevealed: boolean
+}) {
   const [leagueId, setLeagueId] = useState('')
 
   const leagues = useMemo(() => {
@@ -215,7 +231,7 @@ function FormatRecords({ battles, emceeId }: { battles: EmceeBattle[]; emceeId: 
   )
 
   return (
-    <section className="mb-12">
+    <section className={`mb-12 ${isRevealed ? '' : 'result-line'}`}>
       <div className="section-head">
         <h2>Records by format</h2>
         <span className="tnum text-xs uppercase tracking-label text-fg-subtle">
@@ -266,6 +282,8 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
   const [formatFilter, setFormatFilter] = useState('All')
   const [isSuggestingEdit, setIsSuggestingEdit] = useState(false)
   const [isCorrectingHistory, setIsCorrectingHistory] = useState(false)
+  const { hideResults } = useHideResults()
+  const [revealedId, setRevealedId] = useState<string | null>(null)
 
   const {
     data: emcee,
@@ -370,6 +388,9 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
     (areBattlesUnknown ? '' : emceeArchiveSummary(emcee, battles))
   const fullName = [emcee.firstName, emcee.lastName].filter(Boolean).join(' ')
   const socialLinks = heldSocialLinks(emcee)
+  const isRevealed = revealedId === emcee._id
+  const hasOutcomes = battles.some((battle) => shownOutcome(battle, emcee._id))
+  const resultsHidden = hideResults && !isRevealed && hasOutcomes
 
   return (
     <div className="pb-16">
@@ -467,7 +488,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
         <SuggestFactsCorrectionDialog
           page="emcee"
           pageId={emcee._id}
-          choices={battleHistoryChoices(battles, emcee._id)}
+          choices={battleHistoryChoices(battles, emcee._id, resultsHidden)}
           wording={BATTLE_HISTORY_WORDING}
           onClose={() => setIsCorrectingHistory(false)}
         />
@@ -499,7 +520,15 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
       <div className="shell pt-10 sm:pt-12">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
           <div className="min-w-0">
-            {areBattlesUnknown ? null : <FormatRecords battles={battles} emceeId={emcee._id} />}
+            {areBattlesUnknown ? null : resultsHidden ? (
+              <HiddenResultsNotice onReveal={() => setRevealedId(emcee._id)} className="mb-12" />
+            ) : (
+              <FormatRecords
+                battles={battles}
+                emceeId={emcee._id}
+                isRevealed={isRevealed || !hasOutcomes}
+              />
+            )}
 
             <section>
               <div className="section-head">
@@ -622,7 +651,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                     aria-hidden="true"
                     className="hidden grid-cols-[4rem_7rem_minmax(0,1fr)_6.5rem] gap-x-4 border-b border-line px-2 pb-2 sm:grid"
                   >
-                    <span className="label text-fg-subtle">Res</span>
+                    <span className="label text-fg-subtle">{resultsHidden ? 'Video' : 'Res'}</span>
                     <span className="label text-fg-subtle">Date</span>
                     <span className="label text-fg-subtle">Opponent · Event</span>
                     <span className="label text-right text-fg-subtle">Views</span>
@@ -638,8 +667,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                       const battleHref = `/battles/${battle.slug ?? battle._id}`
                       const eventHref = `/events/${battle.event.slug ?? battle.event._id}`
                       const league = battleLeague(battle)
-                      const outcome =
-                        emceeBattleOutcome(battle, emcee._id) ?? (battle.promo ? 'draw' : null)
+                      const outcome = resultsHidden ? null : shownOutcome(battle, emcee._id)
 
                       return (
                         <li
@@ -648,7 +676,7 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                         >
                           <span className="flex items-center">
                             {outcome ? (
-                              <OutcomeBadge outcome={outcome} />
+                              <OutcomeBadge outcome={outcome} isRevealed={isRevealed} />
                             ) : thumbnail ? (
                               <Img src={thumbnail} alt={`${battle.name} thumbnail`} width={320} height={180} className="aspect-video w-16 border border-line bg-bg-inset object-cover" />
                             ) : (

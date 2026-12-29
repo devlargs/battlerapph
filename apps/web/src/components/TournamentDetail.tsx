@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Eye, EyeOff, ImageIcon, PenLine } from 'lucide-react'
+import { ArrowLeft, ImageIcon, PenLine } from 'lucide-react'
 import { DataError, tournamentPath, type TournamentNeighbour } from '@battlerapph/data'
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournamentDetail } from '#/hooks/use-tournaments'
+import { HiddenResultsNotice } from '#/components/ui/HiddenResultsNotice'
 import { useHideResults } from '#/hooks/use-hide-results'
 import { buildBracketView, formatTournamentDates, tournamentSummary } from '#/lib/tournament-view'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
@@ -177,20 +178,7 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
             </p>
           ) : null}
           {resultsHidden ? (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-line bg-surface bg-[image:var(--hatch)] px-4 py-3">
-              <p className="flex items-center gap-2 text-sm text-fg">
-                <EyeOff className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
-                Results are hidden.
-              </p>
-              <button
-                type="button"
-                onClick={() => setRevealedId(tournament._id)}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse"
-              >
-                <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Reveal results
-              </button>
-            </div>
+            <HiddenResultsNotice onReveal={() => setRevealedId(tournament._id)} />
           ) : null}
           <Bracket
             size={tournament.size}

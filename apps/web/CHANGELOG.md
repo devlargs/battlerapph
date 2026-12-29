@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: with "Hide results" on, an emcee's page no longer shows who won or lost each battle until you tap "Reveal results"
 - feat: every user now has a public page that can show the corrections and suggestions they sent
 - feat: battle, emcee, event, venue, league and tournament pages now say who last updated them, with a link to that person's page
 - feat: a new Privacy section in your settings lets you choose whether everyone can see your feedback; it stays private until you turn it on
