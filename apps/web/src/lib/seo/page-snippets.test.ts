@@ -49,7 +49,7 @@ describe('leaguesDescription', () => {
         { name: 'Motus', eventCount: 1, battleCount: 6 },
       ]),
     ).toBe(
-      '2 Philippine battle rap leagues in the archive: FlipTop (206 events, 1,488 battles), Motus (1 event, 6 battles). See the events, emcees, tournaments and most watched battles of each one.',
+      '2 Philippine battle rap leagues in the archive: FlipTop (206 events, 1,488 battles), Motus (1 event, 6 battles). See the events, emcees, tournaments and most viewed battles of each one.',
     )
   })
 

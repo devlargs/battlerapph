@@ -333,7 +333,7 @@ export default function LeagueDetail({ leagueId }: { leagueId: string }) {
         <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {league.topBattles.length > 0 ? (
             <Section
-              title="Most watched battles"
+              title="Most viewed battles"
               more={
                 <Link to="/battles" search={BATTLES_SEARCH_DEFAULTS} className={MORE_LINK}>
                   All battles

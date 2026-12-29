@@ -121,7 +121,7 @@ export function leaguesDescription(
         `${league.name} (${plural(league.eventCount, 'event')}, ${plural(league.battleCount, 'battle')})`,
     )
   return truncate(
-    `${plural(leagues.length, 'Philippine battle rap league')} in the archive: ${named.join(', ')}. See the events, emcees, tournaments and most watched battles of each one.`,
+    `${plural(leagues.length, 'Philippine battle rap league')} in the archive: ${named.join(', ')}. See the events, emcees, tournaments and most viewed battles of each one.`,
     300,
   )
 }

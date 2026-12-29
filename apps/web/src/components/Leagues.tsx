@@ -113,7 +113,7 @@ export default function Leagues() {
           <h1 className="font-display text-display uppercase text-fg">Leagues</h1>
           <p className="mt-3 max-w-measure text-base leading-normal text-fg-muted">
             The leagues that put on the battles in this archive. Open one for its
-            events, tournaments and most watched battles.
+            events, tournaments and most viewed battles.
           </p>
         </div>
         <p className="flex shrink-0 items-baseline gap-2">
