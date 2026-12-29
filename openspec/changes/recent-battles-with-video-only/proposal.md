@@ -17,7 +17,7 @@
 
 ### Modified Capabilities
 
-- `battle-browsing`: "Battles without a video in lists" gets an exception: the "Most recent" sort leaves those battles out.
+- `battle-browsing`: "Battles without a video in lists" now excludes the "Most recent" sort; a new requirement says that sort lists only battles with a video.
 
 ## Impact
 
