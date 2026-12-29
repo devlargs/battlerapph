@@ -7,6 +7,9 @@ export const USER_ANNOTATIONS_PAGE_SIZE = 20
 export type UserFeedback = {
   username: string
   isPublic: boolean
+  image: string | null
+  firstName: string | null
+  lastName: string | null
   props: number
   items: MyFeedbackItem[]
   totalCount: number

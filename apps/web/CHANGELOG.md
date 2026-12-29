@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a user's page now shows their profile picture beside their name, or their initials when they have none
 - feat: an event that is not finished yet is no longer shown anywhere on the site, and its page is not found; its battles stay, without the event
 - fix: a venue whose saved map is broken no longer shows a black box with a Google error under "On the map"; the "Open in Google Maps" link stays
 - feat: "Inside the archive" on the home page has a new look: it opens with what a rap battle is, and every link to another page is now easy to spot and tap

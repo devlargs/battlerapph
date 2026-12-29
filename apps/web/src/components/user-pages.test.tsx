@@ -64,6 +64,9 @@ const item: MyFeedbackItem = {
 const shared: UserFeedback = {
   username: 'Fan123',
   isPublic: true,
+  image: null,
+  firstName: null,
+  lastName: null,
   props: -12,
   items: [item],
   totalCount: 45,
@@ -141,6 +144,21 @@ describe('UserPage', () => {
     expect([mark.tagName, mark.parentElement?.textContent]).toEqual(['MARK', 'Apoy sa kanto'])
     expect(screen.getByText('Fire, meaning a hot verse')).toBeTruthy()
     expect(await screen.findAllByRole('button', { name: 'Like, 4 likes' })).toHaveLength(2)
+  })
+
+  it('shows the picture, or initials from the names, or the username', () => {
+    const { container, unmount } = show(
+      <UserPage user={{ ...shared, image: 'https://cdn.example.com/u.webp' }} annotations={annotations} search={firstPage} onVoted={vi.fn()} />,
+    )
+    expect(container.querySelector('header img')?.getAttribute('src')).toContain('u.webp')
+    unmount()
+    const named = show(
+      <UserPage user={{ ...shared, firstName: 'ralph', lastName: 'Largo' }} annotations={annotations} search={firstPage} onVoted={vi.fn()} />,
+    )
+    expect(named.container.querySelector('header [aria-hidden="true"]')?.textContent).toBe('RL')
+    named.unmount()
+    const bare = show(<UserPage user={shared} annotations={annotations} search={firstPage} onVoted={vi.fn()} />)
+    expect(bare.container.querySelector('header [aria-hidden="true"]')?.textContent).toBe('F')
   })
 
   it('pages each list without moving the other', () => {

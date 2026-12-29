@@ -54,7 +54,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await as('anon', null, async () => {
       equal(
         await page('sharer1'),
-        { username: 'Sharer1', isPublic: false, props: 0, items: [], totalCount: 0, approvedCount: 0, rejectedCount: 0 },
+        { username: 'Sharer1', isPublic: false, image: null, firstName: null, lastName: null, props: 0, items: [], totalCount: 0, approvedCount: 0, rejectedCount: 0 },
         'private page',
       )
       equal(await page('nobody-has-this'), null, 'unknown user')
@@ -85,6 +85,18 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal([paged.items.length, paged.totalCount], [1, 3], 'second page')
     }),
   )
+
+  await check('user pages: the page carries the avatar, never the email or role', async () => {
+    await db.query(`update public.profiles set first_name = 'Ralph', last_name = ' ', image = 'https://cdn.example.com/u.webp' where id = $1`, [ids.fan])
+    const shared = await as('anon', null, () => page('sharer1'))
+    equal([shared.image, shared.firstName, shared.lastName], ['https://cdn.example.com/u.webp', 'Ralph', null], 'avatar fields')
+    equal(
+      Object.keys(shared).sort(),
+      ['approvedCount', 'firstName', 'image', 'isPublic', 'items', 'lastName', 'props', 'rejectedCount', 'totalCount', 'username'],
+      'nothing private',
+    )
+    await db.query(`update public.profiles set first_name = null, last_name = null, image = null where id = $1`, [ids.fan])
+  })
 
   await check('user pages: visitors still cannot read feedback records', () =>
     as('anon', null, async () => {

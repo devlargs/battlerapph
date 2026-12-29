@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the website can show a user's picture on their public page
 - feat: the battles list sorted by most recent leaves out battles that have no video yet
 - feat: the website no longer shows an event that is not marked Complete: it leaves the event lists, search, the sitemap and every count, and its page is not found; its battles stay on the site without the event
 - feat: an event can hold the link of its YouTube playlist
