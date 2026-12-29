@@ -115,7 +115,7 @@ describe('SuggestFactsCorrectionDialog', () => {
       }),
     )
     expect((await screen.findByRole('status')).textContent).toMatch(/sent for review/)
-    expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/settings')
+    expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/feedbacks')
   })
 
   it.each(['event', 'battle'] as const)('sends a venue picked from the list on the %s page', async (page) => {

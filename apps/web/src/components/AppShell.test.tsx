@@ -166,6 +166,6 @@ describe("legal pages", () => {
     await screen.findByRole("heading", { level: 1, name: "Privacy policy" });
 
     expect(document.body.textContent).toContain("collects no analytics");
-    expect(document.body.textContent).toContain("removed");
+    expect(document.body.textContent).toContain("choose Delete account");
   });
 });

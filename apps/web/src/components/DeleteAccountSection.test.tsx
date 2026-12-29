@@ -101,10 +101,15 @@ describe('DeleteAccountSection', () => {
     expect(confirmButton().disabled).toBe(false)
   })
 
-  it('shows nothing to signed-out visitors', () => {
+  it('tells signed-out visitors how to delete an account, without a form', () => {
     const { container } = render(<DeleteAccountSection />)
 
-    expect(container.innerHTML).toBe('')
+    expect(container.querySelector('#delete-account')).toBeTruthy()
+    expect(screen.getByText('To delete your Battle Rap PH account and its data:')).toBeTruthy()
+    expect(screen.getByText('Deleted:')).toBeTruthy()
+    expect(screen.getByText('Kept:')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Log in' })).toBeTruthy()
+    expect(screen.queryByRole('textbox')).toBeNull()
   })
 
   it('tells staff to ask a superadmin when the server refuses', async () => {

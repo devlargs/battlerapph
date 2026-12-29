@@ -84,10 +84,10 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
             </p>
             <p className="text-fg-muted">
               Follow it under{' '}
-              <Link to="/account/settings" className="wiki text-fg">
+              <Link to="/account/feedbacks" className="wiki text-fg">
                 Your feedback
               </Link>{' '}
-              in settings.
+              in your account.
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={form.sendAnother} className={SECONDARY}>

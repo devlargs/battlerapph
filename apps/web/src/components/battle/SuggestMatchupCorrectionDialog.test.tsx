@@ -84,7 +84,7 @@ describe('SuggestMatchupCorrectionDialog', () => {
       }),
     )
     expect((await screen.findByRole('status')).textContent).toMatch(/lineup correction was sent for review/)
-    expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/settings')
+    expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/feedbacks')
   })
 
   it('says when it is too long', () => {

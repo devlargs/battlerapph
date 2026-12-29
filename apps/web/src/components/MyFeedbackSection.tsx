@@ -135,11 +135,7 @@ export default function MyFeedbackSection() {
         ) : null}
       </div>
 
-      <p className="max-w-measure text-sm leading-normal text-fg-muted">
-        Corrections you sent and what happened to them. You can withdraw one while it is still pending.
-      </p>
-
-      <div role="group" aria-label="Filter by status" className="mt-4 flex flex-wrap border-b border-line-strong">
+      <div role="group" aria-label="Filter by status" className="flex flex-wrap border-b border-line-strong">
         {FILTERS.map((option) => {
           const active = feedback.filter === option.value
           return (

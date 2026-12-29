@@ -19,11 +19,11 @@ function PrivateNotice({ username, isOwn }: { username: string; isOwn: boolean }
       </p>
       <p className="max-w-measure text-sm leading-normal text-fg-muted [overflow-wrap:anywhere]">
         {isOwn
-          ? 'Your feedback is private, so visitors see an empty page here. Turn on “Show my feedback publicly” in your settings to share it.'
+          ? 'Your feedback is private, so visitors see an empty page here. Turn on “Show my feedback publicly” in your preferences to share it.'
           : `${username} keeps their feedback private.`}
       </p>
       {isOwn ? (
-        <Link to="/account/settings" className={ACTION}>
+        <Link to="/account/preferences" className={ACTION}>
           Privacy settings
         </Link>
       ) : null}

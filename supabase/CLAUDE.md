@@ -145,9 +145,17 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   battlerapph-tools` (`-- run`) repairs files with a shorter lifetime or a
   wrong `--w=…--h=…` in their name. Check a lifetime with a GET, not
   `curl -I`: storage answers every HEAD with `no-cache`. Nothing writes or reads
-  `image_blur_hash` any more; the columns are left over from the Mongo data. There is no user picture bucket: `profiles.image` is a link (for
-  example the Google picture).
+  `image_blur_hash` any more; the columns are left over from the Mongo data. `profiles.image` is a link: the Google
+  picture, or a file in the `avatars` bucket.
 
+- **Profile pictures**: the public `avatars` bucket (webp/jpeg/png, 1 MiB) holds
+  `<user id>/<file>`. Policies let a user add, list and delete only in their own
+  folder, at most 5 files (`has_avatar_room()`). Storage files do not follow a
+  deleted auth user, so anything that deletes one calls `deleteAvatars`
+  (`functions/_shared/avatars.ts`) first.
+- **Usernames** changed by their owner must match `isValidUsername`
+  (`@battlerapph/utils`); the `profiles_username_rule` trigger enforces it
+  (`profile_username_invalid`). Older usernames stay valid until changed.
 - **Suggested pictures**: an avatar suggestion (emcee feedback, field `image`)
   holds either a `https://` link or the path of a file in the private
   `suggestions` bucket (`emcee/<uuid>.<ext>`, webp/jpeg/png, 2 MiB). Only

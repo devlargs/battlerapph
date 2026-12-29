@@ -74,7 +74,7 @@ export default function ArchiveGuide() {
             follow the{' '}
             <Link to="/tournaments" search={TOURNAMENTS_SEARCH_DEFAULTS} className={TEXT_PAGE_LINK}>tournament brackets</Link>{' '}
             to see who met whom on the way to the final. If you have not watched yet, turn on Hide
-            results in the settings and winners stay hidden.
+            results in your preferences and winners stay hidden.
           </p>
         </Topic>
 

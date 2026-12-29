@@ -102,7 +102,7 @@ describe('UserPage', () => {
     unmount()
     useAuthStore.setState({ userId: 'u1', user: account })
     show(<UserPage user={hidden} page={1} />)
-    expect(screen.getByRole('link', { name: 'Privacy settings' }).getAttribute('href')).toBe('/account/settings')
+    expect(screen.getByRole('link', { name: 'Privacy settings' }).getAttribute('href')).toBe('/account/preferences')
   })
 })
 

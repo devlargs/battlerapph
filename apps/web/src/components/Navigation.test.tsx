@@ -17,9 +17,14 @@ vi.mock('#/hooks/use-omnisearch', () => ({
   useOmnisearch: () => ({ results: {}, lines: {} }),
 }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  visitor.user = null
+})
 
 const SECTIONS = ['Home', 'Emcees', 'Battles', 'Events', 'Tournaments', 'Venues', 'Leagues']
+
+const visitor: { user: { email: string; name: string; image: null; initials: string } | null } = { user: null }
 
 function Shell() {
   const { pathname } = useLocation()
@@ -28,7 +33,7 @@ function Shell() {
       <Navigation
         currentPath={pathname}
         onNavigate={() => {}}
-        user={null}
+        user={visitor.user}
         onLoginClick={() => {}}
         onLogout={() => {}}
       />
@@ -79,5 +84,72 @@ describe('header links', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/leagues'))
     expect(document.getElementById('mobile-menu')).toBeNull()
+  })
+})
+
+describe('account menu', () => {
+  const LINKS = ['Account Settings', 'Preferences', 'Feedbacks']
+
+  const openMenu = async () => {
+    visitor.user = { email: 'fan@example.com', name: 'FAN', image: null, initials: 'F' }
+    const router = await renderAt('/')
+    const trigger = screen.getByRole('button', { name: 'Account menu' })
+    trigger.focus()
+    fireEvent.click(trigger)
+    return { router, trigger, menu: screen.getByRole('navigation', { name: 'Account' }) }
+  }
+
+  const expectClosed = () => expect(screen.queryByRole('navigation', { name: 'Account' })).toBeNull()
+
+  it('opens the three links without leaving the page', async () => {
+    const { router, trigger, menu } = await openMenu()
+
+    expect(within(menu).getAllByRole('link').map((link) => link.textContent)).toEqual(LINKS)
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('follows a link and closes', async () => {
+    const { router, menu } = await openMenu()
+    fireEvent.click(within(menu).getByRole('link', { name: 'Preferences' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/account/preferences'))
+    expectClosed()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Account menu' }))
+    const current = screen.getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page')
+    expect(current.map((link) => link.textContent)).toEqual(['Preferences'])
+  })
+
+  it('closes on Escape and gives focus back to the avatar', async () => {
+    const { trigger, menu } = await openMenu()
+    within(menu).getByRole('link', { name: 'Feedbacks' }).focus()
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+
+    expectClosed()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('closes on a press outside and on a second press of the avatar', async () => {
+    const { trigger } = await openMenu()
+    fireEvent.pointerDown(document.body)
+    expectClosed()
+
+    fireEvent.click(trigger)
+    fireEvent.click(trigger)
+    expectClosed()
+  })
+
+  it('lists the same links in the small-screen menu', async () => {
+    visitor.user = { email: 'fan@example.com', name: 'FAN', image: null, initials: 'F' }
+    await renderAt('/')
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+
+    const account = within(document.getElementById('mobile-menu')!).getByRole('navigation', { name: 'Account' })
+    expect(within(account).getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/account/settings',
+      '/account/preferences',
+      '/account/feedbacks',
+    ])
   })
 })

@@ -274,7 +274,15 @@ page and both watch views share them. The editor is marked `data-line-editor`
 so `LineActionPortal` still offers the pencil on other lines while it has focus;
 signed-out visitors can draft, and the submit button opens sign-in through the
 `store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.
-The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
+The header avatar opens `AccountMenu.tsx` (links in `ACCOUNT_LINKS`, shared with
+the small-screen menu): `/account/settings` (`AccountSettings.tsx`: picture,
+username, password, delete), `/account/preferences` (`AccountPreferences.tsx`:
+theme, hide results, privacy) and `/account/feedbacks` (`AccountFeedbacks.tsx`).
+They share `components/account/AccountPage.tsx`, and `useAccountStatus` tells
+signed out from still loading. `/account/settings#delete-account` is the account
+deletion address given to the app stores: never move it, and keep its signed-out
+steps in the server HTML and true to what `delete-account` does.
+The Feedbacks page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
 signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
 and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
 `components/feedback/FeedbackEntry.tsx` draws one item there and on the public

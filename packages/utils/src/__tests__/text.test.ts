@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   accountInitials,
+  isValidUsername,
   collapseWhitespace,
   highlightSegments,
   initials,
@@ -100,5 +101,15 @@ describe('accountInitials', () => {
 
   it('is empty when nothing is known', () => {
     expect(accountInitials({})).toBe('');
+  });
+});
+
+describe('isValidUsername', () => {
+  it.each(['fan', 'Fan.One_2-3', '1st', 'a'.repeat(30)])('accepts %s', (username) => {
+    expect(isValidUsername(username)).toBe(true);
+  });
+
+  it.each(['', 'ab', 'a'.repeat(31), 'fan 123', '.fan', '-fan', 'fan/1', 'fañ', 'fan\n'])('refuses %j', (username) => {
+    expect(isValidUsername(username)).toBe(false);
   });
 });

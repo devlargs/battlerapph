@@ -5,6 +5,7 @@
 // admin, who may only target `user` accounts unless they are a superadmin.
 // Role changes are a plain profiles update under RLS.
 
+import { deleteAvatars } from '../_shared/avatars.ts'
 import { callerRole, json, readBody, RequestError, requireRole, requireString, serve, serviceClient } from '../_shared/http.ts'
 
 const ROLES = ['user', 'admin', 'superadmin']
@@ -75,6 +76,7 @@ serve(async (request) => {
   if (action === 'delete') {
     const userId = requireString(body, 'userId', 100)
     if (userId === callerId) throw new RequestError('You cannot delete your own account here.')
+    await deleteAvatars(service, userId)
     const { error } = await service.auth.admin.deleteUser(userId)
     if (error) throw new RequestError(error.message)
     return json({ success: true })

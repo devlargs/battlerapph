@@ -69,6 +69,32 @@ export async function signInWithApple(redirectTo: string): Promise<void> {
   if (error) throw new DataError(error.message || 'Apple sign-in failed')
 }
 
+export const WRONG_CURRENT_PASSWORD = 'That is not your current password.'
+
+export type ChangePasswordParams = {
+  emailAddress: string
+  currentPassword: string
+  newPassword: string
+}
+
+// The auth service does not ask for the current password, so it is checked by
+// signing in with it. Signing out the other sessions also ends the one that
+// check replaced.
+export async function changePassword(params: ChangePasswordParams): Promise<void> {
+  const { auth } = await client()
+  const { error: signInError } = await auth.signInWithPassword({
+    email: params.emailAddress,
+    password: params.currentPassword,
+  })
+  if (signInError) {
+    throw new DataError(signInError.code === 'invalid_credentials' ? WRONG_CURRENT_PASSWORD : signInError.message)
+  }
+
+  const { error } = await auth.updateUser({ password: params.newPassword })
+  if (error) throw new DataError(error.message)
+  await auth.signOut({ scope: 'others' }).catch(() => undefined)
+}
+
 export const ACCOUNT_DELETE_STAFF = 'account_delete_staff'
 
 // The typed confirmation must equal the username exactly; an empty username

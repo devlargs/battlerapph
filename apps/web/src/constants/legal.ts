@@ -46,8 +46,8 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: "Accounts",
       body: [
-        "Accounts store an email address and a display name, used only to attribute your contributions such as annotations.",
-        "Corrections and suggestions you send are public: your user page lists them to anyone, and pages updated with your corrections name you. Turn off “Show my feedback publicly” in your settings to keep them between you and the admins. Accounts created on or before December 29, 2026 stay private until you turn it on.",
+        "Accounts store an email address, your name, a username and, if you add one or sign in with Google, a profile picture. They are used to sign you in and to attribute your contributions, such as annotations.",
+        "Corrections and suggestions you send are public: your user page lists them to anyone, and pages updated with your corrections name you. Turn off “Show my feedback publicly” in your preferences to keep them between you and the admins. Accounts created on or before December 29, 2026 stay private until you turn it on.",
         "Your username is public next to annotations and reviews you post, and admins are named on pages they update.",
         "Browsing the archive does not need an account.",
       ],
@@ -69,7 +69,8 @@ export const PRIVACY_POLICY: LegalDocument = {
     {
       heading: "Removing your account",
       body: [
-        `To have your account and its details removed, email ${CONTACT_EMAIL} from the address you signed up with.`,
+        `Open Account Settings and choose Delete account (battlerapph.com/account/settings#delete-account). Your sign-in, profile, picture, annotations, reviews and votes are deleted right away. Corrections you sent stay, without your name or IP address.`,
+        `If you cannot sign in, email ${CONTACT_EMAIL} from the address you signed up with.`,
       ],
     },
   ],
