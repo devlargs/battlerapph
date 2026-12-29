@@ -54,7 +54,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await as('anon', null, async () => {
       equal(
         await page('sharer1'),
-        { username: 'Sharer1', isPublic: false, items: [], totalCount: 0, approvedCount: 0, rejectedCount: 0 },
+        { username: 'Sharer1', isPublic: false, props: 0, items: [], totalCount: 0, approvedCount: 0, rejectedCount: 0 },
         'private page',
       )
       equal(await page('nobody-has-this'), null, 'unknown user')

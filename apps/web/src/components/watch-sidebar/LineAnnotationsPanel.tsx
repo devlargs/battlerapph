@@ -7,6 +7,9 @@ import {
   getAnnotationFragment,
   resolvePhraseSpan,
 } from '@battlerapph/data'
+import { VoteButtons } from "#/components/votes/VoteButtons";
+import { useContributionVotes } from "#/hooks/use-contribution-votes";
+import { useAuthStore } from "#/store/useAuthStore";
 import { cn } from "#/lib/utils";
 import type { AnnotationSaveResult } from "#/hooks/watch/use-watch-annotations";
 import type { Theme } from "#/hooks/watch/use-theme";
@@ -67,6 +70,11 @@ export function LineAnnotationsPanel({
     id: string;
     result: AnnotationSaveResult;
   } | null>(null);
+  const userId = useAuthStore((state) => state.userId);
+  const voting = useContributionVotes(
+    lineAnnotations.map((annotation) => annotation.id),
+    { onSignInNeeded: onClose },
+  );
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   const resetForm = useCallback(() => {
@@ -336,6 +344,12 @@ export function LineAnnotationsPanel({
                         >
                           {annotation.author ?? "Anonymous"}
                         </p>
+                        <VoteButtons
+                          id={annotation.id}
+                          subject="annotation"
+                          isOwn={userId !== null && annotation.authorId === userId}
+                          voting={voting}
+                        />
                         {canManage(annotation) ? (
                           <div className="mt-3 flex gap-3">
                             <button

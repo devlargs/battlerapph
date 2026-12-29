@@ -221,7 +221,15 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   suggestions; keep it so when adding fields. `web_last_updated_by(p_id)`
   names the later of a record's last editor and the author of its latest
   approved feedback, skipping superadmins and authors who do not share.
-  Usernames are unique whatever their capitals (`profiles_username_lower_key`),
+  `web_user_annotations` lists the user's annotations whether or not they share.
+- **Likes, dislikes and props**: `contribution_votes` holds one vote per account
+  on an annotation or a feedback; clients reach it only through
+  `web_contribution_votes(ids)` and `set_contribution_vote(id, 1 | -1 | 0)`, so
+  nobody sees who voted. The view `public_contributions` (no client access) is
+  the one rule for what the public may see on a user page: the lists, the votes
+  and `props` (likes minus dislikes, computed on read) all go through it, so
+  change it there. Own contributions take no vote from their author.
+- Usernames are unique whatever their capitals (`profiles_username_lower_key`),
   because the website lowercases addresses.
 - **Line corrections** (verse feedback) are applied only by
   `review_line_corrections(battle, decisions)`: security definer with its own

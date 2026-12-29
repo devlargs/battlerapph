@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: users can like or dislike each other's annotations and corrections, and the website can show the counts, never who voted
+- feat: the website can show a user's props and the annotations they wrote
 - feat: users can keep their own profile picture, and it is deleted with their account
 - feat: users can change their username to 3 to 30 letters, digits, dots, dashes or underscores
 - feat: a founder linked to an emcee now uses the emcee's real name and social links wherever the founder's own are empty

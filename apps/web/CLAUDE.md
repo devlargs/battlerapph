@@ -287,13 +287,18 @@ signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
 and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
 `components/feedback/FeedbackEntry.tsx` draws one item there and on the public
 user page (`/user/$username`, `UserPage.tsx`, `userFeedbackQueryOptions`), which
-lists a user's feedback only while "Show my feedback publicly" is on, as it is
+always lists a user's annotations (`AnnotationEntry.tsx`, paged by
+`?annotations=`) and props, and their feedback (paged by `?page=`) only while "Show my feedback publicly" is on, as it is
 for new accounts
 (`PrivacySection.tsx`, `hooks/use-show-feedback.ts`). User pages are `noindex`,
 not in the sitemap (they repeat lyrics and text of other pages) and `no-store`,
 so turning the switch off works at once. `components/ui/LastUpdatedBy.tsx` ends
 each detail page; it loads in the browser near the foot of the page for the same
 reason, so never put the name in the cached HTML. Link to a user with `UserLink`.
+Likes and dislikes are `components/votes/VoteButtons.tsx` with
+`hooks/use-contribution-votes.ts`, one call per list of ids, browser-only like
+battle votes; the user page and the watch mode annotation panel share them. The
+panel is drawn above every dialog, so it closes before sign-in opens.
 Every "Suggest a correction" is `components/ui/SuggestCorrectionButton.tsx`, in
 page headers and section heads alike: never restyle it or write another one, a
 wrapper gives it its margin.

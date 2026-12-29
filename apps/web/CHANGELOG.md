@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- feat: a user's page now also lists the lines they explained, next to the corrections they sent
+- feat: like or dislike other people's annotations and corrections, on their page and while watching a battle
+- feat: every user's page now shows their props: the likes they got minus the dislikes
+- misc: the privacy policy now says that your annotations are listed on your page and that likes and dislikes are counted without names
 - feat: tapping your picture at the top of the site now opens a menu with Account Settings, Preferences and Feedbacks, each on its own page
 - feat: upload your own profile picture, or remove it, in Account Settings
 - feat: change your username in Account Settings

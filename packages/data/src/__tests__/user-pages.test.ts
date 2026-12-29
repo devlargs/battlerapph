@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { configureData, fetchLastUpdatedBy, fetchUserFeedback } from '../index'
+import { configureData, fetchLastUpdatedBy, fetchUserAnnotations, fetchUserFeedback } from '../index'
 
 const rpc = vi.fn()
 
@@ -24,6 +24,14 @@ describe('fetchUserFeedback', () => {
   it('is null for an unknown username', async () => {
     rpc.mockResolvedValue({ data: null, error: null })
     expect(await fetchUserFeedback('nobody')).toBeNull()
+  })
+})
+
+describe('fetchUserAnnotations', () => {
+  it('asks for one page, and is empty for an unknown username', async () => {
+    rpc.mockResolvedValue({ data: null, error: null })
+    expect(await fetchUserAnnotations('fan123', 2)).toEqual({ items: [], totalCount: 0 })
+    expect(rpc).toHaveBeenCalledWith('web_user_annotations', { p_username: 'fan123', p_limit: 20, p_offset: 20 })
   })
 })
 

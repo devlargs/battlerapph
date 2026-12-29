@@ -24,6 +24,7 @@ export default function PrivacySection() {
           <p className="mt-1.5 text-sm leading-normal text-fg-muted">
             Anyone can see all the feedback you sent, including pending and rejected items, and pages
             updated with your corrections name you. Withdrawn items and pictures stay private.
+            Annotations always show on your page, because they already carry your name.
           </p>
         </div>
         <SettingSwitch label="Show my feedback publicly" checked={showFeedback} onToggle={toggle} />

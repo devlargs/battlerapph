@@ -48,7 +48,8 @@ export const PRIVACY_POLICY: LegalDocument = {
       body: [
         "Accounts store an email address, your name, a username and, if you add one or sign in with Google, a profile picture. They are used to sign you in and to attribute your contributions, such as annotations.",
         "Corrections and suggestions you send are public: your user page lists them to anyone, and pages updated with your corrections name you. Turn off “Show my feedback publicly” in your preferences to keep them between you and the admins. Accounts created on or before December 29, 2026 stay private until you turn it on.",
-        "Your username is public next to annotations and reviews you post, and admins are named on pages they update.",
+        "Your username is public next to annotations and reviews you post, your user page lists your annotations to anyone, and admins are named on pages they update.",
+        "Your likes and dislikes on other people’s annotations and corrections are counted in public, without saying who gave them.",
         "Browsing the archive does not need an account.",
       ],
     },
