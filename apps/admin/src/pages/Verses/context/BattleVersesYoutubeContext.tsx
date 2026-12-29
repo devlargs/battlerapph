@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import type { SubscribeToPlayback } from '@/hooks/useYoutubePlayer';
-import { FloatingYoutubePlayer } from '@/pages/Verses/components/FloatingYoutubePlayer';
+import { BattleVideo } from '@/pages/Verses/components/BattleVideo';
 import { useOptionalBattleVersesEditorHistory } from '@/pages/Verses/context/BattleVersesEditorHistoryContext';
 
 type YoutubePlayerApi = {
@@ -172,7 +172,7 @@ export function BattleVersesYoutubeProvider({
     <BattleVersesYoutubeContext.Provider value={value}>
       {children}
       {hasVideo && youtubeId ? (
-        <FloatingYoutubePlayer
+        <BattleVideo
           youtubeId={youtubeId}
           visible={isPlayerVisible}
           onReady={setPlayerApi}

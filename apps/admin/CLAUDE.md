@@ -84,6 +84,16 @@ header cell, render `columnsMenu`, and skip headers and cells that are not
 resize. Tables with the same column accessors would share both, so give one of
 them a `resizeKey`.
 
+## Floating video
+
+Every floating YouTube window is `components/YoutubeFloater/YoutubeFloater`
+(header, close, drag-to-dock, resize from the inner bottom corner). Pass the
+video as `children`; never build another floating player. Its width is shared
+by every page through `videoFloaterSize.ts` and kept in `localStorage` under
+`admin:video-player-width`. `PlayingVideo` (in `Layout`, fed by
+`store/useVideoPlayer`) is the Battles list player; the verse editor's
+`pages/Verses/components/BattleVideo` uses the IFrame API so lines can seek it.
+
 ## Tournaments
 
 `pages/Tournaments`: single-elimination brackets (1v1/2v2, 4–32 entrants).

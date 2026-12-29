@@ -11,8 +11,8 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { FloatingQueueDock } from '@/components/FloatingQueue/FloatingQueue';
-import { FloatingVideoPlayer } from '@/components/FloatingVideoPlayer/FloatingVideoPlayer';
 import { UserDropdown } from '@/components/UserDropdown/UserDropdown';
+import { PlayingVideo } from '@/components/YoutubeFloater/PlayingVideo';
 import { useCurrentUserRole } from '@/pages/Auth/store/useLogin';
 import { DetailsQueue } from '@/pages/Emcees/components/DetailsQueue';
 import { useSettings } from '@/pages/SiteSettings/store/useSiteSettings';
@@ -79,7 +79,7 @@ export function Layout() {
         <Outlet />
       </AppShell.Main>
 
-      <FloatingVideoPlayer />
+      <PlayingVideo />
       {canUseLocalTools && (
         <FloatingQueueDock>
           <DetailsQueue />

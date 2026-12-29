@@ -2,21 +2,21 @@ import { act } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useVideoPlayer } from '@/store/useVideoPlayer';
 import { fireEvent, render, screen } from '@/test-utils';
-import { FloatingVideoPlayer } from './FloatingVideoPlayer';
+import { PlayingVideo } from './PlayingVideo';
 
-describe('FloatingVideoPlayer', () => {
+describe('PlayingVideo', () => {
   beforeEach(() => {
     useVideoPlayer.setState({ video: null });
   });
 
   it('renders nothing without a video', () => {
-    render(<FloatingVideoPlayer />);
+    render(<PlayingVideo />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('embeds the current video and switches to the next one', () => {
     useVideoPlayer.getState().play({ videoId: 'abcdefghijk', title: 'A vs B' });
-    render(<FloatingVideoPlayer />);
+    render(<PlayingVideo />);
     expect(screen.getByTitle('A vs B')).toHaveAttribute(
       'src',
       'https://www.youtube.com/embed/abcdefghijk?autoplay=1'
@@ -32,7 +32,7 @@ describe('FloatingVideoPlayer', () => {
 
   it('closes', () => {
     useVideoPlayer.getState().play({ videoId: 'abcdefghijk', title: 'A vs B' });
-    render(<FloatingVideoPlayer />);
+    render(<PlayingVideo />);
     fireEvent.click(screen.getByLabelText('Close video'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
