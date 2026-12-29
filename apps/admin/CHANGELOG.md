@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a founder who is also an emcee can now be linked to that emcee in the founder form, and the Founders list shows who is linked
 - feat: when a fan's event correction gives a new date, **View** on the Feedback page now has an **Apply and approve** button. It changes the event's date and approves the feedback in one step, so you no longer edit the event yourself. **Approve only** leaves the event as it is, and **Accept** in the list also applies the date
 - feat: fans can now send corrections about a battle's judges. They arrive as battle facts corrections, and **View** lists the recorded judges and who each one voted for
 - feat: a fan's line corrections of one battle are now one row on the Feedback page, which says how many lines it holds. **View** shows only the corrected lines side by side, with the unchanged lines collapsed. Set each line to approve, reject or later, then save them all with one button. **Accept** and **Reject** on the row act on all its lines at once

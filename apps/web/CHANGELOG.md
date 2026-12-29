@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a league's page now shows who founded the league, with a link to the founder's own page when they are also an emcee
 - feat: an emcee's titles and awards, such as "Isabuhay 2016 Champion", are now part of their description on Google
 - fix: with "Hide results" on, an emcee's page no longer shows who won or lost each battle until you tap "Reveal results"
 - feat: every user now has a public page that can show the corrections and suggestions they sent

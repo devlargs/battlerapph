@@ -48,6 +48,11 @@ export function FoundersTable() {
     { title: 'First Name', accessor: 'firstName', sortable: true },
     { title: 'Last Name', accessor: 'lastName', sortable: true },
     {
+      title: 'Emcee',
+      accessor: 'emcee',
+      render: (row) => row.emcee?.alias ?? null,
+    },
+    {
       title: 'Image',
       accessor: 'image',
       render: (row) => (row.image ? <ImageCardHover src={row.image} /> : null),

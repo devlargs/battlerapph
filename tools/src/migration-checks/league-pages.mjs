@@ -1,7 +1,7 @@
 // The website's league page: one league with its counts, most watched
 // battles and latest events, plus league slugs in list rows and the sitemap.
 
-export default async ({ db, as, check, equal, one, users: { admin } }) => {
+export default async ({ db, as, check, equal, one, rejects, users: { admin } }) => {
   const rpc = async (fn, args) => {
     const placeholders = args.map((_, index) => `$${index + 1}`).join(', ')
     return (await db.query(`select public.${fn}(${placeholders}) as r`, args)).rows[0].r
@@ -110,6 +110,36 @@ export default async ({ db, as, check, equal, one, users: { admin } }) => {
       const entry = page.items.find((item) => item.handle === 'page-league')
       equal(new Date(entry.updatedAt).toISOString(), '2026-02-03T00:00:00.000Z', 'date is the latest event')
     })
+  })
+
+  await check('league page: a founder linked to an emcee carries the emcee page and picture', async () => {
+    await as('authenticated', admin, async () => {
+      await db.query(`update public.emcees set image = 'https://img.example.com/emcee.webp' where id = $1`, [ids.emcees[0]])
+      await db.query(`update public.founders set emcee_id = $2, image = 'https://img.example.com/founder.webp', first_name = 'Juan', last_name = ' ', website = 'https://founder.example.com' where id = $1`, [ids.founder, ids.emcees[0]])
+      ids.plainFounder = (await one(`insert into public.founders (alias, image) values ('Plain Founder', 'https://img.example.com/plain.webp') returning id`)).id
+      await db.query(`select public.set_league_founders($1, $2)`, [ids.league, [ids.plainFounder, ids.founder]])
+    })
+    await as('anon', null, async () => {
+      const { founders, founderProfiles } = await rpc('web_league_detail', [ids.league])
+      equal(founders, ['Plain Founder', 'Page Founder'], 'names stay for older clients')
+      const [plain, linked] = founderProfiles
+      equal([plain.alias, plain.image, plain.emcee], ['Plain Founder', 'https://img.example.com/plain.webp', null], 'founder without an emcee')
+      equal([linked.alias, linked.firstName, linked.lastName, linked.website, linked.facebook], ['Page Founder', 'Juan', null, 'https://founder.example.com', null], 'founder details')
+      equal(linked.image, 'https://img.example.com/emcee.webp', "the emcee's picture comes first")
+      equal([linked.emcee._id, linked.emcee.slug], [ids.emcees[0], 'pageemcee1'], 'emcee page')
+      equal((await rpc('web_league_detail', [ids.other])).founderProfiles, [], 'no founders')
+    })
+  })
+
+  await check('founders: an emcee is linked once, and deleting the emcee keeps the founder', async () => {
+    await as('authenticated', admin, async () => {
+      await rejects(db.query(`update public.founders set emcee_id = $2 where id = $1`, [ids.plainFounder, ids.emcees[0]]), 'founders_emcee_id_key')
+      const spare = (await one(`insert into public.emcees (alias) values ('Spare Founder Emcee') returning id`)).id
+      await db.query(`update public.founders set emcee_id = $2 where id = $1`, [ids.plainFounder, spare])
+      ids.spare = spare
+    })
+    await db.query(`delete from public.emcees where id = $1`, [ids.spare])
+    equal((await one(`select emcee_id from public.founders where id = $1`, [ids.plainFounder])).emcee_id, null, 'link cleared')
   })
 
   await check('league page: a former slug still finds the league', async () => {

@@ -131,6 +131,10 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   its links; that is computed, never stored.
 - `set_emcee_links` and `set_league_founders` replace an emcee's reppins and
   techniques, and a league's founders, atomically.
+- **`founders.emcee_id`** links a founder to the emcee they are (unique, cleared
+  when the emcee is deleted). `web_league_detail` returns `founderProfiles`, with
+  the linked emcee's picture first; its older `founders` list of names is only
+  for website builds from before that field.
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
   either keep the old CloudFront URL or point at the `images` bucket after
   `--copy-images`. New uploads go to the public `images` bucket keyed

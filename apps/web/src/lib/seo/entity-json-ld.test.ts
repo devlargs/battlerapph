@@ -149,7 +149,20 @@ describe('leagueJsonLd', () => {
       facebook: null,
       instagram: null,
       twitter: null,
-      founders: ['Anygma'],
+      founderProfiles: [
+        {
+          _id: 'fnd_1',
+          alias: 'Anygma',
+          firstName: 'Alaric Riam',
+          lastName: 'Yuson',
+          image: null,
+          website: null,
+          facebook: 'https://www.facebook.com/anygma',
+          instagram: null,
+          twitter: null,
+          emcee: { _id: 'emc_1', alias: 'Anygma', slug: 'anygma' },
+        },
+      ],
       eventCount: 1,
       battleCount: 1,
       emceeCount: 2,
@@ -162,7 +175,15 @@ describe('leagueJsonLd', () => {
       name: 'FlipTop',
       url: 'https://example.com/leagues/fliptop',
       description: 'A battle league.',
-      founder: [{ '@type': 'Person', name: 'Anygma' }],
+      founder: [
+        {
+          '@type': 'Person',
+          name: 'Anygma',
+          alternateName: 'Alaric Riam Yuson',
+          url: 'https://example.com/emcees/anygma',
+          sameAs: ['https://www.facebook.com/anygma'],
+        },
+      ],
       sameAs: ['https://www.fliptop.com.ph'],
     })
   })

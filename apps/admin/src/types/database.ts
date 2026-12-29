@@ -87,6 +87,7 @@ export interface FounderRow extends Audited, WithImage {
   instagram: string | null;
   twitter: string | null;
   website: string | null;
+  emcee_id: string | null;
 }
 
 export interface LeagueRow extends Audited, WithImage {

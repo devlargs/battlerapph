@@ -30,6 +30,7 @@ export interface Founder {
   instagram: string | null;
   twitter: string | null;
   website: string | null;
+  emcee: { id: string; alias: string } | null;
   createdAt: string;
 }
 
@@ -41,6 +42,7 @@ export interface FounderInput {
   instagram: string | null;
   twitter: string | null;
   website: string | null;
+  emceeId: string | null;
 }
 
 export type FounderSortBy = 'createdAt' | 'alias' | 'firstName' | 'lastName';
@@ -50,7 +52,11 @@ export const founderKeys = {
   list: (params: ListParams<FounderSortBy>) => ['founders', 'list', params] as const,
 };
 
-const toFounder = (row: FounderRow): Founder => ({
+type FounderWithEmcee = FounderRow & { emcee: { id: string; alias: string } | null };
+
+const FOUNDER_SELECT = '*, emcee:emcees(id, alias)';
+
+const toFounder = (row: FounderWithEmcee): Founder => ({
   id: row.id,
   alias: row.alias,
   slug: row.slug,
@@ -62,6 +68,7 @@ const toFounder = (row: FounderRow): Founder => ({
   instagram: row.instagram,
   twitter: row.twitter,
   website: row.website,
+  emcee: row.emcee,
   createdAt: row.created_at,
 });
 
@@ -74,14 +81,14 @@ export async function fetchFounders(
     { createdAt: 'created_at', alias: 'alias', firstName: 'first_name', lastName: 'last_name' },
     'alias'
   );
-  let query = supabase.from('founders').select('*', { count: 'exact' });
+  let query = supabase.from('founders').select(FOUNDER_SELECT, { count: 'exact' });
   if (search?.trim()) {
     query = query.ilike('alias', containsPattern(search));
   }
   const { data, count, error } = await query
     .order(order.column, { ascending: order.ascending })
     .range(...pageRange(page, limit));
-  const rows = unwrap({ data, error }) as FounderRow[];
+  const rows = unwrap({ data, error }) as unknown as FounderWithEmcee[];
   return { items: rows.map(toFounder), pageInfo: toPageInfo(count ?? 0, page, limit) };
 }
 
@@ -121,20 +128,25 @@ export function useSaveFounder() {
         instagram: text(input.instagram),
         twitter: text(input.twitter),
         website: text(input.website),
+        emcee_id: text(input.emceeId),
         ...imageValues,
       });
       if (id) {
         const [row] = expectRows(
-          unwrap(await supabase.from('founders').update(values).eq('id', id).select('*')),
+          unwrap(
+            await supabase.from('founders').update(values).eq('id', id).select(FOUNDER_SELECT)
+          ),
           'update the founder'
         );
         if (imageValues && imageValues.image !== currentImage) {
           void removeStoredImage(currentImage);
         }
-        return toFounder(row as FounderRow);
+        return toFounder(row as unknown as FounderWithEmcee);
       }
       return toFounder(
-        unwrap(await supabase.from('founders').insert(values).select('*').single()) as FounderRow
+        unwrap(
+          await supabase.from('founders').insert(values).select(FOUNDER_SELECT).single()
+        ) as unknown as FounderWithEmcee
       );
     },
     onSuccess: (founder, { id }) =>

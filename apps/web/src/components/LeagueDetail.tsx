@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ExternalLink, ImageIcon, Trophy } from 'lucide-react'
+import { ImageIcon, Trophy } from 'lucide-react'
 import {
   leagueHandle,
   battlePath,
@@ -14,7 +14,8 @@ import {
 } from '@battlerapph/data'
 import { EventDate } from '#/components/ui/EventDate'
 import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
-import { SocialLink } from '#/components/social/SocialLink'
+import { LeagueFounders } from '#/components/LeagueFounders'
+import { OfficialLinks } from '#/components/social/OfficialLinks'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
 import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
@@ -31,7 +32,6 @@ import {
   TOURNAMENTS_SEARCH_DEFAULTS,
   type TournamentsSearch,
 } from '#/lib/list-search-params'
-import { socialEmbed } from '#/lib/social-embed'
 import { championText } from '#/lib/tournament-view'
 
 const MORE_LINK = 'wiki inline-flex min-h-11 items-center text-sm text-fg-muted'
@@ -68,15 +68,6 @@ function Count({ label, value, list }: { label: string; value: number | null; li
   )
 }
 
-function officialLinks(league: League) {
-  return [
-    { label: 'Website', href: league.website },
-    { label: 'Facebook', href: league.facebook },
-    { label: 'Instagram', href: league.instagram },
-    { label: 'X', href: league.twitter },
-  ].filter((link): link is { label: string; href: string } => Boolean(link.href))
-}
-
 function LeagueHeader({
   league,
   tournamentCount,
@@ -84,7 +75,6 @@ function LeagueHeader({
   league: League
   tournamentCount: number | null
 }) {
-  const links = officialLinks(league)
   return (
     <header className="border-b-[3px] border-fg">
       <div className="shell pt-4">
@@ -129,26 +119,11 @@ function LeagueHeader({
             {league.about ? (
               <p className="max-w-measure text-base leading-relaxed text-fg-muted">{league.about}</p>
             ) : null}
-            {links.length > 0 ? (
-              <ul className="mt-3 flex flex-wrap gap-x-5">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <SocialLink
-                      href={link.href}
-                      owner={league.name}
-                      className="wiki inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm text-fg"
-                    >
-                      {link.label}
-                      {socialEmbed(link.href) ? null : (
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      )}
-                    </SocialLink>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <OfficialLinks source={league} owner={league.name} className="mt-3" />
           </div>
         </div>
+
+        <LeagueFounders founders={league.founderProfiles} />
 
         <dl className="mt-8 grid grid-cols-2 border-t border-line sm:grid-cols-4">
           <Count

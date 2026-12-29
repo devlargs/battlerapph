@@ -16,6 +16,19 @@ export type LeagueListItem = LeagueRef & {
   lastEventYear: number | null
 }
 
+export type LeagueFounder = {
+  _id: string
+  alias: string
+  firstName: string | null
+  lastName: string | null
+  image: string | null
+  website: string | null
+  facebook: string | null
+  instagram: string | null
+  twitter: string | null
+  emcee: { _id: string; alias: string; slug: string | null } | null
+}
+
 export type LeagueDetail = LeagueRef & {
   about: string | null
   image: string | null
@@ -23,7 +36,7 @@ export type LeagueDetail = LeagueRef & {
   facebook: string | null
   instagram: string | null
   twitter: string | null
-  founders: string[]
+  founderProfiles: LeagueFounder[]
   eventCount: number
   battleCount: number
   emceeCount: number

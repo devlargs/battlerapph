@@ -49,7 +49,7 @@ export function emceeDisplayName(hit: EmceeHit): string {
   return hit.alias
 }
 
-export function emceePath(hit: EmceeHit): string {
+export function emceePath(hit: { _id: string; slug?: string | null }): string {
   return `/emcees/${hit.slug ?? hit._id}`
 }
 
