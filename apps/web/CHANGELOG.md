@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.18.0] (2026-12-29)
+
 - feat: the home page now explains what is inside the archive: how to read lyrics, follow an emcee, go back to an event and correct a mistake
 - misc: the site's title on Google is now shorter, so it shows in full
 - misc: the battle of the month's picture on the home page now has a description for search engines
