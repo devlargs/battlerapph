@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: usernames now show exactly as their owner typed them, instead of in all capitals
 - feat: a user's page now also lists the lines they explained, next to the corrections they sent
 - feat: like or dislike other people's annotations and corrections, on their page and while watching a battle
 - feat: every user's page now shows their props: the likes they got minus the dislikes

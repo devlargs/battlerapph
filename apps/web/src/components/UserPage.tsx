@@ -87,7 +87,7 @@ export default function UserPage({
       <header className="border-b-[3px] border-fg">
         <div className="shell pb-8 pt-8 sm:pb-10 sm:pt-12">
           <p className="strap">User</p>
-          <h1 className="mt-3 min-w-0 font-display text-display-s uppercase text-fg [overflow-wrap:anywhere]">
+          <h1 className="mt-3 min-w-0 font-display text-display-s normal-case text-fg [overflow-wrap:anywhere]">
             {user.username}
           </h1>
           <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">

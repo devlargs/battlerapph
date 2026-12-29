@@ -338,7 +338,7 @@ export function LineAnnotationsPanel({
                         </p>
                         <p
                           className={cn(
-                            "battlerap-annotation-list-meta mt-2 font-mono uppercase tracking-[0.06em]",
+                            "battlerap-annotation-list-meta mt-2 font-mono",
                             "text-fg-subtle",
                           )}
                         >

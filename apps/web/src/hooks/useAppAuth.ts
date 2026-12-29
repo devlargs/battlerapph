@@ -40,7 +40,7 @@ export function useAppAuth() {
       `${user.firstName} ${user.lastName}`.trim() ||
       user.emailAddress
     return {
-      name: displayName.toUpperCase(),
+      name: displayName,
       email: user.emailAddress,
       image: user.image?.trim() || null,
       initials: accountInitials({

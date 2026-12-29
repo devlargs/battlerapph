@@ -122,7 +122,9 @@ afterEach(() => {
 describe('UserPage', () => {
   it('lists shared feedback with its counts and pages, without the suggested picture', () => {
     const { container } = show(<UserPage user={shared} annotations={annotations} search={firstPage} onVoted={vi.fn()} />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Fan123' })).toBeTruthy()
+    const heading = screen.getByRole('heading', { level: 1, name: 'Fan123' })
+    expect(heading.classList.contains('normal-case')).toBe(true)
+    expect(heading.classList.contains('uppercase')).toBe(false)
     expect(screen.getByRole('link', { name: 'Loonie' }).getAttribute('href')).toBe('/emcees/loonie')
     expect(screen.getByText('Suggested a new picture.')).toBeTruthy()
     expect(container.querySelector('img')).toBeNull()
