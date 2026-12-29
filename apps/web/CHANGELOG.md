@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: every battle with lyrics now tells search engines it has that matchup's lyrics and verses, so it stays easy to find on Google
+- misc: the site now introduces itself as an archive of FlipTop, Motus and other leagues, not FlipTop alone
 - misc: a battle's lyrics now start right away, without the repeated battle name and bar count above them
 - misc: "Battle facts" on a battle's page is now called "Battle details", and it no longer shows the date the YouTube views and likes were counted
 - feat: know who judged a battle, or spotted a wrong vote? Tap "Suggest a correction" in the Judges tab and an admin will check it

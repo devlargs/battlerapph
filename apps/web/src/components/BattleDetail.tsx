@@ -20,6 +20,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BATTLES_SEARCH_DEFAULTS } from '#/lib/list-search-params';
+import { lyricsTitle } from '#/lib/lyrics-title';
 import { BattleLyricsPanel } from '#/components/battle-lyrics/BattleLyricsPanel';
 import { BattleYoutubePlayer } from '#/components/battle-lyrics/BattleYoutubePlayer';
 import { BattleFacts } from '#/components/BattleFacts';
@@ -318,10 +319,10 @@ function BattleDetailContent({
   const emcee2 = emcees[1];
   const isOneOnOne = emcees.length === 2;
 
-  const transcriptTitle =
-    isOneOnOne
-      ? `${emcee1.name} vs ${emcee2.name} lyrics & verses`
-      : `${battle.title} lyrics & verses`;
+  const transcriptTitle = lyricsTitle(
+    battle.title,
+    emcees.map((emcee) => emcee.name),
+  );
 
   const emceeLookup = useMemo(() => {
     const map = new Map<string, Emcee>();

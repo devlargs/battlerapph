@@ -34,7 +34,7 @@ type LlmsSection = { heading: string; links: LlmsLink[] }
 type Named = { _id: string; slug?: string | null }
 
 const SUMMARY =
-  'Independent, non-commercial archive of Philippine battle rap, mostly FlipTop: battle transcripts, emcee records, events, venues and tournaments. Also known as Battle Rap Philippines or BattleRapPH.'
+  'Independent, non-commercial archive of Philippine battle rap from FlipTop, Motus and other leagues: battle transcripts, emcee records, events, venues and tournaments. Also known as Battle Rap Philippines or BattleRapPH.'
 
 function linkText(value: string): string {
   return collapseWhitespace(value).replace(/[\\[\]]/g, '\\$&')

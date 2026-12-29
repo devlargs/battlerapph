@@ -7,7 +7,7 @@ describe('homeIntro', () => {
   it('names the site, FlipTop and the counts', () => {
     const intro = homeIntro(stats)
     expect(intro).toContain('Battle Rap PH (Battle Rap Philippines, or BattleRapPH)')
-    expect(intro).toContain('FlipTop rap battles')
+    expect(intro).toContain('rap battles from FlipTop, Motus and other leagues')
     expect(intro).toContain('FlipTop')
     expect(intro).toContain('1,366 battles and 440 emcees, with about 530,000 lines transcribed.')
   })

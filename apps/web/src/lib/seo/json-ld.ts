@@ -3,6 +3,7 @@ import { DEFAULT_DESCRIPTION, KOFI_URL } from '#/config/site'
 import { ABOUT_TITLE } from '#/constants/text-pages'
 import { compact, leagueRefJsonLd, locationAddress } from '#/lib/seo/entity-json-ld'
 import { type LdScript, SITE_NAME } from '#/lib/seo/head-tags'
+import { lyricsTitle } from '#/lib/lyrics-title'
 import { formatIsoDate } from '@battlerapph/utils'
 
 export function safeJsonLd(value: unknown): string {
@@ -53,7 +54,7 @@ function organizationNode(baseUrl: string) {
     logo: `${baseUrl}/logo512.png`,
     sameAs: [KOFI_URL],
     description:
-      'A community archive of Philippine battle rap: FlipTop lyrics and transcripts, emcee records, events and venues.',
+      'A community archive of Philippine battle rap: lyrics and transcripts from FlipTop, Motus and other leagues, emcee records, events and venues.',
     areaServed: { '@type': 'Country', name: 'Philippines' },
     mainEntityOfPage: `${baseUrl}/about`,
     contactPoint: {
@@ -146,6 +147,30 @@ function recordedAtJsonLd(seo: Pick<BattleSeo, 'event' | 'venue' | 'league'>, ba
   })
 }
 
+function emceesJsonLd(seo: Pick<BattleSeo, 'emceeLinks'>, baseUrl: string) {
+  return seo.emceeLinks.map((emcee) => ({
+    '@type': 'Person',
+    name: emcee.name,
+    url: `${baseUrl}${emcee.path}`,
+  }))
+}
+
+export function lyricsPageJsonLd(seo: BattleSeo, baseUrl: string) {
+  if (!seo.hasTranscript) return null
+
+  const url = `${baseUrl}${seo.canonicalPath}`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': url,
+    url,
+    name: lyricsTitle(seo.name, seo.emcees),
+    description: seo.description,
+    ...(seo.emceeLinks.length ? { about: emceesJsonLd(seo, baseUrl) } : {}),
+    isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: baseUrl },
+  }
+}
+
 export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
   if (!seo.youtubeId) return null
 
@@ -190,15 +215,7 @@ export function videoObjectJsonLd(seo: BattleSeo, baseUrl: string) {
           },
         }
       : {}),
-    ...(seo.emceeLinks.length
-      ? {
-          actor: seo.emceeLinks.map((emcee) => ({
-            '@type': 'Person',
-            name: emcee.name,
-            url: `${baseUrl}${emcee.path}`,
-          })),
-        }
-      : {}),
+    ...(seo.emceeLinks.length ? { actor: emceesJsonLd(seo, baseUrl) } : {}),
     ...(clips.length > 1 ? { hasPart: clips } : {}),
   }
 }
@@ -212,11 +229,11 @@ function battleCrumbs(seo: BattleSeo): Crumb[] {
 
 export function battleJsonLdScripts(seo: BattleSeo, baseUrl: string) {
   const video = videoObjectJsonLd(seo, baseUrl)
+  const lyricsPage = lyricsPageJsonLd(seo, baseUrl)
   const scripts = [ldScript(breadcrumbJsonLd(battleCrumbs(seo), baseUrl))]
 
-  if (video) {
-    scripts.push(ldScript(video))
-  }
+  if (video) scripts.push(ldScript(video))
+  if (lyricsPage) scripts.push(ldScript(lyricsPage))
 
   return scripts
 }
