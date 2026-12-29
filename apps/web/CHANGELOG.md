@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.19.0] (2026-12-29)
+
 - feat: "Inside the archive" on the home page has a new look: it opens with what a rap battle is, and every link to another page is now easy to spot and tap
 - feat: an account blocked for abusive behaviour is signed out everywhere at once and told why; it can no longer sign in, but the site stays readable
 - fix: usernames now show exactly as their owner typed them, instead of in all capitals
