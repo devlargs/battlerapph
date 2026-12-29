@@ -47,7 +47,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       heading: "Accounts",
       body: [
         "Accounts store an email address and a display name, used only to attribute your contributions such as annotations.",
-        "Corrections and suggestions you send are seen only by you and the admins, unless you turn on “Show my feedback publicly” in your settings. Your user page then lists them to anyone, and pages updated with your corrections name you. Turning it off hides them again.",
+        "Corrections and suggestions you send are public: your user page lists them to anyone, and pages updated with your corrections name you. Turn off “Show my feedback publicly” in your settings to keep them between you and the admins. Accounts created on or before December 29, 2026 stay private until you turn it on.",
         "Your username is public next to annotations and reviews you post, and admins are named on pages they update.",
         "Browsing the archive does not need an account.",
       ],

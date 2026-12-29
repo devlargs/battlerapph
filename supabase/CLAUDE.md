@@ -204,8 +204,8 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   the limits. `feedbacks_status_guard` keeps `withdrawn` final for everyone and
   lets only a pending item become withdrawn (`feedback_withdrawn`,
   `feedback_withdraw_not_pending`, `feedback_not_withdrawable`).
-- **Public user pages**: `profiles.show_feedback` (off by default, set by the
-  owner) lets anyone read a user's feedback, only through
+- **Public user pages**: `profiles.show_feedback` (on by default; accounts from before
+  2026-12-29 kept the old default, off; set by the owner) lets anyone read a user's feedback, only through
   `web_user_feedback(p_username, p_limit, p_offset)` (security definer; every
   field it returns is public). It leaves out withdrawn items, corrections of
   lines not in `battle_lines` (hidden ones) and the content of picture

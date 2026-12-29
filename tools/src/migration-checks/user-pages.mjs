@@ -44,16 +44,22 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     ids.withdrawn = await add(ids.fan, 'emcee', ids.emcee, 'Never mind', 'alias', 'withdrawn')
   })
 
-  await check('user pages: feedback is private until its author shares it', () =>
-    as('anon', null, async () => {
+  await check('user pages: a new account shares its feedback', async () => {
+    equal((await one(`select show_feedback from public.profiles where id = $1`, [ids.fan])).show_feedback, true, 'default')
+    equal((await as('anon', null, () => page('sharer1'))).isPublic, true, 'public page')
+  })
+
+  await check('user pages: feedback is private once its author turns sharing off', async () => {
+    await share(ids.fan, false)
+    await as('anon', null, async () => {
       equal(
         await page('sharer1'),
         { username: 'Sharer1', isPublic: false, items: [], totalCount: 0, approvedCount: 0 },
         'private page',
       )
       equal(await page('nobody-has-this'), null, 'unknown user')
-    }),
-  )
+    })
+  })
 
   await check('user pages: only the owner turns sharing on', async () => {
     await as('authenticated', ids.other, () =>

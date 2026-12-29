@@ -278,7 +278,8 @@ signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
 and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
 `components/feedback/FeedbackEntry.tsx` draws one item there and on the public
 user page (`/user/$username`, `UserPage.tsx`, `userFeedbackQueryOptions`), which
-lists a user's feedback only while they turned on "Show my feedback publicly"
+lists a user's feedback only while "Show my feedback publicly" is on, as it is
+for new accounts
 (`PrivacySection.tsx`, `hooks/use-show-feedback.ts`). User pages are `noindex`,
 not in the sitemap (they repeat lyrics and text of other pages) and `no-store`,
 so turning the switch off works at once. `components/ui/LastUpdatedBy.tsx` ends
