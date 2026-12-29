@@ -166,6 +166,63 @@ describe('emceeSnippet', () => {
     expect(snippet.description).toMatch(/transcripts\.$/)
   })
 
+  it('names accolades best first, without emoji, before the opponents', () => {
+    const snippet = emceeSnippet(
+      { ...damsa, accolades: ['🥉 Dos Por Dos Semi-Finalist', '🏆 Isabuhay 2016 Champion'] },
+      [against(['Apekz'], '2016-01-01')],
+    )
+    expect(snippet.description).toBe(
+      'Damsa is a FlipTop emcee from Laguna. Accolades: Isabuhay 2016 Champion, Dos Por Dos Semi-Finalist. Battled Apekz. Record: 12 wins, 5 losses, with full battle lyrics and transcripts.',
+    )
+  })
+
+  it('names a hand-typed accolade before placings and stops at three', () => {
+    const { description } = emceeSnippet(
+      {
+        ...damsa,
+        accolades: [
+          '🥉 Isabuhay 2013 Semi-Finalist',
+          '🥈 Dos Por Dos 2017 Finalist',
+          '👀 #1 Most Viewed Battle Rapper in the World',
+          '🥉 Isabuhay 2014 Semi-Finalist',
+        ],
+      },
+      [],
+    )
+    expect(description).toContain(
+      'Accolades: #1 Most Viewed Battle Rapper in the World, Dos Por Dos 2017 Finalist, Isabuhay 2013 Semi-Finalist. Record:',
+    )
+  })
+
+  it('does not repeat an accolade the bio names, or mention none', () => {
+    const shortDescription = 'Damsa is the Isabuhay 2016 Champion.'
+    const accolades = ['🏆 Isabuhay 2016 Champion']
+    expect(emceeSnippet({ ...damsa, shortDescription, accolades }, []).description).not.toContain('Accolades')
+    expect(emceeSnippet({ ...damsa, accolades: [] }, []).description).not.toContain('Accolades')
+  })
+
+  it('names fewer accolades rather than cutting off the record', () => {
+    const { description } = emceeSnippet(
+      {
+        ...damsa,
+        shortDescription: 'x'.repeat(170),
+        accolades: [`${'A'.repeat(30)} Champion`, `${'B'.repeat(30)} Champion`],
+      },
+      [],
+    )
+    expect(description.length).toBeLessThanOrEqual(300)
+    expect(description).toContain(`Accolades: ${'A'.repeat(30)} Champion. Record: 12 wins, 5 losses`)
+    expect(description).toMatch(/transcripts\.$/)
+  })
+
+  it('names accolades in a description built from the battles', () => {
+    const { description } = emceeSnippet(
+      { _id: 'emc_n', alias: 'Neo', wins: 1, losses: 1, accolades: ['🥈 Pedestal Finalist'] },
+      [inLeague(null)],
+    )
+    expect(description).toMatch(/Accolades: Pedestal Finalist\. Full battle lyrics and transcripts\.$/)
+  })
+
   it('breaks a tie in favour of the league seen first', () => {
     expect(mainLeague([inLeague('Sunugan'), inLeague('FlipTop')])).toBe('Sunugan')
   })

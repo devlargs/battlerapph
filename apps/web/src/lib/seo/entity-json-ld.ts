@@ -1,5 +1,5 @@
 import { SITE_NAME } from '#/lib/seo/head-tags'
-import { emceeFullName } from '#/lib/seo/page-snippets'
+import { accoladeNames, emceeFullName } from '#/lib/seo/page-snippets'
 import { venueMap } from '#/lib/venue-map'
 import {
   leaguePath,
@@ -123,7 +123,7 @@ export function personJsonLd(
     url: `${baseUrl}/emcees/${slug}`,
     image: emcee.imageSource ?? emcee.image ?? undefined,
     description: description ? truncate(description, 300) : undefined,
-    award: emcee.accolades,
+    award: accoladeNames(emcee.accolades),
     jobTitle: 'Battle Rapper',
     memberOf: leagues.map((league) => leagueRefJsonLd(league, baseUrl)),
     performerIn: events.map((event) => performedEventJsonLd(event, emcee.alias, baseUrl)),

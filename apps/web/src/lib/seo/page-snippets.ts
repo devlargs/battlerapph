@@ -210,6 +210,39 @@ function realNameSentence(
 }
 
 const EMCEE_DESCRIPTION_LIMIT = 300
+const MAX_NAMED_ACCOLADES = 3
+const EMOJI = /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|\p{Variation_Selector}|\u200D/gu
+
+export function accoladeNames(accolades: string[] | null | undefined): string[] {
+  return (accolades ?? [])
+    .map((accolade) => accolade.replace(EMOJI, '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+}
+
+function accoladeRank(name: string): number {
+  if (/\bchampion$/i.test(name)) return 0
+  if (/\bsemi-finalist$/i.test(name)) return 3
+  if (/\bfinalist$/i.test(name)) return 2
+  return 1
+}
+
+function withAccolades(
+  intro: string,
+  ending: string,
+  accolades: string[] | null | undefined,
+): string {
+  const named = intro.toLowerCase()
+  const names = accoladeNames(accolades)
+    .filter((name) => !named.includes(name.toLowerCase()))
+    .sort((a, b) => accoladeRank(a) - accoladeRank(b))
+    .slice(0, MAX_NAMED_ACCOLADES)
+
+  for (let count = names.length; count > 0; count -= 1) {
+    const text = `${intro} Accolades: ${names.slice(0, count).join(', ')}.`
+    if (text.length + ending.length <= EMCEE_DESCRIPTION_LIMIT) return text
+  }
+  return intro
+}
 
 function withOpponents(
   intro: string,
@@ -241,7 +274,8 @@ export function emceeSnippet(
     | 'losses'
     | 'shortDescription'
     | 'longDescription'
-  >,
+  > &
+    Partial<Pick<EmceeDetail, 'accolades'>>,
   battles: SummaryBattle[],
 ): Snippet {
   const league = mainLeague(battles)
@@ -249,19 +283,19 @@ export function emceeSnippet(
     stripHtml(emcee.shortDescription ?? '').trim() || stripHtml(emcee.longDescription ?? '').trim(),
   )
   const description = emceeDescription(emcee, battles)
-  const record = `Record: ${plural(emcee.wins, 'win')}, ${lossCount(emcee.losses)}, with full battle lyrics and transcripts.`
-  const realName = realNameSentence(emcee, description)
+  const record = ` Record: ${plural(emcee.wins, 'win')}, ${lossCount(emcee.losses)}, with full battle lyrics and transcripts.`
+  const lyrics = battles.length ? ' Full battle lyrics and transcripts.' : ''
+  const ending = hasBio ? record : lyrics
+  const intro = `${hasBio ? truncate(description, 160) : description}${realNameSentence(emcee, description)}`
 
   return {
     title: truncate(`${emcee.alias} | ${league ? `${league} ` : ''}Battles, Record & Lyrics`, 70),
-    description: hasBio
-      ? withOpponents(`${truncate(description, 160)}${realName}`, ` ${record}`, emcee._id, battles)
-      : withOpponents(
-          `${description}${realName}`,
-          battles.length ? ' Full battle lyrics and transcripts.' : '',
-          emcee._id,
-          battles,
-        ),
+    description: withOpponents(
+      withAccolades(intro, ending, emcee.accolades),
+      ending,
+      emcee._id,
+      battles,
+    ),
   }
 }
 

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: an emcee's titles and awards, such as "Isabuhay 2016 Champion", are now part of their description on Google
 - fix: with "Hide results" on, an emcee's page no longer shows who won or lost each battle until you tap "Reveal results"
 - feat: every user now has a public page that can show the corrections and suggestions they sent
 - feat: battle, emcee, event, venue, league and tournament pages now say who last updated them, with a link to that person's page

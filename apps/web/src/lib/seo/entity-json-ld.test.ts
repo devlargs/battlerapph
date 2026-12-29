@@ -70,6 +70,17 @@ describe('profilePageJsonLd', () => {
     expect(none.mainEntity).not.toHaveProperty('alternateName')
   })
 
+  it('lists accolades as awards without emoji', () => {
+    const ld = profilePageJsonLd(
+      { ...emcee, accolades: ['🥉 Dos Por Dos Semi-Finalist', '🏆 Isabuhay 2016 Champion'] },
+      'https://example.com',
+    )
+    expect(ld.mainEntity).toMatchObject({
+      award: ['Dos Por Dos Semi-Finalist', 'Isabuhay 2016 Champion'],
+    })
+    expect(profilePageJsonLd(emcee, 'https://example.com').mainEntity).not.toHaveProperty('award')
+  })
+
   it('does not list the alias as an alternate name', () => {
     const ld = profilePageJsonLd({ ...emcee, firstName: 'Damsa' }, 'https://example.com')
     expect(ld.mainEntity).not.toHaveProperty('alternateName')

@@ -147,7 +147,9 @@ the old field names), so the service layer only types and forwards it:
   with no bio gets `emceeArchiveSummary` (`lib/seo/page-snippets.ts`) on the
   page, in the search description and in the structured data. Never store it.
   A real name on record (`emceeFullName`) goes into the person's `givenName`,
-  `familyName` and `alternateName`, and into the search description.
+  `familyName` and `alternateName`, and into the search description. Accolades
+  go into the person's `award` and, best first and at most 3, into the search
+  description; `accoladeNames` drops their emoji in both.
 - Battle years: `web_battle_years` (year, count, latest update) and
   `web_year_battles(p_year)` feed `/battles?year=2019` (`BattleYear.tsx`),
   the year links and `/sitemaps/pages.xml`. Years follow the event date in
