@@ -54,7 +54,7 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
     await as('anon', null, async () => {
       equal(
         await page('sharer1'),
-        { username: 'Sharer1', isPublic: false, items: [], totalCount: 0, approvedCount: 0 },
+        { username: 'Sharer1', isPublic: false, items: [], totalCount: 0, approvedCount: 0, rejectedCount: 0 },
         'private page',
       )
       equal(await page('nobody-has-this'), null, 'unknown user')
@@ -92,6 +92,17 @@ export default async ({ db, as, check, rejects, equal, one, users }) => {
       equal(rows, [], 'no rows')
     }),
   )
+
+  await check('user pages: rejected feedback is counted', async () => {
+    const setStatus = (status) =>
+      as('authenticated', users.superadmin, () =>
+        db.query(`update public.feedbacks set status = $2 where id = $1`, [ids.picture, status]),
+      )
+    await setStatus('rejected')
+    const shared = await as('anon', null, () => page('sharer1'))
+    equal([shared.totalCount, shared.approvedCount, shared.rejectedCount], [3, 0, 1], 'counts')
+    await setStatus('pending')
+  })
 
   await check('last updated by: superadmins are skipped, admins and sharing fans are credited', async () => {
     equal(await credit(ids.emcee), null, 'only a superadmin')

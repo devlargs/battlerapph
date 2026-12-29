@@ -54,6 +54,10 @@ export default function UserPage({ user, page }: { user: UserFeedback; page: num
                 <dt className="label">Approved</dt>
                 <dd className="score mt-1 text-3xl text-fg">{user.approvedCount.toLocaleString('en-US')}</dd>
               </div>
+              <div>
+                <dt className="label">Rejected</dt>
+                <dd className="score mt-1 text-3xl text-fg">{user.rejectedCount.toLocaleString('en-US')}</dd>
+              </div>
             </dl>
           ) : null}
         </div>

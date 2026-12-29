@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: a user's page now also shows how many of their corrections and suggestions were rejected, next to sent and approved
 - fix: Spotify links on emcee cards and pages now show the Spotify logo instead of a soundwave
 - misc: the top of a league's page no longer leaves big empty gaps: the founder now stands beside the league's description with a larger picture, so the numbers and battles come sooner
 - feat: spotted a mistake on a league's page, such as a missing founder or a wrong link? Tap "Suggest a correction" there and an admin will check it

@@ -48,6 +48,7 @@ const shared: UserFeedback = {
   items: [item],
   totalCount: 45,
   approvedCount: 7,
+  rejectedCount: 3,
 }
 
 const account: SignedInUser = {
@@ -89,11 +90,12 @@ describe('UserPage', () => {
     expect(container.querySelector('img')).toBeNull()
     expect(screen.getByText('45')).toBeTruthy()
     expect(screen.getByText('7')).toBeTruthy()
+    expect(screen.getByText('Rejected').nextElementSibling?.textContent).toBe('3')
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeTruthy()
   })
 
   it('says a private page is private, and points only its owner to the setting', () => {
-    const hidden = { ...shared, isPublic: false, items: [], totalCount: 0, approvedCount: 0 }
+    const hidden = { ...shared, isPublic: false, items: [], totalCount: 0, approvedCount: 0, rejectedCount: 0 }
     const { unmount } = show(<UserPage user={hidden} page={1} />)
     expect(screen.getByText('Fan123 keeps their feedback private.')).toBeTruthy()
     expect(screen.queryByRole('link', { name: 'Privacy settings' })).toBeNull()

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: the website can show how many of a user's corrections were rejected
 - misc: new accounts now share the feedback they send on their public page, unless they turn that off; existing accounts keep their setting
 - feat: fans can send a correction to a league's facts
 - feat: the admin's emcee list can be ordered by how many accolades each emcee has

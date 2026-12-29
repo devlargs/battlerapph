@@ -9,6 +9,7 @@ export type UserFeedback = {
   items: MyFeedbackItem[]
   totalCount: number
   approvedCount: number
+  rejectedCount: number
 }
 
 type UserFeedbackRow = Omit<UserFeedback, 'items'> & { items: FeedbackRow[] | null }
