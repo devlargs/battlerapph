@@ -3,17 +3,27 @@ import { queryClient } from '@/utils/queryClient';
 import {
   feedbackKeys,
   fetchFeedbacks,
+  setPendingFeedbackStatus,
   showFeedbackStatus,
+  showFeedbackStatuses,
   showLineCorrectionReview,
   type Feedback,
 } from './feedbacks';
 
-const mocks = vi.hoisted(() => ({ range: vi.fn() }));
+const mocks = vi.hoisted(() => ({ range: vi.fn(), select: vi.fn(), eq: vi.fn(), in: vi.fn() }));
 
 vi.mock('@/lib/supabase', () => {
   const query = {
-    select: () => query,
-    eq: () => query,
+    select: (...args: unknown[]) => mocks.select(...args) ?? query,
+    eq: (...args: unknown[]) => {
+      mocks.eq(...args);
+      return query;
+    },
+    in: (...args: unknown[]) => {
+      mocks.in(...args);
+      return query;
+    },
+    update: () => query,
     order: () => query,
     range: mocks.range,
   };
@@ -88,5 +98,38 @@ describe('fetchFeedbacks', () => {
     const { pageInfo } = await fetchFeedbacks({ page: 2, status: 'pending', reviewedBefore: 4 });
     expect(mocks.range).toHaveBeenCalledWith(6, 15);
     expect(pageInfo).toMatchObject({ totalCount: 16, totalPages: 2 });
+  });
+});
+
+describe('setPendingFeedbackStatus', () => {
+  it('changes only pending items, in one request, and returns those it changed', async () => {
+    mocks.select.mockReturnValueOnce(Promise.resolve({ data: [{ id: 'a' }], error: null }));
+    expect(await setPendingFeedbackStatus(['a', 'b'], 'rejected')).toEqual(['a']);
+    expect(mocks.in).toHaveBeenCalledWith('id', ['a', 'b']);
+    expect(mocks.eq).toHaveBeenCalledWith('status', 'pending');
+  });
+
+  it('sends nothing for no ids', async () => {
+    mocks.select.mockClear();
+    expect(await setPendingFeedbackStatus([], 'approved')).toEqual([]);
+    expect(mocks.select).not.toHaveBeenCalled();
+  });
+});
+
+describe('showFeedbackStatuses', () => {
+  it('changes every reviewed row at once', async () => {
+    const queryKey = feedbackKeys.list({ page: 1, status: 'pending' });
+    queryClient.setQueryData(queryKey, {
+      items: [
+        { id: 'a', status: 'pending' },
+        { id: 'b', status: 'pending' },
+        { id: 'c', status: 'pending' },
+      ],
+    });
+    await showFeedbackStatuses(['a', 'c'], 'approved');
+    expect(
+      queryClient.getQueryData<{ items: Feedback[] }>(queryKey)!.items.map((i) => i.status)
+    ).toEqual(['approved', 'pending', 'approved']);
+    queryClient.clear();
   });
 });

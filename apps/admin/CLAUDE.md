@@ -197,6 +197,19 @@ part (word diff, corrected lines and the collapsed runs between them). An approv
 always sends the text the admin read, and a text that changed after a refused save
 goes back to Later.
 
+## Bulk review
+
+Pending rows of the Feedback list can be picked (the header checkbox picks every
+pending row on the page; changing page, filter, sort or size clears the pick).
+`BulkReviewBar` then offers Accept/Reject, and `BulkReviewModal` lists every picked
+row with what it does before anything is sent. `lib/bulkReview.ts` does the work in
+as few requests as it can: a reject is one `setPendingFeedbackStatus` for every item;
+an accept marks every `note` kind in one request, sends each battle's line
+corrections as one `review_line_corrections`, and runs `acceptFeedback` once per
+record change. Rows are independent: a refused one stays pending and picked, and the
+window lists why. Venue corrections are looked up when the window opens, and a row
+whose lookup fails is left out.
+
 ## Facts corrections
 
 `CorrectionReview.tsx` shows a fan's free-text correction (`<Fact>: <text>`) next to

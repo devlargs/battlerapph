@@ -3,7 +3,7 @@ import { modals } from '@mantine/modals';
 
 import '@testing-library/jest-dom';
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { Feedback } from '@/api/feedbacks';
 import { FeedbacksTable } from './FeedbacksTable';
 
@@ -16,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   success: vi.fn(),
   venue: vi.fn(),
   failure: vi.fn(),
+  bulkAccept: vi.fn(),
+  bulkReject: vi.fn(),
 }));
 
 vi.mock('@mantine/modals', () => ({ modals: { openConfirmModal: vi.fn() } }));
@@ -37,12 +39,19 @@ vi.mock('@/api/feedbacks', () => ({
 }));
 vi.mock('../lib/acceptFeedback', () => ({
   acceptSummary: () => 'What changes.',
+  feedbackFieldToLabel: (field: string) => field,
   feedbackKind: () => 'line',
   useAcceptFeedback: () => ({ mutateAsync: mocks.accept, isPending: false, variables: undefined }),
 }));
 vi.mock('@/api/venueCorrections', () => ({
   suggestedVenueName: ({ content }: Feedback) => content.match(/^Venue: (.+)$/)?.[1] ?? null,
   fetchVenueCorrection: mocks.venue,
+}));
+vi.mock('../lib/bulkReview', () => ({
+  bulkAcceptRequests: () => 1,
+  planBulkAccept: () => ({}),
+  runBulkAccept: mocks.bulkAccept,
+  runBulkReject: mocks.bulkReject,
 }));
 vi.mock('./FeedbackModal', () => ({ FeedbackModal: () => null }));
 vi.mock('@/utils/showSuccessToast', () => ({ showSuccessToast: mocks.success }));
@@ -180,5 +189,70 @@ describe('FeedbacksTable paging', () => {
     expectQuery(3, 4);
     open('2');
     expectQuery(2, undefined);
+  });
+});
+
+describe('FeedbacksTable bulk review', () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  const bar = () => within(screen.getByRole('region', { name: 'Picked feedback' }));
+  const rows = () => [
+    feedback({ id: 'fdb_1', slug: 'thike' }),
+    feedback({ id: 'fdb_2', slug: 'luxuria' }),
+    feedback({ id: 'fdb_3', slug: 'nikki', status: 'approved' }),
+  ];
+
+  it('picks every pending row from the header and none of the reviewed ones', () => {
+    show(...rows());
+    expect(screen.getByRole('checkbox', { name: 'Pick Nikki · 0 lines' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pick every pending row on this page' }));
+    expect(screen.getByText('2 picked')).toBeInTheDocument();
+    expect(bar().getByRole('button', { name: 'Accept 2' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(screen.queryByText('2 picked')).toBeNull();
+  });
+
+  it('sends nothing until the review is confirmed, then accepts the picked rows', async () => {
+    mocks.bulkAccept.mockResolvedValue({ applied: ['fdb_1', 'fdb_2'], refused: [] });
+    show(...rows());
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pick every pending row on this page' }));
+    await act(async () => fireEvent.click(bar().getByRole('button', { name: 'Accept 2' })));
+
+    expect(await screen.findByText('Thike · 0 lines')).toBeInTheDocument();
+    expect(screen.getByText('Luxuria · 0 lines')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(mocks.bulkAccept).not.toHaveBeenCalled();
+    expect(screen.getByText('2 picked')).toBeInTheDocument();
+
+    await act(async () => fireEvent.click(bar().getByRole('button', { name: 'Accept 2' })));
+    await act(async () =>
+      fireEvent.click(
+        within(await screen.findByRole('dialog')).getByRole('button', { name: 'Accept 2' })
+      )
+    );
+    expect(mocks.bulkAccept).toHaveBeenCalledWith([
+      expect.objectContaining({ id: 'fdb_1' }),
+      expect.objectContaining({ id: 'fdb_2' }),
+    ]);
+    expect(mocks.success).toHaveBeenCalledWith('2 accepted');
+  });
+
+  it('lists refused rows and keeps them picked', async () => {
+    mocks.bulkReject.mockResolvedValue({
+      applied: ['fdb_1'],
+      refused: [{ row: rows()[1], reason: 'It was no longer pending.' }],
+    });
+    show(...rows());
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Pick every pending row on this page' }));
+    await act(async () => fireEvent.click(bar().getByRole('button', { name: 'Reject 2' })));
+    await act(async () =>
+      fireEvent.click(
+        within(await screen.findByRole('dialog')).getByRole('button', { name: 'Reject 2' })
+      )
+    );
+    expect(mocks.bulkReject).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('1 rejected, 1 refused')).toBeInTheDocument();
+    expect(screen.getByText(/It was no longer pending/)).toBeInTheDocument();
+    expect(screen.getByText('1 picked')).toBeInTheDocument();
   });
 });
