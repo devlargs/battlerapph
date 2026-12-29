@@ -22,7 +22,7 @@ export function absoluteImageUrl(value?: string | null): string | undefined {
 }
 
 export const DEFAULT_TITLE =
-  'Battle Rap PH | Battle Rap Philippines Lyrics, FlipTop & More'
+  'Battle Rap PH (Philippines) | FlipTop, Motus & More Lyrics'
 
 export const DEFAULT_DESCRIPTION =
   'Battle Rap PH (Battle Rap Philippines): rap battle lyrics and transcripts from FlipTop, Motus and other leagues, with emcee records, events and tournaments.'

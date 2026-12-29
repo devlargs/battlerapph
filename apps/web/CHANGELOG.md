@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- feat: the home page now explains what is inside the archive: how to read lyrics, follow an emcee, go back to an event and correct a mistake
+- misc: the site's title on Google is now shorter, so it shows in full
+- misc: the battle of the month's picture on the home page now has a description for search engines
 - misc: the "Most watched battles" list on a league's page is now called "Most viewed battles"
 - fix: the emcees list now shows every social link an emcee has, including Facebook and Spotify, the same as their own page
 - misc: the emcees and events pages now show up on Google as covering FlipTop, Motus and more, not FlipTop alone
