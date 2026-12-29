@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- misc: a battle's lyrics now start right away, without the repeated battle name and bar count above them
 - misc: "Battle facts" on a battle's page is now called "Battle details", and it no longer shows the date the YouTube views and likes were counted
 - feat: know who judged a battle, or spotted a wrong vote? Tap "Suggest a correction" in the Judges tab and an admin will check it
 - feat: a battle's page now shows the judges' decision, such as 6-1, next to the winner when the judges' votes are recorded
