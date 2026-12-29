@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: the emcees list now shows every social link an emcee has, including Facebook and Spotify, the same as their own page
 - misc: the emcees and events pages now show up on Google as covering FlipTop, Motus and more, not FlipTop alone
 - feat: every battle with lyrics now tells search engines it has that matchup's lyrics and verses, so it stays easy to find on Google
 - misc: the site now introduces itself as an archive of FlipTop, Motus and other leagues, not FlipTop alone

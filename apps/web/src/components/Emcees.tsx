@@ -5,7 +5,7 @@
 
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Eye, Instagram, Search, Twitter, User, Youtube } from 'lucide-react'
+import { Eye, Search, User } from 'lucide-react'
 import { formatViewCount } from '@battlerapph/utils'
 import { EMCEES_PAGE_SIZE, useEmceesSearch } from '#/hooks/use-emcees'
 import {
@@ -15,6 +15,7 @@ import {
   type EmceesSortOption,
   formatEmceeLocation,
 } from '@battlerapph/data'
+import { heldSocialLinks } from '#/components/social/social-networks'
 import { SocialLink } from '#/components/social/SocialLink'
 import EmceeLetterLinks from '#/components/EmceeLetterLinks'
 import { emceeLetterLabel, emceeLetterName, emceeRecordText } from '#/lib/emcee-letters'
@@ -201,13 +202,7 @@ export default function Emcees() {
               }`}
             >
               {emcees.map((emcee, i) => {
-                const socials = emcee.socials
-                const socialEntries = [
-                  { key: 'twitter', href: socials?.twitter, Icon: Twitter, title: 'Twitter / X' },
-                  { key: 'instagram', href: socials?.instagram, Icon: Instagram, title: 'Instagram' },
-                  { key: 'youtube', href: socials?.youtube, Icon: Youtube, title: 'YouTube' },
-                ].filter((entry) => !!entry.href?.trim())
-
+                const socialLinks = heldSocialLinks(emcee.socials)
                 const imageSource = emcee.cardImage ?? emcee.imageSource
                 const record = emceeRecordText(emcee.wins ?? 0, emcee.losses ?? 0)
                 const battleCount = emcee.battleCount ?? 0
@@ -264,16 +259,16 @@ export default function Emcees() {
                         <span className="tabular-nums">{formatViewCount(emcee.totalViews)}</span>
                       </p>
 
-                      {socialEntries.length > 0 ? (
-                        <div className="over-stretched mt-auto flex items-center gap-(--space-3xs) pt-(--space-xs)">
-                          {socialEntries.map(({ key, href, Icon, title }) => (
+                      {socialLinks.length > 0 ? (
+                        <div className="over-stretched mt-auto flex flex-wrap items-center sm:flex-nowrap gap-(--space-3xs) pt-(--space-xs)">
+                          {socialLinks.map(({ key, href, Icon, label }) => (
                             <SocialLink
                               key={key}
-                              href={href!}
+                              href={href}
                               owner={emceeDisplayName(emcee)}
                               rel="nofollow noopener noreferrer"
-                              title={title}
-                              aria-label={`${emceeDisplayName(emcee)} on ${title}`}
+                              title={label}
+                              aria-label={`${emceeDisplayName(emcee)} on ${label}`}
                               className="flex h-9 w-9 items-center justify-center border border-line text-fg-subtle transition-colors hover:border-fg hover:text-fg"
                             >
                               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
