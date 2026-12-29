@@ -413,11 +413,11 @@ The redirect that removes spelled-out default search settings from an address SH
 - **THEN** the redirect to `/maintenance` is 307
 
 ### Requirement: Brand search signals
-The home page's title SHALL be "Battle Rap PH | Battle Rap Philippines Lyrics, FlipTop & More", and its description SHALL contain "Battle Rap PH", "Battle Rap Philippines", "rap battle", "FlipTop" and "other leagues". A page that sets no title or description of its own SHALL fall back to the same title and description. Text that describes the site as a whole SHALL NOT present it as an archive of FlipTop only.
+The home page's title SHALL be "Battle Rap PH (Philippines) | FlipTop, Motus & More Lyrics", which is under 60 characters and repeats no word, and its description SHALL be at most 160 characters and contain "Battle Rap PH", "Battle Rap Philippines", "rap battle", "FlipTop" and "other leagues". A page that sets no title or description of its own SHALL fall back to the same title and description. Text that describes the site as a whole SHALL NOT present it as an archive of FlipTop only.
 
 #### Scenario: Home page head
 - **WHEN** a search engine reads the home page
-- **THEN** the title is "Battle Rap PH | Battle Rap Philippines Lyrics, FlipTop & More" and the description contains "Battle Rap PH", "Battle Rap Philippines", "rap battle", "FlipTop" and "other leagues"
+- **THEN** the title is "Battle Rap PH (Philippines) | FlipTop, Motus & More Lyrics" and the description contains "Battle Rap PH", "Battle Rap Philippines", "rap battle", "FlipTop" and "other leagues"
 
 ### Requirement: Latest battles address
 `/battles?sort=recent` SHALL name itself as its canonical address, have the title "Latest Battles | New Philippine Battle Rap Transcripts" and be indexable. Its later pages SHALL carry their own page number in the canonical address and be marked `noindex, follow`.
