@@ -116,6 +116,24 @@ vi.mock('@/api/locations', () => ({
   }),
 }));
 
+vi.mock('@/api/leagues', () => ({
+  useLeagueQuery: () => ({
+    isLoading: false,
+    data: {
+      id: 'leg_1',
+      name: 'FlipTop',
+      about: null,
+      website: null,
+      facebook: null,
+      instagram: null,
+      twitter: null,
+      image: null,
+      imageSource: null,
+      founders: [{ id: 'fnd_1', alias: 'Anygma' }],
+    },
+  }),
+}));
+
 vi.mock('@/api/feedbacks', () => ({
   useUpdateFeedbackStatus: () => ({ mutateAsync: updateStatus, isPending: false }),
 }));
@@ -228,6 +246,22 @@ describe('CorrectionReview', () => {
     expect(screen.getByText('Isabuhay 2026', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText(/Bracket size: 16 entrants/)).toBeInTheDocument();
     expect(screen.getByText('Champion: Batas')).toBeInTheDocument();
+    vi.mocked(modals.openConfirmModal).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];
+    updateStatus.mockClear();
+    await options.onConfirm?.();
+    expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
+  });
+
+  it('shows the league facts next to a league correction and approves only the status', async () => {
+    renderReview(
+      { page: 'league', pageId: 'leg_1', field: 'facts', content: 'Founders: M Zhayt' },
+      'league'
+    );
+    expect(screen.getByText('League correction')).toBeInTheDocument();
+    expect(screen.getByText(/Founders: Anygma/)).toBeInTheDocument();
+    expect(screen.getByText('Founders: M Zhayt')).toBeInTheDocument();
     vi.mocked(modals.openConfirmModal).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];

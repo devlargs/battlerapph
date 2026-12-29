@@ -94,6 +94,7 @@ describe('acceptFeedback', () => {
     ['event', 'facts'],
     ['tournament', 'facts'],
     ['location', 'facts'],
+    ['league', 'facts'],
     ['emcee', 'facts'],
   ] as const)('only marks a %s %s correction approved', async (page, field) => {
     await acceptFeedback(feedback({ page, field, content: 'note' }));

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: fans can now send corrections about a league. **View** shows the league's current details next to what the fan says is wrong, and approving only marks the feedback approved, so fix the league in its form
 - feat: the Emcees page can now be sorted by how many accolades each emcee has. Click the **Accolades** header, or turn on **Most accolades** in **Advanced filters** to see the most decorated emcees first
 - feat: a founder who is also an emcee can now be linked to that emcee in the founder form, and the Founders list shows who is linked
 - feat: when a fan's event correction gives a new date, **View** on the Feedback page now has an **Apply and approve** button. It changes the event's date and approves the feedback in one step, so you no longer edit the event yourself. **Approve only** leaves the event as it is, and **Accept** in the list also applies the date

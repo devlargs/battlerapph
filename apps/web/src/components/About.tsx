@@ -49,8 +49,8 @@ export default function About() {
       <TextSection heading="How mistakes get fixed">
         <p>
           Press the pen next to any line of a transcript to suggest a correction. Battle, emcee,
-          event, tournament and venue pages also take corrections to their facts. You need an
-          account to send one, and an admin reviews it before anything changes on the site.
+          event, tournament, venue and league pages also take corrections to their facts. You need
+          an account to send one, and an admin reviews it before anything changes on the site.
         </p>
         <p>
           Signed-in listeners can also annotate a line to explain a reference or a double meaning.

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, ImageIcon, PenLine } from 'lucide-react'
+import { ArrowLeft, ImageIcon } from 'lucide-react'
 import { DataError, tournamentPath, type TournamentNeighbour } from '@battlerapph/data'
 import { battleTypeLabel } from '@battlerapph/utils'
 import { useTournamentDetail } from '#/hooks/use-tournaments'
@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import Bracket from '#/components/tournament/Bracket'
 import ChampionPlates from '#/components/tournament/ChampionPlates'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { tournamentFactChoices } from '#/lib/tournament-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
@@ -143,14 +144,9 @@ export default function TournamentDetail({ tournamentId }: { tournamentId: strin
                 {shownChampion ? null : <Fact label="Champion">{championName}</Fact>}
               </dl>
 
-              <button
-                type="button"
-                onClick={() => setIsCorrecting(true)}
-                className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-fg-muted underline decoration-line-strong underline-offset-4 transition-colors duration-[--dur-fast] ease-out hover:text-fg hover:decoration-fg"
-              >
-                <PenLine className="h-4 w-4" aria-hidden="true" />
-                Suggest a correction
-              </button>
+              <div className="mt-5">
+                <SuggestCorrectionButton onClick={() => setIsCorrecting(true)} />
+              </div>
             </div>
           </div>
         </div>

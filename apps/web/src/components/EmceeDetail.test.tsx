@@ -112,7 +112,9 @@ describe('hidden results', () => {
 describe('battle history correction', () => {
   it('opens the form with a missing battle picked and the listed battles to choose from', async () => {
     renderEmcee([], undefined, battles)
-    fireEvent.click(await screen.findByRole('button', { name: 'Suggest a correction' }))
+    const heading = await screen.findByRole('heading', { name: /^Battle history/ })
+    const head = within(heading.parentElement as HTMLElement)
+    fireEvent.click(await head.findByRole('button', { name: 'Suggest a correction' }))
     const dialog = within(screen.getByRole('dialog', { name: 'Suggest a correction' }))
     const select = dialog.getByLabelText('Which battle?') as HTMLSelectElement
     expect([...select.options].map((option) => option.text)).toEqual([
@@ -125,7 +127,8 @@ describe('battle history correction', () => {
 
   it('is not offered while the history is loading', async () => {
     renderEmcee([], undefined, null)
-    await screen.findByRole('heading', { level: 1 })
-    expect(screen.queryByRole('button', { name: 'Suggest a correction' })).toBeNull()
+    const heading = await screen.findByRole('heading', { name: /^Battle history/ })
+    const head = within(heading.parentElement as HTMLElement)
+    expect(head.queryByRole('button', { name: 'Suggest a correction' })).toBeNull()
   })
 })

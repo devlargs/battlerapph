@@ -1,10 +1,17 @@
+// @vitest-environment jsdom
 import type { ReactNode } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import LeagueDetail from './LeagueDetail'
 
 const { state } = vi.hoisted(() => ({ state: { tournaments: [] as object[] | undefined, founders: [] as object[] } }))
 
+vi.mock('#/components/battle/SuggestFactsCorrectionDialog', () => ({
+  SuggestFactsCorrectionDialog: ({ page, pageId, choices }: { page: string; pageId: string; choices: { label: string }[] }) => (
+    <div role="dialog">{[page, pageId, choices[0]?.label].join(' ')}</div>
+  ),
+}))
 vi.mock('#/components/ui/LastUpdatedBy', () => ({ LastUpdatedBy: () => null }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -92,4 +99,11 @@ it('shows other founders as plain text, and no heading without founders', () => 
   expect(html.match(/href="\/emcees\//g)).toHaveLength(1)
   state.founders = []
   expect(renderToString(<LeagueDetail leagueId="fliptop" />)).not.toContain('Founder')
+})
+
+it('opens the correction form for the league', () => {
+  render(<LeagueDetail leagueId="fliptop" />)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Suggest a correction' }))
+  expect(screen.getByRole('dialog').textContent).toBe('league lg_1 League name')
 })

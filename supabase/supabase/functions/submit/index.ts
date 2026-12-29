@@ -36,7 +36,7 @@ const FIELDS_BY_PAGE: Partial<Record<FeedbackPage, string[]>> = {
     'alias', 'firstName', 'lastName', 'shortDescription', 'location', 'longDescription', 'hometown',
     'facebook', 'instagram', 'twitter', 'youtube', 'spotify', 'image', 'facts',
   ],
-  league: ['about'],
+  league: ['about', 'facts'],
   location: ['phone', 'address', 'email', 'facts'],
   event: ['facts'],
   tournament: ['facts'],

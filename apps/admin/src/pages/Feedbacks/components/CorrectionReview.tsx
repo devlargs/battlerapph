@@ -5,6 +5,7 @@ import { useBattleQuery, useJudgeNamesQuery } from '@/api/battles';
 import { useEmceeHistoryQuery, useEmceeQuery } from '@/api/emcees';
 import { useEventQuery } from '@/api/events';
 import { useUpdateFeedbackStatus, type Feedback } from '@/api/feedbacks';
+import { useLeagueQuery } from '@/api/leagues';
 import { useLocationQuery } from '@/api/locations';
 import { useTournamentQuery } from '@/api/tournaments';
 import { battleFactsSummary } from '@/utils/battleFacts';
@@ -13,6 +14,7 @@ import { battleLineup } from '@/utils/battleLineup';
 import { correctedEventDate } from '@/utils/eventDate';
 import { eventFactsSummary } from '@/utils/eventFacts';
 import { handleApiError } from '@/utils/handleApiError';
+import { leagueFactsSummary } from '@/utils/leagueFacts';
 import { locationFactsSummary } from '@/utils/locationFacts';
 import { showSuccessToast } from '@/utils/showSuccessToast';
 import { tournamentFactsSummary } from '@/utils/tournamentFacts';
@@ -31,9 +33,9 @@ const PANEL = {
   overflowY: 'auto' as const,
 };
 
-/** `matchup` and `facts` are battle corrections; `event`, `tournament` and `location` are facts corrections of those pages; `battleHistory` is about an emcee's battles. */
+/** `matchup` and `facts` are battle corrections; `event`, `tournament`, `location` and `league` are facts corrections of those pages; `battleHistory` is about an emcee's battles. */
 export type CorrectionKind =
-  'matchup' | 'facts' | 'event' | 'tournament' | 'location' | 'battleHistory';
+  'matchup' | 'facts' | 'event' | 'tournament' | 'location' | 'league' | 'battleHistory';
 
 const COPY: Record<
   CorrectionKind,
@@ -92,6 +94,15 @@ const COPY: Record<
     approved: 'Venue correction approved',
     missing: 'This venue no longer exists',
   },
+  league: {
+    subject: 'league',
+    title: 'League correction',
+    listed: 'League facts now',
+    empty: 'No facts listed',
+    fixIn: 'fix it in the league form yourself',
+    approved: 'League correction approved',
+    missing: 'This league no longer exists',
+  },
   battleHistory: {
     subject: 'emcee or their battles',
     title: 'Battle history correction',
@@ -123,6 +134,7 @@ export function CorrectionReview({
   const eventQuery = useEventQuery(id, { enabled: kind === 'event' && Boolean(id) });
   const tournamentQuery = useTournamentQuery(id, { enabled: kind === 'tournament' && Boolean(id) });
   const locationQuery = useLocationQuery(id, { enabled: kind === 'location' && Boolean(id) });
+  const leagueQuery = useLeagueQuery(id, { enabled: kind === 'league' && Boolean(id) });
   const emceeQuery = useEmceeQuery(id, { enabled: isHistory && Boolean(id) });
   const historyQuery = useEmceeHistoryQuery(id, { enabled: isHistory && Boolean(id) });
   const { mutateAsync: updateStatus, isPending } = useUpdateFeedbackStatus();
@@ -134,6 +146,7 @@ export function CorrectionReview({
     event: eventQuery.isLoading,
     tournament: tournamentQuery.isLoading,
     location: locationQuery.isLoading,
+    league: leagueQuery.isLoading,
     battleHistory: emceeQuery.isLoading || historyQuery.isLoading,
   }[kind];
 
@@ -157,6 +170,11 @@ export function CorrectionReview({
         return {
           name: locationQuery.data?.name,
           listed: locationQuery.data ? locationFactsSummary(locationQuery.data) : '',
+        };
+      case 'league':
+        return {
+          name: leagueQuery.data?.name,
+          listed: leagueQuery.data ? leagueFactsSummary(leagueQuery.data) : '',
         };
       case 'battleHistory':
         return {

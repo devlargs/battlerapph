@@ -283,7 +283,10 @@ not in the sitemap (they repeat lyrics and text of other pages) and `no-store`,
 so turning the switch off works at once. `components/ui/LastUpdatedBy.tsx` ends
 each detail page; it loads in the browser near the foot of the page for the same
 reason, so never put the name in the cached HTML. Link to a user with `UserLink`.
-The emcee profile's "Suggest an edit" (`components/emcee/SuggestEmceeEditDialog.tsx`,
+Every "Suggest a correction" is `components/ui/SuggestCorrectionButton.tsx`, in
+page headers and section heads alike: never restyle it or write another one, a
+wrapper gives it its margin.
+The one in the emcee profile's header (`components/emcee/SuggestEmceeEditDialog.tsx`,
 `hooks/use-emcee-edit-form.ts`) sends one field at a time through
 `submitEmceeEdit` (`emcee` feedback through `submit`, the fields and limits in
 `EMCEE_EDIT_FIELDS`), with the same sign-in gate and reCAPTCHA as lyric
@@ -315,6 +318,9 @@ read "Hidden" / "Results hidden" while results are hidden), and so does the
 venue page (`LocationDetail.tsx`, `page="location"`, choices from
 `locationFactChoices` in `lib/location-facts.ts`; sent as `location` feedback
 with field `facts`, next to the older phone/address/email fields).
+The league page header has it too (`LeagueDetail.tsx`, `page="league"`, choices
+from `leagueFactChoices` in `lib/league-facts.ts`; sent as `league` feedback
+with field `facts`, next to the older `about` field).
 The emcee page's Battle history head has it too (`EmceeDetail.tsx`,
 `page="emcee"`, its own `wording`, choices from `battleHistoryChoices` in
 `lib/battle-history-choices.ts`: "A missing battle", then every battle whatever

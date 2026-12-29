@@ -5,13 +5,14 @@
 
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Eye, ImageIcon, Maximize2, PenLine } from 'lucide-react'
+import { ArrowLeft, Eye, ImageIcon, Maximize2 } from 'lucide-react'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useEventDetail } from '#/hooks/use-event-detail'
 import { DataError, type EventBattleSummary, resolveEventImage, totalYoutubeViews } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { eventFactChoices } from '#/lib/event-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
@@ -153,14 +154,9 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                 />
               </dl>
 
-              <button
-                type="button"
-                onClick={() => setIsCorrecting(true)}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
-              >
-                <PenLine className="h-4 w-4" aria-hidden="true" />
-                Suggest a correction
-              </button>
+              <div className="mt-5">
+                <SuggestCorrectionButton onClick={() => setIsCorrecting(true)} />
+              </div>
             </div>
           </div>
         </div>

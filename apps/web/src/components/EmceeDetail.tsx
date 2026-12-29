@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   ArrowRight,
   MapPin,
-  PenLine,
   User,
 } from 'lucide-react'
 import { useEmceeBattles, useEmceeDetail } from '#/hooks/use-emcee-detail'
@@ -467,14 +466,9 @@ export default function EmceeDetail({ emceeId }: EmceeDetailProps) {
                 </ul>
               ) : null}
 
-              <button
-                type="button"
-                onClick={() => setIsSuggestingEdit(true)}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 self-start border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
-              >
-                <PenLine className="h-4 w-4" aria-hidden="true" />
-                Suggest an edit
-              </button>
+              <div className="mt-5">
+                <SuggestCorrectionButton onClick={() => setIsSuggestingEdit(true)} />
+              </div>
             </div>
           </div>
         </div>

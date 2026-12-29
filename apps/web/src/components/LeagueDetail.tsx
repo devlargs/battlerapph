@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ImageIcon, Trophy } from 'lucide-react'
 import {
@@ -14,14 +14,17 @@ import {
 } from '@battlerapph/data'
 import { EventDate } from '#/components/ui/EventDate'
 import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
+import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
 import { LeagueFounders } from '#/components/LeagueFounders'
 import { OfficialLinks } from '#/components/social/OfficialLinks'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
 import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
+import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { useHideResults } from '#/hooks/use-hide-results'
 import { useLeagueDetail } from '#/hooks/use-leagues'
+import { leagueFactChoices } from '#/lib/league-facts'
 import {
   BATTLES_SEARCH_DEFAULTS,
   type BattlesSearch,
@@ -71,9 +74,11 @@ function Count({ label, value, list }: { label: string; value: number | null; li
 function LeagueHeader({
   league,
   tournamentCount,
+  onCorrect,
 }: {
   league: League
   tournamentCount: number | null
+  onCorrect: () => void
 }) {
   return (
     <header className="border-b-[3px] border-fg">
@@ -120,6 +125,9 @@ function LeagueHeader({
               <p className="max-w-measure text-base leading-relaxed text-fg-muted">{league.about}</p>
             ) : null}
             <OfficialLinks source={league} owner={league.name} className="mt-3" />
+            <div className="mt-5">
+              <SuggestCorrectionButton onClick={onCorrect} />
+            </div>
           </div>
         </div>
 
@@ -274,6 +282,7 @@ function TournamentRow({ tournament, hidden }: { tournament: TournamentHit; hidd
 export default function LeagueDetail({ leagueId }: { leagueId: string }) {
   const { league, tournaments, isLoading, isError, error } = useLeagueDetail(leagueId)
   const { hideResults } = useHideResults()
+  const [isCorrecting, setIsCorrecting] = useState(false)
 
   if (isLoading) {
     return (
@@ -301,9 +310,24 @@ export default function LeagueDetail({ leagueId }: { leagueId: string }) {
     )
   }
 
+  const tournamentCount = tournaments?.length ?? null
+
   return (
     <div className="pb-16">
-      <LeagueHeader league={league} tournamentCount={tournaments?.length ?? null} />
+      <LeagueHeader
+        league={league}
+        tournamentCount={tournamentCount}
+        onCorrect={() => setIsCorrecting(true)}
+      />
+
+      {isCorrecting ? (
+        <SuggestFactsCorrectionDialog
+          page="league"
+          pageId={league._id}
+          choices={leagueFactChoices(league, tournamentCount)}
+          onClose={() => setIsCorrecting(false)}
+        />
+      ) : null}
 
       <div className="shell space-y-12 pt-10">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

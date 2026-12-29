@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-29",
+    "macrostructure": "Component scope (suggest a correction control)",
+    "theme": "Ink & Signal (custom)",
+    "theme_axes": "dark paper-band / display-heavy / cool single-signal",
+    "enrichment": "none",
+    "brief": "BattleRapPH · one quiet correction control in every page header and section head"
+  },
+  {
+    "date": "2026-12-29",
     "macrostructure": "Component scope (league founders strip)",
     "theme": "Ink & Signal (custom)",
     "theme_axes": "dark paper-band / display-heavy / cool single-signal",

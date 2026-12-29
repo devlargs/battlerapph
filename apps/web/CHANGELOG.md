@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- feat: spotted a mistake on a league's page, such as a missing founder or a wrong link? Tap "Suggest a correction" there and an admin will check it
+- misc: "Suggest a correction" now has the same name and look on every page; on an emcee's page it used to be called "Suggest an edit"
 - feat: Twitter and website links of emcees, leagues and founders now open in a window on the page, like their other social links; X does not let its profiles be shown there, so that window has a button to open it
 - feat: a league's page now shows who founded the league, with a link to the founder's own page when they are also an emcee
 - feat: an emcee's titles and awards, such as "Isabuhay 2016 Champion", are now part of their description on Google

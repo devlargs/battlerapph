@@ -75,7 +75,7 @@ export function feedbackKind({
       }
       return field === 'image' ? 'avatar' : 'emceeField';
     case 'league':
-      return 'leagueField';
+      return field === 'facts' ? 'note' : 'leagueField';
     case 'location':
       return field === 'facts' ? 'note' : 'locationField';
     default:
