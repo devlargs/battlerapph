@@ -7,7 +7,7 @@ Defines how links to an emcee's or a league's social profiles open on the public
 ## Requirements
 
 ### Requirement: Social profiles open in a window on the page
-Choosing any social link of an emcee, a league or a founder, their website included, SHALL open a window on top of the current page, without changing the address or leaving the site. Where the address can be shown inside the site, the window SHALL show it: Facebook pages, Instagram profiles, Spotify artists, YouTube links that hold a channel id or a `/user/` name, and the websites on the site's list. The window SHALL name the profile's owner and the network, or the website's host.
+Choosing any social link of an emcee, a league or a founder, their website included, SHALL open a window on top of the current page, without leaving the site. The window SHALL show what can be shown inside the site: Facebook pages with a full card, Instagram profiles, Spotify artists, YouTube links that hold a channel id or a `/user/` name, and the websites on the site's list. The window SHALL name the profile's owner and the network, or the website's host.
 
 #### Scenario: Opening an Instagram profile
 - **WHEN** a visitor chooses the Instagram link of an emcee
@@ -35,21 +35,6 @@ The window SHALL always offer "Open in new tab", which opens the recorded profil
 - **WHEN** a visitor Ctrl-clicks or Cmd-clicks a social link
 - **THEN** the profile opens in a new tab and no window opens
 
-### Requirement: Empty profile message
-While the frame loads the window SHALL say so. Once a network has shown a profile, the window SHALL NOT show any message of its own below or beside it. Where Facebook shows nothing for a profile, the visitor SHALL see a short note at the top of the window that Facebook does not show it here if the window is empty, and to use "Open in new tab"; the note SHALL be hidden behind whatever Facebook does show. The area Facebook leaves empty SHALL be white, like its card.
-
-#### Scenario: Facebook shows only a short card
-- **WHEN** a visitor opens the Facebook link of an emcee for whom Facebook shows only a picture, name and Follow button
-- **THEN** the window shows that card on a white background and no message
-
-#### Scenario: Personal Facebook profile
-- **WHEN** a visitor opens the Facebook link of an emcee for whom Facebook shows nothing
-- **THEN** the window shows the note instead of a blank area
-
-#### Scenario: Other networks
-- **WHEN** a visitor opens a Spotify, Instagram or YouTube link and it has loaded
-- **THEN** the window shows no message of its own
-
 ### Requirement: Closing the window
 The window SHALL close with its close button, the Escape key or a tap outside it, SHALL keep keyboard focus out of the page behind while open, and SHALL return focus to the link that opened it. It SHALL fit screens from 320px wide without sideways scrolling.
 
@@ -73,7 +58,7 @@ The archive SHALL have a script, run by hand, that replaces a YouTube link that 
 - **THEN** the link is unchanged and the script names its owner
 
 ### Requirement: Links that cannot be shown get a panel in the window
-A social link that cannot be shown inside the site (Twitter/X, YouTube `@handle` and custom-name addresses, share links, and websites not on the site's list) SHALL open the window with a panel that says so, names the address and offers "Open in new tab" as its one action. It SHALL NOT show an empty or broken frame.
+A social link that cannot be shown inside the site (Twitter/X, Facebook pages without a full card, YouTube `@handle` and custom-name addresses, share links, and websites not on the site's list) SHALL open the window with a panel that says so, names the address and offers "Open in new tab" as its one action. It SHALL NOT show an empty or broken frame.
 
 #### Scenario: X profile
 - **WHEN** a visitor chooses an emcee's Twitter link
@@ -89,3 +74,29 @@ In the mobile app, choosing an emcee's social link SHALL open that address in a 
 #### Scenario: No connection
 - **WHEN** the page cannot be loaded
 - **THEN** the in-app browser says so and still offers "Browser" and "Done"
+
+### Requirement: Facebook pages are framed only with a full card
+The window of a Facebook link SHALL open at once, say that it is loading, and frame Facebook only when Facebook gives that page a full card (cover, details and posts). Where Facebook gives a short strip or nothing, or where this cannot be found out within a few seconds, the window SHALL show its own panel instead.
+
+#### Scenario: Full card
+- **WHEN** a visitor opens the Facebook link of Motus, for which Facebook gives a full card
+- **THEN** the window shows that card with its posts
+
+#### Scenario: Short strip
+- **WHEN** a visitor opens the Facebook link of FlipTop, for which Facebook gives only a cut-off strip
+- **THEN** the window shows the panel with the page's address and "Open in new tab", and no white area
+
+#### Scenario: Nothing to show
+- **WHEN** a visitor opens the Facebook link of an emcee for whom Facebook gives nothing
+- **THEN** the window shows the same panel
+
+#### Scenario: Facebook does not answer
+- **WHEN** it cannot be found out what Facebook gives for a page
+- **THEN** the window shows the same panel
+
+### Requirement: Loading message
+While a network's frame loads the window SHALL say so. Once it has loaded, the window SHALL show no message of its own below or beside it.
+
+#### Scenario: Loaded profile
+- **WHEN** a visitor opens a Spotify, Instagram or YouTube link and it has loaded
+- **THEN** the window shows no message of its own
