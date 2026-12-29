@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: Spotify links on emcee cards and pages now show the Spotify logo instead of a soundwave
 - misc: the top of a league's page no longer leaves big empty gaps: the founder now stands beside the league's description with a larger picture, so the numbers and battles come sooner
 - feat: spotted a mistake on a league's page, such as a missing founder or a wrong link? Tap "Suggest a correction" there and an admin will check it
 - misc: "Suggest a correction" now has the same name and look on every page; on an emcee's page it used to be called "Suggest an edit"
