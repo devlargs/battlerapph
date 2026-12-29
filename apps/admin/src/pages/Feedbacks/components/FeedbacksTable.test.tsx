@@ -100,6 +100,29 @@ describe('FeedbacksTable accept', () => {
     expect(mocks.success).toHaveBeenCalledWith('Feedback accepted');
   });
 
+  it('keeps every row loading while its accept is in flight', async () => {
+    const pending: Array<() => void> = [];
+    mocks.accept.mockImplementation(() => new Promise<void>((done) => pending.push(done)));
+    show(feedback({ id: 'fdb_1' }), feedback({ id: 'fdb_2' }));
+    const [first, second] = screen.getAllByRole('button', { name: 'Accept' });
+    const lastConfirm = () => vi.mocked(modals.openConfirmModal).mock.lastCall?.[0].onConfirm;
+    fireEvent.click(first);
+    const confirmFirst = lastConfirm();
+    fireEvent.click(second);
+    const confirmSecond = lastConfirm();
+    await act(async () => {
+      void confirmFirst?.();
+      void confirmSecond?.();
+    });
+    const accepts = () =>
+      screen.getAllByRole('button').filter((button) => button.hasAttribute('data-loading'));
+    expect(accepts()).toHaveLength(2);
+    await act(async () => pending.shift()?.());
+    expect(accepts()).toHaveLength(1);
+    await act(async () => pending.shift()?.());
+    expect(accepts()).toHaveLength(0);
+  });
+
   it('looks up the venue a correction names before the confirmation', async () => {
     const venue = { to: { id: 'loc_2', name: 'Tiu Theater' } };
     mocks.venue.mockResolvedValue(venue);

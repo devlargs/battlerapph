@@ -45,6 +45,8 @@ export function FeedbacksTable() {
   const setSelectedFeedback = useFeedback((e) => e.setSelectedFeedback);
 
   const [checkingId, setCheckingId] = useState<string | null>(null);
+  // Every row whose accept is in flight; several can run at once.
+  const [acceptingIds, setAcceptingIds] = useState<ReadonlySet<string>>(new Set());
   const [reviewedBefore, setReviewedBefore] = useState(0);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [bulkAction, setBulkAction] = useState<BulkAction | null>(null);
@@ -62,11 +64,7 @@ export function FeedbacksTable() {
 
   const { mutateAsync: updateStatusMutation } = useUpdateFeedbackStatus();
   const { mutateAsync: reviewLines } = useReviewLineCorrections();
-  const {
-    mutateAsync: acceptMutation,
-    isPending: isAccepting,
-    variables: accepting,
-  } = useAcceptFeedback();
+  const { mutateAsync: acceptMutation } = useAcceptFeedback();
 
   const feedbacks = data?.items ?? [];
   const pageInfo = data?.pageInfo;
@@ -213,11 +211,18 @@ export function FeedbacksTable() {
       labels: { confirm: 'Accept', cancel: 'Cancel' },
       confirmProps: { color: 'green' },
       onConfirm: async () => {
+        setAcceptingIds((current) => new Set(current).add(feedback.id));
         try {
           await acceptMutation(feedback);
           showSuccessToast('Feedback accepted');
         } catch (error) {
           handleApiError(error, 'Could not accept the feedback');
+        } finally {
+          setAcceptingIds((current) => {
+            const next = new Set(current);
+            next.delete(feedback.id);
+            return next;
+          });
         }
       },
     });
@@ -322,7 +327,7 @@ export function FeedbacksTable() {
       title: 'Actions',
       accessor: 'actions',
       render: (row) => {
-        const isRowAccepting = checkingId === row.id || (isAccepting && accepting?.id === row.id);
+        const isRowAccepting = checkingId === row.id || acceptingIds.has(row.id);
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>
             {row.status !== 'rejected' && row.status !== 'withdrawn' && (
