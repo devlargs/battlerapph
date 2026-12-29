@@ -10,6 +10,7 @@ import {
 import { type AccoladeTournament, configureData } from '@battlerapph/data'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterEach, describe, expect, it } from 'vitest'
+import { STORAGE } from '#/constants/storage'
 import EmceeDetail from './EmceeDetail'
 
 const battles = [
@@ -42,7 +43,10 @@ function renderEmcee(accolades: string[], accoladeTournaments?: AccoladeTourname
   )
 }
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  window.localStorage.clear()
+})
 
 describe('accolade badges', () => {
   it('shows one badge per accolade, in order', async () => {
@@ -72,10 +76,45 @@ describe('accolade badges', () => {
   })
 })
 
+describe('hidden results', () => {
+  it('shows outcomes and records with no notice when the setting is off', async () => {
+    renderEmcee([], undefined, battles)
+    const badge = await screen.findByTitle('Lost')
+    expect(badge.classList).toContain('result-line')
+    expect(screen.getByRole('heading', { name: 'Records by format' }).closest('section')?.classList).toContain('result-line')
+    expect(screen.queryByText('Results are hidden.')).toBeNull()
+  })
+
+  it('hides outcomes and records until they are revealed', async () => {
+    window.localStorage.setItem(STORAGE.hideResults, 'true')
+    const promo = { ...battles[0], _id: 'btl_2', promo: true, winners: [] }
+    renderEmcee([], undefined, [...battles, promo])
+    const reveal = await screen.findByRole('button', { name: 'Reveal results' })
+    expect(screen.queryByTitle('Lost')).toBeNull()
+    expect(screen.queryByTitle('Draw')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Records by format' })).toBeNull()
+
+    fireEvent.click(reveal)
+    expect(screen.getByTitle('Lost').classList).not.toContain('result-line')
+    expect(screen.getByTitle('Draw')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Records by format' }).closest('section')?.classList).not.toContain('result-line')
+  })
+
+  it('has no notice when there is no outcome to hide', async () => {
+    window.localStorage.setItem(STORAGE.hideResults, 'true')
+    renderEmcee([], undefined, [{ ...battles[0], winners: [] }])
+    const heading = await screen.findByRole('heading', { name: 'Records by format' })
+    expect(heading.closest('section')?.classList).not.toContain('result-line')
+    expect(screen.queryByText('Results are hidden.')).toBeNull()
+  })
+})
+
 describe('battle history correction', () => {
   it('opens the form with a missing battle picked and the listed battles to choose from', async () => {
     renderEmcee([], undefined, battles)
-    fireEvent.click(await screen.findByRole('button', { name: 'Suggest a correction' }))
+    const heading = await screen.findByRole('heading', { name: /^Battle history/ })
+    const head = within(heading.parentElement as HTMLElement)
+    fireEvent.click(await head.findByRole('button', { name: 'Suggest a correction' }))
     const dialog = within(screen.getByRole('dialog', { name: 'Suggest a correction' }))
     const select = dialog.getByLabelText('Which battle?') as HTMLSelectElement
     expect([...select.options].map((option) => option.text)).toEqual([
@@ -88,7 +127,8 @@ describe('battle history correction', () => {
 
   it('is not offered while the history is loading', async () => {
     renderEmcee([], undefined, null)
-    await screen.findByRole('heading', { level: 1 })
-    expect(screen.queryByRole('button', { name: 'Suggest a correction' })).toBeNull()
+    const heading = await screen.findByRole('heading', { name: /^Battle history/ })
+    const head = within(heading.parentElement as HTMLElement)
+    expect(head.queryByRole('button', { name: 'Suggest a correction' })).toBeNull()
   })
 })

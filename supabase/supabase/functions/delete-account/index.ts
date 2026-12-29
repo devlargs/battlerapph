@@ -4,6 +4,7 @@
 // profile delete trigger clears the IP address on the user's feedback, and the
 // feedback's author is set empty by the foreign key.
 
+import { deleteAvatars } from '../_shared/avatars.ts'
 import { callerId, json, readBody, RequestError, serve, serviceClient } from '../_shared/http.ts'
 import { staffRefused, usernameConfirmed } from './rules.ts'
 
@@ -29,6 +30,7 @@ serve(async (request) => {
     throw new RequestError('The username does not match your account.')
   }
 
+  await deleteAvatars(service, userId)
   const { error } = await service.auth.admin.deleteUser(userId)
   if (error) throw new RequestError(error.message)
   return json({ success: true })

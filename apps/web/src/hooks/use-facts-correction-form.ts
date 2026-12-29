@@ -13,6 +13,9 @@ import { getRecaptchaToken } from '#/services/recaptcha'
 import { useAuthPrompt } from '#/store/useAuthPrompt'
 import { useAuthStore } from '#/store/useAuthStore'
 
+const VENUE_FACT = 'Venue'
+const PAGES_WITH_VENUE_LIST: FactsCorrectionPage[] = ['event', 'battle']
+
 export function useFactsCorrectionForm({
   page,
   pageId,
@@ -25,7 +28,8 @@ export function useFactsCorrectionForm({
   onClose: () => void
 }) {
   const [fact, setFact] = useState(initialFact ?? OTHER_FACT)
-  const [suggested, setSuggested] = useState('')
+  const [written, setWritten] = useState('')
+  const [venue, setVenue] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [failure, setFailure] = useState<FactsCorrectionFailure | null>(null)
   const [isSent, setIsSent] = useState(false)
@@ -44,6 +48,9 @@ export function useFactsCorrectionForm({
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [isSignInOpen, onClose])
 
+  const picksVenue = fact === VENUE_FACT && PAGES_WITH_VENUE_LIST.includes(page)
+  const isWriting = !picksVenue || venue === OTHER_FACT
+  const suggested = isWriting ? written : venue
   const check = validateFactsCorrection(suggested)
   const canSubmit = !isSubmitting && check === 'ok'
 
@@ -53,7 +60,12 @@ export function useFactsCorrectionForm({
   }, [])
 
   const changeSuggested = useCallback((value: string) => {
-    setSuggested(value)
+    setWritten(value)
+    setFailure(null)
+  }, [])
+
+  const changeVenue = useCallback((value: string) => {
+    setVenue(value)
     setFailure(null)
   }, [])
 
@@ -74,7 +86,8 @@ export function useFactsCorrectionForm({
     setIsSubmitting(false)
     if (result === 'ok') {
       setIsSent(true)
-      setSuggested('')
+      setWritten('')
+      setVenue('')
       return
     }
     if (result === 'unauthorized') showSignIn()
@@ -84,7 +97,11 @@ export function useFactsCorrectionForm({
   return {
     fact,
     changeFact,
-    suggested,
+    picksVenue,
+    venue,
+    changeVenue,
+    isWriting,
+    written,
     changeSuggested,
     isSubmitting,
     isSignedIn,

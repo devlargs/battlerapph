@@ -64,6 +64,7 @@ const signIn = () =>
       role: 'USER',
       signedInVia: 'DEFAULT',
       hideResults: false,
+      showFeedback: false,
     },
   })
 
@@ -108,7 +109,7 @@ describe('SuggestEmceeEditDialog', () => {
       }),
     )
     expect((await screen.findByRole('status')).textContent).toMatch(/bio suggestion was sent for review/)
-    expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/settings')
+    expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/feedbacks')
   })
 
   it('asks for a web address on social links', () => {

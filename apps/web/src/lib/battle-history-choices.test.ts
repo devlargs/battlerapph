@@ -50,6 +50,15 @@ describe('battleHistoryChoices', () => {
     })
   })
 
+  it('does not tell the result while results are hidden', () => {
+    const promo = battle({ promo: true, winners: [] })
+    const listed = battleHistoryChoices([battle(), promo], 'emc_1', true).slice(1).map((choice) => choice.listed)
+    expect(listed).toEqual([
+      'vs Sinio · Result hidden · 1v1 · FlipTop · Ahon 4 · Nov 09, 2013',
+      'vs Sinio · Result hidden · 1v1 · FlipTop · Ahon 4 · Nov 09, 2013',
+    ])
+  })
+
   it('still offers a missing battle for an empty history', () => {
     expect(battleHistoryChoices([], 'emc_1')).toEqual([
       { label: 'A missing battle', listed: 'No battles logged yet' },

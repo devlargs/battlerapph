@@ -187,7 +187,7 @@ function ReviewEntry({
     <article className={isOwn ? 'border border-line border-l-[3px] border-l-accent bg-surface p-4' : 'py-4'}>
       {isOwn ? <p className="label mb-2 text-accent">Your review</p> : null}
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h3 className="min-w-0 font-display text-lg font-bold uppercase text-fg [overflow-wrap:anywhere]">
+        <h3 className="min-w-0 font-display text-lg font-bold normal-case text-fg [overflow-wrap:anywhere]">
           {review.author.username}
         </h3>
         <Stars rating={review.rating} size="h-3.5 w-3.5" />

@@ -37,6 +37,7 @@ export function FeedbackModal() {
   const isAvatar = page === 'emcee' && selectedFeedback?.field === 'image';
   const isBattleHistory = page === 'emcee' && selectedFeedback?.field === 'facts';
   const isLocationFacts = page === 'location' && selectedFeedback?.field === 'facts';
+  const isLeagueFacts = page === 'league' && selectedFeedback?.field === 'facts';
   const correctionKind =
     page === 'event'
       ? 'event'
@@ -44,9 +45,11 @@ export function FeedbackModal() {
         ? 'tournament'
         : isLocationFacts
           ? 'location'
-          : isBattleHistory
-            ? 'battleHistory'
-            : battleCorrectionKind;
+          : isLeagueFacts
+            ? 'league'
+            : isBattleHistory
+              ? 'battleHistory'
+              : battleCorrectionKind;
 
   const { data: battle, isLoading: isBattleLoading } = useBattleQuery(pageId, {
     enabled: page === 'battle' && !battleCorrectionKind && Boolean(pageId),
@@ -57,7 +60,7 @@ export function FeedbackModal() {
   });
 
   const { data: leagueDetails, isLoading: isLeagueLoading } = useLeagueQuery(pageId, {
-    enabled: page === 'league' && Boolean(pageId),
+    enabled: page === 'league' && !isLeagueFacts && Boolean(pageId),
   });
 
   const { data: locationDetails, isLoading: isLocationLoading } = useLocationQuery(pageId, {

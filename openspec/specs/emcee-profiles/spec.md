@@ -197,12 +197,12 @@ The battle history SHALL have a "Format" filter with "All formats" selected by d
 
 ### Requirement: Suggesting an edit
 
-The emcee profile SHALL offer "Suggest an edit", a form to pick one detail (avatar, alias, first name, last name, short description, bio or a social link), see its current value and give a new one. Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending emcee feedback item for that detail.
+The emcee profile SHALL offer "Suggest a correction" in its header, a form to pick one detail (avatar, alias, first name, last name, short description, bio or a social link), see its current value and give a new one. Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending emcee feedback item for that detail.
 
 #### Scenario: Suggesting a bio
 
 - **WHEN** a signed-in fan picks Bio, writes a new bio and sends it
-- **THEN** a pending emcee feedback item for the bio is stored and the form says it was sent for review, with a link to the settings page
+- **THEN** a pending emcee feedback item for the bio is stored and the form says it was sent for review, with a link to the Feedbacks page
 
 ### Requirement: Signed-out emcee suggestions
 
@@ -274,7 +274,7 @@ When an emcee has no bio, the profile SHALL show in its place a description buil
 
 ### Requirement: Suggesting an avatar
 
-"Suggest an edit" SHALL offer the avatar as a detail. A person SHALL be able to add the picture by browsing for a file, by pasting a copied picture (with the keyboard or a button) or by pasting a picture link, and SHALL see it next to the current picture before sending. Adding a picture one way SHALL replace one added another way, and the added picture SHALL be removable.
+"Suggest a correction" in the emcee profile's header SHALL offer the avatar as a detail. A person SHALL be able to add the picture by browsing for a file, by pasting a copied picture (with the keyboard or a button) or by pasting a picture link, and SHALL see it next to the current picture before sending. Adding a picture one way SHALL replace one added another way, and the added picture SHALL be removable.
 
 #### Scenario: Browsing for a picture
 
@@ -355,7 +355,7 @@ The emcee profile's battle history SHALL offer "Suggest a correction", a form to
 
 #### Scenario: Wrong result
 - **WHEN** a signed-in fan picks "vs Sinio · Ahon 4 · Nov 09, 2013", writes that the emcee won and sends it
-- **THEN** a pending emcee feedback item starting with that battle is stored and the form says it was sent for review, with a link to the settings page
+- **THEN** a pending emcee feedback item starting with that battle is stored and the form says it was sent for review, with a link to the Feedbacks page
 
 #### Scenario: Missing battle
 - **WHEN** a fan opens the form on an emcee with 12 listed battles
@@ -372,3 +372,32 @@ The emcee profile's battle history SHALL offer "Suggest a correction", a form to
 #### Scenario: Empty history
 - **WHEN** the emcee has no battles logged
 - **THEN** the form offers "A missing battle" and "Something else"
+
+### Requirement: Emcee battle outcomes hidden
+While Hide results is on and the visitor has not revealed them, every row of the emcee's battle history SHALL show the battle's YouTube thumbnail, or an empty placeholder when it has no video, in place of the win, loss or draw marker. The markers SHALL stay in the page as first served, but SHALL NOT be visible while the page loads for a visitor with Hide results on. The FlipTop 1v1 career record SHALL stay visible.
+
+#### Scenario: Results hidden
+- **WHEN** a visitor with Hide results on opens an emcee with won, lost and promo battles
+- **THEN** no row shows "W", "L" or "D"
+
+#### Scenario: Setting off
+- **WHEN** a visitor with Hide results off opens an emcee
+- **THEN** the outcome markers and "Records by format" are shown with no notice
+
+### Requirement: Records by format hidden
+While an emcee's results are hidden, the "Records by format" section SHALL be replaced by a notice that results are hidden with a "Reveal results" button. Revealing SHALL show the section and the outcome markers for that emcee until the visitor leaves the page. When no battle has an outcome to hide, no notice SHALL be shown.
+
+#### Scenario: Results revealed
+- **WHEN** a visitor with Hide results on presses "Reveal results" on an emcee's profile
+- **THEN** the outcome markers and "Records by format" are shown
+
+#### Scenario: Another emcee
+- **WHEN** the visitor reveals one emcee's results and then opens another emcee
+- **THEN** the other emcee's results are hidden
+
+### Requirement: Battle history correction keeps hidden results hidden
+While an emcee's results are hidden, the battle history correction form SHALL list each battle with "Result hidden" instead of its result.
+
+#### Scenario: Decided battle picked
+- **WHEN** results are hidden and the visitor picks a decided battle in the form
+- **THEN** the form lists it with "Result hidden", not "Won" or "Lost"

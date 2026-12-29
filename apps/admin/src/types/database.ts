@@ -72,6 +72,7 @@ export interface ProfileRow {
   role: UserRole;
   signed_in_via: SignedInVia;
   ip_address: string | null;
+  blocked_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -87,6 +88,7 @@ export interface FounderRow extends Audited, WithImage {
   instagram: string | null;
   twitter: string | null;
   website: string | null;
+  emcee_id: string | null;
 }
 
 export interface LeagueRow extends Audited, WithImage {

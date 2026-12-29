@@ -1,4 +1,4 @@
-// Replace emcees' YouTube links the website cannot show in its window
+// Replace YouTube links (emcees' YouTube, leagues' and founders' websites) the website cannot show in its window
 // (@handles, custom names) with the same channel's /channel/UC… address.
 // Links whose channel is gone or has no public videos are listed and kept.
 //
@@ -34,28 +34,41 @@ async function resolve(address) {
   return { address: `https://www.youtube.com/channel/${id}` }
 }
 
-const { data, error } = await db.from('emcees').select('id, alias, youtube').not('youtube', 'is', null).order('alias')
-if (error) throw error
-const emcees = data.filter((emcee) => needsChannelAddress(emcee.youtube))
+const SOURCES = [
+  { table: 'emcees', name: 'alias', column: 'youtube' },
+  { table: 'leagues', name: 'name', column: 'website' },
+  { table: 'founders', name: 'alias', column: 'website' },
+]
+
+async function linksToChange({ table, name, column }) {
+  const { data, error } = await db.from(table).select(`id, ${name}, ${column}`).not(column, 'is', null).order(name)
+  if (error) throw error
+  return data
+    .filter((row) => needsChannelAddress(row[column]))
+    .map((row) => ({ table, column, id: row.id, owner: row[name], link: row[column] }))
+}
+
+const links = (await Promise.all(SOURCES.map(linksToChange))).flat()
 
 let changed = 0
 async function work() {
-  for (let emcee = emcees.shift(); emcee; emcee = emcees.shift()) {
-    const { address, problem } = await resolve(emcee.youtube.trim()).catch((cause) => ({ problem: cause.message }))
+  for (let item = links.shift(); item; item = links.shift()) {
+    const { table, column, id, owner, link } = item
+    const { address, problem } = await resolve(link.trim()).catch((cause) => ({ problem: cause.message }))
     if (problem) {
-      console.log(`kept     ${emcee.alias}: ${emcee.youtube} (${problem})`)
+      console.log(`kept     ${owner}: ${link} (${problem})`)
       continue
     }
     if (run) {
       const { error: saveError } = await db
-        .from('emcees')
-        .update({ youtube: address })
-        .eq('id', emcee.id)
-        .eq('youtube', emcee.youtube)
+        .from(table)
+        .update({ [column]: address })
+        .eq('id', id)
+        .eq(column, link)
       if (saveError) throw saveError
     }
     changed += 1
-    console.log(`${run ? 'changed' : 'would change'} ${emcee.alias}: ${emcee.youtube} -> ${address}`)
+    console.log(`${run ? 'changed' : 'would change'} ${owner}: ${link} -> ${address}`)
   }
 }
 await Promise.all([work(), work(), work(), work(), work(), work()])

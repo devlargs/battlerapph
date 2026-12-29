@@ -1,10 +1,18 @@
+// @vitest-environment jsdom
 import type { ReactNode } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import LeagueDetail from './LeagueDetail'
 
-const { state } = vi.hoisted(() => ({ state: { tournaments: [] as object[] | undefined } }))
+const { state } = vi.hoisted(() => ({ state: { tournaments: [] as object[] | undefined, founders: [] as object[] } }))
 
+vi.mock('#/components/battle/SuggestFactsCorrectionDialog', () => ({
+  SuggestFactsCorrectionDialog: ({ page, pageId, choices }: { page: string; pageId: string; choices: { label: string }[] }) => (
+    <div role="dialog">{[page, pageId, choices[0]?.label].join(' ')}</div>
+  ),
+}))
+vi.mock('#/components/ui/LastUpdatedBy', () => ({ LastUpdatedBy: () => null }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
     to,
@@ -31,6 +39,7 @@ vi.mock('#/hooks/use-leagues', () => ({
       eventCount: 207,
       battleCount: 1493,
       emceeCount: 463,
+      founderProfiles: state.founders,
       topBattles: [],
       latestEvents: [],
     },
@@ -59,4 +68,45 @@ it('leaves a zero or unknown count as plain text', () => {
   expect(countLinks()).toHaveLength(3)
   state.tournaments = undefined
   expect(countLinks()).toHaveLength(3)
+})
+
+const anygma = {
+  _id: 'fnd_1',
+  alias: 'Anygma',
+  firstName: 'Alaric Riam',
+  lastName: 'Yuson',
+  image: null,
+  website: null,
+  facebook: null,
+  instagram: null,
+  twitter: null,
+  youtube: 'https://www.youtube.com/@anygma',
+  spotify: null,
+  emcee: { _id: 'emc_1', alias: 'Anygma', slug: 'anygma' },
+}
+
+it('shows a founder who is an emcee with a link to the emcee page', () => {
+  state.founders = [anygma]
+  const html = renderToString(<LeagueDetail leagueId="fliptop" />)
+  expect(html).toContain('>Founder</h2>')
+  expect(html).toContain('<a href="/emcees/anygma">Anygma</a>')
+  expect(html).toContain('Alaric Riam Yuson')
+  expect(html).toContain('https://www.youtube.com/@anygma')
+})
+
+it('shows other founders as plain text, and no heading without founders', () => {
+  state.founders = [anygma, { ...anygma, _id: 'fnd_2', alias: 'M Zhayt', emcee: null }]
+  const html = renderToString(<LeagueDetail leagueId="fliptop" />)
+  expect(html).toContain('>Founders</h2>')
+  expect(html).toContain('M Zhayt')
+  expect(html.match(/href="\/emcees\//g)).toHaveLength(1)
+  state.founders = []
+  expect(renderToString(<LeagueDetail leagueId="fliptop" />)).not.toContain('Founder')
+})
+
+it('opens the correction form for the league', () => {
+  render(<LeagueDetail leagueId="fliptop" />)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Suggest a correction' }))
+  expect(screen.getByRole('dialog').textContent).toBe('league lg_1 League name')
 })

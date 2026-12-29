@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff } from 'lucide-react'
 import { z } from 'zod'
+import { isValidUsername, USERNAME_RULE } from '@battlerapph/utils'
 import { useRegister } from '#/hooks/useRegister'
 import {
   FIELD_ERROR,
@@ -15,7 +16,7 @@ import {
 const signupSchema = z
   .object({
     email: z.string().email('Invalid email address'),
-    username: z.string().min(1, 'Username is required'),
+    username: z.string().trim().refine(isValidUsername, USERNAME_RULE),
     firstName: z.string().min(1, 'First name is required'),
     lastName: z.string().min(1, 'Last name is required'),
     password: z.string().min(8, 'Password must be at least 8 characters'),

@@ -24,6 +24,7 @@ const initialValues: UpdateFounderFormInput = {
   instagram: '',
   twitter: '',
   website: '',
+  emcee: null,
 };
 
 export const useFounder = create<UseFounderStoreProps>((set) => {

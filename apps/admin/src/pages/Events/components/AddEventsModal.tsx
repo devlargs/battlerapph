@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Box, Button, Flex, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
+import { Button, Group, Modal, Stack, Text, Textarea } from '@mantine/core';
 import { useCreateEvents } from '@/api/events';
 import { LeagueSelect } from '@/components/@lib/select/LeagueSelect/LeagueSelect';
-import { LocationSelect } from '@/components/@lib/select/LocationSelect/LocationSelect';
 import { useLeavingRows } from '@/components/LeavingRow/useLeavingRows';
 import { getErrorMessage } from '@/utils/handleApiError';
 import { showErrorToast } from '@/utils/showErrorToast';
@@ -57,8 +56,6 @@ function AddEventsForm({ progress, setProgress, onClose }: AddEventsFormProps) {
 
   const leagueId = useAddEvents((e) => e.leagueId);
   const setLeagueId = useAddEvents((e) => e.setLeagueId);
-  const locationId = useAddEvents((e) => e.locationId);
-  const setLocationId = useAddEvents((e) => e.setLocationId);
   const lines = useAddEvents((e) => e.lines);
   const setLines = useAddEvents((e) => e.setLines);
   const drafts = useAddEvents((e) => e.drafts);
@@ -89,10 +86,9 @@ function AddEventsForm({ progress, setProgress, onClose }: AddEventsFormProps) {
       setLinesError('These events are not in the list yet. Add them or clear the text');
       return;
     }
-    const shared = { leagueId, locationId };
     const ready =
       repeatedNames.size === 0 &&
-      drafts.every((draft) => Object.keys(eventDraftIssues(draft, shared)).length === 0);
+      drafts.every((draft) => Object.keys(eventDraftIssues(draft, leagueId)).length === 0);
     if (!ready) {
       showErrorToast('Some details are missing. Check the fields in red');
       return;
@@ -104,7 +100,7 @@ function AddEventsForm({ progress, setProgress, onClose }: AddEventsFormProps) {
     setProgress({ done, total: drafts.length });
     try {
       await createEventsAsync({
-        events: drafts.map((draft) => toSaveEventVariables(draft, shared)),
+        events: drafts.map((draft) => toSaveEventVariables(draft, leagueId)),
         onResult: (index, error) => {
           const { key } = drafts[index];
           if (error) {
@@ -135,35 +131,16 @@ function AddEventsForm({ progress, setProgress, onClose }: AddEventsFormProps) {
 
   return (
     <Stack gap="md">
-      <Stack gap={6}>
-        <Flex gap="md" wrap="wrap" align="flex-start">
-          <Box flex="1 1 220px" miw={0}>
-            <LeagueSelect
-              name="add-events-league"
-              required={false}
-              error={undefined}
-              disabled={saving}
-              value={leagueId}
-              onChange={(value) => setLeagueId(value ?? '')}
-              onBlur={() => {}}
-            />
-          </Box>
-          <Box flex="1 1 220px" miw={0}>
-            <LocationSelect
-              name="add-events-location"
-              required={false}
-              error={undefined}
-              disabled={saving}
-              value={locationId}
-              onChange={(value) => setLocationId(value ?? '')}
-              onBlur={() => {}}
-            />
-          </Box>
-        </Flex>
-        <Text size="xs" c="dimmed">
-          Used for every event below. You can pick another one on a single event.
-        </Text>
-      </Stack>
+      <LeagueSelect
+        name="add-events-league"
+        description="Used for every event below. You can pick another one on a single event."
+        required={false}
+        error={undefined}
+        disabled={saving}
+        value={leagueId}
+        onChange={(value) => setLeagueId(value ?? '')}
+        onBlur={() => {}}
+      />
       <Textarea
         label="Events"
         description="Paste or type one event per line, with its date at the end."

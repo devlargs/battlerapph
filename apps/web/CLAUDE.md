@@ -147,7 +147,9 @@ the old field names), so the service layer only types and forwards it:
   with no bio gets `emceeArchiveSummary` (`lib/seo/page-snippets.ts`) on the
   page, in the search description and in the structured data. Never store it.
   A real name on record (`emceeFullName`) goes into the person's `givenName`,
-  `familyName` and `alternateName`, and into the search description.
+  `familyName` and `alternateName`, and into the search description. Accolades
+  go into the person's `award` and, best first and at most 3, into the search
+  description; `accoladeNames` drops their emoji in both.
 - Battle years: `web_battle_years` (year, count, latest update) and
   `web_year_battles(p_year)` feed `/battles?year=2019` (`BattleYear.tsx`),
   the year links and `/sitemaps/pages.xml`. Years follow the event date in
@@ -184,7 +186,9 @@ the old field names), so the service layer only types and forwards it:
   (`EventBattleLine.tsx`, `lib/event-results.ts`); the inline script in
   `__root.tsx` sets `data-hide-results` on `<html>` so `.result-line` stays
   invisible until hydration for visitors who hide results. Give any other
-  server-rendered result that class. `lib/seo/event-seo.ts` reads the poster's
+  server-rendered result that class; the emcee page's outcome markers and
+  "Records by format" have it too, and `HiddenResultsNotice` is the shared
+  "Reveal results" bar. `lib/seo/event-seo.ts` reads the poster's
   size from its address (`--w=640--h=960`) and picks the `summary` card unless
   it is landscape.
 - Venue list: `web_locations` returns each venue with `eventCount`,
@@ -202,6 +206,11 @@ the old field names), so the service layer only types and forwards it:
 - League list: `web_leagues` returns every league, most events first, with its
   counts and `firstEventYear`/`lastEventYear`. `/leagues` (`Leagues.tsx`) is
   linked from the footer only, not from the header or the fallback pages.
+- League page founders: `founderProfiles` of `web_league_detail` feeds
+  `LeagueFounders.tsx` and the organisation's `founder`; a founder linked to an
+  emcee in the admin links to the emcee page, and the database fills their
+  empty name and links from the emcee. One founder gets a portrait that
+  stretches to the league column's height from 1024px; several get a list.
 - Tournament list: `web_tournaments` returns each `champion` and `runnerUp`
   (`ChampionsTable.tsx`). Page text follows the champion, never `isComplete`;
   the title and description are built from the series names present
@@ -265,10 +274,35 @@ page and both watch views share them. The editor is marked `data-line-editor`
 so `LineActionPortal` still offers the pencil on other lines while it has focus;
 signed-out visitors can draft, and the submit button opens sign-in through the
 `store/useAuthPrompt.ts` store, which also drives `AppShell`'s sign-in dialog.
-The settings page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
+The header avatar opens `AccountMenu.tsx` (links in `ACCOUNT_LINKS`, shared with
+the small-screen menu): `/account/settings` (`AccountSettings.tsx`: picture,
+username, password, delete), `/account/preferences` (`AccountPreferences.tsx`:
+theme, hide results, privacy) and `/account/feedbacks` (`AccountFeedbacks.tsx`).
+They share `components/account/AccountPage.tsx`, and `useAccountStatus` tells
+signed out from still loading. `/account/settings#delete-account` is the account
+deletion address given to the app stores: never move it, and keep its signed-out
+steps in the server HTML and true to what `delete-account` does.
+The Feedbacks page's `MyFeedbackSection` (`hooks/use-my-feedback.ts`) lists the
 signed-in user's own feedback through `fetchMyFeedback` (`web_my_feedback`)
 and withdraws a pending item through `withdrawFeedback` (`withdraw_feedback`).
-The emcee profile's "Suggest an edit" (`components/emcee/SuggestEmceeEditDialog.tsx`,
+`components/feedback/FeedbackEntry.tsx` draws one item there and on the public
+user page (`/user/$username`, `UserPage.tsx`, `userFeedbackQueryOptions`), which
+always lists a user's annotations (`AnnotationEntry.tsx`, paged by
+`?annotations=`) and props, and their feedback (paged by `?page=`) only while "Show my feedback publicly" is on, as it is
+for new accounts
+(`PrivacySection.tsx`, `hooks/use-show-feedback.ts`). User pages are `noindex`,
+not in the sitemap (they repeat lyrics and text of other pages) and `no-store`,
+so turning the switch off works at once. `components/ui/LastUpdatedBy.tsx` ends
+each detail page; it loads in the browser near the foot of the page for the same
+reason, so never put the name in the cached HTML. Link to a user with `UserLink`.
+Likes and dislikes are `components/votes/VoteButtons.tsx` with
+`hooks/use-contribution-votes.ts`, one call per list of ids, browser-only like
+battle votes; the user page and the watch mode annotation panel share them. The
+panel is drawn above every dialog, so it closes before sign-in opens.
+Every "Suggest a correction" is `components/ui/SuggestCorrectionButton.tsx`, in
+page headers and section heads alike: never restyle it or write another one, a
+wrapper gives it its margin.
+The one in the emcee profile's header (`components/emcee/SuggestEmceeEditDialog.tsx`,
 `hooks/use-emcee-edit-form.ts`) sends one field at a time through
 `submitEmceeEdit` (`emcee` feedback through `submit`, the fields and limits in
 `EMCEE_EDIT_FIELDS`), with the same sign-in gate and reCAPTCHA as lyric
@@ -289,7 +323,10 @@ The Battle details section head (`BattleFacts.tsx`) has one too
 `battleFactChoices` (`lib/battle-facts.ts`; Match, Result and Video rows minus
 the YouTube counts, winner "Hidden" while results are hidden) or "Something
 else", and `submitFactsCorrection` sends `battle` feedback with field `facts`
-and content `<Fact>: <text>`; never applied by the admin either.
+and content `<Fact>: <text>`. On the event and battle pages "Venue" lists every
+venue (`VenueChoiceField.tsx`) and "Something else" brings the text box back; a
+picked venue is sent as `Venue: <exact name>`, which the admin matches by name to
+apply it, so never add anything to that text. No other battle fact is applied.
 The event page header has "Suggest a correction" too (`EventDetail.tsx`):
 the same dialog with `page="event"` and choices from `eventFactChoices`
 (`lib/event-facts.ts`: name, league, date, venue, poster, battles on the card),
@@ -300,6 +337,9 @@ read "Hidden" / "Results hidden" while results are hidden), and so does the
 venue page (`LocationDetail.tsx`, `page="location"`, choices from
 `locationFactChoices` in `lib/location-facts.ts`; sent as `location` feedback
 with field `facts`, next to the older phone/address/email fields).
+The league page header has it too (`LeagueDetail.tsx`, `page="league"`, choices
+from `leagueFactChoices` in `lib/league-facts.ts`; sent as `league` feedback
+with field `facts`, next to the older `about` field).
 The emcee page's Battle history head has it too (`EmceeDetail.tsx`,
 `page="emcee"`, its own `wording`, choices from `battleHistoryChoices` in
 `lib/battle-history-choices.ts`: "A missing battle", then every battle whatever
@@ -424,6 +464,12 @@ through the browser client carry the session automatically — never handle
 tokens by hand. The production URL must be on the project's auth redirect
 allow-list for Google sign-in to return.
 
+A blocked account (`supabase/CLAUDE.md`) gets `account_blocked` on every
+request. `services/blocked-account.ts` wraps the browser client's `fetch`, signs
+out on this device and tells `useAppAuth`, which shows the message and reloads
+the page's data as a visitor. The own-profile query repeats every minute and on
+returning to the tab, so an idle page notices too.
+
 ### Security headers
 
 Every response gets the static headers in `securityHeaders`
@@ -436,12 +482,17 @@ which Lighthouse counts against Best Practices; do not swap it for
 `Cross-Origin-Embedder-Policy`, which blocks the YouTube, map and reCAPTCHA
 frames. Social links (`components/social/SocialLink.tsx`) show a profile in a
 window through its network's official embed; `lib/social-embed.ts` maps an
-address to that embed, or `null` for one that has none (X, which refuses
-browsers with a rate limit, and YouTube handles), which opens a new tab. Turn
+address to that embed. One that has none (X, which refuses browsers with a
+rate limit, and YouTube handles) gets a panel with "Open in new tab" in the
+same window. A league's or founder's website is framed only when its origin is
+in `FRAMEABLE_WEBSITES`, which also feeds the CSP; add one after checking that
+it sends no `X-Frame-Options` or `frame-ancestors`. Turn
 stored YouTube handles into channel addresses, which can be shown, with
 `npm run backfill:youtube-channels -w battlerapph-tools` (`-- run`). Facebook
-leaves some frames empty and the page cannot tell: the note for them sits
-behind the top 128px of the frame, where Facebook's shortest card covers it. HTML pages also get a nonce-based
+gives some pages a full card, some a cut-off strip and some nothing, and the
+browser cannot tell which, so the window first asks `/social/facebook`
+(`src/server/facebook-frame.ts`), which reads Facebook's HTML. Anything but a
+full card, a failure included, shows the panel. HTML pages also get a nonce-based
 `Content-Security-Policy`: the request middleware in `src/start.ts` makes a
 nonce per render and sets the header (production only; `vite dev` sends no
 CSP), and `getRouter()` hands the nonce to the router, which stamps it on its

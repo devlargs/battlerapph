@@ -1,3 +1,5 @@
+import { FRAMEABLE_WEBSITES } from './social-embed'
+
 const ANY_SUPABASE_PROJECT = 'https://*.supabase.co'
 
 const RECAPTCHA_HOSTS = [
@@ -74,6 +76,7 @@ export function contentSecurityPolicy({
       'https://www.youtube-nocookie.com',
       'https://www.google.com',
       ...SOCIAL_PROFILE_HOSTS,
+      ...FRAMEABLE_WEBSITES,
     ],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],

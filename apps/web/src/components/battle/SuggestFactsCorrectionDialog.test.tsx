@@ -7,11 +7,18 @@ import { useAuthStore } from '#/store/useAuthStore'
 
 const submitFactsCorrection = vi.hoisted(() => vi.fn())
 const getRecaptchaToken = vi.hoisted(() => vi.fn())
+const venues = vi.hoisted(() => ({
+  data: undefined as { locations: { _id: string; name: string }[] } | undefined,
+  isError: false,
+  isLoading: false,
+}))
 
 vi.mock('@battlerapph/data', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@battlerapph/data')>()),
   submitFactsCorrection,
 }))
+
+vi.mock('#/hooks/use-locations', () => ({ useLocations: () => venues }))
 
 vi.mock('#/services/recaptcha', () => ({
   getRecaptchaToken,
@@ -41,6 +48,7 @@ const signIn = () =>
       role: 'USER',
       signedInVia: 'DEFAULT',
       hideResults: false,
+      showFeedback: false,
     },
   })
 
@@ -55,7 +63,13 @@ const textbox = () => screen.getByLabelText('What should it be?') as HTMLTextAre
 const factSelect = () => screen.getByLabelText('Which fact?') as HTMLSelectElement
 const sendButton = () => screen.getByRole('button', { name: /Send correction|Sign in to send/ }) as HTMLButtonElement
 
+const venueSelect = () => screen.getByRole('combobox', { name: 'What should it be?' }) as HTMLSelectElement
+
 beforeEach(() => {
+  venues.data = {
+    locations: ['B-Side', 'Baraks', 'Tiu Theater'].map((name) => ({ _id: name, name })),
+  }
+  venues.isError = false
   submitFactsCorrection.mockReset()
   getRecaptchaToken.mockReset().mockResolvedValue('token')
 })
@@ -89,20 +103,68 @@ describe('SuggestFactsCorrectionDialog', () => {
     signIn()
     submitFactsCorrection.mockResolvedValue('ok')
     renderDialog()
-    fireEvent.change(factSelect(), { target: { value: 'Venue' } })
     fireEvent.change(textbox(), { target: { value: 'It was at Tondo' } })
     fireEvent.click(sendButton())
     await waitFor(() =>
       expect(submitFactsCorrection).toHaveBeenCalledWith({
         page: 'battle',
         pageId: 'btl_1',
-        fact: 'Venue',
+        fact: 'Date',
         suggested: 'It was at Tondo',
         recaptchaToken: 'token',
       }),
     )
     expect((await screen.findByRole('status')).textContent).toMatch(/sent for review/)
-    expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/settings')
+    expect(screen.getByRole('link', { name: 'Your feedback' }).getAttribute('href')).toBe('/account/feedbacks')
+  })
+
+  it.each(['event', 'battle'] as const)('sends a venue picked from the list on the %s page', async (page) => {
+    signIn()
+    submitFactsCorrection.mockResolvedValue('ok')
+    render(<SuggestFactsCorrectionDialog page={page} pageId="id_1" choices={choices} onClose={() => {}} />)
+    fireEvent.change(textbox(), { target: { value: 'a date draft' } })
+    fireEvent.change(factSelect(), { target: { value: 'Venue' } })
+    expect([...venueSelect().options].map((option) => option.text)).toEqual([
+      'Pick a venue',
+      'Baraks',
+      'Tiu Theater',
+      'Something else',
+    ])
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(sendButton().disabled).toBe(true)
+    fireEvent.change(venueSelect(), { target: { value: 'Tiu Theater' } })
+    fireEvent.click(sendButton())
+    await waitFor(() =>
+      expect(submitFactsCorrection).toHaveBeenCalledWith(
+        expect.objectContaining({ page, fact: 'Venue', suggested: 'Tiu Theater' }),
+      ),
+    )
+  })
+
+  it('takes a written venue under something else, even when the list cannot be loaded', async () => {
+    signIn()
+    submitFactsCorrection.mockResolvedValue('ok')
+    venues.data = undefined
+    venues.isError = true
+    renderDialog()
+    fireEvent.change(factSelect(), { target: { value: 'Venue' } })
+    expect(screen.getByRole('alert').textContent).toMatch(/could not be loaded/)
+    fireEvent.change(venueSelect(), { target: { value: 'Something else' } })
+    expect(sendButton().disabled).toBe(true)
+    fireEvent.change(screen.getByLabelText('Which venue?'), { target: { value: 'New gym in Pasig' } })
+    fireEvent.click(sendButton())
+    await waitFor(() =>
+      expect(submitFactsCorrection).toHaveBeenCalledWith(
+        expect.objectContaining({ fact: 'Venue', suggested: 'New gym in Pasig' }),
+      ),
+    )
+  })
+
+  it('keeps the text box for a fact called Venue on other pages', () => {
+    signIn()
+    render(<SuggestFactsCorrectionDialog page="location" pageId="loc_1" choices={choices} onClose={() => {}} />)
+    fireEvent.change(factSelect(), { target: { value: 'Venue' } })
+    expect(textbox().tagName).toBe('TEXTAREA')
   })
 
   it('sends a battle history correction with its own wording', async () => {

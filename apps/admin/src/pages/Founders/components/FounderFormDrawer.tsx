@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button, Drawer, Flex, TextInput } from '@mantine/core';
 import { useSaveFounder } from '@/api/founders';
+import { EmceeSingleSelect } from '@/components/@lib/select/EmceeSingleSelect';
 import ImageSource from '@/components/ImageSource';
 import type { UploadedImage } from '@/lib/images';
 import { getChangedFields } from '@/utils/getChangedFields';
@@ -19,6 +20,7 @@ type FounderFormValues = {
   instagram: string;
   twitter: string;
   website: string;
+  emceeId: string;
 };
 
 export function FounderFormDrawer() {
@@ -46,6 +48,7 @@ export function FounderFormDrawer() {
         instagram: '',
         twitter: '',
         website: '',
+        emceeId: '',
       };
     }
     return {
@@ -57,6 +60,7 @@ export function FounderFormDrawer() {
       instagram: updateFounderFormValues?.instagram ?? '',
       twitter: updateFounderFormValues?.twitter ?? '',
       website: updateFounderFormValues?.website ?? '',
+      emceeId: updateFounderFormValues?.emcee?.id ?? '',
     };
   };
 
@@ -107,32 +111,11 @@ export function FounderFormDrawer() {
 
   const form = useForm({
     defaultValues: getInitialValues(),
-    onSubmit: (values) => {
-      const { alias, firstName, lastName, imageSource, facebook, instagram, twitter, website } =
-        values.value;
-
+    onSubmit: ({ value }) => {
       if (drawerType === 'create') {
-        createFounder({
-          alias,
-          firstName,
-          lastName,
-          imageSource,
-          facebook,
-          instagram,
-          twitter,
-          website,
-        });
+        createFounder(value);
       } else {
-        updateFounder({
-          alias,
-          firstName,
-          lastName,
-          imageSource,
-          facebook,
-          instagram,
-          twitter,
-          website,
-        });
+        updateFounder(value);
       }
     },
   });
@@ -172,6 +155,22 @@ export function FounderFormDrawer() {
                 value={field.state.value ?? ''}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
+              />
+            )}
+          />
+
+          <form.Field
+            name="emceeId"
+            children={(field) => (
+              <EmceeSingleSelect
+                disabled={isSubmitting}
+                label="Emcee (if the founder is one)"
+                required={false}
+                error={undefined}
+                name={field.name}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(emceeId) => field.handleChange(emceeId ?? '')}
               />
             )}
           />

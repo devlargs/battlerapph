@@ -12,6 +12,7 @@ import {
 import { leagueKeys, saveLeague, type LeagueInput } from '@/api/leagues';
 import { locationKeys, saveLocation, type LocationInput } from '@/api/locations';
 import { applySuggestedPicture } from '@/api/suggestedPictures';
+import type { VenueCorrection } from '@/api/venueCorrections';
 import { correctedEventDate } from '@/utils/eventDate';
 import { getErrorMessage } from '@/utils/handleApiError';
 import { parseLineCorrection } from '@/utils/lineCorrection';
@@ -48,18 +49,26 @@ export type FeedbackKind =
   | 'avatar'
   | 'note'
   | 'eventDate'
+  | 'eventVenue'
   | 'battleVerse'
   | 'emceeField'
   | 'leagueField'
   | 'locationField'
   | 'unknown';
 
+/** `venue` is the change a venue correction asks for, when it can be applied (`fetchVenueCorrection`). */
+export type ReviewedFeedback = Feedback & { venue?: VenueCorrection | null };
+
 /** What approving does: `note` kinds are only marked approved, the rest change a record. */
 export function feedbackKind({
   page,
   field,
   content,
-}: Pick<Feedback, 'page' | 'field' | 'content'>): FeedbackKind {
+  venue,
+}: Pick<ReviewedFeedback, 'page' | 'field' | 'content' | 'venue'>): FeedbackKind {
+  if (venue) {
+    return 'eventVenue';
+  }
   switch (page) {
     case 'verse':
       return 'line';
@@ -75,7 +84,7 @@ export function feedbackKind({
       }
       return field === 'image' ? 'avatar' : 'emceeField';
     case 'league':
-      return 'leagueField';
+      return field === 'facts' ? 'note' : 'leagueField';
     case 'location':
       return field === 'facts' ? 'note' : 'locationField';
     default:
@@ -92,8 +101,15 @@ const SUBJECT: Record<string, string> = {
   league: 'league',
 };
 
+const venueChange = ({ page, venue }: ReviewedFeedback) =>
+  venue
+    ? `The venue of ${venue.event.name} changes from ${venue.from ?? 'not recorded'} to ${venue.to.name} on the site${
+        page === 'battle' ? ', for every battle of that event' : ''
+      }.`
+    : '';
+
 /** The confirmation sentence: what accepting this item changes. */
-export function acceptSummary(feedback: Feedback): string {
+export function acceptSummary(feedback: ReviewedFeedback): string {
   const subject = SUBJECT[feedback.page] ?? 'record';
   const field = feedback.field ? feedbackFieldToLabel(feedback.field) : 'field';
   switch (feedbackKind(feedback)) {
@@ -107,6 +123,8 @@ export function acceptSummary(feedback: Feedback): string {
       return `The feedback is marked approved. Nothing on the ${subject} changes; fix it by hand if needed.`;
     case 'eventDate':
       return `The event's date becomes ${formatShortDate(correctedEventDate(feedback.content))} and the feedback is marked approved.`;
+    case 'eventVenue':
+      return `${venueChange(feedback)} The feedback is marked approved.`;
     case 'battleVerse':
       return "The suggested text replaces the battle's verse and the feedback is marked approved.";
     case 'emceeField':
@@ -129,7 +147,7 @@ const markApproved = (feedback: Feedback) =>
   updateFeedbackStatus({ id: feedback.id, status: 'approved' });
 
 /** Approves one feedback item the way its review does. Throws, changing nothing, when refused. */
-export async function acceptFeedback(feedback: Feedback): Promise<void> {
+export async function acceptFeedback(feedback: ReviewedFeedback): Promise<void> {
   switch (feedbackKind(feedback)) {
     case 'line':
       // One transaction: applies every line of the row and marks its items approved.
@@ -151,6 +169,13 @@ export async function acceptFeedback(feedback: Feedback): Promise<void> {
       await saveEvent({
         id: feedback.pageId,
         input: { date: correctedEventDate(feedback.content) },
+      });
+      await markApproved(feedback);
+      return;
+    case 'eventVenue':
+      await saveEvent({
+        id: feedback.venue!.event.id,
+        input: { locationId: feedback.venue!.to.id },
       });
       await markApproved(feedback);
       return;
@@ -205,6 +230,7 @@ export async function acceptFeedback(feedback: Feedback): Promise<void> {
 const RECORD_KEYS: Partial<Record<FeedbackKind, readonly unknown[]>> = {
   line: battleKeys.all,
   eventDate: eventKeys.all,
+  eventVenue: eventKeys.all,
   battleVerse: battleKeys.all,
   avatar: emceeKeys.all,
   emceeField: emceeKeys.all,

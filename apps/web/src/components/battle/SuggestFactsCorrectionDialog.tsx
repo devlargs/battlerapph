@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Check, ChevronDown, Loader2, LogIn, X } from 'lucide-react'
 
 import { FACTS_CORRECTION_MAX, type FactsCorrectionPage, OTHER_FACT } from '@battlerapph/data'
+import { VenueChoiceField } from '#/components/battle/VenueChoiceField'
 import { useFactsCorrectionForm } from '#/hooks/use-facts-correction-form'
 
 export type FactChoice = {
@@ -41,6 +42,8 @@ const PRIMARY = `${BUTTON} bg-accent text-accent-fg hover:bg-accent-hover active
 const FIELD_INPUT =
   'w-full resize-y border border-line bg-bg px-3 py-2.5 text-base text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-fg disabled:opacity-60 aria-[invalid=true]:border-destructive'
 
+const SELECT_INPUT = `${FIELD_INPUT} min-h-11 appearance-none pr-10`
+
 export function SuggestFactsCorrectionDialog({
   page,
   pageId,
@@ -61,6 +64,7 @@ export function SuggestFactsCorrectionDialog({
 
   const factId = 'facts-correction-fact'
   const inputId = 'facts-correction-value'
+  const venueId = 'facts-correction-venue'
   const messageId = 'facts-correction-message'
   const message = form.error ?? form.hint
   const other = wording.other ?? OTHER_FACT
@@ -104,10 +108,10 @@ export function SuggestFactsCorrectionDialog({
             </p>
             <p className="text-fg-muted">
               Follow it under{' '}
-              <Link to="/account/settings" className="wiki text-fg">
+              <Link to="/account/feedbacks" className="wiki text-fg">
                 Your feedback
               </Link>{' '}
-              in settings.
+              in your account.
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={form.sendAnother} className={SECONDARY}>
@@ -138,7 +142,7 @@ export function SuggestFactsCorrectionDialog({
                   value={form.fact}
                   onChange={(event) => form.changeFact(event.target.value)}
                   disabled={form.isSubmitting}
-                  className={`${FIELD_INPUT} min-h-11 appearance-none pr-10`}
+                  className={SELECT_INPUT}
                 >
                   {choices.map((choice) => (
                     <option key={choice.label} value={choice.label}>
@@ -161,23 +165,43 @@ export function SuggestFactsCorrectionDialog({
               </div>
             ) : null}
 
-            <div className="space-y-1.5">
-              <label htmlFor={inputId} className="label block text-fg-subtle">
-                {wording.text}
-              </label>
-              <textarea
-                ref={inputRef}
-                id={inputId}
-                rows={4}
-                maxLength={FACTS_CORRECTION_MAX + 50}
-                placeholder={wording.placeholder}
-                value={form.suggested}
-                onChange={(event) => form.changeSuggested(event.target.value)}
+            {form.picksVenue ? (
+              <VenueChoiceField
+                id={venueId}
+                label={wording.text}
+                listed={chosen?.listed}
+                value={form.venue}
+                onChange={form.changeVenue}
                 disabled={form.isSubmitting}
-                aria-invalid={form.error ? true : undefined}
-                aria-describedby={message ? messageId : undefined}
-                className={FIELD_INPUT}
+                isInvalid={Boolean(form.error) && !form.isWriting}
+                describedBy={message && !form.isWriting ? messageId : undefined}
+                className={SELECT_INPUT}
               />
+            ) : null}
+
+            <div className="space-y-1.5 empty:hidden">
+              {form.isWriting ? (
+                <>
+                  <label htmlFor={inputId} className="label block text-fg-subtle">
+                    {form.picksVenue ? 'Which venue?' : wording.text}
+                  </label>
+                  <textarea
+                    ref={inputRef}
+                    id={inputId}
+                    rows={4}
+                    maxLength={FACTS_CORRECTION_MAX + 50}
+                    placeholder={
+                      form.picksVenue ? 'Its name, city, and where you saw it if you can…' : wording.placeholder
+                    }
+                    value={form.written}
+                    onChange={(event) => form.changeSuggested(event.target.value)}
+                    disabled={form.isSubmitting}
+                    aria-invalid={form.error ? true : undefined}
+                    aria-describedby={message ? messageId : undefined}
+                    className={FIELD_INPUT}
+                  />
+                </>
+              ) : null}
               {message ? (
                 <p
                   id={messageId}

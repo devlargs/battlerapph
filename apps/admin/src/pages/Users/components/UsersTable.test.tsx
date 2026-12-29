@@ -1,9 +1,10 @@
+import { ModalsProvider } from '@mantine/modals';
 import { useLoginStore } from '@/pages/Auth/store/useLogin';
 import { fireEvent, render, screen, waitFor, within } from '@/test-utils';
 import type { UserRole } from '@/types/database';
 import { UsersTable } from './UsersTable';
 
-const { setOwn, setUser, users } = vi.hoisted(() => {
+const { setBlocked, setOwn, setUser, users } = vi.hoisted(() => {
   const user = (id: string, role: string) => ({
     id,
     username: id,
@@ -13,8 +14,10 @@ const { setOwn, setUser, users } = vi.hoisted(() => {
     image: null,
     role,
     createdAt: '2026-01-01',
+    blockedAt: null as string | null,
   });
   return {
+    setBlocked: vi.fn(),
     setOwn: vi.fn(),
     setUser: vi.fn(),
     users: [user('boss', 'superadmin'), user('staff', 'admin'), user('fan', 'user')],
@@ -25,6 +28,7 @@ vi.mock('@/api/users', () => ({
   USER_ROLES: ['user', 'admin', 'superadmin'],
   useUsersQuery: () => ({ data: { items: users, pageInfo: undefined }, isLoading: false }),
   useDeleteUser: () => ({ mutateAsync: vi.fn() }),
+  useSetUserBlocked: () => ({ mutateAsync: setBlocked }),
   useSetOwnPassword: () => ({ mutateAsync: setOwn, isPending: false }),
   useSetUserPassword: () => ({ mutateAsync: setUser, isPending: false }),
 }));
@@ -116,5 +120,70 @@ describe('UsersTable passwords', () => {
 
     await waitFor(() => expect(setOwn).toHaveBeenCalled());
     expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+});
+
+describe('UsersTable blocking', () => {
+  const fan = users[2];
+  const blockButton = (id: string) => row(id).queryByRole('button', { name: 'Block' });
+  const renderTable = () =>
+    render(
+      <ModalsProvider>
+        <UsersTable />
+      </ModalsProvider>
+    );
+
+  beforeEach(() => {
+    setBlocked.mockReset().mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    fan.blockedAt = null;
+    useLoginStore.getState().setCurrentUser(null);
+  });
+
+  it('offers a superadmin every row but their own', () => {
+    signIn('boss', 'superadmin');
+    renderTable();
+
+    expect(blockButton('boss')).toBeNull();
+    expect(blockButton('staff')).toBeTruthy();
+    expect(blockButton('fan')).toBeTruthy();
+  });
+
+  it('offers an admin only `user` rows', () => {
+    signIn('staff', 'admin');
+    renderTable();
+
+    expect(blockButton('boss')).toBeNull();
+    expect(blockButton('staff')).toBeNull();
+    expect(blockButton('fan')).toBeTruthy();
+  });
+
+  it('blocks only after confirming', async () => {
+    signIn('staff', 'admin');
+    renderTable();
+
+    fireEvent.click(blockButton('fan')!);
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText(/signed out on every device/)).toBeTruthy();
+    expect(setBlocked).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole('button', { name: 'Block' }));
+
+    await waitFor(() => expect(setBlocked).toHaveBeenCalledWith({ userId: 'fan', blocked: true }));
+  });
+
+  it('marks a blocked account and unblocks it', async () => {
+    fan.blockedAt = '2026-12-29';
+    signIn('staff', 'admin');
+    renderTable();
+
+    expect(row('fan').getByText('Blocked')).toBeTruthy();
+    expect(row('staff').queryByText('Blocked')).toBeNull();
+    fireEvent.click(row('fan').getByRole('button', { name: 'Unblock' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    fireEvent.click(dialog.getByRole('button', { name: 'Unblock' }));
+
+    await waitFor(() => expect(setBlocked).toHaveBeenCalledWith({ userId: 'fan', blocked: false }));
   });
 });

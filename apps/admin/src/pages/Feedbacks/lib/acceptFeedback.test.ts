@@ -94,6 +94,7 @@ describe('acceptFeedback', () => {
     ['event', 'facts'],
     ['tournament', 'facts'],
     ['location', 'facts'],
+    ['league', 'facts'],
     ['emcee', 'facts'],
   ] as const)('only marks a %s %s correction approved', async (page, field) => {
     await acceptFeedback(feedback({ page, field, content: 'note' }));
@@ -123,6 +124,33 @@ describe('acceptFeedback', () => {
     });
     expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
   });
+
+  it.each(['event', 'battle'] as const)(
+    'sets only the venue of the event from a %s venue correction, then approves',
+    async (page) => {
+      const correction = {
+        ...feedback({ page, field: 'facts', content: 'Venue: Tiu Theater' }),
+        venue: {
+          event: { id: 'evt_1', name: 'Ahon 11' },
+          from: 'Baraks',
+          to: { id: 'loc_2', name: 'Tiu Theater' },
+        },
+      };
+      const summary = acceptSummary(correction);
+      expect(summary).toContain('The venue of Ahon 11 changes from Baraks to Tiu Theater');
+      expect(summary.includes('every battle of that event')).toBe(page === 'battle');
+      mocks.saveEvent.mockRejectedValueOnce(new Error('nope'));
+      await expect(acceptFeedback(correction)).rejects.toThrow('nope');
+      expect(mocks.updateStatus).not.toHaveBeenCalled();
+
+      await acceptFeedback(correction);
+      expect(mocks.saveEvent).toHaveBeenLastCalledWith({
+        id: 'evt_1',
+        input: { locationId: 'loc_2' },
+      });
+      expect(mocks.updateStatus).toHaveBeenCalledWith(approved);
+    }
+  );
 
   it('replaces the field of an emcee suggestion, then approves', async () => {
     await acceptFeedback(

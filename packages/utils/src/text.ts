@@ -89,3 +89,9 @@ export function accountInitials(account: {
   const fromName = first(account.firstName) + first(account.lastName);
   return (fromName || first(account.email)).toUpperCase();
 }
+
+export const USERNAME_RULE = 'Use 3 to 30 letters, digits, dots, dashes or underscores, starting with a letter or digit.';
+
+export function isValidUsername(value: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9._-]{2,29}$/.test(value);
+}

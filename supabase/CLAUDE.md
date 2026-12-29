@@ -64,8 +64,9 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   copies keeps `updated_at`. Fill in missing ones with
   `npm run backfill:picture-copies -w battlerapph-tools` (`-- run`; add
   `external` to copy pictures hosted on other sites, which is the owner's call).
-- **`emcees.youtube`** opens on the website's own page only as a
-  `/channel/UC…` (or `/user/…`) address. Convert handles and custom names with
+- **`emcees.youtube`**, and a league's or founder's `website` that is a YouTube
+  channel, plays in the website's window only as a `/channel/UC…` (or
+  `/user/…`) address. Convert handles and custom names with
   `npm run backfill:youtube-channels -w battlerapph-tools` (`-- run`).
 - **`locations.google_embed_url`** holds only a Google Maps embed address (the
   website frames it); a share link goes in `google_maps_url`. No constraint
@@ -131,6 +132,11 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   its links; that is computed, never stored.
 - `set_emcee_links` and `set_league_founders` replace an emcee's reppins and
   techniques, and a league's founders, atomically.
+- **`founders.emcee_id`** links a founder to the emcee they are (unique, cleared
+  when the emcee is deleted). `web_league_detail` returns `founderProfiles`, with
+  the linked emcee's picture first, and the emcee's name and links where the
+  founder's are empty (never copied into the founder); its older `founders` list of names is only
+  for website builds from before that field.
 - **Images**: the `image` column holds a full URL. Rows imported from Mongo
   either keep the old CloudFront URL or point at the `images` bucket after
   `--copy-images`. New uploads go to the public `images` bucket keyed
@@ -139,9 +145,17 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   battlerapph-tools` (`-- run`) repairs files with a shorter lifetime or a
   wrong `--w=…--h=…` in their name. Check a lifetime with a GET, not
   `curl -I`: storage answers every HEAD with `no-cache`. Nothing writes or reads
-  `image_blur_hash` any more; the columns are left over from the Mongo data. There is no user picture bucket: `profiles.image` is a link (for
-  example the Google picture).
+  `image_blur_hash` any more; the columns are left over from the Mongo data. `profiles.image` is a link: the Google
+  picture, or a file in the `avatars` bucket.
 
+- **Profile pictures**: the public `avatars` bucket (webp/jpeg/png, 1 MiB) holds
+  `<user id>/<file>`. Policies let a user add, list and delete only in their own
+  folder, at most 5 files (`has_avatar_room()`). Storage files do not follow a
+  deleted auth user, so anything that deletes one calls `deleteAvatars`
+  (`functions/_shared/avatars.ts`) first.
+- **Usernames** changed by their owner must match `isValidUsername`
+  (`@battlerapph/utils`); the `profiles_username_rule` trigger enforces it
+  (`profile_username_invalid`). Older usernames stay valid until changed.
 - **Suggested pictures**: an avatar suggestion (emcee feedback, field `image`)
   holds either a `https://` link or the path of a file in the private
   `suggestions` bucket (`emcee/<uuid>.<ext>`, webp/jpeg/png, 2 MiB). Only
@@ -175,6 +189,18 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   policies go through the `SECURITY DEFINER` helpers `is_admin()`,
   `is_superadmin()` and `current_user_role()` so `profiles` policies never
   recurse.
+- **Blocked accounts**: `set_user_blocked(p_user_id, p_blocked)` (security
+  definer: an admin for `user` accounts, a superadmin for any but their own) is
+  the only way to write `profiles.blocked_at`; it also sets
+  `auth.users.banned_until` and deletes the account's sessions. An access token
+  outlives its session by up to an hour, so PostgREST runs
+  `refuse_blocked_user()` before **every** API request (`pgrst.db_pre_request` on
+  the `authenticator` role) and answers `account_blocked` (403). An error in that
+  function takes the whole API down: keep it tiny, and undo with
+  `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config'`.
+  Storage and realtime skip that check, so their policies must go through
+  `is_admin()`, `is_superadmin()` or `has_avatar_room()`, which all refuse
+  blocked accounts; a new upload policy for users needs the same condition.
 - **`profiles` is owner-or-admin to read.** What anyone may see of a user
   (annotation and edit bylines) goes through `public_profiles(uuid[])`, which
   names its columns; adding one publishes it to everyone.
@@ -199,6 +225,24 @@ Named `<UTC timestamp>_<snake_case_summary>.sql`, applied in filename order,
   the limits. `feedbacks_status_guard` keeps `withdrawn` final for everyone and
   lets only a pending item become withdrawn (`feedback_withdrawn`,
   `feedback_withdraw_not_pending`, `feedback_not_withdrawable`).
+- **Public user pages**: `profiles.show_feedback` (on by default; accounts from before
+  2026-12-29 kept the old default, off; set by the owner) lets anyone read a user's feedback, only through
+  `web_user_feedback(p_username, p_limit, p_offset)` (security definer; every
+  field it returns is public). It leaves out withdrawn items, corrections of
+  lines not in `battle_lines` (hidden ones) and the content of picture
+  suggestions; keep it so when adding fields. `web_last_updated_by(p_id)`
+  names the later of a record's last editor and the author of its latest
+  approved feedback, skipping superadmins and authors who do not share.
+  `web_user_annotations` lists the user's annotations whether or not they share.
+- **Likes, dislikes and props**: `contribution_votes` holds one vote per account
+  on an annotation or a feedback; clients reach it only through
+  `web_contribution_votes(ids)` and `set_contribution_vote(id, 1 | -1 | 0)`, so
+  nobody sees who voted. The view `public_contributions` (no client access) is
+  the one rule for what the public may see on a user page: the lists, the votes
+  and `props` (likes minus dislikes, computed on read) all go through it, so
+  change it there. Own contributions take no vote from their author.
+- Usernames are unique whatever their capitals (`profiles_username_lower_key`),
+  because the website lowercases addresses.
 - **Line corrections** (verse feedback) are applied only by
   `review_line_corrections(battle, decisions)`: security definer with its own
   `is_admin()` check, it takes `[{ id, decision: 'approve' | 'reject', suggested }]`
@@ -247,7 +291,7 @@ All share `functions/_shared/http.ts` (CORS, JSON, caller and role checks).
 
 | Function | verify_jwt | Who | What |
 | --- | --- | --- | --- |
-| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Both need reCAPTCHA (v3, score ≥ 0.3), checked after the limits; feedback also needs a session. `page: 'verse'` is a lyric line correction: `pageId` is the battle id and `content` the JSON `{ lineId, lineUid, original, suggested }` (rules in `submit/line-correction.ts`, tested by `tools/src/function-checks/line-correction.test.mjs`); 409 when the stored line no longer reads `original` or the user already has a pending correction of that line. `page: 'battle'` may carry `field: 'matchup'` (a lineup correction in free text) or `field: 'facts'` (a battle facts correction, content `<Fact>: <text>`); the admin never applies either; any other battle field is 400. `page: 'event'` and `page: 'tournament'` need `field: 'facts'` (an event or tournament correction, content `<Fact>: <text>`; the admin can apply only an event's date, never the rest). `page: 'location'` takes `phone`, `address`, `email` (applied as a difference) or `facts` (a venue correction, content `<Fact>: <text>`, never applied). `page: 'emcee'` with `field: 'facts'` is a battle history correction (content `<Battle>: <text>`, never applied). `page: 'emcee'` with `field: 'image'` is an avatar suggestion: `picture` (base64, type read from its bytes, at most 2 MiB, stored after the limits and reCAPTCHA) instead of `content`, or a `https://` link in `content` (rules in `submit/picture.ts`, tested by `tools/src/function-checks/picture.test.mjs`); no other feedback takes a `picture`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
+| `submit` | false | anyone (feedback: signed in) | `{ kind: 'contact', recaptchaToken, firstName, lastName, emailAddress, concern }` or `{ kind: 'feedback', recaptchaToken, page, pageId, content, field? }` → `{ success: true }`. Both need reCAPTCHA (v3, score ≥ 0.3), checked after the limits; feedback also needs a session. `page: 'verse'` is a lyric line correction: `pageId` is the battle id and `content` the JSON `{ lineId, lineUid, original, suggested }` (rules in `submit/line-correction.ts`, tested by `tools/src/function-checks/line-correction.test.mjs`); 409 when the stored line no longer reads `original` or the user already has a pending correction of that line. `page: 'battle'` may carry `field: 'matchup'` (a lineup correction in free text) or `field: 'facts'` (a battle facts correction, content `<Fact>: <text>`); the admin applies only a venue it knows (`Venue: <name>`, saved on the battle's event); any other battle field is 400. `page: 'event'` and `page: 'tournament'` need `field: 'facts'` (an event or tournament correction, content `<Fact>: <text>`; the admin can apply only an event's date or a venue it knows, never the rest). `page: 'location'` takes `phone`, `address`, `email` (applied as a difference) or `facts` (a venue correction, content `<Fact>: <text>`, never applied). `page: 'league'` takes `about` (applied as a difference) or `facts` (a league correction, content `<Fact>: <text>`, never applied). `page: 'emcee'` with `field: 'facts'` is a battle history correction (content `<Battle>: <text>`, never applied). `page: 'emcee'` with `field: 'image'` is an avatar suggestion: `picture` (base64, type read from its bytes, at most 2 MiB, stored after the limits and reCAPTCHA) instead of `content`, or a `https://` link in `content` (rules in `submit/picture.ts`, tested by `tools/src/function-checks/picture.test.mjs`); no other feedback takes a `picture`. Secrets: `RECAPTCHA_SECRET_KEY` (`SKIP_RECAPTCHA=true` for local work). |
 | `youtube` | false | `thumbnail`/`stats`/`playlist`: admin; `refresh`: anyone, within limits; `recount`: the daily schedule; `uploads`: the secret key | `{ action: 'thumbnail', videoUrl, name }` → `{ image }` (uploads to `images/battle/…`); `{ action: 'stats', videoUrls }` (at most 100, asked 50 per YouTube call) → `{ views, likes }`; `{ action: 'playlist', playlistId }` → `{ title, videos: [{ id, title }] }` in playlist order (at most 200 videos, else 400; 404 when private or missing), for the admin's **Add multiple**; `{ action: 'refresh', battleSlug }` → `{ success, message, views?, likes?, countedAt? }`, called by the website's battle page when the counts are a day old. The caller only names a battle. `claim_youtube_refresh(slug, ip, trusted)` (service role only) decides first: one attempt a day per battle, 30 an hour per address (IPv6 by /64), 2,000 a day in all, else 429; the secret key skips the last two. Attempts are in the private `youtube_refresh_attempts`, so `youtube_stats_updated_at` moves only when counts are stored, and a recount keeps `updated_at` (`battles_recount_keeps_date`). It also stores the first video's `youtube_published_at` / `youtube_duration_seconds` / `youtube_hd_thumbnail` (whether `maxresdefault.jpg` exists, null when never checked; all cleared by trigger when the first link changes; backfill with `npm run backfill:video-details -w battlerapph-tools`). `{ action: 'recount', run }` → `{ success, counted }` recounts every battle with a video: `pg_cron` job `youtube-recount` (19:00 UTC) runs `start_youtube_recount()`, which logs a run in the private `youtube_recounts` and posts its one-time id (valid 10 minutes, else 403). Check it with `select * from youtube_recounts order by started_at desc`; run it by hand with `select public.start_youtube_recount()`. The hosted function's address is written in that SQL function. `{ action: 'uploads' }` → `{ success, added }` (titles newly stored) reads the 50 latest uploads of each watched channel (1 quota unit each), keeps titles with the word "vs" and adds new ones to `youtube_uploads`; 502 naming any channel that failed, the others are still stored. `.github/workflows/watch-youtube-uploads.yml` calls it every hour. Secret: `YOUTUBE_API_KEY`. |
 | `admin-users` | true | `create`/`delete`: superadmin; `set-password`: admin (only on `user` accounts) or superadmin | `{ action: 'create', email, password, firstName, lastName, role }` → `{ user: { id } }`; `{ action: 'delete', userId }` → `{ success: true }`; `{ action: 'set-password', userId, password }` (8–200 characters, not trimmed, never your own account) → `{ success: true }`. Existing sessions of that user are not signed out. |
 

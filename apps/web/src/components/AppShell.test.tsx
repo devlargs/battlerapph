@@ -151,7 +151,7 @@ describe("footer", () => {
 
 describe("legal pages", () => {
   it.each([
-    ["/privacy", "2026-12-27", "Dec 27, 2026"],
+    ["/privacy", "2026-12-29", "Dec 29, 2026"],
     ["/terms", "2026-12-07", "Dec 07, 2026"],
   ])("shows when %s was last updated", async (path, day, text) => {
     renderAt(path);
@@ -166,6 +166,6 @@ describe("legal pages", () => {
     await screen.findByRole("heading", { level: 1, name: "Privacy policy" });
 
     expect(document.body.textContent).toContain("collects no analytics");
-    expect(document.body.textContent).toContain("removed");
+    expect(document.body.textContent).toContain("choose Delete account");
   });
 });

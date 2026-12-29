@@ -7,6 +7,7 @@ import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from '@tanstack/react-router';
 import { Menu, Search, X } from 'lucide-react';
+import { ACCOUNT_LINKS, AccountMenu } from '#/components/AccountMenu';
 import ThemeToggle from '#/components/ThemeToggle';
 import { UserAvatar } from '#/components/ui/UserAvatar';
 import { useOmnisearch } from '#/hooks/use-omnisearch';
@@ -282,15 +283,11 @@ export default function Navigation({
 
             {user ? (
               <div className="hidden items-center gap-2 lg:flex">
-                <Link
-                  to="/account/settings"
-                  onClick={closeSearch}
-                  aria-label="Account settings"
-                  title="Account settings"
-                  className="group flex shrink-0 rounded-full"
-                >
-                  <UserAvatar image={user.image} initials={user.initials} />
-                </Link>
+                <AccountMenu
+                  image={user.image}
+                  initials={user.initials}
+                  onFollow={closeSearch}
+                />
                 <button
                   type="button"
                   onClick={onLogout}
@@ -360,17 +357,26 @@ export default function Navigation({
             <div className="shell flex flex-col gap-2 border-t border-line py-4">
               {user ? (
                 <>
-                  <Link
-                    to="/account/settings"
-                    onClick={() => {
-                      closeSearch();
-                      setIsMenuOpen(false);
-                    }}
-                    className="group flex items-center gap-3 border border-line px-4 py-2 text-xs font-semibold uppercase tracking-label text-fg-muted transition-colors hover:border-line-strong hover:text-fg"
-                  >
-                    <UserAvatar image={user.image} initials={user.initials} />
-                    Account settings
-                  </Link>
+                  <nav aria-label="Account" className="flex flex-col border border-line">
+                    {ACCOUNT_LINKS.map(({ to, label }) => (
+                      <Link
+                        key={to}
+                        to={to}
+                        onClick={() => {
+                          closeSearch();
+                          setIsMenuOpen(false);
+                        }}
+                        className="group flex min-h-[52px] items-center gap-3 border-line px-4 py-2 text-xs font-semibold uppercase tracking-label transition-colors [&:not(:first-child)]:border-t"
+                        activeProps={{ className: 'bg-accent-soft text-fg' }}
+                        inactiveProps={{ className: 'text-fg-muted hover:bg-surface hover:text-fg' }}
+                      >
+                        {to === '/account/settings' ? (
+                          <UserAvatar image={user.image} initials={user.initials} />
+                        ) : null}
+                        {label}
+                      </Link>
+                    ))}
+                  </nav>
                   <button
                     type="button"
                     onClick={() => {

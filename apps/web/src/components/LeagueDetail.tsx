@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ExternalLink, ImageIcon, Trophy } from 'lucide-react'
+import { ImageIcon, Trophy } from 'lucide-react'
 import {
   leagueHandle,
   battlePath,
@@ -14,12 +14,17 @@ import {
 } from '@battlerapph/data'
 import { EventDate } from '#/components/ui/EventDate'
 import { battleTypeLabel, youtubeThumbnailUrl } from '@battlerapph/utils'
-import { SocialLink } from '#/components/social/SocialLink'
+import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { LeagueFounders } from '#/components/LeagueFounders'
+import { OfficialLinks } from '#/components/social/OfficialLinks'
 import ChampionPictures from '#/components/tournament/ChampionPictures'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
+import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { useHideResults } from '#/hooks/use-hide-results'
 import { useLeagueDetail } from '#/hooks/use-leagues'
+import { leagueFactChoices } from '#/lib/league-facts'
 import {
   BATTLES_SEARCH_DEFAULTS,
   type BattlesSearch,
@@ -30,8 +35,10 @@ import {
   TOURNAMENTS_SEARCH_DEFAULTS,
   type TournamentsSearch,
 } from '#/lib/list-search-params'
-import { socialEmbed } from '#/lib/social-embed'
 import { championText } from '#/lib/tournament-view'
+
+const WITH_FOUNDERS_GRID =
+  'md:grid-cols-[minmax(0,1fr)_14rem] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-12'
 
 const MORE_LINK = 'wiki inline-flex min-h-11 items-center text-sm text-fg-muted'
 
@@ -67,23 +74,17 @@ function Count({ label, value, list }: { label: string; value: number | null; li
   )
 }
 
-function officialLinks(league: League) {
-  return [
-    { label: 'Website', href: league.website },
-    { label: 'Facebook', href: league.facebook },
-    { label: 'Instagram', href: league.instagram },
-    { label: 'X', href: league.twitter },
-  ].filter((link): link is { label: string; href: string } => Boolean(link.href))
-}
-
 function LeagueHeader({
   league,
   tournamentCount,
+  onCorrect,
 }: {
   league: League
   tournamentCount: number | null
+  onCorrect: () => void
 }) {
-  const links = officialLinks(league)
+  const hasFounders = league.founderProfiles.length > 0
+
   return (
     <header className="border-b-[3px] border-fg">
       <div className="shell pt-4">
@@ -107,46 +108,36 @@ function LeagueHeader({
           </ol>
         </nav>
 
-        <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
-          <div className="min-w-0">
-            {league.image ? (
-              <Img
-                src={league.image}
-                alt={`${league.name} logo`}
-                width={155}
-                height={70}
-                priority
-                className="h-auto max-h-24 w-auto max-w-full border border-line object-contain"
-              />
-            ) : null}
-            <h1 className="mt-4 font-display text-display font-extrabold text-fg [overflow-wrap:anywhere]">
-              {league.name}
-            </h1>
+        <div className={`mt-4 grid gap-8 ${hasFounders ? WITH_FOUNDERS_GRID : ''}`}>
+          <div className={hasFounders ? 'min-w-0' : 'grid min-w-0 gap-4 lg:grid-cols-[repeat(2,minmax(0,1fr))] lg:gap-12'}>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-3 self-start">
+              {league.image ? (
+                <Img
+                  src={league.image}
+                  alt={`${league.name} logo`}
+                  width={155}
+                  height={70}
+                  priority
+                  className="h-auto max-h-20 w-auto max-w-full border border-line object-contain"
+                />
+              ) : null}
+              <h1 className="min-w-0 font-display text-display font-extrabold text-fg [overflow-wrap:anywhere]">
+                {league.name}
+              </h1>
+            </div>
+
+            <div className={hasFounders ? 'mt-5 min-w-0' : 'min-w-0'}>
+              {league.about ? (
+                <p className="max-w-measure text-base leading-relaxed text-fg-muted">{league.about}</p>
+              ) : null}
+              <div className="mt-3 flex max-w-measure flex-wrap items-center justify-between gap-x-8">
+                <OfficialLinks source={league} owner={league.name} />
+                <SuggestCorrectionButton onClick={onCorrect} />
+              </div>
+            </div>
           </div>
 
-          <div className="min-w-0 lg:self-end">
-            {league.about ? (
-              <p className="max-w-measure text-base leading-relaxed text-fg-muted">{league.about}</p>
-            ) : null}
-            {links.length > 0 ? (
-              <ul className="mt-3 flex flex-wrap gap-x-5">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <SocialLink
-                      href={link.href}
-                      owner={league.name}
-                      className="wiki inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap text-sm text-fg"
-                    >
-                      {link.label}
-                      {socialEmbed(link.href) ? null : (
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      )}
-                    </SocialLink>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
+          <LeagueFounders founders={league.founderProfiles} />
         </div>
 
         <dl className="mt-8 grid grid-cols-2 border-t border-line sm:grid-cols-4">
@@ -298,6 +289,7 @@ function TournamentRow({ tournament, hidden }: { tournament: TournamentHit; hidd
 export default function LeagueDetail({ leagueId }: { leagueId: string }) {
   const { league, tournaments, isLoading, isError, error } = useLeagueDetail(leagueId)
   const { hideResults } = useHideResults()
+  const [isCorrecting, setIsCorrecting] = useState(false)
 
   if (isLoading) {
     return (
@@ -325,9 +317,24 @@ export default function LeagueDetail({ leagueId }: { leagueId: string }) {
     )
   }
 
+  const tournamentCount = tournaments?.length ?? null
+
   return (
     <div className="pb-16">
-      <LeagueHeader league={league} tournamentCount={tournaments?.length ?? null} />
+      <LeagueHeader
+        league={league}
+        tournamentCount={tournamentCount}
+        onCorrect={() => setIsCorrecting(true)}
+      />
+
+      {isCorrecting ? (
+        <SuggestFactsCorrectionDialog
+          page="league"
+          pageId={league._id}
+          choices={leagueFactChoices(league, tournamentCount)}
+          onClose={() => setIsCorrecting(false)}
+        />
+      ) : null}
 
       <div className="shell space-y-12 pt-10">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -387,6 +394,7 @@ export default function LeagueDetail({ leagueId }: { leagueId: string }) {
           </Section>
         ) : null}
       </div>
+      <LastUpdatedBy recordId={league._id} />
     </div>
   )
 }

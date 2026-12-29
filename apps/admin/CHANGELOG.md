@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- feat: you can now block an abusive user. On the Users page, click **Block** and confirm: they are signed out on every device right away and cannot sign in again. Blocked accounts show a red **Blocked** mark, and **Unblock** lets them back in. Admins can block users; superadmins can also block admins
+- feat: when a fan's event or battle correction names a venue we already have, **View** on the Feedback page now has an **Apply and approve** button. It changes the event's venue and approves the feedback in one step. **Approve only** leaves the event as it is, and **Accept** in the list also applies the venue. A venue we do not have yet still has to be added by hand
+- feat: fans can now send corrections about a league. **View** shows the league's current details next to what the fan says is wrong, and approving only marks the feedback approved, so fix the league in its form
+- feat: the Emcees page can now be sorted by how many accolades each emcee has. Click the **Accolades** header, or turn on **Most accolades** in **Advanced filters** to see the most decorated emcees first
+- feat: a founder who is also an emcee can now be linked to that emcee in the founder form, and the Founders list shows who is linked
+
 ## [0.12.0] (2026-12-29)
 
 - feat: when a fan's event correction gives a new date, **View** on the Feedback page now has an **Apply and approve** button. It changes the event's date and approves the feedback in one step, so you no longer edit the event yourself. **Approve only** leaves the event as it is, and **Accept** in the list also applies the date
@@ -16,7 +22,7 @@
 - fix: a syllable in a multi can now run from one word into the next. On "iyong stilo" you can type **i-yongs-ti-lo** (I-O-I-O) so it rhymes with "pustiso". Before, the form said that the line does not have these syllables
 - feat: superadmins can now change their own password. On the Users page, click **Set password** on your own row. You stay signed in
 - feat: the verse editor now has a **Deselect all** button in the bar under the lines. It appears once a line is selected and clears the whole selection in one click. Pressing Escape does the same
-- feat: superadmins can now add several events at once with **Add multiple** on the Events page. Pick the league and location once, paste one event per line with its date at the end ("Ahon 15 - Dec 14, 2024"), check the list and create them all. Each event can still have its own league, location and picture link. If one is refused, for example because its name is taken, it stays in the list with the reason
+- feat: superadmins can now add several events at once with **Add multiple** on the Events page. Pick the league once, paste one event per line with its date at the end ("Ahon 15 - Dec 14, 2024"), pick each event's location and create them all. Each event can still have its own league and picture link. If one is refused, for example because its name is taken, it stays in the list with the reason
 - feat: the event form has a new **Date is an estimate** switch. Turn it on to add "Event date is an estimate; no publicly available source fully confirms it." to the note, so you no longer have to type it. Turn it off to remove it. The rest of your note stays as it is
 - feat: the Feedbacks page now receives corrections to an emcee's battle history. **View** shows the emcee's battles next to what the sender says is wrong. Approving only marks it approved, so fix the battle or event yourself
 - feat: **Add multiple** now shows the whole poster of the event you picked beside the lineup, so you can read it while you type. Before, you had to hover a small picture

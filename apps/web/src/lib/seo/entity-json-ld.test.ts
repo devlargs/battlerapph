@@ -70,6 +70,17 @@ describe('profilePageJsonLd', () => {
     expect(none.mainEntity).not.toHaveProperty('alternateName')
   })
 
+  it('lists accolades as awards without emoji', () => {
+    const ld = profilePageJsonLd(
+      { ...emcee, accolades: ['🥉 Dos Por Dos Semi-Finalist', '🏆 Isabuhay 2016 Champion'] },
+      'https://example.com',
+    )
+    expect(ld.mainEntity).toMatchObject({
+      award: ['Dos Por Dos Semi-Finalist', 'Isabuhay 2016 Champion'],
+    })
+    expect(profilePageJsonLd(emcee, 'https://example.com').mainEntity).not.toHaveProperty('award')
+  })
+
   it('does not list the alias as an alternate name', () => {
     const ld = profilePageJsonLd({ ...emcee, firstName: 'Damsa' }, 'https://example.com')
     expect(ld.mainEntity).not.toHaveProperty('alternateName')
@@ -138,7 +149,22 @@ describe('leagueJsonLd', () => {
       facebook: null,
       instagram: null,
       twitter: null,
-      founders: ['Anygma'],
+      founderProfiles: [
+        {
+          _id: 'fnd_1',
+          alias: 'Anygma',
+          firstName: 'Alaric Riam',
+          lastName: 'Yuson',
+          image: null,
+          website: null,
+          facebook: 'https://www.facebook.com/anygma',
+          instagram: null,
+          twitter: null,
+          youtube: 'https://www.youtube.com/@anygma',
+          spotify: null,
+          emcee: { _id: 'emc_1', alias: 'Anygma', slug: 'anygma' },
+        },
+      ],
       eventCount: 1,
       battleCount: 1,
       emceeCount: 2,
@@ -151,7 +177,15 @@ describe('leagueJsonLd', () => {
       name: 'FlipTop',
       url: 'https://example.com/leagues/fliptop',
       description: 'A battle league.',
-      founder: [{ '@type': 'Person', name: 'Anygma' }],
+      founder: [
+        {
+          '@type': 'Person',
+          name: 'Anygma',
+          alternateName: 'Alaric Riam Yuson',
+          url: 'https://example.com/emcees/anygma',
+          sameAs: ['https://www.facebook.com/anygma', 'https://www.youtube.com/@anygma'],
+        },
+      ],
       sameAs: ['https://www.fliptop.com.ph'],
     })
   })

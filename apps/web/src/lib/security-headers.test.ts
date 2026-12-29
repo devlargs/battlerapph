@@ -64,7 +64,7 @@ describe('contentSecurityPolicy', () => {
     expect(directive(policy, 'font-src')).toEqual(["'self'", 'data:'])
   })
 
-  it('frames only youtube, google and the social profile networks', () => {
+  it('frames only youtube, google, the social profile networks and the listed websites', () => {
     expect(directive(policy, 'frame-src')).toEqual([
       'https://www.youtube.com',
       'https://www.youtube-nocookie.com',
@@ -73,6 +73,8 @@ describe('contentSecurityPolicy', () => {
       'https://web.facebook.com',
       'https://www.instagram.com',
       'https://open.spotify.com',
+      'https://www.fliptop.com.ph',
+      'https://www.uprisingrecords.com.ph',
     ])
   })
 })

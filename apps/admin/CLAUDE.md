@@ -66,7 +66,9 @@ without any refresh step.
   Users page's Set password modal lets admins reset `user` accounts and
   superadmins any account. A superadmin's own password goes through
   `supabase.auth.updateUser` (`useSetOwnPassword`), because the function
-  refuses the caller's own account. Role changes are a plain
+  refuses the caller's own account. Block/Unblock is the `set_user_blocked` RPC
+  (`useSetUserBlocked`); `src/lib/supabase.ts` signs a blocked admin out when a
+  request comes back `account_blocked`. Role changes are a plain
   `profiles` update (superadmin only, never your own).
 
 ## Tables
@@ -120,8 +122,9 @@ only one draft can have it.
 `pages/Events/components/AddEventsModal.tsx` follows the battles window: superadmins
 only, drafts in `store/useAddEvents.ts` until reload, one `saveEvent` per event.
 `lib/eventDrafts.ts` is the pure part (pasted lines, dates, checks, save arguments).
-A draft's `leagueId` and `locationId` stay `null` until picked on its own row and
-read the shared pick on render, so never copy the shared one into the draft.
+Only the league is shared: a draft's `leagueId` stays `null` until picked on its own
+row and reads the shared pick on render, so never copy the shared one into the draft.
+The location is always the draft's own, because events of one league differ in venue.
 
 ## Live battle updates
 
@@ -180,9 +183,13 @@ goes back to Later.
 ## Facts corrections
 
 `CorrectionReview.tsx` shows a fan's free-text correction (`<Fact>: <text>`) next to
-the record. Approving changes only the feedback, except for an event's date:
+the record. Approving changes only the feedback, except for an event's date and venue:
 `correctedEventDate` (`src/utils/eventDate.ts`) reads the one clear date in the text,
 and `acceptFeedback` saves it on the event before it marks the feedback approved.
+`fetchVenueCorrection` (`src/api/venueCorrections.ts`) matches `Venue: <name>` of an
+event or battle correction with exactly one venue by name; the venue is saved on the
+event (the battle's event for a battle). Pass its result as `venue` to `acceptSummary`
+and `acceptFeedback`, so what is applied is what the admin confirmed.
 
 ## Verse editor
 

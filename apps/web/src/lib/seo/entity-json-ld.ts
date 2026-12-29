@@ -1,13 +1,15 @@
 import { SITE_NAME } from '#/lib/seo/head-tags'
-import { emceeFullName } from '#/lib/seo/page-snippets'
+import { accoladeNames, emceeFullName } from '#/lib/seo/page-snippets'
 import { venueMap } from '#/lib/venue-map'
 import {
+  emceePath,
   leaguePath,
   type EmceeDetail,
   type EventBattleEmcee,
   type EmceeEvent,
   type EventDetail,
   type LeagueDetail,
+  type LeagueFounder,
   type LeagueRef,
   type LocationDetail,
   type LocationEvent,
@@ -54,6 +56,24 @@ export function leagueRefJsonLd(league: LeagueRef, baseUrl: string) {
   }
 }
 
+function founderJsonLd(founder: LeagueFounder, baseUrl: string) {
+  return compact({
+    '@type': 'Person',
+    name: founder.alias,
+    alternateName: emceeFullName(founder) ?? undefined,
+    url: founder.emcee ? `${baseUrl}${emceePath(founder.emcee)}` : undefined,
+    image: founder.image ?? undefined,
+    sameAs: [
+      founder.website,
+      founder.facebook,
+      founder.instagram,
+      founder.twitter,
+      founder.youtube,
+      founder.spotify,
+    ].filter((entry): entry is string => Boolean(entry)),
+  })
+}
+
 export function leagueJsonLd(league: LeagueDetail, baseUrl: string) {
   return compact({
     '@context': 'https://schema.org',
@@ -61,7 +81,7 @@ export function leagueJsonLd(league: LeagueDetail, baseUrl: string) {
     description: league.about ? truncate(stripHtml(league.about), 300) : undefined,
     logo: league.image ?? undefined,
     image: league.image ?? undefined,
-    founder: league.founders.map((name) => ({ '@type': 'Person', name })),
+    founder: league.founderProfiles.map((founder) => founderJsonLd(founder, baseUrl)),
     sameAs: [league.website, league.facebook, league.instagram, league.twitter].filter(
       (entry): entry is string => Boolean(entry),
     ),
@@ -123,7 +143,7 @@ export function personJsonLd(
     url: `${baseUrl}/emcees/${slug}`,
     image: emcee.imageSource ?? emcee.image ?? undefined,
     description: description ? truncate(description, 300) : undefined,
-    award: emcee.accolades,
+    award: accoladeNames(emcee.accolades),
     jobTitle: 'Battle Rapper',
     memberOf: leagues.map((league) => leagueRefJsonLd(league, baseUrl)),
     performerIn: events.map((event) => performedEventJsonLd(event, emcee.alias, baseUrl)),

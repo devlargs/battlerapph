@@ -55,4 +55,5 @@ export const routeRules = {
   '/sitemap.xml': fixedPage(ONE_HOUR),
   '/fonts/**': { headers: { 'cache-control': `public, max-age=${THIRTY_DAYS}` } },
   '/account/**': { headers: { 'cache-control': 'no-store' } },
+  '/user/**': { headers: { 'cache-control': 'no-store' } },
 }

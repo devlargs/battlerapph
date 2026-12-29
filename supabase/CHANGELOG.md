@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- feat: admins can block an account, which ends all its sessions at once and refuses every request and sign-in until it is unblocked
+- feat: users can like or dislike each other's annotations and corrections, and the website can show the counts, never who voted
+- feat: the website can show a user's props and the annotations they wrote
+- feat: users can keep their own profile picture, and it is deleted with their account
+- feat: users can change their username to 3 to 30 letters, digits, dots, dashes or underscores
+- feat: a founder linked to an emcee now uses the emcee's real name and social links wherever the founder's own are empty
+- feat: the website can show how many of a user's corrections were rejected
+- misc: new accounts now share the feedback they send on their public page, unless they turn that off; existing accounts keep their setting
+- feat: fans can send a correction to a league's facts
+- feat: the admin's emcee list can be ordered by how many accolades each emcee has
+- feat: a league's founder can be linked to their emcee record, and the website can show a league's founders with their pictures and links
+- feat: users can choose to make the feedback they sent public, and the website can show it on their own page
+- feat: the website can show who last updated a page
+- misc: two usernames can no longer differ only by capital letters
+
 ## [0.12.0] (2026-12-28)
 
 - feat: admins can review all of a fan's line corrections of one battle together, saved as a single change to its lyrics

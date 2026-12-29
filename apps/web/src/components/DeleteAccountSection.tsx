@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { ACCOUNT_DELETE_STAFF, DataError, deleteAccount, isUsernameConfirmed } from '@battlerapph/data'
+import { LogInButton } from '#/components/account/AccountPage'
 import { FIELD_ERROR, FIELD_INPUT, FIELD_LABEL } from '#/components/auth/field'
+import { CONTACT_EMAIL } from '#/constants/legal'
 import { useAuthStore } from '#/store/useAuthStore'
+
+export const DELETE_ACCOUNT_ANCHOR = 'delete-account'
 
 export const STAFF_DELETE_MESSAGE = 'Ask a superadmin to change your role before deleting your account.'
 export const DELETE_FAILED_MESSAGE = 'Could not delete your account. Please try again.'
@@ -20,6 +24,42 @@ function failureMessage(error: unknown): string {
   return error.message
 }
 
+function DeletionGuide() {
+  return (
+    <section id={DELETE_ACCOUNT_ANCHOR} className="mt-12 scroll-mt-20">
+      <div className="section-head">
+        <h2>Delete account</h2>
+      </div>
+      <div className="max-w-measure space-y-4 text-base leading-normal text-fg-muted">
+        <p>To delete your Battle Rap PH account and its data:</p>
+        <ol className="list-decimal space-y-1.5 pl-5 text-fg marker:text-fg-subtle">
+          <li>Log in to the account.</li>
+          <li>Press “Delete account” in this section.</li>
+          <li>Type your username and confirm. The account is deleted right away.</li>
+        </ol>
+        <p>
+          <strong className="font-semibold text-fg">Deleted:</strong> your sign-in, email address, name, username and
+          picture, and every annotation, review and vote of yours.
+        </p>
+        <p>
+          <strong className="font-semibold text-fg">Kept:</strong> corrections and suggestions you sent, without your
+          name or IP address.
+        </p>
+      </div>
+      <div className="mt-6">
+        <LogInButton />
+      </div>
+      <p className="mt-4 max-w-measure text-sm leading-normal text-fg-muted">
+        Cannot log in? Email{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`} className="wiki text-fg">
+          {CONTACT_EMAIL}
+        </a>{' '}
+        from the address you signed up with.
+      </p>
+    </section>
+  )
+}
+
 export default function DeleteAccountSection() {
   const user = useAuthStore((state) => state.user)
   const reset = useAuthStore((state) => state.reset)
@@ -32,7 +72,7 @@ export default function DeleteAccountSection() {
 
   if (isDeleted) {
     return (
-      <section className="mt-12">
+      <section id={DELETE_ACCOUNT_ANCHOR} className="mt-12 scroll-mt-20">
         <p role="status" className="border-l-[3px] border-accent bg-accent-soft px-4 py-3 text-sm text-fg">
           {ACCOUNT_DELETED_MESSAGE}
         </p>
@@ -40,7 +80,7 @@ export default function DeleteAccountSection() {
     )
   }
 
-  if (!user) return null
+  if (!user) return <DeletionGuide />
 
   const username = user.username ?? ''
   const canDelete = isUsernameConfirmed(typed, username) && !isDeleting
@@ -69,7 +109,7 @@ export default function DeleteAccountSection() {
 
   if (!isOpen) {
     return (
-      <section className="mt-12">
+      <section id={DELETE_ACCOUNT_ANCHOR} className="mt-12 scroll-mt-20">
         <div className="section-head">
           <h2>Delete account</h2>
         </div>
@@ -86,7 +126,7 @@ export default function DeleteAccountSection() {
   }
 
   return (
-    <section className="mt-12">
+    <section id={DELETE_ACCOUNT_ANCHOR} className="mt-12 scroll-mt-20">
       <div className="section-head">
         <h2>Delete account</h2>
       </div>
@@ -97,7 +137,7 @@ export default function DeleteAccountSection() {
           This cannot be undone
         </p>
         <p className="mt-1.5 text-sm leading-normal text-fg-muted">
-          Your sign-in and profile are removed, along with every annotation you wrote. Feedback you sent
+          Your sign-in, profile and picture are removed, along with every annotation, review and vote of yours. Feedback you sent
           stays, without your name.
         </p>
 

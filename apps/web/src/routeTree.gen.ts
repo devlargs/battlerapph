@@ -23,6 +23,9 @@ import { Route as AppDebugRouteImport } from './routes/_app/debug'
 import { Route as AppPrivacyRouteImport } from './routes/_app/privacy'
 import { Route as AppTermsRouteImport } from './routes/_app/terms'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps/$file'
+import { Route as SocialFacebookRouteImport } from './routes/social/facebook'
+import { Route as AppAccountFeedbacksRouteImport } from './routes/_app/account/feedbacks'
+import { Route as AppAccountPreferencesRouteImport } from './routes/_app/account/preferences'
 import { Route as AppAccountSettingsRouteImport } from './routes/_app/account/settings'
 import { Route as AppBattlesIndexRouteImport } from './routes/_app/battles/index'
 import { Route as AppBattlesBattleIdRouteImport } from './routes/_app/battles/$battleId'
@@ -36,6 +39,7 @@ import { Route as AppLocationsIndexRouteImport } from './routes/_app/locations/i
 import { Route as AppLocationsLocationIdRouteImport } from './routes/_app/locations/$locationId'
 import { Route as AppTournamentsIndexRouteImport } from './routes/_app/tournaments/index'
 import { Route as AppTournamentsTournamentIdRouteImport } from './routes/_app/tournaments/$tournamentId'
+import { Route as AppUserUsernameRouteImport } from './routes/_app/user/$username'
 import { Route as AppBattlesBattleIdIndexRouteImport } from './routes/_app/battles/$battleId/index'
 import { Route as AppBattlesBattleIdWatchRouteImport } from './routes/_app/battles/$battleId/watch'
 
@@ -110,6 +114,21 @@ const SitemapsFileRoute = SitemapsFileRouteImport.update({
   path: '/sitemaps/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SocialFacebookRoute = SocialFacebookRouteImport.update({
+  id: '/social/facebook',
+  path: '/social/facebook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAccountFeedbacksRoute = AppAccountFeedbacksRouteImport.update({
+  id: '/account/feedbacks',
+  path: '/account/feedbacks',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAccountPreferencesRoute = AppAccountPreferencesRouteImport.update({
+  id: '/account/preferences',
+  path: '/account/preferences',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAccountSettingsRoute = AppAccountSettingsRouteImport.update({
   id: '/account/settings',
   path: '/account/settings',
@@ -176,6 +195,11 @@ const AppTournamentsTournamentIdRoute =
     path: '/tournaments/$tournamentId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppUserUsernameRoute = AppUserUsernameRouteImport.update({
+  id: '/user/$username',
+  path: '/user/$username',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppBattlesBattleIdIndexRoute = AppBattlesBattleIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -201,6 +225,9 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/social/facebook': typeof SocialFacebookRoute
+  '/account/feedbacks': typeof AppAccountFeedbacksRoute
+  '/account/preferences': typeof AppAccountPreferencesRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
@@ -208,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
+  '/user/$username': typeof AppUserUsernameRoute
   '/battles/': typeof AppBattlesIndexRoute
   '/emcees/': typeof AppEmceesIndexRoute
   '/events/': typeof AppEventsIndexRoute
@@ -230,13 +258,17 @@ export interface FileRoutesByTo {
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/social/facebook': typeof SocialFacebookRoute
   '/': typeof AppIndexRoute
+  '/account/feedbacks': typeof AppAccountFeedbacksRoute
+  '/account/preferences': typeof AppAccountPreferencesRoute
   '/account/settings': typeof AppAccountSettingsRoute
   '/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
   '/events/$eventId': typeof AppEventsEventIdRoute
   '/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
+  '/user/$username': typeof AppUserUsernameRoute
   '/battles': typeof AppBattlesIndexRoute
   '/emcees': typeof AppEmceesIndexRoute
   '/events': typeof AppEventsIndexRoute
@@ -261,7 +293,10 @@ export interface FileRoutesById {
   '/_app/privacy': typeof AppPrivacyRoute
   '/_app/terms': typeof AppTermsRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/social/facebook': typeof SocialFacebookRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/account/feedbacks': typeof AppAccountFeedbacksRoute
+  '/_app/account/preferences': typeof AppAccountPreferencesRoute
   '/_app/account/settings': typeof AppAccountSettingsRoute
   '/_app/battles/$battleId': typeof AppBattlesBattleIdRouteWithChildren
   '/_app/emcees/$emceeId': typeof AppEmceesEmceeIdRoute
@@ -269,6 +304,7 @@ export interface FileRoutesById {
   '/_app/leagues/$leagueId': typeof AppLeaguesLeagueIdRoute
   '/_app/locations/$locationId': typeof AppLocationsLocationIdRoute
   '/_app/tournaments/$tournamentId': typeof AppTournamentsTournamentIdRoute
+  '/_app/user/$username': typeof AppUserUsernameRoute
   '/_app/battles/': typeof AppBattlesIndexRoute
   '/_app/emcees/': typeof AppEmceesIndexRoute
   '/_app/events/': typeof AppEventsIndexRoute
@@ -294,6 +330,9 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/sitemaps/$file'
+    | '/social/facebook'
+    | '/account/feedbacks'
+    | '/account/preferences'
     | '/account/settings'
     | '/battles/$battleId'
     | '/emcees/$emceeId'
@@ -301,6 +340,7 @@ export interface FileRouteTypes {
     | '/leagues/$leagueId'
     | '/locations/$locationId'
     | '/tournaments/$tournamentId'
+    | '/user/$username'
     | '/battles/'
     | '/emcees/'
     | '/events/'
@@ -323,13 +363,17 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/sitemaps/$file'
+    | '/social/facebook'
     | '/'
+    | '/account/feedbacks'
+    | '/account/preferences'
     | '/account/settings'
     | '/emcees/$emceeId'
     | '/events/$eventId'
     | '/leagues/$leagueId'
     | '/locations/$locationId'
     | '/tournaments/$tournamentId'
+    | '/user/$username'
     | '/battles'
     | '/emcees'
     | '/events'
@@ -353,7 +397,10 @@ export interface FileRouteTypes {
     | '/_app/privacy'
     | '/_app/terms'
     | '/sitemaps/$file'
+    | '/social/facebook'
     | '/_app/'
+    | '/_app/account/feedbacks'
+    | '/_app/account/preferences'
     | '/_app/account/settings'
     | '/_app/battles/$battleId'
     | '/_app/emcees/$emceeId'
@@ -361,6 +408,7 @@ export interface FileRouteTypes {
     | '/_app/leagues/$leagueId'
     | '/_app/locations/$locationId'
     | '/_app/tournaments/$tournamentId'
+    | '/_app/user/$username'
     | '/_app/battles/'
     | '/_app/emcees/'
     | '/_app/events/'
@@ -380,6 +428,7 @@ export interface RootRouteChildren {
   DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
   DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   SitemapsFileRoute: typeof SitemapsFileRoute
+  SocialFacebookRoute: typeof SocialFacebookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -482,6 +531,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapsFileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/social/facebook': {
+      id: '/social/facebook'
+      path: '/social/facebook'
+      fullPath: '/social/facebook'
+      preLoaderRoute: typeof SocialFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/account/feedbacks': {
+      id: '/_app/account/feedbacks'
+      path: '/account/feedbacks'
+      fullPath: '/account/feedbacks'
+      preLoaderRoute: typeof AppAccountFeedbacksRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/account/preferences': {
+      id: '/_app/account/preferences'
+      path: '/account/preferences'
+      fullPath: '/account/preferences'
+      preLoaderRoute: typeof AppAccountPreferencesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/account/settings': {
       id: '/_app/account/settings'
       path: '/account/settings'
@@ -573,6 +643,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTournamentsTournamentIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/user/$username': {
+      id: '/_app/user/$username'
+      path: '/user/$username'
+      fullPath: '/user/$username'
+      preLoaderRoute: typeof AppUserUsernameRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/battles/$battleId/': {
       id: '/_app/battles/$battleId/'
       path: '/'
@@ -610,6 +687,8 @@ interface AppRouteChildren {
   AppPrivacyRoute: typeof AppPrivacyRoute
   AppTermsRoute: typeof AppTermsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppAccountFeedbacksRoute: typeof AppAccountFeedbacksRoute
+  AppAccountPreferencesRoute: typeof AppAccountPreferencesRoute
   AppAccountSettingsRoute: typeof AppAccountSettingsRoute
   AppBattlesBattleIdRoute: typeof AppBattlesBattleIdRouteWithChildren
   AppEmceesEmceeIdRoute: typeof AppEmceesEmceeIdRoute
@@ -617,6 +696,7 @@ interface AppRouteChildren {
   AppLeaguesLeagueIdRoute: typeof AppLeaguesLeagueIdRoute
   AppLocationsLocationIdRoute: typeof AppLocationsLocationIdRoute
   AppTournamentsTournamentIdRoute: typeof AppTournamentsTournamentIdRoute
+  AppUserUsernameRoute: typeof AppUserUsernameRoute
   AppBattlesIndexRoute: typeof AppBattlesIndexRoute
   AppEmceesIndexRoute: typeof AppEmceesIndexRoute
   AppEventsIndexRoute: typeof AppEventsIndexRoute
@@ -632,6 +712,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppPrivacyRoute: AppPrivacyRoute,
   AppTermsRoute: AppTermsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppAccountFeedbacksRoute: AppAccountFeedbacksRoute,
+  AppAccountPreferencesRoute: AppAccountPreferencesRoute,
   AppAccountSettingsRoute: AppAccountSettingsRoute,
   AppBattlesBattleIdRoute: AppBattlesBattleIdRouteWithChildren,
   AppEmceesEmceeIdRoute: AppEmceesEmceeIdRoute,
@@ -639,6 +721,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLeaguesLeagueIdRoute: AppLeaguesLeagueIdRoute,
   AppLocationsLocationIdRoute: AppLocationsLocationIdRoute,
   AppTournamentsTournamentIdRoute: AppTournamentsTournamentIdRoute,
+  AppUserUsernameRoute: AppUserUsernameRoute,
   AppBattlesIndexRoute: AppBattlesIndexRoute,
   AppEmceesIndexRoute: AppEmceesIndexRoute,
   AppEventsIndexRoute: AppEventsIndexRoute,
@@ -659,6 +742,7 @@ const rootRouteChildren: RootRouteChildren = {
     DotwellKnownAppleAppSiteAssociationRoute,
   DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
   SitemapsFileRoute: SitemapsFileRoute,
+  SocialFacebookRoute: SocialFacebookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

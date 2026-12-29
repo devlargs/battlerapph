@@ -48,6 +48,18 @@ describe('getErrorMessage for judging keys', () => {
   });
 });
 
+describe('getErrorMessage for a founder', () => {
+  it('says when the emcee is another founder', () => {
+    expect(
+      getErrorMessage({
+        code: '23505',
+        message: 'duplicate key value violates unique constraint "founders_emcee_id_key"',
+        details: 'Key (emcee_id)=(emc_1) already exists.',
+      })
+    ).toBe('That emcee is already linked to another founder.');
+  });
+});
+
 describe('getErrorMessage for tournament keys', () => {
   it('explains a locked match', () => {
     expect(

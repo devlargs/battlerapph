@@ -30,7 +30,7 @@ export type MyFeedbackPage = {
   totalCount: number
 }
 
-type MyFeedbackRow = Omit<MyFeedbackItem, 'lineCorrection'>
+export type FeedbackRow = Omit<MyFeedbackItem, 'lineCorrection'>
 
 export function parseLineCorrectionContent(content: string): MyFeedbackLineCorrection | null {
   try {
@@ -54,6 +54,13 @@ export function parseLineCorrectionContent(content: string): MyFeedbackLineCorre
   }
 }
 
+export function toFeedbackItem(row: FeedbackRow): MyFeedbackItem {
+  return {
+    ...row,
+    lineCorrection: row.page === 'verse' ? parseLineCorrectionContent(row.content) : null,
+  }
+}
+
 export async function fetchMyFeedback({
   status = null,
   offset = 0,
@@ -63,15 +70,12 @@ export async function fetchMyFeedback({
   offset?: number
   limit?: number
 } = {}): Promise<MyFeedbackPage> {
-  const page = await callRpc<{ items: MyFeedbackRow[] | null; totalCount: number } | null>(
+  const page = await callRpc<{ items: FeedbackRow[] | null; totalCount: number } | null>(
     'web_my_feedback',
     { p_status: status, p_limit: limit, p_offset: offset },
   )
   return {
-    items: (page?.items ?? []).map((row) => ({
-      ...row,
-      lineCorrection: row.page === 'verse' ? parseLineCorrectionContent(row.content) : null,
-    })),
+    items: (page?.items ?? []).map(toFeedbackItem),
     totalCount: page?.totalCount ?? 0,
   }
 }

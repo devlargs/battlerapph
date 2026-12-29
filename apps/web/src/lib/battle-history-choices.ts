@@ -40,10 +40,10 @@ function battleLabel(battle: EmceeBattle, emceeId: string): string {
   return [matchup(battle, emceeId), battle.event.name, eventDay(battle)].filter(Boolean).join(' · ')
 }
 
-function battleListed(battle: EmceeBattle, emceeId: string): string {
+function battleListed(battle: EmceeBattle, emceeId: string, resultsHidden: boolean): string {
   return [
     matchup(battle, emceeId),
-    resultText(battle, emceeId),
+    resultsHidden ? 'Result hidden' : resultText(battle, emceeId),
     battleTypeLabel(emceeBattleFormatType(battle)),
     battle.event.league?.name,
     battle.event.name,
@@ -58,7 +58,11 @@ function listedCount(count: number): string {
   return `${count} battle${count === 1 ? '' : 's'} listed`
 }
 
-export function battleHistoryChoices(battles: EmceeBattle[], emceeId: string): BattleHistoryChoice[] {
+export function battleHistoryChoices(
+  battles: EmceeBattle[],
+  emceeId: string,
+  resultsHidden = false,
+): BattleHistoryChoice[] {
   const newestFirst = [...battles].sort(
     (a, b) => (Date.parse(b.event.date) || 0) - (Date.parse(a.event.date) || 0),
   )
@@ -67,7 +71,7 @@ export function battleHistoryChoices(battles: EmceeBattle[], emceeId: string): B
     const label = battleLabel(battle, emceeId)
     const times = (timesUsed.get(label) ?? 0) + 1
     timesUsed.set(label, times)
-    return { label: times === 1 ? label : `${label} (${times})`, listed: battleListed(battle, emceeId) }
+    return { label: times === 1 ? label : `${label} (${times})`, listed: battleListed(battle, emceeId, resultsHidden) }
   })
   return [{ label: MISSING_BATTLE, listed: listedCount(battles.length) }, ...listedBattles]
 }

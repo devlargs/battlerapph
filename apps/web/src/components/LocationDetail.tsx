@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, MapPin, PenLine } from 'lucide-react'
+import { ArrowLeft, MapPin } from 'lucide-react'
 
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { useLocationDetail } from '#/hooks/use-locations'
 import { DataError, formatLocationPlace } from '@battlerapph/data'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { LOCATIONS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { locationFactChoices } from '#/lib/location-facts'
 import { venueMap } from '#/lib/venue-map'
@@ -14,6 +15,7 @@ import { VenueMapPanel } from '#/components/location/VenueMapPanel'
 import { VenueSummary } from '#/components/location/VenueSummary'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EventDate } from '#/components/ui/EventDate'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
 
 function dateParts(iso: string) {
@@ -115,14 +117,9 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
                 </p>
               ) : null}
 
-              <button
-                type="button"
-                onClick={() => setIsCorrecting(true)}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 whitespace-nowrap border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
-              >
-                <PenLine className="h-4 w-4" aria-hidden="true" />
-                Suggest a correction
-              </button>
+              <div className="mt-5">
+                <SuggestCorrectionButton onClick={() => setIsCorrecting(true)} />
+              </div>
             </div>
 
             {location.imageSource ? (
@@ -220,6 +217,7 @@ export default function LocationDetail({ locationId }: { locationId: string }) {
           ) : null}
         </div>
       </div>
+      <LastUpdatedBy recordId={location._id} />
     </div>
   )
 }

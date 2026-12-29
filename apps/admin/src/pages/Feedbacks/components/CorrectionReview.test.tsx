@@ -9,12 +9,18 @@ import { CorrectionReview, type CorrectionKind } from './CorrectionReview';
 
 const updateStatus = vi.fn();
 const acceptFeedback = vi.fn();
+const venueCorrection = vi.hoisted(() => ({ data: null as unknown }));
 
 vi.mock('@mantine/modals', () => ({
   modals: { openConfirmModal: vi.fn() },
 }));
 
+vi.mock('@/api/venueCorrections', () => ({
+  useVenueCorrectionQuery: () => ({ isLoading: false, data: venueCorrection.data }),
+}));
+
 vi.mock('../lib/acceptFeedback', () => ({
+  acceptSummary: () => 'What changes.',
   useAcceptFeedback: () => ({ mutateAsync: acceptFeedback, isPending: false }),
 }));
 
@@ -116,6 +122,24 @@ vi.mock('@/api/locations', () => ({
   }),
 }));
 
+vi.mock('@/api/leagues', () => ({
+  useLeagueQuery: () => ({
+    isLoading: false,
+    data: {
+      id: 'leg_1',
+      name: 'FlipTop',
+      about: null,
+      website: null,
+      facebook: null,
+      instagram: null,
+      twitter: null,
+      image: null,
+      imageSource: null,
+      founders: [{ id: 'fnd_1', alias: 'Anygma' }],
+    },
+  }),
+}));
+
 vi.mock('@/api/feedbacks', () => ({
   useUpdateFeedbackStatus: () => ({ mutateAsync: updateStatus, isPending: false }),
 }));
@@ -210,6 +234,26 @@ describe('CorrectionReview', () => {
     expect(acceptFeedback).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['event', 'event'],
+    ['battle', 'facts'],
+  ] as const)(
+    'applies the known venue of a %s correction, or only approves it',
+    async (page, kind) => {
+      venueCorrection.data = { to: { id: 'loc_2', name: 'Tiu Theater' } };
+      renderReview({ page, field: 'facts', content: 'Venue: Tiu Theater' }, kind);
+      vi.mocked(modals.openConfirmModal).mockClear();
+      acceptFeedback.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Apply and approve' }));
+      await vi.mocked(modals.openConfirmModal).mock.calls[0][0].onConfirm?.();
+      expect(acceptFeedback).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'fdb_1', venue: venueCorrection.data })
+      );
+      expect(screen.getByRole('button', { name: 'Approve only' })).toBeInTheDocument();
+      venueCorrection.data = null;
+    }
+  );
+
   it.each(['Date: sometime in 2022', 'Date: July 7, 2012'])(
     'offers only Approve when there is no new date to apply: %s',
     (content) => {
@@ -228,6 +272,22 @@ describe('CorrectionReview', () => {
     expect(screen.getByText('Isabuhay 2026', { selector: 'p' })).toBeInTheDocument();
     expect(screen.getByText(/Bracket size: 16 entrants/)).toBeInTheDocument();
     expect(screen.getByText('Champion: Batas')).toBeInTheDocument();
+    vi.mocked(modals.openConfirmModal).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];
+    updateStatus.mockClear();
+    await options.onConfirm?.();
+    expect(updateStatus).toHaveBeenCalledWith({ id: 'fdb_1', status: 'approved' });
+  });
+
+  it('shows the league facts next to a league correction and approves only the status', async () => {
+    renderReview(
+      { page: 'league', pageId: 'leg_1', field: 'facts', content: 'Founders: M Zhayt' },
+      'league'
+    );
+    expect(screen.getByText('League correction')).toBeInTheDocument();
+    expect(screen.getByText(/Founders: Anygma/)).toBeInTheDocument();
+    expect(screen.getByText('Founders: M Zhayt')).toBeInTheDocument();
     vi.mocked(modals.openConfirmModal).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     const options = vi.mocked(modals.openConfirmModal).mock.calls[0][0];

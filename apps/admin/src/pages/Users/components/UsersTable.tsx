@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Badge, Box, Button, Loader } from '@mantine/core';
-import { useDeleteUser, useUsersQuery, type User } from '@/api/users';
+import { Badge, Box, Button, Group, Loader } from '@mantine/core';
+import { useDeleteUser, useSetUserBlocked, useUsersQuery, type User } from '@/api/users';
 import { ImageCardHover } from '@/components/ImageCardHover/ImageCardHover';
 import { Column, PaginatedTable } from '@/components/Table/Table';
 import { useCurrentUserRole, useLoginStore } from '@/pages/Auth/store/useLogin';
 import { confirmDelete } from '@/utils/confirmDelete';
 import { getRoleColor, Roles } from '@/utils/getRoleColor';
 import { useUser } from '../store/useUser';
+import { confirmBlock } from './confirmBlock';
 import { SetPasswordModal } from './SetPasswordModal';
 
 export function UsersTable() {
@@ -21,6 +22,7 @@ export function UsersTable() {
 
   const { data, isLoading } = useUsersQuery({ page, limit });
   const { mutateAsync: deleteMutation } = useDeleteUser();
+  const { mutateAsync: setBlocked } = useSetUserBlocked();
 
   const users = data?.items ?? [];
   const pageInfo = data?.pageInfo;
@@ -59,9 +61,16 @@ export function UsersTable() {
       title: 'Role',
       accessor: 'role',
       render: (row) => (
-        <Badge size="sm" color={getRoleColor(row.role as Roles)}>
-          {row.role}
-        </Badge>
+        <Group gap="xs" wrap="nowrap">
+          <Badge size="sm" miw="max-content" color={getRoleColor(row.role as Roles)}>
+            {row.role}
+          </Badge>
+          {row.blockedAt && (
+            <Badge size="sm" miw="max-content" color="red" variant="outline">
+              Blocked
+            </Badge>
+          )}
+        </Group>
       ),
     },
     {
@@ -77,8 +86,10 @@ export function UsersTable() {
           return null;
         }
 
-        // Admins may set only `user` passwords; superadmins any, their own included.
-        const canSetPassword = currentUserRole === 'superadmin' || row.role === 'user';
+        // Admins may set the password of and block only `user` accounts; superadmins
+        // any. Nobody blocks themselves.
+        const canManage = currentUserRole === 'superadmin' || row.role === 'user';
+        const canBlock = canManage && currentUser?.id !== row.id;
 
         return (
           <Box display="flex" style={{ gap: '0.5rem' }}>
@@ -94,9 +105,19 @@ export function UsersTable() {
             <Button size="compact-xs" color="yellow" onClick={() => onUpdate(row)}>
               Update
             </Button>
-            {canSetPassword && (
+            {canManage && (
               <Button size="compact-xs" color="blue" onClick={() => setPasswordUser(row)}>
                 Set password
+              </Button>
+            )}
+            {canBlock && (
+              <Button
+                size="compact-xs"
+                color={row.blockedAt ? 'gray' : 'red'}
+                variant="outline"
+                onClick={() => confirmBlock(row, setBlocked)}
+              >
+                {row.blockedAt ? 'Unblock' : 'Block'}
               </Button>
             )}
           </Box>

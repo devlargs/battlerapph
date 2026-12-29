@@ -91,12 +91,12 @@ The event list SHALL lay events out as a grid of cards, two across on phones and
 
 ### Requirement: Suggesting an event correction
 
-The event page SHALL offer "Suggest a correction" in its header, a form where the visitor picks which fact is wrong ("Event name", "League", "Date", "Venue", "Poster", "Battles on the card" or "Something else"), sees what is listed now for that fact, and describes the fix in free text. Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending event feedback item with the field `facts` whose content starts with the fact's name. Signed-out visitors SHALL be able to open the form and write; the send button SHALL open sign-in and keep the draft. A description that is empty or longer than 1,000 characters SHALL NOT be sent. "Your feedback" in settings SHALL label it "Event · Facts" and link to the event.
+The event page SHALL offer "Suggest a correction" in its header, a form where the visitor picks which fact is wrong ("Event name", "League", "Date", "Venue", "Poster", "Battles on the card" or "Something else"), sees what is listed now for that fact, and describes the fix in free text. For "Venue" the form SHALL offer every venue of the archive in a list, A to Z, without the one listed now, and end it with "Something else", which SHALL bring the free text so a venue the archive does not have can be named. Nothing SHALL be sent until a venue is picked or written. A picked venue SHALL be stored as "Venue: <name>". When the venues cannot be loaded, the form SHALL say so and still offer "Something else". Sending SHALL need a signed-in account and a passing reCAPTCHA check, and SHALL store a pending event feedback item with the field `facts` whose content starts with the fact's name. Signed-out visitors SHALL be able to open the form and write; the send button SHALL open sign-in and keep the draft. A description that is empty or longer than 1,000 characters SHALL NOT be sent. "Your feedback" in settings SHALL label it "Event · Facts" and link to the event.
 
 #### Scenario: Reporting a wrong venue
 
-- **WHEN** a signed-in fan opens "Suggest a correction" on an event page, picks "Venue", writes "It was at Tondo Covered Court" and sends it
-- **THEN** a pending event feedback item with field `facts` and content "Venue: It was at Tondo Covered Court" is stored, and the form says it was sent for review with a link to the settings page
+- **WHEN** a signed-in fan opens "Suggest a correction" on an event page, picks "Venue", then "Something else", writes "It was at Tondo Covered Court" and sends it
+- **THEN** a pending event feedback item with field `facts` and content "Venue: It was at Tondo Covered Court" is stored, and the form says it was sent for review with a link to the Feedbacks page
 
 #### Scenario: Seeing what is listed
 
@@ -117,6 +117,16 @@ The event page SHALL offer "Suggest a correction" in its header, a form where th
 
 - **WHEN** the fan opens "Your feedback" after sending an event correction
 - **THEN** the item reads "Event · Facts" with the event's name, linking to the event page
+
+#### Scenario: Picking a venue of the archive
+
+- **WHEN** a signed-in fan picks "Venue" on an event listed at Baraks, picks "Tiu Theater" and sends it
+- **THEN** a pending event feedback item with content "Venue: Tiu Theater" is stored, and Baraks was not among the venues offered
+
+#### Scenario: Venues cannot be loaded
+
+- **WHEN** the fan picks "Venue" and the venues cannot be loaded
+- **THEN** the form says so, and picking "Something else" lets the fan write the venue and send it
 
 ### Requirement: Events by year
 The events list SHALL link, above the events and when not searching, to one page per year that has events, newest first, each with its number of events, and to the whole list. With a league chosen the links SHALL cover only the years that league held events, each with that league's number of events, and SHALL keep the league. The links SHALL be in the page as first served, and the year being viewed SHALL be marked, or the link to the whole list when every year is shown newest first. Years SHALL follow the event's date in the Philippines; an event without a date SHALL be in no year. A year page's heading SHALL name the year.

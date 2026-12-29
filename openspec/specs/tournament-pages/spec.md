@@ -181,7 +181,7 @@ The tournament page SHALL offer "Suggest a correction" in its header, a form whe
 #### Scenario: Reporting a wrong champion
 
 - **WHEN** a signed-in fan opens "Suggest a correction" on a tournament page, picks "Champion", writes "Batas won the final" and sends it
-- **THEN** a pending tournament feedback item with field `facts` and content "Champion: Batas won the final" is stored, and the form says it was sent for review with a link to the settings page
+- **THEN** a pending tournament feedback item with field `facts` and content "Champion: Batas won the final" is stored, and the form says it was sent for review with a link to the Feedbacks page
 
 #### Scenario: Seeing what is listed
 

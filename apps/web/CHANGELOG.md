@@ -2,6 +2,36 @@
 
 ## [Unreleased]
 
+- feat: "Inside the archive" on the home page has a new look: it opens with what a rap battle is, and every link to another page is now easy to spot and tap
+- feat: an account blocked for abusive behaviour is signed out everywhere at once and told why; it can no longer sign in, but the site stays readable
+- fix: usernames now show exactly as their owner typed them, instead of in all capitals
+- feat: a user's page now also lists the lines they explained, next to the corrections they sent
+- feat: like or dislike other people's annotations and corrections, on their page and while watching a battle
+- feat: every user's page now shows their props: the likes they got minus the dislikes
+- misc: the privacy policy now says that your annotations are listed on your page and that likes and dislikes are counted without names
+- feat: tapping your picture at the top of the site now opens a menu with Account Settings, Preferences and Feedbacks, each on its own page
+- feat: upload your own profile picture, or remove it, in Account Settings
+- feat: change your username in Account Settings
+- feat: change your password in Account Settings; your other devices are signed out when you do
+- feat: anyone can now read how to delete an account, and what is deleted and kept, without signing in first
+- misc: new usernames are now 3 to 30 letters, digits, dots, dashes or underscores; the one you have stays as it is
+- misc: the privacy policy now covers profile pictures and says how to delete your account yourself
+- feat: when you report a wrong venue on an event or battle page, you now pick the right one from a list of every venue on the site. If it is not there, choose "Something else" and write it
+- fix: opening a Facebook link no longer shows a cut-off strip on an empty white window; pages Facebook does not show in full now get a clear button to open them
+- feat: a league founder who is also an emcee now shows the real name and social links from their emcee page, YouTube and Spotify included
+- feat: a user's page now also shows how many of their corrections and suggestions were rejected, next to sent and approved
+- fix: Spotify links on emcee cards and pages now show the Spotify logo instead of a soundwave
+- misc: the top of a league's page no longer leaves big empty gaps: the founder now stands beside the league's description with a larger picture, so the numbers and battles come sooner
+- feat: spotted a mistake on a league's page, such as a missing founder or a wrong link? Tap "Suggest a correction" there and an admin will check it
+- misc: "Suggest a correction" now has the same name and look on every page; on an emcee's page it used to be called "Suggest an edit"
+- feat: Twitter and website links of emcees, leagues and founders now open in a window on the page, like their other social links; X does not let its profiles be shown there, so that window has a button to open it
+- feat: a league's page now shows who founded the league, with a link to the founder's own page when they are also an emcee
+- feat: an emcee's titles and awards, such as "Isabuhay 2016 Champion", are now part of their description on Google
+- fix: with "Hide results" on, an emcee's page no longer shows who won or lost each battle until you tap "Reveal results"
+- feat: every user now has a public page that can show the corrections and suggestions they sent
+- feat: battle, emcee, event, venue, league and tournament pages now say who last updated them, with a link to that person's page
+- feat: a new Privacy section in your settings lets you choose whether everyone can see your feedback; it is on for new accounts, and stays private on accounts made before this until you turn it on
+
 ## [0.18.0] (2026-12-29)
 
 - feat: the home page now explains what is inside the archive: how to read lyrics, follow an emcee, go back to an event and correct a mistake

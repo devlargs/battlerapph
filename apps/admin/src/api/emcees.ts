@@ -69,7 +69,14 @@ export interface EmceeInput {
 }
 
 export type EmceeSortBy =
-  'createdAt' | 'alias' | 'firstName' | 'lastName' | 'image' | 'battleCount' | 'totalViews';
+  | 'createdAt'
+  | 'alias'
+  | 'firstName'
+  | 'lastName'
+  | 'accolades'
+  | 'image'
+  | 'battleCount'
+  | 'totalViews';
 
 export interface EmceeListParams extends ListParams<EmceeSortBy> {
   isComplete?: boolean;
@@ -148,6 +155,8 @@ export async function fetchEmcees(params: EmceeListParams): Promise<Paginated<Em
       alias: 'alias',
       firstName: 'first_name',
       lastName: 'last_name',
+      // PostgREST computed column: how many accolades, each counting as one.
+      accolades: 'emcee_accolade_count',
       image: 'image',
       // PostgREST computed column: every battle, a battle in parts counted once.
       battleCount: 'emcee_battle_count',

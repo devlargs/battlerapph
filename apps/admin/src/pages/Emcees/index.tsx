@@ -105,6 +105,13 @@ export function Emcees() {
             onChange: toggleHighestFirst('totalViews'),
           },
           {
+            key: 'mostAccolades',
+            label: 'Most accolades',
+            description: 'Order by number of accolades, highest first.',
+            checked: isHighestFirst('accolades'),
+            onChange: toggleHighestFirst('accolades'),
+          },
+          {
             key: 'noPicture',
             label: 'No picture',
             description: 'Emcees with no stored picture and no picture link.',

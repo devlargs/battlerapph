@@ -61,7 +61,7 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <h2 id="emcee-edit-title" className="font-display text-2xl font-bold uppercase leading-none text-fg">
-            Suggest an edit
+            Suggest a correction
           </h2>
           <button
             type="button"
@@ -84,10 +84,10 @@ export function SuggestEmceeEditDialog({ emcee, onClose }: SuggestEmceeEditDialo
             </p>
             <p className="text-fg-muted">
               Follow it under{' '}
-              <Link to="/account/settings" className="wiki text-fg">
+              <Link to="/account/feedbacks" className="wiki text-fg">
                 Your feedback
               </Link>{' '}
-              in settings.
+              in your account.
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={form.sendAnother} className={SECONDARY}>

@@ -1,3 +1,4 @@
+import { ACCOUNT_BLOCKED_AUTH_CODE, ACCOUNT_BLOCKED_MESSAGE } from '@battlerapph/utils';
 import { notifications } from '@mantine/notifications';
 
 /**
@@ -75,6 +76,10 @@ const ERROR_KEYS: Record<string, string | ((detail: string) => string)> = {
     'The fan changed a correction after you opened it, so nothing was applied. Read the new text in View first.',
   line_correction_stale:
     'A line was edited after its correction was sent, so nothing was applied. View shows which one.',
+  account_blocked: ACCOUNT_BLOCKED_MESSAGE,
+  user_block_forbidden: 'Only a superadmin can block or unblock an admin.',
+  user_block_self: 'You cannot block your own account.',
+  user_block_not_found: 'That user no longer exists.',
   profile_role_locked: 'Only a superadmin may change a role.',
   profile_role_self: 'You cannot change your own role.',
   profile_locked: 'This profile cannot be changed that way.',
@@ -131,6 +136,9 @@ export function getErrorMessage(error: unknown, fallback = 'Something went wrong
 
   switch (code) {
     case '23505':
+      if (text.includes('founders_emcee_id_key')) {
+        return 'That emcee is already linked to another founder.';
+      }
       return describeUniqueViolation(details);
     case '23503':
       return 'This record is still used elsewhere (for example by a battle or an event), so it cannot be removed or changed that way.';
@@ -138,6 +146,8 @@ export function getErrorMessage(error: unknown, fallback = 'Something went wrong
       return 'A required field is missing.';
     case '42501':
       return 'You do not have permission to do that.';
+    case ACCOUNT_BLOCKED_AUTH_CODE:
+      return ACCOUNT_BLOCKED_MESSAGE;
     case 'PGRST116':
       return 'Not found, or you do not have permission to change it.';
     case 'PGRST301':

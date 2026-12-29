@@ -66,6 +66,7 @@ export function EmceesTable() {
     {
       title: 'Accolades',
       accessor: 'accolades',
+      sortable: true,
       render: (row) => (
         <Box style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           {row.accolades.map((accolade, index) => (

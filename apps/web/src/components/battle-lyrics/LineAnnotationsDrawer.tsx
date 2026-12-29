@@ -202,7 +202,7 @@ export function LineAnnotationsDrawer({
                     <p className="text-sm leading-normal text-fg">
                       {annotation.body}
                     </p>
-                    <p className="label text-fg-subtle">
+                    <p className="font-mono text-xs text-fg-subtle">
                       {annotation.author ?? 'Anonymous'}
                     </p>
                     <div className="flex gap-3">

@@ -5,20 +5,23 @@
 
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, Eye, EyeOff, ImageIcon, Maximize2, PenLine } from 'lucide-react'
+import { ArrowLeft, Eye, ImageIcon, Maximize2 } from 'lucide-react'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { useEventDetail } from '#/hooks/use-event-detail'
 import { DataError, type EventBattleSummary, resolveEventImage, totalYoutubeViews } from '@battlerapph/data'
 import { EmptyState, ErrorState, LoadingRows } from '#/components/ui/state'
 import { youtubeCardThumbnailUrl } from '@battlerapph/utils'
 import { SuggestFactsCorrectionDialog } from '#/components/battle/SuggestFactsCorrectionDialog'
+import { SuggestCorrectionButton } from '#/components/ui/SuggestCorrectionButton'
 import { eventFactChoices } from '#/lib/event-facts'
 import LeagueLink from '#/components/ui/LeagueLink'
 import { EVENTS_SEARCH_DEFAULTS } from '#/lib/list-search-params'
 import { EventDate } from '#/components/ui/EventDate'
+import { LastUpdatedBy } from '#/components/ui/LastUpdatedBy'
 import { Img } from '#/components/ui/Img'
 import EventBattleLine from '#/components/event/EventBattleLine'
 import EventNeighbourLinks from '#/components/event/EventNeighbourLinks'
+import { HiddenResultsNotice } from '#/components/ui/HiddenResultsNotice'
 import { useHideResults } from '#/hooks/use-hide-results'
 import { hasRecordedResult } from '#/lib/event-results'
 import { eventIntro } from '#/lib/seo/event-seo'
@@ -151,14 +154,9 @@ export default function EventDetail({ eventId }: EventDetailProps) {
                 />
               </dl>
 
-              <button
-                type="button"
-                onClick={() => setIsCorrecting(true)}
-                className="mt-5 inline-flex min-h-11 items-center gap-2 border border-line-strong px-3 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
-              >
-                <PenLine className="h-4 w-4" aria-hidden="true" />
-                Suggest a correction
-              </button>
+              <div className="mt-5">
+                <SuggestCorrectionButton onClick={() => setIsCorrecting(true)} />
+              </div>
             </div>
           </div>
         </div>
@@ -191,20 +189,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
           ) : null}
 
           {resultsHidden && hasResults ? (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border border-line bg-surface bg-[image:var(--hatch)] px-4 py-3">
-              <p className="flex items-center gap-2 text-sm text-fg">
-                <EyeOff className="h-4 w-4 shrink-0 text-fg-muted" aria-hidden="true" />
-                Results are hidden.
-              </p>
-              <button
-                type="button"
-                onClick={() => setRevealedId(event._id)}
-                className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border border-line-strong px-4 font-display text-base font-bold uppercase tracking-[0.04em] text-fg transition-colors duration-[--dur-fast] ease-out hover:border-fg hover:bg-fg hover:text-fg-inverse active:translate-y-px"
-              >
-                <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Reveal results
-              </button>
-            </div>
+            <HiddenResultsNotice onReveal={() => setRevealedId(event._id)} />
           ) : null}
 
           {isBattlesLoading ? (
@@ -308,6 +293,7 @@ export default function EventDetail({ eventId }: EventDetailProps) {
           </div>
         </section>
       </div>
+      <LastUpdatedBy recordId={event._id} />
     </div>
   )
 }

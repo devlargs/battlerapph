@@ -24,12 +24,11 @@ interface DraftEventRowProps {
 export const DraftEventRow = memo(
   ({ draft, number, repeatedName, showIssues, disabled, created }: DraftEventRowProps) => {
     const leagueId = useAddEvents((e) => e.leagueId);
-    const locationId = useAddEvents((e) => e.locationId);
     const updateDraft = useAddEvents((e) => e.updateDraft);
     const removeDraft = useAddEvents((e) => e.removeDraft);
     const update = (changes: Partial<EventDraft>) => updateDraft(draft.key, changes);
 
-    const issues = showIssues ? eventDraftIssues(draft, { leagueId, locationId }) : {};
+    const issues = showIssues ? eventDraftIssues(draft, leagueId) : {};
     const title = `Event ${number}`;
 
     return (
@@ -83,8 +82,8 @@ export const DraftEventRow = memo(
                   name={`event-${draft.key}-location`}
                   required
                   disabled={disabled}
-                  value={draft.locationId ?? locationId}
-                  onChange={(value) => update({ locationId: value || null })}
+                  value={draft.locationId}
+                  onChange={(value) => update({ locationId: value ?? '' })}
                   onBlur={() => {}}
                   error={issues.location}
                 />

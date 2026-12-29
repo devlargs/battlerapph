@@ -11,6 +11,7 @@ const supabaseStubs = `
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
+create role authenticator noinherit login;
 create schema extensions;
 grant usage on schema extensions to anon, authenticated, service_role;
 
@@ -22,7 +23,12 @@ create table auth.users (
   encrypted_password text,
   raw_user_meta_data jsonb default '{}'::jsonb,
   raw_app_meta_data jsonb default '{}'::jsonb,
+  banned_until timestamptz,
   created_at timestamptz default now()
+);
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade
 );
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid
@@ -359,17 +365,14 @@ await check('an admin reads the inbox', () =>
   as('authenticated', admin, async () => equal(await inboxRows(), [1, 1], 'admin sees [contacts, feedbacks]')),
 )
 
-await check('storage: admins write images, no one writes avatars', async () => {
+await check('storage: only admins write images', async () => {
   await as('authenticated', admin, () => db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/loonie.webp')`))
   await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('images', 'emcee/x.webp')`), 'row-level security'))
-  await as('authenticated', fan, () => rejects(db.query(`insert into storage.objects (bucket_id, name) values ('avatars', '${fan}/me.webp')`), 'row-level security'))
 })
 
-await check('the avatars bucket and the creators table are gone', async () => {
-  equal((await db.query(`select id from storage.buckets where id = 'avatars'`)).rows.length, 0, 'avatars bucket')
+await check('the creators table is gone', async () => {
   equal((await db.query(`select id from storage.buckets where id = 'images'`)).rows.length, 1, 'images bucket')
   equal((await one(`select to_regclass('public.creators') as t`)).t, null, 'creators table')
-  equal((await db.query(`select policyname from pg_policies where schemaname = 'storage' and policyname like 'avatars:%'`)).rows.length, 0, 'avatars policies')
 })
 
 const extraChecks = join(dirname(fileURLToPath(import.meta.url)), 'migration-checks')

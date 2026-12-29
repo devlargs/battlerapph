@@ -13,17 +13,12 @@ export interface EventDraft extends EventLine {
   key: string;
   /** Null follows the league picked for the whole list. */
   leagueId: string | null;
-  /** Null follows the location picked for the whole list. */
-  locationId: string | null;
+  /** Never shared: the events of one league are held at different venues. */
+  locationId: string;
   isEstimate: boolean;
   imageUrl: string;
   /** Why the last save of this event was refused. */
   saveError?: string;
-}
-
-export interface SharedPicks {
-  leagueId: string;
-  locationId: string;
 }
 
 const SEPARATOR = '[-–—|,:(\\t]';
@@ -60,11 +55,11 @@ export interface EventDraftIssues {
 }
 
 /** What still has to be fixed before the event can be saved, by field. */
-export function eventDraftIssues(draft: EventDraft, shared: SharedPicks): EventDraftIssues {
+export function eventDraftIssues(draft: EventDraft, sharedLeagueId: string): EventDraftIssues {
   return {
     ...(!draft.name.trim() && { name: 'Name is required' }),
-    ...(!(draft.leagueId ?? shared.leagueId) && { league: 'League is required' }),
-    ...(!(draft.locationId ?? shared.locationId) && { location: 'Location is required' }),
+    ...(!(draft.leagueId ?? sharedLeagueId) && { league: 'League is required' }),
+    ...(!draft.locationId && { location: 'Location is required' }),
     ...(!draft.date && { date: 'Date is required' }),
     ...(validateUrl(draft.imageUrl.trim()) && { imageUrl: 'This is not a link' }),
   };
@@ -82,14 +77,17 @@ export function repeatedEventNames(drafts: EventDraft[]): Set<string> {
   return new Set([...byName.values()].filter((keys) => keys.length > 1).flat());
 }
 
-export function toSaveEventVariables(draft: EventDraft, shared: SharedPicks): SaveEventVariables {
+export function toSaveEventVariables(
+  draft: EventDraft,
+  sharedLeagueId: string
+): SaveEventVariables {
   const imageSource = draft.imageUrl.trim();
   return {
     input: {
       name: draft.name.trim(),
       date: draft.date,
-      leagueId: draft.leagueId ?? shared.leagueId,
-      locationId: draft.locationId ?? shared.locationId,
+      leagueId: draft.leagueId ?? sharedLeagueId,
+      locationId: draft.locationId,
       isComplete: false,
       note: draft.isEstimate ? ESTIMATED_DATE_NOTE : null,
     },

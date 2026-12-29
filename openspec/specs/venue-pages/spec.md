@@ -42,7 +42,7 @@ The venue page SHALL offer "Suggest a correction" in its header, a form where th
 #### Scenario: Reporting a wrong address
 
 - **WHEN** a signed-in fan opens "Suggest a correction" on a venue page, picks "Address", writes "It moved to 12 Rizal St" and sends it
-- **THEN** a pending location feedback item with field `facts` and content "Address: It moved to 12 Rizal St" is stored, and the form says it was sent for review with a link to the settings page
+- **THEN** a pending location feedback item with field `facts` and content "Address: It moved to 12 Rizal St" is stored, and the form says it was sent for review with a link to the Feedbacks page
 
 #### Scenario: Seeing what is listed
 

@@ -27,6 +27,8 @@ export interface User {
   image: string | null;
   role: UserRole;
   createdAt: string;
+  /** When the account was blocked; null when it is not. */
+  blockedAt: string | null;
 }
 
 export const userKeys = {
@@ -43,6 +45,7 @@ const toUser = (row: ProfileRow): User => ({
   image: row.image,
   role: row.role,
   createdAt: row.created_at,
+  blockedAt: row.blocked_at,
 });
 
 /** Profiles, newest first. Admins can read every profile. */
@@ -131,6 +134,26 @@ export function useDeleteUser() {
   return useMutation({
     mutationFn: (userId: string) =>
       invokeFunction<{ success: boolean }>('admin-users', { action: 'delete', userId }),
+    onSuccess: invalidate,
+  });
+}
+
+/**
+ * Blocks or unblocks another account. Blocking ends all its sessions at once and
+ * refuses every sign-in. Superadmins may target anyone else; admins only `user`
+ * accounts (the database enforces it).
+ */
+export function useSetUserBlocked() {
+  return useMutation({
+    mutationFn: async ({ userId, blocked }: { userId: string; blocked: boolean }) => {
+      const { error } = await supabase.rpc('set_user_blocked', {
+        p_user_id: userId,
+        p_blocked: blocked,
+      });
+      if (error) {
+        throw error;
+      }
+    },
     onSuccess: invalidate,
   });
 }
