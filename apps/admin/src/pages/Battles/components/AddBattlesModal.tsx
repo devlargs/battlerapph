@@ -31,11 +31,17 @@ const countNewEmcees = (count: number) => `${count} new ${count === 1 ? 'emcee' 
 interface AddBattlesModalProps {
   opened: boolean;
   onClose: () => void;
+  /** Picked when the window opens, e.g. from an Events row; the list kept so far stays. */
+  eventId?: string;
 }
 
-export function AddBattlesModal({ opened, onClose }: AddBattlesModalProps) {
+export function AddBattlesModal({ opened, onClose, eventId }: AddBattlesModalProps) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const saving = progress !== null;
+
+  useEffect(() => {
+    if (opened && eventId) useAddBattles.getState().setEventId(eventId);
+  }, [opened, eventId]);
 
   return (
     <Modal

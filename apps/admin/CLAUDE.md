@@ -114,7 +114,9 @@ side 2 "Bottom"; the form's title names the half, round and match.
 ## Adding multiple battles
 
 `pages/Battles/components/AddBattlesModal.tsx` (superadmins only; a console
-rule, the database lets any admin create battles). `lib/lineup.ts` is the pure
+rule, the database lets any admin create battles). The Events list opens the same
+window from each row (**Add battles**) with its `eventId` prop, which only picks that
+event in the store, so the list kept so far stays. `lib/lineup.ts` is the pure
 part: pasted lines to battles, names to emcees, checks, save arguments. A draft
 keeps the pasted name and matches it on render, so an emcee added later is
 picked up. **Add Emcee** under an unmatched name relies on that: it only saves the

@@ -15,6 +15,10 @@ vi.mock('./components/AddEventsModal', () => ({
   AddEventsModal: ({ opened }: { opened: boolean }) => (opened ? <p>Adding multiple</p> : null),
 }));
 vi.mock('@/pages/Auth/store/useLogin', () => ({ useCurrentUserRole: vi.fn() }));
+vi.mock('@/pages/Battles/components/AddBattlesModal', () => ({
+  AddBattlesModal: ({ opened, eventId }: { opened: boolean; eventId: string }) =>
+    opened ? <p>Adding battles to {eventId}</p> : null,
+}));
 
 const lastParams = () => vi.mocked(useEventsQuery).mock.lastCall![0];
 
@@ -95,5 +99,37 @@ describe('Add multiple', () => {
     render(<Events />);
     expect(screen.queryByRole('button', { name: 'Add multiple' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Add/ })).toBeInTheDocument();
+  });
+});
+
+describe('Add battles row action', () => {
+  const renderRows = () => {
+    useEvent.setState(useEvent.getInitialState(), true);
+    vi.mocked(useEventsQuery).mockReturnValue({
+      data: {
+        items: [
+          { id: 'evt_1', name: 'Ahon', battleCount: 10, videoCount: 3 },
+          { id: 'evt_2', name: 'Hudyat', battleCount: 0, videoCount: 0 },
+        ],
+        pageInfo: { totalPages: 1, totalCount: 2 },
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useEventsQuery>);
+    render(<Events />);
+  };
+
+  it('opens Add multiple battles with the row event picked, for superadmins', () => {
+    vi.mocked(useCurrentUserRole).mockReturnValue('superadmin');
+    renderRows();
+    const buttons = screen.getAllByRole('button', { name: 'Add battles' });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1]);
+    expect(screen.getByText('Adding battles to evt_2')).toBeInTheDocument();
+  });
+
+  it('is hidden from other admins', () => {
+    vi.mocked(useCurrentUserRole).mockReturnValue('admin');
+    renderRows();
+    expect(screen.queryByRole('button', { name: 'Add battles' })).not.toBeInTheDocument();
   });
 });
