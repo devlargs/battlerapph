@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- feat: you can now add a venue without leaving the Events page. In the **Location** field of the event form or of **Add multiple**, type the venue and pick **Add “…” as a new location** at the bottom of the list (or **Add a new location**). Fill in the address and province, and the new venue is saved and picked for that event. Add its picture, map and contact details on the Locations page later
 - feat: each row of the Events page now has an **Add battles** button (superadmins). It opens **Add multiple battles** with that event already picked, so you no longer go to the Battles page and look the event up again. Battles you had already put in the list stay there
 - fix: on the Feedback page, accepting one row and then another before the first finished now keeps both **Accept** buttons loading until each is done. Before, the first button stopped loading as soon as you accepted the second row
 - feat: the Feedback page can now accept or reject many items at once. Tick the pending rows you want (the header box picks every pending row on the page), press **Accept** or **Reject**, and check the one review that lists what each item suggests and what will change. Nothing happens until you confirm. An item that cannot be applied stays pending and ticked, and you are told why

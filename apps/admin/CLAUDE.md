@@ -145,6 +145,15 @@ when Complete is on). `playlistUrl` is stored as `events.youtube_playlist_url` (
 `https://www.youtube.com/playlist?list=…`, `toPlaylistUrl`), and Add multiple battles copies the
 picked event's playlist into an empty playlist field.
 
+## Adding a location in place
+
+`LocationSelect` (Events page only) ends its list with an add option: `AsyncSelect`'s
+`createOption` appends a sentinel (`CREATE_OPTION_VALUE`) that its filter always keeps and
+its `onChange` never forwards. Picking it opens `components/QuickLocationModal` (name from the
+typed text, address, province, optional Google Maps link), which saves through `saveLocation`
+as not complete with phone and email "N/A", then picks the new location in the field. The
+full form stays on the Locations page.
+
 ## Live battle updates
 
 `src/api/battleLive.ts`: the Battles, Verses and verse editor pages join the
