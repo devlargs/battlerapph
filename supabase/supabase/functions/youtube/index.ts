@@ -11,6 +11,8 @@
 // address, 2,000 a day in all; the secret key skips the last two).
 // recount: only the daily schedule, which names a one-time run it logged
 // (start_youtube_recount()); recounts every battle that has a video.
+// featured: only the project's secret key (a GitHub workflow, every 30
+// minutes); recounts the battle featured this month.
 // uploads: only the project's secret key (the hourly GitHub workflow); stores
 // new battles found on the watched channels in youtube_uploads.
 
@@ -67,6 +69,13 @@ async function recount(service: SupabaseClient, battles: RecountBattle[]): Promi
   }
   await Promise.all([work(), work(), work()])
   return counted
+}
+
+async function requireSecretKey(request: Request): Promise<void> {
+  const token = bearer(request)
+  if (!looksLikeSecretKey(token) || !(await isSecretKey(token))) {
+    throw new RequestError('You do not have permission to do that.', 403)
+  }
 }
 
 async function downloadThumbnail(id: string): Promise<Uint8Array> {
@@ -178,11 +187,27 @@ serve(async (request) => {
     return json({ success: true, counted })
   }
 
+  if (action === 'featured') {
+    await requireSecretKey(request)
+    const { data: featured, error } = await service.rpc('web_featured_battle')
+    if (error) throw error
+    const id = featured?.battle?._id as string | undefined
+    if (!id) return json({ success: true, message: 'No battle is featured this month', counted: 0 })
+    const { data: battle, error: battleError } = await service
+      .from('battles')
+      .select('youtube_video_urls, youtube_hd_thumbnail')
+      .eq('id', id)
+      .single()
+    if (battleError) throw battleError
+    const videoUrl = battle.youtube_video_urls?.[0] as string | undefined
+    if (!videoUrl) return json({ success: true, message: 'The featured battle has no video yet', counted: 0 })
+    const counted = await recount(service, [{ id, videoUrl, checkThumbnail: battle.youtube_hd_thumbnail === null }])
+    if (!counted) throw new RequestError("Could not recount the featured battle's video.", 502)
+    return json({ success: true, counted })
+  }
+
   if (action === 'uploads') {
-    const token = bearer(request)
-    if (!looksLikeSecretKey(token) || !(await isSecretKey(token))) {
-      throw new RequestError('You do not have permission to do that.', 403)
-    }
+    await requireSecretKey(request)
     const added: string[] = []
     const failed: string[] = []
     // One channel's failure does not keep the others from being stored.
@@ -205,5 +230,5 @@ serve(async (request) => {
     return json({ success: true, added })
   }
 
-  throw new RequestError('`action` must be thumbnail, stats, playlist, refresh, recount or uploads.')
+  throw new RequestError('`action` must be thumbnail, stats, playlist, refresh, recount, featured or uploads.')
 })

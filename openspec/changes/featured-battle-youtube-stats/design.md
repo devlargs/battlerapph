@@ -36,7 +36,9 @@ uploads check at :17.
 
 ### 4. Nothing stored is an error
 `recount()` returns 0 when YouTube fails, so the action answers 502. `curl`
-retries twice, then the run fails and gets reported.
+retries twice, then the run fails and gets reported. The step checks `success` in
+the answer with `jq`, because some curl versions (8.14.1) exit 0 on an HTTP
+error when `--retry` is set.
 
 ## Risks / Trade-offs
 

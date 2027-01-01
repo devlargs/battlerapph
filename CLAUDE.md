@@ -128,8 +128,10 @@ Migrations and edge functions are deployed with the Supabase CLI by hand (see
 `keep-supabase-awake.yml` pings Supabase weekly (repo secrets `SUPABASE_URL`,
 `SUPABASE_ANON_KEY`). `watch-youtube-uploads.yml` looks for new battles on the
 watched YouTube channels every hour (repo secret `SUPABASE_SECRET_KEY`) for the
-admin's New Uploads page; like every schedule it runs from `main` only, and
-GitHub pauses it after 60 days without repo activity. `report-workflow-failures.yml` opens a `ci-failure`
+admin's New Uploads page. `update-featured-battle-stats.yml` recounts the
+featured battle's YouTube views and likes every 30 minutes (same secret). Like
+every schedule they run from `main` only, and GitHub pauses them after 60 days
+without repo activity. `report-workflow-failures.yml` opens a `ci-failure`
 issue when a listed workflow fails on `main` — add new workflows to its list.
 
 Never commit secrets. Env files are gitignored; each app has a `.env.example`

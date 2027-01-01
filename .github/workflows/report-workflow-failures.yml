@@ -16,6 +16,7 @@ on:
       - Release web
       - Keep Supabase awake
       - Watch YouTube uploads
+      - Update featured battle stats
     types: [completed]
     branches: [main, staging]
 
