@@ -1,11 +1,10 @@
-import { Button, Group, Modal, SegmentedControl, Stack, Text } from '@mantine/core';
-import { useLocalStorage } from '@mantine/hooks';
+import type { ReactNode } from 'react';
+import { Button, Group, Modal, Stack, Text } from '@mantine/core';
 import { MultiSoundsNotice } from '@/pages/Verses/components/MultiSoundsNotice';
-import { ReviewMultisList, type ReviewView } from '@/pages/Verses/components/ReviewMultisList';
+import { ReviewMultisList } from '@/pages/Verses/components/ReviewMultisList';
 import type { DraftMulti } from '@/pages/Verses/lib/find-multis';
 import type { EditableLineRhymeTag } from '@/pages/Verses/lib/rhyme-tags';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
-import classes from './ReviewMultisModal.module.css';
 
 type ReviewMultisModalProps = {
   opened: boolean;
@@ -16,6 +15,10 @@ type ReviewMultisModalProps = {
   tags: EditableLineRhymeTag[];
   lines: EditableVerseLine[];
   onChange: (drafts: DraftMulti[]) => void;
+  /** Whether what was approved is saved. */
+  status: ReactNode;
+  onApproveSome: (ids: string[]) => void;
+  /** Approves the ticked ones. */
   onApprove: () => void;
   onDiscard: () => void;
   onClose: () => void;
@@ -29,51 +32,39 @@ export function ReviewMultisModal({
   tags,
   lines,
   onChange,
+  status,
+  onApproveSome,
   onApprove,
   onDiscard,
   onClose,
 }: ReviewMultisModalProps) {
-  const [savedView, setView] = useLocalStorage<ReviewView>({
-    key: 'review-multis-view',
-    defaultValue: 'line',
-    getInitialValueInEffect: false,
-  });
-  const view: ReviewView = savedView === 'single' ? 'single' : 'line';
   const tickedCount = drafts.filter((draft) => draft.isTicked).length;
 
   return (
     <Modal opened={opened} onClose={onClose} title="Draft multis" size="lg">
       <Stack gap="sm">
         <Text size="sm">
-          Found by sound, so some are only chance. Untick the wrong ones and press Edit to fix the
-          syllables, sounds or colours. None of them is on the website until you approve it. Those
-          that start unticked are less certain: they come before an ending that rhymes, where many
-          matches are chance. Point at what a multi rhymes with to see it in the list.
+          Found by sound, so some are only chance, mostly those that start unticked. Approve saves
+          one right away together with what it rhymes with, which is highlighted when you point at
+          it. Edit fixes the syllables, sounds or colours. Nothing is on the website until you
+          approve it.
         </Text>
         <MultiSoundsNotice />
-        <SegmentedControl
-          size="xs"
-          aria-label="View"
-          className={classes.view}
-          data={[
-            { label: 'By line', value: 'line' },
-            { label: 'One by one', value: 'single' },
-          ]}
-          value={view}
-          onChange={(value) => setView(value as ReviewView)}
-        />
         <ReviewMultisList
-          view={view}
           drafts={drafts}
           allDrafts={allDrafts}
           tags={tags}
           lines={lines}
           onChange={onChange}
+          onApprove={onApproveSome}
         />
         <Group justify="space-between" gap="xs">
           <Button variant="subtle" color="red" onClick={onDiscard}>
             Discard all
           </Button>
+          <Text size="sm" c="dimmed">
+            {status}
+          </Text>
           <Button disabled={tickedCount === 0} onClick={onApprove}>
             Approve {tickedCount.toLocaleString()} and save
           </Button>

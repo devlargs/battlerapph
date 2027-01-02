@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MdEdit } from 'react-icons/md';
 import { Button, Checkbox, Text, Tooltip } from '@mantine/core';
 import { MultiForm } from '@/pages/Verses/components/MultiForm';
@@ -18,11 +18,7 @@ import {
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import classes from './ReviewMultisModal.module.css';
 
-/** One row per line with all its multis, or one row per multi. */
-export type ReviewView = 'line' | 'single';
-
 type ReviewMultisListProps = {
-  view: ReviewView;
   drafts: DraftMulti[];
   /** Also those that are not listed, which the listed ones can rhyme with. */
   allDrafts: DraftMulti[];
@@ -30,6 +26,7 @@ type ReviewMultisListProps = {
   tags: EditableLineRhymeTag[];
   lines: EditableVerseLine[];
   onChange: (drafts: DraftMulti[]) => void;
+  onApprove: (ids: string[]) => void;
 };
 
 /** The multi pointed at, and the ones it rhymes with. */
@@ -138,6 +135,7 @@ type RowProps = {
   onPoint: (item: ColoredDraft, target: HTMLElement) => void;
   onLeave: () => void;
   onGoTo: (item: ColoredDraft, target: HTMLElement) => void;
+  onApprove: (item: ColoredDraft, button: HTMLElement, isKeyboard: boolean) => void;
 };
 
 /** Memoised: pointing at a rhyme must not draw hundreds of rows again. */
@@ -154,6 +152,7 @@ const ReviewRow = memo(
     onPoint,
     onLeave,
     onGoTo,
+    onApprove,
   }: RowProps) => {
     const number = indexById.get(line.id)! + 1;
     const tickedCount = items.filter(({ draft }) => draft.isTicked).length;
@@ -214,19 +213,36 @@ const ReviewRow = memo(
       </Text>
     );
 
-    const renderEdit = ({ draft }: ColoredDraft) => {
+    const renderActions = (item: ColoredDraft) => {
+      const { draft } = item;
       const isEditing = editingId === draft.id;
       return (
-        <Button
-          size="compact-xs"
-          variant="subtle"
-          aria-expanded={isEditing}
-          aria-label={`Edit line ${number}, ${toHyphenPhrase(draft.syllables)}`}
-          leftSection={<MdEdit size={14} />}
-          onClick={() => onEdit(isEditing ? null : draft.id)}
-        >
-          Edit
-        </Button>
+        <div className={classes.actions}>
+          <Button
+            size="compact-xs"
+            variant="light"
+            aria-label={`Approve line ${number}, ${toHyphenPhrase(draft.syllables)}`}
+            data-approve
+            disabled={isEditing}
+            onMouseEnter={(event) => onPoint(item, event.currentTarget)}
+            onFocus={(event) => onPoint(item, event.currentTarget)}
+            onMouseLeave={onLeave}
+            onBlur={onLeave}
+            onClick={(event) => onApprove(item, event.currentTarget, event.detail === 0)}
+          >
+            Approve
+          </Button>
+          <Button
+            size="compact-xs"
+            variant="subtle"
+            aria-expanded={isEditing}
+            aria-label={`Edit line ${number}, ${toHyphenPhrase(draft.syllables)}`}
+            leftSection={<MdEdit size={14} />}
+            onClick={() => onEdit(isEditing ? null : draft.id)}
+          >
+            Edit
+          </Button>
+        </div>
       );
     };
 
@@ -262,7 +278,7 @@ const ReviewRow = memo(
                 {text}
                 {renderDetails(items[0]!)}
               </div>
-              {renderEdit(items[0]!)}
+              {renderActions(items[0]!)}
             </div>
             {renderForm(items[0]!)}
           </>
@@ -291,7 +307,7 @@ const ReviewRow = memo(
                   <div className={classes.entry} data-left-out={!item.draft.isTicked || undefined}>
                     {renderCheckbox(item)}
                     {renderDetails(item)}
-                    {renderEdit(item)}
+                    {renderActions(item)}
                   </div>
                   {renderForm(item)}
                 </div>
@@ -306,12 +322,12 @@ const ReviewRow = memo(
 
 /** The drafts to check, in transcript order. */
 export function ReviewMultisList({
-  view,
   drafts,
   allDrafts,
   tags,
   lines,
   onChange,
+  onApprove,
 }: ReviewMultisListProps) {
   const listRef = useRef<HTMLUListElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -319,14 +335,14 @@ export function ReviewMultisList({
   const colored = useMemo(() => colorDrafts(allDrafts, tags, lines), [allDrafts, lines, tags]);
   const indexById = useMemo(() => new Map(lines.map((line, index) => [line.id, index])), [lines]);
   const rows = useMemo(() => {
-    const byKey = new Map<string | number, ColoredDraft[]>();
+    const byLineId = new Map<number, ColoredDraft[]>();
     const listedIds = new Set(drafts.map((draft) => draft.id));
     for (const item of colored.filter(({ draft }) => listedIds.has(draft.id))) {
-      const key = view === 'line' ? item.draft.lineId : item.draft.id;
-      byKey.set(key, [...(byKey.get(key) ?? []), item]);
+      const { lineId } = item.draft;
+      byLineId.set(lineId, [...(byLineId.get(lineId) ?? []), item]);
     }
-    return [...byKey.values()];
-  }, [colored, drafts, view]);
+    return [...byLineId.values()];
+  }, [colored, drafts]);
 
   const tick = useCallback(
     (ids: string[], isTicked: boolean) =>
@@ -354,6 +370,27 @@ export function ReviewMultisList({
     },
     [point]
   );
+
+  /** Where the next Approve button will be, for going on with the keyboard. */
+  const nextApproveRef = useRef<number | null>(null);
+  const approve = useCallback(
+    ({ draft, partners }: ColoredDraft, button: HTMLElement, isKeyboard: boolean) => {
+      const buttons = [...listRef.current!.querySelectorAll('[data-approve]')];
+      nextApproveRef.current = isKeyboard ? buttons.indexOf(button) : null;
+      // The button goes away without a mouseleave.
+      setPointed(null);
+      onApprove([draft.id, ...partners.map((partner) => partner.id)]);
+    },
+    [onApprove]
+  );
+  useEffect(() => {
+    const index = nextApproveRef.current;
+    nextApproveRef.current = null;
+    if (index !== null) {
+      const buttons = listRef.current!.querySelectorAll<HTMLElement>('[data-approve]');
+      buttons[Math.min(index, buttons.length - 1)]?.focus();
+    }
+  }, [rows]);
 
   const renderForm = ({ draft, tag }: ColoredDraft, line: EditableVerseLine) => (
     <MultiForm
@@ -404,7 +441,7 @@ export function ReviewMultisList({
           const edited = items.find(({ draft }) => draft.id === editingId);
           return (
             <ReviewRow
-              key={view === 'line' ? line.id : items[0]!.draft.id}
+              key={line.id}
               line={line}
               indexById={indexById}
               items={items}
@@ -416,6 +453,7 @@ export function ReviewMultisList({
               onPoint={point}
               onLeave={leave}
               onGoTo={goTo}
+              onApprove={approve}
             />
           );
         })}

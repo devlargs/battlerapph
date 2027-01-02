@@ -193,11 +193,14 @@ function SaveStatus({
   state,
   problem,
   hasUnsavedEdits,
+  separator = '',
   onShowProblem,
 }: {
   state: SaveState;
   problem: SaveProblem | null;
   hasUnsavedEdits: boolean;
+  /** Put before the status when there is one. */
+  separator?: string;
   onShowProblem: (place: SaveProblemPlace) => void;
 }) {
   const reason = problem?.message ?? (state.kind === 'failed' ? state.reason : null);
@@ -217,7 +220,7 @@ function SaveStatus({
   return (
     <>
       <Text span inherit role="status" c={isFailed ? 'red' : undefined}>
-        {label ? ` · ${label}` : ''}
+        {label ? `${separator}${label}` : ''}
       </Text>
       {place ? (
         <Button
@@ -325,12 +328,15 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     review: reviewBattle,
     hasDraftOnChangedLine,
     request: requestDrafts,
+    approve: approveSomeDrafts,
     finish: finishDrafts,
   } = useDraftMultis(
     useCallback(() => dataStateRef.current, []),
     book
   );
   const [isReviewing, setReviewing] = useState(false);
+  const isReviewingRef = useRef(isReviewing);
+  isReviewingRef.current = isReviewing;
   // A save that started earlier still looks with the newest entries.
   const refreshDraftsRef = useRef(refreshDrafts);
   refreshDraftsRef.current = refreshDrafts;
@@ -618,7 +624,8 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         patchBattleVersesEditorCache(battleId, { revision });
       }
       setSaveState({ kind: 'saved' });
-      if (isMountedRef.current) {
+      // Not under the open review: a new search would change the list while it is being read.
+      if (isMountedRef.current && !isReviewingRef.current) {
         refreshDraftsRef.current();
       }
       if (isManual) {
@@ -677,15 +684,27 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     notifications.show({ message: 'No new multis were found.', color: 'gray' });
   };
 
+  const addApprovedMultis = (approved: EditableLineRhymeTag[]) => {
+    flushSync(() => setRhymeTags([...dataStateRef.current.rhymeTags, ...approved]));
+    history.commitHistory('rhymeTags.approve');
+  };
+
   const handleApproveMultis = () => {
     setReviewing(false);
     const approved = finishDrafts(true);
-    if (approved.length === 0) {
-      return;
+    if (approved.length > 0) {
+      addApprovedMultis(approved);
+      void saveNow();
     }
-    flushSync(() => setRhymeTags([...dataStateRef.current.rhymeTags, ...approved]));
-    history.commitHistory('rhymeTags.approve');
-    void saveNow();
+  };
+
+  /** The review stays open; the automatic save takes several approvals in a row together. */
+  const handleApproveSome = (ids: string[]) => {
+    addApprovedMultis(approveSomeDrafts(ids));
+    if (reviewDrafts.every((draft) => ids.includes(draft.id))) {
+      setReviewing(false);
+    }
+    autosave();
   };
 
   const handleDiscardMultis = () => {
@@ -703,6 +722,16 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
     saveState.kind === 'blocked' ? prepareSave(pickVerses(dataStateRef.current), battleId) : null;
   const problem = prepared && 'problem' in prepared ? prepared.problem : null;
 
+  const saveStatus = {
+    state: saveState,
+    problem,
+    hasUnsavedEdits: !isSameVerses(baselineRef.current, dataStateRef.current),
+    onShowProblem: (place: SaveProblemPlace) => {
+      setReviewing(false);
+      showProblemRef.current(place);
+    },
+  };
+
   if (!isHydrated) {
     return <Loader mt="md" size="sm" />;
   }
@@ -718,12 +747,7 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
           <Text size="sm" c="dimmed">
             {lineCountLabel}
             {battle.youtubeId ? ` · ${battle.youtubeId}` : ''}
-            <SaveStatus
-              state={saveState}
-              problem={problem}
-              onShowProblem={(place) => showProblemRef.current(place)}
-              hasUnsavedEdits={!isSameVerses(baselineRef.current, dataStateRef.current)}
-            />
+            <SaveStatus separator=" · " {...saveStatus} />
           </Text>
         </Box>
 
@@ -791,9 +815,14 @@ function BattleVersesEditorShell({ battleId, battle }: BattleVersesEditorShellPr
         tags={rhymeTags}
         lines={lines}
         onChange={changeReviewDrafts}
+        status={<SaveStatus {...saveStatus} />}
+        onApproveSome={handleApproveSome}
         onApprove={handleApproveMultis}
         onDiscard={handleDiscardMultis}
-        onClose={() => setReviewing(false)}
+        onClose={() => {
+          setReviewing(false);
+          refreshDrafts();
+        }}
       />
     </Stack>
   );

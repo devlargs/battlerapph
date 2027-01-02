@@ -34,4 +34,4 @@ The Approve button of a draft SHALL approve that draft and the drafts it rhymes 
 
 #### Scenario: Last one
 - **WHEN** an admin approves the last draft
-- **THEN** the review closes and the "Review multis" button is gone
+- **THEN** the review closes

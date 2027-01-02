@@ -138,7 +138,6 @@ const KUNTIAN = 'pa kuntian';
 
 beforeEach(() => {
   clearBattleVersesEditorCache('btl_1');
-  localStorage.clear();
   saveMock.mockReset().mockImplementation(async ({ input }) => input.expectedRevision + 1);
 });
 
@@ -356,11 +355,10 @@ describe('several drafts on one line', () => {
   it('lists each one and says what it rhymes with in the line', async () => {
     openEditor([LINE]);
     await press('find all');
-    fireEvent.click(screen.getByRole('radio', { name: 'One by one' }));
-    expect(rows()).toEqual([
-      expect.stringContaining('rhymes with “til-best-pa-hu-li” in this line'),
-      expect.stringContaining('rhymes with “lif-lex-ma-bu-ti” in this line'),
-    ]);
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]).toMatch(
+      /rhymes with “til-best-pa-hu-li” in this line.*rhymes with “lif-lex-ma-bu-ti” in this line/
+    );
   });
 
   it('leaves out one and still drafts the rest of the line later', async () => {
@@ -389,7 +387,7 @@ describe('several drafts on one line', () => {
   });
 });
 
-describe('the views of the review', () => {
+describe('the lines of the review', () => {
   const LINE = 'ifliflex mabuti, until best pa huli';
   const FIRST = 'Line 1, lif-lex-ma-bu-ti';
   const SECOND = 'Line 1, til-best-pa-hu-li';
@@ -414,21 +412,6 @@ describe('the views of the review', () => {
     expect(box(SECOND)).not.toBeChecked();
   });
 
-  it('keeps the ticks when the view changes, and remembers the view', async () => {
-    const { unmount } = openEditor([LINE]);
-    await press('find all');
-    fireEvent.click(box(SECOND));
-    fireEvent.click(screen.getByRole('radio', { name: 'One by one' }));
-    expect(rowCount()).toBe(2);
-    expect(box(FIRST)).toBeChecked();
-    expect(box(SECOND)).not.toBeChecked();
-
-    unmount();
-    openEditor([LINE]);
-    await press('find all');
-    expect(rowCount()).toBe(2);
-  });
-
   const highlighted = () =>
     [...review()!.querySelectorAll('mark[data-highlighted]')].map((mark) => mark.textContent);
 
@@ -448,6 +431,85 @@ describe('the views of the review', () => {
     await press('find in line 1');
     fireEvent.focus(screen.getByRole('button', { name: 'rhymes with line 2' }));
     expect(screen.getByRole('tooltip')).toHaveTextContent(`Line 2${KUNTIAN}`);
+  });
+});
+
+describe('approving one multi', () => {
+  const PAIR = ['Palupitan na ng bara', 'Kahit paborito ka ng masa', 'tanga di na to kagaya'];
+  const names = () =>
+    within(review()!)
+      .getAllByRole('checkbox', { name: /^Line/ })
+      .map((box) => box.getAttribute('aria-label'));
+  const saved = () => savedTags().map((tag) => tag.syllables.map(({ word }) => word).join('-'));
+
+  beforeEach(() => void vi.useFakeTimers({ shouldAdvanceTime: true }));
+  afterEach(() => void vi.useRealTimers());
+  const waitForSave = () => act(() => vi.advanceTimersByTimeAsync(1100));
+
+  it('saves it with what it rhymes with and keeps the review open', async () => {
+    openEditor([KEELAN, KUNTIAN, 'wala', 'iba', 'bago', 'threat sa loonie', 'best pa huli']);
+    await press('find all');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Line 6, threat-sa-loo-nie' }));
+    const button = screen.getByRole('button', { name: 'Approve line 1, daw-tong-Kee-lan' });
+    fireEvent.mouseEnter(button);
+    expect(review()!.querySelectorAll('mark[data-highlighted]')).toHaveLength(8);
+    fireEvent.click(button);
+    expect(names()).toEqual(['Line 6, threat-sa-loo-nie', 'Line 7, best-pa-hu-li']);
+    expect(screen.getByRole('checkbox', { name: 'Line 6, threat-sa-loo-nie' })).not.toBeChecked();
+    expect(review()!.querySelector('mark[data-highlighted]')).not.toBeNull();
+    expect(saveMock).not.toHaveBeenCalled();
+
+    await waitForSave();
+    expect(saveMock).toHaveBeenCalledTimes(1);
+    expect(savedLines()).toEqual([1, 2]);
+    expect(within(review()!).getByRole('status')).toHaveTextContent('All changes saved');
+    expect(names()).toHaveLength(2);
+
+    await press('Approve line 7, best-pa-hu-li');
+    expect(review()).not.toBeNull();
+    await press('Approve line 6, threat-sa-loo-nie');
+    expect(review()).toBeNull();
+    expect(drafts()).toBe('0');
+    await press('undo');
+    expect(tagLines()).toBe('1,2,7');
+  });
+
+  it('also approves a possible multi, and the others then rhyme with the saved one', async () => {
+    openEditor(PAIR);
+    await press('find all');
+    expect(names()).toHaveLength(6);
+    await press('Approve line 1, Pa-lu-pi');
+    expect(names()).toEqual([
+      'Line 1, na-ng-ba-ra',
+      'Line 2, ka-ng-ma-sa',
+      'Line 3, nga-di-na-to',
+      'Line 3, ka-ga-ya',
+    ]);
+    expect(screen.getByRole('button', { name: 'may rhyme with line 2' })).toBeInTheDocument();
+    await press('Approve line 3, nga-di-na-to');
+    await waitForSave();
+    expect(saveMock).toHaveBeenCalledTimes(1);
+    expect(saved()).toEqual(['Pa-lu-pi', 'Ka-hit-pa-bo-ri', 'nga-di-na-to']);
+  });
+
+  it('goes on to the next one with the keyboard', async () => {
+    openEditor(PAIR);
+    await press('find all');
+    // The window first puts the focus on its close button.
+    await act(() => vi.advanceTimersByTimeAsync(100));
+    expect(document.activeElement).toHaveClass('mantine-Modal-close');
+    await press('Approve line 1, Pa-lu-pi');
+    expect(screen.getByRole('button', { name: 'Approve line 1, na-ng-ba-ra' })).toHaveFocus();
+  });
+
+  it('shows in the review why it was not saved', async () => {
+    saveMock.mockRejectedValue({ message: 'battle_verses_stale: expected revision 1' });
+    openEditor(PAIR);
+    await press('find all');
+    await press('Approve line 1, Pa-lu-pi');
+    await waitForSave();
+    expect(within(review()!).getByRole('status')).toHaveTextContent(/Not saved:.*somewhere else/);
+    expect(tagLines()).toBe('1,2');
   });
 });
 

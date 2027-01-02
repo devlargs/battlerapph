@@ -484,7 +484,14 @@ export function mergeDrafts(
       .filter((draft) => !corrected.some((item) => isOverlappingDraft(item, draft)))
       .map((draft) => {
         const before = previous.find((item) => isSameMulti(item, draft));
-        return before ? { ...draft, id: before.id, isTicked: before.isTicked } : draft;
+        if (before) {
+          return { ...draft, id: before.id, isTicked: before.isTicked };
+        }
+        // It can come back longer after its neighbour was approved; unticked stays unticked.
+        const isLeftOut = previous.some(
+          (item) => !item.isTicked && !isPossibleMulti(item) && isOverlappingDraft(item, draft)
+        );
+        return isLeftOut ? { ...draft, isTicked: false } : draft;
       }),
   ].sort(
     (a, b) =>
@@ -611,4 +618,79 @@ export function keepGroups(before: DraftSyllable[], corrected: DraftSyllable[]):
     );
     return same?.group ? { ...syllable, group: same.group } : syllable;
   });
+}
+
+/** Without the drafts whose line changed under the open review, for example by a generated range. */
+export function keepUsable(
+  drafts: DraftMulti[],
+  tags: EditableLineRhymeTag[],
+  lines: EditableVerseLine[]
+): DraftMulti[] {
+  return mergeDrafts(
+    drafts.map((draft) => ({ ...draft, isCorrected: true })),
+    [],
+    tags,
+    lines
+  );
+}
+
+/**
+ * Approves these drafts, ticked or not, in the colours they are shown with. The rest stays as it
+ * is, because a new search would change it under the admin's hands; only what rhymed with an
+ * approved multi now rhymes with the saved one.
+ */
+export function approveDrafts(
+  drafts: DraftMulti[],
+  ids: string[],
+  tags: EditableLineRhymeTag[],
+  lines: EditableVerseLine[]
+): { approved: EditableLineRhymeTag[]; rest: DraftMulti[] } {
+  const approved: ColoredDraft[] = [];
+  for (const item of colorDrafts(keepUsable(drafts, tags, lines), tags, lines)) {
+    const tagsSoFar = approved.map(({ tag }) => tag);
+    if (
+      ids.includes(item.draft.id) &&
+      !hasMultiAt(tagsSoFar, item.tag.lineId, item.tag.syllables)
+    ) {
+      approved.push(item);
+    }
+  }
+
+  const link = (draft: DraftMulti): DraftMulti => {
+    const savedGroups = new Map<string, string>();
+    const nearest = approved.toSorted(
+      (a, b) => Math.abs(a.tag.lineId - draft.lineId) - Math.abs(b.tag.lineId - draft.lineId)
+    );
+    for (const { draft: other, tag } of nearest) {
+      const shared = other.syllables.flatMap(({ group }, index) =>
+        group && draft.syllables.some((syllable) => syllable.group === group)
+          ? [[group, toSavedGroup(tag, index)] as const]
+          : []
+      );
+      if (shared.length >= SHORTEST_DRAFT) {
+        shared
+          .filter(([group]) => !savedGroups.has(group))
+          .forEach(([group, saved]) => savedGroups.set(group, saved));
+      }
+    }
+    return savedGroups.size === 0
+      ? draft
+      : {
+          ...draft,
+          syllables: draft.syllables.map((syllable) => ({
+            ...syllable,
+            group: savedGroups.get(syllable.group ?? '') ?? syllable.group,
+          })),
+        };
+  };
+  const tagsApproved = approved.map(({ tag }) => tag);
+  return {
+    approved: tagsApproved,
+    rest: drafts
+      .filter(
+        (draft) =>
+          !ids.includes(draft.id) && !hasMultiAt(tagsApproved, draft.lineId, draft.syllables)
+      )
+      .map(link),
+  };
 }

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  approveDrafts,
   colorDrafts,
   findMultis,
   getLineSignature,
+  keepUsable,
   mergeDrafts,
   type DraftMulti,
 } from '@/pages/Verses/lib/find-multis';
@@ -127,6 +129,20 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
     [getEditor, refresh]
   );
 
+  /**
+   * Takes these drafts out of the review and returns them as multis, ticked or not, in the
+   * colours the review showed. The others keep waiting.
+   */
+  const approve = useCallback(
+    (ids: string[]): EditableLineRhymeTag[] => {
+      const { lines, rhymeTags } = getEditor();
+      const { approved, rest } = approveDrafts(draftsRef.current, ids, rhymeTags, lines);
+      setDrafts(rest);
+      return approved;
+    },
+    [getEditor, setDrafts]
+  );
+
   /** Ends the review and returns the approved multis; the rest stays away until its line changes. */
   const finish = useCallback(
     (isApproved: boolean): EditableLineRhymeTag[] => {
@@ -134,13 +150,7 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
       const isInScope = (draft: DraftMulti) => scope?.has(draft.lineUid) ?? true;
       const decided = draftsRef.current.filter(isInScope);
       // All drafts, so the colours are those the review showed.
-      // The lines can have changed under the open review, for example by a generated range.
-      const usable = mergeDrafts(
-        draftsRef.current.map((draft) => ({ ...draft, isCorrected: true })),
-        [],
-        rhymeTags,
-        lines
-      );
+      const usable = keepUsable(draftsRef.current, rhymeTags, lines);
       const approved = isApproved
         ? colorDrafts(usable, rhymeTags, lines)
             .filter(({ draft }) => draft.isTicked && isInScope(draft))
@@ -180,6 +190,7 @@ export function useDraftMultis(getEditor: () => EditorState, book: SoundBook) {
     review,
     hasDraftOnChangedLine,
     request,
+    approve,
     finish,
   };
 }

@@ -47,8 +47,17 @@
   box-shadow: inset 0 -1px var(--rhyme-color);
 }
 
-.view {
-  align-self: flex-start;
+.actions {
+  display: flex;
+  gap: 4px;
+}
+
+/* Beside two buttons the details would be a few letters wide. */
+@media (max-width: 480px) {
+  .row > .actions,
+  .entry > .actions {
+    grid-column: 2;
+  }
 }
 
 /* One of several multis of a line, below the line's text. */
@@ -60,7 +69,7 @@
   margin-top: 6px;
 }
 
-.entry[data-left-out] {
+.entry[data-left-out] > :not(.actions) {
   opacity: 0.75;
 }
 
