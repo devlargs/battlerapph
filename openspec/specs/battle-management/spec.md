@@ -552,29 +552,6 @@ The Battles page SHALL offer a "Most Viewed" switch in its "Advanced filters" pa
 - **WHEN** an admin with "Most Viewed" on sorts by another column
 - **THEN** the switch is off
 
-### Requirement: Battle row actions
-Each row of the Battles page SHALL show "Edit verses" and "Update", and a "More" menu, named after its battle for assistive technology, with Judging, Publish or Unpublish, marking the verses complete or incomplete, Feature and Delete. Judging SHALL be left out for promo battles, and Publish and Unpublish for Empty ones. "Edit verses" SHALL be the only way to edit a battle's verses from the list. Choosing a menu action SHALL keep its confirmation or window.
-
-#### Scenario: One way to edit verses
-- **WHEN** an admin clicks "Edit verses" on a battle
-- **THEN** the verse editor page for that battle opens
-
-#### Scenario: Battle in progress
-- **WHEN** an admin opens "More" on a battle that is In Progress and not promo
-- **THEN** it offers Judging, Publish, marking the verses complete or incomplete, Feature and Delete
-
-#### Scenario: Empty promo battle
-- **WHEN** an admin opens "More" on an Empty promo battle
-- **THEN** it offers neither Judging nor Publish
-
-#### Scenario: Publishing from the menu
-- **WHEN** an admin picks Publish in the menu
-- **THEN** nothing is published until the admin confirms
-
-#### Scenario: Keyboard
-- **WHEN** an admin focuses "More" and opens it with the keyboard
-- **THEN** the arrow keys move between the actions, and Escape closes the menu and returns focus to "More"
-
 ### Requirement: Former Verses address
 The admin console SHALL have one list of battles, on the Battles page, and its menu SHALL NOT list a separate Verses page. Opening the former address `/admin/verses` SHALL lead to the Battles page. Leaving the verse editor SHALL return to the Battles page.
 
@@ -585,3 +562,33 @@ The admin console SHALL have one list of battles, on the Battles page, and its m
 #### Scenario: Leaving the editor
 - **WHEN** an admin clicks "Back to battles" or Close in the verse editor
 - **THEN** the Battles page opens
+
+### Requirement: Battle row buttons
+Each row of the Battles page SHALL show all its actions as buttons, without a menu, in a group named after its battle for assistive technology: Verses, Update, Judging, Publish or Unpublish, Feature and Delete. Judging SHALL be left out for promo battles, and Publish and Unpublish for Empty ones. "Verses" SHALL be the only way to edit a battle's verses from the list. The row SHALL NOT offer marking the verses complete.
+
+#### Scenario: One way to edit verses
+- **WHEN** an admin clicks "Verses" on a battle
+- **THEN** the verse editor page for that battle opens
+
+#### Scenario: Battle in progress
+- **WHEN** an admin looks at the row of a battle that is In Progress and not promo
+- **THEN** it shows Verses, Update, Judging, Publish, Feature and Delete, and no "More"
+
+#### Scenario: Empty promo battle
+- **WHEN** an admin looks at the row of an Empty promo battle
+- **THEN** it shows neither Judging nor Publish
+
+#### Scenario: Publishing from the row
+- **WHEN** an admin clicks Publish
+- **THEN** nothing is published until the admin confirms
+
+#### Scenario: Narrow Actions column
+- **WHEN** an admin has made the Actions column narrower than its buttons
+- **THEN** the buttons continue on the next line and none is cut off
+
+### Requirement: Battle row button colours
+Each action of a battle's row SHALL have its own colour: Verses blue, Update yellow, Judging cyan, Publish green, Unpublish gray, Feature purple and Delete red.
+
+#### Scenario: Telling actions apart
+- **WHEN** an admin looks at the row of a battle in progress
+- **THEN** Publish is green, Feature is purple, Delete is red, and no two actions share a colour
