@@ -304,6 +304,26 @@ describe('lyrics and hidden lyrics tabs', () => {
   });
 });
 
+describe('collapse all', () => {
+  it('collapses every run, then expands them, without an undo step', () => {
+    render(<Editor speakers={['Loonie', 'Loonie', 'Mhot']} />, { wrapper: MantineProvider });
+    commitHistory.mockClear();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    expect(listedLines()).toEqual([0, 2]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(listedLines()).toEqual([0, 1, 2]);
+    expect(screen.getByRole('button', { name: 'Collapse all' })).toBeEnabled();
+    expect(commitHistory).not.toHaveBeenCalled();
+  });
+
+  it('is disabled when no speaker has two lines in a row', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    expect(screen.getByRole('button', { name: 'Collapse all' })).toBeDisabled();
+  });
+});
+
 describe('generate verse range', () => {
   const signIn = (role: UserRole) =>
     useLoginStore.setState({

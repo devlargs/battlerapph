@@ -336,7 +336,8 @@ list row is not always a line: the virtualizer works in row indexes, everything
 else in line indexes (`getRowIndexOfLine`). A collapsed run is its first and
 last line id and expands when an edit changes it. To go to a line, use
 `setPendingReveal`, which expands its run first; code that renumbers lines must
-call `remapCollapsedRuns`.
+call `remapCollapsedRuns`. **Collapse all** (`setEveryRunCollapsed`) covers the
+open tab only.
 
 A hidden line (`hidden` on the line) is kept off the site and listed in its own
 **Hidden lyrics** tab. `tabLines` is the open tab's lines: rows, runs, the

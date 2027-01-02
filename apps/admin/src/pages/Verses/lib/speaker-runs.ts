@@ -62,6 +62,27 @@ export function getRowIndexOfLine(rows: EditorRow[], lineIndex: number): number 
   return rows.findIndex((row) => lineIndex >= row.startIndex && lineIndex <= row.endIndex);
 }
 
+/** Collapses or expands every run of a list. Runs of other lists stay as they are. */
+export function setEveryRunCollapsed(
+  collapsedRuns: CollapsedRuns,
+  lines: EditableVerseLine[],
+  collapsed: boolean
+): CollapsedRuns {
+  const next = new Map(collapsedRuns);
+  for (const { startIndex, runLineCount } of buildEditorRows(lines, new Map())) {
+    if (runLineCount === 0) {
+      continue;
+    }
+    const startLineId = lines[startIndex]!.id;
+    if (collapsed) {
+      next.set(startLineId, lines[startIndex + runLineCount - 1]!.id);
+    } else {
+      next.delete(startLineId);
+    }
+  }
+  return next;
+}
+
 /** Drops the runs that no longer exist, as they were collapsed, in any of the lists. */
 export function pruneCollapsedRuns(
   collapsedRuns: CollapsedRuns,

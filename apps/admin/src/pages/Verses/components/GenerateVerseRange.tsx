@@ -178,11 +178,11 @@ export function GenerateVerseRange({
   return (
     <>
       <Button
-        size="compact-xs"
+        size="xs"
         color={failed ? 'red' : 'violet'}
         variant="light"
         leftSection={
-          running ? <Loader size={10} color="violet" /> : <MdOutlineMic size={14} aria-hidden />
+          running ? <Loader size={12} color="violet" /> : <MdOutlineMic size={16} aria-hidden />
         }
         onClick={() => setOpened(true)}
       >

@@ -22,7 +22,10 @@ import {
   MdPlaylistAdd,
   MdRedo,
   MdSearch,
+  MdSettings,
   MdUndo,
+  MdUnfoldLess,
+  MdUnfoldMore,
   MdVisibility,
   MdVisibilityOff,
 } from 'react-icons/md';
@@ -96,6 +99,7 @@ import {
   includeCollapsedLines,
   pruneCollapsedRuns,
   remapCollapsedRuns,
+  setEveryRunCollapsed,
   type CollapsedRuns,
 } from '@/pages/Verses/lib/speaker-runs';
 import {
@@ -170,7 +174,7 @@ const EMPTY_LIST_TEXT = {
 };
 
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. To record the judging, select everything one judge says and click Move to judging, then do the same for the next judge. Lines in Judging have a green gavel; Judging in the Verses list then has their comments ready. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Turn on Highlight multis and highlight a multi to colour its syllables by how they sound; multis that rhyme get the same colours. With it off, select text within one line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker, and Collapse all does it for every speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. To record the judging, select everything one judge says and click Move to judging, then do the same for the next judge. Lines in Judging have a green gavel; Judging in the Verses list then has their comments ready. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Turn on Highlight multis and highlight a multi to colour its syllables by how they sound; multis that rhyme get the same colours. With it off, select text within one line to add highlight references, or use the link icon for line-level references.';
 
 function TabCount({ count }: { count: number }) {
   return (
@@ -251,6 +255,8 @@ export function BlocksSyncEditorWorkspace({
     () => initialCache?.collapsedRuns ?? new Map()
   );
   const rows = useMemo(() => buildEditorRows(tabLines, collapsedRuns), [collapsedRuns, tabLines]);
+  const speakerRuns = useMemo(() => rows.filter((row) => row.runLineCount > 0), [rows]);
+  const allRunsCollapsed = speakerRuns.length > 0 && speakerRuns.every((row) => row.isCollapsed);
   const speakerColors = useMemo(() => getSpeakerColors(emceeAliases, lines), [emceeAliases, lines]);
   const [pendingReveal, setPendingReveal] = useState<{
     lineId: number;
@@ -883,6 +889,22 @@ export function BlocksSyncEditorWorkspace({
     [setRunCollapsed]
   );
 
+  const handleToggleAllRuns = () => {
+    const nextRuns = setEveryRunCollapsed(collapsedRuns, tabLines, !allRunsCollapsed);
+    const scrollTop = scrollRef.current?.scrollTop ?? 0;
+    // Without the list's padding, as scrollToIndex does, so the same row is found again.
+    const topRow = scrollTop > 0 ? virtualizer.getVirtualItemForOffset(scrollTop) : undefined;
+    const topLineIndex = topRow && rows[topRow.index]?.startIndex;
+
+    flushSync(() => setCollapsedRuns(nextRuns));
+    if (topLineIndex !== undefined) {
+      virtualizer.scrollToIndex(
+        getRowIndexOfLine(buildEditorRows(tabLines, nextRuns), topLineIndex),
+        { align: 'start' }
+      );
+    }
+  };
+
   const handleDeleteLine = useCallback(
     (lineId: number) => {
       const prevLine = tabLines[tabLines.findIndex((line) => line.id === lineId) - 1];
@@ -1402,144 +1424,61 @@ export function BlocksSyncEditorWorkspace({
           </Tabs.Tab>
         </Tabs.List>
 
-        <Paper
-          px="sm"
-          py="xs"
-          radius={0}
-          style={{
-            borderBottom: '1px solid var(--mantine-color-default-border)',
-          }}
-        >
-          <Group justify="space-between" gap="xs" align="center">
-            <Group gap="lg" wrap="wrap">
-              <Switch
-                size="xs"
-                label="Timestamps"
-                checked={showTimestamps}
-                onChange={(event) => {
-                  flushSync(() => {
-                    setShowTimestamps(event.currentTarget.checked);
-                  });
-                  commitHistory('ui.toggleTimestamps');
-                }}
-              />
-              <Group gap={6} wrap="nowrap">
-                <Switch
-                  size="xs"
-                  label="Speakers"
-                  checked={showSpeakers}
-                  onChange={(event) => {
-                    flushSync(() => {
-                      setShowSpeakers(event.currentTarget.checked);
-                    });
-                    commitHistory('ui.toggleSpeakers');
-                  }}
-                />
-                <Button
-                  size="compact-xs"
-                  variant="subtle"
-                  onClick={() => setSpeakersManagerOpen(true)}
-                >
-                  Manage
-                </Button>
-              </Group>
-              <Group gap={6} wrap="nowrap">
-                <Switch
-                  size="xs"
-                  label="Rounds"
-                  checked={showRounds}
-                  onChange={(event) => {
-                    flushSync(() => {
-                      setShowRounds(event.currentTarget.checked);
-                    });
-                    commitHistory('ui.toggleRounds');
-                  }}
-                />
-                <Button
-                  size="compact-xs"
-                  variant="subtle"
-                  onClick={() => setRoundsManagerOpen(true)}
-                >
-                  Manage
-                </Button>
-              </Group>
-              <Tooltip
-                label="Highlight a multi in a line to colour it by its sound"
-                withArrow
-                openDelay={400}
-              >
-                <Switch
-                  size="xs"
-                  label="Highlight multis"
-                  checked={highlightsMultis}
-                  onChange={(event) => setHighlightsMultis(event.currentTarget.checked)}
-                />
-              </Tooltip>
-              {activeTab === 'lyrics' && onFindMultis ? (
-                <Tooltip
-                  label="Look for multis in the selected lines, or in all of them when none is selected"
-                  withArrow
-                  openDelay={400}
-                >
-                  <Button size="compact-xs" variant="subtle" onClick={handleFindMultis}>
-                    Find multis
-                  </Button>
+        <Paper className={classes.toolbar} radius={0}>
+          <div className={classes.toolbarRow}>
+            <div className={classes.toolbarGroups}>
+              <div role="group" aria-label="History" className={classes.toolbarGroup} data-tight>
+                <Tooltip label="Undo (Ctrl+Z)" withArrow>
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    size={30}
+                    aria-label="Undo"
+                    disabled={!canUndo}
+                    onClick={undo}
+                  >
+                    <MdUndo size={18} />
+                  </ActionIcon>
                 </Tooltip>
-              ) : null}
-              {draftMultiCount > 0 ? (
-                <Button size="compact-xs" variant="light" onClick={onReviewMultis}>
-                  Review multis ({draftMultiCount.toLocaleString()})
-                </Button>
-              ) : null}
-            </Group>
-
-            <Group gap="sm" align="center">
-              {canGenerateRange && youtubeId ? (
-                <GenerateVerseRange
-                  battleId={battleId}
-                  youtubeId={youtubeId}
-                  lines={lines}
-                  onReplace={handleReplaceRange}
-                />
-              ) : null}
-              {activeTab === 'lyrics' ? (
-                <Button
-                  size="compact-xs"
-                  variant="light"
-                  leftSection={<MdPlaylistAdd size={14} />}
-                  onClick={handleAddLine}
-                >
-                  Add line
-                </Button>
-              ) : null}
-              <Tooltip label="Undo (Ctrl+Z)" withArrow>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label="Undo"
-                  disabled={!canUndo}
-                  onClick={undo}
-                >
-                  <MdUndo size={16} />
-                </ActionIcon>
-              </Tooltip>
-              <Tooltip label="Redo (Ctrl+Shift+Z)" withArrow>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label="Redo"
-                  disabled={!canRedo}
-                  onClick={redo}
-                >
-                  <MdRedo size={16} />
-                </ActionIcon>
-              </Tooltip>
+                <Tooltip label="Redo (Ctrl+Shift+Z)" withArrow>
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    size={30}
+                    aria-label="Redo"
+                    disabled={!canRedo}
+                    onClick={redo}
+                  >
+                    <MdRedo size={18} />
+                  </ActionIcon>
+                </Tooltip>
+              </div>
+              <div role="group" aria-label="Lines" className={classes.toolbarGroup}>
+                {activeTab === 'lyrics' ? (
+                  <Button
+                    size="xs"
+                    variant="light"
+                    leftSection={<MdPlaylistAdd size={16} />}
+                    onClick={handleAddLine}
+                  >
+                    Add line
+                  </Button>
+                ) : null}
+                {canGenerateRange && youtubeId ? (
+                  <GenerateVerseRange
+                    battleId={battleId}
+                    youtubeId={youtubeId}
+                    lines={lines}
+                    onReplace={handleReplaceRange}
+                  />
+                ) : null}
+              </div>
+            </div>
+            <div className={classes.toolbarEnd}>
               <TextInput
                 ref={searchInputRef}
                 size="xs"
-                w={220}
+                className={classes.toolbarSearch}
                 placeholder="Search lines (Ctrl+F)"
                 value={searchQuery}
                 leftSection={<MdSearch size={14} />}
@@ -1611,14 +1550,122 @@ export function BlocksSyncEditorWorkspace({
                   }
                 }}
               />
-
               <Tooltip label={EDITOR_TIPS} multiline w={280} withArrow>
-                <ActionIcon variant="subtle" color="gray" size="sm" aria-label="Editor tips">
-                  <MdInfo size={16} />
+                <ActionIcon variant="subtle" color="gray" size={30} aria-label="Editor tips">
+                  <MdInfo size={18} />
                 </ActionIcon>
               </Tooltip>
-            </Group>
-          </Group>
+            </div>
+          </div>
+          <div className={classes.toolbarRow}>
+            <div className={classes.toolbarGroups}>
+              <div role="group" aria-label="List view" className={classes.toolbarGroup}>
+                <Button
+                  size="compact-xs"
+                  w={110}
+                  variant="default"
+                  disabled={speakerRuns.length === 0}
+                  leftSection={
+                    allRunsCollapsed ? <MdUnfoldMore size={14} /> : <MdUnfoldLess size={14} />
+                  }
+                  onClick={handleToggleAllRuns}
+                >
+                  {allRunsCollapsed ? 'Expand all' : 'Collapse all'}
+                </Button>
+              </div>
+              <div role="group" aria-label="Columns" className={classes.toolbarGroup}>
+                <Switch
+                  size="xs"
+                  label="Timestamps"
+                  checked={showTimestamps}
+                  onChange={(event) => {
+                    flushSync(() => {
+                      setShowTimestamps(event.currentTarget.checked);
+                    });
+                    commitHistory('ui.toggleTimestamps');
+                  }}
+                />
+                <Group gap={4} wrap="nowrap">
+                  <Switch
+                    size="xs"
+                    label="Speakers"
+                    checked={showSpeakers}
+                    onChange={(event) => {
+                      flushSync(() => {
+                        setShowSpeakers(event.currentTarget.checked);
+                      });
+                      commitHistory('ui.toggleSpeakers');
+                    }}
+                  />
+                  <Tooltip label="Manage speakers" withArrow>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      size="sm"
+                      aria-label="Manage speakers"
+                      onClick={() => setSpeakersManagerOpen(true)}
+                    >
+                      <MdSettings size={14} />
+                    </ActionIcon>
+                  </Tooltip>
+                </Group>
+                <Group gap={4} wrap="nowrap">
+                  <Switch
+                    size="xs"
+                    label="Rounds"
+                    checked={showRounds}
+                    onChange={(event) => {
+                      flushSync(() => {
+                        setShowRounds(event.currentTarget.checked);
+                      });
+                      commitHistory('ui.toggleRounds');
+                    }}
+                  />
+                  <Tooltip label="Manage rounds" withArrow>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      size="sm"
+                      aria-label="Manage rounds"
+                      onClick={() => setRoundsManagerOpen(true)}
+                    >
+                      <MdSettings size={14} />
+                    </ActionIcon>
+                  </Tooltip>
+                </Group>
+              </div>
+              <div role="group" aria-label="Multis" className={classes.toolbarGroup}>
+                <Tooltip
+                  label="Highlight a multi in a line to colour it by its sound"
+                  withArrow
+                  openDelay={400}
+                >
+                  <Switch
+                    size="xs"
+                    label="Highlight multis"
+                    checked={highlightsMultis}
+                    onChange={(event) => setHighlightsMultis(event.currentTarget.checked)}
+                  />
+                </Tooltip>
+                {activeTab === 'lyrics' && onFindMultis ? (
+                  <Tooltip
+                    label="Look for multis in the selected lines, or in all of them when none is selected"
+                    withArrow
+                    openDelay={400}
+                  >
+                    <Button size="compact-xs" variant="subtle" onClick={handleFindMultis}>
+                      Find multis
+                    </Button>
+                  </Tooltip>
+                ) : null}
+                {draftMultiCount > 0 ? (
+                  <Button size="compact-xs" variant="light" onClick={onReviewMultis}>
+                    Review multis ({draftMultiCount.toLocaleString()})
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          </div>
         </Paper>
 
         <Tabs.Panel
