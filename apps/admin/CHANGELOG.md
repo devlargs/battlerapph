@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- fix: in the verse editor, you can now see which lines are already in Judging. Each one has a green gavel, a collapsed speaker says **Moved to judging**, and selecting them shows **Moved to judging** instead of offering **Move to judging** again. This also works when you pick Judging with **Set round**. To split or merge judges afterwards, use **Make one judge**
 - feat: on the New Uploads page, clicking an upload's title now plays it in the floating video player, like on the Battles page, so you stay on the list. Ctrl-click or middle-click still opens it on YouTube
 - feat: you can now add a venue without leaving the Events page. In the **Location** field of the event form or of **Add multiple**, type the venue and pick **Add “…” as a new location** at the bottom of the list (or **Add a new location**). Fill in the address and province, and the new venue is saved and picked for that event. Add its picture, map and contact details on the Locations page later
 - feat: each row of the Events page now has an **Add battles** button (superadmins). It opens **Add multiple battles** with that event already picked, so you no longer go to the Battles page and look the event up again. Battles you had already put in the list stay there

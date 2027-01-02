@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { battleRoundShortName, formatTimestamp } from '@battlerapph/utils';
+import { battleRoundShortName, formatTimestamp, JUDGING_ROUND } from '@battlerapph/utils';
 import { Checkbox } from '@mantine/core';
+import { JudgingMark } from '@/pages/Verses/components/JudgingMark';
 import type { EditableVerseLine } from '@/pages/Verses/lib/verse-lines';
 import classes from './BlocksSyncLineRow.module.css';
 
@@ -12,6 +13,8 @@ type BlocksSyncCollapsedRowProps = {
   showTimestamps: boolean;
   showSpeakers: boolean;
   showRounds: boolean;
+  /** Marks the run when all of it is in Judging. */
+  marksJudging: boolean;
   selectedLineIds: Set<number>;
   isGroupHovered: boolean;
   isSearchMatch: boolean;
@@ -35,6 +38,7 @@ export function BlocksSyncCollapsedRow({
   showTimestamps,
   showSpeakers,
   showRounds,
+  marksJudging,
   selectedLineIds,
   isGroupHovered,
   isSearchMatch,
@@ -108,6 +112,9 @@ export function BlocksSyncCollapsedRow({
         </span>
         <span className={classes.runPreview}>{first.text}</span>
       </span>
+      {marksJudging && lines.every((line) => line.roundNumber === JUDGING_ROUND) ? (
+        <JudgingMark className={classes.groupBadge} />
+      ) : null}
     </div>
   );
 }

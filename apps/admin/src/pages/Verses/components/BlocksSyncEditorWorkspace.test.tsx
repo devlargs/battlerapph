@@ -133,7 +133,7 @@ function Editor({
       extraRounds={[]}
       removedRounds={[]}
       speakerOptions={[]}
-      roundOptions={[]}
+      roundOptions={[{ value: '1000', label: 'Judging' }]}
       workspaceUiRef={{
         current: {
           showTimestamps: true,
@@ -370,6 +370,43 @@ describe('move to judging', () => {
       ['Judge 1', 1000],
       ['Speaker 2', 1000],
     ]);
+  });
+
+  it('says so once the round of the selection is set to Judging', () => {
+    render(<Editor />, { wrapper: MantineProvider });
+    const bar = () => within(screen.getByRole('button', { name: 'Deselect all' }).parentElement!);
+    select(1);
+    expect(bar().queryByText('Moved to judging')).not.toBeInTheDocument();
+    expect(row(1).queryByLabelText('Moved to judging')).not.toBeInTheDocument();
+
+    const setRound = bar().getByPlaceholderText('Set round');
+    fireEvent.click(setRound);
+    const options = document.getElementById(setRound.getAttribute('aria-controls')!)!;
+    fireEvent.click(within(options).getByRole('option', { name: 'Judging', hidden: true }));
+    expect(bar().getByText('Moved to judging')).toBeInTheDocument();
+    expect(button()).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Make one judge' })).not.toBeInTheDocument();
+    expect(row(1).getByLabelText('Moved to judging')).toBeInTheDocument();
+    expect(row(2).queryByLabelText('Moved to judging')).not.toBeInTheDocument();
+
+    select(2);
+    expect(button()).toBeInTheDocument();
+  });
+
+  it('marks a collapsed judge and groups part of a judge under a new one', () => {
+    render(<Editor speakers={['Host', 'Unassigned', 'Unassigned']} />, {
+      wrapper: MantineProvider,
+    });
+    select(1);
+    select(2);
+    fireEvent.click(button()!);
+    fireEvent.click(row(1).getByRole('button', { name: /collapse/i }));
+    expect(row(1).getByText('Moved to judging')).toBeInTheDocument();
+
+    fireEvent.click(row(1).getByRole('button', { name: /expand/i }));
+    select(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Make one judge' }));
+    expect(currentLines.map(({ speaker }) => speaker)).toEqual(['Host', 'Judge 1', 'Judge 2']);
   });
 
   it('is not offered for promo battles or in Hidden lyrics', () => {

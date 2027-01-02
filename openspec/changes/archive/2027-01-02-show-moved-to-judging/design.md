@@ -12,7 +12,7 @@ the only reliable sign is the round itself; nothing extra is stored.
   whichever control set it. A separate flag could disagree with the round.
 - **Status, not a disabled button.** The bar shows a badge in the button's
   place. A disabled button reads as "not allowed" and has poor contrast.
-- **Group as one judge.** Running the move on lines already in Judging splits a
+- **Make one judge.** Running the move on lines already in Judging splits a
   placeholder judge, names Unassigned lines or merges speakers. The same handler
   runs, under a label that says what it does, only when the speaker would change.
 - **Short mark on lines, words on collapsed rows.** A line's text needs the
@@ -24,4 +24,4 @@ the only reliable sign is the round itself; nothing extra is stored.
 ## Risks / Trade-offs
 
 - A battler's line set to Judging is marked too, although the Judging window
-  skips battlers. It is in the Judging section, and Group as one judge is offered.
+  skips battlers. It is in the Judging section, and Make one judge is offered.

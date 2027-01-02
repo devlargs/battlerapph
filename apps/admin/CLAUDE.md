@@ -287,7 +287,10 @@ by field must carry the flag, or saving shows the line again.
 A judge's comment comes from the transcript. **Move to judging** in the verse
 editor sets the selected lines to `JUDGING_ROUND` with one speaker: a real name
 they already share, else the next "Judge N". The speaker is what tells the judges
-apart, so nothing extra is stored. `lib/judging-lines.ts` (pure) does the move,
+apart, so nothing extra is stored. A line counts as moved when its round is Judging,
+whichever control set it: `JudgingMark` shows it on the rows and, when the whole selection
+is there, replaces the button (`getJudgingMove`); **Make one judge** is the same move,
+offered only when it would change a speaker. `lib/judging-lines.ts` (pure) does the move,
 turns the saved lines into comments and recognises those a saved judge already
 has by their text. `lib/judging-cards.ts` loads the Judging window's cards; a
 transcript card nobody changed (`isLeftOut`) is not saved and comes back next

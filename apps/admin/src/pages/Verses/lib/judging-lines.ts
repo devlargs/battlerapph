@@ -49,6 +49,23 @@ export function moveLinesToJudging(
   };
 }
 
+/**
+ * What moving the given lines would do: put them in Judging, only change who speaks
+ * them because all are there already, or nothing.
+ */
+export function getJudgingMove(
+  lines: EditableVerseLine[],
+  lineIds: ReadonlySet<number>,
+  battlers: string[]
+): 'move' | 'regroup' | 'none' {
+  const selected = lines.filter((line) => lineIds.has(line.id));
+  if (selected.some((line) => line.roundNumber !== JUDGING_ROUND)) {
+    return 'move';
+  }
+  const speaker = getJudgingSpeaker(lines, lineIds, battlers);
+  return selected.some((line) => line.speaker !== speaker) ? 'regroup' : 'none';
+}
+
 type TranscriptLine = {
   timestamp: number;
   roundNumber?: number | null;

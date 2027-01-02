@@ -2,6 +2,7 @@ import { JUDGING_ROUND } from '@battlerapph/utils';
 import { describe, expect, it } from 'vitest';
 import {
   getJudgeComments,
+  getJudgingMove,
   isCommentUsed,
   moveLinesToJudging,
   toPlainComment,
@@ -49,6 +50,27 @@ describe('moveLinesToJudging', () => {
     const lines = [judging(0, 'Judge 1'), judging(1, 'Judge 1')];
     expect(moveLinesToJudging(lines, new Set([1]), []).speaker).toBe('Judge 2');
     expect(moveLinesToJudging(lines, new Set([0, 1]), []).speaker).toBe('Judge 1');
+  });
+});
+
+describe('getJudgingMove', () => {
+  const moveOf = (lines: ReturnType<typeof line>[], ids = lines.map(({ id }) => id)) =>
+    getJudgingMove(lines, new Set(ids), ['Ilan']);
+
+  it('moves while a line is outside Judging', () => {
+    expect(moveOf([judging(0, 'Loonie'), line(1, 'Loonie')])).toBe('move');
+  });
+
+  it('has nothing left to do for one whole judge', () => {
+    expect(moveOf([judging(0, 'Loonie'), judging(1, 'Loonie')], [0])).toBe('none');
+    expect(moveOf([judging(0, 'Judge 1'), judging(1, 'Judge 1')])).toBe('none');
+  });
+
+  it('regroups when the speaker would change', () => {
+    expect(moveOf([judging(0, 'Judge 1'), judging(1, 'Judge 1')], [1])).toBe('regroup');
+    expect(moveOf([judging(0, 'Loonie'), judging(1, 'Tipsy D')])).toBe('regroup');
+    expect(moveOf([judging(0, 'Unassigned')])).toBe('regroup');
+    expect(moveOf([judging(0, 'Ilan')])).toBe('regroup');
   });
 });
 

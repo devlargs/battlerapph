@@ -15,7 +15,7 @@ tell whether the lines were moved.
   **Moved to judging** instead of offering the move. This also happens right
   after **Set round** puts the selection in Judging.
 - Moving lines again could split or merge judges. That stays possible under a
-  name that says so, **Group as one judge**, offered only when it would change
+  name that says so, **Make one judge**, offered only when it would change
   a speaker.
 
 Out of scope: the Judging window, how lines are stored, and whether a judge's

@@ -50,6 +50,7 @@ import {
   BlocksSyncLineRow,
 } from '@/pages/Verses/components/BlocksSyncLineRow';
 import { GenerateVerseRange } from '@/pages/Verses/components/GenerateVerseRange';
+import { JudgingMark } from '@/pages/Verses/components/JudgingMark';
 import { LineReferencesModal } from '@/pages/Verses/components/LineReferencesModal';
 import { LineRhymeTagsModal } from '@/pages/Verses/components/LineRhymeTagsModal';
 import { RoundsManagerModal } from '@/pages/Verses/components/RoundsManagerModal';
@@ -72,7 +73,7 @@ import {
   applyCheckboxSelection,
   checkConsecutiveSelection,
 } from '@/pages/Verses/lib/blocks-sync-selection';
-import { moveLinesToJudging } from '@/pages/Verses/lib/judging-lines';
+import { getJudgingMove, moveLinesToJudging } from '@/pages/Verses/lib/judging-lines';
 import { addMulti } from '@/pages/Verses/lib/multis';
 import {
   remapReferenceLineIds,
@@ -158,7 +159,7 @@ const EMPTY_LIST_TEXT = {
 };
 
 const EDITOR_TIPS =
-  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. To record the judging, select everything one judge says and click Move to judging, then do the same for the next judge; Judging in the Verses list then has their comments ready. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Turn on Highlight multis and highlight a multi to colour its syllables by how they sound; multis that rhyme get the same colours. With it off, select text within one line to add highlight references, or use the link icon for line-level references.';
+  'Add line appends a line at the end. Drag from one line to another to select every line in between (the list scrolls along at its edges), or use checkboxes and Shift+click. The arrow beside a line number collapses all the lines in a row by that speaker; selecting the collapsed row selects every one of them. Pasting multiple lines creates one block per line. Ctrl+Enter adds a line below; Backspace on empty text deletes the line. The eye icon hides a line from the site without deleting it and moves it to the Hidden lyrics tab; save to apply it. Ctrl+F searches the lines of the open tab. Ctrl+Z / Ctrl+Shift+Z undo and redo. To record the judging, select everything one judge says and click Move to judging, then do the same for the next judge. Lines in Judging have a green gavel; Judging in the Verses list then has their comments ready. Use the play button beside a timestamp to seek the floating video. While the video plays, the highlighted line follows it unless you selected lines yourself. Turn on Highlight multis and highlight a multi to colour its syllables by how they sound; multis that rhyme get the same colours. With it off, select text within one line to add highlight references, or use the link icon for line-level references.';
 
 function TabCount({ count }: { count: number }) {
   return (
@@ -938,6 +939,15 @@ export function BlocksSyncEditorWorkspace({
     [commitHistory, lines, onLinesChange, selectedLineIds]
   );
 
+  const marksJudging = canMoveToJudging && activeTab === 'lyrics';
+  const judgingMove = useMemo(
+    () =>
+      marksJudging && selectedLineIds.size > 0
+        ? getJudgingMove(lines, selectedLineIds, emceeAliases)
+        : null,
+    [emceeAliases, lines, marksJudging, selectedLineIds]
+  );
+
   const handleMoveToJudging = useCallback(() => {
     const moved = moveLinesToJudging(lines, selectedLineIds, emceeAliases);
     const count = selectedLineIds.size;
@@ -1631,6 +1641,7 @@ export function BlocksSyncEditorWorkspace({
                       showTimestamps={showTimestamps}
                       showSpeakers={showSpeakers}
                       showRounds={showRounds}
+                      marksJudging={marksJudging}
                       selectedLineIds={selectedLineIds}
                       isGroupHovered={isGroupHovered}
                       isSearchMatch={runLines.some((runLine) => matchingLineIdSet.has(runLine.id))}
@@ -1655,6 +1666,7 @@ export function BlocksSyncEditorWorkspace({
                       showTimestamps={showTimestamps}
                       showSpeakers={showSpeakers}
                       showRounds={showRounds}
+                      marksJudging={marksJudging}
                       playback={
                         playingLine?.timestamp === line.timestamp ? playingLine.playback : undefined
                       }
@@ -1724,6 +1736,7 @@ export function BlocksSyncEditorWorkspace({
                   }
                 }}
                 w={140}
+                miw={108}
               />
               <Select
                 size="xs"
@@ -1736,15 +1749,19 @@ export function BlocksSyncEditorWorkspace({
                   }
                 }}
                 w={116}
+                miw={100}
               />
-              {canMoveToJudging && activeTab === 'lyrics' ? (
+              {judgingMove === 'regroup' || judgingMove === 'none' ? (
+                <JudgingMark className={classes.selectionStatus} />
+              ) : null}
+              {judgingMove === 'move' || judgingMove === 'regroup' ? (
                 <Button
                   size="xs"
                   variant="default"
-                  leftSection={<MdGavel size={14} />}
+                  leftSection={judgingMove === 'move' ? <MdGavel size={14} /> : null}
                   onClick={handleMoveToJudging}
                 >
-                  Move to judging
+                  {judgingMove === 'move' ? 'Move to judging' : 'Make one judge'}
                 </Button>
               ) : null}
               <Button

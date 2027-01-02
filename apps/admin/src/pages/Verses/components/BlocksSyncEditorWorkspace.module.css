@@ -16,7 +16,8 @@
 }
 
 /* A narrow editor scrolls the bar sideways instead of cutting off the labels. */
-.selectionBar button {
+.selectionBar button,
+.selectionStatus {
   flex-shrink: 0;
 }
 

@@ -1,5 +1,5 @@
 import { memo, useMemo, type ReactNode } from 'react';
-import { formatTimestamp } from '@battlerapph/utils';
+import { formatTimestamp, JUDGING_ROUND } from '@battlerapph/utils';
 import {
   MdDelete,
   MdFormatColorText,
@@ -11,6 +11,7 @@ import {
   MdVisibilityOff,
 } from 'react-icons/md';
 import { ActionIcon, Badge, Checkbox, Select, TextInput, Tooltip } from '@mantine/core';
+import { JudgingMark } from '@/pages/Verses/components/JudgingMark';
 import { LineTextHighlightField } from '@/pages/Verses/components/LineTextHighlightField';
 import { useBattleVersesYoutube } from '@/pages/Verses/context/BattleVersesYoutubeContext';
 import type { LinePlayback } from '@/pages/Verses/hooks/usePlayingLine';
@@ -36,6 +37,8 @@ type BlocksSyncLineRowProps = {
   showTimestamps: boolean;
   showSpeakers: boolean;
   showRounds: boolean;
+  /** Marks the line when it is in Judging. */
+  marksJudging: boolean;
   /** Set while the video is on this line. */
   playback?: LinePlayback;
   isSelected: boolean;
@@ -86,6 +89,7 @@ export const BlocksSyncLineRow = memo(
     showTimestamps,
     showSpeakers,
     showRounds,
+    marksJudging,
     playback,
     isSelected,
     isGroupHovered,
@@ -281,6 +285,10 @@ export const BlocksSyncLineRow = memo(
             onOpenLineReferences={() => onOpenReferences(line.id)}
           />
         </div>
+
+        {marksJudging && line.roundNumber === JUDGING_ROUND ? (
+          <JudgingMark compact className={classes.groupBadge} />
+        ) : null}
 
         {lineGroups.length > 0 ? (
           <Badge

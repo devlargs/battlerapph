@@ -18,18 +18,18 @@ The selected-lines bar SHALL offer "Move to judging" in the Lyrics tab of a batt
 ## ADDED Requirements
 
 ### Requirement: Selection already in judging
-When every selected line is in Judging, the selected-lines bar SHALL say "Moved to judging" in place of the "Move to judging" button, whichever control put the lines there. It SHALL then offer "Group as one judge" only when giving the lines one speaker, by the rules for lines moved to judging, would change a line's speaker.
+When every selected line is in Judging, the selected-lines bar SHALL say "Moved to judging" in place of the "Move to judging" button, whichever control put the lines there. It SHALL then offer "Make one judge" only when giving the lines one speaker, by the rules for lines moved to judging, would change a line's speaker.
 
 #### Scenario: Round set to Judging
 - **WHEN** an admin selects lines that all have the speaker "Loonie", who is not in the battle, and sets their round to Judging
-- **THEN** the bar says "Moved to judging" and offers neither Move to judging nor Group as one judge
+- **THEN** the bar says "Moved to judging" and offers neither Move to judging nor Make one judge
 
 #### Scenario: Only some lines in Judging
 - **WHEN** an admin selects one line in Judging and one in Round 3
 - **THEN** Move to judging is offered
 
 #### Scenario: Splitting a judge
-- **WHEN** an admin selects some of Judge 1's lines and clicks Group as one judge
+- **WHEN** an admin selects some of Judge 1's lines and clicks Make one judge
 - **THEN** those lines have the next free placeholder speaker and Judge 1 keeps the rest
 
 ### Requirement: Lines in Judging are marked
